@@ -374,11 +374,16 @@ def tomato(cv):
 
 
 def cheese(cv):
-    cv.fill(polygon([(16, 44), (34, 28), (88, 28), (70, 44)]), "#FFFEF8")
-    cv.fill(polygon([(70, 44), (88, 28), (88, 66), (70, 84)]), "#E2D7BB")
-    cv.fill(rect(16, 44, 54, 40), "#F5EFDD")
-    for x, y, r in [(28, 56, 2.6), (44, 66, 2), (58, 54, 2.4), (52, 74, 1.8), (26, 74, 2)]:
-        cv.fill(circle(x, y, r), "#E5DBC0")
+    # Lauf 25 (AJ13): Käse-Ecke in kräftigem Gelb mit großen Löchern statt cremefarbenem Block (las sich bei 16–20 pt
+    # auf hellem Bildfeld als weißer Fleck). Oben hell, Vorderseite satt, Schnittkante dunkler.
+    cv.fill(polygon([(10, 58), (62, 26), (92, 46), (40, 78)]), "#FFD45C")
+    cv.fill(polygon([(10, 58), (40, 78), (40, 90), (10, 70)]), "#E3A322")
+    cv.fill(polygon([(40, 78), (92, 46), (92, 58), (40, 90)]), "#F2B731")
+    for x, y, rx, ry in [(44, 50, 6, 3.6), (64, 42, 4, 2.4), (30, 60, 3.6, 2.2), (60, 60, 3.2, 2)]:
+        cv.fill(ellipse(x, y, rx, ry), "#E0A126")
+    for x, y, r in [(56, 76, 3.2), (76, 66, 2.6), (24, 72, 2.4)]:
+        cv.fill(circle(x, y, r), "#C98A16")
+    cv.stroke(P("M10 58L62 26L92 46"), "#FFE79A", 2.2, 0.9)
 
 
 def zucchini(cv):
@@ -489,14 +494,15 @@ def broccoli(cv):
 
 
 def milk(cv):
-    cv.fill(P("M30 34L38 18h24l8 16z"), "#E7ECF2")
-    cv.fill(rect(36, 10, 18, 9, 2), "#3D7CC9")
-    cv.fill(rect(30, 34, 40, 56, 4), "#FFFFFF")
-    cv.fill(P("M58 34h12v52c0 2-2 4-4 4h-8z"), "#DCE3EC")
-    cv.fill(P("M30 56c8-4 16 4 24 0s12-4 16-2v18H30z"), "#5B95DB")
-    cv.fill(P("M58 55c4-1 8-1 12 1v18H58z"), "#3D7CC9", 0.6)
-    cv.stroke(P("M30 34L38 18h24l8 16v52c0 2-2 4-4 4H34c-2 0-4-2-4-4z"), "#E4DACB", 1.5)
-    cv.stroke(P("M30 34h40"), "#E4DACB", 1.5)
+    # Lauf 25 (AJ13): breiter Milchkarton mit Giebel, blauer Körper und weißem Tropfen statt schmaler weißer Flasche
+    # (bei 16–20 pt auf hellem Bildfeld kaum zu sehen). Die Umrisse tragen die Farbe, nicht das Weiß.
+    cv.fill(polygon([(26, 34), (38, 14), (62, 14), (74, 34)]), "#2F6DB8")
+    cv.fill(polygon([(50, 14), (62, 14), (74, 34), (62, 34)]), "#24589A")
+    cv.fill(rect(40, 6, 20, 9, 2), "#24589A")
+    cv.fill(rect(26, 34, 48, 58, 4), "#3D7CC9")
+    cv.fill(P("M62 34h12v54c0 2-2 4-4 4h-8z"), "#2F6DB8")
+    cv.fill(P("M44 52c0 0-9 11-9 17a9 9 0 0 0 18 0c0-6-9-17-9-17z"), "#FFFFFF")
+    hi(cv, 32, 44, 2.5, 6, 0.45, 0)
 
 
 def pasta(cv):
@@ -509,9 +515,12 @@ def pasta(cv):
         cv.stroke(P("M-18-4c4 2 6 6 6 12M18-4c-4 2-6 6-6 12"), "#D9A53A", 1.6, 0.8)
         cv.pop()
 
-    bow(34, 40, -15, "#F2C863")
-    bow(64, 52, 20, "#F5D27A")
-    bow(40, 72, 5, "#F0C255")
+    # Lauf 25 (AJ14): zwei große Farfalle in zwei Tönen (hinten dunkler) statt dreier kleiner, die sich überlagerten
+    # (las sich bei 16–20 pt als gelber Klecks). Die Schleifenform mit Mittelknoten bleibt auch klein erkennbar.
+    cv.push(chain(tr(50, 50), sc(1.3), tr(-50, -50)))
+    bow(44, 62, 14, "#E39E2E")
+    bow(54, 40, -10, "#F5C85A")
+    cv.pop()
 
 
 def bread(cv):

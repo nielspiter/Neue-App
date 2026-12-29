@@ -63,14 +63,18 @@ enum Kitchen {
     // Bedeutungen (Lauf 20: Farbe je Tag der Zeitleiste)
     /// Nur „heute“: Rot #B8361E (dunkel Koralle #FF7C5E). `darkTodayHex`, getestet.
     static let todayHex: UInt32 = 0xB8361E
-    static let darkTodayHex: UInt32 = 0xFF7C5E
+    /// Lauf 25 (AJ11): dunkel klar Rot #FF6B6B (Farbton 0°) statt Koralle #FF7C5E (≈ 11°, las sich neben dem Orange von
+    /// „Morgen“ als Lachs). 6,8:1 auf dem Nachtblau, 5,8:1 auf der Karte, 5,4:1 auf dem Rezept-Streifen. Getestet.
+    static let darkTodayHex: UInt32 = 0xFF6B6B
     static let today = dynamic(todayHex, darkTodayHex)
     /// Fläche des Rezept-Streifens unter „Heute“ (und Bildfläche der Heute-Kacheln im Beispiel).
     static let todayGround = dynamic(0xFCE9E4, 0x3A1F1C)
     /// Lauf 20: „bald“ (Morgen, in 2 Tagen): Braun #9A5800 (4,9:1 auf dem Grund), dunkel Bernstein #F2B24E.
     /// Lauf 22 (AD8): nur noch „Morgen“, kräftiger und oranger: #A35000 (Farbton ≈ 29°, 5,0:1 auf dem Grund), dunkel
     /// #FF9F45 (9,2:1). „In 2 Tagen“ hat eine eigene Stufe (`inTwoHex`); vorher trugen beide Tage dasselbe Ocker.
-    static let soonHex: (light: UInt32, dark: UInt32) = (0xA35000, 0xFF9F45)
+    /// Lauf 25 (AJ11): dunkel Bernstein #FFB547 (≈ 36°) statt #FF9F45 (≈ 29°): mit dem Rot von „Heute“ (0°) liegen die
+    /// beiden Tage jetzt 36° statt 18° auseinander. Hell unverändert.
+    static let soonHex: (light: UInt32, dark: UInt32) = (0xA35000, 0xFFB547)
     static let soon = dynamic(soonHex.light, soonHex.dark)
     /// Fläche des Rezept-Streifens unter „Morgen“.
     static let soonGround = dynamic(0xFCF0DC, 0x33281A)
@@ -79,7 +83,10 @@ enum Kitchen {
     /// Lauf 23 (AF3): hell dunkler und weniger oliv: Gelbbraun #6E5B00 (Farbton ≈ 50°, 5,9:1 auf dem Grund #EEF1F5,
     /// 6,6:1 auf der Karte, 5,8:1 auf der Streifen-Fläche; vorher 4,9:1, im Bildschirmfoto mit dünnem Strich ≈ 3:1
     /// gelesen). Dunkel unverändert. Getestet (`testLauf23DesignInTwoContrast`).
-    static let inTwoHex: (light: UInt32, dark: UInt32) = (0x6E5B00, 0xE8D45A)
+    /// Lauf 25 (AJ11): hell dunkleres Gold #604E00 (≈ 49°, 7,2:1 auf dem Grund, auf jeder Fläche mindestens 6,7:1; vorher
+    /// 5,9:1, wirkte im Bildschirmfoto als schwächster, „schmutziger“ Ton der Zeitleiste). Dunkel Gelb #E4DC5C (≈ 57°)
+    /// statt #E8D45A (≈ 52°), damit es vom neuen Bernstein von „Morgen“ (≈ 36°) mindestens 18° Abstand hält. Getestet.
+    static let inTwoHex: (light: UInt32, dark: UInt32) = (0x604E00, 0xE4DC5C)
     static let inTwo = dynamic(inTwoHex.light, inTwoHex.dark)
     /// Fläche des Rezept-Streifens unter „In 2 Tagen“.
     static let inTwoGround = dynamic(0xF6F1D6, 0x2F2C17)

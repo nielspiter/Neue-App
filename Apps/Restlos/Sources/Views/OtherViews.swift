@@ -19,7 +19,9 @@ struct ProgressScreen: View {
     let onScan: () -> Void
     var onOpenProfile: () -> Void = {}
     /// Lauf 20: Abzeichen-Reihe zugeklappt; „Nächstes Abzeichen“ steht immer sichtbar in der Liste.
-    @State private var showBadges = false
+    /// Lauf 25 (AJ2): aufgeklappt (`ProgressLayout.badgesOpenByDefault`): Unter der Liste lag y 570–810 leer; die
+    /// Medaillen füllen die Fläche mit Inhalt und enden über Verlauf und Menüleiste. Zuklappen geht weiter.
+    @State private var showBadges = ProgressLayout.badgesOpenByDefault
 
     init(onScan: @escaping () -> Void, onOpenProfile: @escaping () -> Void = {}) {
         self.onScan = onScan
@@ -149,32 +151,32 @@ struct ProgressScreen: View {
     /// gerettet (die Zahl steht immer im Kreis, nicht nur die Farbe), heute mit Ring in Tinte, sonst der Tag in Text 2.
     /// Ersetzt die Wochenreihe (Lauf 10), die Kennzahlen stehen in der Liste darunter.
     private var calendarCard: some View {
-        let calendar: Calendar = Calendar.current
-        let letters: [String] = RescueGoal.weekdayLetters()
         // Lauf 22 (AD4): nur die laufende Woche (eine Reihe) statt des ganzen Monats; die Monatssumme steht im Ring.
         // Lauf 24 (AI9): immer sieben Tage mit Datum, auch über die Monatsgrenze (vorher Fr/Sa/So leer, wenn der Monat am
         // Donnerstag endete: „1. bis 3. Jan.“ fehlten, die Leiste wirkte kaputt). Tage aus dem anderen Monat grau.
-        let week: [Date] = RescueGoal.weekDays()
-        let counts: [Int] = RescueGoal.dayCounts(pantry, days: week)
+        // Lauf 25 (AJ1): Wochentage und Tage in EINER Liste mit eindeutigen Kennungen (`RescueGoal.calendarCells`).
+        // Vorher zwei `ForEach` mit `id: \.offset` im selben Lazy-Raster (Kennungen 0…6 doppelt): Die Tage wurden
+        // nicht gezeichnet, nur Wochentage und Legende standen da.
+        let cells: [CalendarCell] = RescueGoal.calendarCells(pantry)
         return VStack(alignment: .leading, spacing: 8) {
             LazyVGrid(columns: ProgressLayout.calendarColumns, spacing: ProgressLayout.calendarRowSpacing) {
-                ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
-                    Text(letter)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(Kitchen.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .accessibilityHidden(true)
-                }
-                ForEach(Array(week.enumerated()), id: \.offset) { index, date in
-                    calendarDay(calendar.component(.day, from: date), count: counts[index],
-                                isToday: calendar.isDateInToday(date),
-                                inMonth: calendar.isDate(date, equalTo: .now, toGranularity: .month))
+                ForEach(cells) { cell in
+                    switch cell {
+                    case .letter(_, let text):
+                        Text(text)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Kitchen.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .accessibilityHidden(true)
+                    case .day(_, let day, let count, let isToday, let inMonth):
+                        calendarDay(day, count: count, isToday: isToday, inMonth: inMonth)
+                    }
                 }
             }
             // Lauf 24 (AI8): Was die kleine grüne Zahl heißt, steht einmal darunter (vorher mehrdeutig: Lebensmittel
             // oder Gerichte?). Nur, wenn in der Woche etwas gerettet wurde.
-            if counts.contains(where: { $0 > 0 }) {
+            if cells.contains(where: { $0.count > 0 }) {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(Kitchen.saved)
@@ -242,7 +244,11 @@ struct ProgressScreen: View {
     private var listCard: some View {
         let next: BadgeProgress.Step? = BadgeProgress.next(order: badges.all.map(\.id), unlocked: Set(badges.unlocked.keys),
                                                            counts: badgeCounts)
-        let nextTitle: String? = next.flatMap { step in badges.all.first { $0.id == step.id }?.title }
+        // Lauf 25 (AJ2): ein Zielbegriff auf der Seite (der Ring „Ziel 30“). Das Wochenziel-Abzeichen heißt in der Zeile
+        // nach dem, was zu tun ist („3 Reste-Gerichte in einer Woche“), mit Stand darunter (`MedalNote.listTitle`).
+        let nextTitle: String? = next.flatMap { step in
+            badges.all.first { $0.id == step.id }.map { MedalNote.listTitle(step, title: $0.title) }
+        }
         let allText: String = T("progress.badges.all", badges.unlocked.count, badges.all.count)
         return VStack(spacing: 0) {
             // Lauf 24 (AI8): ein Ziel sichtbar (der Ring „Ziel 30“). Die Unterzeile „Diese Woche 2 von 3 Reste-Gerichten“
@@ -258,7 +264,7 @@ struct ProgressScreen: View {
                 withAnimation(.easeInOut(duration: 0.25)) { showBadges.toggle() }
             } label: {
                 listRow(symbol: "lock",
-                        title: nextTitle.map { T("progress.badges.nextTitle", $0) } ?? allText,
+                        title: nextTitle ?? allText,
                         sub: next.flatMap { MedalNote.listSub($0) },
                         chevron: showBadges ? "chevron.up" : "chevron.down")
             }
@@ -499,6 +505,22 @@ enum ProgressLayout {
     /// sechs. Die Karte ist 2 × 14 + 18 + 42 = 88 statt 298 pt hoch; die Liste endet bei 349 + 12 + 88 + 12 + 121 = 582
     /// (Bild „5-fortschritt“, Lauf 21: vorher bei 776).
     static let shownRows: Int = 1
+
+    /// Lauf 25 (AJ2): Abzeichen aufgeklappt. Nachgemessen im Bild „5-fortschritt“ (Lauf 24, ≈ 1 px je pt): Ring-Karte bis
+    /// 326, Wochenkarte ab 340 (mit Tageszeile und Legende 2 × 14 + 18 + 42 + 8 + 16 = 112, bis 452), Liste ab 464
+    /// (zwei Zeilen 60 + 1, Unterzeile des Abzeichens 20 dazu, bis 605), Medaillen ab 617 (Überschrift 20 + 12, Reihe
+    /// 4 + 64 + 6 + 16 + 6 + 14 + 4 = 114, bis 763). Verlauf über der Leiste ab 815 − 28 = 787: alles ganz darüber.
+    static let badgesOpenByDefault: Bool = true
+    static let measuredRingCardBottom: CGFloat = 326
+    static let legendRow: CGFloat = 8 + 16
+    static let badgeSubLine: CGFloat = 20
+    static let badgeHeader: CGFloat = 20 + 12
+    static let medalRow: CGFloat = 4 + 64 + 6 + 16 + 6 + 14 + 4
+    static var badgesBottom: CGFloat {
+        let week: CGFloat = calendarHeight(rows: shownRows) + legendRow
+        let list: CGFloat = 2 * listRowHeight + 1 + badgeSubLine
+        return measuredRingCardBottom + 14 + week + spacing + list + spacing + badgeHeader + medalRow
+    }
 }
 
 /// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
@@ -547,8 +569,17 @@ enum MedalNote {
 
     /// Lauf 22 (AD3): Unterzeile der Listenzeile „Nächstes Abzeichen“. Beim Wochenziel keine: „2 von 3“ steht schon
     /// einzeilig in der Serien-Zeile darüber („Diese Woche 2 von 3 Reste-Gerichten“); sonst der Stand („2 von 5“).
+    /// Lauf 25 (AJ2): Beim Wochenziel wieder ein Stand („Diese Woche 2 von 3“), weil die Serien-Zeile ihn seit Lauf 24
+    /// nicht mehr zeigt (vorher: Abzeichen „Wochenziel“ ohne Wert).
     static func listSub(_ step: BadgeProgress.Step) -> String? {
-        step.id == "week_goal" ? nil : T("progress.of", step.have, step.need)
+        step.id == "week_goal" ? T("progress.badge.weekHave", step.have, step.need) : T("progress.of", step.have, step.need)
+    }
+
+    /// Lauf 25 (AJ2): Titel der Zeile „Nächstes Abzeichen“. Beim Wochenziel die Aufgabe („Nächstes Abzeichen: 3
+    /// Reste-Gerichte in einer Woche“) statt des Namens „Wochenziel“: Auf „Gerettet“ steht so nur ein Zielbegriff
+    /// (Ring „Ziel 30“). Andere Abzeichen mit ihrem Namen.
+    static func listTitle(_ step: BadgeProgress.Step, title: String) -> String {
+        step.id == "week_goal" ? T("progress.badges.nextWeek", step.need) : T("progress.badges.nextTitle", title)
     }
 }
 

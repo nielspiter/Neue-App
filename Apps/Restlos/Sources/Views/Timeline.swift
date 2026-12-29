@@ -47,6 +47,7 @@ struct TimelineDay<Item>: Identifiable {
     /// Schätz-Hinweis unter dem Tag: „ca. 29.12.“, „ca. 30.12.“, „ca. 31.12.“, „ca. 11.1.“ (Lauf 21: Datum ohne Wochentag,
     /// „ca. Mi. 30.“ las sich, als sei der Wochentag unsicher). Lauf 23 (AF2): auch unter „Heute“ das Datum mit „ca.“
     /// (vorher „geschätzt“): eine Form für alle Gruppen. Lauf 24 (AI2): unter „Heute“ wieder nur „geschätzt“.
+    /// Lauf 25 (AJ10): wieder „ca. <Datum>“ in allen Stufen (eine Form je Spalte).
     let sub: String
     let items: [Item]
     /// Lauf 23 (AF2): Tage je Sache nur, wenn die Gruppe kein gemeinsames Datum hat („Später“ mit „ab ca. 11.1.“). Sonst
@@ -72,6 +73,9 @@ enum TimelineDays {
     static func dateLabel(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.defaultDigits))
     }
+
+    /// Lauf 25 (AJ10): alle Stufen der Zeitleiste tragen dieselbe Unterzeile „ca. <Datum>“ (auch „Heute“). Getestet.
+    static let sameSubForAllDays: Bool = true
 
     /// „ca. 30.12.“: ein Datum steht nie ohne Schätz-Hinweis da (Bau-Hinweis 2).
     static func approx(_ text: String) -> String {
@@ -130,7 +134,12 @@ enum TimelineDays {
                 // Lauf 23 (AF2): „ca. 29.12.“ wie die anderen Tage (vorher „geschätzt“).
                 // Lauf 24 (AI2): wieder nur „geschätzt“. „Heute · ca. 29.12.“ widersprach sich (heute ist sicher, nur der
                 // Tag des Verbrauchens geschätzt); das Datum mit „ca.“ steht ab „Morgen“.
-                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: T("timeline.estimated"),
+                // Lauf 25 (AJ10): bewusst wieder „ca. 29.12.“, eine Form in der ganzen Spalte (`sameSubForAllDays`).
+                // Zwei Muster nebeneinander („geschätzt“ unter Heute, „ca. 30.12.“ darunter) las der Prüfer als
+                // Uneinheitlichkeit; die Zeile unter dem Tag ist in jeder Stufe das geschätzte Verbrauchsdatum, das
+                // „ca.“ gehört zum Datum, nicht zum Wort „Heute“. Sie knüpft an die Datumszeile oben an
+                // („Dienstag, 29. Dezember“) und hält Bau-Hinweis 2 (jede Tageszeile mit Schätzung) in jeder Stufe gleich.
+                out.append(TimelineDay(id: ids[0], kind: .today, title: titles[0], sub: approx(dateLabel(day(0))),
                                        items: sorted))
             case 1:
                 out.append(TimelineDay(id: ids[1], kind: .soon, title: titles[1], sub: approx(dateLabel(day(1))),

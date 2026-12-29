@@ -43,6 +43,10 @@ enum HomeHeadline {
     static let cameraSize: CGFloat = 44
     /// Lauf 24 (AI1): Abstand zwischen Datum, Kamera und Profil in der Kopfzeile.
     static let headerGap: CGFloat = 8
+
+    /// Lauf 25 (AJ12): runde Kamera oben nur mit Vorrat; leer steht unten der große Foto-Knopf (ein Kamera-Knopf je
+    /// Zustand). Getestet.
+    static func showsHeaderCamera(isEmpty: Bool) -> Bool { !isEmpty }
     /// Höchstens so viele Namen in der kurzen Überschrift.
     static let nameLimit: Int = 2
 
@@ -450,7 +454,9 @@ struct HomeView: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Kitchen.secondary)
                     Spacer(minLength: 8)
-                    cameraButton
+                    // Lauf 25 (AJ12): leer nur EIN Kamera-Knopf (der große „Kühlschrank fotografieren“ unten); vorher
+                    // standen oben rechts und unten zwei Kameras gleichzeitig. Mit Vorrat bleibt die runde Kamera oben.
+                    if HomeHeadline.showsHeaderCamera(isEmpty: items.isEmpty) { cameraButton }
                     ProfileButton(action: onOpenProfile)
                 }
                 Text(title)
@@ -603,8 +609,12 @@ struct RecipeCardLayout: View {
     static let warningSymbol: String = "exclamationmark.triangle.fill"
 
     /// „15 Min. · verbraucht Reis vom Vortag, Spinat, Feta +1“ (höchstens drei Namen).
+    /// Lauf 25 (AJ4): bis zu vier Namen ausgeschrieben („Reis (gekocht), Spinat, Feta und Eier“, passt in die zwei Zeilen
+    /// der Karte); erst ab fünf der Rest als „+1 weitere“ (`names.more`, vorher kryptisch „+1“).
+    static let metaNames: Int = 4
+
     static func meta(minutes: Int, uses: [String]) -> String {
-        T("recipe.meta.uses", minutes, NameList.joined(uses, limit: 3))
+        T("recipe.meta.uses", minutes, NameList.joined(uses, limit: metaNames))
     }
 
     /// Lauf 22 (AD10): „Rettet 3“ ohne Symbol. Bei 11 pt las sich das Teller-Zeichen wie „11“ oder eine Münze; der Text
@@ -729,18 +739,25 @@ struct RecipeCard: View {
         if missing.isEmpty {
             if total > 0 { out.append((T("recipe.allThere"), .neutral)) }
         } else {
-            let listed: [String] = ShoppingMatch.listed(missing, onList: onList)
-            let open: [String] = missing.filter { !listed.contains($0) }
-            // Lauf 24 (AI7): höchstens eine Kapsel zum Fehlenden, damit die Kapseln in einer Zeile bleiben (vorher brach
-            // „Rettet 2 · Fehlt: Basilikum · Auf der Liste: Nudeln“ in zwei Zeilen, Karten ungleich hoch). Fehlt noch
-            // etwas, das nicht auf der Liste steht, nur „Fehlt: …“; steht alles auf der Liste, nur „Auf der Liste: …“.
-            if !open.isEmpty {
-                out.append((T("recipe.missingChip", NameList.joined(open, limit: 2)), .missing))
-            } else if !listed.isEmpty {
-                out.append((T("recipe.onListChip", NameList.joined(listed, limit: 2)), .neutral))
-            }
+            out.append(missingPill(missing, onList: onList))
         }
         return out
+    }
+
+    /// Lauf 25 (AJ3): EINE Kapsel zum Fehlenden, die nie der Einkaufsliste widerspricht. Lauf 24 zeigte bei der
+    /// Gemüse-Pasta nur „Fehlt: Basilikum“, die Liste führte aber auch Nudeln „für Gemüse-Pasta“ (die Karte verschwieg
+    /// eine fehlende Zutat). Regel: Steht alles Fehlende auf der Liste → neutral „Auf der Liste: Nudeln“. Sonst fehlt
+    /// genau eine Zutat → blau „Fehlt: Basilikum“; fehlen mehrere → blau „2 fehlen“ (die Zahl zählt alles Fehlende, auch
+    /// das schon Notierte: gekauft ist es noch nicht). Weiter höchstens eine Kapsel, damit sie in einer Zeile bleiben.
+    static func missingPill(_ missing: [String], onList: [String]) -> (String, KitchenPill.Kind) {
+        let listed: [String] = ShoppingMatch.listed(missing, onList: onList)
+        if !missing.isEmpty && listed.count == missing.count {
+            return (T("recipe.onListChip", NameList.joined(listed, limit: 2)), .neutral)
+        }
+        if missing.count == 1, let only = missing.first {
+            return (T("recipe.missingChip", only), .missing)
+        }
+        return (T("recipe.missingCount", missing.count), .missing)
     }
 
     /// Lauf 19 (X19): dieselbe Karte wie auf der Ergebnis-Seite (`RecipeCardLayout`).

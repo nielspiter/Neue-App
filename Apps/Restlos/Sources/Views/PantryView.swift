@@ -491,9 +491,12 @@ enum AmountStep {
 /// Eigener Reiter „Einkauf“. Lauf 7 (E6): eigene Titelzeile wie auf den anderen Seiten (Serifen, Teilen in derselben
 /// Zeile statt schwebend darüber), die Leiste von iOS ausgeblendet.
 struct ShoppingScreen: View {
+    /// Lauf 25 (AJ15): Profil oben rechts wie auf allen vier Reitern.
+    var onOpenProfile: () -> Void = {}
+
     var body: some View {
         NavigationStack {
-            ShoppingList()
+            ShoppingList(onOpenProfile: onOpenProfile)
                 .background(Kitchen.background.ignoresSafeArea())
                 // Lauf 24 (AI12): Titel = Name des Reiters („Einkauf“), wie „Rezepte“ und „Gerettet“.
                 .navigationTitle(T("tab.shopping"))
@@ -605,6 +608,12 @@ struct ShoppingList: View {
     private var pantry: [PantryItem]
     @State private var newItem = ""
     @FocusState private var focused: Bool
+    /// Lauf 25 (AJ15): Profil oben rechts (`KitchenHeader`, wie Start, Rezepte, Gerettet).
+    let onOpenProfile: () -> Void
+
+    init(onOpenProfile: @escaping () -> Void = {}) {
+        self.onOpenProfile = onOpenProfile
+    }
 
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
@@ -616,17 +625,12 @@ struct ShoppingList: View {
 
     /// Titelzeile: „Einkaufsliste“ in New York, rechts Teilen in derselben Zeile. Lauf 8 (G9): feste Höhe, damit nichts
     /// springt, wenn die Liste leer wird; „Beispieldaten“ steht unten wie auf den anderen Seiten.
+    /// Lauf 25 (AJ15): dieselbe Kopfzeile wie Start, Rezepte und Gerettet (`KitchenHeader`): oben rechts die Aktion der
+    /// Seite (Teilen) und das Profil, darunter der Titel. Vorher Teilen in der Titelzeile und kein Profil.
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
-            // Lauf 20 „Zeitleiste“: gerundete Titelschrift wie Start und Gerettet (Serifen entfallen).
-            // Lauf 24 (AI12): „Einkauf“ wie der Reiter (vorher „Einkaufsliste“ über dem Reiter „Einkauf“).
-            Text(T("tab.shopping"))
-                .font(Kitchen.titleLarge)
-                .foregroundStyle(Kitchen.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+        // Lauf 20 „Zeitleiste“: gerundete Titelschrift wie Start und Gerettet (Serifen entfallen).
+        // Lauf 24 (AI12): „Einkauf“ wie der Reiter (vorher „Einkaufsliste“ über dem Reiter „Einkauf“).
+        KitchenHeader(title: T("tab.shopping")) {
             if !open.isEmpty {
                 ShareLink(item: open.map { "• \($0.name)" }.joined(separator: "\n"), subject: Text(T("shopping.title"))) {
                     Image(systemName: "square.and.arrow.up")
@@ -636,10 +640,11 @@ struct ShoppingList: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("shopping.share"))
+                .padding(.vertical, -10)
             }
+            ProfileButton(action: onOpenProfile)
         }
-        .frame(minHeight: 44)
-        .padding(.top, 6)
+        .padding(.top, 8)
     }
 
     /// Lauf 8 (G9): eine Spalte mit 20 pt Rand für Titel, Feld, Abschnitte und Karten (vorher Titel 37, Abschnitt 33,

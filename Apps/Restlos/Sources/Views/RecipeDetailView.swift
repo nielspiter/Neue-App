@@ -45,12 +45,16 @@ struct RecipeDetailView: View {
                             // Lauf 24 (AI3): „Jetzt kochen“ als normale Zeile am Ende des Inhalts (scrollt mit) statt
                             // fest unten: Die Minuten-Leiste lief in Ruhelage unter Knopf und Dock (Bild „4-rezept“,
                             // y ≈ 780), ein halber Schritt stand über dem Knopf. Weggelassen: Dock und `safeAreaInset`.
-                            cookButton(idea)
+                            // Lauf 25 (AJ6): Als Zeile im Inhalt lag der Knopf in Ruhelage unter dem Bildrand (Bild
+                            // „4-rezept“, Lauf 24: nur die Oberkante bei y 885 von 900 sichtbar). Jetzt wieder fest unten
+                            // (`cookBar`), aber mit dem sanften Verlauf darüber statt harter Dock-Linie: Was weiterläuft,
+                            // blendet erkennbar aus, der Knopf steht ganz über dem Home-Balken.
                         }
                     }
                     .padding(.horizontal, Kitchen.edge)
                     .padding(.top, 8)
-                    // Lauf 24 (AI3): ohne festen Knopf unten 24 pt Luft unter der letzten Zeile.
+                    // Lauf 24 (AI3): 24 pt Luft unter der letzten Zeile. Lauf 25 (AJ6): Den Platz des festen Knopfs hält
+                    // `safeAreaInset`; ganz unten beim Scrollen endet der letzte Schritt 24 pt über dem Verlauf.
                     .padding(.bottom, RecipeTiles.endGap)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -58,6 +62,11 @@ struct RecipeDetailView: View {
             if celebrate { ConfettiView() }
         }
         .safeAreaInset(edge: .top) { timerBanner }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let idea = saved.idea, !cooking, saved.cookedAt == nil {
+                cookBar(idea)
+            }
+        }
         .background(Kitchen.background.ignoresSafeArea())
         .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -291,11 +300,23 @@ struct RecipeDetailView: View {
         HStack(alignment: .center, spacing: 10) {
             picture(name, ground: ground)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(nameColor)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Lauf 25 (AJ7): erst einzeilig in 16 pt, sonst einzeilig eine Stufe kleiner (15 pt), erst dann zwei
+                // Zeilen. „Reis (gekocht)“ brach in Lauf 24 als einzige Kachel zweizeilig um (Grundlinien ungleich).
+                ViewThatFits(in: .horizontal) {
+                    Text(name)
+                        .font(.callout.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(name)
+                        .font(RecipeTiles.nameFallbackFont)
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(name)
+                        .font(.callout.weight(.semibold))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(nameColor)
                 sub()
             }
             Spacer(minLength: 0)
@@ -365,8 +386,11 @@ struct RecipeDetailView: View {
 
     /// Lauf 20 „Zeitleiste“ (E-3): „ABLAUF“ als Minuten-Leiste: links die Minute (15 fett, nur wenn sie sich ändert),
     /// Punkt auf einer Linie, rechts der Schritt. Ohne Zeitangaben in den Schritten stehen Nummern da (`RecipeMinutes`).
+    /// Lauf 25 (AJ5): Zeitmarken für alle Schritte oder keine (`RecipeMinutes.labels(_:total:)`); ohne Minuten die
+    /// Nummern in schmaler Spalte (`RecipeMinutes.columnWidth`).
     private func stepsPreview(_ idea: RecipeIdea) -> some View {
-        let labels: [String?] = RecipeMinutes.labels(idea.steps)
+        let labels: [String] = RecipeMinutes.labels(idea.steps, total: idea.minutes)
+        let column: CGFloat = RecipeMinutes.columnWidth(idea.steps, total: idea.minutes)
         return VStack(alignment: .leading, spacing: 0) {
             Text(T("recipe.flow").uppercased())
                 .font(.footnote.weight(.semibold))
@@ -376,8 +400,9 @@ struct RecipeDetailView: View {
                 .accessibilityLabel(T("recipe.steps", idea.steps.count))
                 .padding(.bottom, 12)
             ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, step in
-                let minute: String = index < labels.count ? (labels[index] ?? "") : ""
-                let spoken: String = [T("recipe.stepTitle", index + 1), minute, step].filter { !$0.isEmpty }.joined(separator: ", ")
+                let minute: String = index < labels.count ? labels[index] : ""
+                let spokenMinute: String = column > RecipeSteps.numberWidth ? minute : ""
+                let spoken: String = [T("recipe.stepTitle", index + 1), spokenMinute, step].filter { !$0.isEmpty }.joined(separator: ", ")
                 HStack(alignment: .top, spacing: 0) {
                     Text(minute)
                         .font(.subheadline.weight(.bold))
@@ -385,7 +410,7 @@ struct RecipeDetailView: View {
                         .foregroundStyle(Kitchen.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .frame(width: RecipeMinutes.column, alignment: .leading)
+                        .frame(width: column, alignment: .leading)
                     Color.clear.frame(width: RecipeMinutes.lane, height: 1)
                     Text(step)
                         .font(.body.weight(.medium))
@@ -398,7 +423,7 @@ struct RecipeDetailView: View {
                     StepLane(isFirst: index == 0, isLast: index == idea.steps.count - 1)
                         .frame(width: RecipeMinutes.lane)
                         .frame(maxHeight: .infinity, alignment: .top)
-                        .padding(.leading, RecipeMinutes.column)
+                        .padding(.leading, column)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken)
@@ -427,7 +452,9 @@ struct RecipeDetailView: View {
 
     /// Lauf 24 (AI3): „Jetzt kochen“ als letzte Zeile des Inhalts (vorher `bottomBar` fest unten im Dock). Nur vor dem
     /// Kochen; danach führt der Fahrplan.
-    private func cookButton(_ idea: RecipeIdea) -> some View {
+    /// Lauf 25 (AJ6): wieder fest unten (`safeAreaInset`), über dem Knopf der Verlauf `KitchenBottomFade` (28 pt), unter
+    /// ihm deckender Grund bis zum Rand; der Knopf endet `RecipeTiles.barBottom` über dem Home-Balken.
+    private func cookBar(_ idea: RecipeIdea) -> some View {
         // Lauf 10 (K4) → Lauf 12 (M5): Die Zeile „5 Schritte · 15 Min.“ über dem Knopf ist weg; Lauf 17 (S4): nur
         // „Jetzt kochen“.
         Button {
@@ -439,7 +466,10 @@ struct RecipeDetailView: View {
                 .minimumScaleFactor(0.8)
         }
         .buttonStyle(KitchenPrimaryButtonStyle())
-        .padding(.top, RecipeTiles.buttonTop)
+        .padding(.horizontal, Kitchen.edge)
+        .padding(.top, RecipeTiles.barFade)
+        .padding(.bottom, RecipeTiles.barBottom)
+        .background { KitchenBottomFade(height: RecipeTiles.barFade) }
     }
 
     @ViewBuilder
@@ -639,6 +669,20 @@ enum RecipeTiles {
     static let headerGap: CGFloat = 12
     /// Bildfeld in einer Zutaten-Kachel.
     static let tilePicture: CGFloat = 38
+    /// Lauf 25 (AJ7): Innenrand und Abstand Bild–Name in der Kachel; kleinere Ersatzschrift für einzeilige Namen.
+    static let tilePadding: CGFloat = 10
+    static let tileGap: CGFloat = 10
+    static let nameFallbackFont: Font = .subheadline.weight(.semibold)
+
+    /// Lauf 25 (AJ7): im Bild „4-rezept“ (Lauf 24) nachgemessen: Name ab x 81, Kachel bis 201, also rund 110 pt Platz;
+    /// „Reis (gekocht)“ brauchte in 16 pt rund 112 (zweizeilig), in 15 pt rund 105 (passt einzeilig).
+    static let measuredNameWidth: CGFloat = 110
+
+    /// Lauf 25 (AJ7): Breite für den Namen in einer Kachel bei zwei Kacheln je Reihe.
+    static func nameWidth(screenWidth: CGFloat) -> CGFloat {
+        let tile: CGFloat = (screenWidth - 2 * Kitchen.edge - spacing) / 2
+        return tile - 2 * tilePadding - tilePicture - tileGap
+    }
     static let minHeight: CGFloat = 60
     static let spacing: CGFloat = 10
 
@@ -691,6 +735,16 @@ enum RecipeTiles {
     /// Seite von 20 pt), 24 pt darunter bis zum Ende. Es gibt keinen festen Knopf mehr, unter dem etwas halb stehen kann.
     static let buttonTop: CGFloat = 8
     static let endGap: CGFloat = 24
+    /// Lauf 25 (AJ6): fester Knopf unten. Verlauf über dem Knopf (wie über der Menüleiste) und Abstand zum Home-Balken.
+    /// Nachgemessen im Bild „4-rezept“ (Lauf 24, 414 × 900 px ≈ 1 pt/px): Knopf begann bei y 885, 15 pt über dem
+    /// Bildrand, also fast ganz verdeckt. Jetzt: Unterkante = 896 − 34 (Home-Balken) − 8 = 854, Oberkante 800, ganz sichtbar.
+    static let barFade: CGFloat = KitchenBottomFade.fade
+    static let barBottom: CGFloat = 8
+    static let measuredCutButtonTop: CGFloat = 885
+    static let screenHeight: CGFloat = 896
+    static let homeIndicator: CGFloat = 34
+    static var fixedButtonBottom: CGFloat { screenHeight - homeIndicator - barBottom }
+    static var fixedButtonTop: CGFloat { fixedButtonBottom - Kitchen.buttonHeight }
     /// Eine Fußnotenzeile in einer Kachel (Tag oder Menge) mit Abstand.
     static let tileLine: CGFloat = 18
     static let tileLineGap: CGFloat = 2
@@ -736,20 +790,28 @@ enum RecipeMinutes {
         return out
     }
 
-    static func labels(_ steps: [String]) -> [String?] {
-        let begin: [Int] = starts(steps)
-        guard steps.contains(where: { Pantry.timerMinutes(in: $0) != nil }) else {
+    /// Lauf 25 (AJ5): Zeitmarken nur, wenn JEDER Schritt eine Zeit nennt und (mit `total`) die Summe der Zeiten die
+    /// Kopfangabe „15 Min.“ ergibt. Sonst Nummern „1“…„5“ für alle Schritte. Vorher: Marken nur bei 3 von 5 Schritten
+    /// („0 Min.“, „4 Min.“, „6 Min.“, –, –) und Summe 6 gegen „15 Min.“ im Kopf (Bild „4-rezept“, Lauf 24).
+    static func showsMinutes(_ steps: [String], total: Int? = nil) -> Bool {
+        guard !steps.isEmpty else { return false }
+        let times: [Int] = steps.compactMap { Pantry.timerMinutes(in: $0) }
+        guard times.count == steps.count else { return false }
+        guard let total else { return true }
+        return times.reduce(0, +) == total
+    }
+
+    /// Lauf 25 (AJ5): für jeden Schritt eine Marke: Startminute („0 Min.“, „4 Min.“, …) oder Nummer („1“, „2“, …).
+    static func labels(_ steps: [String], total: Int? = nil) -> [String] {
+        guard showsMinutes(steps, total: total) else {
             return steps.indices.map { String($0 + 1) }
         }
-        var out: [String?] = []
-        for index in begin.indices {
-            if index > 0 && begin[index] == begin[index - 1] {
-                out.append(nil)
-            } else {
-                out.append(T("recipe.minutes", begin[index]))
-            }
-        }
-        return out
+        return starts(steps).map { T("recipe.minutes", $0) }
+    }
+
+    /// Lauf 25 (AJ5): Breite der linken Spalte: 64 pt für „15 Min.“, für Nummern so schmal wie die alten Nummern (28 pt).
+    static func columnWidth(_ steps: [String], total: Int? = nil) -> CGFloat {
+        showsMinutes(steps, total: total) ? column : RecipeSteps.numberWidth
     }
 }
 
@@ -833,9 +895,17 @@ struct SavedRecipesView: View {
     /// Lauf 23 (AF11): offene Einträge der Einkaufsliste, damit die Karte „Nudeln auf der Liste“ statt „Fehlt“ sagt.
     @Query(sort: \ShoppingItem.addedAt) private var shopping: [ShoppingItem]
     let onScan: () -> Void
+    /// Lauf 25 (AJ15): Profil oben rechts wie auf allen vier Reitern (`ProfileButton`).
+    var onOpenProfile: () -> Void = {}
     /// Nur für das Bildschirmfoto „4-rezept“ (`-shotRecipe YES`): das oberste Rezept öffnen, sobald Daten da sind.
     @State private var shotRecipe: SavedRecipe?
     @State private var didShotRecipe = false
+
+    /// Lauf 25 (AJ15): ausdrücklich, damit `RootView` (andere Datei) beide Aktionen übergeben kann.
+    init(onScan: @escaping () -> Void, onOpenProfile: @escaping () -> Void = {}) {
+        self.onScan = onScan
+        self.onOpenProfile = onOpenProfile
+    }
 
     private var urgent: [String] { Pantry.urgentNames(pantry) }
 
@@ -857,14 +927,22 @@ struct SavedRecipesView: View {
         NavigationStack {
             Group {
                 if recipes.isEmpty {
-                    EmptyStateView(systemImage: "book", title: T("saved.empty.title"), message: T("saved.empty.body"),
-                                   actionTitle: T("scan.title"), action: onScan)
-                        .frame(maxHeight: .infinity)
+                    VStack(alignment: .leading, spacing: 0) {
+                        // Lauf 25 (AJ15): auch leer die Kopfzeile mit Profil (gleiche Stelle wie auf allen Reitern).
+                        KitchenHeader(title: T("tab.recipes")) { ProfileButton(action: onOpenProfile) }
+                            .padding(.horizontal, Kitchen.edge)
+                            .padding(.top, 8)
+                        EmptyStateView(systemImage: "book", title: T("saved.empty.title"), message: T("saved.empty.body"),
+                                       actionTitle: T("scan.title"), action: onScan)
+                            .frame(maxHeight: .infinity)
+                    }
                 } else {
                     // D7: Karten in voller Breite (20 pt Rand), ohne Pfeil der Liste; Löschen über langes Drücken.
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 12) {
-                            KitchenHeader(title: T("tab.recipes"))
+                            // Lauf 25 (AJ15): Profil oben rechts in der Zeile über dem Titel, wie auf Start, Einkauf und
+                            // Gerettet (vorher nur auf Start und Gerettet).
+                            KitchenHeader(title: T("tab.recipes")) { ProfileButton(action: onOpenProfile) }
                             // Lauf 10 (K11): „Beispieldaten“ dezent als Kopfzeile unter dem Titel.
                             SampleDataNote()
                             let profile = RecipeSafety.profile()

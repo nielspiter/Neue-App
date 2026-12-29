@@ -728,7 +728,9 @@ struct IdeaCard: View {
         var out: [(String, KitchenPill.Kind)] = []
         if rescues > 0 { out.append((T("recipe.rescuesShort", rescues), .saved)) }
         if !missing.isEmpty {
-            out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
+            // Lauf 25 (AJ3): dieselbe Regel wie die Karte unter „Rezepte“ (`RecipeCard.missingPill`): eine Zutat mit
+            // Namen, mehrere als Zahl („2 fehlen“), damit Ergebnis- und Rezeptkarte dasselbe sagen.
+            out.append(RecipeCard.missingPill(missing, onList: []))
         } else if have < total {
             out.append((T("recipe.have", have, total), .neutral))
         } else if total > 0 {
@@ -867,60 +869,62 @@ struct DetectedScene: View {
         return CGPoint(x: 0.06 + x * 0.88, y: shelfLines[row])
     }
 
+    /// Lauf 25 (AJ8): Bildstreifen 110 pt hoch (vorher Regal im Seitenverhältnis 350 : 176, auf 374 pt Breite 188 pt) und
+    /// ohne Namensschilder: Dieselben sechs Zutaten standen im Bild UND in der Zeitleiste darunter (doppelte Angabe), die
+    /// Rezepte begannen erst unter dem Knopf (y 855). Die Namen stehen nur noch in der Zeitleiste. Weggelassen: Regal-
+    /// Zeichnung `scene_fridge` im Ergebnis und die Namensschilder (`nameTagHeight`, `tagPadding` bleiben als Maße).
+    static let bandHeight: CGFloat = 110
+    static let showsNameTags: Bool = false
+    /// Lauf 25 (AJ9): Schild „Symbolbild“ 12 pt halbfett (vorher 11 pt auf 92 % Weiß, im Bild kaum lesbar), Tinte auf
+    /// voll deckender Karte mit feiner Linie: 16:1. Getestet.
+    static let symbolTagPointSize: CGFloat = 12
+    static let symbolTagFont: Font = .caption.weight(.semibold)
+
+    /// Lauf 25 (AJ8): Größe der Bildchen im Streifen: höchstens halbe Streifenhöhe, alle in eine Reihe.
+    static func pictureSize(width: CGFloat, count: Int) -> CGFloat {
+        let shown: CGFloat = CGFloat(max(min(count, slots), 1))
+        return max(min(bandHeight * 0.5, (width - 24) / shown - 8), 20)
+    }
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let size = h * 0.3
             let shown: [Ingredient] = Array(ingredients.prefix(Self.slots))
-            let tagWidth: CGFloat = w / CGFloat(max((shown.count + 1) / 2, 1)) - 6
+            let size: CGFloat = Self.pictureSize(width: w, count: shown.count)
+            let shelf: CGFloat = h * 0.62 + size / 2 + 4
             ZStack(alignment: .topLeading) {
-                Image("scene_fridge")
-                    .resizable()
-                    .frame(width: w, height: h)
-                ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
-                    let point = Self.slot(index, count: shown.count)
-                    let isOff = excluded.contains(item.name)
-                    let x = w * point.x
-                    let base: CGFloat = h * point.y
-                    FoodPicture(name: item.name, category: item.category, size: size)
-                        .opacity(isOff ? 0.35 : 1)
-                        .position(x: x, y: base - size / 2 - 4)
-                    // Lauf 8 (G10): Namensschild für alle Zutaten auf derselben Höhe.
-                    // Lauf 18 (V11): ohne Haken-Siegel (wirkte wie sicher erkannt); die Schätzung sagt die Zeile darunter
-                    // („6 Zutaten erkannt · bitte prüfen“), abwählen geht in der Prüfliste.
-                    // Lauf 21 (AC5): Name nie verkleinert; passt er nicht, bricht er in eine zweite Zeile.
-                    // Lauf 23 (AF9): ein kleines Schild in einer Zeile (12 pt statt 13, Innenrand 6): „Reis vom Vortag“
-                    // brach zweizeilig um, war größer als die anderen und deckte das Bild. Passt ein sehr langer Name
-                    // nicht, endet er mit „…“ (der volle Name steht in der Zeitleiste darunter).
-                    Text(item.name)
-                        .font(.caption.weight(.semibold))
-                        .strikethrough(isOff)
-                        .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .padding(.horizontal, DetectedScene.tagPadding)
-                        .frame(height: DetectedScene.nameTagHeight)
-                        .background {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)
-                        }
-                        .frame(maxWidth: tagWidth)
-                        .position(x: x, y: base + 2)
+                Kitchen.pictureGround
+                // Lauf 25 (AJ8): eine Bodenlinie als Regal statt der ganzen Regal-Zeichnung.
+                Rectangle()
+                    .fill(Kitchen.timeline)
+                    .frame(width: w - 24, height: 2)
+                    .position(x: w / 2, y: shelf)
+                HStack(spacing: 0) {
+                    ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
+                        // Lauf 18 (V11): ohne Haken-Siegel; Lauf 25 (AJ8): ohne Namensschild (Name in der Zeitleiste).
+                        FoodPicture(name: item.name, category: item.category, size: size)
+                            .opacity(excluded.contains(item.name) ? 0.35 : 1)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
+                .padding(.horizontal, 12)
+                .frame(width: w)
+                .position(x: w / 2, y: h * 0.62)
                 // Lauf 22 (AD12): Das kleine Vorschaubild oben links (44 pt) entfällt; ein eigenes Foto füllt jetzt die
                 // ganze Fläche (`overlay` unten).
-                // Lauf 15 (P12): oben rechts immer das Schild „Symbolbild“ (über den Zeichnungen der oberen Reihe): Das
-                // Regal ist eine Zeichnung, nicht das, was die Kamera gesehen hat; so wirkt die KI-Schätzung nicht wie
-                // fest erkannte Wahrheit. Bei mehr als acht Zutaten steht „+2“ daneben.
+                // Lauf 15 (P12): oben rechts immer das Schild „Symbolbild“: Das Bild ist eine Zeichnung, nicht das, was
+                // die Kamera gesehen hat; so wirkt die KI-Schätzung nicht wie fest erkannte Wahrheit. Bei mehr als acht
+                // Zutaten steht „+2“ daneben.
                 HStack(spacing: 6) {
                     Text(T("result.scene.symbolic"))
-                        .font(.caption2.weight(.semibold))
+                        .font(Self.symbolTagFont)
                         .foregroundStyle(Kitchen.ink)
                         .lineLimit(1)
-                        .padding(.horizontal, 7)
+                        .padding(.horizontal, 8)
                         .frame(height: Self.tagHeight)
-                        .background(Kitchen.surface.opacity(0.92), in: Capsule())
+                        .background(Kitchen.surface, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Kitchen.line, lineWidth: 1) }
                     if ingredients.count > Self.slots {
                         Text("+\(ingredients.count - Self.slots)")
                             .font(.footnote.weight(.semibold))
@@ -934,7 +938,7 @@ struct DetectedScene: View {
                 .frame(width: w, alignment: .trailing)
             }
         }
-        .aspectRatio(Self.aspect, contentMode: .fit)
+        .frame(height: Self.bandHeight)
         // Lauf 22 (AD12): Gibt es ein eigenes Foto, zeigt das Ergebnis es groß über der ganzen Fläche (der „Das ist mein
         // Kühlschrank“-Moment). Die Zeichnung mit „Symbolbild“ bleibt nur ohne Foto (Beispieldaten, Bildschirmfotos).
         .overlay {

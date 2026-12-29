@@ -13,7 +13,7 @@
 "pantry.edit.amount.less" = "Less";
 "pantry.edit.amount.more" = "More";
 "q.diet.title" = "How do you eat?";
-"q.diet.all" = "Everything";
+"q.diet.all" = "No restrictions";
 "q.diet.vegetarian" = "Vegetarian";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "What can't you eat?";
@@ -105,8 +105,8 @@
 "badge.cook_20.d" = "Cooked 20 recipes";
 "badge.rescue_25" = "Rescuer";
 "badge.rescue_25.d" = "Saved 25 food items";
-"badge.week_goal" = "Weekly goal";
-"badge.week_goal.d" = "Reached your weekly goal";
+"badge.week_goal" = "Full week";
+"badge.week_goal.d" = "Cooked leftovers as often as planned";
 "badge.streak_3" = "3-day streak";
 "badge.streak_3.d" = "Cooked leftovers 3 days in a row";
 "result.none.retake" = "Take a new photo";
@@ -261,7 +261,7 @@
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";
 "home.saved" = "Saved";
-"names.more" = "%1$@ +%2$d";
+"names.more" = "%1$@ +%2$d more";
 "recipe.meta.uses" = "%1$d min · uses %2$@";
 "recipe.staple" = "%@ (always at home)";
 "recipe.usedNow" = "Used from your fridge: %@";
@@ -420,3 +420,6 @@
 "timeline.inTwo" = "In 2 days";
 "plan.how.timeline" = "Everything goes on a timeline: %@.";
 "amount.pieces" = "%d pcs";
+"recipe.missingCount" = "%d missing";
+"progress.badges.nextWeek" = "Next badge: %d leftover meals in one week";
+"progress.badge.weekHave" = "This week %1$d of %2$d";

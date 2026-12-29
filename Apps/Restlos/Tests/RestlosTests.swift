@@ -4217,7 +4217,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(days.map(\.id), ["today"])
         // Lauf 23 (AF2), fachlich angepasst: unter „Heute“ „ca. <Datum>“ wie unter allen Tagen (vorher „geschätzt“).
         // Lauf 24 (AI2), fachlich angepasst: unter „Heute“ wieder nur „geschätzt“ (kein „ca. 29.12.“ neben „Heute“).
-        XCTAssertEqual(days.first?.sub, T("timeline.estimated"))
+        // Lauf 25 (AJ10), fachlich angepasst: unter „Heute“ wie unter allen Tagen „ca. <Datum>“ (eine Form je Spalte).
+        XCTAssertEqual(days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(now)))
         // Lauf 17 (S8), fachlich angepasst: Rettungsring statt Blatt, weiter gleich wie im Reiter.
         // Lauf 18 (V7), fachlich angepasst: Kreislauf-Zeichen, weiter gleich wie im Reiter.
         // Lauf 20 Zeitleiste, fachlich angepasst: eigenes Zeichen Blatt im Kreislauf, weiter gleich wie im Reiter.
@@ -4910,7 +4911,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(text, T("names.more", "Zucchini, Eier, Feta", 1))
         XCTAssertFalse(text.contains(" und "))
         XCTAssertFalse(text.contains(" and "))
-        XCTAssertEqual(try lauf15Bundle("de").localizedString(forKey: "names.more", value: nil, table: nil), "%1$@ +%2$d")
+        // Lauf 25 (AJ4), fachlich angepasst: „+1 weitere“ statt des kryptischen „+1“ (weiter ohne zweites „und“).
+        XCTAssertEqual(try lauf15Bundle("de").localizedString(forKey: "names.more", value: nil, table: nil), "%1$@ +%2$d weitere")
         XCTAssertEqual(NameList.joined(["Reis"]), "Reis")
     }
 
@@ -5025,7 +5027,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertNotEqual(line.text, T("home.useToday"))
         // Lauf 23 (AF2), fachlich angepasst: „ca. <Datum>“ unter „Heute“ (das „ca.“ ist die Schätzung).
         // Lauf 24 (AI2), fachlich angepasst: unter „Heute“ nur „geschätzt“.
-        XCTAssertEqual(TimelineDays.pantry([today], now: now, calendar: calendar).first?.sub, T("timeline.estimated"))
+        // Lauf 25 (AJ10), fachlich angepasst: unter „Heute“ wieder „ca. <Datum>“ wie unter allen Tagen; „geschätzt“ bleibt
+        // in den Listen außerhalb der Zeitleiste („Heute · geschätzt“, oben geprüft).
+        XCTAssertEqual(TimelineDays.pantry([today], now: now, calendar: calendar).first?.sub,
+                       TimelineDays.approx(TimelineDays.dateLabel(calendar.startOfDay(for: now))))
         let old = PantryItem(name: "Sahne", amount: "", category: "dairy",
                              useBy: calendar.date(byAdding: .day, value: -1, to: now) ?? now, estValue: 1)
         XCTAssertEqual(TimelineDays.groupNote(daysLeft: old.daysLeft(now: now, calendar: calendar)).text, T("days.over"))
@@ -5051,11 +5056,13 @@ final class RestlosTests: XCTestCase {
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertTrue(kitchen.contains(".foregroundStyle(Kitchen.sampleNote)"))
         // Lauf 20 Zeitleiste, fachlich angepasst: Koralle #FF7C5E (E.md) auf Karte, Rezept-Streifen und Grund dunkel.
-        XCTAssertEqual(Kitchen.darkTodayHex, 0xFF7C5E)
+        // Lauf 25 (AJ11), fachlich angepasst: dunkel klar Rot #FF6B6B statt Koralle (Heute und Morgen weiter auseinander);
+        // auf dem Nachtblau 6,8:1 statt 7:1, überall weiter mindestens 4,5:1.
+        XCTAssertEqual(Kitchen.darkTodayHex, 0xFF6B6B)
         for ground: UInt32 in [0x172133, 0x3A1F1C, 0x0B1220] {
             XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, ground), 4.5, String(ground, radix: 16))
         }
-        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, 0x0B1220), 7)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.darkTodayHex, 0x0B1220), 6.5)
     }
 
     /// S11: Leerer Start ohne große Leerfläche: „Schnell eintragen“ mit sechs häufigen Dingen (8 Sprachen, Tage je Ding),
@@ -5630,8 +5637,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(RecipeCard.titleLines, RecipeCardLayout.titleLines)
         // Ruhelage der Ergebnis-Seite bleibt: Karte mindestens so hoch wie die in Lauf 18 gemessene (144 pt).
         XCTAssertEqual(RecipeCardLayout.minHeight, ResultLayout.measuredCardHeight, accuracy: 0.5)
+        // Lauf 25 (AJ4), fachlich angepasst: bis zu vier Namen ausgeschrieben, erst ab fünf „+1 weitere“.
         XCTAssertEqual(RecipeCardLayout.meta(minutes: 15, uses: ["A", "B", "C", "D"]),
-                       T("recipe.meta.uses", 15, NameList.joined(["A", "B", "C", "D"], limit: 3)))
+                       T("recipe.meta.uses", 15, NameList.joined(["A", "B", "C", "D"], limit: RecipeCardLayout.metaNames)))
         let home: String = try appSource("Sources/Views/HomeView.swift")
         XCTAssertTrue(home.contains("return RecipeCardLayout("))
         let result: String = try appSource("Sources/Views/FridgeResultView.swift")
@@ -5730,7 +5738,8 @@ final class RestlosTests: XCTestCase {
         }
         // Lauf 23 (AF2), fachlich angepasst: auch „Heute“ mit „ca. <Datum>“ (eine Form für alle Tage).
         // Lauf 24 (AI2), fachlich angepasst: „Heute“ mit „geschätzt“, ab „Morgen“ „ca. <Datum>“.
-        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
+        // Lauf 25 (AJ10), fachlich angepasst: alle Tage „ca. <Datum>“, auch „Heute“.
+        XCTAssertEqual(data.days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(calendar.startOfDay(for: now))))
         // Mehrere Tage unter „Später“: „ab ca. …“.
         let eggs = PantryItem(name: "Eier", amount: "", category: "other",
                               useBy: calendar.date(byAdding: .day, value: 13, to: now) ?? now, estValue: 1)
@@ -5904,8 +5913,9 @@ final class RestlosTests: XCTestCase {
         let demo = try XCTUnwrap(DemoData.analysis())
         let pan: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Reispfanne mit Spinat" })
         XCTAssertEqual(RecipeMinutes.starts(pan.steps), [0, 4, 6, 6, 6])
-        XCTAssertEqual(RecipeMinutes.labels(pan.steps),
-                       [T("recipe.minutes", 0), T("recipe.minutes", 4), T("recipe.minutes", 6), nil, nil])
+        // Lauf 25 (AJ5), fachlich angepasst: Zeitmarken für alle Schritte oder keine. Die Reispfanne nennt nur bei zwei von
+        // fünf Schritten eine Zeit, also Nummern für alle (vorher „0 Min.“, „4 Min.“, „6 Min.“, –, –).
+        XCTAssertEqual(RecipeMinutes.labels(pan.steps), ["1", "2", "3", "4", "5"])
         XCTAssertEqual(RecipeMinutes.labels(["Schneiden.", "Mischen."]), ["1", "2"])
         XCTAssertEqual(RecipeTiles.columnCount(.large), 2)
         XCTAssertEqual(RecipeTiles.columnCount(.accessibility2), 1)
@@ -5919,7 +5929,8 @@ final class RestlosTests: XCTestCase {
         // Reihe gleich hoch sind; groß weiter eine je Reihe.
         XCTAssertTrue(detail.contains("RecipeTiles.rows(cells, columns: columns)"))
         XCTAssertFalse(detail.contains("LazyVGrid(columns: RecipeTiles.columns(dynamicTypeSize)"))
-        XCTAssertTrue(detail.contains("let labels: [String?] = RecipeMinutes.labels(idea.steps)"))
+        // Lauf 25 (AJ5), fachlich angepasst: mit der Kopfangabe als Summe (`total: idea.minutes`), jede Zeile mit Marke.
+        XCTAssertTrue(detail.contains("let labels: [String] = RecipeMinutes.labels(idea.steps, total: idea.minutes)"))
     }
 
     /// Kontraste der Richtung E, im Test berechnet (WCAG, hell und dunkel): jeder Text mindestens 4,5:1 auf jeder Fläche,
@@ -6104,7 +6115,9 @@ final class RestlosTests: XCTestCase {
         // Lauf 23 (AF9), fachlich angepasst: Namensschilder im Bild einzeilig in kleinerer fester Schrift (12 pt), nie
         // verkleinert; sehr lange Namen enden mit „…“ (voller Name in der Zeitleiste).
         XCTAssertFalse(result.contains(".multilineTextAlignment(.center)\n                        .lineLimit(2)"))
-        XCTAssertTrue(result.contains(".font(.caption.weight(.semibold))\n                        .strikethrough(isOff)"))
+        // Lauf 25 (AJ8), fachlich angepasst: Die Namensschilder im Bild entfallen ganz (Namen nur in der Zeitleiste).
+        XCTAssertFalse(result.contains(".font(.caption.weight(.semibold))\n                        .strikethrough(isOff)"))
+        XCTAssertFalse(DetectedScene.showsNameTags)
         let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
         XCTAssertFalse(kitchen.contains(".minimumScaleFactor(fills ? 0.7 : 1)"))
     }
@@ -6339,7 +6352,9 @@ final class RestlosTests: XCTestCase {
         let week = BadgeProgress.Step(id: "week_goal", have: 2, need: 3)
         // Lauf 24 (AI8), fachlich angepasst: Die Serien-Zeile zeigt „2 von 3“ nicht mehr (ein Ziel sichtbar: der Ring);
         // das Wochenziel bleibt ohne zweiten Zähler, der Text `progress.week.line` bleibt in den Übersetzungen.
-        XCTAssertNil(MedalNote.listSub(week))
+        // Lauf 25 (AJ2), fachlich angepasst: Das Wochenziel-Abzeichen bekommt seinen Stand wieder in der eigenen Zeile
+        // („Diese Woche 2 von 3“), weil die Serien-Zeile ihn nicht mehr zeigt; weiter steht er nur einmal.
+        XCTAssertEqual(MedalNote.listSub(week), T("progress.badge.weekHave", week.have, week.need))
         let line: String = T("progress.week.line", week.have, week.need)
         XCTAssertTrue(line.contains(String(week.have)) && line.contains(String(week.need)), line)
         let cook = BadgeProgress.Step(id: "cook_5", have: 2, need: 5)
@@ -6373,7 +6388,9 @@ final class RestlosTests: XCTestCase {
         // Lauf 24 (AI9), fachlich angepasst: weiter eine Reihe, jetzt aus `RescueGoal.weekDays` (sieben Tage mit Datum
         // auch über die Monatsgrenze) statt `weekRow` (ließ Tage aus dem anderen Monat leer).
         XCTAssertFalse(progress.contains("let cells: [Int?] = RescueGoal.weekRow(blanks: blanks, days: counts.count, today: today)"))
-        XCTAssertTrue(progress.contains("let week: [Date] = RescueGoal.weekDays()"))
+        // Lauf 25 (AJ1), fachlich angepasst: die Woche kommt über `RescueGoal.calendarCells` (darin `weekDays`), eine
+        // Liste mit eindeutigen Kennungen.
+        XCTAssertTrue(progress.contains("let cells: [CalendarCell] = RescueGoal.calendarCells(pantry)"))
     }
 
     /// AD5: Einkauf ohne Silbentrennung und ohne Tage: Namen ganz (bis zwei Zeilen, nie kleiner), Wörter nur zwischen
@@ -6513,7 +6530,9 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf22DesignResultShowsOwnPhoto() throws {
         let code: String = try appSource("Sources/Views/FridgeResultView.swift")
-        XCTAssertTrue(matches(#"\.aspectRatio\(Self\.aspect, contentMode: \.fit\)[^}]*\.overlay \{\s*if let photo \{\s*Image\(uiImage: photo\)\s*\.resizable\(\)\s*\.scaledToFill\(\)"#,
+        // Lauf 25 (AJ8), fachlich angepasst: Streifen fester Höhe (`bandHeight`, 110 pt) statt Seitenverhältnis der
+        // Regal-Zeichnung; das eigene Foto füllt weiter die ganze Fläche.
+        XCTAssertTrue(matches(#"\.frame\(height: Self\.bandHeight\)[^}]*\.overlay \{\s*if let photo \{\s*Image\(uiImage: photo\)\s*\.resizable\(\)\s*\.scaledToFill\(\)"#,
                               in: code))
         XCTAssertTrue(matches(#"\.scaledToFill\(\)\s*\.accessibilityHidden\(true\)\s*\}\s*\}\s*\.clipShape\(RoundedRectangle\(cornerRadius: 22"#,
                               in: code))
@@ -6586,7 +6605,8 @@ final class RestlosTests: XCTestCase {
         let start: Date = calendar.startOfDay(for: now)
         XCTAssertEqual(data.days.map(\.kind), [.today, .soon, .inTwo, .later])
         // Lauf 24 (AI2), fachlich angepasst: „Heute“ nur „geschätzt“, „Morgen“ und „In 2 Tagen“ mit „ca. <Datum>“.
-        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
+        // Lauf 25 (AJ10), fachlich angepasst: wieder alle drei mit „ca. <Datum>“ (wie AF2 ursprünglich).
+        XCTAssertEqual(data.days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(start)))
         for (offset, day) in data.days.prefix(3).enumerated() where offset > 0 {
             let date: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: start))
             XCTAssertEqual(day.sub, TimelineDays.approx(TimelineDays.dateLabel(date)), day.title)
@@ -6618,7 +6638,8 @@ final class RestlosTests: XCTestCase {
     /// Tagesspalte, Karte der Rezept-Kacheln, Streifen-Fläche, Bildfläche), dunkel mindestens 4,5:1; weiter eigene Stufe.
     @MainActor
     func testLauf23DesignInTwoContrast() throws {
-        XCTAssertEqual(Kitchen.inTwoHex.light, 0x6E5B00)
+        // Lauf 25 (AJ11), fachlich angepasst: noch dunkleres Gold #604E00 (7,2:1 auf dem Grund statt 5,9:1).
+        XCTAssertEqual(Kitchen.inTwoHex.light, 0x604E00)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.inTwoHex.light, 0xEEF1F5), 5.5)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.inTwoHex.light, 0xFFFFFF), 5.5)
         XCTAssertGreaterThanOrEqual(lauf15Ratio(Kitchen.inTwoHex.light, 0xF6F1D6), 5.5)
@@ -6744,8 +6765,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThanOrEqual(DetectedScene.nameTagHeight, 24)
         XCTAssertLessThanOrEqual(DetectedScene.tagPadding, 8)
         let result: String = try appSource("Sources/Views/FridgeResultView.swift")
-        XCTAssertTrue(result.contains(".lineLimit(1)\n                        .truncationMode(.tail)"))
-        XCTAssertTrue(result.contains(".frame(height: DetectedScene.nameTagHeight)"))
+        // Lauf 25 (AJ8), fachlich angepasst: Namensschilder im Bild entfernt (dieselben Namen standen in der Zeitleiste).
+        XCTAssertFalse(result.contains(".lineLimit(1)\n                        .truncationMode(.tail)"))
+        XCTAssertFalse(result.contains(".frame(height: DetectedScene.nameTagHeight)"))
         XCTAssertTrue(result.contains(".navigationBarTitleDisplayMode(.inline)"))
         XCTAssertFalse(result.contains("minimumScaleFactor(0.7)"))
     }
@@ -6780,7 +6802,9 @@ final class RestlosTests: XCTestCase {
                                      onList: ["Nudeln"])
         // Lauf 24 (AI7), fachlich angepasst: höchstens eine Kapsel zum Fehlenden (Kapseln in einer Zeile). Fehlt noch
         // etwas außerhalb der Liste, nur „Fehlt: Basilikum“; Nudeln heißen weiter nicht „Fehlt“.
-        XCTAssertEqual(pills.map { $0.0 }, [T("recipe.rescuesShort", 2), T("recipe.missingChip", "Basilikum")])
+        // Lauf 25 (AJ3), fachlich angepasst: Fehlen zwei (eines davon notiert), sagt die eine Kapsel „2 fehlen“; „Fehlt:
+        // Basilikum“ allein verschwieg die Nudeln, die auf der Einkaufsliste „für Gemüse-Pasta“ stehen.
+        XCTAssertEqual(pills.map { $0.0 }, [T("recipe.rescuesShort", 2), T("recipe.missingCount", 2)])
         XCTAssertEqual(pills.map { $0.1 }, [.saved, .missing])
         let all = RecipeCard.pills(cooked: false, rescues: 0, missing: ["Nudeln"], rescued: 0, total: 3, onList: ["Nudeln"])
         XCTAssertEqual(all.map { $0.1 }, [.neutral])
@@ -6795,7 +6819,9 @@ final class RestlosTests: XCTestCase {
         let needs: RecipeNeeds.Count = RecipeNeeds.count(pasta, staples: [], language: "de")
         let card = RecipeCard.pills(cooked: false, rescues: 0, missing: needs.toBuy, rescued: 0, total: needs.total, onList: listed)
         // Lauf 24 (AI7), fachlich angepasst: Basilikum fehlt noch, also nur „Fehlt: Basilikum“ (eine Kapsel, eine Zeile).
-        XCTAssertTrue(card.contains { $0.1 == .missing && $0.0 == T("recipe.missingChip", "Basilikum") }, "\(card.map { $0.0 })")
+        // Lauf 25 (AJ3), fachlich angepasst: Nudeln und Basilikum fehlen, also „2 fehlen“ (eine Kapsel, passt zur Liste).
+        XCTAssertTrue(card.contains { $0.1 == .missing && $0.0 == T("recipe.missingCount", 2) }, "\(card.map { $0.0 })")
+        XCTAssertFalse(card.contains { $0.0 == T("recipe.missingChip", "Basilikum") }, "\(card.map { $0.0 })")
         XCTAssertFalse(card.contains { $0.0 == T("recipe.onListChip", "Nudeln") }, "\(card.map { $0.0 })")
         XCTAssertFalse(card.contains { $0.0 == T("recipe.missingChip", NameList.joined(["Nudeln", "Basilikum"], limit: 2)) })
         for language in lauf15Languages {
@@ -6818,7 +6844,9 @@ final class RestlosTests: XCTestCase {
             let bundle: Bundle = try lauf15Bundle(language)
             let chip: String = bundle.localizedString(forKey: "plan.diet.all", value: nil, table: nil)
             let answer: String = bundle.localizedString(forKey: "q.diet.all", value: nil, table: nil)
-            XCTAssertNotEqual(chip.lowercased(), answer.lowercased(), language)
+            // Lauf 25 (AJ16), fachlich angepasst: Fragebogen und Plan sagen jetzt dasselbe („Keine Einschränkung“);
+            // vorher hieß die Wahl im Fragebogen „Alles“, auf dem Plan „Keine Einschränkung“.
+            XCTAssertEqual(chip, answer, language)
             XCTAssertGreaterThanOrEqual(chip.split(separator: " ").count, 2, "\(language): \(chip)")
             XCTAssertLessThanOrEqual(chip.count, 20, "\(language): \(chip)")
         }
@@ -6849,11 +6877,13 @@ final class RestlosTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(HomeHeadline.cameraSize, 44)
         XCTAssertLessThanOrEqual(HomeHeadline.headerGap, 12)
         let home: String = try appSource("Sources/Views/HomeView.swift")
-        XCTAssertTrue(home.contains("cameraButton\n                    ProfileButton(action: onOpenProfile)"))
-        XCTAssertFalse(home.contains("if !items.isEmpty { cameraButton }"))
+        // Lauf 25 (AJ12), fachlich angepasst: die runde Kamera nur mit Vorrat (leer ein Kamera-Knopf, der große unten);
+        // wo sie steht, weiter direkt vor dem Profil in der Datumszeile.
+        XCTAssertTrue(home.contains("{ cameraButton }\n                    ProfileButton(action: onOpenProfile)"))
+        XCTAssertTrue(home.contains("if HomeHeadline.showsHeaderCamera(isEmpty: items.isEmpty) { cameraButton }"))
         XCTAssertEqual(home.components(separatedBy: "ProfileButton(action: onOpenProfile)").count - 1, 1)
         // Die Kamera steht vor dem Titel (in der Zeile darüber), nicht daneben.
-        let camera: Range<String.Index> = try XCTUnwrap(home.range(of: "cameraButton\n                    ProfileButton("))
+        let camera: Range<String.Index> = try XCTUnwrap(home.range(of: "{ cameraButton }\n                    ProfileButton("))
         let title: Range<String.Index> = try XCTUnwrap(home.range(of: "Text(title)\n"))
         XCTAssertLessThan(camera.lowerBound, title.lowerBound)
     }
@@ -6866,13 +6896,16 @@ final class RestlosTests: XCTestCase {
         let data = try lauf20Demo(now: now, calendar: calendar)
         let marker: String = T("timeline.approx", "").trimmingCharacters(in: .whitespaces)
         XCTAssertEqual(data.days.first?.id, "today")
-        XCTAssertEqual(data.days.first?.sub, T("timeline.estimated"))
-        XCTAssertFalse(data.days.first?.sub.contains(marker) ?? true)
+        // Lauf 25 (AJ10), fachlich angepasst: „Heute“ wieder mit „ca. <Datum>“ wie alle Stufen (eine Form je Spalte,
+        // `TimelineDays.sameSubForAllDays`); auch im leeren Start.
+        let today: Date = calendar.startOfDay(for: now)
+        XCTAssertEqual(data.days.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(today)))
+        XCTAssertTrue(data.days.first?.sub.contains(marker) ?? false)
         let tomorrow: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)))
         XCTAssertEqual(data.days[1].sub, TimelineDays.approx(TimelineDays.dateLabel(tomorrow)))
         let preview = TimelineDays.days(EmptyStartPreview.samples, name: { $0.name }, daysLeft: { $0.days }, now: now,
                                         calendar: calendar)
-        XCTAssertEqual(preview.first?.sub, T("timeline.estimated"))
+        XCTAssertEqual(preview.first?.sub, TimelineDays.approx(TimelineDays.dateLabel(today)))
     }
 
     /// AI3: Ergebnis und Rezept ohne festen Knopf unten: der Hauptknopf ist eine Zeile im Inhalt (Ergebnis direkt unter
@@ -6888,12 +6921,14 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThan(timeline.lowerBound, button.lowerBound)
         XCTAssertLessThan(button.lowerBound, cook.lowerBound)
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
-        XCTAssertFalse(detail.contains(".safeAreaInset(edge: .bottom"))
+        // Lauf 25 (AJ6), fachlich angepasst: Auf der Rezeptseite lag der Knopf als Zeile im Inhalt in Ruhelage unter dem
+        // Bildrand (nur die Oberkante bei y 885 sichtbar). Er steht wieder fest unten (`cookBar` per `safeAreaInset`),
+        // mit dem sanften Verlauf statt Dock-Linie; die Ergebnis-Seite bleibt wie in Lauf 24.
+        XCTAssertTrue(detail.contains(".safeAreaInset(edge: .bottom, spacing: 0) {"))
         XCTAssertFalse(detail.contains("KitchenButtonDock()"))
         XCTAssertTrue(detail.contains("stepsPreview(idea)\n"))
-        let steps: Range<String.Index> = try XCTUnwrap(detail.range(of: "stepsPreview(idea)\n"))
-        let end: Range<String.Index> = try XCTUnwrap(detail.range(of: "cookButton(idea)\n"))
-        XCTAssertLessThan(steps.lowerBound, end.lowerBound)
+        XCTAssertTrue(detail.contains("cookBar(idea)\n"))
+        XCTAssertTrue(detail.contains(".background { KitchenBottomFade(height: RecipeTiles.barFade) }"))
         XCTAssertGreaterThanOrEqual(RecipeTiles.endGap, 16)
         XCTAssertGreaterThan(RecipeTiles.buttonTop, 0)
     }
@@ -7038,7 +7073,9 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf24DesignShoppingTitleIsTab() throws {
         let shopping: String = try appSource("Sources/Views/PantryView.swift")
-        XCTAssertTrue(shopping.contains("Text(T(\"tab.shopping\"))"))
+        // Lauf 25 (AJ15), fachlich angepasst: Titel über `KitchenHeader` (gleiche Kopfzeile mit Profil wie die anderen
+        // Reiter), weiter „Einkauf“.
+        XCTAssertTrue(shopping.contains("KitchenHeader(title: T(\"tab.shopping\"))"))
         XCTAssertTrue(shopping.contains(".navigationTitle(T(\"tab.shopping\"))"))
         // „Einkaufsliste“ bleibt nur als Betreff beim Teilen (`ShareLink`, dort sagt der Name, was geteilt wird).
         XCTAssertEqual(shopping.components(separatedBy: "Text(T(\"shopping.title\"))").count - 1, 1)
@@ -7088,6 +7125,304 @@ final class RestlosTests: XCTestCase {
         let plan: String = try appSource("Sources/Views/OtherViews.swift")
         XCTAssertFalse(plan.contains("KitchenPill(text: chip.text, systemImage: chip.symbol, kind: .neutral)"))
         XCTAssertTrue(plan.contains("Text(summary)"))
+    }
+
+    // MARK: - Lauf 25 (Design, Rückschritte aus Lauf 24 zuerst)
+
+    /// AJ1: Die Wochenleiste zeigt für die Beispieldaten (29.12.2026, Dienstag) Mo 2 und Di 2, heute = Di. Der Fehler von
+    /// Lauf 24 lag nicht in den Zahlen, sondern in doppelten Kennungen im Lazy-Raster (Wochentage und Tage je 0…6): Die
+    /// Tage wurden nicht gezeichnet. Der Test hätte ihn gefangen: Alle Felder haben verschiedene Kennungen, und die
+    /// Leiste nutzt keine `id: \.offset` mehr.
+    @MainActor
+    func testLauf25DesignWeekStripShowsDemoCounts() throws {
+        let calendar: Calendar = lauf17Calendar
+        let now: Date = lauf17Date(2026, 12, 29)
+        let extras: DemoExtras = try XCTUnwrap(DemoData.extras())
+        let used: [PantryItem] = DemoData.used(extras, now: now, calendar: calendar).map { entry in
+            let item = PantryItem(name: entry.name, amount: "", category: "produce", useBy: entry.usedAt, estValue: 1)
+            item.usedAt = entry.usedAt
+            return item
+        }
+        let week: [Date] = RescueGoal.weekDays(now: now, calendar: calendar)
+        XCTAssertEqual(RescueGoal.dayCounts(used, days: week, calendar: calendar), [2, 2, 0, 0, 0, 0, 0])
+        let cells: [CalendarCell] = RescueGoal.calendarCells(used, now: now, calendar: calendar)
+        XCTAssertEqual(cells.count, 14)
+        XCTAssertEqual(Set(cells.map { $0.id }).count, cells.count, "doppelte Kennungen: \(cells.map { $0.id })")
+        var days: [Int] = []
+        var counts: [Int] = []
+        var today: [Bool] = []
+        for cell in cells {
+            if case let .day(_, day, count, isToday, _) = cell {
+                days.append(day)
+                counts.append(count)
+                today.append(isToday)
+            }
+        }
+        XCTAssertEqual(days, [28, 29, 30, 31, 1, 2, 3])
+        XCTAssertEqual(counts, [2, 2, 0, 0, 0, 0, 0])
+        XCTAssertEqual(today, [false, true, false, false, false, false, false])
+        XCTAssertEqual(cells.filter { $0.count > 0 }.count, 2)
+        let progress: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(progress.contains("ForEach(cells) { cell in"))
+        let start: Range<String.Index> = try XCTUnwrap(progress.range(of: "private var calendarCard: some View {"))
+        let end: Range<String.Index> = try XCTUnwrap(progress.range(of: "private func calendarDay("))
+        XCTAssertFalse(String(progress[start.lowerBound..<end.lowerBound]).contains("id: \\.offset"))
+    }
+
+    /// AJ2: Ein Zielbegriff auf „Gerettet“ (der Ring „Ziel 30“): Das Wochenziel-Abzeichen heißt nach der Aufgabe, mit Stand
+    /// darunter, in keiner Sprache mit dem Wort des Rings. Die Medaillen sind aufgeklappt und enden über Verlauf und Leiste.
+    @MainActor
+    func testLauf25DesignProgressOneGoalTermFilled() throws {
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            let ring: String = bundle.localizedString(forKey: "progress.ring.of", value: nil, table: nil)
+                .replacingOccurrences(of: "%d", with: "").trimmingCharacters(in: .whitespaces).lowercased()
+            XCTAssertFalse(ring.isEmpty, language)
+            for key in ["badge.week_goal", "badge.week_goal.d", "progress.badges.nextWeek", "progress.badge.weekHave"] {
+                let text: String = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertNotEqual(text, key, "\(language): \(key)")
+                XCTAssertFalse(text.lowercased().contains(ring), "\(language): \(key) = \(text)")
+            }
+        }
+        let week = BadgeProgress.Step(id: "week_goal", have: 2, need: 3)
+        XCTAssertEqual(MedalNote.listTitle(week, title: T("badge.week_goal")), T("progress.badges.nextWeek", 3))
+        XCTAssertEqual(MedalNote.listSub(week), T("progress.badge.weekHave", 2, 3))
+        let cook = BadgeProgress.Step(id: "cook_5", have: 2, need: 5)
+        XCTAssertEqual(MedalNote.listTitle(cook, title: "X"), T("progress.badges.nextTitle", "X"))
+        XCTAssertTrue(ProgressLayout.badgesOpenByDefault)
+        XCTAssertLessThanOrEqual(ProgressLayout.badgesBottom, ProgressLayout.measuredBarTop - KitchenBarEdge.height)
+        XCTAssertGreaterThan(ProgressLayout.badgesBottom, ProgressLayout.measuredBarTop - KitchenBarEdge.height - 120)
+        let progress: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(progress.contains("@State private var showBadges = ProgressLayout.badgesOpenByDefault"))
+    }
+
+    /// AJ3: Rezeptkarte und Einkaufsliste erzählen dieselbe Geschichte: Jeder Listeneintrag „für Gemüse-Pasta“ ist auf
+    /// der Karte mitgezählt („2 fehlen“), statt nur „Fehlt: Basilikum“. Regeln der einen Kapsel.
+    @MainActor
+    func testLauf25DesignRecipeCardMatchesShoppingList() throws {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let pasta: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Gemüse-Pasta" })
+        let entries = DemoShopping.entries(demo.recipes, openCount: DemoShopping.openRecipes)
+        let needs: RecipeNeeds.Count = RecipeNeeds.count(pasta, staples: [], language: "de")
+        let card = RecipeCard.pills(cooked: false, rescues: 2, missing: needs.toBuy, rescued: 0, total: needs.total,
+                                    onList: entries.map { $0.name })
+        let missing: [(String, KitchenPill.Kind)] = card.filter { $0.1 != .saved }
+        XCTAssertEqual(missing.count, 1, "\(card.map { $0.0 })")
+        XCTAssertEqual(missing.first?.0, T("recipe.missingCount", needs.toBuy.count))
+        XCTAssertGreaterThanOrEqual(needs.toBuy.count, 2)
+        for entry in entries where entry.recipe == pasta.title {
+            XCTAssertTrue(needs.toBuy.contains(entry.name), entry.name)
+        }
+        XCTAssertFalse(card.contains { $0.0 == T("recipe.missingChip", "Basilikum") })
+        XCTAssertEqual(RecipeCard.missingPill(["Basilikum"], onList: []).0, T("recipe.missingChip", "Basilikum"))
+        XCTAssertEqual(RecipeCard.missingPill(["Nudeln"], onList: ["Nudeln"]).1, .neutral)
+        XCTAssertEqual(RecipeCard.missingPill(["Nudeln", "Basilikum"], onList: ["Nudeln", "Basilikum"]).1, .neutral)
+        XCTAssertEqual(RecipeCard.missingPill(["Nudeln", "Basilikum"], onList: ["Nudeln"]).0, T("recipe.missingCount", 2))
+        XCTAssertEqual(IdeaCard.pills(rescues: 0, missing: ["Nudeln", "Basilikum"], have: 2, total: 4).map { $0.0 },
+                       [T("recipe.missingCount", 2)])
+        for language in lauf15Languages {
+            let text: String = try lauf15Bundle(language).localizedString(forKey: "recipe.missingCount", value: nil, table: nil)
+            XCTAssertTrue(text.contains("%d"), language)
+            XCTAssertLessThanOrEqual(text.count, 14, "\(language): \(text)")
+        }
+    }
+
+    /// AJ4: „+1“ heißt „+1 weitere“ (8 Sprachen); bis vier Zutaten stehen ausgeschrieben (Reispfanne ohne „+“).
+    @MainActor
+    func testLauf25DesignMetaNamesReadable() throws {
+        XCTAssertEqual(RecipeCardLayout.metaNames, 4)
+        let meta: String = RecipeCardLayout.meta(minutes: 15, uses: ["Reis (gekocht)", "Spinat", "Feta", "Eier"])
+        XCTAssertFalse(meta.contains("+"), meta)
+        XCTAssertTrue(meta.contains("Eier"), meta)
+        XCTAssertEqual(NameList.joined(["A", "B", "C", "D", "E"], limit: 4), T("names.more", "A, B, C, D", 1))
+        for language in lauf15Languages {
+            let more: String = try lauf15Bundle(language).localizedString(forKey: "names.more", value: nil, table: nil)
+            let tail: String = more.components(separatedBy: "%2$d").last ?? ""
+            XCTAssertFalse(tail.trimmingCharacters(in: .whitespaces).isEmpty, "\(language): \(more)")
+        }
+    }
+
+    /// AJ5: Zeitmarken für alle Schritte oder keine; mit Marken ergibt die Summe die Kopfangabe. Die Reispfanne (Zeiten nur
+    /// in zwei von fünf Schritten) bekommt Nummern 1–5 in schmaler Spalte.
+    @MainActor
+    func testLauf25DesignStepMarksAllOrNone() throws {
+        let demo = try XCTUnwrap(DemoData.analysis())
+        let pan: RecipeIdea = try XCTUnwrap(demo.recipes.first { $0.title == "Reispfanne mit Spinat" })
+        XCTAssertFalse(RecipeMinutes.showsMinutes(pan.steps, total: pan.minutes))
+        XCTAssertEqual(RecipeMinutes.labels(pan.steps, total: pan.minutes), ["1", "2", "3", "4", "5"])
+        XCTAssertEqual(RecipeMinutes.columnWidth(pan.steps, total: pan.minutes), RecipeSteps.numberWidth)
+        let timed: [String] = ["Zwiebeln 5 Minuten anbraten.", "Reis dazu und 10 Minuten köcheln."]
+        XCTAssertTrue(RecipeMinutes.showsMinutes(timed, total: 15))
+        XCTAssertEqual(RecipeMinutes.labels(timed, total: 15), [T("recipe.minutes", 0), T("recipe.minutes", 5)])
+        XCTAssertEqual(RecipeMinutes.columnWidth(timed, total: 15), RecipeMinutes.column)
+        XCTAssertFalse(RecipeMinutes.showsMinutes(timed, total: 20))
+        XCTAssertEqual(RecipeMinutes.labels(timed, total: 20), ["1", "2"])
+        for idea in demo.recipes {
+            let labels: [String] = RecipeMinutes.labels(idea.steps, total: idea.minutes)
+            XCTAssertEqual(labels.count, idea.steps.count, idea.title)
+            let numbers: Bool = labels.enumerated().allSatisfy { $0.element == String($0.offset + 1) }
+            if !numbers {
+                let sum: Int = idea.steps.compactMap { Pantry.timerMinutes(in: $0) }.reduce(0, +)
+                XCTAssertEqual(sum, idea.minutes, idea.title)
+            }
+        }
+    }
+
+    /// AJ6: Der Hauptknopf der Rezeptseite steht fest und ganz über dem Home-Balken (Lauf 24: Oberkante bei y 885 von 900,
+    /// Rest unter dem Bildrand).
+    @MainActor
+    func testLauf25DesignRecipeButtonWhole() throws {
+        XCTAssertLessThan(RecipeTiles.fixedButtonTop, RecipeTiles.measuredCutButtonTop - Kitchen.buttonHeight)
+        XCTAssertLessThanOrEqual(RecipeTiles.fixedButtonBottom, RecipeTiles.screenHeight - RecipeTiles.homeIndicator)
+        XCTAssertGreaterThanOrEqual(RecipeTiles.barBottom, 8)
+        XCTAssertEqual(RecipeTiles.barFade, KitchenBottomFade.fade, accuracy: 0.001)
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        let inset: Range<String.Index> = try XCTUnwrap(detail.range(of: ".safeAreaInset(edge: .bottom, spacing: 0) {"))
+        let bar: Range<String.Index> = try XCTUnwrap(detail.range(of: "cookBar(idea)\n"))
+        XCTAssertLessThan(inset.lowerBound, bar.lowerBound)
+        XCTAssertFalse(detail.contains("cookButton(idea)"))
+    }
+
+    /// AJ7: „Reis (gekocht)“ passt einzeilig in die Kachel (gemessen 110 pt Platz im Bild „4-rezept“): erst 16 pt, sonst
+    /// 15 pt einzeilig, erst dann zwei Zeilen.
+    @MainActor
+    func testLauf25DesignTileNameOneLine() throws {
+        let base: UIFont = UIFont.preferredFont(forTextStyle: .subheadline)
+        let font: UIFont = UIFont.systemFont(ofSize: base.pointSize, weight: .semibold)
+        let width: CGFloat = ("Reis (gekocht)" as NSString).size(withAttributes: [.font: font]).width
+        XCTAssertLessThanOrEqual(width, RecipeTiles.measuredNameWidth, "\(width)")
+        XCTAssertGreaterThanOrEqual(RecipeTiles.nameWidth(screenWidth: 414), RecipeTiles.measuredNameWidth)
+        let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertTrue(detail.contains("ViewThatFits(in: .horizontal) {\n                    Text(name)"))
+        XCTAssertTrue(detail.contains(".font(RecipeTiles.nameFallbackFont)"))
+    }
+
+    /// AJ8: Ergebnis ohne doppelte Zutaten: Bildstreifen ohne Namensschilder und deutlich niedriger (110 statt 188 pt), so
+    /// rücken die Rezepte um rund 78 pt höher.
+    @MainActor
+    func testLauf25DesignResultNoDoubleNames() throws {
+        XCTAssertFalse(DetectedScene.showsNameTags)
+        let before: CGFloat = 374 / DetectedScene.aspect
+        XCTAssertLessThanOrEqual(DetectedScene.bandHeight, 120)
+        XCTAssertGreaterThanOrEqual(before - DetectedScene.bandHeight, 60)
+        XCTAssertGreaterThanOrEqual(DetectedScene.pictureSize(width: 374, count: 6), 40)
+        XCTAssertLessThanOrEqual(DetectedScene.pictureSize(width: 374, count: 6), DetectedScene.bandHeight / 2)
+        let result: String = try appSource("Sources/Views/FridgeResultView.swift")
+        let start: Range<String.Index> = try XCTUnwrap(result.range(of: "struct DetectedScene: View {"))
+        let scene: String = String(result[start.lowerBound...])
+        XCTAssertFalse(scene.contains("Text(item.name)"))
+        XCTAssertFalse(scene.contains("Image(\"scene_fridge\")"))
+        XCTAssertTrue(scene.contains(".frame(height: Self.bandHeight)"))
+    }
+
+    /// AJ9: „Symbolbild“ mindestens 11 pt (12) und mindestens 4,5:1 auf deckender Kapsel, hell und dunkel.
+    @MainActor
+    func testLauf25DesignSymbolTagReadable() throws {
+        XCTAssertGreaterThanOrEqual(DetectedScene.symbolTagPointSize, 11)
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.ink, Kitchen.surface, style: style), 4.5, "\(style.rawValue)")
+        }
+        let result: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertTrue(result.contains(".font(Self.symbolTagFont)"))
+        XCTAssertFalse(result.contains("Kitchen.surface.opacity(0.92)"))
+        XCTAssertTrue(result.contains(".overlay { Capsule().strokeBorder(Kitchen.line, lineWidth: 1) }"))
+    }
+
+    /// AJ10: Eine Unterzeile für alle Stufen: „ca. <Datum>“ auch unter „Heute“ (Start, Ergebnis, leerer Start).
+    @MainActor
+    func testLauf25DesignTodaySubLikeOthers() throws {
+        XCTAssertTrue(TimelineDays.sameSubForAllDays)
+        let calendar: Calendar = lauf16Calendar
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let data = try lauf20Demo(now: now, calendar: calendar)
+        let start: Date = calendar.startOfDay(for: now)
+        let marker: String = T("timeline.approx", "").trimmingCharacters(in: .whitespaces)
+        for (offset, day) in data.days.prefix(3).enumerated() {
+            let date: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: start))
+            XCTAssertEqual(day.sub, TimelineDays.approx(TimelineDays.dateLabel(date)), day.title)
+        }
+        for day in data.days {
+            XCTAssertTrue(day.sub.contains(marker), day.sub)
+            XCTAssertNotEqual(day.sub, T("timeline.estimated"))
+        }
+    }
+
+    /// AJ11: Dunkel liegen „Heute“ (Rot) und „Morgen“ (Bernstein) mindestens 30° auseinander (vorher Koralle und Orange
+    /// rund 18°); „In 2 Tagen“ hat auf jeder Fläche hell und dunkel mindestens 4,5:1.
+    @MainActor
+    func testLauf25DesignDarkDaysApartInTwoReadable() throws {
+        let oldToday: Color = Kitchen.dynamic(0xFF7C5E, 0xFF7C5E)
+        let oldSoon: Color = Kitchen.dynamic(0xFF9F45, 0xFF9F45)
+        let before: CGFloat = Self.hueDistance(oldToday, oldSoon, style: .dark)
+        let now: CGFloat = Self.hueDistance(Kitchen.today, Kitchen.soon, style: .dark)
+        XCTAssertGreaterThanOrEqual(now, 30)
+        XCTAssertGreaterThan(now, before + 10)
+        XCTAssertGreaterThanOrEqual(Self.hueDistance(Kitchen.soon, Kitchen.inTwo, style: .dark), 18)
+        let grounds: [Color] = [Kitchen.background, Kitchen.surface, Kitchen.pictureGround, Kitchen.inTwoGround,
+                                Kitchen.neutralFill, Kitchen.todayGround, Kitchen.soonGround]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for (index, ground) in grounds.enumerated() {
+                XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.inTwo, ground, style: style), 4.5, "\(style.rawValue) \(index)")
+                XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.today, ground, style: style), 4.5, "\(style.rawValue) \(index)")
+            }
+        }
+        XCTAssertGreaterThan(lauf15Ratio(Kitchen.inTwoHex.light, 0xEEF1F5), lauf15Ratio(0x6E5B00, 0xEEF1F5))
+    }
+
+    /// AJ12: Leerer Start mit einem Kamera-Knopf (der große unten); die runde Kamera oben nur mit Vorrat.
+    @MainActor
+    func testLauf25DesignEmptyStartOneCamera() throws {
+        XCTAssertFalse(HomeHeadline.showsHeaderCamera(isEmpty: true))
+        XCTAssertTrue(HomeHeadline.showsHeaderCamera(isEmpty: false))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("if items.isEmpty { scanButton }"))
+        XCTAssertTrue(home.contains("if HomeHeadline.showsHeaderCamera(isEmpty: items.isEmpty) { cameraButton }"))
+    }
+
+    /// AJ13, AJ14: Käse, Milch und Nudeln mit eindeutigeren Zeichnungen (gelbe Käse-Ecke mit Löchern, blauer Karton mit
+    /// Tropfen, zwei große Farfalle); die Bilder sind im Katalog.
+    @MainActor
+    func testLauf25DesignFoodArtClear() throws {
+        for art in [FoodArt.cheese, .milk, .pasta] {
+            XCTAssertNotNil(UIImage(named: art.warmAssetName), art.rawValue)
+        }
+        XCTAssertEqual(FoodArt.match("Käse", language: "de"), .cheese)
+        XCTAssertEqual(FoodArt.match("Milch", language: "de"), .milk)
+        XCTAssertEqual(FoodArt.match("Nudeln", language: "de"), .pasta)
+        let art: String = try appSource("warm_art.py")
+        XCTAssertTrue(art.contains("cv.fill(polygon([(10, 58), (62, 26), (92, 46), (40, 78)]), \"#FFD45C\")"))
+        XCTAssertFalse(art.contains("cv.fill(rect(16, 44, 54, 40), \"#F5EFDD\")"))
+        XCTAssertTrue(art.contains("cv.fill(rect(26, 34, 48, 58, 4), \"#3D7CC9\")"))
+        XCTAssertFalse(art.contains("cv.fill(rect(30, 34, 40, 56, 4), \"#FFFFFF\")"))
+        XCTAssertTrue(art.contains("cv.push(chain(tr(50, 50), sc(1.3), tr(-50, -50)))"))
+    }
+
+    /// AJ15: Profil-Symbol oben rechts auf allen vier Reitern (Start, Rezepte, Einkauf, Gerettet), gleiche Kopfzeile.
+    @MainActor
+    func testLauf25DesignProfileOnEveryTab() throws {
+        let root: String = try appSource("Sources/Views/RootView.swift")
+        XCTAssertTrue(root.contains("HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })"))
+        XCTAssertTrue(root.contains("SavedRecipesView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })"))
+        XCTAssertTrue(root.contains("ShoppingScreen(onOpenProfile: { showProfile = true })"))
+        XCTAssertTrue(root.contains("ProgressScreen(onScan: { showScan = true }, onOpenProfile: { showProfile = true })"))
+        let recipes: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertEqual(recipes.components(separatedBy: "KitchenHeader(title: T(\"tab.recipes\")) { ProfileButton(action: onOpenProfile) }").count - 1, 2)
+        let shopping: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(shopping.contains("ProfileButton(action: onOpenProfile)"))
+        let progress: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(progress.contains("ProfileButton(action: onOpenProfile)"))
+    }
+
+    /// AJ16: Fragebogen und Plan nennen die Ernährung mit demselben Wort („Keine Einschränkung“), in 8 Sprachen.
+    @MainActor
+    func testLauf25DesignDietSameWord() throws {
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            XCTAssertEqual(bundle.localizedString(forKey: "q.diet.all", value: nil, table: nil),
+                           bundle.localizedString(forKey: "plan.diet.all", value: nil, table: nil), language)
+        }
+        XCTAssertEqual(PlanSummary.dietText("all"), T("q.diet.all"))
+        XCTAssertEqual(PlanSummary.dietText(nil), T("q.diet.all"))
     }
 }
 

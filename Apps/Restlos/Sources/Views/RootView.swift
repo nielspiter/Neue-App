@@ -176,10 +176,11 @@ struct RootView: View {
             HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
                 .tabItem { tabLabel(T("tab.fridge"), KitchenTabs.symbols[0]) }
                 .tag("home")
-            SavedRecipesView(onScan: { showScan = true })
+            // Lauf 25 (AJ15): das Profil-Symbol oben rechts auf allen vier Reitern (vorher nur Start und Gerettet).
+            SavedRecipesView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
                 .tabItem { tabLabel(T("tab.recipes"), KitchenTabs.symbols[1]) }
                 .tag("recipes")
-            ShoppingScreen()
+            ShoppingScreen(onOpenProfile: { showProfile = true })
                 .tabItem { tabLabel(T("tab.shopping"), KitchenTabs.symbols[2]) }
                 .tag("shopping")
             ProgressScreen(onScan: { showScan = true }, onOpenProfile: { showProfile = true })

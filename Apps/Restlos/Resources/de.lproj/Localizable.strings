@@ -13,7 +13,7 @@
 "pantry.edit.amount.less" = "Weniger";
 "pantry.edit.amount.more" = "Mehr";
 "q.diet.title" = "Wie isst du?";
-"q.diet.all" = "Alles";
+"q.diet.all" = "Keine Einschränkung";
 "q.diet.vegetarian" = "Vegetarisch";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "Was verträgst du nicht?";
@@ -105,8 +105,8 @@
 "badge.cook_20.d" = "20 Rezepte gekocht";
 "badge.rescue_25" = "Retter";
 "badge.rescue_25.d" = "25 Lebensmittel gerettet";
-"badge.week_goal" = "Wochenziel";
-"badge.week_goal.d" = "Wochenziel erreicht";
+"badge.week_goal" = "Volle Woche";
+"badge.week_goal.d" = "So oft Reste verkocht wie geplant";
 "badge.streak_3" = "3-Tage-Serie";
 "badge.streak_3.d" = "3 Tage am Stück Reste verkocht";
 "result.none.retake" = "Neues Foto machen";
@@ -261,7 +261,7 @@
 "saved.delete" = "Rezept löschen";
 "home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";
 "home.saved" = "Gemerkt";
-"names.more" = "%1$@ +%2$d";
+"names.more" = "%1$@ +%2$d weitere";
 "recipe.meta.uses" = "%1$d Min. · verbraucht %2$@";
 "recipe.staple" = "%@ (hast du immer da)";
 "recipe.usedNow" = "Aus dem Vorrat verbraucht: %@";
@@ -420,3 +420,6 @@
 "timeline.inTwo" = "In 2 Tagen";
 "plan.how.timeline" = "Alles kommt auf eine Zeitleiste: %@.";
 "amount.pieces" = "%d Stück";
+"recipe.missingCount" = "%d fehlen";
+"progress.badges.nextWeek" = "Nächstes Abzeichen: %d Reste-Gerichte in einer Woche";
+"progress.badge.weekHave" = "Diese Woche %1$d von %2$d";

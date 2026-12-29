@@ -381,6 +381,28 @@ struct JarShape: Shape {
     }
 }
 
+/// Lauf 25 (AJ1): ein Feld der Wochenleiste auf „Gerettet“: Wochentag oben oder Tag mit Zahl darunter. Die Kennung ist
+/// über beide Arten eindeutig (`RescueGoal.calendarCells`).
+enum CalendarCell: Identifiable, Equatable {
+    case letter(index: Int, text: String)
+    case day(index: Int, day: Int, count: Int, isToday: Bool, inMonth: Bool)
+
+    var id: String {
+        switch self {
+        case .letter(let index, _): return "letter-\(index)"
+        case .day(let index, _, _, _, _): return "day-\(index)"
+        }
+    }
+
+    /// Gerettetes an diesem Tag (Wochentage: 0).
+    var count: Int {
+        switch self {
+        case .letter: return 0
+        case .day(_, _, let count, _, _): return count
+        }
+    }
+}
+
 /// Monatsziel „23 von 30“ und das Glas (Übernahme 1 und 2 aus Entwurf C; getestet).
 enum RescueGoal {
     /// Ziel im Monat: zehn Lebensmittel je Reste-Gericht im Wochenziel (2 → 20, 3 → 30, 5 → 50).
@@ -504,6 +526,26 @@ enum RescueGoal {
                 return calendar.isDate(used, inSameDayAs: day)
             }.count
         }
+    }
+
+    /// Lauf 25 (AJ1): alle Felder der Wochenleiste in EINER Liste mit eindeutiger Kennung („letter-0“ … „day-6“).
+    /// Ursache des leeren Streifens in Lauf 24 („5-fortschritt“: Mo–So ohne Datum und ohne Zahl, obwohl `dayCounts`
+    /// Mo 2 / Di 2 lieferte und darum die Legende stand): Im `LazyVGrid` liefen zwei `ForEach` mit `id: \.offset`, die
+    /// Wochentage und die Tage hatten also beide die Kennungen 0…6. Ein Lazy-Raster legt Zellen gleicher Kennung
+    /// zusammen und zeichnete die Tage nicht (in Lauf 22/23 machte die `if/else`-Verzweigung der Zellen die Kennung
+    /// zufällig verschieden, mit `weekDays` in Lauf 24 fiel sie weg). Jetzt eine Liste, jede Kennung einmal. Getestet.
+    static func calendarCells(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [CalendarCell] {
+        let letters: [String] = weekdayLetters(calendar: calendar)
+        let week: [Date] = weekDays(now: now, calendar: calendar)
+        let counts: [Int] = dayCounts(items, days: week, calendar: calendar)
+        var out: [CalendarCell] = letters.enumerated().map { index, letter in CalendarCell.letter(index: index, text: letter) }
+        for (index, date) in week.enumerated() {
+            out.append(CalendarCell.day(index: index, day: calendar.component(.day, from: date),
+                                        count: index < counts.count ? counts[index] : 0,
+                                        isToday: calendar.isDate(date, inSameDayAs: now),
+                                        inMonth: calendar.isDate(date, equalTo: now, toGranularity: .month)))
+        }
+        return out
     }
 
     /// Lauf 20: leere Felder vor dem 1. im Kalender (erste Spalte = erster Wochentag des Kalenders, wie `weekdayLetters`).
