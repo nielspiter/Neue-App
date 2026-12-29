@@ -69,7 +69,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Wiederwert (Etikami) | `6fd52bf91` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM4 |
 | Wohnidee (Etapio) | kein Umbau | – | – |  · Ja des Inhabers: FM1 |
 | Wortfang (Pictolex) | `376a37d53` | – | grün (letzter Stand) | Etappe 1 gebaut (20 Szenen, 160 Wörter); Nachprüfung offen; 20 Szenen fehlen bis zum Ziel, Anleitung in Apps/Wortfang/UEBERGABE.md; Wörter muttersprachlich gegenlesen |
-| Wortlaut (Fonotinta) | `9a0e38dc7` | bestanden | grün (letzter Stand) | Kaufprüfung auf iOS 26.2 vollständig grün (Lauf 52431418761); Apple: Widget-Kennung |
+| Wortlaut (Fonotinta) | `bc88085ac` | bestanden | grün (letzter Stand) | Kaufprüfung auf iOS 26.2 vollständig grün (Lauf 52431418761); Apple: Widget-Kennung |
 | Zeilenweise (ManuLinea) | `fe45ef3dd` | bestanden | grün (letzter Stand) |  |
 | Zutatenklar (Listinta) | kein Umbau | – | – | FM1, FM2 gebaut und geprüft, GitHub grün auf dem App-Zweig (20a8d8a73) |
 | Zyklus (Calendula) | `4ef18978e` | bestanden | grün (letzter Stand) | Apple: HealthKit an der App-Kennung |
