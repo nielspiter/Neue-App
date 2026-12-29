@@ -506,3 +506,30 @@ AF16 bezahlseite-groesste-schrift (Kern) y≈70–118: X-Zeichen wächst über s
 AF17 6-profil (Kern) y≈258–420: Zeilen mit und ohne Symbol gemischt → Text startet bei x≈33 bzw. x≈75. Vorschlag: allen Zeilen Symbol geben oder keinem.
 Stärken: Zeitleiste Heute→Später eigenständig, Hell/Dunkel sauber, „geschätzt/ca./KI-Schätzung/Symbolbild“ konsequent – nichts wirkt wie Garantie; Zahlen 4 gerettet / 2 gekocht / Woche 2+2 stimmig.
 Für 9+ fehlt: AF1/AF2/AF6 (Zahlen eindeutig), AF4/AF5 (Rezeptkopf ruhig), AF10 (Bearbeiten im Ergebnis sichtbar), Kern-Hintergrund + Profil-Ausrichtung (AF14/AF17).
+
+## Lauf 23 Design (31.12., frischer Prüfer, Bilder 585e736d3 aus Stand a77dcf0f5, Mac grün 318 Tests)
+Gesamt (Cal AI = 10): 1 Klarheit 8,5 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 7,0 · 5 Kern/Durchgängigkeit 7,5 → Ø 7,7
+Nur App-eigene Bildschirme: 1 Klarheit 8,5 · 2 Ästhetik 8,5 · 3 Handwerk 8,0 · 4 Eigenständigkeit 7,5 · 5 Durchgängigkeit 8,0 → Ø 8,1
+AI1 3-start/8-start-dunkel, y 85–150: Profil-Knopf (y 85) und runder Kamera-Knopf (y 125) übereinander rechts, wirkt gestapelt/zufällig; im Leerzustand (3c) fehlt der Kamera-Knopf ganz. → Kamera-Knopf in eine Zeile mit Profil (y 85) oder nur als unterer Hauptknopf wie in 3c; eine Lösung für beide Zustände.
+AI2 3-start/9-ergebnis/3c, y 220: „Heute · ca. 29.12.“ – „ca.“ neben „Heute“ widersprüchlich. → bei Heute/Morgen kein Datum, „ca.“ nur ab „In 2 Tagen“; Schätz-Hinweis bleibt unten (y 655).
+AI3 9-ergebnis, y 770–790: Überschrift „Daraus kochst du heute“ halb hinter dem Verlauf des Hauptknopfs abgeschnitten. → Verlauf höher/deckender oder Abstand so, dass keine halbe Zeile stehen bleibt (gleich in 4-rezept y 780, Zeitleiste läuft unter den Knopf).
+AI4 9-ergebnis, y 400: „Reis vom Vortag“ als KI-Erkennung aus Foto unglaubwürdig (Foto zeigt kein „Vortag“). → Beispiel „gekochter Reis“; „vom Vortag“ nur bei Hand-Eintrag.
+AI5 4-rezept, y 310–480: Mengen sind Vorrat (Eier „4 Stück“, Feta „½ Packung“), nicht Rezeptbedarf – für 2 Portionen unklar, ob alles verbraucht wird. → „braucht 2 von 4 Stück“ oder Bedarf fett, Vorrat grau.
+AI6 4-rezept y 238 / 4-rezepte y 298: „Rettet 3“, aber 4 Zutaten aus dem Kühlschrank (Eier „Später“ zählt nicht) – Regel unsichtbar; in 4-rezepte steht „Feta +1“. → Chip „Rettet 3 bald fällige“ oder Eier-Zeile ausgrauen mit „nicht dringend“.
+AI7 4-rezepte, y 560–660: Zucchini-Omelett und Gemüse-Pasta verbrauchen beide dieselbe 1 Zucchini + Cherrytomaten; Gemüse-Pasta-Karte bricht Chips in 2 Zeilen → ungleiche Kartenhöhe. → zweites Rezept mit anderen Zutaten; Chips max. eine Zeile („Fehlt 1 · Nudeln auf Liste“).
+AI8 5-fortschritt, y 240–550: zwei Ziele nebeneinander („Ziel 30“ Lebensmittel im Ring vs. „Wochenziel“ 3 Reste-Gerichte) und Tages-Badges „2“ (Lebensmittel? Gerichte?) mehrdeutig. → ein Ziel im Ring, Badge-Bedeutung als Legende; Ring-Unterzeile „von 30 im Dezember“.
+AI9 5-fortschritt, y 360–395: Fr/Sa/So ohne Zahlen (1.–3. Jan. fehlen) – Wochenleiste wirkt kaputt; Kopf „Dezember“. → 1/2/3 grau anzeigen; Kopf „Diese Woche“.
+AI10 5-fortschritt, y 260: „≈ 6 € nicht weggeworfen · Schätzung“ gut, aber Zeilenumbruch trennt „Schätzung“ allein. → „≈ 6 € gespart (geschätzt)“ einzeilig.
+AI11 4-einkaufsliste, y 190 / 403: zwei verschiedene Plus-Knöpfe (dunkel gefüllt vs. hellblau) und Kreis-Haken (y 296) – drei Kontrollstile auf einer Seite; Nudel-Bild (y 296) unkenntlich. → ein Plus-Stil; Nudel-Symbol klarer.
+AI12 4-einkaufsliste, Titel „Einkaufsliste“ vs. Reiter „Einkauf“, 5-fortschritt „Gerettet“ = Reiter – uneinheitlich. → Reiter „Einkaufsliste“ oder Titel „Einkauf“.
+AI13 4-vorrat-bearbeiten, y 600–860: Menge-Feld mit dunklem Rahmen wirkt wie Fremdkörper; Aktionen „Verbraucht“/„Weggeworfen“/„Löschen“ fehlen, unten ~60 px leer. → Feld ohne Rahmen (rechtsbündig grau); zwei Knöpfe „Verbraucht“ (grün) / „Weggeworfen“ unten.
+AI14 3c-start-leer, y 540–690: Schnell-Chips mit Mini-Bildern (Milch, Käse unlesbar klein) + gestrichelte Beispielkarte + Hauptknopf + Reiterleiste = dicht. → Chips auf 4 + „Mehr“, Bilder 20 px.
+AI15 2-plan, y 160–280: Kühlschrank-Bild gut, aber Kachel-Hintergrund und weiße Karte doppelt umrahmt; Chips „2 Personen · 30 Min.“ wiederholen Antworten ohne Nutzen. → Bild randlos in Karte; Chips als eine Zeile „Für 2 · 30 Min. · alles“.
+AI16 1-fragebogen/1-auswahl, Hintergrund weiß vs. App blaugrau (2-plan ff.); Fortschrittsbalken y 96 ohne Zurück-Knopf links eingerückt (x 76) (Kern). → Hintergrund aus App-Thema; Balken bündig x 24 auf Seite 1.
+AI17 1-fragebogen, y 330–400: generisches Kühlschrank-Strichsymbol, dasselbe in 7-bezahlseite y 150 – kein Markenbild. → Kühlschrank-Illustration aus 2-plan wiederverwenden.
+AI18 7-bezahlseite, y 353: „Günstiger pro Monat“ ohne Zahl (Kern). → „1,25 €/Monat · spart 58 %“.
+AI19 7-bezahlseite, weißer Grund + kein Food-Bezug, Stilbruch zur blaugrauen App (Kern). → Theme-Hintergrund, 3 Nutzenzeilen mit App-Symbolen.
+AI20 bezahlseite-groesste-schrift, y 70–120: ✕ skaliert über den grauen Kreis hinaus (Kreis wirkt eckig abgeschnitten); Knopftext wächst nicht mit; Preise erst nach Scrollen (Kern). → Kreis mit Schrift skalieren, ✕ max. 28 pt; Preis über die Falz.
+AI21 6-profil, y 210–500: Abo-Block mit „Premium freischalten“ zuerst, Küchenprofil/Erinnerungen erst unten; Feld „z. B. Salz…“ an Unterkante abgeschnitten (y 890) (Kern). → Küche zuerst, Abo nach unten.
+AI22 3b-zustimmung, y 95 / 806: ✕ und „Nicht jetzt“ doppelt; Schild-Symbol generisch (Kern). → ✕ weg; App-Bild statt Schild.
+Für 9+ fehlt: ein Kamera-Zugang in allen Start-Zuständen, nichts halb abgeschnitten über dem Hauptknopf, Rezeptbedarf statt Vorratsmenge + sichtbare „Rettet“-Regel, widerspruchsfreie Beispieldaten (Zucchini doppelt, „Reis vom Vortag“ als KI-Treffer), eindeutiger Fortschritt (ein Ziel, volle Woche) und Kern-Seiten (Fragebogen, Bezahlseite, Profil) im blaugrauen Restlos-Look mit eigener Illustration.
