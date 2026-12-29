@@ -216,6 +216,23 @@ struct PhotoSpotView: View {
     var reason: String? = nil
     /// Lauf 20 (U3): Titel oben („Nüsse“, Oberbegriff wie im Abzeichen); nil = das gesuchte Wort.
     var title: String? = nil
+    /// Lauf 26 (AG4): Stufe im Titel („Nüsse · enthalten“). Steht sie da, entfällt die Zeile „Treffer für Nüsse:
+    /// enthalten“ unter dem Foto (sie wiederholte den Kopf). nil = Begründungszeile wie bisher.
+    var status: String? = nil
+
+    /// Lauf 26 (AG4): „Nüsse · enthalten“; ohne Stufe nur der Name.
+    static func heading(title: String?, term: String, status: String?) -> String {
+        let name = title ?? term
+        guard let status, !status.isEmpty else { return name }
+        return name + " · " + status
+    }
+
+    /// Lauf 26 (AG4): Begründungszeile unter dem Foto nur ohne Stufe im Titel.
+    static func showsReason(status: String?) -> Bool { (status ?? "").isEmpty }
+
+    /// Lauf 26 (AG4): mehr Luft – zwischen Foto und „Ganzes Foto zeigen“ 16 pt (vorher 8), zwischen den Teilen 18 (14).
+    static let photoButtonGap: CGFloat = 16
+    static let partSpacing: CGFloat = 18
 
     @State private var match: PhotoSpot.Match?
     @State private var searching = true
@@ -277,7 +294,7 @@ struct PhotoSpotView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: PhotoSpotView.partSpacing) {
                     ForEach(PhotoSpotView.order, id: \.self) { part in
                         switch part {
                         case .status: statusLine
@@ -302,7 +319,7 @@ struct PhotoSpotView: View {
                 if abs(rounded - contentHeight) >= 1 { contentHeight = rounded }
             }
             .linenBackground()
-            .navigationTitle(title ?? term)
+            .navigationTitle(PhotoSpotView.heading(title: title, term: term, status: status))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // Lauf 24 (AB3, Sicherheit): unter dem Titel „Nüsse“ die Zeile „gefunden als „Haselnüsse““ – wie in
@@ -312,7 +329,7 @@ struct PhotoSpotView: View {
                 // links, auch ohne „gefunden als“-Zeile, damit das Blatt gleich aussieht.
                 ToolbarItem(placement: .principal) {
                     VStack(alignment: PhotoSpotView.titleAlignment, spacing: 0) {
-                        Text(title ?? term)
+                        Text(PhotoSpotView.heading(title: title, term: term, status: status))
                             .font(.headline)
                             .foregroundStyle(Palette.ink)
                         if let found = PhotoSpotView.foundLine(title: title, term: term) {
@@ -383,7 +400,7 @@ struct PhotoSpotView: View {
     @ViewBuilder
     private var photoPart: some View {
         if let upright {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PhotoSpotView.photoButtonGap) {
                 if let match, let cropped, !showsWhole {
                     photo(cropped, region: PhotoSpotView.contentRegion(match))
                 } else {
@@ -428,7 +445,7 @@ struct PhotoSpotView: View {
     /// Lauf 20 (U4): eine Stufe größer (Text statt Unterzeile) und direkt unter dem Foto.
     @ViewBuilder
     private var reasonPart: some View {
-        if let reason, !reason.isEmpty {
+        if let reason, !reason.isEmpty, PhotoSpotView.showsReason(status: status) {
             // Lauf 23 (Z1, Sicherheit): ohne „i“ (steht nur für den Status „Kein Treffer“).
             Text(reason)
                 .font(theme.font(PhotoSpotView.reasonStyle, weight: .semibold))

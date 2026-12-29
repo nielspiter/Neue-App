@@ -100,7 +100,7 @@
 "home.free" = "%d free checks left";
 "home.mode.dish" = "Ask about a dish";
 "home.mode.menu" = "Menu";
-"home.recheck.sub" = "You checked them over three months ago. Recipes change.";
+"home.recheck.sub" = "You checked them over three months ago.";
 "home.recheck.title" = "Check %d products again";
 "home.recheck.title.one" = "Check 1 product again";
 "home.scan.label" = "Photograph the ingredient list";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Unlimited checks of ingredient lists and menus.";
 "paywall.free" = "%d free checks. Allergy card, profile and history always stay free.";
 "allergen.nuts.short" = "Tree nuts";
-"home.recheck.sub.one" = "You checked it over three months ago. Recipes change.";
+"home.recheck.sub.one" = "You checked it over three months ago.";
 "shelf.row.count" = "Checked %1$d× · last %2$@";
 
 "person.for" = "Check for %@";

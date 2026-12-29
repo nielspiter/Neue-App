@@ -22,9 +22,9 @@ struct AllergyCardScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: AllergyCardScreen.sectionSpacing) {
                     // Lauf 4: Titel im Inhalt statt in der Systemleiste, auf derselben Linkskante wie Prüfen.
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AllergyCardScreen.titleSpacing) {
                         Text(T("tab.card"))
                             .font(theme.font(.largeTitle, weight: .bold))
                             .foregroundStyle(Palette.ink)
@@ -38,13 +38,15 @@ struct AllergyCardScreen: View {
                     if profile.isEmpty {
                         EmptyStateView(systemImage: "person.text.rectangle", title: T("card.empty.title"), message: T("card.empty.body"))
                     } else {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("card.language")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.readableSecondary)
-                            // Lauf 11 (H14): die Sprachreihe läuft bis an den Bildschirmrand und blendet dort sichtbar
-                            // aus (vorher endete „Español“ hart an der Seitenkante).
-                            CardLanguagePicker(code: $languageCode, dark: false, inset: AppLayout.edge)
-                                .padding(.horizontal, -AppLayout.edge)
-                        }
+                        // Lauf 26 (AG10): ohne Überschrift „Sprache der Karte“ (die Reihe „Alle 10 · Deutsch · English“
+                        // erklärt sich selbst, die Karte nennt ihre Sprache im Kopf) – 28 pt mehr Platz für die Karte.
+                        // VoiceOver liest die Überschrift weiter.
+                        // Lauf 11 (H14): die Sprachreihe läuft bis an den Bildschirmrand und blendet dort sichtbar
+                        // aus (vorher endete „Español“ hart an der Seitenkante).
+                        CardLanguagePicker(code: $languageCode, dark: false, inset: AppLayout.edge)
+                            .padding(.horizontal, -AppLayout.edge)
+                            .accessibilityElement(children: .contain)
+                            .accessibilityLabel(T("card.language"))
                         // Lauf 19 (T9): „Vorzeigen“ und „Teilen“ über der Karte. In der festen Leiste unten (Lauf 17)
                         // waren sie hell und dunkel noch von der Menüleiste angeschnitten.
                         actionRow
@@ -63,7 +65,7 @@ struct AllergyCardScreen: View {
                     }
                 }
                 .padding(.horizontal, AppLayout.edge)
-                .padding(.top, 16)
+                .padding(.top, AllergyCardScreen.topPadding)
                 // D28 (Lauf 4): Luft über der Menüleiste (vorher 24).
                 .padding(.bottom, AllergyCardScreen.bottomPadding)
             }
@@ -250,6 +252,43 @@ struct AllergyCardScreen: View {
         return person.isMe || name.isEmpty ? T("card.name.me") : name
     }
 
+    /// Lauf 26 (AG10, Sicherheit): verdichtet, damit „Außerdem: Kiwi“ im ersten Bild ganz über dem Verlauf steht.
+    /// Gemessen (Bild 5-karte, Lauf 25, 1 pt ≈ 1 px): „Außerdem:“ y ≈ 803–821, „Kiwi“ ≈ 829–858, Menüleiste ab y 810,
+    /// Verlauf ab 786 → ≈ 72 pt fehlen (dazu ≈ 20 pt für den längeren Warntext aus AG11). Gewonnen: Abstände 22 → 14
+    /// (4 Lücken, 32), Überschrift „Sprache der Karte“ weg (28), oben 16 → 8 (8), Karte innen 8 → 6 (≈ 9 Lücken, 18),
+    /// Polster unter Kopf und Warnfeld 4 → 0 (8), Karteninnenrand oben/unten 20 → 16 (8), Rand außen 6 → 2 (8) ≈ 110 pt.
+    static let sectionSpacing: CGFloat = 14
+    static let topPadding: CGFloat = 8
+    static let previewSpacing: CGFloat = 6
+    static let previewVertical: CGFloat = 16
+    static let previewOuter: CGFloat = 2
+    /// Lauf 26 (AG10/AG11): der Warntext aus dem Vollbild ist rund doppelt so lang (4 statt 2 Zeilen, ≈ 38 pt).
+    /// Ausgleich: Gesicht 44 → 36 (8), Innenrand des Warnfelds 10 → 8 (4), Titelblock 8 → 4 (4), Allergen-Namen der
+    /// Vorschau 24 → 22 pt (4 Zeilen, ≈ 10).
+    static let previewFaceSize: CGFloat = 36
+    static let warningPadding: CGFloat = 8
+    static let titleSpacing: CGFloat = 4
+    static let previewAllergenPoints: CGFloat = 22
+    /// Lauf 26 (AG10/AG11): gemessener Fehlbetrag bis „Kiwi“ ganz über dem Verlauf steht, und Mehrhöhe des längeren
+    /// Warntexts (Punkte, getestet: die Verdichtung gleicht beides aus).
+    static let measuredMissing: CGFloat = 72
+    static let longerWarning: CGFloat = 38
+    /// Lauf 26: gesamte Verdichtung gegenüber Lauf 25 (ohne die kleineren Allergen-Namen).
+    static var savedHeight: CGFloat {
+        (layoutBefore - layoutNow) + (44 - previewFaceSize) + (10 - warningPadding) * 2 + (8 - titleSpacing)
+    }
+    /// Lauf 26 (AG10): Summe dieser Abstände vorher (Lauf 25) und jetzt (getestet: mindestens 72 + 20 pt weniger).
+    static let layoutBefore: CGFloat = 22 * 4 + 28 + 16 + 8 * 9 + 4 * 2 + 20 * 2 + 6 * 2
+    static var layoutNow: CGFloat {
+        sectionSpacing * 4 + topPadding + previewSpacing * 9 + previewVertical * 2 + previewOuter * 2
+    }
+
+    /// Lauf 26 (AG11): Warntext der Vorschau aus derselben Quelle wie das Vollbild (`CardLanguage.severe`), in der
+    /// Sprache der App; ohne Kartentexte dafür Englisch. Vorher eigener Kurztext („Bitte saubere Geräte verwenden.“).
+    static func previewSevere(appLanguage: String) -> String {
+        (CardLanguage.find(appLanguage) ?? .english).severe
+    }
+
     /// D28 (Lauf 4): Abstand unter dem letzten Inhalt. Lauf 6 (D34): 24 pt über der Leiste.
     /// Lauf 24 (AB16): 48 – am Ende liegt zwischen letzter Zeile und Verlauf (`edgeFade`) noch 24 pt frei, nichts
     /// steht am Ende halb im Verlauf oder unter der Leiste.
@@ -272,7 +311,7 @@ struct AllergyCardScreen: View {
     }
 
     @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = AllergyCardScreen.previewAllergenPoints
     @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
     /// Lauf 16 (Q16): Aufschlüsselung unter dem Oberbegriff in der Vorschau.
     @ScaledMetric(relativeTo: .subheadline) private var previewExamplesSize: CGFloat = 15
@@ -286,10 +325,10 @@ struct AllergyCardScreen: View {
         // Lauf 19 (T10): eigene Einträge (Kiwi) wie im Vollbild unter „Außerdem:“, nicht gleichrangig in der Liste.
         let lines: [PreviewLine] = profile.allergens.map { AllergyCardScreen.previewLine($0, appLanguage: appLanguage) }
         let customLines: [PreviewLine] = profile.customTitles.map { PreviewLine(head: $0, examples: nil) }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: AllergyCardScreen.previewSpacing) {
             // Lauf 9 (Entwurf D, Bild 4): Gesicht und Name über der Karte.
             HStack(spacing: 12) {
-                FaceView(isMe: person.isMe, size: 44)
+                FaceView(isMe: person.isMe, size: AllergyCardScreen.previewFaceSize)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("card.preview", language.name).uppercased())
                         .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
@@ -300,7 +339,6 @@ struct AllergyCardScreen: View {
                         .foregroundStyle(PreviewStyle.ink)
                 }
             }
-            .padding(.bottom, 4)
             // Lauf 23 (Z17): Warnfeld (schwere Allergie) oben unter dem Namen wie im Vollbild – vorher am Ende der Karte,
             // dort stand es auf dem Bildschirm nur als rosa Streifen unter der Menüleiste (Bild 5-karte, y ≈ 805).
             if profile.severity.tracesMatter {
@@ -308,15 +346,15 @@ struct AllergyCardScreen: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: PreviewStyle.warningSymbol)
                         .accessibilityHidden(true)
-                    Text(T("card.preview.severe"))
+                    // Lauf 26 (AG11): derselbe Wortlaut wie im Vollbild (eine Quelle).
+                    Text(AllergyCardScreen.previewSevere(appLanguage: appLanguage))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.system(size: previewSevereSize, weight: .semibold))
                 .foregroundStyle(PreviewStyle.red)
-                .padding(10)
+                .padding(AllergyCardScreen.warningPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(PreviewStyle.warningFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(.bottom, 4)
             }
             // Lauf 11 (H15): ohne Ordnungszahlen (sie lasen sich wie eine Rangfolge).
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
@@ -361,7 +399,8 @@ struct AllergyCardScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         }
-        .padding(PreviewStyle.padding)
+        .padding(.horizontal, PreviewStyle.padding)
+        .padding(.vertical, AllergyCardScreen.previewVertical)
         .padding(.vertical, ReceiptShape.toothHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
         // Lauf 9: Beleg mit Zackenrand oben und unten (eine Form für alle Bons), flacher Schatten wie der Prüfbericht,
@@ -374,7 +413,7 @@ struct AllergyCardScreen: View {
         .shadow(color: Color.black.opacity(ReceiptPaper.shadowOpacity), radius: ReceiptPaper.shadowRadius,
                 x: 0, y: ReceiptPaper.shadowY)
         .rotationEffect(.degrees(PreviewStyle.rotation))
-        .padding(.vertical, 6)
+        .padding(.vertical, AllergyCardScreen.previewOuter)
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
         // Lauf 25 (AE11): im Dunkelmodus bleibt die Karte bewusst hell – dunkle Schrift auf hellem Papier liest das

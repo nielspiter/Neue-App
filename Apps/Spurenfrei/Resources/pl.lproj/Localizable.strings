@@ -100,7 +100,7 @@
 "home.free" = "Pozostało bezpłatnych sprawdzeń: %d";
 "home.mode.dish" = "Zapytaj o danie";
 "home.mode.menu" = "Karta dań";
-"home.recheck.sub" = "Sprawdzono je ponad trzy miesiące temu. Receptury się zmieniają.";
+"home.recheck.sub" = "Sprawdzono je ponad trzy miesiące temu.";
 "home.recheck.title" = "Sprawdź ponownie produkty: %d";
 "home.recheck.title.one" = "Sprawdź ponownie 1 produkt";
 "home.scan.label" = "Sfotografuj skład";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Nieograniczone sprawdzanie składów i kart dań.";
 "paywall.free" = "Bezpłatne sprawdzenia: %d. Karta alergii, profil i historia zawsze pozostają bezpłatne.";
 "allergen.nuts.short" = "Orzechy";
-"home.recheck.sub.one" = "Sprawdzono go ponad trzy miesiące temu. Receptury się zmieniają.";
+"home.recheck.sub.one" = "Sprawdzono go ponad trzy miesiące temu.";
 "shelf.row.count" = "Sprawdzono %1$d× · ostatnio %2$@";
 
 "person.for" = "Sprawdź dla: %@";

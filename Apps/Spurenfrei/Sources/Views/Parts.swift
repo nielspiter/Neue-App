@@ -33,7 +33,9 @@ enum PaletteValues {
     /// Schrift: warmes Fast-Schwarz #2B2420, dunkel #F3EBE0.
     static let ink = dynamic(0x2B2420, 0xF3EBE0)
     /// Vorsicht als Schrift: hell #9A6200 (5,0:1 auf Papier, Verbesserung 3), dunkel #F2B84B.
-    static let amberInk = dynamic(0x9A6200, 0xF2B84B)
+    /// Lauf 26 (AG5, Sicherheit): hell #845A00 – 6,0:1 auf Papier, 5,2:1 auf der rosa Kopf-Tönung, 5,5:1 auf der
+    /// Vorsicht-Tönung (vorher #9A6200: 5,0 / 4,3 / 4,6). Der gelbe Spur-Chip las sich mit hellem Rand zu blass.
+    static let amberInk = dynamic(0x845A00, 0xF2B84B)
     /// Nicht markierter Rest, Schraffur: hell #685B51, dunkel #BFB1A2.
     static let rest = dynamic(0x685B51, 0xBFB1A2)
     /// Zweite Textfarbe (Begründung, Unterzeilen): hell #685B51 (6,4:1 auf Papier), dunkel #BFB1A2 (6,7:1).
@@ -55,7 +57,8 @@ enum PaletteValues {
     /// Unterstrich und Rand einer Spur ohne schwere Allergie: Bernstein #C08410, dunkel #F0B550.
     static let traceLine = dynamic(0xC08410, 0xF0B550)
     /// Akzent der Sucher-Ecken: Petrol #1F5A66 (Verbesserung 2), dunkel Sand #E9CFA6 (kein Hellcyan, Verbesserung 7).
-    static let petrol = dynamic(0x1F5A66, 0xE9CFA6)
+    /// Lauf 26 (AG12): eine Quelle mit dem Hauptknopf (`AppRecipe.petrolUI`) – dunkel gedämpftes Petrol statt Sand.
+    static let petrol = AppRecipe.petrolUI
     /// Warme Fläche auf dem Papier (Lücken, Vorschaubilder).
     static let surface = dynamic(0xF3ECE2, 0x3A332C)
     static let line = dynamic(0xE3D8C8, 0x4A423A)
@@ -243,17 +246,34 @@ struct VerdictStyle {
 
     /// Lauf 5 (K3): Prüft man für eine andere Person, nennt jedes Urteil ihren Namen ("Keine Allergene von Mia
     /// gefunden" statt "Keine deiner Allergene gefunden"). `nil` = Titel wie in Listen.
+    /// Lauf 26 (AG6, Sicherheit): ein Name für „meiden“ überall – „Nicht geeignet“ wie im Querverweis („Ich: nicht
+    /// geeignet“), aus derselben Quelle (`cross.status.avoid`). Vorher „Nicht für dich“ im Kopf und „nicht geeignet“ im
+    /// Querverweis. Die Person nennt die Zeile darunter („Laut Zutatenliste nicht für Mia geeignet.“).
     static func personHeadline(_ verdict: Verdict, personName: String?) -> String? {
-        if verdict.avoid { return T("verdict.notfor", personName ?? T("person.you")) }
+        if verdict.avoid { return unsuitableHeadline }
         guard let name = personName, !name.isEmpty else { return nil }
         switch verdict.level {
-        case .contains: return T("verdict.notfor", name)
+        case .contains: return unsuitableHeadline
         case .traces: return T("verdict.traces.for", name)
         case .unclear:
             if verdict.hits.isEmpty && verdict.profileEmpty { return T("verdict.noProfile.for", name) }
             return T("verdict.unclear.for", name)
         case .nothingFound: return T("verdict.none.for", name)
         }
+    }
+
+    /// Lauf 26 (AG6): Urteil mit Person für Texte ohne Bildschirm (Export, Fehlermeldung): „Für Mia · Nicht geeignet“;
+    /// andere Urteile nennen die Person schon selbst („Spuren für Mia“).
+    static func namedHeadline(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        guard verdict.avoid else { return headline(verdict, personName: personName, theme: theme) }
+        let who = personName.map { T("cross.for", $0) } ?? T("cross.for.me")
+        return who + " · " + unsuitableHeadline
+    }
+
+    /// Lauf 26 (AG6): „Nicht geeignet“ – das Wort des Querverweises (`cross.status.avoid`) mit großem Anfang.
+    static var unsuitableHeadline: String {
+        let word = T("cross.status.avoid")
+        return word.prefix(1).uppercased() + String(word.dropFirst())
     }
 }
 
@@ -584,8 +604,18 @@ struct HitChip: View {
         }
         // Lauf 19 (T5): Spur-Chip auf Papier statt durchsichtig – auf dem rosa Kopf (#FCE8E8) hatte Bernstein #9A6200 nur
         // 4,3:1, auf Papier #FFFCF6 5,0:1 (dunkel #F2B84B auf #312B25 7,8:1). Weiter ohne Rot-Fläche, gestrichelt.
-        return Style(fill: HitChip.traceFill, line: tone.underline ?? Palette.traceLine, text: tone.ink, dashed: true,
+        return Style(fill: HitChip.traceFill, line: chipLine(tone), text: tone.ink, dashed: true,
                      weight: .semibold, symbol: status.symbol)
+    }
+
+    /// Lauf 26 (AG5, Sicherheit): Rand und Zeichen des gelben Chips in der Schriftfarbe (Bernstein #845A00, 6,0:1 auf
+    /// dem Papier des Chips) statt im hellen Unterstrich-Bernstein #C08410 (3,1:1) – der Chip wirkte auf Rosa blass.
+    /// Rot (schwere Allergie) bleibt beim roten Strich.
+    static func chipLine(_ tone: MarkTone) -> Color {
+        switch tone {
+        case .yellow, .paleYellow: return tone.ink
+        case .red, .redDashed: return tone.underline ?? Palette.hitLine
+        }
     }
 
     /// Lauf 19 (T5): Grund des Spur-/möglich-Chips.
@@ -805,9 +835,21 @@ extension FindingStatus {
     /// Lauf 22 (Y1): gestrichelter Kreis für Spur. Lauf 23 (Z2): nur noch für Spur.
     static let dashedSymbol = "circle.dashed"
     /// Lauf 23 (Z2): eigenes Zeichen für „möglich“ (SF Symbols 1, ab iOS 13).
-    static let possibleSymbol = "questionmark.circle"
-    /// Lauf 22 (Y1): Zeichen, die für „möglich“ nirgends mehr stehen.
-    static let retiredPossibleSymbols: [String] = ["questionmark.diamond.fill", "questionmark.diamond"]
+    /// Lauf 26 (AG1/AG9, Sicherheit): freies Fragezeichen ohne Kreis – drei klar verschiedene Formen: gefülltes
+    /// Achteck (enthalten), gestrichelter Kreis (Spur), Fragezeichen (möglich). Der Kreis mit „?“ sah bei 12 pt in Rot
+    /// fast wie das Achteck mit „×“ aus.
+    static let possibleSymbol = "questionmark"
+    /// Lauf 22 (Y1): Zeichen, die für „möglich“ nirgends mehr stehen. Lauf 26: dazu der Kreis mit Fragezeichen.
+    static let retiredPossibleSymbols: [String] = ["questionmark.diamond.fill", "questionmark.diamond", "questionmark.circle"]
+    /// Lauf 26 (AG1, Sicherheit): Form der Markierung im Text je Stufe – Fläche, gestrichelt, wellig.
+    enum MarkShape: String { case fill, dashed, wavy }
+    var markShape: MarkShape {
+        switch self {
+        case .contains: return .fill
+        case .traces: return .dashed
+        case .possible: return .wavy
+        }
+    }
 }
 
 /// Markierung eines Worts (Lauf 5, Wahl Punkt 3): Fläche (Ecke 3 pt) und darunter ein 2-pt-Unterstrich,
@@ -815,6 +857,13 @@ extension FindingStatus {
 /// So bleiben "Spur" und "enthält" auch ohne Farbunterschied unterscheidbar (durchgezogen = steht drin).
 struct MarkFill: View {
     let tone: MarkTone
+    /// Lauf 26 (AG1, Sicherheit): „möglich“ wellig unterstrichen statt gestrichelt wie die Spur (Farbe bleibt nach
+    /// Schwere, die Form unterscheidet).
+    var wavy = false
+
+    /// Lauf 26 (AG1): Welle 6 pt lang, 3 pt hoch, Linie 1,5 pt.
+    static let waveLength: CGFloat = 6
+    static let waveHeight: CGFloat = 3
 
     /// D12: Ecke 3 pt.
     static let cornerRadius: CGFloat = 3
@@ -830,7 +879,12 @@ struct MarkFill: View {
             .fill(tone.fill)
             .overlay(alignment: .bottom) {
                 if let line = tone.underline {
-                    if let dash = tone.dash {
+                    if wavy {
+                        WaveShape(length: MarkFill.waveLength)
+                            .stroke(line, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, lineCap: .round,
+                                                             lineJoin: .round))
+                            .frame(height: MarkFill.waveHeight)
+                    } else if let dash = tone.dash {
                         UnderlineShape()
                             .stroke(line, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth,
                                                              lineCap: dash == MarkFill.dotPattern ? .round : .butt, dash: dash))
@@ -851,6 +905,27 @@ struct UnderlineShape: Shape {
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.midY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// Lauf 26 (AG1): Wellenlinie durch die Mitte (Unterstrich für „möglich“), je `length` Punkte eine Welle.
+struct WaveShape: Shape {
+    var length: CGFloat = 6
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let step = max(2, length) / 2
+        var x = rect.minX
+        var up = true
+        path.move(to: CGPoint(x: x, y: rect.midY))
+        while x < rect.maxX {
+            let next = min(x + step, rect.maxX)
+            path.addQuadCurve(to: CGPoint(x: next, y: rect.midY),
+                              control: CGPoint(x: (x + next) / 2, y: up ? rect.minY : rect.maxY))
+            x = next
+            up.toggle()
+        }
         return path
     }
 }
@@ -1042,10 +1117,17 @@ struct ReceiptLegend: View {
     /// anders aus, ohne Erklärung).
     /// Lauf 24 (AB1, Sicherheit): erste Zeile = die drei Stufen getrennt („enthalten“, „Spur“, „möglich“) mit
     /// denselben Wörtern wie die Chips; der Sammeleintrag „Spur oder möglich“ ist weg.
-    static let rows: [[String]] = [["bon.contains", "bon.traces", "bon.possible"], ["bon.legend.avoid", "bon.legend.caution"]]
+    /// Lauf 26 (AG1, Sicherheit): eine Zeile – nur die Stufen. Die Farb-Zeile „Farbe: ● meiden ● Vorsicht“ ist weg:
+    /// Jede Stufe unterscheidet sich jetzt in der Form (Fläche, gestrichelt, wellig; Achteck, gestrichelter Kreis,
+    /// Fragezeichen) und im Wort; die Farbe ist nie allein Träger, die Schwere nennt der Satz im Kopf.
+    static let rows: [[String]] = [["bon.contains", "bon.traces", "bon.possible"]]
     /// Lauf 24 (AB1): Stufen der ersten Zeile, in dieser Reihenfolge (Schlüssel wie `CheckReport.statusWord`).
     static let stages: [FindingStatus] = [.contains, .traces, .possible]
-    /// Lauf 16 (Q5): Vorspann der Farb-Zeile.
+    /// Lauf 26 (AG1): nur die Stufen, die im Bericht vorkommen (Reihenfolge wie `stages`).
+    static func shownStages(_ statuses: [FindingStatus]) -> [FindingStatus] {
+        stages.filter { statuses.contains($0) }
+    }
+    /// Lauf 16 (Q5): Vorspann der Farb-Zeile. Lauf 26 (AG1): im Bericht nicht mehr gezeigt (nur noch `StageLegend`).
     static let colorLeadKey = "bon.legend.color"
     /// Texte der Legende, für jede Person dieselben.
     static let keys: [String] = rows.flatMap { $0 }
@@ -1056,37 +1138,21 @@ struct ReceiptLegend: View {
     /// Lauf 24 (AB1): Zeichen eines Legenden-Eintrags – genau `FindingStatus.symbol` (wie Chip und Liste).
     static func symbol(for status: FindingStatus) -> String { status.symbol }
 
+    /// Lauf 26 (AG1): gezeigte Stufen (nur die im Bericht vorkommenden; Standard alle).
+    var shown: [FindingStatus] = ReceiptLegend.stages
+
     var body: some View {
         // Lauf 15 (O7): eine Zeile, zwei Zeichen. Lauf 16 (Q5): darunter fest „Farbe: ● meiden ● Vorsicht“.
         // Lauf 24 (AB1): drei Einträge – Stufenzeichen plus das Wort, markiert wie im Text (Fläche bzw. gestrichelt).
-        VStack(alignment: .leading, spacing: 4) {
-            FlowLayout(spacing: 12) {
-                ForEach(ReceiptLegend.stages, id: \.self) { status in
-                    stageItem(status)
-                }
-            }
-            FlowLayout(spacing: 10) {
-                Text(T("bon.legend.color")).lineLimit(1)
-                item(dot(ReceiptLegend.dotColors[0]), text: T("bon.legend.avoid"))
-                item(dot(ReceiptLegend.dotColors[1]), text: T("bon.legend.caution"))
+        // Lauf 26 (AG1): eine Zeile, nur vorkommende Stufen, ohne Farb-Zeile.
+        FlowLayout(spacing: 12) {
+            ForEach(shown, id: \.self) { status in
+                stageItem(status)
             }
         }
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)
         .accessibilityElement(children: .combine)
-    }
-
-    private func item<Sample: View>(_ sample: Sample, text: String) -> some View {
-        HStack(spacing: 5) {
-            sample
-            Text(text).lineLimit(1)
-        }
-    }
-
-    private func dot(_ color: Color) -> some View {
-        Circle().fill(color)
-            .frame(width: ReceiptLegend.dotSize, height: ReceiptLegend.dotSize)
-            .accessibilityHidden(true)
     }
 
     /// Lauf 11 (H8): dasselbe Feld wie die Markierung im Text. Lauf 24 (AB1): das Wort selbst trägt die Markierung
@@ -1104,7 +1170,7 @@ struct ReceiptLegend: View {
                 .lineLimit(1)
                 .padding(.horizontal, 2)
                 .padding(.bottom, 1)
-                .background(MarkFill(tone: tone))
+                .background(MarkFill(tone: tone, wavy: status.markShape == .wavy))
         }
     }
 }

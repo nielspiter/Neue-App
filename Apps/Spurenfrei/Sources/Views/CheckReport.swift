@@ -71,7 +71,8 @@ struct CheckReport: View {
             notes
         }
         .sheet(item: $spot) { request in
-            PhotoSpotView(image: request.image, term: request.term, reason: request.reason, title: request.title)
+            PhotoSpotView(image: request.image, term: request.term, reason: request.reason, title: request.title,
+                          status: request.status)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotSpot YES` öffnet die Stelle des ersten Treffers im Foto.
@@ -79,8 +80,9 @@ struct CheckReport: View {
                let first = LabelMarking.make(analysis, profile: profile, translated: false).ingredients.first(where: { $0.status != nil }) {
                 let reason = CheckReport.spotReason(term: first.term, verdict: verdict)
                 let title = CheckReport.spotTitle(term: first.term, verdict: verdict)
+                let status = CheckReport.spotStatus(term: first.term, verdict: verdict)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    spot = SpotRequest(image: photo, term: first.term, reason: reason, title: title)
+                    spot = SpotRequest(image: photo, term: first.term, reason: reason, title: title, status: status)
                 }
             }
         }
@@ -126,8 +128,8 @@ struct CheckReport: View {
         return VStack(alignment: .leading, spacing: 0) {
             topPart
                 .padding(.horizontal, CheckReport.paperPadding)
-                .padding(.top, 10)
-                .padding(.bottom, 18)
+                .padding(.top, CheckReport.Dense.topPadding)
+                .padding(.bottom, CheckReport.Dense.topBottomPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .receiptPaper(fill: tone.tint, top: true, bottom: false)
             // Lauf 20 (U1, Sicherheit): der Hinweis auf andere Personen („Ich: nicht geeignet“) steht nicht mehr in
@@ -149,8 +151,27 @@ struct CheckReport: View {
         }
     }
 
+    /// Lauf 26 (AG2, Sicherheit): verdichtete Abstände, damit im ersten Bild möglichst alle Treffer belegt sind.
+    /// Gemessen (Bild 3-ergebnis, Lauf 25, 1 pt ≈ 1 px): Zutatenliste endet y ≈ 715, der Spurenhinweis (Erdnüsse, Sesam)
+    /// läge bei y ≈ 735–782, die Leiste beginnt bei y 745 (Verlauf ab 721) → ≈ 61 pt fehlen. Gewonnen: Legende eine Zeile
+    /// (≈ 19), Kopf 12 → 8 (4 Lücken, 16), Ränder oben/unten 10/18 → 8/12 (8), Beleg unten 14/8/12 → 10/6/8 (12),
+    /// Seite 18/8 → 12/4 (10), Leiste 12/10 → 8/6 (8) ≈ 73 pt.
+    enum Dense {
+        static let topSpacing: CGFloat = 8
+        static let topPadding: CGFloat = 8
+        static let topBottomPadding: CGFloat = 12
+        static let bottomSpacing: CGFloat = 10
+        static let listSpacing: CGFloat = 6
+        static let labelSpacing: CGFloat = 8
+        /// Vorher (Lauf 25) gemessene Summe der Abstände, die jetzt verdichtet sind (getestet: kleiner).
+        static let before: CGFloat = 12 * 4 + 10 + 18 + 14 + 8 * 2 + 12
+        static var now: CGFloat {
+            topSpacing * 4 + topPadding + topBottomPadding + bottomSpacing + listSpacing * 2 + labelSpacing
+        }
+    }
+
     private var topPart: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CheckReport.Dense.topSpacing) {
             receiptHead
             // Lauf 12 (L2): bei „Kein Treffer“ steht der Vermerk erst unter dem Querverweis, damit ein roter Treffer
             // für eine andere Person direkt unter der Überschrift sichtbar ist (vorher ganz unten am Verlauf).
@@ -195,14 +216,16 @@ struct CheckReport: View {
         // Lauf 16 (Q1, Sicherheit): je gezähltem Treffer eine eigene Zeile, auch für Spuren (vorher nur Zeilen mit
         // Begründung: „4 Treffer“, aber zwei Zeilen).
         let reasons = CheckReport.reasonRows(verdict: verdict, analysis: analysis, profile: profile)
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: CheckReport.Dense.bottomSpacing) {
             DashedRule()
             if showsLabel {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: CheckReport.Dense.listSpacing) {
                     listHead
                     // Lauf 11 (H8): Legende über der Liste (vorher darunter, dort verschwand sie unter dem Verlauf).
-                    if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound {
-                        ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
+                    // Lauf 26 (AG1): nur die Stufen, die im Bericht vorkommen, in einer Zeile.
+                    let shownStages = ReceiptLegend.shownStages(verdict.hits.map(\.status))
+                    if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound && !shownStages.isEmpty {
+                        ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: shownStages)
                     }
                     // Entwurf D: bei „Kein Treffer“ ohne Markierung. Lauf 20 (U14): ohne die 3-pt-Leiste links (Schiefer,
                     // im Dunkeln violett) – sie hatte keine Bedeutung.
@@ -432,23 +455,39 @@ struct CheckReport: View {
     @ScaledMetric(relativeTo: .footnote) private var searchedSize: CGFloat = ReceiptFont.searchedSize
     @State private var showsAllSearched = false
 
+    /// Lauf 26 (AG7): Zahl aller Suchwörter (sicher und „möglich“) über alle Einträge, wie in der ganzen Liste.
+    static func searchedTotal(profile: AllergyProfile, german: Bool) -> Int {
+        searchedGroups(profile: profile, german: german).reduce(0) { $0 + $1.count }
+    }
+
+    /// Lauf 26 (AG7): Kein-Treffer-Kopf entlastet – statt vier dichter Zeilen Suchwort-Beispiele nur der Verweis
+    /// „Alle 283 Suchwörter ansehen ›“ (die Namen stehen schon in „Gesucht und nicht gefunden: …“). Nichts gekürzt: der
+    /// Verweis öffnet die ganze Liste. nil = keine Suchwörter.
+    static func searchedLink(profile: AllergyProfile, german: Bool) -> String? {
+        let total = searchedTotal(profile: profile, german: german)
+        return total > 0 ? T("bon.searched.all", total) : nil
+    }
+    /// Lauf 26 (AG7): Suchwort-Beispiele stehen nicht mehr im Kopf (getestet).
+    static let showsSearchedExamples = false
+
     @ViewBuilder
     private var searchedLine: some View {
         let german = AllergenAnalysis.appLanguage.lowercased().hasPrefix("de")
-        let parts = CheckReport.searchedParts(profile: profile, german: german)
-        if !parts.main.isEmpty || !parts.more.isEmpty {
+        if let link = CheckReport.searchedLink(profile: profile, german: german) {
             Button {
                 showsAllSearched = true
             } label: {
-                // Lauf 22 (Y6): Beispiele in Tinte statt Mono-Farbe, Verweis in Petrol halbfett (beide ≥ 4,5:1).
-                (Text(parts.main).foregroundColor(Color(uiColor: ReceiptFont.searchedColorUI))
-                    + Text(parts.main.isEmpty || parts.more.isEmpty ? "" : " ")
-                    + Text(parts.more).foregroundColor(Color(uiColor: ReceiptFont.searchedMoreColorUI)).fontWeight(.semibold))
-                    .font(.system(size: searchedSize))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                // Lauf 22 (Y6): Verweis in Petrol halbfett (≥ 4,5:1 auf der Tönung). Lauf 26 (AG7): ohne Beispiele.
+                HStack(spacing: 4) {
+                    Text(link)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: searchedSize - 2, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(.system(size: searchedSize, weight: .semibold))
+                .foregroundStyle(Color(uiColor: ReceiptFont.searchedMoreColorUI))
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("bon.searched.hint"))
@@ -713,7 +752,7 @@ struct CheckReport: View {
 
     private var labelSection: some View {
         let marking = LabelMarking.make(analysis, profile: profile, translated: showTranslations)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: CheckReport.Dense.labelSpacing) {
             if marking.ingredients.isEmpty {
                 Text(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial"))
                     .font(theme.font(.body))
@@ -749,7 +788,8 @@ struct CheckReport: View {
                     if let photo = photos.first {
                         spot = SpotRequest(image: photo, term: word.term,
                                            reason: CheckReport.spotReason(term: word.term, verdict: verdict),
-                                           title: CheckReport.spotTitle(term: word.term, verdict: verdict))
+                                           title: CheckReport.spotTitle(term: word.term, verdict: verdict),
+                                           status: CheckReport.spotStatus(term: word.term, verdict: verdict))
                     }
                 } label: {
                     Text(word.text)
@@ -758,7 +798,8 @@ struct CheckReport: View {
                         .padding(.vertical, CheckReport.wordVerticalPadding)
                         .padding(.leading, pad.leading)
                         .padding(.trailing, pad.trailing)
-                        .background(MarkFill(tone: tone))
+                        // Lauf 26 (AG1): „möglich“ wellig, Spur gestrichelt, enthalten Fläche.
+                        .background(MarkFill(tone: tone, wavy: status.markShape == .wavy))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("report.mark.a11y", word.term, status.title))
@@ -867,6 +908,14 @@ struct CheckReport: View {
     static func spotTitle(term: String, verdict: Verdict) -> String? {
         let names = spotHits(term: term, verdict: verdict).map { HitList.shortName($0) }
         return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// Lauf 26 (AG4): Stufe für den Titel des Blatts („Nüsse · enthalten“) – nur wenn alle passenden Treffer dieselbe
+    /// Stufe haben; sonst nil, und das Blatt zeigt wie bisher je Treffer eine Begründungszeile.
+    static func spotStatus(term: String, verdict: Verdict) -> String? {
+        let words = spotHits(term: term, verdict: verdict).map { statusWord($0.status, tracesMatter: verdict.tracesMatter) }
+        guard let first = words.first, words.allSatisfy({ $0 == first }) else { return nil }
+        return first
     }
 
     /// Lauf 18 (G5) / Lauf 20: Treffer, zu denen das angetippte Wort gehört (Logik unverändert aus `spotReason`).
@@ -1217,7 +1266,8 @@ struct CheckReport: View {
     @ViewBuilder
     private var mistakeButton: some View {
         // Lauf 6 (K3-Rest): Urteil mit Namen der Person wie im Beleg ("Nicht für Mia").
-        let title = VerdictStyle.headline(verdict, personName: personName, theme: theme)
+        // Lauf 26 (AG6): „Für Mia · Nicht geeignet“.
+        let title = VerdictStyle.namedHeadline(verdict, personName: personName, theme: theme)
         let report = MistakeReport.body(analysis: analysis, verdict: verdict, verdictTitle: title,
                                         productName: productName, brand: brand)
         let subject = MistakeReport.subject(productName: productName)
@@ -1441,6 +1491,8 @@ struct SpotRequest: Identifiable {
     var reason: String? = nil
     /// Lauf 20 (U3): Titel des Blatts („Nüsse“); nil = das gefundene Wort.
     var title: String? = nil
+    /// Lauf 26 (AG4): Stufe im Titel („Nüsse · enthalten“); nil = keine eindeutige Stufe (dann die Begründungszeile).
+    var status: String? = nil
 }
 
 /// Lauf 17 (R2, Sicherheit): alle Suchwörter des Abgleichs je Eintrag des Profils – öffnet sich aus der Zeile

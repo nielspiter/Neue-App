@@ -127,7 +127,8 @@ struct ShieldPlanView: View {
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Palette.hitLine)
                         .accessibilityHidden(true)
-                    Text(T("verdict.notfor", T("person.you")))
+                    // Lauf 26 (AG6): dasselbe Urteil wie im Bericht („Nicht geeignet“).
+                    Text(VerdictStyle.unsuitableHeadline)
                         .font(.system(size: 22, weight: .heavy))
                         .foregroundStyle(Palette.hitLine)
                 }

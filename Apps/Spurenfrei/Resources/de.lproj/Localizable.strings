@@ -100,7 +100,7 @@
 "home.free" = "Noch %d Prüfungen gratis";
 "home.mode.dish" = "Gericht erfragen";
 "home.mode.menu" = "Speisekarte";
-"home.recheck.sub" = "Du hast sie vor über drei Monaten geprüft. Rezepturen ändern sich.";
+"home.recheck.sub" = "Du hast sie vor über drei Monaten geprüft.";
 "home.recheck.title" = "%d Produkte erneut prüfen";
 "home.recheck.title.one" = "1 Produkt erneut prüfen";
 "home.scan.label" = "Zutatenliste fotografieren";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Unbegrenzt Zutatenlisten und Speisekarten prüfen.";
 "paywall.free" = "%d Prüfungen gratis. Allergie-Karte, Profil und Verlauf bleiben immer gratis.";
 "allergen.nuts.short" = "Nüsse";
-"home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft. Rezepturen ändern sich.";
+"home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft.";
 "shelf.row.count" = "%1$d× geprüft · zuletzt %2$@";
 
 "person.for" = "Prüfen für %@";

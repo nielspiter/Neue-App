@@ -1740,10 +1740,18 @@ final class SpurenfreiTests: XCTestCase {
         let contains = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Vollmilch", translation: "")]), profile: milk)
         for verdict in [none, traces, unclear, noProfile, contains] {
             let headline = VerdictStyle.personHeadline(verdict, personName: "Mia") ?? ""
-            XCTAssertTrue(headline.contains("Mia"), "\(verdict.level) \(headline)")
+            // Lauf 26 (AG6, gewollt): „meiden“ heißt überall „Nicht geeignet“; die Person nennt dann die Zeile darunter.
+            if verdict.avoid {
+                XCTAssertEqual(headline, VerdictStyle.unsuitableHeadline)
+                let reason = CheckReport.reason(verdict, profile: milk, personName: "Mia", theme: AppRecipe.theme) ?? ""
+                XCTAssertTrue(reason.contains("Mia"), "\(verdict.level) \(reason)")
+            } else {
+                XCTAssertTrue(headline.contains("Mia"), "\(verdict.level) \(headline)")
+            }
         }
         XCTAssertEqual(VerdictStyle.personHeadline(noProfile, personName: "Mia"), T("verdict.noProfile.for", "Mia"))
-        XCTAssertEqual(VerdictStyle.personHeadline(contains, personName: nil), T("verdict.notfor", T("person.you")))
+        // Lauf 26 (AG6, gewollt): vorher „Nicht für dich“ (`verdict.notfor`).
+        XCTAssertEqual(VerdictStyle.personHeadline(contains, personName: nil), VerdictStyle.unsuitableHeadline)
     }
 
     /// K4 und K5: weitere Decknamen; Butternuss-, Buttercup-Kürbis, Ei-Ersatz, Kichererbsen und Muskatnuss sind keine Treffer.
@@ -1852,7 +1860,9 @@ final class SpurenfreiTests: XCTestCase {
     func testAccentIsPetrolInBothModes() {
         // Lauf 9 (Küchenbeleg, Verbesserungen 2/7, gewollte Änderung): Petrol #1F5A66, dunkel Sand #E9CFA6 statt Hellcyan.
         XCTAssertEqual(rgb(AppRecipe.petrolUI, dark: false), 0x1F5A66)
-        XCTAssertEqual(rgb(AppRecipe.petrolUI, dark: true), 0xE9CFA6)
+        // Lauf 26 (AG12, gewollt): dunkel gedämpftes Petrol statt Sand (Markenfarbe wie hell).
+        XCTAssertEqual(rgb(AppRecipe.petrolUI, dark: true), AppRecipe.darkPetrol)
+        XCTAssertNotEqual(rgb(AppRecipe.petrolUI, dark: true), 0xE9CFA6)
         XCTAssertNotEqual(rgb(AppRecipe.petrolUI, dark: false), 0x5B2BB5)
         for dark in [false, true] {
             let ratio = contrast(rgb(AppRecipe.petrolUI, dark: dark), rgb(AppRecipe.onPetrolUI, dark: dark))
@@ -2208,10 +2218,12 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf6ExportNamesPerson() throws {
         let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts]))
         let line = ShelfView.exportVerdict(verdict, personName: "Mia", theme: AppRecipe.theme)
-        XCTAssertTrue(line.hasPrefix(T("verdict.notfor", "Mia")))
+        // Lauf 26 (AG6, gewollt): „Für Mia · Nicht geeignet“ statt „Nicht für Mia“ – Person bleibt genannt.
+        XCTAssertTrue(line.hasPrefix(T("cross.for", "Mia")))
+        XCTAssertTrue(line.contains(VerdictStyle.unsuitableHeadline))
         XCTAssertTrue(line.contains(Allergen.nuts.title))
         XCTAssertTrue(ShelfView.exportVerdict(verdict, personName: nil, theme: AppRecipe.theme)
-            .hasPrefix(T("verdict.notfor", T("person.you"))))
+            .hasPrefix(T("cross.for.me")))
     }
 
     /// D25-Rest: keine Begründung, wenn die Zutat das Allergen selbst ist ("Sesam (12 %)"); "Haselnussmark" behält sie.
@@ -2568,7 +2580,8 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 15 (O7, gewollt): nur noch zwei Zeichen (Fläche, gestrichelt), keine Farbpunkte.
         // Lauf 16 (Q5, gewollt): wieder eine feste Farb-Zeile „Farbe: ● meiden ● Vorsicht“ – vier Texte.
         // Lauf 24 (AB1, gewollt): drei getrennte Stufen statt „steht drin / Spur oder möglich“ – fünf Texte.
-        XCTAssertEqual(ReceiptLegend.keys.count, 5)
+        // Lauf 26 (AG1, gewollt): eine Zeile ohne Farb-Zeile – drei Texte.
+        XCTAssertEqual(ReceiptLegend.keys.count, 3)
         for key in ReceiptLegend.keys { XCTAssertNotEqual(T(key), key) }
         XCTAssertTrue(CheckReport.showsLegend(try demo()))
         XCTAssertFalse(CheckReport.showsLegend(label("de", [])))
@@ -3121,7 +3134,8 @@ final class SpurenfreiTests: XCTestCase {
                 XCTAssertEqual(trace.weight, .semibold)
                 // Lauf 24 (AB1, gewollt): auch Spur- und möglich-Chips tragen ihr Stufenzeichen (vorher keins).
                 XCTAssertEqual(trace.symbol, status.symbol)
-                XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.traceLine)
+                // Lauf 26 (AG5, gewollt): Rand des gelben Chips in der Schriftfarbe (vorher hell `traceLine`).
+                XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.amberInk)
                 XCTAssertEqual(trace.text, severe ? Palette.redInk : Palette.amberInk)
             }
         }
@@ -3186,9 +3200,12 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(contrast(accent, rgb(UIColor.systemBackground, dark: dark)), 4.5, "Menüleiste \(mode)")
             XCTAssertGreaterThanOrEqual(contrast(accent, rgb(UIColor.secondarySystemBackground, dark: dark)), 4.5, "Menüleiste \(mode)")
         }
-        // Verbesserung 7: kein Hellcyan im Dunkeln (Blau nicht über Rot).
+        // Verbesserung 7: kein Hellcyan im Dunkeln. Lauf 26 (AG12, gewollt): dunkel Petrol statt Sand – Blau darf jetzt
+        // über Rot liegen, aber gedämpft (Sättigung < 0,4; Hellcyan #62B8CC hatte 0,52).
         let darkAccent = rgb(AppRecipe.petrolUI, dark: true)
-        XCTAssertGreaterThan((darkAccent >> 16) & 0xFF, darkAccent & 0xFF)
+        let channels = [(darkAccent >> 16) & 0xFF, (darkAccent >> 8) & 0xFF, darkAccent & 0xFF].map { Double($0) }
+        let high = channels.max() ?? 1, low = channels.min() ?? 0
+        XCTAssertLessThan((high - low) / high, 0.4, "gedämpft, kein Hellcyan")
     }
 
     /// „Kein Treffer“ nie grün: Schrift, Tönung und Stempel in beiden Modi ohne Grün-Überhang; das Urteil in Tinte,
@@ -3386,11 +3403,12 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf10F1LegendTwoCleanRows() throws {
         // Lauf 15 (O7, gewollt): nur noch die Form-Zeile (zwei Zeichen), die Farbpunkte-Zeile ist weg.
         // Lauf 16 (Q5, gewollt): die Farb-Zeile ist zurück, fest für jede Person (rot = meiden, ocker = Vorsicht).
-        XCTAssertEqual(ReceiptLegend.rows.count, 2)
         // Lauf 24 (AB1, gewollt): erste Zeile drei Stufen, zweite Zeile zwei Farben.
-        XCTAssertEqual(ReceiptLegend.rows.map(\.count), [3, 2])
+        // Lauf 26 (AG1, gewollt): eine Zeile – nur die drei Stufen (Form und Wort tragen die Bedeutung).
+        XCTAssertEqual(ReceiptLegend.rows.count, 1)
+        XCTAssertEqual(ReceiptLegend.rows.map(\.count), [3])
         XCTAssertEqual(ReceiptLegend.keys, ReceiptLegend.rows.flatMap { $0 })
-        XCTAssertEqual(ReceiptLegend.keys.count, 5)
+        XCTAssertEqual(ReceiptLegend.keys.count, 3)
         for language in SpurenfreiTests.lauf10Languages {
             let table = try lauf10Table(language)
             for row in ReceiptLegend.rows {
@@ -4092,7 +4110,8 @@ final class SpurenfreiTests: XCTestCase {
             XCTAssertFalse(contains.dashed)
             XCTAssertTrue(trace.dashed)
             XCTAssertNotEqual(contains.fill, Color.clear)
-            XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.traceLine, "Farbe nur nach Stärke")
+            // Lauf 26 (AG5, gewollt): gelber Chip-Rand in Bernstein-Schrift statt hellem `traceLine`.
+            XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.amberInk, "Farbe nur nach Stärke")
         }
         XCTAssertGreaterThan(HitChip.solidBorder, 0)
     }
@@ -4697,7 +4716,8 @@ final class SpurenfreiTests: XCTestCase {
         }
         // Lauf 16 (Q5, gewollt): dazu die feste Farb-Zeile.
         // Lauf 24 (AB1, gewollt): drei getrennte Stufen mit den Wörtern der Chips.
-        XCTAssertEqual(ReceiptLegend.keys, ["bon.contains", "bon.traces", "bon.possible", "bon.legend.avoid", "bon.legend.caution"])
+        // Lauf 26 (AG1, gewollt): ohne die Farb-Zeile.
+        XCTAssertEqual(ReceiptLegend.keys, ["bon.contains", "bon.traces", "bon.possible"])
         let fill = rgb(PaletteValues.hitFill, dark: true)
         XCTAssertGreaterThanOrEqual(contrast(fill, rgb(PaletteValues.paper, dark: true)), 1.25, "Fläche dunkel sichtbar")
         XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.ink, dark: true), fill), 7)
@@ -4888,8 +4908,10 @@ final class SpurenfreiTests: XCTestCase {
     /// die Farbe nach der Stärke der gewählten Person, und diese Farben sind genau die Punkte der Legende.
     @MainActor
     func testLauf16Q5LegendExplainsColours() throws {
-        XCTAssertEqual(ReceiptLegend.rows.count, 2)
-        XCTAssertEqual(ReceiptLegend.rows[1], ["bon.legend.avoid", "bon.legend.caution"])
+        // Lauf 26 (AG1, gewollt): im Bericht keine Farb-Zeile mehr (Form + Wort je Stufe); die Farbtexte und -punkte
+        // bleiben für `StageLegend`. Die Muster tragen weiter die Farbe nach der Stärke der Person.
+        XCTAssertEqual(ReceiptLegend.rows.count, 1)
+        XCTAssertFalse(ReceiptLegend.keys.contains("bon.legend.avoid"))
         XCTAssertEqual(ReceiptLegend.colorLeadKey, "bon.legend.color")
         XCTAssertEqual(ReceiptLegend.dotColors, [Palette.hitLine, Palette.traceLine])
         XCTAssertEqual(ReceiptLegend.sampleTones(tracesMatter: true)[1].underline, ReceiptLegend.dotColors[0])
@@ -4897,7 +4919,7 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(ReceiptLegend.sampleTones(tracesMatter: false)[0].underline, ReceiptLegend.dotColors[0])
         for language in SpurenfreiTests.lauf10Languages {
             let table = try lauf10Table(language)
-            for key in ReceiptLegend.keys + [ReceiptLegend.colorLeadKey] {
+            for key in ReceiptLegend.keys + [ReceiptLegend.colorLeadKey, "bon.legend.avoid", "bon.legend.caution"] {
                 XCTAssertFalse((table[key] ?? "").isEmpty, "\(language): \(key)")
             }
         }
@@ -5514,8 +5536,10 @@ final class SpurenfreiTests: XCTestCase {
             let paper = rgb(PaletteValues.paper, dark: dark)
             XCTAssertGreaterThanOrEqual(contrast(ink, paper), 4.5, "dunkel: \(dark)")
         }
-        // Vorher: Bernstein direkt auf Rosa unter 4,5:1.
-        XCTAssertLessThan(contrast(rgb(PaletteValues.amberInk, dark: false), rgb(PaletteValues.tintAvoid, dark: false)), 4.5)
+        // Vorher: Bernstein #9A6200 direkt auf Rosa unter 4,5:1.
+        XCTAssertLessThan(contrast(0x9A6200, rgb(PaletteValues.tintAvoid, dark: false)), 4.5)
+        // Lauf 26 (AG5, gewollt): Bernstein #845A00 – jetzt auch direkt auf Rosa ≥ 4,5:1.
+        XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.amberInk, dark: false), rgb(PaletteValues.tintAvoid, dark: false)), 4.5)
         // Bei schwerer Allergie Rot auf Papier.
         let severe = HitChip.style(.traces, tracesMatter: true)
         XCTAssertEqual(severe.text, Palette.redInk)
@@ -6459,7 +6483,8 @@ final class SpurenfreiTests: XCTestCase {
     func testLauf24AB5HeaderInPaperTone() {
         XCTAssertEqual(CheckResultView.headerBackground, Palette.linen)
         XCTAssertEqual(CheckResultView.headerBackground, CheckResultView.barBackground)
-        XCTAssertEqual(CheckResultView.headerVisibility, .automatic)
+        // Lauf 26 (AG3, gewollt): immer deckend, mit eigener feiner Linie (`headerLine`).
+        XCTAssertEqual(CheckResultView.headerVisibility, .visible)
     }
 
     /// Lauf 24, AB6: Blatt „Stelle im Foto“ ohne leeren Fuß. Gemessen (Lauf 23): 69 pt über dem Inhalt, 64 pt leer
@@ -6612,5 +6637,191 @@ final class SpurenfreiTests: XCTestCase {
         for language in SpurenfreiTests.lauf10Languages {
             XCTAssertFalse((try lauf10Table(language)["card.preview.light.hint"] ?? "").isEmpty, language)
         }
+    }
+
+    // MARK: Lauf 26 (Design)
+
+    /// Lauf 26, AG1/AG9 (Sicherheit): enthalten, Spur und möglich in klar verschiedener Form – Zeichen (gefülltes
+    /// Achteck, gestrichelter Kreis, freies Fragezeichen) und Markierung (Fläche, gestrichelt, wellig). „möglich“ hat
+    /// keine eigene Farbe (Schwere-Regel), Form und Wort unterscheiden. Legende eine Zeile, nur vorkommende Stufen.
+    @MainActor
+    func testLauf26AG1ThreeShapesOneLineLegend() throws {
+        XCTAssertTrue(FindingStatus.contains.symbol.hasSuffix(".fill"))
+        XCTAssertTrue(FindingStatus.traces.symbol.contains("dashed"))
+        XCTAssertEqual(FindingStatus.possible.symbol, FindingStatus.possibleSymbol)
+        XCTAssertFalse(FindingStatus.possible.symbol.contains("circle"), "kein Kreis wie das Achteck")
+        XCTAssertFalse(FindingStatus.possible.symbol.contains("octagon"))
+        XCTAssertTrue(FindingStatus.retiredPossibleSymbols.contains("questionmark.circle"))
+        XCTAssertNotNil(UIImage(systemName: FindingStatus.possible.symbol))
+        XCTAssertEqual(Set(FindingStatus.allCases.map(\.markShape)).count, FindingStatus.allCases.count)
+        XCTAssertEqual(FindingStatus.possible.markShape, .wavy)
+        XCTAssertEqual(FindingStatus.traces.markShape, .dashed)
+        XCTAssertEqual(FindingStatus.contains.markShape, .fill)
+        for severe in [false, true] {
+            // Farbe nur nach Schwere: „möglich“ trägt dieselbe Farbe wie die Spur.
+            XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: severe).ink,
+                           FindingStatus.traces.tone(tracesMatter: severe).ink)
+        }
+        XCTAssertGreaterThan(MarkFill.waveHeight, MarkFill.dashLineWidth)
+        // Legende: eine Zeile, nur die Stufen des Berichts.
+        XCTAssertEqual(ReceiptLegend.rows.count, 1)
+        XCTAssertEqual(ReceiptLegend.shownStages([.traces, .contains, .traces]), [.contains, .traces])
+        XCTAssertEqual(ReceiptLegend.shownStages([]), [])
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame]))
+        let shown = ReceiptLegend.shownStages(verdict.hits.map(\.status))
+        XCTAssertEqual(Set(shown), Set(verdict.hits.map(\.status)))
+    }
+
+    /// Lauf 26, AG2 (Sicherheit): Bericht verdichtet – gemessen fehlten ≈ 61 pt, damit der Spurenhinweis über der Leiste
+    /// steht; Legende eine Zeile (≈ 19 pt) plus verdichtete Abstände.
+    @MainActor
+    func testLauf26AG2DenseReport() {
+        let legendRow: CGFloat = 19
+        let missing: CGFloat = 61
+        let saved = (CheckReport.Dense.before - CheckReport.Dense.now)
+            + (18 - CheckResultView.pageSpacing) + (8 - CheckResultView.pageTop)
+            + (12 - CheckResultView.barTop) + (10 - CheckResultView.barSpacing)
+        XCTAssertGreaterThanOrEqual(saved + legendRow, missing)
+        XCTAssertLessThan(CheckReport.Dense.now, CheckReport.Dense.before)
+        // Lesbarkeit bleibt: Verlauf eine ganze Zeile, Knopf „Weitere Begründungen“ weiter ≥ 32 pt.
+        XCTAssertGreaterThanOrEqual(CheckResultView.fadeHeight, CheckResultView.bodyLineHeight)
+        XCTAssertGreaterThanOrEqual(ReasonEdgeHint.buttonHeight, 32)
+        XCTAssertGreaterThan(CheckResultView.barSpacing, 0)
+    }
+
+    /// Lauf 26, AG3: Kopfzeile des Berichts deckend mit feiner Trennlinie wie über der Knopfleiste.
+    @MainActor
+    func testLauf26AG3HeaderHairline() {
+        XCTAssertEqual(CheckResultView.headerVisibility, .visible)
+        XCTAssertGreaterThan(CheckResultView.headerLine, 0)
+        XCTAssertEqual(CheckResultView.headerLine, CheckResultView.barLine)
+        XCTAssertEqual(CheckResultView.headerBackground, CheckResultView.barBackground)
+    }
+
+    /// Lauf 26, AG4: Blatt „Stelle im Foto“ mit Kopf „Nüsse · enthalten“, ohne doppelte Zeile „Treffer für …“, mehr Luft.
+    @MainActor
+    func testLauf26AG4SpotHeadingSimple() throws {
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts]))
+        let nuts = try XCTUnwrap(verdict.hits.first { $0.allergen == .nuts })
+        let word = CheckReport.statusWord(nuts.status, tracesMatter: verdict.tracesMatter)
+        XCTAssertEqual(CheckReport.spotStatus(term: nuts.term, verdict: verdict), word)
+        XCTAssertNil(CheckReport.spotStatus(term: "", verdict: verdict))
+        let name = HitList.shortName(nuts)
+        XCTAssertEqual(PhotoSpotView.heading(title: name, term: nuts.term, status: word), name + " · " + word)
+        XCTAssertEqual(PhotoSpotView.heading(title: nil, term: nuts.term, status: nil), nuts.term)
+        XCTAssertFalse(PhotoSpotView.showsReason(status: word))
+        XCTAssertTrue(PhotoSpotView.showsReason(status: nil))
+        XCTAssertGreaterThanOrEqual(PhotoSpotView.photoButtonGap, 16)
+        XCTAssertGreaterThan(PhotoSpotView.partSpacing, 14)
+        // „Keine Garantie“ bleibt am Ende des Blatts.
+        XCTAssertEqual(PhotoSpotView.order.last, .guarantee)
+    }
+
+    /// Lauf 26, AG5 (Sicherheit): gelber Spur-Chip – Schrift und Rand ≥ 4,5:1 auf seiner Fläche (hell und dunkel),
+    /// hell auch auf dem rosa Kopf.
+    @MainActor
+    func testLauf26AG5TraceChipContrast() {
+        let style = HitChip.style(.traces, tracesMatter: false)
+        XCTAssertEqual(style.fill, HitChip.traceFill)
+        XCTAssertEqual(style.text, Palette.amberInk)
+        XCTAssertEqual(style.line, Palette.amberInk)
+        XCTAssertEqual(HitChip.chipLine(.yellow), Palette.amberInk)
+        XCTAssertEqual(HitChip.chipLine(.redDashed), Palette.hitLine)
+        for dark in [false, true] {
+            let ink = rgb(PaletteValues.amberInk, dark: dark)
+            XCTAssertGreaterThanOrEqual(contrast(ink, rgb(PaletteValues.paper, dark: dark)), 4.5, "dunkel: \(dark)")
+            XCTAssertGreaterThanOrEqual(contrast(ink, rgb(PaletteValues.tintCaution, dark: dark)), 4.5, "dunkel: \(dark)")
+        }
+        XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.amberInk, dark: false),
+                                             rgb(PaletteValues.tintAvoid, dark: false)), 4.5)
+        // Gelb bleibt von Rot unterscheidbar (Bernstein: Grün deutlich über Blau).
+        let amber = rgb(PaletteValues.amberInk, dark: false)
+        XCTAssertGreaterThan((amber >> 8) & 0xFF, (amber & 0xFF) + 0x30)
+    }
+
+    /// Lauf 26, AG6 (Sicherheit): ein Name für „meiden“ – Kopf, Querverweis und Schutzplan „nicht geeignet“.
+    @MainActor
+    func testLauf26AG6OneVerdictName() throws {
+        let milk = AllergyProfile(allergens: [.milk])
+        let contains = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Vollmilch", translation: "")]), profile: milk)
+        let severeTrace = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Zucker", translation: "")],
+                                                           traces: "Kann Spuren von Milch enthalten."),
+                                                profile: AllergyProfile(allergens: [.milk], severity: .severe))
+        for verdict in [contains, severeTrace] {
+            XCTAssertTrue(verdict.avoid)
+            for person in [nil, "Mia"] as [String?] {
+                XCTAssertEqual(VerdictStyle.headline(verdict, personName: person, theme: AppRecipe.theme),
+                               VerdictStyle.unsuitableHeadline)
+            }
+            XCTAssertEqual(CrossCheck.status(for: verdict).lowercased(), VerdictStyle.unsuitableHeadline.lowercased())
+        }
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["cross.status.avoid"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 26, AG7: Kein-Treffer-Kopf ohne dichte Suchwort-Beispiele, nur der Verweis auf alle Suchwörter.
+    @MainActor
+    func testLauf26AG7NoHitHeadLight() {
+        XCTAssertFalse(CheckReport.showsSearchedExamples)
+        let profile = AllergyProfile(allergens: [.milk, .eggs, .peanuts])
+        let total = CheckReport.searchedTotal(profile: profile, german: true)
+        XCTAssertGreaterThan(total, 0)
+        XCTAssertEqual(CheckReport.searchedLink(profile: profile, german: true), T("bon.searched.all", total))
+        XCTAssertNil(CheckReport.searchedLink(profile: AllergyProfile(allergens: []), german: true))
+        // Die Namen stehen weiter in der Begründung.
+        XCTAssertFalse(CheckReport.searchedNames(profile: profile).isEmpty)
+    }
+
+    /// Lauf 26, AG8: „Rezepturen ändern sich“ in „Produkte“ nur einmal – der Hinweis „erneut prüfen“ ist ein Satz.
+    @MainActor
+    func testLauf26AG8RecipesChangeOnce() throws {
+        XCTAssertEqual(ShieldView.recheckDetail(count: 1), T("home.recheck.sub.one"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["home.recheck.sub", "home.recheck.sub.one"] {
+                let text = try XCTUnwrap(table[key], "\(language) \(key)")
+                XCTAssertEqual(text.filter { ".!?".contains($0) }.count, 1, "\(language) \(key): \(text)")
+            }
+            XCTAssertFalse((table["bon.noguarantee"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Lauf 26, AG10 (Sicherheit): Karte verdichtet, damit „Außerdem: Kiwi“ nicht unter der Menüleiste liegt.
+    @MainActor
+    func testLauf26AG10CardFitsCustomEntry() {
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.savedHeight,
+                                    AllergyCardScreen.measuredMissing + AllergyCardScreen.longerWarning)
+        XCTAssertLessThan(AllergyCardScreen.layoutNow, AllergyCardScreen.layoutBefore)
+        // Ende unverändert: am Listenende eine ganze Zeile frei über dem Verlauf.
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.endGapAboveFade, 20)
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.previewAllergenPoints, 20)
+    }
+
+    /// Lauf 26, AG11: Warntext der Karte in Vorschau und Vollbild aus einer Quelle.
+    @MainActor
+    func testLauf26AG11OneWarningSource() {
+        let profile = AllergyProfile(allergens: [.peanuts], severity: .severe)
+        for code in SpurenfreiTests.lauf10Languages {
+            let language = CardLanguage.find(code) ?? .english
+            XCTAssertEqual(AllergyCardScreen.previewSevere(appLanguage: code), language.severe, code)
+            XCTAssertEqual(CardContent(profile: profile, language: language).severe,
+                           AllergyCardScreen.previewSevere(appLanguage: code), code)
+        }
+    }
+
+    /// Lauf 26, AG12: Hauptknopf dunkel im selben Petrol-Ton wie hell (aufgehellt), Kontrast ≥ 4,5:1.
+    @MainActor
+    func testLauf26AG12DarkPetrolButton() {
+        let dark = rgb(AppRecipe.petrolUI, dark: true)
+        XCTAssertEqual(dark, AppRecipe.darkPetrol)
+        XCTAssertEqual(rgb(PaletteValues.petrol, dark: true), dark)
+        XCTAssertGreaterThanOrEqual(contrast(dark, rgb(AppRecipe.onPetrolUI, dark: true)), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(dark, rgb(PaletteValues.linen, dark: true)), 4.5)
+        // Petrol-Ton: Blau und Grün über Rot (nicht Sand, wo Rot vorne lag).
+        XCTAssertGreaterThan(dark & 0xFF, (dark >> 16) & 0xFF)
+        XCTAssertGreaterThan((dark >> 8) & 0xFF, (dark >> 16) & 0xFF)
+        let light = rgb(AppRecipe.petrolUI, dark: false)
+        XCTAssertGreaterThan(light & 0xFF, (light >> 16) & 0xFF)
     }
 }

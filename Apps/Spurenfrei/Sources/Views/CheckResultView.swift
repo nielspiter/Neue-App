@@ -127,7 +127,7 @@ struct CheckResultView: View {
     private var content: some View {
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: CheckResultView.pageSpacing) {
                 PersonRow(people: people, activeID: $activeID, check: check)
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
@@ -151,7 +151,7 @@ struct CheckResultView: View {
                 if isDemo { DemoPill() }
             }
             .padding(.horizontal, AppLayout.edge)
-            .padding(.top, 8)
+            .padding(.top, CheckResultView.pageTop)
             // D24: genug Luft über der Knopfleiste, keine angeschnittene Zeile.
             .padding(.bottom, CheckResultView.bottomPadding)
         }
@@ -164,6 +164,14 @@ struct CheckResultView: View {
         // Lauf 24 (AB2, Sicherheit): Hinweis, solange Begründungen unter der Kante liegen.
         // Lauf 25 (AE1): der Hinweis steht in der Fertig-Leiste über dem Knopf, nicht mehr schwebend über dem Text.
         .modifier(ReasonEdgeHint(hasMore: $moreReasons, fade: CheckResultView.fadeHeight))
+        // Lauf 26 (AG3): feine Trennlinie unter der Kopfzeile „Prüfbericht“ – gescrollter Inhalt („ZUTATENLISTE“) klebte
+        // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Rectangle()
+                .fill(Palette.dots)
+                .frame(height: CheckResultView.headerLine)
+                .accessibilityHidden(true)
+        }
         .safeAreaInset(edge: .bottom) { actions(proxy: proxy) }
         }
     }
@@ -172,7 +180,7 @@ struct CheckResultView: View {
     @State private var moreReasons = false
 
     private func actions(proxy: ScrollViewProxy) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: CheckResultView.barSpacing) {
             // Lauf 25 (AE1, Sicherheit): „Weitere Begründungen ↓“ in der Leiste selbst, über dem Fertig-Knopf.
             if moreReasons { ReasonMoreButton(proxy: proxy) }
             switch current.kind {
@@ -191,7 +199,7 @@ struct CheckResultView: View {
             }
         }
         .padding(.horizontal, AppLayout.edge)
-        .padding(.top, 12)
+        .padding(.top, CheckResultView.barTop)
         .padding(.bottom, 8)
         // D24 (Lauf 4): kein grauer Streifen (.bar), sondern derselbe Grund wie die Seite.
         // Lauf 7 (D46): statt der feinen Linie ein 24-pt-Verlauf über dem Knopf, damit der letzte Text nicht hart
@@ -256,7 +264,16 @@ struct CheckResultView: View {
     /// Lauf 24 (AB5): Grund der Kopfleiste = Grund der Seite (Leinen/Papierton, dunkel #1E1A17), deckend beim Scrollen.
     static let headerBackground: Color = Palette.linen
     /// Lauf 24 (AB5): automatisch – in Ruhe keine Fläche und keine Kante, beim Scrollen Papierton mit Trennlinie.
-    static let headerVisibility: Visibility = .automatic
+    /// Lauf 26 (AG3): immer deckend im Leinen-Ton (nichts schimmert durch), darunter die eigene feine Linie
+    /// (`headerLine`) – beim Scrollen zum Ziel blieb die automatische Kante aus.
+    static let headerVisibility: Visibility = .visible
+    /// Lauf 26 (AG3): Trennlinie unter der Kopfzeile, so stark wie die Linie über der Knopfleiste.
+    static let headerLine: CGFloat = barLine
+    /// Lauf 26 (AG2): Abstände der Seite und der Leiste verdichtet (vorher 18/8 und 12/10).
+    static let pageSpacing: CGFloat = 12
+    static let pageTop: CGFloat = 4
+    static let barTop: CGFloat = 8
+    static let barSpacing: CGFloat = 6
 
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).

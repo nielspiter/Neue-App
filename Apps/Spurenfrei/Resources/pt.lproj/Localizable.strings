@@ -100,7 +100,7 @@
 "home.free" = "Ainda tens %d verificações grátis";
 "home.mode.dish" = "Perguntar por um prato";
 "home.mode.menu" = "Ementa";
-"home.recheck.sub" = "Verificaste-os há mais de três meses. As receitas mudam.";
+"home.recheck.sub" = "Verificaste-os há mais de três meses.";
 "home.recheck.title" = "Verificar de novo %d produtos";
 "home.recheck.title.one" = "Verificar de novo 1 produto";
 "home.scan.label" = "Fotografar a lista de ingredientes";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Verificações ilimitadas de listas de ingredientes e ementas.";
 "paywall.free" = "%d verificações grátis. Cartão de alergias, perfil e histórico continuam sempre grátis.";
 "allergen.nuts.short" = "Frutos de casca rija";
-"home.recheck.sub.one" = "Verificaste-o há mais de três meses. As receitas mudam.";
+"home.recheck.sub.one" = "Verificaste-o há mais de três meses.";
 "shelf.row.count" = "Verificado %1$d× · última vez %2$@";
 
 "person.for" = "Verificar para %@";

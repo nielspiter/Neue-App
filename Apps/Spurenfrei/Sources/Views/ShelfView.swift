@@ -200,7 +200,8 @@ struct ShelfView: View {
     /// Urteilszeile im Export (Lauf 6, K3-Rest): mit dem Namen der Person ("Nicht für Mia: Erdnüsse (enthält)").
     static func exportVerdict(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
         let hits = verdict.hits.map { "\($0.title) (\($0.status.title))" }.joined(separator: ", ")
-        return VerdictStyle.headline(verdict, personName: personName, theme: theme) + (hits.isEmpty ? "" : ": " + hits)
+        // Lauf 26 (AG6): „Für Mia · Nicht geeignet“ (Person bleibt im Text, das Urteil heißt wie im Bericht).
+        return VerdictStyle.namedHeadline(verdict, personName: personName, theme: theme) + (hits.isEmpty ? "" : ": " + hits)
     }
 
     private var list: some View {

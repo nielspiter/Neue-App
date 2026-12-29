@@ -10,7 +10,12 @@ enum AppRecipe {
     /// Lauf 4). Farbe heißt sonst nur Urteil (Rot = Treffer, Gelb = Spuren, Blaugrau = kein Treffer; nie Grün).
     /// Lauf 9 (Küchenbeleg, Verbesserungen 2 und 7): hell Petrol #1F5A66 (Weiß darauf 7,7:1), dunkel Sand #E9CFA6
     /// (Schrift #1B1714 darauf 11,8:1) – kein Hellcyan mehr im Dunkeln (Mangel F15).
-    static let petrolUI = PaletteValues.dynamic(0x1F5A66, 0xE9CFA6)
+    /// Lauf 26 (AG12): dunkel gedämpftes, aufgehelltes Petrol #78AEB8 statt Sand – derselbe Markenton wie hell (der
+    /// Hauptknopf wechselte im Dunkeln die Farbe). Schrift #1B1714 darauf 7,3:1, auf Leinen dunkel 7,0:1, auf Papier
+    /// dunkel 5,7:1; Sättigung 0,35 (kein Hellcyan wie #62B8CC mit 0,52).
+    static let petrolUI = PaletteValues.dynamic(0x1F5A66, darkPetrol)
+    /// Lauf 26 (AG12): Petrol im Dunkelmodus (getestet).
+    static let darkPetrol: UInt32 = 0x78AEB8
     static let petrol = Color(uiColor: petrolUI)
 
     /// Schrift auf dem Akzent: hell Weiß, dunkel warmes Fast-Schwarz.

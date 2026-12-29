@@ -100,7 +100,7 @@
 "home.free" = "Te quedan %d revisiones gratis";
 "home.mode.dish" = "Preguntar por un plato";
 "home.mode.menu" = "Carta";
-"home.recheck.sub" = "Los revisaste hace más de tres meses. Las recetas cambian.";
+"home.recheck.sub" = "Los revisaste hace más de tres meses.";
 "home.recheck.title" = "Revisar de nuevo %d productos";
 "home.recheck.title.one" = "Revisar de nuevo 1 producto";
 "home.scan.label" = "Fotografiar la lista de ingredientes";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Revisiones ilimitadas de listas de ingredientes y cartas.";
 "paywall.free" = "%d revisiones gratis. Tarjeta de alergias, perfil e historial siguen siempre gratis.";
 "allergen.nuts.short" = "Frutos de cáscara";
-"home.recheck.sub.one" = "Lo revisaste hace más de tres meses. Las recetas cambian.";
+"home.recheck.sub.one" = "Lo revisaste hace más de tres meses.";
 "shelf.row.count" = "Revisado %1$d× · última vez %2$@";
 
 "person.for" = "Revisar para %@";

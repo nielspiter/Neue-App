@@ -100,7 +100,7 @@
 "home.free" = "Nog %d gratis controles";
 "home.mode.dish" = "Naar een gerecht vragen";
 "home.mode.menu" = "Menukaart";
-"home.recheck.sub" = "Je hebt ze meer dan drie maanden geleden gecontroleerd. Recepten veranderen.";
+"home.recheck.sub" = "Je hebt ze meer dan drie maanden geleden gecontroleerd.";
 "home.recheck.title" = "%d producten opnieuw controleren";
 "home.recheck.title.one" = "1 product opnieuw controleren";
 "home.scan.label" = "Ingrediëntenlijst fotograferen";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Onbeperkt ingrediëntenlijsten en menukaarten controleren.";
 "paywall.free" = "%d gratis controles. Allergiekaart, profiel en geschiedenis blijven altijd gratis.";
 "allergen.nuts.short" = "Noten";
-"home.recheck.sub.one" = "Je hebt het meer dan drie maanden geleden gecontroleerd. Recepten veranderen.";
+"home.recheck.sub.one" = "Je hebt het meer dan drie maanden geleden gecontroleerd.";
 "shelf.row.count" = "%1$d× gecontroleerd · laatst %2$@";
 
 "person.for" = "Controleren voor %@";

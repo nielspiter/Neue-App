@@ -100,7 +100,7 @@
 "home.free" = "Encore %d vérifications gratuites";
 "home.mode.dish" = "Se renseigner sur un plat";
 "home.mode.menu" = "Carte du restaurant";
-"home.recheck.sub" = "Tu les as vérifiés il y a plus de trois mois. Les recettes changent.";
+"home.recheck.sub" = "Tu les as vérifiés il y a plus de trois mois.";
 "home.recheck.title" = "Revérifier %d produits";
 "home.recheck.title.one" = "Revérifier 1 produit";
 "home.scan.label" = "Photographier la liste d’ingrédients";
@@ -151,7 +151,7 @@
 "paywall.sub" = "Vérifications illimitées des listes d’ingrédients et des cartes.";
 "paywall.free" = "%d vérifications gratuites. Carte d’allergie, profil et historique restent toujours gratuits.";
 "allergen.nuts.short" = "Fruits à coque";
-"home.recheck.sub.one" = "Tu l’as vérifié il y a plus de trois mois. Les recettes changent.";
+"home.recheck.sub.one" = "Tu l’as vérifié il y a plus de trois mois.";
 "shelf.row.count" = "Vérifié %1$d× · dernière fois %2$@";
 
 "person.for" = "Vérifier pour %@";
