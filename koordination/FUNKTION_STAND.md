@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 44.
+Umgebaut: 47 · davon unabhängig geprüft und bestanden: 42 · davon Mac-Test grün auf dem letzten Stand: 45.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -41,7 +41,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Laechelcheck (Lächelcheck) | `2b8776b26` | bestanden | grün (letzter Stand) |  |
 | Leichtraum | `5740b9c31` | bestanden | grün (letzter Stand) |  |
 | Lichtprobe (Gradino) | `ebdb162b4` | bestanden | grün (letzter Stand) |  |
-| Lichtung (FotoSaldo) | `76fd5b959` | bestanden | rot (älterer Stand 6b08f1545) | Nachkontrolle bestanden; Prüflauf 52403228986 läuft; am Gerät offen: lange, HDR- und Hochformat-Videos |
+| Lichtung (FotoSaldo) | `76fd5b959` | bestanden | rot (älterer Stand 6b08f1545) | Nachkontrolle bestanden; Lauf 52403228986 auf Intel rot: iOS-Löschabfrage kam erst nach der Wartezeit des Tests, Wiederholung auf macos-26 läuft (Zweig claude/pruef-lichtung-end); am Gerät offen: lange, HDR- und Hochformat-Videos |
 | MedizinWissen (TintaTempo) | `caec8e4fe` | bestanden | grün (letzter Stand) |  |
 | Menuewahl (Menüwahl) | `e4f5d3617` | bestanden | grün (letzter Stand) |  |
 | Monatsrest (Quedo) | `57a56aa9f` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; Apple: Widget und App-Gruppe |
@@ -63,7 +63,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Startbahn (Avinota) | `1ea950edf` | bestanden | grün (letzter Stand) | Nachkontrolle bestanden; klein: Boarding-Zähler bleibt bei 0:00 stehen; FM2 Kalender nicht gebaut (Zusage der Datenschutzseite) · Ja des Inhabers: FM1 |
 | Stilfaden | `67fa4d4ea` | bestanden | grün (letzter Stand) |  |
 | Verabredet (PlanDuo) | `9d59d7082` | – | grün (letzter Stand) | FM2 gebaut; Nachprüfung offen; Server ist Entscheidung · Ja des Inhabers: FM1 |
-| Vorfahrt (Etavo) | `4ac4ac910` | – | rot (älterer Stand 09cf9c346) | FM3 gebaut, FM2 begonnen (266 Fragen, 66 fehlen bis 40 je Thema); **Rechtstexte und Paragrafen gegen den amtlichen Text lesen** (StVG-Änderung 2026), Seite war gesperrt; Nachprüfung offen, Prüflauf 52403309690 läuft · Ja des Inhabers: FM1 |
+| Vorfahrt (Etavo) | `4ac4ac910` | – | grün (letzter Stand) | FM3 gebaut, FM2 begonnen (266 Fragen, 66 fehlen bis 40 je Thema); **Rechtstexte und Paragrafen gegen den amtlichen Text lesen** (StVG-Änderung 2026), Seite war gesperrt; Nachprüfung offen, Prüflauf 52403309690 läuft · Ja des Inhabers: FM1 |
 | Wandklar (Murento) | `bb1a38331` | bestanden | grün (letzter Stand) |  |
 | Wegbuch (Kilovia) | kein Umbau | – | – | FM2 offen · Ja des Inhabers: FM1 |
 | Wiederwert (Etikami) | `6fd52bf91` | bestanden | grün (letzter Stand) |  · Ja des Inhabers: FM4 |
