@@ -538,3 +538,25 @@ AB15 6-profil y60–125: ~65 px Leerraum über „Profil“, andere Tabs beginne
 AB16 5-karte / 8-karte-dunkel y810: „Außerdem:“ halb unter Menüleiste angeschnitten, Kiwi nicht sichtbar. Vorschlag: Abstand unten oder Ausblendverlauf wie im Bericht.
 Für 9+ fehlt: durchgehender Papierton in allen Kern-Bildschirmen inkl. dunkler Menüleiste (AB8/AB9), einheitliche Stufenzeichen Liste=Bericht=Legende (AB1), eine Benennung „Allergie-Karte“ (AB4), Bericht-Feinschliff Leiste/Blatt (AB5/AB6) und doppelte Bezahlangabe weg (AB13).
 Stillstand (Bauer): App-Noten L14–L23 Ø 8,0–8,5. Entscheidung: erst prüfen, ob die neue Entwurfsrunde bei Restlos (Lauf 20) die Noten tatsächlich hebt; dann ggf. dritte Entwurfsrunde für Spurenfrei. Bis dahin Lauf 24 auf AB1–AB6, AB16.
+
+## Lauf 24 Design (30.12., frischer Prüfer, Bilder cebab20d2 aus Stand c59a7d795, Mac grün 297 Tests)
+Gesamt (19 Bilder): 1 Klarheit 8,5 · 2 Ästhetik 8,0 · 3 Handwerk 7,5 · 4 Eigenständigkeit 8,0 · 5 Durchgängigkeit 7,5 = Ø 7,9
+Nur App-eigene (Prüfen, Ergebnis ×5, Produkte, Karte ×3, Schutzplan, Begrüßung): 8,5 · 8,5 · 7,5 · 8,5 · 8,0 = Ø 8,2
+Sicherheit geprüft, bestanden: „Kein Treffer“ blau-grau + i-Zeichen, nie grün; „keine Garantie“ in Bericht, Fundstelle, Prüfen-Liste (y≈688), Produkte (y≈362); Treffer Ich 4 = 4 Marken = 4 Begründungen = Liste; Hafer-Kekse (Ich) in Produkte = Karte im Mia-Bericht (Nüsse enthalten, Sesam Spur); Farbe nach Schwere (Erdnuss-Spur Ich rot, Mia gelb); Zeichen ✕/gestrichelt/?/i eindeutig; Suchwörter-Kürzung gekennzeichnet („… und 280 weitere“).
+AE1 3-ergebnis + 8-ergebnis-dunkel, y≈732: Knopf „4 weitere Begründungen ↓“ liegt auf dem Satz „Kann Spuren von Erdnüssen“ und verdeckt genau das Spur-Wort (Sicherheit). Knopf unter den Text setzen oder Text vorher enden lassen, nie über markierten Wörtern.
+AE2 3-ergebnis-mia, y≈733–766: „2 weitere Begründungen“, aber die Begründung „Milch … Süßmolkenpulver“ ist darunter schon halb sichtbar → Zahl wirkt falsch (Sicherheit). „2 Begründungen ↓“ ohne „weitere“ oder Knopf erst zeigen, wenn keine sichtbar ist.
+AE3 3-ergebnis/-mia/-dunkel/-stelle, y≈214: Produktname gekürzt „Knusper-Müsli Bee…“ im Belegkopf; Bericht-Uhrzeit 10:39 vs. 10:40 vs. 10:42 für dieselbe Prüfung. Name zweizeilig oder Datum in eigene Zeile; Zeit aus der Prüfung, nicht aus dem Öffnen.
+AE4 3-ergebnis-stelle-im-foto, y≈470–495: Titel „Nüsse / gefunden als …“ bei x≈75 eingerückt, Rest bei x≈25 – leerer Platz wie fehlendes Zeichen. Links bündig oder ✕-Marke „enthalten“ davor setzen.
+AE5 Benennung (Sicherheit, leicht): Bericht „Erdnüsse Spur“, Listen „Spuren: Erdnüsse, Sesam“, Legende „Spur“; Begründungen mal „gefunden als“, mal „Steht in der Zutat:“. Ein Wort („Spur“) und eine Satzform überall.
+AE6 4-produkte + 2-pruefen, y≈420–800: Listen ohne Zeichen-Erklärung; „möglich: Erdnüsse“ (Pad Thai, y≈719) rot mit ? – ohne Legende unklar, ob Warnung oder Hinweis. Einzeilige Legende über „Zuletzt geprüft“/Liste wie im Bericht.
+AE7 1-begruessung, 1-fragebogen-* vs. 1-schutzplan: Begrüßung und Fragen auf Systemgrau, Schutzplan und App auf Papier-Beige – Farbsprung mitten im Einstieg (Kern). Hintergrund aus dem App-Thema auch im Fragebogen.
+AE8 1-fragebogen-allergene, y≈778–787: letzte Karte (Erdnüsse) stößt ohne Abstand/Verlauf an „Weiter“ (Kern). 16 pt Abstand oder Verlauf wie im Bericht.
+AE9 1-fragebogen-staerke: kein Weiter-Knopf, keine Auswahl sichtbar, Kreise 1–3 wirken wie Reihenfolge statt Wahl; Preistext unten (y≈800–845) grau 11 pt, Kontrast knapp (Kern). Radiokreis + Knopf, Preistext ≥13 pt dunkler.
+AE10 1-schutzplan, y≈555–760: Trennlinien der Schritte beginnen bei x≈70 und berühren die Zahlenkreise (y≈615, 690). Linien weg oder bei Textkante beginnen lassen.
+AE11 8-karte-dunkel, y≈410–810: Allergie-Karte bleibt im Dunkelmodus hellbeige Fläche, der Bericht wird dunkel – uneinheitlich, blendet. Entscheiden: Karte bewusst hell (dann Hinweis „zum Vorzeigen hell“) oder wie Bericht dunkel.
+AE12 6-profil, y≈60–130 und y≈349: Systemgrau statt Beige, 60 px Leerraum über „Profil“, „Käufe wiederherstellen“ ohne Zeichen bei x≈33, die anderen Zeilen bei x≈74 (Kern). Gleiche Einrückung, App-Hintergrund.
+AE13 7-bezahlseite, y≈490 und y≈650: „7 Tage gratis. Erste Abbuchung am 5. Januar 2027“ doppelt; Seite generisch weiß, kein Küchenbeleg-Bezug (Kern). Einmal nennen; Papier-Hintergrund + Beleg-Motiv.
+AE14 bezahlseite-groesste-schrift, y≈760–790: „Günstiger pro Monat“ wird von der Knopfleiste abgeschnitten, Knopftext wächst nicht mit; Preis erst nach Scrollen (Kern). Leiste mit Schriftgröße mitwachsen lassen, Preis vor dem Fließtext.
+AE15 3-zustimmung: sauber, aber Systemgrau/Generik, kein App-Bezug (Kern).
+Für 9+ fehlt: AE1/AE2 (nichts Markiertes verdecken, Zahl stimmig), Kern-Bildschirme (Einstieg, Profil, Bezahlseite, Zustimmung) im Küchenbeleg-Papierlook, eine Legende in Listen, einheitliche Benennung „Spur“, Dunkelmodus-Karte klären.
+Hinweis (Bauer): AE6 (Legende in Listen) wurde in Lauf 21 als Überladung entfernt (W4) – Prüfer widersprechen sich hier; bleibt ohne Legende, Wörter stehen in den Zeilen. Lauf 25 auf AE1–AE5, AE10, AE11.
