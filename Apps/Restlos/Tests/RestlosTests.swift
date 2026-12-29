@@ -6235,7 +6235,7 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Pantry.rescuedUses(idea, urgent: Pantry.urgentNames(data.pantry), language: rice.recipeLanguage).count,
                        count)
         // Rezeptliste und Ergebnis.
-        XCTAssertEqual(RecipeCardLayout.pills(cooked: false, rescues: count, missing: []).first?.0,
+        XCTAssertEqual(RecipeCard.pills(cooked: false, rescues: count, missing: []).first?.0,
                        T("recipe.rescuesShort", count))
         XCTAssertEqual(IdeaCard.pills(rescues: count, missing: [], have: 1, total: 1).first?.0, T("recipe.rescuesShort", count))
         // Start-Streifen: dieselbe Zahl, obwohl der Tag nur einen Teil davon enthält.
