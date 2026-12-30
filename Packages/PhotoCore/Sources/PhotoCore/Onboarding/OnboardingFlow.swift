@@ -13,6 +13,7 @@ public struct OnboardingFlow: View {
     @State private var forward = true
     @State private var blockedByAge = false
     @Environment(CoreServices.self) private var core: CoreServices?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameter finishTitle: Beschriftung des letzten Knopfs; `nil` = "Meinen Plan erstellen".
     public init(questions: [OnboardingQuestion], minimumAge: Int?, initial: OnboardingAnswers = OnboardingAnswers(), finishTitle: String? = nil, onFinish: @escaping (OnboardingAnswers) -> Void) {
@@ -42,7 +43,8 @@ public struct OnboardingFlow: View {
                 }
                 .readableWidth()
             } else if let question = current {
-                QuestionPage(question: question, answers: $answers, onAutoAdvance: { next(from: question.id) })
+                QuestionPage(question: question, answers: $answers, note: typeSize.isAccessibilitySize ? shownPriceHint : nil,
+                             onAutoAdvance: { next(from: question.id) })
                     .readableWidth()
                     .id(question.id)
                     .transition(.asymmetric(
@@ -65,6 +67,8 @@ public struct OnboardingFlow: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.headline)
+                    // Der Kreis wächst nicht mit, der Pfeil darf nicht herausragen.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 40, height: 40)
                     .background(Color.cardBackground, in: Circle())
             }
@@ -129,7 +133,7 @@ public struct OnboardingFlow: View {
         VStack {
             // Der kleine Satz der Begrüßung (z. B. „3 Korrekturen gratis, kein Konto") steht fest über dem Knopf,
             // nicht unten im Scrollbereich.
-            if case .showcase(_, _, let footnote?) = question.kind {
+            if case .showcase(_, _, let footnote?) = question.kind, !typeSize.isAccessibilitySize {
                 Text(footnote)
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
@@ -153,9 +157,10 @@ public struct OnboardingFlow: View {
                     .frame(minHeight: 44)
             }
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
-            if index == visible.count - 1, let core, !core.purchases.hasAccess {
-                Text(priceHint(core))
-                    .font(.caption)
+            // Bei sehr großer Schrift steht der Satz am Ende der Seite: Fest darunter ließe er keinen Platz für die Antworten.
+            if !typeSize.isAccessibilitySize, let hint = shownPriceHint {
+                Text(hint)
+                    .font(theme.text(.caption))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -173,6 +178,12 @@ public struct OnboardingFlow: View {
         return false
     }
 
+    /// Der Preissatz der letzten Seite; `nil` = hier steht keiner.
+    private var shownPriceHint: String? {
+        guard index == visible.count - 1, let core, !core.purchases.hasAccess else { return nil }
+        return priceHint(core)
+    }
+
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
@@ -180,17 +191,17 @@ public struct OnboardingFlow: View {
             let trial = core.purchases.trialDays(for: product)
             // Ohne Gratis-Auswertungen steht kein Gratis-Zähler im Satz.
             if free == 0 {
-                if trial > 0 { return L("onboarding.price.nofree.trial", product.displayPrice, PlanOffer.periodName(product), trial) }
-                return L("onboarding.price.nofree", product.displayPrice, PlanOffer.periodName(product))
+                if trial > 0 { return L("onboarding.price.nofree.trial", product.textPrice, PlanOffer.periodName(product), trial) }
+                return L("onboarding.price.nofree", product.textPrice, PlanOffer.periodName(product))
             }
-            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
-            return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
+            if trial > 0 { return L("onboarding.price.trial", free, product.textPrice, PlanOffer.periodName(product), trial) }
+            return L("onboarding.price", free, product.textPrice, PlanOffer.periodName(product))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
         // damit prüfbar ist, dass der Preis schon hier steht.
         #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
-            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(TextLanguage.numbers))
             let trial = core.purchases.config.trialDays
             if free == 0 {
                 if trial > 0 { return L("onboarding.price.nofree.trial", sample, L("period.year"), trial) }
@@ -232,7 +243,10 @@ struct QuestionPage: View {
     @Environment(\.theme) private var theme
     let question: OnboardingQuestion
     @Binding var answers: OnboardingAnswers
+    /// Kleiner Satz am Ende der Seite, nur bei sehr großer Schrift.
+    var note: String? = nil
     let onAutoAdvance: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var centered: Bool { theme.layout.onboardingCentered }
 
@@ -255,11 +269,27 @@ struct QuestionPage: View {
                 .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
                 .padding(.top, 18)
                 content
+                if let note {
+                    Text(note)
+                        .font(theme.text(.caption))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Sehr große Schrift: Die letzte Zeile läuft über dem festen Knopf weich aus, statt mitten im Wort abzubrechen.
+        .mask {
+            VStack(spacing: 0) {
+                Rectangle()
+                if typeSize.isAccessibilitySize {
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 20)
+                }
+            }
+            .ignoresSafeArea()
+        }
     }
 
     @ViewBuilder
@@ -267,9 +297,9 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
-        case .showcase(let imageName, let lines, _):
+        case .showcase(let imageName, let lines, let footnote):
             // Der kleine Satz steht im Fuß der Seite über dem Weiter-Knopf (siehe `OnboardingFlow.footer`).
-            ShowcaseContent(imageName: imageName, lines: lines, footnote: nil)
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: typeSize.isAccessibilitySize ? footnote : nil)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
@@ -353,13 +383,18 @@ struct InfoContent: View {
     @Environment(\.theme) private var theme
     let systemImage: String
     let bullets: [String]
+    @Environment(\.onboardingHero) private var hero
     @State private var appeared = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Image(systemName: systemImage)
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(theme.gradient)
+            Group {
+                if let hero { hero } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 64, weight: .semibold))
+                        .foregroundStyle(theme.gradient)
+                }
+            }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
                 .scaleEffect(appeared ? 1 : 0.6)
@@ -507,7 +542,7 @@ struct NumberInput: View {
     }
 
     private var display: String {
-        step < 1 ? value.formatted(.number.precision(.fractionLength(1))) : value.formatted(.number.precision(.fractionLength(0)))
+        step < 1 ? value.formatted(.number.precision(.fractionLength(1)).locale(TextLanguage.numbers)) : value.formatted(.number.precision(.fractionLength(0)).locale(TextLanguage.numbers))
     }
 
     private func change(_ delta: Double) {
@@ -613,7 +648,7 @@ enum BirthYearChoice {
     /// Wählbare Jahre, neuestes zuerst (wie bisher: vor 10 bis vor 90 Jahren).
     /// `including`: ein schon gespeichertes Jahr außerhalb dieser Spanne (z. B. später im Profil geändert) wird mit
     /// angeboten, damit das Rad die gespeicherte Antwort zeigt statt „Bitte wählen“.
-    static func years(including saved: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func years(including saved: Int? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         let thisYear = calendar.component(.year, from: now)
         var years = Array(thisYear - 90...thisYear - 10)
         if let saved, !years.contains(saved) { years.append(saved) }
