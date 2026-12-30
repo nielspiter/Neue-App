@@ -591,7 +591,7 @@
 "scan.library" = "Foto de la fototeca";
 "scan.library.failed" = "No se pudo cargar la foto. Elige otra.";
 "when.title" = "¿Cuándo pescaste el pez?";
-"when.why" = "La foto viene de tu fototeca y no indica cuándo se hizo. El día decide la veda y tus horas de picada.";
+"when.why" = "No sabemos cuándo se hizo esta foto. El día determina la veda y las horas de picada.";
 "when.now" = "Ahora mismo, aquí";
 "when.apply" = "Usar esta hora";
 "when.photo" = "Hora tomada de la foto";
@@ -600,3 +600,7 @@
 "verdict.lookalike.area" = "Fácil de confundir y ahora en veda en ciertas aguas: %@.";
 "bite.insight.tie" = "La mayoría de tus capturas, por igual: %@. Solo según tus propios registros.";
 "records.bait.tie" = "Tus cebos más exitosos hasta ahora, empatados: %@.";
+"manual.fromPhoto" = "Registrar a mano";
+"manual.fromPhoto.hint" = "No hay identificación para esta foto. Elige tú la especie y verás lo que dice la tabla.";
+"when.placeUnknown" = "No sabemos dónde se hizo la foto. Indica tú las aguas; el tiempo puedes añadirlo después en la captura.";
+"scan.tip.more" = "¿Una segunda foto, por ejemplo de la cinta métrica? Toca «Más fotos» antes de disparar.";

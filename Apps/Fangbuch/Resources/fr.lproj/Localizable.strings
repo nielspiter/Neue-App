@@ -591,7 +591,7 @@
 "scan.library" = "Photo de la photothèque";
 "scan.library.failed" = "La photo n'a pas pu être chargée. Choisis-en une autre.";
 "when.title" = "Quand as-tu pris le poisson ?";
-"when.why" = "La photo vient de ta photothèque et n'indique pas l'heure de prise de vue. Le jour détermine la période de fermeture et tes heures de touche.";
+"when.why" = "Nous ne savons pas quand cette photo a été prise. Le jour décide de la période de fermeture et des heures de touche.";
 "when.now" = "À l'instant, ici";
 "when.apply" = "Utiliser cette heure";
 "when.photo" = "Heure tirée de la photo";
@@ -600,3 +600,7 @@
 "verdict.lookalike.area" = "Facile à confondre et actuellement protégé dans certaines eaux : %@.";
 "bite.insight.tie" = "La plupart de tes prises, à égalité : %@. Uniquement d'après tes propres saisies.";
 "records.bait.tie" = "Tes appâts les plus efficaces jusqu'ici, à égalité : %@.";
+"manual.fromPhoto" = "Noter à la main";
+"manual.fromPhoto.hint" = "Il n'y a pas d'identification pour cette photo. Choisis l'espèce toi-même et tu verras ce qu'en dit le tableau.";
+"when.placeUnknown" = "Nous ne savons pas où la photo a été prise. Indique toi-même le lieu de pêche ; tu pourras ajouter la météo plus tard dans la prise.";
+"scan.tip.more" = "Une deuxième photo, par exemple du mètre ? Touche « Autres photos » avant de déclencher.";

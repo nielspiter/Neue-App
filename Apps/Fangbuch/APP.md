@@ -26,7 +26,8 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Schonzeit-Erinnerungen** für die Zielfische: nur für belegte Schonzeiten, **derzeit also keine**. Der Schalter erscheint erst, wenn das Bundesland belegte Einträge hat; alte Termine werden beim Start zurückgenommen.
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
 - **Region aus dem Fragebogen:** alle 16 Bundesländer, Österreich, Schweiz. Datum geht mit, damit die Schonzeit passt.
-- **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
+- **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art), vor dem Auslöser über „Weitere Fotos“. Sonst beginnt die Auswertung sofort nach dem ersten Foto.
+- **Von Hand nach gescheiterter Bestimmung:** Auf der Fehlerseite nimmt „Von Hand eintragen“ das Foto, seine Zeit und die eigenen Worte mit. Die Art bleibt offen: ohne gewählte Art kein Urteil und kein Speichern, danach gelten Schonzeit und Schonmaß wie überall. Die Fangzeit ist die der Aufnahme. Liegt sie mehr als zehn Minuten zurück, bleiben Gewässer, Ort und Wetter leer; ist sie unbekannt, fragt die App. Zählt nicht und läuft ohne Netz.
 - **Fangbuch** nach Angeltagen mit Gewässer, Köder, zurückgesetzt/entnommen, Filter nach Art, nachträglich änderbar.
 - **Fangliste teilen:** Jahr je Gewässer und Art zusammengefasst (Anzahl, entnommen, Längen), z. B. für die Fangmeldung.
 - **Rekorde je Art**, alle an einem liegenden Lineal, das beim Rollen oben stehen bleibt; beim neuen Rekord zeigt das Band am Lineal den Zuwachs, **Köder-Statistik** (welcher Köder fängt welche Art).

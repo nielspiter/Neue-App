@@ -591,7 +591,7 @@
 "scan.library" = "Zdjęcie z biblioteki";
 "scan.library.failed" = "Nie udało się wczytać zdjęcia. Wybierz inne.";
 "when.title" = "Kiedy złowiono rybę?";
-"when.why" = "Zdjęcie pochodzi z biblioteki i nie ma czasu wykonania. Dzień decyduje o okresie ochronnym i godzinach brań.";
+"when.why" = "Nie wiemy, kiedy zrobiono to zdjęcie. Dzień decyduje o okresie ochronnym i porach brań.";
 "when.now" = "Przed chwilą, tutaj";
 "when.apply" = "Użyj tego czasu";
 "when.photo" = "Czas ze zdjęcia";
@@ -600,3 +600,7 @@
 "verdict.lookalike.area" = "Łatwo pomylić, teraz pod ochroną w niektórych wodach: %@.";
 "bite.insight.tie" = "Najwięcej Twoich połowów, po równo: %@. Tylko na podstawie Twoich własnych wpisów.";
 "records.bait.tie" = "Twoje dotąd najskuteczniejsze przynęty, na równi: %@.";
+"manual.fromPhoto" = "Zapisz ręcznie";
+"manual.fromPhoto.hint" = "Dla tego zdjęcia nie ma rozpoznania. Wybierz gatunek samodzielnie, a zobaczysz, co mówi o nim tabela.";
+"when.placeUnknown" = "Nie wiemy, gdzie zrobiono to zdjęcie. Wpisz łowisko samodzielnie; pogodę możesz później dodać w połowie.";
+"scan.tip.more" = "Drugie zdjęcie, na przykład miarki? Przed zrobieniem zdjęcia dotknij „Więcej zdjęć”.";

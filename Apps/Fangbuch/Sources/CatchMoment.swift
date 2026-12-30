@@ -98,10 +98,46 @@ struct LibraryPhoto: Identifiable {
     let stamp: PhotoStamp
 }
 
+/// Merkt sich je Aufnahme, wann ihre erste Auswertung begann, also kurz nach dem Auslösen. Spätere Versuche mit demselben Foto ändern
+/// daran nichts. Lag die App dazwischen länger im Hintergrund, ist offen, ob es noch dasselbe Foto ist: Dann fragt die App. Getestet.
+final class ShotClock {
+    enum Time: Equatable {
+        case at(Date)
+        case unsure
+    }
+
+    /// Begonnene Auswertung, zu der es noch kein Ergebnis und keinen Fehler gibt.
+    private var started: Time?
+    private var wasAway = false
+    private var times: [UUID: Time] = [:]
+
+    func analysisStarts(_ now: Date) {
+        if wasAway, let started {
+            // Der Kern wiederholt nach der Rückkehr still: Die Zeit des ersten Versuchs zählt.
+            if case .at(let first) = started, CatchMoment.isNow(first, now) { self.started = .at(first) } else { self.started = .unsure }
+        } else {
+            started = .at(now)
+        }
+        wasAway = false
+    }
+
+    func leftApp() { if started != nil { wasAway = true } }
+
+    /// Zeit der Aufnahme mit dieser Kennung (`ScanResult.captureID`, `ScanFailure.captureID`); `nil` = nie ausgewertet.
+    func time(of capture: UUID) -> Time? {
+        let time = times[capture] ?? started
+        times[capture] = time
+        started = nil
+        wasAway = false
+        return time
+    }
+}
+
 /// Zeitpunkt des Fangs und woher er stammt. Reine Logik, getestet.
 struct CatchMoment: Equatable {
     /// `open`: Die Zeit ist noch unbekannt, so lange lässt sich nichts speichern.
-    enum Source { case camera, justNow, photo, user, open }
+    /// `earlier`: mit der Kamera aufgenommen, aber erst später eingetragen. Die Zeit stimmt, der Ort von jetzt nicht mehr.
+    enum Source { case camera, earlier, justNow, photo, user, open }
 
     var date: Date
     var source: Source
@@ -110,13 +146,25 @@ struct CatchMoment: Equatable {
     var isHere: Bool { source == .camera || source == .justNow }
     var isOpen: Bool { source == .open }
 
+    /// So lange nach der Aufnahme gelten Standort und Wetter von jetzt noch für den Fang.
+    static let hereWindow: TimeInterval = 600
+    static func isNow(_ date: Date, _ now: Date) -> Bool { (-60..<hereWindow).contains(now.timeIntervalSince(date)) }
+
+    /// Beim Speichern: Wer am See öffnet und erst zuhause sichert, ist nicht mehr dort.
+    func isHere(at now: Date) -> Bool { isHere && Self.isNow(date, now) }
+
     /// Bis zur Antwort rechnet die Karte mit heute, gespeichert wird das nie.
     static func open(_ now: Date) -> CatchMoment { CatchMoment(date: now, source: .open) }
 
     /// `nil`: Die Zeit ist unbekannt, die App muss fragen.
-    static func known(_ origin: PhotoOrigin, now: Date) -> CatchMoment? {
+    static func known(_ origin: PhotoOrigin, now: Date, shot: ShotClock.Time? = nil) -> CatchMoment? {
         switch origin {
-        case .camera: return CatchMoment(date: now, source: .camera)
+        case .camera:
+            switch shot {
+            case .unsure?: return nil
+            case .at(let taken)?: return CatchMoment(date: taken, source: isNow(taken, now) ? .camera : .earlier)
+            case nil: return CatchMoment(date: now, source: .camera)
+            }
         case .library(let stamp): return stamp.date.map { CatchMoment(date: $0, source: .photo) }
         }
     }

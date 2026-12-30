@@ -182,6 +182,136 @@ final class AblaufTests: XCTestCase {
         XCTAssertEqual(pike.lengthInfo, .unknown)
     }
 
+    // MARK: Von Hand nach gescheiterter Bestimmung
+
+    private func shot() -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 60, height: 40), format: format).image { context in
+            UIColor.green.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 60, height: 40))
+        }
+    }
+
+    /// Kein Netz: Foto, Zeit und eigene Worte kommen mit. Eine Art wird nie vorgeschlagen, ohne sie lässt sich nichts speichern.
+    func testManualEntryStartsWithTheFailedPhoto() {
+        let now = day(1, 7, 2027), earlier = day(28, 6, 2027)
+        let camera = ManualStart(image: shot(), note: "am Steg", origin: .camera, now: now)
+        XCTAssertNotNil(camera.photo)
+        XCTAssertEqual(camera.date, now)
+        XCTAssertTrue(camera.isHere)
+        XCTAssertFalse(camera.asksWhen)
+        XCTAssertNil(camera.stamp)
+        XCTAssertEqual(camera.note, "am Steg")
+        XCTAssertFalse(ManualEntryView.canSave(nil, photoLoading: false, asksWhen: camera.asksWhen), "keine Art, kein Eintrag")
+
+        let library = ManualStart(image: shot(), note: "", origin: .library(PhotoStamp(date: earlier)), now: now)
+        XCTAssertEqual(library.date, earlier, "Schonzeit nach dem Aufnahmetag, nicht nach heute")
+        XCTAssertFalse(library.isHere)
+        XCTAssertFalse(library.asksWhen)
+
+        let unknown = ManualStart(image: shot(), note: "", origin: .library(.none), now: now)
+        XCTAssertTrue(unknown.asksWhen)
+        XCTAssertFalse(unknown.isHere)
+        XCTAssertFalse(ManualEntryView.canSave(.pike, photoLoading: false, asksWhen: unknown.asksWhen), "erst die Fangzeit")
+    }
+
+    /// Schonzeit und Schonmaß gelten für diesen Eintrag voll, und ohne bestimmte Art gibt es nie eine Entwarnung.
+    func testManualEntryAfterFailureKeepsTheRules() throws {
+        useProvenTables()
+        let summer = ManualStart(image: shot(), note: "", origin: .camera, now: day(1, 7, 2027))
+        let spring = ManualStart(image: shot(), note: "", origin: .library(PhotoStamp(date: day(1, 3, 2027))), now: day(1, 7, 2027))
+        func verdict(_ species: FishSpecies, _ length: Double, _ start: ManualStart) -> Verdict {
+            manual(species, length, photo: start.photo, date: start.date).verdict
+        }
+        XCTAssertEqual(verdict(.pike, 70, spring), .closedSeason)
+        XCTAssertEqual(verdict(.pike, 40, summer), .undersized)
+        XCTAssertEqual(verdict(.pike, 70, summer), .legal)
+        XCTAssertNotEqual(verdict(.pike, 0, summer), .legal, "ohne Länge keine Entwarnung")
+        XCTAssertEqual(verdict(.other, 70, summer), .notVerified)
+        let other = RuleCheck.evaluate(species: .other, region: .by, date: summer.date, length: .measured(70))
+        XCTAssertFalse(VerdictText.isClear(other, length: .measured(70)))
+    }
+
+    /// Foto am See ohne Netz, eingetragen erst abends zuhause: Zeit von der Aufnahme, Gewässer, Ort und Wetter bleiben offen.
+    func testLateEntryKeepsTheTimeOfTheShot() {
+        let shotAt = day(30, 4, 2027), home = shotAt.addingTimeInterval(20 * 3600)
+        let clock = ShotClock(), capture = UUID()
+        clock.analysisStarts(shotAt)
+        XCTAssertEqual(clock.time(of: capture), .at(shotAt))
+        // „Noch einmal versuchen“ mit demselben Foto ändert die Aufnahmezeit nicht.
+        clock.analysisStarts(home)
+        XCTAssertEqual(clock.time(of: capture), .at(shotAt))
+
+        let late = ManualStart(image: shot(), note: "", origin: .camera, now: home, shot: clock.time(of: capture))
+        XCTAssertEqual(late.date, shotAt, "Schonzeit vom Fangtag, auch wenn sie inzwischen vorbei ist")
+        XCTAssertFalse(late.isHere, "kein Ort und kein Wetter von zuhause")
+        XCTAssertFalse(late.asksWhen)
+        XCTAssertEqual(CatchMoment.known(.camera, now: home, shot: .at(shotAt)), CatchMoment(date: shotAt, source: .earlier))
+
+        let soon = ManualStart(image: shot(), note: "", origin: .camera, now: shotAt.addingTimeInterval(120), shot: .at(shotAt))
+        XCTAssertEqual(soon.date, shotAt)
+        XCTAssertTrue(soon.isHere)
+        // Am See geöffnet, zuhause gesichert.
+        let open = CatchMoment(date: shotAt, source: .camera)
+        XCTAssertTrue(open.isHere(at: shotAt.addingTimeInterval(120)))
+        XCTAssertFalse(open.isHere(at: home))
+    }
+
+    /// Während der Auswertung in den Hintergrund: Kurz danach zählt die erste Zeit, nach langer Pause fragt die App.
+    func testUnknownShotTimeIsAsked() {
+        let shotAt = day(1, 7, 2027)
+        let short = ShotClock()
+        short.analysisStarts(shotAt)
+        short.leftApp()
+        short.analysisStarts(shotAt.addingTimeInterval(60))
+        XCTAssertEqual(short.time(of: UUID()), .at(shotAt))
+        // Das nächste Foto hat wieder seine eigene Zeit.
+        let next = shotAt.addingTimeInterval(3600)
+        short.leftApp()
+        short.analysisStarts(next)
+        XCTAssertEqual(short.time(of: UUID()), .at(next))
+
+        let long = ShotClock()
+        long.analysisStarts(shotAt)
+        long.leftApp()
+        long.analysisStarts(next)
+        let unsure = long.time(of: UUID())
+        XCTAssertEqual(unsure, .unsure)
+        XCTAssertNil(CatchMoment.known(.camera, now: next, shot: unsure))
+        let start = ManualStart(image: shot(), note: "", origin: .camera, now: next, shot: unsure)
+        XCTAssertTrue(start.asksWhen)
+        XCTAssertFalse(start.isHere)
+        XCTAssertFalse(ManualEntryView.canSave(.pike, photoLoading: false, asksWhen: start.asksWhen))
+    }
+
+    /// Der Tipp nennt den Knopf für das Maßband-Foto genau so, wie er in der Kamera heißt.
+    func testTipNamesTheButtonForMorePhotos() throws {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let tip = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "scan.tip.more", value: "", table: nil)
+            CoreText.apply(language: language)
+            XCTAssertTrue(tip.contains(CoreText.current("capture.moreShots")), "\(language): \(tip)")
+        }
+        CoreText.apply(language: nil)
+        XCTAssertTrue(AppRecipe.scanConfig(profile: AnglerProfile(region: .by)).tips.contains(T("scan.tip.more")))
+    }
+
+    /// Jede Auswertung meldet ihren Beginn.
+    func testScanReportsItsStart() {
+        var starts = 0
+        let config = AppRecipe.scanConfig(profile: AnglerProfile(region: .by), onStart: { starts += 1 })
+        _ = config.context()
+        XCTAssertEqual(starts, 1)
+    }
+
+    /// Kamera, Auslöser, Speichern: Nach dem ersten Foto beginnt die Auswertung, die Zusatzfotos bleiben möglich.
+    func testFirstShotStartsTheAnalysis() {
+        let config = AppRecipe.scanConfig(profile: AnglerProfile(region: .by))
+        XCTAssertTrue(config.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(config.extraShots.count, 2)
+    }
+
     /// Speichern gescheitert: Fehler kommt an, im Fangbuch steht nichts Halbes.
     func testFailedSaveLeavesNothingBehind() throws {
         let place = try folder()

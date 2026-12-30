@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "today"
     @State private var showScan = false
     /// Foto aus der Mediathek, das gerade ausgewertet wird, samt Aufnahmezeit und Ort aus der Datei.
@@ -22,6 +23,11 @@ struct RootView: View {
     @State private var shotClub = false
     @State private var shotManual = false
     @State private var shotBackup = false
+    /// Bestimmung gescheitert (kein Netz, Dienst weg, kein Fisch erkannt): Eintrag von Hand mit genau diesem Foto.
+    @State private var manualStart: ManualStart?
+    @State private var manualSaved = false
+    /// Wann die Fotos dieses Ablaufs aufgenommen wurden.
+    @State private var shotClock = ShotClock()
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
 
@@ -91,17 +97,29 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
                 config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load()),
-                                             onLibrary: { pickingLibrary = true }),
+                                             onLibrary: { pickingLibrary = true },
+                                             onStart: { shotClock.analysisStarts(FangClock.now) }),
                 presetImages: library.map { [$0.image] } ?? [],
                 // Als Gratis-Fang zählt nur ein brauchbares, echtes Ergebnis (ein Fisch mit Namen). Bei Netz- oder Dienstfehlern
                 // zeigt der Kern die Fehlerseite und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Bestimmung für dieses iPhone (`FairCap.noteResult`).
                 countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: FangbuchTrial.isInTrial) },
+                // Zeit gleich beim ersten Fehler festhalten, nicht erst beim Eintragen.
+                onFailure: { _ = shotClock.time(of: $0.captureID) },
+                fallback: ScanFallback(title: T("manual.fromPhoto")) { failure in
+                    manualSaved = false
+                    manualStart = ManualStart(
+                        image: failure.image, note: failure.userDescription,
+                        origin: PhotoOrigin.of(failure.image, picked: library, isShot: ScreenshotSupport.showsExample), now: FangClock.now,
+                        shot: shotClock.time(of: failure.captureID)
+                    )
+                },
                 onClose: { showScan = false }
             ) { scan in
                 CatchResultView(
                     image: scan.image, analysis: scan.output.cleaned, isDemo: scan.isDemo,
                     origin: PhotoOrigin.of(scan.image, picked: library, isShot: ScreenshotSupport.showsExample),
+                    shotTime: shotClock.time(of: scan.captureID),
                     onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { saved in
                         if saved { tab = "today" }
@@ -115,7 +133,12 @@ struct RootView: View {
             .photosPicker(isPresented: $pickingLibrary, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
             .onChange(of: pickedItem) { _, item in loadLibrary(item) }
             .alert(T("scan.library.failed"), isPresented: $libraryFailed) { Button(T("common.close"), role: .cancel) {} }
+            // Liegt über der Fehlerseite: Wer abbricht, kann dasselbe Foto dort noch einmal auswerten lassen.
+            .sheet(item: $manualStart, onDismiss: closeAfterManual) { start in
+                ManualEntryView(start: start) { manualSaved = true }
+            }
         }
+        .onChange(of: scenePhase) { _, new in if new != .active { shotClock.leftApp() } }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -135,7 +158,16 @@ struct RootView: View {
         library = nil
         pickedItem = nil
         libraryLoad = nil
+        shotClock = ShotClock()
         showScan = true
+    }
+
+    /// Von Hand gespeichert: weiter zu „Heute“, wo der Fang steht. Abgebrochen: zurück auf der Fehlerseite.
+    private func closeAfterManual() {
+        guard manualSaved else { return }
+        manualSaved = false
+        tab = "today"
+        showScan = false
     }
 
     /// Aufnahmezeit und Ort lesen, bevor das Bild verkleinert wird und beides verliert. Beides bleibt auf dem iPhone.

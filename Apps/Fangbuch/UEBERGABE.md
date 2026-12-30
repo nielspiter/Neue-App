@@ -6,6 +6,10 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND 28.12. (Zweig `claude/funktion-fangbuch`)
+- Auswertung startet nach dem ersten Foto (3 Tipper bis gespeichert); „Von Hand eintragen“ auf der Fehlerseite mit demselben Foto
+  (`ManualStart`, Tests in `Tests/AblaufTests.swift`). Nicht übersetzt (kein Swift in der Sitzung), kein Prüflauf, am Gerät ungeprüft.
+
 ## STAND 22.12. (Zugang 2) – hier anfangen
 - Funktionen P1–P6, P8 und Design D1–D5 umgesetzt (Tests: `Tests/LeitbildTests.swift`). P7 (Karte der eigenen Fangplätze) wartet auf den Inhaber.
 - **Kein Tabellenwert ist belegt** (nur Auszüge aus Suchtreffern gelesen): `proofs` ist überall leer, darum kein Grün, kein Prüfdatum, keine

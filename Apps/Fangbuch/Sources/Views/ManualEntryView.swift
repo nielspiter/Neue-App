@@ -3,10 +3,37 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
+/// Womit der Eintrag von Hand nach einer gescheiterten Bestimmung beginnt: Foto, Fangzeit und eigene Worte. Eine Art gehört
+/// mit Absicht nicht dazu: Ohne gewählte Art gibt es kein Urteil und kein Speichern. Reine Logik, getestet.
+struct ManualStart: Identifiable {
+    let id = UUID()
+    let photo: Data?
+    let stamp: PhotoStamp?
+    let date: Date
+    /// Standort und Wetter von jetzt passen nur zu einem Foto von eben.
+    let isHere: Bool
+    /// Aufnahmezeit unbekannt: Die App fragt, bis dahin lässt sich nichts speichern.
+    let asksWhen: Bool
+    let note: String
+
+    init(image: UIImage, note: String, origin: PhotoOrigin, now: Date, shot: ShotClock.Time? = nil) {
+        let known = CatchMoment.known(origin, now: now, shot: shot)
+        photo = ImagePrep.thumbnailJPEG(image)
+        if case .library(let read) = origin { stamp = read } else { stamp = nil }
+        date = known?.date ?? now
+        isHere = known?.isHere ?? false
+        asksWhen = known == nil
+        self.note = note
+    }
+}
+
 /// Fang ohne Foto-Bestimmung und ohne Netz eintragen (am Wasser ohne Empfang oder nachträglich).
 /// Die Regel-Tabelle liegt auf dem iPhone, deshalb steht das Urteil auch hier. Gratis, ohne Abo.
 /// Nichts wird erfunden: Die Art muss gewählt sein, die Länge zählt nur, wenn sie eingetragen ist.
 struct ManualEntryView: View {
+    /// Nach einer gescheiterten Bestimmung; `nil` = Eintrag ohne Foto.
+    private let start: ManualStart?
+    private let onSaved: () -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -31,6 +58,8 @@ struct ManualEntryView: View {
     @State private var asksWhen = false
     /// Nur ein Fang von eben bekommt Standort und Wetter von jetzt; ein Foto aus der Mediathek erst nach „Gerade eben, hier“.
     @State private var isHere = true
+    /// Seit wann das gilt. Wer erst viel später sichert, ist nicht mehr dort.
+    @State private var hereSince = FangClock.now
     @State private var pickingSpecies = false
     @State private var editingEntry = false
     /// Datum und Foto aufgeklappt, direkt unter ihrer Zeile.
@@ -47,6 +76,11 @@ struct ManualEntryView: View {
     @State private var saveFailed = false
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
+    init(start: ManualStart? = nil, onSaved: @escaping () -> Void = {}) {
+        self.start = start
+        self.onSaved = onSaved
+    }
+
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var clock: Calendar { WaterTime.calendar(stamp: stamp, date: date, region: region) }
     private var lengthInfo: LengthInfo { length > 0 ? .measured(length) : .unknown }
@@ -59,7 +93,7 @@ struct ManualEntryView: View {
         let current = species.map { outcome(for: $0) }
         let clear = current.map { VerdictText.isClear($0, length: lengthInfo) } ?? false
         return VStack(spacing: 0) {
-            FangHeader(closing: T("manual.title")) { dismiss() }
+            FangHeader(closing: start == nil ? T("manual.title") : T("manual.fromPhoto")) { dismiss() }
             FangActionPage {
                 page(current, clear: clear)
             } actions: {
@@ -81,6 +115,8 @@ struct ManualEntryView: View {
                 date = answer.date
                 dateTouched = true
                 isHere = answer.isHere
+                hereSince = answer.date
+                if answer.isHere, water.isEmpty { water = defaultWater }
             }
         }
         .sheet(isPresented: $editingEntry) { EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note) }
@@ -190,6 +226,13 @@ struct ManualEntryView: View {
             FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48) { FangChange(word: T("water.at.change")) }
         }
         .buttonStyle(.plain)
+        if start != nil, !isHere, !asksWhen, stamp?.place == nil {
+            Text(T("when.placeUnknown"))
+                .font(FangStyle.font(13))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 6)
+        }
         Button { withAnimation(.easeInOut(duration: 0.2)) { showsExtras.toggle() } } label: {
             FangRow(title: CatchTable.whenText(date, calendar: clock), minHeight: 48, ruled: false) {
                 HStack(spacing: 6) {
@@ -224,7 +267,8 @@ struct ManualEntryView: View {
                         .contentShape(Rectangle())
                 }
             }
-            Text(T("manual.photo.hint") + "\n" + T("manual.footer"))
+            // Das Foto aus der Kamera kann schon unterwegs zur Auswertung gewesen sein: Der Satz „bleibt auf deinem iPhone“ gilt nur für ein hier gewähltes.
+            Text((start != nil && pickedPhoto == nil ? T("manual.fromPhoto.hint") : T("manual.photo.hint")) + "\n" + T("manual.footer"))
                 .font(FangStyle.font(15))
                 .foregroundStyle(FangStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
@@ -239,6 +283,18 @@ struct ManualEntryView: View {
         region = profile.region
         water = defaultWater
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+        if let start {
+            photo = start.photo
+            stamp = start.stamp
+            date = start.date
+            isHere = start.isHere
+            hereSince = start.date
+            // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
+            if !start.isHere { water = "" }
+            asksWhen = start.asksWhen
+            note = start.note
+            showsExtras = true
+        }
         if ScreenshotSupport.shotOpen == "manual" {
             species = .pike
             length = 46
@@ -289,7 +345,7 @@ struct ManualEntryView: View {
             saveFailed = true
             return
         }
-        if isHere {
+        if isHere, CatchMoment.isNow(hereSince, FangClock.now) {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
                 try? context.save()
@@ -300,6 +356,7 @@ struct ManualEntryView: View {
         defaultBait = bait.rawValue
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
+        onSaved()
         dismiss()
     }
 
