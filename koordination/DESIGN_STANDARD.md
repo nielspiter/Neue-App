@@ -59,6 +59,22 @@ Quelle: Auswertung der Videos des Inhabers. Er wünscht die Übernahme (30.12.20
 - So schnell wie möglich zum ersten eigenen Ergebnis.
 - Wo es stimmt, die Hilfe im Ernstfall betonen (Frist, Verlust, Beleg), nur mit vorhandenen Funktionen.
 
+## Belastungsprüfung (feste Prüfliste, 30.12.2026; zuerst die zehn wichtigsten Apps)
+
+Je App am Simulator durchgehen, Ergebnis in ABLAUF.md. Abgestürzt, abgeschnitten, leer ohne Erklärung oder Eingaben verloren = Fehler, erst beheben, dann hochladen.
+
+1. **Eingaben:** leere Felder, nur Leerzeichen, Emoji, sehr langer Text, zwei schnelle Tipps auf jeden Hauptknopf (nichts doppelt).
+2. **Anzeige:** größte Schrift, Dunkelmodus, Querlage, Arabisch (von rechts nach links), langes Deutsch auf dem kleinsten iPhone.
+3. **Netz:** Flugmodus während einer KI-Anfrage, sehr langsames Netz. Foto und Eingaben bleiben erhalten, „Erneut versuchen“ geht.
+4. **Berechtigungen:** jede einzeln ablehnen (Kamera, Fotos, Mitteilungen, Ort, Mikrofon). Die App sagt, was dann fehlt und wie es ohne geht.
+5. **Abbrechen:** Einführung mittendrin beenden, beim Bezahlen zurückgehen, App während der Auswertung schließen.
+6. **Zeit:** andere Zeitzone, 24- und 12-Stunden-Anzeige, Monats- und Jahreswechsel, Zeitumstellung.
+7. **Neuanfang:** alle Daten löschen, App löschen und neu laden, Sicherung einlesen, Käufe wiederherstellen.
+
+Bezahlseite dazu: Jahresabo vorausgewählt, Ablauf „heute, Erinnerung, Abbuchung“ sichtbar, Preis und „jederzeit kündbar“ beim Knopf, Schließen immer möglich. Keine erfundenen Bewertungen, keine Angebote beim Weggehen. Tage der Probezeit kommen vom Apple-Produkt, nie fest im Text.
+
+Geräte: Alle Apps sind nur für das iPhone freigegeben (geprüft 30.12.2026); das bleibt zum Start so.
+
 ## Vor der Veröffentlichung je App prüfen
 
 Rechtliche Angaben, Datenschutzseite und Etikett, Bildrechte (`BILDNACHWEISE.md`), Barrierefreiheit (Vorlesefunktion, größte Schrift, Kontrast), keine Schlüssel im Code, KI-Dienst mit Tagesgrenze veröffentlicht. Veröffentlicht wird erst mit dem Ja des Inhabers.
