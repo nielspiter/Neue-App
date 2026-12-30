@@ -599,7 +599,8 @@ struct BinderBook: View {
                 PocketFrame().frame(height: height)
             }
         case .missing(let number):
-            PocketFrame(number: number, numberSize: 17).frame(height: height)
+            // Die Nummer wächst mit der Schrift, höchstens so weit, wie sie in die Tasche passt.
+            PocketFrame(number: number, numberSize: min(KWStyle.scaled(17, .body), width * 0.36)).frame(height: height)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("binder.missing", number))
         case .free:
@@ -823,7 +824,7 @@ struct PocketFrame: View {
             .overlay {
                 if let number {
                     Text(number)
-                        .font(.system(size: numberSize, weight: numberSize > 20 ? .light : .regular)).monospacedDigit()
+                        .font(.system(size: numberSize)).monospacedDigit()
                         .foregroundStyle(KWStyle.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

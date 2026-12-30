@@ -100,7 +100,7 @@ struct CardPaywall: View {
                     finePrint.padding(.top, 14)
                 } else {
                     // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.
-                    KWFirstScreen(sizes: [108, 94, 82, 70, 0]) { width in offer(fan: width) }
+                    KWFirstScreen(sizes: [108, 94, 82, 70, 58, 48, 40, 0]) { width in offer(fan: width) }
                 }
             } dock: {
                 // In sehr großer Schrift steht nur der Knopf fest; Betrag und Tag stehen dann beim gewählten Abo.
@@ -165,8 +165,9 @@ struct CardPaywall: View {
     private func offer(fan width: CGFloat) -> some View {
         if width > 0 {
             PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
-                .padding(.top, 10)
-            Color.clear.frame(height: 18)
+                .padding(.top, width < 70 ? 0 : 10)
+            // Der kleine Fächer (kleines iPhone) braucht auch weniger Luft.
+            Color.clear.frame(height: width < 70 ? 8 : 18)
         }
         VStack(spacing: 8) {
             let headline = T("paywall.headline")
