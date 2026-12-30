@@ -350,13 +350,13 @@ struct RestituPlusView: View {
         var result: [PlusPlan] = []
         if let yearly = purchases.yearly {
             let isEuro = yearly.priceFormatStyle.currencyCode == "EUR"
-            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                   perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
+            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                   perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle),
                                    euroPerYear: isEuro ? NSDecimalNumber(decimal: yearly.price).doubleValue : nil,
                                    trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice,
+            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.textPrice,
                                    trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
