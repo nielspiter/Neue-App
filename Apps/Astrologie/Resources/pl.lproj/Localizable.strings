@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Domy całoznakowe. Zmienisz to w profilu.";
 "chart.in" = "%1$@ w znaku %2$@";
 "chart.mc" = "Medium Coeli (MC)";
+"chart.mc.meaning" = "Medium Coeli w znaku %@: z czego znają cię w pracy i poza domem.";
 "chart.notime" = "Bez godziny urodzenia nie pokazujemy domów ani ascendentu. W kole brakuje Księżyca, bo jego dokładne miejsce jest nieznane.";
-"chart.pillar.asc" = "Wrażenie";
-"chart.pillar.moon" = "Uczucia";
-"chart.pillar.sun" = "Istota";
+"chart.pillar.asc" = "To mówi o pierwszym wrażeniu.";
+"chart.pillar.moon" = "To mówi o uczuciach.";
+"chart.pillar.sun" = "To mówi o tym, kim się jest w głębi.";
 "chart.title" = "Mój horoskop";
 "chart.wheel.a11y" = "Koło horoskopu z planetami i znakami zodiaku";
 "chart.wheel.hint" = "Każdy punkt to planeta. Dotknij go.";

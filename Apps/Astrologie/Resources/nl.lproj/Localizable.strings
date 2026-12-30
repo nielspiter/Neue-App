@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Huizen per heel teken. Aan te passen in je profiel.";
 "chart.in" = "%1$@ in %2$@";
 "chart.mc" = "Medium Coeli (MC)";
+"chart.mc.meaning" = "Midhemel in %@: waar je op je werk en daarbuiten om bekendstaat.";
 "chart.notime" = "Zonder geboortetijd tonen we geen huizen en geen ascendant. De Maan ontbreekt in het wiel, omdat haar exacte plek onbekend is.";
-"chart.pillar.asc" = "Uitstraling";
-"chart.pillar.moon" = "Gevoel";
-"chart.pillar.sun" = "Kern";
+"chart.pillar.asc" = "Dit staat voor de eerste indruk.";
+"chart.pillar.moon" = "Dit staat voor de gevoelens.";
+"chart.pillar.sun" = "Dit staat voor wie iemand in de kern is.";
 "chart.title" = "Mijn horoscoop";
 "chart.wheel.a11y" = "Horoscoopcirkel met planeten en sterrenbeelden";
 "chart.wheel.hint" = "Elke stip is een planeet. Tik erop.";

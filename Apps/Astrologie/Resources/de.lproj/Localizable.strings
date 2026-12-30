@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Häuser nach ganzen Zeichen. Im Profil änderbar.";
 "chart.in" = "%1$@ in %2$@";
 "chart.mc" = "Himmelsmitte (MC)";
+"chart.mc.meaning" = "Himmelsmitte in %@: wofür man dich im Beruf und draußen kennt.";
 "chart.notime" = "Ohne Geburtszeit zeigen wir keine Häuser und keinen Aszendenten. Der Mond fehlt im Rad, weil seine genaue Stelle offen ist.";
-"chart.pillar.asc" = "Auftreten";
-"chart.pillar.moon" = "Gefühl";
-"chart.pillar.sun" = "Wesen";
+"chart.pillar.asc" = "Das steht für den ersten Eindruck.";
+"chart.pillar.moon" = "Das steht für die Gefühle.";
+"chart.pillar.sun" = "Das steht für das Wesen.";
 "chart.title" = "Mein Horoskop";
 "chart.wheel.a11y" = "Horoskop-Kreis mit Planeten und Tierkreiszeichen";
 "chart.wheel.hint" = "Jeder Punkt ist ein Planet. Tippe ihn an.";

@@ -10,6 +10,8 @@ struct ChartScreen: View {
     @AppStorage(HouseChoice.key) private var houses = Ephemeris.HouseSystem.placidus.rawValue
     @State private var selected: Planet?
     @State private var showAll = UserDefaults.standard.bool(forKey: "shotAllPositions")
+    /// Aufgetippte Zeile für Aszendent oder Himmelsmitte.
+    @State private var openPoint: String?
     @State private var path = NavigationPath()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
@@ -101,13 +103,20 @@ struct ChartScreen: View {
             if showAll {
                 ForEach(DailyReading.bodies + [.node], id: \.self) { body in
                     if let longitude = chart.positions[body]?.longitude {
-                        row(TransitText.body(body), value: value(chart, body, longitude), house: chart.house(of: longitude),
-                            detail: selected == body ? TransitText.meaning(chart, body) : nil,
+                        row(TransitText.meaning(chart, body), fine: ChartText.fine(chart, body, longitude), isOpen: selected == body,
                             glyph: body) { selected = selected == body ? nil : body }
                     }
                 }
-                if let asc = chart.ascendant { row(T("chart.asc"), value: TransitText.degree(asc)) }
-                if let mc = chart.midheaven { row(T("chart.mc"), value: TransitText.degree(mc)) }
+                if let asc = chart.ascendant {
+                    row(ChartText.ascendant(asc), fine: ChartText.point(T("chart.asc"), asc), isOpen: openPoint == "asc") {
+                        openPoint = openPoint == "asc" ? nil : "asc"
+                    }
+                }
+                if let mc = chart.midheaven {
+                    row(ChartText.midheaven(mc), fine: ChartText.point(T("chart.mc"), mc), isOpen: openPoint == "mc") {
+                        openPoint = openPoint == "mc" ? nil : "mc"
+                    }
+                }
                 if chart.houses != nil {
                     Text(T(houseNote(birth: birth, system: system))).font(InkFont.small()).foregroundStyle(Ink.mute).padding(.top, 12)
                 }
@@ -121,42 +130,51 @@ struct ChartScreen: View {
         return used == .placidus ? "chart.houses.note" : "chart.houses.whole"
     }
 
-    /// Ohne Geburtszeit kein Grad beim Mond (er läuft bis zu 15° am Tag), sonst „14° Zwillinge“.
-    private func value(_ chart: NatalChart, _ body: Planet, _ longitude: Double) -> String {
-        if chart.reliable[body] == nil || chart.uncertainSigns[body] != nil { return TransitText.signs(chart.signs(of: body)) }
-        return TransitText.degree(longitude)
-    }
-
-    private func row(_ title: String, value: String, house: Int? = nil, detail: String? = nil, glyph: Planet? = nil, tap: (() -> Void)? = nil) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
-        return Button {
-            withAnimation(.easeOut(duration: 0.2)) { tap?() }
+    /// Eine Zeile ist ein ganzer Satz; Grad und Haus stehen erst nach dem Antippen darunter.
+    private func row(_ sentence: String, fine: String, isOpen: Bool, glyph: Planet? = nil, tap: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { tap() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let glyph { AstroGlyph(planet: glyph, size: 18).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 } }
-                    layout {
-                        Text(title).font(InkFont.text(17, weight: .medium)).foregroundStyle(Ink.ink)
-                        if !big { Spacer(minLength: 8) }
-                        VStack(alignment: big ? .leading : .trailing, spacing: 2) {
-                            Text(value).font(InkFont.text(17)).foregroundStyle(Ink.ink)
-                            if let house { Text(T("chart.house", house)).font(InkFont.small()).foregroundStyle(Ink.mute) }
-                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(sentence).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                        if isOpen { Text(fine).font(InkFont.small()).foregroundStyle(Ink.mute) }
                     }
-                    if big { Spacer(minLength: 0) }
-                }
-                if let detail {
-                    Text(detail).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
                 Hairline().padding(.top, 6)
             }
             .padding(.top, 10)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .allowsHitTesting(tap != nil)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+}
+
+/// Sätze und Kleingedrucktes der Stellungen.
+enum ChartText {
+    /// „14° Zwillinge, 3. Haus“. Ohne Geburtszeit kein Grad beim Mond (er läuft bis zu 15° am Tag), dann nur die möglichen Zeichen.
+    static func fine(_ chart: NatalChart, _ body: Planet, _ longitude: Double) -> String {
+        let open = chart.reliable[body] == nil || chart.uncertainSigns[body] != nil
+        let value = open ? TransitText.signs(chart.signs(of: body)) : TransitText.degree(longitude)
+        let house = chart.house(of: longitude).map { T("chart.house", $0) }
+        return [TransitText.body(body), value, house].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    static func point(_ name: String, _ longitude: Double) -> String { name + ", " + TransitText.degree(longitude) }
+
+    static func ascendant(_ longitude: Double) -> String {
+        T("chart.in", T("chart.asc"), TransitText.sign(TransitText.sign(of: longitude))) + ". " + T("chart.asc.meaning")
+    }
+
+    static func midheaven(_ longitude: Double) -> String {
+        T("chart.mc.meaning", TransitText.sign(TransitText.sign(of: longitude)))
     }
 }
 
@@ -176,7 +194,7 @@ struct BigThree: View {
             if let longitude = chart.ascendant {
                 let edge = AscendantEdge(birth: birth)
                 row("asc", title: T("chart.in", T("chart.asc"), TransitText.sign(Sign(longitude: longitude))),
-                    note: [T("chart.pillar.asc") + (edge == nil ? "" : "."), edge?.note].compactMap { $0 }.joined(separator: " "),
+                    note: [T("chart.pillar.asc"), edge?.note].compactMap { $0 }.joined(separator: " "),
                     text: [T("chart.asc.meaning"), edge?.text].compactMap { $0 }.joined(separator: " ")) {
                     Image(systemName: "arrow.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(Ink.midnight).accessibilityHidden(true)
                 }

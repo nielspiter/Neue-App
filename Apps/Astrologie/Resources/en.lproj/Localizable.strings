@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Whole-sign houses. Change it in your profile.";
 "chart.in" = "%1$@ in %2$@";
 "chart.mc" = "Midheaven (MC)";
+"chart.mc.meaning" = "Midheaven in %@: what you are known for at work and out in the world.";
 "chart.notime" = "Without a birth time we don't show houses or the ascendant. The Moon is missing from the wheel because its exact place is unknown.";
-"chart.pillar.asc" = "First impression";
-"chart.pillar.moon" = "Feelings";
-"chart.pillar.sun" = "Core";
+"chart.pillar.asc" = "This stands for the first impression.";
+"chart.pillar.moon" = "This stands for the feelings.";
+"chart.pillar.sun" = "This stands for who you are at heart.";
 "chart.title" = "My chart";
 "chart.wheel.a11y" = "Chart wheel with planets and zodiac signs";
 "chart.wheel.hint" = "Each dot is a planet. Tap one.";

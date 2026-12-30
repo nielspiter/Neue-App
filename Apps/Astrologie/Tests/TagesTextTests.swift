@@ -62,6 +62,35 @@ final class TagesTextTests: XCTestCase {
         XCTAssertLessThan(Double(repeats) / Double(days), 0.10)
     }
 
+    /// 60 Tage am Stück: jeden Tag eine Chance, und derselbe Satz frühestens nach 14 Tagen.
+    func testEveryDayHasAChanceAndNoSentenceReturnsWithinTwoWeeks() {
+        for person in 0..<12 {
+            let n = natal(person * 7)
+            var keys: [String] = []
+            for day in 0..<60 {
+                let noon = vienna.date(from: DateComponents(year: 2027, month: 2, day: 1 + day, hour: 12))!
+                let reading = DailyReading(natal: n, date: noon, calendar: vienna)
+                XCTAssertFalse(reading.dos.isEmpty)
+                XCTAssertFalse(keys.suffix(DailyReading.pause - 1).contains(reading.headlineKey), "Person \(person), Tag \(day)")
+                keys.append(reading.headlineKey)
+            }
+        }
+    }
+
+    /// Jede Zeile der Stellungen ist ein ganzer Satz ohne Grad; der Grad steht erst im Kleingedruckten.
+    func testChartLinesAreSentencesWithoutDegrees() {
+        let birth = BirthData(name: "", instant: Date(timeIntervalSince1970: 700_000_000), timeKnown: true, latitude: 48.2,
+                              longitude: 16.4, placeName: "Wien", timeZoneID: "Europe/Vienna")
+        let chart = NatalChart(birth: birth)
+        var lines = DailyReading.bodies.map { TransitText.meaning(chart, $0) }
+        lines += [ChartText.ascendant(95), ChartText.midheaven(200)]
+        for line in lines {
+            XCTAssertFalse(line.contains("°"), line)
+            XCTAssertTrue(line.hasSuffix("."), line)
+        }
+        XCTAssertTrue(ChartText.point("MC", 200).contains("°"))
+    }
+
     /// Nie beim selben Thema zu- und abraten, nie gegen den Satz des Tages.
     func testTipsNeverContradictEachOtherOrTheSentence() {
         forEachDay { _, _, reading in

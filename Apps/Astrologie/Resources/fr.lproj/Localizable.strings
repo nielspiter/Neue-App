@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Maisons en signes entiers. Modifiable dans le profil.";
 "chart.in" = "%1$@ en %2$@";
 "chart.mc" = "Milieu du Ciel (MC)";
+"chart.mc.meaning" = "Milieu du Ciel en %@ : ce pour quoi on te connaît au travail et au-dehors.";
 "chart.notime" = "Sans heure de naissance, on n’affiche ni maisons ni ascendant. La Lune manque dans la roue, car sa position exacte est inconnue.";
-"chart.pillar.asc" = "Allure";
-"chart.pillar.moon" = "Émotions";
-"chart.pillar.sun" = "Essence";
+"chart.pillar.asc" = "Cela représente la première impression.";
+"chart.pillar.moon" = "Cela représente les émotions.";
+"chart.pillar.sun" = "Cela représente la nature profonde.";
 "chart.title" = "Mon thème";
 "chart.wheel.a11y" = "Roue du thème avec planètes et signes du zodiaque";
 "chart.wheel.hint" = "Chaque point est une planète. Touche-le.";

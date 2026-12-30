@@ -62,6 +62,8 @@ Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige
 trägt Sonne, Merkur, Venus oder Mars den Satz („in diesen Tagen“). Gemessen an 200 Horoskopen über 90 Tage: 4,0 % Wiederholungen in 30 Tagen, im Mittel
 59 verschiedene Sätze in 90 Tagen, 0 Widersprüche zwischen Grund, Satz und Tipps. Sätze sind Anregungen, keine Vorhersagen. `clashes` hängt am Wortlaut:
 Wer einen Satz ändert, prüft dort mit.
+Derselbe Satz kommt frühestens nach 14 Tagen wieder (`DailyReading.pause`): Tage ohne Mond-Winkel weichen Sätzen der Nachbartage aus
+(Test über 60 Tage). Die oben gemessenen Zahlen stammen von vor dieser Regel.
 
 ## Eigener Nutzen (Apple 4.3 b) und „Rechnung ansehen“
 Horoskope sind bei Apple eine volle Kategorie. Aspekta unterscheidet sich durch drei Dinge: echter Himmel per Kamera (aus Sensoren und eigener Rechnung),

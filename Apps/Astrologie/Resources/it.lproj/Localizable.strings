@@ -97,10 +97,11 @@
 "chart.houses.whole" = "Case a segni interi. Modificabile nel profilo.";
 "chart.in" = "%1$@ in %2$@";
 "chart.mc" = "Medio Cielo (MC)";
+"chart.mc.meaning" = "Medio Cielo in %@: per cosa ti conoscono al lavoro e fuori.";
 "chart.notime" = "Senza ora di nascita non mostriamo case né ascendente. La Luna manca nella ruota perché il suo punto esatto è incerto.";
-"chart.pillar.asc" = "Presenza";
-"chart.pillar.moon" = "Emozioni";
-"chart.pillar.sun" = "Essenza";
+"chart.pillar.asc" = "Rappresenta la prima impressione.";
+"chart.pillar.moon" = "Rappresenta i sentimenti.";
+"chart.pillar.sun" = "Rappresenta il modo di essere.";
 "chart.title" = "Il mio tema";
 "chart.wheel.a11y" = "Ruota del tema con pianeti e segni zodiacali";
 "chart.wheel.hint" = "Ogni punto è un pianeta. Toccalo.";

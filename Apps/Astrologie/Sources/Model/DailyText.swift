@@ -48,10 +48,11 @@ struct DailyReading: Equatable {
         reference = noon
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
         let all = Self.transits(natal: natal, date: date, calendar: calendar)
-        let lead = Self.lead(all, at: noon, day: day)
+        let choice = Self.choice(all, natal: natal, noon: noon, calendar: calendar, depth: 0)
+        let lead = choice.lead
         self.lead = lead
         hits = (lead.map { [$0] } ?? []) + all.filter { $0 != lead }
-        headlineKey = lead.map(Self.key) ?? "day.quiet.\(day % Self.quietCount + 1)"
+        headlineKey = choice.key
 
         // Tipps nach dem berührten Geburtsplaneten, jeder nur einmal: So rät die App nie bei demselben Thema zu und ab.
         var dos: [DailyHint] = [], donts: [DailyHint] = []
@@ -79,6 +80,48 @@ struct DailyReading: Equatable {
         fill(&donts, "dont")
         self.dos = dos
         self.donts = donts
+    }
+
+    /// Derselbe Satz kommt frühestens nach so vielen Tagen wieder.
+    static let pause = 14
+
+    /// Satz und tragender Transit eines Tages. Mond-Winkel kehren ohnehin erst nach 27 Tagen wieder. An den seltenen Tagen ohne Mond-Winkel
+    /// wird kein Satz genommen, den ein Mond-Tag davor oder danach trägt oder den ein früherer solcher Tag hatte.
+    private static func choice(_ all: [TransitHit], natal: [Body: EclipticPosition], noon: Date, calendar: Calendar,
+                               depth: Int) -> (lead: TransitHit?, key: String) {
+        let day = calendar.ordinality(of: .day, in: .year, for: noon) ?? 1
+        let usual = lead(all, at: noon, day: day)
+        let quiet = "day.quiet.\(day % quietCount + 1)"
+        // Die Tiefe ist begrenzt, damit die Rechnung sicher endet.
+        if all.contains(where: { $0.transiting == .moon }) || depth >= 6 { return (usual, usual.map(key) ?? quiet) }
+
+        var used = Set<String>()
+        let points = natal.filter { $0.key != .node }
+        for offset in (1 - pause)...(pause - 1) where offset != 0 {
+            guard let other = calendar.date(byAdding: .day, value: offset, to: noon) else { continue }
+            let start = calendar.startOfDay(for: other)
+            let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+            let moon = Transits.moonHits(natal: points, from: start, to: end)
+            if !moon.isEmpty {
+                let number = calendar.ordinality(of: .day, in: .year, for: other) ?? 1
+                if let hit = lead(moon, at: other, day: number) { used.insert(key(hit)) }
+            } else if offset < 0 {
+                let earlier = transits(natal: natal, date: other, calendar: calendar)
+                used.insert(choice(earlier, natal: natal, noon: other, calendar: calendar, depth: depth + 1).key)
+            }
+        }
+
+        let others = all.filter { fast.contains($0.transiting) }
+        if !others.isEmpty {
+            let turn = day % others.count
+            let order = others[turn...] + others[..<turn]
+            if let hit = order.first(where: { !used.contains(key($0)) }) { return (hit, key(hit)) }
+        }
+        for step in 0..<quietCount {
+            let next = "day.quiet.\((day + step) % quietCount + 1)"
+            if !used.contains(next) { return (nil, next) }
+        }
+        return (nil, quiet)
     }
 
     /// Der tragende Transit: einer der drei gewichtigsten Mond-Winkel des Tages. Welcher, wechselt mit jedem Mondumlauf, damit nicht jeden
