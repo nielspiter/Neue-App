@@ -101,7 +101,7 @@ struct HistoryMonth: Identifiable {
         return id.formatted(thisYear ? style : style.year()).firstUppercased
     }
 
-    static func group(_ workouts: [Workout], calendar: Calendar = .current) -> [HistoryMonth] {
+    static func group(_ workouts: [Workout], calendar: Calendar = TextLanguage.calendar) -> [HistoryMonth] {
         let grouped = Dictionary(grouping: workouts) { workout -> Date in
             calendar.dateInterval(of: .month, for: workout.start)?.start ?? calendar.startOfDay(for: workout.start)
         }

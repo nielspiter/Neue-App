@@ -220,7 +220,7 @@ enum WeeklyGoal {
     }
 
     /// Trainings in der laufenden Kalenderwoche.
-    static func doneThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func doneThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         LogMath.thisWeek(workouts, now: now, calendar: calendar).count
     }
 }

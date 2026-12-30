@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Antwort der KI (Format: proxy/src/recipes/exercise.ts).
 struct TechniqueAnalysis: Codable, Equatable {
@@ -314,12 +315,12 @@ enum ProgressMath {
     }
 
     /// Geübte Korrekturen in der Woche von `day`.
-    static func drillsThisWeek(_ drills: [DrillLog], day: Date = .now, calendar: Calendar = .current) -> Int {
+    static func drillsThisWeek(_ drills: [DrillLog], day: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return 0 }
         return drills.filter { week.contains($0.date) }.count
     }
 
-    static func drilledToday(_ drills: [DrillLog], exercise: String, code: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func drilledToday(_ drills: [DrillLog], exercise: String, code: String, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         drills.contains { $0.exercise == exercise && $0.faultCode == code && calendar.isDate($0.date, inSameDayAs: now) }
     }
 }

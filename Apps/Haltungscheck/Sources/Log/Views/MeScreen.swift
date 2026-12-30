@@ -384,7 +384,7 @@ struct MonthDots: View {
     var month: Date = .now
 
     /// Ein Eintrag je Tag: Spalte, Reihe und ob an ihm trainiert wurde.
-    static func days(_ month: Date, trained: Set<Date>, calendar: Calendar = .current) -> [(column: Int, row: Int, trained: Bool)] {
+    static func days(_ month: Date, trained: Set<Date>, calendar: Calendar = TextLanguage.calendar) -> [(column: Int, row: Int, trained: Bool)] {
         guard let start = calendar.dateInterval(of: .month, for: month)?.start,
               let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
         let leading = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
@@ -495,7 +495,7 @@ struct MonthGrid: View {
     let trainedDays: Set<Date>
 
     /// Kürzel der Wochentage in der App-Sprache, beginnend mit dem ersten Tag der Woche.
-    static func weekdays(_ calendar: Calendar = .current) -> [String] {
+    static func weekdays(_ calendar: Calendar = TextLanguage.calendar) -> [String] {
         let names = AppLanguage.calendar.veryShortStandaloneWeekdaySymbols
         return Array(names[(calendar.firstWeekday - 1)...]) + Array(names[..<(calendar.firstWeekday - 1)])
     }
@@ -597,7 +597,7 @@ struct MeasuresScreen: View {
     }
 
     /// Heute gilt die aktuelle Uhrzeit, ein nachgetragener Tag zählt ab Mittag.
-    static func stamp(_ day: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func stamp(_ day: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         if calendar.isDate(day, inSameDayAs: now) { return now }
         return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
     }

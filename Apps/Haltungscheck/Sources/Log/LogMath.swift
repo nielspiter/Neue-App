@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Rechnungen über das Tagebuch. Nur was eingetragen ist, keine Schätzung über den Körper.
 enum LogMath {
@@ -211,7 +212,7 @@ enum LogMath {
     static let hardRPE: Double = 9
 
     /// Grund gegen das Steigern oder `nil`. Die lange Pause geht vor, dann Schmerzen, dann die Anstrengung vom letzten Mal.
-    static func brake(last: Date, sets: [LoggedSet], feeling: Int, pain: Bool, now: Date, calendar: Calendar = .current) -> Brake? {
+    static func brake(last: Date, sets: [LoggedSet], feeling: Int, pain: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> Brake? {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: now)).day ?? 0
         if days > longPauseDays { return .pause }
         if pain { return .pain }
@@ -236,20 +237,20 @@ enum LogMath {
 
     /// Beginn der Kalenderwoche, `offset` Wochen nach der von `date`. Geht über die Wochenmitte, damit eine Zeitumstellung um
     /// Mitternacht den Beginn nicht verschiebt.
-    static func weekStart(_ date: Date, offset: Int = 0, calendar: Calendar = .current) -> Date? {
+    static func weekStart(_ date: Date, offset: Int = 0, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let start = calendar.dateInterval(of: .weekOfYear, for: date)?.start,
               let middle = calendar.date(byAdding: .day, value: offset * 7 + 3, to: start) else { return nil }
         return calendar.dateInterval(of: .weekOfYear, for: middle)?.start
     }
 
     /// Zahl der Kalenderwochen von der Woche mit `first` bis zur Woche mit `now`, beide mitgezählt.
-    static func weekCount(from first: Date, to now: Date, calendar: Calendar = .current) -> Int {
+    static func weekCount(from first: Date, to now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         guard let start = weekStart(first, calendar: calendar), let end = weekStart(now, calendar: calendar) else { return 1 }
         return max(Int((end.timeIntervalSince(start) / (7 * 86_400)).rounded()) + 1, 1)
     }
 
     /// Trainings der letzten `weeks` Kalenderwochen, je Woche eine Liste (älteste Woche zuerst, die laufende zuletzt).
-    static func byWeek(_ workouts: [Workout], weeks: Int, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, workouts: [Workout])] {
+    static func byWeek(_ workouts: [Workout], weeks: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(week: Date, workouts: [Workout])] {
         guard weeks > 0 else { return [] }
         let starts = (0...weeks).compactMap { weekStart(now, offset: $0 - weeks + 1, calendar: calendar) }
         guard starts.count == weeks + 1 else { return [] }
@@ -270,12 +271,12 @@ enum LogMath {
     }
 
     /// Trainings der laufenden Kalenderwoche.
-    static func thisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> [Workout] {
+    static func thisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Workout] {
         byWeek(workouts, weeks: 1, now: now, calendar: calendar).first?.workouts ?? []
     }
 
     /// Wochen in Folge mit mindestens einem Training, bis zur aktuellen Woche (die laufende Woche zählt mit, wenn trainiert).
-    static func weekStreak(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func weekStreak(_ workouts: [Workout], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let weeks = Set(workouts.compactMap { weekStart($0.start, calendar: calendar) })
         func trained(_ back: Int) -> Bool { weekStart(now, offset: -back, calendar: calendar).map(weeks.contains) ?? false }
         // Laufende Woche ohne Training bricht die Serie noch nicht.
@@ -292,7 +293,7 @@ enum LogMath {
         var id: Date { day }
     }
 
-    static func weekDays(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
+    static func weekDays(_ workouts: [Workout], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [DayMark] {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return [] }
         return (0..<7).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: week.start) else { return nil }
@@ -301,7 +302,7 @@ enum LogMath {
     }
 
     /// Volumen je Woche für die letzten `weeks` Wochen (älteste zuerst).
-    static func weeklyVolume(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, volume: Double, count: Int)] {
+    static func weeklyVolume(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(week: Date, volume: Double, count: Int)] {
         byWeek(workouts, weeks: weeks, now: now, calendar: calendar).map { item in
             (week: item.week, volume: item.workouts.reduce(0) { $0 + $1.volume }, count: item.workouts.count)
         }
@@ -340,24 +341,24 @@ enum LogMath {
 
     /// Summe einer Kennzahl je Woche für die letzten `weeks` Wochen (älteste zuerst), dieselben Wochen wie `weeklyVolume`.
     static func weeklyMetric(_ workouts: [Workout], metric: WeeklyMetric, custom: [CustomLift] = [], weeks: Int = 12,
-                             now: Date = .now, calendar: Calendar = .current, unit: WeightUnit? = nil) -> [(week: Date, value: Double)] {
+                             now: Date = .now, calendar: Calendar = TextLanguage.calendar, unit: WeightUnit? = nil) -> [(week: Date, value: Double)] {
         byWeek(workouts, weeks: weeks, now: now, calendar: calendar).map { item in
             (week: item.week, value: item.workouts.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom, unit: unit) })
         }
     }
 
     /// Trainingsdauer je Woche in Minuten (älteste zuerst).
-    static func weeklyMinutes(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+    static func weeklyMinutes(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(week: Date, value: Double)] {
         weeklyMetric(workouts, metric: .duration, weeks: weeks, now: now, calendar: calendar)
     }
 
     /// Wiederholungen (erledigte Arbeitssätze) je Woche (älteste zuerst).
-    static func weeklyReps(_ workouts: [Workout], custom: [CustomLift] = [], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+    static func weeklyReps(_ workouts: [Workout], custom: [CustomLift] = [], weeks: Int = 12, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(week: Date, value: Double)] {
         weeklyMetric(workouts, metric: .reps, custom: custom, weeks: weeks, now: now, calendar: calendar)
     }
 
     /// Zahl der Trainings je Woche (älteste zuerst).
-    static func weeklyWorkoutCount(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+    static func weeklyWorkoutCount(_ workouts: [Workout], weeks: Int = 12, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(week: Date, value: Double)] {
         weeklyMetric(workouts, metric: .workouts, weeks: weeks, now: now, calendar: calendar)
     }
 
@@ -381,7 +382,7 @@ enum LogMath {
 
     /// Erledigte Arbeitssätze je Muskelgruppe in den letzten `weeks` Kalenderwochen, denselben wie bei den Summen daneben.
     static func muscleSets(_ workouts: [Workout], custom: [CustomLift], weeks: Int, now: Date = .now,
-                           calendar: Calendar = .current) -> [(muscle: MuscleGroup, sets: Int)] {
+                           calendar: Calendar = TextLanguage.calendar) -> [(muscle: MuscleGroup, sets: Int)] {
         var counts: [MuscleGroup: Int] = [:]
         for workout in byWeek(workouts, weeks: weeks, now: now, calendar: calendar).flatMap(\.workouts) {
             for entry in workout.entries {

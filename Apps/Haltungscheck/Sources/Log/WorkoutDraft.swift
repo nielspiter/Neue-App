@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Bearbeitbare Kopie eines gespeicherten Trainings oder ein nachgetragenes Training. Erst beim Speichern wird etwas geändert.
 struct WorkoutDraft: Equatable {
@@ -22,7 +23,7 @@ struct WorkoutDraft: Equatable {
     }
 
     /// Nachtragen: gestern um dieselbe Zeit, eine Stunde.
-    init(now: Date = .now, calendar: Calendar = .current) {
+    init(now: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         let yesterday = calendar.date(byAdding: .day, value: -1, to: now) ?? now
         title = WorkoutSession.defaultTitle(now: yesterday)
         start = yesterday

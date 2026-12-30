@@ -34,7 +34,7 @@ targets:
         CFBundleDisplayName: Setfolio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UIAppFonts: [Outfit-Light.ttf, Outfit-Regular.ttf, Outfit-Medium.ttf, Outfit-SemiBold.ttf]
@@ -71,7 +71,7 @@ targets:
         CFBundleDisplayName: Setfolio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

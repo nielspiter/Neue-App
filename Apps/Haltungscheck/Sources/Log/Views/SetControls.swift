@@ -413,7 +413,7 @@ struct TodayAdvice {
     let brake: LogMath.Brake?
 
     /// `pain`: Schmerzen bei Bewegung im Fragebogen angegeben.
-    init(lift: Lift, target: Int?, workouts: [Workout], pain: Bool, now: Date, calendar: Calendar = .current, unit: WeightUnit = .current) {
+    init(lift: Lift, target: Int?, workouts: [Workout], pain: Bool, now: Date, calendar: Calendar = TextLanguage.calendar, unit: WeightUnit = .current) {
         let last = LogMath.lastTime(liftID: lift.id, before: now, in: workouts)
         let sets = last?.sets ?? []
         let found = LogMath.advice(lift: lift, previous: sets, target: target)

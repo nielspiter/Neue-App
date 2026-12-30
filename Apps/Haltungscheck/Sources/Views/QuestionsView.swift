@@ -131,7 +131,7 @@ struct QuestionsView: View {
 
     /// Wählbare Jahre, neuestes zuerst; ein schon gespeichertes Jahr bleibt immer wählbar.
     static func years(including saved: Int?, now: Date = .now) -> [Int] {
-        let year = Calendar.current.component(.year, from: now)
+        let year = TextLanguage.calendar.component(.year, from: now)
         var years = Array((year - 90)...(year - 10))
         if let saved, !years.contains(saved) { years.append(saved) }
         return years.sorted(by: >)
@@ -234,7 +234,7 @@ struct QuestionsView: View {
     }
 
     /// Diese Woche mit gleichmäßig verteilten Trainingstagen: 2 = Montag und Donnerstag, 3 = Montag, Mittwoch, Freitag, ab 5 Montag bis Freitag.
-    static func exampleWeek(times: Int, now: Date = .now, calendar: Calendar = .current) -> [LogMath.DayMark] {
+    static func exampleWeek(times: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [LogMath.DayMark] {
         // Zählung des Kalenders: 1 = Sonntag, 2 = Montag.
         let weekdays: Set<Int>
         switch times {

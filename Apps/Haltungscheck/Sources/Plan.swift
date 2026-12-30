@@ -28,7 +28,7 @@ struct TechniquePlan: Codable, Equatable {
 
     /// Angegebene Schmerzen bremsen die Vorschläge, bis eine neue Antwort „Nein“ sagt. Damit sie nicht für immer gelten, wird
     /// vor einem Training wieder gefragt.
-    func asksAboutPain(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func asksAboutPain(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard painCaution else { return false }
         let last = calendar.startOfDay(for: painAsked ?? startDate)
         return (calendar.dateComponents([.day], from: last, to: calendar.startOfDay(for: now)).day ?? 0) >= Self.painAgainDays

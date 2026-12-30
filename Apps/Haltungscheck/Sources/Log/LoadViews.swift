@@ -53,7 +53,7 @@ enum LiftLoad {
     }
 
     /// Neue Bestgewichte in der laufenden Kalenderwoche, für Statistik und Rekorde dieselbe Zählung.
-    static func bestsThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func bestsThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let lifted = byWorkout(workouts)
         return LogMath.thisWeek(workouts, now: now, calendar: calendar).reduce(0) { sum, workout in
             sum + (lifted[workout.id] ?? []).filter(\.isMore).count

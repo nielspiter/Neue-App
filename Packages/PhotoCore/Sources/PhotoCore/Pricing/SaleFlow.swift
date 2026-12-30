@@ -128,7 +128,7 @@ public enum SaleStack {
     /// Vorschlag zum Preissenken, wenn ein Stück seit mindestens 14 Tagen online ist: 15 % weniger, glatt gerundet,
     /// nie unter `floorPrice` (z. B. dem schnellen Preis). `nil`, wenn kein Vorschlag sinnvoll ist.
     public static func staleSuggestion(stage: SaleStep, listedAt: Date?, askingPrice: Double, floorPrice: Double,
-                                       now: Date = CoreClock.now, calendar: Calendar = .current) -> Double? {
+                                       now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Double? {
         guard stage == .listed, let listedAt, askingPrice > 0,
               let days = calendar.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
         let lower = max(Money.roundedToFriendly(askingPrice * 0.85), Money.roundedToFriendly(floorPrice))
@@ -286,7 +286,7 @@ public enum SalesReview {
 
     /// Einnahmen je Monat, die letzten `months` Monate inklusive des laufenden, älteste zuerst.
     public static func monthly<Item: SellableItem>(_ items: [Item], months: Int = 6, now: Date = CoreClock.now,
-                                                   calendar: Calendar = .current) -> [SaleMonth] {
+                                                   calendar: Calendar = TextLanguage.calendar) -> [SaleMonth] {
         guard let current = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) else { return [] }
         let sales = items.compactMap { item in item.soldAt.map { (date: $0, price: item.soldPrice) } }
         return (0..<months).reversed().compactMap { back -> SaleMonth? in

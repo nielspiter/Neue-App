@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Beispiel-Trainings für Bildschirmfotos (`-seedDemo YES`). Nur in diesem Modus, nie im normalen Betrieb.
 /// Jeder Start ersetzt alles Vorherige: Fotos laufen nacheinander in derselben Installation, je Sprache und Zustand.
@@ -30,7 +31,7 @@ enum DemoLog {
         (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8]),
                 ("plank", 0, [30, 30, 30])])
 
-    static func workouts(now: Date = .now, withToday: Bool, routines: [UUID] = [], calendar: Calendar = .current) -> [Workout] {
+    static func workouts(now: Date = .now, withToday: Bool, routines: [UUID] = [], calendar: Calendar = TextLanguage.calendar) -> [Workout] {
         let days = withToday ? past + [today] : past
         return days.map { item in
             let plan = StarterPlan.all[item.plan]

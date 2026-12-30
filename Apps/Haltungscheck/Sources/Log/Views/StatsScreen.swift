@@ -12,7 +12,7 @@ enum StatsPeriod: String, CaseIterable, Identifiable {
     var phrase: String { T("stats.in.\(rawValue)") }
 
     /// Zahl der Kalenderwochen bis zur laufenden; bei „Alles“ ab der Woche des ersten Trainings, damit keins fehlt.
-    func weeks(first: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
+    func weeks(first: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         switch self {
         case .weeks4: return 4
         case .months3: return 13

@@ -648,11 +648,11 @@ struct AngleSpanScale: View {
 /// Tage auf der Achse einer Linie. Punkt und Datum rechnen beide mit dem Beginn des Tages; mit der Uhrzeit stünde der Punkt eines
 /// Trainings am Abend fast einen Tag neben seinem Datum.
 enum ChartDays {
-    static func day(_ date: Date, calendar: Calendar = .current) -> Date { calendar.startOfDay(for: date) }
+    static func day(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date { calendar.startOfDay(for: date) }
 
     /// Beschriftet werden nur Tage mit einem Punkt: bis `count` alle, wenn ihre Daten nebeneinander Platz haben,
     /// sonst der erste, der letzte und der, der ihrer Mitte am nächsten liegt, wenn dort Platz ist.
-    static func marks(_ dates: [Date], atMost count: Int = 3, calendar: Calendar = .current) -> [Date] {
+    static func marks(_ dates: [Date], atMost count: Int = 3, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let days = Set(dates.map { day($0, calendar: calendar) }).sorted()
         guard let first = days.first, let last = days.last, days.count > 1 else { return days }
         let span = last.timeIntervalSince(first)
