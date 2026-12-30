@@ -317,7 +317,7 @@
 "parents.delete" = "Alle gegevens wissen";
 "parents.delete.title" = "Alles wissen?";
 "parents.delete.confirm" = "Alles wissen";
-"parents.delete.message" = "Gewist worden alle vondsten en uitleg, badges, quizresultaten, wachtende foto's, bewaarde AI-antwoorden, de gegevens van je kind, de toestemming en de herinnering. Een abonnement loopt door en zeg je op bij Apple. Wat blijft: de taal, een willekeurige apparaatcode en de herinnering voor het einde van een gratis proef, zodat je op tijd kunt opzeggen.";
+"parents.delete.message" = "Gewist worden alle vondsten en uitleg, badges, quizresultaten, wachtende foto's, de gegevens van je kind, de toestemming en de herinnering. Een abonnement loopt door en zeg je op bij Apple. Wat blijft: de taal, een willekeurige apparaatcode en de herinnering voor het einde van een gratis proef, zodat je op tijd kunt opzeggen.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Deze versie is niet met de AI verbonden: de vos kan nu geen foto's bekijken.";
 "parents.testAccess" = "Testtoegang staat aan.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "De vos kan nu niet kijken";
 "unavailable.body" = "Foto's bekijken lukt op dit moment niet. Er is niets verstuurd, opgeslagen of geteld. Het hol en de quiz werken gewoon.";
 "consent.local.title" = "Wat er op deze iPhone blijft";
-"consent.local" = "Bewaard worden beeld, naam en uitleg van elke vondst, onthouden AI-antwoorden, hoogstens vijf wachtende foto's, leeftijdsgroep, lievelingsthema's en quizresultaten. Wissen kan in het ouderdeel.";
+"consent.local" = "Bewaard worden beeld, naam en uitleg van elke vondst, hoogstens vijf wachtende foto's, leeftijdsgroep, lievelingsthema's en quizresultaten. Wissen kan in het ouderdeel.";
 "task.small.animal" = "Speel dit dier heel zachtjes na.";
 "task.small.plant" = "Teken een plant in je lievelingskleuren.";
 "task.small.vehicle" = "Boots na hoe het klinkt als het rijdt.";

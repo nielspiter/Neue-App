@@ -317,7 +317,7 @@
 "parents.delete" = "Usuń wszystkie dane";
 "parents.delete.title" = "Usunąć wszystko?";
 "parents.delete.confirm" = "Usuń wszystko";
-"parents.delete.message" = "Usunięte zostaną wszystkie znaleziska i opisy, odznaki, wyniki quizu, czekające zdjęcia, zapisane odpowiedzi AI, dane o dziecku, zgoda i przypomnienie. Subskrypcja trwa dalej, anuluje się ją u Apple. Zostają: język, losowy identyfikator urządzenia i przypomnienie przed końcem darmowego okresu, żeby można było anulować na czas.";
+"parents.delete.message" = "Usunięte zostaną wszystkie znaleziska i opisy, odznaki, wyniki quizu, czekające zdjęcia, dane o dziecku, zgoda i przypomnienie. Subskrypcja trwa dalej, anuluje się ją u Apple. Zostają: język, losowy identyfikator urządzenia i przypomnienie przed końcem darmowego okresu, żeby można było anulować na czas.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Ta wersja nie jest połączona z AI: lis nie może teraz oglądać zdjęć.";
 "parents.testAccess" = "Dostęp testowy jest włączony.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "Lis nie może teraz patrzeć";
 "unavailable.body" = "Teraz nie da się analizować zdjęć. Nic nie zostało wysłane, zapisane ani policzone. Nora i quiz działają dalej.";
 "consent.local.title" = "Co zostaje na tym iPhonie";
-"consent.local" = "Zapisywane są obrazek, nazwa i opis każdego znaleziska, zapamiętane odpowiedzi AI, najwyżej pięć czekających zdjęć, grupa wiekowa, ulubione tematy i wyniki quizu. Możecie to usunąć w strefie rodziców.";
+"consent.local" = "Zapisywane są obrazek, nazwa i opis każdego znaleziska, najwyżej pięć czekających zdjęć, grupa wiekowa, ulubione tematy i wyniki quizu. Możecie to usunąć w strefie rodziców.";
 "task.small.animal" = "Udawaj to zwierzę, bardzo cicho.";
 "task.small.plant" = "Narysuj roślinę w ulubionych kolorach.";
 "task.small.vehicle" = "Naśladuj dźwięk, gdy jedzie.";

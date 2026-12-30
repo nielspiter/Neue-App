@@ -317,7 +317,7 @@
 "parents.delete" = "Borrar todos los datos";
 "parents.delete.title" = "¿Borrar todo?";
 "parents.delete.confirm" = "Borrar todo";
-"parents.delete.message" = "Se borran todos los hallazgos y explicaciones, insignias, resultados del quiz, fotos en espera, respuestas guardadas de la IA, los datos del niño, el permiso y el recordatorio. Una suscripción sigue activa y se cancela en Apple. Se quedan: el idioma, un identificador aleatorio del dispositivo y el aviso antes de que acabe una prueba gratis, para poder cancelar a tiempo.";
+"parents.delete.message" = "Se borran todos los hallazgos y explicaciones, insignias, resultados del quiz, fotos en espera, los datos del niño, el permiso y el recordatorio. Una suscripción sigue activa y se cancela en Apple. Se quedan: el idioma, un identificador aleatorio del dispositivo y el aviso antes de que acabe una prueba gratis, para poder cancelar a tiempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Esta versión no está conectada a la IA: ahora el zorro no puede mirar fotos.";
 "parents.testAccess" = "Acceso de prueba activado.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "El zorro no puede mirar ahora";
 "unavailable.body" = "Ahora no se pueden analizar fotos. No se ha enviado, guardado ni contado nada. La guarida y el quiz siguen funcionando.";
 "consent.local.title" = "Lo que se guarda en este iPhone";
-"consent.local" = "Se guardan la imagen, el nombre y la explicación de cada hallazgo, las respuestas de la IA, hasta cinco fotos en espera, el grupo de edad, los temas favoritos y los resultados del quiz. Podéis borrarlo en la zona de padres.";
+"consent.local" = "Se guardan la imagen, el nombre y la explicación de cada hallazgo, hasta cinco fotos en espera, el grupo de edad, los temas favoritos y los resultados del quiz. Podéis borrarlo en la zona de padres.";
 "task.small.animal" = "Imita a este animal, muy bajito.";
 "task.small.plant" = "Dibuja una planta con tus colores favoritos.";
 "task.small.vehicle" = "Imita el sonido que hace al andar.";

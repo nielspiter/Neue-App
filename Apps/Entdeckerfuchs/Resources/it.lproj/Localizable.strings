@@ -317,7 +317,7 @@
 "parents.delete" = "Elimina tutti i dati";
 "parents.delete.title" = "Eliminare tutto?";
 "parents.delete.confirm" = "Elimina tutto";
-"parents.delete.message" = "Vengono eliminati scoperte e spiegazioni, distintivi, risultati dei quiz, foto in attesa, risposte dell'IA salvate, dati del bambino, consenso e promemoria. Un abbonamento resta attivo e si disdice presso Apple. Restano: la lingua, un codice casuale del dispositivo e il promemoria prima della fine di una prova gratuita, per disdire in tempo.";
+"parents.delete.message" = "Vengono eliminati scoperte e spiegazioni, distintivi, risultati dei quiz, foto in attesa, dati del bambino, consenso e promemoria. Un abbonamento resta attivo e si disdice presso Apple. Restano: la lingua, un codice casuale del dispositivo e il promemoria prima della fine di una prova gratuita, per disdire in tempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Questa versione non è collegata all'IA: ora la volpe non può guardare foto.";
 "parents.testAccess" = "Accesso di prova attivo.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "La volpe ora non può guardare";
 "unavailable.body" = "Al momento non si possono analizzare foto. Non è stato inviato, salvato o contato nulla. Tana e quiz funzionano ancora.";
 "consent.local.title" = "Che cosa resta su questo iPhone";
-"consent.local" = "Vengono salvati immagine, nome e spiegazione di ogni scoperta, risposte dell'IA, al massimo cinque foto in attesa, fascia d'età, temi preferiti e risultati del quiz. Potete cancellarli nell'area genitori.";
+"consent.local" = "Vengono salvati immagine, nome e spiegazione di ogni scoperta, al massimo cinque foto in attesa, fascia d'età, temi preferiti e risultati del quiz. Potete cancellarli nell'area genitori.";
 "task.small.animal" = "Imita questo animale, pian piano.";
 "task.small.plant" = "Disegna una pianta con i tuoi colori preferiti.";
 "task.small.vehicle" = "Imita il rumore che fa quando va.";

@@ -317,7 +317,7 @@
 "parents.delete" = "Alle Daten löschen";
 "parents.delete.title" = "Alles löschen?";
 "parents.delete.confirm" = "Alles löschen";
-"parents.delete.message" = "Gelöscht werden alle Funde und Erklärungen, Abzeichen, Quiz-Ergebnisse, wartende Fotos, gemerkte KI-Antworten, die Angaben zum Kind, die Erlaubnis und die Erinnerung. Ein Abo läuft weiter und wird bei Apple gekündigt. Es bleiben: die Sprache, eine zufällige Geräte-Kennung und die Erinnerung vor dem Ende eines Gratis-Tests, damit ihr rechtzeitig kündigen könnt.";
+"parents.delete.message" = "Gelöscht werden alle Funde und Erklärungen, Abzeichen, Quiz-Ergebnisse, wartende Fotos, die Angaben zum Kind, die Erlaubnis und die Erinnerung. Ein Abo läuft weiter und wird bei Apple gekündigt. Es bleiben: die Sprache, eine zufällige Geräte-Kennung und die Erinnerung vor dem Ende eines Gratis-Tests, damit ihr rechtzeitig kündigen könnt.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Diese Fassung ist nicht mit der KI verbunden: Der Fuchs kann gerade keine Fotos anschauen.";
 "parents.testAccess" = "Testzugang ist an.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "Der Fuchs kann gerade nicht schauen";
 "unavailable.body" = "Fotos auswerten geht zurzeit nicht. Es wurde nichts verschickt, nichts gespeichert und nichts gezählt. Bau und Quiz gehen weiter.";
 "consent.local.title" = "Was auf diesem iPhone bleibt";
-"consent.local" = "Gespeichert werden Bild, Name und Erklärung jedes Funds, gemerkte KI-Antworten, höchstens fünf wartende Fotos, Altersstufe, Lieblingsthemen und Quiz-Ergebnisse. Löschen könnt ihr das im Elternbereich.";
+"consent.local" = "Gespeichert werden Bild, Name und Erklärung jedes Funds, höchstens fünf wartende Fotos, Altersstufe, Lieblingsthemen und Quiz-Ergebnisse. Löschen könnt ihr das im Elternbereich.";
 "task.small.animal" = "Spiel dieses Tier ganz leise nach.";
 "task.small.plant" = "Male eine Pflanze in deinen Lieblingsfarben.";
 "task.small.vehicle" = "Ahme nach, wie es beim Fahren klingt.";

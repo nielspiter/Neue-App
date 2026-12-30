@@ -79,7 +79,7 @@ struct ConsentView: View {
 
     private var priceText: String {
         if let yearly = core.purchases.yearly {
-            return T("consent.price.real", AppRecipe.freePerDay, yearly.displayPrice)
+            return T("consent.price.real", AppRecipe.freePerDay, yearly.textPrice)
         }
         return T("consent.price", AppRecipe.freePerDay)
     }

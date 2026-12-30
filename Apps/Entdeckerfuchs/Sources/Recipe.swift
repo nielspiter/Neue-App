@@ -67,7 +67,9 @@ enum AppRecipe {
             showsEatingDisorderHelp: false,
             showsMedicalDisclaimer: false,
             aiService: aiService,
-            texts: coreTexts
+            texts: coreTexts,
+            // Rat zu Sicherheit nie aus einer alten Antwort: Jede Auswertung fragt neu.
+            reusesAnswers: false
         )
     }
 

@@ -41,12 +41,12 @@ struct FamilyPlanView: View {
         if showsSamples { return Self.samples }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            let perMonth = (yearly.price / 12).formatted(yearly.priceFormatStyle)
-            list.append(Offer(id: yearly.id, title: C("plan.yearly"), price: yearly.displayPrice, period: C("period.year"),
+            let perMonth = Money.store(yearly.price / 12, style: yearly.priceFormatStyle)
+            list.append(Offer(id: yearly.id, title: C("plan.yearly"), price: yearly.textPrice, period: C("period.year"),
                               trialDays: purchases.trialDays(for: yearly), note: T("paywall.permonth", perMonth)))
         }
         if let monthly = purchases.monthly {
-            list.append(Offer(id: monthly.id, title: C("plan.monthly"), price: monthly.displayPrice, period: C("period.month"),
+            list.append(Offer(id: monthly.id, title: C("plan.monthly"), price: monthly.textPrice, period: C("period.month"),
                               trialDays: purchases.trialDays(for: monthly), note: T("paywall.anytime")))
         }
         return list

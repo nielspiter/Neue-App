@@ -317,7 +317,7 @@
 "parents.delete" = "Apagar todos os dados";
 "parents.delete.title" = "Apagar tudo?";
 "parents.delete.confirm" = "Apagar tudo";
-"parents.delete.message" = "São apagados todos os achados e explicações, emblemas, resultados do quiz, fotos à espera, respostas da IA guardadas, os dados da criança, a autorização e o lembrete. Uma assinatura continua e cancela-se na Apple. Ficam: o idioma, um identificador aleatório do dispositivo e o lembrete antes do fim de um teste grátis, para poder cancelar a tempo.";
+"parents.delete.message" = "São apagados todos os achados e explicações, emblemas, resultados do quiz, fotos à espera, os dados da criança, a autorização e o lembrete. Uma assinatura continua e cancela-se na Apple. Ficam: o idioma, um identificador aleatório do dispositivo e o lembrete antes do fim de um teste grátis, para poder cancelar a tempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Esta versão não está ligada à IA: de momento a raposa não consegue ver fotos.";
 "parents.testAccess" = "Acesso de teste ativo.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "A raposa agora não consegue ver";
 "unavailable.body" = "De momento não é possível analisar fotos. Nada foi enviado, guardado ou contado. A toca e o quiz continuam a funcionar.";
 "consent.local.title" = "O que fica neste iPhone";
-"consent.local" = "São guardados a imagem, o nome e a explicação de cada achado, respostas da IA, até cinco fotos em espera, faixa etária, temas preferidos e resultados do quiz. Podem apagar isto na área dos pais.";
+"consent.local" = "São guardados a imagem, o nome e a explicação de cada achado, até cinco fotos em espera, faixa etária, temas preferidos e resultados do quiz. Podem apagar isto na área dos pais.";
 "task.small.animal" = "Imita este animal, muito baixinho.";
 "task.small.plant" = "Desenha uma planta com as tuas cores preferidas.";
 "task.small.vehicle" = "Imita o som que faz a andar.";

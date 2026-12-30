@@ -317,7 +317,7 @@
 "parents.delete" = "Supprimer toutes les données";
 "parents.delete.title" = "Tout supprimer ?";
 "parents.delete.confirm" = "Tout supprimer";
-"parents.delete.message" = "Seront supprimés : trouvailles et explications, badges, résultats du quiz, photos en attente, réponses de l'IA enregistrées, informations sur l'enfant, autorisation et rappel. Un abonnement continue et se résilie chez Apple. Restent : la langue, un identifiant d'appareil aléatoire et le rappel avant la fin d'un essai gratuit, pour pouvoir résilier à temps.";
+"parents.delete.message" = "Seront supprimés : trouvailles et explications, badges, résultats du quiz, photos en attente, informations sur l'enfant, autorisation et rappel. Un abonnement continue et se résilie chez Apple. Restent : la langue, un identifiant d'appareil aléatoire et le rappel avant la fin d'un essai gratuit, pour pouvoir résilier à temps.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Cette version n'est pas reliée à l'IA : le renard ne peut pas regarder de photos pour l'instant.";
 "parents.testAccess" = "Accès de test activé.";
@@ -359,7 +359,7 @@
 "unavailable.title" = "Le renard ne peut pas regarder";
 "unavailable.body" = "L'analyse des photos ne marche pas pour le moment. Rien n'a été envoyé, enregistré ni compté. Le terrier et le quiz restent ouverts.";
 "consent.local.title" = "Ce qui reste sur cet iPhone";
-"consent.local" = "Sont enregistrés : l'image, le nom et l'explication de chaque trouvaille, les réponses de l'IA, cinq photos en attente au plus, la tranche d'âge, les thèmes préférés et les résultats du quiz. Vous pouvez effacer tout cela dans l'espace parents.";
+"consent.local" = "Sont enregistrés : l'image, le nom et l'explication de chaque trouvaille, cinq photos en attente au plus, la tranche d'âge, les thèmes préférés et les résultats du quiz. Vous pouvez effacer tout cela dans l'espace parents.";
 "task.small.animal" = "Imite cet animal, tout doucement.";
 "task.small.plant" = "Dessine une plante avec tes couleurs préférées.";
 "task.small.vehicle" = "Imite le bruit qu'il fait en roulant.";
