@@ -545,8 +545,8 @@ enum Z2FirstMealRow {
 /// GP-0388: Eine Zeile, deren Text in den Auslauf über der Menüleiste gerät, verschwindet ganz, statt halb neben oder unter dem
 /// Fotoknopf stehen zu bleiben. Beim Rollen kommt sie auf wenigen Punkten Weg weich wieder.
 enum Z2RowClear {
-    /// So weit rollt eine Zeile zwischen ganz da und ganz weg.
-    static let range: CGFloat = 8
+    /// So weit rollt eine Zeile zwischen ganz da und ganz weg. Kurz, damit keine Zeile halb verblasst stehen bleibt und gesperrt wirkt.
+    static let range: CGFloat = 2
     /// Höhere Zeilen (Karten, größte Schrift) laufen wie bisher im Auslauf aus: Sie auszublenden ließe eine große Lücke.
     static let maxHeight: CGFloat = 120
 

@@ -122,8 +122,8 @@ struct Z2PaywallOffer: Identifiable, Equatable {
     }
 }
 
-/// GP-0387: Bezahlseite. Von oben: Bild, Überschrift, ein Satz zum Freien, zwei große Preiskarten, der Test als Weg von oben nach
-/// unten, ein Absatz mit Tagesgrenzen und Pflichtangaben (GP-0388: eine Aussage je Zeile, damit die Seite ruhig bleibt).
+/// GP-0387: Bezahlseite. Von oben: Bild, Überschrift, ein Satz zu Freiem und Grenzen, zwei große Preiskarten, der Test als Weg von oben nach
+/// unten, ein Absatz Pflichtangaben.
 /// Fest unten nur Kaufknopf und die drei Verweise.
 struct Z2PaywallPage: View {
     let onClose: () -> Void
@@ -248,12 +248,12 @@ struct Z2PaywallPage: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Die wahren Grenzen im Test und im Abo, klein bei den Bedingungen.
+    /// Die wahren Grenzen im Test und im Abo: gut sichtbar vor den Preisen, nicht im Kleingedruckten.
     private var caps: String { T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap) }
 
-    /// Was ohne Abo gratis bleibt, einmal auf der Seite.
+    /// Was ohne Abo gratis bleibt und die Grenzen, einmal auf der Seite.
     private var limits: some View {
-        Text(T("gp376.pay.sub"))
+        Text(T("gp376.pay.sub") + " " + caps)
             .font(.subheadline)
             .foregroundColor(style.secondaryText.color)
             .fixedSize(horizontal: false, vertical: true)
@@ -340,16 +340,15 @@ struct Z2PaywallPage: View {
                     .foregroundColor(isOn ? style.accentTint.color : style.secondaryText.color)
                     .accessibilityHidden(true)
             }
-            Text(offer.price)
-                .font(.title.weight(.medium))
-                .monospacedDigit()
+            // Größte Schrift: der Zeitraum klein in derselben Zeile, so bleibt die Karte niedrig.
+            (Text(offer.price).font(.title.weight(.medium)).monospacedDigit()
+                + Text(isLarge ? " " + offer.perPeriod : "").font(.footnote).foregroundColor(style.secondaryText.color))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.top, isLarge ? 0 : style.spacing.xs)
-            // Größte Schrift: „Jährlich“ und „Monatlich“ sagen den Zeitraum schon; kein Monatspreis unter dem Jahrespreis (GP-0381).
+            // Größte Schrift: kein Monatspreis unter dem Jahrespreis (GP-0381).
             if !isLarge { Text(offer.perPeriod).font(.subheadline).foregroundColor(style.secondaryText.color) }
-            // GP-0388: dritte Zeile nur beim Jahr. Dass man jederzeit kündigen kann, steht für beide Abos in den Bedingungen.
-            if let note = offer.note, offer.isYearly, !isLarge {
+            if let note = offer.note, !isLarge {
                 Text(note)
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
@@ -368,7 +367,7 @@ struct Z2PaywallPage: View {
             let steps: [Z2PaywallOffer.Step] = offer.steps(promise: promise, today: CoreClock.now)
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 if !steps.isEmpty { path(steps) }
-                Text(sampleNote + caps + " " + legalText(offer))
+                Text(sampleNote + legalText(offer))
                     .font(isLarge ? .subheadline : .footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
