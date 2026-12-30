@@ -22,7 +22,7 @@ struct PlusOffer: Identifiable {
 
 /// Rechenwege und Sätze der Bezahlseite, ohne Ansicht (getestet).
 enum PlusText {
-    static func chargeDay(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    static func chargeDay(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
     }
 
@@ -74,7 +74,7 @@ enum PlusText {
     static func canRemind(trialDays: Int) -> Bool { trialDays > 2 }
 
     /// Zeitpunkt der Mitteilung: derselbe Tag, den auch der Kern rechnet.
-    static func reminderDate(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    static func reminderDate(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
     }
 

@@ -112,7 +112,7 @@ struct PlanProgress: Sendable {
     var fraction: Double { length == 0 ? 0 : Double(doneCount) / Double(length) }
 
     /// Welcher Tag nach Kalender heute dran wäre (0-basiert, höchstens der letzte Tag).
-    func scheduledDay(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+    func scheduledDay(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let start = calendar.startOfDay(for: startDate)
         let today = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
@@ -120,47 +120,47 @@ struct PlanProgress: Sendable {
     }
 
     /// Tage vor heute, die noch offen sind (0-basiert). Der heutige Tag selbst zählt nicht als Rückstand.
-    func openDays(now: Date = CoreClock.now, calendar: Calendar = .current) -> [Int] {
+    func openDays(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         guard length > 0 else { return [] }
         return (0..<scheduledDay(now: now, calendar: calendar)).filter { !completed.contains($0) }
     }
 
     /// Wie viele Tage bis heute noch offen sind.
-    func behind(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int { openDays(now: now, calendar: calendar).count }
+    func behind(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Int { openDays(now: now, calendar: calendar).count }
 
     /// Tag, dessen Blätter im Buch stehen: der nächste offene; ist für heute alles gelesen, der zuletzt geschaffte.
-    func dayInBook(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int? {
+    func dayInBook(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Int? {
         guard let day = currentDay else { return nil }
         if isDue(now: now, calendar: calendar) { return day }
         return completed.filter { $0 >= 0 && $0 < day }.max() ?? day
     }
 
     /// Der Plan beginnt erst an einem späteren Tag: Bis dahin ist nichts fällig und nichts offen.
-    func isUpcoming(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
+    func isUpcoming(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         calendar.startOfDay(for: now) < calendar.startOfDay(for: startDate)
     }
 
     /// „Beginnt am 1. Januar 2027“, solange der Starttag noch kommt, sonst `nil`.
-    func startText(now: Date = CoreClock.now, calendar: Calendar = .current) -> String? {
+    func startText(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> String? {
         guard isUpcoming(now: now, calendar: calendar) else { return nil }
         return T("plan.startsOn", startDate.text(Date.FormatStyle(date: .long, time: .omitted), device: calendar))
     }
 
     /// Der nächste 1. Januar nach heute, gleich welchen Kalender das iPhone führt.
-    static func nextNewYear(after now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    static func nextNewYear(after now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let first = DateComponents(month: 1, day: 1)
         return calendar.inGregorian.nextDate(after: now, matching: first, matchingPolicy: .nextTime) ?? now
     }
 
     /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.
     /// Wer schon vorgelesen hat, hat heute nichts mehr offen; ein fertiger Plan ist nie fällig.
-    func isDue(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
+    func isDue(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let day = currentDay, !isUpcoming(now: now, calendar: calendar) else { return false }
         return day <= scheduledDay(now: now, calendar: calendar)
     }
 
     /// Ist der nächste offene Tag wirklich morgen dran? (Wer vorausgelesen hat oder nachholt, bekommt kein falsches „Morgen“.)
-    func isNextTomorrow(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
+    func isNextTomorrow(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let day = currentDay else { return false }
         // Ohne die Grenzen von `scheduledDay`: Beginnt der Plan erst nächste Woche, ist Tag 2 nicht morgen dran.
         let start = calendar.startOfDay(for: startDate)
@@ -169,14 +169,14 @@ struct PlanProgress: Sendable {
     }
 
     /// Neues Startdatum für „Aufholen“: Der nächste offene Tag wird der heutige Tag.
-    func caughtUpStart(now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    func caughtUpStart(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let day = currentDay ?? max(0, length - 1)
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -day, to: today) ?? today
     }
 
     /// Um so viele Tage endet der Plan später, wenn er ab heute fortgesetzt wird.
-    func delay(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+    func delay(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let start = calendar.startOfDay(for: startDate)
         let days = calendar.dateComponents([.day], from: start, to: caughtUpStart(now: now, calendar: calendar)).day ?? 0
         return max(0, days)
@@ -204,7 +204,7 @@ struct PlanRow: Hashable {
         }
     }
 
-    static func rows(_ progress: PlanProgress, now: Date = CoreClock.now, calendar: Calendar = .current) -> [PlanRow] {
+    static func rows(_ progress: PlanProgress, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> [PlanRow] {
         guard let current = progress.currentDay else { return [] }
         let today = progress.scheduledDay(now: now, calendar: calendar)
         let open = progress.openDays(now: now, calendar: calendar)

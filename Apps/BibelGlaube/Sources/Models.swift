@@ -304,7 +304,7 @@ enum ReadingLog {
     }
 
     /// Je Buch der Tag, an dem zuletzt darin gelesen wurde. Kapitel aus Plänen ohne eigenen Eintrag zählen am Kalendertag ihres Plan-Tags.
-    static func lastRead(chapters: [ReadChapter], enrollments: [PlanEnrollment], calendar: Calendar = .current) -> [String: Date] {
+    static func lastRead(chapters: [ReadChapter], enrollments: [PlanEnrollment], calendar: Calendar = TextLanguage.calendar) -> [String: Date] {
         var result: [String: Date] = [:]
         func note(_ book: String, _ date: Date) { result[book] = max(result[book] ?? .distantPast, date) }
         for item in chapters { note(item.book, item.readAt) }

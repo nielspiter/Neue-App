@@ -27,7 +27,7 @@ final class AppNav {
     /// Die Feier „Tag geschafft“ ist offen (danach darf die App nach einer Bewertung fragen).
     var isCelebrating = false
 
-    func refreshToday(now: Date = CoreClock.now, calendar: Calendar = .current) {
+    func refreshToday(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) {
         let day = calendar.startOfDay(for: now)
         if day != today { today = day }
     }
@@ -774,7 +774,7 @@ enum ReadingStats {
     }
 
     /// Volle Kalenderwochen bis zu der von `today`, die älteste zuerst. Beginn der Woche wie auf dem iPhone eingestellt.
-    static func weeks(_ count: Int, until today: Date, calendar: Calendar = .current) -> [[Date]] {
+    static func weeks(_ count: Int, until today: Date, calendar: Calendar = TextLanguage.calendar) -> [[Date]] {
         let own = calendar.inGregorian
         guard let start = own.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
         return (0..<count).map { (row: Int) -> [Date] in

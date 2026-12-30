@@ -4,7 +4,7 @@ import PhotoCore
 /// Vers des Tages: feste, eigene Auswahl von 60 Versen, die auch allein verständlich sind. Kein Vers kommt zweimal
 /// innerhalb von 60 Tagen (außer rund um den Jahreswechsel).
 enum DailyVerse {
-    static func ref(for date: Date = CoreClock.now, calendar: Calendar = .current) -> VerseRef {
+    static func ref(for date: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> VerseRef {
         // Dieselbe Rechnung wie im Widget.
         list[DailyOrder.index(for: date, count: list.count, calendar: calendar)]
     }
@@ -75,7 +75,7 @@ enum DailyVerse {
 
 /// Thema des Tages (reine Rechnung, getestet).
 enum DailyTopic {
-    static func index(for date: Date, calendar: Calendar = .current) -> Int {
+    static func index(for date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let own = calendar.inGregorian
         let day = own.ordinality(of: .day, in: .year, for: date) ?? 1
         return (day - 1 + own.component(.year, from: date)) % VerseTopic.all.count

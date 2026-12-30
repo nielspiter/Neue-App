@@ -315,7 +315,7 @@ struct PlanWeek: View {
     }
 
     /// Kalendertag, an dem ein Tag des Plans dran ist.
-    static func date(of day: Int, start: Date, calendar: Calendar = .current) -> Date {
+    static func date(of day: Int, start: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let first = calendar.startOfDay(for: start)
         return calendar.date(byAdding: .day, value: day, to: first) ?? first
     }
