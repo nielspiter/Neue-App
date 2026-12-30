@@ -3462,5 +3462,139 @@
   "images": [
    "erzeugt/formwerk3-tag1.png"
   ]
+ },
+ {
+  "name": "lucevia-buch-vor-sonne",
+  "prompt": "An open old book lying on a wooden garden table at the edge of a quiet lake shortly before sunrise: clear pale blue sky, a thin warm line on the horizon, light mist over the water, a few reeds softly out of focus. The pages are slightly lifted by the wind and too far away to read. Calm, spacious, modern editorial photograph, true colours, no people, no readable text, no religious symbols."
+ },
+ {
+  "name": "fuchs-marienkaefer",
+  "prompt": "Close-up photograph of a real seven-spot ladybird on a green blade of grass, seen from the side, natural daylight in a garden, softly blurred green background. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people."
+ },
+ {
+  "name": "fuchs-loewenzahn",
+  "prompt": "Photograph of one dandelion with an open yellow flower and one seed head beside it in a meadow, eye level, softly blurred green background. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people."
+ },
+ {
+  "name": "fuchs-fuchs",
+  "prompt": "Photograph of a wild red fox standing calmly at the edge of a forest in the morning, whole animal visible, looking to the side, taken from a distance with a long lens. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people."
+ },
+ {
+  "name": "koch-nudelauflauf",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a baked pasta gratin with cheese and tomato.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "koch-gemuesesuppe",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a bowl of vegetable soup with carrots, potatoes and leek.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "koch-pfannkuchen",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: two thin pancakes with berries.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "koch-kartoffelpfanne",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a pan-fried dish of potatoes, peppers and onion with an egg on top.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "koch-linseneintopf",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a bowl of lentil stew with carrots and parsley.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "koch-apfelkuchen",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: one slice of simple sheet apple cake.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "restlos2-omelett",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a folded omelette with spinach and cheese.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "restlos2-brotauflauf",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: a small bread bake made of old rolls, egg and cheese.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "restlos2-gemuesepfanne",
+  "prompt": "Realistic food photograph from a slight angle, home-cooked and ordinary, plain white plate on a light grey table, soft window daylight from the left, true colours, appetising but not styled, whole plate visible with space around it. No text, no logos, no hands. The dish: fried courgette, carrots and rice from leftovers.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "laechel-getraenke",
+  "prompt": "Realistic photograph from above at an angle: one cup of black coffee, one glass of black tea and one glass of red wine standing side by side on a plain white table, soft window daylight, true colours. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "laechel-putzen",
+  "prompt": "Realistic photograph of a white manual toothbrush with a little white toothpaste lying across a plain glass beside a white bathroom sink, soft daylight, clean and simple. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "margino-heft",
+  "prompt": "Realistic phone photograph from above of a German primary school exercise book, squared paper, with five short arithmetic lines in a child's blue ink handwriting, one below the other: '34 + 28 = 62', '71 - 46 = 25', '8 · 7 = 54', '45 : 9 = 5', '63 + 19 = 82'. Exactly these lines and nothing else. A blue pen beside it, light wooden desk, daylight, slight shadow of the page fold. No other text, no names, no logos."
+ },
+ {
+  "name": "manulinea-brief",
+  "prompt": "Realistic phone photograph from above of one page of an old German handwritten letter from around 1915 in brown ink, dense old German cursive (Kurrent), slightly yellowed paper with one horizontal fold, lying flat on a plain light grey table, soft daylight. No printed text, no stamps, no people."
+ },
+ {
+  "name": "rasen-zaun",
+  "prompt": "A back garden lawn along a wooden fence: the strip in the shade of the fence is thin and mossy, the rest is healthy green, midday daylight. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "haartyp-glatt",
+  "prompt": "Realistic studio photograph of the back of an adult's head and shoulders with straight fine hair, natural dark brown colour, shoulder length, loose. Plain light grey background, soft even daylight, plain white t-shirt, natural texture with a few stray hairs, face not visible. Same framing for a series. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "haartyp-wellig",
+  "prompt": "Realistic studio photograph of the back of an adult's head and shoulders with wavy hair, natural dark brown colour, shoulder length, loose. Plain light grey background, soft even daylight, plain white t-shirt, natural texture with a few stray hairs, face not visible. Same framing for a series. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "haartyp-lockig",
+  "prompt": "Realistic studio photograph of the back of an adult's head and shoulders with curly hair, natural dark brown colour, shoulder length, loose. Plain light grey background, soft even daylight, plain white t-shirt, natural texture with a few stray hairs, face not visible. Same framing for a series. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "haartyp-kraus",
+  "prompt": "Realistic studio photograph of the back of an adult's head and shoulders with tightly coiled hair, natural dark brown colour, shoulder length, loose. Plain light grey background, soft even daylight, plain white t-shirt, natural texture with a few stray hairs, face not visible. Same framing for a series. No text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "rondaro-auto-vorn",
+  "prompt": "A clean ordinary five-year-old silver-grey compact car parked in a quiet residential street, seen from the front left corner, whole car visible, overcast daylight, blank unmarked number plate, no brand badge. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "rondaro-auto-hinten",
+  "prompt": "A clean ordinary five-year-old silver-grey compact car parked in a quiet residential street, seen from the rear right corner, whole car visible, overcast daylight, blank unmarked number plate, no brand badge. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "planduo-cafe",
+  "prompt": "Photograph of a small street cafe with two empty chairs at a round table, inviting, late afternoon. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "planduo-flussweg",
+  "prompt": "Photograph of a gravel walking path along a river in a city park, inviting, late afternoon. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "planduo-museum",
+  "prompt": "Photograph of the bright entrance hall of a modern art museum with stairs, inviting, late afternoon. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "planduo-boulderhalle",
+  "prompt": "Photograph of a bright bouldering gym with colourful holds and blue mats, inviting, late afternoon. Realistic photograph, taken by a normal person with a good phone camera, cool neutral daylight, true colours, natural imperfections, sharp. No text, no logos, no people.",
+  "size": "1536x1024"
  }
 ]
