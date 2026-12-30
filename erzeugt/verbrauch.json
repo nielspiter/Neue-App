@@ -11028,5 +11028,621 @@
    "quality",
    "size"
   ]
+ },
+ "lucevia-buch-vor-sonne": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 91,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 91
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1463
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuchs-marienkaefer": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuchs-loewenzahn": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 72,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 72
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1444
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fuchs-fuchs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 79,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 79
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1451
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-nudelauflauf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1832
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-gemuesesuppe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 78,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 78
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1834
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-pfannkuchen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 72,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 72
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1828
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-kartoffelpfanne": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1839
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-linseneintopf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1833
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "koch-apfelkuchen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 74,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 74
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1830
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos2-omelett": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 75,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 75
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1831
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos2-brotauflauf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 79,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 79
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1835
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos2-gemuesepfanne": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1833
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-getraenke": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 58,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 58
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1430
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-putzen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 46,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 46
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1418
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "margino-heft": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 121,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 121
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1493
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "manulinea-brief": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1442
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-zaun": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 74,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 74
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1446
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haartyp-glatt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haartyp-wellig": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haartyp-lockig": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1825
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "haartyp-kraus": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 71,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 71
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1827
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rondaro-auto-vorn": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 84,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 84
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1456
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rondaro-auto-hinten": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 84,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 84
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1456
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "planduo-cafe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 63,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 63
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1435
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "planduo-flussweg": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 62,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 62
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1434
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "planduo-museum": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 62,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 62
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1434
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "planduo-boulderhalle": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 63,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 63
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1435
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
