@@ -33,6 +33,7 @@ struct RestlosApp: App {
                 main: { RootView() }
             )
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .safeAreaInset(edge: .top, spacing: 0) {

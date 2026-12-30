@@ -450,7 +450,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: HomeHeadline.headerGap) {
-                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(TextLanguage.dates)))
+                    Text(day.formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(TextLanguage.dates)))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Kitchen.secondary)
                     Spacer(minLength: 8)

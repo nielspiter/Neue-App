@@ -61,7 +61,7 @@ enum UseByLabel {
 
     /// Lauf 14 (N12): Datum klein unter „Heute“ („28. Dez.“), ohne Jahr.
     static func shortDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).locale(TextLanguage.dates))
+        date.formatted(.appDateTime.day().month(.abbreviated).locale(TextLanguage.dates))
     }
 
     /// Lauf 10 (K10): Stand eines Vorrats beim Öffnen des Blatts (für „Abbrechen“).
@@ -75,7 +75,7 @@ enum UseByLabel {
     /// Das steht schon in der Auswahl daneben.
     static func words(for date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let full: String = text(for: date, now: now, calendar: calendar)
-        let suffix: String = " (" + date.formatted(.dateTime.day().month(.twoDigits).locale(TextLanguage.dates)) + ")"
+        let suffix: String = " (" + date.formatted(.appDateTime.day().month(.twoDigits).locale(TextLanguage.dates)) + ")"
         return full.hasSuffix(suffix) ? String(full.dropLast(suffix.count)) : full
     }
     /// Lauf 8 (G7): Abstand zwischen den Gruppen im Blatt.
@@ -89,7 +89,7 @@ enum UseByLabel {
 
     static func text(for date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let days: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
-        let short: String = date.formatted(.dateTime.day().month(.twoDigits).locale(TextLanguage.dates))
+        let short: String = date.formatted(.appDateTime.day().month(.twoDigits).locale(TextLanguage.dates))
         switch days {
         case 0: return T("pantry.edit.today", short)
         case 1: return T("pantry.edit.tomorrow", short)

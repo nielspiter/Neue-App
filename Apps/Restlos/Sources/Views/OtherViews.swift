@@ -42,7 +42,7 @@ struct ProgressScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: ProgressLayout.spacing) {
-                    KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide).locale(TextLanguage.dates)), title: T("tab.progress")) {
+                    KitchenHeader(overline: Date.now.formatted(.appDateTime.month(.wide).locale(TextLanguage.dates)), title: T("tab.progress")) {
                         profileButton
                     }
                     .padding(.bottom, 4)
@@ -399,7 +399,7 @@ struct ProgressScreen: View {
 
     private func medalNote(_ badge: Badge, on: Bool) -> String {
         if on, let date = badges.unlocked[badge.id] {
-            return date.formatted(.dateTime.day().month(.abbreviated).locale(TextLanguage.dates))
+            return date.formatted(.appDateTime.day().month(.abbreviated).locale(TextLanguage.dates))
         }
         guard let step = BadgeProgress.step(badge.id, counts: badgeCounts) else { return "" }
         return MedalNote.locked(badge.id, step: step)
