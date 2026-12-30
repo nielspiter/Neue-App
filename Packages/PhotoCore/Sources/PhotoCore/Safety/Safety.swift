@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Altersprüfung über das selbst angegebene Geburtsjahr.
 public enum AgeGate {
-    public static func age(birthYear: Int, now: Date = .now, calendar: Calendar = .current) -> Int {
+    public static func age(birthYear: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.component(.year, from: now) - birthYear
     }
 

@@ -55,7 +55,7 @@ enum Day {
     }
     /// Ohne Jahr sähe ein Foto von vor zwei Jahren aus wie eines von diesem.
     private static func isEarlierYear(_ date: Date, now: Date) -> Bool {
-        Calendar.current.component(.year, from: date) < Calendar.current.component(.year, from: now)
+        TextLanguage.calendar.component(.year, from: date) < TextLanguage.calendar.component(.year, from: now)
     }
     /// „Samstag, 12. Dezember“
     static func full(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide).day().month(.wide)) }

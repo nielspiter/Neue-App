@@ -27,7 +27,7 @@ enum ScreenshotSupport {
         }
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         OnboardingStore.save(OnboardingAnswers(values: [
-            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "birthYear": isMinor ? "\(Calendar.current.component(.year, from: .now) - 17)" : "1992"
+            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "birthYear": isMinor ? "\(TextLanguage.calendar.component(.year, from: .now) - 17)" : "1992"
         ]))
     }
 

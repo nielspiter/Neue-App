@@ -16,7 +16,7 @@ enum BrushLog {
     static let remindersKey = "laechelcheck.brush.reminders"
     static let reminderIDs = ["laechelcheck.brush.morning", "laechelcheck.brush.evening"]
 
-    private static func key(_ slot: Slot, _ date: Date, calendar: Calendar = .current) -> String {
+    private static func key(_ slot: Slot, _ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d-%@", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0, slot.rawValue)
     }
@@ -38,7 +38,7 @@ enum BrushLog {
     }
 
     /// Tage, an denen morgens und abends geputzt wurde.
-    static func fullDays(calendar: Calendar = .current, now: Date = .now) -> [Date] {
+    static func fullDays(calendar: Calendar = TextLanguage.calendar, now: Date = .now) -> [Date] {
         (0..<120).compactMap { offset -> Date? in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
             return Slot.allCases.allSatisfy({ entries.contains(key($0, day, calendar: calendar)) }) ? day : nil
@@ -83,7 +83,7 @@ enum StainLoad {
     }
 
     /// Die letzten sieben Tage (oder `days`), heute zuletzt, je Tag die Einträge in der Reihenfolge des Eintragens.
-    static func week(_ all: [StainEntry], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [(day: Date, kinds: [StainKind])] {
+    static func week(_ all: [StainEntry], days: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(day: Date, kinds: [StainKind])] {
         (0..<days).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)) else { return nil }
             let kinds = all.filter { calendar.isDate($0.date, inSameDayAs: day) && $0.date <= now }.sorted { $0.date < $1.date }.map(\.kind)
@@ -113,24 +113,24 @@ enum StainLoad {
 /// Die Fototage im Tagebuch. Nur vergleichbare Fotos, denn nur zwischen ihnen lässt sich etwas ablesen.
 enum DiaryPhotos {
     /// Das letzte Foto vor heute, wenn es höchstens sieben Tage her ist (sonst reicht die Wochenansicht nicht bis dahin).
-    static func previous(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = .current) -> SmileCheck? {
+    static func previous(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> SmileCheck? {
         let today = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -7, to: today) ?? today
         return TrendSet.comparable(checks).filter { $0.date >= start && $0.date < today }.max { $0.date < $1.date }
     }
 
-    static func today(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = .current) -> SmileCheck? {
+    static func today(_ checks: [SmileCheck], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> SmileCheck? {
         TrendSet.comparable(checks).filter { calendar.isDate($0.date, inSameDayAs: now) }.max { $0.date < $1.date }
     }
 
     /// Wie viele Tage die Ansicht zeigt: sieben, bei einem Foto vor genau sieben Tagen acht. So steht jedes Foto unter seinem Tag.
-    static func dayCount(since photo: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func dayCount(since photo: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         guard let photo else { return 7 }
         return min(max(age(of: photo, now: now, calendar: calendar) + 1, 7), 8)
     }
 
     /// Spalte der Ansicht mit `dayCount` Tagen; die letzte ist heute.
-    static func column(of date: Date, dayCount: Int = 7, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func column(of date: Date, dayCount: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         min(max(dayCount - 1 - age(of: date, now: now, calendar: calendar), 0), dayCount - 1)
     }
 
@@ -225,7 +225,7 @@ enum DentistPlan {
         set { UserDefaults.standard.set(newValue, forKey: intervalKey) }
     }
 
-    static func nextDue(lastVisit: Date?, months: Int, calendar: Calendar = .current) -> Date? {
+    static func nextDue(lastVisit: Date?, months: Int, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let lastVisit else { return nil }
         return calendar.date(byAdding: .month, value: months, to: lastVisit)
     }
@@ -239,7 +239,7 @@ enum DentistPlan {
     }
 
     /// Zu welcher Antwort des Fragebogens ein Datum passt.
-    static func answer(for visit: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func answer(for visit: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let months = calendar.dateComponents([.month], from: visit, to: now).month ?? 0
         return months < 6 ? "recent" : (months < 12 ? "year" : "longer")
     }
@@ -270,7 +270,7 @@ enum DentistPlan {
 
     /// Eine Mitteilung je fälliger Kontrolle: am Tag selbst um 10 Uhr, ist sie schon fällig, morgen um 10 Uhr. `nil`, wenn sie
     /// für diese Kontrolle schon gekommen ist.
-    static func reminderDate(due: Date, planned: (due: Date, at: Date)?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func reminderDate(due: Date, planned: (due: Date, at: Date)?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         if let planned, planned.due == due { return planned.at > now ? planned.at : nil }
         let day = ReminderDesk.atTen(due, calendar: calendar)
         return day > now ? day : ReminderDesk.tomorrowAtTen(now, calendar: calendar)
@@ -333,7 +333,7 @@ enum PhotoRhythm {
         intervalDays = method == .none ? 28 : 7
     }
 
-    static func nextPhoto(after last: Date?, days: Int = intervalDays, calendar: Calendar = .current) -> Date? {
+    static func nextPhoto(after last: Date?, days: Int = intervalDays, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let last else { return nil }
         return calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: last))
     }
@@ -356,7 +356,7 @@ enum PhotoRhythm {
 
     /// Die geplante Reihe gilt weiter, solange Foto und Takt gleich bleiben: Ein Neustart verschiebt nichts. Eine neue beginnt am
     /// Termin; ist der schon vorbei oder zählt noch kein Foto, wird genau einmal morgen um 10 Uhr nachgeholt, danach im Takt.
-    static func series(last: Date?, days: Int = intervalDays, planned: Series? = nil, now: Date = .now, calendar: Calendar = .current) -> Series {
+    static func series(last: Date?, days: Int = intervalDays, planned: Series? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Series {
         if let planned, planned.fits(last: last, days: days) { return planned }
         let due = nextPhoto(after: last, days: days, calendar: calendar).map { ReminderDesk.atTen($0, calendar: calendar) }
         return Series(start: due.flatMap { $0 > now ? $0 : nil } ?? ReminderDesk.tomorrowAtTen(now, calendar: calendar), last: last, days: days)
@@ -364,7 +364,7 @@ enum PhotoRhythm {
 
     /// Die nächsten Mitteilungen. `last` ist das letzte Foto, das zählt. `window` ist der Tag, an dem schon „Jetzt ans Fenster“ kommt.
     static func reminderDates(last: Date?, hasPhotos: Bool, days: Int = intervalDays, planned: Series? = nil, window: Date? = nil,
-                              now: Date = .now, calendar: Calendar = .current) -> [Date] {
+                              now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         guard hasPhotos, days > 0 else { return [] }
         let start = series(last: last, days: days, planned: planned, now: now, calendar: calendar).start
         let gone = max(0, (calendar.dateComponents([.day], from: start, to: now).day ?? 0) / days)
@@ -499,7 +499,7 @@ enum WhiteningPlan {
     static var isAllowed: Bool { Adult.isAdult(OnboardingStore.load()) }
 
     /// Was an einem Tag lief. Ein älteres Foto von vor dem Beginn trägt keine Aufhellung.
-    static func method(on date: Date, calendar: Calendar = .current) -> WhiteningMethod {
+    static func method(on date: Date, calendar: Calendar = TextLanguage.calendar) -> WhiteningMethod {
         guard let start, date < calendar.startOfDay(for: start) else { return method }
         return .none
     }

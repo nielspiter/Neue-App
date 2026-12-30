@@ -3,6 +3,7 @@ import ImageIO
 import Observation
 import PhotosUI
 import SwiftUI
+import PhotoCore
 
 /// Aufnahmetag des Fotos, damit alte Lächel-Fotos an der richtigen Stelle im Verlauf liegen. Bei einem Foto aus der Mediathek
 /// wird er auf dem iPhone aus der Bilddatei gelesen und nicht mitgeschickt. Ist er nicht bekannt, fragt `PhotoDayPage`:
@@ -30,7 +31,7 @@ final class PhotoDay {
         origin = .today
     }
 
-    func set(_ date: Date, calendar: Calendar = .current) {
+    func set(_ date: Date, calendar: Calendar = TextLanguage.calendar) {
         origin = calendar.isDateInToday(date) ? .today : .day(date)
     }
 
@@ -44,7 +45,7 @@ final class PhotoDay {
     }
 
     /// Aufnahmezeitpunkt aus der Bilddatei. `nil` ohne Datum und bei einer falsch gestellten Kamera-Uhr.
-    nonisolated static func taken(in data: Data, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    nonisolated static func taken(in data: Data, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
               let exif = info[kCGImagePropertyExifDictionary as String] as? [String: Any],
@@ -53,7 +54,7 @@ final class PhotoDay {
     }
 
     /// „2026:03:14 09:26:53“ in der Zeitzone des iPhones.
-    nonisolated static func taken(at text: String, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    nonisolated static func taken(at text: String, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
         format.calendar = Calendar(identifier: .gregorian)
@@ -66,7 +67,7 @@ final class PhotoDay {
     }
 
     /// Älter ist kein Handyfoto, eher eine falsch gestellte Uhr.
-    nonisolated static func oldest(now: Date = .now, calendar: Calendar = .current) -> Date? {
+    nonisolated static func oldest(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         calendar.date(byAdding: .year, value: -20, to: now)
     }
 }

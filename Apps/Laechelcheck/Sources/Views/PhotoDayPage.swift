@@ -58,7 +58,7 @@ struct PhotoDayPage: View {
         .bottomActions(isShown: true) { Button(Self.answer(day)) { onChoose(day) }.buttonStyle(PillStyle()) }
     }
 
-    static func answer(_ day: Date, calendar: Calendar = .current) -> String {
+    static func answer(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDateInToday(day) ? T("photoday.today") : T("photoday.use", day.formatted(date: .long, time: .omitted))
     }
 }
