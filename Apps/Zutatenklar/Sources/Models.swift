@@ -353,6 +353,8 @@ final class Check {
     @Attribute(.externalStorage) var photo: Data?
     /// Feste Kennung für die Erinnerung (die Kennung der Datenbank ist nach einem Neustart eine andere).
     var reminderID: String = ""
+    /// Art des Produkts (`ProductKind`), freiwillig gewählt. Optional: Ältere Prüfungen bleiben lesbar.
+    var kindRaw: String?
 
     init(reading: LabelReading, photo: Data?) {
         self.productName = reading.product.name.trimmingCharacters(in: .whitespacesAndNewlines)

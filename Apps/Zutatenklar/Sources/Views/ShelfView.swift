@@ -4,11 +4,12 @@ import PhotoCore
 
 /// Auswahl im Verlauf: alles, was noch offen ist, was nicht passt, Gemerktes. Reine Rechenlogik, getestet.
 enum ShelfFilter: Hashable, CaseIterable {
-    case all, open, conflicts, kept
+    case all, fits, open, conflicts, kept
 
     var title: String {
         switch self {
         case .all: return T("lex.filter.all")
+        case .fits: return CheckStatus.fits.headline
         case .open: return T("shelf.open")
         case .conflicts: return CheckStatus.conflicts.headline
         case .kept: return T("shelf.only.short")
@@ -26,6 +27,7 @@ enum ShelfFilter: Hashable, CaseIterable {
     func includes(status: CheckStatus, kept: Bool) -> Bool {
         switch self {
         case .all: return true
+        case .fits: return status == .fits
         case .open: return status == .unclear || status == .incomplete
         case .conflicts: return status == .conflicts
         case .kept: return kept
@@ -43,6 +45,7 @@ struct ShelfView: View {
     @State private var searching = false
     @State private var showList = false
     @State private var filter = ShelfFilter.all
+    @State private var kindFilter = KindFilter.all
     @State private var deleting: Check?
     @State private var opened: Check?
 
@@ -116,14 +119,20 @@ struct ShelfView: View {
         // Verschwindet das letzte Produkt einer Auswahl, gilt wieder „Alle“ statt einer leeren Seite.
         let active = options.contains { $0.filter == filter } ? filter : .all
         let query = Lexicon.fold(search.trimmingCharacters(in: .whitespaces))
+        let kindOptions = KindFilter.options(checks.map(\.kind))
+        let activeKind = kindOptions.contains(kindFilter) ? kindFilter : .all
         let items = states
-            .filter { active.includes(status: $0.status, kept: $0.check.onShelf) }
+            .filter { active.includes(status: $0.status, kept: $0.check.onShelf) && activeKind.includes($0.check.kind) }
             .map(\.check)
             .filter { query.isEmpty || Lexicon.fold($0.displayName).contains(query) }
         return List {
             Group {
                 ZKFilterRow(options: options.map { (value: $0.filter, title: "\($0.filter.title) \($0.count)") }, selection: active) { filter = $0 }
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
+                if !kindOptions.isEmpty {
+                    ZKFilterRow(options: kindOptions.map { (value: $0, title: $0.title) }, selection: activeKind) { kindFilter = $0 }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                }
                 if items.isEmpty {
                     Text(T("shelf.nohits")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
                         .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))

@@ -77,6 +77,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             if ScanService.canScan(configured: core.analysis.proxy.isConfigured) {
                 scanFlow.shotScreen("foto", layer: .cover)
+                    .onAppear {
+                        let config = AppRecipe.scanConfig(rest: restOf != nil, of: restOf?.reading, seal: restOf != nil && wantsSeal)
+                        ScanSpeech.say(ScanSpeech.camera(tip: config.tips.first))
+                    }
             } else {
                 ScanUnavailableView { showScan = false }
             }

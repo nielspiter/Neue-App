@@ -77,11 +77,14 @@ struct ScanResultScreen: View {
         }
         let new = Check(reading: reading, photo: ImagePrep.thumbnailJPEG(image) ?? image.jpegData(compressionQuality: 0.6))
         previous = Self.earlier(than: new, in: context)
+        // Schon einmal zugeordnet: Die Art desselben Produkts gilt weiter und lässt sich ändern.
+        new.kindRaw = previous?.kindRaw
         context.insert(new)
         persist()
         check = new
         Achievements.evaluate(context: context, badges: badges)
         core.notePositiveMoment()
+        ScanSpeech.say(ScanSpeech.result(new, profile: DietProfile.load()))
     }
 
     /// Schon geprüft? Gleicher Name (und Marke, wenn gelesen), ohne Groß-/Kleinschreibung und Akzente.
@@ -274,10 +277,15 @@ struct CheckResultContent: View {
                     }
                 }
                 if let previous { previousLine(previous).padding(.top, 14) }
+                // Bei „passt nicht“ gleich unter dem Urteil: Art wählen und Ersatz aus dem eigenen Verlauf.
+                if status == .conflicts, !isDemo {
+                    KindRow(check: check, onChange: persist).padding(.top, 14)
+                    SubstituteList(check: check, profile: profile)
+                }
                 MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full,
                            selected: selected, onTap: toggle) { index in
                     if let item = results.first(where: { $0.index == index }) {
-                        IngredientDetail(result: item, diets: profile.diets, onKnowMore: { editing = item },
+                        IngredientDetail(result: item, diets: profile.diets, checked: check.date, onKnowMore: { editing = item },
                                          onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })
                     }
                 }
@@ -286,6 +294,7 @@ struct CheckResultContent: View {
                     AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
                 }
                 remarks(reading: reading, products: products).padding(.top, 20)
+                if status != .conflicts, !isDemo { KindRow(check: check, onChange: persist).padding(.top, 16) }
                 footer(reading: reading).padding(.top, 24)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -813,6 +822,78 @@ struct ResultVerdict: View {
     }
 }
 
+/// Art des Produkts: beim ersten Mal eine Zeile zum Antippen, danach klein mit Menü zum Ändern.
+struct KindRow: View {
+    @Bindable var check: Check
+    let onChange: () -> Void
+
+    var body: some View {
+        if let kind = check.kind {
+            Menu {
+                ForEach(ProductKind.allCases) { option in
+                    Button(option.title) { choose(option) }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(T("kind.now", kind.title))
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
+                }
+                .font(ZKStyle.text(15, weight: .semibold))
+                .foregroundStyle(ZKStyle.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("kind.ask")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(ProductKind.allCases) { option in
+                            Button(option.title) { choose(option) }
+                                .buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func choose(_ option: ProductKind) {
+        Haptics.tick()
+        check.kind = option
+        onChange()
+    }
+}
+
+/// „Ersatz aus deinem Regal“: erscheint nur, wenn es wirklich etwas Passendes gibt.
+struct SubstituteList: View {
+    @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
+    let check: Check
+    let profile: DietProfile
+
+    var body: some View {
+        let found = Substitutes.find(for: check, in: checks, profile: profile)
+        if !found.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(T("sub.title")).padding(.bottom, 4)
+                Text(T("sub.note")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(found) { old in
+                    NavigationLink {
+                        CheckDetailView(check: old).clearsShell()
+                    } label: {
+                        CheckLine(check: old, profile: profile)
+                    }
+                    .buttonStyle(.plain)
+                    ZKRule()
+                }
+            }
+            .padding(.top, 14)
+        }
+    }
+}
+
 /// Unter der Liste: wann der Hersteller gefragt wurde, und der Knopf für seine Antwort.
 struct AskedNote: View {
     let check: Check
@@ -960,6 +1041,8 @@ extension LabelReading {
 struct IngredientDetail: View {
     let result: IngredientResult
     let diets: [Diet]
+    /// Tag der Prüfung, für die Jahresangabe der Quelle.
+    var checked = Date()
     let onKnowMore: () -> Void
     let onLexicon: (() -> Void)?
     var onAsk: (() -> Void)? = nil
@@ -970,12 +1053,14 @@ struct IngredientDetail: View {
     }
 
     /// Gründe je Ernährungsweise, gleiche nur einmal, der strengste zuerst.
-    static func reasons(_ result: IngredientResult, diets: [Diet]) -> [ReasonLine] {
+    static func reasons(_ result: IngredientResult, diets: [Diet], checked: Date = Date()) -> [ReasonLine] {
         var seen = Set<String>()
         let verdicts = diets.compactMap { result.perDiet[$0] }.sorted { $0.verdict > $1.verdict }
         return verdicts.compactMap { v in
             guard seen.insert(v.reason).inserted else { return nil }
-            return ReasonLine(text: v.reason, basis: v.disputed ? "\(v.basis.title) · \(T("rule.disputed"))" : v.basis.title)
+            let mark = Citation.mark(v, originKnown: !result.knownOrigins.isEmpty)
+            let source = Citation.source(v.basis, hasNumber: !(result.entry?.e ?? "").isEmpty, checked: checked)
+            return ReasonLine(text: v.reason, basis: "\(mark) · \(source)")
         }
     }
 
@@ -993,7 +1078,7 @@ struct IngredientDetail: View {
             if result.isHint {
                 Text(T("result.hints", result.displayName)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.bottom, 8)
             }
-            ForEach(Self.reasons(result, diets: diets), id: \.self) { line in
+            ForEach(Self.reasons(result, diets: diets, checked: checked), id: \.self) { line in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(line.text).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
                     Text(line.basis).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)

@@ -303,9 +303,9 @@ final class ListintaResultTests: XCTestCase {
     func testFilterOptionsCountAndInclude() {
         let options = ShelfFilter.options([(status: .fits, kept: true), (status: .unclear, kept: false),
                                            (status: .incomplete, kept: false), (status: .conflicts, kept: false)])
-        XCTAssertEqual(options.map(\.filter), [.all, .open, .conflicts, .kept])
-        XCTAssertEqual(options.map(\.count), [4, 2, 1, 1])
-        XCTAssertEqual(ShelfFilter.options([(status: .fits, kept: false)]).map(\.filter), [.all], "leere Auswahlen fehlen")
+        XCTAssertEqual(options.map(\.filter), [.all, .fits, .open, .conflicts, .kept])
+        XCTAssertEqual(options.map(\.count), [4, 1, 2, 1, 1])
+        XCTAssertEqual(ShelfFilter.options([(status: .fits, kept: false)]).map(\.filter), [.all, .fits], "leere Auswahlen fehlen")
         XCTAssertFalse(ShelfFilter.open.includes(status: .conflicts, kept: true))
         XCTAssertTrue(ShelfFilter.kept.includes(status: .fits, kept: true))
         XCTAssertFalse(ShelfFilter.kept.includes(status: .fits, kept: false))
