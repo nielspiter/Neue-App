@@ -32,7 +32,7 @@ targets:
         CFBundleDisplayName: Briefklar
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

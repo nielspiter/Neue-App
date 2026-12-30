@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Fristen rechnet Briefklar auf dem Gerät nach fester Regel. Die KI liefert nur, was im Brief steht:
 /// Briefdatum, den Zeitraum ("innerhalb eines Monats") und die wörtliche Stelle.
@@ -30,7 +31,7 @@ enum DeadlineRules {
 
     /// Tag, an dem gewöhnliche Post wohl da war. Rechnet keine Frist mehr: Nur wer später antippt, wird nach dem Zettel der Post gefragt.
     static func suggestedReceipt(letterDate: Date?, country: String, senderKind: String = "authority", quote: String = "",
-                                 now: Date = .now, calendar: Calendar = .current) -> Date {
+                                 now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let offset = receiptOffsetDays(country: country, senderKind: senderKind, quote: quote)
         guard let letterDate, let guess = calendar.date(byAdding: .day, value: offset, to: letterDate) else { return now }
         return min(guess, now)
@@ -42,7 +43,7 @@ enum DeadlineRules {
     /// `movesToWorkday: false` für Termine: Ein Termin verschiebt sich nicht von selbst.
     /// `isOfficial`: In Österreich verschieben bei Behörden auch Karfreitag und der 24. Dezember (§ 33 AVG).
     static func end(start: Date, amount: Int, unit: String, country: String = "DE", movesToWorkday: Bool = true,
-                    isOfficial: Bool = false, calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool, original: Date)? {
+                    isOfficial: Bool = false, calendar: Calendar = TextLanguage.calendar) -> (date: Date, movedFromWeekend: Bool, original: Date)? {
         guard (1...1000).contains(amount) else { return nil }
         let component: Calendar.Component
         var value = amount
@@ -107,14 +108,14 @@ enum DeadlineRules {
 
     /// Plan für die wichtigste Frist des Briefs.
     static func plan(for analysis: LetterAnalysis, receivedAt: Date?, country: String = Letters.country,
-                     now: Date = .now, calendar: Calendar = .current) -> Plan {
+                     now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Plan {
         plan(for: analysis.deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind, receivedAt: receivedAt,
              country: country, now: now, calendar: calendar)
     }
 
     /// Plan für eine einzelne Frist (Zahlung, Einspruch …), jede mit eigener Stelle und Rechnung.
     static func plan(for d: LetterAnalysis.Deadline, letterDate: Date?, senderKind: String = "authority", receivedAt: Date?, country: String = Letters.country,
-                     now: Date = .now, calendar: Calendar = .current) -> Plan {
+                     now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Plan {
         // Ein Briefdatum in der Zukunft ist falsch gelesen und zählt wie keines.
         let letterDate = letterDate.flatMap { Letters.daysLeft(until: $0, now: now, calendar: calendar) <= 0 ? $0 : nil }
         // „ab Rechnungsdatum“ zählt ab dem Brief, auch wenn die KI „nach Erhalt“ meldet: Das Ende liegt früher.
@@ -203,7 +204,7 @@ enum DeadlineRules {
     /// Der Grund passt zum Tag: Wochenende, Feiertag oder ein Tag, an dem bei österreichischen Ämtern keine Frist endet.
     static func calculationText(startLabel: String, start: Date, amount: Int, unit: String,
                                 end: (date: Date, movedFromWeekend: Bool, original: Date), country: String = Letters.country,
-                                calendar: Calendar = .current) -> String {
+                                calendar: Calendar = TextLanguage.calendar) -> String {
         var day = Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()
         day.timeZone = calendar.timeZone
         var weekday = Date.FormatStyle(locale: AppLang.locale).weekday(.wide)
@@ -289,7 +290,7 @@ struct ArrivalChoice: Equatable {
     var arrived: Date? { picked ?? (wasDeposited ? nil : known) }
     var canTake: Bool { arrived != nil && (!asks || answer != .open) }
 
-    mutating func pick(_ day: Date, calendar: Calendar = .current) {
+    mutating func pick(_ day: Date, calendar: Calendar = TextLanguage.calendar) {
         picked = day
         guard Deposit.asksWhenLater(country: country, senderKind: senderKind, quote: quote) else { return }
         if suggested.map({ calendar.startOfDay(for: day) > calendar.startOfDay(for: $0) }) ?? true { pickedLater = true }
@@ -304,7 +305,7 @@ struct ArrivalChoice: Equatable {
 
 /// Landesweite gesetzliche Feiertage (Stand siehe `DeadlineRules.asOf`). Regionale Feiertage fehlen bewusst.
 enum Holidays {
-    static func isHoliday(_ date: Date, country: String, calendar: Calendar = .current) -> Bool {
+    static func isHoliday(_ date: Date, country: String, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return false }
         let fixed: [(Int, Int)]
@@ -331,7 +332,7 @@ enum Holidays {
     }
 
     /// Bei österreichischen Behörden enden Fristen auch am Karfreitag und am 24. Dezember nicht (§ 33 Abs. 2 AVG).
-    static func isExtraFreeForAustrianOffices(_ date: Date, calendar: Calendar = .current) -> Bool {
+    static func isExtraFreeForAustrianOffices(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         if parts.month == 12, parts.day == 24 { return true }
         guard let year = parts.year, let easter = easterSunday(year: year, calendar: calendar),
@@ -340,7 +341,7 @@ enum Holidays {
     }
 
     /// Ostersonntag nach der gregorianischen Rechnung (Gauß, anonyme Fassung).
-    static func easterSunday(year: Int, calendar: Calendar = .current) -> Date? {
+    static func easterSunday(year: Int, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let a = year % 19, b = year / 100, c = year % 100
         let d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
         let h = (19 * a + b - d - g + 15) % 30

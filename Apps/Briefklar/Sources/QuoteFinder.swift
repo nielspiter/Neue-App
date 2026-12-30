@@ -231,7 +231,7 @@ enum QuoteDate {
         return result
     }
 
-    static func contains(_ date: Date, in quote: String, calendar: Calendar = .current) -> Bool {
+    static func contains(_ date: Date, in quote: String, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return days(in: quote).contains { found in
             found.day == parts.day && found.month == parts.month && (found.year == nil || found.year == parts.year)

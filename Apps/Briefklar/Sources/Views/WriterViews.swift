@@ -202,7 +202,7 @@ struct CalendarSheet: UIViewControllerRepresentable {
     let onClose: () -> Void
 
     /// Hinweise des Kalenders: 3 Tage vorher und am Vortag um 9 Uhr, nur wenn das noch in der Zukunft liegt.
-    static func alarms(for date: Date, now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func alarms(for date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         [3, 1].compactMap { offset in
             calendar.date(byAdding: .day, value: -offset, to: date)
                 .flatMap { calendar.date(bySettingHour: ReminderPlan.hour, minute: 0, second: 0, of: $0) }
@@ -210,7 +210,7 @@ struct CalendarSheet: UIViewControllerRepresentable {
     }
 
     /// Termin mit Uhrzeit: eine Stunde, weil der Brief das Ende nicht nennt. Frist: der ganze Tag.
-    static func span(date: Date, time: ClockTime?, calendar: Calendar = .current) -> (start: Date, end: Date, isAllDay: Bool) {
+    static func span(date: Date, time: ClockTime?, calendar: Calendar = TextLanguage.calendar) -> (start: Date, end: Date, isAllDay: Bool) {
         if let time, let start = time.on(date, calendar: calendar) { return (start, start.addingTimeInterval(3600), false) }
         let day = calendar.startOfDay(for: date)
         return (day, day, true)

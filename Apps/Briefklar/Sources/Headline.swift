@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Die Ansage eines Briefs: bis wann, was, von wem. Dieselben Worte auf Start, in der Liste und im Brief.
 struct Headline: Equatable {
@@ -49,7 +50,7 @@ struct Headline: Equatable {
     }
 
     /// Termine in den nächsten sechs Tagen heißen nach dem Wochentag, alles andere nach dem Datum.
-    static func when(_ due: DueDate, now: Date, short: Bool = false, calendar: Calendar = .current) -> String {
+    static func when(_ due: DueDate, now: Date, short: Bool = false, calendar: Calendar = TextLanguage.calendar) -> String {
         let days = Letters.daysLeft(until: due.date, now: now, calendar: calendar)
         let day = short ? due.date.dayMonthShort : due.date.dayMonth
         guard due.isAppointment else { return T("hero.by", day) }

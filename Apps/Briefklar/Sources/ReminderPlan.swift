@@ -41,7 +41,7 @@ enum ReminderPlan {
     private static let maxDeadlines = 6
 
     /// Alle künftigen Mitteilungen: 3 Tage vorher, am Vortag und am Tag selbst, um 9 Uhr, für jede Frist des Briefs.
-    static func fires(id: UUID, dueDates: [DueDate], now: Date = .now, calendar: Calendar = .current) -> [ReminderFire] {
+    static func fires(id: UUID, dueDates: [DueDate], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [ReminderFire] {
         // Zwei Fristen am selben Tag (Zahlung und Einspruch) ergeben eine Mitteilung.
         var days: [DueDate] = []
         for due in dueDates.sorted(by: { $0.date < $1.date }) {

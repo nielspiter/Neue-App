@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Zeitraum im zitierten Satz („innerhalb eines Monats“, „14 Tage“). Damit prüft das iPhone die Angabe der KI.
 enum QuotePeriod {
@@ -99,7 +100,7 @@ struct ClockTime: Equatable {
         return found.count == 1 ? found[0] : nil
     }
 
-    func on(_ day: Date, calendar: Calendar = .current) -> Date? {
+    func on(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
         calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day)
     }
 

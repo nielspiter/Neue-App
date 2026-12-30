@@ -18,18 +18,18 @@ enum Letters {
         return found.year == parts[0] && found.month == parts[1] && found.day == parts[2] ? date : nil
     }
 
-    static func dayString(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayString(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 2000, c.month ?? 1, c.day ?? 1)
     }
 
     /// Mittag dieses Tages: So bleibt der Tag auch nach einer Reise in eine andere Zeitzone meist derselbe.
-    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func noon(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
     /// Ganze Tage bis zur Frist (0 = heute, negativ = vorbei).
-    static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let from = calendar.startOfDay(for: now)
         let to = calendar.startOfDay(for: deadline)
         return calendar.dateComponents([.day], from: from, to: to).day ?? 0
