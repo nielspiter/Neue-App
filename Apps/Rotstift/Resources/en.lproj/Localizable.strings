@@ -559,3 +559,7 @@
 "scan.tip.more" = "Several pages? Tap below the shutter first";
 "scan.more" = "Several pages or answer key";
 "scan.single" = "Just one page";
+"explain.title" = "Explanation for the child";
+"explain.simpler" = "Simpler";
+"explain.more" = "In more detail";
+"explain.normal" = "Short again";

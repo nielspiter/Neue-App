@@ -258,11 +258,24 @@ struct TaskCard: View {
                 decision
             } else {
                 if task.errorKind != .none { line(T("task.kind"), task.errorKind.title) }
+                if isMistake && !task.explanationChild.isEmpty { explanation }
                 // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
                 if showsPoints {
                     Text(originText).sized(13).foregroundStyle(Color.subtleText).wraps()
                     editor
                 }
+            }
+        }
+    }
+
+    /// Zwei Sätze zum Vorlesen; „einfacher“ und „ausführlicher“ auf Tippen.
+    private var explanation: some View {
+        let hint = PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer)
+        let advice: String = task.errorKind == .none ? "" : task.errorKind.advice
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("explain.title")).sized(13).foregroundStyle(Color.subtleText).wraps()
+            ExplanationSteps(explanation: task.explanationChild, extras: [hint, advice]) { text in
+                Text(text.keepingSums).sized(17).wraps()
             }
         }
     }

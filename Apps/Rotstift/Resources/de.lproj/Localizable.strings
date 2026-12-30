@@ -559,3 +559,7 @@
 "scan.tip.more" = "Mehrere Seiten? Vorher unter dem Auslöser antippen";
 "scan.more" = "Mehrere Seiten oder Lösungsblatt";
 "scan.single" = "Nur eine Seite";
+"explain.title" = "Erklärung fürs Kind";
+"explain.simpler" = "Einfacher";
+"explain.more" = "Ausführlicher";
+"explain.normal" = "Wieder kurz";

@@ -559,3 +559,7 @@
 "scan.tip.more" = "Meerdere pagina's? Tik eerst op de optie onder de ontspanner";
 "scan.more" = "Meerdere pagina's of antwoordblad";
 "scan.single" = "Slechts één pagina";
+"explain.title" = "Uitleg voor het kind";
+"explain.simpler" = "Eenvoudiger";
+"explain.more" = "Uitgebreider";
+"explain.normal" = "Weer kort";

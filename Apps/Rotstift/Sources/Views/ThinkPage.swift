@@ -228,10 +228,12 @@ struct ThinkPage: View {
                         if state.hintShown { note(T("practice.hint"), hint) }
                         VStack(alignment: .leading, spacing: 6) {
                             BlockTitle(T("child.way"))
-                            WayPicture(question: task.question, text: wayText)
+                            ExplanationSteps(explanation: wayText, extras: moreHint) { text in
+                                WayPicture(question: task.question, text: text)
+                            }
                             Text(T("child.way.doubt")).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 6)
                         }
-                        .accessibilityElement(children: .combine)
+                        .accessibilityElement(children: .contain)
                     }
                 }
             }
@@ -265,13 +267,18 @@ struct ThinkPage: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("think.found") + ", " + rightAnswer)
                 .accessibilityAddTraits(.isHeader)
-                WayPicture(question: task.question, text: wayText, changed: solveStep >= .answered)
+                ExplanationSteps(explanation: wayText, extras: moreHint) { text in
+                    WayPicture(question: task.question, text: text, changed: solveStep >= .answered)
+                }
             }
         }
         .opacity(panelVisible ? 1 : 0)
     }
 
     private var rightAnswer: String { SolvedSum(task: task, index: index).spoken }
+
+    /// Der Tipp kommt bei „ausführlicher“ dazu, außer er steht schon da.
+    private var moreHint: [String] { state.hintShown ? [] : [hint] }
 
     private var wayText: String {
         task.explanationChild.isEmpty ? task.solutionText : task.explanationChild

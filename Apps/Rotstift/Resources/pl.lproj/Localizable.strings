@@ -559,3 +559,7 @@
 "scan.tip.more" = "Kilka stron? Najpierw dotknij opcji pod spustem";
 "scan.more" = "Kilka stron lub klucz odpowiedzi";
 "scan.single" = "Tylko jedna strona";
+"explain.title" = "Wyjaśnienie dla dziecka";
+"explain.simpler" = "Prościej";
+"explain.more" = "Dokładniej";
+"explain.normal" = "Znowu krótko";

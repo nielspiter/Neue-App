@@ -559,3 +559,7 @@
 "scan.tip.more" = "¿Varias páginas? Toca antes la opción bajo el disparador";
 "scan.more" = "Varias páginas o solucionario";
 "scan.single" = "Solo una página";
+"explain.title" = "Explicación para el niño";
+"explain.simpler" = "Más fácil";
+"explain.more" = "Con más detalle";
+"explain.normal" = "Otra vez corto";

@@ -559,3 +559,7 @@
 "scan.tip.more" = "Plusieurs pages ? Touchez d'abord l'option sous le déclencheur";
 "scan.more" = "Plusieurs pages ou corrigé";
 "scan.single" = "Une seule page";
+"explain.title" = "Explication pour l’enfant";
+"explain.simpler" = "Plus simple";
+"explain.more" = "Plus détaillé";
+"explain.normal" = "Version courte";
