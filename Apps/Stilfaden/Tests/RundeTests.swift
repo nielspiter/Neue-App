@@ -26,6 +26,25 @@ final class RundeTests: XCTestCase {
                      wearCount: 3, lastWorn: worn.map { Date().addingTimeInterval(-$0 * day) }, addedAt: Date().addingTimeInterval(-200 * day))
     }
 
+    func testRemixKeepsTheHeldPiece() {
+        let tee = piece(.top), shirt = piece(.top, "#2F6FD1"), jeans = piece(.bottom), chino = piece(.bottom, "#D8C3A5")
+        let shoes = piece(.shoes), coat = piece(.outerwear, warmth: .warm), dress = piece(.dress)
+        let closet = [tee, shirt, jeans, chino, shoes, coat, dress]
+        for held in [tee, chino, coat, dress] {
+            let list = OutfitPlanner.remix(from: closet, keeping: held.id, occasion: .casual, weather: .mild)
+            XCTAssertFalse(list.isEmpty)
+            XCTAssertTrue(list.allSatisfy { item in item.pieces.contains { $0.id == held.id } })
+        }
+        let list = OutfitPlanner.remix(from: closet, keeping: tee.id, occasion: .casual, weather: .mild)
+        XCTAssertGreaterThan(list.count, 1, "der Rest wechselt")
+        XCTAssertTrue(OutfitPlanner.remix(from: [tee, shoes], keeping: tee.id, occasion: .casual, weather: .mild).isEmpty)
+    }
+
+    func testTwoLightTopsAreNoWeatherMiss() {
+        let layered = [piece(.top, warmth: .light), piece(.top, warmth: .warm), piece(.bottom, warmth: .medium)]
+        XCTAssertEqual(OutfitPlanner.strains(layered, weather: .mild), 0)
+    }
+
     private func store(_ name: String) throws -> UserDefaults {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "stilfaden.tests." + name))
         defaults.removePersistentDomain(forName: "stilfaden.tests." + name)

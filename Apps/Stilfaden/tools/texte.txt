@@ -22,6 +22,11 @@ day.weather|Wie ist das Wetter?|What is the weather like?|Quel temps fait-il ?|�
 day.occasion|Was hast du vor?|What are you doing?|Qu’avez-vous prévu ?|¿Qué vas a hacer?|Che cosa farai?|O que vai fazer?|Wat ga je doen?|Jakie masz plany?
 day.done|Kombis zeigen|Show outfits|Voir les tenues|Ver combinaciones|Mostra gli outfit|Ver combinações|Outfits tonen|Pokaż zestawy
 today.next|Andere Kombi|Another outfit|Autre tenue|Otra combinación|Un altro outfit|Outra combinação|Andere outfit|Inny zestaw
+today.remix|Neu mischen|Remix|Mélanger|Mezclar|Rimescola|Misturar|Opnieuw mixen|Wymieszaj
+today.hold|Dieses Teil festhalten|Keep this item|Garder cette pièce|Fijar esta prenda|Tieni fisso questo capo|Fixar esta peça|Dit stuk vastzetten|Zablokuj tę rzecz
+today.hold.stop|Lösen|Release|Libérer|Soltar|Sblocca|Libertar|Losmaken|Odblokuj
+today.held|„%@“ bleibt fest.|“%@” stays.|« %@ » reste.|«%@» se queda.|«%@» resta.|«%@» fica.|‘%@’ blijft.|„%@” zostaje.
+today.hold.none|Dazu passt gerade nichts aus deinem Schrank.|Nothing in your closet goes with it right now.|Rien dans votre dressing ne va avec pour l’instant.|Ahora nada de tu armario combina con ella.|Ora niente nel tuo armadio si abbina.|De momento nada no armário combina com ela.|Er past nu niets uit je kast bij.|Teraz nic z Twojej szafy do niej nie pasuje.
 today.wear|Trage ich heute|Wear today|Je porte ça aujourd’hui|Me lo pongo hoy|Oggi metto questo|Vou usar hoje|Dit draag ik vandaag|Dziś to zakładam
 today.swap|Tauschen|Swap|Changer|Cambiar|Cambia|Trocar|Wissel|Zmień
 today.worn|Heute getragen|Worn today|Porté aujourd’hui|Puesto hoy|Indossato oggi|Usado hoje|Vandaag gedragen|Noszone dzisiaj
@@ -334,6 +339,7 @@ trip.share.head|Packliste für %d Tage|Packing list for %d days|Liste pour %d jo
 trip.share.head.one|Packliste für %d Tag|Packing list for %d day|Liste pour %d jour|Lista para %d día|Lista per %d giorno|Lista para %d dia|Paklijst voor %d dag|Lista rzeczy na %d dzień
 build.title|Kombi bauen|Build an outfit|Composer une tenue|Crear una combinación|Crea un outfit|Criar uma combinação|Outfit samenstellen|Ułóż zestaw
 build.empty|Tippe Teile an, sie erscheinen hier zusammen.|Tap items and they appear here together.|Touchez des vêtements, ils s’assemblent ici.|Toca prendas y aparecerán aquí juntas.|Tocca i capi: appariranno qui insieme.|Toque nas peças e elas aparecem aqui juntas.|Tik stukken aan, dan verschijnen ze hier samen.|Stukaj w rzeczy, a pojawią się tu razem.
+build.layer|Zweites Oberteil als Lage|Second top as a layer|Deuxième haut en superposition|Segunda parte de arriba encima|Seconda maglia a strati|Segunda parte de cima por cima|Tweede bovenstuk als laag|Druga góra jako warstwa
 build.save|Kombi behalten|Keep outfit|Garder la tenue|Guardar combinación|Salva l’outfit|Guardar combinação|Outfit bewaren|Zachowaj zestaw
 build.saved|Deine Kombis|Your outfits|Vos tenues|Tus combinaciones|I tuoi outfit|As suas combinações|Jouw outfits|Twoje zestawy
 build.delete|Kombi löschen|Delete outfit|Supprimer la tenue|Borrar combinación|Elimina outfit|Apagar combinação|Outfit verwijderen|Usuń zestaw

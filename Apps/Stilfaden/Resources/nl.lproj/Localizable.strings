@@ -64,6 +64,7 @@
 "balance.used.one" = "Je draagt %d van je %d stuks.";
 "build.delete" = "Outfit verwijderen";
 "build.empty" = "Tik stukken aan, dan verschijnen ze hier samen.";
+"build.layer" = "Tweede bovenstuk als laag";
 "build.save" = "Outfit bewaren";
 "build.saved" = "Jouw outfits";
 "build.title" = "Outfit samenstellen";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Het gaat alleen om kleding, nooit om je lichaam. Een foto wordt pas verstuurd als je akkoord gaat.";
 "plan.sub" = "De voorstellen volgen hem.";
 "plan.title" = "Dit is jouw draad";
+"q.closet.large" = "Meer dan 100 stuks";
+"q.closet.medium" = "40 tot 100 stuks";
+"q.closet.small" = "Minder dan 40 stuks";
+"q.closet.sub" = "Een schatting is genoeg";
+"q.closet.title" = "Hoe vol is je kast?";
 "q.colors.bright" = "Rood, kobalt, geel";
 "q.colors.dark" = "Marine, bordeaux, donkergroen";
 "q.colors.earth" = "Camel, olijf, roest";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Leg een paar stukken in je kast";
 "today.gap.coat" = "Er ontbreekt een jas. Er hangt er nog geen in je kast.";
 "today.gap.shoes" = "Er ontbreken schoenen. Er staan nog geen passende in je kast.";
+"today.held" = "‘%@’ blijft.";
+"today.hold" = "Dit stuk vastzetten";
+"today.hold.none" = "Er past nu niets uit je kast bij.";
+"today.hold.stop" = "Losmaken";
 "today.idea" = "%d nieuwe outfits zijn hier mogelijk met een stuk zoals ‘%@’. Misschien heb je er al een.";
 "today.idea.one" = "%d nieuwe outfit is hier mogelijk met een stuk zoals ‘%@’. Misschien heb je er al een.";
 "today.keep" = "Outfit bewaren";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Gepland voor vandaag";
 "today.plan.tomorrow" = "Klaarzetten voor morgen";
 "today.planned.tomorrow" = "Klaargezet voor morgen.";
+"today.remix" = "Opnieuw mixen";
 "today.share" = "Delen als afbeelding";
 "today.share.title" = "Mijn outfit";
 "today.swap" = "Wissel";

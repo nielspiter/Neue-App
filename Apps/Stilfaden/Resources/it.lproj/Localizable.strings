@@ -64,6 +64,7 @@
 "balance.used.one" = "Indossi %d capo su %d.";
 "build.delete" = "Elimina outfit";
 "build.empty" = "Tocca i capi: appariranno qui insieme.";
+"build.layer" = "Seconda maglia a strati";
 "build.save" = "Salva l’outfit";
 "build.saved" = "I tuoi outfit";
 "build.title" = "Crea un outfit";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Si parla solo di vestiti, mai del tuo corpo. Una foto viene inviata solo con il tuo consenso.";
 "plan.sub" = "I suggerimenti lo seguiranno.";
 "plan.title" = "Questo è il tuo filo";
+"q.closet.large" = "Più di 100 capi";
+"q.closet.medium" = "Da 40 a 100 capi";
+"q.closet.small" = "Meno di 40 capi";
+"q.closet.sub" = "Basta una stima";
+"q.closet.title" = "Quanto è pieno il tuo armadio?";
 "q.colors.bright" = "Rosso, cobalto, giallo";
 "q.colors.dark" = "Blu notte, bordeaux, verde scuro";
 "q.colors.earth" = "Cammello, oliva, ruggine";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Metti qualche capo nell’armadio";
 "today.gap.coat" = "Manca una giacca. Nell’armadio non ce n’è ancora una.";
 "today.gap.shoes" = "Mancano le scarpe. Nell’armadio non ce ne sono di adatte.";
+"today.held" = "«%@» resta.";
+"today.hold" = "Tieni fisso questo capo";
+"today.hold.none" = "Ora niente nel tuo armadio si abbina.";
+"today.hold.stop" = "Sblocca";
 "today.idea" = "%d nuovi outfit sarebbero possibili qui con un capo come «%@». Forse ne hai già uno.";
 "today.idea.one" = "%d nuovo outfit sarebbe possibile qui con un capo come «%@». Forse ne hai già uno.";
 "today.keep" = "Tieni questo outfit";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Previsto per oggi";
 "today.plan.tomorrow" = "Segna per domani";
 "today.planned.tomorrow" = "Segnato per domani.";
+"today.remix" = "Rimescola";
 "today.share" = "Condividi come immagine";
 "today.share.title" = "Il mio outfit";
 "today.swap" = "Cambia";

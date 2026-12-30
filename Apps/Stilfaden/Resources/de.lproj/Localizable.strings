@@ -64,6 +64,7 @@
 "balance.used.one" = "Du trägst %d von %d Kleidungsstücken.";
 "build.delete" = "Kombi löschen";
 "build.empty" = "Tippe Teile an, sie erscheinen hier zusammen.";
+"build.layer" = "Zweites Oberteil als Lage";
 "build.save" = "Kombi behalten";
 "build.saved" = "Deine Kombis";
 "build.title" = "Kombi bauen";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Es geht nur um Kleidung, nie um deinen Körper. Ein Foto wird erst verschickt, wenn du zustimmst.";
 "plan.sub" = "Danach richten sich die Vorschläge.";
 "plan.title" = "Das ist dein Faden";
+"q.closet.large" = "Über 100 Teile";
+"q.closet.medium" = "40 bis 100 Teile";
+"q.closet.small" = "Unter 40 Teile";
+"q.closet.sub" = "Schätzen genügt";
+"q.closet.title" = "Wie voll ist dein Schrank?";
 "q.colors.bright" = "Rot, Kobalt, Gelb";
 "q.colors.dark" = "Marine, Bordeaux, Tannengrün";
 "q.colors.earth" = "Camel, Oliv, Rost";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Leg ein paar Teile in den Schrank";
 "today.gap.coat" = "Dazu fehlt eine Jacke. Im Schrank ist noch keine.";
 "today.gap.shoes" = "Dazu fehlen Schuhe. Im Schrank sind noch keine passenden.";
+"today.held" = "„%@“ bleibt fest.";
+"today.hold" = "Dieses Teil festhalten";
+"today.hold.none" = "Dazu passt gerade nichts aus deinem Schrank.";
+"today.hold.stop" = "Lösen";
 "today.idea" = "%d neue Kombis gäbe es hier mit einem Teil wie „%@“. Vielleicht hast du so eines schon.";
 "today.idea.one" = "%d neue Kombi gäbe es hier mit einem Teil wie „%@“. Vielleicht hast du so eines schon.";
 "today.keep" = "Kombi behalten";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Für heute vorgemerkt";
 "today.plan.tomorrow" = "Für morgen vormerken";
 "today.planned.tomorrow" = "Für morgen vorgemerkt.";
+"today.remix" = "Neu mischen";
 "today.share" = "Als Bild teilen";
 "today.share.title" = "Meine Kombi";
 "today.swap" = "Tauschen";

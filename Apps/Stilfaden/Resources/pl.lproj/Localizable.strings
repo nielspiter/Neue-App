@@ -64,6 +64,7 @@
 "balance.used.one" = "Nosisz %d z %d rzeczy.";
 "build.delete" = "Usuń zestaw";
 "build.empty" = "Stukaj w rzeczy, a pojawią się tu razem.";
+"build.layer" = "Druga góra jako warstwa";
 "build.save" = "Zachowaj zestaw";
 "build.saved" = "Twoje zestawy";
 "build.title" = "Ułóż zestaw";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Chodzi tylko o ubrania, nigdy o Twoje ciało. Zdjęcie jest wysyłane dopiero po Twojej zgodzie.";
 "plan.sub" = "Podpowiedzi będą się nią kierować.";
 "plan.title" = "To jest Twoja nić";
+"q.closet.large" = "Ponad 100 rzeczy";
+"q.closet.medium" = "Od 40 do 100 rzeczy";
+"q.closet.small" = "Mniej niż 40 rzeczy";
+"q.closet.sub" = "Wystarczy przybliżenie";
+"q.closet.title" = "Jak pełna jest Twoja szafa?";
 "q.colors.bright" = "Czerwień, kobalt, żółty";
 "q.colors.dark" = "Granat, bordo, ciemna zieleń";
 "q.colors.earth" = "Camel, oliwka, rdza";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Włóż kilka rzeczy do szafy";
 "today.gap.coat" = "Brakuje kurtki. W szafie nie ma jeszcze żadnej.";
 "today.gap.shoes" = "Brakuje butów. W szafie nie ma jeszcze pasujących.";
+"today.held" = "„%@” zostaje.";
+"today.hold" = "Zablokuj tę rzecz";
+"today.hold.none" = "Teraz nic z Twojej szafy do niej nie pasuje.";
+"today.hold.stop" = "Odblokuj";
 "today.idea" = "Nowe zestawy możliwe dzięki rzeczy takiej jak ta: %d. Przykład: „%@”. Może już taką masz.";
 "today.idea.one" = "%d nowy zestaw możliwy dzięki takiej rzeczy jak „%@”. Może już taką masz.";
 "today.keep" = "Zachowaj zestaw";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Zaplanowane na dziś";
 "today.plan.tomorrow" = "Zaplanuj na jutro";
 "today.planned.tomorrow" = "Zaplanowane na jutro.";
+"today.remix" = "Wymieszaj";
 "today.share" = "Udostępnij jako obraz";
 "today.share.title" = "Mój zestaw";
 "today.swap" = "Zmień";

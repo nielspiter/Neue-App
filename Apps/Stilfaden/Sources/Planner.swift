@@ -148,8 +148,9 @@ enum OutfitPlanner {
     /// und „lange nicht getragen“ entscheiden erst unter passenden Kombis. Fehlt etwas, nennt `misfits` die Art, die nicht passt.
     /// `strict`: nur die am besten passende Stufe liefern (so benutzt es die App), sonst mit weniger Passendem auffüllen.
     static func suggest(from all: [PlannerPiece], occasion: Occasion, weather: Weather,
-                        now: Date = .now, limit: Int = 3, strict: Bool = false) -> [OutfitSuggestion] {
-        let pieces = all.filter { allowed($0, weather: weather) }
+                        now: Date = .now, limit: Int = 3, strict: Bool = false, held: UUID? = nil) -> [OutfitSuggestion] {
+        // Ein festgehaltenes Teil bleibt auch dann, wenn es nicht zum Wetter passt: Das war Absicht.
+        let pieces = all.filter { $0.id == held || allowed($0, weather: weather) }
         // Zuerst nur mit Teilen, die zum Anlass gehören. Gibt es von einer nötigen Art keines, zählt der ganze Schrank.
         let suited = pieces.filter { suits($0, occasion: occasion) }
         func covered(_ category: GarmentCategory) -> Bool {
@@ -188,6 +189,29 @@ enum OutfitPlanner {
         }
         take(fitting) { _ in true }
         return chosen
+    }
+
+    /// „Neu mischen“ mit festem Teil: Jeder Vorschlag enthält dieses Teil, der Rest wechselt. Leer = dazu passt nichts.
+    static func remix(from all: [PlannerPiece], keeping id: UUID, occasion: Occasion, weather: Weather,
+                      now: Date = .now, limit: Int = 12) -> [OutfitSuggestion] {
+        guard let held = all.first(where: { $0.id == id }) else { return [] }
+        let others = all.filter { $0.id != id && !replaces(held.category, $0.category) }
+        let found = suggest(from: others + [held], occasion: occasion, weather: weather, now: now, limit: limit, held: id)
+        var out: [OutfitSuggestion] = []
+        for item in found {
+            // Jacke, Tasche und Zubehör sind kein Muss: Dann wird das feste Teil dazugelegt.
+            let has = item.pieces.contains { $0.id == id }
+            let next = has ? item : rate(item.pieces + [held], occasion: occasion, weather: weather, now: now)
+            if !out.contains(where: { $0.id == next.id }) { out.append(next) }
+        }
+        return out
+    }
+
+    /// Steht `other` an derselben Stelle wie das feste Teil? Ein Kleid ersetzt Oberteil und Hose und umgekehrt.
+    private static func replaces(_ held: GarmentCategory, _ other: GarmentCategory) -> Bool {
+        if held == other { return true }
+        if held == .dress { return other == .top || other == .bottom }
+        return (held == .top || held == .bottom) && other == .dress
     }
 
     /// Alle Kombis aus der besten Auswahl je Art, die passendsten zuerst.
@@ -254,7 +278,9 @@ enum OutfitPlanner {
             default: break
             }
         }
-        let mains = pieces.filter { isMain($0) }.map(\.warmth.value)
+        // Zwei Oberteile übereinander zählen wie das wärmere: Das Hemd über dem T-Shirt ist kein Widerspruch.
+        var mains = pieces.filter { isMain($0) && $0.category != .top }.map(\.warmth.value)
+        if let top = pieces.filter({ $0.category == .top }).map(\.warmth.value).max() { mains.append(top) }
         if let high = mains.max(), let low = mains.min(), high - low > 0.5 { count += 1 }
         return count
     }

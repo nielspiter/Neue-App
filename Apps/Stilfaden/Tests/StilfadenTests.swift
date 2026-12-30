@@ -372,6 +372,8 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(BuildOutfitView.adding(.dress, to: [top1, jeans, ring], categoryOf: { kinds[$0] }), [ring])
         XCTAssertEqual(BuildOutfitView.adding(.bottom, to: [dress], categoryOf: { kinds[$0] }), [])
         XCTAssertEqual(BuildOutfitView.adding(.accessory, to: [ring], categoryOf: { kinds[$0] }), [ring], "mehrere Accessoires erlaubt")
+        XCTAssertEqual(BuildOutfitView.adding(.top, to: [top1, jeans], layer: true, categoryOf: { kinds[$0] }), [top1, jeans],
+                       "als Lage bleibt das erste Oberteil")
         _ = (top2, scarf)
     }
 

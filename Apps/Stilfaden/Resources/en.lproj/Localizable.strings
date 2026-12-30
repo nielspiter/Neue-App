@@ -64,6 +64,7 @@
 "balance.used.one" = "You wear %d of %d clothes.";
 "build.delete" = "Delete outfit";
 "build.empty" = "Tap items and they appear here together.";
+"build.layer" = "Second top as a layer";
 "build.save" = "Keep outfit";
 "build.saved" = "Your outfits";
 "build.title" = "Build an outfit";
@@ -296,6 +297,11 @@
 "plan.privacy" = "This is only about clothes, never about your body. A photo is only sent once you agree.";
 "plan.sub" = "Suggestions will follow it.";
 "plan.title" = "This is your thread";
+"q.closet.large" = "Over 100 items";
+"q.closet.medium" = "40 to 100 items";
+"q.closet.small" = "Under 40 items";
+"q.closet.sub" = "A guess is enough";
+"q.closet.title" = "How full is your closet?";
 "q.colors.bright" = "Red, cobalt, yellow";
 "q.colors.dark" = "Navy, burgundy, dark green";
 "q.colors.earth" = "Camel, olive, rust";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Put a few items in your closet";
 "today.gap.coat" = "A jacket is missing. There is none in your closet yet.";
 "today.gap.shoes" = "Shoes are missing. None in your closet fit yet.";
+"today.held" = "“%@” stays.";
+"today.hold" = "Keep this item";
+"today.hold.none" = "Nothing in your closet goes with it right now.";
+"today.hold.stop" = "Release";
 "today.idea" = "%d new outfits would be possible here with an item like “%@”. You may already have one.";
 "today.idea.one" = "%d new outfit would be possible here with an item like “%@”. You may already have one.";
 "today.keep" = "Keep this outfit";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Planned for today";
 "today.plan.tomorrow" = "Save for tomorrow";
 "today.planned.tomorrow" = "Saved for tomorrow.";
+"today.remix" = "Remix";
 "today.share" = "Share as picture";
 "today.share.title" = "My outfit";
 "today.swap" = "Swap";

@@ -64,6 +64,7 @@
 "balance.used.one" = "Vous portez %d vêtement sur %d.";
 "build.delete" = "Supprimer la tenue";
 "build.empty" = "Touchez des vêtements, ils s’assemblent ici.";
+"build.layer" = "Deuxième haut en superposition";
 "build.save" = "Garder la tenue";
 "build.saved" = "Vos tenues";
 "build.title" = "Composer une tenue";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Il ne s’agit que de vêtements, jamais de votre corps. Une photo n’est envoyée qu’avec votre accord.";
 "plan.sub" = "Les suggestions le suivront.";
 "plan.title" = "Voici votre fil";
+"q.closet.large" = "Plus de 100 vêtements";
+"q.closet.medium" = "40 à 100 vêtements";
+"q.closet.small" = "Moins de 40 vêtements";
+"q.closet.sub" = "Une estimation suffit";
+"q.closet.title" = "Votre dressing est-il plein ?";
 "q.colors.bright" = "Rouge, cobalt, jaune";
 "q.colors.dark" = "Marine, bordeaux, vert sapin";
 "q.colors.earth" = "Camel, olive, rouille";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Ajoutez quelques vêtements";
 "today.gap.coat" = "Il manque une veste. Votre dressing n’en contient pas encore.";
 "today.gap.shoes" = "Il manque des chaussures. Aucune paire ne convient pour l’instant.";
+"today.held" = "« %@ » reste.";
+"today.hold" = "Garder cette pièce";
+"today.hold.none" = "Rien dans votre dressing ne va avec pour l’instant.";
+"today.hold.stop" = "Libérer";
 "today.idea" = "%d nouvelles tenues seraient possibles ici avec une pièce comme « %@ ». Vous en avez peut-être déjà une.";
 "today.idea.one" = "%d nouvelle tenue serait possible ici avec une pièce comme « %@ ». Vous en avez peut-être déjà une.";
 "today.keep" = "Garder cette tenue";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Prévu pour aujourd’hui";
 "today.plan.tomorrow" = "Prévoir pour demain";
 "today.planned.tomorrow" = "Prévu pour demain.";
+"today.remix" = "Mélanger";
 "today.share" = "Partager en image";
 "today.share.title" = "Ma tenue";
 "today.swap" = "Changer";

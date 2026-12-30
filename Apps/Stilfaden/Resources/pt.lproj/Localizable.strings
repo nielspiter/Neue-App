@@ -64,6 +64,7 @@
 "balance.used.one" = "Usa %d de %d peças.";
 "build.delete" = "Apagar combinação";
 "build.empty" = "Toque nas peças e elas aparecem aqui juntas.";
+"build.layer" = "Segunda parte de cima por cima";
 "build.save" = "Guardar combinação";
 "build.saved" = "As suas combinações";
 "build.title" = "Criar uma combinação";
@@ -296,6 +297,11 @@
 "plan.privacy" = "Trata-se só de roupa, nunca do seu corpo. Uma foto só é enviada com o seu consentimento.";
 "plan.sub" = "As sugestões vão segui-lo.";
 "plan.title" = "Este é o seu fio";
+"q.closet.large" = "Mais de 100 peças";
+"q.closet.medium" = "40 a 100 peças";
+"q.closet.small" = "Menos de 40 peças";
+"q.closet.sub" = "Basta uma estimativa";
+"q.closet.title" = "O seu armário está muito cheio?";
 "q.colors.bright" = "Vermelho, cobalto, amarelo";
 "q.colors.dark" = "Azul-marinho, bordô, verde-escuro";
 "q.colors.earth" = "Camel, azeitona, ferrugem";
@@ -464,6 +470,10 @@
 "today.empty.title" = "Ponha algumas peças no armário";
 "today.gap.coat" = "Falta um casaco. Ainda não há nenhum no armário.";
 "today.gap.shoes" = "Faltam sapatos. Ainda não há nenhuns adequados.";
+"today.held" = "«%@» fica.";
+"today.hold" = "Fixar esta peça";
+"today.hold.none" = "De momento nada no armário combina com ela.";
+"today.hold.stop" = "Libertar";
 "today.idea" = "%d novas combinações seriam possíveis aqui com uma peça como «%@». Talvez já tenha uma.";
 "today.idea.one" = "%d nova combinação seria possível aqui com uma peça como «%@». Talvez já tenha uma.";
 "today.keep" = "Guardar esta combinação";
@@ -480,6 +490,7 @@
 "today.plan.today" = "Planeado para hoje";
 "today.plan.tomorrow" = "Guardar para amanhã";
 "today.planned.tomorrow" = "Guardado para amanhã.";
+"today.remix" = "Misturar";
 "today.share" = "Partilhar como imagem";
 "today.share.title" = "A minha combinação";
 "today.swap" = "Trocar";

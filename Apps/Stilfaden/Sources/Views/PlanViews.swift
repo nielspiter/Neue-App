@@ -299,6 +299,8 @@ struct BuildOutfitView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Garment.addedAt, order: .reverse) private var garments: [Garment]
     @State private var chosen: [UUID] = []
+    /// Ein zweites Oberteil kommt als Lage dazu, statt das erste zu ersetzen.
+    @State private var layering = false
 
     private func pieces(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
 
@@ -316,6 +318,7 @@ struct BuildOutfitView: View {
                     }
                     ForEach(categories) { category in
                         SectionTitle(category.title).padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 10)
+                        if category == .top, garments.filter({ $0.category == .top }).count > 1 { layerSwitch }
                         LazyVGrid(columns: ClosetGrid.columns(typeSize), spacing: 14) {
                             ForEach(garments.filter { $0.category == category }) { garment in
                                 Button { toggle(garment) } label: {
@@ -343,6 +346,21 @@ struct BuildOutfitView: View {
         .presentationBackground(Tone.page)
     }
 
+    private var layerSwitch: some View {
+        Button {
+            Haptics.tick()
+            layering.toggle()
+        } label: {
+            Label(T("build.layer"), systemImage: layering ? "checkmark.square.fill" : "square")
+                .font(Face.body).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(layering ? .isSelected : [])
+        .padding(.horizontal, 24).padding(.bottom, 6)
+    }
+
     private func load() {
         // Nur für automatische Bildschirmfotos (`-shotOpen build`): eine Auswahl zeigen.
         if UserDefaults.standard.string(forKey: "shotOpen") == "build", chosen.isEmpty {
@@ -364,16 +382,20 @@ struct BuildOutfitView: View {
             if chosen.contains(garment.uid) {
                 chosen.removeAll { $0 == garment.uid }
             } else {
-                chosen = Self.adding(garment.category, to: chosen) { id in garments.first { $0.uid == id }?.category }
+                chosen = Self.adding(garment.category, to: chosen, layer: layering) { id in garments.first { $0.uid == id }?.category }
                 chosen.append(garment.uid)
             }
         }
     }
 
     /// Je Art höchstens ein Teil (außer Accessoires), und ein Kleid ersetzt Oberteil und Hose (und umgekehrt).
-    static func adding(_ category: GarmentCategory, to chosen: [UUID], categoryOf: (UUID) -> GarmentCategory?) -> [UUID] {
-        chosen.filter { id in
+    /// `layer`: Ein zweites Oberteil darf bleiben, mehr als zwei nie.
+    static func adding(_ category: GarmentCategory, to chosen: [UUID], layer: Bool = false,
+                       categoryOf: (UUID) -> GarmentCategory?) -> [UUID] {
+        let keptTop: UUID? = layer && category == .top ? chosen.last(where: { categoryOf($0) == .top }) : nil
+        return chosen.filter { id in
             guard let other = categoryOf(id) else { return false }
+            if id == keptTop { return true }
             if category != .accessory && other == category { return false }
             if category == .dress && (other == .top || other == .bottom) { return false }
             if (category == .top || category == .bottom) && other == .dress { return false }

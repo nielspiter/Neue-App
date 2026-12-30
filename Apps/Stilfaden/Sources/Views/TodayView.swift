@@ -31,6 +31,8 @@ struct TodayView: View {
     @State private var builtFor: Date?
     /// Gerade eingetragen: die Seite „Heute getragen“ mit den neuen Stichen.
     @State private var justWorn: WearEvent?
+    /// Festgehaltenes Teil: Jeder Vorschlag enthält es. Gilt nur für heute.
+    @State private var held: UUID?
 
     let start: (StartAction) -> Void
     let openCloset: () -> Void
@@ -142,11 +144,19 @@ struct TodayView: View {
         let shown = list.indices.contains(page) ? Set(list[page].pieces.map(\.id)) : []
         let sameDay = builtFor == today
         builtFor = today
-        list = TodayList.make(from: garments.map(\.piece), worn: wornToday.first { $0.garmentIDs.count >= 2 }?.garmentIDs ?? [], planned: planned,
-                              own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather)
+        if !sameDay { held = nil }
+        let pieces = garments.map(\.piece)
+        let mixed = held.map { OutfitPlanner.remix(from: pieces, keeping: $0, occasion: occasion, weather: weather) } ?? []
+        if mixed.isEmpty {
+            held = nil
+            list = TodayList.make(from: pieces, worn: wornToday.first { $0.garmentIDs.count >= 2 }?.garmentIDs ?? [], planned: planned,
+                                  own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather)
+        } else {
+            list = mixed
+        }
         page = TodayList.page(showing: shown, in: list, sameDay: sameDay)
         MorningReminder.note(ready: !list.isEmpty)
-        idea = OneMorePiece.idea(for: garments.map(\.piece), occasion: occasion, weather: weather)
+        idea = held == nil ? OneMorePiece.idea(for: pieces, occasion: occasion, weather: weather) : nil
         hasOwn = !OwnOutfits.all().isEmpty
     }
 
@@ -177,6 +187,7 @@ struct TodayView: View {
             .buttonStyle(.plain)
             .accessibilityHint(T("day.title"))
             .padding(.vertical, big ? 0 : -9)
+            if let garment = garments.first(where: { $0.uid == held }) { heldLine(garment) }
             // Bei größter Schrift steht der Grund unter den Teilen, sonst wäre von der Kombi kaum etwas zu sehen.
             if list.indices.contains(page) { under(list[page]) }
         }
@@ -189,6 +200,25 @@ struct TodayView: View {
             if !Task.isCancelled { note = nil }
         }
     }
+
+    /// „Hemd bleibt fest.“ mit dem Weg zurück zu allen Vorschlägen.
+    private func heldLine(_ garment: Garment) -> some View {
+        FlowLayout(spacing: 16) {
+            Label(T("today.held", garment.name), systemImage: "pin.fill").font(.subheadline).foregroundStyle(Tone.ink)
+                .frame(minHeight: 44)
+            Button(T("today.hold.stop")) { hold(nil) }.buttonStyle(TextButtonStyle())
+        }
+    }
+
+    /// Teil festhalten oder lösen. Passt nichts dazu, bleibt alles beim Alten, mit einem Satz dazu.
+    private func hold(_ id: UUID?) {
+        Haptics.tick()
+        held = id
+        rebuild()
+        note = id != nil && held == nil ? T("today.hold.none") : nil
+    }
+
+    private var nextTitle: String { held == nil ? T("today.next") : T("today.remix") }
 
     private var headLine: TodayHead {
         TodayHead.choose(note: note, weatherStamp: weatherDay, isOld: DayChoice.weatherIsOld(weatherDay, now: max(today, .now)))
@@ -266,7 +296,7 @@ struct TodayView: View {
         }
         if !first, list.indices.contains(page) {
             if list.count > 1 {
-                Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 24).padding(.top, 12)
+                Button(nextTitle, action: next).buttonStyle(.quietInk).padding(.horizontal, 24).padding(.top, 12)
             }
             if note == nil {
                 Text(captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
@@ -284,7 +314,7 @@ struct TodayView: View {
     private var buttons: some View {
         HStack(spacing: 8) {
             if list.count > 1 && !big {
-                Button(action: next) { Text(T("today.next")).lineLimit(2).minimumScaleFactor(0.75) }
+                Button(action: next) { Text(nextTitle).lineLimit(2).minimumScaleFactor(0.75) }
                     .buttonStyle(.quietInk).frame(width: 150)
             }
             if list.indices.contains(page) { wearButton(list[page]) }
@@ -497,11 +527,15 @@ struct TodayView: View {
                 ? OutfitPlanner.swapOptions(in: list[page], replacing: id, from: garments.map(\.piece), occasion: occasion, weather: weather, limit: 30)
                 : [],
             garments: garments,
-            current: list.indices.contains(page) ? Set(list[page].pieces.map(\.id)) : []
+            current: list.indices.contains(page) ? Set(list[page].pieces.map(\.id)) : [],
+            isHeld: held == id,
+            onHold: { hold(held == id ? nil : id) }
         ) { option in
             guard list.indices.contains(page) else { return }
             var changed = option
             changed.isOwn = false
+            // Das feste Teil selbst wurde getauscht: Damit ist es nicht mehr fest.
+            if !changed.pieces.contains(where: { $0.id == held }) { held = nil }
             list[page] = changed
         }
     }
@@ -651,7 +685,9 @@ struct OutfitStage: View {
                     // Vor der Kombi: Man sieht, wo der Faden in den Stoff geht und wieder herauskommt.
                     .zIndex(19)
                 ForEach(items, id: \.uid) { garment in
-                    if let frame = StagePlan.frame(garment.category, among: kinds, hem: hem) {
+                    if let place = StagePlan.frame(garment.category, among: kinds, hem: hem) {
+                        // Zwei Oberteile: leicht versetzt, damit beide Lagen zu sehen sind.
+                        let frame = place.offsetBy(dx: Self.layerShift(garment, among: items), dy: 0)
                         let lift = garment.category == .shoes ? StagePlan.shoeLift(kinds, hem: hem, drawn: garment.photo == nil) : 0
                         figure(garment, frame: frame.offsetBy(dx: 0, dy: -lift).scaled(scale.factor), x: scale.x, opens: StagePlan.opens(kinds))
                             .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
@@ -671,6 +707,12 @@ struct OutfitStage: View {
         }
         .onChange(of: ids) { _, _ in sew() }
         .onChange(of: active) { _, now in if now { sew() } }
+    }
+
+    private static func layerShift(_ garment: Garment, among items: [Garment]) -> CGFloat {
+        let tops = items.filter { $0.category == .top }
+        guard tops.count > 1, garment.category == .top else { return 0 }
+        return garment.uid == tops.first?.uid ? -24 : 24
     }
 
     private func figure(_ garment: Garment, frame: CGRect, x: CGFloat, opens: Bool) -> some View {
@@ -898,6 +940,8 @@ struct SwapSheet: View {
     let garments: [Garment]
     /// Teile, die schon in der Kombi sind.
     let current: Set<UUID>
+    let isHeld: Bool
+    let onHold: () -> Void
     let onPick: (OutfitSuggestion) -> Void
 
     private func replacement(_ option: OutfitSuggestion) -> Garment? {
@@ -909,6 +953,11 @@ struct SwapSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    Button { onHold(); dismiss() } label: {
+                        Label(isHeld ? T("today.hold.stop") : T("today.hold"), systemImage: isHeld ? "pin.slash" : "pin")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(PillButtonStyle(fill: Tone.soft))
                     Text(options.isEmpty ? T("today.swap.none") : T("today.swap.sub")).font(Face.body).foregroundStyle(Tone.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     LazyVGrid(columns: ClosetGrid.columns(typeSize), spacing: 14) {
