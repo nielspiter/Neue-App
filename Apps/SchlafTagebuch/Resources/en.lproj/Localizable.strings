@@ -285,6 +285,7 @@
 "safety.none" = "It only rings while Tintono is open.";
 "safety.open" = "It only rings while Tintono is open.";
 "safety.short.missing" = "no backup";
+"safety.sure" = "Sure to ring, even if Tintono is closed: then at %@.";
 "settings.ring.length" = "It rings for %d minutes at most.";
 "settings.snooze.footer" = "After snoozing, the sound starts quietly two minutes early.";
 "settings.snooze.rule" = "Snoozing never ends before your wake-up time.";

@@ -63,6 +63,20 @@ struct NightHomeView: View {
     /// Nur Mitteilungen stehen als Sicherung: was sie können. Mit Ersatzwecker `nil`.
     static func limit(_ safety: AlarmEngine.Safety) -> String? { safety.system == nil ? NightScreen.backup(safety) : nil }
 
+    /// „Klingelt sicher“ nur, wenn das Recht erteilt ist und iOS den System-Wecker wirklich angenommen hat.
+    static func sure(_ safety: AlarmEngine.Safety, permission: SystemWake.Permission) -> String? {
+        guard permission == .allowed, safety.checked, let system = safety.system else { return nil }
+        return T("safety.sure", system.local(date: .omitted, time: .shortened))
+    }
+
+    /// Unter dem gestellten Wecker: dass er sicher klingelt, sonst was fehlt.
+    private var backupText: String? {
+        // Bildschirmfotos zeigen wie `SafetyLevel.current` den Normalfall nach erteilter Erlaubnis.
+        let isShot = UserDefaults.standard.bool(forKey: "seedDemo")
+        let permission: SystemWake.Permission = isShot ? .allowed : SystemWake.permission
+        return Self.sure(engine.safety, permission: permission) ?? Self.limit(engine.safety)
+    }
+
     /// „Morgen, Samstag“; nach Mitternacht „Heute, Samstag“.
     static func dayTitle(alarm: Date, now: Date, calendar: Calendar = .current) -> String {
         let weekday = alarm.local(.dateTime.weekday(.wide))
@@ -239,8 +253,8 @@ struct NightHomeView: View {
                 // Reihenfolge: Er steht und wann er klingelt, dann, worauf es ankommt: App offen lassen, nur sperren.
                 times.padding(.top, 4)
                 keepText.padding(.top, isBig ? 8 : 10)
-                // Nur Mitteilungen als Sicherung: Diese Grenze steht schon hier, nicht erst auf dem Nachtbildschirm.
-                if let backup = Self.limit(engine.safety) {
+                // Mit System-Wecker: er klingelt sicher. Nur Mitteilungen: Diese Grenze steht schon hier, nicht erst auf dem Nachtbildschirm.
+                if let backup = backupText {
                     Text(backup).font(Typo.scaled(16, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
