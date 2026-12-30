@@ -70,15 +70,15 @@ struct ProfileScreen: View {
             Button(T("common.save")) {
                 let n = newName.trimmingCharacters(in: .whitespaces)
                 if !n.isEmpty { revier.name = n }
-                try? context.save()
+                if !context.saveOrRestore() { focus.reportNotSaved() }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
         .confirmationDialog(T("form.delete.named", deleting?.name ?? ""), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { revier in
             Button(T("common.delete"), role: .destructive) {
-                context.delete(revier)
-                try? context.save()
+                // Erst wenn die Frage zu ist: Sie nennt den Namen des Reviers.
+                context.deleteAfterDismiss(revier, focus: focus)
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { _ in
@@ -497,12 +497,16 @@ private struct DataView: View {
             importNote = RevierShare.importText(data, into: context).text
             return
         }
-        guard let data = try? Data(contentsOf: url), let report = try? Backup.restore(data, into: context, log: sittings) else {
-            context.rollback()
+        guard let data = try? Data(contentsOf: url) else {
             importNote = T("me.import.fail")
             return
         }
-        importNote = report.text
+        do {
+            importNote = try Backup.restore(data, into: context, log: sittings).text
+        } catch {
+            context.rollback()
+            importNote = Backup.failure(error)
+        }
     }
 
     private func deleteAll() {

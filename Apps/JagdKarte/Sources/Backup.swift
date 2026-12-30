@@ -93,6 +93,9 @@ enum Backup {
         }
     }
 
+    /// Warum nichts eingelesen wurde: die falsche Datei oder kein Platz zum Ablegen.
+    static func failure(_ error: Error) -> String { T(error is DecodingError ? "me.import.fail" : "me.import.notSaved") }
+
     /// Liest eine Sicherung ein; schon Vorhandenes wird übersprungen.
     @MainActor
     static func restore(_ data: Data, into context: ModelContext, log: SittingLog? = nil, defaults: UserDefaults = .standard) throws -> Report {

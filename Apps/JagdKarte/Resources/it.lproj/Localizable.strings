@@ -538,3 +538,15 @@
 "share.newer" = "Il file viene da una versione più recente dell’app. Aggiorna prima l’app.";
 "share.failed" = "Impossibile leggere il file. Non è stato modificato nulla.";
 "paywall.guest" = "In più il giudizio sul vento per gli appostamenti dei tuoi compagni.";
+"form.drop.q" = "Eliminare i dati inseriti?";
+"form.drop.msg" = "Quello che hai inserito qui non è ancora salvato.";
+"form.drop.photo" = "Quello che hai inserito qui non è ancora salvato, nemmeno la foto.";
+"form.drop.keep" = "Continua a inserire";
+"draw.drop.q" = "Eliminare il confine disegnato?";
+"draw.drop.msg" = "Punti messi: %d. Non sono ancora salvati.";
+"draw.drop.keep" = "Continua a disegnare";
+"draw.redrawn.undo" = "Ripristina il vecchio confine";
+"save.failed" = "Non salvato";
+"save.failed.form" = "I tuoi dati sono ancora qui. Forse la memoria del tuo iPhone è piena. Libera un po’ di spazio e salva di nuovo.";
+"save.failed.other" = "Tutto è rimasto com’era. Forse la memoria del tuo iPhone è piena. Libera un po’ di spazio e riprova.";
+"me.import.notSaved" = "Il backup è leggibile ma non è stato possibile salvarlo. Non è stato cambiato nulla. Forse la memoria del tuo iPhone è piena.";

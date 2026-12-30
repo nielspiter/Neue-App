@@ -44,6 +44,8 @@ light
 42-karte-alles-an -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -map.others.on YES -map.sightings.on YES -jk.dusk system
 43-sitz-morgen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatTomorrow -jk.dusk system
 44-so-rechnet-die-app -shotStage 2 -startTab me -shotOpen about -jk.dusk system
+49-abschuss-verwerfen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestDrop -jk.dusk system
+50-grenze-verwerfen -shotStage 2 -shotOpen drawDrop -jk.dusk system
 30-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 # Fremdsprachen: die engsten Seiten (Auswahl „L-“)
 L-fr-02-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system

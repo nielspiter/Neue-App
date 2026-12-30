@@ -540,5 +540,17 @@
  "paywall.guest": "Plus het windoordeel voor de zitplekken van je jachtmaten.",
  "map.missing": "Het kaartbeeld ontbreekt nu even",
  "common.undo": "Herstel",
- "log.deleted": "Verwijderd: %@"
+ "log.deleted": "Verwijderd: %@",
+ "form.drop.q": "Invoer weggooien?",
+ "form.drop.msg": "Wat je hier hebt ingevoerd, is nog niet opgeslagen.",
+ "form.drop.photo": "Wat je hier hebt ingevoerd, is nog niet opgeslagen, de foto ook niet.",
+ "form.drop.keep": "Verder invoeren",
+ "draw.drop.q": "Getekende grens weggooien?",
+ "draw.drop.msg": "Geplaatste punten: %d. Ze zijn nog niet opgeslagen.",
+ "draw.drop.keep": "Verder tekenen",
+ "draw.redrawn.undo": "Oude grens terughalen",
+ "save.failed": "Niet opgeslagen",
+ "save.failed.form": "Je invoer staat er nog. Misschien is de opslag van je iPhone vol. Maak wat ruimte en sla opnieuw op.",
+ "save.failed.other": "Alles is zoals het was. Misschien is de opslag van je iPhone vol. Maak wat ruimte en probeer het opnieuw.",
+ "me.import.notSaved": "De back-up is leesbaar, maar kon niet worden opgeslagen. Er is niets gewijzigd. Misschien is de opslag van je iPhone vol."
 }

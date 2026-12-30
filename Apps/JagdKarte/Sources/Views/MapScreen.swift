@@ -81,6 +81,11 @@ struct MapScreen: View {
     @State private var redrawing: Revier?
     /// Gesetzt nach dem Neuzeichnen: die neue Größe. Die Namensfrage, die sie beim ersten Zeichnen nennt, kommt dann nicht.
     @State private var newSize: String?
+    /// Alte Grenze, solange die Meldung danach offen ist.
+    @State private var before: RevierAssign.Before?
+    @State private var asksDrop = false
+    /// Laufendes Wachsen der Fahnen. Dreht der Wind schon wieder, beginnt es neu, statt dass zwei gegeneinander laufen.
+    @State private var growing: Task<Void, Never>?
     /// Flächen aus einer Datei, noch nicht gesichert. Solange welche da sind, zeigt die Karte die Vorschau statt des Fadenkreuzes.
     @State private var found: [BorderFile.Shape] = []
     @State private var foundIndex = 0
@@ -235,7 +240,7 @@ struct MapScreen: View {
                 ExampleGround(kind: kind, top: headBottom + 16, bottom: mapBottom + 44)
                     .contentShape(Rectangle())
                     // Berühren holt die laufende Karte am eigenen Ort hervor.
-                    .gesture(DragGesture(minimumDistance: 0).onEnded { _ in explored = true })
+                    .gesture(DragGesture(minimumDistance: 0).onEnded { _ in explored = true; location.request() })
                     .ignoresSafeArea()
                     .transition(.opacity)
             }
@@ -250,7 +255,8 @@ struct MapScreen: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: focus.seatID)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsExample)
         .alert(T("draw.redrawn"), isPresented: Binding(get: { newSize != nil }, set: { if !$0 { newSize = nil } }), presenting: newSize) { _ in
-            Button(T("common.done"), role: .cancel) {}
+            Button(T("draw.redrawn.undo"), action: undoRedraw)
+            Button(T("common.done"), role: .cancel) { before = nil }
         } message: { size in
             Text(size)
         }
@@ -266,12 +272,15 @@ struct MapScreen: View {
     /// Fahnen wachsen beim Wechsel des Windes in 0,28 s aus dem Sitz. MapKit blendet Flächen nicht selbst über, darum in kleinen Schritten.
     private func regrow() {
         guard !reduceMotion, !ScreenshotSupport.isShot else { return }
-        Task { @MainActor in
+        growing?.cancel()
+        growing = Task { @MainActor in
             for step in 1...14 {
+                guard !Task.isCancelled else { return }
                 let t = Double(step) / 14
                 growth = 1 - pow(1 - t, 3)
                 try? await Task.sleep(for: .milliseconds(20))
             }
+            guard !Task.isCancelled else { return }
             growth = 1
         }
     }
@@ -1022,9 +1031,12 @@ struct MapScreen: View {
                     .frame(minHeight: 44)
                 Spacer(minLength: 0)
                 // Abbrechen ist das Kreuz wie auf jeder Seite; unten steht nur, was die Punkte betrifft.
-                Button(action: stopDrawing) { RoundIcon(symbol: "xmark") }
+                Button { if Self.asksBeforeStopping(points: draft.count, fromFile: !found.isEmpty) { asksDrop = true } else { stopDrawing() } } label: {
+                    RoundIcon(symbol: "xmark")
+                }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.cancel"))
+                    .askBeforeDropping($asksDrop, points: draft.count, onDrop: stopDrawing)
             }
             if found.isEmpty { pointPart } else { filePart }
         }
@@ -1067,7 +1079,7 @@ struct MapScreen: View {
             .buttonStyle(.jkPrimary)
         HStack(spacing: 8) {
             if found.count > 1 { drawButton("draw.file.next") { preview((foundIndex + 1) % found.count) } }
-            drawButton("draw.file.discard") { found = []; draft = [] }
+            drawButton("draw.file.discard") { found = []; draft = []; newName = "" }
         }
     }
 
@@ -1099,6 +1111,9 @@ struct MapScreen: View {
         position = .region(MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: max((north - south) * 1.1, 0.002),
                                                                                     longitudeDelta: max((east - west) * 1.1, 0.002))))
     }
+
+    /// Ab zwei gesetzten Punkten ist Arbeit weg. Eine Datei lässt sich dagegen jederzeit wieder öffnen.
+    static func asksBeforeStopping(points: Int, fromFile: Bool) -> Bool { points >= 2 && !fromFile }
 
     private func stopDrawing() {
         drawing = false
@@ -1133,7 +1148,9 @@ struct MapScreen: View {
     private func move(_ f: Facility, to c: Coord) {
         f.coord = c
         f.revierID = reviere.first { Geo.contains($0.boundary, c) }?.id ?? f.revierID
-        try? context.save()
+        // Nicht gesichert: Der Sitz steht wieder am alten Ort, und man kann es gleich noch einmal versuchen.
+        guard context.saveOrRestore() else { focus.reportNotSaved(); return }
+        Haptics.tap()
         moving = nil
         focus.seatID = f.id
         frameCamera()
@@ -1145,6 +1162,7 @@ struct MapScreen: View {
         focus.seatID = nil
         draft = []
         found = []
+        newName = ""
         drawing = true
         // Foto: Vorschau einer Grenze aus einer Datei.
         if ScreenshotSupport.open == "drawFile" {
@@ -1153,7 +1171,9 @@ struct MapScreen: View {
             return
         }
         // Foto: Die Grenze ist halb gezeichnet.
-        if ScreenshotSupport.open == "draw" { draft = Array(DemoData.boundary.prefix(6)) }
+        if ScreenshotSupport.open == "draw" || ScreenshotSupport.open == "drawDrop" { draft = Array(DemoData.boundary.prefix(6)) }
+        // Foto: die Frage vor dem Verwerfen.
+        if ScreenshotSupport.open == "drawDrop" { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { asksDrop = true } }
         // Nur aus der Nähe: Eine Landkarte wird nicht neu ausgerichtet, dort bewegt man die Karte ohnehin zuerst.
         if let mapCenter, span < 0.2 { aim(at: mapCenter, span: span) }
     }
@@ -1162,13 +1182,28 @@ struct MapScreen: View {
     private func finishDrawing() {
         guard draft.count >= 3 else { return }
         guard let r = redrawing else {
-            newName = found.indices.contains(foundIndex) ? String(found[foundIndex].name.prefix(60)) : ""
+            // Von Hand gezeichnet bleibt ein schon getippter Name stehen, wenn man noch einmal zurückgeht.
+            if found.indices.contains(foundIndex) { newName = String(found[foundIndex].name.prefix(60)) }
             askName = true
             return
         }
-        newSize = RevierAssign.redraw(r, to: draft, known: reviere, facilities: facilities, harvests: harvests, sightings: sightings)
-        try? context.save()
+        let old = RevierAssign.Before(r, facilities: facilities, harvests: harvests, sightings: sightings)
+        let size = RevierAssign.redraw(r, to: draft, known: reviere, facilities: facilities, harvests: harvests, sightings: sightings)
+        // Die gesetzten Punkte bleiben stehen, bis die Grenze wirklich gesichert ist.
+        guard context.saveOrRestore() else { focus.reportNotSaved(); return }
+        Haptics.success()
+        before = old
+        newSize = size
         stopDrawing()
+        frameCamera()
+    }
+
+    /// „Alte Grenze zurückholen“ gleich nach dem Neuzeichnen.
+    private func undoRedraw() {
+        guard let old = before else { return }
+        before = nil
+        old.restore()
+        guard context.saveOrRestore() else { focus.reportNotSaved(); return }
         frameCamera()
     }
 
@@ -1178,7 +1213,8 @@ struct MapScreen: View {
         context.insert(r)
         // Sitze und Einträge, die schon in der Grenze liegen, gehören ab jetzt dazu.
         RevierAssign.apply(r, known: reviere + [r], facilities: facilities, harvests: harvests, sightings: sightings)
-        try? context.save()
+        guard context.saveOrRestore() else { focus.reportNotSaved(); return }
+        Haptics.success()
         revierRaw = r.id.uuidString
         stopDrawing()
     }

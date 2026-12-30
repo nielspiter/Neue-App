@@ -44,7 +44,11 @@ struct QuickSeatSheet: View {
     @State private var picked: Coord?
     @State private var pickPlace = false
     @State private var failed = false
+    /// Vorgeschlagener Name; steht er noch da, ist er keine Eingabe.
+    @State private var suggested = ""
+    @State private var asksDrop = false
 
+    private var isChanged: Bool { !winds.isEmpty || picked != nil || name != suggested }
     private var coord: Coord? { picked ?? location.last ?? fallback }
     private var current: WindSlot? { wind.current(at: focus.clock.now) }
     private var canSave: Bool { coord != nil && !winds.isEmpty && !name.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -53,9 +57,10 @@ struct QuickSeatSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PageHead(title: T("quick.here")) {
-                    Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                    Button { if isChanged { asksDrop = true } else { dismiss() } } label: { RoundIcon(symbol: "xmark") }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("common.close"))
+                        .askBeforeDropping($asksDrop) { dismiss() }
                 }
                 TextField(T("facility.name.short"), text: $name)
                     .jk(22, .semibold).foregroundStyle(AppRecipe.ink)
@@ -81,10 +86,14 @@ struct QuickSeatSheet: View {
         .background(AppRecipe.page.ignoresSafeArea())
         .presentationDetents([.large])
         .presentationBackground(AppRecipe.page)
+        .interactiveDismissDisabled(isChanged)
         .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
         .onAppear {
             location.request()
-            if name.isEmpty { name = QuickSeat.name(existing: facilities.map(\.name)) }
+            if suggested.isEmpty {
+                suggested = QuickSeat.name(existing: facilities.map(\.name))
+                name = suggested
+            }
         }
         .alert(T("quick.failed"), isPresented: $failed) { Button(T("common.done"), role: .cancel) {} }
     }

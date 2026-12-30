@@ -103,6 +103,9 @@ struct SittingSheet: View {
     @State private var start: Date
     @State private var end: Date
     @State private var confirmDelete = false
+    @State private var asksDrop = false
+
+    private var isChanged: Bool { start != sitting.start || end != (sitting.end ?? sitting.start) }
 
     init(sitting: Sitting, onSave: @escaping (Date, Date) -> Void, onDelete: @escaping () -> Void) {
         self.sitting = sitting
@@ -131,7 +134,10 @@ struct SittingSheet: View {
             .navigationTitle(T("tab.sit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { if isChanged { asksDrop = true } else { dismiss() } }
+                        .askBeforeDropping($asksDrop) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) { onSave(start, end); dismiss() }.disabled(end <= start)
                 }
@@ -143,6 +149,7 @@ struct SittingSheet: View {
             }
         }
         .tint(AppRecipe.ink)
+        .interactiveDismissDisabled(isChanged)
         .presentationDetents([.medium, .large])
         .presentationBackground(AppRecipe.page)
     }

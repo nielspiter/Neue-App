@@ -30,6 +30,17 @@ final class MapFocus {
     /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.
     var showsPremium = UserDefaults.standard.bool(forKey: "showPaywall")
 
+    /// Etwas ließ sich nicht sichern; `RootView` sagt es, egal auf welchem Reiter.
+    var notSaved = false
+
+    /// Erst wenn das Blatt oder die Frage davor zu ist: Zwei Meldungen auf einmal zeigt iOS nicht.
+    func reportNotSaved() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(500))
+            self.notSaved = true
+        }
+    }
+
     init(clock: AppClock? = nil) { self.clock = clock ?? AppClock() }
 
     /// Sitzblatt, Zeichnen und Verschieben haben ihren eigenen Hauptknopf: die ganze Leiste tritt zurück.

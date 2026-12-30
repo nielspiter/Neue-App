@@ -17,6 +17,15 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         status = manager.authorizationStatus
     }
 
+    /// Nutzt den Standort, wenn er schon erlaubt ist, ohne zu fragen.
+    func resume() {
+        guard UserDefaults.standard.object(forKey: "shotStage") == nil, Self.mayResume(status) else { return }
+        manager.startUpdatingLocation()
+    }
+
+    nonisolated static func mayResume(_ status: CLAuthorizationStatus) -> Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
+
+    /// Fragt nach dem Standort. Nur aufrufen, wo er gerade gebraucht wird; bei „Nein“ wählt man die Stelle auf der Karte.
     func request() {
         // Bildschirmfotos in der CI: keine Standortfrage, sie würde jedes Foto verdecken.
         guard UserDefaults.standard.object(forKey: "shotStage") == nil else { return }

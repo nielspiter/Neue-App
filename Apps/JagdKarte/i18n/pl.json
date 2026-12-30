@@ -540,5 +540,17 @@
  "paywall.guest": "Do tego ocena wiatru dla stanowisk twoich towarzyszy.",
  "map.missing": "Teraz brakuje obrazu mapy",
  "common.undo": "Cofnij",
- "log.deleted": "Usunięto: %@"
+ "log.deleted": "Usunięto: %@",
+ "form.drop.q": "Odrzucić wpisane dane?",
+ "form.drop.msg": "To, co tu wpisano, nie jest jeszcze zapisane.",
+ "form.drop.photo": "To, co tu wpisano, nie jest jeszcze zapisane, zdjęcie też nie.",
+ "form.drop.keep": "Wpisuj dalej",
+ "draw.drop.q": "Odrzucić narysowaną granicę?",
+ "draw.drop.msg": "Ustawione punkty: %d. Nie są jeszcze zapisane.",
+ "draw.drop.keep": "Rysuj dalej",
+ "draw.redrawn.undo": "Przywróć starą granicę",
+ "save.failed": "Nie zapisano",
+ "save.failed.form": "Twoje dane są nadal tutaj. Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i zapisz ponownie.",
+ "save.failed.other": "Wszystko jest tak jak wcześniej. Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i spróbuj ponownie.",
+ "me.import.notSaved": "Kopię da się odczytać, ale nie udało się jej zapisać. Nic nie zmieniono. Być może pamięć iPhone’a jest pełna."
 }

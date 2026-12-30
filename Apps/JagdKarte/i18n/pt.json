@@ -540,5 +540,17 @@
  "paywall.guest": "E ainda o resultado do vento para os postos dos teus companheiros.",
  "map.missing": "Neste momento falta a imagem do mapa",
  "common.undo": "Anular",
- "log.deleted": "Apagado: %@"
+ "log.deleted": "Apagado: %@",
+ "form.drop.q": "Descartar o que escreveste?",
+ "form.drop.msg": "O que introduziste aqui ainda não está guardado.",
+ "form.drop.photo": "O que introduziste aqui ainda não está guardado, nem a foto.",
+ "form.drop.keep": "Continuar a editar",
+ "draw.drop.q": "Descartar o limite desenhado?",
+ "draw.drop.msg": "Pontos marcados: %d. Ainda não estão guardados.",
+ "draw.drop.keep": "Continuar a desenhar",
+ "draw.redrawn.undo": "Repor o limite antigo",
+ "save.failed": "Não foi guardado",
+ "save.failed.form": "O que introduziste continua aqui. Talvez o armazenamento do teu iPhone esteja cheio. Liberta algum espaço e guarda outra vez.",
+ "save.failed.other": "Está tudo como antes. Talvez o armazenamento do teu iPhone esteja cheio. Liberta algum espaço e tenta outra vez.",
+ "me.import.notSaved": "A cópia é legível, mas não foi possível guardá-la. Nada foi alterado. Talvez o armazenamento do teu iPhone esteja cheio."
 }

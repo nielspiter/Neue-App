@@ -16,18 +16,6 @@ func placeName(_ coord: Coord?, reviere: [Revier]) -> String? {
     coord.map { c in reviere.first { Geo.contains($0.boundary, c) }?.name ?? c.text }
 }
 
-extension ModelContext {
-    /// Löscht erst, wenn das Blatt zu ist: Solange es noch gezeichnet wird, liest es den Eintrag – bei einem schon gelöschten stürzt SwiftData ab.
-    @MainActor
-    func deleteAfterDismiss(_ model: some PersistentModel) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(500))
-            self.delete(model)
-            try? self.save()
-        }
-    }
-}
-
 /// Zeitpunkt eines Eintrags: nie in der Zukunft.
 func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now) -> ClosedRange<Date> {
     // Im islamischen Kalender läge das Jahr 1950 in der Zukunft, und es ließe sich kein Tag mehr wählen.
@@ -81,12 +69,18 @@ private struct FormPage<Title: View, Content: View>: View {
     var endTyping: (() -> Void)?
     /// Kartenstück oben: Titel und Kreuz liegen darüber, der Inhalt liegt als Blatt darunter. Bei sehr großer Schrift folgt es auf den Titel.
     var hero: AnyView?
+    /// Etwas steht anders da als beim Öffnen: Dann fragt das Kreuz, statt es wegzuwerfen.
+    let isChanged: Bool
+    var hasPhoto = false
+    /// Das Sichern ist gescheitert; das Formular bleibt offen.
+    @Binding var notSaved: Bool
     let onSave: () -> Void
     @ViewBuilder var title: Title
     @ViewBuilder var content: Content
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var edge = FooterEdge()
+    @State private var asksDrop = false
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
@@ -132,15 +126,28 @@ private struct FormPage<Title: View, Content: View>: View {
             }
         }
         .tint(AppRecipe.ink)
+        .formNotSavedAlert($notSaved)
+        .accessibilityAction(.escape) { close() }
+        .task {
+            // Foto: die Frage vor dem Verwerfen.
+            guard ScreenshotSupport.open == "harvestDrop" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            asksDrop = true
+        }
+    }
+
+    private func close() {
+        if isChanged { asksDrop = true } else { dismiss() }
     }
 
     private var head: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) { title }.frame(minHeight: 44)
             Spacer(minLength: 0)
-            Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+            Button(action: close) { RoundIcon(symbol: "xmark") }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.cancel"))
+                .askBeforeDropping($asksDrop, hasPhoto: hasPhoto) { dismiss() }
         }
         .padding(.top, 2)
     }
@@ -197,6 +204,8 @@ private struct StepRow<Middle: View>: View {
                 .background(AppRecipe.soft, in: Circle()).contentShape(Circle())
         }
         .buttonStyle(QuietSymbolStyle())
+        // Gedrückt halten zählt weiter: Eine Rotte oder 60 kg sind sonst viele Tipps.
+        .buttonRepeatBehavior(.enabled)
         .accessibilityLabel(label)
     }
 }
@@ -525,6 +534,9 @@ struct HarvestForm: View {
     @State private var confirmDelete = false
     /// Vom Formular selbst vorgeschlagener Sitz (Umkreis 150 m); ein anders gewählter Sitz bestimmt den Ort.
     @State private var autoSeat: UUID?
+    /// Stand beim Öffnen.
+    @State private var opened: HarvestInput?
+    @State private var notSaved = false
     @FocusState private var weightFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -539,7 +551,8 @@ struct HarvestForm: View {
 
     var body: some View {
         FormPage(save: editing == nil ? T("form.save.harvest") : T("form.update"), enabled: canSave, missing: missing,
-                 endTyping: weightFocused ? { weightFocused = false } : nil, hero: AnyView(placeCard), onSave: save) {
+                 endTyping: weightFocused ? { weightFocused = false } : nil, hero: AnyView(placeCard),
+                 isChanged: isChanged, hasPhoto: hasNewPhoto, notSaved: $notSaved, onSave: save) {
             FormTitle(text: editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
         } content: {
             WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil, hint: "form.whereWhenWind") { showDetails = true }
@@ -576,6 +589,16 @@ struct HarvestForm: View {
         .onChange(of: date) { _, new in windEntry.moved(to: new) }
         .onAppear(perform: load)
     }
+
+    private var input: HarvestInput {
+        HarvestInput(species: species, sex: sex, age: age, weight: weight, date: date, seat: seat, hunt: hunt, wind: windEntry, note: note,
+                     photoBytes: photo?.count, place: picked)
+    }
+    private var isChanged: Bool {
+        guard let opened else { return false }
+        return loadingPhoto || opened != input
+    }
+    private var hasNewPhoto: Bool { photo != nil && photo?.count != opened?.photoBytes }
 
     // MARK: Abschnitte
 
@@ -736,10 +759,15 @@ struct HarvestForm: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        fill()
+        opened = input
+    }
+
+    private func fill() {
         guard let h = editing else {
             seat = facilityID ?? nearestSeat()?.id
             autoSeat = facilityID == nil ? seat : nil
-            if ScreenshotSupport.open == "harvestFilled" {
+            if ScreenshotSupport.open == "harvestFilled" || ScreenshotSupport.open == "harvestDrop" {
                 species = .schwarzwild
                 sex = .female
                 age = .yearling
@@ -813,21 +841,22 @@ struct HarvestForm: View {
         h.wind = entryWind
         h.note = note
         h.photo = photo
+        if editing == nil { context.insert(h) }
+        guard context.saveOrRestore() else { notSaved = true; return }
+        Haptics.success()
         if editing == nil {
-            context.insert(h)
             // Gleich zur Strecke: Dort steht das neue Stück obenan und als schwarzer Punkt im Revier.
             focus.seatID = nil
             focus.logPart = .harvests
             focus.tab = "log"
         }
-        try? context.save()
         dismiss()
     }
 
     private func deleteEntry() {
         guard let editing else { return }
         dismiss()
-        context.deleteAfterDismiss(editing)
+        context.deleteAfterDismiss(editing, focus: focus)
     }
 }
 
@@ -860,6 +889,7 @@ struct SightingForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(LocationProvider.self) private var location
+    @Environment(MapFocus.self) private var focus
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
@@ -875,10 +905,17 @@ struct SightingForm: View {
     @State private var showNote = false
     @State private var loaded = false
     @State private var confirmDelete = false
+    /// Stand beim Öffnen.
+    @State private var opened: SightingInput?
+    @State private var notSaved = false
+
+    private var input: SightingInput { SightingInput(species: species, count: count, date: date, seat: seat, note: note, place: picked) }
+    private var isChanged: Bool { opened.map { $0 != input } ?? false }
 
     var body: some View {
         FormPage(save: editing == nil ? T("form.save.sighting") : T("form.update"), enabled: coord != nil && species != nil,
-                 missing: species == nil ? T("form.missing.species") : T("place.pick"), hero: AnyView(placeCard), onSave: save) {
+                 missing: species == nil ? T("form.missing.species") : T("place.pick"), hero: AnyView(placeCard),
+                 isChanged: isChanged, notSaved: $notSaved, onSave: save) {
             FormTitle(text: editing == nil ? T("entry.sighting") : T("form.edit.sighting"))
         } content: {
             WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: date.entryTime, isMissing: coord == nil) {
@@ -935,6 +972,11 @@ struct SightingForm: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        fill()
+        opened = input
+    }
+
+    private func fill() {
         guard let s = editing else { seat = facilityID; return }
         species = s.species
         count = s.count
@@ -970,14 +1012,15 @@ struct SightingForm: View {
         s.revierID = reviere.first { Geo.contains($0.boundary, c) }?.id
         s.note = note
         if editing == nil { context.insert(s) }
-        try? context.save()
+        guard context.saveOrRestore() else { notSaved = true; return }
+        Haptics.success()
         dismiss()
     }
 
     private func deleteEntry() {
         guard let editing else { return }
         dismiss()
-        context.deleteAfterDismiss(editing)
+        context.deleteAfterDismiss(editing, focus: focus)
     }
 }
 
@@ -1003,13 +1046,21 @@ struct FacilityForm: View {
     @State private var showCheck = false
     @FocusState private var nameFocused: Bool
     @State private var loaded = false
+    /// Stand beim Öffnen.
+    @State private var opened: FacilityInput?
+    @State private var notSaved = false
+
+    private var input: FacilityInput {
+        FacilityInput(name: name, kind: kind, winds: winds, note: note, lastCheck: checked ? lastCheck : nil, place: picked)
+    }
+    private var isChanged: Bool { opened.map { $0 != input } ?? false }
 
     private var newCoord: Coord? { picked ?? startCoord(start, location: location, reviere: reviere) }
     private var hasName: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         FormPage(save: facility == nil ? T("form.save.facility") : T("form.update"), enabled: hasName && (facility != nil || newCoord != nil),
-                 missing: hasName ? T("place.pick") : T("form.missing.name"), onSave: save) {
+                 missing: hasName ? T("place.pick") : T("form.missing.name"), isChanged: isChanged, notSaved: $notSaved, onSave: save) {
             nameField
             Text(facility == nil ? T("facility.new", kind.title) : kind.title).jk(15).foregroundStyle(AppRecipe.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1050,7 +1101,7 @@ struct FacilityForm: View {
     static func delete(_ facility: Facility, focus: MapFocus, context: ModelContext, dismiss: () -> Void) {
         focus.closeSeat(facility.id)
         dismiss()
-        context.deleteAfterDismiss(facility)
+        context.deleteAfterDismiss(facility, focus: focus)
     }
 
     /// Der Name ist der Titel und gleich das Textfeld.
@@ -1144,6 +1195,11 @@ struct FacilityForm: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        fill()
+        opened = input
+    }
+
+    private func fill() {
         guard let f = facility else {
             if ScreenshotSupport.open == "facilityFilled" {
                 name = T("demo.new")
@@ -1161,9 +1217,9 @@ struct FacilityForm: View {
 
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let old = facility?.kind
         if let f = facility {
             f.name = trimmed
-            OthersLayer.reveal(kind, was: f.kind)
             f.kind = kind
             f.goodWinds = kind.isSeat ? winds : []
             f.note = note
@@ -1175,9 +1231,10 @@ struct FacilityForm: View {
             f.note = note
             f.lastCheck = checked ? lastCheck : nil
             context.insert(f)
-            OthersLayer.reveal(kind)
         }
-        try? context.save()
+        guard context.saveOrRestore() else { notSaved = true; return }
+        OthersLayer.reveal(kind, was: old)
+        Haptics.success()
         dismiss()
     }
 }

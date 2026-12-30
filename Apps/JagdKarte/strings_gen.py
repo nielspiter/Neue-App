@@ -464,6 +464,19 @@ S = {
  "share.newer": ("Die Datei stammt aus einer neueren Fassung der App. Bitte zuerst die App aktualisieren.", "The file comes from a newer version of the app. Please update the app first."),
  "share.failed": ("Die Datei ließ sich nicht einlesen. Es wurde nichts geändert.", "The file could not be read. Nothing was changed."),
  "paywall.guest": ("Dazu das Windurteil für die Sitze deiner Mitjäger.", "Also the wind verdict for your partners’ stands."),
+ # Eingaben nicht verlieren, Sichern gescheitert
+ "form.drop.q": ("Eingaben verwerfen?", "Discard your entries?"),
+ "form.drop.msg": ("Was du hier eingegeben hast, ist noch nicht gesichert.", "What you entered here has not been saved yet."),
+ "form.drop.photo": ("Was du hier eingegeben hast, ist noch nicht gesichert, auch das Foto nicht.", "What you entered here has not been saved yet, and neither has the photo."),
+ "form.drop.keep": ("Weiter eintragen", "Keep editing"),
+ "draw.drop.q": ("Gezeichnete Grenze verwerfen?", "Discard the boundary you drew?"),
+ "draw.drop.msg": ("Gesetzte Punkte: %d. Sie sind noch nicht gesichert.", "Points set: %d. They have not been saved yet."),
+ "draw.drop.keep": ("Weiter zeichnen", "Keep drawing"),
+ "draw.redrawn.undo": ("Alte Grenze zurückholen", "Bring back the old boundary"),
+ "save.failed": ("Nicht gesichert", "Not saved"),
+ "save.failed.form": ("Deine Eingaben stehen noch hier. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und sichere noch einmal.", "Your entries are still here. Your iPhone storage may be full. Free up some space and save again."),
+ "save.failed.other": ("Es ist alles, wie es vorher war. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und versuche es noch einmal.", "Everything is as it was before. Your iPhone storage may be full. Free up some space and try again."),
+ "me.import.notSaved": ("Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.", "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full."),
 }
 
 PLIST = {

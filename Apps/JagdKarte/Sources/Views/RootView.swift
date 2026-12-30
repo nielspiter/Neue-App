@@ -77,6 +77,7 @@ struct RootView: View {
         .fullScreenCover(item: $request) { req in
             EntryForm(request: req)
         }
+        .notSavedAlert($focus.notSaved)
         .environment(focus)
         .task {
             while !Task.isCancelled {
@@ -89,18 +90,19 @@ struct RootView: View {
         .preference(key: DarkPage.self, value: focus.tab == "map" && MapKind(rawValue: mapKind).map { $0 != .standard } ?? false)
         .onAppear {
             DemoData.seedIfNeeded(context)
-            location.request()
+            // Hier wird noch nicht gefragt: iOS fragt erst, wenn man etwas einträgt, zeichnet oder „Mein Standort“ antippt.
+            location.resume()
             switch ScreenshotSupport.open {
             case "menu": showMenu = true
             // Foto zeigt den häufigsten Weg: Abschuss vom Sitz aus (Sitzname statt Koordinaten).
-            case "harvest", "harvestFilled":
+            case "harvest", "harvestFilled", "harvestDrop":
                 // Kurz warten, bis die Beispieldaten geladen sind (sonst fehlt der Sitz und das Blatt öffnet zu früh).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     if let f = facilities.first(where: { $0.name == DemoData.bestSeat }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
                 }
             case "sighting": openEntry(.sighting, nil, nil)
             case "facility", "facilityFilled": openEntry(.facility, DemoData.center, nil)
-            case "draw", "drawFile": openEntry(.revier, nil, nil)
+            case "draw", "drawDrop", "drawFile": openEntry(.revier, nil, nil)
             default: break
             }
         }
@@ -130,14 +132,17 @@ struct RootView: View {
         switch kind {
         case .revier:
             if revierLocked { focus.showsPremium = true; return }
+            location.request()
             focus.tab = "map"
             drawRequest += 1
         case .facility:
             if facilityLocked { focus.showsPremium = true; return }
+            if coord == nil, here == nil { location.request() }
             request = EntryRequest(kind: kind, coord: coord ?? here, facilityID: nil)
         case .harvest, .sighting:
             // Läuft ein Ansitz, übernimmt das Plus seinen Sitz. Ein langer Druck auf die Karte nennt dagegen selbst den Ort.
             let seat = facilityID ?? (coord == nil ? runningSeat : nil)
+            if coord == nil, seat == nil, here == nil { location.request() }
             request = EntryRequest(kind: kind, coord: coord ?? (seat == nil ? here : nil), facilityID: seat)
         }
     }

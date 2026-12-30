@@ -538,3 +538,15 @@
 "share.newer" = "Die Datei stammt aus einer neueren Fassung der App. Bitte zuerst die App aktualisieren.";
 "share.failed" = "Die Datei ließ sich nicht einlesen. Es wurde nichts geändert.";
 "paywall.guest" = "Dazu das Windurteil für die Sitze deiner Mitjäger.";
+"form.drop.q" = "Eingaben verwerfen?";
+"form.drop.msg" = "Was du hier eingegeben hast, ist noch nicht gesichert.";
+"form.drop.photo" = "Was du hier eingegeben hast, ist noch nicht gesichert, auch das Foto nicht.";
+"form.drop.keep" = "Weiter eintragen";
+"draw.drop.q" = "Gezeichnete Grenze verwerfen?";
+"draw.drop.msg" = "Gesetzte Punkte: %d. Sie sind noch nicht gesichert.";
+"draw.drop.keep" = "Weiter zeichnen";
+"draw.redrawn.undo" = "Alte Grenze zurückholen";
+"save.failed" = "Nicht gesichert";
+"save.failed.form" = "Deine Eingaben stehen noch hier. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und sichere noch einmal.";
+"save.failed.other" = "Es ist alles, wie es vorher war. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und versuche es noch einmal.";
+"me.import.notSaved" = "Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.";

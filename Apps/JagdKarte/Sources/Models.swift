@@ -216,6 +216,30 @@ enum RevierAssign {
         apply(revier, known: known, facilities: facilities, harvests: harvests, sightings: sightings)
         return revier.sizeText
     }
+
+    /// Stand vor dem Neuzeichnen, damit sich die alte Grenze zurückholen lässt.
+    struct Before {
+        let revier: Revier
+        let boundary: [Coord]
+        let facilities: [(item: Facility, revierID: UUID?)]
+        let harvests: [(item: Harvest, revierID: UUID?)]
+        let sightings: [(item: Sighting, revierID: UUID?)]
+
+        init(_ revier: Revier, facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) {
+            self.revier = revier
+            boundary = revier.boundary
+            self.facilities = facilities.map { (item: $0, revierID: $0.revierID) }
+            self.harvests = harvests.map { (item: $0, revierID: $0.revierID) }
+            self.sightings = sightings.map { (item: $0, revierID: $0.revierID) }
+        }
+
+        func restore() {
+            revier.boundary = boundary
+            for f in facilities { f.item.revierID = f.revierID }
+            for h in harvests { h.item.revierID = h.revierID }
+            for s in sightings { s.item.revierID = s.revierID }
+        }
+    }
 }
 
 /// Eingabe des Gewichts: Komma oder Punkt, höchstens 400 kg. Leer oder unlesbar = kein Gewicht.

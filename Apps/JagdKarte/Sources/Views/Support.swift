@@ -13,7 +13,7 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an und ersetzt dabei alte Beispieldaten.
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen layers|menu|harvest|harvestFilled|sighting|facility|facilityFilled|seat|seatBest|seatRunning|seatTomorrow|draw|drawFile|wind|about|data|editHarvest|logSightings|logSittings`
+    /// `-shotOpen layers|menu|harvest|harvestFilled|harvestDrop|sighting|facility|facilityFilled|seat|seatBest|seatRunning|seatTomorrow|draw|drawDrop|drawFile|wind|about|data|editHarvest|logSightings|logSittings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotHour last`: letzte volle Stunde vor dem Lichtende gewählt.
     static var lastHour: Bool { UserDefaults.standard.string(forKey: "shotHour") == "last" }

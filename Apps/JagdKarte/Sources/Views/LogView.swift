@@ -127,7 +127,15 @@ struct LogView: View {
                 .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 Haptics.tap()
-                animated { step.restore(); undo = nil }
+                animated {
+                    if step.restore() {
+                        undo = nil
+                    } else {
+                        // „Rückgängig“ bleibt stehen, die sechs Sekunden beginnen neu.
+                        undo = UndoStep(name: step.name, restore: step.restore)
+                        focus.reportNotSaved()
+                    }
+                }
             } label: {
                 Text(T("common.undo")).jk(15, .semibold).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
                     .frame(minHeight: 48)
@@ -438,7 +446,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(h, name: h.entryTitle, copy: h.copy()) } }
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(h, name: h.entryTitle, copy: { $0.copy() }) } }
         }
     }
 
@@ -450,7 +458,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(s, name: T("log.sighting.title", s.count, s.species.title), copy: s.copy()) } }
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(s, name: T("log.sighting.title", s.count, s.species.title), copy: { $0.copy() }) } }
         }
     }
 
@@ -500,14 +508,15 @@ struct LogView: View {
         Button(action: action) { Label(T("common.delete"), systemImage: "trash") }.tint(AppRecipe.bad)
     }
 
-    /// `copy`: gleicher Eintrag außerhalb der Datenbank, den „Rückgängig“ wieder einsetzt.
-    private func remove<Entry: PersistentModel>(_ item: Entry, name: String, copy: Entry) {
+    /// `copy`: gleicher Eintrag außerhalb der Datenbank. „Rückgängig“ setzt davon eine frische Abschrift ein, damit es auch ein zweites Mal geht.
+    private func remove<Entry: PersistentModel>(_ item: Entry, name: String, copy: @escaping (Entry) -> Entry) {
+        let kept = copy(item)
         animated {
             context.delete(item)
-            try? context.save()
+            guard context.saveOrRestore() else { focus.reportNotSaved(); return }
             undo = UndoStep(name: name) {
-                context.insert(copy)
-                try? context.save()
+                context.insert(copy(kept))
+                return context.saveOrRestore()
             }
         }
     }
@@ -515,7 +524,7 @@ struct LogView: View {
     private func remove(_ sitting: Sitting) {
         animated {
             sittings.remove(sitting.id)
-            undo = UndoStep(name: sitting.seatName + ", " + sitting.start.shortDay) { _ = sittings.merge([sitting]) }
+            undo = UndoStep(name: sitting.seatName + ", " + sitting.start.shortDay) { sittings.merge([sitting]).added > 0 }
         }
     }
 
@@ -551,7 +560,8 @@ struct LogView: View {
 private struct UndoStep: Identifiable {
     let id = UUID()
     let name: String
-    let restore: () -> Void
+    /// `false`: ließ sich nicht sichern.
+    let restore: () -> Bool
 }
 
 private extension View {

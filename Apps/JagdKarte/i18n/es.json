@@ -540,5 +540,17 @@
  "paywall.guest": "Además, el resultado del viento para los puestos de tus compañeros.",
  "map.missing": "Ahora falta la imagen del mapa",
  "common.undo": "Deshacer",
- "log.deleted": "Eliminado: %@"
+ "log.deleted": "Eliminado: %@",
+ "form.drop.q": "¿Descartar lo que has escrito?",
+ "form.drop.msg": "Lo que has introducido aquí aún no está guardado.",
+ "form.drop.photo": "Lo que has introducido aquí aún no está guardado, la foto tampoco.",
+ "form.drop.keep": "Seguir editando",
+ "draw.drop.q": "¿Descartar el límite dibujado?",
+ "draw.drop.msg": "Puntos colocados: %d. Aún no están guardados.",
+ "draw.drop.keep": "Seguir dibujando",
+ "draw.redrawn.undo": "Recuperar el límite anterior",
+ "save.failed": "No se ha guardado",
+ "save.failed.form": "Lo que has introducido sigue aquí. Puede que el almacenamiento de tu iPhone esté lleno. Libera algo de espacio y guarda otra vez.",
+ "save.failed.other": "Todo sigue como antes. Puede que el almacenamiento de tu iPhone esté lleno. Libera algo de espacio e inténtalo otra vez.",
+ "me.import.notSaved": "La copia se puede leer, pero no se ha podido guardar. No se ha cambiado nada. Puede que el almacenamiento de tu iPhone esté lleno."
 }

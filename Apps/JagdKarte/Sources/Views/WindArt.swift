@@ -943,6 +943,9 @@ struct LightBand: View {
         }
     }
 
+    /// Zwischen zwei Stunden kommt der Wind aus einer anderen Richtung: Die Fahnen drehen.
+    static func turns(from old: WindSlot?, to new: WindSlot) -> Bool { old.map { $0.direction != new.direction } ?? false }
+
     /// „Jetzt“, bei einem älteren Wert „Stand 6:00“, sonst die Stunde.
     static func title(_ s: WindSlot) -> String {
         if let old = s.old { return SeatText.capital(T("wind.asOf", old.clock)) }
@@ -951,7 +954,8 @@ struct LightBand: View {
 
     private func pick(_ slot: WindSlot?) {
         guard let slot, slot.id != chosen?.id else { return }
-        Haptics.tick()
+        // Die Stunde, in der sich der Wind dreht, spürt man beim Ziehen deutlicher als die übrigen.
+        if Self.turns(from: chosen, to: slot) { Haptics.tap() } else { Haptics.tick() }
         hour = slot.isNow ? nil : slot.date
     }
 

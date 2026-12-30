@@ -538,3 +538,15 @@
 "share.newer" = "The file comes from a newer version of the app. Please update the app first.";
 "share.failed" = "The file could not be read. Nothing was changed.";
 "paywall.guest" = "Also the wind verdict for your partners’ stands.";
+"form.drop.q" = "Discard your entries?";
+"form.drop.msg" = "What you entered here has not been saved yet.";
+"form.drop.photo" = "What you entered here has not been saved yet, and neither has the photo.";
+"form.drop.keep" = "Keep editing";
+"draw.drop.q" = "Discard the boundary you drew?";
+"draw.drop.msg" = "Points set: %d. They have not been saved yet.";
+"draw.drop.keep" = "Keep drawing";
+"draw.redrawn.undo" = "Bring back the old boundary";
+"save.failed" = "Not saved";
+"save.failed.form" = "Your entries are still here. Your iPhone storage may be full. Free up some space and save again.";
+"save.failed.other" = "Everything is as it was before. Your iPhone storage may be full. Free up some space and try again.";
+"me.import.notSaved" = "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full.";

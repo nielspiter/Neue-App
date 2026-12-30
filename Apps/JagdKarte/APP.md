@@ -54,6 +54,9 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 - **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Trittsiegel am Ort im Revierbild (nur Reh, Schwarzwild,
   Fuchs, Dachs, Feldhase; Rotwild trägt ein Geweih statt eines Siegels; alle anderen ein neutraler Punkt, bis eine Jägerin oder ein Jäger die Form bestätigt), Streckenliste als Vorlage.
 - **Löschen durch Wischen** in der Strecke geht sofort, sechs Sekunden lang steht „Rückgängig“ da (mit VoiceOver, bis man die Seite verlässt). Das Löschen im Formular fragt weiter nach.
+- **Eingaben gehen nicht still verloren:** Das Kreuz im Formular fragt, sobald etwas anders dasteht als beim Öffnen (`HarvestInput` und Co. in `Sources/Saving.swift`), beim Zeichnen ab
+  zwei Punkten. Scheitert das Sichern, bleibt das Formular offen; außerhalb von Formularen meldet es `RootView` (`MapFocus.reportNotSaved`). Nach dem Neuzeichnen lässt sich die alte Grenze zurückholen.
+- **Standort:** iOS fragt erst, wenn man etwas ohne Ort einträgt, ein Revier zeichnet, „Sitz hier“ oder „Mein Standort“ antippt oder die Beispielkarte berührt. Ist er erlaubt, läuft er ab dem Start.
 - **Strecke je Sitz** (Premium) aus eigenen Einträgen.
 
 ## Datenblatt

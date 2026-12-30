@@ -2155,6 +2155,54 @@
   "de": "Dazu das Windurteil für die Sitze deiner Mitjäger.",
   "en": "Also the wind verdict for your partners’ stands."
  },
+ "form.drop.q": {
+  "de": "Eingaben verwerfen?",
+  "en": "Discard your entries?"
+ },
+ "form.drop.msg": {
+  "de": "Was du hier eingegeben hast, ist noch nicht gesichert.",
+  "en": "What you entered here has not been saved yet."
+ },
+ "form.drop.photo": {
+  "de": "Was du hier eingegeben hast, ist noch nicht gesichert, auch das Foto nicht.",
+  "en": "What you entered here has not been saved yet, and neither has the photo."
+ },
+ "form.drop.keep": {
+  "de": "Weiter eintragen",
+  "en": "Keep editing"
+ },
+ "draw.drop.q": {
+  "de": "Gezeichnete Grenze verwerfen?",
+  "en": "Discard the boundary you drew?"
+ },
+ "draw.drop.msg": {
+  "de": "Gesetzte Punkte: %d. Sie sind noch nicht gesichert.",
+  "en": "Points set: %d. They have not been saved yet."
+ },
+ "draw.drop.keep": {
+  "de": "Weiter zeichnen",
+  "en": "Keep drawing"
+ },
+ "draw.redrawn.undo": {
+  "de": "Alte Grenze zurückholen",
+  "en": "Bring back the old boundary"
+ },
+ "save.failed": {
+  "de": "Nicht gesichert",
+  "en": "Not saved"
+ },
+ "save.failed.form": {
+  "de": "Deine Eingaben stehen noch hier. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und sichere noch einmal.",
+  "en": "Your entries are still here. Your iPhone storage may be full. Free up some space and save again."
+ },
+ "save.failed.other": {
+  "de": "Es ist alles, wie es vorher war. Vielleicht ist der Speicher deines iPhone voll. Mach etwas Platz und versuche es noch einmal.",
+  "en": "Everything is as it was before. Your iPhone storage may be full. Free up some space and try again."
+ },
+ "me.import.notSaved": {
+  "de": "Die Sicherung ist lesbar, ließ sich aber nicht ablegen. Es wurde nichts geändert. Vielleicht ist der Speicher deines iPhone voll.",
+  "en": "The backup is readable but could not be stored. Nothing was changed. Your iPhone storage may be full."
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

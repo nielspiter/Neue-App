@@ -1,5 +1,53 @@
 # Soll-Konzept: Jagd-Karte
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Auf einen Blick sehen, auf welchem Sitz mein Geruch heute nicht zum Wild zieht.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Karte | bester Sitz jetzt und später | besten Sitz antippen | Sitzseite |
+| Sitz | passt der Wind, wie lange | Ansitz beginnen | laufender Ansitz |
+| Laufender Ansitz | wie lange schon, wann dreht der Wind | Abschuss oder Sichtung | beenden, Strecke |
+| Eintragen (Plus) | was und wo | Abschuss oder Sichtung | Formular |
+| Formular | Angaben zum Eintrag | sichern | Strecke oder Karte |
+| Strecke | das Jagdjahr | Eintrag antippen | ändern, teilen |
+| Ansitz | wann passt welcher Sitz | Ansitz beginnen | laufender Ansitz |
+| Ich | bei welchem Wind es Erfolg gab | nächster Sitz | Einstellungen |
+
+**Signaturmoment:** Die Geruchsfahne dreht mit der gewählten Stunde. ✓ Neu: Beim Ziehen über das Lichtband spürt man die Stunde, in der der Wind
+dreht, deutlicher als die übrigen. Dreht er schnell zweimal, beginnt die Fahne neu, statt zu flackern. 0,3 Sekunden, entfällt mit „Bewegung reduzieren“.
+
+**Verstöße und Abhilfe**
+- ✓ Das Kreuz in Abschuss, Sichtung, Einrichtung und „Sitz hier“ warf Eingaben samt Foto still weg. Jetzt „Eingaben verwerfen?“, aber nur, wenn
+  etwas eingegeben ist. Ebenso beim Ändern eines Ansitzes; Wegwischen geht dann nicht.
+- ✓ Kreuz beim Zeichnen: Ab zwei Punkten wird gefragt, mit der Zahl der Punkte.
+- ✓ Scheiterte das Sichern (Speicher voll), schloss das Formular ohne Meldung. Jetzt bleibt es offen, und es steht da, was zu tun ist. Dasselbe beim
+  Verschieben, Zeichnen, Umbenennen, Löschen und bei „Rückgängig“.
+- ✓ Neu gezeichnete Grenze überschrieb die alte endgültig. Jetzt „Alte Grenze zurückholen“ in der Meldung danach.
+- ✓ iOS fragte gleich beim ersten Start nach dem Standort. Jetzt erst, wenn er gebraucht wird.
+- ✓ Einlesen bei vollem Speicher hieß „keine Sicherung“. Jetzt steht der richtige Grund da.
+- ✓ Anzahl und Gewicht: gedrückt halten zählt weiter.
+- Bewusst so: Löschen im Formular und ganzes Revier löschen fragen weiter nach. Ein einzelner Punkt oder eine Datei wird ohne Frage verworfen.
+
+**Mögliche Probleme**
+| Problem | Vorbeugung | Prüfung |
+| --- | --- | --- |
+| App wird beim Zeichnen von iOS beendet | offen: Punkte liegen nur im Arbeitsspeicher | am Gerät, bei Bedarf zwischenspeichern |
+| Frage erscheint, obwohl nichts eingegeben ist | Wind und Ort von selbst zählen nicht | `testUntouchedHarvestIsNoChange` |
+| Falscher Ort am Eintrag | Kartenstück oben, grobe Ortung zählt nicht | bestehende Tests |
+| Alter Wind wirkt wie neuer | Uhrzeit steht dabei | bestehende Tests |
+| Kein Netz im Wald | Einträge, Licht und Mond gehen ohne | Foto 23, 24, Gerät |
+| Handyverlust | Sicherung als Datei, ohne Fotos, das steht dabei | am Gerät |
+| Jagdrecht, Nachtzeit | nur Hinweis, Landesrecht geht vor; Jagdzeiten erst mit geprüfter Quelle | fachlich gegenlesen |
+| Apple-Prüfung | Standort mit Grund, Abo klar, Wetterquelle genannt | vor dem Einreichen |
+| KI-Ausfall | keine KI | entfällt |
+
+**Am Gerät prüfen:** Frage am Kreuz auf iPhone SE und in größter Schrift; Flugmodus; Standort ablehnen und trotzdem eintragen; Speicher fast voll;
+Gedrückthalten mit Handschuhen; Fahne beim schnellen Ziehen.
+
+**Nur Niels:** Marke „VentoMap“ prüfen; eine Jägerin oder ein Jäger prüft Trittsiegel und Begriffe; Name und Anschrift für Datenschutz und Hilfe.
+
 Stand 14.12.2026 · Art N (Karten, kein Foto-KI-Kern) · Leitbild `LEITBILD.md` (Jagdgefährte, Abgleich onX Hunt, Gegner Waidly).
 Regel des Verfahrens: Kernfunktionen und Menüführung wie beim Leitbild, im ersten Schritt unverändert; eigenes Aussehen, eigener
 Name, eigene Texte. Rahmen der Steuerung (14.12.): Apple-Karten (MapKit), Reviergrenzen, Hochsitze, Abschüsse/Strecke,
