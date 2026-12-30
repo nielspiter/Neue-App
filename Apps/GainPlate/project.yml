@@ -50,7 +50,7 @@ targets:
         CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         # Tipp aufs Widget: gainplate://scan öffnet die Kamera, gainplate://today die Seite „Heute“.
@@ -116,7 +116,7 @@ targets:
         CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -152,7 +152,7 @@ targets:
         CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.nielspiter.gainplate
@@ -183,7 +183,7 @@ targets:
         CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
