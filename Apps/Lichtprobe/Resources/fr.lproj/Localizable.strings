@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Photos d’exemple, assombries exprès";
 
 "ergebnis.bild" = "Photo corrigée";
-"ergebnis.fehler" = "L'enregistrement a échoué. Réessaie.";
+"ergebnis.fehler" = "L'enregistrement a échoué. La mémoire est peut-être pleine. Libère un peu de place et réessaie. Ton original est intact.";
 "ergebnis.gesichert" = "Enregistrée";
 "ergebnis.halten" = "Maintiens pour l’original";
 "ergebnis.keinRecht" = "Pas d'accès pour enregistrer. Autorise-le dans Réglages › Gradino › Photos.";

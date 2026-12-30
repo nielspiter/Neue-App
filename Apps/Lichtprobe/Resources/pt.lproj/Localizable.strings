@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Fotos de exemplo, escurecidas de propósito";
 
 "ergebnis.bild" = "Foto corrigida";
-"ergebnis.fehler" = "Não foi possível guardar. Tenta de novo.";
+"ergebnis.fehler" = "Não foi possível guardar. Talvez não haja espaço. Liberta algum espaço e tenta de novo. O teu original não mudou.";
 "ergebnis.gesichert" = "Guardada";
 "ergebnis.halten" = "Mantém para ver o original";
 "ergebnis.keinRecht" = "Sem acesso para guardar. Permite em Definições › Gradino › Fotografias.";

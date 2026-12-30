@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Beispielfotos, absichtlich abgedunkelt";
 
 "ergebnis.bild" = "Gerichtetes Foto";
-"ergebnis.fehler" = "Das Sichern hat nicht geklappt. Bitte noch einmal versuchen.";
+"ergebnis.fehler" = "Das Sichern hat nicht geklappt. Vielleicht ist der Speicher voll. Schaff etwas Platz und versuch es noch einmal. Dein Original ist unverändert.";
 "ergebnis.gesichert" = "Gesichert";
 "ergebnis.halten" = "Halten zeigt das Original";
 "ergebnis.keinRecht" = "Kein Zugriff zum Sichern. Erlaube es in Einstellungen › Gradino › Fotos.";

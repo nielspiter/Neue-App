@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Foto di esempio, scurite apposta";
 
 "ergebnis.bild" = "Foto corretta";
-"ergebnis.fehler" = "Salvataggio non riuscito. Riprova.";
+"ergebnis.fehler" = "Salvataggio non riuscito. Forse la memoria è piena. Libera un po' di spazio e riprova. Il tuo originale non è cambiato.";
 "ergebnis.gesichert" = "Salvata";
 "ergebnis.halten" = "Tieni premuto: originale";
 "ergebnis.keinRecht" = "Nessun accesso per salvare. Consentilo in Impostazioni › Gradino › Foto.";

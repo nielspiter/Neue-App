@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Fotos de ejemplo, oscurecidas a propósito";
 
 "ergebnis.bild" = "Foto corregida";
-"ergebnis.fehler" = "No se ha podido guardar. Inténtalo de nuevo.";
+"ergebnis.fehler" = "No se ha podido guardar. Quizá no quede espacio. Libera un poco e inténtalo de nuevo. Tu original no ha cambiado.";
 "ergebnis.gesichert" = "Guardada";
 "ergebnis.halten" = "Mantén para ver el original";
 "ergebnis.keinRecht" = "Sin acceso para guardar. Permítelo en Ajustes › Gradino › Fotos.";

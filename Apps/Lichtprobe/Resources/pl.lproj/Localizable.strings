@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Przykładowe zdjęcia, celowo przyciemnione";
 
 "ergebnis.bild" = "Poprawione zdjęcie";
-"ergebnis.fehler" = "Zapis się nie udał. Spróbuj ponownie.";
+"ergebnis.fehler" = "Zapis się nie udał. Być może brakuje miejsca. Zwolnij trochę pamięci i spróbuj ponownie. Oryginał się nie zmienił.";
 "ergebnis.gesichert" = "Zapisano";
 "ergebnis.halten" = "Przytrzymaj: oryginał";
 "ergebnis.keinRecht" = "Brak dostępu do zapisu. Zezwól na niego w Ustawieniach › Gradino › Zdjęcia.";

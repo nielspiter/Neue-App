@@ -267,7 +267,13 @@ struct BefundSeite: View {
 
     @ViewBuilder
     private var ergebnis: some View {
-        Satz(pruefung.gesichert ? T("ergebnis.gesichert") : BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur))
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            // Der Haken steht nur da, wenn Fotos die Kopie angenommen hat.
+            if pruefung.gesichert {
+                Image(systemName: "checkmark.circle.fill").schrift(.befund).foregroundStyle(Farbe.akzent).accessibilityHidden(true)
+            }
+            Satz(pruefung.gesichert ? T("ergebnis.gesichert") : BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur))
+        }
         if let text = meldung ?? (unveraendert ? nil : hinweis) { Beitext(text).padding(.top, 8) }
     }
 

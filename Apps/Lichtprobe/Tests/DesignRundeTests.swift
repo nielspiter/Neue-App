@@ -100,6 +100,24 @@ final class DesignRundeTests: XCTestCase {
         XCTAssertEqual(try lager.mainContext.fetchCount(FetchDescriptor<Abzug>()), 1)
     }
 
+    /// Voller Speicher oder anderer Fehler: kein Haken, nichts im Archiv, ein zweiter Versuch geht.
+    @MainActor
+    func testFehlerBeimSichernZeigtKeinenHaken() async throws {
+        let lager = try archiv()
+        let foto = try daten(licht: -2), p = Pruefung()
+        await p.laden { foto }
+        p.uebernehmen(Korrektur(belichtung: 1))
+        await p.richten()
+        p.ablegen = { _ in .fehler }
+        let ausgang = await p.sichern(in: lager.mainContext)
+        XCTAssertEqual(ausgang, .fehler)
+        XCTAssertFalse(p.gesichert)
+        XCTAssertEqual(try lager.mainContext.fetchCount(FetchDescriptor<Abzug>()), 0)
+        p.ablegen = { _ in .gesichert }
+        _ = await p.sichern(in: lager.mainContext)
+        XCTAssertTrue(p.gesichert)
+    }
+
     // MARK: P2 Hinweise auch nach einem Abbruch
 
     @MainActor

@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
 
 "ergebnis.bild" = "Gecorrigeerde foto";
-"ergebnis.fehler" = "Bewaren is niet gelukt. Probeer het opnieuw.";
+"ergebnis.fehler" = "Bewaren is niet gelukt. Misschien is de opslag vol. Maak wat ruimte vrij en probeer het opnieuw. Je origineel is niet veranderd.";
 "ergebnis.gesichert" = "Bewaard";
 "ergebnis.halten" = "Vasthouden: origineel";
 "ergebnis.keinRecht" = "Geen toegang om te bewaren. Sta het toe in Instellingen › Gradino › Foto's.";

@@ -40,7 +40,7 @@
 "beispiele.mehrere" = "Sample photos, darkened on purpose";
 
 "ergebnis.bild" = "Fixed photo";
-"ergebnis.fehler" = "Saving didn't work. Please try again.";
+"ergebnis.fehler" = "Saving didn't work. Your storage may be full. Free up some space and try again. Your original is unchanged.";
 "ergebnis.gesichert" = "Saved";
 "ergebnis.halten" = "Hold for the original";
 "ergebnis.keinRecht" = "No access to save. Allow it in Settings › Gradino › Photos.";
