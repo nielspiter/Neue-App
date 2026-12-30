@@ -51,6 +51,8 @@ struct OwnDishEditor: View {
     @State private var sharing = false
     /// Zubereitungsschritte (P3 Nr. 16), mit eigener Kennung je Zeile, damit Ziehen und Löschen die richtige trifft.
     @State private var steps: [StepDraft]
+    /// Stand beim Öffnen; weicht die Eingabe davon ab, fragt „Abbrechen“ nach.
+    @State private var start: String?
 
     struct StepDraft: Identifiable, Equatable {
         let id = UUID()
@@ -69,6 +71,14 @@ struct OwnDishEditor: View {
         _showsLinkField = State(initialValue: !(dish?.link ?? "").isEmpty)
         _steps = State(initialValue: (dish?.steps ?? []).map { StepDraft(text: $0) })
     }
+
+    private var entered: String {
+        let texts: [String] = [name, symbol, link, "\(portions)", "\(tolerable)", manualName]
+        let numbers: [Double] = [cookedGrams ?? -1, manualGrams ?? -1, manualKcal ?? -1, manualProtein ?? -1, manualCarbs ?? -1, manualFat ?? -1]
+        let parts: [String] = items.map { "\($0.name) \($0.grams)" }
+        return (texts + numbers.map { "\($0)" } + parts + steps.map(\.text)).joined(separator: "|")
+    }
+    private var hasChanges: Bool { start != nil && start != entered }
 
     private var total: Nutrients { OwnDishMath.total(items) }
     private var portion: Nutrients { OwnDishMath.portion(items, portions: portions) }
@@ -287,10 +297,12 @@ struct OwnDishEditor: View {
                 }
             }
         }
+        .keepsDraft(hasChanges, isPage: true)
         .sheet(isPresented: $sharing) {
             if let dish { OwnShareSheet(object: .dish(dish)) }
         }
         .onAppear {
+            if start == nil { start = entered }
             if ScreenshotSupport.opensShare, dish != nil, !sharing {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { sharing = true }
             }

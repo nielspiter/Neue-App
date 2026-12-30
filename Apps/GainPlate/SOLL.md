@@ -1,5 +1,53 @@
 # Soll-Konzept: GainPlate
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Foto vom Teller machen, eine klare Zahl sehen und sofort wissen, was heute noch gut passt.
+
+Zweck, Hauptaktion und nächster Schritt je Seite:
+
+| Seite | Wozu | Hauptaktion | Danach |
+|---|---|---|---|
+| Heute | Wie steht der Tag? | runder Foto-Knopf | Essen landet auf dem Teller, „Rückgängig“ steht unten |
+| Mahlzeiten | Schon Gegessenes schnell noch einmal | Plus in der Zeile | „Eingetragen“ mit „Rückgängig“ |
+| Fortschritt | Wohin geht es? | Gewicht eintragen | Verlauf mit neuem Punkt |
+| Profil | Ziel und Einstellungen | Ziel ändern | neues Tagesziel auf „Heute“ |
+| Foto-Ergebnis | Stimmt das? | Eintragen | zurück zu „Heute“ |
+| Tagebuch | Tag ansehen und berichtigen | Eintrag antippen | ändern, verschieben, kopieren |
+
+**Signaturmoment:** Die Mahlzeit landet als Stück auf dem Tagesteller. Gibt es schon, kurz, mit Tippgefühl, ruhig bei
+„Bewegung reduzieren“. Bleibt so.
+
+**Verstöße und Abhilfe**
+
+- ✓ Tag mit Tagessumme zählte doppelt bei „Nochmal“, „Heute wieder“, „Gegessen“, Einfügen, Kopieren, Verschieben, Rezept,
+  Wochenplan und Ideen. Jetzt fragt jeder Weg mit denselben Worten (`Views/DayAsk.swift`).
+- ✓ Mehrere Tage auf einmal: Man wählt, ob Summen ersetzt oder nur die freien Tage gefüllt werden.
+- ✓ Uhr und Widget: Der Eintrag wartet, zählt noch nicht und steht als Karte auf „Heute“, bis man entscheidet
+  (`DayBooking.swift`, `HeldMeals`). Nach „Rückgängig“ wartet er wieder.
+- ✓ „Nochmal“ von Uhr oder Widget ging verloren, wenn die Vorlage inzwischen durch eine Summe ersetzt war.
+- ✓ Eingefügte und vorgeplante Einträge behalten ihren festen Mahlzeitenplatz. Mit neuer Uhrzeit gilt der Platz der Uhrzeit.
+- ✓ Begonnene Eingaben verschwanden beim Wischen: Tagessumme, Notiz, Plan, eigenes Lebensmittel und eigenes Gericht fragen
+  jetzt einmal nach. Ohne Änderung schließen sie sofort (`Views/DraftGuard.swift`).
+- ✓ Einfügen meldet, wenn das Speichern misslingt, und lässt sich zurücknehmen.
+
+**Mögliche Probleme**
+
+| Bereich | Problem | Vorbeugung | Prüfung |
+|---|---|---|---|
+| Daten | Doppelt gezählt oder still verloren | eine Rückfrage, wartende Einträge liegen in der Sicherung | `Tests/DayBookingTests.swift` |
+| Daten | Speicher voll | alles bleibt wie vorher, Hinweis; Uhr und Widget versuchen es erneut | am Gerät |
+| Technik | Neuer Weg ohne Rückfrage | Test sucht in allen Ansichten danach | derselbe Test |
+| Bedienung | Frage erscheint nicht, weil ein Blatt noch schließt | kurze Wartezeit | am Gerät |
+| Schutz | Zu wenig essen, Essstörung | Abnehmen bleibt gesperrt, Schutzhinweise unverändert | bestehende Tests |
+| Apple-Prüfung | Gesundheit, Abo | Quellen, ehrliche Preise, Hinweis „kein Arzt“ | vor dem Einreichen |
+| KI-Ausfall | Kein Ergebnis | ohne Foto eintragen, Uhrzeit bleibt | bestehende Tests |
+
+**Am Gerät zu prüfen:** Karte „Ein Eintrag wartet noch“ hell, dunkel und in größter Schrift (Bilder 68 bis 70). Frage nach
+dem Schließen eines Blatts. „Zurück“ und „Abbrechen“ im eigenen Lebensmittel. Widget „Nochmal“ an einem Tag mit Summe.
+
+**Nur Niels entscheidet:** die offenen Fragen in Abschnitt 0 (darunter Preis und Abnehmen) und ob die Uhr-App mitkommt.
+
 Stand: 8.12.2026 · Grundlage: **GainPlate-Masterplan Nr. 1** (8.12.2026, 00:55 Uhr; Entscheidungen E1 bis E17, offene
 Fragen F1 bis F12) · Messlatte-Fassung: 3.2 (mit Nr. 38a) · Code-Stand: `8c468df8` (Zweig `claude/project-thread-rszyxa`) ·
 Punktzahl: **46,3, vorläufig** (unabhängige Durchsicht 9.12., gelesen am Stand `4c15a8a3`, Belegfotos ungesehen;

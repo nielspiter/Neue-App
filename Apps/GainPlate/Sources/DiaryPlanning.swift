@@ -216,11 +216,25 @@ enum DiaryPlanning {
 
     /// Geplanten Eintrag als gegessen bestätigen (V2): echte Mahlzeit anlegen, das Vorkommen gilt als erledigt; die
     /// Planposition bleibt (wöchentliche Reihen laufen weiter). Wird der Eintrag gelöscht, ist sie wieder „offen“.
+    /// Hat der Tag schon eine Tagessumme, passiert nichts (nie doppelt zählen); die Ansicht fragt vorher (`DayAsk`).
     /// Vor dem Tag gesperrt; Planpositionen ohne Werte gehen über „Gegessen eintragen“ → Eintragen.
     @discardableResult
     static func confirm(_ planned: PlannedMeal, day: Date? = nil, factor: Double = 1, now: Date = .now,
                         in context: ModelContext, calendar: Calendar = .app) -> Meal? {
         let occurrence = calendar.startOfDay(for: day ?? planned.date)
+        guard let meal = eaten(planned, day: occurrence, factor: factor, now: now, in: context, calendar: calendar),
+              DayConflict.clear(meal.date, resolution: .none, in: context, calendar: calendar) != nil else { return nil }
+        BookingAmount.fill(meal)
+        context.insert(meal)
+        markDone(planned, day: occurrence, mealID: meal.id, calendar: calendar)
+        try? context.save()
+        return meal
+    }
+
+    /// Die Mahlzeit zu einem geplanten Eintrag, noch nicht gespeichert. `nil`: noch nicht dran, schon erledigt oder ohne Werte.
+    static func eaten(_ planned: PlannedMeal, day: Date, factor: Double = 1, now: Date = .now,
+                      in context: ModelContext, calendar: Calendar = .app) -> Meal? {
+        let occurrence = calendar.startOfDay(for: day)
         let planTime = planned.time(on: occurrence, calendar: calendar)
         guard planned.hasValues, planned.occurs(on: occurrence, calendar: calendar),
               canConfirm(planTime, now: now, calendar: calendar) else { return nil }
@@ -229,17 +243,14 @@ enum DiaryPlanning {
         if planned.state(on: occurrence, mealIDs: existingIDs, now: now, calendar: calendar) == .done { return nil }
         let meal = planned.values.scaled(by: factor).makeMeal(at: confirmedDate(planned: planTime, now: now))
         meal.slotID = planned.slotID
-        BookingAmount.fill(meal)
-        DayStatusRules.clearNothing(on: meal.date, context: context, calendar: calendar)
-        context.insert(meal)
-        markDone(planned, day: occurrence, mealID: meal.id, calendar: calendar)
-        try? context.save()
         return meal
     }
 
     /// Ein frisch angelegter Eintrag für einen späteren Tag wird zur Planung (aus dem Blatt „Eintragen“ im Vorplan-Modus).
     static func plan(_ meal: Meal, in context: ModelContext) {
-        context.insert(PlannedMeal(values: MealValues(meal), date: meal.date))
+        let item = PlannedMeal(values: MealValues(meal), date: meal.date)
+        item.slotID = meal.slotID
+        context.insert(item)
         try? context.save()
     }
 }
@@ -303,30 +314,68 @@ enum DiaryCopy {
     struct Outcome: Equatable {
         var logged = 0
         var planned = 0
+        /// Tage mit Tagessumme, die ausgelassen wurden.
+        var skippedDays = 0
+    }
+
+    /// Dazu, was „Rückgängig“ braucht.
+    struct Inserted {
+        var outcome = Outcome()
+        var meals: [Meal] = []
+        var plans: [PlannedMeal] = []
+        var change = DayChange()
+        var isSaved = true
     }
 
     /// Einfügen auf einen oder mehrere Tage. Tage nach heute werden geplant (zählen nicht), alles bis heute wird
-    /// eine echte Mahlzeit. Das Original bleibt unverändert.
+    /// eine echte Mahlzeit. Das Original bleibt unverändert. Tage mit Tagessumme werden ausgelassen.
     @discardableResult
     static func paste(_ items: [DiaryClipboard.Item], onto days: [Date], mode: TimeMode, start: Date,
                       now: Date = .now, calendar: Calendar = .app, in context: ModelContext) -> Outcome {
-        var outcome = Outcome()
+        insert(items, onto: days, mode: mode, start: start, now: now, calendar: calendar, in: context).outcome
+    }
+
+    /// Der eine Weg fürs Einfügen und fürs Kopieren auf andere Tage. Ein Tag mit Tagessumme bleibt aus, außer sie wird
+    /// ersetzt (`.replaceSummary`). Wie im Original eingefügt, behält ein Eintrag seinen festen Mahlzeitenplatz; mit neuer
+    /// Uhrzeit gilt der Platz dieser Uhrzeit. Misslingt das Speichern, bleibt alles, wie es war (`isSaved`).
+    static func insert(_ items: [DiaryClipboard.Item], onto days: [Date], mode: TimeMode, start: Date,
+                       resolution: Booking.Resolution = .none, now: Date = .now, defaults: UserDefaults = .standard,
+                       calendar: Calendar = .app, in context: ModelContext) -> Inserted {
+        var result = Inserted()
         let sorted = items.sorted { $0.date < $1.date }
+        guard !sorted.isEmpty else { return result }
         for day in days {
-            if !sorted.isEmpty { DayStatusRules.clearNothing(on: day, context: context, calendar: calendar) }
+            guard let change = DayConflict.clear(day, resolution: resolution, in: context, defaults: defaults,
+                                                 calendar: calendar) else {
+                result.outcome.skippedDays += 1
+                continue
+            }
+            result.change.add(change)
             let dates = targets(for: sorted.map(\.date), onto: day, mode: mode, start: start, calendar: calendar)
             for (item, date) in zip(sorted, dates) {
+                let slotID: String = mode == .keep ? item.slotID : ""
                 if DiaryPlanning.isFutureDay(date, now: now, calendar: calendar) {
-                    context.insert(PlannedMeal(values: item.values, date: date))
-                    outcome.planned += 1
+                    let plan = PlannedMeal(values: item.values, date: date)
+                    plan.slotID = slotID
+                    context.insert(plan)
+                    result.plans.append(plan)
                 } else {
-                    context.insert(item.values.makeMeal(at: date))
-                    outcome.logged += 1
+                    let meal: Meal = item.values.makeMeal(at: date)
+                    meal.slotID = slotID
+                    context.insert(meal)
+                    result.meals.append(meal)
                 }
             }
         }
-        try? context.save()
-        return outcome
+        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else {
+            result.change.restoreMarks(defaults: defaults)
+            var failed = Inserted()
+            failed.isSaved = false
+            return failed
+        }
+        result.outcome.logged = result.meals.count
+        result.outcome.planned = result.plans.count
+        return result
     }
 }
 
@@ -338,6 +387,18 @@ final class DiaryClipboard {
     struct Item: Equatable {
         let values: MealValues
         let date: Date
+        /// Fester Mahlzeitenplatz des Originals (`MealSlots`); leer = aus der Uhrzeit.
+        var slotID: String = ""
+
+        init(values: MealValues, date: Date, slotID: String = "") {
+            self.values = values
+            self.date = date
+            self.slotID = slotID
+        }
+
+        init(_ meal: Meal) {
+            self.init(values: MealValues(meal), date: meal.date, slotID: meal.slotID)
+        }
     }
 
     var items: [Item] = []
@@ -347,7 +408,7 @@ final class DiaryClipboard {
     var isEmpty: Bool { items.isEmpty }
 
     func copy(_ meals: [Meal], label: String) {
-        items = DiaryCopy.copyable(meals).map { Item(values: MealValues($0), date: $0.date) }
+        items = DiaryCopy.copyable(meals).map { Item($0) }
         self.label = label
     }
 

@@ -42,7 +42,8 @@ struct EntryService {
 
     // MARK: Mahlzeiten
 
-    /// Mahlzeit eintragen (Buchen, Wiederholen, Plan): einfügen und sichern.
+    /// Mahlzeit ohne Rückfrage einfügen und sichern. Ansichten buchen nie hierüber, sondern mit `DayAsk` (fragt, wenn der Tag
+    /// schon eine Summe hat); ein Test hält das fest.
     func logMeal(_ meal: Meal) {
         addAndSave(meal)
     }

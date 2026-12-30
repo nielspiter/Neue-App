@@ -9,6 +9,7 @@ import PhotoCore
 struct DiaryView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
@@ -115,6 +116,7 @@ struct DiaryView: View {
             .navigationTitle(T("tab.diary"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
+            .dayAsk(dayAsk)
             .sheet(isPresented: $showCalendar) {
                 DiaryCalendarSheet(day: $selectedDay, startInList: ScreenshotSupport.calendarList)
                     .presentationDetents([.large])
@@ -566,7 +568,7 @@ struct DiaryView: View {
                         .tint(.indigo)
                     }
                     Button {
-                        repeatMeal(meal, in: context)
+                        dayAsk.log(meal.repeated(), in: context)
                     } label: {
                         Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                     }
@@ -746,9 +748,7 @@ struct DiaryView: View {
     }
 
     private func moveToYesterday(_ meal: Meal) {
-        withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
-        EntryService(context: context).save()
-        Haptics.success()
+        dayAsk.move(meal, to: DiaryMove.toYesterday(meal.date), in: context) { Haptics.success() }
     }
 
     /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
@@ -941,6 +941,7 @@ struct AppetiteAnswerSection: View {
 struct MealDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
@@ -1111,15 +1112,17 @@ struct MealDetailView: View {
             Z2EntrySaveSection(meal: meal)
             // D310: nur Stufe 2, Teilen über das iOS-Teilen-Blatt.
             Z2EntryShareSection(meal: meal)
-            Section {
-                Button {
-                    repeatMeal(meal, in: context)
-                    dismiss()
-                } label: {
-                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+            // Eine Tagessumme gehört zu genau einem Tag; sie ein zweites Mal einzutragen, ergäbe keinen Sinn.
+            if !meal.isDaySummary {
+                Section {
+                    Button {
+                        dayAsk.log(meal.repeated(), in: context) { _ in dismiss() }
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                } footer: {
+                    Text(T("meal.again.hint"))
                 }
-            } footer: {
-                Text(T("meal.again.hint"))
             }
             // D266: nur Stufe 2 und nur für echte Einträge; Rückgängig in der einen Leiste.
             if Z2EntryCopy.isOffered(for: meal) {
@@ -1160,6 +1163,7 @@ struct MealDetailView: View {
         .surfaceFormBackground()
         }
         .sheet(isPresented: $showCopyToDay) { Z2CopyToDaySheet(meal: meal) }
+        .dayAsk(dayAsk)
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

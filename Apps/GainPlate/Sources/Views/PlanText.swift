@@ -233,12 +233,10 @@ enum PlanText {
         }
     }
 
-    /// Trägt ein Gericht als heutige Mahlzeit ein (Portion mal Faktor des Tages), alle vier Nährwerte.
-    static func log(_ dish: PlanDish, factor: Double, context: ModelContext) {
-        EntryService(context: context).logMeal(
-            Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded(),
-                 carbs: (dish.carbs * factor).rounded(), fat: (dish.fat * factor).rounded(), origin: .list))
-        Haptics.success()
+    /// Ein Gericht als heutige Mahlzeit (Portion mal Faktor des Tages), alle vier Nährwerte. Gebucht wird über `DayAsk`.
+    static func meal(_ dish: PlanDish, factor: Double) -> Meal {
+        Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded(),
+             carbs: (dish.carbs * factor).rounded(), fat: (dish.fat * factor).rounded(), origin: .list)
     }
 }
 

@@ -191,6 +191,11 @@ struct BookingConflict: Identifiable {
     let id = UUID()
     let kind: DayConflict
     let day: Date
+    /// Einfügen und Kopieren auf mehrere Tage: so viele davon haben eine Summe, und so viele sind frei.
+    var count = 1
+    var others = 0
+
+    var isSeveralDays: Bool { count + others > 1 }
 }
 
 extension View {
@@ -202,14 +207,24 @@ extension View {
         return confirmationDialog(T("book4.conflict.title"), isPresented: shown, titleVisibility: .visible,
                                   presenting: conflict.wrappedValue) { item in
             if item.kind == .daySummary {
-                Button(T("book4.conflict.adjustSum")) { onAdjustSum(item.day) }
+                if !item.isSeveralDays {
+                    Button(T("book4.conflict.adjustSum")) { onAdjustSum(item.day) }
+                }
                 Button(T("book4.conflict.replaceSum")) { onBook(.replaceSummary) }
+                if item.others > 0 {
+                    // Ohne Entscheidung für die Summe lässt der Weg diese Tage aus (`DiaryCopy.insert`).
+                    Button(T("book4.conflict.otherDays")) { onBook(.none) }
+                }
             } else {
                 Button(T("book4.conflict.bookAnyway")) { onBook(.none) }
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { item in
-            Text(item.kind == .daySummary ? T("book4.conflict.summary.msg") : T("book4.conflict.nothing.msg"))
+            if item.kind == .daySummary {
+                Text(item.isSeveralDays ? T("book4.conflict.several.msg", item.count) : T("book4.conflict.summary.msg"))
+            } else {
+                Text(T("book4.conflict.nothing.msg"))
+            }
         }
     }
 }
@@ -640,6 +655,8 @@ struct PlanMealEditor: View {
     @State private var content: MealValues?
     @State private var picking = false
     @State private var confirmDelete = false
+    /// Stand beim Öffnen; weicht die Eingabe davon ab, fragt „Abbrechen“ nach.
+    @State private var start: String?
     /// Genau eine Schreibung je geöffnetem Editor (G-44).
     @State private var write = PlanEditorWrite()
 
@@ -673,6 +690,11 @@ struct PlanMealEditor: View {
     }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var entered: String {
+        let values: String = content.map { "\($0.name)|\($0.kcal)" } ?? ""
+        return "\(DayCompleteness.dayKey(day))|\(slotID)|\(weekly)|\(name)|\(values)"
+    }
+    private var hasChanges: Bool { start != nil && start != entered }
     private var canSave: Bool { !trimmedName.isEmpty || content != nil }
 
     var body: some View {
@@ -755,13 +777,12 @@ struct PlanMealEditor: View {
                     if trimmedName.isEmpty { name = meal.name }
                 }
             }
+            .keepsDraft(hasChanges)
+            .onAppear { if start == nil { start = entered } }
             .navigationTitle(existing == nil ? T("book4.plan.title") : T("book4.plan.editTitle"))
             // Großer Titel in eigener Zeile: zwischen „Abbrechen“ und „Einplanen“ wurde er sonst abgeschnitten (Bild 13g).
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(existing == nil ? T("book4.plan.save") : T("common.save")) { save(slots: slots) }
                         .disabled(!canSave)

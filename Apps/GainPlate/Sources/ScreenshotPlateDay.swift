@@ -146,6 +146,8 @@ extension ScreenshotSupport {
             seedPlatePast(context: context, now: now, calendar: calendar)
             seedPlateToday(kind, context: context, now: now, calendar: calendar)
         }
+        HeldMeals.clear(defaults)
+        if defaults.bool(forKey: "shotHeld") { seedHeld(context: context, now: now, calendar: calendar) }
         try? context.save()
         return true
     }
@@ -176,6 +178,15 @@ extension ScreenshotSupport {
         plan.carbsTarget = 393
         plan.fatTarget = 88
         return plan
+    }
+
+    /// `-shotHeld YES`: gestern steht als Summe da, und von der Uhr wartet noch ein Lachs vom Abend (Karte auf „Heute“).
+    private static func seedHeld(context: ModelContext, now: Date, calendar: Calendar) {
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now), let salmon = plateDishes["salmon"] else { return }
+        for meal in DayConflict.meals(on: yesterday, in: context, calendar: calendar) { context.delete(meal) }
+        context.insert(DaySummaryEntry(day: yesterday, kcal: 2_850).makeMeal(calendar: calendar))
+        let late: Meal = plateMeal(salmon, at: (21, 0), day: yesterday, photo: nil, calendar: calendar)
+        if let id = HeldMeals.holdIfNeeded(late, in: context, calendar: calendar) { HeldMeals.remember([id]) }
     }
 
     private static func seedPlatePast(context: ModelContext, now: Date, calendar: Calendar) {

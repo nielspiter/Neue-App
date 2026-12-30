@@ -252,6 +252,8 @@ struct OwnFoodEditor: View {
     let food: OwnFood?
     /// Gespeichert: neues Lebensmittel zurückgeben (z. B. als Zutat übernehmen).
     var onSaved: ((OwnFood) -> Void)?
+    /// Steht der Editor allein in einem Blatt, hat er immer ein „Abbrechen“; als aufgeschobene Seite erst nach einer Änderung.
+    private let isPage: Bool
 
     @State private var name: String
     @State private var brand: String
@@ -271,9 +273,12 @@ struct OwnFoodEditor: View {
     /// „Verträglich“ (E-08) und „Als Datei teilen“ (76a).
     @State private var tolerable: Bool
     @State private var sharing = false
+    /// Stand beim Öffnen; weicht die Eingabe davon ab, fragt „Abbrechen“ nach.
+    @State private var start: String?
 
-    init(food: OwnFood?, draft: OwnFoodDraft? = nil, onSaved: ((OwnFood) -> Void)? = nil) {
+    init(food: OwnFood?, draft: OwnFoodDraft? = nil, isPage: Bool = true, onSaved: ((OwnFood) -> Void)? = nil) {
         self.food = food
+        self.isPage = isPage
         self.onSaved = onSaved
         let d = draft ?? food?.draft ?? OwnFoodDraft()
         _name = State(initialValue: d.name)
@@ -290,12 +295,19 @@ struct OwnFoodEditor: View {
         _tolerable = State(initialValue: food?.tolerable ?? false)
     }
 
+    private var entered: String {
+        let texts: [String] = [name, brand, servingName, barcode, basis.rawValue, "\(isLiquid)", "\(tolerable)"]
+        let numbers: [Double] = [kcal ?? -1, protein ?? -1, carbs ?? -1, fat ?? -1, servingGrams ?? -1]
+        return texts.joined(separator: "|") + "|" + numbers.map { "\($0)" }.joined(separator: "|")
+    }
+    private var hasChanges: Bool { start != nil && start != entered }
+
     private var unit: String { isLiquid ? "ml" : "g" }
-    private var entered: Nutrients { Nutrients(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0) }
+    private var enteredValues: Nutrients { Nutrients(kcal: kcal ?? 0, protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0) }
 
     /// Werte je 100 g, wie gespeichert wird.
     private var per100: Nutrients {
-        basis == .per100 ? entered : OwnFoodMath.per100(fromPortion: entered, grams: servingGrams ?? 0)
+        basis == .per100 ? enteredValues : OwnFoodMath.per100(fromPortion: enteredValues, grams: servingGrams ?? 0)
     }
 
     private var canSave: Bool {
@@ -414,6 +426,8 @@ struct OwnFoodEditor: View {
                 }
             }
         }
+        .keepsDraft(hasChanges, isPage: isPage)
+        .onAppear { if start == nil { start = entered } }
         .sheet(isPresented: $sharing) {
             if let food { OwnShareSheet(object: .food(food)) }
         }

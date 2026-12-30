@@ -12,6 +12,7 @@ struct DiaryMoveManySheet: View {
     @State private var day: Date
     @State private var mode: DiaryCopy.TimeMode = .keep
     @State private var start: Date
+    @State private var dayAsk = DayAsk()
 
     init(meals: [Meal], initialDay: Date, onDone: @escaping () -> Void) {
         self.meals = meals
@@ -58,17 +59,25 @@ struct DiaryMoveManySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("g27.move.short")) {
-                        Z2Motion.change(.snappy) {
-                            DiaryMoveMany.move(meals, onto: day, mode: mode, start: start, in: context)
-                        }
-                        Haptics.success()
-                        onDone()
-                        dismiss()
+                        // Nur wenn etwas neu auf den Tag kommt; Verschieben innerhalb des Tages ändert keine Summe.
+                        let arrives: Bool = movable.contains { !Calendar.app.isDate($0.date, inSameDayAs: day) }
+                        dayAsk.ask(days: arrives ? [day] : [], in: context) { resolution in move(resolution, arrives: arrives) }
                     }
                     .disabled(movable.isEmpty)
                 }
             }
+            .dayAsk(dayAsk)
         }
+    }
+
+    private func move(_ resolution: Booking.Resolution, arrives: Bool) {
+        if arrives { _ = DayConflict.clear(day, resolution: resolution, in: context) }
+        Z2Motion.change(.snappy) {
+            DiaryMoveMany.move(meals, onto: day, mode: mode, start: start, in: context)
+        }
+        Haptics.success()
+        onDone()
+        dismiss()
     }
 }
 
@@ -80,13 +89,21 @@ struct MealWhenAmountSection: View {
     /// `false`: nur Tag und Uhrzeit (die Menge steht dann unter „Andere Menge“, `OtherAmountSection`).
     var showsAmount: Bool = true
     @State private var grams: Double?
+    @State private var dayAsk = DayAsk()
+    @State private var dayTaken = false
 
     var body: some View {
         Section {
             DatePicker(T("g27.detail.day"), selection: Binding(
                 get: { meal.date },
-                set: { meal.date = MealTimeEdit.setting(day: $0, keepingTimeOf: meal.date); EntryService(context: context).save() }
+                set: { setDay($0) }
             ), in: ...Date.now, displayedComponents: .date)
+            .dayAsk(dayAsk)
+            .alert(T("book4.conflict.title"), isPresented: $dayTaken) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("book4.conflict.sumMove.msg"))
+            }
             DatePicker(T("detail.time"), selection: Binding(
                 get: { meal.date },
                 set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); EntryService(context: context).save() }
@@ -119,6 +136,17 @@ struct MealWhenAmountSection: View {
         .onAppear { if grams == nil { grams = shownAmount } }
         // Anteil oder Menge woanders berichtigt: das Feld folgt (sonst stünde dort noch die alte Menge).
         .onChange(of: meal.amountGrams) { _, _ in grams = shownAmount }
+    }
+
+    /// Anderer Tag: Hat er schon eine Summe, fragt die App. Eine Tagessumme selbst zieht nur auf einen leeren Tag um.
+    private func setDay(_ day: Date) {
+        let target: Date = MealTimeEdit.setting(day: day, keepingTimeOf: meal.date)
+        if meal.isDaySummary, !Calendar.app.isDate(target, inSameDayAs: meal.date),
+           !DayConflict.meals(on: target, in: context).isEmpty {
+            dayTaken = true
+            return
+        }
+        dayAsk.move(meal, to: target, in: context)
     }
 
     /// Menge im Feld: Schätzung auf 10 g gerundet, sonst mit einer Nachkommastelle.

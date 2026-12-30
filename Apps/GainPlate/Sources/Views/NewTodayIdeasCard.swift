@@ -17,6 +17,7 @@ struct NewTodayIdeasCard: View {
     let showsNumbers: Bool
 
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(PlanStore.self) private var planStore
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
     @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
@@ -63,10 +64,10 @@ struct NewTodayIdeasCard: View {
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 .sheet(item: $portion) { draft in
                     PortionConfirmSheet(draft: draft) { meal in
-                        EntryService(context: context).logMeal(meal)
-                        Haptics.success()
+                        dayAsk.log(meal, afterSheet: true, in: context)
                     }
                 }
+                .dayAsk(dayAsk)
         case .skipped:
             quietLine(text: T("ideas.skipped"), button: T("ideas.showAgain")) {
                 ideasSkippedDay = ""

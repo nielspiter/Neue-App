@@ -603,6 +603,7 @@ struct DiaryMoveSheet: View {
     @Environment(\.dismiss) private var dismiss
     let meal: Meal
     @State private var date: Date
+    @State private var dayAsk = DayAsk()
 
     init(meal: Meal) {
         self.meal = meal
@@ -621,9 +622,7 @@ struct DiaryMoveSheet: View {
                 if DiaryMove.suggestsYesterday(meal.date) {
                     Section {
                         Button {
-                            meal.date = DiaryMove.toYesterday(meal.date)
-                            EntryService(context: context).save()
-                            dismiss()
+                            move(to: DiaryMove.toYesterday(meal.date))
                         } label: {
                             Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward")
                         }
@@ -639,15 +638,16 @@ struct DiaryMoveSheet: View {
                     Button(T("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        meal.date = date
-                        EntryService(context: context).save()
-                        dismiss()
-                    }
+                    Button(T("common.save")) { move(to: date) }
                 }
             }
+            .dayAsk(dayAsk)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func move(to date: Date) {
+        dayAsk.move(meal, to: date, in: context) { dismiss() }
     }
 }
 
@@ -694,15 +694,22 @@ struct DaySummarySheet: View {
     @State private var note = ""
     @State private var confirmReplace = false
     @State private var showStatus = false
+    /// Stand beim Öffnen; weicht die Eingabe davon ab, fragt „Abbrechen“ nach.
+    @State private var start: String?
 
-    init(day: Date) {
+    private let onSaved: () -> Void
+
+    init(day: Date, onSaved: @escaping () -> Void = {}) {
         _day = State(initialValue: day)
+        self.onSaved = onSaved
     }
 
     private var entry: DaySummaryEntry {
         DaySummaryEntry(day: day, kcal: kcal ?? 0, protein: protein ?? 0, fat: fat ?? 0, carbs: carbs ?? 0)
     }
 
+    private var entered: String { "\(entry.kcal)|\(entry.protein)|\(entry.fat)|\(entry.carbs)|\(note)" }
+    private var hasChanges: Bool { start != nil && start != entered }
     private var dayMeals: [Meal] { DayStatusRules.visible(meals.on(day)) }
     private var replaceable: [Meal] { DaySummaryRules.replaceable(dayMeals) }
     private var stored: [ReplacedMeal] { DaySummaryRules.replaced(on: day, in: replacedStore) }
@@ -762,6 +769,7 @@ struct DaySummarySheet: View {
             .onAppear {
                 note = DayNotes.note(for: day, in: notesRaw) ?? ""
                 prefill()
+                start = entered
             }
             .onChange(of: day) { _, newDay in
                 note = DayNotes.note(for: newDay, in: notesRaw) ?? ""
@@ -776,12 +784,10 @@ struct DaySummarySheet: View {
             } message: {
                 Text(T("book4.sum.replaces.d"))
             }
+            .keepsDraft(hasChanges)
             .navigationTitle(T("diary.summary.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         if replaceable.isEmpty { save() } else { confirmReplace = true }
@@ -824,6 +830,7 @@ struct DaySummarySheet: View {
         MealUndo.shared.registerBooking([outcome.summary], slotName: "", removed: outcome.removed, marks: marks,
                                         replacedIDs: outcome.replacedIDs)
         if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
+        onSaved()
         dismiss()
     }
 }

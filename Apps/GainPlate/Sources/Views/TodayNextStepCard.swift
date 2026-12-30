@@ -12,6 +12,7 @@ import PhotoCore
 struct TodayNextStepCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(CoreServices.self) private var core
 
     /// Mahlzeiten des gezeigten Tages.
@@ -77,6 +78,7 @@ struct TodayNextStepCard: View {
         .sheet(isPresented: $showHelp) {
             NavigationStack { HelpResourcesView() }
         }
+        .dayAsk(dayAsk)
 
         .task(id: booked?.token) {
             guard booked != nil else { return }
@@ -345,12 +347,13 @@ struct TodayNextStepCard: View {
 
     private func eat(_ idea: TodayIdeas.Idea) {
         guard let meal = booking(for: idea) else { return }
-        EntryService(context: context).logMeal(meal)
-        Haptics.success()
-        let entry = BookedEntry(meal)
-        withAnimation(.snappy) {
-            ideaIndex = 0
-            booked = entry
+        dayAsk.log(meal, registerUndo: false, in: context) { resolution in
+            // Wurde eine Summe ersetzt, steht das „Rückgängig“ für beides in der gemeinsamen Leiste.
+            let entry: BookedEntry? = resolution == .none ? BookedEntry(meal) : nil
+            withAnimation(.snappy) {
+                ideaIndex = 0
+                booked = entry
+            }
         }
     }
 }

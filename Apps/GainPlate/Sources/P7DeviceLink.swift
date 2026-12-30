@@ -162,26 +162,41 @@ enum WidgetActionDrain {
                       defaults: UserDefaults = .standard, now: Date = .now) -> Int {
         let pending: [WidgetAction] = WidgetActionStore.queue(group)
         guard !pending.isEmpty else { return 0 }
-        let since: Date = now.addingTimeInterval(-14 * 24 * 3600)
+        let oldest: Date = min(pending.map(\.date).min() ?? now, now)
+        let since: Date = oldest.addingTimeInterval(-14 * 24 * 3600)
         let meals: [Meal] = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= since }))) ?? []
         let waterOn: Bool = ProtectionDefaults.bool(EverydaySettings.waterOnKey, default: EverydaySettings.waterOn, defaults: defaults)
         let log = EverydayLog(defaults: defaults)
         var done: Set<String> = []
+        var water: Set<String> = []
+        var held: [String] = []
         var applied = 0
         for action in pending {
             done.insert(action.id)
-            switch WidgetActionApplier.apply(action, meals: meals, waterOn: waterOn) {
+            // „Nochmal“ zu einer Mahlzeit, die inzwischen eine Tagessumme ersetzt hat: Ihre Werte liegen noch bei der Summe.
+            var known: [Meal] = meals
+            if action.kind == .repeatLast, let ref = action.refID, !known.contains(where: { $0.id.uuidString == ref }) {
+                known += HeldMeals.replaced(ref, in: context)
+            }
+            switch WidgetActionApplier.apply(action, meals: known, waterOn: waterOn) {
             case .meal(let meal):
-                context.insert(meal)
+                // Tag mit Summe oder „Nichts gegessen“: nie still dazuzählen, sondern aufheben und auf „Heute“ fragen.
+                if let id = HeldMeals.holdIfNeeded(meal, in: context) { held.append(id) } else { context.insert(meal) }
                 applied += 1
             case .water(let date):
                 log.addGlass(1, on: date)
+                water.insert(action.id)
                 applied += 1
             case .skip:
                 break
             }
         }
-        try? context.save()
+        // Misslingt das Speichern, bleiben die Mahlzeiten in der Warteschlange; gezähltes Wasser nicht (sonst doppelt).
+        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else {
+            WidgetActionStore.remove(ids: water, from: group)
+            return water.count
+        }
+        HeldMeals.remember(held, defaults: defaults)
         WidgetActionStore.remove(ids: done, from: group)
         return applied
     }

@@ -202,6 +202,8 @@ final class MealUndo {
         var reopen: [PlanReopen] = []
         /// Ersetzte Einträge (Tagessumme), deren Ablage bei „Rückgängig“ geleert wird.
         var replacedIDs: [UUID] = []
+        /// Einträge von Uhr oder Widget, die vorher gewartet haben: Nach „Rückgängig“ warten sie wieder (`HeldMeals`).
+        var held: [MealSnapshot] = []
         /// Tag des ersten gespeicherten Eintrags, für „Ansehen“.
         var day: Date? = nil
 
@@ -222,11 +224,12 @@ final class MealUndo {
 
     /// Nach einer Buchung nach dem Buchungsvertrag: „Eingetragen in Mittag“ und alles, was dabei mit geändert wurde.
     func registerBooking(_ meals: [Meal], slotName: String, removed: [MealSnapshot] = [], marks: [String: Bool?] = [:],
-                         reopen: [PlanReopen] = [], replacedIDs: [UUID] = []) {
+                         reopen: [PlanReopen] = [], replacedIDs: [UUID] = [], held: [MealSnapshot] = [],
+                         text ownText: String? = nil) {
         guard let first = meals.first else { return }
-        let text = slotName.isEmpty ? T("undo.saved", first.name) : T("book4.undo.savedIn", slotName)
+        let text = ownText ?? (slotName.isEmpty ? T("undo.saved", first.name) : T("book4.undo.savedIn", slotName))
         publish(Pending(kind: .saved, text: text, savedIDs: meals.map(\.id), deleted: removed, marks: marks,
-                        reopen: reopen, replacedIDs: replacedIDs, day: first.date))
+                        reopen: reopen, replacedIDs: replacedIDs, held: held, day: first.date))
     }
 
     /// „Entfällt“ an einer Planposition: Rückgängig setzt sie wieder auf „offen“.
@@ -301,6 +304,8 @@ final class MealUndo {
                 for item in plans where item.id == entry.planID { item.clearMark(dayKey: entry.dayKey) }
             }
         }
+        for snapshot in pending.held { context.insert(ReplacedMeal(meal: snapshot.makeMeal(), summaryID: nil)) }
+        HeldMeals.remember(pending.held.map { $0.id.uuidString }, defaults: defaults)
         for (key, value) in pending.marks { DayCompleteness.set(key: key, value, defaults: defaults) }
         try? context.save()
         self.pending = nil

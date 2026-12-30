@@ -11,6 +11,7 @@ struct WeekPlanView: View {
     /// 0 Mein Plan, 1 Einkauf, 2 Rezepte. `-weekTab` (nur Bildschirmfotos) oder `initialTab` (Plan › Mein Essen).
     @State private var tab: Int
     @State private var logged: String?
+    @State private var dayAsk = DayAsk()
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
     /// Getauschte Gerichte der laufenden Woche: „Wochen-Kennung|2-1=bolognese;…“ (nur auf dem iPhone).
     @AppStorage("gain.week.swaps") private var swapsRaw = ""
@@ -129,6 +130,7 @@ struct WeekPlanView: View {
                 RecipeDetailView(route: route)
             }
         }
+        .dayAsk(dayAsk)
         .sheet(isPresented: $showSetup) {
             PlanSetupSheet()
         }
@@ -407,8 +409,7 @@ struct WeekPlanView: View {
                 .accessibilityLabel(T("gp371.week.more", PlanText.dishName(dish.id)))
                 if isToday && canLog {
                     Button {
-                        PlanText.log(dish, factor: day.factor, context: context)
-                        logged = dish.id
+                        dayAsk.log(PlanText.meal(dish, factor: day.factor), in: context) { _ in logged = dish.id }
                     } label: {
                         Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
                             .font(.title2).foregroundStyle(SurfaceStyle.current.accentTint.color)

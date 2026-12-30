@@ -17,6 +17,7 @@ struct FrequentMealsRow: View {
 
     @State private var showInfo = false
     @State private var booked: BookedEntry?
+    @State private var dayAsk = DayAsk()
     /// Tipp auf eine Karte: erst die Portion bestätigen, dann buchen (Fassung 2, G-24: nie blind buchen).
     @State private var draft: PortionDraft?
 
@@ -63,6 +64,7 @@ struct FrequentMealsRow: View {
             .sheet(item: $draft) { item in
                 PortionConfirmSheet(draft: item) { meal in book(meal) }
             }
+            .dayAsk(dayAsk)
             .task(id: booked?.token) {
                 guard booked != nil else { return }
                 try? await Task.sleep(for: .seconds(6))
@@ -118,10 +120,12 @@ struct FrequentMealsRow: View {
     }
 
     private func book(_ meal: Meal) {
-        EntryService(context: context).logMeal(meal)
-        Haptics.success()
-        let entry = BookedEntry(meal)
-        withAnimation(.snappy) { booked = entry }
+        dayAsk.log(meal, registerUndo: false, afterSheet: true, in: context) { resolution in
+            // Wurde eine Summe ersetzt, steht das „Rückgängig“ für beides in der gemeinsamen Leiste.
+            guard resolution == .none else { return }
+            let entry = BookedEntry(meal)
+            withAnimation(.snappy) { booked = entry }
+        }
     }
 }
 

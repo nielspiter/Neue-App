@@ -103,6 +103,8 @@ struct NewTodayView: View {
     @State private var shotMeal: Meal?
     /// GP-0159 (D311): „Bearbeiten“ per Wischen (nur Stufe 2) öffnet den Eintrag im Detail, wo die Werte änderbar sind.
     @State private var editMeal: Meal?
+    /// Eine Rückfrage für „Nochmal“ und „Gegessen“, wenn der Tag schon eine Summe hat oder „Nichts gegessen“ heißt.
+    @State private var dayAsk = DayAsk()
     /// GP-0125 (D287): Plus an einer Mahlzeit öffnet „Eintragen“ mit diesem Platz.
     @State private var mealAdd: Z2MealGroups.AddTarget?
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
@@ -173,6 +175,9 @@ struct NewTodayView: View {
                     calendarRow
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // Eintrag von Uhr oder Widget, der auf eine Entscheidung wartet.
+                HeldMealsCard()
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -325,6 +330,7 @@ struct NewTodayView: View {
                 Z2BottomRoom()
             }
             .listStyle(.plain)
+            .dayAsk(dayAsk)
             .coordinateSpace(name: Self.listSpace)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
@@ -545,8 +551,8 @@ struct NewTodayView: View {
     /// Mit Werten sofort als Mahlzeit eintragen; nur mit Namen („Restaurant“) öffnet „Eintragen“ für diese Planposition.
     private func eatPlanned(_ occurrence: PlanOccurrence) {
         let item: PlannedMeal = occurrence.item
-        if DiaryPlanning.confirm(item, day: occurrence.day, in: context) != nil {
-            Haptics.success()
+        if let meal = DiaryPlanning.eaten(item, day: occurrence.day, in: context) {
+            dayAsk.log(meal, planItemID: item.id, planDay: occurrence.day, in: context)
             return
         }
         let slotID: String = MealSlots.resolvedID(slotID: item.slotID, date: item.date, in: MealSlots.decode(slotsRaw))
@@ -1632,8 +1638,7 @@ struct NewTodayView: View {
                     .tint(style.kcalAccent.color)
                     // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
                     Button {
-                        EntryService(context: context).repeatMeal(meal)
-                        Haptics.success()
+                        dayAsk.log(meal.repeated(), in: context)
                     } label: {
                         Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                     }
@@ -1664,8 +1669,7 @@ struct NewTodayView: View {
                               systemImage: saved ? "bookmark.slash" : "bookmark")
                     }
                     Button {
-                        EntryService(context: context).repeatMeal(meal)
-                        Haptics.success()
+                        dayAsk.log(meal.repeated(), in: context)
                     } label: {
                         Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                     }

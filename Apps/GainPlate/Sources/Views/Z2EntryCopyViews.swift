@@ -9,6 +9,7 @@ struct Z2CopyToDaySheet: View {
     @Environment(\.dismiss) private var dismiss
     let meal: Meal
     @State private var days: Set<DateComponents> = []
+    @State private var dayAsk = DayAsk()
 
     private var chosenDays: [Date] {
         days.compactMap { Calendar.app.date(from: $0) }
@@ -46,13 +47,17 @@ struct Z2CopyToDaySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("z2.copy.confirm")) {
-                        Z2EntryCopy.copy(meal, onto: chosenDays, in: context)
-                        dismiss()
+                        let days: [Date] = chosenDays
+                        dayAsk.ask(days: days, in: context) { resolution in
+                            Z2EntryCopy.copy(meal, onto: days, resolution: resolution, in: context)
+                            dismiss()
+                        }
                     }
                     .frame(minHeight: 44)
                     .disabled(chosenDays.isEmpty)
                 }
             }
+            .dayAsk(dayAsk)
         }
     }
 }

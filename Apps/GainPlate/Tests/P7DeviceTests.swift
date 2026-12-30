@@ -12,7 +12,7 @@ final class P7DeviceTests: XCTestCase {
 
     @MainActor
     private func context() throws -> ModelContext {
-        let made = try ModelContainer(for: Meal.self, WeightEntry.self, FavoriteMeal.self,
+        let made = try ModelContainer(for: Meal.self, WeightEntry.self, FavoriteMeal.self, ReplacedMeal.self,
                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         container = made
         return made.mainContext

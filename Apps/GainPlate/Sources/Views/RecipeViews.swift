@@ -180,6 +180,7 @@ enum RecipeText {
 struct RecipeDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(PlanStore.self) private var planStore
     let route: RecipeRoute
     @State private var logged = false
@@ -244,8 +245,9 @@ struct RecipeDetailView: View {
                 if canLog {
                     Button {
                         guard !logged else { return }
-                        PlanText.log(dish, factor: route.factor, context: context)
-                        withAnimation(.snappy) { logged = true }
+                        dayAsk.log(PlanText.meal(dish, factor: route.factor), in: context) { _ in
+                            withAnimation(.snappy) { logged = true }
+                        }
                     } label: {
                         Label(logged ? T("recipe.logged") : T("week.log"),
                               systemImage: logged ? "checkmark.circle.fill" : "plus.circle.fill")
@@ -260,6 +262,7 @@ struct RecipeDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .dayAsk(dayAsk)
         .surfaceScreenBackground()
         .navigationTitle(T("recipe.title"))
         .navigationBarTitleDisplayMode(.inline)

@@ -75,7 +75,8 @@ final class WatchLink: NSObject {
     static func drain(into context: ModelContext, defaults: UserDefaults = .standard) -> Int {
         let pending = Self.queue(defaults)
         guard !pending.isEmpty else { return 0 }
-        var handled = defaults.stringArray(forKey: handledKey) ?? []
+        let handledBefore: [String] = defaults.stringArray(forKey: handledKey) ?? []
+        var handled: [String] = handledBefore
         let favorites = (try? context.fetch(FetchDescriptor<FavoriteMeal>())) ?? []
         let calendar = Calendar.app
         // Die Uhr kann vor Mitternacht senden und das iPhone erst am nächsten Tag geöffnet werden: darum ab dem Vortag des
@@ -85,11 +86,21 @@ final class WatchLink: NSObject {
         let start: Date = calendar.date(byAdding: .day, value: -1, to: earliestDay) ?? earliestDay
         let todayMeals = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start }))) ?? []
         var saved = 0
+        var held: [String] = []
+        // Was sich beim nächsten Versuch nicht noch einmal übernehmen lässt (Wasser, Diktat), gilt auch dann als erledigt, wenn
+        // das Speichern der Einträge misslingt.
+        var handledAnyway: [String] = handledBefore
         for entry in pending where !handled.contains(entry.id) {
             handled.append(entry.id)
-            switch WatchEntryApplier.apply(entry, favorites: favorites, todayMeals: todayMeals) {
+            // „Nochmal“ zu einer Mahlzeit, die inzwischen eine Tagessumme ersetzt hat: Ihre Werte liegen noch bei der Summe.
+            var known: [Meal] = todayMeals
+            if entry.kind == .repeatMeal, let ref = entry.refID, !known.contains(where: { $0.id.uuidString == ref }) {
+                known += HeldMeals.replaced(ref, in: context)
+            }
+            switch WatchEntryApplier.apply(entry, favorites: favorites, todayMeals: known) {
             case .meal(let meal):
-                context.insert(meal)
+                // Tag mit Summe oder „Nichts gegessen“: nie still dazuzählen, sondern aufheben und auf „Heute“ fragen.
+                if let id = HeldMeals.holdIfNeeded(meal, in: context) { held.append(id) } else { context.insert(meal) }
                 saved += 1
             case .weight(let weight):
                 context.insert(weight)
@@ -97,15 +108,22 @@ final class WatchLink: NSObject {
             case .water:
                 // Paket P7: Gläser zählen schon beim Empfang (`WatchWaterLog`); hier nur, falls eines in der Schlange lag.
                 if WatchWaterLog.count(entry, defaults: defaults) { saved += 1 }
+                handledAnyway.append(entry.id)
             case .voice(let note):
                 // Paket P7: Diktat wartet aufs Blatt „Eintragen“; geschätzt wird erst dort, wie getippter Text.
                 WatchVoiceInbox.add(note, defaults: defaults)
+                handledAnyway.append(entry.id)
                 saved += 1
             case .skip:
                 break
             }
         }
-        try? context.save()
+        // Misslingt das Speichern, bleiben die Einträge in der Warteschlange und kommen beim nächsten Öffnen dran.
+        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else {
+            defaults.set(Array(handledAnyway.suffix(200)), forKey: handledKey)
+            return 0
+        }
+        HeldMeals.remember(held, defaults: defaults)
         defaults.set(Array(handled.suffix(200)), forKey: handledKey)
         defaults.removeObject(forKey: queueKey)
         return saved
@@ -115,6 +133,7 @@ final class WatchLink: NSObject {
     static func clear(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: queueKey)
         defaults.removeObject(forKey: handledKey)
+        HeldMeals.clear(defaults)
         // Paket P7: wartende Diktate und gezählte Uhr-Gläser.
         WatchVoiceInbox.clear(defaults)
         WatchWaterLog.clear(defaults)

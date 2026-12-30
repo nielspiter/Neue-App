@@ -99,12 +99,7 @@ struct NewBarcodeFlowView: View {
             }
         }) { request in
             NavigationStack {
-                OwnFoodEditor(food: nil, draft: request.draft) { saved in savedFood = saved }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(T("common.cancel")) { manual = nil }
-                        }
-                    }
+                OwnFoodEditor(food: nil, draft: request.draft, isPage: false) { saved in savedFood = saved }
             }
         }
         .sheet(item: $adjustSum) { target in

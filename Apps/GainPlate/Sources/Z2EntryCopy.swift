@@ -27,38 +27,27 @@ enum Z2EntryCopy {
     /// Kopiert `meal` auf die gewählten Tage (Uhrzeit wie im Original). In Stufe 2 steht danach „Rückgängig“ in der einen
     /// Leiste; das nimmt alle Kopien wieder weg. Zurück kommt, wie viele Einträge echt eingetragen und wie viele vorgeplant wurden.
     @discardableResult
-    static func copy(_ meal: Meal, onto days: [Date], in context: ModelContext, defaults: UserDefaults = .standard,
-                     fallback: Bool = SurfaceStyle.stage2Default, bar: UndoBar = .shared, now: Date = Date(),
+    static func copy(_ meal: Meal, onto days: [Date], resolution: Booking.Resolution = .none, in context: ModelContext,
+                     defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default, bar: UndoBar = .shared, now: Date = Date(),
                      calendar: Calendar = .app) -> DiaryCopy.Outcome {
-        var outcome = DiaryCopy.Outcome()
-        guard !DiaryCopy.copyable([meal]).isEmpty else { return outcome }
-        let values = MealValues(meal)
-        var logged: [Meal] = []
-        var planned: [PlannedMeal] = []
-        for day in days {
-            let date = DiaryCopy.targets(for: [meal.date], onto: day, mode: .keep, start: meal.date, calendar: calendar)[0]
-            if DiaryPlanning.isFutureDay(date, now: now, calendar: calendar) {
-                let item = PlannedMeal(values: values, date: date)
-                context.insert(item)
-                planned.append(item)
-            } else {
-                let item = values.makeMeal(at: date)
-                context.insert(item)
-                logged.append(item)
-            }
-        }
-        // Rundgang 8.12. (B1): Schlägt das Speichern fehl, nichts als „Kopiert“ melden; angelegte Kopien verwerfen.
-        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else { return outcome }
-        outcome.logged = logged.count
-        outcome.planned = planned.count
+        guard !DiaryCopy.copyable([meal]).isEmpty else { return DiaryCopy.Outcome() }
+        // Rundgang 8.12. (B1): Schlägt das Speichern fehl, nichts als „Kopiert“ melden; angelegte Kopien sind dann verworfen.
+        let result: DiaryCopy.Inserted = DiaryCopy.insert([DiaryClipboard.Item(meal)], onto: days, mode: .keep, start: meal.date,
+                                                          resolution: resolution, now: now, defaults: defaults,
+                                                          calendar: calendar, in: context)
+        let logged: [Meal] = result.meals
+        let planned: [PlannedMeal] = result.plans
+        let change: DayChange = result.change
         let total = logged.count + planned.count
         if total > 0, isOn(defaults: defaults, fallback: fallback) {
             let text = total == 1 ? T("z2.copy.done.one") : T("z2.copy.done.many", total)
             bar.show(.added, text: text, now: now, undo: { ctx in
                 EntryService(context: ctx).removeAllAndSave(logged)
                 EntryService(context: ctx).removeAllAndSave(planned)
+                change.restore(in: ctx, defaults: defaults)
+                EntryService(context: ctx).save()
             })
         }
-        return outcome
+        return result.outcome
     }
 }

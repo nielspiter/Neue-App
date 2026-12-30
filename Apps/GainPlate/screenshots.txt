@@ -989,3 +989,11 @@ dark
 light
 66-widgets-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage widgets -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 67-gesundheitsfrage-groesste-schrift -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Spitzenplan 30.12.: Ein Eintrag von Uhr oder Widget wartet, weil der Tag schon eine Summe hat.
+light
+68-eintrag-wartet -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES
+dark
+69-eintrag-wartet-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES
+light
+70-eintrag-wartet-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

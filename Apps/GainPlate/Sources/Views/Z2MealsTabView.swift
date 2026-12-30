@@ -42,6 +42,7 @@ struct Z2MealsTabView: View {
     @State private var planPage: SettingsPage?
     /// GP-0374: Strichcode direkt aus dem Suchfeld.
     @State private var showBarcode = false
+    @State private var dayAsk = DayAsk()
     /// Ab Werk (ohne Vorschau-Plätze 2/3 und ohne „Zuletzt gegessen“-Vorschau) gilt die Auswahl des Inhabers vom 13.12.
     private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
@@ -115,9 +116,7 @@ struct Z2MealsTabView: View {
                         sectionTitle(T("gp300.meals.fits"))
                         ForEach(fitting) { meal in
                             row(name: meal.name, detail: meal.kcalText, kcal: meal.kcal) {
-                                let before: Double? = room
-                                EntryService(context: context).repeatMeal(meal)
-                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                                again(meal.repeated())
                             }
                         }
                     }
@@ -128,9 +127,7 @@ struct Z2MealsTabView: View {
                     sectionTitle(T("gp294.recent"))
                     ForEach(lastEaten) { meal in
                         row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal) {
-                            let before: Double? = room
-                            EntryService(context: context).repeatMeal(meal)
-                            confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            again(meal.repeated())
                         }
                     }
                 }
@@ -142,9 +139,7 @@ struct Z2MealsTabView: View {
                     // GP-0355 (F17): kurz, „Weitere“ klappt auf.
                     ForEach(Z2ShortList.shown(shownFavorites, expanded: savedOpen)) { favorite in
                         row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal) {
-                            let before: Double? = room
-                            EntryService(context: context).logMeal(favorite.booking())
-                            confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
+                            again(favorite.booking())
                         }
                     }
                 }
@@ -170,9 +165,7 @@ struct Z2MealsTabView: View {
                         ForEach(shown) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal,
                                 edge: (meal.id == shown.first?.id, meal.id == shown.last?.id)) {
-                                let before: Double? = room
-                                EntryService(context: context).repeatMeal(meal)
-                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                                again(meal.repeated())
                             }
                         }
                         moreRow(Z2ShortList.moreCount(total: group.meals.count, expanded: open)) {
@@ -187,9 +180,7 @@ struct Z2MealsTabView: View {
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal) {
-                                let before: Double? = room
-                                EntryService(context: context).repeatMeal(meal)
-                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                                again(meal.repeated())
                             }
                         }
                     }
@@ -211,6 +202,7 @@ struct Z2MealsTabView: View {
                 Z2BottomRoom()
             }
             .listStyle(.plain)
+            .dayAsk(dayAsk)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
@@ -319,9 +311,7 @@ struct Z2MealsTabView: View {
             ForEach(shown) { favorite in
                 row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal,
                     edge: (favorite.id == shown.first?.id, favorite.id == shown.last?.id)) {
-                    let before: Double? = room
-                    EntryService(context: context).logMeal(favorite.booking())
-                    confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
+                    again(favorite.booking())
                 }
             }
             moreRow(Z2ShortList.moreCount(total: only.count, expanded: savedOpen)) {
@@ -407,18 +397,14 @@ struct Z2MealsTabView: View {
         case .recent:
             if let meal = shownRecent.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
                 row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil, kcal: meal.kcal, edge: edge) {
-                    let before: Double? = room
-                    EntryService(context: context).repeatMeal(meal)
-                    confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                    again(meal.repeated())
                 }
             }
         case .saved:
             if let favorite = shownFavorites.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
                 row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, kcal: favorite.kcal,
                     edge: edge) {
-                    let before: Double? = room
-                    EntryService(context: context).logMeal(favorite.booking())
-                    confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
+                    again(favorite.booking())
                 }
             }
         }
@@ -613,9 +599,18 @@ struct Z2MealsTabView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Das Plus einer Zeile: dieselbe Rückfrage wie überall, wenn der Tag schon eine Summe hat. In Stufe 2 meldet die Leiste
+    /// unten „Eingetragen“ mit „Rückgängig“ (auch für VoiceOver); sonst steht die Bestätigung oben in der Liste.
+    private func again(_ meal: Meal) {
+        let before: Double? = room
+        dayAsk.log(meal, in: context) { _ in
+            guard !UndoBar.isActive() else { return }
+            confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+        }
+    }
+
     /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
     private func confirm(_ name: String, kcal: Double, roomBefore: Double?) {
-        Haptics.success()
         let text: String = roomBefore.map { Z2Units.sentence("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0))) }
             ?? T("gp294.logged", name)
         Z2Motion.change { confirmation = text }

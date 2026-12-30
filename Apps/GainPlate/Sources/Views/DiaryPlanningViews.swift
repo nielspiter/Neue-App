@@ -209,6 +209,8 @@ struct DiaryPasteSheet: View {
     @State private var days: Set<DateComponents>
     @State private var mode: DiaryCopy.TimeMode = .keep
     @State private var start: Date
+    @State private var dayAsk = DayAsk()
+    @State private var saveFailed = false
 
     init(initialDay: Date) {
         self.initialDay = initialDay
@@ -269,13 +271,30 @@ struct DiaryPasteSheet: View {
                         .disabled(chosenDays.isEmpty || DiaryClipboard.shared.isEmpty)
                 }
             }
+            .dayAsk(dayAsk)
+            .alert(T("z2.save.failed.title"), isPresented: $saveFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("z2.save.failed.body"))
+            }
         }
     }
 
     private func paste() {
-        DiaryCopy.paste(DiaryClipboard.shared.items, onto: chosenDays, mode: mode, start: start, in: context)
-        Haptics.success()
-        dismiss()
+        let days: [Date] = chosenDays
+        dayAsk.ask(days: days, in: context) { resolution in
+            let result: DiaryCopy.Inserted = DiaryCopy.insert(DiaryClipboard.shared.items, onto: days, mode: mode, start: start,
+                                                              resolution: resolution, in: context)
+            guard result.isSaved else {
+                saveFailed = true
+                return
+            }
+            let many: String? = result.meals.count > 1 ? T("z2.copy.done.many", result.meals.count) : nil
+            MealUndo.shared.registerBooking(result.meals, slotName: "", removed: result.change.removed,
+                                            marks: result.change.marks, text: many)
+            if !UndoBar.isActive() || result.meals.isEmpty { Haptics.success() }
+            dismiss()
+        }
     }
 }
 
@@ -287,6 +306,7 @@ struct RepeatTodaySheet: View {
     let meal: Meal
     @State private var factor: Double = 1
     @State private var time = Date.now
+    @State private var dayAsk = DayAsk()
 
     var body: some View {
         let preview = RepeatToday.make(from: meal, factor: factor, at: time)
@@ -346,16 +366,14 @@ struct RepeatTodaySheet: View {
                     Button(T("plan3.repeat.save")) { save() }
                 }
             }
+            .dayAsk(dayAsk)
         }
         .presentationDetents([.medium, .large])
     }
 
     private func save() {
         let copy = RepeatToday.make(from: meal, factor: factor, at: time)
-        EntryService(context: context).addAndSave(copy)
-        Haptics.success()
-        MealUndo.shared.registerSaved([copy])
-        dismiss()
+        dayAsk.log(copy, in: context) { _ in dismiss() }
     }
 }
 
@@ -365,6 +383,7 @@ struct DayNoteSheet: View {
     @AppStorage(DayNotes.storageKey) private var notesRaw = ""
     let day: Date
     @State private var text = ""
+    @State private var isLoaded = false
 
     var body: some View {
         NavigationStack {
@@ -386,12 +405,10 @@ struct DayNoteSheet: View {
                     }
                 }
             }
+            .keepsDraft(text != (DayNotes.note(for: day, in: notesRaw) ?? "") && isLoaded)
             .navigationTitle(T("plan3.note.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         notesRaw = DayNotes.setting(text, for: day, in: notesRaw)
@@ -400,7 +417,11 @@ struct DayNoteSheet: View {
                     }
                 }
             }
-            .onAppear { text = DayNotes.note(for: day, in: notesRaw) ?? "" }
+            .onAppear {
+                guard !isLoaded else { return }
+                text = DayNotes.note(for: day, in: notesRaw) ?? ""
+                isLoaded = true
+            }
         }
         .presentationDetents([.medium, .large])
     }

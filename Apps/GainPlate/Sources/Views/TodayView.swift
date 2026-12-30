@@ -10,6 +10,7 @@ import PhotoCore
 /// (D-4). Einziger farbiger Foto-Zugang ist der Mittelknopf der Menüleiste (Grundsatz 6); alles hier ist neutral.
 struct TodayView: View {
     @Environment(\.modelContext) private var context
+    @State private var dayAsk = DayAsk()
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query private var favorites: [FavoriteMeal]
@@ -115,6 +116,7 @@ struct TodayView: View {
                     // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
                     LoseEndedCard()
                     // Paket P9: eine Schutzregel hat etwas von selbst geändert (Zielgewicht, Definieren, Schutzfall).
+                    HeldMealsCard()
                     SafetyNoticeCard()
                     TargetNoticeCard()
                     // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
@@ -157,6 +159,7 @@ struct TodayView: View {
                 // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
                 .gpReadableWidth()
             }
+            .dayAsk(dayAsk)
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }
             .sheet(isPresented: $showCustomize) {
@@ -484,7 +487,7 @@ struct TodayView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button {
-                            repeatMeal(meal, in: context)
+                            dayAsk.log(meal.repeated(), in: context)
                         } label: {
                             Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                         }
@@ -551,16 +554,6 @@ enum MealSlot: CaseIterable {
         case .dinner: return T("slot.dinner")
         case .late: return T("slot.late")
         }
-    }
-}
-
-extension View {
-    /// Gleiche Mahlzeit noch einmal eintragen, mit heutiger Uhrzeit (Messlatte B1.3).
-    @MainActor
-    func repeatMeal(_ meal: Meal, in context: ModelContext) {
-        // Herkunft, Spanne und Bestätigung wandern mit (`Meal.repeated`): eine wiederholte Schätzung bleibt eine Schätzung.
-        EntryService(context: context).repeatMeal(meal)
-        Haptics.success()
     }
 }
 
