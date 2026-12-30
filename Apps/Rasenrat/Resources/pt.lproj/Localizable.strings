@@ -25,7 +25,7 @@
 "worry.thin" = "Demasiado ralo, cresce mal";
 "worry.none" = "Nada, quero mantê-lo assim";
 "q.area.title" = "Qual é o tamanho do teu relvado?";
-"q.area.sub" = "Basta uma estimativa. Serve para calcular sementes, adubo e água.";
+"q.area.sub" = "Basta uma estimativa. Serve para calcular sementes, adubo e água. Podes escrever a área exata mais tarde em «Eu».";
 "mower.manual" = "Corta-relva";
 "mower.robot" = "Robô corta-relva";
 "q.promise.title" = "Sem venenos, prometido";

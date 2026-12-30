@@ -25,7 +25,7 @@
 "worry.thin" = "Zbyt rzadki, źle rośnie";
 "worry.none" = "Nic, chcę go takim utrzymać";
 "q.area.title" = "Jak duży jest twój trawnik?";
-"q.area.sub" = "Wystarczy przybliżenie. Na tej podstawie obliczamy nasiona, nawóz i wodę.";
+"q.area.sub" = "Wystarczy przybliżenie. Na tej podstawie obliczamy nasiona, nawóz i wodę. Dokładną powierzchnię możesz wpisać później w zakładce „Ja”.";
 "mower.manual" = "Kosiarka";
 "mower.robot" = "Robot koszący";
 "q.promise.title" = "Bez trucizn, obiecujemy";

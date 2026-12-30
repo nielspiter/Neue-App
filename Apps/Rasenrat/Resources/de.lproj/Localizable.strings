@@ -25,7 +25,7 @@
 "worry.thin" = "Zu dünn, wächst schlecht";
 "worry.none" = "Nichts, ich will ihn halten";
 "q.area.title" = "Wie groß ist dein Rasen?";
-"q.area.sub" = "Eine grobe Schätzung reicht. Damit berechnen wir Saat, Dünger und Wasser.";
+"q.area.sub" = "Eine grobe Schätzung reicht. Damit berechnen wir Saat, Dünger und Wasser. Genau eintippen kannst du sie später unter „Ich“.";
 "mower.manual" = "Rasenmäher";
 "mower.robot" = "Mähroboter";
 "q.promise.title" = "Ohne Gift, versprochen";

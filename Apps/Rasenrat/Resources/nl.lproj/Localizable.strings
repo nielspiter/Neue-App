@@ -25,7 +25,7 @@
 "worry.thin" = "Te dun, groeit slecht";
 "worry.none" = "Niets, ik wil het zo houden";
 "q.area.title" = "Hoe groot is je gazon?";
-"q.area.sub" = "Een ruwe schatting is genoeg. Daarmee berekenen we zaad, mest en water.";
+"q.area.sub" = "Een ruwe schatting is genoeg. Daarmee berekenen we zaad, mest en water. De precieze grootte kun je later intypen onder ‘Ik’.";
 "mower.manual" = "Grasmaaier";
 "mower.robot" = "Robotmaaier";
 "q.promise.title" = "Zonder gif, beloofd";

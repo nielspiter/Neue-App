@@ -25,7 +25,7 @@
 "worry.thin" = "Demasiado ralo, crece mal";
 "worry.none" = "Nada, quiero mantenerlo así";
 "q.area.title" = "¿Qué tamaño tiene tu césped?";
-"q.area.sub" = "Basta una estimación. Con ella calculamos semillas, abono y agua.";
+"q.area.sub" = "Basta una estimación. Con ella calculamos semillas, abono y agua. Podrás escribir la superficie exacta más tarde en «Yo».";
 "mower.manual" = "Cortacésped";
 "mower.robot" = "Robot cortacésped";
 "q.promise.title" = "Sin venenos, prometido";

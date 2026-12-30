@@ -25,7 +25,7 @@
 "worry.thin" = "Troppo rado, cresce male";
 "worry.none" = "Niente, voglio mantenerlo così";
 "q.area.title" = "Quanto è grande il tuo prato?";
-"q.area.sub" = "Basta una stima. Serve per calcolare semi, concime e acqua.";
+"q.area.sub" = "Basta una stima. Serve per calcolare semi, concime e acqua. Potrai scrivere la misura esatta più avanti in «Io».";
 "mower.manual" = "Tosaerba";
 "mower.robot" = "Robot tosaerba";
 "q.promise.title" = "Senza veleni, promesso";

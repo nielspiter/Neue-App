@@ -25,7 +25,7 @@
 "worry.thin" = "Too thin, grows poorly";
 "worry.none" = "Nothing, I want to keep it";
 "q.area.title" = "How big is your lawn?";
-"q.area.sub" = "A rough guess is fine. We use it to work out seed, fertiliser and water.";
+"q.area.sub" = "A rough guess is fine. We use it to work out seed, fertiliser and water. You can type the exact size later under “Me”.";
 "mower.manual" = "Lawn mower";
 "mower.robot" = "Robotic mower";
 "q.promise.title" = "No chemicals, promised";

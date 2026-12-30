@@ -25,7 +25,7 @@
 "worry.thin" = "Trop clairsemé, pousse mal";
 "worry.none" = "Rien, je veux le garder ainsi";
 "q.area.title" = "Quelle est la taille de ton gazon ?";
-"q.area.sub" = "Une estimation suffit. Elle sert à calculer les semences, l’engrais et l’eau.";
+"q.area.sub" = "Une estimation suffit. Elle sert à calculer les semences, l’engrais et l’eau. Tu pourras saisir la surface exacte plus tard dans « Moi ».";
 "mower.manual" = "Tondeuse";
 "mower.robot" = "Robot tondeuse";
 "q.promise.title" = "Sans poison, promis";
