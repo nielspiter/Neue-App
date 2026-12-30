@@ -227,7 +227,7 @@ struct ReportView: View {
             let isLarge = dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 10) {
                 if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
-                headline(result(part, mean, values: values))
+                headline(result(part, mean, values: values)).padding(.top, isLarge ? 0 : 12)
                 if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.

@@ -46,13 +46,16 @@ struct DaySheet: View {
         }
         .background(Praxis.paper.ignoresSafeArea())
         .tint(Praxis.ink)
-        .presentationDetents(isLarge ? [.large] : [.fraction(0.85), .large])
+        .presentationDetents(isLarge ? [.large] : [.fraction(sheetShare), .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
         .fullScreenCover(item: $editing) { EntryView(existing: $0) }
         // Letzte Messung des Tages gelöscht oder auf einen anderen Tag gelegt: nichts mehr zu zeigen.
         .onChange(of: shown.isEmpty) { _, isEmpty in if isEmpty { dismiss() } }
     }
+
+    /// Hohe iPhones: nur so hoch wie der Inhalt, dahinter bleiben die Wochenmittel zu sehen. Kurze brauchen mehr vom Schirm.
+    private var sheetShare: CGFloat { UIScreen.main.bounds.height > 800 ? 0.72 : 0.85 }
 
     private var head: some View {
         HStack(spacing: 12) {

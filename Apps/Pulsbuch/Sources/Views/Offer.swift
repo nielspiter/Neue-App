@@ -125,11 +125,12 @@ struct OfferView: View {
     private var page: some View {
         if isLarge {
             pinned {
-                // Größte Schrift: Titel, der Vergleich klein als Bild und beide Preise im ersten Ausschnitt. Danach
-                // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
+                // Größte Schrift: Titel und beide Preise im ersten Ausschnitt. Danach Bedingungen, der Vergleich klein als Bild
+                // und was Premium ist. Unten bleibt nur der Knopf fest.
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
+                    title
                     plans; terms
+                    picture(1.1)
                     benefits()
                     linkRows.id("end")
                 }
@@ -167,13 +168,15 @@ struct OfferView: View {
     }
 
     /// Alles steht ohne Rollen da: Bild, Nutzen, Preise, Bedingungen. `isTight`: letzte Stufe vor dem Rollen, auch der Nutzen etwas kleiner.
-    private func fixed(_ unit: CGFloat, digits: CGFloat = 42, isTight: Bool = false) -> some View {
+    private func fixed(_ unit: CGFloat, digits: CGFloat = 46, isTight: Bool = false) -> some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap(unit)) {
                 picture(unit, digits: digits)
                 // Die untere Zahl endet dicht über dem Rand des Bildes: Der Text darunter braucht Luft.
                 benefits(isTight: isTight).padding(.top, unit > 1.4 ? 0 : 6)
-                plans; terms
+                // Mindestens 10 Punkte zwischen dem Gratis-Satz und der Linie über dem ersten Tarif.
+                plans.padding(.top, max(10 - Self.gap(unit), 0))
+                terms
             }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.top, Self.gap(unit) - 4)
@@ -208,9 +211,18 @@ struct OfferView: View {
 
     private var title: some View {
         // Größte Schrift: Das feste Leerzeichen („90 Tagen“) kostete dort eine Zeile.
-        Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : headline).font(Praxis.title(isLarge ? 24 : 32)).kerning(-0.5).foregroundStyle(Praxis.ink)
+        Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : Self.bound(headline))
+            .font(Praxis.title(isLarge ? 24 : 32)).kerning(-0.5).foregroundStyle(Praxis.ink)
+            // Zwei Zeilen: Auf schmalen iPhones wird die Schrift etwas kleiner, statt ein Wort allein in eine dritte zu setzen.
+            .lineLimit(isLarge ? nil : 2).minimumScaleFactor(isLarge ? 1 : 0.7)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Die letzten zwei Wörter bleiben zusammen, damit das letzte nie allein steht.
+    static func bound(_ text: String) -> String {
+        guard let space = text.range(of: " ", options: .backwards) else { return text }
+        return text.replacingCharacters(in: space, with: "\u{00A0}")
     }
 
     /// Wird es eng, rücken zuerst die Abstände zusammen: Das Bild hat eine Mindesthöhe, und die Verweise unten sollen nicht rollen.
@@ -235,7 +247,7 @@ struct OfferView: View {
         return nil
     }
 
-    private func picture(_ unit: CGFloat, digits: CGFloat = 42) -> some View {
+    private func picture(_ unit: CGFloat, digits: CGFloat = 46) -> some View {
         let own = Self.own(everyone.alive.filter { $0.person == people.activeID }.map(\.value), target: people.active.homeTarget, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning

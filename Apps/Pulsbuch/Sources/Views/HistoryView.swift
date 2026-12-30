@@ -172,8 +172,9 @@ struct HistoryView: View {
             } else {
                 HStack(alignment: .top, spacing: 0) {
                     headName.frame(width: HistoryRow.dayWidth, alignment: .leading)
-                    headCell(.morning, morning, shown)
-                    headCell(.evening, evening, shown)
+                    // Eine gemeinsame Ziffergröße, damit beide Mittel auf derselben Höhe stehen.
+                    headCell(.morning, morning, shown, shared: headSize([morning, evening]))
+                    headCell(.evening, evening, shown, shared: headSize([morning, evening]))
                     Color.clear.frame(width: HistoryRow.arrowWidth, height: 1)
                 }
             }
@@ -182,6 +183,11 @@ struct HistoryView: View {
         }
         .padding(.top, 18)
         .padding(.bottom, 16)
+    }
+
+    private func headSize(_ means: [Average?]) -> CGFloat {
+        let sizes: [CGFloat] = means.compactMap { $0 }.map { InkMetrics.fitting([$0.shown(target).text], size: 40, width: 110) }
+        return sizes.min() ?? 40
     }
 
     /// Auf den Höhen der zwei Zeilen daneben: der Name neben „Morgens“, die Einheit neben den Zahlen.
@@ -196,15 +202,15 @@ struct HistoryView: View {
 
     /// Name mit Punkt, darunter das Mittel und wie oft es im Ziel war: das Mittel der Tageszeit je Tag, gezählt wie im Bericht. Die Zahlen
     /// stehen auf derselben Kante wie die in den Zeilen darunter.
-    private func headCell(_ part: Daypart, _ average: Average?, _ shown: [ReadingValue]) -> some View {
+    private func headCell(_ part: Daypart, _ average: Average?, _ shown: [ReadingValue], shared: CGFloat? = nil) -> some View {
         let check = average.flatMap { mean in target?.check(mean) } ?? TargetCheck()
-        let size: CGFloat = isLarge ? 64 : 40
+        let size: CGFloat = shared ?? (isLarge ? 64 : 40)
         let text = average?.shown(target).text ?? "–"
         let hits: (hits: Int, days: Int)? = average == nil ? nil : target.map { Insights.daysInTarget(shown, part, target: $0) }
         let count = hits.map { T("week.inTarget") + " " + T("week.hits", $0.hits, $0.days) } ?? ""
         let spoken = average.map { Spoken.mean($0, target: target) } ?? T("history.nothing")
         let lead = isLarge ? 0 : HistoryRow.mark
-        return VStack(alignment: .leading, spacing: 9) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: isLarge ? 9 : 0) {
                 DotMark(color: part.color).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
                 Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)

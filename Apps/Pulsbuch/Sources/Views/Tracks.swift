@@ -356,32 +356,30 @@ struct PartTracks: View {
                 guard let dot else { continue }
                 field.fillDot(x: plan.x(day), y: dot.y, radius: plan.radius, color: dot.isOver ? Praxis.over : part.color)
             }
-            if let target, let worst = Self.worst(means, target: target), worst.track == track, let dot = dots[worst.day],
-               let mean = means[worst.day] {
-                label(track.number(mean.shown(target)), x: plan.x(worst.day), y: dot.y - plan.radius - 2, limit: plan.width, in: field)
+            // Oben wie unten steht der höchste Wert an seinem Punkt, rot nur, wenn er über dem Ziel liegt.
+            if let target, let day = Self.highest(means, track), let dot = dots[day], let mean = means[day] {
+                label(track.number(mean.shown(target)), x: plan.x(day), y: dot.y - plan.radius - 2, limit: plan.width,
+                      color: dot.isOver ? Praxis.over : Praxis.ink, in: field)
             }
         }
         drawDates(plan, width: width, y: Self.headroom + 2 * height + Self.gap + Self.dates, in: context)
     }
 
-    /// Der höchste Wert über dem Ziel: zuerst beim oberen Wert gesucht, sonst beim unteren. `nil`: alles im Ziel.
-    static func worst(_ means: [Average?], target: TargetRange) -> (track: Track, day: Int)? {
-        for track in Track.allCases {
-            var found: (day: Int, value: Double)?
-            for (day, mean) in means.enumerated() {
-                guard let mean, track.isOver(target.check(mean)) else { continue }
-                let value = track.value(mean)
-                if value >= (found?.value ?? 0) { found = (day, value) }
-            }
-            if let found { return (track, found.day) }
+    /// Tag mit dem höchsten Wert dieser Spur, bei Gleichstand der jüngste. `nil`: keine Messung.
+    static func highest(_ means: [Average?], _ track: Track) -> Int? {
+        var found: (day: Int, value: Double)?
+        for (day, mean) in means.enumerated() {
+            guard let mean else { continue }
+            let value = track.value(mean)
+            if value >= (found?.value ?? 0) { found = (day, value) }
         }
-        return nil
+        return found?.day
     }
 
-    private func label(_ value: Int, x: CGFloat, y: CGFloat, limit: CGFloat, in context: GraphicsContext) {
+    private func label(_ value: Int, x: CGFloat, y: CGFloat, limit: CGFloat, color: Color, in context: GraphicsContext) {
         let text = "\(value)"
         let half = Praxis.width(text, Self.textSize) * 1.08 / 2
-        context.draw(Text(verbatim: text).font(.system(size: Self.textSize, weight: .semibold)).foregroundColor(Praxis.over),
+        context.draw(Text(verbatim: text).font(.system(size: Self.textSize, weight: .semibold)).foregroundColor(color),
                      at: CGPoint(x: min(max(x, half), max(limit - half, half)), y: y), anchor: .bottom)
     }
 
