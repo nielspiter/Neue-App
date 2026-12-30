@@ -296,7 +296,7 @@
 "profile.redo" = "Wypełnij ankietę ponownie";
 "profile.lock" = "Blokada Face ID lub kodem";
 "profile.backup" = "Dołącz do kopii iPhone’a";
-"profile.backup.off" = "Zdjęcia i historia nie trafiają do kopii iCloud ani komputera. Po zmianie iPhone’a lub usunięciu aplikacji przepadną.";
+"profile.backup.off" = "Zdjęcia i historia nie trafiają do kopii iCloud ani komputera. Po zmianie iPhone’a lub usunięciu aplikacji przepadną. Chyba że zapiszesz je w pliku w „Język, eksport, informacje prawne”.";
 "profile.backup.on" = "Zdjęcia i historia trafiają do kopii iPhone’a, a zależnie od ustawień także do iCloud.";
 "profile.rem.checkin" = "Przypomnij o następnym zdjęciu";
 "profile.rem.training" = "Trening o 18:00";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Na udostępnionym obrazie widać twoją twarz.";
 "share.cover.failed" = "Na jednym ze zdjęć nie da się pewnie zasłonić głowy. Udostępnij linię albo wyłącz zasłanianie. Wtedy będzie widać twoją twarz.";
 "pay.paused.free" = "Zapisywanie zdjęć bez AI i podgląd linii pozostają bezpłatne.";
+
+"compare.full" = "Cała sylwetka";
+"compare.adjust" = "Dopasuj kadr";
+"compare.adjust.done" = "Zakończ dopasowanie";
+"compare.adjust.which" = "Które zdjęcie";
+"compare.adjust.smaller" = "Mniejsze";
+"compare.adjust.larger" = "Większe";
+"compare.adjust.left" = "W lewo";
+"compare.adjust.right" = "W prawo";
+"compare.adjust.up" = "W górę";
+"compare.adjust.down" = "W dół";
+"compare.adjust.reset" = "Przywróć kadr";
+"compare.adjust.failed" = "Nie udało się zapisać kadru.";
+"backup.make" = "Utwórz plik kopii";
+"backup.share" = "Zapisz lub wyślij kopię";
+"backup.restore" = "Wczytaj kopię";
+"backup.footer" = "Plik zawiera Twoje zdjęcia z widoczną twarzą i wszystkie wartości, bez hasła. Trzymaj go tylko w zaufanym miejscu. Dzięki niemu przeniesiesz wszystko na nowy iPhone. Zawsze za darmo.";
+"backup.done" = "Dodane wpisy: %d. Już były: %d.";
+"backup.tooEarly" = "Pominięte, bo mogą pochodzić sprzed Twoich 18. urodzin: %d.";
+"backup.failed" = "Nie udało się utworzyć kopii. Nic się nie zmieniło.";
+"backup.unreadable" = "Ten plik nie jest kopią Formwerk albo jest uszkodzony.";
+"backup.newer" = "Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj aplikację.";
+"backup.restoreFailed" = "Nie udało się wczytać kopii. Twoje dane pozostały bez zmian.";

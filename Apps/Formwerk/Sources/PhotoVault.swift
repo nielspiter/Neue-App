@@ -85,7 +85,8 @@ enum PhotoVault {
     static func clearTemporaryFiles() {
         let manager = FileManager.default
         let files = (try? manager.contentsOfDirectory(at: manager.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
-        for file in files where ["csv", "jpg", "jpeg", "png", "heic"].contains(file.pathExtension.lowercased()) {
+        let kinds = ["csv", "jpg", "jpeg", "png", "heic"]
+        for file in files where kinds.contains(file.pathExtension.lowercased()) || file.lastPathComponent.hasPrefix(BackupArchive.fileName) {
             try? manager.removeItem(at: file)
         }
     }

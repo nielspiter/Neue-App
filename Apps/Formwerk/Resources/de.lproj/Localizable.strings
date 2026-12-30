@@ -296,7 +296,7 @@
 "profile.redo" = "Fragebogen neu beginnen";
 "profile.lock" = "Mit Face ID sperren";
 "profile.backup" = "In iPhone-Sicherung aufnehmen";
-"profile.backup.off" = "Fotos und Verlauf sind nicht in der iCloud- oder Computer-Sicherung. Bei einem neuen iPhone oder nach dem Löschen der App sind sie weg.";
+"profile.backup.off" = "Fotos und Verlauf sind nicht in der iCloud- oder Computer-Sicherung. Bei einem neuen iPhone oder nach dem Löschen der App sind sie weg. Außer du sicherst sie unter „Sprache, Export, Rechtliches“ als Datei.";
 "profile.backup.on" = "Fotos und Verlauf gehen mit deiner iPhone-Sicherung mit, je nach Einstellung auch in deine iCloud.";
 "profile.rem.checkin" = "An das nächste Foto erinnern";
 "profile.rem.training" = "Training um 18 Uhr";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Auf dem geteilten Bild ist dein Gesicht zu sehen.";
 "share.cover.failed" = "Der Kopf lässt sich auf einem der Fotos nicht sicher verdecken. Teile die Linie, oder schalte das Verdecken aus. Dann ist dein Gesicht zu sehen.";
 "pay.paused.free" = "Fotos ohne KI speichern und deine Linie ansehen bleibt gratis.";
+
+"compare.full" = "Ganzer Körper";
+"compare.adjust" = "Ausschnitt anpassen";
+"compare.adjust.done" = "Anpassen beenden";
+"compare.adjust.which" = "Welches Foto";
+"compare.adjust.smaller" = "Kleiner";
+"compare.adjust.larger" = "Größer";
+"compare.adjust.left" = "Nach links";
+"compare.adjust.right" = "Nach rechts";
+"compare.adjust.up" = "Nach oben";
+"compare.adjust.down" = "Nach unten";
+"compare.adjust.reset" = "Ausschnitt zurücksetzen";
+"compare.adjust.failed" = "Der Ausschnitt ließ sich nicht speichern.";
+"backup.make" = "Sicherung als Datei erstellen";
+"backup.share" = "Sicherung speichern oder senden";
+"backup.restore" = "Sicherung einlesen";
+"backup.footer" = "Die Datei enthält deine Fotos mit sichtbarem Gesicht und alle Werte, ohne Schutz durch ein Passwort. Bewahre sie nur an einem Ort auf, dem du traust. Damit holst du alles auf ein neues iPhone. Immer gratis.";
+"backup.done" = "Neu eingelesene Check-ins: %d. Schon vorhanden: %d.";
+"backup.tooEarly" = "Nicht übernommen, weil vielleicht von vor deinem 18. Geburtstag: %d.";
+"backup.failed" = "Die Sicherung ließ sich nicht erstellen. Es wurde nichts verändert.";
+"backup.unreadable" = "Diese Datei ist keine Sicherung von Formwerk oder sie ist beschädigt.";
+"backup.newer" = "Diese Sicherung stammt aus einer neueren Version. Bitte aktualisiere zuerst die App.";
+"backup.restoreFailed" = "Das Einlesen hat nicht geklappt. Deine vorhandenen Daten sind unverändert.";

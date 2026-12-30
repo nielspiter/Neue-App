@@ -296,7 +296,7 @@
 "profile.redo" = "Restart questionnaire";
 "profile.lock" = "Lock with Face ID";
 "profile.backup" = "Include in iPhone backup";
-"profile.backup.off" = "Photos and history are not in your iCloud or computer backup. With a new iPhone or after deleting the app they are gone.";
+"profile.backup.off" = "Photos and history are not in your iCloud or computer backup. With a new iPhone or after deleting the app they are gone. Unless you save them as a file under “Language, export, legal”.";
 "profile.backup.on" = "Photos and history go into your iPhone backup, and into your iCloud if you use it.";
 "profile.rem.checkin" = "Remind me of the next photo";
 "profile.rem.training" = "Training at 6 pm";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Your face is visible in the shared picture.";
 "share.cover.failed" = "Your head can’t be covered reliably in one of the photos. Share the line instead, or turn covering off. Your face will then be visible.";
 "pay.paused.free" = "Saving photos without AI and viewing your line stays free.";
+
+"compare.full" = "Whole body";
+"compare.adjust" = "Adjust the crop";
+"compare.adjust.done" = "Done adjusting";
+"compare.adjust.which" = "Which photo";
+"compare.adjust.smaller" = "Smaller";
+"compare.adjust.larger" = "Larger";
+"compare.adjust.left" = "Move left";
+"compare.adjust.right" = "Move right";
+"compare.adjust.up" = "Move up";
+"compare.adjust.down" = "Move down";
+"compare.adjust.reset" = "Reset the crop";
+"compare.adjust.failed" = "The crop could not be saved.";
+"backup.make" = "Create a backup file";
+"backup.share" = "Save or send the backup";
+"backup.restore" = "Read a backup";
+"backup.footer" = "The file holds your photos with your face visible and all values, with no password. Keep it only somewhere you trust. It brings everything to a new iPhone. Always free.";
+"backup.done" = "Check-ins added: %d. Already there: %d.";
+"backup.tooEarly" = "Left out because they may be from before your 18th birthday: %d.";
+"backup.failed" = "The backup could not be created. Nothing was changed.";
+"backup.unreadable" = "This file is not a Formwerk backup or it is damaged.";
+"backup.newer" = "This backup comes from a newer version. Please update the app first.";
+"backup.restoreFailed" = "Reading the backup did not work. Your existing data is unchanged.";

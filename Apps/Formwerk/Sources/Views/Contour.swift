@@ -335,28 +335,76 @@ struct PhotoLine: Shape {
     }
 }
 
+/// Von Hand nachgestellter Ausschnitt: Größe um die Mitte, Verschiebung als Anteil der Fläche.
+struct PhotoNudge: Codable, Equatable {
+    var scale: Double = 1
+    var dx: Double = 0
+    var dy: Double = 0
+
+    static let scales: ClosedRange<Double> = 0.8...1.5
+    static let shifts: ClosedRange<Double> = -0.25...0.25
+
+    func zoomed(by step: Double) -> PhotoNudge {
+        var next = self
+        next.scale = Self.clamp(scale + step, Self.scales)
+        return next
+    }
+
+    func moved(x: Double, y: Double) -> PhotoNudge {
+        var next = self
+        next.dx = Self.clamp(dx + x, Self.shifts)
+        next.dy = Self.clamp(dy + y, Self.shifts)
+        return next
+    }
+
+    /// Auf hundertstel gerundet, damit Hin und Zurück wieder genau beim Anfang landet.
+    private static func clamp(_ value: Double, _ range: ClosedRange<Double>) -> Double {
+        let rounded = (value * 100).rounded() / 100
+        return min(max(rounded, range.lowerBound), range.upperBound)
+    }
+
+    /// Rahmen des Fotos nach dem Nachstellen, wie `scaleEffect` um die Mitte und danach `offset`.
+    func apply(to frame: CGRect, in size: CGSize) -> CGRect {
+        let factor = CGFloat(scale)
+        let x = size.width / 2 + (frame.minX - size.width / 2) * factor + CGFloat(dx) * size.width
+        let y = size.height / 2 + (frame.minY - size.height / 2) * factor + CGFloat(dy) * size.height
+        return CGRect(x: x, y: y, width: frame.width * factor, height: frame.height * factor)
+    }
+}
+
+extension View {
+    /// Linien und Werte wandern mit ihrem nachgestellten Foto.
+    func nudged(_ nudge: PhotoNudge, in size: CGSize) -> some View {
+        scaleEffect(CGFloat(nudge.scale)).offset(x: CGFloat(nudge.dx) * size.width, y: CGFloat(nudge.dy) * size.height)
+    }
+}
+
 /// Foto, so verschoben und vergrößert, dass Schultern bis Hüfte immer gleich groß an derselben Stelle stehen.
 /// Ohne Linie (Körper nicht gefunden) füllt das Foto die Fläche.
 struct AlignedPhoto: View {
     let image: UIImage?
     let outline: BodyOutline?
+    /// Kopf bis Fuß statt Schultern bis Hüfte: Nichts vom Körper ist abgeschnitten.
+    var full = false
+    var nudge = PhotoNudge()
 
     /// Ausschnitt in Körperhöhen: vom Haar bis unter die Hände und so breit, dass beide Hände hineinpassen.
     /// Er beginnt immer am oberen Rand; eine höhere Fläche zeigt mehr von den Beinen, nie leeren Platz über dem Foto.
     static let top: CGFloat = -0.01
     static let tall: CGFloat = 0.64
+    static let fullTall: CGFloat = 1.04
     static let wide: CGFloat = 0.42
     static let aspect: CGFloat = wide / tall
 
     /// Lage der Körperlinie in einer Fläche der Größe `size`.
-    static func place(in size: CGSize) -> FigurePlace {
-        let height = min(size.height / tall, size.width / wide)
+    static func place(in size: CGSize, full: Bool = false) -> FigurePlace {
+        let height = min(size.height / (full ? fullTall : tall), size.width / wide)
         return FigurePlace(height: height, axisX: size.width / 2, crownY: -top * height)
     }
 
     /// Rahmen des ganzen Fotos in dieser Fläche.
-    static func frame(for outline: BodyOutline, in size: CGSize) -> CGRect {
-        let place = Self.place(in: size)
+    static func frame(for outline: BodyOutline, in size: CGSize, full: Bool = false) -> CGRect {
+        let place = Self.place(in: size, full: full)
         let height = place.height / CGFloat(max(outline.bodyHeight, 0.05))
         return CGRect(x: place.axisX - CGFloat(outline.axis) * height, y: place.crownY - CGFloat(outline.top) * height,
                       width: height * CGFloat(outline.aspect), height: height)
@@ -368,14 +416,16 @@ struct AlignedPhoto: View {
                 Ink.hair
                 if let image {
                     if let outline, !outline.isCutOff {
-                        let frame = Self.frame(for: outline, in: geo.size)
+                        let frame = nudge.apply(to: Self.frame(for: outline, in: geo.size, full: full), in: geo.size)
                         Image(uiImage: image)
                             .resizable()
                             .frame(width: frame.width, height: frame.height)
                             .position(x: frame.midX, y: frame.midY)
                     } else {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        // Ohne brauchbare Linie: im ganzen Bild nichts beschneiden.
+                        Image(uiImage: image).resizable().aspectRatio(contentMode: full ? .fit : .fill)
                             .frame(width: geo.size.width, height: geo.size.height)
+                            .nudged(nudge, in: geo.size)
                     }
                 }
             }
@@ -434,12 +484,13 @@ private struct PhotoGap {
 /// Neue Linie und Spalt genau über einem `AlignedPhoto` des neuesten Fotos.
 struct AlignedLine: View {
     let story: LineStory
+    var full = false
 
     private static let ink = Color(hex: 0x0E1116)
 
     var body: some View {
         GeometryReader { geo in
-            let place = AlignedPhoto.place(in: geo.size)
+            let place = AlignedPhoto.place(in: geo.size, full: full)
             let gap = PhotoGap(story, place: place)
             // Auf kleinen Fotos dünner.
             let width: CGFloat = geo.size.width < 240 ? 1.4 : 2
@@ -463,10 +514,11 @@ struct AlignedLine: View {
 /// Die gemessenen Werte auf dem Foto, dort, wo sie gemessen wurden: im Rumpf auf Höhe ihrer Stelle. Nur was sich messbar verändert hat.
 struct AlignedValues: View {
     let story: LineStory
+    var full = false
 
     var body: some View {
         GeometryReader { geo in
-            let place = AlignedPhoto.place(in: geo.size)
+            let place = AlignedPhoto.place(in: geo.size, full: full)
             let width = trunkWidth(place)
             if let shoulders = story.comparison?.shoulders, !shoulders.isSame {
                 tag(T("measure.shoulders"), shoulders, .shoulders, width).position(place.point(CGPoint(x: 0, y: 0.215)))

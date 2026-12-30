@@ -259,6 +259,7 @@ struct ProfileScreen: View {
             } footer: {
                 Text(T("export.footer"))
             }
+            BackupSection(isEmpty: checkIns.isEmpty && measures.isEmpty)
         }
         .scrollContentBackground(.hidden)
         .background(Ink.ground.ignoresSafeArea())

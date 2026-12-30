@@ -226,6 +226,8 @@ final class CheckIn {
     var weightKg: Double = 0
     /// `nil` = ohne KI gespeichert oder altes Foto eingelesen.
     var analysisData: Data?
+    /// Von Hand nachgestellter Ausschnitt im Vergleich (`PhotoNudge`); `nil` = automatisch.
+    var nudgeData: Data?
 
     init(date: Date = .now, photo: Data? = nil, photoFile: String = "", extraFiles: [String] = [], outline: BodyOutline? = nil,
          analysis: PhysiqueAnalysis?, weightKg: Double = 0) {
@@ -250,6 +252,11 @@ final class CheckIn {
     var outline: BodyOutline? {
         guard let outlineData else { return nil }
         return OutlineCache.shared.outline(outlineData)
+    }
+
+    var nudge: PhotoNudge {
+        get { nudgeData.flatMap { try? JSONDecoder().decode(PhotoNudge.self, from: $0) } ?? PhotoNudge() }
+        set { nudgeData = newValue == PhotoNudge() ? nil : try? JSONEncoder().encode(newValue) }
     }
 
     /// Kleidung nachtragen, wenn jemand bei einem späteren Foto „dasselbe wie an diesem Tag“ antwortet.

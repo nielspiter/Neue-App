@@ -296,7 +296,7 @@
 "profile.redo" = "Rifai il questionario";
 "profile.lock" = "Blocca con Face ID o codice";
 "profile.backup" = "Includi nel backup dell’iPhone";
-"profile.backup.off" = "Foto e cronologia non sono nel backup iCloud o del computer. Con un nuovo iPhone o eliminando l’app vanno persi.";
+"profile.backup.off" = "Foto e cronologia non sono nel backup iCloud o del computer. Con un nuovo iPhone o eliminando l’app vanno persi. A meno che tu non li salvi in un file in «Lingua, esportazione, note legali».";
 "profile.backup.on" = "Foto e cronologia vanno nel backup dell’iPhone e, se attivo, nel tuo iCloud.";
 "profile.rem.checkin" = "Ricordami la prossima foto";
 "profile.rem.training" = "Allenamento alle 18";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Nell’immagine condivisa si vede il tuo volto.";
 "share.cover.failed" = "In una delle foto non si riesce a coprire la testa in modo affidabile. Condividi la linea oppure disattiva l’opzione. In quel caso si vedrà il tuo volto.";
 "pay.paused.free" = "Salvare foto senza IA e vedere la tua linea resta gratis.";
+
+"compare.full" = "Corpo intero";
+"compare.adjust" = "Regola l’inquadratura";
+"compare.adjust.done" = "Termina la regolazione";
+"compare.adjust.which" = "Quale foto";
+"compare.adjust.smaller" = "Più piccolo";
+"compare.adjust.larger" = "Più grande";
+"compare.adjust.left" = "A sinistra";
+"compare.adjust.right" = "A destra";
+"compare.adjust.up" = "In alto";
+"compare.adjust.down" = "In basso";
+"compare.adjust.reset" = "Ripristina l’inquadratura";
+"compare.adjust.failed" = "Impossibile salvare l’inquadratura.";
+"backup.make" = "Crea un file di backup";
+"backup.share" = "Salva o invia il backup";
+"backup.restore" = "Leggi un backup";
+"backup.footer" = "Il file contiene le tue foto con il viso visibile e tutti i valori, senza password. Conservalo solo in un luogo di cui ti fidi. Serve a ritrovare tutto su un nuovo iPhone. Sempre gratis.";
+"backup.done" = "Check-in aggiunti: %d. Già presenti: %d.";
+"backup.tooEarly" = "Non aggiunti perché forse precedenti ai tuoi 18 anni: %d.";
+"backup.failed" = "Impossibile creare il backup. Nulla è stato modificato.";
+"backup.unreadable" = "Questo file non è un backup di Formwerk o è danneggiato.";
+"backup.newer" = "Questo backup viene da una versione più recente. Aggiorna prima l’app.";
+"backup.restoreFailed" = "La lettura non è riuscita. I tuoi dati attuali sono invariati.";

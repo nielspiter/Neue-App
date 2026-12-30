@@ -17,6 +17,7 @@ struct CompareView: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \CheckIn.date) private var checkIns: [CheckIn]
     @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
@@ -33,6 +34,12 @@ struct CompareView: View {
     /// Der Kopf ließ sich nicht sicher verdecken: Dann gibt es dieses Bild nur, wenn jemand den Schalter selbst ausschaltet.
     @State private var coverFailed = false
     @State private var showImport = false
+    /// Ganzer Körper im Schieber.
+    @AppStorage("formwerk.compare.full") private var showsWholeBody = false
+    @State private var adjusts = false
+    /// Welches der beiden Fotos gerade nachgestellt wird.
+    @State private var adjustsBefore = false
+    @State private var saveFailed = false
 
     /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: das neueste Foto und sein Startbild, wie auf Start und Verlauf.
     private var ends: (before: Int, after: Int)? {
@@ -226,11 +233,17 @@ struct CompareView: View {
             .frame(height: 300)
         case .slider:
             if isLarge {
-                slider(before, after, measured).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
+                slider(before, after, measured)
+                    .aspectRatio(AlignedPhoto.wide / (showsWholeBody ? AlignedPhoto.fullTall : AlignedPhoto.tall), contentMode: .fit)
+                    .padding(.horizontal, -FormLayout.margin)
             } else {
                 // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
-                slider(before, after, measured).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 212 : 150), 300), 600))
+                slider(before, after, measured)
+                    .frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 212 : 150), 300), 600))
+                    // Über die volle Bildschirmbreite.
+                    .padding(.horizontal, -FormLayout.margin)
             }
+            adjustArea(before, after)
         case .pair:
             HStack(spacing: 6) {
                 photo(before)
@@ -257,14 +270,14 @@ struct CompareView: View {
 
     /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
-    private func photoLine(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
-        if let story = photoStory(before, after, measured) { AlignedLine(story: story) }
+    private func photoLine(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison, full: Bool = false) -> some View {
+        if let story = photoStory(before, after, measured) { AlignedLine(story: story, full: full) }
     }
 
     /// Die Werte dazu, aus genau dieser Linie.
     @ViewBuilder
-    private func photoValues(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
-        if !hideNumbers, let story = photoStory(before, after, measured) { AlignedValues(story: story) }
+    private func photoValues(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison, full: Bool = false) -> some View {
+        if !hideNumbers, let story = photoStory(before, after, measured) { AlignedValues(story: story, full: full) }
     }
 
     /// Dieselben Werte zum Vorlesen, mit Komma davor; leer, wenn nichts gemessen wurde.
@@ -295,9 +308,9 @@ struct CompareView: View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .leading) {
-                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.photoLine)
-                    .overlay { photoLine(before, after, measured) }
-                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.photoLine)
+                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.photoLine, full: showsWholeBody, nudge: after.nudge)
+                    .overlay { photoLine(before, after, measured, full: showsWholeBody).nudged(after.nudge, in: geo.size) }
+                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.photoLine, full: showsWholeBody, nudge: before.nudge)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
                 Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
                 Circle().fill(.white).frame(width: 36, height: 36)
@@ -306,9 +319,9 @@ struct CompareView: View {
                     }
                     // Unterhalb des Rumpfs, damit der Griff keinen Wert verdeckt.
                     .offset(x: width * split - 18, y: geo.size.height * 0.3)
-                photoValues(before, after, measured)
+                photoValues(before, after, measured, full: showsWholeBody).nudged(after.nudge, in: geo.size)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipped()
             .contentShape(Rectangle())
             // Waagerecht ziehen verschiebt, senkrecht scrollt die Seite weiter.
             .gesture(DragGesture(minimumDistance: 8).onChanged { value in
@@ -324,6 +337,55 @@ struct CompareView: View {
             case .decrement: split = max(split - 0.1, 0.02)
             @unknown default: break
             }
+        }
+    }
+
+    // MARK: Ausschnitt
+
+    /// Unter dem Schieber: ganzer Körper an oder aus, und jedes Foto von Hand nachstellen. Bleibt am Check-in gespeichert.
+    @ViewBuilder
+    private func adjustArea(_ before: CheckIn, _ after: CheckIn) -> some View {
+        Toggle(T("compare.full"), isOn: $showsWholeBody).toggleStyle(.form).font(.body).foregroundStyle(Ink.text).frame(minHeight: 44)
+        Button(adjusts ? T("compare.adjust.done") : T("compare.adjust")) { adjusts.toggle() }.buttonStyle(.formText)
+        if adjusts {
+            let target = adjustsBefore ? before : after
+            Picker(T("compare.adjust.which"), selection: $adjustsBefore) {
+                Text(T("compare.before")).tag(true)
+                Text(T("compare.after")).tag(false)
+            }
+            .pickerStyle(.segmented)
+            HStack(spacing: 0) {
+                adjustButton("minus.magnifyingglass", T("compare.adjust.smaller")) { set(target.nudge.zoomed(by: -0.03), for: target) }
+                adjustButton("plus.magnifyingglass", T("compare.adjust.larger")) { set(target.nudge.zoomed(by: 0.03), for: target) }
+                adjustButton("arrow.left", T("compare.adjust.left")) { set(target.nudge.moved(x: -0.01, y: 0), for: target) }
+                adjustButton("arrow.right", T("compare.adjust.right")) { set(target.nudge.moved(x: 0.01, y: 0), for: target) }
+                adjustButton("arrow.up", T("compare.adjust.up")) { set(target.nudge.moved(x: 0, y: -0.01), for: target) }
+                adjustButton("arrow.down", T("compare.adjust.down")) { set(target.nudge.moved(x: 0, y: 0.01), for: target) }
+            }
+            if target.nudge != PhotoNudge() {
+                Button(T("compare.adjust.reset")) { set(PhotoNudge(), for: target) }.buttonStyle(.formText)
+            }
+            if saveFailed { Text(T("compare.adjust.failed")).font(.footnote).foregroundStyle(Ink.text) }
+        }
+    }
+
+    private func adjustButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func set(_ nudge: PhotoNudge, for checkIn: CheckIn) {
+        checkIn.nudge = nudge
+        do {
+            try context.save()
+            saveFailed = false
+        } catch {
+            saveFailed = true
         }
     }
 

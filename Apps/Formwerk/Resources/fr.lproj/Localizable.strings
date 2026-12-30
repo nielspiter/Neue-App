@@ -296,7 +296,7 @@
 "profile.redo" = "Refaire le questionnaire";
 "profile.lock" = "Verrouiller avec Face ID ou code";
 "profile.backup" = "Inclure dans la sauvegarde iPhone";
-"profile.backup.off" = "Photos et historique ne sont pas dans la sauvegarde iCloud ou ordinateur. Avec un nouvel iPhone ou si vous supprimez l’app, ils sont perdus.";
+"profile.backup.off" = "Photos et historique ne sont pas dans la sauvegarde iCloud ou ordinateur. Avec un nouvel iPhone ou si vous supprimez l’app, ils sont perdus. Sauf si vous les enregistrez dans un fichier sous « Langue, export, mentions légales ».";
 "profile.backup.on" = "Photos et historique font partie de la sauvegarde, et d’iCloud selon vos réglages.";
 "profile.rem.checkin" = "Me rappeler la prochaine photo";
 "profile.rem.training" = "Entraînement à 18 h";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Votre visage est visible sur l’image partagée.";
 "share.cover.failed" = "Sur l’une des photos, la tête ne peut pas être masquée de façon fiable. Partagez la ligne ou désactivez le masquage. Votre visage sera alors visible.";
 "pay.paused.free" = "Enregistrer des photos sans IA et voir votre ligne reste gratuit.";
+
+"compare.full" = "Corps entier";
+"compare.adjust" = "Ajuster le cadrage";
+"compare.adjust.done" = "Terminer l’ajustement";
+"compare.adjust.which" = "Quelle photo";
+"compare.adjust.smaller" = "Plus petit";
+"compare.adjust.larger" = "Plus grand";
+"compare.adjust.left" = "Vers la gauche";
+"compare.adjust.right" = "Vers la droite";
+"compare.adjust.up" = "Vers le haut";
+"compare.adjust.down" = "Vers le bas";
+"compare.adjust.reset" = "Réinitialiser le cadrage";
+"compare.adjust.failed" = "Le cadrage n’a pas pu être enregistré.";
+"backup.make" = "Créer un fichier de sauvegarde";
+"backup.share" = "Enregistrer ou envoyer la sauvegarde";
+"backup.restore" = "Lire une sauvegarde";
+"backup.footer" = "Le fichier contient vos photos avec le visage visible et toutes les valeurs, sans mot de passe. Gardez-le seulement dans un endroit sûr. Il permet de tout retrouver sur un nouvel iPhone. Toujours gratuit.";
+"backup.done" = "Bilans ajoutés : %d. Déjà présents : %d.";
+"backup.tooEarly" = "Non repris, car peut-être d’avant vos 18 ans : %d.";
+"backup.failed" = "La sauvegarde n’a pas pu être créée. Rien n’a été modifié.";
+"backup.unreadable" = "Ce fichier n’est pas une sauvegarde Formwerk ou il est endommagé.";
+"backup.newer" = "Cette sauvegarde vient d’une version plus récente. Mettez d’abord l’app à jour.";
+"backup.restoreFailed" = "La lecture n’a pas fonctionné. Vos données actuelles sont inchangées.";

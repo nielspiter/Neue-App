@@ -296,7 +296,7 @@
 "profile.redo" = "Vragenlijst opnieuw";
 "profile.lock" = "Vergrendelen met Face ID of code";
 "profile.backup" = "Meenemen in iPhone-reservekopie";
-"profile.backup.off" = "Foto’s en geschiedenis zitten niet in je iCloud- of computerreservekopie. Bij een nieuwe iPhone of na het verwijderen van de app zijn ze weg.";
+"profile.backup.off" = "Foto’s en geschiedenis zitten niet in je iCloud- of computerreservekopie. Bij een nieuwe iPhone of na het verwijderen van de app zijn ze weg. Behalve als je ze als bestand bewaart via ‘Taal, export, juridisch’.";
 "profile.backup.on" = "Foto’s en geschiedenis gaan mee in je iPhone-reservekopie, en in je iCloud als je die gebruikt.";
 "profile.rem.checkin" = "Herinner me aan de volgende foto";
 "profile.rem.training" = "Training om 18 uur";
@@ -484,3 +484,26 @@
 "share.cover.off" = "Op de gedeelde foto is je gezicht te zien.";
 "share.cover.failed" = "Op een van de foto’s is je hoofd niet betrouwbaar af te dekken. Deel de lijn of zet het afdekken uit. Dan is je gezicht te zien.";
 "pay.paused.free" = "Foto’s zonder AI opslaan en je lijn bekijken blijft gratis.";
+
+"compare.full" = "Hele lichaam";
+"compare.adjust" = "Uitsnede aanpassen";
+"compare.adjust.done" = "Aanpassen klaar";
+"compare.adjust.which" = "Welke foto";
+"compare.adjust.smaller" = "Kleiner";
+"compare.adjust.larger" = "Groter";
+"compare.adjust.left" = "Naar links";
+"compare.adjust.right" = "Naar rechts";
+"compare.adjust.up" = "Omhoog";
+"compare.adjust.down" = "Omlaag";
+"compare.adjust.reset" = "Uitsnede herstellen";
+"compare.adjust.failed" = "De uitsnede kon niet worden bewaard.";
+"backup.make" = "Reservebestand maken";
+"backup.share" = "Reservebestand bewaren of sturen";
+"backup.restore" = "Reservebestand inlezen";
+"backup.footer" = "Het bestand bevat je foto’s met zichtbaar gezicht en alle waarden, zonder wachtwoord. Bewaar het alleen op een plek die je vertrouwt. Hiermee zet je alles op een nieuwe iPhone. Altijd gratis.";
+"backup.done" = "Check-ins toegevoegd: %d. Al aanwezig: %d.";
+"backup.tooEarly" = "Niet overgenomen, omdat ze misschien van vóór je 18e verjaardag zijn: %d.";
+"backup.failed" = "Het reservebestand kon niet worden gemaakt. Er is niets veranderd.";
+"backup.unreadable" = "Dit bestand is geen reservebestand van Formwerk of het is beschadigd.";
+"backup.newer" = "Dit reservebestand komt uit een nieuwere versie. Werk eerst de app bij.";
+"backup.restoreFailed" = "Het inlezen is niet gelukt. Je bestaande gegevens zijn niet veranderd.";
