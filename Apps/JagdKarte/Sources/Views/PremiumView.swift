@@ -348,11 +348,17 @@ struct PremiumView: View {
 
     // MARK: Sehr große Schrift
 
-    /// Kein Bild; beide Preise stehen im ersten Blick, danach rollt alles Übrige.
+    /// Zuerst Überschrift und beide Tarife, so bemessen, dass beide Preise ohne Rollen zu lesen sind; dann Bild und Nutzen.
     @ViewBuilder private var largeContent: some View {
-        Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-        planList().padding(.top, 12)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("paywall.headline")).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            planList().padding(.top, 12)
+        }
+        // Wie der Fuß: Darüber hinaus verschwände das zweite Abo unter dem Knopf.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        picture(180).padding(.horizontal, -20).padding(.top, 20)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         VStack(alignment: .leading, spacing: 8) {
             Text(T("paywall.b.unlimited"))
             Text(T("paywall.b.wind"))
@@ -455,14 +461,14 @@ struct PremiumView: View {
     }
 
     private func largePlan(_ plan: PremiumPlan, _ isSelected: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(plan.title).jk(20, .semibold)
+                Text(plan.title).jk(17, .semibold)
                 Spacer(minLength: 0)
-                radio(isSelected, 32)
+                radio(isSelected, 28)
             }
-            Text(plan.price).jk(26, .light)
-            Text(plan.perMonth.map { plan.perPeriod + ", " + T("pay.perMonth", $0) } ?? plan.perPeriod).jk(16).foregroundStyle(AppRecipe.muted)
+            Text(plan.price).jk(22)
+            Text(plan.perMonth.map { plan.perPeriod + ", " + T("pay.perMonth", $0) } ?? plan.perPeriod).jk(15).foregroundStyle(AppRecipe.muted)
         }
     }
 
@@ -560,9 +566,6 @@ struct PremiumView: View {
 private struct TrialLine: View {
     let points: [PremiumPlan.TrialPoint]
 
-    /// Die Erinnerung steht bei 60 % statt maßstäblich: Sonst kleben ihr Tag und der Tag der Abbuchung aneinander. Die Tage selbst stehen dabei.
-    private static func place(_ share: Double) -> Double { share > 0 && share < 1 ? 0.6 : share }
-
     var body: some View {
         VStack(spacing: 7) {
             Canvas { ctx, size in
@@ -570,14 +573,15 @@ private struct TrialLine: View {
                 ctx.stroke(Path { $0.move(to: CGPoint(x: from, y: y)); $0.addLine(to: CGPoint(x: from + whole, y: y)) }, with: .color(AppRecipe.ink), lineWidth: 2)
                 for p in points {
                     let isLast = p.share == 1, r: CGFloat = isLast ? 5 : 4
-                    let dot = Path(ellipseIn: CGRect(x: from + whole * Self.place(p.share) - r, y: y - r, width: 2 * r, height: 2 * r))
+                    let dot = Path(ellipseIn: CGRect(x: from + whole * p.share - r, y: y - r, width: 2 * r, height: 2 * r))
                     ctx.fill(dot, with: .color(isLast ? AppRecipe.ink : AppRecipe.page))
                     ctx.stroke(dot, with: .color(AppRecipe.ink), lineWidth: 2)
                 }
             }
             .frame(height: 12)
             .accessibilityHidden(true)
-            TrialLabels(shares: points.map { Self.place($0.share) }) {
+            // Die Punkte stehen maßstäblich; reicht der Platz nicht, rückt nur die Beschriftung der Erinnerung nach links.
+            TrialLabels(shares: points.map(\.share)) {
                 ForEach(points, id: \.share) { p in
                     label(p, p.share == 0 ? .leading : p.share == 1 ? .trailing : .center)
                 }
@@ -646,12 +650,8 @@ private struct TwoGrounds: View {
                 let size = plan.size
                 ZStack(alignment: .topLeading) {
                     MapImage(fit: plan.fit, size: size, isCalm: true, hasFineNames: true)
-                    // Am linken und rechten Rand läuft die Karte ins Weiße aus: Sonst hängt dort ein angeschnittener Ortsname.
-                    LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page, location: 0.03),
-                                           .init(color: AppRecipe.page.opacity(0), location: 0.12), .init(color: AppRecipe.page.opacity(0), location: 0.88),
-                                           .init(color: AppRecipe.page, location: 0.97), .init(color: AppRecipe.page, location: 1)],
-                                   startPoint: .leading, endPoint: .trailing)
-                    LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0), location: 0.3),
+                    // Randlos bis an die Seiten; ausgeblendet wird nach unten, oben nur ein schmaler Streifen für Uhr und Akku.
+                    LinearGradient(stops: [.init(color: AppRecipe.page.opacity(0.85), location: 0), .init(color: AppRecipe.page.opacity(0), location: 0.16),
                                            .init(color: AppRecipe.page.opacity(0), location: 0.72), .init(color: AppRecipe.page, location: 1)],
                                    startPoint: .top, endPoint: .bottom)
                     Canvas { ctx, _ in

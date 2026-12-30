@@ -231,7 +231,7 @@ struct SeatWins: View {
     /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
     @State private var picked: Int?
 
-    private static let ring: CGFloat = 90
+    private static let ring: CGFloat = 108
     private var big: Bool { typeSize.isAccessibilitySize }
     private var index: Int { picked.map { min($0, seats.count - 1) } ?? Self.first(wins) }
 
@@ -341,7 +341,8 @@ struct SeatWins: View {
         return layout {
             item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Mittig wie der Kranz darüber.
+        .frame(maxWidth: .infinity)
         .padding(.top, 2)
         .accessibilityHidden(true)
     }

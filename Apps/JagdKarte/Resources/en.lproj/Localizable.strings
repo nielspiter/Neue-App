@@ -165,6 +165,7 @@
 "sit.day.today" = "Today";
 "sit.day.pick" = "Choose day";
 "map.fitNone" = "No stand fits today";
+"sit.light" = "Shooting light";
 "sit.lightUntil" = "Shooting light until";
 "sit.remaining" = "%@ left";
 "sit.noSeats.title" = "No stands yet";

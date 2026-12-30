@@ -663,6 +663,10 @@
   "de": "Heute passt kein Sitz",
   "en": "No stand fits today"
  },
+ "sit.light": {
+  "de": "Büchsenlicht",
+  "en": "Shooting light"
+ },
  "sit.lightUntil": {
   "de": "Büchsenlicht bis",
   "en": "Shooting light until"

@@ -165,6 +165,7 @@
 "sit.day.today" = "Dziś";
 "sit.day.pick" = "Wybierz dzień";
 "map.fitNone" = "Dziś nie pasuje żadna ambona";
+"sit.light" = "Światło strzeleckie";
 "sit.lightUntil" = "Światło strzeleckie do";
 "sit.remaining" = "jeszcze %@";
 "sit.noSeats.title" = "Brak jeszcze ambon";

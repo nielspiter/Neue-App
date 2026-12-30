@@ -165,6 +165,7 @@
 "sit.day.today" = "Hoje";
 "sit.day.pick" = "Escolher dia";
 "map.fitNone" = "Hoje nenhum posto serve";
+"sit.light" = "Luz de tiro";
 "sit.lightUntil" = "Luz de tiro até";
 "sit.remaining" = "faltam %@";
 "sit.noSeats.title" = "Ainda sem postos";

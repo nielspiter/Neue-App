@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ansitz: der Zeitplan für heute. Oben die Restzeit und darunter das Büchsenlicht, darunter groß der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
+/// Ansitz: der Zeitplan für heute. Oben groß das Ende des Büchsenlichts, darunter der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
 /// Sitze als schmale Zeilen über derselben Achse. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
@@ -371,20 +371,19 @@ struct SitView: View {
         return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)
     }
 
-    /// Unter dem Titel groß die Restzeit („Noch 7 Std. 18 Min.“), darunter ruhig „Büchsenlicht bis 16:59, Richtwert“.
+    /// Unter dem Titel die eine große Zahl, die Uhrzeit, darunter klein „Büchsenlicht, Richtwert, noch 7 Std. 18 Min.“.
     @ViewBuilder private func lightLines(_ time: Date) -> some View {
+        // Ohne „ab“ oder „wieder ab“ ist das Ende des Lichts gemeint.
+        let name: String = lightTitle == T("sit.lightUntil") ? T("sit.light") : lightTitle
         // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
-        let head = Text(lightTitle + "\u{00A0}").foregroundColor(AppRecipe.muted)
-        let clock = Text(time.clock).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
-        let tail = Text(", " + T("sit.guide")).foregroundColor(AppRecipe.muted)
-        VStack(alignment: .leading, spacing: 2) {
-            if let remaining {
-                Text(SeatText.capital(remaining)).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-            }
-            (head + clock + tail).jk(17)
+        let note: String = [name, T("sit.guide"), remaining].compactMap { $0 }.joined(separator: ", ")
+        let spoken: String = [lightTitle + " " + time.clock, T("sit.guide"), remaining].compactMap { $0 }.joined(separator: ", ")
+        VStack(alignment: .leading, spacing: 0) {
+            Text(time.clock).jk(56, .regular).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1)
+            Text(note).jk(15).foregroundStyle(AppRecipe.muted)
         }
-        .monospacedDigit()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
     }
 
     @ViewBuilder private func lightPart(hasPlan: Bool) -> some View {
@@ -618,7 +617,7 @@ private struct SeatPlanRow<Axis: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: action) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
+                    Text(name).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
                     verdict(outlook, big)
                 }
                 .multilineTextAlignment(.leading)

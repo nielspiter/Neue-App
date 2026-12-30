@@ -165,6 +165,7 @@
 "sit.day.today" = "Heute";
 "sit.day.pick" = "Tag wählen";
 "map.fitNone" = "Heute passt kein Sitz";
+"sit.light" = "Büchsenlicht";
 "sit.lightUntil" = "Büchsenlicht bis";
 "sit.remaining" = "noch %@";
 "sit.noSeats.title" = "Noch keine Sitze";

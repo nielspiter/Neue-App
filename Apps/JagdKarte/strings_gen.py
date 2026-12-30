@@ -92,7 +92,7 @@ S = {
  "wind.legal": ("Datenquellen", "Data sources"),
  "sit.day.today": ("Heute", "Today"), "sit.day.pick": ("Tag wählen", "Choose day"),
  "map.fitNone": ("Heute passt kein Sitz", "No stand fits today"),
- "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),
+ "sit.light": ("Büchsenlicht", "Shooting light"), "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),
  "sit.noSeats.title": ("Noch keine Sitze", "No stands yet"), "sit.noSeats.message": ("Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.", "Add high seats with the plus or by long-pressing the map."),
  "sit.reason.noWinds": ("Gute Windrichtungen fehlen noch", "Good wind directions missing"),
  "sit.perSeat": ("Strecke je Sitz", "Harvest per stand"), "sit.perSeat.empty": ("Noch keine Abschüsse an Sitzen.", "No harvests at stands yet."),
