@@ -216,6 +216,8 @@ struct DuoRow: View {
     var status: String?
     let title: String
     let line: String
+    /// Antwort der Person aus ihrem Steckbrief, als Gesprächsanlass.
+    var answer: String? = nil
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
@@ -236,6 +238,7 @@ struct DuoRow: View {
                     .padding(.leading, 2)
                     .padding(.top, 5)
                 }
+                if let answer { Txt(answer, .note, inset: big ? 40 : 168).padding(.top, 4) }
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -273,9 +276,9 @@ struct DuoRow: View {
 
 extension DuoRow {
     /// Zeile zu einem Plan.
-    init(plan: DatePlan, front: Seat, second: RowSecond, when: String, status: String? = nil, line: String) {
+    init(plan: DatePlan, front: Seat, second: RowSecond, when: String, status: String? = nil, line: String, answer: String? = nil) {
         self.init(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), front: front, second: second, when: when, status: status,
-                  title: PlanText.title(plan.what), line: line)
+                  title: PlanText.title(plan.what), line: line, answer: answer)
     }
 }
 

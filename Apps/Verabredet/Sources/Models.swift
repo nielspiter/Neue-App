@@ -377,6 +377,26 @@ enum SentenceText {
     }
 }
 
+/// Gesprächsanlass auf Plan-Karte und Plan-Seite: eine der drei Profilfragen mit der Antwort der Person. Nur ihre eigenen
+/// Sätze aus dem Steckbrief, nichts Erfundenes. Die Fragen sind dieselben wie beim Ausfüllen (`me.sentence.placeholder.*`).
+struct ProfilePrompt: Equatable {
+    /// 1 bis 3, wie die Felder im Steckbrief.
+    let number: Int
+    let answer: String
+    /// Die übrigen Sätze als Absatz.
+    let rest: String
+
+    var questionKey: String { "prompt.\(number)" }
+
+    /// Die erste beantwortete Frage; `nil`, wenn die Person noch nichts geschrieben hat.
+    init?(sentences: [String]) {
+        guard let index = sentences.prefix(3).firstIndex(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else { return nil }
+        number = index + 1
+        answer = SentenceText.paragraph([sentences[index]])
+        rest = SentenceText.paragraph(Array(sentences.dropFirst(index + 1)))
+    }
+}
+
 /// Antwort der Foto-KI (`proxy/src/recipes/verabredet.ts`, Schema `verabredet_check`).
 struct CheckOutput: Codable, Equatable {
     struct Compared: Codable, Equatable, Identifiable {

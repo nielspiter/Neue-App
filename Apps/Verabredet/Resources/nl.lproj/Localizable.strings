@@ -399,6 +399,9 @@
 "q.finish" = "Naar deze week";
 "q.seeking.sub" = "De week toont passende plannen. Je kunt dit in het filter wijzigen.";
 "q.seeking.title" = "Wie wil je ontmoeten?";
+"prompt.1" = "Wat %@ graag doet";
+"prompt.2" = "Waar je %@ in het weekend vindt";
+"prompt.3" = "Wat %@ zoekt";
 "quote" = "“%@”";
 "report.fakeProfile" = "Melden: lijkt niet echt";
 "report.harassment" = "Melden: intimidatie";

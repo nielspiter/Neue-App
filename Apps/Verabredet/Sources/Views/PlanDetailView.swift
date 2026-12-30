@@ -155,7 +155,10 @@ struct PlanDetailView: View {
             if isLarge, !showSentences {
                 Pill(T("plan.sentences.show"), .second) { withAnimation { showSentences = true } }.padding(.top, 16)
             } else {
-                Txt(SentenceText.paragraph(owner.sentences)).padding(.top, 2)
+                if let prompt = ProfilePrompt(sentences: owner.sentences) {
+                    PromptLines(name: owner.firstName, prompt: prompt).padding(.top, 6)
+                    if !prompt.rest.isEmpty { Txt(prompt.rest).padding(.top, 8) }
+                }
             }
             Txt(owner.about, .note, Palette.sub).padding(.top, 6)
             // Ehrlich, bevor man schreibt: Hier liest niemand mit. Nach dem Senden sagt es auch der Stand der Anfrage.

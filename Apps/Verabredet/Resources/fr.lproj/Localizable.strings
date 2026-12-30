@@ -399,6 +399,9 @@
 "q.finish" = "Voir la semaine";
 "q.seeking.sub" = "La semaine affiche les projets qui conviennent. Modifiable dans le filtre.";
 "q.seeking.title" = "Qui souhaitez-vous rencontrer ?";
+"prompt.1" = "Ce que %@ aime faire";
+"prompt.2" = "Où trouver %@ le week-end";
+"prompt.3" = "Ce que %@ recherche";
 "quote" = "« %@ »";
 "report.fakeProfile" = "Signaler : semble faux";
 "report.harassment" = "Signaler : harcèlement";

@@ -364,6 +364,9 @@ struct LeadPlan: View {
                 Txt(dating.person(plan.ownerID)?.nameAge ?? "")
                 Txt(plan.district, .body, Palette.sub).padding(.top, 8)
                 Txt(Durations.text(plan.durationMinutes), .body, Palette.sub)
+                if let owner = dating.person(plan.ownerID), let prompt = ProfilePrompt(sentences: owner.sentences) {
+                    PromptLines(name: owner.firstName, prompt: prompt).padding(.top, 8)
+                }
             }
             .accessibilityElement(children: .combine)
             .padding(.top, 18)
@@ -381,6 +384,9 @@ struct LeadPlan: View {
                                time: plan.local.timeText, onPicture: true)
                     Txt(PlanText.title(plan.what), .plan).padding(.top, 14)
                     PairLine(first: withWhom, second: plan.district).padding(.top, 1)
+                    if let owner = dating.person(plan.ownerID), let prompt = ProfilePrompt(sentences: owner.sentences) {
+                        PromptLines(name: owner.firstName, prompt: prompt).padding(.top, 8)
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -416,6 +422,20 @@ struct LeadPlan: View {
     }
 }
 
+/// Profilfrage leise, darunter die Antwort in Anführungszeichen.
+struct PromptLines: View {
+    let name: String
+    let prompt: ProfilePrompt
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Txt(T(prompt.questionKey, name), .foot, Palette.sub)
+            Txt(T("quote", prompt.answer), .note)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Eine Zeile der Woche: Plan einer anderen Person.
 struct PlanRow: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -426,8 +446,10 @@ struct PlanRow: View {
         let state = dating.state(of: plan, now: nav.now)
         let owner = dating.person(plan.ownerID)
         Button { nav.open(planID: plan.id) } label: {
-            DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state), when: PlanText.when(plan, now: nav.now),
-                   status: state == .free ? nil : T(state.a11yKey), line: owner.map { T("week.with", $0.nameAge) } ?? plan.district)
+            DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state),
+                   when: PlanText.when(plan, now: nav.now) + " · " + plan.district,
+                   status: state == .free ? nil : T(state.a11yKey), line: owner.map { T("week.with", $0.nameAge) } ?? plan.district,
+                   answer: owner.flatMap { ProfilePrompt(sentences: $0.sentences) }.map { T("quote", $0.answer) })
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("plan.open.hint"))

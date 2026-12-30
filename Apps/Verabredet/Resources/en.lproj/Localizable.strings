@@ -399,6 +399,9 @@
 "q.finish" = "Go to this week";
 "q.seeking.sub" = "Your week shows matching plans. You can change this in the filter.";
 "q.seeking.title" = "Who would you like to meet?";
+"prompt.1" = "What %@ likes doing";
+"prompt.2" = "Where to find %@ at the weekend";
+"prompt.3" = "What %@ is looking for";
 "quote" = "“%@”";
 "report.fakeProfile" = "Report: doesn't seem real";
 "report.harassment" = "Report: harassment";

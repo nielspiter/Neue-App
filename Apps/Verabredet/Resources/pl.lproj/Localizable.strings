@@ -399,6 +399,9 @@
 "q.finish" = "Do tygodnia";
 "q.seeking.sub" = "Tydzień pokazuje pasujące plany. Można to zmienić w filtrze.";
 "q.seeking.title" = "Kogo chcesz poznać?";
+"prompt.1" = "Co %@ lubi robić";
+"prompt.2" = "Gdzie w weekend spotkasz: %@";
+"prompt.3" = "Czego szuka %@";
 "quote" = "„%@”";
 "report.fakeProfile" = "Zgłoś: nie wygląda na prawdziwe";
 "report.harassment" = "Zgłoś: nękanie";

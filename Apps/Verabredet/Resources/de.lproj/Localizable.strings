@@ -399,6 +399,9 @@
 "q.finish" = "Zur Woche";
 "q.seeking.sub" = "Die Woche zeigt passende Pläne. Im Filter änderbar.";
 "q.seeking.title" = "Wen möchten Sie treffen?";
+"prompt.1" = "Was %@ gern macht";
+"prompt.2" = "Wo man %@ am Wochenende findet";
+"prompt.3" = "Was %@ sucht";
 "quote" = "„%@“";
 "report.fakeProfile" = "Melden: wirkt nicht echt";
 "report.harassment" = "Melden: Belästigung";

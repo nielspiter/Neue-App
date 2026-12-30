@@ -399,6 +399,9 @@
 "q.finish" = "Ir a la semana";
 "q.seeking.sub" = "La semana muestra planes que encajan. Puedes cambiarlo en el filtro.";
 "q.seeking.title" = "¿A quién te gustaría conocer?";
+"prompt.1" = "Lo que le gusta hacer a %@";
+"prompt.2" = "Dónde encontrar a %@ el fin de semana";
+"prompt.3" = "Lo que busca %@";
 "quote" = "«%@»";
 "report.fakeProfile" = "Denunciar: no parece real";
 "report.harassment" = "Denunciar: acoso";
