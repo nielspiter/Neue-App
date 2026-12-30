@@ -187,7 +187,9 @@
 "intent.line.open" = "otwarcie na to, co będzie";
 "intent.line.serious" = "szuka czegoś poważnego";
 "intent.open" = "otwarcie";
+"intent.open.sub" = "Najpierw poznać się, potem zobaczymy.";
 "intent.serious" = "na poważnie";
+"intent.serious.sub" = "Szukam związku.";
 "me.blocked" = "Zablokowane osoby";
 "me.datasheet" = "Co jest na iPhonie";
 "me.edit" = "Edytuj";

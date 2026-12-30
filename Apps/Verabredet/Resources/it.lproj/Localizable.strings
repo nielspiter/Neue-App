@@ -187,7 +187,9 @@
 "intent.line.open" = "senza fretta di definirlo";
 "intent.line.serious" = "cerca qualcosa di serio";
 "intent.open" = "aperto";
+"intent.open.sub" = "Prima conoscersi, poi si vedrà.";
 "intent.serious" = "sul serio";
+"intent.serious.sub" = "Cerco una relazione.";
 "me.blocked" = "Persone bloccate";
 "me.datasheet" = "Cosa resta sull’iPhone";
 "me.edit" = "Modifica";

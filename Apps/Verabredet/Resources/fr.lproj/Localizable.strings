@@ -187,7 +187,9 @@
 "intent.line.open" = "reste ouvert à tout";
 "intent.line.serious" = "cherche une relation sérieuse";
 "intent.open" = "ouvert";
+"intent.open.sub" = "D’abord se connaître, ensuite on verra.";
 "intent.serious" = "sérieux";
+"intent.serious.sub" = "Je cherche une relation.";
 "me.blocked" = "Personnes bloquées";
 "me.datasheet" = "Ce que garde l’iPhone";
 "me.edit" = "Modifier";

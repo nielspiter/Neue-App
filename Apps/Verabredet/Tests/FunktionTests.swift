@@ -446,6 +446,27 @@ final class IntentAfterStartTests: XCTestCase {
         XCTAssertEqual(service.me.intent, .open)
     }
 
+    /// Selbst Gewähltes bleibt auch ohne Vornamen, wenn die Begrüßung neu läuft.
+    func testChosenIntentSurvivesRestartedIntroWithoutName() {
+        for choice in Intent.allCases {
+            let service = SampleDatingService(storeURL: nil)
+            var edited = service.me
+            edited.intent = choice
+            service.saveBasics(edited)
+            service.applyOnboarding(cityID: "berlin", seeking: "women")
+            XCTAssertEqual(service.me.intent, choice)
+        }
+    }
+
+    /// „offen“ aus dem früheren Fragebogen war gewählt, auch wenn sonst nichts eingetragen ist.
+    func testOpenFromEarlierVersionStaysInEmptyProfile() throws {
+        let old = Data(#"{"firstName":"","cityID":"wien","job":"","sentences":["","",""],"intent":"open","photoFiles":[],"advice":[]}"#.utf8)
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(try JSONDecoder().decode(MyProfile.self, from: old))
+        service.applyOnboarding(cityID: "berlin", seeking: "women")
+        XCTAssertEqual(service.me.intent, .open)
+    }
+
     /// Update mitten im Fragebogen: Dort stand „ernst gemeint“ schon gespeichert, obwohl niemand es gewählt hatte.
     func testOldPresetDoesNotCountAsChosen() throws {
         let old = Data(#"{"firstName":"","cityID":"wien","job":"","sentences":["","",""],"intent":"serious","photoFiles":[],"advice":[]}"#.utf8)

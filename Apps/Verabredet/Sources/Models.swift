@@ -6,6 +6,8 @@ enum Intent: String, Codable, CaseIterable, Identifiable, Hashable {
     case serious, open
     var id: String { rawValue }
     var titleKey: String { "intent.\(rawValue)" }
+    /// Erklärt die Wahl: „Ich suche eine Beziehung.“
+    var subKey: String { "intent.\(rawValue).sub" }
     /// Hinter dem Beruf: „sucht etwas Ernstes“, „ist offen“.
     var lineKey: String { "intent.line.\(rawValue)" }
 }
@@ -284,6 +286,8 @@ struct MyProfile: Codable, Equatable {
     var sentences: [String] = ["", "", ""]
     /// `nil` = noch nicht gewählt. Dann sagt der Steckbrief dazu nichts, statt etwas zu behaupten.
     var intent: Intent?
+    /// Im Steckbrief selbst gewählt. Fehlt bei Gespeichertem früherer Fassungen.
+    var intentChosen: Bool?
     var photoFiles: [String] = []
     var verification: Verification?
     var advice: [StoredAdvice] = []
@@ -338,6 +342,7 @@ struct MyProfile: Codable, Equatable {
         out.job = edited.job
         out.cityID = edited.cityID
         out.intent = edited.intent
+        if edited.intent != nil { out.intentChosen = true }
         out.sentences = edited.sentences
         return out
     }

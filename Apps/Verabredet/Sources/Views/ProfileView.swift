@@ -534,6 +534,9 @@ struct ProfileEditView: View {
                             Chip(title: T(intent.titleKey), selected: profile.intent == intent) { profile.intent = intent }
                         }
                     }
+                    ForEach(Intent.allCases) { intent in
+                        FootLine(text: T(intent.titleKey) + ": " + T(intent.subKey))
+                    }
                 }
                 section(T("me.sentences")) {
                     ForEach(0..<3, id: \.self) { index in

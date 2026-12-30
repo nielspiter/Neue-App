@@ -187,7 +187,9 @@
 "intent.line.open" = "laat het nog open";
 "intent.line.serious" = "zoekt iets serieus";
 "intent.open" = "open";
+"intent.open.sub" = "Eerst kennismaken, dan zien we wel.";
 "intent.serious" = "serieus";
+"intent.serious.sub" = "Ik zoek een relatie.";
 "me.blocked" = "Geblokkeerde personen";
 "me.datasheet" = "Wat er op de iPhone staat";
 "me.edit" = "Bewerken";

@@ -187,7 +187,9 @@
 "intent.line.open" = "open to what comes";
 "intent.line.serious" = "looking for something serious";
 "intent.open" = "open";
+"intent.open.sub" = "Get to know someone first, then see.";
 "intent.serious" = "serious";
+"intent.serious.sub" = "I'm looking for a relationship.";
 "me.blocked" = "Blocked people";
 "me.datasheet" = "What is stored on the iPhone";
 "me.edit" = "Edit";

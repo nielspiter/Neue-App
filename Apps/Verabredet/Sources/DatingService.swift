@@ -555,7 +555,8 @@ final class SampleDatingService: DatingService {
     func applyOnboarding(cityID: String?, seeking: String? = nil) {
         if let cityID, Cities.all.contains(where: { $0.id == cityID }) { snapshot.me.cityID = cityID }
         // Frühere Fassungen speicherten vor der Antwort schon „ernst gemeint“. Im leeren Steckbrief gilt das nicht als gewählt.
-        if snapshot.me.isUntouched { snapshot.me.intent = nil }
+        // „offen“ war nie vorgegeben, und selbst Gewähltes bleibt (`intentChosen`, dann ist der Steckbrief nicht mehr leer).
+        if snapshot.me.isUntouched && snapshot.me.intent == .serious { snapshot.me.intent = nil }
         if let seeking, let value = Seeking(rawValue: seeking) { snapshot.filter.seeking = value }
         save()
     }
