@@ -153,7 +153,8 @@ final class SkontoZahlungTests: XCTestCase {
     // MARK: Beschriftung nach Zahltag und nach Rechnungsdatum
 
     func testOverviewAndCSVSayWhichDateCounts() throws {
-        for key in ["overview.byPayday", "overview.skonto"] { XCTAssertTrue(T(key).contains("nach Zahltag"), key) }
+        XCTAssertTrue(T("overview.byPayday").contains("nach Zahltag"))
+        XCTAssertFalse(T("overview.skonto").contains("nach Zahltag"))
         XCTAssertTrue(T("csv.footer").contains("nach Rechnungsdatum"))
         XCTAssertEqual(T("csv.header").components(separatedBy: ";")[2], "Rechnungsdatum")
     }

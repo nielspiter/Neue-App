@@ -351,7 +351,9 @@
 "csv.title" = "Für den Steuerberater";
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
-"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten.\n\nDas Jahr gilt nach Rechnungsdatum, nicht nach Zahltag; deshalb können die Summen von der Übersicht abweichen. Öffnet in Excel oder Numbers.";
+"csv.footer" = "Das Jahr gilt nach Rechnungsdatum, nicht nach Zahltag; deshalb können die Summen von der Übersicht abweichen.";
+"csv.footer.more" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten. Öffnet in Excel oder Numbers.";
+"csv.more" = "Mehr dazu";
 "status.cancelled" = "storniert";
 "row.cancels" = "Storno zu %@";
 "pdf.title.storno" = "Stornorechnung";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Bezahlt mit Skonto am %@";
 "row.paidSkonto" = "bezahlt mit Skonto %@";
 "status.paidSkonto" = "bezahlt mit Skonto";
-"overview.skonto" = "Gewährter Skonto dieses Jahr (nach Zahltag)";
+"overview.skonto" = "Gewährter Skonto dieses Jahr";
 "overview.skonto.net" = "Davon netto (%@)";
 "overview.skonto.tax" = "Davon Umsatzsteuer (%@)";
 "pay.how" = "Wie viel wurde bezahlt?";

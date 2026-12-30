@@ -351,7 +351,9 @@
 "csv.title" = "Pour votre expert-comptable";
 "csv.year" = "Année";
 "csv.share" = "Partager les factures %@ en tableau (CSV)";
-"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées.\n\nL’année est celle de la date de facture, pas de la date de paiement ; les totaux peuvent donc différer de l’aperçu. S’ouvre dans Excel ou Numbers.";
+"csv.footer" = "L’année est celle de la date de facture, pas de la date de paiement ; les totaux peuvent donc différer de l’aperçu.";
+"csv.footer.more" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées. S’ouvre dans Excel ou Numbers.";
+"csv.more" = "En savoir plus";
 "status.cancelled" = "annulée";
 "row.cancels" = "Annule %@";
 "pdf.title.storno" = "Facture d'annulation";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Réglé avec escompte le %@";
 "row.paidSkonto" = "payée avec escompte le %@";
 "status.paidSkonto" = "payée avec escompte";
-"overview.skonto" = "Escomptes accordés cette année (par date de paiement)";
+"overview.skonto" = "Escomptes accordés cette année";
 "overview.skonto.net" = "Dont HT (%@)";
 "overview.skonto.tax" = "Dont TVA (%@)";
 "pay.how" = "Combien a été payé ?";

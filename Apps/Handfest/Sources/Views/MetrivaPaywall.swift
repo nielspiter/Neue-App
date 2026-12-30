@@ -290,7 +290,8 @@ struct MetrivaPaywall: View {
                     Circle()
                         .strokeBorder(isOn ? Palette.button : Palette.faint, lineWidth: isOn ? 7 : 1.5)
                         .frame(width: 22, height: 22)
-                        .padding(.top, isLarge ? planFont * 0.4 : 0)
+                        // Der größere Preis schiebt die erste Zeile um 5 Punkte nach unten; der Kreis geht mit.
+                        .padding(.top, isLarge ? planFont * 0.4 : 5)
                         .accessibilityHidden(true)
                     if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
                 }
@@ -502,14 +503,14 @@ private struct BilledSample: View {
     /// Fenster; darunter läuft er lang und weich aus, ohne sichtbare Kante.
     private var shade: LinearGradient {
         let dark: [(opacity: Double, location: CGFloat)] = [(0.94, 0), (0.88, 0.42), (0.8, 0.52), (0.58, 0.64), (0.3, 0.77), (0.1, 0.9), (0, 1)]
-        let light: [(opacity: Double, location: CGFloat)] = [(0.85, 0), (0.6, 0.6), (0, 1)]
+        let light: [(opacity: Double, location: CGFloat)] = [(0.92, 0), (0.85, 0.75), (0, 1)]
         let steps = scheme == .dark ? dark : light
         let stops: [Gradient.Stop] = steps.map { Gradient.Stop(color: Palette.canvas.opacity($0.opacity), location: $0.location) }
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
     }
 
     /// So weit reicht der Grund unter die Statusleiste.
-    private var shadeReach: CGFloat { scheme == .dark ? 140 : 62 }
+    private var shadeReach: CGFloat { scheme == .dark ? 140 : 72 }
 
     var body: some View {
         MeasuredPhoto()

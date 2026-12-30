@@ -351,7 +351,9 @@
 "csv.title" = "Voor uw boekhouder";
 "csv.year" = "Jaar";
 "csv.share" = "Facturen %@ als tabel (CSV) delen";
-"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Verleende betalingskorting staat in eigen kolommen.\n\nHet jaar telt op factuurdatum, niet op betaaldatum; daarom kunnen de totalen afwijken van het overzicht. Opent in Excel of Numbers.";
+"csv.footer" = "Het jaar telt op factuurdatum, niet op betaaldatum; daarom kunnen de totalen afwijken van het overzicht.";
+"csv.footer.more" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Verleende betalingskorting staat in eigen kolommen. Opent in Excel of Numbers.";
+"csv.more" = "Meer informatie";
 "status.cancelled" = "gecrediteerd";
 "row.cancels" = "Creditering van %@";
 "pdf.title.storno" = "Creditfactuur";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Betaald met korting op %@";
 "row.paidSkonto" = "betaald met korting op %@";
 "status.paidSkonto" = "betaald met korting";
-"overview.skonto" = "Verleende korting dit jaar (op betaaldatum)";
+"overview.skonto" = "Verleende korting dit jaar";
 "overview.skonto.net" = "Waarvan netto (%@)";
 "overview.skonto.tax" = "Waarvan btw (%@)";
 "pay.how" = "Hoeveel is er betaald?";

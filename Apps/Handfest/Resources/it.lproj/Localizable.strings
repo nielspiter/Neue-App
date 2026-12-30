@@ -351,7 +351,9 @@
 "csv.title" = "Per il commercialista";
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
-"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate.\n\nL’anno segue la data della fattura, non la data di pagamento; i totali possono quindi differire dalla panoramica. Si apre in Excel o Numbers.";
+"csv.footer" = "L’anno segue la data della fattura, non la data di pagamento; i totali possono quindi differire dalla panoramica.";
+"csv.footer.more" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate. Si apre in Excel o Numbers.";
+"csv.more" = "Scopri di più";
 "status.cancelled" = "stornata";
 "row.cancels" = "Storno di %@";
 "pdf.title.storno" = "Nota di credito";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Pagato con sconto il %@";
 "row.paidSkonto" = "pagata con sconto il %@";
 "status.paidSkonto" = "pagata con sconto";
-"overview.skonto" = "Sconti concessi quest’anno (per data di pagamento)";
+"overview.skonto" = "Sconti concessi quest’anno";
 "overview.skonto.net" = "Di cui imponibile (%@)";
 "overview.skonto.tax" = "Di cui IVA (%@)";
 "pay.how" = "Quanto è stato pagato?";

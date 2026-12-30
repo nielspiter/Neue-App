@@ -632,6 +632,7 @@ struct CSVExportSection: View {
     @Environment(BillingStore.self) private var store
     @State private var year = Calendar.inApp.component(.year, from: .now)
     @State private var file: URL?
+    @State private var showsNote = false
 
     var body: some View {
         let years = CSVExport.years(store.data.documents)
@@ -655,6 +656,22 @@ struct CSVExportSection: View {
                     .buttonStyle(.plain)
             }
             Text(T("csv.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
+            if showsNote {
+                Text(T("csv.footer.more")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
+            } else {
+                Button {
+                    Haptics.tap()
+                    showsNote = true
+                } label: {
+                    Text(T("csv.more"))
+                        .font(.app(.footnote, .medium))
+                        .foregroundStyle(Palette.ink)
+                        .underline()
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
         .task(id: CSVKey(year: year, documents: store.data.documents)) {
             if let first = years.first, !years.contains(year) { year = first }

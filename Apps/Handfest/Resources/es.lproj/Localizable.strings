@@ -351,7 +351,9 @@
 "csv.title" = "Para su gestor";
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
-"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias.\n\nEl año se cuenta por fecha de factura, no por fecha de pago; por eso las sumas pueden diferir del resumen. Se abre en Excel o Numbers.";
+"csv.footer" = "El año se cuenta por fecha de factura, no por fecha de pago; por eso las sumas pueden diferir del resumen.";
+"csv.footer.more" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias. Se abre en Excel o Numbers.";
+"csv.more" = "Más información";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Factura rectificativa";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Pagado con descuento el %@";
 "row.paidSkonto" = "pagada con descuento el %@";
 "status.paidSkonto" = "pagada con descuento";
-"overview.skonto" = "Descuentos concedidos este año (por fecha de pago)";
+"overview.skonto" = "Descuentos concedidos este año";
 "overview.skonto.net" = "De ello, base (%@)";
 "overview.skonto.tax" = "De ello, IVA (%@)";
 "pay.how" = "¿Cuánto se ha pagado?";

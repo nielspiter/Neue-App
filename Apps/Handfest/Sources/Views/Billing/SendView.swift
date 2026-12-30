@@ -331,7 +331,8 @@ struct SendView: View {
                         Image(uiImage: sheetImage)
                             .resizable()
                             .aspectRatio(contentMode: isExcerpt ? .fit : .fill)
-                            .padding(.vertical, isExcerpt ? 6 : 0)
+                            .padding(.vertical, isExcerpt ? 10 : 0)
+                            .padding(.horizontal, isExcerpt ? 10 : 0)
                             .offset(y: isExcerpt ? 0 : -Self.sheetLift)
                             .allowsHitTesting(false)
                     }

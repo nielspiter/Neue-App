@@ -351,7 +351,9 @@
 "csv.title" = "For your accountant";
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
-"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns.\n\nThe year is by invoice date, not by payment date, so totals can differ from the overview. Opens in Excel or Numbers.";
+"csv.footer" = "The year is by invoice date, not by payment date, so totals can differ from the overview.";
+"csv.footer.more" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns. Opens in Excel or Numbers.";
+"csv.more" = "Learn more";
 "status.cancelled" = "cancelled";
 "row.cancels" = "Cancels %@";
 "pdf.title.storno" = "Cancellation invoice";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Paid with discount on %@";
 "row.paidSkonto" = "paid with discount %@";
 "status.paidSkonto" = "paid with discount";
-"overview.skonto" = "Discounts granted this year (by payment date)";
+"overview.skonto" = "Discounts granted this year";
 "overview.skonto.net" = "Of which net (%@)";
 "overview.skonto.tax" = "Of which VAT (%@)";
 "pay.how" = "How much was paid?";

@@ -351,7 +351,9 @@
 "csv.title" = "Dla księgowego";
 "csv.year" = "Rok";
 "csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
-"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Udzielone rabaty za szybką płatność są w osobnych kolumnach.\n\nRok liczy się według daty faktury, a nie daty płatności, dlatego sumy mogą różnić się od przeglądu. Otwiera się w Excelu lub Numbers.";
+"csv.footer" = "Rok liczy się według daty faktury, a nie daty płatności, dlatego sumy mogą różnić się od przeglądu.";
+"csv.footer.more" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Udzielone rabaty za szybką płatność są w osobnych kolumnach. Otwiera się w Excelu lub Numbers.";
+"csv.more" = "Więcej informacji";
 "status.cancelled" = "anulowana";
 "row.cancels" = "Korekta do %@";
 "pdf.title.storno" = "Faktura korygująca";
@@ -649,7 +651,7 @@
 "pay.receivedSkonto" = "Zapłacono z rabatem %@";
 "row.paidSkonto" = "opłacona z rabatem %@";
 "status.paidSkonto" = "opłacona z rabatem";
-"overview.skonto" = "Udzielone rabaty w tym roku (według daty płatności)";
+"overview.skonto" = "Udzielone rabaty w tym roku";
 "overview.skonto.net" = "W tym netto (%@)";
 "overview.skonto.tax" = "W tym VAT (%@)";
 "pay.how" = "Ile zapłacono?";
