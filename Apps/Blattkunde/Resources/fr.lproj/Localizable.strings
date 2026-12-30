@@ -297,6 +297,7 @@
 "result.features.a11y" = "Reconnue à : %@";
 "result.garden" = "Ajouter au jardin";
 "result.herbar" = "Seulement dans l'herbier";
+"result.kept" = "Si vous fermez, cette trouvaille reste dans votre herbier.";
 "result.lookalike" = "À ne pas confondre avec";
 "result.more" = "Voir l'entretien et les sosies";
 "result.more.care" = "Voir l'entretien";

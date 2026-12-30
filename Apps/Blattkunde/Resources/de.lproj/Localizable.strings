@@ -297,6 +297,7 @@
 "result.features.a11y" = "Erkannt an: %@";
 "result.garden" = "In meinen Garten";
 "result.herbar" = "Nur ins Herbar";
+"result.kept" = "Beim Schließen bleibt dieser Fund in Ihrem Herbar.";
 "result.lookalike" = "Nicht verwechseln mit";
 "result.more" = "Pflege und Doppelgänger ansehen";
 "result.more.care" = "Pflege ansehen";

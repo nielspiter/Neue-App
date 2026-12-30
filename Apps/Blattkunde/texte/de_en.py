@@ -52,6 +52,7 @@ T = {
 "result.family": ("Familie: %@", "Family: %@"),
 "result.lookalike": ("Nicht verwechseln mit", "Don't confuse with"),
 "result.garden": ("In meinen Garten", "Add to my garden"),
+"result.kept": ("Beim Schließen bleibt dieser Fund in Ihrem Herbar.", "When you close this, the find stays in your herbarium."),
 "result.herbar": ("Nur ins Herbar", "Herbarium only"),
 "result.disclaimer": ("Bestimmung ist eine Einschätzung. Nie nach dieser App essen. Keine Pilze.", "Identification is an estimate. Never eat anything based on this app. No mushrooms."),
 "more.title": ("Bitte noch: %@", "Please add: %@"),

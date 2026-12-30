@@ -47,6 +47,8 @@ struct PlantResultView: View {
     @State private var isScrolled = false
     @State private var asksWatered = false
     @State private var saveFailed = false
+    /// Das Sichern hat schon einmal nicht geklappt: Dann schließt das Kreuz ohne neuen Versuch.
+    @State private var hasFailed = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -67,6 +69,7 @@ struct PlantResultView: View {
                             if let note { quiet(note) }
                             if analysis.asksForMorePhotos { morePhoto }
                             careLink(reader)
+                            if Keep.canSave(isDemo: isDemo) && savedNumber == nil { quiet(T("result.kept")) }
                             if isLarge { actions }
                         }
                         .padding(.horizontal, 20)
@@ -134,7 +137,7 @@ struct PlantResultView: View {
                 .padding(.bottom, 16)
             }
             .overlay(alignment: .topTrailing) {
-                CloseCircle(onPhoto: true) { onDone(nil) }
+                CloseCircle(onPhoto: true) { close() }
                     .padding(.trailing, 16)
                     .padding(.top, top + 8)
             }
@@ -303,22 +306,34 @@ struct PlantResultView: View {
 
     /// `daysAgo` = vor so vielen Tagen gegossen; `nil` = nicht angegeben, der Plan zählt ab heute.
     private func save(inGarden: Bool, wateredDaysAgo daysAgo: Int? = nil) {
-        guard savedNumber == nil, Keep.canSave(isDemo: isDemo) else { return }
-        let number = nextNumber
-        let specimen = Specimen(number: number, analysis: raw, photo: PhotoStore.jpeg(image), inGarden: inGarden)
-        if let daysAgo { specimen.begin(wateredDaysAgo: daysAgo) }
-        guard Keep.insert(specimen, context: context) else {
-            saveFailed = true
-            return
-        }
-        savedNumber = number
-        Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
+        guard savedNumber == nil, Keep.canSave(isDemo: isDemo), insert(inGarden: inGarden, wateredDaysAgo: daysAgo) else { return }
         core.notePositiveMoment()
         Task {
             if inGarden { await Watering.offerRemindersIfNeeded() }
             await Watering.scheduleAll(context: context)
         }
         onDone(inGarden ? "garden" : "herbar")
+    }
+
+    /// Legt den Beleg an. `false` = hat nicht geklappt, die Meldung steht da.
+    private func insert(inGarden: Bool, wateredDaysAgo daysAgo: Int? = nil) -> Bool {
+        let number = nextNumber
+        let specimen = Specimen(number: number, analysis: raw, photo: PhotoStore.jpeg(image), inGarden: inGarden)
+        if let daysAgo { specimen.begin(wateredDaysAgo: daysAgo) }
+        guard Keep.insert(specimen, context: context) else {
+            saveFailed = true
+            hasFailed = true
+            return false
+        }
+        savedNumber = number
+        Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
+        return true
+    }
+
+    /// Schließen ohne Wahl: Der Fund geht nicht verloren, er kommt ins Herbar.
+    private func close() {
+        if Keep.keepsOnClose(isDemo: isDemo, isSaved: savedNumber != nil, hasFailed: hasFailed), !insert(inGarden: false) { return }
+        onDone(nil)
     }
 
     /// Beim Namen genannt wird nur, was die KI verlangt hat; ohne Angabe hilft die ganze Pflanze.

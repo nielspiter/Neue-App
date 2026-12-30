@@ -297,6 +297,7 @@
 "result.features.a11y" = "Herkend aan: %@";
 "result.garden" = "In mijn tuin";
 "result.herbar" = "Alleen in herbarium";
+"result.kept" = "Als u sluit, blijft deze vondst in uw herbarium.";
 "result.lookalike" = "Niet verwarren met";
 "result.more" = "Verzorging en dubbelgangers bekijken";
 "result.more.care" = "Verzorging bekijken";

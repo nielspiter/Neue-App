@@ -297,6 +297,7 @@
 "result.features.a11y" = "Riconosciuta da: %@";
 "result.garden" = "Nel mio giardino";
 "result.herbar" = "Solo nell'erbario";
+"result.kept" = "Se chiude, questa scoperta resta nel suo erbario.";
 "result.lookalike" = "Da non confondere con";
 "result.more" = "Vedi cure e piante simili";
 "result.more.care" = "Vedi le cure";

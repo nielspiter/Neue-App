@@ -297,6 +297,7 @@
 "result.features.a11y" = "Recognised by: %@";
 "result.garden" = "Add to my garden";
 "result.herbar" = "Herbarium only";
+"result.kept" = "When you close this, the find stays in your herbarium.";
 "result.lookalike" = "Don't confuse with";
 "result.more" = "See care and look-alikes";
 "result.more.care" = "See care";

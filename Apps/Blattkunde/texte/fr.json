@@ -49,6 +49,7 @@
  "result.family": "Famille : %@",
  "result.lookalike": "À ne pas confondre avec",
  "result.garden": "Ajouter au jardin",
+ "result.kept": "Si vous fermez, cette trouvaille reste dans votre herbier.",
  "result.herbar": "Seulement dans l'herbier",
  "result.disclaimer": "L'identification est une estimation. Ne mangez jamais rien sur la foi de cette app. Pas de champignons.",
  "more.title": "Ajoutez encore : %@",

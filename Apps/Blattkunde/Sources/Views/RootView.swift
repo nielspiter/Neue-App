@@ -30,6 +30,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showScan = false
     @State private var showDoctor = false
+    /// In diesem Durchgang stand ein eigenes Ergebnis da (nie das Beispiel).
+    @State private var sawResult = false
     @State private var plantRound = ScanRound<PlantID>()
     @State private var doctorRound = ScanRound<Diagnosis>()
     /// Fall, den der Reiter „Doktor“ öffnen soll (Zeile auf dem Start).
@@ -60,7 +62,7 @@ struct RootView: View {
             refreshDay()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in refreshDay() }
-        .fullScreenCover(isPresented: $showScan) { plantFlow.modifier(WholeWords()) }
+        .fullScreenCover(isPresented: $showScan, onDismiss: offerAfterFirstResult) { plantFlow.modifier(WholeWords()) }
         .fullScreenCover(isPresented: $showDoctor) { doctorFlow.modifier(WholeWords()) }
         .reviewPrompt(core: core, isBusy: showScan || showDoctor)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -112,7 +114,10 @@ struct RootView: View {
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onAddPhoto: addPlantPhoto(images: scan.images, output: scan.output),
                     onRetake: retakePlant,
-                    onShown: { if plantRound.isExtra { plantRound.finished = true } },
+                    onShown: {
+                        if plantRound.isExtra { plantRound.finished = true }
+                        if !scan.isDemo { sawResult = true }
+                    },
                     onDone: finishScan
                 )
             }
@@ -140,7 +145,19 @@ struct RootView: View {
             return
         }
         plantRound = ScanRound()
+        sawResult = false
         showScan = true
+    }
+
+    /// Nach dem ersten eigenen Ergebnis einmal das Angebot, sobald der Foto-Ablauf zu ist.
+    private func offerAfterFirstResult() {
+        guard FirstOffer.take(hasResult: sawResult, hasAccess: core.purchases.hasAccess) else { return }
+        let services = core
+        Task { @MainActor in
+            // Warten, bis der Foto-Ablauf ganz geschlossen ist.
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if !services.purchases.hasAccess { services.isPaywallPresented = true }
+        }
     }
 
     /// Automatische Bildschirmfotos zeigen das Beispiel-Ergebnis auch nach verbrauchten Gratis-Auswertungen.

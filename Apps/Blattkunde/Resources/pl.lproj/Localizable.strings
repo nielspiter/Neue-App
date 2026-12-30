@@ -297,6 +297,7 @@
 "result.features.a11y" = "Rozpoznano po: %@";
 "result.garden" = "Do mojego ogrodu";
 "result.herbar" = "Tylko do zielnika";
+"result.kept" = "Po zamknięciu to znalezisko zostaje w zielniku.";
 "result.lookalike" = "Nie mylić z";
 "result.more" = "Zobacz pielęgnację i sobowtóry";
 "result.more.care" = "Zobacz pielęgnację";

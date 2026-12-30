@@ -297,6 +297,7 @@
 "result.features.a11y" = "Reconocida por: %@";
 "result.garden" = "Añadir a mi jardín";
 "result.herbar" = "Solo al herbario";
+"result.kept" = "Al cerrar, este hallazgo queda en su herbario.";
 "result.lookalike" = "No confundir con";
 "result.more" = "Ver cuidados y plantas parecidas";
 "result.more.care" = "Ver cuidados";

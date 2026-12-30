@@ -90,6 +90,23 @@ final class FlowTests: XCTestCase {
 
     private func day(_ offset: Int, from date: Date = .now) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: date)! }
 
+    // MARK: Fund behalten, Angebot
+
+    func testClosingKeepsTheFindOnce() {
+        XCTAssertTrue(Keep.keepsOnClose(isDemo: false, isSaved: false, hasFailed: false))
+        XCTAssertFalse(Keep.keepsOnClose(isDemo: true, isSaved: false, hasFailed: false), "nie das Beispiel")
+        XCTAssertFalse(Keep.keepsOnClose(isDemo: false, isSaved: true, hasFailed: false), "nicht doppelt")
+        XCTAssertFalse(Keep.keepsOnClose(isDemo: false, isSaved: false, hasFailed: true), "das zweite Tippen schließt")
+    }
+
+    func testOfferComesOnceAfterTheFirstResult() throws {
+        let defaults = try settings()
+        XCTAssertFalse(FirstOffer.take(hasResult: false, hasAccess: false, defaults: defaults), "ohne Ergebnis nie")
+        XCTAssertFalse(FirstOffer.take(hasResult: true, hasAccess: true, defaults: defaults), "nicht mit Abo")
+        XCTAssertTrue(FirstOffer.take(hasResult: true, hasAccess: false, defaults: defaults))
+        XCTAssertFalse(FirstOffer.take(hasResult: true, hasAccess: false, defaults: defaults), "kein zweites Angebot")
+    }
+
     // MARK: Erinnerungen
 
     /// Eine Pflanze, alle drei Tage gießen: ein Gießtag, zwei Nachfragen und dazu genau eine Dünge-Erinnerung, jede an einem eigenen Tag.
