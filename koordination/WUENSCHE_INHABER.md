@@ -141,3 +141,4 @@ Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-eleme
 - Rückfragen (25.12.): gesammelt in ein festes Zeitfenster von 20 Minuten am Tag, sonst keine Unterbrechung.
 - Samstags vier Testversionen mit je drei vorbereiteten Fragen, sobald sich Apps installieren lassen.
 - Apple: Die Support-Anfrage zum Installationsfehler ist seit 24.12. abgeschickt. Stand 30.12.: 50 geprüfte Apps mit gültiger Testversion, 0 Installationen. Eine Antwort ist nicht bekannt.
+- **Probezeit bleibt bei 7 Tagen** (Entscheidungskarte, 30.12.2026, 20:30 UTC: „Bei 7 Tagen bleiben“). Nicht auf 14 Tage verlängern.
