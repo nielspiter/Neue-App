@@ -409,6 +409,7 @@
 "me.lookLanguage" = "Aussehen und Sprache";
 "me.wins.title" = "Wind bei deinen Erfolgen";
 "me.wins.days" = "Tage mit Erfolg";
+"me.wins.key" = "Tage mit Erfolg je Wind";
 "me.wins.at" = "Bisher Erfolg bei Wind aus %@.";
 "me.wins.most" = "Am häufigsten Erfolg bei Wind aus %@.";
 "me.wins.none" = "noch kein Erfolg mit Wind";

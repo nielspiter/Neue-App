@@ -409,6 +409,7 @@
 "me.lookLanguage" = "Appearance and language";
 "me.wins.title" = "Wind on your successful days";
 "me.wins.days" = "Successful days";
+"me.wins.key" = "Successful days per wind";
 "me.wins.at" = "Success so far with wind from the %@.";
 "me.wins.most" = "Most success with wind from the %@.";
 "me.wins.none" = "no success with wind yet";

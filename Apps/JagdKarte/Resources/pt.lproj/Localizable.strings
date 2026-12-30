@@ -409,6 +409,7 @@
 "me.lookLanguage" = "Aspeto e idioma";
 "me.wins.title" = "Vento nos teus dias de êxito";
 "me.wins.days" = "Dias com êxito";
+"me.wins.key" = "Dias com êxito por vento";
 "me.wins.at" = "Êxito até agora com vento de %@.";
 "me.wins.most" = "Mais êxitos com vento de %@.";
 "me.wins.none" = "ainda sem êxito com vento registado";

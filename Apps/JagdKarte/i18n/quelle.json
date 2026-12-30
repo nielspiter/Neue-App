@@ -1639,6 +1639,10 @@
   "de": "Tage mit Erfolg",
   "en": "Successful days"
  },
+ "me.wins.key": {
+  "de": "Tage mit Erfolg je Wind",
+  "en": "Successful days per wind"
+ },
  "me.wins.at": {
   "de": "Bisher Erfolg bei Wind aus %@.",
   "en": "Success so far with wind from the %@."

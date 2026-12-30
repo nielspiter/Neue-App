@@ -463,6 +463,7 @@
  "me.lookLanguage": "Wygląd i język",
  "me.wins.title": "Wiatr w dni udanych polowań",
  "me.wins.days": "Udane dni",
+ "me.wins.key": "Udane dni według wiatru",
  "me.wins.at": "Dotychczasowe sukcesy, kierunek wiatru: %@.",
  "me.wins.most": "Najwięcej sukcesów, kierunek wiatru: %@.",
  "me.wins.none": "jeszcze bez sukcesu z zapisanym wiatrem",

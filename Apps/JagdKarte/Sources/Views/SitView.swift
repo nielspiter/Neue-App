@@ -371,14 +371,13 @@ struct SitView: View {
         return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)
     }
 
-    /// Unter dem Titel die eine große Zahl, die Uhrzeit, darunter klein „Büchsenlicht, Richtwert, noch 7 Std. 18 Min.“.
+    /// „Büchsenlicht bis“, darunter die eine große Zahl, die Uhrzeit, und klein „noch 7 Std. 18 Min., Richtwert“.
     @ViewBuilder private func lightLines(_ time: Date) -> some View {
-        // Ohne „ab“ oder „wieder ab“ ist das Ende des Lichts gemeint.
-        let name: String = lightTitle == T("sit.lightUntil") ? T("sit.light") : lightTitle
         // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
-        let note: String = [name, T("sit.guide"), remaining].compactMap { $0 }.joined(separator: ", ")
+        let note: String = [remaining, T("sit.guide")].compactMap { $0 }.joined(separator: ", ")
         let spoken: String = [lightTitle + " " + time.clock, T("sit.guide"), remaining].compactMap { $0 }.joined(separator: ", ")
         VStack(alignment: .leading, spacing: 0) {
+            Text(lightTitle).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
             Text(time.clock).jk(56, .regular).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1)
             Text(note).jk(15).foregroundStyle(AppRecipe.muted)
         }

@@ -332,6 +332,7 @@ S = {
  "me.lookLanguage": ("Aussehen und Sprache", "Appearance and language"),
  "me.wins.title": ("Wind bei deinen Erfolgen", "Wind on your successful days"),
  "me.wins.days": ("Tage mit Erfolg", "Successful days"),
+ "me.wins.key": ("Tage mit Erfolg je Wind", "Successful days per wind"),
  "me.wins.at": ("Bisher Erfolg bei Wind aus %@.", "Success so far with wind from the %@."),
  "me.wins.most": ("Am häufigsten Erfolg bei Wind aus %@.", "Most success with wind from the %@."),
  "me.wins.none": ("noch kein Erfolg mit Wind", "no success with wind yet"),

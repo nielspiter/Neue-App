@@ -255,20 +255,21 @@ struct SeatWins: View {
         if seats.indices.contains(index), wins.count == seats.count, days.count == seats.count {
             let seat = seats[index], won = wins[index]
             VStack(spacing: 0) {
+                // Name, Satz, Kranz und Legende stehen auf einer Achse, die Pfeile zu beiden Seiten.
                 HStack(spacing: 0) {
-                    Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     arrow("chevron.left", -1)
+                    Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                     arrow("chevron.right", 1)
                 }
                 .accessibilityHidden(true)
                 if wins.contains(where: { !$0.isEmpty }) {
                     Button(action: onLog) {
                         Text(Self.sentence(won)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
-                            .multilineTextAlignment(.leading)
+                            .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -335,16 +336,24 @@ struct SeatWins: View {
         picked = Self.next(index, by: by, of: seats.count)
     }
 
+    /// Nebeneinander, in langen Sprachen und großer Schrift untereinander.
     private var legend: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 18))
-        // Die schwarzen Zahlen erklärt die Mitte des Kranzes („Tage mit Erfolg“).
-        return layout {
-            item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { legendItems }.fixedSize()
+            VStack(alignment: .leading, spacing: 4) { legendItems }
         }
         // Mittig wie der Kranz darüber.
         .frame(maxWidth: .infinity)
         .padding(.top, 2)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var legendItems: some View {
+        item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
+        // Die schwarzen Punkte mit Zahl gibt es nur, wo schon ein Erfolg mit Wind steht.
+        if wins.contains(where: { !$0.isEmpty }) {
+            item(T("me.wins.key")) { Circle().fill(AppRecipe.ink).frame(width: 13, height: 13).frame(width: 18) }
+        }
     }
 
     private func item<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {

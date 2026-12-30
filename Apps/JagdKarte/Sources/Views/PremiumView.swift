@@ -589,10 +589,18 @@ private struct TrialLine: View {
         }
     }
 
+    /// Umbruch nach dem ersten Wort; ein einzelnes Wort bleibt, wie es ist.
+    private static func stacked(_ text: String) -> String {
+        guard let space = text.firstIndex(of: " ") else { return text }
+        return text.replacingCharacters(in: space...space, with: "\n")
+    }
+
     private func label(_ p: PremiumPlan.TrialPoint, _ side: HorizontalAlignment) -> some View {
         VStack(alignment: side, spacing: 2) {
             Text(p.day).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-            Text(p.text).jk(13).foregroundStyle(AppRecipe.muted)
+            // In der Mitte auf zwei schmalen Zeilen: „Erinnerung auf Wunsch“ bleibt so unter ihrem Punkt, statt nach links zu rücken.
+            Text(side == .center ? Self.stacked(p.text) : p.text).jk(13).foregroundStyle(AppRecipe.muted)
+                .multilineTextAlignment(side == .center ? .center : .leading)
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -603,7 +611,7 @@ private struct TrialLine: View {
 /// Ist zu wenig Platz für alle nebeneinander, meldet sie ihre volle Breite, und die Tabelle übernimmt.
 private struct TrialLabels: Layout {
     let shares: [Double]
-    private static let gap: CGFloat = 12
+    private static let gap: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }

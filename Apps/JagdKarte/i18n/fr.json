@@ -463,6 +463,7 @@
  "me.lookLanguage": "Apparence et langue",
  "me.wins.title": "Le vent de tes réussites",
  "me.wins.days": "Jours de réussite",
+ "me.wins.key": "Jours de réussite par vent",
  "me.wins.at": "Réussites jusqu’ici par vent de secteur %@.",
  "me.wins.most": "Le plus de réussites par vent de secteur %@.",
  "me.wins.none": "pas encore de réussite avec vent noté",
