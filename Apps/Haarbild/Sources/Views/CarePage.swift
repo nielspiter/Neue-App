@@ -66,6 +66,9 @@ struct CarePage: View {
         .navigationTitle(T("profile.care"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        // Deckend, sonst schimmert weggerollter Text hinter Uhr und Zurück-Knopf durch.
+        .toolbarBackground(Ink.page, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 }
 
@@ -84,7 +87,7 @@ private struct HairAnswers: View {
                 .padding(.top, 4)
                 .padding(.bottom, 10)
             Hairline()
-            Text(T("q.type.title")).font(.body).foregroundStyle(Ink.text)
+            Text(T("q.type.title")).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 14)
             HairTypePhotos(chosen: plan.hairType) { id in onChange { $0.hairType = id } }
@@ -106,7 +109,7 @@ private struct HairAnswers: View {
             }
             .accessibilityIdentifier("care.washes")
             Hairline()
-            Text(T("q.care.title")).font(.body).foregroundStyle(Ink.text).padding(.vertical, 14)
+            Text(T("q.care.title")).font(.body.weight(.semibold)).foregroundStyle(Ink.text).padding(.vertical, 14)
             ForEach(AppRecipe.currentCare) { option in
                 let isOn = plan.currentCare.contains(option.id)
                 Button { toggle(option) } label: {
