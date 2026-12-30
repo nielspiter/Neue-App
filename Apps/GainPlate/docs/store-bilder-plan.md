@@ -86,7 +86,7 @@ Bewusst **nicht** als Store-Bild:
 **Offene Entscheidungen, die Bilder verändern:**
 - **F9** (Preise, was gratis bleibt): bestimmt, ob Foto-Bilder ohne Hinweis „Premium“ stehen dürfen (Schätzen per Foto ist
   nur im Test und mit Premium, Nr. 3).
-- **E5** (Testzeit 7 statt 14 Tage, Bezahlseite erst nach dem Einstieg): heute `trialDays: 14` (`Sources/Recipe.swift:42`);
+- **E5** (Testzeit 7 Tage, Bezahlseite erst nach dem Einstieg): umgesetzt, `trialDays: 7` (`Sources/Recipe.swift`);
   kein Bild nennt Testtage, aber Bild 9 (Plan) liegt direkt vor der Bezahlseite und muss nach dem Umbau neu aufgenommen werden.
 - **F10** (Abnehmen einschalten): solange nicht ausdrücklich für Werbung freigegeben, bleibt kein Bild mit Abnehmen.
 - **F1** (Gesundheitswert je Mahlzeit ausbauen): sitzt im Foto-Ergebnis (Bilder 1 und 3); erst nach der Antwort aufnehmen.

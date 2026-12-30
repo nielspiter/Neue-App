@@ -18,6 +18,8 @@ struct Z2PlateRing: View {
     var showsWords: Bool = false
     /// „Ziel“ unter der Kapsel (Ergebnis). Auf „Heute“ steht der Zielbereich mit seinen Grenzen neben dem Teller.
     var showsGoal: Bool = false
+    /// Neue Gestaltung des Ergebnisses: „Ziel“ steht auch auf dem etwas kleineren Teller.
+    var isCompactGoal: Bool = false
     /// Kommender Tag: nur ein leerer Rand.
     var isFuture: Bool = false
     /// Laufender Tag (nur kleine Fassung): noch keine Wertung.
@@ -261,7 +263,9 @@ struct Z2PlateRing: View {
     @ViewBuilder private var goalWord: some View {
         let word: String = T("gp374.plate.goal")
         let wide: CGFloat = Self.width(of: word)
-        if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= 150, wide <= side * 0.22 {
+        let least: CGFloat = isCompactGoal ? 120 : 150
+        let share: CGFloat = isCompactGoal ? 0.27 : 0.22
+        if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= least, wide <= side * share {
             Text(verbatim: word)
                 .font(.footnote.weight(.semibold))
                 .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`

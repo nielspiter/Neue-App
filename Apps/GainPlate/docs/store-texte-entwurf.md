@@ -86,7 +86,7 @@ HEUTE UND FORTSCHRITT
 
 GRATIS UND PREMIUM
 • Gratis: Eintragen von Hand, Suche, Strichcode, Etikett, eigene Lebensmittel und Gerichte, Gewicht und Verlauf, Ziele, Erinnerungen, Widgets, Export und Sicherung.
-• Premium: Schätzen per Foto oder Beschreibung. 14 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
+• Premium: Schätzen per Foto oder Beschreibung. 7 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
 • Nach Test- oder Abo-Ende bleibt alles Eingetragene lesbar.
 
 GUT ZU WISSEN
@@ -169,7 +169,7 @@ TODAY AND PROGRESS
 
 FREE AND PREMIUM
 • Free: logging by hand, search, barcode, label, own foods and dishes, weight and history, goals, reminders, widgets, export and backup.
-• Premium: estimates by photo or description. Try it free for 14 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
+• Premium: estimates by photo or description. Try it free for 7 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
 • After the trial or subscription ends, everything you logged stays readable.
 
 GOOD TO KNOW
@@ -217,7 +217,7 @@ verschiedenen Anbietern; welche davon die bekannte App ist, ist hier **nicht bel
 | Kernversprechen | Foto in Sekunden, Kalorien und Makros | Suchtreffer (`stufe2-vorschlaege.md`) | Foto mit einer Zahl „ca.“, Hinweis auf ein Viertel bis ein Drittel Abweichung, keine Rückfrage (Inhaber 28.12.2026) |
 | Genauigkeit | Anbieter nennt etwa 90 Prozent | Suchtreffer (`stufe2-vorschlaege.md`), Seite nicht geöffnet | keine Prozentzahl, nur „geschätzt, nicht gewogen“ |
 | Zielgruppe | Ziele Halten, Gewicht verlieren, Muskelaufbau; laut `SOLL.md` vor allem aufs Verlieren ausgerichtet | Suchtreffer und `SOLL.md` Abschnitt 2 | Aufbauen, Halten, Körperumbau; nur Erwachsene; kein Ziel nach unten beworben |
-| Bezahlung | Abo; Analyse-Ergebnisse nur mit Abo; Preise je Land verschieden; ein Nutzer beklagt fehlende Testzeit | Suchtreffer, **nicht belegt** (Zahlen nicht prüfbar, nicht übernommen) | 14 Tage gratis testen, Tagesgrenze offen genannt, Eintragen ohne KI für immer gratis, Eingetragenes bleibt nach Abo-Ende lesbar |
+| Bezahlung | Abo; Analyse-Ergebnisse nur mit Abo; Preise je Land verschieden; ein Nutzer beklagt fehlende Testzeit | Suchtreffer, **nicht belegt** (Zahlen nicht prüfbar, nicht übernommen) | 7 Tage gratis testen, Tagesgrenze offen genannt, Eintragen ohne KI für immer gratis, Eingetragenes bleibt nach Abo-Ende lesbar |
 | Bezahlschranke | direkt nach dem Fragebogen | Projektunterlagen (`SOLL.md`), hier nicht neu geprüft | Premium nur an der KI-Schätzung, alles andere frei |
 | Serie | „Streak Restore“ als Kauf | Suchtreffer (`stufe2-vorschlaege.md`) | keine Serie im Text, nichts zum Zurückkaufen |
 | Daten und Konto | Tracking und Werbepartner laut Projektunterlagen; Datenschutz-Etikett hier nicht geprüft | **nicht belegt** (nur `SOLL.md`) | kein Konto, Tagebuch auf dem iPhone, Fotos nur nach Zustimmung zur Auswertung, nicht gespeichert, nicht zum Training |

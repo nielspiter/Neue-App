@@ -11,6 +11,8 @@ struct Z2BoldPlate: View {
     var photos: [UUID: UIImage] = [:]
     /// Name auf einem Stück ohne Foto und „geplant“; in Bedienungshilfen-Größen steht beides in der Liste.
     var showsWords: Bool = true
+    /// Weiße Mitte für die Zahl („Heute“).
+    var showsCenter: Bool = false
     @Environment(\.colorScheme) private var scheme
     @State private var filled: Double = 0
 
@@ -27,6 +29,7 @@ struct Z2BoldPlate: View {
             // Etwas über beide Kanten hinaus, damit die Schatten der Stücke nicht abgeschnitten sind.
             .mask { Z2PlatePiece(start: -0.012, end: filled + 0.012).z2FillAnimation(value: filled) }
             ForEach(plate.planned) { segment in plannedPiece(segment) }
+            if showsCenter { middle }
             band
         }
         .frame(width: radius * 2, height: radius * 2)
@@ -42,12 +45,14 @@ struct Z2BoldPlate: View {
 
     private var porcelain: some View {
         let shade: Double = scheme == .dark ? 0.8 : 0.28
+        // Auf „Heute“ steht gleich darunter der Satz: kürzerer Schatten.
+        let depth: CGFloat = showsCenter ? 13 : 22
         let wellFill = RadialGradient(colors: Z2BoldTone.well.map(\.color), center: UnitPoint(x: 0.4, y: 0.375),
                                       startRadius: 0, endRadius: well * 1.2)
         return ZStack {
             Circle()
                 .fill(Self.light(Z2BoldTone.rim, middle: 0.55))
-                .shadow(color: Z2BoldTone.shade.color.opacity(shade), radius: 22, x: 0, y: 22)
+                .shadow(color: Z2BoldTone.shade.color.opacity(shade), radius: depth, x: 0, y: depth)
             Circle()
                 .fill(Self.light(Z2BoldTone.edge, middle: 0.35))
                 .frame(width: well * 2 + 6, height: well * 2 + 6)
@@ -55,6 +60,17 @@ struct Z2BoldPlate: View {
                 .fill(wellFill)
                 .frame(width: well * 2 - 4, height: well * 2 - 4)
         }
+    }
+
+    /// Leicht erhabene Mitte, wie eine kleine Schale auf dem Teller.
+    private var middle: some View {
+        let side: CGFloat = radius * Z2BoldPlateLayout.center * 2
+        return Circle()
+            .fill(LinearGradient(colors: Z2BoldTone.well.map(\.color), startPoint: UnitPoint(x: 0.15, y: 0.15),
+                                 endPoint: UnitPoint(x: 0.85, y: 0.85)))
+            .frame(width: side, height: side)
+            .shadow(color: Z2BoldTone.foodShade.color.opacity(0.32), radius: 7, x: 0, y: 4)
+            .allowsHitTesting(false)
     }
 
     private static func light(_ colors: [SurfaceColor], middle: CGFloat) -> LinearGradient {
@@ -73,17 +89,21 @@ struct Z2BoldPlate: View {
             if let image = photos[segment.id] {
                 photo(image, of: segment).clipShape(form)
                 shading.clipShape(form)
-            } else if showsWords, let word = Z2PlateRing.word(for: segment, side: radius * 2) {
-                Text(verbatim: word.text)
-                    .font(.footnote.weight(.semibold))
-                    .dynamicTypeSize(.large) // 13 pt, passend zu `Z2PlateRing.width(of:)`
-                    .foregroundColor(Z2BoldTone.ink.color)
-                    .fixedSize()
-                    .position(word.center)
+            } else if showsWords, let word = Z2BoldPlateLayout.word(segment.name, from: segment.start, to: segment.end, radius: radius) {
+                pieceWord(word.text, size: Z2BoldPlateLayout.pieceWordSize, at: word.center)
             }
         }
         .frame(width: food * 2, height: food * 2)
         .allowsHitTesting(false)
+    }
+
+    /// Wächst nicht mit der Schrift des iPhones, wie das Stück selbst. `center` zählt ab der Ecke des ganzen Tellers.
+    private func pieceWord(_ text: String, size: CGFloat, at center: CGPoint) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundColor(Z2BoldTone.ink.color)
+            .fixedSize()
+            .position(x: center.x - radius + food, y: center.y - radius + food)
     }
 
     /// Das Essen liegt in der Mulde: zum Rand hin etwas dunkler, im Dunkeln insgesamt eine Spur.
@@ -117,13 +137,9 @@ struct Z2BoldPlate: View {
         return ZStack {
             if let image = photos[segment.id] { photo(image, of: segment).clipShape(form).opacity(0.3) }
             form.stroke(Z2BoldTone.dash.color, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round, dash: [6, 6]))
-            if showsWords, segment.length * 360 >= 50 {
-                Text(T("gp374.plate.planned"))
-                    .font(.subheadline.weight(.semibold))
-                    .dynamicTypeSize(.large) // feste Größe auf dem Stück
-                    .foregroundColor(Z2BoldTone.ink.color)
-                    .fixedSize()
-                    .position(Z2PlateRing.point(turn: segment.middle, distance: food * 0.62, middle: food))
+            if showsWords, let word = Z2BoldPlateLayout.word(T("gp374.plate.planned"), from: segment.start, to: segment.end, radius: radius,
+                                                             size: Z2BoldPlateLayout.plannedWordSize) {
+                pieceWord(word.text, size: Z2BoldPlateLayout.plannedWordSize, at: word.center)
             }
         }
         .frame(width: food * 2, height: food * 2)
@@ -166,25 +182,27 @@ struct Z2BoldPlate: View {
     }
 }
 
-/// Der Teller auf „Heute“ mit der einen Zahl darin. Ein Stück antippen öffnet seine Mahlzeit, alles andere die Tagesübersicht.
+/// Der Teller auf „Heute“ mit der einen Zahl in seiner Mitte, immer am selben Platz. Ein Stück antippen öffnet seine Mahlzeit, alles andere die Tagesübersicht.
 struct Z2BoldDayPlate: View {
     let plate: Z2PlateDay
     let radius: CGFloat
     var photos: [UUID: UIImage] = [:]
-    /// Zahl und Worte auf der freien Fläche; `nil`, wenn sie über dem Teller stehen.
+    /// Zahl und Worte in der Mitte; `nil`, wenn sie über dem Teller stehen (Bedienungshilfen-Größen).
     var number: (text: String, words: String, fit: Z2BoldPlateLayout.NumberFit)? = nil
     let onOpenMeal: (UUID) -> Void
     let onOpenDay: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Z2BoldPlate(plate: plate, radius: radius, photos: photos, showsWords: !typeSize.isAccessibilitySize)
+        Z2BoldPlate(plate: plate, radius: radius, photos: photos, showsWords: !typeSize.isAccessibilitySize, showsCenter: number != nil)
             .overlay {
                 if let number { figure(number.text, words: number.words, fit: number.fit) }
             }
             .contentShape(Circle())
             .gesture(SpatialTapGesture().onEnded { tap in
-                if let id = Z2PlateDayView.meal(at: tap.location, plate: plate, side: radius * 2) {
+                let way: CGFloat = hypot(tap.location.x - radius, tap.location.y - radius)
+                let isMiddle: Bool = number != nil && way < radius * Z2BoldPlateLayout.center
+                if !isMiddle, let id = Z2PlateDayView.meal(at: tap.location, plate: plate, side: radius * 2) {
                     onOpenMeal(id)
                 } else {
                     onOpenDay()
@@ -193,57 +211,74 @@ struct Z2BoldDayPlate: View {
     }
 
     private func figure(_ text: String, words: String, fit: Z2BoldPlateLayout.NumberFit) -> some View {
-        let field: CGRect = Z2BoldPlateLayout.box(fit.place)
-        let isMiddle: Bool = fit.place == .middle
-        let side: Alignment = isMiddle ? .center : (fit.place == .corner ? .bottomTrailing : .trailing)
-        return VStack(alignment: isMiddle ? .center : .trailing, spacing: 0) {
+        VStack(spacing: 0) {
             Text(verbatim: text)
                 .font(.system(size: fit.numberSize, weight: .regular))
                 .tracking(-fit.numberSize * Z2BoldPlateLayout.tracking)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .fixedSize()
                 .contentTransition(.numericText())
+                // Zeilenhöhe wie in `Z2BoldPlateLayout.number` gerechnet.
+                .frame(height: fit.numberSize * 1.05)
             Text(verbatim: words)
                 .font(.system(size: fit.wordSize))
-                .multilineTextAlignment(isMiddle ? .center : .trailing)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(width: fit.wordWidth)
         }
         .foregroundColor(Z2BoldTone.ink.color)
-        .frame(width: field.width * radius, height: field.height * radius, alignment: side)
-        .position(x: radius * (1 + field.midX), y: radius * (1 + field.midY))
         .allowsHitTesting(false)
     }
 }
 
-/// Ein Tag in der Wochenleiste der neuen Gestaltung: Ring mit Haken, Pfeil oder nichts; heute ein halber blauer Ring.
-/// Dieselbe Wertung wie `Z2DaySign`; ein Tag ohne Wertung, an dem etwas eingetragen ist, behält dessen blauen Punkt.
+/// Zeichen eines Tages in der Wochenleiste der neuen Gestaltung: grüner Ring mit Haken, oranger mit Pfeil, grauer mit Pfeil nach unten.
+/// Heute folgt dem Stand: leer, dann ein blauer Bogen, der mit dem Gegessenen wächst, im Zielbereich der Haken und darüber der Pfeil.
+/// Dieselbe Wertung wie `Z2DaySign`; ohne Wertung (Schutzfall, zahlenarm) nur dessen blauer Punkt für „eingetragen“.
 struct Z2BoldDaySign: View {
     let mark: Z2DayMark?
     var isToday: Bool = false
-    private let side: CGFloat = 22
+    /// Anteil bis zum Zielbereich, nur für heute; `nil` ohne Zahlen.
+    var progress: Double? = nil
+    private let side: CGFloat = 20
 
-    private var level: Z2PlateDay.Level? { isToday ? nil : mark?.level }
-    private var color: Color { level.map { Z2PlateRing.smallRim($0).color } ?? Z2PlateTone.ring.color }
+    enum Look: Equatable { case empty, dot, arc(Double), rated(Z2PlateDay.Level) }
+
+    static func look(has: Bool, level: Z2PlateDay.Level?, isToday: Bool, progress: Double?) -> Look {
+        guard has else { return .empty }
+        // „Darunter“ gilt erst, wenn der Tag vorbei ist.
+        if let level, !(isToday && level == .below) { return .rated(level) }
+        guard isToday, let progress, progress.isFinite else { return .dot }
+        // Auch die erste kleine Mahlzeit ist zu sehen; ganz geschlossen ist der Ring erst im Zielbereich.
+        return .arc(min(max(progress, 0.08), 0.95))
+    }
+
+    private var look: Look { Self.look(has: mark?.has == true, level: mark?.level, isToday: isToday, progress: progress) }
 
     var body: some View {
         ZStack {
-            Circle().inset(by: 2).stroke(color, lineWidth: 2.5)
-            if isToday {
+            switch look {
+            case .empty: ring(Z2PlateTone.ring.color)
+            case .dot:
+                ring(Z2PlateTone.ring.color)
+                Circle().fill(SurfaceStyle.current.accentTint.color).frame(width: 7, height: 7)
+            case .arc(let part):
+                ring(Z2PlateTone.ring.color)
                 Circle().inset(by: 2)
-                    .trim(from: 0, to: 0.5)
-                    .stroke(SurfaceStyle.current.accentTint.color, lineWidth: 2.5)
+                    .trim(from: 0, to: CGFloat(part))
+                    .stroke(SurfaceStyle.current.accentTint.color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-            } else if let level {
+            case .rated(let level):
+                ring(Z2PlateRing.smallRim(level).color)
                 Z2LevelMark.Glyph(level: level)
-                    .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(Z2PlateRing.smallRim(level).color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .frame(width: side * 0.8, height: side * 0.8)
-            } else if mark?.has == true {
-                Circle().fill(SurfaceStyle.current.accentTint.color).frame(width: 8, height: 8)
             }
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
     }
+
+    private func ring(_ color: Color) -> some View { Circle().inset(by: 2).stroke(color, lineWidth: 2.5) }
 }
 
 /// „Gestaltung zum Testen: Bisher / Neu“ unten im Profil, nur in Testfassungen.

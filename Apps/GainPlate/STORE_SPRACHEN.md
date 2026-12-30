@@ -37,7 +37,7 @@ PLANIFIE ET GARDE LE CAP
 
 GRATUIT ET PREMIUM
 • Gratuit pour toujours : journal, saisie manuelle, recherche, code-barres, étiquette, plats perso, poids, historique, objectifs, rappels, widgets, export et sauvegarde.
-• Premium : estimations par photo ou texte (aussi menus et recettes), plan de la semaine, bilan de la semaine et analyses approfondies. Essai gratuit de 14 jours, puis abonnement mensuel ou annuel, résiliable à tout moment. Limite quotidienne équitable : 5 estimations par jour pendant l'essai, 8 avec l'abonnement.
+• Premium : estimations par photo ou texte (aussi menus et recettes), plan de la semaine, bilan de la semaine et analyses approfondies. Essai gratuit de 7 jours, puis abonnement mensuel ou annuel, résiliable à tout moment. Limite quotidienne équitable : 5 estimations par jour pendant l'essai, 8 avec l'abonnement.
 • À la fin de l'essai ou de l'abonnement, tout ce que tu as noté reste lisible.
 
 BON À SAVOIR
@@ -82,7 +82,7 @@ PLANIFICA Y SIGUE EL RUMBO
 
 GRATIS Y PREMIUM
 • Gratis para siempre: diario, registro manual, búsqueda, código de barras, etiqueta, platos propios, peso, historial, objetivos, recordatorios, widgets, exportación y copia de seguridad.
-• Premium: estimaciones por foto o texto (también cartas y recetas), plan semanal, revisión semanal y análisis detallados. Pruébalo gratis 14 días y después elige suscripción mensual o anual, cancelable en cualquier momento. Límite diario justo: 5 estimaciones al día en la prueba, 8 con la suscripción.
+• Premium: estimaciones por foto o texto (también cartas y recetas), plan semanal, revisión semanal y análisis detallados. Pruébalo gratis 7 días y después elige suscripción mensual o anual, cancelable en cualquier momento. Límite diario justo: 5 estimaciones al día en la prueba, 8 con la suscripción.
 • Cuando termina la prueba o la suscripción, todo lo que registraste sigue siendo legible.
 
 CONVIENE SABER
@@ -127,7 +127,7 @@ PIANIFICA E RESTA COSTANTE
 
 GRATIS E PREMIUM
 • Gratis per sempre: diario, inserimento manuale, ricerca, codice a barre, etichetta, piatti personali, peso, cronologia, obiettivi, promemoria, widget, esportazione e backup.
-• Premium: stime da foto o testo (anche menù e ricette), piano settimanale, verifica settimanale e analisi approfondite. Provalo gratis per 14 giorni, poi abbonamento mensile o annuale, disdici quando vuoi. Limite giornaliero equo: 5 stime al giorno nella prova, 8 con l'abbonamento.
+• Premium: stime da foto o testo (anche menù e ricette), piano settimanale, verifica settimanale e analisi approfondite. Provalo gratis per 7 giorni, poi abbonamento mensile o annuale, disdici quando vuoi. Limite giornaliero equo: 5 stime al giorno nella prova, 8 con l'abbonamento.
 • Alla fine della prova o dell'abbonamento, tutto ciò che hai registrato resta leggibile.
 
 BUONO A SAPERSI
@@ -172,7 +172,7 @@ PLANEIA E MANTÉM O RUMO
 
 GRÁTIS E PREMIUM
 • Grátis para sempre: diário, registo manual, pesquisa, código de barras, rótulo, pratos próprios, peso, histórico, objetivos, lembretes, widgets, exportação e cópia de segurança.
-• Premium: estimativas por foto ou texto (também menus e receitas), plano semanal, revisão semanal e análises detalhadas. Experimenta grátis durante 14 dias, depois subscrição mensal ou anual, cancela quando quiseres. Limite diário justo: 5 estimativas por dia no período experimental, 8 com a subscrição.
+• Premium: estimativas por foto ou texto (também menus e receitas), plano semanal, revisão semanal e análises detalhadas. Experimenta grátis durante 7 dias, depois subscrição mensal ou anual, cancela quando quiseres. Limite diário justo: 5 estimativas por dia no período experimental, 8 com a subscrição.
 • Quando o período experimental ou a subscrição terminam, tudo o que registaste continua legível.
 
 BOM SABER
@@ -217,7 +217,7 @@ PLANNEN EN VOLHOUDEN
 
 GRATIS EN PREMIUM
 • Altijd gratis: dagboek, handmatig invoeren, zoeken, barcode, etiket, eigen gerechten, gewicht, geschiedenis, doelen, herinneringen, widgets, export en back-up.
-• Premium: schattingen via foto of tekst (ook menukaarten en recepten), het weekmenu, de weekcheck en uitgebreide analyses. Probeer het 14 dagen gratis, daarna een maand- of jaarabonnement, altijd opzegbaar. Eerlijke daglimiet: 5 schattingen per dag in de proefperiode, 8 met het abonnement.
+• Premium: schattingen via foto of tekst (ook menukaarten en recepten), het weekmenu, de weekcheck en uitgebreide analyses. Probeer het 7 dagen gratis, daarna een maand- of jaarabonnement, altijd opzegbaar. Eerlijke daglimiet: 5 schattingen per dag in de proefperiode, 8 met het abonnement.
 • Na afloop van de proefperiode of het abonnement blijft alles wat je hebt ingevoerd leesbaar.
 
 GOED OM TE WETEN
@@ -262,7 +262,7 @@ PLANUJ I TRZYMAJ KURS
 
 ZA DARMO I PREMIUM
 • Za darmo na zawsze: dziennik, ręczne wpisy, wyszukiwarka, kod kreskowy, etykieta, własne dania, waga, historia, cele, przypomnienia, widżety, eksport i kopia zapasowa.
-• Premium: szacowanie ze zdjęcia lub tekstu (także menu i przepisy), plan tygodniowy, tygodniowe podsumowanie i szczegółowe analizy. 14 dni za darmo, potem subskrypcja miesięczna lub roczna, możesz anulować w każdej chwili. Uczciwy dzienny limit: 5 szacunków dziennie w okresie próbnym, 8 w subskrypcji.
+• Premium: szacowanie ze zdjęcia lub tekstu (także menu i przepisy), plan tygodniowy, tygodniowe podsumowanie i szczegółowe analizy. 7 dni za darmo, potem subskrypcja miesięczna lub roczna, możesz anulować w każdej chwili. Uczciwy dzienny limit: 5 szacunków dziennie w okresie próbnym, 8 w subskrypcji.
 • Po zakończeniu okresu próbnego lub subskrypcji wszystkie twoje wpisy pozostają dostępne do odczytu.
 
 DOBRZE WIEDZIEĆ

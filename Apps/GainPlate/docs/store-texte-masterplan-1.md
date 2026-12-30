@@ -28,7 +28,7 @@
 | Platzhalter | Heute im Code | Hängt an | Was eintragen |
 |---|---|---|---|
 | `{APPNAME}` | Arbeitsname GainPlate | Namenswahl | endgültiger Name, höchstens 30 Zeichen |
-| `{TESTTAGE}` | 14 (`Sources/Recipe.swift:42`, `trialDays: 14`) | E5 (7 Tage beschlossen, Umsetzung PR 390 zurückgehalten) | Zahl, die in App Store Connect als Einführungsangebot steht |
+| `{TESTTAGE}` | 7 (`Sources/Recipe.swift`, `trialDays: 7`) | E5 (7 Tage, umgesetzt 30.12.2026) | Zahl, die in App Store Connect als Einführungsangebot steht |
 | `{PREIS_MONAT}`, `{PREIS_JAHR}` | nur Beispielpreise 5,99 / 30,99 € (`Sources/Recipe.swift:44-45`); `APP.md` widersprüchlich | F9 | Preise laut Inhaber; oder den Halbsatz streichen, weil Apple die Preise selbst zeigt |
 | `{ZIEL_F10}` | leer lassen | F10 und Entscheidung 4.12. („Abnehmen nicht bewerben“) | nur nach ausdrücklichem Ja zur **Werbung**: DE „, langsam abnehmen“, EN „, lose weight slowly“; dann auch Werbetext und Stichwörter neu fassen |
 | `{CA_HINWEIS}` | „ca.“-Zahl (`Sources/ApproxText.swift:68`, Messlatte 38a) | F4 | Variante A (F4 „bleibt“, Vorschlag) oder B (F4 „weg“), Wortlaut unten |
@@ -63,7 +63,7 @@ Photo numbers are estimated, not weighed. They can be off, with small portions m
 ## Zählweise
 
 Nachgezählt mit Python (`len`, Unicode-Zeichen). „Wie geschrieben“ = mit Platzhaltern im Text und Variante A.
-„Ungünstigster Fall“ = Name mit 30 Zeichen, `{ZIEL_F10}` gefüllt, `{TESTTAGE}` = 14, Preise „10,99 €“ / „49,99 €“, Dienst „OpenAI“.
+„Ungünstigster Fall“ = Name mit 30 Zeichen, `{ZIEL_F10}` gefüllt, `{TESTTAGE}` = 7, Preise „10,99 €“ / „49,99 €“, Dienst „OpenAI“.
 Bei den Stichwörtern zusätzlich Bytes (ä, ö, ü, ß zählen doppelt), falls App Store Connect Bytes zählt.
 
 ## Deutsch
@@ -261,7 +261,7 @@ eingespielt), Tempo in Sekunden, Nutzerzahlen, Bewertungen.
 | Heute, Kalender, Soll-/Ist-Kurve, Körperwerte | nicht genannt | neu | E11, E14 |
 | Training und Gewicht | „Plus-Knopf“ (Entwurf 5.12.) | Training unter „Fortschritt“ | E13, `Z2PlusSheet.swift:24-29` |
 | Wochen-Abgleich | ganz bei Premium | Abgleich frei, Vorschlag Premium | Code heute (`paywall.free`, `help3.subscription.body`) |
-| Testzeit | „14 Tage“ fest | `{TESTTAGE}` | E5 (7 Tage) noch nicht umgesetzt |
+| Testzeit | „7 Tage“ fest | `{TESTTAGE}` | E5 (7 Tage) umgesetzt |
 | Preise | keine | `{PREIS_MONAT}`, `{PREIS_JAHR}` | F9 |
 | KI-Dienst | nicht genannt | `{KI_DIENST}` mit Vermittler | A17/A21, Prüfung F2 |
 | Open Food Facts | nicht genannt | genannt | Prüfung F1 |

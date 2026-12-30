@@ -59,15 +59,13 @@ struct MealResultView: View {
     /// Erklärungen (Woran gemessen, Quelle) erst auf Tipp auf „Nährwerte, Öl, Zutaten“.
     private var usesSheet: Bool { Z2PhotoContrast.isStage2 && !ownHead && !saved }
     private var leadingHead: Bool { ownHead }
-    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen: das Foto groß über die ganze Breite, darunter Name, Zahl, Satz und
-    /// zwei Zeilen. In Bedienungshilfen-Größen, ohne Zahlen und ohne Essen auf dem Foto bleibt die bisherige Seite.
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen: dieselbe Seite mit höherem Foto und größerer Zahl; der Teller daneben
+    /// ist dafür etwas kleiner. In Bedienungshilfen-Größen, ohne Zahlen und ohne Essen auf dem Foto genau die bisherige Seite.
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     private var showsBold: Bool {
         LookVariant.isBold(lookVariant) && usesSheet && !typeSize.isAccessibilitySize && showsNumbers && analysis.isFood
     }
-    /// Neue Gestaltung: „Gegessene Menge“ ist aufgeklappt.
-    @State private var showsAmount = false
-    /// Höhe des Kopfs mit zugeklappten Zeilen; danach richtet sich das Foto, damit es beim Aufklappen stehen bleibt.
+    /// Neue Gestaltung: Höhe des Kopfs mit zugeklappten Einzelheiten; danach richtet sich das Foto, damit es beim Aufklappen stehen bleibt.
     @State private var restHeight: CGFloat = 0
     /// GP-0383: „Nährwerte, Öl, Zutaten“ ist aufgeklappt.
     @State private var showsExplanation = false
@@ -100,21 +98,24 @@ struct MealResultView: View {
         if showsBold { return Self.boldPhotoHeight(pageBottom: pageBottom, head: restHeight) }
         return typeSize.isAccessibilitySize ? 0 : Self.sheetPhotoHeight(pageBottom: pageBottom)
     }
-    /// Neue Gestaltung: Das Foto nimmt allen Platz, den Name, Zahl, Satz und die beiden Zeilen über dem festen Fuß übrig lassen.
+    /// Neue Gestaltung: Das Foto nimmt allen Platz, den alles bis zum Circa-Hinweis über dem festen Fuß übrig lässt. Auf dem kleinsten
+    /// iPhone wird es niedriger, damit „Nährwerte“ mit seinen Zahlen ganz zu sehen ist.
     static func boldPhotoHeight(pageBottom: CGFloat, head: CGFloat) -> CGFloat {
         guard pageBottom > 0, head > 0 else { return photoHeight }
-        return min(max(pageBottom - head - boldTop - footFade, photoHeight), 474)
+        return min(max(pageBottom - head - boldTop - footFade, boldPhotoHeights.lowerBound), boldPhotoHeights.upperBound)
     }
+    static let boldPhotoHeights: ClosedRange<CGFloat> = 150...400
     /// Abstand über dem Namen auf dem Blatt.
     static let sheetTop: CGFloat = 24
-    /// Neue Gestaltung: Die erste Zeile ist 44 hoch und bringt ihre Luft mit.
-    static let boldTop: CGFloat = 12
+    static let boldTop: CGFloat = 20
     private var topGap: CGFloat { showsBold ? Self.boldTop : Self.sheetTop }
     /// Weicher Auslauf über dem festen Knopf.
     static let footFade: CGFloat = 24
     private var fadeHeight: CGFloat { typeSize.isAccessibilitySize ? 48 : Self.footFade }
     /// Der Tagesteller steht auf dem Blatt rechts neben Name und Zahl, frei von Foto und Knöpfen; in größter Schrift darüber.
     static let plateSide: CGFloat = 160
+    /// Neue Gestaltung: kleiner, damit die Zahl daneben größer wird; auf schmalen iPhones noch etwas mehr.
+    static func boldPlateSide(screenWidth: CGFloat) -> CGFloat { screenWidth < 380 ? 120 : 132 }
     /// GP-0386: Das neue Stück liegt deutlich größer über dem Teller; darunter bleibt Platz für seinen Überstand.
     static let pulledScale: CGFloat = 1.3
     static let pullDistance: CGFloat = 9
@@ -336,7 +337,6 @@ struct MealResultView: View {
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: portionFocus) { _, _ in
-            showsAmount = true
             Z2Motion.change(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
         .onChange(of: amountFocus) { _, _ in
@@ -456,12 +456,12 @@ struct MealResultView: View {
     private var sheetBody: some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
         // Luft vor „Gegessene Menge“ und „Nährwerte, Öl, Zutaten“.
-        let spacing: CGFloat = isLarge ? 24 : 28
+        let spacing: CGFloat = isLarge ? 24 : (showsBold ? 18 : 28)
         return VStack(alignment: .leading, spacing: spacing) {
             sheetHead(spacing: spacing)
                 .z2OnHeight { height in
                     headHeight = height
-                    if !showsAmount, !showsExplanation { restHeight = height }
+                    if !showsExplanation, eaten != .custom { restHeight = height }
                 }
                 .padding(.bottom, isLarge ? 0 : Self.foldGap(room: sheetRoom, used: headHeight))
             VStack(alignment: .leading, spacing: 14) { resultDetails }
@@ -469,11 +469,7 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private func sheetHead(spacing: CGFloat) -> some View {
-        if showsBold { boldHead } else { plainHead(spacing: spacing) }
-    }
-
-    private func plainHead(spacing: CGFloat) -> some View {
+    private func sheetHead(spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             sheetTitle
             // GP-0377: Die Menge ist direkt wählbar; eine kleine Schätzung bekommt dazu „Kleiner Teller“.
@@ -517,94 +513,9 @@ struct MealResultView: View {
         }
     }
 
-    // MARK: Neue Gestaltung
-
-    private var boldHead: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if Calendar.app.isDateInToday(draft.day), !draft.showsTime {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    nameInput(.title3.weight(.semibold))
-                    BookingHeader(isInline: true).fixedSize(horizontal: true, vertical: false)
-                }
-            } else {
-                // Mit Tag oder Uhrzeit ist der Platz zu lang für dieselbe Zeile.
-                nameInput(.title3.weight(.semibold)).padding(.top, 8)
-                BookingHeader(isInline: true)
-            }
-            figure(figureText(size: boldFigureSize))
-            sheetAfter
-            BookingDayOffer()
-            boldRow(T("astra1.result.eatenTitle"), value: eaten == .custom ? PortionScale.label(portion) : eaten.short,
-                    spoken: eaten == .custom ? PortionScale.label(portion) : eaten.spoken, isOpen: showsAmount) { showsAmount.toggle() }
-                .padding(.top, 14)
-            if showsAmount { boldAmount }
-            boldRow(T(detailsTitleKey), value: "", spoken: "", isOpen: showsExplanation) { showsExplanation.toggle() }
-            if showsExplanation { boldDetails }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Auf niedrigen Bildschirmen kleiner, damit Zahl, Satz und beide Zeilen über dem Knopf stehen.
-    private var boldFigureSize: CGFloat { UIScreen.main.bounds.height < 700 ? 62 : 88 }
-
-    private var boldAmount: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            eatenSegments
-            if isSmallEstimate { smallPlateButton }
-            if eaten == .custom { portionCard.id("portion") }
-        }
-        .padding(.bottom, 16)
-    }
-
-    /// Alles, was die bisherige Seite zeigt: Nährwerte, der Tag auf dem Teller, Öl, Zutaten, Rechenweg und Quelle.
-    private var boldDetails: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            macroChips
-            sheetPlate.frame(maxWidth: .infinity)
-            if offersFat { fatCard }
-            itemsLink
-            VStack(alignment: .leading, spacing: 8) { explanation }
-        }
-        .padding(.bottom, 16)
-    }
-
-    /// Eine Zeile mit feiner Linie darüber; antippen klappt sie auf.
-    private func boldRow(_ title: String, value: String, spoken: String, isOpen: Bool, action: @escaping () -> Void) -> some View {
-        let style: SurfaceStyle = SurfaceStyle.current
-        return Button {
-            Haptics.tick()
-            Z2Motion.change(.snappy, action)
-        } label: {
-            HStack(spacing: 8) {
-                Text(title)
-                    .foregroundColor(style.primaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Text(value).foregroundColor(style.secondaryText.color)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(style.secondaryText.color)
-                    .rotationEffect(.degrees(isOpen ? 90 : 0))
-            }
-            .font(.body)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .overlay(alignment: .top) { Rectangle().fill(style.cardBorder.color).frame(height: 1) }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(spoken)
-        .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { action() }
-    }
-
-    private var nameField: some View { nameInput(.title2.weight(.semibold)) }
-
-    private func nameInput(_ font: Font) -> some View {
+    private var nameField: some View {
         TextField(T("result.name"), text: $name, axis: .vertical)
-            .font(font)
+            .font(.title2.weight(.semibold))
             .foregroundColor(SurfaceStyle.current.primaryText.color)
             .lineLimit(1...3)
             // Der Name lässt der Zahl und dem Satz darunter den Platz im ersten Bild.
@@ -712,12 +623,17 @@ struct MealResultView: View {
     /// Ohne Zahlen (Schutzfall, zahlenarm) kein Teller.
     private var sheetPlateDay: Z2PlateDay? { showsNumbers ? resultPlate : nil }
 
+    private var sheetPlateSide: CGFloat {
+        if typeSize.isAccessibilitySize { return Self.largeTypePlateSide }
+        return showsBold ? Self.boldPlateSide(screenWidth: UIScreen.main.bounds.width) : Self.plateSide
+    }
+
     /// Der Tag mit dieser Mahlzeit als kräftigem, herausgezogenem Stück.
     @ViewBuilder private var sheetPlate: some View {
         if let plate = sheetPlateDay {
-            Z2PlateRing(plate: plate, side: typeSize.isAccessibilitySize ? Self.largeTypePlateSide : Self.plateSide,
-                        photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, pulled: Self.newMealID,
-                        pullDistance: Self.pullDistance, pulledScale: Self.pulledScale)
+            Z2PlateRing(plate: plate, side: sheetPlateSide,
+                        photos: platePhotos, highlighted: Self.newMealID, showsGoal: true, isCompactGoal: showsBold,
+                        pulled: Self.newMealID, pullDistance: Self.pullDistance, pulledScale: Self.pulledScale)
                 // In großer Schrift steht der Name darunter: Das herausgezogene Stück hält Abstand.
                 .padding(.bottom, typeSize.isAccessibilitySize ? Self.pullDistance : 0)
                 .allowsHitTesting(false)
@@ -727,18 +643,19 @@ struct MealResultView: View {
 
     /// Die Kalorien als einzige große Zahl; ohne Spanne (Inhaber 28.12.2026). Ohne Zahlen (Schutzfall, zahlenarm) nichts.
     @ViewBuilder private var sheetFigure: some View {
-        if showsNumbers { figure(figureText(size: min(bigKcal, 96))) }
+        if showsNumbers {
+            figureText.lineLimit(1).minimumScaleFactor(0.45)
+                .contentTransition(.numericText())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
+                .accessibilityValue(afterLine ?? "")
+                .accessibilityHint(resultHint)
+        }
     }
 
-    private func figure(_ text: Text) -> some View {
-        text.lineLimit(1).minimumScaleFactor(0.45)
-            .contentTransition(.numericText())
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-            .accessibilityValue(afterLine ?? "")
-            .accessibilityHint(resultHint)
-    }
+    /// Neue Gestaltung: ein Drittel größer; reicht die Breite neben dem Teller nicht, wird die ganze Zeile etwas kleiner.
+    private var figureSize: CGFloat { showsBold ? min(bigKcal * 1.35, 112) : min(bigKcal, 96) }
 
     /// Unter Name, Zahl und Teller über die ganze Breite: was die Zahl für den Tag heißt.
     @ViewBuilder private var sheetAfter: some View {
@@ -755,8 +672,8 @@ struct MealResultView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Zusammen mit dem Abstand darüber 20: Der Satz steht für sich.
-            .padding(.top, typeSize.isAccessibilitySize ? 0 : 12)
+            // Zusammen mit dem Abstand darüber 20: Der Satz steht für sich. Neue Gestaltung: 8, der Platz gehört dem Foto.
+            .padding(.top, typeSize.isAccessibilitySize || showsBold ? 0 : 12)
             // Steht schon im Vorlesetext der Zahl.
             .accessibilityHidden(true)
             if smallShown && eaten != .custom { amountYourselfButton }
@@ -764,14 +681,14 @@ struct MealResultView: View {
     }
 
     /// „ca. 620 kcal“ in einer Zeile: die Zahl groß, das „ca.“ und die Einheit klein, nie allein umgebrochen.
-    private func figureText(size: CGFloat) -> Text {
+    private var figureText: Text {
         let parts = Z2FigureParts.split(resultKcalText)
         let style: SurfaceStyle = SurfaceStyle.current
+        let size: CGFloat = figureSize
         let lead: Text = Text(verbatim: parts.lead).font(.system(size: size * 0.4)).foregroundColor(style.secondaryText.color)
         let number: Text = Text(verbatim: parts.number).font(.system(size: size, weight: .regular)).tracking(-2)
             .foregroundColor(style.primaryText.color)
-        let unit: Text = Text(verbatim: "\u{00A0}" + parts.unit).font(showsBold ? Font.title2 : Font.body)
-            .foregroundColor(style.secondaryText.color)
+        let unit: Text = Text(verbatim: "\u{00A0}" + parts.unit).font(.body).foregroundColor(style.secondaryText.color)
         return lead + number + unit
     }
 
@@ -832,8 +749,10 @@ struct MealResultView: View {
 
     /// „geschätzt, nicht gewogen“, Grund der Unsicherheit und Quelle mit Stand.
     @ViewBuilder private var explanation: some View {
-        // Neue Gestaltung: Der Circa-Hinweis steht immer sichtbar über dem Knopf.
-        if !showsBold { circaHint }
+        Text(resultHint)
+            .font(.footnote)
+            .foregroundColor(hintColor)
+            .fixedSize(horizontal: false, vertical: true)
         if let reason = confidenceReason {
             Text(reason)
                 .font(.footnote)
@@ -841,13 +760,6 @@ struct MealResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
-    }
-
-    private var circaHint: some View {
-        Text(resultHint)
-            .font(.footnote)
-            .foregroundColor(hintColor)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Fotos der Stücke auf dem Teller; das neue Stück trägt das eben gemachte Foto.
@@ -1006,12 +918,11 @@ struct MealResultView: View {
     private var topBar: some View {
         HStack {
             Button(action: scan.close) {
-                Z2RoundIcon(symbol: "xmark", onPhoto: showsBold)
+                Z2RoundIcon(symbol: "xmark")
             }
             .accessibilityLabel(T("common.close"))
             Spacer(minLength: 8)
-            // Neue Gestaltung: Die Mahlzeit steht neben dem Namen, das Foto bleibt frei.
-            if usesSheet, !showsBold {
+            if usesSheet {
                 BookingHeader(isCapsule: true)
                     // Zwischen den beiden Knöpfen bleibt sonst kein Platz für das ganze Wort.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -1503,7 +1414,6 @@ struct MealResultView: View {
                     Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
-                if showsBold { circaHint.frame(maxWidth: .infinity, alignment: .leading) }
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
                 Button {
                     save()
@@ -1676,7 +1586,7 @@ struct MealResultView: View {
                 }
             }
         } label: {
-            Z2RoundIcon(symbol: "ellipsis", onPhoto: showsBold)
+            Z2RoundIcon(symbol: "ellipsis")
         }
         .accessibilityLabel(T("book4.result.more"))
     }

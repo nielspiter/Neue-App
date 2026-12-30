@@ -5,9 +5,9 @@ import PhotoCore
 // Bezahlmodell (Entscheidung des Inhabers 30.11.2026, 23:08 UTC):
 // - Für immer gratis ist nur, was nichts kostet: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht, Verlauf
 //   und alles andere ohne KI-Aufruf (außer den unten genannten Planungs-Teilen von Premium).
-// - Schätzungen per Foto und per Text nur im 14-Tage-Test und mit Premium. Keine Gratis-Fotos außerhalb des Tests.
+// - Schätzungen per Foto und per Text nur im 7-Tage-Test und mit Premium. Keine Gratis-Fotos außerhalb des Tests.
 // - Faire Tagesgrenze (Festlegung 2.12.2026, Auftrag des Inhabers „sinnvolle Annahmen zur Begrenzung der Kosten“):
-//   im 14-Tage-Test höchstens 5, im Abo höchstens 8 Schätzungen am Tag, nur auf diesem iPhone gezählt.
+//   im 7-Tage-Test höchstens 5, im Abo höchstens 8 Schätzungen am Tag, nur auf diesem iPhone gezählt.
 //   Hinweis erst kurz vorher (Test ab der 4., Abo ab der 6.), freundlich, mit den kostenlosen Wegen daneben. Der Vermittler (proxy)
 //   kennt keine Nutzer und speichert nichts.
 // - Premium-Funktionen stehen sichtbar an ihrem Platz mit einem kleinen Zeichen. Keine Fenster, die von selbst
@@ -110,7 +110,7 @@ enum DemoAnswer {
 enum PremiumGate {
     /// Faire Obergrenze im Abo: Schätzungen per Foto oder Text je Kalendertag.
     static let dailyCap = 8
-    /// Faire Obergrenze im 14-Tage-Test.
+    /// Faire Obergrenze im 7-Tage-Test.
     static let trialDailyCap = 5
     /// Ab so vielen schon gemachten Schätzungen erscheint der Hinweis auf die Grenze.
     static let capHintFrom = 6

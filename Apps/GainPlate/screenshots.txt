@@ -998,8 +998,8 @@ dark
 light
 70-eintrag-wartet-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
-# Neue Gestaltung zum Vergleichen (`LookVariant`, nur Testfassungen): Heute, Foto-Ergebnis, Bezahlseite. Dazu die Zustände, in denen die
-# Zahl ausweicht: Geplantes, im Zielbereich, darüber.
+# Neue Gestaltung zum Vergleichen (`LookVariant`, nur Testfassungen): Heute, Foto-Ergebnis, Bezahlseite. Dazu die Zustände
+# Geplantes, im Zielbereich, darüber: Die Zahl bleibt immer in der Mitte des Tellers, das Zeichen für heute folgt dem Stand.
 light
 71-heute-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -lookVariant bold
 72-ergebnis-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotSlot lunch -qaPhoto demo-teller -lookVariant bold
@@ -1013,3 +1013,4 @@ light
 78-heute-geplant-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -lookVariant bold
 79-heute-im-zielbereich-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside -lookVariant bold
 80-heute-darueber-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over -lookVariant bold
+81-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

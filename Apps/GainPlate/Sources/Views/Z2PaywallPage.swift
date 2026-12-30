@@ -138,11 +138,18 @@ struct Z2PaywallPage: View {
     @State private var promise: Reminders.Promise = .ifAllowed
     @State private var room: CGFloat = 0
     @State private var textHeight: CGFloat = 0
-    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen. In Bedienungshilfen-Größen bleibt die bisherige Seite.
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen. In Bedienungshilfen-Größen ohne Bild wie bisher; die
+    /// Pflichtangaben stehen dort ganz am Ende.
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     @Environment(PlanStore.self) private var planStore: PlanStore?
     @State private var topInset: CGFloat = 0
-    private var isBold: Bool { LookVariant.isBold(lookVariant) && !isLarge }
+    private var isNewLook: Bool { LookVariant.isBold(lookVariant) }
+    /// Mit dem großen Teller.
+    private var isBold: Bool { isNewLook && !isLarge }
+    /// Niedriger Bildschirm (iPhone SE): enger, damit Tarife und Ablauf ohne Rollen zu sehen sind.
+    private var isShort: Bool { UIScreen.main.bounds.height < 700 }
+    /// Der Satz zu Freiem und Grenzen steht hinter den Tarifen, sobald die Schrift groß ist.
+    private var limitsLast: Bool { isLarge || (isBold && typeSize >= .xxLarge) }
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -163,7 +170,7 @@ struct Z2PaywallPage: View {
     }
 
     /// Neue Gestaltung: Das Bild reicht bis unter die Uhrzeit, `room` zählt ab der Oberkante des Bildschirms.
-    static let boldHeroHeights: ClosedRange<CGFloat> = 170...424
+    static let boldHeroHeights: ClosedRange<CGFloat> = 150...424
     static func boldHeroHeight(room: CGFloat, texts: CGFloat) -> CGFloat {
         guard room > 0, texts > 0 else { return boldHeroHeights.lowerBound }
         return min(max(room - texts, boldHeroHeights.lowerBound), boldHeroHeights.upperBound)
@@ -255,7 +262,8 @@ struct Z2PaywallPage: View {
         return !GateState.current(plan: planStore.plan).numberFree
     }
 
-    /// Der Beispieltag als großer Teller, der oben und an den Seiten hinausragt; auf dem fotografierten Gericht seine Schätzung.
+    /// Der Beispieltag als großer Teller, der oben und an den Seiten hinausragt; auf dem fotografierten Gericht ein weißes Schild
+    /// mit seiner Schätzung.
     private var boldHero: some View {
         let height: CGFloat = heroSpace
         let place: Z2BoldPlateLayout.Hero = Z2BoldPlateLayout.hero(bottom: height - style.spacing.l)
@@ -264,7 +272,8 @@ struct Z2PaywallPage: View {
                 Z2BoldPlate(plate: day.plate, radius: place.radius, photos: day.photos)
                     .position(x: area.size.width / 2, y: place.centerY)
                 if heroShowsNumbers {
-                    heroNumber.position(x: area.size.width / 2, y: place.centerY + place.radius * 0.57)
+                    // Auf niedrigen Bildschirmen nie unter der Uhrzeit.
+                    heroNumber.position(x: area.size.width / 2, y: max(place.centerY + place.radius * 0.57, topInset + 34))
                 }
             }
         }
@@ -275,21 +284,15 @@ struct Z2PaywallPage: View {
     }
 
     private var heroNumber: some View {
-        let shade: Color = Z2BoldTone.photoShade.color
-        return Text(ApproxDisplay.kcalText(Z2PaywallHero.boldMeals[2].kcal))
-            .font(.largeTitle.weight(.semibold))
-            .dynamicTypeSize(.xxLarge) // 38 pt, Teil des Bildes
-            .foregroundColor(Z2BoldTone.onPhoto.color)
+        Text(ApproxDisplay.kcalText(Z2PaywallHero.boldMeals[2].kcal))
+            .font(.title.weight(.semibold))
+            .dynamicTypeSize(.large) // 28 pt, Teil des Bildes
+            .foregroundColor(Z2BoldTone.ink.color)
             .fixedSize()
-            .shadow(color: shade.opacity(0.6), radius: 1.5, x: 0, y: 1)
-            .shadow(color: shade.opacity(0.75), radius: 11, x: 0, y: 2)
-            // Ruhiger dunkler Grund im Foto, damit die Zahl auch auf hellen Stellen lesbar bleibt.
-            .background {
-                Ellipse()
-                    .fill(shade.opacity(0.38))
-                    .padding(-style.spacing.m)
-                    .blur(radius: 18)
-            }
+            .padding(.horizontal, style.spacing.l)
+            .frame(height: 52)
+            .background(Z2BoldTone.photoButton.color, in: Capsule())
+            .shadow(color: Z2BoldTone.foodShade.color.opacity(0.35), radius: 10, x: 0, y: 5)
     }
 
     /// Uhrzeit und Akku bleiben auf dem Foto lesbar, in Hell und Dunkel (wie über dem Foto des Ergebnisses).
@@ -300,11 +303,11 @@ struct Z2PaywallPage: View {
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).frame(height: topInset + 26)
     }
 
-    /// Titel, Preis mit Zeitraum in einer Zeile, darunter der Monatspreis oder die Kündigungsfrist. Reicht die Breite nicht, wird
-    /// erst die Schrift etwas kleiner, dann steht der Zeitraum darunter.
-    private func boldTileText(_ offer: Z2PaywallOffer) -> some View {
+    /// Titel mit Haken am gewählten Tarif, Preis mit Zeitraum in einer Zeile, darunter der Monatspreis oder die
+    /// Kündigungsfrist. Reicht die Breite nicht, wird erst die Schrift etwas kleiner, dann steht der Zeitraum darunter.
+    private func boldTileText(_ offer: Z2PaywallOffer, isOn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(offer.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            tileTitle(offer, isOn: isOn)
             ViewThatFits(in: .horizontal) {
                 boldPrice(offer, font: .title2, small: .subheadline)
                 boldPrice(offer, font: .title3, small: .footnote)
@@ -331,49 +334,19 @@ struct Z2PaywallPage: View {
         return (price + period).fixedSize()
     }
 
-    /// Der Gratis-Test als Weg von links nach rechts. Ab sehr großer Schrift untereinander wie bisher.
-    @ViewBuilder private func boldPath(_ steps: [Z2PaywallOffer.Step]) -> some View {
-        if typeSize >= .xxLarge {
-            path(steps)
-        } else {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    boldStep(step, isLast: index == steps.count - 1)
-                }
-            }
-        }
-    }
-
-    private func boldStep(_ step: Z2PaywallOffer.Step, isLast: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                Circle().fill(style.primaryText.color).frame(width: 11, height: 11)
-                Rectangle().fill(isLast ? Color.clear : Z2PlateTone.ring.color).frame(height: 2)
-            }
-            .padding(.bottom, style.spacing.s)
-            .accessibilityHidden(true)
-            Text(step.title).font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, style.spacing.s)
-            Text(step.detail).font(.footnote).foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, style.spacing.s)
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: Texte
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
             headline.dynamicTypeSize(...Self.largestPlanType)
             // Größte Schrift: Der Preis kommt zuerst, der Satz steht am Ende.
-            if !isLarge { limits.padding(.top, style.spacing.s) }
+            if !limitsLast { limits.padding(.top, style.spacing.s) }
             plans.dynamicTypeSize(...Self.largestPlanType).padding(.top, isLarge ? style.spacing.m : partGap)
             terms.padding(.top, partGap)
+            if limitsLast { limits.padding(.top, style.spacing.m) }
             if isLarge {
-                limits.padding(.top, style.spacing.m)
+                // Neue Gestaltung: das Kleingedruckte nach allem anderen.
+                if isNewLook { legal.padding(.top, style.spacing.m) }
                 links.padding(.top, style.spacing.m)
             }
         }
@@ -384,7 +357,7 @@ struct Z2PaywallPage: View {
     }
 
     /// Auf niedrigen Bildschirmen enger, damit vom Teller genug zu sehen bleibt.
-    private var partGap: CGFloat { isBold && UIScreen.main.bounds.height < 700 ? style.spacing.m : style.spacing.l }
+    private var partGap: CGFloat { isBold && isShort ? style.spacing.m : style.spacing.l }
 
     private var headline: some View {
         ViewThatFits(in: .horizontal) {
@@ -402,7 +375,7 @@ struct Z2PaywallPage: View {
     /// Was ohne Abo gratis bleibt und die Grenzen, einmal auf der Seite.
     private var limits: some View {
         Text(T("gp376.pay.sub") + " " + caps)
-            .font(isBold ? .callout : .subheadline)
+            .font(isBold && !isShort ? .callout : .subheadline)
             .foregroundColor(style.secondaryText.color)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -465,7 +438,7 @@ struct Z2PaywallPage: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            Group { if isBold { boldTileText(offer) } else { tileText(offer, isOn: isOn) } }
+            Group { if isBold { boldTileText(offer, isOn: isOn) } else { tileText(offer, isOn: isOn) } }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, isLarge ? style.spacing.s : style.spacing.m)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -478,16 +451,20 @@ struct Z2PaywallPage: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
+    private func tileTitle(_ offer: Z2PaywallOffer, isOn: Bool) -> some View {
+        HStack(spacing: style.spacing.s) {
+            Text(offer.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .foregroundColor(isOn ? style.accentTint.color : style.secondaryText.color)
+                .accessibilityHidden(true)
+        }
+    }
+
     private func tileText(_ offer: Z2PaywallOffer, isOn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: style.spacing.s) {
-                Text(offer.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                Spacer(minLength: 0)
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundColor(isOn ? style.accentTint.color : style.secondaryText.color)
-                    .accessibilityHidden(true)
-            }
+            tileTitle(offer, isOn: isOn)
             // Größte Schrift: der Zeitraum klein in derselben Zeile, so bleibt die Karte niedrig.
             (Text(offer.price).font(.title.weight(.medium)).monospacedDigit()
                 + Text(isLarge ? " " + offer.perPeriod : "").font(.footnote).foregroundColor(style.secondaryText.color))
@@ -514,15 +491,19 @@ struct Z2PaywallPage: View {
         if let offer = selected {
             let steps: [Z2PaywallOffer.Step] = offer.steps(promise: promise, today: CoreClock.now)
             VStack(alignment: .leading, spacing: style.spacing.m) {
-                if !steps.isEmpty { if isBold { boldPath(steps) } else { path(steps) } }
-                // Neue Gestaltung: direkt unter dem Kaufknopf, immer sichtbar.
-                if !isBold {
-                    Text(sampleNote + legalText(offer))
-                        .font(isLarge ? .subheadline : .footnote)
-                        .foregroundColor(style.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                if !steps.isEmpty { path(steps) }
+                // Neue Gestaltung: unter dem Kaufknopf, in Bedienungshilfen-Größen am Ende der Seite.
+                if !isNewLook { legal }
             }
+        }
+    }
+
+    @ViewBuilder private var legal: some View {
+        if let offer = selected {
+            Text(sampleNote + legalText(offer))
+                .font(isLarge ? .subheadline : .footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -549,7 +530,7 @@ struct Z2PaywallPage: View {
             }
             .frame(width: 14)
             .accessibilityHidden(true)
-            stepText(step).padding(.bottom, isLast ? 0 : 14)
+            stepText(step).padding(.bottom, isLast ? 0 : (isBold && isShort ? 6 : 14))
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
@@ -568,7 +549,7 @@ struct Z2PaywallPage: View {
         } trailing: {
             Text(step.detail).foregroundColor(style.secondaryText.color)
         }
-        .font(.body)
+        .font(isBold && isShort ? .subheadline : .body)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

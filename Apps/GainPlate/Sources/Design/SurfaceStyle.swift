@@ -455,10 +455,7 @@ enum Z2BoldTone {
     static let shade = SurfaceColor(light: 0x18285A, dark: 0x000000)
     static let foodShade = SurfaceColor(light: 0x141E3C, dark: 0x000000)
     static let foodEdge = SurfaceColor(light: 0x0A0C14, dark: 0x0A0E1A)
-    /// Schrift auf dem Foto der Bezahlseite und ihr Schatten.
-    static let onPhoto = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
-    static let photoShade = SurfaceColor(light: 0x000000, dark: 0x000000)
-    /// Runde Knöpfe auf einem Foto.
+    /// Schließen-Knopf und Schild mit der Zahl auf dem Foto der Bezahlseite.
     static let photoButton = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
 }
 

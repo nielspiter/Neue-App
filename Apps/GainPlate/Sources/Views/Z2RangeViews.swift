@@ -175,8 +175,6 @@ struct Z2MacroInfoCard: View {
     let summary: NewTodaySummary
     /// GP-0379: auf „Heute“ alle drei nebeneinander, klar kleiner als die Hauptzahl; die Tagesübersicht liegt einen Tipp tiefer.
     var isBrief: Bool = false
-    /// Neue Gestaltung (`LookVariant.bold`): die drei Werte etwas größer unter dem großen Teller.
-    var isBold: Bool = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -291,7 +289,7 @@ struct Z2MacroInfoCard: View {
     /// „104 g von 119“ als ein Text: So geht in keiner Schriftgröße der Abstand vor „von“ verloren.
     private func amount(_ eaten: Double, guide: Double?) -> Text {
         let number: Text = Text(T("gp291.grams", Int(eaten.rounded())))
-            .font(isBrief && !isBold ? .body.weight(.semibold) : .title3.weight(.medium))
+            .font(isBrief ? .body.weight(.semibold) : .title3.weight(.medium))
             .foregroundColor(style.primaryText.color)
         guard let guide else { return number }
         return number + Text(verbatim: " ").font(.footnote)

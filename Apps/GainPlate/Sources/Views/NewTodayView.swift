@@ -82,8 +82,6 @@ struct NewTodayView: View {
     /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen.
     @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     private var isBold: Bool { LookVariant.isBold(lookVariant) }
-    /// Die Zeile mit dem Teller reicht dann bis an den Bildschirmrand.
-    private var showsBoldPlate: Bool { isBold && !archiveBalanceCard && Z2Balance.hidesExtras() && dayPlate != nil }
     @AppStorage(Z2Archive.Item.dayStatus.key) private var archiveDayStatus = false
     @AppStorage(Z2Archive.Item.todayIdeas.key) private var archiveTodayIdeas = false
     /// GP-0355f (Nachtrag 11): Trainings-Zeilen auf „Heute“ in Stufe 2 nur mit Archiv-Schalter „Training“.
@@ -214,7 +212,7 @@ struct NewTodayView: View {
                         }
                     }
                     .id(Z2StoreShots.intakeScrollID)
-                    .listRowInsets(showsBoldPlate ? boldInsets : rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
@@ -431,14 +429,6 @@ struct NewTodayView: View {
     }
 
     private var intakeCard: some View {
-        Group { if showsBoldPlate { boldIntakeCard } else { plainIntakeCard } }
-            // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
-            .onAppear {
-                if let range = targetRange { syncTarget(range) }
-            }
-    }
-
-    private var plainIntakeCard: some View {
         VStack(spacing: style.spacing.m) {
             // GP-0343 (H3): Meldung nach der Angleichung an den Sollbereich (nur mit eingeschaltetem Sollbereich).
             if rangeSyncNote {
@@ -446,7 +436,8 @@ struct NewTodayView: View {
             }
             Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate, range: targetRange, photos: platePhotos,
                          planned: plannedForPlate, reachesProtein: reachesProtein, isFirstDay: isFirstDay,
-                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera) { showsDaySheet = true }
+                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera,
+                         onOpenDay: { showsDaySheet = true }, isBold: isBold)
             // GP-0374: am ersten Tag gibt es noch nichts zu vergleichen; die Richtwerte stehen in der Tagesübersicht.
             // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste. GP-0379: Eiweiß, Kohlenhydrate
             // und Fett stehen alle im ersten Bild (Video 10.12., C9); antippen öffnet die Tagesübersicht.
@@ -455,29 +446,11 @@ struct NewTodayView: View {
                     .buttonStyle(.plain)
             }
         }
-    }
-
-    /// Neue Gestaltung: dieselben Werte, Wege und Meldungen wie `plainIntakeCard`, der Teller groß bis über den Rand.
-    private var boldIntakeCard: some View {
-        VStack(spacing: style.spacing.m) {
-            if rangeSyncNote {
-                Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
-                    .padding(.horizontal, Self.margin)
-            }
-            Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate, range: targetRange, photos: platePhotos,
-                         planned: plannedForPlate, reachesProtein: reachesProtein, isFirstDay: isFirstDay,
-                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera,
-                         onOpenDay: { showsDaySheet = true }, isBold: true, sideMargin: Self.margin, macros: boldMacros)
+        // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
+        .onAppear {
+            if let range = targetRange { syncTarget(range) }
         }
     }
-
-    private var boldMacros: AnyView? {
-        guard !isFirstDay else { return nil }
-        return AnyView(Button { showsDaySheet = true } label: { Z2MacroInfoCard(summary: summary, isBrief: true, isBold: true) }
-            .buttonStyle(.plain))
-    }
-
-    private var boldInsets: EdgeInsets { EdgeInsets(top: style.spacing.m, leading: 0, bottom: style.spacing.s, trailing: 0) }
 
     /// GP-0375: bei Bedienungshilfen-Schriftgrößen unter Gegessenem und Geplantem die Woche als Zeilen mit Zeichen und Wort.
     /// Oben stehen dann gleich Zahl und Teller.
@@ -1067,23 +1040,21 @@ struct NewTodayView: View {
                 Text(NewTodayWeek.weekdayLabel(d))
                     .font(.footnote.weight(selected ? .semibold : .regular))
                     .foregroundColor(selected ? style.accentTint.color : style.secondaryText.color)
+                Text(d.shown(.dateTime.day()))
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(selected || today ? style.accentTint.color : style.primaryText.color)
                 if isBold {
-                    // Neue Gestaltung: nur Kürzel und Zeichen; das Datum steht im Kalender und im Vorlesetext.
-                    Z2BoldDaySign(mark: shown, isToday: today).padding(.top, 2)
+                    Z2BoldDaySign(mark: shown, isToday: today, progress: showsNumbers ? mark.progress : nil)
                 } else {
-                    Text(d.shown(.dateTime.day()))
-                        .font(.body.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundColor(selected || today ? style.accentTint.color : style.primaryText.color)
                     Z2DaySign(mark: shown, side: 15, isToday: today)
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity, minHeight: isBold ? 52 : 64)
+            .frame(maxWidth: .infinity, minHeight: 64)
             .background {
-                // In der neuen Gestaltung ist heute schon am blauen Zeichen zu erkennen.
-                if selected, !(isBold && today) {
+                if selected {
                     RoundedRectangle(cornerRadius: min(style.cardRadius, 16), style: .continuous).fill(Z2PlateTone.accentSoft.color)
                 }
             }

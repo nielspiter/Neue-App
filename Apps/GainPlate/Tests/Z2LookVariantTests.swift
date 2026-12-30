@@ -2,7 +2,8 @@ import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// Neue Gestaltung zum Testen (`LookVariant`): Schalter, Platz der Zahl auf dem großen Teller, Bezahlseite; dazu die
+/// Neue Gestaltung zum Testen (`LookVariant`): Schalter, Zahl und Beschriftung am großen Teller, Heute-Zeichen, Foto und Zahl
+/// des Ergebnisses, Bezahlseite; dazu die
 /// Nachbesserungen aus dem Blindvergleich (Satz ohne Worttrennung, Abstand der Stücke) und die Probezeit von 7 Tagen.
 @MainActor
 final class Z2LookVariantTests: XCTestCase {
@@ -42,44 +43,80 @@ final class Z2LookVariantTests: XCTestCase {
 
     // MARK: Teller auf „Heute“
 
-    func testPlateIsWiderThanTheScreenOnlyWhereItFits() {
-        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 420, height: 912)), 226, accuracy: 1)
-        let small: CGFloat = Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667))
-        XCTAssertEqual(small, 168.5, accuracy: 1)
-        XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 420, height: 912), numberAbove: true), 226)
-        XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 1_024, height: 1_366)), 240)
+    func testPlateKeepsThePageMarginAndLeavesRoomForTheNutrients() {
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 420, height: 912)), 190, accuracy: 0.1)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844)), 175, accuracy: 3)
+        XCTAssertEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 375, height: 667)), 126, accuracy: 0.1)
+        XCTAssertGreaterThanOrEqual(Z2BoldPlateLayout.radius(screen: CGSize(width: 320, height: 568)), 100)
+        XCTAssertLessThan(Z2BoldPlateLayout.radius(screen: CGSize(width: 390, height: 844), bodySize: 23), 170, "große Schrift braucht Platz")
+        for size in [CGSize(width: 420, height: 912), CGSize(width: 375, height: 812), CGSize(width: 375, height: 667)] {
+            let side: CGFloat = Z2BoldPlateLayout.radius(screen: size) * 2
+            XCTAssertLessThanOrEqual(side, size.width - 40)
+            XCTAssertGreaterThan(side, Z2PlateDayView.side(isAccessibilitySize: false, screen: size), "größer als bisher")
+        }
     }
 
-    func testEveryNumberFieldStaysInsideTheWell() {
-        for place in Z2BoldPlateLayout.Place.allCases {
-            let field: CGRect = Z2BoldPlateLayout.box(place)
-            for x in [field.minX, field.maxX] {
-                for y in [field.minY, field.maxY] {
-                    XCTAssertLessThan(hypot(x, y), Z2BoldPlateLayout.well, "\(place)")
+    /// Die Zahl steht immer in der weißen Mitte, in jeder Sprache und Einheit, auch auf dem kleinsten iPhone und mit großer Schrift.
+    func testNumberAlwaysFitsIntoTheMiddle() throws {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let texts = try table(language)
+            for key in ["gp374.plate.toRange", "gp374.plate.eaten", "gp370.plate.left", "gp370.plate.over", "gp371.plate.over"] {
+                let words: String = try XCTUnwrap(texts[key], "\(language) \(key)")
+                for radius in [CGFloat(100), 126, 175, 190] {
+                    for wordSize in [CGFloat(14), 17, 23] {
+                        let fit = Z2BoldPlateLayout.number("11.340", words: words, radius: radius, wordSize: wordSize)
+                        let room: CGFloat = radius * Z2BoldPlateLayout.center
+                        XCTAssertGreaterThanOrEqual(fit.wordSize, 11)
+                        let font: UIFont = .systemFont(ofSize: fit.wordSize)
+                        let box = CGSize(width: fit.wordWidth, height: .greatestFiniteMagnitude)
+                        let lines: CGRect = (words as NSString).boundingRect(with: box, options: .usesLineFragmentOrigin,
+                                                                             attributes: [.font: font], context: nil)
+                        XCTAssertLessThan((fit.numberSize * 1.05 + lines.height) / 2, room, "\(language) \(key) \(radius)")
+                    }
                 }
             }
         }
+        let usual = Z2BoldPlateLayout.number("1.240", words: "kcal bis zum Zielbereich", radius: 190, wordSize: 17)
+        XCTAssertGreaterThanOrEqual(usual.numberSize, 50, "die eine große Zahl")
+        XCTAssertGreaterThanOrEqual(usual.wordSize, 15)
     }
 
-    func testNumberMovesAwayFromTheFood() throws {
-        func place(_ plate: Z2PlateDay, words: String = "kcal bis zum Zielbereich") -> Z2BoldPlateLayout.Place? {
-            Z2BoldPlateLayout.number("1.240", words: words, occupied: Z2BoldPlateLayout.occupied(plate), radius: 226,
-                                     wordSize: 17)?.place
+    func testPieceWordsStayBetweenMiddleAndRim() {
+        let word = Z2BoldPlateLayout.word("Porridge mit Banane", from: 0, to: 0.25, radius: 190)
+        XCTAssertNotEqual(word?.text, "Porridge mit Banane", "der ganze Name reicht in die Mitte")
+        XCTAssertNil(Z2BoldPlateLayout.word("Porridge", from: 0, to: 0.03, radius: 190), "zu schmales Stück")
+        XCTAssertNil(Z2BoldPlateLayout.word("  ", from: 0, to: 0.5, radius: 190))
+        XCTAssertEqual(Z2BoldPlateLayout.word("Ei", from: 0, to: 0.25, radius: 190)?.text, "Ei")
+        XCTAssertFalse(Z2BoldPlateLayout.fits(CGSize(width: 60, height: 16), at: .zero, from: 0, to: 1, inner: 90, outer: 150))
+    }
+
+    /// „Zielbereich“ steht in jeder Sprache neben dem Teller, ohne ihn zu berühren, und zeigt auf den Bogen.
+    func testRangeLabelHasRoomInEveryLanguage() throws {
+        let day: Z2PlateDay = try plate([530, 370, 600])
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let word: String = try XCTUnwrap(try table(language)["gp376.range.title"], language)
+            for (radius, left) in [(CGFloat(190), CGFloat(0)), (175, 0), (161, 6), (126, 41)] {
+                let label = try XCTUnwrap(Z2BoldPlateLayout.rangeLabel(word, plate: day, radius: radius, left: left), "\(language) \(radius)")
+                let turn: Double = Z2BoldPlateLayout.turn(x: label.point.x - radius, y: label.point.y - radius)
+                XCTAssertGreaterThanOrEqual(turn, try XCTUnwrap(day.bandStart))
+                XCTAssertLessThan(turn, 1)
+            }
         }
-        XCTAssertEqual(place(try plate([])), .middle)
-        XCTAssertEqual(place(try plate([530, 370, 600])), .left, "wie in der Vorlage")
-        XCTAssertEqual(place(try plate([530, 370, 600, 500])), .corner)
-        XCTAssertNil(place(try plate([530, 370, 600, 900])), "fast voll: über dem Teller")
-        XCTAssertNil(place(try plate([530, 370, 600], planned: [1_300])), "auch Geplantes wird nicht verdeckt")
-        XCTAssertNil(place(try plate(Array(repeating: 300, count: 12))), "sehr viele Mahlzeiten")
-        XCTAssertNil(place(try plate([530]), words: String(repeating: "Zielbereichsuntergrenze", count: 3)), "zu langes Wort")
+        let over: Z2PlateDay = try plate([3_300])
+        XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: over, radius: 190, left: 0))
+        XCTAssertNil(Z2BoldPlateLayout.rangeLabel("Zielbereich", plate: Z2PlateDay(segments: [], bandStart: nil, bandEnd: nil), radius: 190, left: 0))
     }
 
-    func testLongNumbersStayLargeOnTheSmallestPhone() throws {
-        let fit = try XCTUnwrap(Z2BoldPlateLayout.number("11.340", words: "kJ bis zum Zielbereich", occupied: 0.4, radius: 168,
-                                                         wordSize: 17))
-        XCTAssertGreaterThanOrEqual(fit.numberSize, 168 * 0.274 * 0.75)
-        XCTAssertGreaterThanOrEqual(fit.wordSize, 13)
+    /// Das Zeichen für heute folgt dem Stand; vergangene Tage behalten ihre Wertung.
+    func testTodaySignFollowsTheDay() {
+        XCTAssertEqual(Z2BoldDaySign.look(has: false, level: nil, isToday: true, progress: 0), .empty)
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: .below, isToday: true, progress: 0.5), .arc(0.5))
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: .below, isToday: true, progress: 0.01), .arc(0.08))
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: nil, isToday: true, progress: 1), .arc(0.95))
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: .inside, isToday: true, progress: 1), .rated(.inside))
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: .over, isToday: true, progress: 1), .rated(.over))
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: nil, isToday: true, progress: nil), .dot, "Schutzfall: keine Wertung, kein Anteil")
+        XCTAssertEqual(Z2BoldDaySign.look(has: true, level: .below, isToday: false, progress: nil), .rated(.below))
     }
 
     func testOpenBandCoversTheTargetRange() throws {
@@ -93,10 +130,12 @@ final class Z2LookVariantTests: XCTestCase {
     // MARK: Ergebnis und Bezahlseite
 
     func testPhotoTakesTheRoomTheTextLeaves() {
-        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 760, head: 290), 434)
-        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 540, head: 290), MealResultView.photoHeight)
+        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 798, head: 392), 362)
+        XCTAssertGreaterThan(MealResultView.boldPhotoHeight(pageBottom: 798, head: 392), MealResultView.sheetPhotoHeight(pageBottom: 798))
+        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 587, head: 400), 150, "iPhone SE: die Nährwerte gehen vor")
         XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 0, head: 0), MealResultView.photoHeight)
-        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 1_200, head: 290), 474)
+        XCTAssertEqual(MealResultView.boldPhotoHeight(pageBottom: 1_200, head: 290), 400)
+        XCTAssertLessThan(MealResultView.boldPlateSide(screenWidth: 420), MealResultView.plateSide)
     }
 
     func testPaywallPlateShowsTheSameDayAsBefore() throws {
@@ -111,7 +150,7 @@ final class Z2LookVariantTests: XCTestCase {
     func testPaywallPlateMatchesBothTemplates() {
         XCTAssertEqual(Z2BoldPlateLayout.hero(bottom: 400), Z2BoldPlateLayout.Hero(radius: 372, centerY: 28))
         XCTAssertEqual(Z2BoldPlateLayout.hero(bottom: 212), Z2BoldPlateLayout.Hero(radius: 232, centerY: -20))
-        XCTAssertEqual(Z2PaywallPage.boldHeroHeight(room: 0, texts: 0), 170)
+        XCTAssertEqual(Z2PaywallPage.boldHeroHeight(room: 0, texts: 0), 150)
         XCTAssertEqual(Z2PaywallPage.boldHeroHeight(room: 900, texts: 300), 424)
     }
 

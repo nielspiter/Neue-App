@@ -1,5 +1,7 @@
 # GainPlate: Konkurrenz-Vergleich und Soll-Konzept-Entwurf
 
+> Hinweis 30.12.2026: Die Probezeit ist inzwischen 7 Tage (App und Texte). Wo unten 14 Tage steht, ist der damalige Stand gemeint.
+
 Stand 7.12.2026 (Zugang 2, Auftrag Niels 7.12. ca. 01:15 UTC, Ergänzung „Bestandteil × Anbieter“ vom 7.12.).
 Geprüfter App-Stand: Zweig `claude/project-thread-rszyxa` (Code-Belege mit Dateipfad unter `Apps/GainPlate/`).
 Dieses Dokument ist ein **Vorschlag**. `SOLL.md` bleibt unverändert, bis Niels Ja sagt.

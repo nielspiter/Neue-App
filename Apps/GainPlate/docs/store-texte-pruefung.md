@@ -55,7 +55,7 @@ Status: **belegt** / **teilweise** / **fehlt**. NO = gilt nur mit `NewSurface` a
 | 34 | „Export als Tabelle, verschlüsselte Sicherung; „Alle Daten löschen“ im Profil.“ | belegt | `ExportTables.swift`, `Export.swift`; `Backup.swift` (Passwort, Prüfsumme); `Views/NewProfileView.swift` (`.data` mit Export und Sicherung, `.deleteAll`) | |
 | 35 | „Gratis: Eintragen von Hand, Suche, Strichcode, Etikett, eigene Lebensmittel und Gerichte, Gewicht und Verlauf, Ziele, Erinnerungen, Widgets, Export und Sicherung.“ | belegt | `Localizable.strings` `paywall.free`; `PremiumRules.swift` (Widgets gratis, 2.12.2026) | |
 | 36 | „Premium: Schätzen per Foto oder Beschreibung.“ | teilweise | `PremiumRules.swift` `PremiumFeature` (7 Fälle: Foto, Text, Speisekarte, Rezept, Wochenplan, Wochen-Abgleich, tiefe Auswertungen); `Views/PremiumViews.swift` `PremiumOverviewView` zeigt alle 7 | Der Text nennt weniger als die Bezahlseite. Das verschweigt kein Geld, aber „Premium = nur Schätzen“ ist unvollständig. Siehe K4 |
-| 37 | „14 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar.“ | belegt | `Recipe.swift` (`trialDays: 14`, `monthlyID`, `yearlyID`); `Localizable.strings` `help3.subscription.body` („Vorher kündigen kostet nichts“, iPhone-Einstellungen › Abos) | Kündigen läuft über Apple, nicht in der App. Preise nennt der Entwurf nicht (gut); der 30,99/31,99-Widerspruch bleibt offen und wurde hier nicht geprüft |
+| 37 | „7 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar.“ | belegt | `Recipe.swift` (`trialDays: 7`, `monthlyID`, `yearlyID`); `Localizable.strings` `help3.subscription.body` („Vorher kündigen kostet nichts“, iPhone-Einstellungen › Abos) | Kündigen läuft über Apple, nicht in der App. Preise nennt der Entwurf nicht (gut); der 30,99/31,99-Widerspruch bleibt offen und wurde hier nicht geprüft |
 | 38 | „Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.“ | belegt | `PremiumRules.swift` `trialDailyCap = 5`, `dailyCap = 8` | Gezählt nur auf diesem iPhone |
 | 39 | „Nach Test- oder Abo-Ende bleibt alles Eingetragene lesbar.“ | belegt | `Localizable.strings` `paywall.free`, `help3.subscription.body` | |
 | 40 | „Kein Konto. Dein Tagebuch wird auf deinem iPhone geführt. Fotos und Beschreibungen deines Essens werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast“ | teilweise | `Localizable.strings` `kern.consent.local.detail` (fast wörtlich); `AnalysisClient` (`consentMissing`, laut `APP.md`) | Zusätzlich gehen gerundete offene Tageswerte (kcal, Eiweiß) mit (`kern.consent.send.title`, `APP.md`). Die Zustimmung im Entwurf verschweigt das. Siehe K1 |
@@ -131,11 +131,11 @@ Ersetzt den Premium-Punkt unter „GRATIS UND PREMIUM“.
 
 DE:
 ```text
-• Premium: Schätzen per Foto oder Beschreibung, Vorschläge für ein neues Tagesziel nach deinem Gewichtsverlauf und weitere Auswertungen. 14 Tage gratis testen, danach Monats- oder Jahresabo, in den iPhone-Einstellungen jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
+• Premium: Schätzen per Foto oder Beschreibung, Vorschläge für ein neues Tagesziel nach deinem Gewichtsverlauf und weitere Auswertungen. 7 Tage gratis testen, danach Monats- oder Jahresabo, in den iPhone-Einstellungen jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
 ```
 EN:
 ```text
-• Premium: estimates by photo or description, suggestions for a new daily goal based on your weight trend, and further analyses. Try it free for 14 days, then a monthly or yearly subscription, cancel any time in your iPhone settings. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
+• Premium: estimates by photo or description, suggestions for a new daily goal based on your weight trend, and further analyses. Try it free for 7 days, then a monthly or yearly subscription, cancel any time in your iPhone settings. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
 ```
 Und den Satz „Wenn dein Gewichtsverlauf nicht zum Plan passt, schlägt <NAME> ein neues Tagesziel vor. Du entscheidest.“ ersetzen durch:
 

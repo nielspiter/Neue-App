@@ -1,5 +1,7 @@
 # GainPlate – TestFlight für Block 2 (19.–23.12.2026)
 
+> Hinweis 30.12.2026: Die Probezeit ist inzwischen 7 Tage (App und Texte). Wo unten 14 Tage steht, ist der damalige Stand gemeint.
+
 Grundlage: GainPlate · Masterplan Nr. 1 (8.12.2026), Abschnitt 4 „Test-Fassung auf deinem iPhone 19.–23.12.“, Block 2
 und Vorschlag F12 („nur ansehen, ohne Prüfauftrag“). Stand des Codes: Zweig `claude/project-thread-rszyxa`, Commit
 `3258b81f` (8.12.2026). Zeilenangaben beziehen sich auf diesen Stand. Diese Seite ändert nichts am Code und löst nichts aus.
