@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "Voor deze foto is er geen determinatie. Kies zelf de soort, dan zie je wat de tabel erover zegt.";
 "when.placeUnknown" = "We weten niet waar de foto is gemaakt. Vul het water zelf in; het weer kun je later bij de vangst aanvullen.";
 "scan.tip.more" = "Een tweede foto, bijvoorbeeld van het meetlint? Tik op ‘Meer foto's’ voordat je afdrukt.";
+"pay.charge.first" = "Eerste afschrijving op %@.";
+"pay.cancel.path" = "Opzeggen bij Apple: iPhone-instellingen, je naam, Abonnementen.";
+"pay.cancel.trial" = "Uiterlijk 24 uur voor het einde van de proefperiode.";

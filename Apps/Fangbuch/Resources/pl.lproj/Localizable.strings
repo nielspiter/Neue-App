@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "Dla tego zdjęcia nie ma rozpoznania. Wybierz gatunek samodzielnie, a zobaczysz, co mówi o nim tabela.";
 "when.placeUnknown" = "Nie wiemy, gdzie zrobiono to zdjęcie. Wpisz łowisko samodzielnie; pogodę możesz później dodać w połowie.";
 "scan.tip.more" = "Drugie zdjęcie, na przykład miarki? Przed zrobieniem zdjęcia dotknij „Więcej zdjęć”.";
+"pay.charge.first" = "Pierwsza opłata: %@.";
+"pay.cancel.path" = "Anulowanie w Apple: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
+"pay.cancel.trial" = "Najpóźniej 24 godziny przed końcem okresu próbnego.";

@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "Zu diesem Foto gibt es keine Bestimmung. Wähle die Art selbst, dann steht hier, was die Tabelle dazu sagt.";
 "when.placeUnknown" = "Wo das Foto entstand, wissen wir nicht. Trag das Gewässer selbst ein; das Wetter kannst du später im Fang ergänzen.";
 "scan.tip.more" = "Zweites Foto, zum Beispiel vom Maßband? Tippe vor dem Auslösen auf „Weitere Fotos“.";
+"pay.charge.first" = "Erste Abbuchung am %@.";
+"pay.cancel.path" = "Kündigen bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
+"pay.cancel.trial" = "Spätestens 24 Stunden vor Ende der Probezeit.";

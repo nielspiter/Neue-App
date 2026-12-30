@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "There is no identification for this photo. Choose the species yourself and you will see what the table says about it.";
 "when.placeUnknown" = "We do not know where this photo was taken. Enter the water yourself; you can add the weather to the catch later.";
 "scan.tip.more" = "A second photo, for example of the tape measure? Tap “More photos” before you shoot.";
+"pay.charge.first" = "First charge on %@.";
+"pay.cancel.path" = "Cancel with Apple: iPhone Settings, your name, Subscriptions.";
+"pay.cancel.trial" = "At least 24 hours before the trial ends.";

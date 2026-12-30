@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "Il n'y a pas d'identification pour cette photo. Choisis l'espèce toi-même et tu verras ce qu'en dit le tableau.";
 "when.placeUnknown" = "Nous ne savons pas où la photo a été prise. Indique toi-même le lieu de pêche ; tu pourras ajouter la météo plus tard dans la prise.";
 "scan.tip.more" = "Une deuxième photo, par exemple du mètre ? Touche « Autres photos » avant de déclencher.";
+"pay.charge.first" = "Premier prélèvement : %@.";
+"pay.cancel.path" = "Résiliation chez Apple : Réglages de l'iPhone, ton nom, Abonnements.";
+"pay.cancel.trial" = "Au plus tard 24 heures avant la fin de l'essai.";

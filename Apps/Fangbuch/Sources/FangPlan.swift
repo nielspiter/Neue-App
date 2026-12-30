@@ -34,12 +34,31 @@ struct FangPlan: Identifiable {
     }
 
     /// Der Satz am Knopf: was wann abgebucht wird und dass man kündigen kann.
-    var charge: String {
+    var charge: String { chargeText(today: FangClock.now) }
+
+    /// Mit dem Tag der ersten Abbuchung: nach der Probezeit, sonst heute (reine Logik, getestet).
+    func chargeText(today: Date) -> String {
+        let first = T("pay.charge.first", Self.dayText(chargeDay(today: today)))
         if trialDays > 0 {
-            return T("pay.trial.short", trialDays) + ". "
-                + (isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued))
+            let after = isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued)
+            return T("pay.trial.short", trialDays) + ". " + after + " " + first
         }
-        return isYearly ? T("pay.charge.year", price.glued) : T("pay.charge.month", price.glued)
+        let now = isYearly ? T("pay.charge.year", price.glued) : T("pay.charge.month", price.glued)
+        return now + " " + first
+    }
+
+    func chargeDay(today: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
+    }
+
+    static func dayText(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.wide).year().locale(FangLanguage.locale))
+    }
+
+    /// Wo gekündigt wird, mit der Frist, falls es eine Probezeit gibt.
+    var cancelPath: String {
+        let path = T("pay.cancel.path")
+        return trialDays > 0 ? path + " " + T("pay.cancel.trial") : path
     }
 
     /// Beispielpreise nur im Testbau und nur für Bildschirmfotos.

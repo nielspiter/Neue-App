@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "No hay identificación para esta foto. Elige tú la especie y verás lo que dice la tabla.";
 "when.placeUnknown" = "No sabemos dónde se hizo la foto. Indica tú las aguas; el tiempo puedes añadirlo después en la captura.";
 "scan.tip.more" = "¿Una segunda foto, por ejemplo de la cinta métrica? Toca «Más fotos» antes de disparar.";
+"pay.charge.first" = "Primer cobro: %@.";
+"pay.cancel.path" = "Cancela en Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
+"pay.cancel.trial" = "Al menos 24 horas antes de que acabe la prueba.";

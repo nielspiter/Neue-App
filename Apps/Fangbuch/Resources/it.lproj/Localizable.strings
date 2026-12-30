@@ -604,3 +604,6 @@
 "manual.fromPhoto.hint" = "Per questa foto non c'è un'identificazione. Scegli tu la specie e vedrai cosa dice la tabella.";
 "when.placeUnknown" = "Non sappiamo dove è stata scattata la foto. Inserisci tu le acque; il meteo puoi aggiungerlo dopo nella cattura.";
 "scan.tip.more" = "Una seconda foto, per esempio del metro? Tocca «Altre foto» prima di scattare.";
+"pay.charge.first" = "Primo addebito: %@.";
+"pay.cancel.path" = "Disdici con Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";
+"pay.cancel.trial" = "Almeno 24 ore prima della fine della prova.";

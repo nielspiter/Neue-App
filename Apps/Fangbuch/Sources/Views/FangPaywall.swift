@@ -229,7 +229,8 @@ struct FangPaywall: View {
         if let plan {
             VStack(alignment: .leading, spacing: 4) {
                 // Was abgebucht wird, ist kein leiser Hinweis: Schriftfarbe und Textgröße.
-                Text(plan.charge).font(FangStyle.font(large ? 13 : 15)).foregroundStyle(FangStyle.ink).wholeLines(13)
+                Text(plan.charge).font(FangStyle.font(large ? 13 : 17, .semibold)).foregroundStyle(FangStyle.ink).wholeLines(13)
+                Text(plan.cancelPath).font(FangStyle.font(13)).wholeText(13)
                 if FangPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).font(FangStyle.axis(11)) }
             }
             .foregroundStyle(FangStyle.sub)

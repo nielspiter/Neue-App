@@ -956,6 +956,19 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(plans[1].detail, T("pay.now"))
     }
 
+    /// Betrag, Tag der ersten Abbuchung und Kündigungsweg stehen auf der Bezahlseite.
+    func testPlansNameFirstChargeDayAndCancelPath() throws {
+        let plans = FangPlan.samples(AppRecipe.config.subscriptions)
+        let today = try XCTUnwrap(FangClock.day("2026-06-13"))
+        let later = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: today))
+        let yearly = plans[0].chargeText(today: today), monthly = plans[1].chargeText(today: today)
+        XCTAssertTrue(yearly.contains(T("pay.charge.first", FangPlan.dayText(later))), yearly)
+        XCTAssertTrue(monthly.contains(T("pay.charge.first", FangPlan.dayText(today))), monthly)
+        for plan in plans { XCTAssertTrue(plan.cancelPath.hasPrefix(T("pay.cancel.path")), plan.cancelPath) }
+        XCTAssertTrue(plans[0].cancelPath.hasSuffix(T("pay.cancel.trial")))
+        XCTAssertFalse(plans[1].cancelPath.contains(T("pay.cancel.trial")))
+    }
+
     // MARK: Beispieldaten
 
     /// Beispieldaten ersetzen, was da ist, auch beim zweiten Mal; „leer“ räumt alles weg.
