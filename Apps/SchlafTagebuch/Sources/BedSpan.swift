@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Eine Linie im Verlaufsbild: eine Nacht, oder in der Gesamtansicht der Schnitt eines Monats. Stunden ab 18:00 des Abends.
 struct BedSpan: Identifiable, Equatable {
@@ -16,14 +17,14 @@ struct BedSpan: Identifiable, Equatable {
 
     /// 18:00 des Abends, zu dem eine Zubettgehzeit gehört. Wer zwischen Mittag und 18:00 ins Bett geht (Schichtarbeit),
     /// bekommt den Abend desselben Tages; die Linie beginnt dann vor der Achse.
-    static func evening(for bed: Date, calendar: Calendar = .current) -> Date {
+    static func evening(for bed: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let day = calendar.startOfDay(for: bed)
         let six = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day) ?? day
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
         return bed < noon ? (calendar.date(byAdding: .day, value: -1, to: six) ?? six) : six
     }
 
-    static func nights(_ nights: [NightFacts], short: Bool, calendar: Calendar = .current) -> [BedSpan] {
+    static func nights(_ nights: [NightFacts], short: Bool, calendar: Calendar = TextLanguage.calendar) -> [BedSpan] {
         let finished = nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }
         return finished.enumerated().map { index, night in
             // Abend am Ort des Zubettgehens; das Ende folgt der echten Dauer, auch wenn man woanders aufwacht.
@@ -41,7 +42,7 @@ struct BedSpan: Identifiable, Equatable {
     }
 
     /// „Fr/Sa“: der Abend und der Morgen einer Nacht. Wer nach Mitternacht ins Bett geht, meint trotzdem die Nacht von Freitag auf Samstag.
-    static func nightDays(_ night: NightFacts, isNap: Bool = false, calendar: Calendar = .current) -> String {
+    static func nightDays(_ night: NightFacts, isNap: Bool = false, calendar: Calendar = TextLanguage.calendar) -> String {
         let wake = night.wakeTime ?? night.bedtime
         let calendar = night.wakeCalendar(calendar)
         let before = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: wake)) ?? wake
@@ -99,12 +100,12 @@ enum TrendStatement: Equatable {
     static let minimumDifference = 0.5
 
     /// Vor Mitternacht ins Bett gegangen.
-    static func isEarly(_ night: NightFacts, calendar: Calendar = .current) -> Bool {
+    static func isEarly(_ night: NightFacts, calendar: Calendar = TextLanguage.calendar) -> Bool {
         night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: night.bedCalendar(calendar))) < 6 * 3600
     }
 
     /// Mittleres Gefühl nach Nächten vor und ab Mitternacht; `nil`, wenn der Unterschied nichts sagt.
-    static func halves(_ nights: [NightFacts], calendar: Calendar = .current) -> (early: Double, late: Double)? {
+    static func halves(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> (early: Double, late: Double)? {
         let rated = nights.filter { Feeling.range.contains($0.feeling) }
         let early = rated.filter { isEarly($0, calendar: calendar) }
         let late = rated.filter { !isEarly($0, calendar: calendar) }
@@ -114,7 +115,7 @@ enum TrendStatement: Equatable {
         return (a, b)
     }
 
-    static func make(_ nights: [NightFacts], calendar: Calendar = .current) -> TrendStatement {
+    static func make(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> TrendStatement {
         if let sides = halves(nights, calendar: calendar) {
             let count = nights.filter { Feeling.range.contains($0.feeling) }.count
             return sides.early > sides.late ? .earlyBetter(count) : .lateBetter(count)

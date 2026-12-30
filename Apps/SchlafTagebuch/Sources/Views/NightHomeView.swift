@@ -54,7 +54,7 @@ struct NightHomeView: View {
     }
 
     /// Tagsüber geht die offene Nacht vor. Ab dem Abend stehen beide Wege da: Sonst sperrte ein „Später“ vom Morgen die Notiz für heute.
-    static func showsEvening(hasOpenNight: Bool, now: Date, calendar: Calendar = .current) -> Bool {
+    static func showsEvening(hasOpenNight: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let hour = calendar.component(.hour, from: now)
         return !hasOpenNight || hour >= 17 || hour < 6
     }
@@ -81,7 +81,7 @@ struct NightHomeView: View {
     }
 
     /// „Morgen, Samstag“; nach Mitternacht „Heute, Samstag“.
-    static func dayTitle(alarm: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func dayTitle(alarm: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let weekday = alarm.local(.dateTime.weekday(.wide))
         return calendar.isDate(alarm, inSameDayAs: now) ? T("home.day.today", weekday) : T("home.day.tomorrow", weekday)
     }

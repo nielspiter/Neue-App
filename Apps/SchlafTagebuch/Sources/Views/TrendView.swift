@@ -56,7 +56,7 @@ struct TrendView: View {
     private var usable: [NightFacts] { nights.counted.map(\.facts) }
 
     /// Was im Zeitraum im Tagebuch steht und hier nicht mitzählt.
-    static func left(_ nights: [Night], days: Int?, now: Date = .now, calendar: Calendar = .current) -> (naps: Int, open: Int) {
+    static func left(_ nights: [Night], days: Int?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (naps: Int, open: Int) {
         let naps = nights.napIDs
         func count(_ some: [Night]) -> Int { select(some.map(\.facts), days: days, now: now, calendar: calendar).count }
         return (count(nights.filter { naps.contains($0.id) }), count(nights.filter { $0.isOpen && !naps.contains($0.id) }))
@@ -75,7 +75,7 @@ struct TrendView: View {
     private var facts: [NightFacts] { Self.select(usable, days: range.days, now: today) }
 
     /// Nächte im Zeitraum, ab Mitternacht vor (days − 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
-    static func select(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [NightFacts] {
+    static func select(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [NightFacts] {
         let finished = nights.filter { $0.wakeTime != nil }
         guard let days else { return finished }
         let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
@@ -217,7 +217,7 @@ struct TrendView: View {
     }
 
     /// 7 Tage: derselbe Beleg als eine Zeile, die bessere Gruppe zuerst. Die Sonnen gehören hier den einzelnen Nächten.
-    static func proof(_ facts: [NightFacts], calendar: Calendar = .current) -> String? {
+    static func proof(_ facts: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> String? {
         let pair = PaywallSuns(sides: averages(facts, calendar: calendar), radius: 0)
         guard !pair.sides.isEmpty else { return nil }
         return zip(pair.sides, pair.words).map { $0.caption + ": " + $1 }.joined(separator: " · ")
@@ -266,7 +266,7 @@ struct TrendView: View {
 
     /// 30 Tage gesperrt: je Woche eine große Sonne, die älteste zuerst. Jede umfasst genau sieben Tage, die jüngste endet heute und zeigt
     /// die freien sieben. Ältere Nächte als vier Wochen bleiben weg.
-    static func weekItems(_ facts: [NightFacts], now: Date = .now, calendar: Calendar = .current) -> [SunItem] {
+    static func weekItems(_ facts: [NightFacts], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [SunItem] {
         let today = calendar.startOfDay(for: now)
         var weeks: [Int: [NightFacts]] = [:]
         for night in select(facts, days: weekDays, now: now, calendar: calendar) {
@@ -302,7 +302,7 @@ struct TrendView: View {
 
     /// Durchschnitt nach Abenden vor und nach Mitternacht, die bessere Gruppe zuerst. Sagt der Unterschied nichts, ein Schnitt für alle;
     /// ohne ein einziges Gefühl keiner.
-    static func averages(_ facts: [NightFacts], calendar: Calendar = .current) -> [PaywallSuns.Side] {
+    static func averages(_ facts: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> [PaywallSuns.Side] {
         if let halves = TrendStatement.halves(facts, calendar: calendar) {
             let early = PaywallSuns.Side(average: halves.early, caption: T("trend.group.early"))
             let late = PaywallSuns.Side(average: halves.late, caption: T("trend.group.late"))
@@ -480,7 +480,7 @@ struct SunGroup: Identifiable {
     /// Mittleres Gefühl als Wort (bei gleichen Wörtern als Zahl).
     var average: String?
 
-    static func items(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunItem] {
+    static func items(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = TextLanguage.calendar) -> [SunItem] {
         nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }.map { night in
             let bed = night.bedtime.local(date: .omitted, time: .shortened, zone: night.bedZone)
             return SunItem(id: night.bedtime, feeling: Double(night.feeling), label: BedSpan.nightDays(night, calendar: calendar), detail: bed,
@@ -490,7 +490,7 @@ struct SunGroup: Identifiable {
     }
 
     /// Zwei Gruppen nur, wenn der Vergleich etwas sagt (`TrendStatement.halves`), die bessere zuerst.
-    static func make(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunGroup] {
+    static func make(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = TextLanguage.calendar) -> [SunGroup] {
         guard let halves = TrendStatement.halves(nights, calendar: calendar) else {
             return [SunGroup(id: 0, title: nil, items: items(nights, paleBefore: paleBefore, calendar: calendar))]
         }

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Nächte für die Vorschau von Tintono Plus: die eigenen, sobald es ältere als sieben Tage gibt, sonst ein klar benanntes Beispiel.
 struct PlusPreview {
@@ -10,13 +11,13 @@ struct PlusPreview {
     /// So viele ältere Nächte braucht es, damit die eigene Vorschau etwas zeigt.
     static let minimumOlder = 5
 
-    static func freeStart(now: Date, calendar: Calendar = .current) -> Date {
+    static func freeStart(now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
     }
 
     /// Eigene Nächte der letzten `days` Tage (`nil` = alle) oder ein Beispiel für denselben Zeitraum.
     @MainActor
-    static func make(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = .current) -> PlusPreview {
+    static func make(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> PlusPreview {
         let start = freeStart(now: now, calendar: calendar)
         let own = TrendView.select(nights, days: days, now: now, calendar: calendar)
         let older = own.filter { ($0.wakeTime ?? .distantPast) < start }
@@ -26,7 +27,7 @@ struct PlusPreview {
     }
 
     /// Beispielnächte; Tage ohne Eintrag bleiben auch hier leer.
-    static func example(days: Int, step: Int, now: Date = .now, calendar: Calendar = .current) -> [NightFacts] {
+    static func example(days: Int, step: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [NightFacts] {
         let samples = Array(DemoNights.month.reversed())
         return stride(from: 0, to: days, by: max(1, step)).compactMap { back -> NightFacts? in
             guard let sample = samples[(back / max(1, step)) % samples.count],
@@ -37,7 +38,7 @@ struct PlusPreview {
     }
 
     /// Der Vergleich auf der Bezahlseite: Beispielnächte, gerechnet wie die eigenen im Verlauf.
-    static func paywallExample(now: Date = .now, calendar: Calendar = .current) -> SleepMath.NoteComparison? {
+    static func paywallExample(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> SleepMath.NoteComparison? {
         SleepMath.compare(example(days: 30, step: 1, now: now, calendar: calendar), note: .sport)
     }
 

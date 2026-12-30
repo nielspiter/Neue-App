@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Rechnungen für Tagebuch und Verlauf. Die App misst nichts: alles beruht auf den Einträgen und auf Start und Stopp der Nacht.
 enum SleepMath {
@@ -8,7 +9,7 @@ enum SleepMath {
     }
 
     /// Uhrzeit als Minuten ab 18:00 (Zubettgehzeiten nach Mitternacht zählen weiter, z. B. 00:30 = 390).
-    static func minutesAfterEvening(_ date: Date, calendar: Calendar = .current) -> Int {
+    static func minutesAfterEvening(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         let minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         let fromSix = minutes - 18 * 60
@@ -16,7 +17,7 @@ enum SleepMath {
     }
 
     /// Uhrzeit als Minuten ab Mitternacht (für Aufstehzeiten).
-    static func minutesOfDay(_ date: Date, calendar: Calendar = .current) -> Int {
+    static func minutesOfDay(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
     }
@@ -47,7 +48,7 @@ enum SleepMath {
     }
 
     /// Durchschnittliche Zubettgehzeit (Minuten ab 18:00) mit Streuung in Minuten.
-    static func bedtimeRegularity(_ nights: [NightFacts], calendar: Calendar = .current) -> (eveningMinutes: Int, spread: Int)? {
+    static func bedtimeRegularity(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> (eveningMinutes: Int, spread: Int)? {
         guard let result = meanClock(nights.map { minutesOfDay($0.bedtime, calendar: $0.bedCalendar(calendar)) }) else { return nil }
         return ((result.mean - 18 * 60 + 1440) % 1440, result.spread)
     }
@@ -107,7 +108,7 @@ enum SleepMath {
     }
 
     /// Nächte in Folge mit Eintrag bis heute (eine Nacht gehört zum Tag, an dem man aufsteht).
-    static func streak(_ wakeDates: [Date], today: Date = .now, calendar: Calendar = .current) -> Int {
+    static func streak(_ wakeDates: [Date], today: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let days = Set(wakeDates.map { calendar.startOfDay(for: $0) })
         var day = calendar.startOfDay(for: today)
         if !days.contains(day) { day = calendar.date(byAdding: .day, value: -1, to: day) ?? day }
@@ -127,7 +128,7 @@ enum SleepMath {
     }
 
     /// Uhrzeit so, wie sie der Nutzer schreibt: „07:00“ oder „7:00 AM“.
-    static func clockLabel(minutesOfDay: Int, calendar: Calendar = .current) -> String {
+    static func clockLabel(minutesOfDay: Int, calendar: Calendar = TextLanguage.calendar) -> String {
         let m = ((minutesOfDay % 1440) + 1440) % 1440
         guard let date = AppSprache.calendar(device: calendar).date(from: DateComponents(year: 2026, month: 1, day: 15, hour: m / 60, minute: m % 60)) else {
             return clockText(minutesOfDay: m)
@@ -149,7 +150,7 @@ enum SleepMath {
 /// Plan des sanften Weckers: Im Fenster vor der Weckzeit wird der Ton langsam lauter, ab der Weckzeit ist er voll laut.
 enum AlarmPlan {
     /// Nächster Zeitpunkt mit dieser Uhrzeit nach `now` (heute, sonst morgen).
-    static func nextAlarm(hour: Int, minute: Int, after now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func nextAlarm(hour: Int, minute: Int, after now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         // Erst der Tag, dann die Uhrzeit: Sonst verschiebt eine Uhrzeit, die es am Tag der Zeitumstellung nicht gibt, auch den Folgetag.
         func time(on day: Date) -> Date? {
             var parts = calendar.dateComponents([.year, .month, .day], from: day)
@@ -164,7 +165,7 @@ enum AlarmPlan {
     }
 
     /// Letzter Zeitpunkt mit dieser Uhrzeit vor `moment` (derselbe Tag, sonst der davor).
-    static func lastTime(hour: Int, minute: Int, before moment: Date, calendar: Calendar = .current) -> Date {
+    static func lastTime(hour: Int, minute: Int, before moment: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         func time(daysBack: Int) -> Date? {
             guard let day = calendar.date(byAdding: .day, value: -daysBack, to: calendar.startOfDay(for: moment)) else { return nil }
             var parts = calendar.dateComponents([.year, .month, .day], from: day)
@@ -178,7 +179,7 @@ enum AlarmPlan {
     }
 
     /// Diese Uhrzeit so nah wie möglich an `suggestion`, nach `bed` und nicht nach `now`; `nil`, wenn es keine solche gibt.
-    static func nearest(hour: Int, minute: Int, to suggestion: Date, after bed: Date?, now: Date, calendar: Calendar = .current) -> Date? {
+    static func nearest(hour: Int, minute: Int, to suggestion: Date, after bed: Date?, now: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let start = calendar.startOfDay(for: suggestion)
         let times = [-1, 0, 1].compactMap { back -> Date? in
             guard let day = calendar.date(byAdding: .day, value: back, to: start) else { return nil }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Abend-Notiz: was vor dem Schlafen war. Nur zum eigenen Vergleich, keine Bewertung.
 /// Sechs feste und beliebige eigene. Eine eigene trägt ihren Namen im Rohwert: Sie bleibt in alten Nächten lesbar, auch wenn sie nicht mehr
@@ -146,7 +147,7 @@ enum SleepDays {
 
     /// Je Eintrag: Ist es ein Schläfchen? Selbst Gewähltes gilt immer. Sonst: neben einem langen (oder selbst gewählten) Hauptschlaf ist jeder
     /// kurze ein Schläfchen; ohne langen ist der längste der Hauptschlaf. Immer mit allen Einträgen aufrufen.
-    static func naps(_ all: [NightFacts], calendar: Calendar = .current) -> [Bool] {
+    static func naps(_ all: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> [Bool] {
         var result = all.map { $0.chosenKind == .nap }
         let days = Dictionary(grouping: all.indices.filter { all[$0].wakeTime != nil && !result[$0] }) { day(all[$0], calendar) }
         for indices in days.values {
@@ -195,7 +196,7 @@ extension Array where Element == Night {
     }
 
     /// Tage, die schon einen Hauptschlaf haben.
-    func mainDays(_ calendar: Calendar = .current) -> [Date] {
+    func mainDays(_ calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let naps = napIDs
         return filter { $0.wakeTime != nil && !naps.contains($0.id) }.map { SleepDays.day($0.facts, calendar) }
     }

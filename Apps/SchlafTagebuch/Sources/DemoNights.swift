@@ -1,10 +1,11 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Uhrzeit der gezeigten Seiten. Nur auf Bildschirmfotos (`-seedDemo YES`, nie in der App aus dem App Store) steht sie fest auf
 /// 9:41, passend zur Statusleiste. Der Wecker selbst rechnet immer mit der echten Zeit.
 enum ShotClock {
-    static func now(_ real: Date = .now, calendar: Calendar = .current) -> Date {
+    static func now(_ real: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         #if DEBUG
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return real }
         return fixed(on: real, calendar: calendar)
@@ -13,7 +14,7 @@ enum ShotClock {
         #endif
     }
 
-    static func fixed(on day: Date, calendar: Calendar = .current) -> Date {
+    static func fixed(on day: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day
     }
 }
@@ -78,7 +79,7 @@ enum DemoNights {
     }
 
     /// Ersetzt alle vorhandenen Nächte durch die Beispiele.
-    static func insert(into context: ModelContext, now: Date = .now, calendar: Calendar = .current) {
+    static func insert(into context: ModelContext, now: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
         for (index, sample) in month.reversed().enumerated() {
             guard let sample, let bed = bedtime(back: index, minute: sample.bed, now: now, calendar: calendar) else { continue }

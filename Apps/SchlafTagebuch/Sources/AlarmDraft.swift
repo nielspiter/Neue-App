@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Einstellungen des Weckers, solange sie bearbeitet werden. Erst `save` ändert, was gilt; Schließen verwirft sie.
 struct AlarmDraft: Equatable {
@@ -23,7 +24,7 @@ struct AlarmDraft: Equatable {
     }
 
     /// Für die laufende Nacht: beginnt mit der Zeit, die gerade gestellt ist.
-    init(_ defaults: UserDefaults, running alarm: Date, calendar: Calendar = .current) {
+    init(_ defaults: UserDefaults, running alarm: Date, calendar: Calendar = TextLanguage.calendar) {
         self.init(defaults)
         let parts = calendar.dateComponents([.hour, .minute], from: alarm)
         hour = parts.hour ?? hour
@@ -43,13 +44,13 @@ struct AlarmDraft: Equatable {
     }
 
     /// In weniger als vier Stunden: meist ein Schläfchen, egal zu welcher Uhrzeit. Er soll nicht zur gewohnten Weckzeit werden.
-    func isForNap(now: Date, calendar: Calendar = .current) -> Bool {
+    func isForNap(now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         alarm(after: now, calendar: calendar).timeIntervalSince(now) < SleepDays.long
     }
 
     /// Wird diese Zeit zur gewohnten Weckzeit? Ein kurzer Wecker nie, außer jemand stellt ihn nachts (0 bis 5 Uhr) an zwei Tagen gleich,
     /// etwa nach einer Spätschicht.
-    func becomesHabit(_ defaults: UserDefaults = .standard, now: Date, calendar: Calendar = .current) -> Bool {
+    func becomesHabit(_ defaults: UserDefaults = .standard, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard isForNap(now: now, calendar: calendar) else { return true }
         guard calendar.component(.hour, from: now) < 5 else { return false }
         let last = (defaults.string(forKey: AlarmSettings.shortKey) ?? "").split(separator: "|").compactMap { Double($0) }
@@ -63,7 +64,7 @@ struct AlarmDraft: Equatable {
     var minutesOfDay: Int { hour * 60 + minute }
     var clock: String { SleepMath.clockLabel(minutesOfDay: minutesOfDay) }
 
-    func alarm(after now: Date, calendar: Calendar = .current) -> Date {
+    func alarm(after now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         AlarmPlan.nextAlarm(hour: hour, minute: minute, after: now, calendar: calendar)
     }
 }
@@ -106,7 +107,7 @@ enum NightStart {
     }
 
     /// Abends eingenickt, dann ins Bett: Erst mit der Nacht wird der erste Schlaf zum Schläfchen. Die Notizen des Abends gehören der Nacht.
-    private static func takeNotesFromNaps(for night: Night, in context: ModelContext, calendar: Calendar = .current) {
+    private static func takeNotesFromNaps(for night: Night, in context: ModelContext, calendar: Calendar = TextLanguage.calendar) {
         guard night.notes.isEmpty else { return }
         let all = ((try? context.fetch(FetchDescriptor<Night>())) ?? []).filter { $0.id != night.id } + [night]
         let naps = all.napIDs, day = SleepDays.day(night.facts, calendar)
@@ -162,7 +163,7 @@ enum NightStart {
     /// ist dann nur vermutet. `nil` = es war nichts gestellt oder die Nacht hatte begonnen.
     @discardableResult
     static func wake(in context: ModelContext, engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now,
-                     isGuess: Bool = false, calendar: Calendar = .current) -> Night? {
+                     isGuess: Bool = false, calendar: Calendar = TextLanguage.calendar) -> Night? {
         guard let state = NightState.load(), state.isOnlySet, let alarm = state.alarm else { return nil }
         let goal = state.goal ?? alarm
         let wake = state.stoppedAt ?? NightRecovery.wakeTime(now: now, alarm: alarm)
@@ -182,7 +183,7 @@ enum NightStart {
     }
 
     /// Wer zwischen 20 und 4 Uhr stellt oder ab 6 Uhr für weniger als vier Stunden, legt sich meist gerade hin. Sonst gilt der Schlafplan, gelegt auf die Nacht vor dem Aufstehen.
-    static func suggestedBedtime(setAt: Date?, goal: Date, wake: Date, need: Int, calendar: Calendar = .current) -> Date {
+    static func suggestedBedtime(setAt: Date?, goal: Date, wake: Date, need: Int, calendar: Calendar = TextLanguage.calendar) -> Date {
         if let setAt, setAt < wake, wake.timeIntervalSince(setAt) < 14 * 3600 {
             let hour = calendar.component(.hour, from: setAt)
             if hour >= 20 || hour < 4 || (hour >= 6 && goal.timeIntervalSince(setAt) < SleepDays.long) { return setAt }
@@ -232,12 +233,12 @@ enum EveningLook {
     /// Von 20 bis 6 Uhr.
     static let from = 20, until = 6
 
-    static func isEvening(_ date: Date, calendar: Calendar = .current) -> Bool {
+    static func isEvening(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let hour = calendar.component(.hour, from: date)
         return hour >= from || hour < until
     }
 
-    static func isDark(isOn: Bool, now: Date, calendar: Calendar = .current) -> Bool {
+    static func isDark(isOn: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         #if DEBUG
         // Bildschirmfotos hängen nicht von der Uhrzeit des Rechners ab; `-shotEveningDark YES` zeigt den Abend.
         if UserDefaults.standard.object(forKey: "shotStage") != nil { return isOn && UserDefaults.standard.bool(forKey: "shotEveningDark") }

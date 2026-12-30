@@ -9,7 +9,7 @@ enum SleepProtocol {
     /// Die Nächte im Protokoll, älteste zuerst. Schläfchen gehören nicht dazu.
     static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(SleepDays.main(nights).sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
 
-    static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
+    static func rows(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> [[String]] {
         recent(nights).map { night in
             let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits), zone: night.wakeZone, device: calendar)
             let bed = night.bedtime.local(date: .omitted, time: .shortened, zone: night.bedZone)
@@ -25,7 +25,7 @@ enum SleepProtocol {
     }
 
     /// Was im Zeitraum des Protokolls im Tagebuch steht und darin fehlt, z. B. „2 × Schläfchen“; `nil` = nichts.
-    static func left(_ nights: [Night], calendar: Calendar = .current) -> String? {
+    static func left(_ nights: [Night], calendar: Calendar = TextLanguage.calendar) -> String? {
         guard let first = recent(nights.counted.map(\.facts)).first?.wakeDay(calendar) else { return nil }
         let naps = nights.napIDs
         let inside = nights.filter { $0.wakeTime != nil && $0.facts.wakeDay(calendar) >= first }

@@ -116,7 +116,7 @@ struct MorningDraft: Identifiable, Equatable {
     }
 
     /// Vergessene Nacht: der jüngste Morgen ohne Eintrag, 23:00 bis 7:00 als Vorschlag.
-    static func missed(existing wakeDates: [Date], now: Date = .now, calendar: Calendar = .current) -> MorningDraft {
+    static func missed(existing wakeDates: [Date], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> MorningDraft {
         let taken = Set(wakeDates.map { calendar.startOfDay(for: $0) })
         var day = calendar.startOfDay(for: now)
         while taken.contains(day), let before = calendar.date(byAdding: .day, value: -1, to: day) { day = before }
@@ -124,13 +124,13 @@ struct MorningDraft: Identifiable, Equatable {
     }
 
     /// Ein Tag ohne zählende Nacht: der Eintrag, dem noch eine Zeit fehlt, sonst einer zum Nachtragen.
-    static func forDay(_ day: Date, among nights: [Night], now: Date = .now, calendar: Calendar = .current) -> MorningDraft {
+    static func forDay(_ day: Date, among nights: [Night], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> MorningDraft {
         let open = nights.first { $0.wakeTime != nil && $0.isOpen && SleepDays.day($0.facts, calendar) == day }
         return open.map { MorningDraft(night: $0) } ?? missed(on: day, now: now, calendar: calendar)
     }
 
     /// Vergessene Nacht, die am Morgen von `date` endete.
-    static func missed(on date: Date, now: Date = .now, calendar: Calendar = .current) -> MorningDraft {
+    static func missed(on date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> MorningDraft {
         let day = calendar.startOfDay(for: date)
         let bed = calendar.date(byAdding: .hour, value: -1, to: day) ?? day
         let wake = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: day) ?? day

@@ -677,7 +677,7 @@ struct ProtocolSuns: View {
     static let maxSlots = 20
 
     /// Die Nächte in ihrer Reihenfolge, dazwischen die Tage ohne Eintrag.
-    static func slots(_ nights: [NightFacts], calendar: Calendar = .current) -> [Slot] {
+    static func slots(_ nights: [NightFacts], calendar: Calendar = TextLanguage.calendar) -> [Slot] {
         let all = slots(nights, single: singleDays, calendar: calendar)
         return all.count > maxSlots ? slots(nights, single: 1, calendar: calendar) : all
     }
