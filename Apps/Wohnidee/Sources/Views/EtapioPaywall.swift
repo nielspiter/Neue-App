@@ -23,11 +23,19 @@ struct EtapioPaywall: View {
         let perMonth: String?
         let trialDays: Int
 
+        /// Tag der ersten Abbuchung, immer im gregorianischen Kalender, auch wenn das iPhone einen anderen führt.
+        static func chargeDay(now: Date, trialDays: Int, device: Calendar = .current) -> String {
+            let calendar = TextLanguage.calendar(device: device)
+            let charge = calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
+            var style = Date.FormatStyle().day().month(.wide).locale(AppLanguage.locale)
+            style.calendar = calendar
+            return charge.formatted(style).replacingOccurrences(of: " ", with: "\u{00A0}")
+        }
+
         /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return T(isYearly ? "paywall.plain.year" : "paywall.plain.month", price) }
-            let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-            let day = charge.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+            let day = Self.chargeDay(now: now, trialDays: trialDays)
             return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", day, price)
         }
     }

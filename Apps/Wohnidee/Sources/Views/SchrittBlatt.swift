@@ -9,6 +9,7 @@ struct SchrittBlatt: View {
     let onChange: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var note: String
     @State private var isEditing = false
     @State private var isCopied = false
@@ -41,6 +42,8 @@ struct SchrittBlatt: View {
         }
         .grundrissScreen()
         .onDisappear(perform: saveNote)
+        // Wird die App im Hintergrund beendet, ist die getippte Notiz schon gesichert.
+        .onChange(of: scenePhase) { _, phase in if phase != .active { saveNote() } }
         .sheet(isPresented: $isEditing) {
             StepEditor(target: target, onDone: edited, onDelete: {
                 isGone = true

@@ -104,6 +104,7 @@ enum AllesLoeschen {
             context.rollback()
             return false
         }
+        SchrittPapierkorb.shared.clear()
         badges.reset()
         PhotoCache.clear()
         for key in keys { UserDefaults.standard.removeObject(forKey: key) }

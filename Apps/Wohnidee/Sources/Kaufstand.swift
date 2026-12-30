@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// Der eine Stand eines Postens. Budget, Einkaufsliste und Schritte rechnen alle hiermit, damit sie sich nie widersprechen.
 enum Kaufstand: Equatable {
@@ -76,6 +77,53 @@ extension SavedRoom {
         }
         replaceStep(at: index, with: change)
         attachPaint(at: index)
+    }
+}
+
+/// Der zuletzt gelöschte Schritt. Statt vorher zu fragen, lässt er sich an seinen alten Platz zurückholen.
+@MainActor
+@Observable
+final class SchrittPapierkorb {
+    static let shared = SchrittPapierkorb()
+
+    struct Eintrag {
+        let roomID: UUID
+        let change: InteriorProposal.Change
+        let index: Int
+        let isDone: Bool
+    }
+
+    private(set) var eintrag: Eintrag?
+
+    func delete(at index: Int, in room: SavedRoom) {
+        guard let change = room.step(at: index) else { return }
+        eintrag = Eintrag(roomID: room.id, change: change, index: index, isDone: room.done.contains(index))
+        room.removeStep(at: index)
+    }
+
+    func restore(to room: SavedRoom) {
+        guard let item = eintrag, item.roomID == room.id else { return }
+        eintrag = nil
+        room.restoreStep(item.change, at: item.index, isDone: item.isDone)
+    }
+
+    func clear() { eintrag = nil }
+}
+
+extension SavedRoom {
+    /// Gelöschten Schritt an seinem alten Platz einfügen; die Haken der späteren rücken mit.
+    func restoreStep(_ change: InteriorProposal.Change, at index: Int, isDone: Bool) {
+        guard var value = proposal else { return }
+        let place = min(max(index, 0), value.changes.count)
+        var change = change
+        // Steht die Farbprobe inzwischen an einem anderen Schritt, soll sie nicht doppelt auf die Einkaufsliste.
+        if value.changes.contains(where: { $0.paint != nil }) { change.paint = nil }
+        value.changes.insert(change, at: place)
+        var next = Set(done.map { $0 >= place ? $0 + 1 : $0 })
+        if isDone { next.insert(place) }
+        proposal = value
+        done = next
+        finishedAt = isFinished ? (finishedAt ?? Date()) : nil
     }
 }
 

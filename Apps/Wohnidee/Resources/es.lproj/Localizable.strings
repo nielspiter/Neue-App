@@ -300,7 +300,6 @@
 "step.note" = "Nota: medidas, tienda, tono";
 "step.real.d" = "Lo que has pagado cuenta como gasto del espacio.";
 "step.delete" = "Eliminar paso";
-"step.delete.q" = "¿Eliminar «%@»?";
 "plan.mode.steps" = "Pasos";
 "plan.mode.shopping" = "Compras";
 "shop.sum" = "Por comprar, estimado";

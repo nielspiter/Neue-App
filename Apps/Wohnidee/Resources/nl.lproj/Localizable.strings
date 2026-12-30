@@ -300,7 +300,6 @@
 "step.note" = "Notitie: maten, winkel, tint";
 "step.real.d" = "Wat u betaald hebt, telt mee voor de uitgaven van de ruimte.";
 "step.delete" = "Stap verwijderen";
-"step.delete.q" = "‘%@’ verwijderen?";
 "plan.mode.steps" = "Stappen";
 "plan.mode.shopping" = "Inkopen";
 "shop.sum" = "Nog te kopen, geschat";

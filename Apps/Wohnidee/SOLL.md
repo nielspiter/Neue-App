@@ -3,6 +3,45 @@
 Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: noch kein Code · Punktzahl: keine (vor dem Bau) ·
 Vermerk: Vorsprung ungeprüft. Leitbild: `Apps/Wohnidee/LEITBILD.md` (Home AI, Abgleich AI Decor, DecAI).
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Aus dem Foto des eigenen Zimmers werden Schritte mit Preis, die man abhaken kann.
+**Gewolltes Gefühl:** Übersicht: Man weiß, was als Nächstes kommt und was vom Budget übrig ist.
+**Signaturmoment:** Beim Abhaken füllt sich das Feld des Schritts in der Budgetstrecke blau, dazu ein kurzer Erfolgs-Tick.
+
+| Hauptseite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Start | ein Raum, nächster Schritt | Erledigt | nächster Schritt |
+| Räume | alle Räume | Neues Foto | Raum öffnen |
+| Fahrplan | Schritte und Einkauf | abhaken | Raum öffnen |
+| Profil | Abo, Sprache, Daten | keine | Unterseite |
+| Raum | Foto, Schritte, Nachher | Schritt abhaken | Nachher-Foto |
+
+### Verstöße und Abhilfe
+- ✓ R1 (A): Schritt löschen fragte nach und war dann weg. Jetzt „Rückgängig“, gleicher Platz, gleiche Haken (R2).
+- ✓ R1 (A): „Nachher-Foto entfernen“ löschte sofort ohne Weg zurück. Jetzt „Rückgängig“.
+- ✓ R1 (A): Möbel im Grundriss entfernen ging nur mit „alles verwerfen“ zurück. Jetzt „Rückgängig“.
+- ✓ K6 (A): Wunsch vor der Kamera ging beim Schließen still verloren. Jetzt Rückfrage, wenn getippt wurde.
+- ✓ K6 (A): Notiz am Schritt ging verloren, wenn die App im Hintergrund beendet wurde.
+- ✓ R3 (A): Ließ sich ein Foto aus der Mediathek nicht laden, geschah nichts. Jetzt Meldung.
+- ✓ Kalender: Abbuchungstag auf der Bezahlseite ist immer gregorianisch.
+- ✓ B7: Abhaken hat eine Haptik.
+- Offen: Wer die Auswertung vor dem Ergebnis schließt, muss den Wunsch neu tippen (K6, nur im Kern-Ablauf lösbar oder durch Merken in der App).
+- Sonst keine verletzte A-Regel im Quelltext gefunden. Kontrast, VoiceOver und größte Schrift sind nur am Gerät belegbar.
+
+### Mögliche Probleme, Vorbeugung, Prüfung
+- KI-Ausfall oder kein Netz: Fehlerseite mit „Noch einmal“, Fotos bleiben (Flugmodus während der Auswertung).
+- Speicher voll: Meldung statt stillem Verlust (Test vorhanden).
+- Schutz: Sicherheitshinweise am Schritt und Mieterhinweis unverändert.
+- Apple-Prüfung: Beispielbilder sind beschriftet; Preise kommen von Apple.
+- Daten: „Rückgängig“ gilt bis zum nächsten Löschen und nur, solange die App läuft.
+
+### Am Gerät prüfen
+Rückgängig nach Löschen aus Start, Fahrplan, Raum; VoiceOver darauf; größte Schrift; Region Saudi-Arabien auf der Bezahlseite.
+
+### Nur Niels
+Nichts Neues.
+
 ## 1. Anspruch
 
 Wer sein Zimmer schöner machen will, fotografiert es und bekommt in Sekunden Vorschläge **für genau diesen Raum**:

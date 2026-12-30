@@ -18,6 +18,7 @@ struct StylePickerView: View {
     @State private var fromPhoto = false
     @State private var showsTask = false
     @State private var keeps: Set<Keep> = []
+    @State private var asksDiscard = false
     /// Stil, der beim Öffnen gewählt war; steht vorn in der Reihe.
     private let lead: Style
 
@@ -35,6 +36,8 @@ struct StylePickerView: View {
     /// Der heutige Stand, nicht das erste Foto: Der neue Vorschlag soll zu dem Zimmer passen, wie es jetzt ist.
     private var photo: UIImage? { room?.workImage }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Getipptes geht nicht still verloren: Beim Schließen wird dann gefragt.
+    private var hasTyped: Bool { !(wish + swapItem).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
@@ -66,6 +69,7 @@ struct StylePickerView: View {
         }
         .festerFuss { footer }
         .grundrissScreen()
+        .ungesichert(hasTyped, asks: $asksDiscard) { dismiss() }
         // Ein anderes Vorhaben bietet andere Teile an; was dort nicht zur Wahl steht, gilt nicht mehr.
         .onChange(of: tool) { _, new in
             let left = keeps.intersection(Keep.options(for: new))
@@ -158,7 +162,9 @@ struct StylePickerView: View {
                 if choice != .photo { FotoSchild(text: T("style.sample")).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
             }
             .overlay(alignment: .topLeading) {
-                RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { dismiss() }
+                RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) {
+                    if hasTyped { asksDiscard = true } else { dismiss() }
+                }
                     .padding(.horizontal, Grundriss.gutter)
                     .modifier(UnterUhr())
             }

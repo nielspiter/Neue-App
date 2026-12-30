@@ -76,7 +76,6 @@ struct StepEditor: View {
     let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var form: StepForm
-    @State private var confirmsDelete = false
     @State private var asksDiscard = false
     @State private var asksUnbuy = false
     private let original: InteriorProposal.Change?
@@ -108,7 +107,13 @@ struct StepEditor: View {
                     estimate
                     purchase
                     if original != nil {
-                        Button(T("step.delete")) { confirmsDelete = true }
+                        Button(T("step.delete")) {
+                            // Ohne Nachfrage: Die Seite davor bietet „Rückgängig“ an.
+                            if let index = target.index { SchrittPapierkorb.shared.delete(at: index, in: target.room) }
+                            onDelete()
+                            onDone()
+                            dismiss()
+                        }
                             .font(Grundriss.strong)
                             .foregroundStyle(Grundriss.warn)
                             .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget)
@@ -122,15 +127,6 @@ struct StepEditor: View {
         }
         .grundrissScreen()
         .ungesichert(hasChanges, asks: $asksDiscard) { dismiss() }
-        .confirmationDialog(T("step.delete.q", original?.title ?? ""), isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(T("step.delete"), role: .destructive) {
-                if let index = target.index { target.room.removeStep(at: index) }
-                onDelete()
-                onDone()
-                dismiss()
-            }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
     }
 
     // MARK: Abschnitte
@@ -239,6 +235,23 @@ struct StepEditor: View {
     nonisolated static func amount(_ text: String) -> Int? { Eingabe.euro(text) }
 }
 
+/// „Rückgängig“ nach dem Löschen eines Schritts; steht nur beim Raum, aus dem er kam, und bleibt bis zum nächsten Löschen.
+struct SchrittZurueck: View {
+    let room: SavedRoom
+    let onChange: () -> Void
+
+    var body: some View {
+        if let item = SchrittPapierkorb.shared.eintrag, item.roomID == room.id {
+            Button {
+                SchrittPapierkorb.shared.restore(to: room)
+                onChange()
+            } label: { Label(T("paint.undo") + ": " + item.change.title, systemImage: "arrow.uturn.backward") }
+                .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+                .accessibilityIdentifier("step.undo")
+        }
+    }
+}
+
 /// Zeigt den Schritt im eigenen Foto; ein Tipp setzt die Marke an die neue Stelle.
 struct SpotPicker: View {
     let image: UIImage
@@ -284,6 +297,7 @@ struct PhotoButtons: View {
     @State private var item: PhotosPickerItem?
     @State private var opensCamera = false
     @State private var isDenied = false
+    @State private var didFail = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -301,6 +315,9 @@ struct PhotoButtons: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { Text(T("photo.denied.d")) }
+        .alert(coreText("capture.loadFailed"), isPresented: $didFail) {
+            Button(coreText("common.ok"), role: .cancel) {}
+        }
         .fullScreenCover(isPresented: $opensCamera) {
             GhostCameraScreen(ghost: ghost) { image in
                 if let data = PhotoData.jpeg(image) { onPhoto(data) }
@@ -309,7 +326,11 @@ struct PhotoButtons: View {
         .onChange(of: item) { _, picked in
             guard let picked else { return }
             Task { @MainActor in
-                if let raw = try? await picked.loadTransferable(type: Data.self), let data = PhotoData.jpeg(raw) { onPhoto(data) }
+                if let raw = try? await picked.loadTransferable(type: Data.self), let data = PhotoData.jpeg(raw) {
+                    onPhoto(data)
+                } else {
+                    didFail = true
+                }
                 item = nil
             }
         }

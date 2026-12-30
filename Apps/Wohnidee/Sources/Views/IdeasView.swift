@@ -85,6 +85,7 @@ struct IdeasView: View {
                     if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge) }
                     step(room, focus).padding(.top, isLarge ? 16 : 24)
                     more(room, focus).padding(.top, 14)
+                    SchrittZurueck(room: room, onChange: onChange)
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, 10)
@@ -191,10 +192,13 @@ struct IdeasView: View {
         FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 260, most: 640)) { height in
             GeschafftBild(room: room, height: height - (isLarge ? 48 : 36), isUnderClock: true)
         } content: {
-            GeschafftText(room: room) { onOpen(room) }
-                .padding(.horizontal, Grundriss.gutter)
-                .padding(.top, 24)
-                .padding(.bottom, 28)
+            VStack(alignment: .leading, spacing: 8) {
+                GeschafftText(room: room) { onOpen(room) }
+                SchrittZurueck(room: room, onChange: onChange)
+            }
+            .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, 24)
+            .padding(.bottom, 28)
         }
         .festerFuss { VorherNachherTeilen(room: room) }
     }

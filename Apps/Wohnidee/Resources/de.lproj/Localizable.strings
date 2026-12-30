@@ -300,7 +300,6 @@
 "step.note" = "Notiz: Maße, Laden, Farbton";
 "step.real.d" = "Was Sie bezahlt haben, zählt zu den Ausgaben des Raums.";
 "step.delete" = "Schritt löschen";
-"step.delete.q" = "„%@“ löschen?";
 "plan.mode.steps" = "Schritte";
 "plan.mode.shopping" = "Einkauf";
 "shop.sum" = "Noch zu kaufen, geschätzt";

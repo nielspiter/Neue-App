@@ -300,7 +300,6 @@
 "step.note" = "Note: size, shop, shade";
 "step.real.d" = "What you paid counts towards the room’s spending.";
 "step.delete" = "Delete step";
-"step.delete.q" = "Delete “%@”?";
 "plan.mode.steps" = "Steps";
 "plan.mode.shopping" = "Shopping";
 "shop.sum" = "Still to buy, estimated";

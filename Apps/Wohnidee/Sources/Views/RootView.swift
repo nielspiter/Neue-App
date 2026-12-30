@@ -209,7 +209,10 @@ struct RootView: View {
 
     private func toggle(_ room: SavedRoom, _ index: Int) {
         // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt.
-        if room.toggleStep(index) { core.notePositiveMoment() }
+        if room.toggleStep(index) {
+            Haptics.success()
+            core.notePositiveMoment()
+        }
         saveChanges()
     }
 

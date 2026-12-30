@@ -88,6 +88,17 @@ struct RoomPlan: Codable, Equatable, Sendable {
         return item.id
     }
 
+    /// Nimmt ein Stück heraus und sagt, wo es stand, damit es sich zurückholen lässt.
+    mutating func remove(_ id: UUID) -> (item: PlanItem, index: Int)? {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        return (items.remove(at: index), index)
+    }
+
+    mutating func restore(_ item: PlanItem, at index: Int) {
+        items.insert(item, at: min(max(index, 0), items.count))
+        settle(item.id)
+    }
+
     mutating func move(_ id: UUID, x: Int, y: Int) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         items[index].x = x

@@ -15,6 +15,7 @@ struct LayoutPlanView: View {
     /// Maß, das gerade genau eingegeben wird.
     @State private var entry: MassEingabe?
     @State private var entryText = ""
+    @State private var removed: (item: PlanItem, index: Int)?
     private let original: RoomPlan
 
     init(plan: RoomPlan?, onSave: @escaping (RoomPlan) -> Void) {
@@ -75,6 +76,15 @@ struct LayoutPlanView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 4) {
             status
+            if let removed {
+                Button {
+                    plan.restore(removed.item, at: removed.index)
+                    selected = removed.item.id
+                    self.removed = nil
+                } label: { Label(T("paint.undo") + ": " + removed.item.kind.title, systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+                    .accessibilityIdentifier("layout.undo")
+            }
             if let item { itemControls(item) } else { roomControls }
         }
         .padding(.horizontal, Grundriss.gutter)
@@ -302,7 +312,7 @@ struct LayoutPlanView: View {
                     }
                     RundKnopf(symbol: "trash", label: T("layout.remove")) {
                         selected = nil
-                        plan.items.removeAll { $0.id == item.id }
+                        removed = plan.remove(item.id)
                     }
                 }
             }

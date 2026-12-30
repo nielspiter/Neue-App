@@ -300,7 +300,6 @@
 "step.note" = "Note : taille, magasin, teinte";
 "step.real.d" = "Ce que vous avez payé compte dans les dépenses de la pièce.";
 "step.delete" = "Supprimer l’étape";
-"step.delete.q" = "Supprimer « %@ » ?";
 "plan.mode.steps" = "Étapes";
 "plan.mode.shopping" = "Achats";
 "shop.sum" = "Reste à acheter, estimation";

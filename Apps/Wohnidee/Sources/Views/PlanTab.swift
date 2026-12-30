@@ -44,6 +44,9 @@ struct PlanTab: View {
                         Umschalter(options: [(value: Mode.steps, title: T("plan.mode.steps")), (value: Mode.shopping, title: T("plan.mode.shopping"))], selection: $mode)
                             .accessibilityElement(children: .contain)
                             .accessibilityIdentifier("plan.mode")
+                        if let undoRoom = rooms.first(where: { $0.id == SchrittPapierkorb.shared.eintrag?.roomID }) {
+                            SchrittZurueck(room: undoRoom, onChange: saveChanges)
+                        }
                         switch mode {
                         case .steps: steps
                         case .shopping: shopping
@@ -254,7 +257,10 @@ struct PlanTab: View {
 
     private func toggle(_ room: SavedRoom, _ index: Int) {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-            if room.toggleStep(index) { core.notePositiveMoment() }
+            if room.toggleStep(index) {
+                Haptics.success()
+                core.notePositiveMoment()
+            }
         }
         saveChanges()
     }

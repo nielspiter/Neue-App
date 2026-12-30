@@ -1093,4 +1093,57 @@ final class WohnideeTests: XCTestCase {
         }
         XCTAssertNil(CoreWording.texts(for: "fr")["consent.title"])
     }
+
+    // MARK: Rückgängig und Kalender
+
+    private func threeSteps() -> SavedRoom {
+        let room = SavedRoom.manual(name: "Raum", kind: "living", budget: 500, photo: nil)
+        for title in ["A", "B", "C"] {
+            room.addStep(InteriorProposal.Change(title: title, kind: "decor", detail: "", diy: true, priceMin: 1, priceMax: 2, minutes: 0))
+        }
+        return room
+    }
+
+    func testADeletedStepReturnsToItsPlaceWithItsTicks() {
+        let room = threeSteps()
+        room.toggleStep(1)
+        room.toggleStep(2)
+        SchrittPapierkorb.shared.delete(at: 1, in: room)
+        XCTAssertEqual(room.proposal?.changes.map(\.title), ["A", "C"])
+        XCTAssertEqual(room.done, [1])
+        SchrittPapierkorb.shared.restore(to: room)
+        XCTAssertEqual(room.proposal?.changes.map(\.title), ["A", "B", "C"])
+        XCTAssertEqual(room.done, [1, 2])
+        XCTAssertNil(SchrittPapierkorb.shared.eintrag)
+    }
+
+    func testUndoBelongsOnlyToItsOwnRoom() {
+        let room = threeSteps()
+        let other = threeSteps()
+        SchrittPapierkorb.shared.delete(at: 0, in: room)
+        SchrittPapierkorb.shared.restore(to: other)
+        XCTAssertEqual(other.stepCount, 3)
+        XCTAssertNotNil(SchrittPapierkorb.shared.eintrag)
+        SchrittPapierkorb.shared.clear()
+    }
+
+    func testARemovedPieceReturnsToItsPlace() {
+        var plan = RoomPlan()
+        let first = plan.add(.sofa)
+        plan.add(.table)
+        let before = plan
+        guard let removed = plan.remove(first) else { return XCTFail() }
+        XCTAssertEqual(plan.items.count, 1)
+        plan.restore(removed.item, at: removed.index)
+        XCTAssertEqual(plan, before)
+    }
+
+    func testTheChargeDayStaysGregorianOnAForeignCalendar() {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
+        defer { AppLanguage.select(before) }
+        AppLanguage.select("de")
+        let day = Date(timeIntervalSince1970: 1_798_200_000) // 25. Dezember 2026
+        let text = EtapioPaywall.Offer.chargeDay(now: day, trialDays: 7, device: Calendar(identifier: .islamicUmmAlQura))
+        XCTAssertTrue(text.contains("Januar"), text)
+    }
 }

@@ -108,6 +108,8 @@ struct RoomDetailView: View {
     @State private var shared: SharedImage?
     @State private var showsDone = false
     @State private var newPhoto = false
+    /// Gerade entferntes Nachher-Foto, damit es sich zurückholen lässt.
+    @State private var removedAfter: (photo: Data, finishedAt: Date?)?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -300,6 +302,7 @@ struct RoomDetailView: View {
                 ErledigtZeile(count: finished.count, isOpen: $showsDone)
                 if showsDone { ForEach(finished, id: \.self) { row($0, changes[$0], isDone: true) } }
             }
+            SchrittZurueck(room: room, onChange: saveChanges)
             Button { editing = StepTarget(room: room) } label: { Label(T("step.add"), systemImage: "plus") }
                 .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
                 .accessibilityIdentifier("step.add")
@@ -339,6 +342,7 @@ struct RoomDetailView: View {
             PhotoButtons(ghost: room.photoImage) { data in
                 room.afterPhoto = data
                 room.editedAt = .now
+                removedAfter = nil
                 if room.isFinished {
                     room.finishedAt = .now
                     core.notePositiveMoment()
@@ -347,6 +351,7 @@ struct RoomDetailView: View {
             }
             if room.afterPhoto != nil {
                 Button(T("room.after.remove")) {
+                    if let photo = room.afterPhoto { removedAfter = (photo, room.finishedAt) }
                     room.afterPhoto = nil
                     room.finishedAt = nil
                     saveChanges()
@@ -354,6 +359,15 @@ struct RoomDetailView: View {
                 .font(Grundriss.strong)
                 .foregroundStyle(Grundriss.warn)
                 .frame(minHeight: PremiumMetrics.tapTarget)
+            } else if let removed = removedAfter {
+                Button {
+                    room.afterPhoto = removed.photo
+                    room.finishedAt = removed.finishedAt
+                    removedAfter = nil
+                    saveChanges()
+                } label: { Label(T("paint.undo"), systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+                    .accessibilityIdentifier("room.after.undo")
             }
         }
     }
@@ -392,7 +406,10 @@ struct RoomDetailView: View {
     private func toggle(_ index: Int) {
         // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt.
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-            if room.toggleStep(index) { core.notePositiveMoment() }
+            if room.toggleStep(index) {
+                Haptics.success()
+                core.notePositiveMoment()
+            }
         }
         saveChanges()
     }

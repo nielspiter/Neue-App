@@ -300,7 +300,6 @@
 "step.note" = "Notatka: wymiary, sklep, odcień";
 "step.real.d" = "To, co zapłacisz, wlicza się do wydatków na pokój.";
 "step.delete" = "Usuń krok";
-"step.delete.q" = "Usunąć „%@”?";
 "plan.mode.steps" = "Kroki";
 "plan.mode.shopping" = "Zakupy";
 "shop.sum" = "Do kupienia, szacunkowo";
