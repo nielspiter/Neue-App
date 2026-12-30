@@ -320,7 +320,8 @@ final class WeckerTests: XCTestCase {
             try await settle(window)
             let wheels = Self.wheels(in: window)
             guard wheels.count == 2 else { return XCTFail("\(wheels.count) Räder") }
-            let pitch = (112.0 * 0.74).rounded()
+            // Bei 12-Stunden-Uhr (Region USA) ist das Rad kleiner, damit AM und PM daneben passen.
+            let pitch = ((TimeWheel.usesTwelveHours(AppSprache.locale) ? 88.0 : 112.0) * 0.74).rounded()
             func shown(_ index: Int, count: Int, start: Int) -> Double {
                 let wheel = wheels[index]
                 let row = (wheel.contentOffset.y + wheel.bounds.height / 2) / pitch - 0.5
