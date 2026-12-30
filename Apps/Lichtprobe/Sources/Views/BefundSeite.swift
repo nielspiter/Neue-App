@@ -82,12 +82,21 @@ struct BefundSeite: View {
             oberRand = FotoMass.oberRand(bilder)
         }
         .onChange(of: pruefung.zeit) { aus = [] }
+        // Nach dem Wiederöffnen kommt das Ergebnis erst, wenn die Seite schon steht: Dann fehlen Linie und Griff sonst nicht.
+        .onChange(of: fertig) { _, neu in
+            guard Self.ruheNachholen(fertig: neu, still: still, rechnet: rechnet) else { return }
+            kante = 0
+            still = true
+        }
         .task(id: aus) { await auswahlRechnen() }
         .task {
             await stufenRechnen()
             bildschirmfotoSchalter()
         }
     }
+
+    /// Ein Ergebnis steht da, das nicht über `richten` auf dieser Seite kam (Wiederöffnen nach App-Ende).
+    nonisolated static func ruheNachholen(fertig: Bool, still: Bool, rechnet: Bool) -> Bool { fertig && !still && !rechnet }
 
     /// Womit Einstellen und Zuschneiden beginnen: nach dem Richten mit dem Ergebnis, vorher mit dem, was gerade zu sehen ist.
     private var jetzige: Korrektur { fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe, aus: aus) }
@@ -244,6 +253,9 @@ struct BefundSeite: View {
             }
         }
         .padding(.top, 6)
+        if let vorher = pruefung.verworfen, vorher != jetzige {
+            Verweis(titel: T("befund.zurueckholen")) { richten(vorher) }
+        }
     }
 
     /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.
@@ -300,6 +312,8 @@ struct BefundSeite: View {
             await pruefung.richten()
             rechnet = false
             guard pruefung.zeit == zeit else { return }
+            // Signaturmoment: Die Linie fährt über das eigene Foto und lässt die gerichtete Fassung stehen.
+            Haptics.tick()
             withAnimation(ruhig ? nil : .easeInOut(duration: 0.5)) {
                 kante = 0
                 still = true

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum AppSprache {
@@ -38,6 +39,13 @@ enum AppSprache {
         chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
     }
 
+    /// Datumsanzeigen in der gewählten Sprache, aber immer gregorianisch (Region Saudi-Arabien führt sonst islamische Daten).
+    static func datumsStil(_ stil: Date.FormatStyle) -> Date.FormatStyle {
+        var neu = stil.locale(locale)
+        neu.calendar = TextLanguage.calendar
+        return neu
+    }
+
     static var bundle: Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
@@ -64,12 +72,12 @@ extension Double {
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+        formatted(AppSprache.datumsStil(style))
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        formatted(AppSprache.datumsStil(Date.FormatStyle(date: date, time: time)))
     }
 }
 

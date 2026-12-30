@@ -1,19 +1,20 @@
 /* Gradino: Texte (nl) */
 "allgemein.abbrechen" = "Annuleer";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Herstel";
 "allgemein.schliessen" = "Sluiten";
 "allgemein.zurueck" = "Terug";
 
 "archiv.beispiel" = "Voorbeeld";
+"archiv.geloescht" = "Item verwijderd";
 "archiv.leer" = "Nog niets in het archief";
 "archiv.leer.text" = "Bewaar of deel je een verbeterde foto, dan zie je hem hier voor en na. Reeksen komen niet in het archief.";
 "archiv.loeschen" = "Wissen";
-"archiv.loeschen.frage" = "Item wissen?";
-"archiv.loeschen.text" = "Alleen de voor/na in het archief. Foto’s in de Foto’s-app blijven.";
 "archiv.titel" = "Archief";
 
 "befund.alles" = "Alles corrigeren";
 "befund.anderes" = "Andere foto";
+"befund.zurueckholen" = "Mijn instelling terughalen";
 "befund.ausgebrannt" = "deels uitgebeten, maar een deel is te redden";
 "befund.beides" = "Beide corrigeren";
 "befund.dunkel" = "Te donker";

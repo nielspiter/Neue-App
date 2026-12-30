@@ -2,6 +2,45 @@
 
 Stand 14.12.2026 · Leitbild: CapCut (LEITBILD.md) · Grundregel: Bearbeitung auf dem Gerät.
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Ein Foto rein, die App sagt, was nicht stimmt, und richtet es mit einem Tipp, ohne dass etwas das Gerät verlässt.
+**Gewolltes Gefühl:** ruhig und sicher („ich kann nichts kaputt machen“).
+**Signaturmoment:** Die Vergleichslinie fährt einmal über das eigene Foto und lässt die gerade, helle Fassung stehen (leiser Tick).
+
+### Hauptseiten
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Prüfen | ein Foto prüfen | Foto prüfen | Befund |
+| Befund | sehen, was nicht stimmt | richten | Ergebnis |
+| Ergebnis | vergleichen | In Fotos sichern | Nächstes Foto |
+| Serien | viele Fotos auf einmal | sichern oder ansehen | Fotos-App |
+| Archiv | Vorher und Nachher | Eintrag ansehen | Teilen |
+| Profil | Woche, Daten, Sprache | ansehen | Bezahlseite |
+
+### Verstöße (A-Regeln) und Abhilfe
+- ✓ R1 (A): Wischen im Archiv löschte sofort und endgültig. Jetzt „Rückgängig“, das nicht von selbst verschwindet; die Rückfrage auf der Detailseite entfällt.
+- ✓ K6 (A): „Zurück“ vom Ergebnis verwarf Zuschnitt, Ecken und eigene Werte still. Jetzt „Meine Einstellung zurückholen“.
+- ✓ Fehler: Nach App-Ende wieder geöffnetes Ergebnis zeigte Linie und Griff, die sich nicht bewegen ließen.
+- ✓ Fehler: Region Saudi-Arabien zeigte im Archiv islamische Daten.
+- Übrige A-Regeln (F1, F4, S2, K1, K2, K3, K7, T2, T3, T5, B3, B6, D2, D3, D4, D15, D18, E2): im Quelltext keine Verletzung gefunden; am Gerät noch zu bestätigen (siehe unten).
+
+### Mögliche Probleme
+| Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| Befund liegt daneben | Vorschlag, jede Sache einzeln änderbar, Original bleibt | zehn schwierige Fotos |
+| Foto nur in iCloud, kein Netz | Meldung mit „Erneut versuchen“ | Flugmodus |
+| Fotos-Recht abgelehnt | Meldung nennt den Weg, Teilen geht trotzdem | Recht ablehnen |
+| App wird beendet | offenes Foto kommt wieder; Serien nicht (Originale bleiben) | App im Hintergrund beenden |
+| HDR/Live/RAW gehen verloren | wird vor dem Sichern gesagt | je ein Foto |
+| Apple 4.3 (volle Kategorie) | Befund und fünf Streifen im Prüfertext zeigen | Einreichungstext |
+
+### Am Gerät prüfen
+VoiceOver im Kernablauf, größte Schrift (auch „Rückgängig“-Zeile), Dunkelmodus, Tick beim Richten, „Rückgängig“ über der Menüleiste.
+
+### Entscheidet Niels
+Sollen Serien ein App-Ende überstehen (dafür müsste die App Kopien aller Originale halten)?
+
 ## 1. Eigener Nutzen (Apple 4.3) – die Nische
 
 „Was stimmt an meinem Foto nicht – und mach es richtig.“ Für Menschen, die gute Fotos von Familie, Urlaub, Verkauf oder Verein wollen,

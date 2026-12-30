@@ -1,19 +1,20 @@
 /* Gradino: Texte (pl) */
 "allgemein.abbrechen" = "Anuluj";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Cofnij";
 "allgemein.schliessen" = "Zamknij";
 "allgemein.zurueck" = "Wstecz";
 
 "archiv.beispiel" = "Przykład";
+"archiv.geloescht" = "Usunięto wpis";
 "archiv.leer" = "W archiwum nic jeszcze nie ma";
 "archiv.leer.text" = "Gdy zapiszesz lub udostępnisz poprawione zdjęcie, zobaczysz je tutaj przed i po. Serie nie trafiają do archiwum.";
 "archiv.loeschen" = "Usuń";
-"archiv.loeschen.frage" = "Usunąć ten wpis?";
-"archiv.loeschen.text" = "Tylko „przed/po” w archiwum. Zdjęcia w aplikacji Zdjęcia pozostaną.";
 "archiv.titel" = "Archiwum";
 
 "befund.alles" = "Popraw wszystko";
 "befund.anderes" = "Inne zdjęcie";
+"befund.zurueckholen" = "Przywróć moje ustawienia";
 "befund.ausgebrannt" = "częściowo prześwietlone, da się uratować tylko trochę";
 "befund.beides" = "Popraw oba";
 "befund.dunkel" = "Za ciemne";

@@ -1,19 +1,20 @@
 /* Gradino: Texte (fr) */
 "allgemein.abbrechen" = "Annuler";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Annuler";
 "allgemein.schliessen" = "Fermer";
 "allgemein.zurueck" = "Retour";
 
 "archiv.beispiel" = "Exemple";
+"archiv.geloescht" = "Entrée supprimée";
 "archiv.leer" = "Rien dans les archives";
 "archiv.leer.text" = "Quand tu enregistres ou partages une photo corrigée, tu la vois ici avant et après. Les séries n’y figurent pas.";
 "archiv.loeschen" = "Supprimer";
-"archiv.loeschen.frage" = "Supprimer cette entrée ?";
-"archiv.loeschen.text" = "Seulement l’avant/après des archives. Les photos de l’app Photos restent.";
 "archiv.titel" = "Archives";
 
 "befund.alles" = "Tout corriger";
 "befund.anderes" = "Autre photo";
+"befund.zurueckholen" = "Reprendre mes réglages";
 "befund.ausgebrannt" = "en partie brûlée, seule une partie est récupérable";
 "befund.beides" = "Corriger les deux";
 "befund.dunkel" = "Trop sombre";

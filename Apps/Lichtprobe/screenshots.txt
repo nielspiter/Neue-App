@@ -46,6 +46,7 @@ light
 26e-saettigung-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt saettigung -app.language fr -shotScan YES
 27-gesichert-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotGesichert YES -shotScan YES
 28-archiv-offen-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotArchivOffen YES -shotScan YES
+28b-archiv-geloescht-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotArchivGeloescht YES -shotScan YES
 29-profil-unten -shotStage 2 -startTab profil -shotProfilUnten YES
 29b-loeschfrage-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotLoeschfrage YES -shotScan YES
 29c-profil-abo -shotStage 2 -startTab profil -core.devUnlock YES

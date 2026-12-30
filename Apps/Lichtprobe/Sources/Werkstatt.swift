@@ -40,6 +40,30 @@ final class Abzug {
     }
 }
 
+/// Ein gerade gelöschter Archiv-Eintrag, solange „Rückgängig“ da steht. Vor dem Löschen gelesen: Danach sind die Fotos weg.
+struct AbzugKopie {
+    let datum: Date
+    let vorher: Data
+    let nachher: Data
+    let punkte: [String]
+    let korrekturDaten: Data?
+
+    init(_ abzug: Abzug) {
+        datum = abzug.datum
+        vorher = abzug.vorher
+        nachher = abzug.nachher
+        punkte = abzug.punkte
+        korrekturDaten = abzug.korrekturDaten
+    }
+
+    /// Derselbe Eintrag noch einmal; das Datum bringt ihn an seinen alten Platz.
+    func eintrag() -> Abzug {
+        let neu = Abzug(datum: datum, vorher: vorher, nachher: nachher, punkte: punkte)
+        neu.korrekturDaten = korrekturDaten
+        return neu
+    }
+}
+
 /// Gratis-Befunde pro Kalenderwoche (SOLL.md Abschnitt 3). Reine Logik, damit sie getestet werden kann.
 struct WochenKontingent {
     static let wocheKey = "lichtprobe.woche"
@@ -589,6 +613,8 @@ final class Pruefung {
     var vorschlagBild: UIImage?
     var gerichtet: UIImage?
     var gesichert = false
+    /// Was vor „Zurück“ eingestellt war, ohne gesichert zu sein (Zuschnitt, Ecken, eigene Werte). So geht es nicht still verloren.
+    var verworfen: Korrektur?
     /// Archiv-Eintrag dieses Fotos. Nachgestellte Fassungen ersetzen ihn, statt ihn zu verdoppeln.
     var eintrag: Abzug?
     var zeit: Date?
@@ -661,6 +687,7 @@ final class Pruefung {
         vorschlagBild = besser
         gerichtet = nil
         gesichert = false
+        verworfen = nil
         eintrag = nil
         fertigeDatei = nil
         verluste = weg
@@ -690,6 +717,7 @@ final class Pruefung {
         korrektur = Korrektur()
         gerichtet = nil
         gesichert = false
+        verworfen = nil
         eintrag = nil
         fertigeDatei = nil
         verluste = []
@@ -700,7 +728,9 @@ final class Pruefung {
     func zumBefund() {
         gerichtet = nil
         gesichert = false
-        korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+        let vorschlag = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+        verworfen = korrektur == vorschlag || korrektur == Korrektur() ? nil : korrektur
+        korrektur = vorschlag
     }
 
     /// Wendet die aktuelle Korrektur auf die Vorschau an.
@@ -773,6 +803,7 @@ final class Pruefung {
     func uebernehmen(_ k: Korrektur) {
         if k != korrektur { gesichert = false }
         korrektur = k
+        verworfen = nil
     }
 
     /// Kommt ins Archiv, sobald das Foto wirklich gesichert oder geteilt ist. Eine nachgestellte Fassung ersetzt den Eintrag desselben Fotos.

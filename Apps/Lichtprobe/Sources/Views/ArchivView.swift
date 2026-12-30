@@ -8,6 +8,8 @@ struct ArchivView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var offen: Abzug?
+    /// Gerade Gelöschtes, das „Rückgängig“ zurückholt. Nur solange diese Seite offen ist.
+    @State private var geloescht: [AbzugKopie] = []
     private static let paar = Bildwerk.fertigesPaar("markt")
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
@@ -20,20 +22,55 @@ struct ArchivView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .grund()
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !geloescht.isEmpty { rueckgaengig } }
+        .onDisappear { geloescht = [] }
         .fullScreenCover(item: $offen) { abzug in
             ArchivAnsicht(abzug: abzug, schliessen: { offen = nil }) {
                 offen = nil
                 // Erst löschen, wenn die Seite zu ist: Sie zeigt den Eintrag noch, während sie verschwindet.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(600))
-                    context.delete(abzug)
+                    loeschen(abzug)
                 }
             }
         }
         .task(id: abzuege.count) {
             // Nur für Bildschirmfotos (`-shotArchivOffen YES`).
             if UserDefaults.standard.bool(forKey: "shotArchivOffen"), abzuege.count > 3 { offen = abzuege.dropFirst().first }
+            // `-shotArchivGeloescht YES`: die Zeile „Rückgängig“.
+            if UserDefaults.standard.bool(forKey: "shotArchivGeloescht"), abzuege.count > 3, geloescht.isEmpty { loeschen(abzuege[1]) }
         }
+    }
+
+    private func loeschen(_ abzug: Abzug) {
+        geloescht.append(AbzugKopie(abzug))
+        context.delete(abzug)
+        AccessibilityNotification.Announcement("\(T("archiv.geloescht")). \(T("allgemein.rueckgaengig"))").post()
+    }
+
+    /// Bleibt stehen, bis jemand zurückholt, schließt oder die Seite verlässt. Bei großer Schrift steht der Satz allein in seiner Zeile.
+    private var rueckgaengig: some View {
+        let anordnung = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        return anordnung {
+            Text(T("archiv.geloescht")).schrift(.text).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 12) {
+                Verweis(titel: T("allgemein.rueckgaengig"), stark: true) {
+                    Haptics.tick()
+                    if let kopie = geloescht.popLast() { context.insert(kopie.eintrag()) }
+                }
+                Button { geloescht = [] } label: {
+                    Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(Farbe.leise)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("allgemein.schliessen"))
+            }
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 8)
+        .padding(.vertical, 6)
+        .background(Farbe.flaeche)
     }
 
     // MARK: Noch nichts gerichtet
@@ -99,7 +136,7 @@ struct ArchivView: View {
                     .listRowSeparator(.hidden)
             }
             .onDelete { indizes in
-                for i in indizes { context.delete(abzuege[i]) }
+                for abzug in indizes.map({ abzuege[$0] }) { loeschen(abzug) }
             }
         }
         .listStyle(.plain)
@@ -206,7 +243,6 @@ struct ArchivAnsicht: View {
     let schliessen: () -> Void
     let loeschen: () -> Void
     @State private var kante: CGFloat = 0.5
-    @State private var fragt = false
     @State private var teilen: TeilenZiel?
     @State private var fehler = false
     @State private var vorher: UIImage?
@@ -256,7 +292,8 @@ struct ArchivAnsicht: View {
                     teilen = url.map { TeilenZiel(datei: $0) }
                     fehler = url == nil
                 }
-                Button { fragt = true } label: {
+                // Keine Rückfrage: Im Archiv steht danach „Rückgängig“.
+                Button(action: loeschen) {
                     Text(T("archiv.loeschen")).schrift(.text).foregroundStyle(Farbe.loeschen)
                         .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
@@ -268,12 +305,6 @@ struct ArchivAnsicht: View {
             nachher = UIImage(data: abzug.nachher)
         }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
-        .alert(T("archiv.loeschen.frage"), isPresented: $fragt) {
-            Button(T("archiv.loeschen"), role: .destructive, action: loeschen)
-            Button(T("allgemein.abbrechen"), role: .cancel) {}
-        } message: {
-            Text(T("archiv.loeschen.text"))
-        }
     }
 
     private func ganzes(_ bild: UIImage, _ wort: String) -> some View {

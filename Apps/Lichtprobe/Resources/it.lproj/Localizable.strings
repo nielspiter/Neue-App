@@ -1,19 +1,20 @@
 /* Gradino: Texte (it) */
 "allgemein.abbrechen" = "Annulla";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Annulla";
 "allgemein.schliessen" = "Chiudi";
 "allgemein.zurueck" = "Indietro";
 
 "archiv.beispiel" = "Esempio";
+"archiv.geloescht" = "Voce eliminata";
 "archiv.leer" = "Ancora niente in archivio";
 "archiv.leer.text" = "Quando salvi o condividi una foto corretta, la vedi qui prima e dopo. Le serie non vengono archiviate.";
 "archiv.loeschen" = "Elimina";
-"archiv.loeschen.frage" = "Eliminare questa voce?";
-"archiv.loeschen.text" = "Solo il prima/dopo in archivio. Le foto nell’app Foto restano.";
 "archiv.titel" = "Archivio";
 
 "befund.alles" = "Correggi tutto";
 "befund.anderes" = "Altra foto";
+"befund.zurueckholen" = "Ripristina le mie regolazioni";
 "befund.ausgebrannt" = "in parte bruciata, si recupera solo qualcosa";
 "befund.beides" = "Correggi entrambi";
 "befund.dunkel" = "Troppo scura";

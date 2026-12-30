@@ -1,19 +1,20 @@
 /* Gradino: Texte (en) */
 "allgemein.abbrechen" = "Cancel";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Undo";
 "allgemein.schliessen" = "Close";
 "allgemein.zurueck" = "Back";
 
 "archiv.beispiel" = "Sample";
+"archiv.geloescht" = "Entry deleted";
 "archiv.leer" = "Nothing in the archive yet";
 "archiv.leer.text" = "When you save or share a fixed photo, you’ll see it here, before and after. Series don’t go into the archive.";
 "archiv.loeschen" = "Delete";
-"archiv.loeschen.frage" = "Delete this entry?";
-"archiv.loeschen.text" = "Only the before/after here in the archive. Photos in the Photos app remain.";
 "archiv.titel" = "Archive";
 
 "befund.alles" = "Fix everything";
 "befund.anderes" = "Other photo";
+"befund.zurueckholen" = "Bring back my settings";
 "befund.ausgebrannt" = "partly blown out, only some can be saved";
 "befund.beides" = "Fix both";
 "befund.dunkel" = "Too dark";

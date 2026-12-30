@@ -1,3 +1,4 @@
+import PhotoCore
 import Foundation
 
 /// Texte zu einem Befund: ein Satz als Titel, je Sache eine Zeile, die sagt, was Gradino tut.
@@ -205,7 +206,7 @@ enum BefundText {
 
     /// „Heute“, „Gestern“, „Montag“, sonst „11. Dezember“ (mit Jahr, wenn es nicht das laufende ist).
     static func tag(_ datum: Date, heute: Date = .now) -> String {
-        let kalender = Calendar.current
+        let kalender = TextLanguage.calendar
         let abstand = kalender.dateComponents([.day], from: kalender.startOfDay(for: datum), to: kalender.startOfDay(for: heute)).day ?? 0
         let text: String
         switch abstand {

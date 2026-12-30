@@ -1,19 +1,20 @@
 /* Gradino: Texte (de) */
 "allgemein.abbrechen" = "Abbrechen";
 "allgemein.ok" = "OK";
+"allgemein.rueckgaengig" = "Rückgängig";
 "allgemein.schliessen" = "Schließen";
 "allgemein.zurueck" = "Zurück";
 
 "archiv.beispiel" = "Beispiel";
+"archiv.geloescht" = "Eintrag gelöscht";
 "archiv.leer" = "Noch nichts im Archiv";
 "archiv.leer.text" = "Sicherst oder teilst du ein gerichtetes Foto, siehst du es hier davor und danach. Serien kommen nicht ins Archiv.";
 "archiv.loeschen" = "Löschen";
-"archiv.loeschen.frage" = "Eintrag löschen?";
-"archiv.loeschen.text" = "Nur das Vorher/Nachher hier im Archiv. Fotos in der Fotos-App bleiben.";
 "archiv.titel" = "Archiv";
 
 "befund.alles" = "Alles richten";
 "befund.anderes" = "Anderes Foto";
+"befund.zurueckholen" = "Meine Einstellung zurückholen";
 "befund.ausgebrannt" = "teils ausgebrannt, nur etwas zu retten";
 "befund.beides" = "Beides richten";
 "befund.dunkel" = "Zu dunkel";
