@@ -137,6 +137,8 @@
 "result.lead.sure" = "Seguro: %@";
 "result.lead.fairly_sure" = "Casi seguro: %@";
 "result.lead.guess" = "Solo adivino: %@";
+"result.unsure.title" = "No estoy seguro";
+"result.unsure.tip" = "Consejo para otra foto: busca buena luz, sujeta el iPhone muy quieto y quédate donde estás.";
 "features.title" = "Así lo reconoces";
 "followup.title" = "Pregunta al zorro";
 "followup.hint" = "Muestra la respuesta y la lee.";

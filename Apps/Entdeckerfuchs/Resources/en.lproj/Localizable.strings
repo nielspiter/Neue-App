@@ -137,6 +137,8 @@
 "result.lead.sure" = "Definitely %@";
 "result.lead.fairly_sure" = "Quite sure: %@";
 "result.lead.guess" = "Just a guess: %@";
+"result.unsure.title" = "I am not sure";
+"result.unsure.tip" = "Tip for a second photo: find good light, hold the iPhone very still and stay where you are.";
 "features.title" = "How to spot it";
 "followup.title" = "Ask the fox";
 "followup.hint" = "Shows the answer and reads it aloud.";

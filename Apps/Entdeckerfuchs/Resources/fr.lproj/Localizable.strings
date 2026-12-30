@@ -137,6 +137,8 @@
 "result.lead.sure" = "C'est sûr : %@";
 "result.lead.fairly_sure" = "Presque sûr : %@";
 "result.lead.guess" = "Je devine : %@";
+"result.unsure.title" = "Je ne suis pas sûr";
+"result.unsure.tip" = "Astuce pour une deuxième photo : mets de la lumière, tiens bien l’iPhone sans bouger et reste où tu es.";
 "features.title" = "Comment le reconnaître";
 "followup.title" = "Demande au renard";
 "followup.hint" = "Affiche la réponse et la lit.";

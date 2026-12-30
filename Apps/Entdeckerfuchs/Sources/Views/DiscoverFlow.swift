@@ -93,7 +93,6 @@ struct DiscoverFlow: View {
             CameraPicker { image in
                 if let image { check(image) } else { phase = .intro }
             }
-            .ignoresSafeArea()
         case .cameraDenied:
             MessagePage(title: T("camera.denied.title"), message: T("camera.denied.body"), top: { closeRow }, extra: { EmptyView() }, buttons: {
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }

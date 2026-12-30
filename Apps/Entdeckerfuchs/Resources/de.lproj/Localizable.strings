@@ -137,6 +137,8 @@
 "result.lead.sure" = "Sicher %@";
 "result.lead.fairly_sure" = "Ziemlich sicher %@";
 "result.lead.guess" = "Nur geraten: %@";
+"result.unsure.title" = "Ich bin nicht sicher";
+"result.unsure.tip" = "Tipp für ein zweites Foto: Mach es hell, halte das iPhone ganz ruhig und bleib, wo du bist.";
 "features.title" = "So erkennst du es";
 "followup.title" = "Frag den Fuchs";
 "followup.hint" = "Zeigt die Antwort und liest sie vor.";

@@ -137,6 +137,8 @@
 "result.lead.sure" = "De certeza: %@";
 "result.lead.fairly_sure" = "Quase de certeza: %@";
 "result.lead.guess" = "É só um palpite: %@";
+"result.unsure.title" = "Não tenho a certeza";
+"result.unsure.tip" = "Dica para outra foto: procura boa luz, segura o iPhone bem quieto e fica onde estás.";
 "features.title" = "Como reconhecer";
 "followup.title" = "Pergunta à raposa";
 "followup.hint" = "Mostra a resposta e lê-a.";

@@ -86,6 +86,12 @@ struct FindAnalysis: Codable, Hashable {
     var kind: FindCategory { FindCategory(rawValue: category) ?? .home }
     var certainty: Certainty { Certainty(rawValue: confidence) ?? .guess }
 
+    /// Nur geraten und von niemandem bestätigt: Dann steht „Ich bin nicht sicher“ statt eines Namens da.
+    /// Unter einem Warnschild bleibt der Name stehen, damit die Familie weiß, wovor gewarnt wird.
+    func hidesName(confirmed: Bool) -> Bool {
+        certainty == .guess && origin == nil && !confirmed && !effectiveSafety.isAlarm
+    }
+
     /// Sicherheitsstufe der App. Ohne Hinweis bleibt nur, was sicher harmlos ist (`isSurelyHarmless`). Alles andere heißt mindestens
     /// „Erst einen Erwachsenen fragen“; Regeln und Warnliste verschärfen das bei erkannter Gefahr.
     var effectiveSafety: SafetyLevel {

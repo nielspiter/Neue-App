@@ -271,6 +271,33 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertNotEqual(posterVerdict, .clear, "Porträt als Plakat im Bild")
     }
 
+    // MARK: Ehrlich unsicher, eigene Funde
+
+    func testGuessShowsNoNameUntilConfirmed() throws {
+        var a = try demo()
+        a.confidence = Certainty.guess.rawValue
+        XCTAssertFalse(a.effectiveSafety.isAlarm, "Der Demo-Fund trägt kein Schild")
+        XCTAssertTrue(a.hidesName(confirmed: false))
+        XCTAssertFalse(a.hidesName(confirmed: true), "Passt das Merkmal, steht der Name da")
+        a.confidence = Certainty.sure.rawValue
+        XCTAssertFalse(a.hidesName(confirmed: false))
+    }
+
+    func testGuessUnderShieldKeepsName() throws {
+        var a = try demo()
+        a.confidence = Certainty.guess.rawValue
+        a.safety = SafetyLevel.keepAway.rawValue
+        XCTAssertTrue(a.effectiveSafety.isAlarm)
+        XCTAssertFalse(a.hidesName(confirmed: false), "Die Warnung sagt weiter, wovor")
+    }
+
+    @MainActor
+    func testPaywallShelfPrefersOwnFinds() {
+        XCTAssertEqual(FamilyPlanView.shelf(own: [Int](), examples: [1, 2, 3]), [1, 2, 3])
+        XCTAssertEqual(FamilyPlanView.shelf(own: [7], examples: [1, 2, 3]), [7])
+        XCTAssertEqual(FamilyPlanView.shelf(own: [7, 8, 9, 10], examples: [1]), [7, 8, 9])
+    }
+
     // MARK: Zustimmung der Eltern und Gesprächsideen
 
     @MainActor

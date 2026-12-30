@@ -32,6 +32,10 @@ struct FindResultView: View {
     /// Bei einer unsicheren Vermutung fragt der Fuchs zuerst nach einem Merkmal.
     private var asksFirst: Bool { analysis.certainty == .guess && !analysis.lookCloser.isEmpty && lookAnswer != true }
 
+    /// Solange nur geraten wird, nennt der Fuchs keinen Namen.
+    private var hidesName: Bool { analysis.hidesName(confirmed: lookAnswer == true) }
+    private var shownName: String { hidesName ? T("result.unsure.title") : analysis.name }
+
     var body: some View {
         if !analysis.isUsable {
             RefusalView(
@@ -144,6 +148,7 @@ struct FindResultView: View {
                     safety
                 }
                 if asksFirst { question } else { explanation }
+                if hidesName { retakeTip }
                 if !big { ReadCapsule(reader: reader, parts: readParts) }
                 honesty
             }
@@ -155,13 +160,14 @@ struct FindResultView: View {
 
     private var readParts: [ReadAloud.Part] {
         let language = analysis.textLanguage
-        var parts = [ReadAloud.Part(analysis.name, language: language)]
+        var parts = [hidesName ? ReadAloud.Part(shownName) : ReadAloud.Part(analysis.name, language: language)]
         if let note = analysis.safetyText { parts.append(.init(note)) }
         if asksFirst {
             parts.append(.init(analysis.lookCloser, language: language))
         } else {
             parts += analysis.explanation.prefix(2).map { ReadAloud.Part($0, language: language) }
         }
+        if hidesName { parts.append(.init(T("result.unsure.tip"))) }
         return parts
     }
 
@@ -206,7 +212,7 @@ struct FindResultView: View {
                 .frame(width: find, height: find, alignment: .bottom)
                 .animation(.easeInOut(duration: 0.25), value: sticker != nil)
                 .accessibilityElement()
-                .accessibilityLabel(analysis.name)
+                .accessibilityLabel(shownName)
                 .accessibilityAddTraits(.isImage)
             }
         }
@@ -218,16 +224,16 @@ struct FindResultView: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(analysis.certainty.lead(name: analysis.name, displayName: analysis.displayName))
+            Text(hidesName ? analysis.certainty.title : analysis.certainty.lead(name: analysis.name, displayName: analysis.displayName))
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxQuiet)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .fixedSize(horizontal: false, vertical: true)
             // Bricht nie mitten im Wort um: Erst wird der Name kleiner, dann nimmt er eine zweite Zeile.
-            Text(analysis.name)
+            Text(shownName)
                 .font(.system(size: nameSize, weight: .heavy, design: .rounded))
                 .foregroundStyle(Color.foxInk)
-                .lineLimit(analysis.name.contains(" ") ? 2 : 1)
+                .lineLimit(shownName.contains(" ") ? 2 : 1)
                 .minimumScaleFactor(0.4)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -287,6 +293,14 @@ struct FindResultView: View {
                 .buttonStyle(SkyButtonStyle(height: 60))
             }
         }
+    }
+
+    /// Tipp für das zweite Foto. Nie „geh näher ran“: Das wäre bei einer Wespe der falsche Rat.
+    private var retakeTip: some View {
+        Text(T("result.unsure.tip"))
+            .font(.fox(.callout, .semibold))
+            .foregroundStyle(Color.foxQuiet)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var secondGuess: String {

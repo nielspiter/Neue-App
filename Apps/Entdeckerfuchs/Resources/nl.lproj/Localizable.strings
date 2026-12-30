@@ -137,6 +137,8 @@
 "result.lead.sure" = "Zeker %@";
 "result.lead.fairly_sure" = "Vrij zeker %@";
 "result.lead.guess" = "Alleen gegokt: %@";
+"result.unsure.title" = "Ik weet het niet zeker";
+"result.unsure.tip" = "Tip voor nog een foto: zorg voor licht, houd de iPhone heel stil en blijf waar je bent.";
 "features.title" = "Zo herken je het";
 "followup.title" = "Vraag het de vos";
 "followup.hint" = "Toont het antwoord en leest het voor.";

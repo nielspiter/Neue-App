@@ -1,4 +1,5 @@
 import StoreKit
+import SwiftData
 import SwiftUI
 import UserNotifications
 import PhotoCore
@@ -10,6 +11,13 @@ struct FamilyPlanView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     let onClose: () -> Void
+    @Query(sort: \Find.firstDate, order: .reverse) private var finds: [Find]
+    @State private var ownPictures: [UIImage] = []
+
+    /// Auf der Wiese stehen die eigenen Funde der Familie; solange es keine Bilder gibt, die Beispiele.
+    static func shelf<Picture>(own: [Picture], examples: [Picture]) -> [Picture] {
+        own.isEmpty ? examples : Array(own.prefix(3))
+    }
 
     struct Offer: Identifiable, Equatable {
         let id: String
@@ -95,6 +103,9 @@ struct FamilyPlanView: View {
             CloseButton(action: onClose).padding(.trailing, 20).padding(.top, 2)
         }
         .background { SkyAndEarth() }
+        .onAppear {
+            ownPictures = finds.compactMap(\.photo).prefix(3).compactMap { UIImage(data: $0) }
+        }
         .task {
             guard !showsSamples else {
                 promise = .ifAllowed
@@ -180,9 +191,10 @@ struct FamilyPlanView: View {
                     FoxView(pose: .leap, width: 148 * k, look: CGPoint(x: 1, y: -0.2))
                         .padding(.bottom, -2)
                     Spacer(minLength: 8)
-                    find("ladybird", size: 64 * k, tilt: -5, drop: 0)
-                    find("cat", size: 62 * k, tilt: 3, drop: 3)
-                    find("dandelion", size: 54 * k, tilt: -3, drop: 7)
+                    ForEach(Array(shelfPictures.enumerated()), id: \.offset) { index, picture in
+                        let spot = Self.spots[index % Self.spots.count]
+                        find(picture, size: spot.size * k, tilt: spot.tilt, drop: spot.drop)
+                    }
                 }
                 .padding(.leading, 24)
                 .padding(.trailing, 18)
@@ -190,11 +202,16 @@ struct FamilyPlanView: View {
         }
     }
 
+    private static let spots: [(size: CGFloat, tilt: Double, drop: CGFloat)] = [(64, -5, 0), (62, 3, 3), (54, -3, 7)]
+
+    private var shelfPictures: [UIImage] {
+        let examples: [UIImage] = ["ladybird", "cat", "dandelion"].compactMap { HeroStickers.image($0) }
+        return Self.shelf(own: ownPictures, examples: examples)
+    }
+
     /// Ein Fund auf der Wiese; `drop` folgt dem Hang nach unten.
-    @ViewBuilder private func find(_ name: String, size: CGFloat, tilt: Double, drop: CGFloat) -> some View {
-        if let image = HeroStickers.image(name) {
-            StickerImage(image: image, size: size, tilt: tilt, alignment: .bottom, grounded: true).offset(y: drop)
-        }
+    private func find(_ image: UIImage, size: CGFloat, tilt: Double, drop: CGFloat) -> some View {
+        StickerImage(image: image, size: size, tilt: tilt, alignment: .bottom, grounded: true).offset(y: drop)
     }
 
     /// Was ohne Abo bleibt, darunter Abbuchung, Verlängerung, Kündigung und Erinnerung zum gewählten Abo.

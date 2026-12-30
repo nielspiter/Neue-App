@@ -137,6 +137,8 @@
 "result.lead.sure" = "Na pewno: %@";
 "result.lead.fairly_sure" = "Raczej: %@";
 "result.lead.guess" = "Tylko zgaduję: %@";
+"result.unsure.title" = "Nie jestem pewien";
+"result.unsure.tip" = "Wskazówka na drugie zdjęcie: znajdź jasne światło, trzymaj iPhone’a nieruchomo i zostań tam, gdzie jesteś.";
 "features.title" = "Po czym to poznać";
 "followup.title" = "Zapytaj lisa";
 "followup.hint" = "Pokazuje odpowiedź i ją czyta.";
