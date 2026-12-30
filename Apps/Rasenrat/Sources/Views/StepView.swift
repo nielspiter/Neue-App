@@ -143,7 +143,7 @@ struct StepView: View {
             Text(title).font(.subheadline.weight(.semibold))
                 .foregroundStyle(isOn ? Rasen.ink : Rasen.mute)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {
@@ -228,8 +228,8 @@ struct StepView: View {
                 .accessibilityIdentifier("step.done")
         } else {
             Button {
-                CareMarks.set(task, done: !isDone, month: month, year: year, book: book, context: context, badges: badges)
-                if !isDone { dismiss() }
+                let isKept = CareMarks.set(task, done: !isDone, month: month, year: year, book: book, context: context, badges: badges)
+                if isKept, !isDone { dismiss() }
             } label: { Text(isDone ? T("step.undo") : T("step.markDone", T(task.titleKey))) }
                 .buttonStyle(PillStyle(kind: isDone ? .soft : .ink))
                 .accessibilityIdentifier("step.done")

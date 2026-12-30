@@ -25,6 +25,9 @@ struct CheckResultView: View {
 
     @State private var path: [Route] = []
     @State private var saved: LawnCheck?
+    @State private var didStart = false
+    /// Das Sichern hat nicht geklappt; es steht im Ergebnis, mit dem Weg, es noch einmal zu versuchen.
+    @State private var isUnsaved = false
     @State private var spot = ""
     @State private var answer: SpotAnswer?
     @State private var askNewSpot = false
@@ -41,7 +44,15 @@ struct CheckResultView: View {
             .toolbar(.hidden, for: .navigationBar)
             .rasenRoutes(onScan: { _, _ in })
         }
-        .onAppear(perform: save)
+        // Von hier aus öffnen sich Schritt-Seiten mit Haken: Auch dort lässt sich etwas zurückholen.
+        .offersUndo()
+        .tellsWhenNotSaved(isCover: true)
+        .onAppear {
+            guard !didStart else { return }
+            didStart = true
+            spot = initialSpot
+            save()
+        }
     }
 
     // MARK: Brauchbares Foto
@@ -90,6 +101,7 @@ struct CheckResultView: View {
                 photo
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo && !DemoPhoto.isSeeded { DemoPill().padding(.bottom, 10) }
+                    if isUnsaved { unsavedNote.padding(.bottom, 18) }
                     FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id,
                                 notice: HelpNow.notice(analysis, answer: answer, book: book), estimates: HelpNow.estimates(analysis, answer: answer, book: book),
                                 context: book.context(analysis, date: photoDate), answer: answer, onAnswer: setAnswer, again: again,
@@ -102,6 +114,16 @@ struct CheckResultView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+    }
+
+    private var unsavedNote: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("save.failed.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.warn)
+            Text(T("save.failed.text")).font(.body).foregroundStyle(Rasen.ink).fixedSize(horizontal: false, vertical: true)
+            Button(action: save) { Text(CoreText.current("common.retry")) }
+                .buttonStyle(PillStyle(kind: .soft, height: 48))
+        }
+        .accessibilityElement(children: .contain)
     }
 
     /// Fundstellen im Bild. Der eingebaute Beispiel-Befund gehört nicht zum Foto des Nutzers und zeigt dort keine.
@@ -210,16 +232,15 @@ struct CheckResultView: View {
     // MARK: Speichern
 
     private func setSpot(_ name: String) {
-        spot = name
         saved?.spot = name
-        try? context.save()
+        guard context.keep() else { return }
+        spot = name
         Achievements.evaluate(context: context, badges: badges)
     }
 
     private func setAnswer(_ new: SpotAnswer?) {
-        answer = new
         saved?.answerRaw = new?.rawValue ?? ""
-        try? context.save()
+        if context.keep() { answer = new }
     }
 
     /// Schon eine Düngung kurz vorher bekannt: zählt diese extra?
@@ -227,17 +248,22 @@ struct CheckResultView: View {
         guard answer == .fed, let saved, let since = book.feedingBefore(saved.date) else { return nil }
         return FedAgain(since: since, isOn: Binding(get: { saved.fedAgain }, set: { new in
             saved.fedAgain = new
-            try? context.save()
+            context.keep()
         }))
     }
 
     private func save() {
         guard saved == nil, analysis.isUsable else { return }
-        spot = initialSpot
-        let check = LawnCheck(analysis: analysis, mode: mode, spot: initialSpot, photo: ImagePrep.thumbnailJPEG(image))
+        // Beim zweiten Versuch gelten die Stelle und die Antwort, die inzwischen gewählt sind.
+        let check = LawnCheck(analysis: analysis, mode: mode, spot: spot, photo: ImagePrep.thumbnailJPEG(image))
         check.date = Heute.now
+        check.answerRaw = answer?.rawValue ?? ""
         context.insert(check)
-        try? context.save()
+        guard context.keep(tells: false) else {
+            isUnsaved = true
+            return
+        }
+        isUnsaved = false
         saved = check
         Achievements.evaluate(context: context, badges: badges)
         if analysis.traits.allGood { core.notePositiveMoment() }
@@ -594,6 +620,9 @@ private struct ProblemSection: View {
 struct CheckDetailView: View {
     let check: LawnCheck
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    /// Nach dem Löschen läuft noch die Zurück-Bewegung: Einen gelöschten Befund darf niemand mehr lesen.
+    @State private var isGone = false
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
     @Query private var entries: [DiaryEntry]
@@ -601,7 +630,7 @@ struct CheckDetailView: View {
 
     var body: some View {
         ScrollView {
-            if let analysis = check.analysis {
+            if !isGone, let analysis = check.analysis {
                 VStack(alignment: .leading, spacing: 18) {
                     WidePhoto(data: check.photo, height: (analysis.marks ?? []).isEmpty ? 220 : 260, marks: analysis.marks ?? [])
                     content(analysis)
@@ -611,9 +640,15 @@ struct CheckDetailView: View {
                 .padding(.vertical, 12)
             }
         }
-        .rasenSubpage(check.date.shortDay)
+        .rasenSubpage(isGone ? "" : check.date.shortDay)
         .toolbar {
-            if let analysis = check.analysis {
+            // Löschen geht auch ohne langes Drücken in der Liste.
+            ToolbarItem(placement: .primaryAction) {
+                Button(role: .destructive, action: delete) { Image(systemName: "trash") }
+                    .accessibilityLabel(T("common.delete"))
+                    .accessibilityIdentifier("check.delete")
+            }
+            if !isGone, let analysis = check.analysis {
                 ToolbarItem(placement: .primaryAction) {
                     ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot, context: book.context(analysis, date: check.date))) {
                         Image(systemName: "square.and.arrow.up")
@@ -626,11 +661,24 @@ struct CheckDetailView: View {
 
     private var book: LawnBook { LawnBook(checks: checks, marks: marks, entries: entries, stand: stand) }
 
+    /// Ohne Nachfrage: „Rückgängig machen“ holt den Befund mit Foto zurück.
+    private func delete() {
+        guard !isGone else { return }
+        isGone = true
+        dismiss()
+        let doomed = check
+        let modelContext = context
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            LawnActions.delete(doomed, context: modelContext)
+        }
+    }
+
     private func again(_ book: LawnBook) -> FedAgain? {
         guard check.answer == .fed, let since = book.feedingBefore(check.date) else { return nil }
         return FedAgain(since: since, isOn: Binding(get: { check.fedAgain }, set: { new in
             check.fedAgain = new
-            try? context.save()
+            context.keep()
         }))
     }
 
@@ -642,7 +690,7 @@ struct CheckDetailView: View {
                     estimates: HelpNow.estimates(analysis, answer: check.answer, book: book),
                     context: book.context(analysis, date: check.date), answer: check.answer, onAnswer: { new in
                         check.answerRaw = new?.rawValue ?? ""
-                        try? context.save()
+                        context.keep()
                     }, again: again(book))
         if check.countsForTraits, let help {
             NavigationLink(value: help.route) { Text(T("finding.how")) }.buttonStyle(PillStyle(kind: .soft))

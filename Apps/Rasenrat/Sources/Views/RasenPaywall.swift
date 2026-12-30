@@ -16,7 +16,7 @@ struct PlanLine: Identifiable, Equatable {
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
-        let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
+        let charge = TextLanguage.calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
         let day = charge.formatted(.appDateTime.day().month(.wide).year().locale(AppLocale.current))
         return T("paywall.terms.trial", day, priceText)
     }
@@ -323,8 +323,9 @@ struct RasenPaywall: View {
             Text(title)
                 .font(isLarge ? .body : .footnote)
                 .foregroundStyle(Rasen.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.center)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }

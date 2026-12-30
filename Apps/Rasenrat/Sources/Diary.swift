@@ -38,6 +38,15 @@ final class DiaryEntry {
         self.nitrogen = kind == .feed ? max(nitrogen, 0) : 0
     }
 
+    /// Ein gelöschter Eintrag kommt genau so zurück, wie er war.
+    init(_ saved: Backup.Entry) {
+        id = saved.id
+        date = saved.date
+        kindRaw = saved.kind
+        note = saved.note
+        nitrogen = saved.nitrogen ?? 0
+    }
+
     var kind: DiaryKind { DiaryKind(rawValue: kindRaw) ?? .other }
 }
 
@@ -75,11 +84,25 @@ struct DiaryEntrySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var kind: DiaryKind = .mow
-    @State private var date: Date = Heute.now
+    @State private var date: Date
+    /// Zustand, nicht nur Wert: Baut die Seite dahinter das Blatt neu auf, bleibt der Anfang derselbe.
+    @State private var opened: Date
     @State private var note: String = ""
     @State private var knowsAmount = true
     @State private var amount = FeedAmount()
+    @State private var notSaved = false
+    /// Gesichert: Ein zweiter Tipp, während das Blatt zugeht, trägt nichts doppelt ein.
+    @State private var isDone = false
 
+    init() {
+        let now = Heute.now
+        _opened = State(initialValue: now)
+        _date = State(initialValue: now)
+    }
+
+    private var hasChanges: Bool {
+        !isDone && (kind != .mow || date != opened || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
     private var nitrogen: Double { kind == .feed && knowsAmount ? amount.nitrogen : 0 }
 
     var body: some View {
@@ -102,16 +125,10 @@ struct DiaryEntrySheet: View {
             .navigationTitle(T("diary.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        context.insert(DiaryEntry(kind: kind, date: date, note: note.trimmingCharacters(in: .whitespacesAndNewlines), nitrogen: nitrogen))
-                        try? context.save()
-                        Haptics.success()
-                        dismiss()
-                    }
-                }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
             }
+            .keepsDraft(hasChanges)
+            .saveAlert($notSaved)
         }
         .presentationDetents([.medium, .large])
         .onAppear {
@@ -124,6 +141,18 @@ struct DiaryEntrySheet: View {
             // Vorbelegt mit der eigenen Packung, sonst mit einer üblichen Menge.
             if new == .feed { amount = FeedAmount.start(date, packs: FeedPacks.packs, southern: Hemisphere.isSouthern()) }
         }
+    }
+
+    private func save() {
+        guard !isDone else { return }
+        context.insert(DiaryEntry(kind: kind, date: date, note: note.trimmingCharacters(in: .whitespacesAndNewlines), nitrogen: nitrogen))
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
+        isDone = true
+        Haptics.success()
+        dismiss()
     }
 
     /// Gehalt und Menge zählen für die Jahresgrenze; ohne Angabe schätzt die App eine übliche Gabe.
@@ -173,12 +202,17 @@ struct FeedEstimateSheet: View {
     @Query private var entries: [DiaryEntry]
     let estimates: [FeedEstimate]
     @State private var amounts: [String: FeedAmount]
+    @State private var notSaved = false
+    @State private var isDone = false
+    @State private var proposed: [String: FeedAmount]
 
     init(estimates: [FeedEstimate]) {
         self.estimates = estimates
         let packs = FeedPacks.packs, southern = Hemisphere.isSouthern()
-        _amounts = State(initialValue: Dictionary(estimates.map { ($0.id, FeedAmount.start($0.date, packs: packs, southern: southern)) },
-                                                  uniquingKeysWith: { first, _ in first }))
+        let start = Dictionary(estimates.map { ($0.id, FeedAmount.start($0.date, packs: packs, southern: southern)) },
+                               uniquingKeysWith: { first, _ in first })
+        _proposed = State(initialValue: start)
+        _amounts = State(initialValue: start)
     }
 
     var body: some View {
@@ -197,9 +231,10 @@ struct FeedEstimateSheet: View {
             .navigationTitle(T("diary.feed.knows"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
             }
+            .keepsDraft(!isDone && amounts != proposed)
+            .saveAlert($notSaved)
         }
         .presentationDetents([.medium, .large])
     }
@@ -209,6 +244,7 @@ struct FeedEstimateSheet: View {
     }
 
     private func save() {
+        guard !isDone else { return }
         for item in estimates {
             let nitrogen = amount(item).wrappedValue.nitrogen
             if let id = item.entryID {
@@ -217,7 +253,11 @@ struct FeedEstimateSheet: View {
                 context.insert(DiaryEntry(kind: .feed, date: item.date, note: "", nitrogen: nitrogen))
             }
         }
-        try? context.save()
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
+        isDone = true
         Stand.bump()
         Haptics.success()
         dismiss()
@@ -328,18 +368,14 @@ struct Backup: Codable, Equatable {
         return decoder
     }()
 
+    /// Lässt sich etwas nicht lesen, entsteht keine Sicherung: Eine leere Datei sähe sonst wie eine gute aus.
     @MainActor
-    static func make(context: ModelContext) -> Backup {
+    static func make(context: ModelContext) throws -> Backup {
         var backup = Backup()
         backup.answers = OnboardingStore.load().values
-        backup.checks = ((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map {
-            Check(id: $0.id, date: $0.date, mode: $0.modeRaw, spot: $0.spot, headline: $0.headline,
-                  analysis: $0.analysisData, photo: $0.photo, answer: $0.answerRaw, fedAgain: $0.fedAgain)
-        }
-        backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date, nitrogen: $0.nitrogen) }
-        backup.entries = ((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map {
-            Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note, nitrogen: $0.nitrogen)
-        }
+        backup.checks = try context.fetch(FetchDescriptor<LawnCheck>()).map { Check($0) }
+        backup.marks = try context.fetch(FetchDescriptor<CareMark>()).map { Mark($0) }
+        backup.entries = try context.fetch(FetchDescriptor<DiaryEntry>()).map { Entry($0) }
         backup.packValues = PackValue.all
         backup.spotAreas = SpotArea.all
         backup.feedPacks = FeedPacks.all
@@ -349,7 +385,7 @@ struct Backup: Codable, Equatable {
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen in „Dateien“.
     @MainActor
     static func writeFile(context: ModelContext) throws -> URL {
-        let data = try encoder.encode(make(context: context))
+        let data = try encoder.encode(try make(context: context))
         let day = Date.now.formatted(.iso8601.year().month().day())
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rasenrat-\(day).json")
         try data.write(to: url, options: .atomic)
@@ -368,14 +404,15 @@ struct Backup: Codable, Equatable {
         own.merging(backup) { mine, saved in isFresh ? saved : mine }
     }
 
-    /// Fügt hinzu, was noch fehlt. Vorhandenes bleibt, nichts wird doppelt angelegt.
+    /// Fügt hinzu, was noch fehlt. Vorhandenes bleibt, nichts wird doppelt angelegt. Ganz oder gar nicht: Klappt das Sichern nicht,
+    /// ist nichts geändert, auch nicht Fläche und Angaben.
     @MainActor
     @discardableResult
-    func restore(into context: ModelContext) -> Counts {
+    func restore(into context: ModelContext) throws -> Counts {
         var counts = Counts()
-        let haveChecks = Set(((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map(\.id))
-        let haveMarks = Set(((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map(\.key))
-        let haveEntries = Set(((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map(\.id))
+        let haveChecks = Set(try context.fetch(FetchDescriptor<LawnCheck>()).map(\.id))
+        let haveMarks = Set(try context.fetch(FetchDescriptor<CareMark>()).map(\.key))
+        let haveEntries = Set(try context.fetch(FetchDescriptor<DiaryEntry>()).map(\.id))
         for item in checks where !haveChecks.contains(item.id) {
             guard let data = item.analysis, var analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { continue }
             // Eine Datei kann von überall kommen: immer neu aufräumen.
@@ -398,6 +435,12 @@ struct Backup: Codable, Equatable {
             context.insert(entry)
             counts.entries += 1
         }
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
         if !answers.isEmpty {
             let isFresh = haveChecks.isEmpty && haveMarks.isEmpty && haveEntries.isEmpty
             OnboardingStore.save(OnboardingAnswers(values: Self.merged(own: OnboardingStore.load().values, backup: answers, isFresh: isFresh)))
@@ -406,8 +449,24 @@ struct Backup: Codable, Equatable {
         SpotArea.restore(spotAreas ?? [:])
         FeedPacks.restore(feedPacks ?? [:])
         Stand.bump()
-        try? context.save()
         return counts
+    }
+}
+
+extension Backup.Check {
+    init(_ check: LawnCheck) {
+        self.init(id: check.id, date: check.date, mode: check.modeRaw, spot: check.spot, headline: check.headline,
+                  analysis: check.analysisData, photo: check.photo, answer: check.answerRaw, fedAgain: check.fedAgain)
+    }
+}
+
+extension Backup.Mark {
+    init(_ mark: CareMark) { self.init(key: mark.key, date: mark.date, nitrogen: mark.nitrogen) }
+}
+
+extension Backup.Entry {
+    init(_ entry: DiaryEntry) {
+        self.init(id: entry.id, date: entry.date, kind: entry.kindRaw, note: entry.note, nitrogen: entry.nitrogen)
     }
 }
 

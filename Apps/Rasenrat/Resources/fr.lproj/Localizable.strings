@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Feuilles en trois fois trois parties, tige à trois angles, ombelles blanches.";
 "plant.ground_elder.soil" = "Vient de massifs ombragés à terre riche en azote.";
 "plant.ground_elder.help" = "Coupe la bordure en profondeur et trie les racines blanches ; une tonte hebdomadaire affaiblit le reste.";
+"undo.action" = "Annuler l’action";
+"undo.check" = "Analyse supprimée";
+"undo.entry" = "Entrée supprimée";
+"undo.mark" = "Coche retirée";
+"undo.failed" = "Ça n’a pas marché. Réessaie.";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Le stockage de ton iPhone est peut-être plein. Libère un peu d’espace et réessaie.";
+"draft.title" = "Abandonner ta saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer la saisie";

@@ -48,7 +48,7 @@ struct TitleText: View {
     }
 }
 
-/// Große dünne Zahl mit kleiner Einheit.
+/// Große ruhige Zahl mit kleiner Einheit; nie als dünner Schnitt, draußen in der Sonne liest man ihn schlecht.
 struct BigNumber: View {
     let value: String
     let unit: String
@@ -62,9 +62,9 @@ struct BigNumber: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: size * 0.08) {
-            Text(value).font(.system(size: size, weight: .light)).tracking(-size * 0.03).monospacedDigit()
+            Text(value).font(.system(size: size, weight: .regular)).tracking(-size * 0.03).monospacedDigit()
                 .contentTransition(.numericText())
-            Text(unit).font(.system(size: size * 0.4, weight: .light))
+            Text(unit).font(.system(size: size * 0.4, weight: .regular))
         }
         .foregroundStyle(Rasen.ink)
         .lineLimit(1)
@@ -85,7 +85,7 @@ struct PillStyle: ButtonStyle {
             .labelStyle(PillLabelStyle())
             .font(.body.weight(.semibold))
             .lineLimit(2)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(0.65)
             .multilineTextAlignment(.center)
             .foregroundStyle(kind == .ink ? Rasen.onInk : Rasen.ink)
             .padding(.horizontal, 18)

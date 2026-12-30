@@ -2,6 +2,54 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 81 von 100 (Runde 1, Selbstbewertung nach Code, streng; offene Sperrpunkte A19, A21)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Den Rasen fotografieren und wissen, was als Nächstes zu tun ist und wann.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Rasen | der eine Schritt, der jetzt zählt | Schritt öffnen oder Foto machen | Schritt-Seite |
+| Schritt | wie es geht, wie viel, wie lange | „Erledigt“ | Mäher fährt zum nächsten Schritt |
+| Ergebnis | was mit dem Rasen los ist und was hilft | Schritt dazu ansehen | Stelle benennen, später nachsehen |
+| Kalender | das ganze Jahr, Monat für Monat | Schritt abhaken | Tagebuch, Rechner, Befunde |
+| Unkraut | bestimmen und von Hand loswerden | Unkraut fotografieren | Seite zum Unkraut |
+| Ich | Fläche, Angaben, Mitteilungen, Sicherung | Zeile antippen | je eine kurze Seite |
+
+**Signaturmoment:** Beim Abhaken fährt der Mäher auf der Monatsbahn zum nächsten Schritt und lässt gemähtes Gras zurück.
+✓ war schon gebaut (knapp 1 Sekunde, sperrt nichts). Bei „Bewegung reduzieren“ steht er jetzt sofort dort.
+**Gefühl:** zufrieden, wieder ein Stück geschafft.
+
+**Gefunden und behoben**
+- ✓ Sichern konnte still scheitern (etwa bei vollem Speicher), an rund 14 Stellen. Jetzt sagt es die App; im Ergebnis mit „noch einmal“ (R3, K6).
+- ✓ Befund löschen ging sofort, ohne Zurück und nur mit langem Drücken. Jetzt gibt es einen Papierkorb im Befund und „Rückgängig machen“ (R1, T5).
+- ✓ Eintrag löschen und Haken wegnehmen ließen sich nicht zurücknehmen; mit dem Haken waren Tag und Düngermenge weg. Jetzt „Rückgängig machen“ (R1).
+- ✓ Sicherung: Ein Lesefehler hätte eine leere Datei ergeben, ein Schreibfehler beim Zurückholen „fertig“ gemeldet. Jetzt ganz oder gar nicht (R3).
+- ✓ Wer die App am Ersten vor 9 Uhr öffnete, verlor die Mitteilung dieses Tages.
+- ✓ Eingaben im Tagebuch und bei den Düngermengen waren beim Wegwischen weg. Jetzt fragt die App einmal nach; doppeltes Sichern legt nichts doppelt an (K6).
+- ✓ Große Zahlen waren dünn, einige Wörter konnten unter 11 Punkt schrumpfen. Jetzt normale Stärke und mehr Platz (D2).
+- ✓ Bei „Bewegung reduzieren“ fuhr der Mäher trotzdem, nur schneller (B6).
+
+**A-Regeln, die offen sind**
+- K1 (erst Vorschau, dann sichern; Werte änderbar): Ein Befund wird sofort gesichert, Merkmale und Name des Unkrauts lassen sich nicht ändern. Entscheidung bei Niels.
+- K6 zum Teil: Wird die App während Kamera oder Auswertung beendet, ist das Foto weg. Das liegt im gemeinsamen Kern.
+- F1, D3, D4, D18: am Text geprüft, erst am Gerät belegbar.
+
+**Bleibt mit Nachfrage** (nicht zurückzuholen): alle Daten löschen, Eingaben verwerfen.
+
+**Mögliche Probleme und Vorsorge**
+
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Zu viel Dünger | Mengen rechnet das iPhone, Jahresgrenze, nie die KI | vorhandene Tests |
+| Giftiges für Kinder und Tiere | Hinweise am Schritt, keine Mittel | `SicherheitTests`, Fachmensch |
+| KI fällt aus | Kalender, Rechner, Tagebuch gehen ohne Netz | Flugmodus am Gerät |
+| Neues Feld fehlt beim Zurückholen | Löschen und Sicherung nutzen dieselbe Abschrift | `SpitzenplanTests` |
+
+**Am echten iPhone prüfen:** Rückgängig-Zeile über der Leiste auf dem SE mit größter Schrift und VoiceOver; Mäherfahrt; voller Speicher; Nachfrage beim Wegwischen.
+
+**Nur Niels:** Pflanzen-, Gift- und Düngerangaben (Kalk noch ohne Quelle) fachlich lesen lassen; Name und Marke; Anschrift auf Datenschutz- und
+Hilfeseite; Abos anlegen; eigene Fotos; Übersetzungen gegenlesen lassen; K1 so lassen?
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand des Codes: Sammelzweig `319e6f0`; es gibt auf keinem Zweig ein Bildschirmfoto

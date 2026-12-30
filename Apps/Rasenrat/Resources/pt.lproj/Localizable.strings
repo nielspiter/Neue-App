@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Folhas de três vezes três partes, haste de três arestas, umbelas brancas.";
 "plant.ground_elder.soil" = "Vem de canteiros sombrios com terra rica em azoto.";
 "plant.ground_elder.help" = "Corta fundo a borda e apanha as raízes brancas; o corte semanal enfraquece o resto.";
+"undo.action" = "Anular";
+"undo.check" = "Verificação eliminada";
+"undo.entry" = "Entrada eliminada";
+"undo.mark" = "Visto retirado";
+"undo.failed" = "Não resultou. Tenta de novo.";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "O armazenamento do teu iPhone pode estar cheio. Liberta espaço e tenta de novo.";
+"draft.title" = "Descartar o que introduziste?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";

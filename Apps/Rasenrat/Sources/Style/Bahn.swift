@@ -331,7 +331,7 @@ struct LaneView: View {
                 .position(x: LaneGeometry.grass / 2, y: stop)
         }
         .frame(width: Self.drawn, height: height, alignment: .topLeading)
-        .animation(canMove ? (reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.9)) : nil, value: stop)
+        .animation(canMove && !reduceMotion ? .easeInOut(duration: 0.9) : nil, value: stop)
         .task {
             // Erst nach dem ersten Aufbau fahren, sonst rollt der Mäher beim Öffnen von oben herein.
             try? await Task.sleep(nanoseconds: 700_000_000)
@@ -503,7 +503,7 @@ struct YearField: View {
                     .font(.caption.weight(isStrong ? .semibold : .medium))
                     .foregroundStyle(isStrong ? Rasen.ink : Rasen.mute)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.92)
                     .frame(width: max(lanes[month - 1].width, 0), height: 18)
                     .background { if month == selected { Capsule().fill(Rasen.line) } }
             }

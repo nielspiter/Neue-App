@@ -26,13 +26,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "lawn", title: T("tab.lawn"), systemImage: "leaf") {
-                    LawnHomeView(onScan: { start($0, spot: $1) })
+                    LawnHomeView(onScan: { start($0, spot: $1) }).offersUndo()
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {
-                    CareCalendarView(onScan: { start($0, spot: $1) })
+                    CareCalendarView(onScan: { start($0, spot: $1) }).offersUndo()
                 },
                 ShellTab(id: "weeds", title: T("tab.weeds"), systemImage: "camera.macro") {
-                    WeedsView(onScan: { start($0, spot: $1) })
+                    WeedsView(onScan: { start($0, spot: $1) }).offersUndo()
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -46,9 +46,14 @@ struct RootView: View {
             onScan: { start(.lawn, spot: "") }
         )
         .badgeCelebration(store: badges)
+        .tellsWhenNotSaved()
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            #if DEBUG
+            // Nur für Bildschirmfotos (`-shotUndo YES`): die Zeile nach dem Löschen eines Befunds.
+            if UserDefaults.standard.bool(forKey: "shotUndo") { UndoCenter.shared.propose(T("undo.check")) {} }
+            #endif
         }
         .fullScreenCover(isPresented: $showScan) { scanFlow }
         // Erinnerungen folgen dem Plan: beim Start, beim Zurückkommen und nach jeder Änderung.
@@ -89,6 +94,8 @@ struct RootView: View {
     }
 
     private func start(_ picked: CheckMode, spot name: String) {
+        // Wer ein neues Foto beginnt, hat sich entschieden.
+        UndoCenter.shared.clear()
         mode = picked
         spot = picked == .weed ? "" : name
         isFollowUp = !spot.isEmpty && checks.contains { $0.spot.lowercased() == spot.lowercased() }

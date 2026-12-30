@@ -244,13 +244,14 @@ enum CareCalendar {
         return all.indices.contains(index) ? all[index].last : nil
     }
 
-    /// Termine für Erinnerungen: je Zeitfenster der nächste Monatserste um 9 Uhr, an dem es beginnt.
+    /// Termine für Erinnerungen: je Zeitfenster der nächste Monatserste um 9 Uhr, an dem es beginnt. Wer die App am Ersten vor 9 Uhr öffnet,
+    /// bekommt die Mitteilung noch am selben Tag.
     static func reminderDates(for task: CareTask, after now: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
-        let today = calendar.dateComponents([.year, .month], from: now)
-        guard let year = today.year, let month = today.month else { return [] }
+        let year = calendar.component(.year, from: now)
         return windows(task.months).compactMap { window in
             guard let first = window.first else { return nil }
-            return calendar.date(from: DateComponents(year: first > month ? year : year + 1, month: first, day: 1, hour: 9))
+            guard let date = calendar.date(from: DateComponents(year: year, month: first, day: 1, hour: 9)) else { return nil }
+            return date > now ? date : calendar.date(from: DateComponents(year: year + 1, month: first, day: 1, hour: 9))
         }
     }
 

@@ -295,6 +295,19 @@ final class LawnCheck {
         self.photo = photo
     }
 
+    /// Ein gelöschter Befund kommt genau so zurück, wie er war.
+    init(_ saved: Backup.Check) {
+        id = saved.id
+        date = saved.date
+        modeRaw = saved.mode
+        spot = saved.spot
+        headline = saved.headline
+        analysisData = saved.analysis
+        photo = saved.photo
+        answerRaw = saved.answer ?? ""
+        fedAgain = saved.fedAgain ?? false
+    }
+
     var mode: CheckMode { CheckMode(rawValue: modeRaw) ?? .lawn }
     var answer: SpotAnswer? { SpotAnswer(rawValue: answerRaw) }
 

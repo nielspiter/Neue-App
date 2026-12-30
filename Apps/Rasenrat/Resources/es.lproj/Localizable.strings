@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Hojas de tres veces tres partes, tallo de tres cantos, umbelas blancas.";
 "plant.ground_elder.soil" = "Viene de arriates sombríos con tierra rica en nitrógeno.";
 "plant.ground_elder.help" = "Corta hondo el borde y recoge las raíces blancas; segar cada semana debilita el resto.";
+"undo.action" = "Deshacer";
+"undo.check" = "Revisión eliminada";
+"undo.entry" = "Entrada eliminada";
+"undo.mark" = "Marca quitada";
+"undo.failed" = "No ha funcionado. Inténtalo de nuevo.";
+"save.failed.title" = "Sin guardar";
+"save.failed.text" = "Puede que el almacenamiento de tu iPhone esté lleno. Libera espacio e inténtalo de nuevo.";
+"draft.title" = "¿Descartar lo que has escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir editando";

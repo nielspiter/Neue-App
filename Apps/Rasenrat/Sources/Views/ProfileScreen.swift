@@ -160,7 +160,7 @@ struct ProfileScreen: View {
             if let backupURL {
                 ShareLink(item: backupURL) { Text(T("backup.share")) }
             } else {
-                Button(T("backup.make")) { backupURL = try? Backup.writeFile(context: context) }
+                Button(T("backup.make"), action: makeBackup)
             }
             Button(T("backup.restore")) { importing = true }
         } header: {
@@ -180,30 +180,49 @@ struct ProfileScreen: View {
         }
     }
 
+    private func makeBackup() {
+        do {
+            backupURL = try Backup.writeFile(context: context)
+        } catch {
+            SaveNotice.shared.isShown = true
+        }
+    }
+
     private func restore(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            restoreMessage = T("backup.failed")
+            return
+        }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url), let backup = try? Backup.decode(data) else {
             restoreMessage = T("backup.failed")
             return
         }
-        let counts = backup.restore(into: context)
+        guard let counts = try? backup.restore(into: context) else {
+            SaveNotice.shared.isShown = true
+            return
+        }
         profile = LawnProfile(answers: OnboardingStore.load())
         Achievements.evaluate(context: context, badges: badges)
         restoreMessage = counts.total == 0 ? T("backup.nothing") : T("backup.done", counts.checks, counts.marks + counts.entries)
     }
 
     private func deleteAll() {
-        try? context.deleteEach(LawnCheck.self)
-        try? context.deleteEach(CareMark.self)
-        try? context.deleteEach(DiaryEntry.self)
+        // Ganz oder gar nicht: Ließ sich etwas nicht löschen, bleiben Befunde, Haken und Tagebuch stehen, und die App sagt es.
+        let isGone = context.keep(by: { context in
+            try context.deleteEach(LawnCheck.self)
+            try context.deleteEach(CareMark.self)
+            try context.deleteEach(DiaryEntry.self)
+            try context.save()
+        })
+        guard isGone else { return }
+        UndoCenter.shared.clear()
         PackValue.reset()
         SpotArea.reset()
         UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
         FirstUse.set(Heute.now)
         backupURL = nil
-        try? context.save()
         badges.reset()
         CareReminders.cancelAll()
         UserDefaults.standard.removeObject(forKey: CareReminders.storageKey)
@@ -315,6 +334,6 @@ enum DemoYear {
     }
 
     private static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
-        Calendar.current.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? Heute.now
+        TextLanguage.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? Heute.now
     }
 }

@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Foglie di tre volte tre parti, stelo a tre spigoli, ombrelle bianche.";
 "plant.ground_elder.soil" = "Viene da aiuole ombrose con terra ricca di azoto.";
 "plant.ground_elder.help" = "Taglia a fondo il bordo e raccogli le radici bianche; il taglio settimanale indebolisce il resto.";
+"undo.action" = "Annulla azione";
+"undo.check" = "Controllo eliminato";
+"undo.entry" = "Voce eliminata";
+"undo.mark" = "Spunta tolta";
+"undo.failed" = "Non ha funzionato. Riprova.";
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Forse lo spazio del tuo iPhone è pieno. Libera un po’ di spazio e riprova.";
+"draft.title" = "Eliminare quello che hai inserito?";
+"draft.discard" = "Elimina";
+"draft.keep" = "Continua a modificare";

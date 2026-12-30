@@ -77,7 +77,7 @@ struct TraitHistory: View {
             ForEach(Self.keys, id: \.self) { key in
                 HStack(alignment: .center, spacing: 8) {
                     Text(T("trend.\(key)")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                         .frame(width: Self.nameWidth, alignment: .leading)
                     ForEach(columns) { column in
                         bar(column.levels[key] ?? .notVisible)
@@ -88,12 +88,14 @@ struct TraitHistory: View {
                 .accessibilityLabel(T("trait.\(key)"))
                 .accessibilityValue(columns.map { T("level.\(($0.levels[key] ?? .notVisible).rawValue)") }.joined(separator: ", "))
             }
-            HStack(spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
                 Color.clear.frame(width: Self.nameWidth, height: 1)
                 ForEach(columns) { column in
                     Text(column.date.formatted(.appDateTime.day().month(.abbreviated).locale(AppLocale.current)))
                         .font(.caption).foregroundStyle(Rasen.mute)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                        // Bei sechs Fotos ist die Spalte schmal: Tag und Monat dann untereinander statt winzig.
+                        .lineLimit(2).minimumScaleFactor(0.92)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
             }

@@ -456,33 +456,36 @@ private struct NowTopKey: PreferenceKey {
 /// Haken setzen und wieder wegnehmen.
 @MainActor
 enum CareMarks {
-    /// Vorarbeit oder Kalender-Schritt abhaken.
-    static func set(_ step: WorkStep, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) {
+    /// Vorarbeit oder Kalender-Schritt abhaken. `false`: nicht gesichert, nichts ist geändert.
+    @discardableResult
+    static func set(_ step: WorkStep, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) -> Bool {
         guard let prep = step.prep else {
-            set(step.task, done: done, month: month, year: year, book: book, context: context, badges: badges)
-            return
+            return set(step.task, done: done, month: month, year: year, book: book, context: context, badges: badges)
         }
         // Ein Haken von vor dem letzten Foto zählt nicht mehr und wird durch den neuen ersetzt.
         let key = PrepWork.markKey(prep, for: step.task, year: year, month: month)
-        for mark in book.marks where mark.key == key { context.delete(mark) }
-        if done {
-            context.insert(CareMark(key: key, date: Heute.now))
-            Haptics.success()
-        }
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges)
+        let known = book.marks.filter { $0.key == key }
+        guard done else { return LawnActions.unmark(known, context: context) }
+        for mark in known { context.delete(mark) }
+        context.insert(CareMark(key: key, date: Heute.now))
+        return finish(context, badges)
     }
 
-    static func set(_ task: CareTask, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) {
+    @discardableResult
+    static func set(_ task: CareTask, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) -> Bool {
         let key = CareCalendar.markKey(task, year: year, month: month)
         let known = book.marks.filter { $0.key == key }
-        if done, known.isEmpty {
-            context.insert(CareMark(key: key, date: Heute.now, nitrogen: book.nitrogen(task)))
-            Haptics.success()
-        } else if !done {
-            for mark in known { context.delete(mark) }
-        }
-        try? context.save()
+        guard done else { return LawnActions.unmark(known, context: context) }
+        guard known.isEmpty else { return true }
+        context.insert(CareMark(key: key, date: Heute.now, nitrogen: book.nitrogen(task)))
+        return finish(context, badges)
+    }
+
+    /// Bestätigt erst, wenn der Haken wirklich gesichert ist.
+    private static func finish(_ context: ModelContext, _ badges: BadgeStore) -> Bool {
+        guard context.keep() else { return false }
+        Haptics.success()
         Achievements.evaluate(context: context, badges: badges)
+        return true
     }
 }

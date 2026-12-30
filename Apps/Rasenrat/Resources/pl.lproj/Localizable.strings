@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Liście z trzy razy trzech części, trójkanciasty ogonek, białe baldachy.";
 "plant.ground_elder.soil" = "Przychodzi z cienistych rabat z ziemią bogatą w azot.";
 "plant.ground_elder.help" = "Głęboko odetnij brzeg i wybierz białe korzenie; cotygodniowe koszenie osłabia resztę.";
+"undo.action" = "Cofnij";
+"undo.check" = "Kontrola usunięta";
+"undo.entry" = "Wpis usunięty";
+"undo.mark" = "Odznaczono";
+"undo.failed" = "Nie udało się. Spróbuj jeszcze raz.";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i spróbuj jeszcze raz.";
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";

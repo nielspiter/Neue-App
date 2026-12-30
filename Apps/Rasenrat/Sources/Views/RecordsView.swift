@@ -67,8 +67,7 @@ struct FindingsView: View {
     }
 
     private func delete(_ check: LawnCheck) {
-        context.delete(check)
-        try? context.save()
+        LawnActions.delete(check, context: context)
     }
 }
 
@@ -248,7 +247,6 @@ struct DiaryView: View {
     }
 
     private func delete(_ id: UUID) {
-        for entry in entries where entry.id == id { context.delete(entry) }
-        try? context.save()
+        if let entry = entries.first(where: { $0.id == id }) { LawnActions.delete(entry, context: context) }
     }
 }

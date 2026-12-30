@@ -43,6 +43,7 @@ light
 12-dienst-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES -shotDate 2027-09-11
 12-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotDate 2027-09-11
 12-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotDate 2027-09-11
+12-rueckgaengig -shotStage 2 -seedDemo YES -shotFindings YES -shotUndo YES -shotDate 2027-09-11
 12-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotDate 2027-09-11
 12-tagebuch -shotStage 2 -seedDemo YES -startTab calendar -shotDiary YES -shotDate 2027-09-11
 12-rechner-kalk -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotMaterial lime -shotDate 2027-09-11
@@ -75,6 +76,7 @@ g-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotDate 2027-09-
 g-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-verlauf -shotStage 2 -seedDemo YES -shotCourse YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-befunde -shotStage 2 -seedDemo YES -shotFindings YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-rueckgaengig -shotStage 2 -seedDemo YES -shotFindings YES -shotUndo YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-monat -shotStage 2 -seedDemo YES -startTab calendar -shotMonth 4 -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-jahr -shotStage 2 -seedDemo YES -startTab calendar -shotYear YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Bladeren van drie keer drie delen, driekantige steel, witte schermen.";
 "plant.ground_elder.soil" = "Komt uit schaduwrijke borders met stikstofrijke aarde.";
 "plant.ground_elder.help" = "Steek de graskant diep af en zoek de witte wortels uit; wekelijks maaien verzwakt de rest.";
+"undo.action" = "Ongedaan maken";
+"undo.check" = "Controle verwijderd";
+"undo.entry" = "Notitie verwijderd";
+"undo.mark" = "Vinkje weggehaald";
+"undo.failed" = "Dat lukte net niet. Probeer het nog eens.";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het nog eens.";
+"draft.title" = "Wat je hebt ingevuld weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";

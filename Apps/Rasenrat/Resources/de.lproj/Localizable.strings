@@ -766,3 +766,13 @@
 "plant.ground_elder.look" = "Blätter aus dreimal drei Teilen, dreikantiger Stiel, weiße Dolden.";
 "plant.ground_elder.soil" = "Kommt aus schattigen Beeten mit stickstoffreicher Erde.";
 "plant.ground_elder.help" = "Rasenkante tief abstechen, weiße Wurzeln auslesen; wöchentliches Mähen schwächt den Rest.";
+"undo.action" = "Rückgängig machen";
+"undo.check" = "Befund gelöscht";
+"undo.entry" = "Eintrag gelöscht";
+"undo.mark" = "Haken entfernt";
+"undo.failed" = "Das ging gerade nicht. Versuch es noch einmal.";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Vielleicht ist der Speicher deines iPhones voll. Mach etwas Platz und versuch es noch einmal.";
+"draft.title" = "Deine Eingaben verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
