@@ -155,6 +155,13 @@ public struct ScanResult<Output> {
     public let captureID: UUID
     /// Entfernungs-Messung des Hauptfotos, wenn `ScanFlowConfig.measuresDepth` an ist und das Gerät sie liefert.
     public let depth: DepthReading?
+    /// Was der Nutzer in der Kamera dazugeschrieben hat, in voller Länge und so, wie es vom iPhone kommt (nicht vom
+    /// KI-Dienst zurückgegeben, der kürzt); `nil` = nichts. Der Kern speichert und protokolliert den Text nicht.
+    public internal(set) var userDescription: String? = nil
+    /// Aufnahmezeit des Hauptfotos: bei einem Kamerafoto der Moment des Auslösens, bei einem Foto aus der Mediathek die
+    /// Angabe im Foto. `nil` = das Foto nennt keine oder die App hat es selbst vorgegeben (`presetImages`).
+    /// Bleibt auf dem iPhone; der Kern sendet sie nie an den KI-Dienst.
+    public internal(set) var capturedAt: Date? = nil
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -263,6 +270,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     let config: ScanFlowConfig
     let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
+    let countsWithNote: ((Output, String?) -> Bool)?
     let rejection: (Output) -> ScanRejection?
     let onFailure: ((ScanFailure) -> Void)?
     let fallback: ScanFallback?
@@ -292,6 +300,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var captureID = UUID()
     /// Entfernungs-Messung des Hauptfotos (`nil` = keine).
     @State private var depth: DepthReading?
+    /// Aufnahmezeit des Hauptfotos (`nil` = unbekannt). Nur für die App, nie Teil der Anfrage.
+    @State private var capturedAt: Date?
     /// Die App lag während der laufenden Auswertung im Hintergrund.
     @State private var leftWhileAnalyzing = false
     /// Diese Auswertung wurde nach einem Abbruch im Hintergrund schon einmal still wiederholt.
@@ -305,6 +315,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///     „Neues Foto" im Ergebnis öffnet die Kamera.
     ///   - countsAsScan: `false` zurückgeben, wenn das Ergebnis unbrauchbar ist (z. B. "kein Essen erkannt").
     ///     Dann wird keine Gratis-Analyse verbraucht.
+    ///   - countsWithNote: wie `countsAsScan`, bekommt dazu die Notiz aus der Kamera (wie `ScanResult.userDescription`). Ist sie
+    ///     angegeben, gilt sie statt `countsAsScan`; für Apps, deren Ergebnis von der Notiz abhängt.
     ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
     ///     Dann zeigt der Kern den Tipp und bietet ein neues Foto an; das Ergebnis der App erscheint nicht.
     ///   - onFailure: wird bei jedem gescheiterten Versuch und bei jedem abgelehnten Foto aufgerufen, mit den Fotos
@@ -321,6 +333,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         config: ScanFlowConfig,
         presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
+        countsWithNote: ((Output, String?) -> Bool)? = nil,
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onFailure: ((ScanFailure) -> Void)? = nil,
         fallback: ScanFallback? = nil,
@@ -333,6 +346,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         // Tests im Simulator (`-qaPhoto <Name>`, nur Debug): mitgeliefertes Foto statt Kamera.
         self.presetImages = Array((presetImages.isEmpty ? QA.photos : presetImages).prefix(4))
         self.countsAsScan = countsAsScan
+        self.countsWithNote = countsWithNote
         self.rejection = rejection
         self.onFailure = onFailure
         self.fallback = fallback
@@ -342,6 +356,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             _phase = State(initialValue: .result(resuming.images, output))
             _captureID = State(initialValue: resuming.id)
             _depth = State(initialValue: resuming.depth)
+            _userDescription = State(initialValue: resuming.userDescription ?? "")
+            _capturedAt = State(initialValue: resuming.capturedAt)
             _presetUsed = State(initialValue: true)
         }
         self.result = result
@@ -409,6 +425,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
                         onDepth: { depth = $0 },
+                        onCapturedAt: { capturedAt = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -448,7 +465,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         question: question,
                         ask: { text in ask(images, question: text) },
                         captureID: captureID,
-                        depth: depth
+                        depth: depth,
+                        userDescription: Self.note(userDescription),
+                        capturedAt: capturedAt
                     ))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
@@ -650,8 +669,15 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case rejected(ScanRejection)
     }
 
+    /// Notiz für das Ergebnis: ohne Leerraum am Rand, `nil` statt leer. Alle Wege zum Ergebnis laufen hier durch.
+    static func note(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     /// Kontext für die Auswertung, beim Start festgehalten (die Auswertung kann die Ansicht überdauern).
-    private func analysisContext() -> [String: String] {
+    /// Die Aufnahmezeit gehört nicht hinein: Sie bleibt auf dem iPhone.
+    func analysisContext() -> [String: String] {
         var context = config.context()
         if let depth { context.merge(config.depthContext(depth)) { current, _ in current } }
         let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -674,7 +700,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         try Task.checkCancellation()
         if let rejected = rejection(output) { return .rejected(rejected) }
         // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
-        guard countsAsScan(output), !reanalysis else { return .output(output, counted: false) }
+        let counts = countsWithNote?(output, Self.note(context["description"] ?? "")) ?? countsAsScan(output)
+        guard counts, !reanalysis else { return .output(output, counted: false) }
         if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
         core.noteSuccessfulScan()
         return .output(output, counted: true)
@@ -688,7 +715,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offersPaywall = core.config.theme.layout.entry == .planThenPaywall
         let core = core
         let flow = self
-        let scan = PendingScan<Output>(id: id, images: images, depth: depth) {
+        let scan = PendingScan<Output>(id: id, images: images, depth: depth, userDescription: Self.note(description), capturedAt: capturedAt) {
             func failure(_ reason: ScanFailure.Reason) -> ScanFailure {
                 ScanFailure(captureID: id, images: images, reason: reason, userDescription: description)
             }
