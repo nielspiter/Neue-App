@@ -489,4 +489,19 @@ enum Z2WholeWords {
     }
 
     static func text(_ name: String) -> Text { Text(verbatim: joined(name)).accessibilityLabel(Text(verbatim: name)) }
+
+    /// „Danach fehlen noch 1.240 kcal / bis zum Zielbereich.“: kein Wort wird getrennt, Zahl und Einheit stehen zusammen, und ein
+    /// kurzer Rest hinter der Einheit wandert als Ganzes in die nächste Zeile. In jeder Sprache; steht hinter der Einheit
+    /// nichts oder zu viel (`limit` Zeichen), bleibt es bei den Leerzeichen des Satzes. Nur für das Auge, nicht zum Vorlesen.
+    static func sentence(_ text: String, keepsTail: Bool = true, limit: Int = 30) -> String {
+        guard keepsTail, let last = text.lastIndex(where: \.isNumber) else { return joined(text) }
+        let after: String.Index = text.index(after: last)
+        let words: [Substring] = text[after...].split(separator: " ")
+        guard let unit = words.first, text[after...].hasPrefix(" ") else { return joined(text) }
+        let tail: String = words.dropFirst().joined(separator: "\u{00A0}")
+        let start: String = String(text[..<after]) + "\u{00A0}" + String(unit)
+        guard !tail.isEmpty else { return joined(start) }
+        guard tail.count <= limit else { return joined(start + " " + words.dropFirst().joined(separator: " ")) }
+        return joined(start + " " + tail)
+    }
 }

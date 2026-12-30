@@ -439,6 +439,29 @@ enum Z2PlateTone {
     static let shade = SurfaceColor(light: 0x172246, dark: 0x000000)
 }
 
+/// Farben des großen Tellers. Porzellan bleibt auch im Dunkeln hell, darum stehen Schrift und Linien darauf immer dunkel.
+enum Z2BoldTone {
+    static let ink = SurfaceColor(light: 0x101A36, dark: 0x101A36)
+    static let rim: [SurfaceColor] = [SurfaceColor(light: 0xFFFFFF, dark: 0xD8DEEA), SurfaceColor(light: 0xF4F7FC, dark: 0xB9C2D3),
+                                      SurfaceColor(light: 0xD9E0EE, dark: 0x8F9AB0)]
+    static let edge: [SurfaceColor] = [SurfaceColor(light: 0xD6DEEC, dark: 0x98A3B8), SurfaceColor(light: 0xEEF2F9, dark: 0xBEC7D7),
+                                       SurfaceColor(light: 0xFFFFFF, dark: 0xDCE2EC)]
+    static let well: [SurfaceColor] = [SurfaceColor(light: 0xFFFFFF, dark: 0xCFD6E3), SurfaceColor(light: 0xEFF3FA, dark: 0xB8C1D2)]
+    static let range = SurfaceColor(light: 0x1F9D57, dark: 0x1F9D57)
+    static let over = SurfaceColor(light: 0xE59A1C, dark: 0xE59A1C)
+    static let piece = SurfaceColor(light: 0xCBD6FA, dark: 0xA9B8EC)
+    static let dash = SurfaceColor(light: 0x596480, dark: 0x3F4A66)
+    /// Schlagschatten (Teller, Essen in der Mulde) und die dunklere Kante des Essens; die Deckkraft steht an der Stelle.
+    static let shade = SurfaceColor(light: 0x18285A, dark: 0x000000)
+    static let foodShade = SurfaceColor(light: 0x141E3C, dark: 0x000000)
+    static let foodEdge = SurfaceColor(light: 0x0A0C14, dark: 0x0A0E1A)
+    /// Schrift auf dem Foto der Bezahlseite und ihr Schatten.
+    static let onPhoto = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let photoShade = SurfaceColor(light: 0x000000, dark: 0x000000)
+    /// Runde Knöpfe auf einem Foto.
+    static let photoButton = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
+}
+
 extension View {
     /// Karte im Stil der aktuellen Fassung.
     func surfaceCard() -> some View { modifier(SurfaceCardModifier()) }

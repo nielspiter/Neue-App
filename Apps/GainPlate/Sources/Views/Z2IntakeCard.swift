@@ -21,10 +21,30 @@ struct Z2IntakeCard: View {
     var onOpenMeal: ((UUID) -> Void)? = nil
     var onCamera: (() -> Void)? = nil
     var onOpenDay: (() -> Void)? = nil
+    /// Neue Gestaltung (`LookVariant.bold`): der Teller breiter als der Bildschirm, die Zahl auf seiner freien Fläche. Ist er zu voll
+    /// dafür oder die Schrift sehr groß, steht sie wie bisher darüber. Der erste Tag behält die bisherige Ansicht.
+    var isBold: Bool = false
+    /// Nur neue Gestaltung: Die Zeile reicht bis an den Bildschirmrand, alles außer dem Teller behält diesen Abstand.
+    var sideMargin: CGFloat = 0
+    /// Nur neue Gestaltung: die Nährwerte, zwischen Teller und Satz.
+    var macros: AnyView? = nil
+    @ScaledMetric(relativeTo: .body) private var wordSize: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
+        if isBold, !isFirstDay, let plate, !typeSize.isAccessibilitySize, let fit = numberFit(plate) {
+            boldCard(plate, fit: fit)
+        } else {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                card
+                if let macros { macros }
+            }
+            .padding(.horizontal, sideMargin)
+        }
+    }
+
+    private var card: some View {
         // Enger als zwischen Abschnitten: Zahl, Satz und Teller sind eine Aussage, und darunter bleibt die Liste zu sehen.
         VStack(alignment: .leading, spacing: style.spacing.m) {
             VStack(alignment: .leading, spacing: 0) {
@@ -39,7 +59,7 @@ struct Z2IntakeCard: View {
                     if isFirstDay, let onCamera { firstPlate(plate, action: onCamera) } else { dayPlate(plate) }
                 }
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .topLeading) { if !typeSize.isAccessibilitySize { rangeLabel(plate) } }
+                .overlay(alignment: .topLeading) { if !typeSize.isAccessibilitySize, !showsBoldPlate { rangeLabel(plate) } }
                 .padding(.top, style.spacing.xs)
             }
             // Größte Schrift: Zahl, Teller und Zielbereich stehen im ersten Bild, der Satz darunter.
@@ -50,16 +70,76 @@ struct Z2IntakeCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
-        .accessibilityAction { onOpenDay?() }
-        .accessibilityActions {
-            if isFirstDay, let onCamera { Button(T("gp374.first.plate")) { onCamera() } }
-            ForEach(plate?.segments ?? []) { segment in
-                Button(T("gp370.plate.open", segment.name)) { onOpenMeal?(segment.id) }
-            }
+        .modifier(spokenCard)
+    }
+
+    /// Zahl und Teller sind für VoiceOver ein Element, in beiden Gestaltungen dasselbe.
+    private var spokenCard: SpokenCard {
+        SpokenCard(text: spoken, meals: plate?.segments ?? [], onOpenDay: onOpenDay,
+                   onCamera: isFirstDay ? onCamera : nil, onOpenMeal: { onOpenMeal?($0) })
+    }
+
+    private struct SpokenCard: ViewModifier {
+        let text: String
+        let meals: [Z2PlateDay.Segment]
+        let onOpenDay: (() -> Void)?
+        let onCamera: (() -> Void)?
+        let onOpenMeal: (UUID) -> Void
+
+        func body(content: Content) -> some View {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(text)
+                .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
+                .accessibilityAction { onOpenDay?() }
+                .accessibilityActions {
+                    if let onCamera { Button(T("gp374.first.plate")) { onCamera() } }
+                    ForEach(meals) { segment in
+                        Button(T("gp370.plate.open", segment.name)) { onOpenMeal(segment.id) }
+                    }
+                }
         }
+    }
+
+    // MARK: Neue Gestaltung
+
+    private var numberText: String { Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–" }
+    private var numberWords: String { Z2Units.sentence(Z2Intake.plateLabelKey(shown)) }
+
+    private func numberFit(_ plate: Z2PlateDay) -> Z2BoldPlateLayout.NumberFit? {
+        Z2BoldPlateLayout.number(numberText, words: numberWords, occupied: Z2BoldPlateLayout.occupied(plate),
+                                 radius: Z2BoldPlateLayout.radius(screen: UIScreen.main.bounds.size), wordSize: wordSize)
+    }
+
+    private func boldCard(_ plate: Z2PlateDay, fit: Z2BoldPlateLayout.NumberFit) -> some View {
+        let radius: CGFloat = Z2BoldPlateLayout.radius(screen: UIScreen.main.bounds.size)
+        return VStack(alignment: .leading, spacing: 0) {
+            boldPlate(plate, radius: radius, number: (text: numberText, words: numberWords, fit: fit))
+                .modifier(spokenCard)
+                // Platz für den Schatten unter dem Rand.
+                .padding(.bottom, style.spacing.xl)
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                if let macros { macros }
+                // Steht schon im Vorlesetext des Tellers.
+                sentence.accessibilityHidden(true)
+            }
+            .padding(.horizontal, sideMargin)
+        }
+    }
+
+    /// Mittig in der Zeile; was breiter ist, ragt links und rechts gleich weit hinaus.
+    private func boldPlate(_ plate: Z2PlateDay, radius: CGFloat,
+                           number: (text: String, words: String, fit: Z2BoldPlateLayout.NumberFit)?) -> some View {
+        Z2BoldDayPlate(plate: plate, radius: radius, photos: photos, number: number,
+                       onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+            .frame(maxWidth: .infinity)
+            .frame(height: radius * 2)
+    }
+
+    /// Mit der Zahl darüber; in Bedienungshilfen-Größen klein, dort gehört der Platz der Schrift.
+    private var boldRadius: CGFloat {
+        if typeSize.isAccessibilitySize { return typeSize >= .accessibility3 ? 100 : Z2BoldPlateLayout.smallestRadius }
+        return Z2BoldPlateLayout.radius(screen: UIScreen.main.bounds.size, numberAbove: true)
     }
 
     // MARK: Zielbereich neben dem Teller
@@ -151,8 +231,14 @@ struct Z2IntakeCard: View {
         Z2Units.sentence("gp376.range.limits", Z2Units.energyNumber(low), Z2Units.energyNumber(high))
     }
 
-    private func dayPlate(_ plate: Z2PlateDay) -> some View {
-        Z2PlateDayView(plate: plate, photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+    private var showsBoldPlate: Bool { isBold && !isFirstDay }
+
+    @ViewBuilder private func dayPlate(_ plate: Z2PlateDay) -> some View {
+        if showsBoldPlate {
+            boldPlate(plate, radius: boldRadius, number: nil).padding(.bottom, style.spacing.m)
+        } else {
+            Z2PlateDayView(plate: plate, photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+        }
     }
 
     /// Leerer Teller, der ganz angetippt werden kann.
@@ -184,7 +270,8 @@ struct Z2IntakeCard: View {
             switch Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein) {
             case .reached(let key)?:
                 VStack(alignment: .leading, spacing: 0) {
-                    if plate == nil, let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high)) }
+                    // Neben dem großen Teller stehen keine Grenzen, darum hier.
+                    if plate == nil || (showsBoldPlate && !typeSize.isAccessibilitySize), let low = shown.rangeLow, let high = shown.rangeHigh { line(Self.bandText(low, high)) }
                     // Größte Schrift: dasselbe gestrichelte Stück wie auf dem Teller zeigt, wovon der Satz spricht.
                     if typeSize.isAccessibilitySize, plate != nil {
                         Z2PlatePiece(start: 0.9, end: 1.1, inset: 2)

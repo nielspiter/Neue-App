@@ -288,6 +288,8 @@ struct NewProfileView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, style.spacing.xs)
                     }
+                    // Neue Gestaltung vergleichen, nur Test-Fassungen (nie App Store).
+                    if stage2, Z2Preview.isShown { Z2LookRow() }
                     // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
                     Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
                            (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))

@@ -191,7 +191,7 @@ final class CareStateTests: XCTestCase {
         let free = Recipe.paywall().freeNote ?? ""
         XCTAssertFalse(free.isEmpty)
         XCTAssertEqual(free, T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
-        XCTAssertEqual(Recipe.config.subscriptions.trialDays, 14)
+        XCTAssertEqual(Recipe.config.subscriptions.trialDays, 7)
         XCTAssertTrue(HelpCenter.Article.allCases.contains(.subscription))
         XCTAssertFalse(HelpCenter.Article.subscription.body.hasPrefix("help3."))
         XCTAssertFalse(HelpCenter.search(HelpCenter.Article.subscription.title).isEmpty)

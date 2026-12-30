@@ -28,6 +28,18 @@ struct Z2PaywallHero: View {
     static let meals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (370, "essen-eggs"), (350, "essen-curry"),
                                                          (940, "essen-salmon"), (600, "essen-tofu")]
 
+    /// Neue Gestaltung (`LookVariant.bold`): dieselben fünf Gerichte mit denselben Kalorien, so gereiht, dass das fotografierte
+    /// (Lachs) unten in der Mitte des großen Tellers liegt.
+    static let boldMeals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (600, "essen-tofu"), (940, "essen-salmon"),
+                                                             (350, "essen-curry"), (370, "essen-eggs")]
+    static let bold: (plate: Z2PlateDay, photos: [UUID: UIImage])? = boldDay()
+
+    static func boldPlate() -> Z2PlateDay? { plate(boldMeals, low: 2_740, high: 3_000) }
+
+    static func boldDay(main: Bundle = .main) -> (plate: Z2PlateDay, photos: [UUID: UIImage])? {
+        boldPlate().map { (plate: $0, photos: pictures(of: $0, meals: boldMeals, main: main)) }
+    }
+
     /// „Willkommen“: vier Gerichte mit denselben Kalorien wie überall. Sie füllen den Teller ganz, ohne Lücke bis zum Rand des Bereichs.
     static let welcomeMeals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (940, "essen-salmon"), (350, "essen-curry"),
                                                                 (600, "essen-tofu")]

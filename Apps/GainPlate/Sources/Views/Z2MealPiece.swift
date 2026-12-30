@@ -13,7 +13,11 @@ struct Z2MealPiece: View {
     var isCompact: Bool = false
     private var radius: CGFloat { Self.radius(turn: turn, isCompact: isCompact) }
     /// Gleich breite Spalte für alle Stücke, damit die Namen untereinander stehen. Große ragen ein wenig hinaus.
-    private var column: CGFloat { isCompact ? 64 : 80 }
+    private var column: CGFloat { Self.column(isCompact: isCompact) }
+    static func column(isCompact: Bool) -> CGFloat { isCompact ? 64 : 80 }
+    /// Abstand der Spalte zum Namen und Luft über und unter dem Stück.
+    static let textGap: CGFloat = 16
+    static let lineGap: CGFloat = 4
 
     /// So lang ist das Stück: höchstens so, dass es nicht breiter als die Spalte und ein kleiner Überstand wird.
     static func radius(turn: Double, isCompact: Bool) -> CGFloat {

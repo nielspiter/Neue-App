@@ -195,14 +195,18 @@ struct Z2ChoiceRow: View {
 struct Z2RoundIcon: View {
     let symbol: String
     var isOn: Bool = false
+    /// Neue Gestaltung (`LookVariant.bold`): auf einem Foto in hell und dunkel weiß mit dunklem Zeichen.
+    var onPhoto: Bool = false
+    private var ink: Color { onPhoto ? Z2BoldTone.ink.color : SurfaceStyle.current.primaryText.color }
+    private var ground: Color { onPhoto ? Z2BoldTone.photoButton.color.opacity(0.94) : SurfaceStyle.current.card.color }
 
     var body: some View {
         Image(systemName: symbol)
             .font(.body.weight(.semibold))
             .dynamicTypeSize(.large) // 17 pt, der Kreis bleibt 44
-            .foregroundColor(isOn ? SurfaceStyle.current.accentTint.color : SurfaceStyle.current.primaryText.color)
+            .foregroundColor(isOn ? SurfaceStyle.current.accentTint.color : ink)
             .frame(width: 44, height: 44)
-            .background(SurfaceStyle.current.card.color, in: Circle())
+            .background(ground, in: Circle())
             .shadow(color: Z2PlateTone.shade.color.opacity(0.1), radius: 4, x: 0, y: 2)
             .contentShape(Circle())
     }

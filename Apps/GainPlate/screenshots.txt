@@ -997,3 +997,19 @@ dark
 69-eintrag-wartet-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES
 light
 70-eintrag-wartet-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotHeld YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Neue Gestaltung zum Vergleichen (`LookVariant`, nur Testfassungen): Heute, Foto-Ergebnis, Bezahlseite. Dazu die Zustände, in denen die
+# Zahl ausweicht: Geplantes, im Zielbereich, darüber.
+light
+71-heute-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -lookVariant bold
+72-ergebnis-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotSlot lunch -qaPhoto demo-teller -lookVariant bold
+73-bezahlseite-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -lookVariant bold
+dark
+74-heute-dunkel-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -lookVariant bold
+75-ergebnis-dunkel-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotSlot lunch -qaPhoto demo-teller -lookVariant bold
+76-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -lookVariant bold
+light
+77-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+78-heute-geplant-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -lookVariant bold
+79-heute-im-zielbereich-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside -lookVariant bold
+80-heute-darueber-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over -lookVariant bold

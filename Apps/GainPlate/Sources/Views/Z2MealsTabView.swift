@@ -254,6 +254,8 @@ struct Z2MealsTabView: View {
     @ViewBuilder private func picture(name: String, kcal: Double?) -> some View {
         if let kcal, let goal = plateGoal, let turn = Z2MealPiece.turn(kcal: kcal, goal: goal) {
             Z2MealPiece(data: photo(of: name), name: name, turn: turn, isCompact: typeSize.isAccessibilitySize)
+                // Abstand zur Trennlinie, zusätzlich zum Rand der Zeile.
+                .padding(.vertical, Z2MealPiece.lineGap)
         } else {
             Z2FoodImage(data: photo(of: name), name: name)
         }
@@ -524,7 +526,8 @@ struct Z2MealsTabView: View {
     /// `edge` sagt, ob die Zeile am Anfang oder Ende ihrer Liste steht (Linie nur zwischen den Zeilen).
     private func row(name: String, detail: String?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
-        HStack(alignment: .center, spacing: style.spacing.s) {
+        // Ein breites Stück ragt bis zu 8 Punkte aus seiner Spalte: Der Name beginnt mit Luft daneben.
+        HStack(alignment: .center, spacing: Z2MealPiece.textGap) {
             picture(name: name, kcal: kcal)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
