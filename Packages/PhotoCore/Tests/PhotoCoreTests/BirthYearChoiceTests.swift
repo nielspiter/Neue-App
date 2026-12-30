@@ -50,4 +50,14 @@ final class BirthYearChoiceTests: XCTestCase {
         XCTAssertFalse(AgeGate.isOldEnough(birthYear: thisYear - 15, minimumAge: 18))
         XCTAssertTrue(AgeGate.isOldEnough(birthYear: thisYear - 30, minimumAge: 18))
     }
+
+    /// Region Saudi-Arabien oder Thailand: Alter immer nach dem gregorianischen Jahr, sonst käme ein Kind durch die Altersprüfung.
+    func testAgeStaysGregorianOnForeignCalendars() {
+        let day = Date(timeIntervalSince1970: 1_798_632_000) // 30.12.2026
+        for identifier in [Calendar.Identifier.islamicUmmAlQura, .buddhist, .japanese, .persian] {
+            let calendar = TextLanguage.calendar(device: Calendar(identifier: identifier))
+            XCTAssertEqual(AgeGate.age(birthYear: 1999, now: day, calendar: calendar), 27)
+            XCTAssertEqual(AgeGate.age(birthYear: 2012, now: day, calendar: calendar), 14)
+        }
+    }
 }
