@@ -440,6 +440,136 @@ final class RedactionTests: XCTestCase {
         XCTAssertLessThan(rects[0].minY, 0.05)
     }
 
+    /// Wie viele der Zeilen geschwärzt würden, wenn jede für sich oben auf der Seite steht.
+    private func covered(_ lines: [String], _ keywords: [String]) -> [String] {
+        let config = RedactionConfig(keywords: keywords, searchedTopShare: 1)
+        return lines.filter { !Redaction.rects(from: [($0, CGRect(x: 0.1, y: 0.1, width: 0.5, height: 0.03))], config: config).isEmpty }
+    }
+
+    /// Eigene Stichwörter der Brief-App, damit eine Änderung hier auch dort auffällt.
+    private let briefFields = ["geburtsdatum", "geb.", "versichertennummer", "sozialversicherungsnummer", "rentenversicherungsnummer", "date of birth", "social security"]
+
+    func testRemovingARecognisedBarAsksOnlyWhenWanted() {
+        let found = CGRect(x: 0.1, y: 0.1, width: 0.9, height: 0.05)
+        let drawn = CGRect(x: 0.3, y: 0.5, width: 0.2, height: 0.05)
+        let asking = RedactionConfig(confirmRemoval: .init(question: "Entfernen?", button: "Ja"))
+        XCTAssertTrue(Redaction.asksBeforeRemoving(found, recognised: [found], config: asking))
+        XCTAssertFalse(Redaction.asksBeforeRemoving(drawn, recognised: [found], config: asking))
+        XCTAssertNil(RedactionConfig().confirmRemoval)
+        XCTAssertFalse(Redaction.asksBeforeRemoving(found, recognised: [found], config: RedactionConfig()))
+    }
+
+    func testKeywordsMatchWholeWordsOnly() {
+        XCTAssertEqual(covered(["Ergeb. der Blutgasanalyse", "Ergeb.: 12 Punkte", "DNA zu mRNA im Zellkern", "Patientenaufklärung vor dem Eingriff"], ["geb.", "mrn", "patient"]), [])
+        XCTAssertEqual(covered(["Klassenarbeit Nr. 3", "Namen und Begriffe", "Classroom rules", "Der Datumsstempel"], RedactionConfig.nameFields), [])
+        XCTAssertEqual(covered(["Accounting für Anfänger"], RedactionConfig.letterFields), [])
+    }
+
+    func testRealFieldsAreStillFound() {
+        let names = ["Name:", "Name: ________", "Name Erika Beispiel", "Vor- und Nachname:", "Name, Vorname", "Klasse: 7b", "Klasse 7b", "Datum: 01.02.2026",
+                     "Schüler/in: Erika", "Schülerin: Erika", "Student: Erika", "Class 7b", "Date: 02/01/2026",
+                     "Familienname: Beispiel", "Schülername ______", "Geburtsdatum: 01.02.1950", "Geburtsdatum 01.02.1950", "Surname: Beispiel"]
+        XCTAssertEqual(covered(names, RedactionConfig.nameFields), names)
+        let letters = ["Kunden-Nr. 4711", "Kunden-Nr.: 4711", "Kundennummer 4711", "Ihre Kundennummer: 4711", "Aktenzeichen: AZ 12/34", "IBAN DE00 0000", "IBAN: DE00",
+                       "Steuernummer 12/345", "Geburtsdatum: 01.02.1950", "Versichertennummer: A123", "Krankenversichertennummer A123", "Customer number: 4711", "Account: 4711"]
+        XCTAssertEqual(covered(letters, RedactionConfig.letterFields), letters)
+        let brief = ["Geb.-Datum: 01.02.1950", "geb. 01.02.1950", "geb.: 01.02.1950", "(geb. am 01.02.1950)", "Geburtsdatum 01.02.1950", "Krankenversichertennummer: A123",
+                     "Sozialversicherungsnummer: 12", "Rentenversicherungsnummer 12", "Date of birth: 02/01/1950", "Social security number"]
+        XCTAssertEqual(covered(brief, briefFields), brief)
+    }
+
+    /// Eigene Stichwörter der Korrektur-App.
+    private let schoolFields = RedactionConfig.nameFields + [
+        "nom :", "nom:", "nom et", "prénom", "prenom", "classe", "élève", "eleve", "nombre:", "nombre :", "nombre y", "apellido", "curso", "fecha", "alumno", "alumna",
+        "nome:", "nome :", "nome e", "cognome", "alunno", "alunna", "data:", "data :", "apelido", "turma", "aluno", "aluna", "naam", "klas:", "klas :", "leerling",
+        "imię", "imie i", "nazwisko", "klasa", "uczeń", "uczen:", "uczennica"
+    ]
+
+    /// Kopfzeilen, die schon die alte Suche nach Wortteilen geschwärzt hat. Jede steht hier fest und muss schwarz bleiben.
+    func testEveryHeaderCoveredBeforeStaysCovered() {
+        let school = [
+            "Name: Mia", "Name Mia Beispiel", "Klasse 4b", "Student: Tom", "Nom : Léa", "Prénom", "Nombre: Ana", "Apellidos", "Cognome", "Nome: Rita", "Turma 5", "Naam: Daan", "Klas: 6",
+            "Imię i nazwisko", "Klasa 3", "Namen: Lena, Max", "Namen Lena, Max", "Vornamen: Lena, Max", "Nachnamen: Beispiel", "Vor- und Nachnamen: Lena Beispiel", "Names: Tom, Ann", "Students: Tom, Ann",
+            "Classes: 7a, 7b", "Dates: 01.02.", "Apellidos: García", "Apellido: García", "Alumnos: Ana, Luis", "Alumnas: Ana, Eva", "Alunos: Rita, Rui", "Élèves : Léa, Paul", "Prénoms : Léa, Paul",
+            "Leerlingen: Daan, Sem", "Schülerinnen: Lena, Mia", "Schülern: Lena", "Familienname Beispiel", "Familienname: Beispiel", "Schülername Lena", "Schülername", "Schülernamen: Lena, Max",
+            "Surname Smith", "Surname", "Voornaam Daan", "Voornaam: Daan", "Achternaam Jansen", "Achternaam", "Nombre y apellidos: Ana García", "Nom et prénom : Léa Martin", "Nome e cognome: Rita Rossi",
+            "Dein Vorname Lena", "Vor- und Familienname Beispiel", "Geburtsdatum 01.02.2015", "Abgabedatum: 3. Mai", "Schulklasse 7b", "Klassenarbeit Lena Beispiel 7b", "Klassenlehrer: Frau Muster",
+            "Zuname: Muster", "Zuname Muster", "Zuname", "Vor- und Zuname: Mia Muster", "Vor-/Zuname: Mia Muster", "Vor- u. Zuname Mia Muster", "Zu- und Vorname: Muster Mia",
+            "Namen der Gruppe: Mia, Ben", "Namen aller Gruppenmitglieder: Lena, Max", "Names of group members: Tom, Ann", "Prénoms des élèves : Léa, Tom",
+            "Namen lena, max", "Leerlingen daan en eva", "Alumnos ana y luis",
+            "Klassenarbeit Nr. 1 Mia Muster 7b", "Klassenarbeit von Mia Muster", "Klassenbuch-Nr. 12 Mia Muster",
+            "Schülernummer 4711", "Schülernr. 12", "Leerlingnummer 12345"
+        ]
+        XCTAssertEqual(school.filter { !covered([$0], schoolFields).contains($0) }, [])
+        let letters = [
+            "Kundennummer: 4711", "Kundennummern 4711, 4712", "Kunden-Nr. 4711", "Aktenzeichen: AZ 12/34", "IBAN DE00 0000", "Steuernummer 12/345", "Umsatzsteuernummer DE000000000", "Geburtsdatum 01.02.1950",
+            "Versichertennummer: A123", "Krankenversichertennummer A123", "Customer number: 4711", "Account: 4711", "Accountinhaber Erika Beispiel"
+        ]
+        XCTAssertEqual(letters.filter { !covered([$0], RedactionConfig.letterFields).contains($0) }, [])
+        let brief = [
+            "Geb.-Datum: 01.02.1950", "Erika Beispiel, geb. 01.02.1950", "Geburtsdatum: 01.02.1950", "Krankenversichertennummer (KVNR) A123456789", "Ihre Krankenversichertennummer lautet A123456789",
+            "Krankenversichertennummer – A123456789", "Versichertennummern: A123, A456", "Rentenversicherungsnummern 12", "Rentenversicherungsnummer: 12", "Sozialversicherungsnummer 12", "Date of birth 02/01/1950",
+            "Social security number: 000"
+        ]
+        XCTAssertEqual(brief.filter { !covered([$0], briefFields).contains($0) }, [])
+    }
+
+    func testLearningTextStaysFree() {
+        let lines = ["Update der Leitlinie", "Update: neue Regeln", "Les nombres décimaux", "Names of the rivers", "Namen der Flüsse", "Klassenarbeit Nr. 3", "Klassenstufe 7", "Classroom rules",
+                     "Der Datumsstempel", "Ergeb. der Blutgasanalyse", "Aufgabe 1: Rechne aus"]
+        XCTAssertEqual(covered(lines, schoolFields + ["geb."]), [])
+        XCTAssertEqual(covered(["DNA zu mRNA im Zellkern", "mRNA: Aufbau", "Ergeb.: 12 Punkte", "Der Patient zeigt eine Dyspnoe", "Patient mit Fieber"], ["mrn", "geb.", "patient:"]), [])
+        XCTAssertEqual(covered(["Patient Müller, Hans", "Patient Hans Müller, 58 J."], ["patient:"]).count, 2)
+    }
+
+    /// Das Feldwort steht allein; der Name daneben oder darunter ist eine eigene Zeile und wird mit geschwärzt.
+    func testNameOnItsOwnLineIsCovered() {
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: 0.03) }
+        func isCovered(_ entry: CGRect, _ lines: [(String, CGRect)]) -> Bool {
+            Redaction.rects(from: lines, config: RedactionConfig(keywords: schoolFields)).contains { Redaction.covers($0, entry) }
+        }
+        for label in ["Name", "Name:", "Achternaam", "Apellidos", "Schülername", "Namen:", "Vor- und Nachname"] {
+            // Daneben, ein Stück höher geschrieben, und darunter.
+            XCTAssertTrue(isCovered(box(0.5, 0.085, 0.2), [(label, box(0.1, 0.1, 0.2)), ("Lena", box(0.5, 0.085, 0.2))]), label)
+            XCTAssertTrue(isCovered(box(0.12, 0.14, 0.2), [(label, box(0.1, 0.1, 0.2)), ("Lena Beispiel", box(0.12, 0.14, 0.2))]), label)
+        }
+        // Kopf einer Tabelle: Jeder Eintrag steht unter seinem Feldwort.
+        let table = [("Name", box(0.1, 0.1, 0.1)), ("Klasse", box(0.5, 0.1, 0.1)), ("Lena Beispiel", box(0.1, 0.14, 0.2)), ("7b", box(0.5, 0.14, 0.05))]
+        XCTAssertTrue(isCovered(box(0.1, 0.14, 0.2), table))
+        XCTAssertTrue(isCovered(box(0.5, 0.14, 0.05), table))
+        // Aufgaben und Sätze unter dem Kopf bleiben frei, ebenso alles unter einem ausgefüllten Feld.
+        for text in ["Aufgabe 1", "1. Rechne aus", "Wie heißt der Fluss?", "Lies den Text und beantworte die Fragen"] {
+            XCTAssertFalse(isCovered(box(0.1, 0.14, 0.2), [("Datum", box(0.1, 0.1, 0.1)), (text, box(0.1, 0.14, 0.2))]), text)
+        }
+        XCTAssertFalse(isCovered(box(0.1, 0.14, 0.2), [("Name: Lena", box(0.1, 0.1, 0.2)), ("Brüche kürzen", box(0.1, 0.14, 0.2))]))
+    }
+
+    /// Unter einem leeren Feld wird nur schwarz, was ein Eintrag sein kann, und nur so breit wie die Zeile.
+    func testOnlyAnEntryBelowAnEmptyFieldIsCovered() {
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: 0.03) }
+        func bars(_ label: String, _ below: [(String, CGRect)]) -> [CGRect] {
+            Redaction.rects(from: [(label, box(0.1, 0.1, 0.1))] + below, config: RedactionConfig(keywords: schoolFields + ["zuname"]))
+        }
+        for text in ["3+4=7", "3 + 4 =", "12 · 3", "Bruchrechnen", "Die Eiszeit", "120,00 Euro", "45 €"] {
+            for label in ["Name:", "Datum:"] {
+                XCTAssertEqual(bars(label, [(text, box(0.1, 0.14, 0.2))]).count, 1, text)
+            }
+        }
+        for text in ["Mia", "mia muster", "Muster, Mia", "Das Gupta", "La Rosa", "De Vries", "7b", "3.5.2026", "3/5", "12-03-2026", "+43 660 000", "*04.05.1961"] {
+            let entry = box(0.1, 0.14, 0.2)
+            let found = bars("Name:", [(text, entry)])
+            XCTAssertTrue(found.contains { Redaction.covers($0, entry) }, text)
+            // Rechts daneben bleibt das Blatt lesbar.
+            XCTAssertFalse(found.contains { $0.minY > 0.12 && $0.maxX > 0.35 }, text)
+        }
+        // Vor- und Nachname als zwei erkannte Zeilen, die linke etwas tiefer; der Betrag daneben bleibt frei.
+        let first = box(0.1, 0.145, 0.1), last = box(0.22, 0.14, 0.15), amount = box(0.6, 0.14, 0.2)
+        let found = bars("Name:", [("Mia", first), ("Muster", last), ("120,00 Euro", amount)])
+        XCTAssertTrue(found.contains { Redaction.covers($0, first) })
+        XCTAssertTrue(found.contains { Redaction.covers($0, last) })
+        XCTAssertFalse(found.contains { $0.minY > 0.12 && $0.intersects(amount) })
+    }
+
     func testApplyDrawsBlackAndKeepsSize() throws {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
