@@ -283,6 +283,7 @@ struct PieceDetailView: View {
                 get: { piece.purchaseDate ?? piece.createdAt },
                 set: { piece.purchaseDate = $0 }
             ), displayedComponents: .date)
+            .environment(\.calendar, TextLanguage.calendar)
             .font(InvFont.text(17))
         }
     }

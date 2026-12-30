@@ -1199,3 +1199,8 @@
 "cam.one" = "Une photo";
 "cam.withMark" = "Avec marque";
 "known.row" = "Peut-être déjà enregistré : %@";
+
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "L’objet n’a pas pu être enregistré. Le stockage de votre iPhone est-il plein ? Libérez de la place et touchez à nouveau Enregistrer.";
+"undo.action" = "Annuler";
+"split.person.removed" = "%@ supprimé(e)";

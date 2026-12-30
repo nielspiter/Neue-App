@@ -1199,3 +1199,8 @@
 "cam.one" = "One photo";
 "cam.withMark" = "With mark";
 "known.row" = "Maybe already recorded: %@";
+
+"save.failed.title" = "Not saved";
+"save.failed.text" = "The piece could not be saved. Is your iPhone storage full? Free up some space and tap save again.";
+"undo.action" = "Undo";
+"split.person.removed" = "%@ removed";

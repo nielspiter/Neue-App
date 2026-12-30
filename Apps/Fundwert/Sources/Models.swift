@@ -334,6 +334,12 @@ final class Find {
         self.inCollection = askingPrice <= 0
     }
 
+    /// Frisch nachgesehen; `nil`, wenn es den Eintrag nicht (mehr) gibt. Aus einem gelöschten Eintrag darf keine Seite lesen.
+    static func mit(_ id: UUID?, in context: ModelContext) -> Find? {
+        guard let id else { return nil }
+        return try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.id == id })).first
+    }
+
     var analysis: AntiqueAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(AntiqueAnalysis.self, from: $0) }
     }

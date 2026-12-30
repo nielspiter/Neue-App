@@ -19,6 +19,8 @@ struct TeilungView: View {
     /// Stück, dessen Wert gerade eingetragen wird.
     @State private var bewerten: Teilung.Item?
     @State private var zeigtWert = false
+    /// Zuletzt entfernte Person; die Zeile mit „Rückgängig“ bleibt, bis jemand sie nutzt oder schließt.
+    @State private var entfernt: Teilung.Entfernt?
 
     private var people: [Teilung.Person] { Teilung.people(heirs) }
     private var items: [Teilung.Item] { Teilung.items(finds: finds, pieces: pieces) }
@@ -55,7 +57,18 @@ struct TeilungView: View {
                     ToolbarItem(placement: .primaryAction) { menu(items, people, currency) }
                 }
             }
-            .safeAreaInset(edge: .bottom) { KnopfLeiste { mainButton(items, people, currency) } }
+            .safeAreaInset(edge: .bottom) {
+                KnopfLeiste {
+                    if let entfernt { undoZeile(entfernt) }
+                    mainButton(items, people, currency)
+                }
+            }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotUndo YES` zeigt die Zeile nach „Person entfernen“.
+                if UserDefaults.standard.bool(forKey: "shotUndo") {
+                    entfernt = Teilung.Entfernt(id: UUID(), createdAt: .now, name: "Carla", weight: 1)
+                }
+            }
             .sheet(item: $editing) { draft in
                 HeirSheet(draft: draft, onSave: save, onDelete: delete)
             }
@@ -196,6 +209,28 @@ struct TeilungView: View {
         .accessibilityLabel(T("detail.more"))
     }
 
+    private func undoZeile(_ person: Teilung.Entfernt) -> some View {
+        HStack(spacing: 8) {
+            Text(T("split.person.removed", person.name)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Teilung.zurueck(person, finds: finds, pieces: pieces, into: context)
+                entfernt = nil
+            } label: {
+                Text(T("undo.action")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.stamp)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button { entfernt = nil } label: {
+                Image(systemName: "xmark").foregroundStyle(Inv.blue).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
+        }
+        .onAppear { AccessibilityNotification.Announcement(T("split.person.removed", person.name)).post() }
+    }
+
     // MARK: Speichern
 
     private func stueck(_ id: UUID) -> Schaustueck? {
@@ -221,7 +256,7 @@ struct TeilungView: View {
 
     private func delete(_ draft: HeirDraft) {
         guard let heir = heirs.first(where: { $0.id == draft.heir }) else { return }
-        Teilung.remove(heir, finds: finds, pieces: pieces, from: context)
+        entfernt = Teilung.remove(heir, finds: finds, pieces: pieces, from: context)
     }
 
     private func store(_ id: UUID, heir: String, wishes: [String]) {
@@ -263,9 +298,23 @@ struct TeilungView: View {
 }
 
 extension Teilung {
+    /// Alles, was eine entfernte Person ausmachte, für „Rückgängig“.
+    struct Entfernt: Equatable {
+        let id: UUID
+        let createdAt: Date
+        let name: String
+        let weight: Int
+        var bekommt: Set<UUID> = []
+        var wuenscht: Set<UUID> = []
+    }
+
     /// Person entfernen: Ihre Stücke sind wieder offen, ihre Wünsche fallen weg.
-    static func remove(_ heir: Heir, finds: [Find], pieces: [Piece], from context: ModelContext) {
+    @discardableResult
+    static func remove(_ heir: Heir, finds: [Find], pieces: [Piece], from context: ModelContext) -> Entfernt {
         let id = heir.id.uuidString
+        var alt = Entfernt(id: heir.id, createdAt: heir.createdAt, name: heir.name, weight: heir.weight)
+        alt.bekommt = Set(finds.filter { $0.heirRaw == id }.map(\.id)).union(pieces.filter { $0.heirRaw == id }.map(\.id))
+        alt.wuenscht = Set(finds.filter { $0.wishRaw.contains(id) }.map(\.id)).union(pieces.filter { $0.wishRaw.contains(id) }.map(\.id))
         for find in finds {
             if find.heirRaw == id { find.heirRaw = "" }
             if find.wishRaw.contains(id) { find.wishRaw = ids(find.wishRaw).filter { $0 != id }.joined(separator: ",") }
@@ -275,6 +324,25 @@ extension Teilung {
             if piece.wishRaw.contains(id) { piece.wishRaw = ids(piece.wishRaw).filter { $0 != id }.joined(separator: ",") }
         }
         context.delete(heir)
+        try? context.save()
+        return alt
+    }
+
+    /// Die Person kommt mit derselben Kennung und an derselben Stelle zurück. Was inzwischen jemand anderes bekommen hat, bleibt dort.
+    static func zurueck(_ alt: Entfernt, finds: [Find], pieces: [Piece], into context: ModelContext) {
+        let heir = Heir(name: alt.name, weight: alt.weight)
+        heir.id = alt.id
+        heir.createdAt = alt.createdAt
+        context.insert(heir)
+        let id = alt.id.uuidString
+        for find in finds {
+            if alt.bekommt.contains(find.id), find.heirRaw.isEmpty { find.heirRaw = id }
+            if alt.wuenscht.contains(find.id), !find.wishRaw.contains(id) { find.wishRaw = (ids(find.wishRaw) + [id]).joined(separator: ",") }
+        }
+        for piece in pieces {
+            if alt.bekommt.contains(piece.id), piece.heirRaw.isEmpty { piece.heirRaw = id }
+            if alt.wuenscht.contains(piece.id), !piece.wishRaw.contains(id) { piece.wishRaw = (ids(piece.wishRaw) + [id]).joined(separator: ",") }
+        }
         try? context.save()
     }
 }

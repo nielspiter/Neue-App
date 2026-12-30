@@ -253,6 +253,12 @@ final class Piece {
         self.channel = analysis.bestChannel
     }
 
+    /// Frisch nachgesehen; `nil`, wenn es den Eintrag nicht (mehr) gibt. Aus einem gelöschten Eintrag darf keine Seite lesen.
+    static func mit(_ id: UUID?, in context: ModelContext) -> Piece? {
+        guard let id else { return nil }
+        return try? context.fetch(FetchDescriptor<Piece>(predicate: #Predicate<Piece> { $0.id == id })).first
+    }
+
     var analysis: FurnitureAppraisal? {
         analysisData.flatMap { try? JSONDecoder().decode(FurnitureAppraisal.self, from: $0) }
     }

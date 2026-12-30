@@ -17,7 +17,7 @@ struct PlanZeile: Identifiable, Equatable {
         let betrag = T(jaehrlich ? "paywall.amount.year" : "paywall.amount.month", preis)
         guard gratisTage > 0 else { return T("paywall.terms.today", betrag) }
         let tag = Calendar.current.date(byAdding: .day, value: gratisTage, to: jetzt) ?? jetzt
-        return T("paywall.terms.trial", tag.formatted(.dateTime.day().month(.wide).year().locale(FundLanguage.locale)), betrag)
+        return T("paywall.terms.trial", tag.formatted(Datum.stil.day().month(.wide).year()), betrag)
     }
 
     /// Nur für Bildschirmfotos.

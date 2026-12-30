@@ -1199,3 +1199,8 @@
 "cam.one" = "Una foto";
 "cam.withMark" = "Con marchio";
 "known.row" = "Forse già registrato: %@";
+
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Impossibile salvare il pezzo. La memoria del tuo iPhone è piena? Libera spazio e tocca di nuovo Salva.";
+"undo.action" = "Annulla";
+"split.person.removed" = "%@ rimosso";

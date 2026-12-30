@@ -56,7 +56,7 @@ private struct Sicherungsablauf: ViewModifier {
             let existing = Set((try? context.fetch(FetchDescriptor<Find>()))?.map(\.id) ?? [])
                 .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
             let ergebnis = Backup.spieleEin(file, existing: existing, into: context)
-            try? context.save()
+            guard context.sichern() else { meldung = T("backup.failed"); return }
             // Auch in einer alten Sicherung können Beispiele stecken.
             Beispiel.markiere(context: context)
             meldung = ergebnis.meldung

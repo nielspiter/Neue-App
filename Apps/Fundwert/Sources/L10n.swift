@@ -101,13 +101,16 @@ func TZ(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
 
 /// Datum in der Sprache der App (nicht des iPhones), für Berichte, Listen und Tabellen.
 enum Datum {
-    static func lang(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(FundLanguage.locale))
+    static func lang(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
+        date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FundLanguage.locale, calendar: calendar))
     }
 
-    static func kurz(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(FundLanguage.locale))
+    static func kurz(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
+        date.formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: FundLanguage.locale, calendar: calendar))
     }
+
+    /// Grundform für eigene Zusammenstellungen (Tag, Monat, Jahr): Sprache der App, immer gregorianisch.
+    static var stil: Date.FormatStyle { Date.FormatStyle(locale: FundLanguage.locale, calendar: TextLanguage.calendar) }
 }
 
 /// Geldbeträge in der Sprache der App (nicht des iPhones): Der Kern nimmt sonst die Region des Geräts, und ein französischer Text zeigt „1.090 €“.

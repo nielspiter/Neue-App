@@ -18,7 +18,12 @@ struct EraBar: View {
     let period: Period
 
     private let start = 1600.0
-    private var end: Double { Double(Calendar.current.component(.year, from: .now)) }
+    private var end: Double { Self.ende() }
+
+    /// Heutiges Jahr, immer gregorianisch: Im islamischen Kalender (1448) läge es vor dem Anfang der Leiste.
+    static func ende(now: Date = .now, device: Calendar = .current) -> Double {
+        Double(TextLanguage.calendar(device: device).component(.year, from: now))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

@@ -396,7 +396,7 @@ struct FindDetailView: View {
     private var acquisition: some View {
         VStack(alignment: .leading, spacing: 10) {
             KeyValueRow(T("acq.paid"), value: find.paidPrice > 0 ? Geld.format(find.paidPrice, currency: currency) : T("acq.none"))
-            KeyValueRow(T("acq.added"), value: find.createdAt.formatted(.dateTime.day().month().year().locale(FundLanguage.locale)))
+            KeyValueRow(T("acq.added"), value: find.createdAt.formatted(Datum.stil.day().month().year()))
             InvLink(title: find.paidPrice > 0 ? T("acq.change") : T("acq.enter"), action: enterPaid)
         }
     }

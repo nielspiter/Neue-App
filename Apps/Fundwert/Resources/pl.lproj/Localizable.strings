@@ -1199,3 +1199,8 @@
 "cam.one" = "Jedno zdjęcie";
 "cam.withMark" = "Z cechą";
 "known.row" = "Może już zapisane: %@";
+
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nie udało się zapisać przedmiotu. Czy pamięć iPhone’a jest pełna? Zwolnij miejsce i dotknij zapisu jeszcze raz.";
+"undo.action" = "Cofnij";
+"split.person.removed" = "Usunięto: %@";

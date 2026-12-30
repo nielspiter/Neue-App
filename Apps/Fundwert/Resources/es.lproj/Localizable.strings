@@ -1199,3 +1199,8 @@
 "cam.one" = "Una foto";
 "cam.withMark" = "Con marca";
 "known.row" = "Quizá ya registrado: %@";
+
+"save.failed.title" = "No guardado";
+"save.failed.text" = "No se pudo guardar la pieza. ¿Está lleno el almacenamiento de tu iPhone? Libera espacio y vuelve a tocar Guardar.";
+"undo.action" = "Deshacer";
+"split.person.removed" = "%@ eliminado";

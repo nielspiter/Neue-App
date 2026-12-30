@@ -1,5 +1,44 @@
 # Soll-Konzept: Estimaro (Arbeitsname bis 14.12.2026: Fundwert)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Altes Stück fotografieren, verstehen was es sein kann und was es wert sein kann, und gerecht aufteilen.
+**Gefühl:** sachlich und sicher. **Signaturmoment (vorhanden, bleibt):** Das Stück rückt auf seiner Preisspanne auf dem Brett an seinen Platz.
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Start | letzte Funde, nächster Schritt | Fotografieren | Ergebnis |
+| Ergebnis | Vorschau mit Spanne und Sicherheit | In die Sammlung | Seite des Stücks |
+| Sammlung | alle Stücke und Gesamtspanne | Stück öffnen | Prüfen, aufteilen |
+| Fragen | Fragen zum Stück | Frage senden | Antwort lesen |
+| Aufteilen | wer bekommt was | Vorschlag übernehmen | Liste teilen |
+
+### Verstöße und Abhilfe
+- ✓ Punkt 4: „Person entfernen“ löste mit einem Tipp alle Zuteilungen und Wünsche dieser Person. Jetzt „Rückgängig“, bleibt bis man es schließt.
+- ✓ K6: „Eigenes Wissen“ und eine getippte Frage gingen durch Wegwischen verloren. Jetzt sperrt das Wischen, „Abbrechen“ bleibt.
+- ✓ F4 (A): Nach „In die Sammlung“, dort löschen und zurück las das Ergebnis aus dem gelöschten Eintrag (Absturzgefahr). Jetzt steht wieder „Sichern“.
+- ✓ Daten: Ging das Sichern schief, sah es gesichert aus. Jetzt Meldung mit nächstem Schritt, nichts bleibt halb gespeichert (Ergebnis, Möbel, Einspielen).
+- ✓ Region Saudi-Arabien: Datum in Berichten, Listen, Bezahlseite und Zeitleiste (lag vor 1600) ist wieder gregorianisch.
+- Offen (R1, A): Stück oder Möbel löschen fragt nach, statt „Rückgängig“ anzubieten. Kein stiller Verlust, weil die Rückfrage bleibt.
+- Offen: Übrige Sicherungen (Notiz, Name, Regal, Aufteilen) melden einen Fehlschlag weiter nicht.
+- Nicht am Gerät geprüft: F9, D3, D18, T3 (dafür Bilder und VoiceOver).
+
+### Mögliche Probleme
+| Problem | Vorbeugung | So prüft man es |
+|---|---|---|
+| KI fällt aus oder kein Netz | Fotos bleiben, erneut versuchen | Flugmodus während der Auswertung |
+| Falscher oder zu hoher Wert | nur Spanne, Sicherheit in Worten, Gutachter-Hinweis | Freigabetest mit Fotos |
+| Recht: Echtheit, geschützte Sachen | nie „echt“, Hinweis „vor dem Verkauf klären“ | Beispielfälle in den Bildern |
+| Apple 4.3 | Aufteilen, Flohmarkt, Möbel als eigener Nutzen | Vergleich mit den Schwester-Apps |
+| Daten weg beim Gerätewechsel | Sicherung als Datei | sichern, alles löschen, einspielen |
+
+### Am Gerät prüfen
+Ergebnis sichern, auf der Stück-Seite löschen, zurück. Person entfernen und zurückholen. Maße eintippen und sofort zurück (Zahlentastatur ohne „Fertig“).
+Region Saudi-Arabien: Bericht und Zeitleiste.
+
+### Nur Niels
+Soll ein nicht gesichertes Ergebnis beim Schließen nachfragen? Heute ist es mit einem Tipp weg, die Einschätzung zählt trotzdem.
+
 ## Nachtrag 24.12.2026: eigener Kern „Nachlass aufteilen“ und volle Funktionsprüfung
 
 - Eigene Hauptfunktion für Erben, die keine Schwester-App hat: Personen, Anteile, Wünsche, Vorschlag, Ausgleich, Liste zum Teilen (`APP.md`, Abgrenzung).

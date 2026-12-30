@@ -45,6 +45,7 @@ light
 6-leitfaeden -shotStage 2 -seedDemo YES -startTab questions -shotGuides YES
 6-aufteilen-leer -shotStage 2 -seedDemo YES -startTab split
 6-aufteilen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES
+6-aufteilen-entfernt -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -shotUndo YES
 # Nachprüfung 28.12.2026: Klärung vor dem Verkauf, offenes Stück beim Aufteilen, gesichertes Beispiel.
 4-ergebnis-klaeren -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear
 6-stueck-klaeren -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -shotCase clear

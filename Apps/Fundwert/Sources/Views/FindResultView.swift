@@ -22,7 +22,8 @@ struct FindResultView: View {
     /// Schließen; optional mit dem Menüpunkt, der danach gezeigt werden soll.
     let onDone: (String?) -> Void
 
-    @State private var savedFind: Find?
+    @State private var gemerkt: UUID?
+    @State private var nichtGesichert = false
     @State private var showDetail = false
     /// Dasselbe Stück liegt wahrscheinlich schon in der Sammlung.
     @State private var bekannt: Bekannt?
@@ -56,6 +57,8 @@ struct FindResultView: View {
     }
 
     private var image: UIImage { images[0] }
+    /// Das hier gesicherte Stück; `nil`, wenn es inzwischen auf seiner Seite gelöscht wurde (es zu lesen beendete die App).
+    private var savedFind: Find? { Find.mit(gemerkt, in: context) }
     /// Was vor einem Verkauf mit einer Behörde zu klären ist; dann gibt es keinen Verkaufsrat.
     private var klaerung: [Klaerung] { Klaerung.offen(gefunden, savedFind?.klaerungRaw ?? freigabe) }
     private var gefunden: [Klaerung.Befund] { savedFind.map { Klaerung.gefunden($0) } ?? Klaerung.gefunden(analysis) }
@@ -122,6 +125,11 @@ struct FindResultView: View {
             } message: {
                 Text(T("flea.bought.message"))
             }
+            .alert(T("save.failed.title"), isPresented: $nichtGesichert) {
+                Button(T("common.ok")) {}
+            } message: {
+                Text(T("save.failed.text"))
+            }
             .alert(T("fair.title"), isPresented: Binding(get: { limitMessage != nil }, set: { if !$0 { limitMessage = nil } })) {
                 Button(T("fair.ok"), role: .cancel) {}
             } message: {
@@ -133,8 +141,8 @@ struct FindResultView: View {
     private var menu: some View {
         Menu {
             Button(T("detail.catalog")) { showCatalog = true }
-            Button(T("result.ask")) { keep(); showAsk = true }
-            Button(T("refine.card.title")) { keep(); showRefine = true }
+            Button(T("result.ask")) { if keep() { showAsk = true } }
+            Button(T("refine.card.title")) { if keep() { showRefine = true } }
             if klaerung.isEmpty, let url = SoldItems.url(for: analysis) {
                 Button(T("sold.button")) { page = WebPage(url: url) }
             }
@@ -293,7 +301,7 @@ struct FindResultView: View {
                 InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
                     CatalogHeading(T("short.missing"))
                     line(Valuation.missingText(analysis))
-                    InvLink(title: T("refine.card.title")) { keep(); showRefine = true }
+                    InvLink(title: T("refine.card.title")) { if keep() { showRefine = true } }
                     InvLink(title: T("result.none.retake"), action: retake)
                     line(T("flea.task.hint"), secondary: true)
                 }
@@ -369,14 +377,14 @@ struct FindResultView: View {
         find.beispiel = isDemo
         find.klaerungRaw = freigabe
         context.insert(find)
-        savedFind = find
+        gemerkt = find.id
         return find
     }
 
     /// Speichern, bevor eine Frage oder eigene Angaben dazukommen.
-    private func keep() {
+    private func keep() -> Bool {
         _ = insertFind()
-        evaluate()
+        return evaluate()
     }
 
     private var bekanntesStueck: Find? {
@@ -395,17 +403,21 @@ struct FindResultView: View {
         bekannt = Bekannt(id: find.id, titel: find.title, wert: Stueckwert.von(find).text)
     }
 
-    private func evaluate() {
-        try? context.save()
+    /// Sichert; geht es nicht, sagt die Seite es und der Knopf bleibt „sichern“.
+    private func evaluate() -> Bool {
+        guard context.sichern() else {
+            nichtGesichert = true
+            return false
+        }
         let all = (try? context.fetch(FetchDescriptor<Find>())) ?? []
         Achievements.evaluate(finds: all, badges: badges)
+        return true
     }
 
     /// Speichert das Stück in der Sammlung und öffnet es dort.
     private func saveToCollection() {
         Haptics.tap()
-        keep()
-        showDetail = true
+        if keep() { showDetail = true }
     }
 
     /// Flohmarkt: gekauft (kommt in die Sammlung) oder nur gemerkt.
@@ -419,8 +431,7 @@ struct FindResultView: View {
         } else {
             find.inCollection = false
         }
-        evaluate()
-        onDone("flea")
+        if evaluate() { onDone("flea") }
     }
 }
 

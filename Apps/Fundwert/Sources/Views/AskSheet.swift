@@ -65,7 +65,8 @@ struct AskSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() }.disabled(isWorking) }
             }
-            .interactiveDismissDisabled(isWorking)
+            // Eine getippte, noch nicht gesendete Frage geht nicht durch Wegwischen verloren; „Schließen“ bleibt.
+            .interactiveDismissDisabled(isWorking || !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
             .fullScreenCover(isPresented: $showPaywall) {
                 FundPaywall { showPaywall = false }.environment(core)

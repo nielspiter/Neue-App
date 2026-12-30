@@ -252,7 +252,7 @@ enum Selling {
                        piece.beispiel ? "" : Money.plain(v.typical),
                        piece.beispiel ? "" : Money.plain(v.high), piece.beispiel ? "" : v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
                        piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : "",
-                       piece.purchaseDate.map(Datum.kurz) ?? "",
+                       piece.purchaseDate.map { Datum.kurz($0) } ?? "",
                        // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.
                        piece.beispiel ? T("export.example") : piece.checkedValue > 0 ? T("export.source.checked")
                         : FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),

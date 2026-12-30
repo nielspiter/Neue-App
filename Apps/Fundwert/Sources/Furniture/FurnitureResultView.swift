@@ -18,7 +18,8 @@ struct AppraisalResultView: View {
     let onDone: (Bool) -> Void
 
     @State private var diy: Bool
-    @State private var saved: Piece?
+    @State private var gemerkt: UUID?
+    @State private var nichtGesichert = false
     @State private var showDetail = false
     @State private var showKnowMore = false
     @State private var knownFacts = ""
@@ -29,6 +30,8 @@ struct AppraisalResultView: View {
     private var skill: Skill { Skill(answers: answers) }
     private var goal: Goal { Goal(rawValue: answers["goal"] ?? "") ?? .decide }
     private var photoCount: Int { images.count }
+    /// Das hier gesicherte Möbel; `nil`, wenn es inzwischen auf seiner Seite gelöscht wurde.
+    private var saved: Piece? { Piece.mit(gemerkt, in: context) }
     private var gefunden: [Klaerung.Befund] { saved.map { Klaerung.gefunden($0) } ?? Klaerung.gefunden(analysis) }
     private var klaerung: [Klaerung] { Klaerung.offen(gefunden, saved?.klaerungRaw ?? freigabe) }
     /// Aufheben geht schon vor dem Sichern; beim Sichern wandert die Antwort mit.
@@ -76,6 +79,11 @@ struct AppraisalResultView: View {
                 if let saved { PieceDetailView(piece: saved) }
             }
             .sheet(isPresented: $showKnowMore) { knowMoreSheet }
+            .alert(T("save.failed.title"), isPresented: $nichtGesichert) {
+                Button(T("common.ok")) {}
+            } message: {
+                Text(T("save.failed.text"))
+            }
             .alert(T("fair.title"), isPresented: Binding(get: { limitMessage != nil }, set: { if !$0 { limitMessage = nil } })) {
                 Button(T("fair.ok"), role: .cancel) {}
             } message: {
@@ -144,8 +152,7 @@ struct AppraisalResultView: View {
 
     private var speichern: some View {
         Button(saved == nil ? T("mw.result.save") : T("mw.result.open")) {
-            if saved == nil { save() }
-            showDetail = true
+            if saved != nil || save() { showDetail = true }
         }
         .buttonStyle(.haupt)
     }
@@ -245,7 +252,7 @@ struct AppraisalResultView: View {
         .presentationDetents([.medium])
     }
 
-    private func save() {
+    private func save() -> Bool {
         let piece = Piece(analysis: analysis, photo: ImagePrep.uploadJPEG(images[0]), photoCount: photoCount)
         piece.morePhotos = images.dropFirst().compactMap { ImagePrep.uploadJPEG($0) }
         piece.beispiel = isDemo
@@ -253,9 +260,13 @@ struct AppraisalResultView: View {
         piece.doItYourself = diy
         piece.plan = RestoreMath.recommendation(analysis, diy: diy, skill: skill)
         context.insert(piece)
-        try? context.save()
-        saved = piece
+        guard context.sichern() else {
+            nichtGesichert = true
+            return false
+        }
+        gemerkt = piece.id
         let all = (try? context.fetch(FetchDescriptor<Piece>())) ?? []
         FurnitureAchievements.evaluate(pieces: all, badges: badges)
+        return true
     }
 }

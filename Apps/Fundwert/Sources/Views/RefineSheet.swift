@@ -18,6 +18,11 @@ struct OwnerFacts: Equatable {
 
     private static let keys = ["refine.mark", "refine.material", "refine.size", "refine.history"]
 
+    /// Steht in den Feldern etwas anderes als gesichert?
+    static func geaendert(_ eingabe: String, gegen gesichert: String) -> Bool {
+        !eingabe.isEmpty && eingabe != OwnerFacts(parsing: gesichert).text
+    }
+
     var text: String {
         zip(Self.keys, [mark, material, size, history]).compactMap { key, value -> String? in
             let clean = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -111,7 +116,8 @@ struct RefineSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() }.disabled(isWorking) }
             }
-            .interactiveDismissDisabled(isWorking)
+            // Begonnene Angaben gehen nicht durch Wegwischen verloren; „Abbrechen“ bleibt.
+            .interactiveDismissDisabled(isWorking || OwnerFacts.geaendert(facts, gegen: find.ownerFacts))
             // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
             .fullScreenCover(isPresented: $showPaywall) {
                 FundPaywall { showPaywall = false }.environment(core)
