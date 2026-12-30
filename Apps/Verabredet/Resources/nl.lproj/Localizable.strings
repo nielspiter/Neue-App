@@ -347,6 +347,7 @@
 "plus.month" = "Eén maand";
 "plus.perMonth" = "%@ per maand";
 "plus.perYear" = "%@ per jaar";
+"plus.samePrice" = "De prijs is voor iedereen gelijk, ongeacht leeftijd of geslacht.";
 "plus.plans.free" = "één daarvan is gratis";
 "plus.plans.title" = "Drie eigen plannen tegelijk";
 "plus.preview.title" = "Vijf verzoeken per week in plaats van twee.";

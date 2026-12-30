@@ -347,6 +347,7 @@
 "plus.month" = "Um mês";
 "plus.perMonth" = "%@ por mês";
 "plus.perYear" = "%@ por ano";
+"plus.samePrice" = "O preço é igual para todos, seja qual for a idade ou o género.";
 "plus.plans.free" = "um deles é grátis";
 "plus.plans.title" = "Três planos seus ao mesmo tempo";
 "plus.preview.title" = "Cinco pedidos por semana em vez de dois.";

@@ -1154,6 +1154,13 @@ final class WordingTests: XCTestCase {
         }
     }
 
+    func testPlusPageSaysThePriceIsTheSameForEveryone() {
+        for code in AppLang.codes {
+            XCTAssertFalse(table(code)["plus.samePrice"]?.isEmpty ?? true, code)
+        }
+        XCTAssertTrue(table("de")["plus.samePrice"]?.contains("für alle gleich") ?? false)
+    }
+
     func testGermanAddressesPeopleFormallyEverywhere() {
         let informal: Set<String> = ["du", "dich", "dir", "dein", "deine", "deinen", "deinem", "deiner", "deines", "euch", "euer", "eure"]
         let core = CoreWording.table("de")

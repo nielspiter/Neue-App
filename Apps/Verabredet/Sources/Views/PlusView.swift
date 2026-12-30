@@ -257,7 +257,7 @@ struct PlusView: View {
     }
 
     private func fine(_ offer: PlusOffer) -> String {
-        var text = T(offer.isYear ? "plus.fine.year" : "plus.fine.month")
+        var text = T(offer.isYear ? "plus.fine.year" : "plus.fine.month") + " " + T("plus.samePrice")
         if offer.trialDays > 0 {
             let first = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: .now) ?? .now
             text = C("paywall.fine.trialDate", offer.trialDays, first.longDay, offer.price, offer.period)
@@ -420,6 +420,7 @@ struct PlusPreview<Links: View>: View {
         return VStack(alignment: .leading, spacing: 0) {
             Txt(T("plus.locked.title"), .heading, inset: 72)
             Txt(T("plus.locked"), inset: 72).padding(.top, 4)
+            Txt(T("plus.samePrice"), .note, Palette.sub, inset: 72).padding(.top, 4)
             layout {
                 ForEach(offers) { offer in
                     VStack(alignment: .leading, spacing: 0) {
