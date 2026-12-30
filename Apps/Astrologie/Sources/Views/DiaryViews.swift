@@ -113,6 +113,8 @@ struct DiaryEntrySheet: View {
                     InkLabel(text: T("diary.day"))
                 }
                 .padding(.top, 20)
+                // Region Saudi-Arabien: Ohne Vorgabe zeigte das Rad islamische Daten.
+                .environment(\.calendar, TextLanguage.calendar)
                 // Ein anderer Tag hat einen anderen Satz.
                 .onChange(of: date) { _, _ in fits = dayChanged ? nil : editing?.fits }
                 if let birth { fitQuestion(birth).padding(.top, 20) }
@@ -226,6 +228,7 @@ struct DiaryEntrySheet: View {
                 Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: companions.count, badges: badges)
             }
             isSaved = true
+            Haptics.success()
             onDone(true)
         } catch {
             saveFailed = true
@@ -578,6 +581,7 @@ struct DiaryScreen: View {
             .clearsTabBar()
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
+            .modifier(UndoHost())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DiaryRoute.self) { route in
                 switch route {
@@ -686,14 +690,14 @@ struct DiaryScreen: View {
     }
 
     private var months: [Month] {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let groups = Dictionary(grouping: entries) { calendar.dateInterval(of: .month, for: $0.day)?.start ?? $0.day }
         return groups.keys.sorted(by: >).map { Month(start: $0, entries: groups[$0] ?? []) }
     }
 
     @ViewBuilder private func monthList(_ month: Month) -> some View {
         // Der laufende Monat braucht keine Überschrift.
-        if !Calendar.current.isDate(month.start, equalTo: SkyClock.now, toGranularity: .month) {
+        if !TextLanguage.calendar.isDate(month.start, equalTo: SkyClock.now, toGranularity: .month) {
             Text(DateText.month(month.start)).font(InkFont.text(20, weight: .semibold)).foregroundStyle(Ink.ink)
                 .padding(.top, 24).padding(.bottom, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -833,8 +837,8 @@ struct DiaryDetail: View {
     let birth: BirthData?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @State private var editing = false
-    @State private var confirmDelete = false
     @State private var deleteFailed = false
     @State private var isGone = false
 
@@ -870,8 +874,8 @@ struct DiaryDetail: View {
                         }
                     }
                     Self.help(for: entry)
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        Text(T("diary.delete")).font(InkFont.text(15)).foregroundStyle(.red).frame(minHeight: 44).contentShape(Rectangle())
+                    Button(role: .destructive, action: delete) {
+                        Text(T("diary.delete")).font(InkFont.text(15)).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -889,12 +893,6 @@ struct DiaryDetail: View {
         .sheet(isPresented: $editing) {
             DiaryEntrySheet(image: nil, reading: nil, birth: birth, editing: entry) { _ in editing = false }
         }
-        .confirmationDialog(T("diary.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("diary.delete"), role: .destructive, action: delete)
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("diary.delete.message"))
-        }
         .alert(T("diary.save.failed"), isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
     }
 
@@ -902,9 +900,12 @@ struct DiaryDetail: View {
     static func help(for entry: DiaryEntry) -> HelpOffer { HelpOffer(isDetected: SupportCheck.needsHelp(entry.text)) }
 
     private func delete() {
+        let backup = EntryBackup(entry)
+        let store = context
         isGone = true   // Die Ansicht darf den gelöschten Eintrag nicht mehr lesen.
         do {
-            try DiaryStore.delete(entry, context: context)
+            try DiaryStore.delete(entry, context: store)
+            undo?.propose(T("undo.entry")) { try backup.restore(context: store) }
             dismiss()
         } catch {
             isGone = false

@@ -225,7 +225,10 @@ enum DiaryStore {
 
     static func delete(_ entry: DiaryEntry, context: ModelContext) throws {
         context.delete(entry)
-        try context.save()
+        do { try context.save() } catch {
+            context.rollback()
+            throw error
+        }
         // „Endgültig gelöscht“ gilt auch für das Vorschaubild und die KI-Stichworte im Zwischenspeicher.
         Thumbnails.clear()
         AnalysisCache.clear()

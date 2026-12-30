@@ -248,8 +248,6 @@
 "diary.add" = "Tag eintragen";
 "diary.day" = "Tag";
 "diary.delete" = "Eintrag löschen";
-"diary.delete.message" = "Satz, Stimmung, Foto und Stichworte werden endgültig von diesem iPhone gelöscht.";
-"diary.delete.title" = "Diesen Eintrag löschen?";
 "diary.disc.a11y" = "Scheibe des Mondmonats: Jeder Punkt steht dort, wo der Mond stand. Außen sind helle Tage, innen schwere.";
 "diary.disc.text" = "Letzte %d Tage, ein Umlauf des Mondes. Jeder Punkt steht dort, wo der Mond stand.";
 "diary.discard" = "Verwerfen";
@@ -577,6 +575,9 @@
 "topic.sun" = "Selbstbild";
 "topic.uranus" = "Freiheit";
 "topic.venus" = "Zuneigung";
+"undo.action" = "Rückgängig";
+"undo.entry" = "Eintrag gelöscht";
+"undo.person" = "%@ gelöscht";
 "welcome.birth" = "Deine Geburt";
 "welcome.local" = "Ohne Konto. Gerechnet wird auf diesem iPhone.";
 "welcome.mirror" = "Als Spiegel, nicht als Wahrsagerei.";

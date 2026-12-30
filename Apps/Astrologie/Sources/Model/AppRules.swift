@@ -152,10 +152,17 @@ enum DiaryExport {
 
 /// Datum und Uhrzeit immer in der Sprache der App (nicht des iPhones) und in der Zeitzone des gemeinten Orts.
 enum DateText {
-    static func time(_ date: Date, zone: TimeZone = .current) -> String {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened).locale(AspektaLanguage.locale)
+    /// Jede Datumsanzeige läuft hier durch: immer gregorianisch. Ohne Vorgabe nimmt iOS den Kalender des iPhones, und bei Region
+    /// Saudi-Arabien stünde ein islamisches Datum da.
+    static func styled(_ style: Date.FormatStyle, zone: TimeZone = .current) -> Date.FormatStyle {
+        var style = style.locale(AspektaLanguage.locale)
+        style.calendar = TextLanguage.calendar
         style.timeZone = zone
-        return date.formatted(style)
+        return style
+    }
+
+    static func time(_ date: Date, zone: TimeZone = .current) -> String {
+        date.formatted(styled(Date.FormatStyle(date: .omitted, time: .shortened), zone: zone))
     }
 
     /// „14:05“, oder „Sa 00:41“, wenn es nicht am selben Tag ist wie `reference`.
@@ -164,30 +171,26 @@ enum DateText {
         calendar.timeZone = zone
         let text = time(date, zone: zone)
         if calendar.isDate(date, inSameDayAs: reference) { return text }
-        var style = Date.FormatStyle().weekday(.abbreviated).locale(AspektaLanguage.locale)
-        style.timeZone = zone
-        return date.formatted(style) + " " + text
+        return date.formatted(styled(Date.FormatStyle().weekday(.abbreviated), zone: zone)) + " " + text
     }
 
     static func day(_ date: Date, zone: TimeZone = .current) -> String {
-        var style = Date.FormatStyle().weekday(.wide).day().month(.wide).locale(AspektaLanguage.locale)
-        style.timeZone = zone
-        return date.formatted(style)
+        date.formatted(styled(Date.FormatStyle().weekday(.wide).day().month(.wide), zone: zone))
     }
 
     /// „Di., 22. Dezember“, für große Schrift.
     static func dayShort(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().weekday(.abbreviated).day().month(.wide).locale(AspektaLanguage.locale))
+        date.formatted(styled(Date.FormatStyle().weekday(.abbreviated).day().month(.wide)))
     }
 
     /// „Mo., 21.“, in der Tagesliste unter der Monatsüberschrift.
     static func weekday(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().weekday(.abbreviated).day().locale(AspektaLanguage.locale))
+        date.formatted(styled(Date.FormatStyle().weekday(.abbreviated).day()))
     }
 
     /// „22. Dezember“, Tag und Monat bleiben in einer Zeile.
     static func dayMonth(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().day().month(.wide).locale(AspektaLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        date.formatted(styled(Date.FormatStyle().day().month(.wide))).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Geburtsjahr am Geburtsort.
@@ -203,27 +206,25 @@ enum DateText {
     }
 
     static func shortDay(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().day().month(.abbreviated).locale(AspektaLanguage.locale))
+        date.formatted(styled(Date.FormatStyle().day().month(.abbreviated)))
     }
 
     static func month(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().month(.wide).year().locale(AspektaLanguage.locale))
+        date.formatted(styled(Date.FormatStyle().month(.wide).year()))
     }
 
     static func long(_ date: Date, withTime: Bool, zone: TimeZone) -> String {
-        var style = Date.FormatStyle(date: .long, time: withTime ? .shortened : .omitted).locale(AspektaLanguage.locale)
-        style.timeZone = zone
-        return date.formatted(style)
+        date.formatted(styled(Date.FormatStyle(date: .long, time: withTime ? .shortened : .omitted), zone: zone))
     }
 
     /// Dauer eines Transits: „3. Apr. bis 15. Juni“; unter drei Tagen mit Wochentag und Uhrzeit, über den Jahreswechsel mit Jahr.
     static func window(_ interval: DateInterval) -> String {
         let short = interval.duration < 3 * 86_400
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let sameYear = calendar.component(.year, from: interval.start) == calendar.component(.year, from: interval.end)
         func text(_ d: Date) -> String {
             if short { return nearTime(d, reference: .distantPast, zone: .current) }
-            return sameYear ? shortDay(d) : d.formatted(Date.FormatStyle().day().month(.abbreviated).year().locale(AspektaLanguage.locale))
+            return sameYear ? shortDay(d) : d.formatted(styled(Date.FormatStyle().day().month(.abbreviated).year()))
         }
         return T("today.window", text(interval.start), text(interval.end))
     }

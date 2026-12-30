@@ -9,13 +9,16 @@ struct BirthSetupView: View {
     /// Nur beim Ändern in der App: zurück, ohne etwas zu speichern.
     let onCancel: (() -> Void)?
     @State private var draft: BirthDraft
+    private let initial: BirthDraft
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(existing: BirthData? = BirthStore.load(), onDone: @escaping () -> Void, onCancel: (() -> Void)? = nil) {
         self.onDone = onDone
         self.onCancel = onCancel
         // Neue Eingabe: Die Uhrzeit ist aus, bis jemand sie kennt. Sonst käme ein Aszendent für 12 Uhr heraus, den niemand eingegeben hat.
-        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false))
+        let start = existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false)
+        initial = start
+        _draft = State(initialValue: start)
     }
 
     private var isOldEnough: Bool { AgeRule.isOldEnough(day: draft.localDay) }
@@ -37,6 +40,8 @@ struct BirthSetupView: View {
                       saveButton: big ? AnyView(saveButton) : nil)
         }
         .background(Ink.sheet.ignoresSafeArea())
+        // Angefangene Angaben gehen nicht durch Wegwischen verloren; das Kreuz schließt.
+        .interactiveDismissDisabled(draft != initial)
         .safeAreaInset(edge: .bottom) {
             if !big {
                 saveButton

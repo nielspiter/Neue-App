@@ -30,6 +30,7 @@ struct RootView: View {
     @State private var showShotDay = false
     @State private var birth: BirthData? = BirthStore.load()
     @State private var sensors = SkySensors()
+    @State private var undo = UndoCenter()
     @Environment(\.scenePhase) private var scenePhase
     @MainActor private static var didSeed = false
     @MainActor private static var usedStartTab = false
@@ -59,6 +60,9 @@ struct RootView: View {
             hidesScanButtonOn: ["today", "chart", "diary", "sky", "profile"],
             onScan: { showScan = true }
         )
+        .environment(undo)
+        // An anderer Stelle weitergemacht: Das Angebot „Rückgängig“ hat ausgedient.
+        .onChange(of: tab) { _, _ in undo.clear() }
         .badgeCelebration(store: badges)
         .onAppear { seedForScreenshots() }
         // Mitteilungen reichen 30 Tage voraus: bei jedem Öffnen (auch aus dem Hintergrund) und nach geänderten Geburtsdaten neu planen.
@@ -110,6 +114,13 @@ struct RootView: View {
         Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: 1, badges: badges)
         badges.justUnlocked = nil
         if defaults.bool(forKey: "shotDay") { showShotDay = true }
+        if defaults.bool(forKey: "shotUndo") {
+            // Nach dem Wechsel zum Startreiter, sonst räumt er das Angebot gleich wieder weg.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                undo.propose(T("undo.entry")) {}
+            }
+        }
     }
 }
 

@@ -1,5 +1,44 @@
 # Soll-Konzept: Aspekta – Astro-Tagebuch (Projekt „astrologie“; Name gewählt 15.12.2026, marke/abstimmung.md)
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Aspekta zeigt, in welchem Winkel der Himmel von heute zur eigenen Geburt steht, und prüft mit dem Tagebuch ehrlich, ob das zur Stimmung passt.
+Signaturmoment: Der Winkel zwischen dem Mond von heute und der eigenen Geburt steht als Zeichnung groß auf „Heute“ (vorhanden, unverändert).
+Gewolltes Gefühl: ruhig und neugierig.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Heute | Tagessatz mit Grund | Tag mit Foto eintragen | Rechnung, Ausblick, Tagebuch |
+| Horoskop | eigener Geburtshimmel | Planet antippen | Person vergleichen |
+| Tagebuch | Tage und Muster | Tag eintragen | Muster-Bericht |
+| Himmel | wo die Planeten gerade stehen | Handy an den Himmel halten | zurück zur Liste |
+| Profil | Geburtsdaten, Einstellungen | Ändern | Einstellungen |
+
+Verletzte A-Regeln und Abhilfe:
+- R1 ✓ Eintrag und Person löschen fragte vorher nach. Jetzt sofort gelöscht, unten „Rückgängig“, läuft nicht ab.
+- K6 ✓ Geburtsdaten und Vergleichs-Person ließen sich mit angefangenen Angaben wegwischen.
+- D4 ✓ Rote Löschen-Schrift hatte auf Weiß nur 3,6 : 1. Eigenes dunkleres Rot.
+- B6 ✓ Aufklappen im Horoskop beachtet jetzt „Bewegung reduzieren“.
+- D2 offen: Stimmungswörter und die Zeile unten auf der Bezahlseite dürfen beim Verkleinern unter 11 pt fallen. Erst am Gerät ansehen (Polnisch, Französisch, SE).
+
+Fehler behoben:
+- ✓ Auf iPhones mit Region Saudi-Arabien standen islamische Daten, auch im Tageswähler und in den Monatsüberschriften.
+- ✓ Schlug das Sichern beim Löschen fehl, blieb es still (Person) oder halb gelöscht (Eintrag).
+
+Mögliche Probleme, Vorbeugung, Prüfung:
+| Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| Schriftgröße wird geändert, während ein Blatt offen ist: Eingabe weg (die Seiten werden neu gezeichnet) | offen | Im Kontrollzentrum beim Schreiben ändern |
+| KI-Ausfall oder kein Netz beim Foto | Kern zeigt den Grund, nichts wird gezählt, „nur Text“ geht immer | Flugmodus |
+| Krisentelefone falsch | nur aus Suchauszügen belegt | vor Veröffentlichung bei jedem Träger nachsehen |
+| Apple 4.3 (Horoskop-Klon) | Himmel, nachrechenbare Winkel, Tagebuch vorn | Prüfnotiz |
+| Deutung wirkt wie Rat zu Gesundheit oder Geld | feste Sätze, Hinweis auf „Heute“ und im Profil | Textprüfung |
+| „Alle Daten löschen“ meldet ein Scheitern nicht | offen (Kern-Seite) | - |
+
+Am Gerät prüfen: „Rückgängig“-Zeile über der Menüleiste (Tagebuch, Horoskop, größte Schrift), Wegwischen der Blätter, Daten mit Region Saudi-Arabien, VoiceOver im Kernablauf.
+Nur Niels: Rechtliche Angaben, Preise, Ja zur Veröffentlichung.
+
+
 Stand: 15.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: erster App-Ordner (Heute, Horoskop, Himmel, Tagebuch, Vergleich, Profil), CI-Lauf 1 · Punktzahl: – (noch nichts gebaut) · Vermerk: Vorsprung ungeprüft
 
 Quellen: `Apps/Astrologie/LEITBILD.md` (Co–Star, Vergleich Nebula, CHANI), Startauftrag `koordination/start/astrologie.md`,

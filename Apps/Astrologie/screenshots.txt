@@ -17,6 +17,7 @@
 03-foto-auswertung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotScan YES
 04-muster -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
 05-tagebuch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES
+05-tagebuch-rueckgaengig -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES -shotUndo YES
 05-tagebuch-ohne-plus -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary
 05-tagebuch-eintrag -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotEntry YES -core.devUnlock YES
 05-tagebuch-eintrag-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotEntry YES -shotBottom YES -core.devUnlock YES

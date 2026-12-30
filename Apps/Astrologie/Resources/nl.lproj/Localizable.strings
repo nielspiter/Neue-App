@@ -248,8 +248,6 @@
 "diary.add" = "Dag toevoegen";
 "diary.day" = "Dag";
 "diary.delete" = "Notitie verwijderen";
-"diary.delete.message" = "Zin, stemming, foto en trefwoorden worden definitief van deze iPhone verwijderd.";
-"diary.delete.title" = "Deze notitie verwijderen?";
 "diary.disc.a11y" = "Schijf van de maanmaand: elke stip staat waar de maan stond. Stralende dagen buiten, zware binnen.";
 "diary.disc.text" = "Laatste %d dagen, één omloop van de maan. Elke stip staat waar de maan stond.";
 "diary.discard" = "Weggooien";
@@ -577,6 +575,9 @@
 "topic.sun" = "zelfbeeld";
 "topic.uranus" = "vrijheid";
 "topic.venus" = "genegenheid";
+"undo.action" = "Ongedaan maken";
+"undo.entry" = "Notitie verwijderd";
+"undo.person" = "%@ verwijderd";
 "welcome.birth" = "Je geboorte";
 "welcome.local" = "Zonder account. Berekend op deze iPhone.";
 "welcome.mirror" = "Als spiegel, niet als voorspelling.";

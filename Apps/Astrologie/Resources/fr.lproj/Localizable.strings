@@ -248,8 +248,6 @@
 "diary.add" = "Ajouter une journée";
 "diary.day" = "Jour";
 "diary.delete" = "Supprimer l’entrée";
-"diary.delete.message" = "La phrase, l’humeur, la photo et les mots-clés sont définitivement supprimés de cet iPhone.";
-"diary.delete.title" = "Supprimer cette entrée ?";
 "diary.disc.a11y" = "Disque du mois lunaire : chaque point est là où se trouvait la Lune. Les jours lumineux sont à l’extérieur, les lourds à l’intérieur.";
 "diary.disc.text" = "Les %d derniers jours, un tour de la Lune. Chaque point est là où elle se trouvait.";
 "diary.discard" = "Abandonner";
@@ -577,6 +575,9 @@
 "topic.sun" = "image de soi";
 "topic.uranus" = "liberté";
 "topic.venus" = "affection";
+"undo.action" = "Annuler";
+"undo.entry" = "Entrée supprimée";
+"undo.person" = "%@ supprimé";
 "welcome.birth" = "Ta naissance";
 "welcome.local" = "Sans compte. Le calcul se fait sur cet iPhone.";
 "welcome.mirror" = "Un miroir, pas une prédiction.";

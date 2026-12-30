@@ -39,6 +39,8 @@ enum Ink {
     /// Gesperrter Knopf: gut lesbar, aber deutlich nicht aktiv.
     static let disabledFill = dynamic(0xE3E6EE, 0x24262E)
     static let disabledText = dynamic(0x5B6275, 0xA6ACBA)
+    /// Löschen. Das Rot von iOS hat als kleine Schrift auf Weiß nur 3,6 : 1.
+    static let danger = dynamic(0xC4161C, 0xFF6961)
     static let radius: CGFloat = 20
     /// Seitenrand.
     static let gutter: CGFloat = 20

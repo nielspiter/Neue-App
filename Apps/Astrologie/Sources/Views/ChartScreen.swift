@@ -14,6 +14,7 @@ struct ChartScreen: View {
     @State private var openPoint: String?
     @State private var path = NavigationPath()
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
 
     var body: some View {
@@ -36,6 +37,7 @@ struct ChartScreen: View {
             .clearsTabBar()
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
+            .modifier(UndoHost())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Companion.self) { companion in
                 if let birth { CompareDetail(mine: birth, companion: companion) }
@@ -89,7 +91,7 @@ struct ChartScreen: View {
     private func positions(_ chart: NatalChart, birth: BirthData, system: Ephemeris.HouseSystem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { showAll.toggle() }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showAll.toggle() }
             } label: {
                 HStack {
                     Text(T("chart.all")).font(InkFont.text(17)).foregroundStyle(Ink.ink)
@@ -133,7 +135,7 @@ struct ChartScreen: View {
     /// Eine Zeile ist ein ganzer Satz; Grad und Haus stehen erst nach dem Antippen darunter.
     private func row(_ sentence: String, fine: String, isOpen: Bool, glyph: Planet? = nil, tap: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.easeOut(duration: 0.2)) { tap() }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { tap() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -271,6 +273,7 @@ struct CompareSection: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
     @State private var adding = false
     @State private var saveFailed = false
@@ -300,6 +303,8 @@ struct CompareSection: View {
                 Hairline()
             }
             InkLink(title: T("compare.add"), systemImage: "plus") {
+                // Wer neu eingibt, holt nichts mehr zurück: Sonst stünden gratis mehr als zwei Personen da.
+                undo?.clear()
                 if companions.count < Self.freeCompanions || core.purchases.hasAccess { adding = true } else { core.isPaywallPresented = true }
             }
         }
@@ -333,12 +338,15 @@ struct CompanionForm: View {
     let onSave: (BirthData) -> Void
     let onCancel: () -> Void
     @State private var draft: BirthDraft
+    private let initial: BirthDraft
 
     init(existing: BirthData? = nil, onSave: @escaping (BirthData) -> Void, onCancel: @escaping () -> Void) {
         title = T(existing == nil ? "compare.add" : "diary.edit")
         self.onSave = onSave
         self.onCancel = onCancel
-        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false))
+        let start = existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false)
+        initial = start
+        _draft = State(initialValue: start)
     }
 
     var body: some View {
@@ -347,6 +355,8 @@ struct CompanionForm: View {
                 .background(Ink.sheet.ignoresSafeArea())
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
+                // Angefangene Angaben gehen nicht durch Wegwischen verloren; „Abbrechen“ schließt.
+                .interactiveDismissDisabled(draft != initial)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) }
                     ToolbarItem(placement: .confirmationAction) {
@@ -414,12 +424,12 @@ struct CompareDetail: View {
     let companion: Companion
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @State private var selected: Planet?
     /// Welche der drei engsten Verbindungen in der Zeichnung kräftig ist.
     @State private var picked = 0
     @State private var editing = UserDefaults.standard.bool(forKey: "shotEditPerson")
     @State private var saveFailed = false
-    @State private var confirmDelete = false
     @State private var isGone = false
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotAllLinks")
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -437,8 +447,8 @@ struct CompareDetail: View {
                     Text(T("compare.limit")).font(InkFont.small()).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
                     allLinksToggle
                     if showsAll { everything(result, me: me, them: them, theirBirth: theirBirth) }
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        Text(T("compare.delete")).font(InkFont.text(15)).foregroundStyle(.red).frame(minHeight: 44).contentShape(Rectangle())
+                    Button(role: .destructive, action: delete) {
+                        Text(T("compare.delete")).font(InkFont.text(15)).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -465,14 +475,20 @@ struct CompareDetail: View {
             }
         }
         .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
-        .confirmationDialog(T("compare.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("compare.delete"), role: .destructive) {
-                isGone = true
-                context.delete(companion)
-                try? context.save()
-                dismiss()
-            }
-            Button(T("common.cancel"), role: .cancel) {}
+    }
+
+    private func delete() {
+        let backup = CompanionBackup(companion)
+        let name = companion.displayName
+        let store = context
+        isGone = true   // Die Ansicht darf die gelöschte Person nicht mehr lesen.
+        do {
+            try companion.delete(context: store)
+            undo?.propose(T("undo.person", name)) { try backup.restore(context: store) }
+            dismiss()
+        } catch {
+            isGone = false
+            saveFailed = true
         }
     }
 

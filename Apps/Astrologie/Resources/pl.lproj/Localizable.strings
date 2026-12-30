@@ -248,8 +248,6 @@
 "diary.add" = "Dodaj dzień";
 "diary.day" = "Dzień";
 "diary.delete" = "Usuń wpis";
-"diary.delete.message" = "Zdanie, nastrój, zdjęcie i słowa kluczowe zostaną trwale usunięte z tego iPhone'a.";
-"diary.delete.title" = "Usunąć ten wpis?";
 "diary.disc.a11y" = "Tarcza miesiąca księżycowego: każda kropka jest tam, gdzie stał Księżyc. Jasne dni na zewnątrz, ciężkie w środku.";
 "diary.disc.text" = "Ostatnie %d dni, jeden obieg Księżyca. Każda kropka jest tam, gdzie stał Księżyc.";
 "diary.discard" = "Odrzuć";
@@ -577,6 +575,9 @@
 "topic.sun" = "charakter";
 "topic.uranus" = "wolność";
 "topic.venus" = "czułość";
+"undo.action" = "Cofnij";
+"undo.entry" = "Wpis usunięty";
+"undo.person" = "Usunięto: %@";
 "welcome.birth" = "Twoje narodziny";
 "welcome.local" = "Bez konta. Obliczenia odbywają się na tym iPhonie.";
 "welcome.mirror" = "Jako lustro, nie jako wróżba.";
