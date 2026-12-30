@@ -122,6 +122,25 @@ final class NeugestaltungTests: XCTestCase {
         for key in Loeschen.ownKeys { XCTAssertNil(defaults.object(forKey: key), key) }
     }
 
+    // MARK: Erstangebot und Suchwörter
+
+    func testFirstOfferComesOnceAfterASavedResult() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "erstangebot"))
+        defaults.removePersistentDomain(forName: "erstangebot")
+        XCTAssertFalse(Erstangebot.faellig(gesichert: false, hatZugang: false, defaults: defaults))
+        XCTAssertFalse(Erstangebot.faellig(gesichert: true, hatZugang: true, defaults: defaults))
+        XCTAssertTrue(Erstangebot.faellig(gesichert: true, hatZugang: false, defaults: defaults))
+        XCTAssertFalse(Erstangebot.faellig(gesichert: true, hatZugang: false, defaults: defaults))
+        defaults.removePersistentDomain(forName: "erstangebot")
+    }
+
+    func testShownSearchWordsAreTheOnesSent() throws {
+        let analysis = try demo()
+        let url = try XCTUnwrap(SoldItems.url(for: analysis, region: "DE"))
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(items?.first { $0.name == "_nkw" }?.value, SoldItems.query(for: analysis))
+    }
+
     // MARK: P4 eBay im eigenen Land
 
     func testSoldItemsOpenTheCountrySite() throws {

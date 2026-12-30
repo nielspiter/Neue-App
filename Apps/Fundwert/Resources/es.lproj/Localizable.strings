@@ -861,6 +861,7 @@
 "inventory.undetermined" = "Aún sin identificar, sin valor";
 "sold.heading" = "Ventas reales";
 "sold.button" = "Ver objetos vendidos";
+"sold.query" = "Se busca «%@». El precio pedido no es el precio de venta, por eso solo salen piezas vendidas.";
 "sold.enter" = "¿Lo has comprobado? Anota el valor";
 "sold.checked" = "Comprobado por ti: %@";
 "sold.checked.hint" = "Tu valor sustituye a la estimación en el veredicto, la colección y el inventario.";

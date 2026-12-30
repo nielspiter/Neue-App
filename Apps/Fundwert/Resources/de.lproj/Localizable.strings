@@ -861,6 +861,7 @@
 "inventory.undetermined" = "Noch nicht bestimmt, kein Wert";
 "sold.heading" = "Echte Verkäufe";
 "sold.button" = "Verkaufte Stücke ansehen";
+"sold.query" = "Gesucht wird „%@“. Angebotspreise sind keine Verkaufspreise, darum nur verkaufte Stücke.";
 "sold.enter" = "Selbst nachgesehen? Wert eintragen";
 "sold.checked" = "Selbst nachgesehen: %@";
 "sold.checked.hint" = "Dein Wert ersetzt die Schätzung in Urteil, Sammlung und Bestandsliste.";

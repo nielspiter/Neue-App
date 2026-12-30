@@ -309,6 +309,7 @@ struct FindResultView: View {
                 // Der Satz gehört zum Verweis: beide sind zusammen zu sehen oder zusammen nicht.
                 VStack(spacing: 0) {
                     Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
+                    SuchHinweis(analysis: analysis).padding(.top, 8)
                     VerkaufHinweis().padding(.top, 10)
                     Rectangle().fill(Inv.line).frame(height: 1)
                 }

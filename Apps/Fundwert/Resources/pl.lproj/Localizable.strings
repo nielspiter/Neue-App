@@ -861,6 +861,7 @@
 "inventory.undetermined" = "Jeszcze nierozpoznane, bez wartości";
 "sold.heading" = "Prawdziwe sprzedaże";
 "sold.button" = "Zobacz sprzedane egzemplarze";
+"sold.query" = "Szukane: „%@”. Cena w ofercie to nie cena sprzedaży, dlatego tylko sprzedane przedmioty.";
 "sold.enter" = "Sprawdzone samodzielnie? Wpisz wartość";
 "sold.checked" = "Sprawdzone samodzielnie: %@";
 "sold.checked.hint" = "Twoja wartość zastępuje szacunek w ocenie, kolekcji i inwentarzu.";

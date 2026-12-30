@@ -13,8 +13,13 @@ enum SoldItems {
         return hosts[region.uppercased()] ?? "www.ebay.com"
     }
 
+    /// Suchwörter der Verkauft-Suche; sie stehen vor dem Öffnen auf dem Bildschirm.
+    static func query(for analysis: AntiqueAnalysis) -> String {
+        analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
+    }
+
     static func url(for analysis: AntiqueAnalysis, region: String = AppLanguage.region) -> URL? {
-        let query = analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
+        let query = Self.query(for: analysis)
         guard !query.isEmpty else { return nil }
         var parts = URLComponents(string: "https://\(host(region: region))/sch/i.html")
         parts?.queryItems = [URLQueryItem(name: "_nkw", value: query),
@@ -60,6 +65,18 @@ struct WebPage: Identifiable {
     var id: String { url.absoluteString }
 }
 
+/// Vor dem Öffnen: wonach eBay gefragt wird, und dass ein Angebotspreis noch kein Verkaufspreis ist.
+struct SuchHinweis: View {
+    let analysis: AntiqueAnalysis
+
+    var body: some View {
+        Text(T("sold.query", SoldItems.query(for: analysis)))
+            .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Verkaufte Stücke ansehen, ähnliche Bilder suchen und danach den selbst nachgesehenen Wert eintragen.
 struct SoldItemsBox: View {
     let analysis: AntiqueAnalysis
@@ -84,6 +101,7 @@ struct SoldItemsBox: View {
             }
             if zeigtVerkaeufe, let url = SoldItems.url(for: analysis) {
                 InvLink(title: T("sold.button")) { askAfterClose = true; page = WebPage(url: url) }
+                SuchHinweis(analysis: analysis)
             }
             if let similar = SoldItems.similarImagesURL(for: analysis) {
                 InvLink(title: T("similar.button")) { askAfterClose = false; page = WebPage(url: similar) }

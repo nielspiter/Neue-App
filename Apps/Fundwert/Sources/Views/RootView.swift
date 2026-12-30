@@ -28,6 +28,8 @@ struct RootView: View {
     @State private var showFlea = false
     /// Nachlass aufteilen: eigenes Blatt, ohne KI.
     @State private var showSplit = false
+    /// Nach dem Schließen des Ergebnisses folgt einmal das Angebot (`Erstangebot`).
+    @State private var angebotDanach = false
     /// Schon geöffnete Seiten. Sie bleiben beim Wechsel stehen, wo man war.
     @State private var besucht: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -58,7 +60,7 @@ struct RootView: View {
         } message: {
             Text(fairUseMessage ?? "")
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; mitMarke = false; furnitureRequest.knownFacts = "" }) { kamera }
+        .fullScreenCover(isPresented: $showScan, onDismiss: scanBeendet) { kamera }
         .onAppear(perform: prepare)
         .reviewPrompt(core: core, isBusy: showScan || showFlea || showSplit)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -160,6 +162,16 @@ struct RootView: View {
         ]
     }
 
+    private func scanBeendet() {
+        askingPrice = 0
+        mitMarke = false
+        furnitureRequest.knownFacts = ""
+        if angebotDanach {
+            angebotDanach = false
+            core.isPaywallPresented = true
+        }
+    }
+
     @ViewBuilder
     private var kamera: some View {
         if brauchtZustimmung {
@@ -201,6 +213,9 @@ struct RootView: View {
                 markLookup: marke,
                 onRetake: scan.retake,
                 onDone: { destination in
+                    if Erstangebot.faellig(gesichert: destination == "collection" && !scan.isDemo, hatZugang: core.purchases.hasAccess) {
+                        angebotDanach = true
+                    }
                     if destination == "flea" {
                         tab = "discover"
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showFlea = true }

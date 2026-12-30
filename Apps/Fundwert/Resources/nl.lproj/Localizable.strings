@@ -861,6 +861,7 @@
 "inventory.undetermined" = "Nog niet herkend, geen waarde";
 "sold.heading" = "Echte verkopen";
 "sold.button" = "Verkochte stukken bekijken";
+"sold.query" = "Gezocht wordt ‘%@’. Een vraagprijs is geen verkoopprijs, daarom alleen verkochte stukken.";
 "sold.enter" = "Zelf gecontroleerd? Voer de waarde in";
 "sold.checked" = "Zelf gecontroleerd: %@";
 "sold.checked.hint" = "Jouw waarde vervangt de schatting in het oordeel, de collectie en de inventaris.";

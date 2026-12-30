@@ -315,14 +315,15 @@ final class PreisbrettTests: XCTestCase {
     }
 
     /// Eigene Funde und Beispiele stehen auf der Bezahlseite nie gemischt.
-    func testPaywallShowsOwnPiecesOnlyWhenThereAreThree() throws {
+    func testPaywallShowsOwnPiecesAsSoonAsThereIsOne() throws {
         let photo = Data([1])
         let finds = [(300.0, 500.0), (10.0, 20.0), (50.0, 90.0)].map { pair -> Find? in
             (try? demo(low: pair.0, high: pair.1)).map { Find(analysis: $0, photo: photo) }
         }.compactMap { $0 }
         XCTAssertEqual(finds.count, 3)
         XCTAssertEqual(Schaufenster.auswahl(finds).map(\.id), [finds[1].id, finds[2].id, finds[0].id])
-        XCTAssertTrue(Schaufenster.auswahl(Array(finds.prefix(2))).allSatisfy { $0.find == nil })
+        XCTAssertEqual(Schaufenster.auswahl(Array(finds.prefix(1))).map(\.id), [finds[0].id])
+        XCTAssertTrue(Schaufenster.auswahl([]).allSatisfy { $0.find == nil })
     }
 
     // MARK: Bezahlseite

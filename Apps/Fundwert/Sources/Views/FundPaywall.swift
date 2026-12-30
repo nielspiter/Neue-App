@@ -221,9 +221,15 @@ struct FundPaywall: View {
     @ViewBuilder
     private var kleingedrucktes: some View {
         if let angebot {
-            Text([angebot.bedingungen(ab: CoreClock.now), erinnerungssatz(angebot)].compactMap { $0 }.joined(separator: " "))
-                .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                // Tag und Betrag der ersten Abbuchung stehen deutlich da, nicht im Kleingedruckten.
+                Text(angebot.bedingungen(ab: CoreClock.now))
+                    .font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                if let satz = erinnerungssatz(angebot) {
+                    Text(satz).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -352,7 +358,20 @@ extension View {
     }
 }
 
-/// Drei Stücke zusammen auf einem weißen Brett, vom kleinsten zum größten Preis: eigene Funde oder, wenn es noch keine drei gibt, die
+/// Das einmalige Angebot nach der ersten gesicherten Einschätzung, am eigenen Stück. Schließen geht sofort; die Gratis-Einschätzungen
+/// bleiben unverändert.
+enum Erstangebot {
+    static let key = "fundwert.firstOfferShown"
+
+    /// `true` genau einmal: nach einem gesicherten eigenen Ergebnis und ohne Abo.
+    static func faellig(gesichert: Bool, hatZugang: Bool, defaults: UserDefaults = .standard) -> Bool {
+        guard gesichert, !hatZugang, !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
+    }
+}
+
+/// Bis zu drei Stücke zusammen auf einem weißen Brett, vom kleinsten zum größten Preis: eigene Funde oder, wenn es noch keinen gibt, die
 /// Beispiele. Ihre Größen passen zueinander; die Preise stehen darunter, deshalb hat das Brett hier keinen blauen Teil.
 struct Schaufenster: View {
     let finds: [Find]
@@ -361,7 +380,7 @@ struct Schaufenster: View {
 
     static func auswahl(_ finds: [Find]) -> [Schaustueck] {
         let own = Array(finds.lazy.map { Schaustueck($0) }.filter { $0.wert.enden != nil && !$0.foto.fehlt }.prefix(3))
-        guard own.count == 3 else { return [.beispiel(.auto), .beispiel(.stuhl), .beispiel(.krug)] }
+        guard !own.isEmpty else { return [.beispiel(.auto), .beispiel(.stuhl), .beispiel(.krug)] }
         return own.sorted { ($0.wert.spanne?.high ?? 0) < ($1.wert.spanne?.high ?? 0) }
     }
 

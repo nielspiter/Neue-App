@@ -861,6 +861,7 @@
 "inventory.undetermined" = "Not identified yet, no value";
 "sold.heading" = "Real sales";
 "sold.button" = "See sold items";
+"sold.query" = "Searches for “%@”. Asking prices are not sale prices, so only sold items are shown.";
 "sold.enter" = "Checked yourself? Enter the value";
 "sold.checked" = "Checked yourself: %@";
 "sold.checked.hint" = "Your value replaces the estimate in the verdict, collection and inventory.";
