@@ -17,7 +17,7 @@ enum Erinnerung {
     private static var auftrag: Task<Void, Never>?
 
     /// Die nächsten Termine zur gewählten Uhrzeit; heute nur, wenn die Uhrzeit noch kommt und noch nicht geübt wurde.
-    static func termine(ab now: Date, stunde: Int, minute: Int, geuebtHeute: Bool, calendar: Calendar = .current) -> [Date] {
+    static func termine(ab now: Date, stunde: Int, minute: Int, geuebtHeute: Bool, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let heute = calendar.startOfDay(for: now)
         return (0..<tage).compactMap { versatz -> Date? in
             guard let tag = calendar.date(byAdding: .day, value: versatz, to: heute),

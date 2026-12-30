@@ -74,14 +74,14 @@ final class WortSpeicher {
     }
 
     /// Beim Öffnen der App, um Mitternacht und nach einem Wechsel der Zeitzone: Tag und Termine an den jetzigen Ort anpassen.
-    func aktualisiere(now: Date = CoreClock.now, calendar: Calendar = .current) {
+    func aktualisiere(now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) {
         if !gelesen { load() }
         verankere(calendar: calendar)
         let heute = Kalendertag.text(now, calendar: calendar)
         if heute != tag { tag = heute }
     }
 
-    private func verankere(calendar: Calendar = .current) {
+    private func verankere(calendar: Calendar = TextLanguage.calendar) {
         for s in scenes.indices {
             for w in scenes[s].words.indices {
                 let neu = Wiederholung.amOrt(scenes[s].words[w], calendar: calendar)
@@ -396,7 +396,7 @@ final class WortSpeicher {
     }
 
     /// Tagesrunde beginnt: Ihre Wörter werden gemerkt, damit nach einem Abbruch nur der Rest fehlt.
-    func beginneRunde(_ woerter: [UUID], language: String, now: Date = CoreClock.now, calendar: Calendar = .current) {
+    func beginneRunde(_ woerter: [UUID], language: String, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) {
         let begonnen = !offeneWoerter(language: language, now: now, calendar: calendar).isEmpty
         angefangen.removeAll { $0.sprache == language }
         angefangen.append(AngefangeneRunde(tag: Kalendertag.text(now, calendar: calendar), sprache: language, offen: woerter, begonnen: begonnen))
@@ -404,13 +404,13 @@ final class WortSpeicher {
     }
 
     /// Was in der heute abgebrochenen Runde noch offen ist. Leer, solange kein Wort beantwortet ist: Dann gilt die normale Auswahl.
-    func offeneWoerter(language: String, now: Date = CoreClock.now, calendar: Calendar = .current) -> [UUID] {
+    func offeneWoerter(language: String, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> [UUID] {
         let heute = Kalendertag.text(now, calendar: calendar)
         return angefangen.first { $0.sprache == language && $0.tag == heute && $0.begonnen }?.offen ?? []
     }
 
     /// Runde abgeschlossen. `now` ist der Beginn der Runde: Wer um 23:58 anfängt, hat für diesen Tag geübt.
-    func finishRound(language: String = "", now: Date = CoreClock.now, calendar: Calendar = .current) {
+    func finishRound(language: String = "", now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) {
         rundenTage.append(Kalendertag.text(now, calendar: calendar))
         rundenSprachen.append(language)
         angefangen.removeAll { $0.sprache == language }
@@ -418,7 +418,7 @@ final class WortSpeicher {
     }
 
     /// Runden an diesem Tag: mit `language` nur in dieser Lernsprache, sonst alle (Erinnerung). Die Serie zählt immer alle.
-    func roundsToday(language: String? = nil, now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+    func roundsToday(language: String? = nil, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let heute = Kalendertag.text(now, calendar: calendar)
         return zip(rundenTage, rundenSprachen).filter { tag, sprache in
             tag == heute && (language == nil || sprache.isEmpty || sprache == language)

@@ -67,7 +67,7 @@ struct WordCard: Codable, Identifiable, Hashable {
     }
 
     /// Tage, bis das Wort wieder dran ist (0 = heute oder überfällig).
-    func tageBisDran(now: Date, calendar: Calendar = .current) -> Int {
+    func tageBisDran(now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let kalender = Kalendertag.kalender(calendar)
         let tage = kalender.dateComponents([.day], from: kalender.startOfDay(for: now), to: kalender.startOfDay(for: due)).day ?? 0
         return max(tage, 0)

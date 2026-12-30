@@ -1,10 +1,11 @@
 import Foundation
+import PhotoCore
 
 /// Kalendertage als Text („2026-12-14“). Der Plan und die Serie rechnen in Tagen am Ort des Nutzers, nicht in Zeitpunkten:
 /// Wer verreist, soll morgens dieselben Wörter fällig haben wie zu Hause, und kein Tag der Serie darf verrutschen.
 enum Kalendertag {
     /// Fester Kalender (gregorianisch, Woche ab Montag) in der Zeitzone von `calendar`.
-    static func kalender(_ calendar: Calendar = .current) -> Calendar {
+    static func kalender(_ calendar: Calendar = TextLanguage.calendar) -> Calendar {
         var fest = Calendar(identifier: .gregorian)
         fest.timeZone = calendar.timeZone
         fest.firstWeekday = 2
@@ -12,20 +13,20 @@ enum Kalendertag {
         return fest
     }
 
-    static func text(_ date: Date, calendar: Calendar = .current) -> String {
+    static func text(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let teile = kalender(calendar).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", teile.year ?? 0, teile.month ?? 0, teile.day ?? 0)
     }
 
     /// Mittag dieses Tages am jetzigen Ort; `nil` bei unlesbarem Text.
-    static func mittag(_ text: String, calendar: Calendar = .current) -> Date? {
+    static func mittag(_ text: String, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let zahlen = text.split(separator: "-").compactMap { Int($0) }
         guard zahlen.count == 3 else { return nil }
         return kalender(calendar).date(from: DateComponents(year: zahlen[0], month: zahlen[1], day: zahlen[2], hour: 12))
     }
 
     /// Beginn dieses Tages am jetzigen Ort.
-    static func beginn(_ text: String, calendar: Calendar = .current) -> Date? {
+    static func beginn(_ text: String, calendar: Calendar = TextLanguage.calendar) -> Date? {
         mittag(text, calendar: calendar).map { kalender(calendar).startOfDay(for: $0) }
     }
 }
@@ -40,7 +41,7 @@ enum Wiederholung {
     /// Richtig beantwortet: eine Stufe höher und deren Abstand abwarten.
     /// Vor dem Termin geübt (z. B. „Noch eine Runde“ am selben Tag): Der Plan bleibt stehen, sonst stünde ein Wort nach
     /// fünf Runden an einem Abend schon auf 30 Tagen, obwohl es niemand behalten hat.
-    static func richtig(_ word: WordCard, now: Date, calendar: Calendar = .current) -> WordCard {
+    static func richtig(_ word: WordCard, now: Date, calendar: Calendar = TextLanguage.calendar) -> WordCard {
         var word = word
         if word.isNew || word.due <= now {
             let stufe = min(max(word.box, 0) + 1, hoechsteStufe)
@@ -53,7 +54,7 @@ enum Wiederholung {
     }
 
     /// Falsch beantwortet: eine Stufe zurück, morgen wieder dran (nie gesperrt, nie gelöscht).
-    static func falsch(_ word: WordCard, now: Date, calendar: Calendar = .current) -> WordCard {
+    static func falsch(_ word: WordCard, now: Date, calendar: Calendar = TextLanguage.calendar) -> WordCard {
         var word = word
         word.box = max(min(word.box, hoechsteStufe) - 1, 0)
         setzeTermin(&word, tage: 1, now: now, calendar: calendar)
@@ -68,7 +69,7 @@ enum Wiederholung {
     }
 
     /// Termin auf den Tagesbeginn am jetzigen Ort legen (nach einer Reise in eine andere Zeitzone).
-    static func amOrt(_ word: WordCard, calendar: Calendar = .current) -> WordCard {
+    static func amOrt(_ word: WordCard, calendar: Calendar = TextLanguage.calendar) -> WordCard {
         guard let tag = word.dueDay, let beginn = Kalendertag.beginn(tag, calendar: calendar), beginn != word.due else { return word }
         var word = word
         word.due = beginn
@@ -76,7 +77,7 @@ enum Wiederholung {
     }
 
     /// Beginn des Tages `days` Tage nach `now`.
-    static func tage(_ days: Int, ab now: Date, calendar: Calendar = .current) -> Date {
+    static func tage(_ days: Int, ab now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let start = calendar.startOfDay(for: now)
         guard let tag = calendar.date(byAdding: .day, value: days, to: start) else {
             return start.addingTimeInterval(Double(days) * 86_400)
@@ -156,7 +157,7 @@ struct Tagesstand {
     /// `angefangen`: Wörter, die in der abgebrochenen Runde von heute noch offen sind. Sie gehen vor jeder neuen Auswahl:
     /// Wer nach sieben von acht Wörtern schließt, dem fehlt noch eins und nicht wieder acht.
     static func berechne(szenen: [SceneEntry], now: Date, gemacht: Int, ziel: Int, reise: Date? = nil, angefangen: [UUID] = [],
-                         calendar: Calendar = .current) -> Tagesstand {
+                         calendar: Calendar = TextLanguage.calendar) -> Tagesstand {
         let words = szenen.flatMap(\.words)
         let genug = words.filter(\.wiederholbar).count >= RundenPlan.mindestWoerter
         let vorrang = Reise.vorrang(scenes: szenen, datum: reise, now: now, calendar: calendar)
@@ -218,12 +219,12 @@ enum Serie {
         return (zahl, frei)
     }
 
-    static func laenge(runden: [Date], heute: Date, calendar: Calendar = .current) -> Int {
+    static func laenge(runden: [Date], heute: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         verlauf(runden: runden, heute: heute, calendar: calendar).laenge
     }
 
     /// Ist der freie Tag dieser Woche schon verbraucht?
-    static func freierTagGenutzt(runden: [Date], heute: Date, calendar: Calendar = .current) -> Bool {
+    static func freierTagGenutzt(runden: [Date], heute: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         woche(runden: runden, heute: heute, calendar: calendar).contains(.frei)
     }
 }
@@ -244,7 +245,7 @@ enum TagStatus: Equatable {
 
 extension Serie {
     /// Die letzten sieben Tage, heute ganz rechts: Hier stehen die Tage, die die Zahl darüber zählt. Die Kalenderwoche war an jedem Montag leer.
-    static func letzteSieben(runden: [Date], heute: Date, calendar: Calendar = .current) -> [(tag: Date, status: TagStatus)] {
+    static func letzteSieben(runden: [Date], heute: Date, calendar: Calendar = TextLanguage.calendar) -> [(tag: Date, status: TagStatus)] {
         let kalender = Kalendertag.kalender(calendar)
         let tage = Set(runden.map { kalender.startOfDay(for: $0) })
         let heuteStart = kalender.startOfDay(for: heute)
@@ -259,7 +260,7 @@ extension Serie {
     }
 
     /// Die sieben Tage der laufenden Kalenderwoche, immer Montag bis Sonntag (auch bei US-Einstellung des iPhones).
-    static func woche(runden: [Date], heute: Date, calendar: Calendar = .current) -> [TagStatus] {
+    static func woche(runden: [Date], heute: Date, calendar: Calendar = TextLanguage.calendar) -> [TagStatus] {
         let kalender = Kalendertag.kalender(calendar)
         let tage = Set(runden.map { kalender.startOfDay(for: $0) })
         let heuteStart = kalender.startOfDay(for: heute)
@@ -293,7 +294,7 @@ enum Reise {
     /// Reise-Modus (SOLL V4): bis zu 60 Tage vor der Abreise (und am Abreisetag) üben Wörter aus Reise-Szenen zuerst.
     static let vorlaufTage = 60
 
-    static func aktiv(datum: Date?, now: Date, calendar: Calendar = .current) -> Bool {
+    static func aktiv(datum: Date?, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let datum else { return false }
         let tage = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: datum)).day ?? -1
         return tage >= 0 && tage <= vorlaufTage
@@ -308,29 +309,29 @@ enum Reise {
     }
 
     /// Kennungen der Wörter, die im Reise-Modus Vorrang haben (leer, wenn der Modus nicht aktiv ist).
-    static func vorrang(scenes: [SceneEntry], datum: Date?, now: Date, calendar: Calendar = .current) -> Set<UUID> {
+    static func vorrang(scenes: [SceneEntry], datum: Date?, now: Date, calendar: Calendar = TextLanguage.calendar) -> Set<UUID> {
         guard aktiv(datum: datum, now: now, calendar: calendar) else { return [] }
         return Set(scenes.filter { gehoert($0) }.flatMap { $0.words.map(\.id) })
     }
 
     /// Liegt die Abreise noch vor uns (oder ist heute)? Danach verschwindet die Reise von „Heute“.
-    static func stehtAn(_ datum: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func stehtAn(_ datum: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         calendar.startOfDay(for: datum) >= calendar.startOfDay(for: now)
     }
 
     /// Mittag des gewählten Tages: So bleibt das Datum auch in einer anderen Zeitzone dasselbe.
-    static func speicherwert(_ datum: Date, calendar: Calendar = .current) -> Double {
+    static func speicherwert(_ datum: Date, calendar: Calendar = TextLanguage.calendar) -> Double {
         (calendar.date(bySettingHour: 12, minute: 0, second: 0, of: datum) ?? datum).timeIntervalSince1970
     }
 
     /// „noch 12 Tage“, am Abreisetag „heute geht es los“.
-    static func restText(_ datum: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func restText(_ datum: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let tage = tageBis(datum, now: now, calendar: calendar)
         return tage == 0 ? T("trip.today") : TN("trip.left", tage)
     }
 
     /// Ganze Tage bis zur Abreise (0 am Abreisetag, nie negativ).
-    static func tageBis(_ datum: Date, now: Date, calendar: Calendar = .current) -> Int {
+    static func tageBis(_ datum: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let tage = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: datum)).day ?? 0
         return max(tage, 0)
     }

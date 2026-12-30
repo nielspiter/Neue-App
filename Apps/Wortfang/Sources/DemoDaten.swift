@@ -108,7 +108,7 @@ enum DemoDaten {
 
     /// Setzt den Beispielstand. Vorhandene eigene Szenen werden ersetzt, damit zwei Bildschirmfotos nacheinander
     /// (andere Sprache, eben beendete Runde) immer denselben Tag zeigen.
-    static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current, defaults: UserDefaults = .standard) {
+    static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar, defaults: UserDefaults = .standard) {
         let language = Lernsprache.code
         for szene in store.scenes where !szene.isStarter { store.deleteScene(szene.id) }
         store.vergissStartpaketStand()
