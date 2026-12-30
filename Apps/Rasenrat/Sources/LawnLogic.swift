@@ -245,7 +245,7 @@ enum CareCalendar {
     }
 
     /// Termine für Erinnerungen: je Zeitfenster der nächste Monatserste um 9 Uhr, an dem es beginnt.
-    static func reminderDates(for task: CareTask, after now: Date, calendar: Calendar = .current) -> [Date] {
+    static func reminderDates(for task: CareTask, after now: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let today = calendar.dateComponents([.year, .month], from: now)
         guard let year = today.year, let month = today.month else { return [] }
         return windows(task.months).compactMap { window in

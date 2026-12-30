@@ -62,7 +62,7 @@ enum YearShares {
     }
 
     /// Erster Monat dieses Jahres, in dem es die App schon gab (1 = das ganze Jahr), höchstens der laufende.
-    static func firstMonth(start: Date, year: Int, current: Int, calendar: Calendar = .current) -> Int {
+    static func firstMonth(start: Date, year: Int, current: Int, calendar: Calendar = TextLanguage.calendar) -> Int {
         let day = calendar.dateComponents([.year, .month], from: start)
         guard let startYear = day.year, let month = day.month, startYear >= year else { return 1 }
         return startYear == year ? min(month, current) : current

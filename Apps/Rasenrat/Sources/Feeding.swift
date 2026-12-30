@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Die drei Düngergaben im Pflegekalender.
 enum FeedSlot: String, CaseIterable, Identifiable {
@@ -190,7 +191,7 @@ struct FeedAmount: Equatable {
 
     var nitrogen: Double { grams * percent / 100 }
 
-    static func start(_ date: Date, packs: [FeedSlot: FeedPack], southern: Bool, calendar: Calendar = .current) -> FeedAmount {
+    static func start(_ date: Date, packs: [FeedSlot: FeedPack], southern: Bool, calendar: Calendar = TextLanguage.calendar) -> FeedAmount {
         let month = Hemisphere.shift(calendar.component(.month, from: date), southern: southern)
         let first: FeedSlot = month < 6 ? .spring : (month < 9 ? .summer : .autumn)
         guard let pack = ([first] + FeedSlot.allCases).compactMap({ packs[$0] }).first(where: { $0.percent != nil }), let percent = pack.percent else {
@@ -229,7 +230,7 @@ enum FeedBlock: Equatable {
         }
     }
 
-    static func recent(_ dates: [Date], now: Date, calendar: Calendar = .current) -> FeedBlock? {
+    static func recent(_ dates: [Date], now: Date, calendar: Calendar = TextLanguage.calendar) -> FeedBlock? {
         guard let last = dates.filter({ $0 <= now }).max(),
               let until = calendar.date(byAdding: .day, value: Nitrogen.pauseDays, to: last), until > now else { return nil }
         return .recent(last: last, until: until)

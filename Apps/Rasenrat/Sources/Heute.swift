@@ -10,8 +10,8 @@ enum Heute {
         return CoreClock.now
     }
 
-    static var month: Int { Calendar.current.component(.month, from: now) }
-    static var year: Int { Calendar.current.component(.year, from: now) }
+    static var month: Int { TextLanguage.calendar.component(.month, from: now) }
+    static var year: Int { TextLanguage.calendar.component(.year, from: now) }
 
     /// „2027-09-11“ als Mittag dieses Tages.
     static func date(_ text: String) -> Date? {

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Jahreszeit auf der eigenen Halbkugel.
 enum Season: String, CaseIterable {
@@ -20,7 +21,7 @@ enum FindingContext {
     /// Probleme mit eigenem Satz je Jahreszeit; die übrigen teilen sich einen.
     static let topics = ["moss", "weeds", "bare_patches", "yellowing", "thatch", "compaction", "too_much_shade", "other"]
 
-    static func lines(_ analysis: LawnAnalysis, date: Date, southern: Bool, work: [(kind: DiaryKind, date: Date)], calendar: Calendar = .current) -> [String] {
+    static func lines(_ analysis: LawnAnalysis, date: Date, southern: Bool, work: [(kind: DiaryKind, date: Date)], calendar: Calendar = TextLanguage.calendar) -> [String] {
         guard analysis.isUsable, !analysis.isWeedPhoto else { return [] }
         return [season(analysis, date: date, southern: southern, calendar: calendar), diary(analysis, date: date, work: work)].compactMap { $0 }
     }

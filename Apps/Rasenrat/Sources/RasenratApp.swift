@@ -84,7 +84,7 @@ enum CareReminders {
 
     /// Je Zeitfenster die nächsten zwei Termine, erledigte ausgelassen. Neu geplant wird bei jedem Start und jeder Änderung,
     /// so hören die Erinnerungen nicht nach einem Jahr auf. iOS nimmt höchstens 64 Mitteilungen an.
-    static func plan(_ tasks: [CareTask], done: Set<String>, after now: Date, calendar: Calendar = .current,
+    static func plan(_ tasks: [CareTask], done: Set<String>, after now: Date, calendar: Calendar = TextLanguage.calendar,
                      notes: (CareTask) -> [String]) -> [Planned] {
         var result: [Planned] = []
         for task in tasks where !task.isFindingOnly {

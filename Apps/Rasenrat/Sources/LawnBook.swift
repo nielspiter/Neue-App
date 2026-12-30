@@ -55,7 +55,7 @@ struct LawnBook {
 
     /// - Parameter stand: nur damit die Ansicht nach Änderungen an Mengen und Angaben neu rechnet.
     init(checks: [LawnCheck], marks: [CareMark], entries: [DiaryEntry], stand: Int = 0,
-         profile given: LawnProfile? = nil, now: Date = Heute.now, southern: Bool = Hemisphere.isSouthern(), calendar: Calendar = .current) {
+         profile given: LawnProfile? = nil, now: Date = Heute.now, southern: Bool = Hemisphere.isSouthern(), calendar: Calendar = TextLanguage.calendar) {
         self.checks = checks
         self.marks = marks
         self.now = now
@@ -280,7 +280,7 @@ struct LawnBook {
     }
 
     /// Jahreszeit und Tagebuch zu einem Befund, als feste Sätze der App.
-    func context(_ analysis: LawnAnalysis, date: Date, calendar: Calendar = .current) -> [String] {
+    func context(_ analysis: LawnAnalysis, date: Date, calendar: Calendar = TextLanguage.calendar) -> [String] {
         FindingContext.lines(analysis, date: date, southern: southern, work: work, calendar: calendar)
     }
 
@@ -309,7 +309,7 @@ struct LawnBook {
     }
 
     /// Mitteilungen; ans Düngen erinnert die App nicht, solange die Grenze erreicht ist. Ist die Menge nur geschätzt, sagt die Mitteilung das.
-    func reminders(calendar: Calendar = .current) -> [CareReminders.Planned] {
+    func reminders(calendar: Calendar = TextLanguage.calendar) -> [CareReminders.Planned] {
         CareReminders.plan(tasks.filter { task in task.feedSlot.map { limit($0) != .yearLimit } ?? true }, done: markKeys, after: now, calendar: calendar,
                            notes: { task in
             guard let slot = task.feedSlot, let limit = limit(slot) else { return notes(task, showsAmount: false) }
@@ -334,7 +334,7 @@ struct LawnBook {
 
 /// Einträge im Tagebuch, die einen Kalender-Schritt erledigen: gedüngt, nachgesät, zum ersten Mal gemäht.
 enum DiaryWork {
-    static func markKey(_ kind: DiaryKind, date: Date, tasks: [CareTask], calendar: Calendar = .current) -> String? {
+    static func markKey(_ kind: DiaryKind, date: Date, tasks: [CareTask], calendar: Calendar = TextLanguage.calendar) -> String? {
         let ids: Set<String>
         switch kind {
         case .feed: ids = Set(FeedSlot.allCases.map(\.rawValue))
