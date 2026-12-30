@@ -22,7 +22,7 @@ final class LoeschenTests: XCTestCase {
         XCTAssertFalse(ATVIdentity.exists)
         if ausweis { XCTAssertNotNil(try? ATVIdentity.get(), "ein neuer Ausweis lässt sich anlegen") }
         LocalData.erase(d)
-        XCTAssertTrue(Set(["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]).isSubset(of: LocalData.keys))
+        XCTAssertTrue(Set(["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown", "core.recipe." + AppRecipe.appID]).isSubset(of: LocalData.keys))
         print("Schlüsselbund im Test: Kennung \(hatSchluesselbund), Ausweis \(ausweis)")
     }
 

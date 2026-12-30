@@ -330,3 +330,7 @@
 "label.unread.whole_label" = "Etykieta nie jest cała na zdjęciu. Proszę sfotografować całą.";
 "label.unread.other_side" = "Na tej stronie nie ma danych. Proszę sfotografować drugą.";
 "label.unread.other" = "Na zdjęciu nie widać tabliczki. Jest z tyłu telewizora.";
+"undo.removed" = "Usunięto „%@”";
+"undo.back" = "Cofnij";
+"plus.restore.offline" = "App Store jest teraz nieosiągalny, więc jeszcze nie wiadomo, czy jest zakup. Proszę spróbować ponownie później.";
+"tafel.needsNumber" = "Do przełączenia Zapuno potrzebuje numeru kanału. Puste oba pola zwalniają to miejsce.";

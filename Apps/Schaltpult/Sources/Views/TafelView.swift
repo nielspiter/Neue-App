@@ -33,9 +33,9 @@ struct TafelView: View {
         .alert(T("tafel.editTitle"), isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             TextField(T("tafel.editName"), text: $draftName)
             TextField(T("tafel.editNumber"), text: $draft).keyboardType(.numberPad)
-            Button(T("common.save")) { save() }
+            Button(T("common.save")) { save() }.disabled(Favourite.lacksNumber(name: draftName, number: draft))
             Button(T("common.cancel"), role: .cancel) { editing = nil }
-        }
+        } message: { Text(T("tafel.needsNumber")) }
     }
 
     private var isEmpty: Bool { hasFavourites && favourites.allSatisfy(\.isEmpty) }
@@ -62,7 +62,7 @@ struct TafelView: View {
     }
 
     private func save() {
-        guard let i = editing else { return }
+        guard let i = editing, !Favourite.lacksNumber(name: draftName, number: draft) else { editing = nil; return }
         var list = favourites
         list[i] = Favourite(name: draftName, number: draft)
         // Nach dem ersten bleiben auch die anderen beiden offen, bis jemand sperrt oder die Tafel verlässt.
@@ -467,6 +467,12 @@ struct Favourite: Equatable {
     init(name: String = "", number: String = "") {
         self.number = String(number.filter(\.isNumber).prefix(4))
         self.name = String(name.filter { $0 != "," && $0 != "|" }.trimmingCharacters(in: .whitespaces).prefix(20))
+    }
+
+    /// Ein Name ohne Nummer schaltet nichts um und ginge beim Sichern verloren. Beide leer: Der Platz wird frei.
+    static func lacksNumber(name: String, number: String) -> Bool {
+        let f = Favourite(name: name, number: number)
+        return f.isEmpty && !f.name.isEmpty
     }
 
     /// Immer genau drei Felder.

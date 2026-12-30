@@ -330,3 +330,7 @@
 "label.unread.whole_label" = "Het label staat er niet helemaal op. Maak een foto van het hele label.";
 "label.unread.other_side" = "De gegevens staan niet op deze kant. Maak een foto van de andere.";
 "label.unread.other" = "Op de foto is geen typeplaatje te zien. Het zit achter op de tv.";
+"undo.removed" = "‘%@’ verwijderd";
+"undo.back" = "Maak ongedaan";
+"plus.restore.offline" = "De App Store is nu niet bereikbaar. Of er een aankoop is, valt dus nog niet te zeggen. Probeer het later opnieuw.";
+"tafel.needsNumber" = "Om te schakelen heeft Zapuno het zendernummer nodig. Laat beide velden leeg om deze plek vrij te maken.";

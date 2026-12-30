@@ -330,3 +330,7 @@
 "label.unread.whole_label" = "The label isn’t fully in the picture. Take a photo of all of it.";
 "label.unread.other_side" = "The details aren’t on this side. Take a photo of the other one.";
 "label.unread.other" = "There is no rating label in the photo. It is on the back of the TV.";
+"undo.removed" = "“%@” removed";
+"undo.back" = "Undo";
+"plus.restore.offline" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+"tafel.needsNumber" = "Zapuno needs the channel number to switch. Leave both fields empty to clear this place.";

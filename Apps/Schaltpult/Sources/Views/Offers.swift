@@ -21,3 +21,15 @@ struct Offers {
         return ShotArgs.isActive && !ShotArgs.has("noprice") ? Offer(product: nil, price: sample.money()) : nil
     }
 }
+
+extension Purchases.RestoreOutcome {
+    /// Was nach „Wiederherstellen“ dasteht. Ohne Verbindung heißt es nicht „Kein Kauf gefunden“; wer selbst abbricht, braucht keinen Satz.
+    var noteKey: String? {
+        switch self {
+        case .restored: "plus.restore.ok"
+        case .notFound: "plus.restore.none"
+        case .unreachable: "plus.restore.offline"
+        case .cancelled: nil
+        }
+    }
+}

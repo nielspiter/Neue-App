@@ -214,7 +214,13 @@ enum XMLTag {
     static func value(_ tag: String, in s: String) -> String? {
         guard let a = s.range(of: "<\(tag)>"), let b = s.range(of: "</\(tag)>", range: a.upperBound..<s.endIndex) else { return nil }
         let v = s[a.upperBound..<b.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
-        return v.isEmpty ? nil : v
+        return v.isEmpty ? nil : plain(v)
+    }
+
+    /// „Mom &amp; Dad&apos;s TV“ heißt „Mom & Dad's TV“. „&amp;“ zuletzt, sonst würde Umschriebenes zweimal gelesen.
+    static func plain(_ s: String) -> String {
+        [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&#39;", "'"), ("&amp;", "&")]
+            .reduce(s) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
 }
 

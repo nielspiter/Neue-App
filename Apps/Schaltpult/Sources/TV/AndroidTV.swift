@@ -22,7 +22,8 @@ enum Proto {
         return out
     }
 
-    static func int(_ field: Int, _ v: Int) -> Data { varint(UInt64(field << 3)) + varint(UInt64(max(0, v))) }
+    static func int(_ field: Int, _ v: Int) -> Data { raw(field, UInt64(max(0, v))) }
+    static func raw(_ field: Int, _ v: UInt64) -> Data { varint(UInt64(field << 3)) + varint(v) }
     static func bytes(_ field: Int, _ d: Data) -> Data { varint(UInt64(field << 3 | 2)) + varint(UInt64(d.count)) + d }
     static func string(_ field: Int, _ s: String) -> Data { bytes(field, Data(s.utf8)) }
 
@@ -52,7 +53,8 @@ enum Proto {
                 guard let v = readVarint() else { return out }
                 out.append((field, .int(v)))
             case 2:
-                guard let n = readVarint(), i + Int(n) <= b.count else { return out }
+                // Verglichen vor dem Umrechnen: Eine unsinnige Länge vom Fernseher darf Zapuno nicht beenden.
+                guard let n = readVarint(), n <= UInt64(b.count - i) else { return out }
                 out.append((field, .bytes(Data(b[i..<i + Int(n)]))))
                 i += Int(n)
             case 1: i += 8
@@ -67,6 +69,9 @@ enum Proto {
         for (f, v) in fields(d) where f == field { if case let .int(x) = v { return x } }
         return nil
     }
+
+    /// Als Zahl mit Vorzeichen. −1 kommt als 2⁶⁴ − 1 an; ohne Umrechnung nach Bits beendete das die App.
+    static func number(in d: Data, _ field: Int) -> Int? { int(in: d, field).map { Int(truncatingIfNeeded: $0) } }
 
     static func message(in d: Data, _ field: Int) -> Data? {
         for (f, v) in fields(d) where f == field { if case let .bytes(x) = v { return x } }
@@ -118,7 +123,7 @@ enum ATVMessage {
 
     /// Antwort-Art einer Kopplungs-Nachricht: 11 Anfrage bestätigt, 20 Optionen, 31 Einstellung bestätigt, 41 Code bestätigt.
     static func pairingKind(_ d: Data) -> (status: Int, kind: Int?) {
-        let status = Int(Proto.int(in: d, 2) ?? 0)
+        let status = Proto.number(in: d, 2) ?? 0
         let kind = [11, 20, 31, 41].first { Proto.message(in: d, $0) != nil }
         return (status, kind)
     }
@@ -130,7 +135,7 @@ enum ATVMessage {
     }
 
     static func remoteSetActive() -> Data { Proto.bytes(2, Proto.int(1, features)) }
-    static func pong(_ val: UInt64) -> Data { Proto.bytes(9, Proto.int(1, Int(val))) }
+    static func pong(_ val: UInt64) -> Data { Proto.bytes(9, Proto.raw(1, val)) }
     /// Kurzer Tastendruck (Richtung SHORT = 3).
     static func key(_ code: Int) -> Data { Proto.bytes(10, Proto.int(1, code) + Proto.int(2, 3)) }
 
@@ -163,11 +168,11 @@ enum ATVMessage {
         if Proto.message(in: d, 3) != nil { return .error }
         if let p = Proto.message(in: d, 8) { return .ping(Proto.int(in: p, 1) ?? 0) }
         if let e = Proto.message(in: d, 21) {
-            return .ime(ime: Int(Proto.int(in: e, 1) ?? 0), field: Int(Proto.int(in: e, 2) ?? 0))
+            return .ime(ime: Proto.number(in: e, 1) ?? 0, field: Proto.number(in: e, 2) ?? 0)
         }
         // Tastatur am Fernseher geöffnet (RemoteImeKeyInject): Feldzähler steht im Textfeld-Status.
         if let k = Proto.message(in: d, 20), let status = Proto.message(in: k, 2) {
-            return .ime(ime: -1, field: Int(Proto.int(in: status, 1) ?? 0))
+            return .ime(ime: -1, field: Proto.number(in: status, 1) ?? 0)
         }
         return .other
     }

@@ -29,13 +29,17 @@ struct DevicesView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
+            UndoRow().padding(.horizontal, 24)
             RowButton(symbol: "person", title: T("tab.me"), line: false, most: DeviceLineMetrics.addPoints(narrow: Screen.isNarrow)) { nav.open(.me) }
                 .padding(.horizontal, 24)
         }
         .pageBackground()
+        // Ist noch einer da, endet das Angebot mit der Seite; war es der letzte, steht es auf der Suchseite weiter da.
+        .onDisappear { if !store.devices.isEmpty { store.forgetRemoved() } }
         .alert(T("devices.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(T("devices.rename.placeholder"), text: $newName)
             Button(T("common.save")) { if let r = renaming { store.rename(r.id, to: newName) }; renaming = nil }
+                .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button(T("common.cancel"), role: .cancel) { renaming = nil }
         }
     }
@@ -122,7 +126,7 @@ struct DevicesView: View {
     }
 
     private func remove(_ d: TVDevice) {
-        store.remove(d.id)
+        store.takeOut(d.id)
         // Der letzte ist weg: zurück auf Anfang, die Suche übernimmt.
         if store.devices.isEmpty { connector.stopSearch(); nav.home() }
     }
@@ -139,5 +143,43 @@ struct DevicesView: View {
         }
         SearchAgainRow { nav.open(.search); connector.search() }
         OtherWays()
+    }
+}
+
+/// „… entfernt“ mit „Rückgängig“. Bleibt stehen, bis jemand es schließt, einen anderen Fernseher verbindet oder die Seite verlässt.
+struct UndoRow: View {
+    @Environment(TVStore.self) private var store
+    @Environment(Connector.self) private var connector
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        if let gone = store.removed {
+            let stack = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+            let words = T("undo.removed", gone.device.name)
+            HStack(spacing: 4) {
+                stack {
+                    Text(words).font(StyleFont.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
+                    if !size.isAccessibilitySize { Spacer(minLength: 0) }
+                    Button(action: back) {
+                        Text(T("undo.back")).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
+                            .lineLimit(1).minimumScaleFactor(0.6).frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressShrink())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                CloseButton { store.forgetRemoved() }.padding(.trailing, -10)
+            }
+            .padding(.vertical, 4)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .onAppear { AccessibilityNotification.Announcement(words).post() }
+            // Gleich noch einer entfernt: Auch der wird angesagt.
+            .id(gone.device.id)
+        }
+    }
+
+    private func back() {
+        let wasEmpty = store.devices.isEmpty
+        store.putBack()
+        if wasEmpty { connector.stopSearch() }
     }
 }

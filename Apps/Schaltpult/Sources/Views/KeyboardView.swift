@@ -153,7 +153,7 @@ struct KeyboardView: View {
     }
 
     @ViewBuilder private var message: some View {
-        if let e = failed ?? store.note { FaultLine(text: store.sentence(e)) }
+        if let e = Self.fault(failed, link: store.link) ?? store.note { FaultLine(text: store.sentence(e)) }
         else if store.needsTurnOn { Text(T("tv.turnOn")).fontWeight(.semibold).foregroundStyle(Palette.ink) }
         else if sent { Text(T("kb.sent")).foregroundStyle(Palette.sub) }
         else if store.link != .ready { FaultLine(text: store.sentence(store.link == .silent ? .notReachable : .needsPairing)) }
@@ -173,14 +173,25 @@ struct KeyboardView: View {
     /// Pfeile, Plus und Minus stehen gleich weit vom Rand.
     static func arrowEdge(_ height: CGFloat) -> CGFloat { height < 160 ? 24 : (height < 235 ? 30 : 44) }
 
+    /// Was während des Sendens dazugetippt wurde, bleibt stehen.
+    static func rest(of now: String, after sent: String) -> String {
+        now.hasPrefix(sent) ? String(now.dropFirst(sent.count)) : now
+    }
+
+    /// „Der Fernseher antwortet nicht“ gilt nur, bis er wieder antwortet; andere Gründe bleiben bis zum nächsten Senden.
+    static func fault(_ failed: TVError?, link: TVStore.Link) -> TVError? {
+        link == .ready && (failed == .notReachable || failed == .needsPairing) ? nil : failed
+    }
+
     private func send() {
         guard !text.isEmpty, !sending else { return }
         sending = true; sent = false; failed = nil
         Task {
             // „Gesendet“ erst, wenn der Fernseher den Text angenommen hat; sonst bleibt er stehen.
-            sent = await store.type(text)
+            let words = text
+            sent = await store.type(words)
             if sent {
-                text = ""
+                text = Self.rest(of: text, after: words)
                 if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T("kb.sent")).post() }
             } else {
                 failed = store.lastError

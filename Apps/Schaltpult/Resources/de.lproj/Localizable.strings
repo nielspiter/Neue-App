@@ -330,3 +330,7 @@
 "label.unread.whole_label" = "Das Schild ist nicht ganz im Bild. Fotografieren Sie es ganz.";
 "label.unread.other_side" = "Auf dieser Seite fehlen die Angaben. Fotografieren Sie die andere.";
 "label.unread.other" = "Auf dem Foto ist kein Typenschild zu erkennen. Es ist hinten am Fernseher.";
+"undo.removed" = "„%@“ entfernt";
+"undo.back" = "Rückgängig";
+"plus.restore.offline" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, ist darum offen. Bitte versuchen Sie es später noch einmal.";
+"tafel.needsNumber" = "Zum Umschalten braucht Zapuno die Sendernummer. Beide Felder leer: Der Platz wird frei.";

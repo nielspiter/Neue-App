@@ -330,3 +330,7 @@
 "label.unread.whole_label" = "L’etichetta non si vede tutta. La fotografi per intero.";
 "label.unread.other_side" = "I dati non sono su questo lato. Fotografi l’altro.";
 "label.unread.other" = "Nella foto non si vede alcuna etichetta. Si trova dietro il televisore.";
+"undo.removed" = "“%@” rimosso";
+"undo.back" = "Annulla rimozione";
+"plus.restore.offline" = "L’App Store non è raggiungibile al momento, quindi non si può ancora dire se esiste un acquisto. Riprovi più tardi.";
+"tafel.needsNumber" = "Per cambiare canale Zapuno ha bisogno del numero. Lasci vuoti i due campi per liberare il posto.";

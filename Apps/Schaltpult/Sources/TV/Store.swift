@@ -86,6 +86,8 @@ final class TVStore {
     }
 
     func add(_ d: TVDevice) {
+        // Ein neuer Fernseher nimmt den Platz ein: Der entfernte käme sonst als zweiter ohne Kauf zurück.
+        removed = nil
         // Neu gekoppelt: derselbe Eintrag am selben Platz.
         if let i = devices.firstIndex(where: { $0.id == d.id }) {
             devices[i] = d
@@ -98,10 +100,50 @@ final class TVStore {
     }
 
     func rename(_ id: UUID, to name: String) {
-        guard let i = devices.firstIndex(where: { $0.id == id }) else { return }
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Ohne Namen stünde über dem Pult nichts mehr.
+        guard !name.isEmpty, let i = devices.firstIndex(where: { $0.id == id }) else { return }
         devices[i].name = name
         save()
     }
+
+    /// Ein eben entfernter Fernseher mit allem, was zu ihm gehört. Es bleibt nur im Speicher, bis die Seite verlassen wird.
+    struct Removed: Equatable {
+        let device: TVDevice
+        let place: Int
+        let wasCurrent: Bool
+        let secret: String?
+        let lastApp: String?
+        let order: [String]
+        let station: StationRight?
+    }
+    private(set) var removed: Removed?
+
+    /// Entfernen mit Rückweg.
+    func takeOut(_ id: UUID) {
+        guard let i = devices.firstIndex(where: { $0.id == id }) else { return }
+        let d = devices[i]
+        let kept = Removed(device: d, place: i, wasCurrent: current?.id == id, secret: PairingStore.secret(for: d), lastApp: lastApp(for: d),
+                           order: appOrder(for: d), station: StationRight.of(d, defaults))
+        remove(id)
+        removed = kept
+    }
+
+    /// „Rückgängig“: derselbe Fernseher am selben Platz, weiter gekoppelt.
+    func putBack() {
+        guard let r = removed else { return }
+        removed = nil
+        guard !devices.contains(where: { $0.id == r.device.id }) else { return }
+        if let secret = r.secret { PairingStore.save(secret, for: r.device) }
+        if let app = r.lastApp { defaults.set(app, forKey: Self.lastAppKey(r.device)) }
+        if !r.order.isEmpty { setAppOrder(r.order, for: r.device) }
+        r.station?.save(r.device, defaults)
+        devices.insert(r.device, at: min(r.place, devices.count))
+        if r.wasCurrent { select(r.device.id) }
+        save()
+    }
+
+    func forgetRemoved() { removed = nil }
 
     func remove(_ id: UUID) {
         if let d = devices.first(where: { $0.id == id }) {
@@ -560,9 +602,14 @@ final class TVStore {
     private static let crowd = 3
 
     /// Lieblingssender: Ziffern nacheinander, dann OK. Der Name steht erst da, wenn alles angekommen ist.
+    /// Wer schnell zwei Sender antippt (oder einen doppelt), bekommt keine gemischte Nummer: Der erste geht ganz hinaus, dann der letzte.
     func tune(_ number: String, name: String) {
-        let mine = round
-        Task {
+        let mine = round, before = tuning
+        wish += 1
+        let my = wish
+        tuning = Task {
+            await before?.value
+            guard my == wish else { return }
             for n in number.compactMap(\.wholeNumberValue) {
                 guard mine == round, !isPaused else { return }
                 press(.digit(n), saying: "")
@@ -572,6 +619,9 @@ final class TVStore {
             press(.ok, saying: name)
         }
     }
+
+    @ObservationIgnored private var tuning: Task<Void, Never>?
+    @ObservationIgnored private var wish = 0
 
     /// Schieben auf der Ton-Säule: Schritte, für die gerade kein Platz ist (oben positiv, unten negativ).
     private(set) var owed = 0

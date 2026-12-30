@@ -32,6 +32,7 @@ struct SearchView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
             .softBottom()
+            UndoRow().padding(.horizontal, 24)
         }
         .pageBackground()
         .onAppear(perform: begin)

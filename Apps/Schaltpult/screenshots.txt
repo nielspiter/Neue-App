@@ -10,6 +10,8 @@
 04b-geraete-ausgeschaltet -shotStage 2 -seedDemo YES -startPage devices -shotState two,dark
 04c-geraete-ohne-verbindung -shotStage 2 -seedDemo YES -startPage devices -shotState two,off
 04d-geraete-stumm -shotStage 2 -seedDemo YES -startPage devices -shotState two,muted
+04e-geraete-entfernt-rueckgaengig -shotStage 2 -seedDemo YES -startPage devices -shotState two,removed
+04f-letzter-entfernt-rueckgaengig -shotStage 2 -seedDemo YES -shotState removed
 05-suche -shotStage 2
 06-pult-aus -shotStage 2 -seedDemo YES -shotState off
 06a-pult-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState off,noaccess

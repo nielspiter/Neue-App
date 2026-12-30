@@ -146,7 +146,7 @@ struct MeView: View {
         row(T("check.title")) { nav.open(.check) }
         row(T("me.stores")) { nav.open(.data) }
         row(T("me.restore"), line: restored != nil) {
-            Task { restored = T(await purchases.restore() ? "plus.restore.ok" : "plus.restore.none") }
+            Task { restored = await purchases.restorePurchases().noteKey.map { T($0) } }
         }
         if let restored { Text(restored).font(StyleFont.text(15, .semibold)).foregroundStyle(Palette.ink).padding(.vertical, 10) }
     }
@@ -221,8 +221,8 @@ struct MeView: View {
 @MainActor
 enum LocalData {
     static let keys = [Prefs.favouritesKey, Prefs.brandKey, AppLang.key, TVStore.key, TVStore.currentKey] + coreKeys
-    /// Zähler des Kerns (`CoreServices`): gelungene Fotos, die Frage nach einer Bewertung, das eine Angebot.
-    static let coreKeys = ["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]
+    /// Vom Kern (`CoreServices`): gelungene Fotos, die Frage nach einer Bewertung, das eine Angebot, die Fassung der letzten Auswertung.
+    static let coreKeys = ["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown", "core.recipe." + AppRecipe.appID]
 
     /// Eintrag der zufälligen Kennung im Schlüsselbund. Der Kern (`DeviceID`) legt sie beim nächsten Foto neu an.
     static var abuseID: [String: Any] {
@@ -244,6 +244,7 @@ enum LocalData {
         connector.stopSearch()
         connector.move = nil
         for d in store.devices { store.remove(d.id) }
+        store.forgetRemoved()
         erase(defaults)
         nav.expectedBrand = nil
         nav.home()

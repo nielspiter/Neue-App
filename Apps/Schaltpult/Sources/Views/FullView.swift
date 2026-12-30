@@ -191,7 +191,7 @@ struct FullView: View {
     private var smallPoints: CGFloat { large ? min(StyleFont.points(13), card.small) : StyleFont.points(13) }
 
     private var restore: some View {
-        link(T("plus.restore")) { Task { note = T(await purchases.restore() ? "plus.restore.ok" : "plus.restore.none") } }
+        link(T("plus.restore")) { Task { note = await purchases.restorePurchases().noteKey.map { T($0) } } }
     }
 
     @ViewBuilder private var terms: some View {

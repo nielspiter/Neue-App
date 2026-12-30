@@ -1,5 +1,45 @@
 # Soll-Konzept: Schaltpult (TV-Fernbedienung, die ehrlich sagt, was geht)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Das iPhone wird in unter einer Minute zur Fernbedienung und sagt ehrlich, was an diesem Fernseher geht.
+**Gewolltes Gefühl:** ruhig und sicher, „ich habe es im Griff“.
+**Signaturmoment:** Der gezeichnete Fernseher antwortet in der Farbe der gedrückten Taste, und beim Öffnen einer App gleitet ihr Name von der Taste in seinen Bildschirm. Steht, nichts Neues gebaut.
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Suche | Fernseher finden | den Treffer antippen | Pult |
+| Pult | Fernsehen steuern | Tasten | Apps, Tippen, Tafel |
+| Tafel | große Tasten für Eltern und Gäste | Sender antippen | sperren |
+| Apps | eine App am Fernseher öffnen | App antippen | Pult |
+| Tippen und Wischen | Text und Zeiger | „Senden“ | Pult |
+| Fernseher | auswählen, umbenennen, entfernen | Fernseher antippen | Pult, neue Suche |
+| Verbindung prüfen | sagen, woran es liegt | der eine nächste Schritt | Pult |
+| Ich | Kauf, Sprache, Daten | Zapuno Voll ansehen | Datenblatt |
+
+**A-Regeln, die verletzt waren**
+- ✓ R1 Rückgängig: Ein entfernter Fernseher war samt Kopplung sofort und für immer weg. Jetzt steht „Rückgängig“ da, auch auf der Suchseite, wenn es der letzte war. Er kommt gekoppelt an denselben Platz zurück. Sobald ein neuer Fernseher verbunden ist, endet das Angebot.
+- ✓ F4 keine Sackgasse: Scheiterte die Liste der Apps, half nur Verlassen. Jetzt „Noch einmal versuchen“, und nach neuer Verbindung lädt sie von selbst.
+- ✓ K6 nichts verlieren: Was während des Sendens weitergetippt wurde, verschwand. Ein Lieblingssender mit Name, aber ohne Nummer, ging beim Sichern still verloren.
+- ✓ K7 Taste tut, was sie sagt: Zwei Lieblingssender kurz nacheinander mischten ihre Ziffern und schalteten auf einen falschen Sender.
+- ✓ R3 Fehlermeldung: Ohne Verbindung hieß es „Kein Kauf gefunden“. Unter der Tastatur blieb „antwortet nicht“ stehen, obwohl der Fernseher wieder da war.
+
+**Weitere Fehler behoben**
+- ✓ Google TV: Eine negative Zahl oder unsinnige Länge vom Fernseher beendete die App.
+- ✓ Ein leerer Name war möglich. Namen zeigten Zeichen wie „&amp;“.
+- ✓ „Alle Daten löschen“ ließ einen Eintrag des Kerns stehen.
+- ✓ In Sprachen, die es nicht gibt, mischten sich Englisch und Deutsch. Jetzt überall Englisch. Kalender fest gregorianisch.
+
+**Offen**
+- K1, K2: Die Begründung zum Schild kommt in der Sprache des iPhones, auch wenn in der App eine andere gewählt ist. Das liegt im gemeinsamen Kern.
+- Lieblingssender gelten für alle Fernseher gemeinsam. Haben zwei Fernseher andere Sendernummern, stimmt nur einer. Vorschlag: je Fernseher eine eigene Belegung.
+
+**Mögliche Probleme**
+- Hersteller ändern ihre Schnittstelle: Die Verbindungs-Prüfung nennt den Grund. Prüfen an je einem echten Gerät von Samsung, LG, Roku und Google TV.
+- LG gibt das Recht, den laufenden Sender zu lesen, vielleicht nicht frei: Dann fragt Zapuno nicht wieder. Nur am echten Gerät zu belegen.
+
+**Am Gerät prüfen:** Rückgängig-Zeile in größter Schrift und mit VoiceOver, letzten Fernseher entfernen und zurückholen, zwei Sender schnell nacheinander, Wiederherstellen im Flugmodus.
+**Nur der Inhaber:** Einmalpreis, Probezeit ja oder nein, Test an echten Fernsehern, Antrag bei Apple für die Suche im WLAN, amtliche Namensprüfung Zapuno.
+
 Stand: 14.12.2026 · Leitbild: Smart Fernbedienung Universal (`LEITBILD.md`), Abgleich TV Remote - Universal Control · Code-Stand: noch kein Code ·
 Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 

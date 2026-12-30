@@ -37,6 +37,8 @@ struct AppsView: View {
         }
         .pageBackground()
         .task(id: store.currentID) { await load() }
+        // Wieder verbunden: Der alte Fehler gilt nicht mehr.
+        .onChange(of: store.link) { _, now in if now == .ready && failed != nil && !loading { Task { await load() } } }
         .sheet(isPresented: $ordering) {
             AppOrderView(apps: apps) { list in
                 apps = list
@@ -86,11 +88,15 @@ struct AppsView: View {
     @ViewBuilder private var message: some View {
         if let failed, store.link == .ready {
             FaultLine(text: store.sentence(failed)).padding(.horizontal, 8)
+            again
         } else if !loading && failed == nil && apps.isEmpty {
             Text(T("apps.empty")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8)
+            again
         }
     }
+
+    private var again: some View { TextButton(title: T("plus.retry")) { Task { await load() } }.padding(.top, 12) }
 
     private var grid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {

@@ -217,8 +217,7 @@ enum RokuApps {
             guard let q = rest.firstIndex(of: "\""), let gt = rest.firstIndex(of: ">"),
                   let end = rest.range(of: "</app>") else { break }
             let id = String(rest[..<q])
-            let name = String(rest[rest.index(after: gt)..<end.lowerBound])
-                .replacingOccurrences(of: "&amp;", with: "&")
+            let name = XMLTag.plain(String(rest[rest.index(after: gt)..<end.lowerBound]))
             out.append((id, name))
             rest = rest[end.upperBound...]
         }

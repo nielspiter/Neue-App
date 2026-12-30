@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -21,10 +22,8 @@ enum AppLang {
         return "en"
     }
 
-    /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
-    static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
-    }
+    /// Für Zahlen und Preise: immer passend zur Sprache der Texte, auch wenn das iPhone eine Sprache spricht, die Zapuno nicht kennt.
+    static var locale: Locale { TextLanguage.numbers(language: current, device: .current) }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
     static func nativeName(_ code: String) -> String {

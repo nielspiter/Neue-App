@@ -35,6 +35,7 @@ struct SchaltpultApp: App {
             .environment(connector)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            .environment(\.calendar, TextLanguage.calendar)
             .tint(Palette.blue)
             .id(language)
             .onChange(of: language) { _, _ in renew() }
