@@ -190,18 +190,6 @@ struct ShelfView: View {
     /// Zeichen, die in der gezeigten Liste vorkommen (Bild 4-produkte: „?“ bei Pad Thai stand unerklärt da).
     static let showsStageLegend = true
 
-    /// Lauf 28 (AK1): Stufen der Legende aus den gezeigten Zeilen (ohne Zeilen, die ihr Urteil ausblenden).
-    private func legendStages(_ visible: [ShelfGroup], allGroups: [ShelfGroup]) -> [FindingStatus] {
-        let profile = profile
-        let verdicts: [Verdict] = visible.compactMap { group in
-            guard let analysis = group.latest.analysis else { return nil }
-            let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
-            let later = ShelfGroup.recheckedLater(group, among: allGroups)
-            return CheckRow.hidesVerdict(verdict, recheckedLater: later) ? nil : verdict
-        }
-        return CheckRow.legendStages(verdicts: verdicts, theme: theme)
-    }
-
     /// Lauf 22 (Y7): Jede Zeile trägt dieselbe Zusatzzeile mit dem Datum der letzten Prüfung (`CheckRow.metaLine`).
     static let rowsShowDate = true
 
@@ -270,10 +258,9 @@ struct ShelfView: View {
                     .padding(.bottom, 2)
                 let allGroups = ShelfGroup.make(checks)
                 // Lauf 20 (U2, Sicherheit): kurze Legende der Zeichen über den Zeilen.
-                // Lauf 28 (AK1, Sicherheit): eine Zeile, nur die Zeichen der gezeigten Zeilen, dieselbe wie im Bericht.
-                let legend = ShelfView.showsStageLegend ? legendStages(visible, allGroups: allGroups) : []
-                if !legend.isEmpty {
-                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: legend, marksWords: false)
+                // AL2: dieselbe feste Legende wie im Bericht.
+                if ShelfView.showsStageLegend && !visible.isEmpty {
+                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter, marksWords: false)
                         .padding(.bottom, 4)
                 }
                 if visible.isEmpty {

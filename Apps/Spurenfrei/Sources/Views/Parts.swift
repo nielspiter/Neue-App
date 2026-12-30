@@ -690,10 +690,11 @@ struct HitSummary: View {
     let readLine: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // AL7: Trefferzahl als eigene Kopfzeile mit Abstand zu den Chips.
+        VStack(alignment: .leading, spacing: HitSummary.headSpacing) {
             HStack(alignment: .firstTextBaseline) {
                 Text(HitSummary.countLine(verdict.hits.count))
-                    .font(.system(size: size, weight: .semibold))
+                    .font(.system(size: size + 2, weight: .bold))
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 8)
                 if !readLine.isEmpty {
@@ -710,6 +711,8 @@ struct HitSummary: View {
             }
         }
     }
+
+    static let headSpacing: CGFloat = 12
 
     /// „1 Treffer“ / „4 Treffer“.
     static func countLine(_ count: Int) -> String {
@@ -1123,14 +1126,8 @@ struct ReceiptLegend: View {
     static let rows: [[String]] = [["bon.contains", "bon.traces", "bon.possible"]]
     /// Lauf 24 (AB1): Stufen der ersten Zeile, in dieser Reihenfolge (Schlüssel wie `CheckReport.statusWord`).
     static let stages: [FindingStatus] = [.contains, .traces, .possible]
-    /// Lauf 26 (AG1): nur die Stufen, die im Bericht vorkommen (Reihenfolge wie `stages`).
-    static func shownStages(_ statuses: [FindingStatus]) -> [FindingStatus] {
-        stages.filter { statuses.contains($0) }
-    }
-    /// Lauf 28 (AK1, Sicherheit): Stufen zu den Zeichen, die in einer Liste stehen (Reihenfolge wie `stages`).
-    static func shownStages(symbols: [String]) -> [FindingStatus] {
-        stages.filter { symbols.contains($0.symbol) }
-    }
+    /// AL2 (Sicherheit): Die Legende ist fest – alle drei Stufen und „kein Treffer“, auf jedem Bildschirm gleich.
+    static let noHitKey = "list.legend.none"
     /// Lauf 16 (Q5): Vorspann der Farb-Zeile. Lauf 26 (AG1): im Bericht nicht mehr gezeigt (nur noch `StageLegend`).
     static let colorLeadKey = "bon.legend.color"
     /// Texte der Legende, für jede Person dieselben.
@@ -1142,8 +1139,6 @@ struct ReceiptLegend: View {
     /// Lauf 24 (AB1): Zeichen eines Legenden-Eintrags – genau `FindingStatus.symbol` (wie Chip und Liste).
     static func symbol(for status: FindingStatus) -> String { status.symbol }
 
-    /// Lauf 26 (AG1): gezeigte Stufen (nur die im Bericht vorkommenden; Standard alle).
-    var shown: [FindingStatus] = ReceiptLegend.stages
     /// Lauf 28 (AK1, Sicherheit): Im Bericht trägt das Wort die Markierung wie im Text; in Listen (Produkte, Prüfen)
     /// stehen nur Zeichen und Wort in der Stufenfarbe wie in den Zeilen – dieselbe Legende, eine Zeile.
     var marksWords = true
@@ -1151,15 +1146,29 @@ struct ReceiptLegend: View {
     var body: some View {
         // Lauf 15 (O7): eine Zeile, zwei Zeichen. Lauf 16 (Q5): darunter fest „Farbe: ● meiden ● Vorsicht“.
         // Lauf 24 (AB1): drei Einträge – Stufenzeichen plus das Wort, markiert wie im Text (Fläche bzw. gestrichelt).
-        // Lauf 26 (AG1): eine Zeile, nur vorkommende Stufen, ohne Farb-Zeile.
+        // Lauf 26 (AG1): ohne Farb-Zeile. AL2: immer alle vier Zeichen.
         FlowLayout(spacing: 12) {
-            ForEach(shown, id: \.self) { status in
+            ForEach(ReceiptLegend.stages, id: \.self) { status in
                 stageItem(status)
             }
+            noHitItem
         }
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)
         .accessibilityElement(children: .combine)
+    }
+
+    /// AL2: „kein Treffer“ mit demselben Zeichen wie in den Listen, immer mit „keine Garantie“.
+    private var noHitItem: some View {
+        HStack(spacing: 4) {
+            Image(systemName: NoHitMark.symbol)
+                .font(.system(size: size - 1, weight: .bold))
+                .foregroundStyle(Palette.blueGrey)
+                .accessibilityHidden(true)
+            Text(T(ReceiptLegend.noHitKey))
+                .foregroundStyle(Palette.blueGrey)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Lauf 11 (H8): dasselbe Feld wie die Markierung im Text. Lauf 24 (AB1): das Wort selbst trägt die Markierung
@@ -1196,7 +1205,7 @@ struct PersonPicker: View {
     let people: [Person]
     @Binding var activeID: String
 
-    /// Lauf 9 (Küchenbeleg): Umschalter als Kapsel auf Papier, je Person Gesicht 28 pt + Name; gewählt = Tinte gefüllt.
+    /// Lauf 9 (Küchenbeleg): Umschalter als Kapsel auf Papier, je Person Gesicht 28 pt + Name; gewählt = Petrol gefüllt (AL15).
     static let faceSize: CGFloat = 28
 
     /// Lauf 21 (W7): eine Auswahl für alle Bildschirme (Start, Bericht, Produkte, Karte). Passt sie in die Breite,
@@ -1227,8 +1236,9 @@ struct PersonPicker: View {
                             .padding(.leading, 4)
                             .padding(.trailing, 12)
                             .frame(minHeight: 34)
-                            .foregroundStyle(selected ? Palette.paper : Palette.secondaryInk)
-                            .background(Capsule().fill(selected ? Palette.ink : Color.clear))
+                            // AL15: gewählt hell und dunkel gleich (Petrol, weiße Schrift) statt Farbumkehr.
+                            .foregroundStyle(selected ? Color(uiColor: AppRecipe.onButtonUI) : Palette.secondaryInk)
+                            .background(Capsule().fill(selected ? Color(uiColor: AppRecipe.buttonPetrolUI) : Color.clear))
                             .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)

@@ -152,7 +152,7 @@
 "paywall.free" = "%d revisiones gratis. Tarjeta de alergias, perfil e historial siguen siempre gratis.";
 "allergen.nuts.short" = "Frutos de cáscara";
 "home.recheck.sub.one" = "Lo revisaste hace más de tres meses.";
-"shelf.row.count" = "Revisado %1$d× · última vez %2$@";
+"shelf.row.count" = "Revisado el %2$@ (%1$d×)";
 
 "person.for" = "Revisar para %@";
 "person.me" = "Yo";
@@ -251,7 +251,7 @@
 "report.ingredients" = "Lista de ingredientes";
 "report.mark.a11y" = "%1$@, %2$@";
 "report.mark.hint" = "Muestra el lugar en la foto.";
-"report.matching" = "Comparado en tu iPhone con la lista de alérgenos y nombres ocultos (Reglamento UE 1169/2011, a %@). Tu perfil no se envía.";
+"report.matching" = "Comparado en tu iPhone con la lista de alérgenos y nombres ocultos (Reglamento UE 1169/2011, lista del %@). Tu perfil no se envía.";
 "report.noProfile" = "Aún no has elegido alérgenos. Elígelos en tu perfil y Spurenfrei marcará tus coincidencias.";
 "report.noProfile.for" = "Aún no hay alérgenos elegidos para %@. Elígelos en el perfil y Spurenfrei marcará las coincidencias.";
 "report.original" = "Original";
@@ -271,6 +271,7 @@
 
 "result.card" = "Mostrar tarjeta de alergias";
 "result.done" = "Listo";
+"result.next" = "Siguiente producto";
 "result.none.body" = "Fotografía la lista de ingredientes del envase o una carta.";
 "result.none.title" = "No se reconocieron ingredientes";
 "result.retake" = "Hacer otra foto";
@@ -293,6 +294,7 @@
 "scan.step.menu.1" = "Leyendo la carta …";
 "scan.tip.1" = "Fotografía toda la lista de ingredientes, recta y de cerca.";
 "scan.tip.2" = "Buena luz, sin reflejos en el envoltorio.";
+"scan.tip.3" = "¿La lista o las «trazas» están en dos lados? Toca antes «Más fotos».";
 "scan.tip.dish.1" = "Fotografía el plato desde arriba.";
 "scan.tip.dish.2" = "Spurenfrei te dice qué preguntar al personal.";
 "scan.tip.menu.1" = "Fotografía la página con los platos y la leyenda de alérgenos.";
@@ -393,6 +395,7 @@
 "shelf.row.variant" = "Variedad con %@";
 "reason.traces.ai" = "En el texto solo como traza, pero la IA leyó %1$@ como ingrediente: %2$@. Revisa tú la etiqueta.";
 "report.incomplete" = "Lista no revisada por completo: en la parte sin revisar el alérgeno puede figurar también como ingrediente.";
+"report.noTraces" = "No hay aviso de trazas en la foto. Mira si aparece en otra parte del envase.";
 "home.emergency.short" = "Emergencias en la UE: 112";
 "verdict.contains.sub.for" = "Según la lista de ingredientes, no es adecuado para %@.";
 "verdict.traces.sub.for" = "El fabricante avisa de trazas. Decide según cómo reaccione %@.";
@@ -467,7 +470,7 @@
 "list.legend.contains" = "contiene";
 "list.legend.traces" = "trazas";
 "list.legend.unclear" = "posible/incierto";
-"list.legend.none" = "sin coincidencias";
+"list.legend.none" = "sin coincidencias (sin garantía)";
 "spot.whole" = "Ver foto completa";
 "spot.crop" = "Ver solo el lugar";
 "bon.severe.note" = "Con una alergia grave, las trazas también cuentan.";

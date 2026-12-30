@@ -702,7 +702,8 @@ struct FullCardView: View {
             MedicalDisclaimer(text: language.disclaimer)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
-                .padding(.top, 10)
+                // AL16: 8 pt mehr Luft unter der Trennlinie.
+                .padding(.top, 18)
             // Lauf 7 (D51): Sprachleiste mit Sicherheitsabstand (oben 12, unten 16 über dem Home-Balken).
             // Lauf 11 (H15): bis an den Bildschirmrand mit Ausblendung wie auf der Seite „Karte“.
             CardLanguagePicker(code: $languageCode, dark: true, inset: 20)

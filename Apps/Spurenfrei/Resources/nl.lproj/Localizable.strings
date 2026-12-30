@@ -152,7 +152,7 @@
 "paywall.free" = "%d gratis controles. Allergiekaart, profiel en geschiedenis blijven altijd gratis.";
 "allergen.nuts.short" = "Noten";
 "home.recheck.sub.one" = "Je hebt het meer dan drie maanden geleden gecontroleerd.";
-"shelf.row.count" = "%1$d× gecontroleerd · laatst %2$@";
+"shelf.row.count" = "Gecontroleerd op %2$@ (%1$d×)";
 
 "person.for" = "Controleren voor %@";
 "person.me" = "Ik";
@@ -251,7 +251,7 @@
 "report.ingredients" = "Ingrediëntenlijst";
 "report.mark.a11y" = "%1$@, %2$@";
 "report.mark.hint" = "Toont de plek op de foto.";
-"report.matching" = "Op je iPhone vergeleken met de lijst van allergenen en verborgen namen (EU-verordening 1169/2011, stand %@). Je profiel wordt niet verstuurd.";
+"report.matching" = "Op je iPhone vergeleken met de lijst van allergenen en verborgen namen (EU-verordening 1169/2011, lijst van %@). Je profiel wordt niet verstuurd.";
 "report.noProfile" = "Je hebt nog geen allergenen gekozen. Kies ze in je profiel, dan markeert Spurenfrei je treffers.";
 "report.noProfile.for" = "Nog geen allergenen gekozen voor %@. Kies ze in het profiel, dan markeert Spurenfrei de treffers.";
 "report.original" = "Origineel";
@@ -271,6 +271,7 @@
 
 "result.card" = "Allergiekaart tonen";
 "result.done" = "Klaar";
+"result.next" = "Volgend product";
 "result.none.body" = "Fotografeer de ingrediëntenlijst op de verpakking of een menukaart.";
 "result.none.title" = "Geen ingrediënten herkend";
 "result.retake" = "Nieuwe foto maken";
@@ -293,6 +294,7 @@
 "scan.step.menu.1" = "De menukaart lezen …";
 "scan.tip.1" = "Fotografeer de hele ingrediëntenlijst, recht en van dichtbij.";
 "scan.tip.2" = "Goed licht, geen weerspiegeling op de verpakking.";
+"scan.tip.3" = "Lijst of ‘sporen’ op twee kanten? Tik eerst op ‘Meer foto’s’.";
 "scan.tip.dish.1" = "Fotografeer het bord van bovenaf.";
 "scan.tip.dish.2" = "Spurenfrei zegt je wat je het personeel moet vragen.";
 "scan.tip.menu.1" = "Fotografeer de pagina met de gerechten en de allergenenlegenda.";
@@ -393,6 +395,7 @@
 "shelf.row.variant" = "Variant met %@";
 "reason.traces.ai" = "In de tekst alleen als spoor, maar de AI las %1$@ als ingrediënt: %2$@. Controleer het etiket zelf.";
 "report.incomplete" = "Lijst niet volledig gecontroleerd: in het niet-gecontroleerde deel kan het allergeen ook als ingrediënt staan.";
+"report.noTraces" = "Geen sporenvermelding op de foto. Kijk of die ergens anders op de verpakking staat.";
 "home.emergency.short" = "Noodgeval in de EU: 112";
 "verdict.contains.sub.for" = "Volgens de ingrediëntenlijst niet geschikt voor %@.";
 "verdict.traces.sub.for" = "De fabrikant waarschuwt voor sporen. Beslis op basis van de reactie van %@.";
@@ -467,7 +470,7 @@
 "list.legend.contains" = "bevat";
 "list.legend.traces" = "sporen";
 "list.legend.unclear" = "mogelijk/onduidelijk";
-"list.legend.none" = "geen treffer";
+"list.legend.none" = "geen treffer (geen garantie)";
 "spot.whole" = "Hele foto tonen";
 "spot.crop" = "Alleen de plek tonen";
 "bon.severe.note" = "Bij een ernstige allergie tellen sporen ook mee.";

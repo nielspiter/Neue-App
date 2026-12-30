@@ -152,7 +152,7 @@
 "paywall.free" = "Bezpłatne sprawdzenia: %d. Karta alergii, profil i historia zawsze pozostają bezpłatne.";
 "allergen.nuts.short" = "Orzechy";
 "home.recheck.sub.one" = "Sprawdzono go ponad trzy miesiące temu.";
-"shelf.row.count" = "Sprawdzono %1$d× · ostatnio %2$@";
+"shelf.row.count" = "Sprawdzono %2$@ (%1$d×)";
 
 "person.for" = "Sprawdź dla: %@";
 "person.me" = "Ja";
@@ -251,7 +251,7 @@
 "report.ingredients" = "Skład";
 "report.mark.a11y" = "%1$@, %2$@";
 "report.mark.hint" = "Pokazuje miejsce na zdjęciu.";
-"report.matching" = "Porównano na twoim iPhonie z listą alergenów i ukrytych nazw (rozporządzenie UE 1169/2011, stan na %@). Twój profil nie jest wysyłany.";
+"report.matching" = "Porównano na twoim iPhonie z listą alergenów i ukrytych nazw (rozporządzenie UE 1169/2011, lista z %@). Twój profil nie jest wysyłany.";
 "report.noProfile" = "Nie wybrano jeszcze alergenów. Wybierz je w profilu, a Spurenfrei zaznaczy trafienia.";
 "report.noProfile.for" = "Dla %@ nie wybrano jeszcze alergenów. Wybierz je w profilu, a Spurenfrei zaznaczy trafienia.";
 "report.original" = "Oryginał";
@@ -271,6 +271,7 @@
 
 "result.card" = "Pokaż kartę alergii";
 "result.done" = "Gotowe";
+"result.next" = "Następny produkt";
 "result.none.body" = "Sfotografuj skład na opakowaniu lub kartę dań.";
 "result.none.title" = "Nie rozpoznano składników";
 "result.retake" = "Zrób nowe zdjęcie";
@@ -293,6 +294,7 @@
 "scan.step.menu.1" = "Czytam kartę dań …";
 "scan.tip.1" = "Sfotografuj cały skład, prosto i z bliska.";
 "scan.tip.2" = "Dobre światło, bez odblasków na opakowaniu.";
+"scan.tip.3" = "Skład lub „śladowe ilości” po dwóch stronach? Najpierw stuknij „Więcej zdjęć”.";
 "scan.tip.dish.1" = "Sfotografuj talerz z góry.";
 "scan.tip.dish.2" = "Spurenfrei podpowie, o co zapytać obsługę.";
 "scan.tip.menu.1" = "Sfotografuj stronę z daniami i legendą alergenów.";
@@ -393,6 +395,7 @@
 "shelf.row.variant" = "Odmiana z: %@";
 "reason.traces.ai" = "W tekście tylko jako śladowe ilości, ale AI odczytała %1$@ jako składnik: %2$@. Sprawdź etykietę samodzielnie.";
 "report.incomplete" = "Lista nie została sprawdzona w całości: w niesprawdzonej części alergen może być też składnikiem.";
+"report.noTraces" = "Na zdjęciu nie ma informacji o śladach. Sprawdź, czy nie jest w innym miejscu na opakowaniu.";
 "home.emergency.short" = "Nagły wypadek w UE: 112";
 "verdict.contains.sub.for" = "Według składu nieodpowiednie dla: %@.";
 "verdict.traces.sub.for" = "Producent ostrzega przed śladami. Zdecyduj według reakcji osoby: %@.";
@@ -467,7 +470,7 @@
 "list.legend.contains" = "zawiera";
 "list.legend.traces" = "ślady";
 "list.legend.unclear" = "możliwe/niejasne";
-"list.legend.none" = "brak trafień";
+"list.legend.none" = "brak trafień (bez gwarancji)";
 "spot.whole" = "Pokaż całe zdjęcie";
 "spot.crop" = "Pokaż tylko miejsce";
 "bon.severe.note" = "Przy ciężkiej alergii liczą się też ślady.";

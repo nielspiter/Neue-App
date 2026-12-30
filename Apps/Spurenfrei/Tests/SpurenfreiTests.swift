@@ -584,6 +584,17 @@ final class SpurenfreiTests: XCTestCase {
     // MARK: - Prüfrunde 26.12., Lauf 2 (Funktion)
 
     /// Etikett mit nur den gegebenen Zeilen, ganz gelesen, ohne KI-Befunde.
+    /// FM1 (Sicherheit): Ohne gelesenen Spurenhinweis sagt der Bericht bei „Kein Treffer“, dass keiner auf dem Foto war.
+    @MainActor
+    func testNoHitSaysWhenNoTracesNoteWasRead() {
+        let fish = AllergyProfile(allergens: [.fish])
+        let sugar = [Ingredient(text: "Zucker", translation: "")]
+        let without = label("de", sugar)
+        XCTAssertTrue(CheckReport.showsNoTracesHint(verdict: AllergenCheck.verdict(for: without, profile: fish), analysis: without))
+        let with = label("de", sugar, traces: "Kann Spuren von Milch enthalten.")
+        XCTAssertFalse(CheckReport.showsNoTracesHint(verdict: AllergenCheck.verdict(for: with, profile: fish), analysis: with))
+    }
+
     private func label(_ language: String, _ ingredients: [Ingredient], traces: String = "", tracesEN: String? = nil) -> AllergenAnalysis {
         var analysis = AllergenAnalysis(
             isFood: true, kind: .label, product: ProductInfo(name: "Test", brand: ""), listReadable: .full,
@@ -4941,14 +4952,14 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(region.minX, whole.minX, accuracy: 0.0001)
         XCTAssertEqual(region.width, whole.width, accuracy: 0.0001)
 
-        // Lauf 28 (AK5, gewollt): 2 pt frei um das Wort auf allen Seiten, 1,5-pt-Linie ganz außen → 3,5 pt Reichweite.
-        XCTAssertLessThanOrEqual(PhotoSpotView.frameReach(lineHeight: 12), 3.5 + 0.0001)
+        // Lauf 28 (AK5, gewollt): 2 pt frei um das Wort auf allen Seiten, Linie ganz außen; AL6: 2 pt → 4 pt Reichweite.
+        XCTAssertLessThanOrEqual(PhotoSpotView.frameReach(lineHeight: 12), 4 + 0.0001)
         XCTAssertLessThanOrEqual(PhotoSpotView.frameLine, 2)
         XCTAssertEqual(PhotoSpotView.verticalPadding(lineHeight: 12), 2, accuracy: 0.0001)
         XCTAssertEqual(PhotoSpotView.verticalPadding(lineHeight: 100), PhotoSpotView.framePadding, accuracy: 0.0001)
         let box = PhotoSpotView.frameRect(CGRect(x: 0.1, y: 0.5, width: 0.8, height: 0.02), in: CGSize(width: 300, height: 600))
-        XCTAssertEqual(box.minY, 300 - 3.5, accuracy: 0.001)
-        XCTAssertEqual(box.height, 12 + 7, accuracy: 0.001)
+        XCTAssertEqual(box.minY, 300 - 4, accuracy: 0.001)
+        XCTAssertEqual(box.height, 12 + 8, accuracy: 0.001)
         XCTAssertEqual(box.minX, 30 - PhotoSpotView.framePadding - PhotoSpotView.frameLine, accuracy: 0.001)
         XCTAssertEqual(PhotoSpotView.photoSaturation, 0, accuracy: 0.0001)
     }
@@ -6680,13 +6691,8 @@ final class SpurenfreiTests: XCTestCase {
                            FindingStatus.traces.tone(tracesMatter: severe).ink)
         }
         XCTAssertGreaterThan(MarkFill.waveHeight, MarkFill.dashLineWidth)
-        // Legende: eine Zeile, nur die Stufen des Berichts.
+        // Legende: eine Zeile (seit AL2 fest mit allen Zeichen).
         XCTAssertEqual(ReceiptLegend.rows.count, 1)
-        XCTAssertEqual(ReceiptLegend.shownStages([.traces, .contains, .traces]), [.contains, .traces])
-        XCTAssertEqual(ReceiptLegend.shownStages([]), [])
-        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts, .peanuts, .sesame]))
-        let shown = ReceiptLegend.shownStages(verdict.hits.map(\.status))
-        XCTAssertEqual(Set(shown), Set(verdict.hits.map(\.status)))
     }
 
     /// Lauf 26, AG2 (Sicherheit): Bericht verdichtet – gemessen fehlten ≈ 61 pt, damit der Spurenhinweis über der Leiste
@@ -6900,32 +6906,16 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(CheckReport.headLine(date: date, personName: nil).hasPrefix(head))
     }
 
-    /// Lauf 27, AH4 (Sicherheit): Die Legende erklärt jede Stufe, die im Bericht als Zeichen oder Markierung steht –
-    /// auch „möglich“, wenn nur ein Wort im Text so markiert ist. In Listen steht das Wort neben dem Zeichen.
+    /// Lauf 27, AH4 (Sicherheit): Die Legende erklärt jede Stufe (AL2: fest, alle Stufen) – auch „möglich“.
+    /// In Listen steht das Wort neben dem Zeichen.
     @MainActor
     func testLauf27AH4LegendExplainsPossible() throws {
-        let hit = Hit(key: "nuts", title: Allergen.nuts.title, status: .contains, reason: "", allergen: .nuts, fromText: true)
-        let verdict = Verdict(level: .contains, hits: [hit], tracesMatter: true, readable: .full, kind: .label)
-        let possibleWord = MarkedWord(id: 1, text: "x", status: .possible, term: "x")
-        let plainWord = MarkedWord(id: 2, text: "y", status: nil, term: "y")
-        let marking = LabelMarking(ingredients: [plainWord, possibleWord], traces: [])
-        XCTAssertEqual(CheckReport.legendStages(verdict: verdict, marking: marking), [.contains, .possible])
-        // Nur Treffer „möglich“ (z. B. Gericht ohne Zutatenliste): die Legende zeigt „möglich“.
         let guess = Hit(key: "peanuts", title: Allergen.peanuts.title, status: .possible, reason: "", allergen: .peanuts,
                         fromText: false)
         let unclear = Verdict(level: .unclear, hits: [guess], tracesMatter: false, readable: .none, kind: .dish)
-        let empty = LabelMarking(ingredients: [], traces: [])
-        XCTAssertEqual(CheckReport.legendStages(verdict: unclear, marking: empty), [.possible])
-        // Jede Stufe aus Treffern und Markierungen steht in der Legende.
         for status in FindingStatus.allCases {
-            let word = MarkedWord(id: 3, text: "z", status: status, term: "z")
-            let stages = CheckReport.legendStages(verdict: verdict, marking: LabelMarking(ingredients: [], traces: [word]))
-            XCTAssertTrue(stages.contains(status), "\(status)")
-            XCTAssertTrue(stages.contains(.contains))
+            XCTAssertTrue(ReceiptLegend.stages.contains(status), "\(status)")
         }
-        XCTAssertEqual(CheckReport.legendStages(
-            verdict: Verdict(level: .nothingFound, hits: [], tracesMatter: false, readable: .full, kind: .label),
-            marking: empty), [])
         // Listen: Zeichen „möglich“ immer mit dem Wort (Zeile „möglich: …“).
         let stages = HitList.stages(unclear)
         XCTAssertEqual(stages.map(\.status), [.possible])
@@ -7010,36 +7000,37 @@ final class SpurenfreiTests: XCTestCase {
 
     // MARK: Lauf 28 (Design)
 
-    /// Lauf 28, AK1 (Sicherheit): Listen zeigen eine Zeile Legende mit genau den Stufenzeichen der gezeigten Zeilen –
-    /// dieselbe Legende wie im Bericht (`ReceiptLegend`), Reihenfolge enthalten, Spur, möglich.
+    /// Lauf 28, AK1 / AL2 (Sicherheit): Listen und Bericht zeigen dieselbe feste Legende mit allen vier Zeichen.
     @MainActor
-    func testLauf28AK1ListLegendOnlyShownSigns() throws {
+    func testLauf28AK1AndAL2FixedLegend() throws {
         XCTAssertTrue(ShelfView.showsStageLegend)
-        let analysis = try demo()
-        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
-        let severeVerdict = AllergenCheck.verdict(for: analysis, profile: severe)
-        let soyVerdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.soy]))
-        let noneVerdict = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.fish]))
-        let theme = AppRecipe.theme
-        XCTAssertEqual(CheckRow.legendStages(verdicts: [severeVerdict], theme: theme), [.contains, .traces])
-        XCTAssertEqual(CheckRow.legendStages(verdicts: [soyVerdict], theme: theme), [.possible])
-        // Nur „Kein Treffer“: keine Legende (die Zeile sagt es in Worten).
-        XCTAssertEqual(CheckRow.legendStages(verdicts: [noneVerdict], theme: theme), [])
-        XCTAssertEqual(CheckRow.legendStages(verdicts: [], theme: theme), [])
-        // Reihenfolge fest, unabhängig von der Reihenfolge der Zeilen.
-        XCTAssertEqual(CheckRow.legendStages(verdicts: [soyVerdict, noneVerdict, severeVerdict], theme: theme),
-                       [.contains, .traces, .possible])
-        // Jedes Zeichen in den Zeilen hat genau einen Eintrag in der Legende (außer „Kein Treffer“).
-        for verdict in [severeVerdict, soyVerdict] {
-            let rowSymbols = Set(CheckRow.stageLines(verdict, theme: theme).map(\.symbol))
-            let legendSymbols = Set(CheckRow.legendStages(verdicts: [verdict], theme: theme).map { ReceiptLegend.symbol(for: $0) })
-            XCTAssertEqual(rowSymbols.subtracting([NoHitMark.symbol]), legendSymbols)
-        }
-        XCTAssertEqual(ReceiptLegend.shownStages(symbols: [NoHitMark.symbol]), [])
-        XCTAssertEqual(ReceiptLegend.shownStages(symbols: [FindingStatus.possible.symbol, FindingStatus.contains.symbol]),
-                       [.contains, .possible])
-        // Gleiche Wörter wie im Bericht, eine Zeile (keine Farb-Zeile).
+        XCTAssertEqual(ReceiptLegend.stages, [.contains, .traces, .possible])
         XCTAssertEqual(ReceiptLegend.rows.count, 1)
+        XCTAssertNotNil(UIImage(systemName: NoHitMark.symbol))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertFalse((table[ReceiptLegend.noHitKey] ?? "").isEmpty, language)
+        }
+    }
+
+    /// FM1: Packung wird nach dem ersten Foto ausgewertet, weitere Fotos bleiben möglich; Gericht und Karte wie bisher.
+    @MainActor
+    func testFM1LabelAnalyzesAfterFirstShot() {
+        let label = AppRecipe.scanConfig(mode: .label)
+        XCTAssertTrue(label.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(label.extraShots.count, 1)
+        XCTAssertEqual(label.tips.count, 3)
+        XCTAssertFalse(AppRecipe.scanConfig(mode: .dish).autoAnalyzeAfterFirstShot)
+        XCTAssertFalse(AppRecipe.scanConfig(mode: .menu).autoAnalyzeAfterFirstShot)
+    }
+
+    /// AL4: eine Schreibweise für „geprüft am“, auch bei mehreren Prüfungen.
+    @MainActor
+    func testAL4CountLineStartsLikeSingleDate() {
+        let date = Date(timeIntervalSince1970: 1_798_000_000)
+        let single = CheckRow.metaLine(count: 1, latest: date)
+        XCTAssertTrue(CheckRow.countLine(7, latest: date).hasPrefix(single))
+        XCTAssertTrue(CheckRow.countLine(7, latest: date).contains("7"))
     }
 
     /// Lauf 28, AK2 (Sicherheit): Titel des Fundstellen-Blatts mit Stufenzeichen und Stufenfarbe wie Chip und Liste.

@@ -214,6 +214,8 @@ struct CheckReport: View {
             }
             if showsNextStep { nextStepLine }
             if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
+            // FM1 (Sicherheit): Nach einem einzigen Foto kann der Spurenhinweis auf einer anderen Seite stehen. Das wird gesagt.
+            if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
         }
     }
 
@@ -227,15 +229,8 @@ struct CheckReport: View {
                 VStack(alignment: .leading, spacing: CheckReport.Dense.listSpacing) {
                     listHead
                     // Lauf 11 (H8): Legende über der Liste (vorher darunter, dort verschwand sie unter dem Verlauf).
-                    // Lauf 26 (AG1): nur die Stufen, die im Bericht vorkommen, in einer Zeile.
-                    // Lauf 27 (AH4, Sicherheit): jede Stufe, deren Zeichen oder Markierung im Bericht steht (Treffer
-                    // und markierte Wörter), immer erklärt – auch „möglich“; keine weitere Bedingung.
-                    let shownStages = CheckReport.legendStages(
-                        verdict: verdict,
-                        marking: LabelMarking.make(analysis, profile: profile, translated: showTranslations))
-                    if !shownStages.isEmpty {
-                        ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: shownStages)
-                    }
+                    // AL2 (Sicherheit): feste Legende mit allen vier Zeichen, auf jedem Bildschirm gleich.
+                    ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
                     // Entwurf D: bei „Kein Treffer“ ohne Markierung. Lauf 20 (U14): ohne die 3-pt-Leiste links (Schiefer,
                     // im Dunkeln violett) – sie hatte keine Bedeutung.
                     labelSection
@@ -286,13 +281,6 @@ struct CheckReport: View {
     /// Fuß (≈ 70 pt hoch) liegt er ≈ 70 pt höher, ganz über der Linie.
     enum EndPart: Hashable { case correct, foot }
     static let endParts: [EndPart] = [.correct, .foot]
-
-    /// Lauf 27 (AH4, Sicherheit): Stufen der Legende = alle Stufen der Treffer und der markierten Wörter (Liste und
-    /// Spurenhinweis), Reihenfolge wie `ReceiptLegend.stages`. So steht kein Zeichen, auch nicht „möglich“, unerklärt da.
-    static func legendStages(verdict: Verdict, marking: LabelMarking) -> [FindingStatus] {
-        let marked = (marking.ingredients + marking.traces).compactMap { $0.status }
-        return ReceiptLegend.shownStages(verdict.hits.map(\.status) + marked)
-    }
 
     /// Lauf 9: Treffer-Zusammenfassung, sobald es Treffer gibt (vorher nur ohne Zutatenliste).
     static func showsSummary(_ verdict: Verdict) -> Bool { !verdict.hits.isEmpty }
@@ -767,6 +755,20 @@ struct CheckReport: View {
     static func showsIncompleteHint(verdict: Verdict, analysis: AllergenAnalysis) -> Bool {
         verdict.level == .traces && verdict.tracesMatter
             && AllergenCheck.listIncomplete(analysis, untranslated: verdict.untranslated, unmatched: verdict.unmatched)
+    }
+
+    /// Kein Treffer auf einer Packung und kein Spurenhinweis gelesen: nie so tun, als gäbe es keinen.
+    static func showsNoTracesHint(verdict: Verdict, analysis: AllergenAnalysis) -> Bool {
+        guard verdict.level == .nothingFound, analysis.kind == .label else { return false }
+        let read: String = analysis.tracesOriginal + analysis.tracesStatement
+        return read.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var noTracesLine: some View {
+        Label(T("report.noTraces"), systemImage: "exclamationmark.magnifyingglass")
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var incompleteLine: some View {

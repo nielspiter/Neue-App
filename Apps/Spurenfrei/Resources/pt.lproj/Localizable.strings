@@ -152,7 +152,7 @@
 "paywall.free" = "%d verificações grátis. Cartão de alergias, perfil e histórico continuam sempre grátis.";
 "allergen.nuts.short" = "Frutos de casca rija";
 "home.recheck.sub.one" = "Verificaste-o há mais de três meses.";
-"shelf.row.count" = "Verificado %1$d× · última vez %2$@";
+"shelf.row.count" = "Verificado em %2$@ (%1$d×)";
 
 "person.for" = "Verificar para %@";
 "person.me" = "Eu";
@@ -251,7 +251,7 @@
 "report.ingredients" = "Lista de ingredientes";
 "report.mark.a11y" = "%1$@, %2$@";
 "report.mark.hint" = "Mostra o sítio na foto.";
-"report.matching" = "Comparado no teu iPhone com a lista de alergénios e nomes escondidos (Regulamento UE 1169/2011, atualizada a %@). O teu perfil não é enviado.";
+"report.matching" = "Comparado no teu iPhone com a lista de alergénios e nomes escondidos (Regulamento UE 1169/2011, lista de %@). O teu perfil não é enviado.";
 "report.noProfile" = "Ainda não escolheste alergénios. Escolhe-os no perfil e o Spurenfrei marca as tuas correspondências.";
 "report.noProfile.for" = "Ainda sem alergénios escolhidos para %@. Escolhe-os no perfil e o Spurenfrei marca as correspondências.";
 "report.original" = "Original";
@@ -271,6 +271,7 @@
 
 "result.card" = "Mostrar cartão de alergias";
 "result.done" = "Concluído";
+"result.next" = "Próximo produto";
 "result.none.body" = "Fotografa a lista de ingredientes da embalagem ou uma ementa.";
 "result.none.title" = "Nenhum ingrediente reconhecido";
 "result.retake" = "Tirar nova foto";
@@ -293,6 +294,7 @@
 "scan.step.menu.1" = "A ler a ementa …";
 "scan.tip.1" = "Fotografa a lista de ingredientes inteira, direita e de perto.";
 "scan.tip.2" = "Boa luz, sem reflexos na embalagem.";
+"scan.tip.3" = "Lista ou «vestígios» em dois lados? Toca primeiro em «Mais fotografias».";
 "scan.tip.dish.1" = "Fotografa o prato de cima.";
 "scan.tip.dish.2" = "O Spurenfrei diz-te o que perguntar ao pessoal.";
 "scan.tip.menu.1" = "Fotografa a página com os pratos e a legenda dos alergénios.";
@@ -393,6 +395,7 @@
 "shelf.row.variant" = "Variedade com %@";
 "reason.traces.ai" = "No texto só como vestígio, mas a IA leu %1$@ como ingrediente: %2$@. Verifica tu o rótulo.";
 "report.incomplete" = "Lista não verificada por completo: na parte não verificada o alergénio pode também ser ingrediente.";
+"report.noTraces" = "Sem aviso de vestígios na foto. Vê se está noutro sítio da embalagem.";
 "home.emergency.short" = "Emergência na UE: 112";
 "verdict.contains.sub.for" = "Segundo a lista de ingredientes, não é adequado para %@.";
 "verdict.traces.sub.for" = "O fabricante avisa de vestígios. Decide conforme a reação de %@.";
@@ -467,7 +470,7 @@
 "list.legend.contains" = "contém";
 "list.legend.traces" = "vestígios";
 "list.legend.unclear" = "possível/incerto";
-"list.legend.none" = "nenhuma correspondência";
+"list.legend.none" = "nenhuma correspondência (sem garantia)";
 "spot.whole" = "Mostrar foto inteira";
 "spot.crop" = "Mostrar só o local";
 "bon.severe.note" = "Com alergia grave, os vestígios também contam.";

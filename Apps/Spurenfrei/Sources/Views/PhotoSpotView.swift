@@ -578,6 +578,9 @@ struct PhotoSpotView: View {
                                     // Lauf 28 (AK5): Linie ganz außen (strokeBorder), innen 2 pt frei um das Wort.
                                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .strokeBorder(Palette.red, lineWidth: PhotoSpotView.frameLine)
+                                        // AL6: leichte Füllung, das Wort bleibt voll lesbar.
+                                        .background(Palette.red.opacity(PhotoSpotView.frameFill),
+                                                    in: RoundedRectangle(cornerRadius: 3, style: .continuous))
                                         .frame(width: box.width, height: box.height)
                                         .position(x: box.midX, y: box.midY)
                                 }
@@ -615,7 +618,9 @@ struct PhotoSpotView: View {
     static let framePadding: CGFloat = 2
     /// Lauf 16 (Q6): Linie des Rahmens 2 pt mittig auf der Kante (vorher 3 pt bei 4 pt Luft: 5,5 pt über der Zeile).
     /// Lauf 28 (AK5): 1,5 pt, ganz außerhalb des freien Abstands (`strokeBorder`) – reicht 3,5 pt über das Wort.
-    static let frameLine: CGFloat = 1.5
+    /// AL6: 2 pt statt 1,5.
+    static let frameLine: CGFloat = 2
+    static let frameFill: Double = 0.12
 
     /// Lauf 16 (Q6): Wie weit der Rahmen samt Linie über/unter die gelesene Zeile reicht (Punkte).
     /// Lauf 28 (AK5): Abstand plus ganze Linie (die Linie liegt außen).

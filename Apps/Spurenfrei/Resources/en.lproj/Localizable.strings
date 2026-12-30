@@ -152,7 +152,7 @@
 "paywall.free" = "%d free checks. Allergy card, profile and history always stay free.";
 "allergen.nuts.short" = "Tree nuts";
 "home.recheck.sub.one" = "You checked it over three months ago.";
-"shelf.row.count" = "Checked %1$d× · last %2$@";
+"shelf.row.count" = "Checked %2$@ (%1$d×)";
 
 "person.for" = "Check for %@";
 "person.me" = "Me";
@@ -251,7 +251,7 @@
 "report.ingredients" = "Ingredient list";
 "report.mark.a11y" = "%1$@, %2$@";
 "report.mark.hint" = "Shows the place in the photo.";
-"report.matching" = "Matched on your iPhone against the allergen and alias list (EU Regulation 1169/2011, as of %@). Your profile is not sent.";
+"report.matching" = "Matched on your iPhone against the allergen and alias list (EU Regulation 1169/2011, list dated %@). Your profile is not sent.";
 "report.noProfile" = "You haven’t chosen any allergens yet. Set them in your profile and Spurenfrei will mark your matches.";
 "report.noProfile.for" = "No allergens chosen for %@ yet. Set them in the profile and Spurenfrei will mark the matches.";
 "report.original" = "Original";
@@ -271,6 +271,7 @@
 
 "result.card" = "Show allergy card";
 "result.done" = "Done";
+"result.next" = "Next product";
 "result.none.body" = "Photograph the ingredient list on the pack or a menu.";
 "result.none.title" = "No ingredients recognised";
 "result.retake" = "Take a new photo";
@@ -293,6 +294,7 @@
 "scan.step.menu.1" = "Reading the menu …";
 "scan.tip.1" = "Photograph the whole ingredient list, straight and close.";
 "scan.tip.2" = "Good light, no glare on the wrapper.";
+"scan.tip.3" = "List or “may contain” on two sides? Tap “More photos” first.";
 "scan.tip.dish.1" = "Photograph the plate from above.";
 "scan.tip.dish.2" = "Spurenfrei tells you what to ask the staff.";
 "scan.tip.menu.1" = "Photograph the page with the dishes and the allergen key.";
@@ -393,6 +395,7 @@
 "shelf.row.variant" = "Variety with %@";
 "reason.traces.ai" = "Only a trace in the text, but the AI read %1$@ as an ingredient: %2$@. Check the label yourself.";
 "report.incomplete" = "List not fully checked: the allergen may also be an ingredient in the unchecked part.";
+"report.noTraces" = "No traces note in the photo. Check whether it is printed elsewhere on the pack.";
 "home.emergency.short" = "Emergency in the EU: call 112";
 "verdict.contains.sub.for" = "According to the ingredient list, not suitable for %@.";
 "verdict.traces.sub.for" = "The maker warns about traces. Decide based on how %@ reacts.";
@@ -467,7 +470,7 @@
 "list.legend.contains" = "contained";
 "list.legend.traces" = "trace";
 "list.legend.unclear" = "possible/unclear";
-"list.legend.none" = "no match";
+"list.legend.none" = "no match (no guarantee)";
 "spot.whole" = "Show whole photo";
 "spot.crop" = "Show the spot only";
 "bon.severe.note" = "With a severe allergy, traces count too.";

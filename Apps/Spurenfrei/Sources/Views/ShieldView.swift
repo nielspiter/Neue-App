@@ -494,12 +494,9 @@ struct ShieldView: View {
                 }
             }
             .padding(.bottom, 2)
-            // Lauf 28 (AK1, Sicherheit): eine Zeile Legende unter „Keine Garantie“, nur mit den Zeichen dieser Zeilen.
-            let legend = recentLegend(recent)
-            if !legend.isEmpty {
-                ReceiptLegend(tracesMatter: profile.severity.tracesMatter, shown: legend, marksWords: false)
-                    .padding(.bottom, 2)
-            }
+            // Lauf 28 (AK1, Sicherheit): eine Zeile Legende unter „Keine Garantie“. AL2: fest, wie im Bericht.
+            ReceiptLegend(tracesMatter: profile.severity.tracesMatter, marksWords: false)
+                .padding(.bottom, 2)
             ForEach(Array(recent.enumerated()), id: \.offset) { index, check in
                 if index > 0 { Divider().padding(.leading, CheckRow.dividerInset(thumbSize: ShelfView.thumbSize)) }
                 NavigationLink {
@@ -514,15 +511,6 @@ struct ShieldView: View {
         }
         .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
         .padding(.top, 8)
-    }
-
-    /// Lauf 28 (AK1): Stufen der Legende über „Zuletzt geprüft“ (aus denselben Urteilen wie die Zeilen).
-    private func recentLegend(_ recent: [Check]) -> [FindingStatus] {
-        let profile = profile
-        let verdicts: [Verdict] = recent.compactMap { check in
-            check.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
-        }
-        return CheckRow.legendStages(verdicts: verdicts, theme: theme)
     }
 
     private var recentHeading: some View {
@@ -981,13 +969,6 @@ struct CheckRow: View {
 
     /// Lauf 20 (U2): Zeichen vor jeder Stufe (vorher 12 pt).
     static let stageSymbolSize: CGFloat = 13
-
-    /// Lauf 28 (AK1, Sicherheit): Stufen der Legende über einer Liste – genau die Stufenzeichen, die in den gezeigten
-    /// Zeilen stehen (`stageLines`). „Kein Treffer – keine Garantie“ sagt sein Zeichen selbst in Worten.
-    static func legendStages(verdicts: [Verdict], theme: Theme) -> [FindingStatus] {
-        let symbols: [String] = verdicts.flatMap { verdict in stageLines(verdict, theme: theme).map(\.symbol) }
-        return ReceiptLegend.shownStages(symbols: symbols)
-    }
 
     /// Lauf 7 (D52): Urteils-Abzeichen am Vorschaubild. Treffer wie die Zeile; "Kein Treffer" neutral mit Lupe in
     /// Blaugrau (kein Häkchen, nie Grün).

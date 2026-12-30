@@ -159,7 +159,7 @@ enum AppRecipe {
             steps = [T("scan.step.menu.1"), T("scan.step.2"), T("scan.step.4")]
         default:
             title = T("scan.title")
-            tips = [T("scan.tip.1"), T("scan.tip.2")]
+            tips = [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")]
             steps = [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")]
         }
         let extras: [ExtraShot] = mode == .menu
@@ -171,6 +171,9 @@ enum AppRecipe {
             analyzingSteps: steps,
             extraShots: extras,
             sendsFineDetail: mode != .dish,
+            // FM1: Packung sofort nach dem ersten Foto auswerten. Ein zweites Foto wählt man vorher über „Weitere Fotos“
+            // (Hinweis `scan.tip.3`); eine unvollständige Liste bleibt „unklar“ mit „Besseres Foto machen“.
+            autoAnalyzeAfterFirstShot: mode == .label,
             context: { scanContext(mode: mode) }
         )
     }

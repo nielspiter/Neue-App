@@ -201,8 +201,18 @@ struct CheckResultView: View {
                         .mainButtonStyle()
                     Button(T("result.done"), action: onDone).buttonStyle(.secondary)
                 } else {
-                    // Lauf 28 (AK14): im Dunkeln kräftiges Petrol mit weißer Schrift (`mainButtonStyle`).
-                    Button(T("result.done"), action: onDone).mainButtonStyle()
+                    // FM2: mit einem Tipp zur Kamera fürs nächste Produkt. Beide Knöpfe nebeneinander, damit die Leiste
+                    // keine Begründung mehr verdeckt; bei großer Schrift untereinander.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) {
+                            doneButton
+                            nextProductButton
+                        }
+                        VStack(spacing: CheckResultView.barSpacing) {
+                            nextProductButton
+                            doneButton
+                        }
+                    }
                 }
             }
         }
@@ -230,6 +240,17 @@ struct CheckResultView: View {
         // ab 728; die Begründung „Kiwi … enthalten“ (y ≈ 735–748) stand ganz über der Linie, wirkte im Verlauf aber
         // halb verblasst wie gekürzt. Jetzt nur noch die ruhige Linie: Was darüber steht, ist voll lesbar; was weitergeht,
         // sagt „Weitere Begründungen ↓“ in der Leiste.
+    }
+
+    private var doneButton: some View {
+        Button(T("result.done"), action: onDone).buttonStyle(.secondary)
+    }
+
+    /// FM2: öffnet direkt wieder die Kamera (dieselbe Art), ohne Zwischenseite.
+    /// Lauf 28 (AK14): Hauptknopf, im Dunkeln kräftiges Petrol mit weißer Schrift (`mainButtonStyle`).
+    private var nextProductButton: some View {
+        Button(action: onRetake) { Label(T("result.next"), systemImage: "camera.fill") }
+            .mainButtonStyle()
     }
 
     /// Lauf 19 (T7): „Schließen“ oben nur ohne Bericht (dort fehlt „Fertig“); immer rechts wie auf allen Blättern.
