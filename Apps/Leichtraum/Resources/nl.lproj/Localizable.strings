@@ -367,3 +367,7 @@
 "paywall.reminder.ask" = "Als je meldingen toestaat, herinneren we je op dag %d.";
 "paywall.stays" = "Je ruimtes blijven ook zonder abonnement open.";
 "paywall.terms.short" = "Voorwaarden";
+"zone.state.open" = "Open";
+"zone.state.started" = "Begonnen";
+"zone.state.done" = "Klaar";
+"paywall.notNow" = "Niet nu";

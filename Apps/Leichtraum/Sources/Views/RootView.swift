@@ -28,13 +28,16 @@ struct RootView: View {
     /// Nachher-Foto aufgenommen: Jetzt gehen beide Fotos zusammen in die Auswertung.
     @State private var shots = AfterShots()
     @State private var showsNoService = false
+    /// Gerade ist ein erster Plan entstanden: Ist die Kamera zu, kommt einmal das Angebot.
+    @State private var offerIsDue = false
+    @State private var showsOffer = false
     /// Raum, dessen vorhandenes Nachher-Foto ersetzt werden soll.
     @State private var replacing: Space?
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                HomeView(isCovered: job != nil || showScan, onScan: newScan, onStart: startTimer, onAfter: afterScan)
+                HomeView(isCovered: job != nil || showScan || showsOffer, onScan: newScan, onStart: startTimer, onAfter: afterScan)
                     .tag("home")
                     .toolbar(.hidden, for: .tabBar)
                 SpacesView(onScan: newScan, onStart: startTimer, onAfter: afterScan)
@@ -66,9 +69,18 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             afterFor = nil
             shots.reset()
-            if let pendingJob { job = pendingJob; self.pendingJob = nil }
+            if offerIsDue, FirstOffer.claim(hasAccess: core.purchases.hasAccess, hasProducts: !core.purchases.products.isEmpty) {
+                showsOffer = true
+            } else {
+                startPendingJob()
+            }
+            offerIsDue = false
         }) {
             scanFlow(afterFor)
+        }
+        // Erst das Angebot, dann die Aufgabe: „Jetzt nicht“ führt direkt zu ihr.
+        .fullScreenCover(isPresented: $showsOffer, onDismiss: startPendingJob) {
+            LeichtPaywall(onClose: { showsOffer = false }, isEarly: true).tint(Style.ink)
         }
         .fullScreenCover(item: $job) { FocusTimerView(space: $0.space, task: $0.task, run: $0.run) }
         .fullScreenCover(isPresented: $showsNoService) { NoServicePage().tint(Style.ink) }
@@ -79,7 +91,7 @@ struct RootView: View {
         }
         // Neues „Warum“, neue oder erledigte Aufgaben: Die tägliche Erinnerung bekommt den passenden Text.
         .task(id: reminderKey) { await DailyReminder.sync(reminderKey) }
-        .reviewPrompt(core: core, isBusy: showScan || job != nil)
+        .reviewPrompt(core: core, isBusy: showScan || showsOffer || job != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -161,6 +173,7 @@ struct RootView: View {
     private func result(_ scan: ScanResult<DeclutterPlan>, _ target: Space?) -> PlanResultView {
         PlanResultView(image: scan.image, plan: scan.output, isDemo: scan.isDemo, photos: scan.images.count, afterFor: target,
                        onRetake: { if shots.images.isEmpty { scan.retake() } else { shots.reset() } }, onDone: { exit in
+            if case .close = exit {} else if target == nil { offerIsDue = true }
             switch exit {
             case .close: break
             case .openSpace: tab = "spaces"
@@ -168,6 +181,12 @@ struct RootView: View {
             }
             scan.close()
         })
+    }
+
+    private func startPendingJob() {
+        guard let next = pendingJob else { return }
+        pendingJob = nil
+        job = next
     }
 
     private var reminderKey: DailyReminder.Key {

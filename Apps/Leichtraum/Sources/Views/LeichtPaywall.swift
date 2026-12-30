@@ -27,6 +27,8 @@ struct PlanLine: Identifiable, Equatable {
 /// und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct LeichtPaywall: View {
     let onClose: () -> Void
+    /// Das eine Angebot nach dem ersten Plan: mit sichtbarem „Jetzt nicht“.
+    var isEarly = false
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -117,6 +119,7 @@ struct LeichtPaywall: View {
             plans.padding(.top, 10)
             // Der Knopf rollt mit: Fest am unteren Rand deckte er das zweite Abo zu.
             buyButton.padding(.top, 16)
+            notNowButton
             finePrint.padding(.top, 14)
         }
         .padding(.horizontal, Style.gutter)
@@ -195,6 +198,7 @@ struct LeichtPaywall: View {
             VStack(alignment: .leading, spacing: 0) {
                 finePrint.padding(.bottom, 12)
                 buyButton
+                notNowButton
                 HStack(spacing: 8) {
                     restoreLink
                     Spacer(minLength: 0)
@@ -336,6 +340,21 @@ struct LeichtPaywall: View {
         }
     }
 
+    @ViewBuilder
+    private var notNowButton: some View {
+        if isEarly {
+            Button(action: onClose) {
+                Text(T("paywall.notNow"))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Style.ink)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("paywall.notNow")
+        }
+    }
+
     // MARK: Kleingedrucktes
 
     @ViewBuilder
@@ -413,6 +432,18 @@ struct LeichtPaywall: View {
                 notice = PurchaseNotice(title: CoreText.current("paywall.error.title"), message: error.localizedDescription)
             }
         }
+    }
+}
+
+/// Das Angebot nach dem ersten Plan kommt genau einmal. Ohne Preise von Apple oder mit Zugang kommt es nicht.
+enum FirstOffer {
+    static let key = "leichtraum.firstOfferShown"
+
+    /// `true` = jetzt zeigen; der Aufruf merkt sich das sofort.
+    static func claim(hasAccess: Bool, hasProducts: Bool, defaults: UserDefaults = .standard) -> Bool {
+        guard !hasAccess, hasProducts, !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
     }
 }
 

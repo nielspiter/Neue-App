@@ -367,3 +367,7 @@
 "paywall.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d.";
 "paywall.stays" = "Deine Räume bleiben auch ohne Abo offen.";
 "paywall.terms.short" = "Bedingungen";
+"zone.state.open" = "Offen";
+"zone.state.started" = "Angefangen";
+"zone.state.done" = "Fertig";
+"paywall.notNow" = "Jetzt nicht";

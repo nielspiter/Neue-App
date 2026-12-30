@@ -367,3 +367,7 @@
 "paywall.reminder.ask" = "Si permites las notificaciones, te avisamos el día %d.";
 "paywall.stays" = "Tus espacios siguen abiertos sin suscripción.";
 "paywall.terms.short" = "Condiciones";
+"zone.state.open" = "Pendiente";
+"zone.state.started" = "Empezado";
+"zone.state.done" = "Terminado";
+"paywall.notNow" = "Ahora no";

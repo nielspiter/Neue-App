@@ -130,6 +130,11 @@ struct SpaceDetailView: View {
                                 .accessibilityLabel("\(T("zone.rename")): \(zone)")
                         }
                     }
+                    // Ist der Raum als geschafft markiert, steht das oben; dann kein „Offen“ mehr je Zone.
+                    if !space.isFinished {
+                        Text(stateText(Tally.zoneState(zone, tasks: space.tasks))).font(.subheadline).foregroundStyle(Style.mute)
+                            .padding(.bottom, 4)
+                    }
                     let own = space.tasks.filter { $0.zone == zone }
                     ForEach(own) { task in
                         if task.id != own.first?.id { Hairline() }
@@ -146,6 +151,14 @@ struct SpaceDetailView: View {
                 addingTask = true
             } label: { ValueRow(title: T("task.add"), symbol: "plus") }
                 .buttonStyle(.plain)
+        }
+    }
+
+    private func stateText(_ state: ZoneState) -> String {
+        switch state {
+        case .open: return T("zone.state.open")
+        case .started: return T("zone.state.started")
+        case .done: return T("zone.state.done")
         }
     }
 

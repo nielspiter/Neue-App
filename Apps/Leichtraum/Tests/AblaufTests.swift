@@ -246,3 +246,27 @@ final class AblaufTests: XCTestCase {
         }
     }
 }
+
+/// Stand je Zone und das eine Angebot nach dem ersten Plan.
+final class ZonenStandUndAngebotTests: XCTestCase {
+    func testZoneStateFollowsTheCheckMarks() {
+        var tasks = [PlanTask(title: "1", zone: "A"), PlanTask(title: "2", zone: "A"), PlanTask(title: "3", zone: "B")]
+        XCTAssertEqual(Tally.zoneState("A", tasks: tasks), .open)
+        tasks[0].isDone = true
+        XCTAssertEqual(Tally.zoneState("A", tasks: tasks), .started)
+        tasks[1].isDone = true
+        XCTAssertEqual(Tally.zoneState("A", tasks: tasks), .done)
+        XCTAssertEqual(Tally.zoneState("B", tasks: tasks), .open)
+    }
+
+    func testFirstOfferComesOnceAndOnlyWithPrices() throws {
+        let name = "leichtraum.tests.firstOffer"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        XCTAssertFalse(FirstOffer.claim(hasAccess: false, hasProducts: false, defaults: defaults))
+        XCTAssertFalse(FirstOffer.claim(hasAccess: true, hasProducts: true, defaults: defaults))
+        XCTAssertTrue(FirstOffer.claim(hasAccess: false, hasProducts: true, defaults: defaults))
+        XCTAssertFalse(FirstOffer.claim(hasAccess: false, hasProducts: true, defaults: defaults))
+        defaults.removePersistentDomain(forName: name)
+    }
+}

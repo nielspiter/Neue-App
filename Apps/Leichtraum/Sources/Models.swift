@@ -532,8 +532,19 @@ final class FocusSession {
     }
 }
 
+/// Stand einer Zone im Raum: noch nichts abgehakt, ein Teil oder alles.
+enum ZoneState: Equatable {
+    case open, started, done
+}
+
 /// Reine Rechenlogik (getestet).
 enum Tally {
+    static func zoneState(_ zone: String, tasks: [PlanTask]) -> ZoneState {
+        let own = tasks.filter { $0.zone == zone }
+        if !own.isEmpty, own.allSatisfy(\.isDone) { return .done }
+        return own.contains(where: \.isDone) ? .started : .open
+    }
+
     /// Geschafft ist eine Zone, wenn alle ihre Aufgaben erledigt sind. Sind alle Aufgaben des Raums erledigt, ist alles geschafft.
     /// Zonen aus `struck` (nur gestrichen, nichts getan) bleiben stehen.
     static func goneZones(zones: [Zone], tasks: [PlanTask], struck: [String] = []) -> Set<String> {
