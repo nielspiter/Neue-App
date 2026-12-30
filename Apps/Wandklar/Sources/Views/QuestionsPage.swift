@@ -165,7 +165,7 @@ struct QuestionsPage: View {
     private var priceHint: String {
         let free = core.gate.freeScans, purchases = core.purchases
         if let product = purchases.yearly {
-            return hint(free: free, price: product.displayPrice, trial: purchases.trialDays(for: product))
+            return hint(free: free, price: product.textPrice, trial: purchases.trialDays(for: product))
         }
         #if DEBUG
         // Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann steht der geplante da.
