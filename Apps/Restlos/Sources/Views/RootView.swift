@@ -193,6 +193,10 @@ struct RootView: View {
             ProfileScreen().presentationDragIndicator(.visible)
         }
         .onAppear { seedForScreenshots() }
+        // An anderer Stelle weitergemacht: „Rückgängig“ hat ausgedient.
+        .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
+        .onChange(of: showScan) { _, open in if open { UndoCenter.shared.clear() } }
+        .saveAlert(saveNotice)
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
@@ -222,6 +226,12 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+    }
+
+    /// „Nicht gesichert“ erst zeigen, wenn nichts mehr über der Seite liegt (Kamera, Profil).
+    private var saveNotice: Binding<Bool> {
+        let isShown: Bool = SaveNotice.shared.isShown && !showScan && !showProfile
+        return Binding(get: { isShown }, set: { SaveNotice.shared.isShown = $0 })
     }
 
     /// Lauf 10 (K12): Symbole der Menüleiste als Umriss (iOS füllt sie sonst schwarz und schwer).
@@ -288,7 +298,7 @@ struct RootView: View {
     }
 
     private func seedPantry(_ demo: FridgeAnalysis, extras: DemoExtras) {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
         // Lauf 17 (S2, S5): Vorrat = genau die Zutaten des Beispiel-Fotos, Bezugsdatum heute (vorher gestern plus drei
         // Dinge aus den Übersetzungen, die im Foto fehlten).

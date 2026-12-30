@@ -346,7 +346,7 @@ struct HomeView: View {
     @State private var showAdd = false
     @State private var didShotEdit = false
     /// Nach Mitternacht neu zeichnen: „heute“ und die Tage hängen vom Datum ab.
-    @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var day = TextLanguage.calendar.startOfDay(for: .now)
     @Environment(\.scenePhase) private var scenePhase
 
     /// Lauf 20: Rezepte für die Streifen der Zeitleiste: offen, passend zu Ernährung und Allergien (mit den heutigen
@@ -404,6 +404,7 @@ struct HomeView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if items.isEmpty { scanButton }
             }
+            .undoBar()
             // Lauf 15 (P16): Hinter „Bearbeiten“ und „Hinzufügen“ deutlich abgedunkelt (iOS dimmt bei halber Höhe kaum),
             // damit sich das Blatt klar abhebt.
             .overlay {
@@ -432,8 +433,14 @@ struct HomeView: View {
                 didShotEdit = true
                 editing = items.first
             }
+            // Nur für das Bildschirmfoto „3d-rueckgaengig“ (`-shotUndo YES`): Zeile „Rückgängig“ mit dem Ring „gerettet“.
+            .onChange(of: items.count, initial: true) { _, count in
+                guard UserDefaults.standard.bool(forKey: "shotUndo"), !didShotEdit, count > 0 else { return }
+                didShotEdit = true
+                if let first = items.first { mark(first, used: true) }
+            }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { day = Calendar.current.startOfDay(for: .now) }
+                if phase == .active { day = TextLanguage.calendar.startOfDay(for: .now) }
             }
         }
     }
@@ -530,6 +537,7 @@ struct HomeView: View {
             Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
+                .buttonStyle(KitchenTextButtonStyle())
             // Lauf 19 (X15): kein Gratis-Zähler mehr in der Fußzeile (`HomeFree.showsOnStart`).
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
             // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand. Lauf 10 (K11): „Beispieldaten“
@@ -544,16 +552,34 @@ struct HomeView: View {
     private func move(_ item: PantryItem, _ target: TimelineMove) {
         withAnimation(.easeInOut(duration: 0.25)) {
             item.useBy = target.useBy()
-            try? context.save()
         }
+        guard context.keep() else { return }
         Haptics.tap()
         Task { await PantryReminder.refresh(context: context) }
     }
 
     private func mark(_ item: PantryItem, used: Bool) {
+        let context: ModelContext = self.context
+        // Der Ring in der Zeile „Rückgängig“ zählt wie „Gerettet“: dieser Monat gegen das Monatsziel.
+        let all: [PantryItem] = (try? context.fetch(FetchDescriptor<PantryItem>())) ?? []
+        let before: Int = RescueGoal.monthItems(all).count
         withAnimation(.easeInOut(duration: 0.25)) {
-            if used { item.usedAt = .now; Haptics.success() } else { item.discardedAt = .now; Haptics.tap() }
-            try? context.save()
+            if used { item.usedAt = .now } else { item.discardedAt = .now }
+        }
+        guard context.keep() else { return }
+        if used { Haptics.success() } else { Haptics.tap() }
+        let rescue: RescueStep? = used
+            ? RescueStep(before: before, added: 1, goal: RescueGoal.monthlyGoal(weekly: Achievements.weeklyGoal)) : nil
+        let what: String = used ? T("undo.used", item.name) : T("undo.wasted", item.name)
+        // Statt Nachfrage: zurück an genau denselben Tag der Zeitleiste (das Datum bleibt unberührt).
+        UndoCenter.shared.propose(what, rescue: rescue) {
+            withAnimation(.easeInOut(duration: 0.25)) {
+                item.usedAt = nil
+                item.discardedAt = nil
+            }
+            guard context.keep() else { return false }
+            Task { await PantryReminder.refresh(context: context) }
+            return true
         }
         if used { Achievements.evaluate(context: context, badges: badges) }
         Task { await PantryReminder.refresh(context: context) }
@@ -563,8 +589,8 @@ struct HomeView: View {
     private func quickAdd(_ name: String, _ days: Int) {
         withAnimation(.easeInOut(duration: 0.25)) {
             context.insert(QuickAdd.item(name: name, days: days))
-            try? context.save()
         }
+        guard context.keep() else { return }
         Haptics.success()
         Task { await PantryReminder.refresh(context: context) }
     }

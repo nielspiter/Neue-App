@@ -202,6 +202,47 @@ struct KitchenPrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Textknopf ohne Fläche: sieht aus wie bisher, ist aber mindestens 44 pt hoch antippbar. `tight`: Der Knopf nimmt nicht
+/// mehr Platz ein als sein Text, nur die Tippfläche reicht darüber hinaus (für einzelne Knöpfe mit Luft darum).
+struct KitchenTextButtonStyle: ButtonStyle {
+    static let minHeight: CGFloat = 44
+    /// Um so viel reicht die Tippfläche oben und unten über eine Textzeile hinaus.
+    static let reach: CGFloat = 13
+    let tight: Bool
+
+    init(tight: Bool = true) {
+        self.tight = tight
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.vertical, tight ? Self.reach : 0)
+            .frame(minWidth: Self.minHeight, minHeight: tight ? nil : Self.minHeight, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .padding(.vertical, tight ? -Self.reach : 0)
+    }
+}
+
+/// Kleine Kapsel („+1 Tag“), 32 pt hoch zu sehen, 44 pt hoch antippbar.
+struct KitchenChipButtonStyle: ButtonStyle {
+    static let height: CGFloat = 32
+    static let reach: CGFloat = 6
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Kitchen.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: Self.height)
+            .background(Kitchen.neutralFill, in: Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .padding(.vertical, Self.reach)
+            .contentShape(Rectangle())
+            .padding(.vertical, -Self.reach)
+    }
+}
+
 /// Texte unter den Namen der Lebensmittel (getestet).
 /// Lauf 21 (Aufräumen): mit dem alten Kühlschrank (`FridgeView`, Fächer `FridgeShelf`, `TodayCard`, `SoonCard`,
 /// `LaterCapsule`) entfallen auch dessen Unterzeilen `today`, `urgency`, `todayLine` und `count`.
@@ -358,8 +399,11 @@ struct InfoButton: View {
             Image(systemName: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(Kitchen.secondary)
-                .frame(width: 32, height: 28)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
+                // Platz wie bisher (32 x 28), Tippfläche 44 x 44.
+                .padding(.horizontal, -6)
+                .padding(.vertical, -8)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("pantry.info"))

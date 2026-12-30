@@ -107,11 +107,8 @@ struct KitchenBackup: Codable, Equatable {
                 Pantry(name: $0.name, amount: $0.amount, category: $0.category, addedAt: $0.addedAt, useBy: $0.useBy,
                        estValue: $0.estValue, usedAt: $0.usedAt, discardedAt: $0.discardedAt)
             },
-            recipes: recipes.map {
-                Recipe(title: $0.title, savedAt: $0.savedAt, cookedAt: $0.cookedAt, ideaData: $0.ideaData, photo: $0.photo,
-                       language: $0.language, openedAt: $0.openedAt, rescuedCount: $0.rescuedCount)
-            },
-            shopping: shopping.map { Shopping(name: $0.name, addedAt: $0.addedAt, done: $0.done, fromRecipe: $0.fromRecipe) }
+            recipes: recipes.map { Recipe($0) },
+            shopping: shopping.map { Shopping($0) }
         )
     }
 
@@ -143,32 +140,54 @@ struct KitchenBackup: Codable, Equatable {
         var knownRecipes = Set<String>()
         for item in try context.fetch(FetchDescriptor<SavedRecipe>()) { knownRecipes.insert(key(item.title, item.savedAt)) }
         for entry in recipes where !knownRecipes.contains(key(entry.title, entry.savedAt)) {
-            let empty = RecipeIdea(title: entry.title, minutes: 0, difficulty: "easy", servings: 2, uses: [], missing: [],
-                                   steps: [], kcalPerServing: 0)
-            let recipe = SavedRecipe(idea: empty, photo: entry.photo)
-            // Das gespeicherte Rezept unverändert übernehmen, damit „nicht gemeldet“ bei Allergenen erhalten bleibt.
-            recipe.ideaData = entry.ideaData
-            recipe.savedAt = entry.savedAt
-            recipe.cookedAt = entry.cookedAt
-            recipe.language = entry.language
-            recipe.openedAt = entry.openedAt
-            recipe.rescuedCount = entry.rescuedCount
-            context.insert(recipe)
+            context.insert(entry.model())
             added += 1
         }
 
         var knownShopping = Set<String>()
         for item in try context.fetch(FetchDescriptor<ShoppingItem>()) { knownShopping.insert(key(item.name, item.addedAt)) }
         for entry in shopping where !knownShopping.contains(key(entry.name, entry.addedAt)) {
-            let item = ShoppingItem(name: entry.name, fromRecipe: entry.fromRecipe)
-            item.addedAt = entry.addedAt
-            item.done = entry.done
-            context.insert(item)
+            context.insert(entry.model())
             added += 1
         }
 
         try context.save()
         return added
+    }
+}
+
+/// Dieselbe Abschrift dient der Sicherung und „Rückgängig“ nach dem Löschen: Nichts fehlt danach, auch nicht das Foto.
+extension KitchenBackup.Recipe {
+    init(_ recipe: SavedRecipe) {
+        self.init(title: recipe.title, savedAt: recipe.savedAt, cookedAt: recipe.cookedAt, ideaData: recipe.ideaData,
+                  photo: recipe.photo, language: recipe.language, openedAt: recipe.openedAt, rescuedCount: recipe.rescuedCount)
+    }
+
+    func model() -> SavedRecipe {
+        let empty = RecipeIdea(title: title, minutes: 0, difficulty: "easy", servings: 2, uses: [], missing: [], steps: [],
+                               kcalPerServing: 0)
+        let recipe = SavedRecipe(idea: empty, photo: photo)
+        // Das gespeicherte Rezept unverändert übernehmen, damit „nicht gemeldet“ bei Allergenen erhalten bleibt.
+        recipe.ideaData = ideaData
+        recipe.savedAt = savedAt
+        recipe.cookedAt = cookedAt
+        recipe.language = language
+        recipe.openedAt = openedAt
+        recipe.rescuedCount = rescuedCount
+        return recipe
+    }
+}
+
+extension KitchenBackup.Shopping {
+    init(_ item: ShoppingItem) {
+        self.init(name: item.name, addedAt: item.addedAt, done: item.done, fromRecipe: item.fromRecipe)
+    }
+
+    func model() -> ShoppingItem {
+        let item = ShoppingItem(name: name, fromRecipe: fromRecipe)
+        item.addedAt = addedAt
+        item.done = done
+        return item
     }
 }
 

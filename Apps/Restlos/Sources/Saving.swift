@@ -1,0 +1,41 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Etwas ließ sich nicht sichern (meist ist der Speicher des iPhones voll). `RootView` sagt es auf jeder Seite.
+@MainActor
+@Observable
+final class SaveNotice {
+    static let shared = SaveNotice()
+    var isShown = false
+}
+
+extension ModelContext {
+    /// Der eine Weg zu sichern. Geht es nicht, steht alles wieder wie davor, und die App sagt es: Nichts sieht gesichert
+    /// aus, das es nicht ist. `tells: false`: Blätter und der Foto-Ablauf liegen über `RootView` und sagen es selbst
+    /// (`saveAlert`). `write` nur für Tests.
+    @MainActor
+    @discardableResult
+    func keep(tells: Bool = true, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            if let write { try write(self) } else { try save() }
+            return true
+        } catch {
+            rollback()
+            if tells { SaveNotice.shared.isShown = true }
+            return false
+        }
+    }
+}
+
+extension View {
+    /// „Nicht gesichert“ mit dem, was zu tun ist.
+    @MainActor
+    func saveAlert(_ isShown: Binding<Bool>) -> some View {
+        alert(T("save.failed.title"), isPresented: isShown) {
+            Button(CoreText.current("common.ok"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.text"))
+        }
+    }
+}

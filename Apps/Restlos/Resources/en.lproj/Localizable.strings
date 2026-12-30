@@ -438,3 +438,14 @@
 "backup.done" = "Restored. New entries: %d";
 "backup.failed" = "This file cannot be read. Please choose a backup from Restlos.";
 "backup.saveFailed" = "The backup could not be saved. Please try again.";
+"undo.action" = "Undo";
+"undo.used" = "Used: %@";
+"undo.wasted" = "Thrown away: %@";
+"undo.deleted" = "Deleted: %@";
+"undo.cleared" = "Done items cleared: %d";
+"draft.title" = "Discard this entry?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"recipe.stopCooking" = "Stop cooking and see ingredients";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";

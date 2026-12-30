@@ -438,3 +438,14 @@
 "backup.done" = "Restauré. Nouvelles entrées : %d";
 "backup.failed" = "Ce fichier ne peut pas être lu. Choisis une sauvegarde de Restlos.";
 "backup.saveFailed" = "La sauvegarde n’a pas pu être enregistrée. Réessaie.";
+"undo.action" = "Annuler";
+"undo.used" = "Consommé : %@";
+"undo.wasted" = "Jeté : %@";
+"undo.deleted" = "Supprimé : %@";
+"undo.cleared" = "Articles faits effacés : %d";
+"draft.title" = "Abandonner cette saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer à modifier";
+"recipe.stopCooking" = "Arrêter et voir les ingrédients";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";

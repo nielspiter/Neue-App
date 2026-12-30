@@ -12,6 +12,14 @@ struct AddPantryItemSheet: View {
     @State private var name = ""
     @State private var amount = ""
     @State private var days = 3
+    /// Zweimal schnell auf „Sichern“ getippt: nur ein Eintrag.
+    @State private var isSaved = false
+    @State private var notSaved = false
+
+    /// Schon etwas eingetippt? Dann geht es nicht still verloren (`keepsDraft`). Getestet.
+    static func hasDraft(name: String, amount: String) -> Bool {
+        !(name + amount).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,22 +33,30 @@ struct AddPantryItemSheet: View {
             .navigationTitle(T("pantry.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        let trimmed = name.trimmingCharacters(in: .whitespaces)
-                        let useBy = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
-                        // Gruppe aus dem Namen: Hähnchen von Hand bekommt so auch die Warnung „zu verbrauchen bis“.
-                        context.insert(PantryItem(name: trimmed, amount: amount, category: Pantry.guessCategory(trimmed),
-                                                  useBy: useBy, estValue: 0))
-                        try? context.save()
-                        Task { await PantryReminder.refresh(context: context) }
-                        dismiss()
-                    }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button(T("common.save"), action: save)
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .keepsDraft(Self.hasDraft(name: name, amount: amount))
+            .saveAlert($notSaved)
         }
+    }
+
+    private func save() {
+        guard !isSaved else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let useBy = TextLanguage.calendar.date(byAdding: .day, value: days, to: .now) ?? .now
+        // Gruppe aus dem Namen: Hähnchen von Hand bekommt so auch die Warnung „zu verbrauchen bis“.
+        context.insert(PantryItem(name: trimmed, amount: amount, category: Pantry.guessCategory(trimmed),
+                                  useBy: useBy, estValue: 0))
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
+        isSaved = true
+        Task { await PantryReminder.refresh(context: context) }
+        dismiss()
     }
 }
 
@@ -224,24 +240,14 @@ struct EditPantryItemSheet: View {
                             item.useBy = UseByLabel.earlier(UseByLabel.backDays, from: item.useBy)
                             Haptics.tick()
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Kitchen.ink)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 32)
-                        .background(Kitchen.neutralFill, in: Capsule())
-                        .buttonStyle(.borderless)
+                        .buttonStyle(KitchenChipButtonStyle())
                         ForEach(UseByLabel.quickDays, id: \.self) { days in
                             Button(days == 1 ? T("pantry.edit.plus.one") : T("pantry.edit.plus", days)) {
                                 item.useBy = UseByLabel.adding(days, to: item.useBy)
                                 Haptics.tick()
                             }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Kitchen.ink)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 32)
-                            .background(Kitchen.neutralFill, in: Capsule())
                             // In einer Zeile des Formulars: jeder Knopf einzeln antippbar, nicht die ganze Zeile.
-                            .buttonStyle(.borderless)
+                            .buttonStyle(KitchenChipButtonStyle())
                         }
                     }
                 } footer: {
@@ -360,7 +366,7 @@ struct EditPantryItemSheet: View {
     /// Lauf 16 (F4): Abschluss des Blatts, egal wie es zugeht (Fertig, Abbrechen, Wegwischen).
     private func finish() {
         item.name = UseByLabel.finalName(item.name, original: original?.name ?? "")
-        try? context.save()
+        context.keep()
         Task { await PantryReminder.refresh(context: context) }
     }
 
@@ -387,19 +393,17 @@ struct EditPantryItemSheet: View {
                 }
                 .font(.body)
                 .foregroundStyle(Kitchen.ink)
-                .frame(minWidth: 44, minHeight: 44)
-                .buttonStyle(.plain)
+                .buttonStyle(KitchenTextButtonStyle(tight: false))
                 Spacer(minLength: 0)
                 // Lauf 16 (F4): bei leerem Namen gesperrt (sonst Karte ohne Namen); Speichern und Neuplanen in `finish`.
                 Button(T("common.done")) {
-                    finish()
+                    // Gesichert wird beim Schließen (`finish`), damit „Nicht gesichert“ über der Seite erscheinen kann.
                     dismiss()
                 }
                 .disabled(!UseByLabel.canFinish(item.name))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(UseByLabel.canFinish(item.name) ? Kitchen.ink : Kitchen.placeholder)
-                .frame(minWidth: 44, minHeight: 44)
-                .buttonStyle(.plain)
+                .buttonStyle(KitchenTextButtonStyle(tight: false))
             }
         }
         .padding(.horizontal, Kitchen.edge)
@@ -424,7 +428,7 @@ struct EditPantryItemSheet: View {
                 .frame(width: 32, height: 32)
                 .background(next == nil ? Color.clear : Kitchen.neutralFill, in: Circle())
                 .overlay { Circle().strokeBorder(next == nil ? Kitchen.line : Color.clear, lineWidth: 1) }
-                .frame(width: 40, height: 44)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         // In einer Zeile des Formulars: jeder Knopf einzeln antippbar, nicht die ganze Zeile.
@@ -618,9 +622,10 @@ struct ShoppingList: View {
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
 
-    /// Höchstens vier Vorschläge aus geöffneten, nicht gekochten Rezepten (`ShoppingSuggestions`, Lauf 8 E6-Rest).
+    /// Höchstens vier Vorschläge aus geöffneten, nicht gekochten Rezepten (`ShoppingSuggestions`, Lauf 8 E6-Rest). Auch
+    /// Abgehaktes zählt als „auf der Liste“: Sonst stand gerade Gekauftes sofort wieder unter „Fehlt in deinen Rezepten“.
     private var suggestions: [ShoppingSuggestions.Suggestion] {
-        ShoppingSuggestions.make(ShoppingSuggestions.sources(recipes), onList: open.map(\.name), staples: Staples.load(), limit: 4)
+        ShoppingSuggestions.make(ShoppingSuggestions.sources(recipes), onList: items.map(\.name), staples: Staples.load(), limit: 4)
     }
 
     /// Titelzeile: „Einkaufsliste“ in New York, rechts Teilen in derselben Zeile. Lauf 8 (G9): feste Höhe, damit nichts
@@ -665,11 +670,11 @@ struct ShoppingList: View {
                         sectionTitle(T("shopping.done"))
                         Spacer(minLength: 8)
                         Button(T("shopping.clear")) {
-                            withAnimation { for item in done { context.delete(item) } }
-                            try? context.save()
+                            remove(done, text: T("undo.cleared", done.count))
                         }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Kitchen.ink)
+                        .buttonStyle(KitchenTextButtonStyle())
                     }
                     card { ForEach(Array(done.enumerated()), id: \.element.id) { index, item in listRow(item, first: index == 0) } }
                 }
@@ -699,6 +704,7 @@ struct ShoppingList: View {
             .padding(.bottom, Kitchen.endPadding)
         }
         .kitchenBarEdge()
+        .undoBar()
         .scrollDismissesKeyboard(.interactively)
         .tint(Kitchen.ink)
     }
@@ -814,16 +820,26 @@ struct ShoppingList: View {
     }
 
     private func delete(_ item: ShoppingItem) {
-        withAnimation { context.delete(item) }
-        try? context.save()
+        remove([item], text: T("undo.deleted", item.name))
+    }
+
+    /// Löschen ohne Nachfrage, dafür mit „Rückgängig“: Alles kommt mit altem Zeitpunkt zurück, also an seinen alten Platz.
+    private func remove(_ gone: [ShoppingItem], text: String) {
+        let backup: [KitchenBackup.Shopping] = gone.map { KitchenBackup.Shopping($0) }
+        let context: ModelContext = self.context
+        withAnimation { for item in gone { context.delete(item) } }
+        guard context.keep() else { return }
+        UndoCenter.shared.propose(text) {
+            for entry in backup { context.insert(entry.model()) }
+            return context.keep()
+        }
     }
 
     /// Vorschlag: Name und „für Rezept“, rechts „+“ in Blau (Blau heißt „fehlt“).
     private func suggestionRow(_ suggestion: ShoppingSuggestions.Suggestion) -> some View {
         Button {
             context.insert(ShoppingItem(name: suggestion.name, fromRecipe: suggestion.recipe))
-            try? context.save()
-            Haptics.tap()
+            if context.keep() { Haptics.tap() }
         } label: {
             HStack(spacing: 12) {
                 // Lauf 22 (AD7): dieselbe Zeile wie „Noch kaufen“ (`ShoppingRowText`, Lebensmittel-Kachel); nur das
@@ -844,8 +860,7 @@ struct ShoppingList: View {
     private func row(_ item: ShoppingItem) -> some View {
         Button {
             withAnimation { item.done.toggle() }
-            try? context.save()
-            Haptics.tap()
+            if context.keep() { Haptics.tap() }
         } label: {
             // Lauf 22 (AD7): Lebensmittel-Kachel links wie bei den Vorschlägen, Abhak-Kreis rechts als einziges Symbol.
             HStack(spacing: 12) {
@@ -869,7 +884,8 @@ struct ShoppingList: View {
         let name = newItem.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
         context.insert(ShoppingItem(name: name))
-        try? context.save()
+        // Nicht gesichert: Das Getippte bleibt im Feld stehen.
+        guard context.keep() else { return }
         newItem = ""
         focused = true
     }
@@ -1046,7 +1062,7 @@ enum PantryReminder {
     static func removeAll(center: any ReminderCenter) async {
         let planned: [String] = await center.pendingIDs()
         let own: [String] = planned.filter { $0.hasPrefix("\(UseByPlan.group).due.") }
-        center.remove([eveningID, legacyID, "restlos.timer"] + own)
+        center.remove([eveningID, legacyID, CookingTimer.id] + own)
         center.removeDelivered()
     }
 }

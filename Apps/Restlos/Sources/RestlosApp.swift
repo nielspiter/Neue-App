@@ -20,6 +20,8 @@ struct RestlosApp: App {
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
         KitchenTabBar.apply()
         KitchenNavBar.apply()
+        // Kochtimer klingelt auch, wenn die App offen ist.
+        TimerForeground.install()
     }
 
     var body: some Scene {
@@ -136,7 +138,7 @@ enum Achievements {
     }
 
     static func cookedThisWeek(_ recipes: [SavedRecipe]) -> Int {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         return recipes.filter { recipe in
             guard let cooked = recipe.cookedAt else { return false }
             return calendar.isDate(cooked, equalTo: .now, toGranularity: .weekOfYear)

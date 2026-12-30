@@ -438,3 +438,14 @@
 "backup.done" = "Reposto. Entradas novas: %d";
 "backup.failed" = "Não é possível ler este ficheiro. Escolhe uma cópia do Restlos.";
 "backup.saveFailed" = "Não foi possível guardar a cópia. Tenta outra vez.";
+"undo.action" = "Desfazer";
+"undo.used" = "Gasto: %@";
+"undo.wasted" = "Deitado fora: %@";
+"undo.deleted" = "Apagado: %@";
+"undo.cleared" = "Feitos apagados: %d";
+"draft.title" = "Descartar o que foi escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";
+"recipe.stopCooking" = "Parar e ver os ingredientes";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";

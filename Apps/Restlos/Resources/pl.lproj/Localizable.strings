@@ -438,3 +438,14 @@
 "backup.done" = "Wczytano. Nowe wpisy: %d";
 "backup.failed" = "Nie można odczytać tego pliku. Wybierz kopię z Restlos.";
 "backup.saveFailed" = "Nie udało się zapisać kopii. Spróbuj ponownie.";
+"undo.action" = "Cofnij";
+"undo.used" = "Zużyte: %@";
+"undo.wasted" = "Wyrzucone: %@";
+"undo.deleted" = "Usunięto: %@";
+"undo.cleared" = "Usunięto odhaczone: %d";
+"draft.title" = "Odrzucić wpis?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"recipe.stopCooking" = "Zakończ gotowanie i pokaż składniki";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";

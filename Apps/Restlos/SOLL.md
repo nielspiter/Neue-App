@@ -2,6 +2,55 @@
 
 Stand: 2026-11-28 (Runde 2) · Messlatte-Fassung: 1.2 · Punktzahl: **77 von 100** nach Code (Runde 0: 52,7); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Kühlschrank fotografieren, sehen was zuerst weg muss, und heute etwas daraus kochen.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Start | Was wann weg muss, nach Tagen | Kamera | Lebensmittel antippen oder Rezept des Tages öffnen |
+| Ergebnis nach dem Foto | Vorschau: erkannt, geschätzt, änderbar | In den Vorrat übernehmen | Rezept öffnen |
+| Rezept | Zutaten, dann Schritt für Schritt | Jetzt kochen | Fertig gekocht: Vorrat wird abgebucht |
+| Rezepte | gemerkte Rezepte | Rezept antippen | kochen |
+| Einkaufsliste | was fehlt | eintragen, abhaken | teilen |
+| Gerettet | Ring zum Monatsziel, Wert, Kalender | ansehen | zurück zum Start |
+
+**Signaturmoment:** Bei „Verbraucht“ und nach dem Kochen füllt sich der grüne Ring „gerettet“ um genau das gerettete Stück, die Zahl geht
+mit (0,45 Sekunden, sperrt nichts, steht bei „Bewegung reduzieren“ sofort). Er ersetzt das Konfetti.
+**Gefühl:** Erleichtert und ein bisschen stolz: wieder etwas nicht weggeworfen.
+
+**Gefunden und behoben**
+- ✓ Der Kochtimer blieb bei offener App stumm. Jetzt klingelt er immer, auch ohne Erlaubnis für Mitteilungen, solange die Rezeptseite offen ist.
+- ✓ Rezeptseite beim Kochen verlassen: Schritt und Timer waren weg, der Timer ließ sich nicht mehr beenden. Beides bleibt jetzt zwölf Stunden.
+- ✓ Falsche Timer: „1 Stunde 20 Minuten“ wurde 20, „1,5 Minuten“ wurde 5, „8–10“ wurde 10. Bei „8–10“ gilt jetzt 8 (lieber zu früh schauen).
+- ✓ Zweimal schnell „Fertig gekocht“ setzte die Zahl der geretteten Sachen auf 0.
+- ✓ Abgehakte Einkäufe standen sofort wieder unter „Fehlt in deinen Rezepten“.
+- ✓ Nicht gesichert (Speicher voll) merkte niemand. Jetzt steht alles wie vorher da und die App sagt es. Auch das Einlesen einer Sicherung geht ganz
+  oder gar nicht.
+- ✓ (R1, R2) „Verbraucht“, „Weggeworfen“, Rezept oder Einkauf löschen: „Rückgängig“ steht über der Menüleiste und läuft nicht ab.
+- ✓ (K6) Lebensmittel von Hand: Wischen verwirft Getipptes nicht mehr still, doppelt tippen legt nur eins an.
+- ✓ (T3) Mehrere kleine Tasten hatten weniger als 44 Punkt Tippfläche.
+- ✓ (F4) Kochen lässt sich beenden, ohne „fertig“ zu sagen.
+
+**A-Regeln offen**
+- F1 (Fremder erkennt die Seite in 5 Sekunden), D3, D4, D18: nur am Bild und am Gerät zu belegen, nicht am Programmtext.
+- T5: Gemerkte Rezepte lassen sich nur durch langes Drücken löschen. Vorschlag: „Rezept löschen“ auch unten auf der Rezeptseite.
+- K6 teilweise: Ergebnis schließen ohne „In den Vorrat übernehmen“ verwirft die erkannten Zutaten, die Rezepte bleiben.
+- E2: eingebaut, der Seitenvergleich steht noch aus.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Technik: Timer bei gesperrtem iPhone | Mitteilung; ohne Erlaubnis sagt die Seite, dass sie nur offen klingelt | Gerät, mit und ohne Erlaubnis |
+| Bedienung: „Rückgängig“ verdeckt Inhalt | Zeile schiebt den Inhalt hoch, Kreuz schließt | Bild 3d, größte Schrift |
+| Recht, Schutz: Haltbarkeit wird für wahr gehalten | „geschätzt“ und Warnung „zu verbrauchen bis“ bleiben | vorhandene Tests |
+| Allergie im Rezept übersehen | Prüfung auf dem iPhone, Hinweis bleibt | vorhandene Tests in 8 Sprachen |
+| Apple-Prüfung: Erlaubnis beim Timer | erst beim Start des Timers | Gerät |
+| KI-Ausfall | Vorrat, Einkauf und gemerkte Rezepte gehen ohne Netz | Flugmodus |
+| Daten | sichern ganz oder gar nicht, Sicherung als Datei | neue Tests |
+
+**Am echten iPhone prüfen:** Timer mit und ohne Erlaubnis, bei „Lautlos“; App beim Kochen beenden und öffnen; VoiceOver sagt „Rückgängig“ einmal.
+**Nur Niels:** Name „Restlos“ und Namensprüfung; Taste „Rezept löschen“ auf der Rezeptseite ja oder nein; Preise.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`

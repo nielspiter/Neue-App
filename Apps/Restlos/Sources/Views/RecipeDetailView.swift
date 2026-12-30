@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import AudioToolbox
 import PhotoCore
 
 /// Rezept Schritt für Schritt, als Fahrplan. Am Ende: "Gekocht!" mit Feier.
@@ -18,7 +19,10 @@ struct RecipeDetailView: View {
 
     @State private var currentStep = 0
     @State private var cooking = false
-    @State private var celebrate = false
+    /// Nach dem Kochen: Der Ring „gerettet“ füllt sich um das Abgebuchte (`RescueRing`).
+    @State private var rescueStep: RescueStep?
+    /// Ließ sich etwas nicht sichern, sagt es diese Seite selbst (sie liegt auch im Foto-Ablauf).
+    @State private var notSaved = false
     @State private var timerEnd: Date?
     /// Nach dem Kochen aus dem Vorrat abgebucht (sichtbar, mit „Rückgängig“).
     @State private var usedNow: [PantryItem] = []
@@ -39,6 +43,7 @@ struct RecipeDetailView: View {
                         header(idea)
                         if cooking || saved.cookedAt != nil {
                             RoadmapView(steps: roadmap(idea))
+                            if saved.cookedAt == nil { stopCookingButton }
                         } else {
                             ingredients(idea)
                             stepsPreview(idea)
@@ -59,7 +64,6 @@ struct RecipeDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            if celebrate { ConfettiView() }
         }
         .safeAreaInset(edge: .top) { timerBanner }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -68,7 +72,15 @@ struct RecipeDetailView: View {
             }
         }
         .background(Kitchen.background.ignoresSafeArea())
-        .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
+        .onChange(of: cooking) { _, on in
+            UIApplication.shared.isIdleTimerDisabled = on
+            rememberCooking()
+        }
+        .onChange(of: currentStep) { _, _ in rememberCooking() }
+        .onChange(of: timerEnd) { _, _ in rememberCooking() }
+        .onAppear { resumeCooking() }
+        .task(id: timerEnd) { await ringWhenDone() }
+        .saveAlert($notSaved)
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         // Lauf 8 (E6-Rest): Geöffnet = gemerkt; nur solche Rezepte liefern Einkaufs-Vorschläge. Beispiel-Rezepte liegen nicht
         // im Speicher (`modelContext` leer) und bleiben unberührt.
@@ -136,10 +148,13 @@ struct RecipeDetailView: View {
             // dem Bild (`titleBlock`), wie auf den Karten der Rezeptliste.
             if !usedNow.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Kitchen.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 12) {
+                        if let rescueStep { RescueRing(step: rescueStep).id(rescueStep.after) }
+                        Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     // Einzeln zurücklegen: Falsch Abgebuchtes kommt zurück, der Rest bleibt verbraucht.
                     ForEach(usedNow) { item in
                         Button {
@@ -149,6 +164,7 @@ struct RecipeDetailView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Kitchen.ink)
+                        .buttonStyle(KitchenTextButtonStyle(tight: false))
                     }
                 }
             }
@@ -261,7 +277,7 @@ struct RecipeDetailView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Kitchen.missing)
-                .padding(.top, 10)
+                .buttonStyle(KitchenTextButtonStyle(tight: false))
             }
             // Nichts stillschweigend voraussetzen (Soll F2).
             // Lauf 23 (AF4): „geschätzt“ einmal als Fußnote („Tage geschätzt“) statt in jeder Kachel („Heute ·“ / „geschätzt“
@@ -490,6 +506,7 @@ struct RecipeDetailView: View {
                     Button(T("recipe.timer.stop")) { stopTimer() }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Kitchen.ink)
+                        .buttonStyle(KitchenTextButtonStyle())
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -509,15 +526,61 @@ struct RecipeDetailView: View {
             let allowed = await Reminders.requestPermission()
             // Ohne Erlaubnis kein stilles Nichtstun: sagen, dass der Timer nur bei offener App klingelt.
             timerNote = TimerNote.text(notificationsAllowed: allowed)
-            if allowed {
-                await Reminders.scheduleOnce(id: "restlos.timer", at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
+            // Inzwischen beendet oder neu gestellt? Dann klingelt dieser nicht mehr.
+            if allowed, timerEnd == end {
+                await Reminders.scheduleOnce(id: CookingTimer.id, at: end, title: saved.title, body: T("recipe.timer.notify", minutes))
             }
         }
     }
 
     private func stopTimer() {
-        Reminders.cancel(["restlos.timer"])
+        Reminders.cancel([CookingTimer.id])
         withAnimation { timerEnd = nil }
+    }
+
+    /// Ohne Mitteilungs-Erlaubnis klingelt die Seite selbst (Ton und Vibration), wie es der Hinweis verspricht.
+    private func ringWhenDone() async {
+        guard let end = timerEnd, end > .now else { return }
+        try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
+        guard !Task.isCancelled, timerEnd == end else { return }
+        let allowed: Bool = await Reminders.isAuthorized()
+        guard CookingTimer.ringsInApp(end: end, now: .now, notificationsAllowed: allowed) else { return }
+        AudioServicesPlayAlertSound(1005)
+    }
+
+    /// Zurück auf der Seite: beim selben Schritt weiterkochen, ein laufender Timer steht wieder oben.
+    private func resumeCooking() {
+        guard !cooking, saved.cookedAt == nil, let idea = saved.idea,
+              let session = CookingSession.load(title: saved.title, savedAt: saved.savedAt) else { return }
+        currentStep = CookingSession.validStep(session.step, count: idea.steps.count)
+        timerEnd = session.timerEnd
+        cooking = true
+    }
+
+    /// Schritt und Timer merken, solange gekocht wird; danach vergessen.
+    private func rememberCooking() {
+        if cooking && saved.cookedAt == nil {
+            CookingSession.save(CookingSession(title: saved.title, savedAt: saved.savedAt, step: currentStep,
+                                               timerEnd: timerEnd, touchedAt: .now))
+        } else {
+            CookingSession.clear(title: saved.title, savedAt: saved.savedAt)
+        }
+    }
+
+    /// Zurück zu Zutaten und Übersicht. Ruhig, damit es niemand statt „Erledigt, weiter“ trifft.
+    private var stopCookingButton: some View {
+        Button {
+            stopTimer()
+            withAnimation(.easeInOut(duration: 0.25)) {
+                cooking = false
+                currentStep = 0
+            }
+        } label: {
+            Label(T("recipe.stopCooking"), systemImage: "xmark")
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Kitchen.secondary)
+        .buttonStyle(KitchenTextButtonStyle(tight: false))
     }
 
     /// Nur, was wirklich fehlt: Der Grundvorrat ist schon herausgefiltert (`Staples.toBuy`).
@@ -526,8 +589,13 @@ struct RecipeDetailView: View {
         for name in names where !existing.contains(Pantry.normalized(name)) {
             context.insert(ShoppingItem(name: name, fromRecipe: recipe))
         }
-        try? context.save()
-        Haptics.success()
+        do {
+            try context.save()
+            Haptics.success()
+        } catch {
+            context.rollback()
+            notSaved = true
+        }
     }
 
     /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren (nur ganze Wörter, `Pantry.usedBy`), in der
@@ -544,12 +612,24 @@ struct RecipeDetailView: View {
         let rest = Pantry.putBack(item, from: usedNow)
         // Lauf 8 (E12-Rest): „gerettet“ zählt nur, was abgebucht bleibt.
         saved.rescuedCount = rest.count
-        try? context.save()
-        withAnimation { usedNow = rest }
+        do {
+            try context.save()
+        } catch {
+            item.usedAt = .now
+            saved.rescuedCount = usedNow.count
+            notSaved = true
+            return
+        }
+        withAnimation {
+            usedNow = rest
+            if let step = rescueStep { rescueStep = RescueStep(before: step.before, added: rest.count, goal: step.goal) }
+        }
         Task { await PantryReminder.refresh(context: context) }
     }
 
     private func advance(isLast: Bool) {
+        // Zweimal schnell getippt: Das zweite Mal fand nichts mehr abzubuchen und setzte „gerettet“ auf 0.
+        guard saved.cookedAt == nil else { return }
         Haptics.success()
         if let end = timerEnd, end <= .now { stopTimer() }
         if isLast {
@@ -557,10 +637,24 @@ struct RecipeDetailView: View {
             if let idea = saved.idea { usedNow = markPantryUsed(idea) }
             // Lauf 8 (E12-Rest): „3 gerettet“ = abgebuchte Vorräte, nicht die Zahl der Zutaten.
             saved.rescuedCount = usedNow.count
-            try? context.save()
+            do {
+                try context.save()
+            } catch {
+                // Nichts gilt als gekocht, das nicht gesichert ist: zurück auf den letzten Schritt.
+                saved.cookedAt = nil
+                saved.rescuedCount = nil
+                for item in usedNow { item.usedAt = nil }
+                usedNow = []
+                notSaved = true
+                return
+            }
+            let all: [PantryItem] = (try? context.fetch(FetchDescriptor<PantryItem>())) ?? []
+            let now: Int = RescueGoal.monthItems(all).count
+            rescueStep = RescueStep(before: now - usedNow.count, added: usedNow.count,
+                                    goal: RescueGoal.monthlyGoal(weekly: Achievements.weeklyGoal))
             stopTimer()
-            celebrate = true
             cooking = false
+            rememberCooking()
             Achievements.evaluate(context: context, badges: badges)
             Task { await PantryReminder.refresh(context: context) }
         } else {
@@ -984,6 +1078,7 @@ struct SavedRecipesView: View {
                     .kitchenBarEdge()
                 }
             }
+            .undoBar()
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.recipes"))
             .toolbar(.hidden, for: .navigationBar)
@@ -1097,9 +1192,14 @@ struct SavedRecipesView: View {
     }
 
     private func delete(_ recipe: SavedRecipe) {
-        withAnimation(.easeInOut(duration: 0.25)) {
-            context.delete(recipe)
-            try? context.save()
+        let backup = KitchenBackup.Recipe(recipe)
+        let context: ModelContext = self.context
+        withAnimation(.easeInOut(duration: 0.25)) { context.delete(recipe) }
+        guard context.keep() else { return }
+        // Zurück mit Foto und altem Zeitpunkt, also an denselben Platz.
+        UndoCenter.shared.propose(T("undo.deleted", backup.title)) {
+            withAnimation(.easeInOut(duration: 0.25)) { context.insert(backup.model()) }
+            return context.keep()
         }
     }
 }

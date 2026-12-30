@@ -945,14 +945,34 @@ enum Pantry {
         return b
     }
 
-    /// Minuten aus einem Kochschritt lesen ("8 Minuten braten" → 8), für den Timer.
+    /// Minuten aus einem Kochschritt lesen ("8 Minuten braten" → 8), für den Timer. Bei einer Spanne der kürzere Wert
+    /// („8–10 Min.“ → 8). Stunden zählen mit („1 Stunde 20 Minuten“ → 80). Kein Timer aus Wörtern, die nur so anfangen
+    /// („5 minced cloves“, „2 Minzblätter“), und keiner aus Brüchen („1,5 Minuten“).
     static func timerMinutes(in step: String) -> Int? {
-        let pattern = #"(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?(?:Min|min)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: step, range: NSRange(step.startIndex..., in: step)),
-              let range = Range(match.range(at: 1), in: step),
-              let value = Int(step[range]), value > 0, value <= 240 else { return nil }
-        return value
+        // Zahl oder Spanne; davor keine Ziffer, kein Komma, kein Bruchstrich.
+        let span: String = #"(?:\s*(?:-|–|—|bis zu|bis|oder|to|or|à|ou|a|al|o|do|lub|tot|of|até)\s*\d{1,3})?\s*"#
+        let minuteWord: String = #"min(?:s|ut\p{L}*)?(?!\p{L})\.?"#
+        let hourWord: String = #"(?:stunden?|std|hours?|hrs?|heures?|horas?|or[ae]|uur|uren|godzin\p{L}*|godz|h)(?!\p{L})\.?"#
+        let minutes: String = #"(?i)(?<![\d.,/])(\d{1,3})"# + span + minuteWord
+        let hours: String = #"(?i)(?<![\d.,/])(\d{1,2})"# + span + hourWord
+        let hoursAndMinutes: String = #"(?i)(?<![\d.,/])(\d{1,2})\s*"# + hourWord + #"\s*(?:(?:und|and|et|y|e|en|i)\s+)?(\d{1,2})\s*"# + minuteWord
+        let shortHours: String = #"(?i)(?<![\d.,/])(\d{1,2})\s*h\s*(\d{2})(?!\d)"#
+        // Reihenfolge zählt bei gleichem Anfang: erst die genaueren Muster.
+        let rules: [(pattern: String, factor: Int)] = [(hoursAndMinutes, 60), (shortHours, 60), (hours, 60), (minutes, 1)]
+        var best: (start: Int, value: Int)?
+        for rule in rules {
+            guard let regex = try? NSRegularExpression(pattern: rule.pattern) else { continue }
+            for match in regex.matches(in: step, range: NSRange(step.startIndex..., in: step)) {
+                guard let range = Range(match.range(at: 1), in: step), let first = Int(step[range]) else { continue }
+                var value: Int = first * rule.factor
+                if match.numberOfRanges > 2, let extra = Range(match.range(at: 2), in: step) { value += Int(step[extra]) ?? 0 }
+                guard value > 0, value <= 240 else { continue }
+                if let current = best, match.range.location >= current.start { break }
+                best = (start: match.range.location, value: value)
+                break
+            }
+        }
+        return best?.value
     }
 
     /// Geschätzter Wert dessen, was diese Woche verbraucht statt weggeworfen wurde.
@@ -1273,7 +1293,7 @@ enum RecipeStore {
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
     static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey, UseByPlan.plannedKey, UseByPlan.sentKey,
-                               RestlosKeys.weeklyGoal]
+                               RestlosKeys.weeklyGoal, CookingSession.key]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }

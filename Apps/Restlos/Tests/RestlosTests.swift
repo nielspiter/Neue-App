@@ -7504,6 +7504,150 @@ final class RestlosTests: XCTestCase {
         XCTAssertNotNil(restored.cookedAt)
         XCTAssertThrowsError(try KitchenBackup.read(Data("{}".utf8)))
     }
+
+    // MARK: Spitzenplan 30.12.2026
+
+    func testTimerMinutesReadsRangesHoursAndIgnoresAmounts() {
+        let cases: [(String, Int?)] = [
+            ("8–10 Min. köcheln lassen", 8),
+            ("8 bis 10 Minuten", 8),
+            ("1 Stunde 20 Minuten backen", 80),
+            ("1 Stunde und 20 Min. backen", 80),
+            ("cuire 1 heure et 15 minutes", 75),
+            ("1 h 30", 90),
+            ("Bake for 1 hour", 60),
+            ("Add 5 minced garlic cloves and fry 3 min", 3),
+            ("2 Minzblätter dazugeben", nil),
+            ("1,5 Minuten rühren", nil),
+            ("12 Stunden kalt stellen, dann 10 Minuten braten", 10)
+        ]
+        for (text, minutes) in cases {
+            XCTAssertEqual(Pantry.timerMinutes(in: text), minutes, text)
+        }
+    }
+
+    /// Schritt und Timer überstehen das Verlassen der Seite, aber nur für dieses Rezept und nur zwölf Stunden.
+    func testCookingSessionSurvivesLeavingAndExpires() throws {
+        let suite = "restlos-cooking-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let savedAt = Date(timeIntervalSince1970: 1_000_000)
+        let now = Date(timeIntervalSince1970: 1_100_000)
+        let session = CookingSession(title: "Omelett", savedAt: savedAt, step: 2, timerEnd: now.addingTimeInterval(60), touchedAt: now)
+        CookingSession.save(session, defaults: defaults)
+        XCTAssertEqual(CookingSession.load(title: "Omelett", savedAt: savedAt, now: now, defaults: defaults), session)
+        XCTAssertNil(CookingSession.load(title: "Suppe", savedAt: savedAt, now: now, defaults: defaults))
+        let late: Date = now.addingTimeInterval(CookingSession.maxAge)
+        XCTAssertNil(CookingSession.load(title: "Omelett", savedAt: savedAt, now: late, defaults: defaults))
+        XCTAssertEqual(CookingSession.validStep(9, count: 3), 2)
+        XCTAssertEqual(CookingSession.validStep(-1, count: 0), 0)
+        // „Alle Daten löschen“ nimmt auch das mit.
+        XCTAssertTrue(RestlosData.defaultsKeys.contains(CookingSession.key))
+    }
+
+    func testCookingSessionClearsOnlyItsOwnRecipe() throws {
+        let suite = "restlos-cooking-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let savedAt = Date.now
+        CookingSession.save(CookingSession(title: "A", savedAt: savedAt, step: 1, timerEnd: nil, touchedAt: .now), defaults: defaults)
+        CookingSession.clear(title: "B", savedAt: savedAt, defaults: defaults)
+        XCTAssertNotNil(CookingSession.load(title: "A", savedAt: savedAt, defaults: defaults))
+        CookingSession.clear(title: "A", savedAt: savedAt, defaults: defaults)
+        XCTAssertNil(CookingSession.load(title: "A", savedAt: savedAt, defaults: defaults))
+    }
+
+    /// Der Timer klingelt auch bei offener App: mit Erlaubnis als Mitteilung, ohne Erlaubnis auf der Seite.
+    func testCookingTimerRingsWhileAppIsOpen() {
+        let end = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertTrue(CookingTimer.presentation(for: CookingTimer.id).contains(.sound))
+        XCTAssertTrue(CookingTimer.presentation(for: "restlos.other").isEmpty)
+        XCTAssertTrue(CookingTimer.ringsInApp(end: end, now: end, notificationsAllowed: false))
+        XCTAssertFalse(CookingTimer.ringsInApp(end: end, now: end, notificationsAllowed: true))
+        XCTAssertFalse(CookingTimer.ringsInApp(end: end, now: end.addingTimeInterval(3600), notificationsAllowed: false))
+    }
+
+    @MainActor
+    func testUndoStaysWhenRestoreFails() {
+        let center = UndoCenter()
+        var works = false
+        center.propose("Verbraucht: Spinat") { works }
+        XCTAssertTrue(center.shouldAnnounce())
+        XCTAssertFalse(center.shouldAnnounce())
+        center.undo()
+        XCTAssertNotNil(center.offer)
+        works = true
+        center.undo()
+        XCTAssertNil(center.offer)
+    }
+
+    func testRescueStepMatchesMonthlyGoal() {
+        let step = RescueStep(before: 14, added: 1, goal: 30)
+        XCTAssertEqual(step.after, 15)
+        XCTAssertEqual(step.to, 0.5, accuracy: 0.0001)
+        XCTAssertLessThan(step.from, step.to)
+        XCTAssertEqual(RescueStep(before: 40, added: 2, goal: 30).to, 1)
+        XCTAssertEqual(RescueStep(before: -1, added: -1, goal: 0).after, 0)
+    }
+
+    /// Gelöschtes Rezept kommt mit Foto und altem Zeitpunkt zurück, ein Einkauf mit Haken.
+    @MainActor
+    func testDeletedRecipeAndShoppingComeBackComplete() throws {
+        let context = ModelContext(try makeContainer())
+        let recipe = SavedRecipe(idea: idea("Omelett", uses: ["Eier"]), photo: Data([1, 2, 3]))
+        recipe.savedAt = Date(timeIntervalSince1970: 1_000_000)
+        recipe.rescuedCount = 2
+        let bought = ShoppingItem(name: "Basilikum", fromRecipe: "Omelett")
+        bought.done = true
+        context.insert(recipe)
+        context.insert(bought)
+        XCTAssertTrue(context.keep())
+        let recipeCopy = KitchenBackup.Recipe(recipe)
+        let shoppingCopy = KitchenBackup.Shopping(bought)
+        context.delete(recipe)
+        context.delete(bought)
+        XCTAssertTrue(context.keep())
+        context.insert(recipeCopy.model())
+        context.insert(shoppingCopy.model())
+        XCTAssertTrue(context.keep())
+        let back = try XCTUnwrap(try context.fetch(FetchDescriptor<SavedRecipe>()).first)
+        XCTAssertEqual(KitchenBackup.Recipe(back), recipeCopy)
+        XCTAssertEqual(back.photo, Data([1, 2, 3]))
+        let item = try XCTUnwrap(try context.fetch(FetchDescriptor<ShoppingItem>()).first)
+        XCTAssertEqual(KitchenBackup.Shopping(item), shoppingCopy)
+    }
+
+    /// Sichern misslingt: Nichts sieht gesichert aus, und die App sagt es.
+    @MainActor
+    func testFailedSaveRollsBackAndTells() throws {
+        struct Full: Error {}
+        let context = ModelContext(try makeContainer())
+        context.autosaveEnabled = false
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        context.insert(ShoppingItem(name: "Milch"))
+        XCTAssertFalse(context.keep(tells: false) { _ in throw Full() })
+        XCTAssertFalse(SaveNotice.shared.isShown)
+        XCTAssertTrue(try context.fetch(FetchDescriptor<ShoppingItem>()).isEmpty)
+        context.insert(ShoppingItem(name: "Brot"))
+        XCTAssertFalse(context.keep { _ in throw Full() })
+        XCTAssertTrue(SaveNotice.shared.isShown)
+    }
+
+    @MainActor
+    func testAddSheetKnowsDrafts() {
+        XCTAssertFalse(AddPantryItemSheet.hasDraft(name: " ", amount: ""))
+        XCTAssertTrue(AddPantryItemSheet.hasDraft(name: "", amount: "2"))
+    }
+
+    /// Gekauftes steht nicht gleich wieder unter „Fehlt“; zweimal „Fertig gekocht!“ bucht nur einmal; kein Konfetti.
+    func testCookingAndShoppingGuards() throws {
+        let pantry = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(pantry.contains("onList: items.map(\\.name)"))
+        let detail = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertTrue(detail.contains("guard saved.cookedAt == nil else { return }"))
+        XCTAssertFalse(detail.contains("ConfettiView("))
+    }
 }
 
 /// Attrappe für die Mitteilungszentrale (H10): merkt sich geplante Mitteilungen, Erlaubnis frei wählbar.

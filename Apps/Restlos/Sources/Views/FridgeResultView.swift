@@ -211,6 +211,8 @@ struct FridgeResultView: View {
     @State private var remindersOn = false
     /// Mitteilungen in iOS abgelehnt: Hinweis und Weg in die Einstellungen statt stillem Nichtstun.
     @State private var remindersDenied = false
+    /// „In den Vorrat übernehmen“ ließ sich nicht sichern: Es steht nicht „im Vorrat“ da, sondern was zu tun ist.
+    @State private var notSaved = false
     @Environment(\.openURL) private var openURL
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var pantry: [PantryItem]
@@ -239,6 +241,7 @@ struct FridgeResultView: View {
             .navigationBarTitleDisplayMode(.inline)
             .background(Kitchen.background.ignoresSafeArea())
             .task { remindersOn = await PantryReminder.isActive() }
+            .saveAlert($notSaved)
             // Auch beim Wegwischen: gezeigte Rezepte bleiben erhalten.
             .onDisappear { keepShown() }
             .onChange(of: analysis) { _, _ in
@@ -571,7 +574,12 @@ struct FridgeResultView: View {
                         TextField(T("result.check.add"), text: $newIngredient)
                             .submitLabel(.done)
                             .onSubmit(addIngredient)
-                        Button(action: addIngredient) { Image(systemName: "plus.circle.fill").font(.title3) }
+                        Button(action: addIngredient) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title3)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
                             .disabled(newIngredient.trimmingCharacters(in: .whitespaces).isEmpty)
                             .accessibilityLabel(T("shopping.addButton"))
                     }
@@ -657,6 +665,7 @@ struct FridgeResultView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
+                .buttonStyle(KitchenTextButtonStyle(tight: false))
                 .padding(.top, 4)
                 // Abgelehnt: iOS fragt nicht noch einmal. Sagen, warum nichts passiert, und den Weg zeigen.
                 if remindersDenied {
@@ -670,6 +679,7 @@ struct FridgeResultView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.ink)
+                    .buttonStyle(KitchenTextButtonStyle(tight: false))
                 }
             }
             }
@@ -680,7 +690,10 @@ struct FridgeResultView: View {
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
         let result = Pantry.merge(chosenIngredients, into: open)
         result.new.forEach { context.insert($0) }
-        try? context.save()
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         Haptics.success()
         pantryNote = Pantry.mergeNote(new: result.new.count, refreshed: result.refreshed, renewed: result.renewed)
         withAnimation(.spring) { pantryAdded = result.new.count + result.refreshed }
@@ -827,6 +840,7 @@ struct IngredientChip: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
+        .frame(minHeight: 44)
         .background(Kitchen.surface, in: Capsule())
         .overlay { Capsule().strokeBorder(Kitchen.line, lineWidth: 1) }
         .opacity(isOff ? 0.7 : 1)

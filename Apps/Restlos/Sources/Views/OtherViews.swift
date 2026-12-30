@@ -786,6 +786,8 @@ struct ProfileScreen: View {
             restoreMessage = T("backup.done", added)
             Task { await PantryReminder.syncWithSystem(context: context) }
         } catch {
+            // Halb Eingelesenes wieder weg; sonst käme es beim nächsten Versuch doppelt oder später unbemerkt dazu.
+            context.rollback()
             restoreMessage = T("backup.failed")
         }
     }
@@ -794,6 +796,8 @@ struct ProfileScreen: View {
     /// Gespeichertes über `RestlosData.deleteModels` (getestet in `testDeleteAllWipesEveryOwnKey`).
     private func deleteAll() {
         RestlosData.deleteModels(in: context)
+        // Gelöscht heißt gelöscht: Nichts davon kommt über „Rückgängig“ zurück.
+        UndoCenter.shared.clear()
         badges.reset()
         reminder = false
         staples = ""
@@ -868,6 +872,7 @@ struct KitchenProfileView: View {
                 Button(T("plan.later"), action: onContinue)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.ink)
+                    .buttonStyle(KitchenTextButtonStyle())
             }
             .padding(.horizontal, Kitchen.edge)
             .padding(.vertical, 10)

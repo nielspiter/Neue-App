@@ -438,3 +438,14 @@
 "backup.done" = "Eingelesen. Neue Einträge: %d";
 "backup.failed" = "Diese Datei lässt sich nicht einlesen. Bitte wähle eine Sicherung aus Restlos.";
 "backup.saveFailed" = "Die Sicherung ließ sich nicht speichern. Bitte versuch es noch einmal.";
+"undo.action" = "Rückgängig";
+"undo.used" = "Verbraucht: %@";
+"undo.wasted" = "Weggeworfen: %@";
+"undo.deleted" = "Gelöscht: %@";
+"undo.cleared" = "Erledigte gelöscht: %d";
+"draft.title" = "Eintrag verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"recipe.stopCooking" = "Kochen beenden und Zutaten ansehen";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";

@@ -438,3 +438,14 @@
 "backup.done" = "Teruggezet. Nieuwe items: %d";
 "backup.failed" = "Dit bestand kan niet worden gelezen. Kies een back-up van Restlos.";
 "backup.saveFailed" = "De back-up kon niet worden bewaard. Probeer het opnieuw.";
+"undo.action" = "Ongedaan maken";
+"undo.used" = "Op: %@";
+"undo.wasted" = "Weggegooid: %@";
+"undo.deleted" = "Verwijderd: %@";
+"undo.cleared" = "Afgevinkte gewist: %d";
+"draft.title" = "Invoer weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"recipe.stopCooking" = "Stoppen en ingrediënten bekijken";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";

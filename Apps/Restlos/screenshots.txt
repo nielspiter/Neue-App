@@ -7,6 +7,7 @@
 3-start -shotStage 2 -seedDemo YES -startTab home
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3c-start-leer -shotStage 2 -startTab home -shotEmpty YES
+3d-rueckgaengig -shotStage 2 -seedDemo YES -startTab home -shotUndo YES
 4-rezepte -shotStage 2 -seedDemo YES -startTab recipes
 4-rezept -shotStage 2 -seedDemo YES -startTab recipes -shotRecipe YES
 4-einkaufsliste -shotStage 2 -seedDemo YES -startTab shopping
