@@ -298,7 +298,7 @@ public struct SourceNote: View {
 
     /// Stand aus einem Datum, in der Sprache des Nutzers ("28.11.2026").
     public init(_ kind: Kind, source: String? = nil, asOf date: Date) {
-        self.init(kind, source: source, asOf: date.formatted(date: .numeric, time: .omitted))
+        self.init(kind, source: source, asOf: date.inTextLanguage(date: .numeric))
     }
 
     /// Fertiger Text, z. B. "KI-Schätzung aus dem Foto · Quelle: Cardmarket · Stand: 11/2026".
