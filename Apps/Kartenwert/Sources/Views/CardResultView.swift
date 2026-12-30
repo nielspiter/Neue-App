@@ -194,7 +194,7 @@ struct CardResultView: View {
         if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
-                   soldURL: Valuation.soldItemsURL(analysis))
+                   soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }

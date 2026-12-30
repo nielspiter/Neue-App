@@ -93,6 +93,25 @@ final class LivePriceTests: XCTestCase {
         XCTAssertNil(LivePrices.tcgdexLink(id: ""))
     }
 
+    /// Kein Marktpreis ohne Beleg: Fehlt die Seite der Karte, ist der Datensatz der Beleg.
+    func testEveryMarketPriceHasAProofLink() {
+        let magic = data(#"{"name":"A","set":"lea","collector_number":"161","finishes":["nonfoil"],"prices":{"eur":"1.00"}}"#)
+        XCTAssertEqual(LivePrices.parseMagic(magic, name: "A", finish: .normal)?.link?.absoluteString, "https://api.scryfall.com/cards/lea/161")
+        let yugioh = data(#"{"data":[{"name":"Karte X","card_sets":[{"set_code":"ABC-EN001"}],"card_prices":[{"cardmarket_price":"2.00"}]}]}"#)
+        XCTAssertEqual(LivePrices.yugiohPrice(yugioh, number: "")?.link?.host, "db.ygoprodeck.com")
+    }
+
+    /// Steht der Marktpreis neben dem eigenen Preis, führt auch er zum Beleg.
+    func testSecondMarketPriceKeepsItsLink() {
+        let link = URL(string: "https://example.org/karte")
+        let quote = LiveQuote(trend: 5, currency: "EUR", source: "Quelle", fetchedAt: .now, link: link)
+        XCTAssertEqual(PriceNotes.proofLink(basis: .own(unit: 7, date: .now), alsoMarket: quote), link)
+        XCTAssertNil(PriceNotes.proofLink(basis: .market(unit: 5, quote: quote), alsoMarket: quote), "Dort steht der Beleg schon oben")
+        XCTAssertNil(PriceNotes.proofLink(basis: .unknown, alsoMarket: quote))
+        XCTAssertEqual(PriceBlock.meaningKey(isOtherLanguage: true), "price.market.short.language")
+        XCTAssertEqual(PriceBlock.meaningKey(isOtherLanguage: false), "price.market.short")
+    }
+
     func testManualLookupBuildsCleanFacts() {
         let magic = PriceLookupView.facts(game: .magic, name: " Lightning Bolt ", setCode: " M10", number: "146", foil: true)
         XCTAssertEqual(magic.lookupName, "Lightning Bolt")

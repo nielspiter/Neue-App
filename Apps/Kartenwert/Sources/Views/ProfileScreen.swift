@@ -380,7 +380,8 @@ struct SourcesPage: View {
 /// Alles löschen, was die App gespeichert hat.
 @MainActor
 enum AppData {
-    static let settingKeys = [AppLang.key, "AppleLanguages", ItemKind.storageKey, "kartenwert.sort", "kartenwert.binderLayout", "kartenwert.gradingCost"]
+    static let settingKeys = [AppLang.key, "AppleLanguages", ItemKind.storageKey, "kartenwert.sort", "kartenwert.binderLayout", "kartenwert.gradingCost",
+                              PriceLookupView.germanKey]
 
     static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard) {
         // Einzeln statt in einem Rutsch: So verschwinden auch die ausgelagerten Fotos, und offene Listen merken es.

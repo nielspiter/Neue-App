@@ -656,3 +656,6 @@
 "lookup.many" = "Davon gibt es viele Karten. Gib die Nummer so ein, wie sie auf der Karte steht, zum Beispiel 4/102.";
 "grade.unknown.word" = "nicht angegeben";
 "cond.noPhoto" = "Ohne Foto eingetragen";
+"lookup.german" = "Deutsche Karte";
+"price.market.short.language" = "Marktpreis ohne Zustand und Sprache";
+"live.caveat.german" = "Für die deutsche Ausgabe gibt es keinen eigenen Preis. Die Datenbank trennt nicht nach Sprache, deine Karte kann mehr oder weniger wert sein.";

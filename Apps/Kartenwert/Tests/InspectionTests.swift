@@ -315,6 +315,8 @@ final class InspectionTests: XCTestCase {
             let short = bundle.localizedString(forKey: "price.market.short", value: "", table: nil)
             XCTAssertEqual(short.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
             XCTAssertLessThanOrEqual(short.count, 40, "\(code): eine Zeile")
+            let other = bundle.localizedString(forKey: "price.market.short.language", value: "", table: nil)
+            XCTAssertTrue(!other.isEmpty && other.count <= 40, "\(code): auch ohne Sprache eine Zeile")
             XCTAssertEqual(bundle.localizedString(forKey: "keep.yes", value: "", table: nil).components(separatedBy: "%@").count, 2, "\(code): Der Knopf nennt den Betrag")
             let text = bundle.localizedString(forKey: "cond.byYou.scores", value: "", table: nil)
             XCTAssertTrue(text.contains("%1$@") && text.contains("%2$d") && text.contains("10"), code)

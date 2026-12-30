@@ -656,3 +656,6 @@
 "lookup.many" = "Ci sono molte carte con questo nome. Inserisci il numero come stampato, per esempio 4/102.";
 "grade.unknown.word" = "non indicata";
 "cond.noPhoto" = "Aggiunta senza foto";
+"lookup.german" = "Carta tedesca";
+"price.market.short.language" = "Prezzo di mercato, senza stato né lingua";
+"live.caveat.german" = "Non c’è un prezzo a parte per l’edizione tedesca. Il database non distingue le lingue: la tua carta può valere di più o di meno.";

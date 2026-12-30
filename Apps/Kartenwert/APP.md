@@ -76,6 +76,8 @@ Stücke einen Preis haben, sobald einer fehlt. Auf dem Start steht unter der Sum
 
 ## Datenblatt (Messlatte 3.0, Punkt 4)
 
+**Stand 30.12.2026:** „Deutsche Karte“ beim Nachsehen ohne Foto fragt zusätzlich das deutsche Verzeichnis von TCGdex, mit denselben Angaben (Name oder Kartenkennung). Kein neuer Datenweg.
+
 **Stand 25.12.2026 (Aufbau, kein neuer Datenweg):** Die Bezahlseite sagt auch bei Gratis-Tagen, dass sich das Abo automatisch verlängert. Die Schrift wächst bis zur größten Stufe des iPhones.
 
 **Stand 24.12.2026:** Angaben ändern oder eine andere Ausgabe wählen geschieht nur noch auf dem iPhone. Es wird nichts neu ausgewertet, das Feld `user_correction` wird nicht mehr gesendet. Kein neuer Datenweg.
@@ -89,7 +91,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 | Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
 | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
 | Gesammelte Spiele und Ziel aus den freiwilligen Fragen im Profil (`collects`, `goal`), nur wenn beantwortet | mit jeder Auswertung | Vermittler → KI-Dienst | Erkennung erleichtern. Färbt Zustand und Wert nicht |
-| Kartenname, Set-Kürzel (nur Magic), Sammlernummer (nur Magic), Sprache der Karte (nur Pokémon, als Teil der Adresse; beim Nachsehen ohne Foto die Sprache, in der der Name gesucht wird: die der App und Englisch). Beim Nachsehen nur mit der Nummer: Magic Set-Kürzel und Nummer, Yu-Gi-Oh! der Kartencode als englischer Code, Pokémon nur Set- und Kartenkennungen aus dem englischen Verzeichnis | nach dem Ergebnis und beim Auffrischen (nur Pokémon, Magic, Yu-Gi-Oh! und Euro) oder bei „Preis ohne Foto nachsehen“ | Scryfall, TCGdex oder YGOPRODeck, direkt vom iPhone, nie mit Foto | Marktpreis abrufen. Die Dienste sehen wie bei jedem Abruf die IP-Adresse |
+| Kartenname, Set-Kürzel (nur Magic), Sammlernummer (nur Magic), Sprache der Karte (nur Pokémon, als Teil der Adresse; beim Nachsehen ohne Foto die Sprache, in der der Name gesucht wird: die der App und Englisch, mit „Deutsche Karte“ auch Deutsch). Beim Nachsehen nur mit der Nummer: Magic Set-Kürzel und Nummer, Yu-Gi-Oh! der Kartencode als englischer Code, Pokémon nur Set- und Kartenkennungen aus dem englischen Verzeichnis, mit „Deutsche Karte“ dieselbe Kennung auch im deutschen | nach dem Ergebnis und beim Auffrischen (nur Pokémon, Magic, Yu-Gi-Oh! und Euro) oder bei „Preis ohne Foto nachsehen“ | Scryfall, TCGdex oder YGOPRODeck, direkt vom iPhone, nie mit Foto | Marktpreis abrufen. Die Dienste sehen wie bei jedem Abruf die IP-Adresse |
 | Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
 
 Nicht übertragen: Name, Konto, gespeicherte Stücke und Inserate, eigene Preise, Kaufpreise, Standort.

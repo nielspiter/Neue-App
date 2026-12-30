@@ -656,3 +656,6 @@
 "lookup.many" = "Il existe beaucoup de cartes de ce nom. Saisis le numéro tel qu’il est imprimé, par exemple 4/102.";
 "grade.unknown.word" = "non indiqué";
 "cond.noPhoto" = "Ajoutée sans photo";
+"lookup.german" = "Carte allemande";
+"price.market.short.language" = "Prix du marché, sans état ni langue";
+"live.caveat.german" = "Il n’y a pas de prix à part pour l’édition allemande. La base de données ne distingue pas les langues : ta carte peut valoir plus ou moins.";

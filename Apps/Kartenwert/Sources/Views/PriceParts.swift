@@ -18,6 +18,8 @@ struct PriceBlock: View {
     var size: CGFloat = 84
     /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis unter der Quelle.
     var soldURL: URL?
+    /// Die Karte ist keine englische: Dann steht direkt an der Zahl, dass der Preis auch die Sprache nicht berücksichtigt.
+    var isOtherLanguage = false
     @State private var showsSource = false
 
     var body: some View {
@@ -81,6 +83,10 @@ struct PriceBlock: View {
         }
     }
 
+    static func meaningKey(isOtherLanguage: Bool) -> String {
+        isOtherLanguage ? "price.market.short.language" : "price.market.short"
+    }
+
     /// Woraus die Spanne besteht und dass die Quelle nicht nach Zustand trennt. Keine der drei Datenbanken nennt einen Zustand zu ihrem Preis.
     static func note(_ basis: Valuation.PriceBasis, isWorn: Bool) -> String? {
         guard case .market(_, let quote) = basis else { return nil }
@@ -105,7 +111,7 @@ struct PriceBlock: View {
     private func sourceLine(_ quote: LiveQuote) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("price.market.short"))
+            Text(T(Self.meaningKey(isOtherLanguage: isOtherLanguage)))
                 .font(.system(size: Self.meaningSize(isLarge: isLarge), weight: .medium))
                 .foregroundStyle(KWStyle.fg)
             source(quote).padding(.top, isLarge ? 8 : 0)
@@ -322,12 +328,30 @@ struct PriceNotes: View {
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(lines, id: \.self) { Text($0) }
+                // Auch der Marktpreis neben dem eigenen Preis hat seinen Beleg.
+                if let quote = alsoMarket, let link = Self.proofLink(basis: basis, alsoMarket: alsoMarket) {
+                    Link(destination: link) {
+                        (Text(T("live.proof", quote.source)) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
+                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(KWStyle.fg)
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("live.proof", quote.source))
+                }
             }
             .font(KWStyle.body(15, relativeTo: .subheadline))
             .foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// Beleg zum zusätzlich genannten Marktpreis; nur wenn er auch als Zeile dasteht.
+    static func proofLink(basis: Valuation.PriceBasis, alsoMarket: LiveQuote?) -> URL? {
+        guard case .own = basis else { return nil }
+        return alsoMarket?.link
     }
 
     static func lines(basis: Valuation.PriceBasis, currency: String, quantity: Int, languageCaveat: String?, alsoMarket: LiveQuote?, tip: String?) -> [String] {

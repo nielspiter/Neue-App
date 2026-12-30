@@ -656,3 +656,6 @@
 "lookup.many" = "Jest wiele takich kart. Wpisz numer tak, jak na karcie, na przykład 4/102.";
 "grade.unknown.word" = "nie podano";
 "cond.noPhoto" = "Dodana bez zdjęcia";
+"lookup.german" = "Karta niemiecka";
+"price.market.short.language" = "Cena rynkowa bez stanu i języka";
+"live.caveat.german" = "Dla wydania niemieckiego nie ma osobnej ceny. Baza nie rozróżnia języków, więc twoja karta może być warta więcej lub mniej.";

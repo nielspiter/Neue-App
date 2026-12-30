@@ -14,12 +14,15 @@ struct PriceLookupView: View {
     @State private var setCode = ""
     @State private var number = ""
     @State private var foil = false
+    /// Bleibt gemerkt: Wer deutsche Karten sammelt, stellt es einmal ein.
+    @AppStorage(PriceLookupView.germanKey) private var isGerman = false
     @State private var isLoading = false
     @State private var outcome: LookupAnswer?
     /// Die gezeigte Karte liegt schon in der Sammlung.
     @State private var isAdded = false
 
     static let games: [CardGame] = [.magic, .pokemon, .yugioh]
+    nonisolated static let germanKey = "kartenwert.lookup.german"
 
     /// Angaben als Kartendaten für die Abfrage. Der Name gilt als englischer Name; bei Pokémon sucht `LivePrices.lookup` auch in der Sprache der App.
     nonisolated static func facts(game: CardGame, name: String, setCode: String, number: String, foil: Bool) -> CardFacts {
@@ -55,6 +58,7 @@ struct PriceLookupView: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                     if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.gain) }
+                    if game == .pokemon { Toggle(T("lookup.german"), isOn: $isGerman).tint(KWStyle.gain) }
                 } footer: {
                     Text(T("lookup.footer") + " " + T("lookup.byNumber.\(game.rawValue)"))
                 }
@@ -106,6 +110,7 @@ struct PriceLookupView: View {
             }
             // Ein Preis gilt nur für die Angaben, mit denen gefragt wurde.
             .onChange(of: facts) { _, _ in outcome = nil }
+            .onChange(of: isGerman) { _, _ in outcome = nil }
         }
     }
 
@@ -125,9 +130,10 @@ struct PriceLookupView: View {
         VStack(alignment: .leading, spacing: 8) {
             title(hit.facts)
             if let quote = hit.quote {
-                PriceBlock(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency)
+                PriceBlock(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency,
+                           isOtherLanguage: Valuation.languageCaveat(hit.facts) != nil)
                 PriceNotes(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency,
-                           languageCaveat: T("live.caveat.language"))
+                           languageCaveat: Valuation.languageCaveat(hit.facts) ?? T("live.caveat.language"))
             } else {
                 Text(T("price.unknown.database")).font(.subheadline).foregroundStyle(KWStyle.mute)
             }
@@ -168,10 +174,11 @@ struct PriceLookupView: View {
 
     private func search() async {
         let asked = facts
+        let askedGerman = game == .pokemon && isGerman
         isLoading = true
-        let answer = await LivePrices.lookup(asked)
+        let answer = await LivePrices.lookup(asked, isGerman: askedGerman)
         isLoading = false
-        guard asked == facts else { return }
+        guard asked == facts, askedGerman == (game == .pokemon && isGerman) else { return }
         isAdded = false
         outcome = answer
         if case .found = answer { Haptics.success() }

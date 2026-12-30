@@ -326,6 +326,60 @@ final class DataSheetTests: XCTestCase {
         XCTAssertEqual(hit.facts.lookupLanguage, "en")
     }
 
+    /// Gleicher Name in beiden Sprachen: Mit „Deutsche Karte“ wird sie als deutsche Ausgabe geführt, mit deutschem Set.
+    func testGermanSwitchKeepsSameNamedCardAsGerman() async {
+        let list = Data(#"[{"id":"base1-58","localId":"58"}]"#.utf8)
+        Recorder.pages = ["/v2/en/cards": list, "/v2/de/cards": list,
+                          "/v2/de/cards/base1-58": page("Pikachu", set: "Grundset", local: "58", official: 102, trend: 12)]
+        let answer = await LivePrices.lookup(typed("Pikachu", "58/102"), languages: ["en"], isGerman: true, session: session())
+        guard case .found(let hit) = answer else { return XCTFail("\(answer)") }
+        XCTAssertEqual(hit.facts.language, "Deutsch")
+        XCTAssertEqual(hit.facts.setName, "Grundset")
+        XCTAssertEqual(hit.facts.nameEn, "Pikachu")
+        XCTAssertEqual(hit.quote?.source, "TCGdex")
+        XCTAssertNotNil(hit.quote?.link, "Jeder Preis hat seinen Beleg")
+        XCTAssertEqual(Valuation.languageCaveat(hit.facts), T("live.caveat.german"))
+        checkLookups(host: "api.tcgdex.net", allowedQuery: ["name"], allowedValues: ["Pikachu"])
+    }
+
+    /// Nur mit der Nummer: erst englisch, dann dieselbe Kennung deutsch. Fehlt der deutsche Preis, gilt der englische mit Hinweis.
+    func testGermanSwitchWithNumberAlone() async {
+        let sets = Data(#"[{"id":"base1","cardCount":{"official":102}}]"#.utf8)
+        Recorder.pages = [
+            "/v2/en/sets": sets,
+            "/v2/en/sets/base1": Data(#"{"cards":[{"id":"base1-4","localId":"4"}]}"#.utf8),
+            "/v2/en/cards/base1-4": page("Charizard", set: "Base Set", local: "4", official: 102, trend: 300),
+            "/v2/de/cards/base1-4": page("Glurak", set: "Grundset", local: "4", official: 102, trend: nil)
+        ]
+        let answer = await LivePrices.lookup(typed("", "4/102"), isGerman: true, session: session())
+        guard case .found(let hit) = answer else { return XCTFail("\(answer)") }
+        XCTAssertEqual(hit.facts.name, "Glurak")
+        XCTAssertEqual(hit.facts.nameEn, "Charizard")
+        XCTAssertEqual(hit.facts.setName, "Grundset")
+        XCTAssertEqual(hit.facts.language, "Deutsch")
+        XCTAssertEqual(hit.quote?.trend, 300)
+
+        // Führt das deutsche Verzeichnis die Karte nicht, bleibt der englische Name, die Karte aber deutsch.
+        Recorder.pages["/v2/de/cards/base1-4"] = nil
+        let missing = await LivePrices.lookup(typed("", "4/102"), isGerman: true, session: session())
+        guard case .found(let english) = missing else { return XCTFail("\(missing)") }
+        XCTAssertEqual(english.facts.name, "Charizard")
+        XCTAssertEqual(english.facts.language, "Deutsch")
+    }
+
+    /// Ein deutscher Name wird auch bei englischer App gefunden, wenn „Deutsche Karte“ an ist.
+    func testGermanSwitchSearchesGermanNamesInEveryAppLanguage() async {
+        Recorder.pages = [
+            "/v2/en/cards": Data("[]".utf8),
+            "/v2/de/cards": Data(#"[{"id":"base1-4","localId":"4"}]"#.utf8),
+            "/v2/de/cards/base1-4": page("Glurak", set: "Grundset", local: "4", official: 102, trend: 210.5)
+        ]
+        let answer = await LivePrices.lookup(typed("Glurak", "4/102"), languages: ["en"], isGerman: true, session: session())
+        guard case .found(let hit) = answer else { return XCTFail("\(answer)") }
+        XCTAssertEqual(hit.facts.language, "Deutsch")
+        XCTAssertEqual(hit.facts.lookupLanguage, "de")
+    }
+
     func testLookupSaysWhenItCouldNotAsk() async {
         Recorder.failure = URLError(.notConnectedToInternet)
         let answer = await LivePrices.lookup(typed("Glurak", "4/102"), languages: ["de", "en"], session: session())

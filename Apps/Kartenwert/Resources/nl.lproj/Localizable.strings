@@ -656,3 +656,6 @@
 "lookup.many" = "Er zijn veel kaarten met deze naam. Vul het nummer in zoals gedrukt, bijvoorbeeld 4/102.";
 "grade.unknown.word" = "niet opgegeven";
 "cond.noPhoto" = "Toegevoegd zonder foto";
+"lookup.german" = "Duitse kaart";
+"price.market.short.language" = "Marktprijs, los van staat en taal";
+"live.caveat.german" = "Voor de Duitse editie is er geen aparte prijs. De database maakt geen onderscheid per taal, dus jouw kaart kan meer of minder waard zijn.";

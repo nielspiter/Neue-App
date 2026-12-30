@@ -147,7 +147,8 @@ struct CardDetailView: View {
                    onPicture: closerLook(analysis))
         if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis))
+                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis),
+                   isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {

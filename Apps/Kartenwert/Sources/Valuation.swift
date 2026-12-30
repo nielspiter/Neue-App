@@ -419,7 +419,8 @@ enum Valuation {
     /// Die Datenbank trennt nicht nach Sprache; bei einer anderen als der englischen Ausgabe sagt die App das dazu.
     static func languageCaveat(_ card: CardFacts) -> String? {
         let language = KWStyle.languageCode(card.language)
-        return language.isEmpty || language == "EN" ? nil : T("live.caveat.language")
+        if language.isEmpty || language == "EN" { return nil }
+        return T(language == "DE" ? "live.caveat.german" : "live.caveat.language")
     }
 
     /// Weitere Karten auf demselben Foto (mit Namen).

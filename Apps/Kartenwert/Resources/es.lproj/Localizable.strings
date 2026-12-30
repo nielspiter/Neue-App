@@ -656,3 +656,6 @@
 "lookup.many" = "Hay muchas cartas con ese nombre. Escribe el número tal como está impreso, por ejemplo 4/102.";
 "grade.unknown.word" = "sin indicar";
 "cond.noPhoto" = "Añadida sin foto";
+"lookup.german" = "Carta en alemán";
+"price.market.short.language" = "Precio de mercado, sin estado ni idioma";
+"live.caveat.german" = "No hay un precio propio para la edición alemana. La base de datos no separa por idioma: tu carta puede valer más o menos.";

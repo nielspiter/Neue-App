@@ -261,7 +261,7 @@ enum LivePrices {
             }
         }
         guard let field = fields[wanted], let value = number(prices[field]) else { return nil }
-        return Found(value: value, link: safeLink(json["scryfall_uri"] as? String), asOf: nil)
+        return Found(value: value, link: safeLink(json["scryfall_uri"] as? String) ?? magicProofLink(json), asOf: nil)
     }
 
     static func parseMagic(_ data: Data, name: String, finish: CardFinish) -> Found? {
@@ -343,7 +343,7 @@ enum LivePrices {
               let value = number(prices["cardmarket_price"]) else { return nil }
         let code = yugiohCode(prints[0]["set_code"] as? String ?? ""), wanted = yugiohCode(printed)
         if !wanted.isEmpty, code != wanted { return nil }
-        return Found(value: value, link: safeLink(cards[0]["ygoprodeck_url"] as? String), asOf: nil)
+        return Found(value: value, link: safeLink(cards[0]["ygoprodeck_url"] as? String) ?? yugiohProofLink(cards[0]["name"] as? String), asOf: nil)
     }
 
     /// Mehrere Ausgaben, aber nur ein Preis: Dann sagt die App genau das statt „nicht gefunden“.
@@ -368,6 +368,18 @@ enum LivePrices {
     static func tcgdexLink(id: String) -> URL? {
         guard !id.isEmpty else { return nil }
         return URL(string: "https://api.tcgdex.net/v2/en/cards/\(encode(id))")
+    }
+
+    /// Nennt die Datenbank keine Seite zur Karte, ist der Datensatz selbst der Beleg.
+    static func magicProofLink(_ json: [String: Any]) -> URL? {
+        guard let set = json["set"] as? String, let number = json["collector_number"] as? String,
+              !set.isEmpty, !number.isEmpty else { return nil }
+        return URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))")
+    }
+
+    static func yugiohProofLink(_ name: String?) -> URL? {
+        guard let name, !name.isEmpty else { return nil }
+        return URL(string: "https://db.ygoprodeck.com/api/v7/cardinfo.php?name=\(encode(name))")
     }
 
     /// Nur https-Adressen werden als Beleg gezeigt.
@@ -418,18 +430,19 @@ extension LivePrices {
     }
 
     /// Von Hand eingegebene Angaben nachschlagen. Magic und Yu-Gi-Oh! wie bei `fetch`: Nur ein eindeutiger Treffer mit Preis zählt.
-    static func lookup(_ card: CardFacts, languages: [String] = nameLanguages(), session: URLSession = .shared) async -> LookupAnswer {
+    static func lookup(_ card: CardFacts, languages: [String] = nameLanguages(), isGerman: Bool = false,
+                       session: URLSession = .shared) async -> LookupAnswer {
         let hasName = !card.lookupName.isEmpty
         guard hasName ? isSupported(card, currency: "EUR") : canSearchByNumber(card) else { return .nothing }
         do {
-            if !hasName { return try await numberLookup(card, session: session) }
+            if !hasName { return try await numberLookup(card, isGerman: isGerman, session: session) }
             switch card.gameKind {
             case .magic:
                 guard let json = try await magicCard(card, session: session),
                       let price = quote(magicPrice(json, name: card.lookupName, finish: card.finish), source: "Scryfall") else { return .nothing }
                 return .found(magicHit(json, asked: card, quote: price))
             case .pokemon:
-                return try await pokemonLookup(card, languages: languages, session: session)
+                return try await pokemonLookup(card, languages: languages, isGerman: isGerman, session: session)
             case .yugioh:
                 return try await yugiohLookup(card, session: session)
             default:
@@ -449,7 +462,7 @@ extension LivePrices {
 
     // MARK: Nur mit der Nummer
 
-    private static func numberLookup(_ card: CardFacts, session: URLSession) async throws -> LookupAnswer {
+    private static func numberLookup(_ card: CardFacts, isGerman: Bool, session: URLSession) async throws -> LookupAnswer {
         switch card.gameKind {
         case .magic:
             guard let json = try await magicCard(card, session: session), !text(json["name"]).isEmpty else { return .nothing }
@@ -459,7 +472,7 @@ extension LivePrices {
             guard let price = quote(magicPrice(json, name: facts.name, finish: card.finish), source: "Scryfall") else { return .nothing }
             return .found(magicHit(json, asked: facts, quote: price))
         case .pokemon:
-            return try await pokemonNumberLookup(card, session: session)
+            return try await pokemonNumberLookup(card, isGerman: isGerman, session: session)
         case .yugioh:
             // Erst der Name zum Code (die Datenbank kennt den englischen), dann wie bei der Suche mit Namen.
             var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardsetsinfo.php")
@@ -477,7 +490,7 @@ extension LivePrices {
 
     /// „4/102“: erst die Sets mit 102 Karten, darin die Nummer 4. Gesucht wird im englischen Verzeichnis, denn die Nummer sagt
     /// nichts über die Sprache der Karte; sie bleibt offen.
-    private static func pokemonNumberLookup(_ card: CardFacts, session: URLSession) async throws -> LookupAnswer {
+    private static func pokemonNumberLookup(_ card: CardFacts, isGerman: Bool, session: URLSession) async throws -> LookupAnswer {
         let language = "en"
         guard let total = printedTotal(card.number),
               let list = try await get(URL(string: "https://api.tcgdex.net/v2/\(language)/sets"), session: session) else { return .nothing }
@@ -497,11 +510,28 @@ extension LivePrices {
                     isComplete = false
                     continue
                 }
-                hits.append(tcgdexHit(json, id: id, asked: card, nameLanguage: language))
+                var hit = tcgdexHit(json, id: id, asked: card, nameLanguage: language)
+                if isGerman { hit = try await germanHit(hit, id: id, asked: card, session: session) }
+                hits.append(hit)
             }
         }
         guard !hits.isEmpty else { return .nothing }
         return hits.count == 1 && isComplete ? .found(hits[0]) : .several(hits)
+    }
+
+    /// Die deutsche Ausgabe derselben Kennung: deutscher Name und Set. Führt das deutsche Verzeichnis sie nicht, bleiben Name und
+    /// Set englisch; die Karte heißt trotzdem deutsch, denn das hat der Nutzer angegeben. Nennt nur der englische Eintrag einen
+    /// Preis, gilt dieser, und die App sagt dazu, dass er nicht eigens für die deutsche Ausgabe ist.
+    private static func germanHit(_ english: LookupHit, id: String, asked: CardFacts, session: URLSession) async throws -> LookupHit {
+        guard let json = try await pokemonCard(id, language: "de", session: session) else {
+            var hit = english
+            hit.facts.language = AppLang.names["de"] ?? ""
+            return hit
+        }
+        var hit = tcgdexHit(json, id: id, asked: asked, nameLanguage: "de")
+        hit.facts.nameEn = english.facts.name
+        hit.quote = hit.quote ?? english.quote
+        return hit
     }
 
     /// Kennungen der Sets mit genau dieser gedruckten Größe.
@@ -530,14 +560,19 @@ extension LivePrices {
         return "\(parts[0])-EN\(parts[1].dropFirst(region.count))"
     }
 
-    private static func pokemonLookup(_ card: CardFacts, languages: [String], session: URLSession) async throws -> LookupAnswer {
+    private static func pokemonLookup(_ card: CardFacts, languages: [String], isGerman: Bool,
+                                      session: URLSession) async throws -> LookupAnswer {
         // Kennungen sind in allen Sprachen gleich. Heißt die Karte in beiden gleich, zählt sie nur einmal.
         var ids: [(id: String, language: String)] = []
         var english: Set<String> = []
-        for language in languages {
+        var german: Set<String> = []
+        // Bei einer deutschen Karte wird immer auch im deutschen Verzeichnis gesucht, gleich in welcher Sprache die App läuft.
+        let searched = isGerman && !languages.contains("de") ? languages + ["de"] : languages
+        for language in searched {
             guard let list = try await pokemonList(card.lookupName, language: language, session: session) else { continue }
             for id in tcgdexMatches(list, number: card.number) {
                 if language == "en" { english.insert(id) }
+                if language == "de" { german.insert(id) }
                 if !ids.contains(where: { $0.id == id }) { ids.append((id, language)) }
             }
         }
@@ -548,12 +583,15 @@ extension LivePrices {
         var hits: [LookupHit] = []
         var isComplete = true
         for entry in ids {
-            guard let json = try await pokemonCard(entry.id, language: entry.language, session: session) else {
+            let language = isGerman && german.contains(entry.id) ? "de" : entry.language
+            guard let json = try await pokemonCard(entry.id, language: language, session: session) else {
                 isComplete = false
                 continue
             }
             guard tcgdexSetFits(json, total: total) else { continue }
-            hits.append(tcgdexHit(json, id: entry.id, asked: card, nameLanguage: english.contains(entry.id) ? "en" : entry.language))
+            var hit = tcgdexHit(json, id: entry.id, asked: card, nameLanguage: english.contains(entry.id) ? "en" : language)
+            if isGerman { hit.facts.language = AppLang.names["de"] ?? "" }
+            hits.append(hit)
         }
         guard !hits.isEmpty else { return .nothing }
         // Fehlt zu einer Karte die Auskunft, könnte sie die richtige sein: Dann entscheidet der Nutzer auch bei nur einem Treffer.

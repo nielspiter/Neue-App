@@ -511,6 +511,8 @@ final class KartenwertTests: XCTestCase {
         XCTAssertNil(Valuation.languageCaveat(analysis.card))
         XCTAssertTrue(analysis.condition.isLikeNew)
         analysis.card.language = "Deutsch"
+        XCTAssertEqual(Valuation.languageCaveat(analysis.card), T("live.caveat.german"))
+        analysis.card.language = "Français"
         XCTAssertEqual(Valuation.languageCaveat(analysis.card), T("live.caveat.language"))
         analysis.condition.grade = "played"
         XCTAssertFalse(analysis.condition.isLikeNew, "Dann steht in der Erklärung zum Preis, dass die Karte Spuren hat")

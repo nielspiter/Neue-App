@@ -656,3 +656,6 @@
 "lookup.many" = "There are many cards like this. Enter the number as printed on the card, for example 4/102.";
 "grade.unknown.word" = "not specified";
 "cond.noPhoto" = "Added without a photo";
+"lookup.german" = "German card";
+"price.market.short.language" = "Market price, any condition or language";
+"live.caveat.german" = "There is no separate price for the German edition. The database does not separate languages, so your card may be worth more or less.";
