@@ -328,3 +328,15 @@ final class AblaufTests: XCTestCase {
         XCTAssertNotEqual(AppRecipe.paywall.headline, deutsch)
     }
 }
+
+/// Drei Vorschläge ohne Rollen: Der große Teller gibt auf kleinen iPhones Platz ab, die Texte bleiben.
+final class TellerGroesseTests: XCTestCase {
+    @MainActor
+    func testPlateShrinksOnlyWhereSpaceIsShort() {
+        XCTAssertEqual(MenuResultView.tellerDurchmesser(hoehe: 667, fragt: false, gross: false), 132)
+        XCTAssertEqual(MenuResultView.tellerDurchmesser(hoehe: 844, fragt: false, gross: false), 200)
+        XCTAssertEqual(MenuResultView.tellerDurchmesser(hoehe: 844, fragt: true, gross: false), 132)
+        XCTAssertEqual(MenuResultView.tellerDurchmesser(hoehe: 932, fragt: true, gross: false), 200)
+        XCTAssertEqual(MenuResultView.tellerDurchmesser(hoehe: 667, fragt: true, gross: true), 232)
+    }
+}

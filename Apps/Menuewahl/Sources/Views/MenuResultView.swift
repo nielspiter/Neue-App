@@ -170,10 +170,19 @@ struct MenuResultView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    /// Auf kleinen iPhones wird der große Teller kleiner, damit alle drei Vorschläge mit Preis und Grund ohne Rollen zu sehen sind.
+    /// Steht eine Nachfrage darüber (mehr Text), gilt das auch auf mittleren iPhones.
+    static func tellerDurchmesser(hoehe: CGFloat, fragt: Bool, gross: Bool) -> CGFloat {
+        if gross { return 232 }
+        if hoehe < 750 || (fragt && hoehe < 860) { return 132 }
+        return 200
+    }
+
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
         // Klein genug, dass darunter auch der Weg zu allen Gerichten ganz zu sehen ist.
-        let durchmesser: CGFloat = isLarge ? 232 : 200
+        let fragt = analysis.person(profile, fuer: dish).mustAsk
+        let durchmesser = Self.tellerDurchmesser(hoehe: UIScreen.main.bounds.height, fragt: fragt, gross: isLarge)
         let bild = dish.beispielbild(profile)
         return Tischtuch()
             .frame(height: durchmesser + 20)
