@@ -81,3 +81,5 @@ Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezem
 
 ## Offen
 - Echte Reiternamen des Leitbilds am iPhone abgleichen; Wahl des Inhabers auf der Entwurfsseite.
+
+Geprüft am 30.12.2026: Kern-Pakete 1 und 2, Preise und Kaufprüfung, GitHub-Lauf 52753900429 grün.
