@@ -130,10 +130,16 @@ struct FangPaywall: View {
         return VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: 0) {
-                if plansFirst { planList(plans, selected).padding(.top, 10) }
+                // Was nach den Gratis-Tagen abgebucht wird, steht gleich unter den Preisen, damit es ohne Rollen zu lesen ist.
+                if plansFirst {
+                    planList(plans, selected).padding(.top, 10)
+                    charge(selected).padding(.top, 8)
+                }
                 sentence(T("paywall.large", FairCap.subscriptionDaily)).padding(.top, plansFirst ? 10 : 4)
-                if !plansFirst { planList(plans, selected).padding(.top, 10) }
-                charge(selected).padding(.top, 10)
+                if !plansFirst {
+                    planList(plans, selected).padding(.top, 10)
+                    charge(selected).padding(.top, 10)
+                }
                 links.padding(.top, 6)
                 // Die Umrechnung auf den Monat steht bei großer Schrift hier statt in der Preiszeile.
                 if let selected, selected.showsDetail {
