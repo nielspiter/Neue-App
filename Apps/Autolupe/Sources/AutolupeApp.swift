@@ -45,6 +45,7 @@ struct AutolupeApp: App {
 /// Einstieg: Begrüßung, danach der Hauptbereich; darüber die Bezahlseite.
 struct AppRoot: View {
     @Environment(CoreServices.self) private var core
+    @Environment(GarageStore.self) private var store
     @AppStorage(AppRoot.stageKey) private var stage = 0
 
     /// Schlüssel und Werte wie im Kern (0 = Begrüßung, 2 = fertig), damit `core.resetOnboarding()` wirkt.
@@ -67,6 +68,7 @@ struct AppRoot: View {
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             LupePaywall { core.isPaywallPresented = false }
                 .environment(core)
+                .environment(store)
                 .environment(\.locale, LupeLanguage.locale)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }

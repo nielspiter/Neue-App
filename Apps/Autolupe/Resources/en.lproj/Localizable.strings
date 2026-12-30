@@ -534,3 +534,4 @@
 "lamp.blink.undo" = "Not flashing after all";
 "stop.blink" = "Engine light flashing: %@. Stop safely, switch off the engine, do not drive on. Otherwise the catalytic converter can overheat.";
 "lamp.glow.hint" = "If it does not go out or it flashes, there is usually a fault. Have a workshop read the fault memory before you buy.";
+"paywall.notIncluded" = "Not included: accident and mileage history.";

@@ -1781,3 +1781,23 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Inspection.self, from: raw).judgedStations.count, 12)
     }
 }
+
+/// Die Bezahlseite zeigt den eigenen Befund, nie ein Beispiel als eigenes Ergebnis.
+final class EigenerBefundTests: XCTestCase {
+    @MainActor
+    func testPaywallShowsOnlyARealOwnResult() {
+        let car = Car(name: "Golf")
+        var away = Car(name: "Polo")
+        away.discarded = true
+        let cars = [car.id: car, away.id: away]
+        var sample = Inspection(carID: car.id, started: .now)
+        sample.update(.front) { $0.done = true; $0.isDemo = true }
+        var discarded = Inspection(carID: away.id, started: .now)
+        discarded.update(.front) { $0.done = true }
+        var real = Inspection(carID: car.id, started: .now)
+        real.update(.front) { $0.done = true }
+
+        XCTAssertNil(LupePaywall.ownResult([sample, discarded], car: { cars[$0] }))
+        XCTAssertEqual(LupePaywall.ownResult([sample, discarded, real], car: { cars[$0] })?.inspection.id, real.id)
+    }
+}

@@ -534,3 +534,4 @@
 "lamp.blink.undo" = "Blinkt doch nicht";
 "stop.blink" = "Motorleuchte blinkt: %@. Sicher anhalten, Motor aus, nicht weiterfahren. Sonst kann der Katalysator überhitzen.";
 "lamp.glow.hint" = "Geht sie nicht aus oder blinkt sie, liegt meist ein Defekt vor. Vor dem Kauf in der Werkstatt den Fehlerspeicher auslesen lassen.";
+"paywall.notIncluded" = "Nicht enthalten: Unfall- und Kilometergeschichte.";

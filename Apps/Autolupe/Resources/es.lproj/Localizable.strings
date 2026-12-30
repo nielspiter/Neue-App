@@ -534,3 +534,4 @@
 "lamp.blink.undo" = "Al final no parpadea";
 "stop.blink" = "El testigo del motor parpadea: %@. Para en un lugar seguro, apaga el motor y no sigas. Si no, el catalizador puede sobrecalentarse.";
 "lamp.glow.hint" = "Si no se apaga o parpadea, suele haber una avería. Haz que un taller lea la memoria de averías antes de comprar.";
+"paywall.notIncluded" = "No incluido: historial de accidentes y de kilometraje.";

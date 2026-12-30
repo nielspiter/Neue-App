@@ -29,6 +29,7 @@ struct LupePaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(GarageStore.self) private var store: GarageStore?
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -107,8 +108,9 @@ struct LupePaywall: View {
             closeButton
         }
         .padding(.top, 4)
-        ExampleParking().padding(.top, 14)
+        parking.padding(.top, 14)
         promises.padding(.top, 10)
+        notIncluded.padding(.top, 6)
         plans.padding(.top, 14)
         buyButton.padding(.top, 14)
         finePrint.padding(.top, 10)
@@ -130,14 +132,42 @@ struct LupePaywall: View {
         plans.padding(.top, 10)
         buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
-        promises.padding(.top, 20)
-        ExampleParking().padding(.top, 20)
+        notIncluded.padding(.top, 20)
+        promises.padding(.top, 10)
+        parking.padding(.top, 20)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
             privacyLink
         }
         .padding(.top, 12)
+    }
+
+    /// Der eigene Befund, sobald es einen echten gibt; sonst die Beispiel-Autos.
+    @ViewBuilder
+    private var parking: some View {
+        if let store, let own = Self.ownResult(store.reports, car: store.car) {
+            OwnResult(inspection: own.inspection, car: own.car)
+        } else {
+            ExampleParking()
+        }
+    }
+
+    /// Der neueste echte Bericht eines Autos, das noch im Rennen ist. Beispiele zählen nie als eigenes Ergebnis.
+    @MainActor
+    static func ownResult(_ reports: [Inspection], car: (UUID) -> Car?) -> (inspection: Inspection, car: Car)? {
+        for inspection in reports where !inspection.hasSample {
+            if let found = car(inspection.carID), !found.discarded { return (inspection, found) }
+        }
+        return nil
+    }
+
+    /// Steht vor dem Kauf da: Diese Angaben liefert die App nicht.
+    private var notIncluded: some View {
+        Text(T("paywall.notIncluded"))
+            .font(isLarge ? .body : .subheadline)
+            .foregroundStyle(Lupe.fg)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {
@@ -431,6 +461,31 @@ private struct ExampleParking: View {
         }
         // Die Zahlen am Bild sind nur Beispiele und bleiben klein; Preise und Bedingungen wachsen voll mit.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Das geprüfte Auto mit seinen Punkten, dem Urteil und dem Spielraum, wie im Bericht.
+private struct OwnResult: View {
+    let inspection: Inspection
+    let car: Car
+
+    var body: some View {
+        let sums = CarSums(inspection, car)
+        let count = inspection.counted.count
+        let findings = count == 1 ? T("findings.one") : T("findings.many", count)
+        let amount = sums.hasRange ? findings + " · " + sums.rangeText : findings
+        let items = LensItem.items(inspection, form: car.form) { _ in nil }
+        return VStack(spacing: 4) {
+            ParkedCar(paint: car.paint, form: car.form, items: items, height: 110)
+            Text(car.displayName).font(.subheadline)
+            Text(T(Rules.verdict(inspection, listedKm: car.mileageKm).key)).font(.body.weight(.semibold))
+            if count > 0 { Text(amount).font(.callout.monospacedDigit()) }
+        }
+        .foregroundStyle(Lupe.fg)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }

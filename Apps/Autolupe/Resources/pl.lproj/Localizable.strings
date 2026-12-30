@@ -534,3 +534,4 @@
 "lamp.blink.undo" = "Jednak nie miga";
 "stop.blink" = "Kontrolka silnika miga: %@. Zatrzymaj się bezpiecznie, wyłącz silnik, nie jedź dalej. Inaczej katalizator może się przegrzać.";
 "lamp.glow.hint" = "Jeśli nie gaśnie lub miga, zwykle jest usterka. Przed zakupem zleć w warsztacie odczyt pamięci błędów.";
+"paywall.notIncluded" = "Nie obejmuje: historii wypadków i przebiegu.";
