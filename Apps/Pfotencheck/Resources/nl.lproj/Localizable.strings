@@ -289,6 +289,7 @@
 "emergency.way.3" = "Geef niets en wek geen braken op, tenzij de dierenarts het zegt.";
 "emergency.way.4" = "Bij oververhitting eerst koelen, dan rijden: schaduw, koel water over het lichaam, luchtstroom. Geen ijs.";
 "emergency.source" = "Naar de lijst met spoedgevallen van de Amerikaanse dierenartsen (AVMA)";
+"emergency.status" = "Regels van december 2026. Nog niet door een dierenarts gecontroleerd.";
 "vet.title" = "Mijn dierenarts";
 "vet.name" = "Naam van de praktijk";
 "vet.phone" = "Telefoonnummer";

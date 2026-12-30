@@ -73,6 +73,8 @@ struct EmergencyView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             VetDisclaimer()
                             SourceLink(title: T("emergency.source"), url: Triage.sourceURL)
+                            Text(T("emergency.status")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(.horizontal, 24)
@@ -136,6 +138,26 @@ struct EmergencyView: View {
             }
             .padding(.top, 4)
         }
+    }
+}
+
+/// Schon vor dem ersten Tier (Begrüßung, Fragen, Name): ein Tipp zur Notfall-Seite, ohne etwas auszufüllen.
+struct EmergencyDoor: View {
+    @State private var isOpen = false
+
+    var body: some View {
+        RoundButton(symbol: "cross.case", label: T("tab.emergency")) { isOpen = true }
+            .sheet(isPresented: $isOpen) {
+                EmergencyView()
+                    // Eigene Zeile, damit der Knopf die Überschrift nicht verdeckt.
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        CloseButton { isOpen = false }
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                            .background(Palette.page)
+                    }
+            }
     }
 }
 

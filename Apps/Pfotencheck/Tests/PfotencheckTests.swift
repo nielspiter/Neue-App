@@ -202,6 +202,23 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertTrue(findings.contains("checkin.find.weightDown"))
     }
 
+    // MARK: - Stand der Regeln, Alter im Ergebnis
+
+    func testEmergencyRulesNameTheirDateInEveryLanguage() throws {
+        for code in AppLang.codes {
+            let text = try bundle(code).localizedString(forKey: "emergency.status", value: nil, table: nil)
+            XCTAssertTrue(text.contains("2026"), code)
+        }
+    }
+
+    @MainActor
+    func testResultCaptionNamesTheGivenAge() {
+        inLanguage("de") {
+            XCTAssertEqual(CheckResultView.caption(name: "Bello", age: .senior, place: "Pfote"), "Bello (Älter), Pfote")
+            XCTAssertEqual(CheckResultView.caption(name: nil, age: nil, place: "Pfote"), "Pfote")
+        }
+    }
+
     // MARK: - Sprachen
 
     func testEveryLanguageHasTheSameTexts() throws {

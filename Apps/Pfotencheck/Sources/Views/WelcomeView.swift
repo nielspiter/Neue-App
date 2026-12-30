@@ -57,6 +57,7 @@ struct WelcomeView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .paper()
+        .overlay(alignment: .topTrailing) { EmergencyDoor().padding(.trailing, 24).padding(.top, 8) }
         .bottomAction {
             Button(T("setup.next"), action: onContinue).buttonStyle(.primary)
                 .accessibilityIdentifier("welcome.next")

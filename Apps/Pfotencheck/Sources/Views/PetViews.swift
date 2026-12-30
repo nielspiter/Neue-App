@@ -38,6 +38,7 @@ struct PetSetupView: View {
     private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
+                EmergencyDoor().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, -18)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("setup.pet.title"))
                         .font(AppFont.title).foregroundStyle(Palette.ink)
@@ -63,7 +64,7 @@ struct PetSetupView: View {
                 VetDisclaimer()
             }
             .padding(.horizontal, 24)
-            .padding(.top, 32)
+            .padding(.top, 8)
             .padding(.bottom, 20)
         }
         .scrollDismissesKeyboard(.interactively)

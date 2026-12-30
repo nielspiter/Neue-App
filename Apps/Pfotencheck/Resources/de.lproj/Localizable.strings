@@ -289,6 +289,7 @@
 "emergency.way.3" = "Gib nichts ein und löse kein Erbrechen aus, außer die Praxis sagt es dir.";
 "emergency.way.4" = "Bei Überhitzung erst kühlen, dann fahren: Schatten, kühles Wasser über den Körper, Luftzug. Kein Eis.";
 "emergency.source" = "Nach der Liste der Notfälle der US-Tierärztekammer (AVMA)";
+"emergency.status" = "Stand der Regeln: Dezember 2026. Noch nicht tierärztlich geprüft.";
 "vet.title" = "Meine Tierarztpraxis";
 "vet.name" = "Name der Praxis";
 "vet.phone" = "Telefonnummer";

@@ -289,6 +289,7 @@
 "emergency.way.3" = "Não dê nada nem provoque o vómito, a não ser que o veterinário o diga.";
 "emergency.way.4" = "Num golpe de calor, arrefeça primeiro e depois saia: sombra, água fresca no corpo, ar. Sem gelo.";
 "emergency.source" = "Segundo a lista de urgências da associação veterinária dos EUA (AVMA)";
+"emergency.status" = "Regras de dezembro de 2026. Ainda não revistas por um veterinário.";
 "vet.title" = "O meu veterinário";
 "vet.name" = "Nome da clínica";
 "vet.phone" = "Número de telefone";

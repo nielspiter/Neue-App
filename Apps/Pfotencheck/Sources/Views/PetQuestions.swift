@@ -91,8 +91,7 @@ struct PetQuestions: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(CoreText.current("onboarding.progress"))
             .accessibilityValue("\((step.rawValue + 1) * 100 / Step.allCases.count) %")
-            // Gleicht den Zurück-Knopf aus.
-            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            EmergencyDoor()
         }
         .padding(.horizontal, 24)
         .padding(.top, 6)

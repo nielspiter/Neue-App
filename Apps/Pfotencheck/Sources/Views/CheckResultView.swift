@@ -82,6 +82,8 @@ struct CheckResultView: View {
                         firstPage(size: geo.size)
                         VStack(alignment: .leading, spacing: 16) {
                             steps
+                            // Das Kontrollfoto direkt unter dem, was jetzt zu tun ist.
+                            if let saved { FollowUpLine(check: saved) }
                             VStack(spacing: 0) {
                                 why
                                 if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
@@ -136,7 +138,7 @@ struct CheckResultView: View {
         }
     }
 
-    /// Alles Weitere: was zu sehen war, Vergleich, Ursachen, Fragen, Kontrollfoto.
+    /// Alles Weitere: was zu sehen war, Vergleich, Ursachen, Fragen.
     private var details: some View {
         VStack(alignment: .leading, spacing: 26) {
             if !analysis.observations.isEmpty {
@@ -151,7 +153,6 @@ struct CheckResultView: View {
             // Platz für den Schließen-Knopf, der oben stehen bleibt.
             .padding(.top, 34)
             .id("more")
-            if let saved { FollowUpLine(check: saved) }
             small
             if isLarge, !isPoor, Triage.callsFirst(level) { recordButton.buttonStyle(QuietButtonStyle()) }
         }
@@ -292,7 +293,14 @@ struct CheckResultView: View {
     }
 
     private var caption: String {
-        return pet.map { "\($0.displayName), \(place)" } ?? place
+        return Self.caption(name: pet?.displayName, age: pet?.ageGroup, place: place)
+    }
+
+    /// „Bello (Älter), Pfote links“: Das angegebene Alter steht im Ergebnis, weil es die Dringlichkeit mitbestimmt.
+    static func caption(name: String?, age: AgeGroup?, place: String) -> String {
+        guard let name, let age else { return place }
+        let ageWord = T("age.\(age.rawValue)")
+        return "\(name) (\(ageWord)), \(place)"
     }
 
     private var place: String { Spots.name(area: area, side: session.side, point: session.spot, photo: session.photoSpot, species: species) }

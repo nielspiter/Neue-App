@@ -289,6 +289,7 @@
 "emergency.way.3" = "Ne donnez rien et ne faites pas vomir, sauf si le vétérinaire vous le demande.";
 "emergency.way.4" = "En cas de coup de chaleur, refroidissez d’abord : ombre, eau fraîche sur le corps, courant d’air. Pas de glace.";
 "emergency.source" = "D’après la liste des urgences de l’association vétérinaire américaine (AVMA)";
+"emergency.status" = "Règles à jour de décembre 2026. Pas encore vérifiées par un vétérinaire.";
 "vet.title" = "Mon vétérinaire";
 "vet.name" = "Nom du cabinet";
 "vet.phone" = "Numéro de téléphone";

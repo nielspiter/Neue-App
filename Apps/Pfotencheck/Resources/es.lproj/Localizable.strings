@@ -289,6 +289,7 @@
 "emergency.way.3" = "No le des nada ni le provoques el vómito, salvo que te lo diga el veterinario.";
 "emergency.way.4" = "Con un golpe de calor, primero enfría y luego sal: sombra, agua fresca por el cuerpo, aire. Sin hielo.";
 "emergency.source" = "Según la lista de urgencias de la asociación veterinaria de EE. UU. (AVMA)";
+"emergency.status" = "Reglas de diciembre de 2026. Aún sin revisión veterinaria.";
 "vet.title" = "Mi veterinario";
 "vet.name" = "Nombre de la clínica";
 "vet.phone" = "Número de teléfono";

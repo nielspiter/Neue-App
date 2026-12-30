@@ -289,6 +289,7 @@
 "emergency.way.3" = "Give nothing and don’t make your pet vomit unless the vet tells you to.";
 "emergency.way.4" = "If overheated, cool first, then drive: shade, cool water over the body, moving air. No ice.";
 "emergency.source" = "Based on the list of emergencies by the American vets’ association (AVMA)";
+"emergency.status" = "Rules as of December 2026. Not yet checked by a vet.";
 "vet.title" = "My vet";
 "vet.name" = "Name of the practice";
 "vet.phone" = "Phone number";

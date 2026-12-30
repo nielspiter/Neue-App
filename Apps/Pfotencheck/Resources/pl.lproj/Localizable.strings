@@ -289,6 +289,7 @@
 "emergency.way.3" = "Nic nie podawaj i nie wywołuj wymiotów, chyba że każe weterynarz.";
 "emergency.way.4" = "Przy przegrzaniu najpierw chłodź, potem jedź: cień, chłodna woda na ciało, przewiew. Bez lodu.";
 "emergency.source" = "Według listy nagłych przypadków amerykańskiej izby weterynarzy (AVMA)";
+"emergency.status" = "Zasady z grudnia 2026. Jeszcze niesprawdzone przez weterynarza.";
 "vet.title" = "Moja lecznica";
 "vet.name" = "Nazwa lecznicy";
 "vet.phone" = "Numer telefonu";
