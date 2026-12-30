@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Spreek nu. Uw woorden verschijnen hier.";
 "ask.photo" = "Foto";
 "ask.photo.sub" = "Bijvoorbeeld een apparaat, een bord of een verpakking. Tot 4 foto’s.";
+"ask.premiumLeft" = "Vandaag nog %1$d van %2$d vragen";
+"ask.premiumLimit" = "Met Premium tot %d per dag.";
 "ask.send" = "Vraag stellen";
 "ask.speak" = "Spreken";
 "ask.speak.denied" = "De microfoon of spraakherkenning is niet toegestaan. U kunt beide toestaan in de iPhone-instellingen of in plaats daarvan schrijven.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "Uw vraag, bijvoorbeeld: hoe zet ik de wekker?";
 "call.failed" = "Met dit apparaat kunt u niet bellen. Neem een telefoon en kies het nummer.";
 "careful.askWhom" = "Vraag het aan: %@";
+"careful.current" = "Actueel: controleer dit alstublieft.";
 "careful.health" = "Gezondheid: vraag het liever na.";
 "careful.law" = "Juridische zaken: vraag het liever na.";
 "careful.money" = "Geld: vraag het liever na.";
+"careful.whom.current" = "de aanbieder zelf of een actuele krant";
+"careful.whom.health" = "uw huisarts of apotheek";
+"careful.whom.law" = "een juridisch loket";
+"careful.whom.money" = "uw bank of een adviseur";
 "common.back" = "Terug";
 "common.cancel" = "Annuleren";
 "common.close" = "Sluiten";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "Mag Klarilo luisteren?";
 "mic.intro.why.text" = "Zodat u uw vraag kunt uitspreken in plaats van te typen. De microfoon staat alleen aan nadat u op ‘Spreken’ hebt getikt.";
 "mic.intro.why.title" = "Waarvoor?";
+"mydata.button" = "Mijn gegevens";
 "need.call" = "In nood? Bel %@";
 "need.crisis" = "Wanhopig? Bel %@";
 "need.crisis.hours" = "Wanhopig? Bel %@ (%d tot %d uur)";

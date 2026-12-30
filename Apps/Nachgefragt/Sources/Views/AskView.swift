@@ -13,6 +13,7 @@ struct AskView: View {
     @State private var picking = PhotoPicking()
     @State private var panel: Panel? = nil
     @State private var showsMicIntro = false
+    @State private var showsMyData = false
     @State private var headHeight: CGFloat = 0
     @FocusState private var typing: Bool
 
@@ -31,6 +32,7 @@ struct AskView: View {
         }
         .photoSources($picking, images: $asker.askPhotos)
         .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
+        .sheet(isPresented: $showsMyData) { MyDataSheet().keepsTextSize() }
         .hidesMenu(typing || speech.isListening || speech.status == .finishing || ScreenshotSupport.showsListening)
     }
 
@@ -66,7 +68,10 @@ struct AskView: View {
                 Spacer(minLength: 14)
                 choiceButtons
             }
-            if !asker.isWorking { allowanceLine.padding(.top, 12) }
+            if !asker.isWorking {
+                allowanceLine.padding(.top, 12)
+                myDataButton
+            }
         }
         .padding(.horizontal, Look.gutter)
         .padding(.top, 8)
@@ -89,8 +94,8 @@ struct AskView: View {
     /// Das Fragezeichen nimmt, was neben Überschrift und Knöpfen frei ist; auf kleinen iPhones wird es kleiner.
     private func markScale(height: CGFloat) -> CGFloat {
         if showsAlert || hasMessage || speech.needsNotice { return 0.42 }
-        let others: CGFloat = isLarge ? 526 : 416
-        // 416 rechnet mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
+        let others: CGFloat = isLarge ? 600 : 484
+        // 484 rechnet mit „Meine Daten“ und zwei Zeilen zur Grenze unten, dazu mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
         let extra = isLarge ? 0 : max(0, headHeight - 100)
         return min(max((height - others - extra) / 292, 0.42), 1.08)
     }
@@ -211,14 +216,43 @@ struct AskView: View {
 
     @ViewBuilder
     private var allowanceLine: some View {
-        if let left = asker.freeLeftToday(core: core) {
-            Text(Self.freeLeftText(left))
+        if let text = limitText {
+            Text(text)
                 .smallText()
                 .foregroundStyle(Look.mute)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
         }
+    }
+
+    /// Ohne Abo: was heute gratis bleibt und was Premium bietet. Mit Abo: was heute noch geht.
+    private var limitText: String? {
+        if let left = asker.freeLeftToday(core: core) { return Self.freeLimitText(left) }
+        if let left = asker.premiumLeftToday(core: core) { return Self.premiumLimitText(left) }
+        return nil
+    }
+
+    nonisolated static func freeLimitText(_ left: Int) -> String {
+        freeLeftText(left) + "\n" + T("ask.premiumLimit", DailyAllowance.premiumPerDay)
+    }
+
+    nonisolated static func premiumLimitText(_ left: Int) -> String {
+        T("ask.premiumLeft", left, DailyAllowance.premiumPerDay)
+    }
+
+    private var myDataButton: some View {
+        Button {
+            typing = false
+            showsMyData = true
+        } label: {
+            Text(T("mydata.button"))
+                .font(Look.linkFont)
+                .foregroundStyle(Look.accentText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     nonisolated static func freeLeftText(_ left: Int) -> String {

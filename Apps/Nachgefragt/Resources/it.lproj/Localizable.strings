@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Parli ora. Le sue parole appariranno qui.";
 "ask.photo" = "Foto";
 "ask.photo.sub" = "Per esempio un apparecchio, un cartello o una confezione. Fino a 4 foto.";
+"ask.premiumLeft" = "Oggi ancora %1$d domande su %2$d";
+"ask.premiumLimit" = "Con Premium fino a %d al giorno.";
 "ask.send" = "Fare la domanda";
 "ask.speak" = "Parlare";
 "ask.speak.denied" = "Il microfono o il riconoscimento vocale non sono consentiti. Può consentirli nelle Impostazioni dell’iPhone oppure scrivere.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "La sua domanda, per esempio: come imposto la sveglia?";
 "call.failed" = "Questo dispositivo non può telefonare. Usi un telefono e componga il numero.";
 "careful.askWhom" = "Chieda a: %@";
+"careful.current" = "Attualità: controlli, per favore.";
 "careful.health" = "Salute: meglio chiedere a chi se ne intende.";
 "careful.law" = "Questioni legali: meglio chiedere a chi se ne intende.";
 "careful.money" = "Soldi: meglio chiedere a chi se ne intende.";
+"careful.whom.current" = "l’ente interessato o un giornale di oggi";
+"careful.whom.health" = "il medico o la farmacia";
+"careful.whom.law" = "un consulente legale";
+"careful.whom.money" = "la banca o un consulente";
 "common.back" = "Indietro";
 "common.cancel" = "Annulla";
 "common.close" = "Chiudi";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "Klarilo può ascoltare?";
 "mic.intro.why.text" = "Così può dire la sua domanda invece di scriverla. Il microfono è acceso solo dopo che ha toccato «Parla».";
 "mic.intro.why.title" = "A cosa serve?";
+"mydata.button" = "I miei dati";
 "need.call" = "In pericolo? Chiami il %@";
 "need.crisis" = "Momento buio? Chiami il %@";
 "need.crisis.hours" = "Momento buio? Chiami il %@ (dalle %d alle %d)";

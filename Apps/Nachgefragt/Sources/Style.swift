@@ -176,6 +176,8 @@ struct WordButtonBody: View {
     var body: some View {
         configuration.label
             .font(kind == .outlined ? Look.quietButton : Look.button)
+            // Höchstens so groß wie „am größten“ im Profil: Bei noch größerer Schrift brächen lange Wörter mitten durch.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .multilineTextAlignment(.center)
             .foregroundStyle(foreground)
             // Zweizeilige Knöpfe wachsen, statt oben und unten am Rand zu kleben.

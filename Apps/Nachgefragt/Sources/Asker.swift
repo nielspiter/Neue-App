@@ -133,6 +133,12 @@ final class Asker {
         return core.purchases.hasAccess ? nil : allowance.left(premium: false)
     }
 
+    /// Mit Abo: wie viele Fragen heute noch gehen (`nil` ohne Abo).
+    func premiumLeftToday(core: CoreServices) -> Int? {
+        _ = dayMark
+        return core.purchases.hasAccess ? allowance.left(premium: true) : nil
+    }
+
     /// Hinweise gehören zu der Seite, auf der sie entstanden sind.
     func clearNotices() {
         errorMessage = nil

@@ -454,11 +454,11 @@ struct NoteScreen: View {
         }
     }
 
-    /// Gesundheit, Geld, Recht: wen man lieber fragt.
+    /// Gesundheit, Geld, Recht, Aktuelles: wen man lieber fragt.
     @ViewBuilder
     private func carefulBox(_ note: HelperNote) -> some View {
         switch note.topic {
-        case .health, .money, .law:
+        case .health, .money, .law, .current:
             HintBox {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("careful.\(note.topic.rawValue)"))

@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Fale agora. As suas palavras aparecem aqui.";
 "ask.photo" = "Foto";
 "ask.photo.sub" = "Por exemplo um aparelho, uma placa ou uma embalagem. Até 4 fotos.";
+"ask.premiumLeft" = "Hoje restam %1$d de %2$d perguntas";
+"ask.premiumLimit" = "Com Premium, até %d por dia.";
 "ask.send" = "Fazer a pergunta";
 "ask.speak" = "Falar";
 "ask.speak.denied" = "O microfone ou o reconhecimento de voz não estão permitidos. Pode permiti-los nas Definições do iPhone ou escrever.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "A sua pergunta, por exemplo: como acerto o despertador?";
 "call.failed" = "Este dispositivo não consegue telefonar. Use um telefone e marque o número.";
 "careful.askWhom" = "Pergunte a: %@";
+"careful.current" = "Atualidades: confirme, por favor.";
 "careful.health" = "Saúde: é melhor perguntar a quem sabe.";
 "careful.law" = "Assuntos legais: é melhor perguntar a quem sabe.";
 "careful.money" = "Dinheiro: é melhor perguntar a quem sabe.";
+"careful.whom.current" = "a própria entidade ou um jornal de hoje";
+"careful.whom.health" = "o médico ou a farmácia";
+"careful.whom.law" = "um serviço de apoio jurídico";
+"careful.whom.money" = "o banco ou um consultor";
 "common.back" = "Voltar";
 "common.cancel" = "Cancelar";
 "common.close" = "Fechar";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "O Klarilo pode ouvir?";
 "mic.intro.why.text" = "Para poder dizer a sua pergunta em vez de a escrever. O microfone só está ligado enquanto tiver tocado em «Falar».";
 "mic.intro.why.title" = "Para quê?";
+"mydata.button" = "Os meus dados";
 "need.call" = "Em perigo? Ligue %@";
 "need.crisis" = "Em desespero? Ligue %@";
 "need.crisis.hours" = "Em desespero? Ligue %@ (das %d às %d h)";

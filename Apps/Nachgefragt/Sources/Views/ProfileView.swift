@@ -269,6 +269,58 @@ struct ProfileView: View {
     }
 }
 
+/// „Meine Daten“ von der Startseite: in einfachen Worten, was gesendet wird und was bleibt, dazu alle Antworten löschen.
+struct MyDataSheet: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(NoteStore.self) private var store
+    @Environment(Asker.self) private var asker
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmsDelete = false
+
+    var body: some View {
+        let service = core.config.aiService
+        ScrollView {
+            VStack(alignment: .leading, spacing: Look.gap) {
+                Text(T("mydata.button"))
+                    .font(Look.screenTitle)
+                    .foregroundStyle(Look.ink)
+                    .accessibilityAddTraits(.isHeader)
+                point(T("consent.what.title"), T("consent.what.text"))
+                point(T("consent.who.title", service.name), T("consent.who.text", service.name))
+                point(T("consent.stays.title"), T("consent.stays.text"))
+                Button(T("profile.notes.delete")) { confirmsDelete = true }
+                    .buttonStyle(.wordOutlined)
+                    .disabled(store.notes.isEmpty)
+                Button(T("common.done")) { dismiss() }
+                    .buttonStyle(.word)
+            }
+            .padding(Look.gutter)
+        }
+        .background(Look.paper.ignoresSafeArea())
+        .confirmationDialog(T("profile.notes.confirm"), isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button(T("profile.notes.delete"), role: .destructive) {
+                asker.forgetAnswers()
+                store.deleteAll()
+                AnswerCopies.clear()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private func point(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(Look.sectionTitle)
+                .foregroundStyle(Look.ink)
+            Text(text)
+                .font(Look.lead)
+                .foregroundStyle(Look.ink)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Vertrauensperson eintragen: Name und Telefonnummer, nur auf diesem iPhone.
 struct TrustedPersonSheet: View {
     @Binding var name: String

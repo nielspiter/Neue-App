@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Proszę teraz mówić. Słowa pojawią się tutaj.";
 "ask.photo" = "Zdjęcie";
 "ask.photo.sub" = "Na przykład urządzenie, tabliczkę lub opakowanie. Do 4 zdjęć.";
+"ask.premiumLeft" = "Dziś pozostało pytań: %1$d z %2$d";
+"ask.premiumLimit" = "Z Premium do %d dziennie.";
 "ask.send" = "Zadaj pytanie";
 "ask.speak" = "Mów";
 "ask.speak.denied" = "Mikrofon lub rozpoznawanie mowy nie są dozwolone. Można na nie zezwolić w Ustawieniach iPhone’a albo napisać.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "Pytanie, na przykład: jak ustawić budzik?";
 "call.failed" = "Z tego urządzenia nie można dzwonić. Proszę wziąć telefon i wybrać numer.";
 "careful.askWhom" = "Proszę zapytać: %@";
+"careful.current" = "Sprawy bieżące: proszę to sprawdzić.";
 "careful.health" = "Zdrowie: lepiej zapytać specjalistę.";
 "careful.law" = "Sprawy prawne: lepiej zapytać specjalistę.";
 "careful.money" = "Pieniądze: lepiej zapytać specjalistę.";
+"careful.whom.current" = "u usługodawcy lub w aktualnej gazecie";
+"careful.whom.health" = "lekarza lub w aptece";
+"careful.whom.law" = "w poradni prawnej";
+"careful.whom.money" = "w banku lub u doradcy";
 "common.back" = "Wstecz";
 "common.cancel" = "Anuluj";
 "common.close" = "Zamknij";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "Czy Klarilo może słuchać?";
 "mic.intro.why.text" = "Aby mógł Pan/mogła Pani powiedzieć pytanie zamiast je pisać. Mikrofon działa tylko po dotknięciu „Mów”.";
 "mic.intro.why.title" = "Po co?";
+"mydata.button" = "Moje dane";
 "need.call" = "W niebezpieczeństwie? Zadzwoń: %@";
 "need.crisis" = "Kryzys psychiczny? Zadzwoń: %@";
 "need.crisis.hours" = "Kryzys psychiczny? Zadzwoń: %@ (godz. %d–%d)";

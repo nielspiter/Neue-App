@@ -13,7 +13,7 @@ enum MessageSource: String, Codable, Sendable {
 
 /// Wann die KI auf Fachleute verweist (`careful_topic`).
 enum CarefulTopic: String, Sendable {
-    case none, health, money, law, emergency, crisis
+    case none, health, money, law, emergency, crisis, current
 }
 
 /// Urteil des Betrugs-Checks (`scam.verdict`).
@@ -192,9 +192,9 @@ struct HelperNote: Codable, Equatable, Sendable {
         return parts.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    /// Rat zu Fachleuten bei Gesundheit, Geld und Recht, wie er auf der Seite steht.
+    /// Rat zum Nachfragen bei Gesundheit, Geld, Recht und Aktuellem, wie er auf der Seite steht.
     var shownAskWhom: String {
-        guard [.health, .money, .law].contains(topic) else { return "" }
+        guard [.health, .money, .law, .current].contains(topic) else { return "" }
         let title = T("careful.\(topic.rawValue)")
         return askWhom.isEmpty ? title : title + " " + T("careful.askWhom", askWhom)
     }

@@ -627,6 +627,53 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertTrue(points.allSatisfy { $0.y >= 0 && $0.y <= 156 })
     }
 
+    // MARK: Grenze in Zahlen, Bitte nachprüfen
+
+    func testLimitLineCountsDownAndNamesBothLimits() {
+        let allowance = DailyAllowance(defaults: freshDefaults(), calendar: calendar)
+        let day = date(2026, 12, 14, 10)
+        for expected in stride(from: DailyAllowance.freePerDay, through: 0, by: -1) {
+            XCTAssertEqual(allowance.left(premium: false, on: day), expected)
+            XCTAssertEqual(allowance.canAsk(premium: false, on: day), expected > 0)
+            let line = AskView.freeLimitText(expected)
+            XCTAssertTrue(line.hasPrefix(AskView.freeLeftText(expected)))
+            XCTAssertTrue(line.contains(String(DailyAllowance.premiumPerDay)))
+            allowance.record(on: day)
+        }
+        XCTAssertTrue(AskView.premiumLimitText(7).contains("7"))
+        XCTAssertTrue(AskView.premiumLimitText(7).contains(String(DailyAllowance.premiumPerDay)))
+    }
+
+    func testCheckHintForHealthMoneyLawAndCurrentMatters() {
+        let asked: [(String, CarefulTopic)] = [
+            ("Darf ich zwei Tabletten nehmen?", .health), ("Mein Blutdruck ist hoch", .health), ("Was hilft gegen Schmerzen?", .health),
+            ("Wann soll ich zum Arzt?", .health), ("Ist diese Impfung nötig?", .health),
+            ("Wie hoch sind die Zinsen?", .money), ("Muss ich Steuern zahlen?", .money), ("Lohnt sich diese Aktie?", .money),
+            ("Wie viel Rente bekomme ich?", .money), ("Brauche ich diese Versicherung?", .money),
+            ("Wie schreibe ich ein Testament?", .law), ("Darf er den Mietvertrag kündigen?", .law), ("Wer kann erben?", .law),
+            ("Ich habe eine Mahnung bekommen", .law), ("Brauche ich eine Vollmacht?", .law),
+            ("Wie wird das Wetter?", .current), ("Was ist derzeit neu?", .current), ("Wie sind die Öffnungszeiten?", .current),
+            ("Wo finde ich den Fahrplan?", .current), ("Was ist aktuell los?", .current)
+        ]
+        for (question, topic) in asked {
+            XCTAssertEqual(CheckHint.topic(for: question, language: "de"), topic, question)
+        }
+        let everyday = ["Wie koche ich Erbsen?", "Wie stelle ich den Wecker?", "Wie pflanze ich Tomaten?", "Was reimt sich auf Haus?",
+                        "Wie mache ich den Text am Telefon größer?"]
+        for question in everyday {
+            XCTAssertNil(CheckHint.topic(for: question, language: "de"), question)
+        }
+    }
+
+    func testCheckHintNeverReplacesTheTopicOfTheAnswer() {
+        let plain = HelperNote(title: "t", shortAnswer: "a")
+        let marked = plain.markingCheckTopic(for: "Wie wird das Wetter?", language: "de")
+        XCTAssertEqual(marked.topic, .current)
+        XCTAssertFalse(marked.shownAskWhom.isEmpty)
+        let health = HelperNote(title: "t", shortAnswer: "a", carefulTopic: "health")
+        XCTAssertEqual(health.markingCheckTopic(for: "Wie wird das Wetter?", language: "de"), health)
+    }
+
     // MARK: Gratis-Zeile, Herkunft, Reihenfolge, Beispiele
 
     func testFreeLineHasSingularAndZero() {

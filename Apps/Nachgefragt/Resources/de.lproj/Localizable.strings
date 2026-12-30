@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Sprechen Sie jetzt. Ihre Worte erscheinen hier.";
 "ask.photo" = "Foto";
 "ask.photo.sub" = "Zum Beispiel ein Gerät, ein Schild oder eine Packung. Bis zu 4 Fotos.";
+"ask.premiumLeft" = "Heute noch %1$d von %2$d Fragen";
+"ask.premiumLimit" = "Mit Premium bis zu %d am Tag.";
 "ask.send" = "Frage stellen";
 "ask.speak" = "Sprechen";
 "ask.speak.denied" = "Mikrofon oder Spracherkennung sind nicht erlaubt. Sie können beides in den iPhone-Einstellungen erlauben oder stattdessen schreiben.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "Ihre Frage, zum Beispiel: Wie stelle ich den Wecker?";
 "call.failed" = "Von diesem Gerät aus geht das Telefonieren nicht. Bitte nehmen Sie ein Telefon und wählen Sie die Nummer.";
 "careful.askWhom" = "Fragen Sie: %@";
+"careful.current" = "Aktuelles: Bitte prüfen Sie das nach.";
 "careful.health" = "Gesundheit: Bitte fragen Sie lieber nach.";
 "careful.law" = "Recht: Bitte fragen Sie lieber nach.";
 "careful.money" = "Geld: Bitte fragen Sie lieber nach.";
+"careful.whom.current" = "den Anbieter selbst oder eine aktuelle Zeitung";
+"careful.whom.health" = "Arztpraxis oder Apotheke";
+"careful.whom.law" = "eine Rechtsberatung";
+"careful.whom.money" = "Ihre Bank oder Beratung";
 "common.back" = "Zurück";
 "common.cancel" = "Abbrechen";
 "common.close" = "Schließen";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "Darf Klarilo zuhören?";
 "mic.intro.why.text" = "Damit Sie Ihre Frage sprechen können, statt zu tippen. Das Mikrofon ist nur an, solange Sie auf „Sprechen“ getippt haben.";
 "mic.intro.why.title" = "Wozu?";
+"mydata.button" = "Meine Daten";
 "need.call" = "In Not? %@ anrufen";
 "need.crisis" = "Seelische Not? %@ anrufen";
 "need.crisis.hours" = "Seelische Not? %@ anrufen (%d bis %d Uhr)";

@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Please speak now. Your words will appear here.";
 "ask.photo" = "Photo";
 "ask.photo.sub" = "For example a device, a sign or a package. Up to 4 photos.";
+"ask.premiumLeft" = "%1$d of %2$d questions left today";
+"ask.premiumLimit" = "With Premium up to %d a day.";
 "ask.send" = "Ask the question";
 "ask.speak" = "Speak";
 "ask.speak.denied" = "The microphone or speech recognition is not allowed. You can allow both in the iPhone Settings or write instead.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "Your question, for example: How do I set the alarm?";
 "call.failed" = "This device cannot make calls. Please use a phone and dial the number.";
 "careful.askWhom" = "Ask: %@";
+"careful.current" = "Current matters: please check this.";
 "careful.health" = "Health: please check with someone.";
 "careful.law" = "Legal matters: please check with someone.";
 "careful.money" = "Money: please check with someone.";
+"careful.whom.current" = "the provider or a current newspaper";
+"careful.whom.health" = "your doctor or pharmacy";
+"careful.whom.law" = "a legal advice service";
+"careful.whom.money" = "your bank or an adviser";
 "common.back" = "Back";
 "common.cancel" = "Cancel";
 "common.close" = "Close";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "May Klarilo listen?";
 "mic.intro.why.text" = "So you can speak your question instead of typing. The microphone is only on while you have tapped “Speak”.";
 "mic.intro.why.title" = "What for?";
+"mydata.button" = "My data";
 "need.call" = "In danger? Call %@";
 "need.crisis" = "In despair? Call %@";
 "need.crisis.hours" = "In despair? Call %@ (%d to %d h)";

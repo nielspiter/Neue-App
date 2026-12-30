@@ -89,6 +89,7 @@ extension Zettel {
         // Eine verdächtige Nachricht („Oma, Hilfe, Unfall!“) ist kein eigener Notfall.
         if mode == .question || copy.note.verdict == .likelyHarmless {
             copy.note = copy.note.keepingAlerts(for: question)
+            if mode == .question { copy.note = copy.note.markingCheckTopic(for: question) }
         } else if CrisisCheck.matches(question) {
             copy.note.carefulTopic = CarefulTopic.crisis.rawValue
         }

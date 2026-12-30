@@ -32,6 +32,8 @@
 "ask.listening.hint" = "Parlez maintenant. Vos mots s’affichent ici.";
 "ask.photo" = "Photo";
 "ask.photo.sub" = "Par exemple un appareil, un panneau ou un emballage. Jusqu’à 4 photos.";
+"ask.premiumLeft" = "Encore %1$d questions sur %2$d aujourd’hui";
+"ask.premiumLimit" = "Avec Premium, jusqu’à %d par jour.";
 "ask.send" = "Poser la question";
 "ask.speak" = "Parler";
 "ask.speak.denied" = "Le micro ou la reconnaissance vocale ne sont pas autorisés. Vous pouvez les autoriser dans les Réglages de l’iPhone ou écrire.";
@@ -46,9 +48,14 @@
 "ask.write.placeholder" = "Votre question, par exemple : comment régler le réveil ?";
 "call.failed" = "Cet appareil ne peut pas téléphoner. Prenez un téléphone et composez le numéro.";
 "careful.askWhom" = "Demandez à : %@";
+"careful.current" = "Actualité : veuillez vérifier.";
 "careful.health" = "Santé : demandez plutôt conseil.";
 "careful.law" = "Questions juridiques : demandez plutôt conseil.";
 "careful.money" = "Argent : demandez plutôt conseil.";
+"careful.whom.current" = "l’organisme concerné ou un journal du jour";
+"careful.whom.health" = "votre médecin ou votre pharmacie";
+"careful.whom.law" = "un service juridique";
+"careful.whom.money" = "votre banque ou un conseiller";
 "common.back" = "Retour";
 "common.cancel" = "Annuler";
 "common.close" = "Fermer";
@@ -146,6 +153,7 @@
 "mic.intro.title" = "Klarilo peut-il vous écouter ?";
 "mic.intro.why.text" = "Pour que vous puissiez dire votre question au lieu de la taper. Le micro n’est actif que lorsque vous avez touché « Parler ».";
 "mic.intro.why.title" = "Pourquoi ?";
+"mydata.button" = "Mes données";
 "need.call" = "En danger ? Appelez le %@";
 "need.crisis" = "En détresse ? Appelez le %@";
 "need.crisis.hours" = "En détresse ? Appelez le %@ (de %d à %d h)";
