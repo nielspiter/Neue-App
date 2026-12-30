@@ -69,6 +69,8 @@ struct PracticeView: View {
     /// Wann die App nach hinten ging, während etwas klickte oder aufnahm.
     @State private var leftAt: Date?
     @State private var isDone = false
+    /// Der Eintrag dieser Einheit im Tagebuch.
+    @State private var entryID = UUID()
     /// Bildschirmfotos: keine Übergänge.
     @State private var isStill = false
 
@@ -150,6 +152,8 @@ struct PracticeView: View {
             clock.pause(at: now)
             playClock?.pause(at: now)
         }
+        // Beendet iOS die App im Hintergrund, stehen Zeit und Notiz schon im Tagebuch.
+        if !isDone { writeDiary() }
     }
 
     /// Endete der Ton im Hintergrund durch einen Anruf, zählt die Zeit am Pult nur bis dahin.
@@ -1196,10 +1200,14 @@ struct PracticeView: View {
         metronome.stop()
         recorder.stopAll()
         KeepAwake.set(.practice, false)
+        writeDiary()
+    }
+
+    private func writeDiary() {
         guard let piece else { return }
         let session = PracticeLog.session(piece: piece, passes: passes, lastSection: section?.id, minutes: clock.minutes(at: Date()), note: note,
                                           date: store.now(), wholeBpm: isWhole ? wholeBpm : nil)
-        if let session { store.addSession(session) }
+        store.keepSession(session, id: entryID)
     }
 
     #if DEBUG

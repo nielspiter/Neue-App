@@ -22,6 +22,10 @@ struct SheetResultView: View {
     @State private var editing = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
+    /// Schließen oder neues Foto: Der Vorschlag wäre weg, und ohne Plus war es die Gratis-Auswertung.
+    @State private var isLeaving = false
+    @State private var leave: () -> Void = {}
+    @State private var isAdopted = false
 
     init(scan: ScanResult<SheetMusicAnalysis>, onAdopted: @escaping () -> Void) {
         self.scan = scan
@@ -36,7 +40,7 @@ struct SheetResultView: View {
     var body: some View {
         VStack(spacing: 0) {
             PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
-                SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
+                SheetHead(action: T("result.edit"), onClose: { ask { scan.close() } }) { editing = true }
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
                     summary.pultMargins()
@@ -55,6 +59,7 @@ struct SheetResultView: View {
             PieceEditor(piece: piece, isNew: false) { piece = $0 }
         }
         .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false } }
+        .asksToDiscard($isLeaving, title: T("result.leave.title"), text: T("result.leave.text")) { leave() }
         .confirmationDialog(T("result.replace.title"), isPresented: $confirmReplace, titleVisibility: .visible) {
             Button(T("result.replace.confirm"), role: .destructive) { adopt(replacing: store.ownPieces.first) }
         } message: {
@@ -187,7 +192,7 @@ struct SheetResultView: View {
                 }
                 Hairline()
             }
-            Button(T("result.retake")) { scan.retake() }.buttonStyle(.pultLink).padding(.top, 4)
+            Button(T("result.retake")) { ask { scan.retake() } }.buttonStyle(.pultLink).padding(.top, 4)
             if scan.isDemo { Text(T("result.demo")).stil(.footnote, .regular, Stil.muted).padding(.top, 4) }
         }
     }
@@ -216,7 +221,14 @@ struct SheetResultView: View {
         .pultFooter()
     }
 
+    private func ask(_ next: @escaping () -> Void) {
+        leave = next
+        isLeaving = true
+    }
+
     private func adopt(replacing old: Piece?) {
+        guard !isAdopted else { return }
+        isAdopted = true
         var adopted = piece
         store.attachPhotos(photos, originals: scan.images, to: &adopted)
         if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }

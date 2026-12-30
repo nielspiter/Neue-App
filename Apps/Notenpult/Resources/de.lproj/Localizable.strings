@@ -382,3 +382,12 @@
 "sheet.shows" = "Zu sehen: %@";
 "sheet.more" = "Mehr Zeilen";
 "practice.until" = "Spiel bis Takt %d";
+"draft.title" = "Änderungen verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"result.leave.title" = "Vorschlag verwerfen?";
+"result.leave.text" = "Der Übeplan ist noch nicht übernommen und lässt sich nicht zurückholen.";
+"undo.action" = "Rückgängig";
+"undo.entry" = "Eintrag gelöscht";
+"undo.take" = "Aufnahme gelöscht";
+"save.failed" = "Nicht gesichert. Schaffe etwas Platz auf deinem iPhone und versuche es noch einmal.";

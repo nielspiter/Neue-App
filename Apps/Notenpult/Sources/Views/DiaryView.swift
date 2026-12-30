@@ -14,7 +14,7 @@ enum DiaryMath {
         func reached(_ goal: Int) -> Int { perDay.filter { $0 > 0 && $0 >= goal }.count }
     }
 
-    static func week(_ sessions: [PracticeSession], now: Date, calendar: Calendar = .current) -> Week {
+    static func week(_ sessions: [PracticeSession], now: Date, calendar: Calendar = TextLanguage.calendar) -> Week {
         let today = calendar.startOfDay(for: now)
         var perDay: [Int] = []
         var labels: [String] = []
@@ -26,7 +26,7 @@ enum DiaryMath {
         return Week(perDay: perDay, labels: labels)
     }
 
-    static func minutes(_ sessions: [PracticeSession], on day: Date, calendar: Calendar = .current) -> Int {
+    static func minutes(_ sessions: [PracticeSession], on day: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         sessions.filter { !$0.isTeacherNote && calendar.isDate($0.date, inSameDayAs: day) }.reduce(0) { $0 + $1.minutes }
     }
 
@@ -42,7 +42,7 @@ enum DiaryMath {
     }
 
     /// Einträge nach Tagen, der neueste zuerst.
-    static func days(_ sessions: [PracticeSession], calendar: Calendar = .current) -> [Day] {
+    static func days(_ sessions: [PracticeSession], calendar: Calendar = TextLanguage.calendar) -> [Day] {
         let grouped = Dictionary(grouping: sessions) { calendar.startOfDay(for: $0.date) }
         return grouped.keys.sorted(by: >).map { day in Day(day: day, items: (grouped[day] ?? []).sorted { $0.date > $1.date }) }
     }
@@ -119,6 +119,11 @@ struct DiaryView: View {
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "entry": sheet = .new
             case "teacher": sheet = store.sessions.first { $0.isTeacherNote }.map { Entry.edit($0) }
+            #if DEBUG
+            case "undo":
+                // Erst nach dem Wechsel des Reiters: Der beendet das Angebot.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if let id = store.sessions.first?.id { store.deleteSession(id) } }
+            #endif
             default: break
             }
         }
@@ -230,21 +235,33 @@ struct EntrySheet: View {
     @State private var note: String
     @State private var date: Date
     @State private var loaded = false
+    @State private var isSaved = false
+    /// So stand es beim Öffnen: Daran misst sich, ob etwas zu verlieren ist.
+    @State private var startPiece: UUID?
+    @State private var startedAt: Date
 
     init(session: PracticeSession?) {
         self.session = session
+        let start = session?.date ?? CoreClock.now
+        _startedAt = State(initialValue: start)
         _isTeacher = State(initialValue: session?.isTeacherNote ?? false)
         _pieceID = State(initialValue: session?.pieceID)
+        _startPiece = State(initialValue: session?.pieceID)
         _minutes = State(initialValue: max(session?.minutes ?? 20, 1))
         _bpm = State(initialValue: session?.bpm ?? 0)
         _note = State(initialValue: session?.note ?? "")
-        _date = State(initialValue: session?.date ?? CoreClock.now)
+        _date = State(initialValue: start)
     }
 
     private var canSave: Bool { !isTeacher || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
+    private var hasChanges: Bool {
+        let isSame = note == (session?.note ?? "") && isTeacher == (session?.isTeacherNote ?? false) && pieceID == startPiece
+        return !isSame || minutes != max(session?.minutes ?? 20, 1) || bpm != (session?.bpm ?? 0) || date != startedAt
+    }
+
     var body: some View {
-        PultSheet(action: T("common.save"), enabled: canSave, onClose: { dismiss() }, onAction: save) {
+        PultSheet(action: T("common.save"), enabled: canSave, hasChanges: hasChanges, onClose: { dismiss() }, onAction: save) {
             VStack(alignment: .leading, spacing: 0) {
                 PultTitle(T(session == nil ? "entry.title" : "entry.edit")).padding(.bottom, 16)
                 WordChoice(options: [(value: false, title: T("entry.practice")), (value: true, title: T("entry.teacher"))], selection: $isTeacher)
@@ -278,14 +295,16 @@ struct EntrySheet: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            if session == nil { pieceID = store.todayPiece?.id }
+            guard session == nil else { return }
+            pieceID = store.todayPiece?.id
+            startPiece = pieceID
         }
     }
 
     /// „24. Dez., 19:24“; das Jahr steht nur dabei, wenn es ein anderes ist.
     private var dateText: String {
         let style = Date.FormatStyle.dateTime.day().month(.abbreviated).hour().minute()
-        return date.local(Calendar.current.isDate(date, equalTo: CoreClock.now, toGranularity: .year) ? style : style.year())
+        return date.local(TextLanguage.calendar.isDate(date, equalTo: CoreClock.now, toGranularity: .year) ? style : style.year())
     }
 
     /// Titel eines inzwischen gelöschten Stücks: bleibt im Eintrag stehen, solange kein anderes gewählt wird.
@@ -295,6 +314,9 @@ struct EntrySheet: View {
     }
 
     private func save() {
+        // Zweimal schnell getippt: Es bleibt ein Eintrag.
+        guard !isSaved else { return }
+        isSaved = true
         let piece = store.piece(pieceID)
         let samePiece = session?.pieceID == pieceID
         let result = PracticeSession(

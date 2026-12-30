@@ -382,3 +382,12 @@
 "sheet.shows" = "A la vista: %@";
 "sheet.more" = "Más líneas";
 "practice.until" = "Toca hasta el compás %d";
+"draft.title" = "¿Descartar los cambios?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir editando";
+"result.leave.title" = "¿Descartar esta propuesta?";
+"result.leave.text" = "El plan de estudio aún no está guardado y no se puede recuperar.";
+"undo.action" = "Deshacer";
+"undo.entry" = "Entrada borrada";
+"undo.take" = "Grabación borrada";
+"save.failed" = "No se ha guardado. Libera algo de espacio en tu iPhone e inténtalo de nuevo.";

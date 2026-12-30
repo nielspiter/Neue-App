@@ -1,5 +1,42 @@
 # Soll-Konzept: Notenpult (Projekt „instrument“, Instrument lernen)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Das eigene Notenblatt wird zum Übeplan, und jeder saubere Durchgang hebt das Tempo um eine Stufe.
+**Gefühl:** ruhig und zuversichtlich, wie ein guter Lehrer, der daneben sitzt.
+**Signaturmoment (vorhanden, bleibt):** Nach „Sauber“ springt die Note auf der eigenen Tempotreppe eine Stufe höher, und der Ton dazu klingt eine Stufe höher.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Pult | was heute drankommt | „Takte 9–16 üben“ | Üben |
+| Stücke | alle Stücke mit Stand | „Neues Stück“ | Foto oder ohne Foto |
+| Üben | Noten, Tempo, Takt | „Start“, danach „Sauber“ oder „Nochmal“ | nächstes Tempo |
+| Werkzeuge | Metronom, Stimmgerät | „Start“ | zurück zum Pult |
+| Tagebuch | geübte Minuten, Notizen | „Neuer Eintrag“ | Eintrag ändern |
+
+**Verstöße gegen A-Regeln und Abhilfe**
+- K6 ✓ Ließ sich nichts mehr sichern (Speicher voll), merkte es niemand. Jetzt steht es über der Menüleiste, mit „Nochmal versuchen“.
+- K6 ✓ Beendete iOS die App beim Üben im Hintergrund, fehlten Zeit und Notiz im Tagebuch. Jetzt stehen sie schon beim Verlassen da.
+- K6 ✓ Schließen am Ergebnis verwarf ohne Rückfrage die einzige Gratis-Auswertung. Jetzt fragt die App einmal nach.
+- K6 ✓ Neues Stück, Abschnitt und Eintrag gingen beim Schließen oder Wischen still verloren. Jetzt fragt das Kreuz, Wischen schließt nicht.
+- K7 ✓ Getippte Taktzahl eines vorhandenen Stücks sprang zurück, sobald ein Abschnitt gesichert wurde.
+- R1 ✓ Aufnahme und Tagebuch-Eintrag waren mit einem Tipp endgültig weg. Jetzt „Rückgängig“, ohne Zeitablauf.
+- R1 bleibt: Stück löschen, Stück ersetzen und Seite entfernen fragen vorher, weil Fotos und Aufnahmen endgültig gelöscht werden.
+- ✓ Zweimal schnell getippt legt weder Stück noch Eintrag doppelt an.
+- ✓ Datum und Datumswähler zählen überall gregorianisch, auch mit Region Saudi-Arabien.
+- ✓ Nach dem Sprachwechsel folgen Kamera und Zustimmung sofort, nicht erst nach dem Neustart.
+
+**Mögliche Probleme und Vorbeugung**
+- Zeilen nicht erkannt: Das ganze Foto steht da, dazu „Takte markieren“ (Tests `NotenlesenTests`, `FeinschliffTests`).
+- KI liest Takte falsch: Der Vorschlag ist eine Vorschau mit „Ändern“; Unsicheres steht als Satz darüber.
+- KI fällt aus: Fehlerseite mit „Nochmal versuchen“, der Versuch zählt nicht; ein Stück geht auch ganz ohne Foto.
+- Anruf beim Üben: Metronom hält an, die Aufnahme wird gesichert (Tests `TakeRecorderTests`).
+- Apple-Prüfung: Mikrofon und Ton im Hintergrund sind in `APPREVIEW.md` begründet.
+
+**Am Gerät prüfen:** Rückgängig-Zeile in den Aufnahmen (SE, größte Schrift), Rückfrage auf iOS 26, Datumswähler mit Region Saudi-Arabien,
+Klick und Bild über Bluetooth, App beim Üben aus dem App-Umschalter beenden und das Tagebuch ansehen.
+**Offen (A):** K6: Wird die App beendet, während ein fertiger Vorschlag offen ist, ist er weg. D3, D4 und D18 sind nur im Quelltext geprüft, nicht am Gerät.
+**Nur Niels:** Preise bestätigen, Name und Marke prüfen lassen, App-Eintrag bei Apple anlegen.
+
 Stand 14.12.2026 (Fassung 1, Konto 2). Vorlage docs/SOLL_VORLAGE.md, Leitbild: LEITBILD.md (Simply Piano).
 
 ## 1. Eigener Nutzen (Apple 4.3) – die Nische

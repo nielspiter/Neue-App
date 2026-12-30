@@ -31,6 +31,10 @@ final class PieceStore {
     }
 
     private(set) var loaded: Loaded = .fresh
+    /// Der letzte Stand liegt nur im Arbeitsspeicher, meist weil das iPhone voll ist. `RootView` sagt es, bis es wieder klappt.
+    private(set) var saveFailed = false
+    /// Zuletzt gelöscht und noch zurückzuholen (`Removed`).
+    var removed: Removed?
     /// Zählt hoch, wenn ein neuer Tag beginnt oder Uhr und Zeitzone wechseln; alle Seiten lesen `today` und zeichnen neu.
     private(set) var dayMark = 0
     @ObservationIgnored var now: () -> Date = { CoreClock.now }
@@ -51,7 +55,8 @@ final class PieceStore {
 
     /// Beim Zurückkommen, um Mitternacht, bei neuer Uhrzeit oder Zeitzone.
     func refreshDay() {
-        if loaded == .locked { load() }
+        if loaded == .locked { unlock() }
+        if saveFailed { save() }
         dayMark += 1
     }
 
@@ -91,8 +96,21 @@ final class PieceStore {
         selectedPieceID = snapshot.selectedPieceID
     }
 
+    /// Die Datei war noch verschlossen. Was inzwischen eingetragen wurde, kommt zu dem dazu, was in ihr steht.
+    private func unlock() {
+        let mine = (pieces: pieces, sessions: sessions, takes: takes)
+        load()
+        guard loaded == .ok else { return }
+        pieces = mine.pieces.filter { new in !pieces.contains { $0.id == new.id } } + pieces
+        sessions = (mine.sessions.filter { new in !sessions.contains { $0.id == new.id } } + sessions).sorted { $0.date > $1.date }
+        takes = mine.takes.filter { new in !takes.contains { $0.id == new.id } } + takes
+    }
+
     func save() {
-        guard loaded != .locked else { return }
+        guard loaded != .locked else {
+            saveFailed = true
+            return
+        }
         let snapshot = Snapshot(pieces: pieces, sessions: sessions, takes: takes, selectedPieceID: selectedPieceID)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -100,8 +118,10 @@ final class PieceStore {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let data = try encoder.encode(snapshot)
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            if saveFailed { saveFailed = false }
         } catch {
-            // Speichern fehlgeschlagen (z. B. Speicher voll): Daten bleiben bis zum nächsten Versuch im Arbeitsspeicher.
+            // Zum Beispiel Speicher voll: Die Daten bleiben bis zum nächsten Versuch im Arbeitsspeicher, und die App sagt es.
+            saveFailed = true
         }
     }
 
@@ -120,6 +140,8 @@ final class PieceStore {
     }
 
     func add(_ piece: Piece) {
+        // Zweimal schnell getippt: Es bleibt ein Stück.
+        guard self.piece(piece.id) == nil else { return }
         pieces.insert(piece, at: 0)
         selectedPieceID = piece.id
         save()
@@ -172,7 +194,7 @@ final class PieceStore {
     func setPerformance(_ date: Date?, for pieceID: UUID) {
         guard var piece = self.piece(pieceID) else { return }
         // Mittags: So bleibt der Tag auch in einer anderen Zeitzone derselbe.
-        piece.performanceDate = date.flatMap { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }
+        piece.performanceDate = date.flatMap { TextLanguage.calendar.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }
         update(piece)
     }
 
@@ -214,8 +236,23 @@ final class PieceStore {
         save()
     }
 
-    func deleteSession(_ id: UUID) {
+    /// Die laufende Übe-Einheit: Beim Verlassen der App steht sie schon da, bei „Fertig“ zählt der letzte Stand. `nil` = nichts passiert.
+    func keepSession(_ session: PracticeSession?, id: UUID) {
+        guard session != nil || sessions.contains(where: { $0.id == id }) else { return }
         sessions.removeAll { $0.id == id }
+        if var session {
+            session.id = id
+            sessions.append(session)
+            sessions.sort { $0.date > $1.date }
+        }
+        save()
+    }
+
+    func deleteSession(_ id: UUID) {
+        guard let session = sessions.first(where: { $0.id == id }) else { return }
+        forgetRemoved()
+        sessions.removeAll { $0.id == id }
+        removed = .session(session)
         save()
     }
 
@@ -239,7 +276,8 @@ final class PieceStore {
     func removeOrphanTakes() {
         // Nach einer beschädigten Datei nichts anfassen: Vielleicht lassen sich die Daten noch retten.
         guard loaded == .ok, !FileManager.default.fileExists(atPath: fileURL.appendingPathExtension("defekt").path) else { return }
-        let known = Set(takes.map(\.fileName))
+        var known = Set(takes.map(\.fileName))
+        if case .take(let take)? = removed { known.insert(take.fileName) }
         for file in (try? FileManager.default.contentsOfDirectory(atPath: takesFolder.path)) ?? [] where !known.contains(file) {
             try? FileManager.default.removeItem(at: takesFolder.appendingPathComponent(file))
         }
@@ -253,9 +291,31 @@ final class PieceStore {
     /// Aufnahmen des ganzen Stücks, ohne die einzelner Abschnitte.
     func wholeTakes(pieceID: UUID) -> [Take] { takeList(pieceID: pieceID, sectionID: nil).filter { $0.sectionID == nil } }
 
+    /// Die Datei geht erst, wenn „Rückgängig“ vorbei ist (`forgetRemoved`).
     func deleteTake(_ id: UUID) {
-        removeTakes { $0.id == id }
+        guard let take = takes.first(where: { $0.id == id }) else { return }
+        forgetRemoved()
+        takes.removeAll { $0.id == id }
+        removed = .take(take)
         save()
+    }
+
+    /// Dieselbe Übe-Einheit oder Aufnahme steht wieder da, wo sie war: Beide Listen gehen nach dem Datum.
+    func undoRemove() {
+        switch removed {
+        case .session(let session)?: sessions = (sessions + [session]).sorted { $0.date > $1.date }
+        case .take(let take)?: takes = (takes + [take]).sorted { $0.date > $1.date }
+        case nil: return
+        }
+        removed = nil
+        save()
+    }
+
+    /// Das Angebot ist vorbei: geschlossen, an anderer Stelle weitergemacht oder etwas anderes gelöscht.
+    func forgetRemoved() {
+        guard let removed else { return }
+        self.removed = nil
+        if case .take(let take) = removed { try? FileManager.default.removeItem(at: takesFolder.appendingPathComponent(take.fileName)) }
     }
 
     private func removeTakes(where match: (Take) -> Bool) {
@@ -272,6 +332,8 @@ final class PieceStore {
         sessions = []
         takes = []
         selectedPieceID = nil
+        removed = nil
+        saveFailed = false
         crops = [:]
         plain = [:]
         try? FileManager.default.removeItem(at: folder)

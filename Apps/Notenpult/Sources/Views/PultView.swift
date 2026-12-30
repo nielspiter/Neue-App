@@ -261,8 +261,8 @@ struct PultView: View {
     private func performance(_ piece: Piece) -> String {
         guard let date = piece.performanceDate else { return T("piece.performance.none") }
         let day = date.local(.dateTime.day().month(.abbreviated))
-        let today = Calendar.current.startOfDay(for: store.today)
-        if Calendar.current.startOfDay(for: date) < today { return T("pult.performance.past", day) }
+        let today = TextLanguage.calendar.startOfDay(for: store.today)
+        if TextLanguage.calendar.startOfDay(for: date) < today { return T("pult.performance.past", day) }
         let left = PracticePlan.daysLeft(until: date, from: store.today)
         return left < 2 ? PracticePlan.dayText(left) : day + ", " + PracticePlan.dayText(left)
     }
@@ -328,7 +328,7 @@ struct PerformanceDateSheet: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let pieceID: UUID
-    @State private var date = Calendar.current.date(byAdding: .day, value: 14, to: CoreClock.now) ?? CoreClock.now
+    @State private var date = TextLanguage.calendar.date(byAdding: .day, value: 14, to: CoreClock.now) ?? CoreClock.now
 
     var body: some View {
         PultSheet(action: T("common.save"), onClose: { dismiss() }, onAction: {
@@ -337,7 +337,7 @@ struct PerformanceDateSheet: View {
         }) {
             VStack(alignment: .leading, spacing: 12) {
                 TitleBlock(title: T("date.sheet.title"), sub: T("date.sheet.text"), subStyle: .body)
-                DatePicker(T("date.sheet.label"), selection: $date, in: Calendar.current.startOfDay(for: store.today)..., displayedComponents: .date)
+                DatePicker(T("date.sheet.label"), selection: $date, in: TextLanguage.calendar.startOfDay(for: store.today)..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .tint(Stil.accentFill)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -351,7 +351,7 @@ struct PerformanceDateSheet: View {
             }
         }
         .onAppear {
-            if let existing = store.piece(pieceID)?.performanceDate, existing >= Calendar.current.startOfDay(for: store.today) { date = existing }
+            if let existing = store.piece(pieceID)?.performanceDate, existing >= TextLanguage.calendar.startOfDay(for: store.today) { date = existing }
         }
     }
 }

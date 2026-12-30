@@ -10,11 +10,15 @@ struct PieceEditor: View {
     @State private var splitting: PieceSection?
     @State private var units = UnitSwitch()
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var isAsking = false
+    /// So stand das Stück beim Öffnen.
+    @State private var original: Piece
     let isNew: Bool
     let onSave: (Piece) -> Void
 
     init(piece: Piece, isNew: Bool, onSave: @escaping (Piece) -> Void) {
         _piece = State(initialValue: piece)
+        _original = State(initialValue: piece)
         _bars = State(initialValue: "\(piece.totalBars)")
         self.isNew = isNew
         self.onSave = onSave
@@ -27,7 +31,7 @@ struct PieceEditor: View {
 
     var body: some View {
         PultPage {
-            SheetHead(action: T("common.save"), enabled: !piece.sections.isEmpty, onClose: { dismiss() }, onAction: save)
+            SheetHead(action: T("common.save"), enabled: !piece.sections.isEmpty, onClose: close, onAction: save)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 PultTitle(T(isNew ? "add.manual.title" : "piece.edit.title"))
@@ -39,6 +43,7 @@ struct PieceEditor: View {
             .padding(.bottom, 32)
         }
         .pultBackground()
+        .asksToDiscard($isAsking, title: T("draft.title")) { dismiss() }
         .task {
             // Nur für Bildschirmfotos: das Blatt eines Abschnitts.
             guard UserDefaults.standard.bool(forKey: "shotSection") else { return }
@@ -54,6 +59,10 @@ struct PieceEditor: View {
                 piece.mergeWithNext(section.id)
             }
         }
+    }
+
+    private func close() {
+        if piece != original || bars != "\(original.totalBars)" { isAsking = true } else { dismiss() }
     }
 
     private func save() {
@@ -150,15 +159,30 @@ struct PieceEditor: View {
 
     /// Neues Stück: neu einteilen. Vorhandenes: nur das Ende anpassen, damit kein Übe-Stand verloren geht.
     private func applyBars() {
-        guard let count = Int(bars), count > 0, count != piece.totalBars else { return }
+        guard let changed = Self.typed(bars, in: piece, isNew: isNew) else { return }
+        piece = changed
+        bars = "\(piece.totalBars)"
+    }
+
+    /// Das Stück mit der getippten Taktzahl; `nil` = keine Zahl oder dieselbe.
+    static func typed(_ bars: String, in piece: Piece, isNew: Bool) -> Piece? {
+        guard let count = Int(bars), count > 0, count != piece.totalBars else { return nil }
+        var out = piece
         if isNew {
             let fresh = Piece.manual(title: piece.title, bars: count, timeSignature: piece.timeSignature, target: piece.targetBpm)
-            piece.sections = fresh.sections
-            piece.totalBars = fresh.totalBars
+            out.sections = fresh.sections
+            out.totalBars = fresh.totalBars
         } else {
-            piece.setTotalBars(count)
+            out.setTotalBars(count)
         }
-        bars = "\(piece.totalBars)"
+        return out
+    }
+
+    /// Eine eben getippte Taktzahl gilt schon: Sonst wäre sie nach „Sichern“ im Blatt des Abschnitts wieder die alte.
+    private func open(_ section: PieceSection) {
+        Keyboard.dismiss()
+        applyBars()
+        splitting = piece.section(section.id)
     }
 
     private func apply(_ edited: PieceSection) {
@@ -172,7 +196,7 @@ struct PieceEditor: View {
         VStack(alignment: .leading, spacing: 0) {
             TitleBlock(title: T("piece.sections"), sub: T("piece.sections.hint"), style: .title2)
             ForEach(piece.sections) { section in
-                Button { splitting = section } label: {
+                Button { open(section) } label: {
                     PultRow {
                         SectionName(section.title)
                     } value: {
@@ -195,6 +219,7 @@ struct PieceEditor: View {
 struct SectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var section: PieceSection
+    @State private var original: PieceSection
     /// Letzter Takt des folgenden Abschnitts; `nil` = dies ist der letzte.
     let lastBar: Int?
     let target: Int
@@ -204,6 +229,7 @@ struct SectionSheet: View {
 
     init(section: PieceSection, lastBar: Int?, target: Int, onSave: @escaping (PieceSection) -> Void, onSplit: @escaping (Int) -> Void, onMerge: @escaping () -> Void) {
         _section = State(initialValue: section)
+        _original = State(initialValue: section)
         self.lastBar = lastBar
         self.target = target
         self.onSave = onSave
@@ -214,7 +240,7 @@ struct SectionSheet: View {
     private var middle: Int { section.fromBar + (section.toBar - section.fromBar) / 2 }
 
     var body: some View {
-        PultSheet(action: T("common.save"), onClose: { dismiss() }, onAction: {
+        PultSheet(action: T("common.save"), hasChanges: section != original, onClose: { dismiss() }, onAction: {
             onSave(section)
             dismiss()
         }) {

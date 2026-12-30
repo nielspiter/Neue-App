@@ -382,3 +382,12 @@
 "sheet.shows" = "Affiché : %@";
 "sheet.more" = "Plus de lignes";
 "practice.until" = "Jouez jusqu’à la mesure %d";
+"draft.title" = "Abandonner les modifications ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer";
+"result.leave.title" = "Abandonner cette proposition ?";
+"result.leave.text" = "Le plan de travail n’est pas encore enregistré et ne pourra pas être récupéré.";
+"undo.action" = "Annuler";
+"undo.entry" = "Entrée supprimée";
+"undo.take" = "Enregistrement supprimé";
+"save.failed" = "Non enregistré. Libère un peu d’espace sur ton iPhone et réessaie.";

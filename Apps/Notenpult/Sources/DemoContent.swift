@@ -58,7 +58,7 @@ enum DemoContent {
         let from: Int, to: Int, label: String, difficulty: Int, start: Int, tip: String
     }
 
-    static func etude(now: Date, practiced: Bool, calendar: Calendar = .current) -> Piece {
+    static func etude(now: Date, practiced: Bool, calendar: Calendar = TextLanguage.calendar) -> Piece {
         let parts = [
             Part(from: 1, to: 8, label: T("demo.s1"), difficulty: 2, start: 72, tip: T("demo.s1.tip")),
             Part(from: 9, to: 16, label: T("demo.s2"), difficulty: 4, start: 64, tip: T("demo.s2.tip")),
@@ -132,7 +132,7 @@ enum DemoContent {
     }
 
     /// Nur für Bildschirmfotos: zwei erzeugte Aufnahmen, damit der Vergleich etwas zu zeigen hat.
-    static func takes(for piece: Piece, in folder: URL, now: Date, calendar: Calendar = .current) -> [Take] {
+    static func takes(for piece: Piece, in folder: URL, now: Date, calendar: Calendar = TextLanguage.calendar) -> [Take] {
         guard piece.sections.count > 1 else { return [] }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let plan: [(day: Int, bpm: Int, seconds: Double)] = [(-1, 76, 14), (-4, 68, 16)]
@@ -145,7 +145,7 @@ enum DemoContent {
     }
 
     /// Eine Woche Tagebuch zum Beispielstück, dazu eine Notiz vom Lehrer.
-    static func sessions(for piece: Piece, now: Date, today: Bool = false, calendar: Calendar = .current) -> [PracticeSession] {
+    static func sessions(for piece: Piece, now: Date, today: Bool = false, calendar: Calendar = TextLanguage.calendar) -> [PracticeSession] {
         let s = piece.sections
         guard s.count >= 3 else { return [] }
         let entries: [(Int, Int, Int, Int, String)] = [

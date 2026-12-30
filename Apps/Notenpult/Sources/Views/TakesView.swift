@@ -24,6 +24,7 @@ struct TakesSheet: View {
                     row(take)
                     Hairline()
                 }
+                if case .take? = store.removed { RemovedBar() }
                 if plus, let pair = TakePair(takes) { compare(pair).padding(.top, 20).padding(.bottom, 4) }
                 if !plus, takes.count > 1 {
                     Button(T("takes.compare.locked", takes.count - 1)) { showPaywall = true }.buttonStyle(.pultLink).padding(.top, 4)
@@ -33,7 +34,10 @@ struct TakesSheet: View {
         }
         // Eigene Bezahlseite, weil dieses Blatt in einem Vollbild liegt.
         .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false } }
-        .onDisappear { recorder.stopPlayback() }
+        .onDisappear {
+            recorder.stopPlayback()
+            store.forgetRemoved()
+        }
     }
 
     private func row(_ take: Take) -> some View {

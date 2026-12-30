@@ -653,14 +653,17 @@ struct PultPage<Head: View, Content: View>: View {
 struct PultSheet<Content: View>: View {
     var action: String?
     var enabled = true
+    /// Es wurde etwas eingegeben: Wischen schließt das Blatt dann nicht mehr, und das Kreuz fragt einmal nach.
+    var hasChanges = false
     let onClose: () -> Void
     var onAction: () -> Void = {}
     @ViewBuilder var content: Content
     @State private var height: CGFloat = 300
+    @State private var isAsking = false
 
     var body: some View {
         PultPage {
-            SheetHead(action: action, enabled: enabled, onClose: onClose, onAction: onAction).padding(.top, 8)
+            SheetHead(action: action, enabled: enabled, onClose: { if hasChanges { isAsking = true } else { onClose() } }, onAction: onAction).padding(.top, 8)
         } content: {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -671,6 +674,8 @@ struct PultSheet<Content: View>: View {
                     Color.clear.onAppear { height = geo.size.height }.onChange(of: geo.size.height) { _, new in height = new }
                 })
         }
+        .interactiveDismissDisabled(hasChanges)
+        .asksToDiscard($isAsking, title: T("draft.title"), action: onClose)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .background(Stil.sheet.ignoresSafeArea())
         .presentationDetents([.height(52 + height)])
@@ -745,6 +750,16 @@ struct SwitchRow: View {
 }
 
 extension View {
+    /// Vor dem Verlust einer Eingabe: einmal fragen, der sichere Weg ist „Weiter bearbeiten“.
+    func asksToDiscard(_ isAsking: Binding<Bool>, title: String, text: String = "", action: @escaping () -> Void) -> some View {
+        confirmationDialog(title, isPresented: isAsking, titleVisibility: .visible) {
+            Button(T("draft.discard"), role: .destructive, action: action)
+            Button(T("draft.keep"), role: .cancel) {}
+        } message: {
+            if !text.isEmpty { Text(text) }
+        }
+    }
+
     /// Knopfbeschriftung bei sehr großer Schrift: höchstens rund 28 Punkte und eine Zeile, damit kein Wort bricht.
     func pultLargeLabel() -> some View { lineLimit(1).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
 

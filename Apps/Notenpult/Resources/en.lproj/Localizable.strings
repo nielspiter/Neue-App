@@ -382,3 +382,12 @@
 "sheet.shows" = "Shown: %@";
 "sheet.more" = "More lines";
 "practice.until" = "Play to bar %d";
+"draft.title" = "Discard changes?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"result.leave.title" = "Discard this suggestion?";
+"result.leave.text" = "The practice plan hasn’t been saved yet, and you can’t get it back.";
+"undo.action" = "Undo";
+"undo.entry" = "Entry deleted";
+"undo.take" = "Recording deleted";
+"save.failed" = "Not saved. Free up some space on your iPhone and try again.";

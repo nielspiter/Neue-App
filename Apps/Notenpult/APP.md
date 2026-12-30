@@ -64,16 +64,16 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` (Etüde in C mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte Aufnahmen), dazu
 `-shotDemo many|clean|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
-`-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|teacher|tuner|reading|rejected|offline`,
+`-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|undo|teacher|tuner|reading|rejected|offline`,
 `-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|recordStopped|wholeLater|byHand` (Übe-Seite, nur Debug),
 `-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,
 `-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-shotHop 3.5` und `-shotShare 0.87` (Note mitten im Sprung), `-app.language fr`.
 Liste: `screenshots.txt` (Nummern wie im Entwurf H2).
 
 ## Wünsche an den Kern
-- Sprache der App an den Kern geben (z. B. `AppLanguage.override`): Kern-Texte und die Sprache der KI-Auswertung folgen
-  heute der Sprachliste des iPhones. Notenpult setzt bei der Wahl im Profil `AppleLanguages` der App; das wirkt erst nach
-  einem Neustart (Hinweis steht im Profil).
+- Sprache der KI-Auswertung (`AppLanguage.current`): folgt noch der Sprachliste des iPhones. Notenpult setzt bei der Wahl im Profil
+  `AppleLanguages` der App; das wirkt erst nach einem Neustart (Hinweis steht im Profil). Kern-Texte (Kamera, Zustimmung) folgen seit
+  30.12.2026 sofort (`CoreText.apply`).
 
 ## Offene Punkte
 - Metronom-Klick, Stimmgerät und Aufnahme nur am echten iPhone prüfbar (Simulator ohne echtes Mikrofon-Signal).

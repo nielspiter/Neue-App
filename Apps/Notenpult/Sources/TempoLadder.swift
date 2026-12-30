@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Tempo-Leiter eines Abschnitts (reine Rechnung, ohne Ansicht).
 /// Regeln: Start beim Starttempo; nach einem sauberen Durchgang +4 Schläge pro Minute bis zum Zieltempo;
@@ -94,7 +95,7 @@ struct PlanDay: Equatable {
 
 enum PracticePlan {
     /// Tage bis zum Auftritt (heute = 0, morgen = 1). Vergangene Tage zählen als 0.
-    static func daysLeft(until date: Date, from now: Date, calendar: Calendar = .current) -> Int {
+    static func daysLeft(until date: Date, from now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let start = calendar.startOfDay(for: now)
         let end = calendar.startOfDay(for: date)
         return max(0, calendar.dateComponents([.day], from: start, to: end).day ?? 0)
@@ -120,7 +121,7 @@ enum PracticePlan {
 
     /// Fahrplan von heute bis zum Tag vor dem Auftritt. Ab zwei Tagen ist der letzte Tag zum Durchspielen.
     /// Sind alle Abschnitte verteilt, beginnt die Runde von vorn (Wiederholen festigt).
-    static func schedule(_ piece: Piece, from now: Date, calendar: Calendar = .current) -> [PlanDay] {
+    static func schedule(_ piece: Piece, from now: Date, calendar: Calendar = TextLanguage.calendar) -> [PlanDay] {
         guard let performance = piece.performanceDate else { return [] }
         let today = calendar.startOfDay(for: now)
         let days = daysLeft(until: performance, from: now, calendar: calendar)
@@ -145,7 +146,7 @@ enum PracticePlan {
 
     /// Heutiges Stück: das gewählte, sonst das mit dem nächsten Auftritt, sonst das zuletzt geübte oder neueste.
     static func todayPiece(_ pieces: [Piece], selected: UUID?, sessions: [PracticeSession], now: Date,
-                           calendar: Calendar = .current) -> Piece? {
+                           calendar: Calendar = TextLanguage.calendar) -> Piece? {
         if let selected, let piece = pieces.first(where: { $0.id == selected }) { return piece }
         let today = calendar.startOfDay(for: now)
         let upcoming = pieces.filter { ($0.performanceDate.map { calendar.startOfDay(for: $0) >= today }) ?? false }
@@ -203,7 +204,7 @@ enum WeekPlan {
     /// Wochen von heute bis zum Tag vor dem Auftritt. Die letzte Woche ist Puffer; davor steigt das Ziel-Tempo jedes
     /// offenen oder wackeligen Abschnitts gleichmäßig vom heutigen Stand bis zum Zieltempo (auf Stufen der Tempo-Leiter
     /// abgerundet, die vorletzte Woche erreicht das Zieltempo). Ehrlich: Ziele, keine Vorhersage.
-    static func weeks(_ piece: Piece, from now: Date, calendar: Calendar = .current) -> [PlanWeek] {
+    static func weeks(_ piece: Piece, from now: Date, calendar: Calendar = TextLanguage.calendar) -> [PlanWeek] {
         guard let performance = piece.performanceDate else { return [] }
         let days = PracticePlan.daysLeft(until: performance, from: now, calendar: calendar)
         guard days >= minimumDays else { return [] }

@@ -382,3 +382,12 @@
 "sheet.shows" = "Widoczne: %@";
 "sheet.more" = "Więcej wierszy";
 "practice.until" = "Graj do taktu %d";
+"draft.title" = "Odrzucić zmiany?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"result.leave.title" = "Odrzucić tę propozycję?";
+"result.leave.text" = "Plan ćwiczeń nie jest jeszcze zapisany i nie da się go odzyskać.";
+"undo.action" = "Cofnij";
+"undo.entry" = "Wpis usunięty";
+"undo.take" = "Nagranie usunięte";
+"save.failed" = "Nie zapisano. Zwolnij trochę miejsca na iPhonie i spróbuj ponownie.";

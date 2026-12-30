@@ -202,9 +202,9 @@ struct ProfileScreen: View {
 
     private var time: Binding<Date> {
         Binding(
-            get: { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now },
+            get: { TextLanguage.calendar.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now },
             set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                let parts = TextLanguage.calendar.dateComponents([.hour, .minute], from: date)
                 hour = parts.hour ?? 18
                 minute = parts.minute ?? 0
                 Task { await PracticeReminder.refresh() }

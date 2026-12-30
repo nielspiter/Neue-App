@@ -382,3 +382,12 @@
 "sheet.shows" = "Te zien: %@";
 "sheet.more" = "Meer regels";
 "practice.until" = "Speel tot en met maat %d";
+"draft.title" = "Wijzigingen weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"result.leave.title" = "Dit voorstel weggooien?";
+"result.leave.text" = "Het oefenplan is nog niet bewaard en je kunt het niet terughalen.";
+"undo.action" = "Herstel";
+"undo.entry" = "Item verwijderd";
+"undo.take" = "Opname verwijderd";
+"save.failed" = "Niet bewaard. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";

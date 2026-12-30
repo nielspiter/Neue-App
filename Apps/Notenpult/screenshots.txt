@@ -84,6 +84,7 @@ light
 57-abschnitt-aendern -shotStage 2 -seedDemo YES -shotOpen editor -shotSection YES
 58-tagebuch -shotStage 2 -seedDemo YES -startTab diary
 59-eintrag-neu -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry
+58b-tagebuch-rueckgaengig -shotStage 2 -seedDemo YES -startTab diary -shotOpen undo
 60-eintrag-lehrer -shotStage 2 -seedDemo YES -startTab diary -shotOpen teacher
 61-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 62-profil -shotStage 2 -seedDemo YES -shotOpen profile -profile.instrument piano

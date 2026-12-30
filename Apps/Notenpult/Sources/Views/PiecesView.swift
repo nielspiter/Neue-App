@@ -404,7 +404,7 @@ struct PlanTable: Equatable {
     let performanceDate: String
 
     /// `nil`, wenn der Plan nicht in Wochen geht oder schon alles sauber ist.
-    init?(_ piece: Piece, now: Date, calendar: Calendar = .current) {
+    init?(_ piece: Piece, now: Date, calendar: Calendar = TextLanguage.calendar) {
         let weeks = WeekPlan.weeks(piece, from: now, calendar: calendar)
         guard let performance = piece.performanceDate, let first = weeks.first, !first.goals.isEmpty else { return nil }
         func short(_ date: Date) -> String { date.local(.dateTime.day().month(.abbreviated)) }

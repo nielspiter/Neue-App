@@ -102,6 +102,8 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if store.saveFailed { SaveBar().pultMargins().pultFooter() }
+            if case .session? = store.removed { RemovedBar().pultMargins().pultFooter() }
             TabLeiste(selection: $tab)
         }
         .opacity(waitsForShot ? 0 : 1)
@@ -120,6 +122,8 @@ struct RootView: View {
                 #endif
         }
         .modifier(DayChange(store: store))
+        .onChange(of: tab) { _, _ in store.forgetRemoved() }
+        .onChange(of: cover?.id) { _, page in if page != nil { store.forgetRemoved() } }
         .reviewPrompt(core: core, isBusy: cover != nil)
         // Öffnet die Kamera für Bildschirmfotos (`-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

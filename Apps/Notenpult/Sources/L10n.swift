@@ -47,8 +47,8 @@ enum AppSprache {
     /// Komma, Punkt und Währungszeichen folgen der Sprache der Texte, nicht der Region des iPhones.
     static var numbers: Locale { TextLanguage.numbers(language: code, device: .current) }
 
-    /// Preise und Datum des Kerns in der gewählten Sprache; beim Start und bei jedem Wechsel.
-    static func applyToCore() { TextLanguage.chosen = chosen.isEmpty ? nil : chosen }
+    /// Texte, Preise und Datum des Kerns (Kamera, Zustimmung) in der gewählten Sprache; beim Start und bei jedem Wechsel.
+    static func applyToCore() { CoreText.apply(language: chosen.isEmpty ? nil : chosen) }
 
     static var bundle: Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
@@ -56,10 +56,9 @@ enum AppSprache {
         return bundle
     }
 
-    /// Die Texte des Kerns (Fragebogen, Bezahlseite, Zustimmung) und die Sprache der KI-Auswertung richten sich nach
-    /// der Sprachliste des iPhones (`AppLanguage.current` im Kern). Damit sie der Wahl im Profil folgen, trägt die App
-    /// die gewählte Sprache als eigene Sprachliste ein; das wirkt ab dem nächsten Start der App.
-    /// „Wie das iPhone“ entfernt den Eintrag wieder. Wunsch an den Kern: Sprache der App direkt übergeben (APP.md).
+    /// Die Sprache der KI-Auswertung richtet sich nach der Sprachliste des iPhones (`AppLanguage.current` im Kern). Damit sie der
+    /// Wahl im Profil folgt, trägt die App die gewählte Sprache als eigene Sprachliste ein; das wirkt ab dem nächsten Start der App.
+    /// „Wie das iPhone“ entfernt den Eintrag wieder.
     static func applyToSystem(_ code: String, defaults: UserDefaults = .standard) {
         if supported.contains(code) {
             defaults.set([code], forKey: "AppleLanguages")
@@ -79,13 +78,16 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Date {
-    /// Datum in der gewählten Sprache, z. B. `date.local(.dateTime.weekday(.wide))`.
+    /// Datum in der gewählten Sprache, z. B. `date.local(.dateTime.weekday(.wide))`. Immer gregorianisch: Sonst hieße der 30. Dezember auf
+    /// einem iPhone mit Region Saudi-Arabien „10. Radschab“.
     func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+        var style = style.locale(AppSprache.locale)
+        style.calendar = TextLanguage.calendar
+        return formatted(style)
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        local(Date.FormatStyle(date: date, time: time))
     }
 }

@@ -31,6 +31,8 @@ struct NotenpultApp: App {
                 .environment(recorder)
                 .environment(\.theme, AppRecipe.theme)
                 .environment(\.locale, AppSprache.locale)
+                // Auch die Datumswähler des iPhones zählen gregorianisch.
+                .environment(\.calendar, TextLanguage.calendar)
                 .tint(Stil.accent)
                 .preferredColorScheme(Aussehen.scheme(appearance))
                 .id(language)
