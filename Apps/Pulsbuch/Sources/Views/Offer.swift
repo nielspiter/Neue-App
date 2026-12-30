@@ -80,12 +80,12 @@ struct OfferView: View {
         }
         var result: [Offer] = []
         if let yearly = core.purchases.yearly {
-            result.append(Offer(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
+            result.append(Offer(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle),
                                 trialDays: core.purchases.trialDays(for: yearly)))
         }
         if let monthly = core.purchases.monthly {
-            result.append(Offer(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            result.append(Offer(id: monthly.id, isYearly: false, price: monthly.textPrice, perMonth: nil,
                                 trialDays: core.purchases.trialDays(for: monthly)))
         }
         return result
