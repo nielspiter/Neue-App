@@ -55,6 +55,12 @@ final class DocStore {
     func pdfURL(for doc: Doc) -> URL { root.appendingPathComponent(doc.fileName) }
     func pdfURL(_ id: UUID) -> URL { root.appendingPathComponent(id.uuidString + ".pdf") }
 
+    /// Lässt sich die PDF lesen? Fehlt sie oder ist sie beschädigt, sagt das Papier es beim Öffnen.
+    nonisolated static func opens(_ url: URL) -> Bool {
+        guard let pdf = PDFDocument(url: url) else { return false }
+        return pdf.pageCount > 0
+    }
+
     /// Das zuletzt abgelegte Papier außer diesem.
     func newest(except id: UUID) -> Doc? { docs.filter { $0.id != id }.max { $0.created < $1.created } }
 

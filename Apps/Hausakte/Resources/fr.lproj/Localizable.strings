@@ -67,6 +67,7 @@
 "doc.delete" = "Supprimer le document";
 "doc.deleteConfirm" = "Supprimer le document et son PDF de cet iPhone ?";
 "doc.gone" = "Ce document n’existe plus.";
+"doc.damaged" = "Ce fichier est endommagé et ne s’ouvre pas. Si vous avez encore le papier, veuillez le scanner à nouveau.";
 "emergency.forWhom" = "Pour qui ?";
 "emergency.custom" = "Composer soi-même";
 "emergency.addContacts" = "Remplir la fiche de contacts";

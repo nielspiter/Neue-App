@@ -67,6 +67,7 @@
 "doc.delete" = "Apagar documento";
 "doc.deleteConfirm" = "Apagar o documento e o PDF deste iPhone?";
 "doc.gone" = "Este documento já não existe.";
+"doc.damaged" = "Este ficheiro está danificado e não abre. Se ainda tiver o papel, digitalize-o de novo.";
 "emergency.forWhom" = "Para quem é?";
 "emergency.custom" = "Seleção personalizada";
 "emergency.addContacts" = "Preencher a lista de contactos";

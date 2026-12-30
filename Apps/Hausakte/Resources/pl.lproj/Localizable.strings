@@ -67,6 +67,7 @@
 "doc.delete" = "Usuń dokument";
 "doc.deleteConfirm" = "Usunąć dokument i PDF z tego iPhone'a?";
 "doc.gone" = "Ten dokument już nie istnieje.";
+"doc.damaged" = "Ten plik jest uszkodzony i nie można go otworzyć. Jeśli papier nadal jest, proszę zeskanować go ponownie.";
 "emergency.forWhom" = "Dla kogo?";
 "emergency.custom" = "Własny wybór";
 "emergency.addContacts" = "Uzupełnij kontakty";

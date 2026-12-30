@@ -67,6 +67,7 @@
 "doc.delete" = "Document verwijderen";
 "doc.deleteConfirm" = "Document en pdf van deze iPhone verwijderen?";
 "doc.gone" = "Dit document is niet meer beschikbaar.";
+"doc.damaged" = "Dit bestand is beschadigd en kan niet worden geopend. Hebt u het papier nog, scan het dan opnieuw.";
 "emergency.forWhom" = "Voor wie is de noodmap?";
 "emergency.custom" = "Zelf samenstellen";
 "emergency.addContacts" = "Contactenlijst invullen";

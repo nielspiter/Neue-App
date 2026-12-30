@@ -786,6 +786,17 @@ final class SafetyTests: XCTestCase {
         XCTAssertTrue(ScanInbox.pending(in: root).isEmpty)
     }
 
+    func testDamagedPDFIsReported() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertFalse(DocStore.opens(url), "fehlende Datei")
+        try Data("kaputt".utf8).write(to: url)
+        XCTAssertFalse(DocStore.opens(url), "beschädigte Datei")
+        let page = CGRect(x: 0, y: 0, width: 200, height: 280)
+        try UIGraphicsPDFRenderer(bounds: page).pdfData { $0.beginPage() }.write(to: url)
+        XCTAssertTrue(DocStore.opens(url))
+    }
+
     /// Hausakte-P8: Die ZIP enthält jede PDF im Ordner ihrer Mappe und das Verzeichnis.
     func testExportContainsEveryPDF() throws {
         let store = DocStore(root: root)

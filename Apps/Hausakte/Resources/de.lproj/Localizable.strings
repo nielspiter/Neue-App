@@ -67,6 +67,7 @@
 "doc.delete" = "Papier löschen";
 "doc.deleteConfirm" = "Papier und PDF von diesem iPhone löschen?";
 "doc.gone" = "Dieses Papier ist nicht mehr verfügbar.";
+"doc.damaged" = "Diese Datei ist beschädigt und lässt sich nicht öffnen. Haben Sie das Papier noch, scannen Sie es bitte neu.";
 "emergency.forWhom" = "Für wen ist sie?";
 "emergency.custom" = "Selbst zusammenstellen";
 "emergency.addContacts" = "Kontaktblatt ausfüllen";

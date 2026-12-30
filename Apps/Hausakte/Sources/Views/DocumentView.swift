@@ -25,6 +25,8 @@ struct DocumentView: View {
     @State private var showPrevious = false
     @State private var restoreFailed = false
     @State private var cardFailed = false
+    /// Die PDF dieses Papiers lässt sich nicht öffnen.
+    @State private var isDamaged = false
     /// Gemessen: der sichtbare Raum über dem Hauptknopf, der Titel und der Block mit der Frist.
     @State private var room: CGFloat = 0
     @State private var headHeight: CGFloat = 0
@@ -142,6 +144,12 @@ struct DocumentView: View {
                     .accessibilityAddTraits(.isHeader)
                     .readHeight { headHeight = $0 }
                 if isLarge { textToggle.padding(.top, 14) }
+                if isDamaged {
+                    Text(T("doc.damaged")).font(Typo.text(17)).foregroundStyle(Palette.warn)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
+                        .accessibilityIdentifier("damagedPaper")
+                }
                 Group {
                     if showText { textPages(doc) } else { original(doc) }
                 }
@@ -154,6 +162,10 @@ struct DocumentView: View {
             .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
         }
         .readHeight { room = $0 }
+        .task(id: doc.fileName) {
+            let url = store.pdfURL(for: doc)
+            isDamaged = await Task.detached(priority: .userInitiated) { !DocStore.opens(url) }.value
+        }
         .bottomButton(isPinned: !isLarge) { mainButton(doc) }
     }
 

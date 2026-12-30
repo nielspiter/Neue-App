@@ -67,6 +67,7 @@
 "doc.delete" = "Delete document";
 "doc.deleteConfirm" = "Delete the document and its PDF from this iPhone?";
 "doc.gone" = "This document is no longer available.";
+"doc.damaged" = "This file is damaged and can’t be opened. If you still have the paper, please scan it again.";
 "emergency.forWhom" = "Who is it for?";
 "emergency.custom" = "Custom selection";
 "emergency.addContacts" = "Add contacts";
