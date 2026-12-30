@@ -11,7 +11,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - **Fehler vorher vermeiden (Inhaber, 30.12.2026):** „Auch auf mögliche Fehler und Probleme muss eingegangen werden und Probleme sämtlicher Art sollen vermieden werden.“ Jeder Sollplan nennt mögliche Fehler und Probleme, wie sie vermieden werden und womit das geprüft wird. Mindestumfang: Belastungsprüfung in `DESIGN_STANDARD.md`.
 - **Durcharbeiten:** alle Apps im Hintergrund ohne Unterbrechung bis zur Marktreife. Veröffentlicht wird weiterhin erst mit dem ausdrücklichen Ja des Inhabers (Regel vom 28.12.).
 - **Bestehendes Design:** Die Regel vom 28.12. (neue Gestaltungen als Variante daneben, eindeutige Mängel sofort beheben) hat der Inhaber nicht aufgehoben.
-- **Genauer Maßstab:** in Arbeit bei Zugang 1 (Thread „Ratschläge aus Drive-Videos auswerten“), der Link kommt hierher. Bis dahin gelten `docs/design/DESIGN_ARBEITSANWEISUNG.md` und die Prüflisten in `DESIGN_STANDARD.md`. Umsetzung: Zugang 1, Thread „Alle Apps auf 9 von 10 bringen“.
+- **Genauer Maßstab:** `docs/design/MASSSTAB_PREISGEKROENTE_APPS.md` (Fassung 1, 30.12.2026): Regeln mit Prüfweg, Quelle und Urteil, dazu ab wann eine App eine 9 ist. Daneben gelten `docs/design/DESIGN_ARBEITSANWEISUNG.md` und die Prüflisten in `DESIGN_STANDARD.md`. Umsetzung: Zugang 1, Thread „Alle Apps auf 9 von 10 bringen“.
 
 ## Gemeinsames Projektwissen (27.12.2026, gilt für beide Zugänge und alle Projekte)
 - Zentraler, privater Ort: Google Drive, Ordner „Claude Google/Zentrale“, Datei „00 START HIER“. Wer Drive hat, liest sie zu Beginn und legt jede Entscheidung, Aufgabe, Rückmeldung und jeden neuen Stand noch in derselben Runde dort ab.

@@ -6,7 +6,7 @@ Eine Seite, immer aktuell. Jeder Zugang zieht seine Zeilen am Ende jeder Runde n
 Einzelheiten je App: `koordination/pruefung-apps/ABLAUF.md`. Feste Wünsche: `koordination/WUENSCHE_INHABER.md`.
 Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive „Claude Google/Zentrale“.
 
-**Vorrang seit 30.12.2026 (Inhaber, beide Zugänge, auch künftige Apps):** Alle Apps auf das Niveau preisgekrönter Apps bringen, je App mit Sollplan samt möglicher Fehler, ohne Unterbrechung bis zur Marktreife. Andere Aufgaben unterbrechen das nicht. Wortlaut und Regeln: `WUENSCHE_INHABER.md`, erster Abschnitt.
+**Vorrang seit 30.12.2026 (Inhaber, beide Zugänge, auch künftige Apps):** Alle Apps auf das Niveau preisgekrönter Apps bringen, je App mit Sollplan samt möglicher Fehler, ohne Unterbrechung bis zur Marktreife. Andere Aufgaben unterbrechen das nicht. Wortlaut und Regeln: `WUENSCHE_INHABER.md`, erster Abschnitt. Maßstab: `docs/design/MASSSTAB_PREISGEKROENTE_APPS.md`.
 
 ## Wer arbeitet woran
 
