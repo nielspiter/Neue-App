@@ -26,13 +26,12 @@ struct PlanView: View {
                 Text(T("plan.private")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
-                InlineAction { startButton.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .bottomAction { startButton }
+        .bottomAction(staysFixed: true) { startButton }
         .coversStatusBar()
         .nachtBackground()
     }

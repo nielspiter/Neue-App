@@ -153,7 +153,7 @@
 "night.end.up" = "Já me levantei";
 "night.end.up.off" = "Já me levantei, desligar o alarme";
 "night.free.detail" = "Nada vai tocar. De manhã, toque em “Já acordei” e a noite fica no diário.";
-"night.keep" = "Não feche a app, bloqueie só o iPhone.";
+"night.keep" = "Bloqueie sem fechar a app.";
 "night.loud" = "Alto: %@, sem aumento gradual";
 "night.now" = "Agora";
 "night.off" = "Desligar o alarme";
@@ -285,7 +285,7 @@
 "safety.none" = "Só toca enquanto o Tintono estiver aberto.";
 "safety.open" = "Só toca enquanto o Tintono estiver aberto.";
 "safety.short.missing" = "sem reserva";
-"safety.sure" = "Se mesmo assim parar, o alarme toca de certeza, nesse caso às %@.";
+"safety.sure" = "Se mesmo assim parar, às %@ toca de certeza o alarme de reserva.";
 "settings.ring.length" = "Toca no máximo %d minutos.";
 "settings.snooze.footer" = "Depois de adiar, o som começa baixo dois minutos antes.";
 "settings.snooze.rule" = "O adiamento nunca termina antes da hora de acordar.";

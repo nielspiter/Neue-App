@@ -33,6 +33,8 @@ struct NachtbuchApp: App {
             .environment(engine)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
+            // Auch die Datumsräder im Eintrag zeigen den gregorianischen Kalender.
+            .environment(\.calendar, AppSprache.calendar(device: .autoupdatingCurrent))
             .tint(Palette.ink)
             .id(language)
             .modifier(EveningDarkness())

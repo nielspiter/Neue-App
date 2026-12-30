@@ -11,7 +11,7 @@ enum SleepProtocol {
 
     static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
         recent(nights).map { night in
-            let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits), zone: night.wakeZone)
+            let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits), zone: night.wakeZone, device: calendar)
             let bed = night.bedtime.local(date: .omitted, time: .shortened, zone: night.bedZone)
             let wake = night.wakeTime?.local(date: .omitted, time: .shortened, zone: night.wakeZone) ?? "–"
             let inBed = night.inBed.map(SleepMath.durationText) ?? "–"

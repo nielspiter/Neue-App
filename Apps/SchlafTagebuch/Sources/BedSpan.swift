@@ -31,7 +31,8 @@ struct BedSpan: Identifiable, Equatable {
             let wake = night.wakeTime ?? night.bedtime
             let zone = night.wakeZone
             return BedSpan(id: night.bedtime,
-                           label: short ? wake.local(.dateTime.weekday(.abbreviated), zone: zone) : wake.local(.dateTime.day().month(.defaultDigits), zone: zone),
+                           label: short ? wake.local(.dateTime.weekday(.abbreviated), zone: zone, device: calendar)
+                               : wake.local(.dateTime.day().month(.defaultDigits), zone: zone, device: calendar),
                            start: night.bedtime.timeIntervalSince(evening) / 3600,
                            end: wake.timeIntervalSince(evening) / 3600,
                            isLast: index == finished.count - 1,
@@ -48,7 +49,7 @@ struct BedSpan: Identifiable, Equatable {
         func short(_ date: Date) -> String {
             var style = Date.FormatStyle.dateTime.weekday(.abbreviated)
             style.timeZone = calendar.timeZone
-            let word = date.local(style).replacingOccurrences(of: ".", with: "")
+            let word = date.local(style, device: calendar).replacingOccurrences(of: ".", with: "")
             // Sieben Nächte nebeneinander: „sob/niedz“ und „domingo/segunda“ wären dort abgeschnitten. „nd“ ist die übliche polnische Kürzung.
             return word == "niedz" ? "nd" : String(word.prefix(3))
         }
@@ -57,7 +58,8 @@ struct BedSpan: Identifiable, Equatable {
     }
 
     /// Je Monat die mittlere Zubettgeh- und Aufstehzeit.
-    static func months(_ facts: [NightFacts], calendar: Calendar = .current) -> [BedSpan] {
+    static func months(_ facts: [NightFacts], calendar device: Calendar = .current) -> [BedSpan] {
+        let calendar = AppSprache.calendar(device: device)
         let groups = Dictionary(grouping: facts.filter { $0.wakeTime != nil }) { night in
             calendar.dateInterval(of: .month, for: night.wakeDay(calendar))?.start ?? night.bedtime
         }

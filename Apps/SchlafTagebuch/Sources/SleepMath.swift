@@ -129,7 +129,7 @@ enum SleepMath {
     /// Uhrzeit so, wie sie der Nutzer schreibt: „07:00“ oder „7:00 AM“.
     static func clockLabel(minutesOfDay: Int, calendar: Calendar = .current) -> String {
         let m = ((minutesOfDay % 1440) + 1440) % 1440
-        guard let date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: m / 60, minute: m % 60)) else {
+        guard let date = AppSprache.calendar(device: calendar).date(from: DateComponents(year: 2026, month: 1, day: 15, hour: m / 60, minute: m % 60)) else {
             return clockText(minutesOfDay: m)
         }
         return date.local(date: .omitted, time: .shortened)

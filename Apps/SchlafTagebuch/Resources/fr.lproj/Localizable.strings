@@ -153,7 +153,7 @@
 "night.end.up" = "Je suis levé(e)";
 "night.end.up.off" = "Je suis levé(e), réveil éteint";
 "night.free.detail" = "Rien ne sonnera. Le matin, touchez « Je ne dors plus » pour noter la nuit dans le journal.";
-"night.keep" = "Ne fermez pas l’app, verrouillez juste l’iPhone.";
+"night.keep" = "Verrouillez sans fermer l’app.";
 "night.loud" = "Fort à %@, sans montée douce";
 "night.now" = "Maintenant";
 "night.off" = "Éteindre le réveil";
@@ -285,7 +285,7 @@
 "safety.none" = "Il ne sonne que si Tintono reste ouvert.";
 "safety.open" = "Il ne sonne que si Tintono reste ouvert.";
 "safety.short.missing" = "sans secours";
-"safety.sure" = "Si elle s’arrête quand même, le réveil sonne à coup sûr, alors à %@.";
+"safety.sure" = "Si elle s’arrête, à %@ le réveil de secours sonne à coup sûr.";
 "settings.ring.length" = "Il sonne %d minutes au plus.";
 "settings.snooze.footer" = "Après la répétition, le son démarre doucement deux minutes plus tôt.";
 "settings.snooze.rule" = "La répétition ne se termine jamais avant l’heure du réveil.";

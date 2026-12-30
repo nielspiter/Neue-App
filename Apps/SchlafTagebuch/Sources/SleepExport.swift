@@ -36,6 +36,7 @@ enum NightTable {
     static func csv(_ nights: [Night], timeZone: TimeZone = .current) -> String {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
+        format.calendar = Calendar(identifier: .gregorian)
         format.dateFormat = "yyyy-MM-dd HH:mm"
         func clock(_ date: Date, _ zone: TimeZone?) -> String {
             format.timeZone = zone ?? timeZone

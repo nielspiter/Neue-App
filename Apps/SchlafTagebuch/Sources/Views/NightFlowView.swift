@@ -424,7 +424,7 @@ struct NightScreen: View {
             Text(T("night.charge")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 2)
             Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
                 .foregroundStyle(muted).padding(.top, 10)
-            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 4) }
+            if let backup { Text(backup.keepingEnd).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 4) }
             warnings.padding(.top, 20)
         }
         .fixedSize(horizontal: false, vertical: true)

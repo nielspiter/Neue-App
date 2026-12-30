@@ -53,7 +53,8 @@ struct IntroView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if page == 1 { wakeTime } else { sleepNeed }
-                InlineAction { forward.padding(.top, 28) }
+                // Bei sehr großer Schrift steht nur der Knopf fest, die Preiszeile rollt mit.
+                InlineAction { if isLast { priceText.multilineTextAlignment(.leading).padding(.top, 28) } }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 16)
@@ -61,21 +62,22 @@ struct IntroView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
-        .bottomAction {
-            forward
-        }
+        .bottomAction(staysFixed: true) { forward }
         .coversStatusBar()
     }
 
     private var forward: some View {
         VStack(spacing: 10) {
-            if page == Self.pages - 1 {
-                Text(priceLine).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if isLast, !typeSize.isAccessibilitySize { priceText.multilineTextAlignment(.center) }
             Button(T("intro.next"), action: next).buttonStyle(MainButtonStyle())
         }
+    }
+
+    private var isLast: Bool { page == Self.pages - 1 }
+
+    private var priceText: some View {
+        Text(priceLine).font(Typo.text(13)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var topBar: some View {

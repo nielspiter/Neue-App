@@ -407,7 +407,7 @@ struct SunRows: View {
 }
 
 /// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt das große Bild darüber für die angetippte.
-/// Sonnen und Marke bleiben im Seitenrand, nur der Horizont läuft von Rand zu Rand.
+/// Ohne eigene Linie: Der Horizont der Seite ist der unter der großen Sonne, zwei davon stritten miteinander.
 struct WeekSuns: View {
     let items: [SunItem]
     let selected: Date?
@@ -434,12 +434,11 @@ struct WeekSuns: View {
     private func row(_ items: [SunItem]) -> some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(items) { item in button(item) }
-            // Leere Plätze: Der Horizont reicht immer über die ganze Breite.
+            // Leere Plätze: Jede Nacht behält ihre Spalte.
             ForEach(0..<max(0, columns - items.count), id: \.self) { _ in
                 Color.clear.frame(maxWidth: .infinity).frame(height: 1)
             }
         }
-        .background(alignment: .top) { horizon.padding(.top, slot).padding(.horizontal, -Metrics.side) }
     }
 
     private func button(_ item: SunItem) -> some View {
@@ -453,12 +452,9 @@ struct WeekSuns: View {
             .accessibilityAction { onSelect(item.id) }
     }
 
-    private var horizon: some View { Rectangle().fill(Palette.skyline).frame(height: 2) }
-
     private func cell(_ item: SunItem, on: Bool) -> some View {
         VStack(spacing: 0) {
             SunDisc(visible: SunShape.visible(item.feeling), radius: radius).frame(height: slot, alignment: .bottom)
-            Color.clear.frame(height: 2)
             Text(item.label).font(Typo.scaled(14, weight: on ? .semibold : .regular, limit: 24))
                 .foregroundStyle(on ? Palette.onPick : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)

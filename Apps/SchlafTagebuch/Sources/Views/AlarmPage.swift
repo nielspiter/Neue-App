@@ -225,6 +225,7 @@ struct AlarmFactsSheet: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AlarmEngine.self) private var engine
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
@@ -312,8 +313,10 @@ struct AlarmFactsSheet: View {
                 InlineAction { action.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.bottom, 20)
+            .padding(.bottom, Metrics.softEdge(isBig: typeSize.isAccessibilitySize))
         }
+        // Über der Knopfleiste läuft die Liste weich aus, statt mitten in einer Zeile zu enden.
+        .softBottom()
         .shotScroll()
         .bottomAction { action }
         .coversStatusBar()

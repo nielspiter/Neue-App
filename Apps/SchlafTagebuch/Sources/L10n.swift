@@ -43,6 +43,18 @@ enum AppSprache {
         return Locale(components: parts)
     }
 
+    /// Tage, Monate und Jahre stehen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen führt.
+    /// Zeitzone und erster Wochentag bleiben die des iPhones. Ein gregorianisches iPhone behält seinen Kalender unverändert.
+    /// Der Wecker braucht das nicht: Er rechnet nur mit Uhrzeit und Tagesbeginn, und die sind in jedem Kalender dieselben.
+    static func calendar(device: Calendar = .current) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+
     /// Wahl anwenden: ab dem nächsten Start sprechen auch Systemfenster und Datumsangaben des Kerns diese Sprache.
     static func applyToSystem(_ code: String, defaults: UserDefaults = .standard) {
         if code.isEmpty {
@@ -103,19 +115,30 @@ extension Double {
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     /// `zone` = Zeitzone der Nacht; ohne sie gilt die des Stils (sonst die des iPhones).
-    func local(_ style: Date.FormatStyle, zone: TimeZone? = nil) -> String {
+    func local(_ style: Date.FormatStyle, zone: TimeZone? = nil, device: Calendar = .current) -> String {
         var style = style.locale(AppSprache.locale)
         if let zone { style.timeZone = zone }
+        if device.identifier != .gregorian {
+            var calendar = AppSprache.calendar(device: device)
+            calendar.timeZone = style.timeZone
+            style.calendar = calendar
+        }
         return formatted(style).keepingDayAndMonth
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
-    func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle, zone: TimeZone? = nil) -> String {
-        local(Date.FormatStyle(date: date, time: time), zone: zone)
+    func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle, zone: TimeZone? = nil, device: Calendar = .current) -> String {
+        local(Date.FormatStyle(date: date, time: time), zone: zone, device: device)
     }
 }
 
 extension String {
+    /// Die letzten beiden Wörter bleiben zusammen: Nie steht eine Uhrzeit allein in der letzten Zeile.
+    var keepingEnd: String {
+        guard let space = range(of: " ", options: .backwards) else { return self }
+        return replacingCharacters(in: space, with: "\u{00A0}")
+    }
+
     /// Geschütztes Leerzeichen zwischen Tag und Monat („2. Januar“, „January 2“), damit keine Zahl allein am Zeilenende steht.
     var keepingDayAndMonth: String {
         replacingOccurrences(of: "(?<=\\d)(\\.?) (?=\\p{L})", with: "$1\u{00A0}", options: .regularExpression)

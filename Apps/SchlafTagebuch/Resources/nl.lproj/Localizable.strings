@@ -153,7 +153,7 @@
 "night.end.up" = "Ik ben opgestaan";
 "night.end.up.off" = "Ik ben opgestaan, wekker uit";
 "night.free.detail" = "Er gaat niets af. Tik ’s ochtends op “Ik ben wakker”, dan staat de nacht in je dagboek.";
-"night.keep" = "Sluit de app niet af, alleen vergrendelen.";
+"night.keep" = "App niet sluiten, alleen vergrendelen.";
 "night.loud" = "Luid om %@, zonder zachte opbouw";
 "night.now" = "Nu";
 "night.off" = "Wekker uitzetten";
@@ -285,7 +285,7 @@
 "safety.none" = "De wekker gaat alleen als Tintono open is.";
 "safety.open" = "De wekker gaat alleen als Tintono open is.";
 "safety.short.missing" = "geen reserve";
-"safety.sure" = "Stopt hij toch, dan gaat de wekker zeker af, om %@.";
+"safety.sure" = "Stopt hij toch, dan gaat om %@ zeker de reservewekker af.";
 "settings.ring.length" = "Hij gaat hooguit %d minuten af.";
 "settings.snooze.footer" = "Na het sluimeren begint het geluid twee minuten eerder zacht.";
 "settings.snooze.rule" = "Sluimeren eindigt nooit vóór je wektijd.";

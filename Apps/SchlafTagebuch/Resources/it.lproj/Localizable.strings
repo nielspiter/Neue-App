@@ -153,7 +153,7 @@
 "night.end.up" = "Mi sono alzato/a";
 "night.end.up.off" = "Mi sono alzato/a, sveglia spenta";
 "night.free.detail" = "Non suonerà nulla. Al mattino tocca “Sono sveglio/a” e la notte va nel diario.";
-"night.keep" = "Non chiudere l’app, blocca solo l’iPhone.";
+"night.keep" = "Blocca senza chiudere l’app.";
 "night.loud" = "Forte: %@, senza crescendo";
 "night.now" = "Adesso";
 "night.off" = "Spegni la sveglia";
@@ -285,7 +285,7 @@
 "safety.none" = "Suona solo finché Tintono è aperto.";
 "safety.open" = "Suona solo finché Tintono è aperto.";
 "safety.short.missing" = "senza riserva";
-"safety.sure" = "Se si chiude comunque, la sveglia suona di sicuro, in quel caso alle %@.";
+"safety.sure" = "Se si chiude comunque, alle %@ suona di sicuro la sveglia di riserva.";
 "settings.ring.length" = "Suona al massimo %d minuti.";
 "settings.snooze.footer" = "Dopo il posticipo, il suono parte piano due minuti prima.";
 "settings.snooze.rule" = "Il posticipo non finisce mai prima dell’ora della sveglia.";

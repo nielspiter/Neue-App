@@ -27,7 +27,7 @@ struct DiaryView: View {
     }
 
     private func months(_ nights: [Night]) -> [MonthGroup] {
-        let calendar = Calendar.current
+        let calendar = AppSprache.calendar()
         let groups = Dictionary(grouping: nights) { night in
             calendar.dateInterval(of: .month, for: night.facts.wakeDay(calendar))?.start ?? night.bedtime
         }
@@ -88,7 +88,7 @@ struct DiaryView: View {
         let axis = NightLine.axis(BedSpan.nights(finished.counted.map(\.facts), short: true))
         let naps = finished.napIDs
         let groups = months(finished)
-        let current = Calendar.current.dateInterval(of: .month, for: .now)?.start
+        let current = AppSprache.calendar().dateInterval(of: .month, for: .now)?.start
         return LazyVStack(alignment: .leading, spacing: 0) {
             title(true)
             // Bei sehr großer Schrift genügt die Liste, sie zeigt dieselben Nächte.
@@ -272,7 +272,7 @@ struct DiaryCalendar: View {
     }
 
     private var calendar: Calendar {
-        var calendar = Calendar.current
+        var calendar = AppSprache.calendar()
         calendar.locale = AppSprache.locale
         return calendar
     }

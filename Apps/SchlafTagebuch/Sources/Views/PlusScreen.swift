@@ -137,21 +137,19 @@ struct PlusScreen: View {
         .padding(.bottom, 4)
     }
 
-    /// Rollend. Normal: erst der Nutzen mit Bild, dann die Preise. Sehr große Schrift: ein Satz Nutzen, Preise und Knopf im ersten Bild,
-    /// gleich darunter die Bedingungen des Abos, dann das Bild und die Verweise.
+    /// Rollend (kleines iPhone oder sehr große Schrift): ein Satz Nutzen, gleich darunter beide Abos, damit keines unter dem festen Knopf
+    /// verschwindet, dann das Bild. In sehr großer Schrift stehen die Bedingungen des Abos vor dem Bild.
     private var scrolling: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
+                plans.padding(.top, 8)
                 if isBig {
-                    plans.padding(.top, 8)
-                    buyButton(showsPrice: true).padding(.top, 12)
                     fineText.padding(.top, 20)
                     picture(radius: 78).padding(.top, 32)
                     fineLinks.padding(.top, 24)
                 } else {
                     picture(radius: 50).padding(.top, 24)
-                    plans.padding(.top, 24)
                     finePrint.padding(.top, 16)
                 }
             }
@@ -160,7 +158,7 @@ struct PlusScreen: View {
         }
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
-        .bottomAction { buyButton(showsPrice: true) }
+        .bottomAction(staysFixed: true) { buyButton(showsPrice: true) }
     }
 
     private var offerHead: some View {
@@ -320,7 +318,8 @@ struct PlusScreen: View {
                 Text(T("plus.cta.start"))
             }
         }
-        .buttonStyle(MainButtonStyle(height: isBig ? 96 : 58))
+        // Fest unten: in sehr großer Schrift höchstens 26 groß, damit darüber Platz für beide Abos bleibt.
+        .buttonStyle(MainButtonStyle(height: isBig ? 72 : 58, size: isBig ? 13 : 17))
         .disabled(selected == nil || isBuying)
     }
 

@@ -153,7 +153,7 @@
 "night.end.up" = "Już wstaję";
 "night.end.up.off" = "Już wstaję, wyłącz budzik";
 "night.free.detail" = "Nic nie zadzwoni. Rano stuknij „Już nie śpię”, a noc trafi do dziennika.";
-"night.keep" = "Nie zamykaj aplikacji, tylko zablokuj iPhone’a.";
+"night.keep" = "Zablokuj, nie zamykaj aplikacji.";
 "night.loud" = "Głośno o %@, bez narastania";
 "night.now" = "Teraz";
 "night.off" = "Wyłącz budzik";
@@ -285,7 +285,7 @@
 "safety.none" = "Zadzwoni tylko, gdy Tintono jest otwarte.";
 "safety.open" = "Zadzwoni tylko, gdy Tintono jest otwarte.";
 "safety.short.missing" = "bez zabezpieczenia";
-"safety.sure" = "Jeśli mimo to się wyłączy, budzik na pewno zadzwoni, wtedy o %@.";
+"safety.sure" = "Jeśli mimo to się wyłączy, o %@ na pewno zadzwoni budzik zapasowy.";
 "settings.ring.length" = "Dzwoni najwyżej %d minut.";
 "settings.snooze.footer" = "Po drzemce dźwięk zaczyna się cicho dwie minuty wcześniej.";
 "settings.snooze.rule" = "Drzemka nigdy nie kończy się przed porą pobudki.";

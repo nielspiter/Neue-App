@@ -255,9 +255,9 @@ struct NightHomeView: View {
                     StateCircle(on: true, size: isBig ? 40 : 32)
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
-                // Darunter nur noch eine Stufe: wann er klingelt, dann in einem Absatz, was Sie tun und was gilt, falls die App doch ausgeht.
+                // Darunter, wann er klingelt, dann kräftig, was Sie tun, und leise, was gilt, falls die App doch ausgeht.
                 times.padding(.top, 4)
-                keepText.padding(.top, 8)
+                keepText.padding(.top, 10)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -271,14 +271,28 @@ struct NightHomeView: View {
         }
     }
 
-    /// Erst die Bitte, dann die Sicherung: Mit System-Wecker klingelt es auch bei beendeter App, nur eine Minute später und ohne leisen Anfang.
-    /// Steht er nicht bereit, hängt das Wecken an der offenen App; dann ist die Bitte kräftig.
+    /// Die eine Bitte, kräftig und für sich in einer Zeile. Darunter leise die Sicherung: Mit System-Wecker klingelt es auch bei beendeter App,
+    /// nur eine Minute später und ohne leisen Anfang.
     private var keepText: some View {
-        let isAlone = engine.safety.checked && engine.safety.system == nil
-        let keep = Text(T("night.keep")).font(Typo.scaled(17, weight: isAlone ? .semibold : .regular, limit: 25))
-        let rest = Text(backupText.map { " " + $0 } ?? "").font(Typo.scaled(17, weight: .regular, limit: 25))
-        return (keep + rest).monospacedDigit().foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 4) {
+            if isBig {
+                keepLine(20).fixedSize(horizontal: false, vertical: true)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    keepLine(20).lineLimit(1).fixedSize()
+                    keepLine(18).lineLimit(1).fixedSize()
+                    keepLine(18).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let backupText {
+                Text(backupText.keepingEnd).font(Typo.scaled(16, weight: .regular, limit: 24)).monospacedDigit().foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func keepLine(_ size: CGFloat) -> some View {
+        Text(T("night.keep")).font(Typo.scaled(size, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
     }
 
     /// „Leise ab 6:40, laut um 7:00“.

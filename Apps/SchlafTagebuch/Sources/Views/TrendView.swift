@@ -283,9 +283,16 @@ struct TrendView: View {
     /// „20.–26. Dez.“ in der gewählten Sprache.
     private static func days(_ first: Date, _ last: Date, calendar: Calendar) -> String {
         let format = DateIntervalFormatter()
-        format.calendar = calendar
+        var locale = AppSprache.locale
+        if calendar.identifier != .gregorian {
+            // Die Region brächte sonst ihren eigenen Kalender mit.
+            var parts = Locale.Components(locale: locale)
+            parts.calendar = .gregorian
+            locale = Locale(components: parts)
+        }
+        format.locale = locale
+        format.calendar = AppSprache.calendar(device: calendar)
         format.timeZone = calendar.timeZone
-        format.locale = AppSprache.locale
         format.dateTemplate = "dMMM"
         return format.string(from: first, to: last)
     }

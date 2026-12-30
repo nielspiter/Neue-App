@@ -153,7 +153,7 @@
 "night.end.up" = "Ya me he levantado";
 "night.end.up.off" = "Me he levantado, apagar la alarma";
 "night.free.detail" = "No sonará nada. Por la mañana, toca «Me he despertado» y la noche pasa a tu diario.";
-"night.keep" = "No cierres la app, solo bloquea el iPhone.";
+"night.keep" = "Bloquea sin cerrar la app.";
 "night.loud" = "Fuerte: %@, sin subida gradual";
 "night.now" = "Ahora";
 "night.off" = "Apagar la alarma";
@@ -285,7 +285,7 @@
 "safety.none" = "Solo suena mientras Tintono esté abierto.";
 "safety.open" = "Solo suena mientras Tintono esté abierto.";
 "safety.short.missing" = "sin reserva";
-"safety.sure" = "Si aun así se cierra, la alarma suena seguro, entonces a las %@.";
+"safety.sure" = "Si aun así se cierra, a las %@ suena seguro la alarma de reserva.";
 "settings.ring.length" = "Suena %d minutos como máximo.";
 "settings.snooze.footer" = "Tras posponer, el sonido empieza bajito dos minutos antes.";
 "settings.snooze.rule" = "Al posponer, nunca suena antes de tu hora de despertar.";
