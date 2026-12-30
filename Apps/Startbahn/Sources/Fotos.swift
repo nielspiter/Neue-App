@@ -39,7 +39,7 @@ enum ShotTime {
 
     /// Tag und Uhrzeit am Flughafen `zone`, gezählt ab heute.
     static func at(_ day: Int, _ hour: Int, _ minute: Int, in zone: String = "Europe/Vienna", real: Date = .now) -> Date {
-        let today = Calendar.current.dateComponents([.year, .month, .day], from: real)
+        let today = Calendar.app.dateComponents([.year, .month, .day], from: real)
         var there = Calendar(identifier: .gregorian)
         there.timeZone = TimeZone(identifier: zone) ?? .gmt
         return there.date(from: DateComponents(year: today.year, month: today.month, day: (today.day ?? 1) + day, hour: hour, minute: minute)) ?? real

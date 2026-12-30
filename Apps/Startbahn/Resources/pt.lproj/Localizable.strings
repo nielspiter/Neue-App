@@ -7,8 +7,6 @@
 "action.cancel" = "Cancelar";
 "action.save" = "Guardar";
 "action.done" = "Concluído";
-"action.delete" = "Apagar";
-"delete.confirm" = "Apagar este voo?";
 "scan.button" = "Digitalizar cartão de embarque";
 "scan.title" = "Cartão de embarque";
 "scan.hint" = "Coloque o código do cartão de embarque na moldura, em papel ou no ecrã.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Voltar à hora prevista";
 "log.countries.one" = "País";
 "log.airlines.one" = "Companhia";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Desfazer";
+"undo.flight" = "%@ apagado";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberte algum espaço e tente de novo.";
+"draft.title" = "O que escreveu ainda não está guardado.";
+"draft.discard" = "Descartar o que escreveu";
+"draft.keep" = "Continuar a escrever";
+"pay.restore.unreachable" = "Não é possível aceder à App Store neste momento, por isso ainda não sabemos se existe uma subscrição. Tente mais tarde.";

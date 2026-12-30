@@ -23,6 +23,14 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let removal = nav.removal {
+                UndoBar(removal: removal) {
+                    guard removal.restore(among: flights, context: context) else { return }
+                    nav.removal = nil
+                    Haptics.success()
+                } onClose: { nav.removal = nil }
+                .id(removal.id)
+            }
             bar
         }
         #if DEBUG
@@ -32,6 +40,8 @@ struct RootView: View {
         .tint(Palette.accent)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .environment(nav)
+        .tellsWhenNotSaved()
+        .onChange(of: nav.tab) { _, _ in nav.removal = nil }
         .reviewPrompt(core: core, isBusy: nav.tab == .add)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { core.wantsImmediateScan = false; nav.tab = .add } }
@@ -87,10 +97,17 @@ struct RootView: View {
             if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
             DemoData.seedShot(into: context)
             nav.remindersDenied = defaults.bool(forKey: "shotDenied")
+            // `-shotUndo YES`: Der letzte Flug ist eben gelöscht, über der Leiste steht „Rückgängig“.
+            if defaults.bool(forKey: "shotUndo") {
+                let all = (try? context.fetch(FetchDescriptor<Flight>(sortBy: [SortDescriptor(\.scheduledDeparture)]))) ?? []
+                if let last = all.last { nav.removal = Removal.remove(last, from: all, context: context) }
+            }
             return
         }
         #endif
         DemoData.removeAutomaticSamples(context)
+        // Mitten in der Eingabe beendet: gleich dorthin zurück.
+        if HeldEntry.load() != nil { nav.tab = .add }
         replan()
     }
 
@@ -114,14 +131,20 @@ enum DemoData {
         let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
         if source == .sample { existing.filter(\.isSample).forEach { context.delete($0) } } else if !existing.isEmpty { return }
         for f in flights(now: now, source: source) { context.insert(f) }
-        try? context.save()
+        context.keep()
     }
 
     @MainActor
     static func removeSamples(from context: ModelContext) {
+        dropSamples(from: context)
+        context.keep()
+    }
+
+    /// Ohne zu sichern: Das tut, wer dafür einen eigenen Flug einträgt.
+    @MainActor
+    static func dropSamples(from context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
         existing.filter(\.isSample).forEach { context.delete($0) }
-        try? context.save()
     }
 
     /// Einmalig die von einer älteren Fassung ungefragt angelegten Beispiele entfernen.
@@ -133,7 +156,7 @@ enum DemoData {
     }
 
     /// Reise nach New York mit Umstieg in Frankfurt (morgen), Rückflug, und drei vergangene Flüge (einer mit Anspruch).
-    static func flights(now: Date = .now, calendar: Calendar = .current, source: FlightSource = .sample) -> [Flight] {
+    static func flights(now: Date = .now, calendar: Calendar = .app, source: FlightSource = .sample) -> [Flight] {
         func make(_ r: SampleFlights.Route, _ d: Int) -> Flight {
             let day = calendar.date(byAdding: .day, value: d, to: calendar.startOfDay(for: now)) ?? now
             return SampleFlights.flight(r, day: day, source: source, calendar: calendar)

@@ -7,8 +7,6 @@
 "action.cancel" = "Cancel";
 "action.save" = "Save";
 "action.done" = "Done";
-"action.delete" = "Delete";
-"delete.confirm" = "Delete this flight?";
 "scan.button" = "Scan boarding pass";
 "scan.title" = "Boarding pass";
 "scan.hint" = "Hold the boarding pass barcode in the frame, on paper or on a screen.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Back to schedule";
 "log.countries.one" = "Country";
 "log.airlines.one" = "Airline";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Undo";
+"undo.flight" = "%@ deleted";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
+"draft.title" = "Your entry isn’t saved yet.";
+"draft.discard" = "Discard entry";
+"draft.keep" = "Keep editing";
+"pay.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a subscription. Please try again later.";

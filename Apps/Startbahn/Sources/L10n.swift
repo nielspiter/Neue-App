@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -60,6 +61,20 @@ extension Double {
     }
 }
 
+/// Jedes Datum zählt gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien oder Thailand) einen anderen Kalender führt: Sonst würde
+/// aus dem Flugtag 2026 beim Speichern das Jahr 1448, und die Bezahlseite nennte die erste Abbuchung im „Radschab“.
+extension Calendar {
+    static var app: Calendar { TextLanguage.calendar }
+}
+
+extension Date.FormatStyle {
+    var inAppCalendar: Date.FormatStyle {
+        var style = self
+        style.calendar = .app
+        return style
+    }
+}
+
 extension Date {
     /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“, am Ort des Flughafens (nicht am Ort des iPhones):
     /// Abflug New York 14.12. 18:40 bleibt der 14.12., auch wenn es in Wien schon der 15. ist.
@@ -82,7 +97,7 @@ extension Date {
     func fullDay(in tz: TimeZone?) -> String { day(.dateTime.day().month(.wide).year(), in: tz) }
 
     func day(_ style: Date.FormatStyle, in tz: TimeZone?) -> String {
-        var s = style.locale(AppLang.locale)
+        var s = style.locale(AppLang.locale).inAppCalendar
         s.timeZone = tz ?? .current
         return formatted(s)
     }
@@ -95,7 +110,7 @@ extension Date {
     }
 
     var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute(.twoDigits).locale(AppLang.locale))
+        formatted(.dateTime.day().month(.abbreviated).hour().minute(.twoDigits).locale(AppLang.locale).inAppCalendar)
     }
 }
 

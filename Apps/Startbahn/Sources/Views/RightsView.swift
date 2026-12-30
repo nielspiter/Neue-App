@@ -485,9 +485,8 @@ struct RightsDetailView: View {
             guard let f = gone else { return }
             gone = nil
             let last = f.uuid == flight.uuid
-            Plan.forget(f, in: flights)
-            context.delete(f)
-            try? context.save()
+            guard let removal = Removal.remove(f, from: flights, context: context) else { return }
+            nav.removal = removal
             if last { dismiss() }
         }) { e in FlightEditView(flight: e.flight, start: e.start) { gone = e.flight } }
         .sheet(isPresented: $writing) { LetterView(claim: claim, amount: c.amount) }
@@ -495,6 +494,7 @@ struct RightsDetailView: View {
             ManualFlightView(draft: x.draft, step: nil, showsNumber: true) {
                 $0.apply(to: x.flight, among: flights)
                 Plan.relink(after: x.flight, in: flights)
+                return context.keep(tells: false)
             }
         }
         #if DEBUG

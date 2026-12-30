@@ -7,8 +7,6 @@
 "action.cancel" = "Annuler";
 "action.save" = "Enregistrer";
 "action.done" = "OK";
-"action.delete" = "Supprimer";
-"delete.confirm" = "Supprimer ce vol ?";
 "scan.button" = "Scanner la carte d’embarquement";
 "scan.title" = "Carte d’embarquement";
 "scan.hint" = "Placez le code de la carte d’embarquement dans le cadre, sur papier ou à l’écran.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Revenir à l’heure prévue";
 "log.countries.one" = "Pays";
 "log.airlines.one" = "Compagnie";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Rétablir";
+"undo.flight" = "%@ supprimé";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Rien n’a été modifié. Votre iPhone n’a peut-être plus de place. Libérez un peu d’espace et réessayez.";
+"draft.title" = "Votre saisie n’est pas encore enregistrée.";
+"draft.discard" = "Abandonner la saisie";
+"draft.keep" = "Continuer la saisie";
+"pay.restore.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un abonnement. Réessayez plus tard.";

@@ -7,8 +7,6 @@
 "action.cancel" = "Annuleren";
 "action.save" = "Bewaren";
 "action.done" = "Klaar";
-"action.delete" = "Verwijderen";
-"delete.confirm" = "Deze vlucht verwijderen?";
 "scan.button" = "Instapkaart scannen";
 "scan.title" = "Instapkaart";
 "scan.hint" = "Houd de code van de instapkaart in het kader, op papier of op een scherm.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Weer zoals gepland";
 "log.countries.one" = "Land";
 "log.airlines.one" = "Airline";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Ongedaan maken";
+"undo.flight" = "%@ verwijderd";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
+"draft.title" = "Uw invoer is nog niet bewaard.";
+"draft.discard" = "Invoer weggooien";
+"draft.keep" = "Verder invullen";
+"pay.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een abonnement is. Probeer het later opnieuw.";

@@ -86,7 +86,7 @@ final class Flight {
     }
 
     /// Als gefordert markieren. Ein Antwortdatum gibt es nur, wenn die App weiß, dass das Schreiben mit den 14 Tagen kopiert wurde.
-    func markClaimed(letterCopied: Bool, now: Date = .now, calendar: Calendar = .current) {
+    func markClaimed(letterCopied: Bool, now: Date = .now, calendar: Calendar = .app) {
         claimedAt = now
         replyBy = letterCopied ? calendar.date(byAdding: .day, value: Eu261.replyDays, to: calendar.startOfDay(for: now)) : nil
     }

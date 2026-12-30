@@ -16,6 +16,16 @@ final class Kasse {
         offen = true
     }
 
+    /// Was nach „Wiederherstellen“ zu sagen ist. Ohne Netz weiß niemand, ob es ein Abo gibt; wer selbst abbricht, braucht keine Meldung.
+    static func meldung(_ ergebnis: Purchases.RestoreOutcome) -> String? {
+        switch ergebnis {
+        case .restored: return T("ich.plusActive")
+        case .notFound: return T("pay.restore.none.title")
+        case .unreachable: return T("pay.restore.unreachable")
+        case .cancelled: return nil
+        }
+    }
+
     /// Dienste erzeugen; das Startargument `-showPaywall YES` (nur Bildschirmfotos) öffnet die eigene Seite statt der des Kerns.
     static func dienste(_ core: CoreServices) -> CoreServices {
         if core.isPaywallPresented {
@@ -87,12 +97,12 @@ struct Tarif: Identifiable {
 
     /// Wann die Mitteilung geplant wird, gerechnet ab dem Kauf.
     func erinnerung(ab kauf: Date) -> Date? {
-        erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: kauf) }
+        erinnerungsTag.flatMap { Calendar.app.date(byAdding: .day, value: $0, to: kauf) }
     }
 
     /// Tag der ersten Abbuchung.
     func ersteAbbuchung(ab heute: Date = .now) -> Date {
-        Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
+        Calendar.app.date(byAdding: .day, value: testTage, to: heute) ?? heute
     }
 }
 
@@ -395,8 +405,10 @@ struct Bezahlseite: View {
     private func wiederherstellen() async {
         stelltWiederHer = true
         defer { stelltWiederHer = false }
-        if await !core.purchases.restore() {
-            meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        switch await core.purchases.restorePurchases() {
+        case .restored, .cancelled: break
+        case .notFound: meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        case .unreachable: meldung = Meldung(titel: T("pay.restore"), text: T("pay.restore.unreachable"))
         }
     }
 }

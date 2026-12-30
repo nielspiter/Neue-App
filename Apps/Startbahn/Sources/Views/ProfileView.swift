@@ -91,18 +91,25 @@ struct ProfileView: View {
         }
     }
 
-    /// Alle Flüge einzeln löschen, dazu die Einstellungen.
-    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) {
+    /// Alle Flüge einzeln löschen, dazu die Einstellungen. `false`: Es ging nicht, alles ist noch da.
+    @MainActor
+    @discardableResult
+    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
         for f in (try? context.fetch(FetchDescriptor<Flight>())) ?? [] { context.delete(f) }
-        try? context.save()
+        guard context.keep() else { return false }
         Prefs.reset(defaults)
+        return true
     }
 
-    private func deleteAll() {
-        Self.erase(context)
+    private func deleteAll() -> Bool {
+        guard Self.erase(context) else { return false }
+        nav.removal = nil
+        nav.typedNumber = ""
+        nav.typedDay = nil
         // Zugestellte Mitteilungen nennen Flug und Uhrzeit.
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         Task { await ReminderPlanner.refresh(flights: [], hasAccess: false) }
+        return true
     }
 }
 

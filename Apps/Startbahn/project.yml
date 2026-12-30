@@ -32,7 +32,7 @@ targets:
         CFBundleDisplayName: Avinota
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UIAppFonts: [Onest-Regular.ttf, Onest-SemiBold.ttf, Outfit-Light.ttf, Outfit-Medium.ttf]

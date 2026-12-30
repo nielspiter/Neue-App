@@ -12,7 +12,7 @@ struct AddFlightView: View {
     @Query private var flights: [Flight]
 
     @State private var number = ""
-    @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var day = Calendar.app.startOfDay(for: .now)
     @State private var showDatePicker = false
     @State private var showScanner = false
     /// Strecken, die noch einzutragen sind (eine Bordkarte kann bis zu vier haben).
@@ -28,13 +28,13 @@ struct AddFlightView: View {
     @Environment(\.jetzt) private var clock
 
     /// Die nächsten vier Tage stehen da, alles andere (auch gestern) über „Datum“.
-    static func days(from now: Date, calendar: Calendar = .current) -> [Date] {
+    static func days(from now: Date, calendar: Calendar = .app) -> [Date] {
         let today = calendar.startOfDay(for: now)
         return (0..<4).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }
 
     /// Für einen früheren Flug: gestern, unter „Datum“ gewählt.
-    static func yesterday(_ now: Date, calendar: Calendar = .current) -> Date {
+    static func yesterday(_ now: Date, calendar: Calendar = .app) -> Date {
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -1, to: today) ?? today
     }
@@ -68,17 +68,22 @@ struct AddFlightView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 if nav.scan { nav.scan = false; showScanner = true }
+                number = nav.typedNumber
+                if let typed = nav.typedDay { day = typed }
                 if nav.past { nav.past = false; day = Self.yesterday(clock) }
                 #if DEBUG
                 shotStart()
                 #endif
             }
+            .onChange(of: number) { _, new in nav.typedNumber = new }
+            .onChange(of: day) { _, new in nav.typedDay = Calendar.app.isDate(new, inSameDayAs: clock) ? nil : new }
+            .task { await reopen() }
             // Nach Mitternacht heißt „Heute“ ein anderer Tag: Wer nichts anderes gewählt hat, bleibt bei heute.
-            .onChange(of: Calendar.current.startOfDay(for: clock)) { old, new in
-                if Calendar.current.isDate(day, inSameDayAs: old) { day = new }
+            .onChange(of: Calendar.app.startOfDay(for: clock)) { old, new in
+                if Calendar.app.isDate(day, inSameDayAs: old) { day = new }
             }
             .sheet(item: $current, onDismiss: next) { draft in
-                ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
+                ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save, onEdit: hold)
                     .onAppear {
                         // Für das Foto der Flughafensuche zählt erst die Suche.
                         if !ShotTime.isShot || UserDefaults.standard.string(forKey: "shotQuery") == nil { nav.sheetSeen = true }
@@ -95,7 +100,10 @@ struct AddFlightView: View {
             .onChange(of: core.purchases.hasAccess) { _, on in
                 guard on, let draft = waiting else { return }
                 waiting = nil
-                save(draft)
+                guard save(draft) else {
+                    current = draft
+                    return
+                }
                 next()
             }
             // Bezahlseite ohne Kauf geschlossen: Die ausgefüllte Eingabe liegt wieder da.
@@ -192,10 +200,10 @@ struct AddFlightView: View {
     /// „Dezember 2026“, bei Monatswechsel „Dezember / Januar“.
     static func months(_ days: [Date]) -> String {
         guard let first = days.first, let last = days.last else { return "" }
-        if Calendar.current.isDate(first, equalTo: last, toGranularity: .month) {
-            return capital(first.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)))
+        if Calendar.app.isDate(first, equalTo: last, toGranularity: .month) {
+            return capital(first.formatted(.dateTime.month(.wide).year().locale(AppLang.locale).inAppCalendar))
         }
-        let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLang.locale)
+        let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLang.locale).inAppCalendar
         return capital(first.formatted(style)) + " / " + last.formatted(style)
     }
 
@@ -213,24 +221,24 @@ struct AddFlightView: View {
 
     @ViewBuilder private func dayCards(width: CGFloat?) -> some View {
         ForEach(days, id: \.self) { d in
-            dayCard(top: label(d), date: Self.dayNumber(d), on: Calendar.current.isDate(d, inSameDayAs: day), width: width) {
+            dayCard(top: label(d), date: Self.dayNumber(d), on: Calendar.app.isDate(d, inSameDayAs: day), width: width) {
                 day = d
                 showDatePicker = false
             }
         }
-        dayCard(top: T("add.date"), date: isOtherDay ? day.formatted(.dateTime.day().month(.defaultDigits).locale(AppLang.locale)) : nil,
+        dayCard(top: T("add.date"), date: isOtherDay ? day.formatted(.dateTime.day().month(.defaultDigits).locale(AppLang.locale).inAppCalendar) : nil,
                 on: isOtherDay, width: width) { withAnimation(.snappy) { showDatePicker.toggle() } }
     }
 
-    private var isOtherDay: Bool { !days.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
+    private var isOtherDay: Bool { !days.contains { Calendar.app.isDate($0, inSameDayAs: day) } }
 
-    static func dayNumber(_ d: Date) -> String { d.formatted(.dateTime.day().locale(AppLang.locale)) }
+    static func dayNumber(_ d: Date) -> String { d.formatted(.dateTime.day().locale(AppLang.locale).inAppCalendar) }
 
     private func label(_ d: Date) -> String {
         switch days.firstIndex(of: d) {
         case 0: return T("day.today.short")
         case 1: return T("day.tomorrow")
-        default: return d.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale))
+        default: return d.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale).inAppCalendar)
         }
     }
 
@@ -293,29 +301,57 @@ struct AddFlightView: View {
             Kasse.shared.open(reason: T("paywall.fourth", FlightNumber.display(FlightNumber.normalize(draft.number)).unbroken, Plan.used(flights, now: clock) + 1, Plan.freeUpcoming))
             return
         }
-        guard goOn else { queue = []; total = 0; return }
+        guard goOn else { queue = []; total = 0; HeldEntry.clear(); return }
         goOn = false
         if queue.isEmpty {
+            HeldEntry.clear()
             if total > 0 { number = ""; total = 0; nav.tab = .flights }
         } else {
-            current = queue.removeFirst()
+            let draft = queue.removeFirst()
+            // Eine gescannte Karte zählt schon als Eingabe, von Hand erst das erste Getippte.
+            if draft.fromPass { hold(draft) } else { HeldEntry.clear() }
+            current = draft
         }
     }
 
-    private func save(_ draft: FlightDraft) {
-        guard let f = draft.flight() else { return }
+    private func hold(_ draft: FlightDraft) { HeldEntry(draft: draft, queue: queue, total: total).store() }
+
+    /// Wurde die App mitten in der Eingabe beendet, liegt sie wieder da. Erst wenn die Seite steht: Sonst verschluckt iOS das Blatt manchmal.
+    private func reopen() async {
+        guard !ShotTime.isShot, HeldEntry.load() != nil else { return }
+        try? await Task.sleep(for: .milliseconds(400))
+        guard !Task.isCancelled, current == nil, waiting == nil, !showScanner, let held = HeldEntry.load() else { return }
+        queue = held.queue
+        total = held.total
+        goOn = false
+        current = held.draft
+    }
+
+    /// `false`: nicht gesichert. Wartet der Flug auf Plus, ist das kein Fehler: Die Eingabe bleibt liegen.
+    private func save(_ draft: FlightDraft) -> Bool {
+        guard let f = draft.flight() else { return false }
+        if let known = Plan.twin(of: f, in: flights) {
+            draft.completed(from: known).apply(to: known, among: flights)
+            Plan.relink(after: known, in: flights)
+            return done()
+        }
         guard Plan.canSave(f, among: flights, hasAccess: core.purchases.hasAccess, now: clock) else {
             waiting = draft
-            return
+            return true
         }
         // Mit dem ersten eigenen Flug verschwinden die Beispiele.
-        DemoData.removeSamples(from: context)
+        DemoData.dropSamples(from: context)
         context.insert(f)
         // Auf der Strecke eines verlorenen Anschlusses ist er der neue Anschluss, auch wenn er hier eingetragen wird.
         Plan.add(f, to: flights)
-        try? context.save()
+        return done()
+    }
+
+    private func done() -> Bool {
+        guard context.keep(tells: false) else { return false }
         Haptics.success()
         goOn = true
+        return true
     }
 }
 

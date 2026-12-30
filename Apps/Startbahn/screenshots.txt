@@ -221,3 +221,5 @@ p72-klein-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -s
 p73-klein-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
 p74-klein-franzoesisch-zu-kurz -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language fr
 p75-klein-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+p100-klein-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotUndo YES
+p101-klein-groesste-schrift-geloescht -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

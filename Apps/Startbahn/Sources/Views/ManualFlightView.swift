@@ -9,7 +9,13 @@ struct ManualFlightView: View {
     let step: (Int, Int)?
     /// Bestehender Flug oder Bordkarte: Nummer und Tag lassen sich hier noch ändern.
     var showsNumber = false
-    let onSave: (FlightDraft) -> Void
+    /// `false`: Es ließ sich nicht sichern. Dann bleibt das Blatt mit allem Getippten offen.
+    let onSave: (FlightDraft) -> Bool
+    /// Jede Änderung, damit sie einen Abbruch der App übersteht (`HeldEntry`).
+    var onEdit: ((FlightDraft) -> Void)? = nil
+    @State private var isSaved = false
+    @State private var failed = false
+    @State private var discards = false
     /// So sah es beim Öffnen aus.
     @State private var opened: FlightDraft?
     @State private var picking: Side?
@@ -29,7 +35,10 @@ struct ManualFlightView: View {
     enum TimeSlot: String, CaseIterable { case departure, arrival, leave, boarding }
 
     /// Wischen darf nichts Getipptes und nichts Gescanntes verwerfen; dafür gibt es „Abbrechen“.
-    static func holdsInput(_ draft: FlightDraft, opened: FlightDraft?) -> Bool { draft.fromPass || (opened.map { $0 != draft } ?? false) }
+    static func holdsInput(_ draft: FlightDraft, opened: FlightDraft?) -> Bool { draft.fromPass || isTyped(draft, opened: opened) }
+
+    /// „Abbrechen“ fragt nur, wenn Getipptes verloren ginge.
+    static func isTyped(_ draft: FlightDraft, opened: FlightDraft?) -> Bool { draft.isRestored || (opened.map { $0 != draft } ?? false) }
 
     private var title: String {
         let number = FlightNumber.normalize(draft.number)
@@ -60,7 +69,10 @@ struct ManualFlightView: View {
                         .fixedSize(horizontal: false, vertical: true).padding(.bottom, 10).accessibilityHidden(true)
                 }
                 Button(T("action.save")) {
-                    onSave(draft)
+                    // Ein zweiter Tipp, während das Blatt schließt, trägt nicht noch einmal ein.
+                    guard !isSaved else { return }
+                    guard onSave(draft) else { failed = true; return }
+                    isSaved = true
                     dismiss()
                 }
                 .buttonStyle(BlockButtonStyle())
@@ -71,6 +83,12 @@ struct ManualFlightView: View {
         }
         .sheetLook()
         .onAppear { if opened == nil { opened = draft } }
+        .onChange(of: draft) { _, new in onEdit?(new) }
+        .saveAlert($failed)
+        .confirmationDialog(T("draft.title"), isPresented: $discards, titleVisibility: .visible) {
+            Button(T("draft.discard"), role: .destructive) { dismiss() }
+            Button(T("draft.keep"), role: .cancel) {}
+        }
         #if DEBUG
         .task {
             guard ShotTime.isShot, UserDefaults.standard.string(forKey: "shotQuery") != nil else { return }
@@ -93,7 +111,9 @@ struct ManualFlightView: View {
     }
 
     private var head: SheetHead {
-        SheetHead(title: title, sub: step.map { T("manual.step", $0.0, $0.1) } ?? day, button: T("action.cancel")) { dismiss() }
+        SheetHead(title: title, sub: step.map { T("manual.step", $0.0, $0.1) } ?? day, button: T("action.cancel")) {
+            if Self.isTyped(draft, opened: opened) { discards = true } else { dismiss() }
+        }
     }
 
     private var route: some View {

@@ -1,5 +1,49 @@
 # Soll-Konzept: Avinota (Arbeitsname Startbahn; Flug-Tracker mit Fluggastrechte-Prüfer)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptzweck:** Avinota zeigt mir auf einen Blick, wann ich als Nächstes wo sein muss, und sagt mir ehrlich, ob mir bei Verspätung oder Ausfall Geld zusteht.
+
+**Seiten**
+| Seite | Zweck | Haupthandlung | Danach |
+| --- | --- | --- | --- |
+| Flüge | nächstes Ereignis mit Uhrzeit | leer: Bordkarte scannen; sonst Flug öffnen, Verspätung eintragen | Umstieg, Rechte |
+| Neu | Flug eintragen | „Bordkarte scannen“, mit Nummer „Weiter“ | Strecke und Zeiten, dann Flüge |
+| Rechte | was mir zusteht | die eine offene Frage beantworten | Schreiben kopieren, als gefordert markieren |
+| Logbuch | meine geflogenen Kilometer | Flug öffnen, früheren Flug eintragen | Liste teilen |
+| Ich | Einstellungen, Abo, Daten | ändern | zurück |
+
+**Signaturmoment:** Das Flugzeug rollt auf der maßstäblichen Startbahn bis zum Abflug und hebt über der Schwelle ab.
+**Gefühl:** Ruhe. Ich weiß, wie viel Zeit ich habe.
+
+**Verstöße und Abhilfe**
+- ✓ K6 Unterbrechung: Getipptes unter „Neu“ ging beim Wechsel des Reiters verloren, das ganze Blatt beim Beenden durch iOS. Beides liegt jetzt wieder da, auch die offenen Strecken einer Bordkarte.
+- ✓ R1 Löschen: Rückfrage ersetzt durch „Rückgängig“ über der Leiste. Der Flug kommt mit allen Angaben und Verknüpfungen zurück.
+- ✓ Abbrechen warf Getipptes ohne Frage weg. Es fragt jetzt, aber nur, wenn etwas getippt ist.
+- ✓ Volles iPhone: Speichern scheiterte still. Jetzt bleibt das Blatt offen und die App sagt, was zu tun ist.
+- ✓ Erinnerungen hingen an der Uhr des iPhones. Nach einem Flug in eine andere Zeitzone kamen sie um Stunden falsch. Jetzt zählt der Zeitpunkt.
+- ✓ iPhones mit buddhistischem, islamischem oder japanischem Kalender: Flüge landeten im falschen Jahr.
+- ✓ Dieselbe Bordkarte zweimal gescannt ergab zwei Flüge und belegte zwei Gratis-Plätze. Jetzt wird der Flug ergänzt.
+- ✓ Das Logbuch zeigte nur 30 Flüge, ohne Weg zu den älteren. Jetzt gibt es „Mehr“.
+- ✓ „Wiederherstellen“ sagte ohne Netz „kein Abo“. Jetzt sagt es, dass der App Store nicht erreichbar ist.
+
+**Mögliche Probleme**
+| Bereich | Problem | Vorbeugung | So prüfen |
+| --- | --- | --- | --- |
+| Technik | Zeitumstellung, Datumsgrenze | jede Uhrzeit gilt am Ort ihres Flughafens | Tests, Flug Tokio nach Los Angeles |
+| Technik | neues Feld fehlt nach „Rückgängig“ | Test zählt die Felder | `Runde20Tests` |
+| Bedienung | Nutzer erwartet Live-Daten | „von Hand“ steht dabei, nie „live“ | Seite Flug |
+| Bedienung | Mitteilungen aus | Hinweis mit Weg in die Einstellungen | Mitteilungen verbieten, Start öffnen |
+| Recht | falscher Betrag | Betrag nur in sicher abgedeckten Fällen, sonst „prüfen lassen“ | `FallTabelle` |
+| Recht | neue EU-Regel | offen, siehe Nachtrag Runde 7 | Gesetzestext lesen |
+| Apple | Abo unklar | Preis, Dauer und Probezeit stehen am Knopf | Bezahlseite in 8 Sprachen |
+| Ausfall | kein Netz | Eintragen, Rechte und Logbuch gehen ohne Netz, die App nutzt keine KI | Flugmodus |
+| Daten | Name und IBAN | nur im offenen Blatt, nie gespeichert | Schreiben schließen und öffnen |
+
+**Am Gerät prüfen:** echte Bordkarten auf Papier und auf einem zweiten iPhone; App mitten in der Eingabe beenden und neu öffnen; Flug löschen und zurückholen, auch mit VoiceOver; Zeitzone des iPhones umstellen und Erinnerung abwarten; Abheben auf der Startbahn mit und ohne „Bewegung reduzieren“.
+
+**Nur Niels entscheidet:** ob ein Anbieter für Live-Flugdaten bezahlt wird; ob ein Jurist die Rechte-Regeln prüft; ob das Logbuch das Jahr nach der Uhr am Abflugort zählt (heute: Uhr des iPhones, spürbar nur um Silvester).
+
 Stand: 14.12.2026 · Leitbild: Flighty (`LEITBILD.md`) · Code-Stand: Gerüst mit Beispieldaten (ungeprüft kompiliert) · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
 ## 1. Anspruch

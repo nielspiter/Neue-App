@@ -7,8 +7,6 @@
 "action.cancel" = "Anuluj";
 "action.save" = "Zapisz";
 "action.done" = "Gotowe";
-"action.delete" = "Usuń";
-"delete.confirm" = "Usunąć ten lot?";
 "scan.button" = "Skanuj kartę pokładową";
 "scan.title" = "Karta pokładowa";
 "scan.hint" = "Umieść kod karty pokładowej w ramce, na papierze lub ekranie.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Wróć do planowanej godziny";
 "log.countries.one" = "Kraj";
 "log.airlines.one" = "Linia lotnicza";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Cofnij";
+"undo.flight" = "Usunięto %@";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"draft.title" = "Wpisane dane nie są jeszcze zapisane.";
+"draft.discard" = "Odrzuć wpis";
+"draft.keep" = "Wpisuj dalej";
+"pay.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje subskrypcja. Spróbuj ponownie później.";

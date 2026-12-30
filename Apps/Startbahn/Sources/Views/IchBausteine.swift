@@ -45,7 +45,7 @@ struct IchAbo: View {
             }
             IchKnopf(T("ich.manage")) { verwalten = true }
             IchKnopf(T("ich.restore")) {
-                Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+                Task { meldung = Kasse.meldung(await core.purchases.restorePurchases()) }
             }
             Line()
         }
@@ -58,7 +58,8 @@ struct IchAbo: View {
 
 /// Datenblatt, Hilfe und Rechtliches: dieselben Wege wie im Kern, aber nur mit dem, was für diese App stimmt.
 struct IchAllgemein<Zuerst: View>: View {
-    let onAllesLoeschen: () -> Void
+    /// `false`: Es ließ sich nicht löschen, dann beginnt die App auch nicht von vorn.
+    let onAllesLoeschen: () -> Bool
     /// Zeilen der App vor den rechtlichen.
     @ViewBuilder let zuerst: () -> Zuerst
 
@@ -90,8 +91,7 @@ struct IchAllgemein<Zuerst: View>: View {
         }
         .confirmationDialog(T("ich.delete.title"), isPresented: $loeschen, titleVisibility: .visible) {
             Button(T("ich.delete.confirm"), role: .destructive) {
-                onAllesLoeschen()
-                core.resetOnboarding()
+                if onAllesLoeschen() { core.resetOnboarding() }
             }
         } message: {
             Text(T("ich.delete.message"))

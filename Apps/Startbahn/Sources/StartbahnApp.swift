@@ -42,7 +42,7 @@ enum Prefs {
     static let appearanceKey = "flug.appearance"
 
     /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt.
-    static let erased = [AppLang.key, remindersKey, appearanceKey, DemoData.seededKey, DemoData.cleanedKey,
+    static let erased = [AppLang.key, remindersKey, appearanceKey, DemoData.seededKey, DemoData.cleanedKey, HeldEntry.key,
                          "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
                          "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
     /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang.
@@ -64,6 +64,11 @@ final class AppNav {
     var scan = false
     /// Vom leeren Logbuch: „Neu“ öffnet mit gestern unter „Datum“.
     var past = false
+    /// Unter „Neu“ schon getippt, aber noch nicht weiter: bleibt beim Wechsel des Reiters. Heute ist `nil`, damit nach Mitternacht nicht gestern steht.
+    var typedNumber = ""
+    var typedDay: Date?
+    /// Eben gelöscht, mit „Rückgängig“ über der Leiste.
+    var removal: Removal?
     /// Flug, der im Rechte-Reiter geöffnet werden soll.
     var rightsFlight: UUID?
     /// Mitteilungen sind in den iPhone-Einstellungen aus, obwohl Erinnerungen gebraucht werden.
@@ -84,7 +89,17 @@ struct SystemReminderCenter: ReminderCenter {
     func promise() async -> Reminders.Promise { await Reminders.promise() }
     func ask() async -> Bool { await Reminders.requestPermission() }
     func schedule(id: String, at date: Date, title: String, body: String) async {
-        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+        guard let trigger = Self.trigger(for: date) else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+    /// Ein fester Zeitpunkt, keine Uhrzeit: Sonst käme die Erinnerung an den Rückflug nach der Landung in einer anderen Zeitzone um Stunden falsch.
+    static func trigger(for date: Date, now: Date = .now) -> UNTimeIntervalNotificationTrigger? {
+        let seconds = date.timeIntervalSince(now)
+        return seconds > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false) : nil
     }
     func removePending(prefix: String) async {
         let ids = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }

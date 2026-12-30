@@ -76,7 +76,7 @@ struct BoardingPass: Equatable, Sendable {
 
     /// Die Bordkarte nennt nur den Tag im Jahr. Gewählt wird das Datum, das dem heutigen Tag am nächsten liegt
     /// (Bordkarten gelten wenige Tage vor bis kurz nach dem Flug; Logbuch-Nachträge liegen in der Vergangenheit).
-    static func date(dayOfYear: Int, near now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func date(dayOfYear: Int, near now: Date = .now, calendar: Calendar = .app) -> Date? {
         let year = calendar.component(.year, from: now)
         let candidates: [Date] = [year - 1, year, year + 1].compactMap { y in
             guard let jan1 = calendar.date(from: DateComponents(year: y, month: 1, day: 1)),

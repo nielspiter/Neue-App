@@ -27,7 +27,7 @@ struct ClockTime: Equatable {
 
 /// Ein Flug, den der Nutzer gerade einträgt (von Hand oder aus der Bordkarte). Zeiten bleiben leer, bis er sie eintippt:
 /// Die App erfindet keine. Uhrzeiten gelten in der Ortszeit des jeweiligen Flughafens, wie sie auf der Buchung stehen.
-struct FlightDraft: Identifiable, Equatable {
+struct FlightDraft: Identifiable, Equatable, Codable {
     let id = UUID()
     var number = ""
     var from = ""
@@ -45,13 +45,20 @@ struct FlightDraft: Identifiable, Equatable {
     var terminal = ""
     /// Aus der Bordkarte gelesen (dann stehen Nummer, Strecke, Tag und Sitz schon fest).
     var fromPass = false
+    /// Nach einem Abbruch der App zurückgeholt (`HeldEntry`).
+    var isRestored = false
+
+    /// Ohne `id`: Sie gilt nur, solange das Blatt offen ist.
+    private enum CodingKeys: String, CodingKey {
+        case number, from, to, day, depText, arrText, seat, bookingCode, leaveText, boardingText, gate, terminal, fromPass, isRestored
+    }
 
     init(number: String = "", day: Date = Date()) {
         self.number = number
         self.day = day
     }
 
-    init(leg: BoardingPass.Leg, near now: Date = .now, calendar: Calendar = .current) {
+    init(leg: BoardingPass.Leg, near now: Date = .now, calendar: Calendar = .app) {
         number = FlightNumber.display(leg.number)
         from = leg.origin
         to = leg.destination
@@ -62,7 +69,7 @@ struct FlightDraft: Identifiable, Equatable {
     }
 
     /// Bestehenden Flug zum Ändern öffnen.
-    init(flight: Flight, calendar: Calendar = .current) {
+    init(flight: Flight, calendar: Calendar = .app) {
         number = flight.displayNumber
         from = flight.origin
         to = flight.destination
@@ -82,7 +89,7 @@ struct FlightDraft: Identifiable, Equatable {
     }
 
     /// Neuer Anschluss statt des verpassten: Nur Strecke und Tag stehen schon da. Gate, Sitz, Boarding und Nummer gehörten zum alten Flug.
-    init(instead missed: Flight, after first: Flight, calendar: Calendar = .current) {
+    init(instead missed: Flight, after first: Flight, calendar: Calendar = .app) {
         from = missed.origin
         to = missed.destination
         var local = Calendar(identifier: .gregorian)
@@ -93,13 +100,13 @@ struct FlightDraft: Identifiable, Equatable {
     }
 
     /// Alle Teilstrecken einer Bordkarte, in Reihenfolge.
-    static func queue(from pass: BoardingPass, near now: Date = .now, calendar: Calendar = .current) -> [FlightDraft] {
+    static func queue(from pass: BoardingPass, near now: Date = .now, calendar: Calendar = .app) -> [FlightDraft] {
         pass.legs.map { FlightDraft(leg: $0, near: now, calendar: calendar) }
     }
 
     /// Abflug und Ankunft als Zeitpunkte. Die Ankunft ist das erste Mal nach dem Abflug, an dem die Uhr am Ziel so steht
     /// (deckt Zeitzonen und „am nächsten Tag“ ab). `nil`, solange etwas fehlt.
-    func times(calendar: Calendar = .current) -> (departure: Date, arrival: Date)? {
+    func times(calendar: Calendar = .app) -> (departure: Date, arrival: Date)? {
         guard let a = Airports.find(from), let b = Airports.find(to), let dep = ClockTime(depText), let arr = ClockTime(arrText) else { return nil }
         let d = calendar.dateComponents([.year, .month, .day], from: day)
         var start = Calendar(identifier: .gregorian), end = Calendar(identifier: .gregorian)
@@ -153,7 +160,7 @@ struct FlightDraft: Identifiable, Equatable {
     }
 
     /// Fertiger Flug, als „von Hand“ gekennzeichnet.
-    func flight(calendar: Calendar = .current) -> Flight? {
+    func flight(calendar: Calendar = .app) -> Flight? {
         guard !FlightNumber.normalize(number).isEmpty, from != to, let t = times(calendar: calendar) else { return nil }
         let f = Flight(number: number, origin: from, destination: to, scheduledDeparture: t.departure, scheduledArrival: t.arrival, source: .user)
         f.seat = seat.uppercased()
@@ -208,6 +215,19 @@ struct FlightDraft: Identifiable, Equatable {
     static func fitsDeparture(_ date: Date, old: Flight, new: Flight) -> Bool {
         let late = date.timeIntervalSince(new.scheduledDeparture), before = old.departure.timeIntervalSince(old.scheduledDeparture)
         return late >= 0 ? late < 86_400 : before < 0 && abs(late - before) < 3 * 3600
+    }
+
+    /// Dieselbe Bordkarte noch einmal: Was hier leer ist, kommt aus dem Flug, der schon eingetragen ist.
+    func completed(from known: Flight) -> FlightDraft {
+        let old = FlightDraft(flight: known)
+        var draft = self
+        if draft.seat.isEmpty { draft.seat = old.seat }
+        if draft.bookingCode.isEmpty { draft.bookingCode = old.bookingCode }
+        if draft.leaveText.isEmpty { draft.leaveText = old.leaveText }
+        if draft.boardingText.isEmpty { draft.boardingText = old.boardingText }
+        if draft.gate.isEmpty { draft.gate = old.gate }
+        if draft.terminal.isEmpty { draft.terminal = old.terminal }
+        return draft
     }
 
     /// Änderungen in einen gespeicherten Flug übernehmen. `flights`: die übrigen Flüge, denn mit einem Ersatz für einen davor kann man vor dem

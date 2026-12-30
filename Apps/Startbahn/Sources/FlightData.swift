@@ -49,6 +49,17 @@ enum Plan {
         return canAdd(upcomingCount: used(others, now: now), hasAccess: hasAccess)
     }
 
+    /// Derselbe Flug steht schon da: gleiche Nummer, Strecke und gleicher Tag am Abflugort. Er wird ergänzt, statt ein zweites Mal zu erscheinen.
+    static func twin(of f: Flight, in flights: [Flight]) -> Flight? {
+        var there = Calendar(identifier: .gregorian)
+        there.timeZone = f.originAirport?.timeZone ?? .current
+        return flights.first { old in
+            guard !old.isSample, !old.isGrounded, !old.isMissed, old.uuid != f.uuid else { return false }
+            guard old.number == f.number, old.origin == f.origin, old.destination == f.destination else { return false }
+            return there.isDate(old.scheduledDeparture, inSameDayAs: f.scheduledDeparture)
+        }
+    }
+
     static func canAdd(upcomingCount: Int, hasAccess: Bool) -> Bool {
         hasAccess || upcomingCount < freeUpcoming
     }
@@ -164,7 +175,7 @@ struct LogbookStats: Equatable {
 
     static let earthCircumferenceKm = 40_075.0
 
-    static func make(_ flights: [Flight], year: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> LogbookStats {
+    static func make(_ flights: [Flight], year: Int? = nil, now: Date = .now, calendar: Calendar = .app) -> LogbookStats {
         var s = LogbookStats()
         for f in Plan.flown(flights, now: now) {
             if let year, calendar.component(.year, from: f.scheduledDeparture) != year { continue }

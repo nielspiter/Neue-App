@@ -148,14 +148,15 @@ enum NextSteps {
         }
     }
 
-    /// Der neue Anschluss kommt dazu; der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt.
+    /// Der neue Anschluss kommt dazu; der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt. `false`: nicht gesichert.
     @MainActor
-    static func replace(_ missed: Flight, with draft: FlightDraft, flights: [Flight], context: ModelContext) {
-        guard let new = draft.flight() else { return }
+    @discardableResult
+    static func replace(_ missed: Flight, with draft: FlightDraft, flights: [Flight], context: ModelContext) -> Bool {
+        guard let new = draft.flight() else { return false }
         new.sourceRaw = missed.sourceRaw
         context.insert(new)
         Plan.replace(missed, with: new, in: flights)
-        try? context.save()
+        return context.keep(tells: false)
     }
 
     /// Bitte an die Airline zum Kopieren. Ohne Buchungscode entfällt der letzte Satz.

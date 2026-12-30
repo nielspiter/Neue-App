@@ -58,9 +58,7 @@ struct FlightsView: View {
                 // Im Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
                 guard closed, let f = gone else { return }
                 gone = nil
-                Plan.forget(f, in: flights)
-                context.delete(f)
-                try? context.save()
+                if let removal = Removal.remove(f, from: flights, context: context) { nav.removal = removal }
             }
         }
         #if DEBUG

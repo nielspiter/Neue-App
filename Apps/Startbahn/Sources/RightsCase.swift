@@ -173,7 +173,7 @@ struct RightsCase {
 
     static func reply(_ c: Claim, now: Date) -> String {
         guard c.claimedAt != nil, let by = c.replyBy else { return "" }
-        return T(Calendar.current.startOfDay(for: now) > by ? "rights.replyWas" : "rights.replyBy", by.dayMonth())
+        return T(Calendar.app.startOfDay(for: now) > by ? "rights.replyWas" : "rights.replyBy", by.dayMonth())
     }
 
     /// Warum es nur die Hälfte ist: bei Verspätung die Zeit, sonst der Ersatzflug.

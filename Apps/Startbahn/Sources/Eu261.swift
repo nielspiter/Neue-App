@@ -241,7 +241,7 @@ enum Eu261 {
     // MARK: Ergebnisse ohne Rechnung
 
     /// Die Frist zählt am Abflugort: Silvester 23:30 in New York ist noch das alte Jahr.
-    private static func localDeadline(_ input: Input, calendar: Calendar = .current) -> Date {
+    private static func localDeadline(_ input: Input, calendar: Calendar = .app) -> Date {
         var local = calendar
         if let zone = Airports.find(input.from)?.timeZone { local.timeZone = zone }
         return deadline(for: input.flightDate, calendar: local)
@@ -300,12 +300,12 @@ enum Eu261 {
     }
 
     /// Frist zum Einfordern (Deutschland): 31.12. des dritten Jahres nach dem Flugjahr.
-    static func deadline(for flightDate: Date, calendar: Calendar = .current) -> Date {
+    static func deadline(for flightDate: Date, calendar: Calendar = .app) -> Date {
         let year = calendar.component(.year, from: flightDate)
         return calendar.date(from: DateComponents(year: year + 3, month: 12, day: 31, hour: 23, minute: 59)) ?? flightDate
     }
 
-    static func evaluate(_ input: Input, calendar: Calendar = .current) -> Result {
+    static func evaluate(_ input: Input, calendar: Calendar = .app) -> Result {
         let deadline = localDeadline(input, calendar: calendar)
         guard let a = Airports.find(input.from), let b = Airports.find(input.to) else {
             return Result(verdict: .unknown, distanceKm: nil, tier: 0, reduced: false,

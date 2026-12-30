@@ -5,6 +5,7 @@ import PhotoCore
 /// Ein Flug: Titel, Datum, Bordkarte, derselbe Satz und dieselbe Bahn wie auf dem Start, danach die Rechte.
 struct FlightDetailView: View {
     @Bindable var flight: Flight
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var flights: [Flight]
@@ -32,9 +33,9 @@ struct FlightDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $editing, onDismiss: {
             guard gone else { return }
-            Plan.forget(flight, in: flights)
-            context.delete(flight)
-            try? context.save()
+            gone = false
+            guard let removal = Removal.remove(flight, from: flights, context: context) else { return }
+            nav.removal = removal
             dismiss()
         }) { FlightEditView(flight: flight) { gone = true } }
     }
@@ -231,7 +232,6 @@ struct FlightEditView: View {
     var start = Start.top
     /// Gelöscht wird erst, wenn das Blatt zu ist.
     let onDelete: () -> Void
-    @State private var confirmDelete = false
     @State private var deleted = false
     @State private var arrival = ArrivalEntry()
     /// „Uhrzeit“ gewählt: Tag und Zeit stehen als eigene Zeile da.
@@ -239,6 +239,7 @@ struct FlightEditView: View {
     @State private var clock = ClockChoice()
     @State private var base: Flight.DayBase?
     @State private var draft: FlightDraft?
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.jetzt) private var now
@@ -262,9 +263,13 @@ struct FlightEditView: View {
         .sheetLook()
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
-                arrival.replan(flight, with: new, among: flights, now: now)
+                var entry = arrival
+                entry.replan(flight, with: new, among: flights, now: now)
+                guard context.keep(tells: false) else { return false }
+                arrival = entry
                 base = flight.dayBase(now: now)
                 clock.set(flight.departure, plan: flight.scheduledDeparture, in: zone)
+                return true
             }
         }
         .onAppear(perform: load)
@@ -427,7 +432,12 @@ struct FlightEditView: View {
 
     private var remove: some View {
         VStack(spacing: 0) {
-            Button(role: .destructive) { confirmDelete = true } label: {
+            // Ohne Rückfrage: „Rückgängig“ steht danach über der Leiste.
+            Button(role: .destructive) {
+                deleted = true
+                onDelete()
+                dismiss()
+            } label: {
                 Row { Text(T("edit.delete")).schrift(.t17b).foregroundStyle(Palette.danger) } value: { EmptyView() }
             }
             .buttonStyle(.plain)
@@ -435,13 +445,6 @@ struct FlightEditView: View {
             Line()
         }
         .padding(.top, 24)
-        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive) {
-                deleted = true
-                onDelete()
-                dismiss()
-            }
-        }
     }
 
     // MARK: Zeilen
@@ -497,6 +500,7 @@ struct FlightEditView: View {
         if flight.estimatedDeparture == flight.scheduledDeparture { flight.setNewDeparture(nil, from: base) }
         arrival.keep(in: flight, now: now, earliest: earliest)
         Plan.relink(after: flight, in: flights)
+        guard context.keep() else { return }
         if flight.estimatedDeparture != opened { Haptics.tap() }
     }
 

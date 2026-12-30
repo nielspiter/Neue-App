@@ -7,8 +7,6 @@
 "action.cancel" = "Abbrechen";
 "action.save" = "Speichern";
 "action.done" = "Fertig";
-"action.delete" = "Löschen";
-"delete.confirm" = "Diesen Flug löschen?";
 "scan.button" = "Bordkarte scannen";
 "scan.title" = "Bordkarte";
 "scan.hint" = "Strichcode der Bordkarte in den Rahmen halten, auf Papier oder am Bildschirm.";
@@ -495,3 +493,13 @@
 "edit.asPlanned" = "Wieder wie geplant";
 "log.countries.one" = "Land";
 "log.airlines.one" = "Airline";
+
+/* Eingabe behalten, Löschen zurücknehmen, Sichern */
+"undo.action" = "Rückgängig";
+"undo.flight" = "%@ gelöscht";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffen Sie etwas Platz und versuchen Sie es noch einmal.";
+"draft.title" = "Ihre Eingabe ist noch nicht gespeichert.";
+"draft.discard" = "Eingabe verwerfen";
+"draft.keep" = "Weiter eintragen";
+"pay.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es ein Abo gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";

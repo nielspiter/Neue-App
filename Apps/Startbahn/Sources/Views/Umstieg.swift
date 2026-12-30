@@ -426,8 +426,9 @@ struct NextStepsView: View {
         .modifier(FittingSheet())
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
-                NextSteps.replace(next, with: new, flights: flights, context: context)
+                guard NextSteps.replace(next, with: new, flights: flights, context: context) else { return false }
                 dismiss()
+                return true
             }
         }
     }

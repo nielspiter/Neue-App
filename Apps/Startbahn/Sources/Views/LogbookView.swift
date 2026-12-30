@@ -8,22 +8,25 @@ struct LogbookView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
-    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var year = Calendar.app.component(.year, from: .now)
     @State private var allYears = false
+    /// So viele Flüge zeigt die Liste; „Mehr“ zeigt die nächsten.
+    @State private var limit = Self.page
+    static let page = 30
     @Environment(\.jetzt) private var now
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year, now: now) }
     private var flown: [Flight] {
         Plan.flown(flights, now: now)
-            .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
+            .filter { allYears || Calendar.app.component(.year, from: $0.scheduledDeparture) == year }
     }
 
     /// Niemand weiß, ob man darin saß: Sie stehen dabei, zählen aber erst mit der Antwort.
     private var unsure: Set<UUID> { Set(Plan.unsure(flights, now: now).map(\.uuid)) }
     private func listed(_ open: Set<UUID>) -> [Flight] {
         let known = Set(flown.map(\.uuid))
-        return flights.filter { known.contains($0.uuid) || open.contains($0.uuid) && (allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year) }
+        return flights.filter { known.contains($0.uuid) || open.contains($0.uuid) && (allYears || Calendar.app.component(.year, from: $0.scheduledDeparture) == year) }
     }
 
     var body: some View {
@@ -39,13 +42,17 @@ struct LogbookView: View {
                             .buttonStyle(BlockButtonStyle()).padding(.top, 24).accessibilityIdentifier("addPast")
                     } else {
                         places.padding(.top, 24)
-                        let shown = Array(listed.prefix(30))
+                        let shown = Array(listed.prefix(limit))
                         let trips = Trips(flights)
                         VStack(spacing: 0) {
                             ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0), isOpen: open.contains($0.uuid)) }
                             Line()
                         }
                         .padding(.top, 24)
+                        if listed.count > limit {
+                            Button(T("action.more")) { limit += Self.page }
+                                .buttonStyle(LinkStyle()).accessibilityIdentifier("logMore")
+                        }
                         exportButton.padding(.top, 4)
                     }
                 }
@@ -65,7 +72,7 @@ struct LogbookView: View {
     private var hasFlown: Bool { !Plan.flown(flights, now: now).isEmpty || !unsure.isEmpty }
 
     private var years: [Int] {
-        let ys = Set(flights.filter { !$0.isSample }.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
+        let ys = Set(flights.filter { !$0.isSample }.map { Calendar.app.component(.year, from: $0.scheduledDeparture) })
         return ys.sorted(by: >)
     }
 

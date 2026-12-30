@@ -53,6 +53,8 @@ private struct MitUhr: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.jetzt, uhr.jetzt)
+            // Auch die Auswahl von Tag und Uhrzeit. Hier, weil diese Stelle nach einem Wechsel der Zeitzone neu gerechnet wird.
+            .environment(\.calendar, .app)
             .task {
                 #if DEBUG
                 // Bildschirmfotos stehen in einer festen Minute.
