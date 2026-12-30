@@ -2,6 +2,7 @@
 """Macht aus freigestellten Kleidungsbildern den Satz in Resources/Demo und zeigt ihn gefärbt, so wie die App ihn zeigt.
 
     python3 tools/kleider.py bauen <Ordner>          kleid-<Schnitt>.png werden zu stoff-<Schnitt>.png, dazu die Teile des Beispiel-Schranks
+    python3 tools/kleider.py fotos <Ordner>          jetziger Satz: faden2-stoff-<Schnitt>.png und faden2-teil-<Name>.png (Zweig claude/freie-fotos, erzeugt/)
     python3 tools/kleider.py blatt <Ziel.png>        alle Kombis aus Fragebogen und Beispiel-Schrank, hell und dunkel, auf einem Blatt
 
 `curve` ist der Zwilling von `Cloth.curve` in Style.swift, `PLACE` von `StagePlan`: Änderungen immer an beiden Stellen.
@@ -246,6 +247,41 @@ def build(folder):
     save("teil-chino", slim(chino))
 
 
+def cast(image, name):
+    """Auf die Maße des bisherigen Bildes, damit `StagePlan`, `SEAMS` und die Mantelöffnung weiter passen."""
+    wide, high = Image.open(OUT / f"{name}.png").size
+    pre = image.copy()
+    pre[..., :3] *= pre[..., 3:] / 255
+    pre = cv2.resize(pre, (wide, high), interpolation=cv2.INTER_AREA)
+    alpha = np.clip(pre[..., 3:], 0, 255)
+    return np.dstack([np.where(alpha > 1, pre[..., :3] / np.maximum(alpha, 1) * 255, 0), alpha])
+
+
+def tight(image):
+    """Der schmale Spalt zwischen Ärmel und Mantel wird Schatten, sonst blitzt dort das Hemd durch."""
+    alpha = np.pad(image[..., 1], ((0, 0), (40, 40)))
+    closed = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, np.ones((1, 39), np.uint8))[:, 40:-40]
+    gap = closed > image[..., 1]
+    gap[:, 170:292] = False
+    gap[:150] = False
+    image[..., 0][gap] = image[..., 0][gap] * image[..., 1][gap] / 255 + 120 * (1 - image[..., 1][gap] / 255)
+    image[..., 1][gap] = closed[gap]
+    return image
+
+
+def photos(folder):
+    """Echte, getragene Stoffe: weniger nachgeschärft als `build`, die Falten sind schon im Foto."""
+    folder = pathlib.Path(folder)
+    for name in CUTS + ["coat-offen"]:
+        image = cloth(cast(clean(folder / f"faden2-stoff-{name}.png"), "stoff-" + name), folds=1.15, grain=1.2, contrast=0.8)
+        save("stoff-" + name, denim(image) if name == "jeans" else tight(image) if name == "coat-offen" else image)
+    for name in list(SAMPLES) + ["hemd", "chino"]:
+        image = cast(clean(folder / f"faden2-teil-{name}.png"), "teil-" + name)
+        if name == "chino":
+            image[..., :3] = image[..., :3] * 1.3 + 6   # etwas heller, sonst versinkt sie im Dunkelmodus
+        save("teil-" + name, image)
+
+
 CUTS = "jeans chino trousers shorts skirt tee shirt knit coat dress bag scarf loafer sneaker".split()
 SAMPLES = {"jeans": ("jeans", "#2F4670"), "pullover": ("knit", "#E6DCC8"), "kleid": ("dress", "#E0B24A"),
            "schal": ("scarf", "#8E8E93"), "tasche": ("bag", "#1B1B1D")}
@@ -326,6 +362,6 @@ def sheet(target, scale=0.95):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("bauen", "blatt"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("bauen", "fotos", "blatt"):
         sys.exit(__doc__)
-    build(sys.argv[2]) if sys.argv[1] == "bauen" else sheet(sys.argv[2])
+    {"bauen": build, "fotos": photos, "blatt": sheet}[sys.argv[1]](sys.argv[2])
