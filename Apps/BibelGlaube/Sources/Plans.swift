@@ -143,13 +143,13 @@ struct PlanProgress: Sendable {
     /// „Beginnt am 1. Januar 2027“, solange der Starttag noch kommt, sonst `nil`.
     func startText(now: Date = CoreClock.now, calendar: Calendar = .current) -> String? {
         guard isUpcoming(now: now, calendar: calendar) else { return nil }
-        return T("plan.startsOn", startDate.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)))
+        return T("plan.startsOn", startDate.text(Date.FormatStyle(date: .long, time: .omitted), device: calendar))
     }
 
-    /// Der nächste 1. Januar nach heute.
+    /// Der nächste 1. Januar nach heute, gleich welchen Kalender das iPhone führt.
     static func nextNewYear(after now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
         let first = DateComponents(month: 1, day: 1)
-        return calendar.nextDate(after: now, matching: first, matchingPolicy: .nextTime) ?? now
+        return calendar.inGregorian.nextDate(after: now, matching: first, matchingPolicy: .nextTime) ?? now
     }
 
     /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.

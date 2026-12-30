@@ -471,9 +471,10 @@ struct PrayersPage: View {
 
     /// „14. Dezember“, aus einem anderen Jahr mit Jahreszahl.
     static func day(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = .current) -> String {
-        let isThisYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        let own = calendar.inGregorian
+        let isThisYear = own.component(.year, from: date) == own.component(.year, from: now)
         let style: Date.FormatStyle = isThisYear ? .dateTime.day().month(.wide) : .dateTime.day().month(.wide).year()
-        return date.formatted(style.locale(AppLang.locale)).unbroken
+        return date.text(style, device: calendar).unbroken
     }
 
     private func setAnswered(_ prayer: Prayer, _ isAnswered: Bool) {

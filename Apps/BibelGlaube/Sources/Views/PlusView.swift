@@ -27,8 +27,8 @@ enum PlusText {
     }
 
     /// „29. Dezember“ bzw. „29 décembre“, immer in der Sprache der App.
-    static func day(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+    static func day(_ date: Date, device: Calendar = .current) -> String {
+        date.text(.dateTime.day().month(.wide), device: device)
     }
 
     static func charge(trialDays: Int, now: Date = CoreClock.now) -> String {
@@ -143,8 +143,9 @@ struct PlusPage: View {
     /// Standardschrift: Bild, Nutzen und Preise ohne Rollen; der Rest folgt darunter.
     @ViewBuilder
     private var content: some View {
+        let isLow = Self.isLow(screen: UIScreen.main.bounds.height)
         headline.padding(.top, 3)
-        planBook.padding(.horizontal, -24).padding(.top, 10)
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, 10) }
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
@@ -155,7 +156,7 @@ struct PlusPage: View {
         .padding(.top, 16)
         offerRows.padding(.top, 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, 62)
+        facts.padding(.top, isLow ? 78 : 62)
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -256,6 +257,37 @@ struct PlusPage: View {
             .dynamicTypeSize(...DynamicTypeSize.large)
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Niedriger Bildschirm (iPhone SE, vergrößerte Anzeige): Das große Buch schöbe die Preise unter den Kaufbereich.
+    nonisolated static func isLow(screen height: CGFloat) -> Bool { height < 750 }
+
+    /// Farben der drei Bändchen im Bild, von links nach rechts.
+    private static let ribbons = [Palette.dynamic(0x353C90, 0x4D5ACC), Palette.dynamic(0x6372EA, 0x7C8BF6), Palette.dynamic(0xBCCAFE, 0xC6D1FF)]
+
+    /// Niedriger Bildschirm: das Buch kleiner, daneben die Namen, jeder an einem Strich in der Farbe seines Bändchens.
+    private var lowBook: some View {
+        let width = UIScreen.main.bounds.width - 48
+        return HStack(spacing: 10) {
+            BookScene(name: "buch-plus").frame(width: min(176, width * 0.54))
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(planLines.lines.enumerated()), id: \.offset) { place, line in
+                    Text(PlusText.columnName(line.plan.title))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 13)
+                        .overlay(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 1.5, style: .continuous).fill(Self.ribbons[min(place, 2)]).frame(width: 5)
+                        }
+                        .accessibilityLabel(line.plan.title)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // Der helle Rand des Bildes ragt in den Seitenrand: Das Buch steht bündig zum Text.
+        .padding(.leading, -14)
     }
 
     /// Große Schrift: das Bild und darunter dieselben Pläne als Liste.

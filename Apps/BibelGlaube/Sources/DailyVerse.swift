@@ -76,8 +76,9 @@ enum DailyVerse {
 /// Thema des Tages (reine Rechnung, getestet).
 enum DailyTopic {
     static func index(for date: Date, calendar: Calendar = .current) -> Int {
-        let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
-        return (day - 1 + calendar.component(.year, from: date)) % VerseTopic.all.count
+        let own = calendar.inGregorian
+        let day = own.ordinality(of: .day, in: .year, for: date) ?? 1
+        return (day - 1 + own.component(.year, from: date)) % VerseTopic.all.count
     }
 
     /// Vers zum Zeigen: der erste mit höchstens 90 Zeichen, sonst der kürzeste.

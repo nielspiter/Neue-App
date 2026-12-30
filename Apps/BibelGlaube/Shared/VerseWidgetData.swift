@@ -1,13 +1,28 @@
 import Foundation
 import PhotoCoreShared
 
+extension Calendar {
+    /// Tag, Monat und Jahr stehen und zählen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen
+    /// führt: Sonst hieße es auf einer englischen Seite „4 Muharram“, und ein Plan zum 1. Januar begänne im Muharram. Zeitzone und erster
+    /// Wochentag bleiben die des iPhones. Ein gregorianisches iPhone behält seinen Kalender unverändert.
+    var inGregorian: Calendar {
+        guard identifier != .gregorian else { return self }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = timeZone
+        result.firstWeekday = firstWeekday
+        return result
+    }
+}
+
 /// Reihenfolge des Tagesverses, für App und Widget dieselbe Rechnung.
 enum DailyOrder {
     /// Platz des Tages in einer Liste mit `count` Einträgen. Das Jahr mischt leicht, damit nicht jedes Jahr am gleichen Tag derselbe kommt.
     static func index(for date: Date, count: Int, calendar: Calendar = .current) -> Int {
         guard count > 0 else { return 0 }
-        let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
-        return (day - 1 + calendar.component(.year, from: date) * 7) % count
+        let own = calendar.inGregorian
+        let day = own.ordinality(of: .day, in: .year, for: date) ?? 1
+        return (day - 1 + own.component(.year, from: date) * 7) % count
     }
 }
 

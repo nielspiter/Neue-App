@@ -817,7 +817,8 @@ struct ReaderView: View {
             .opacity(noteVerse == nil ? 0.4 : 1)
         action("bookmark", T("action.bookmark")) { toggleBookmark() }
         action(copied ? "checkmark" : "doc.on.doc", T("action.copy")) { copySelection() }
-        action("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
+        // Pfeile hin und her: Bei sehr großer Schrift steht das Zeichen ohne Wort da.
+        action("arrow.left.arrow.right", T("action.compare")) { compareTarget = selectedRefs.first }
             .disabled(selected.count != 1)
             .opacity(selected.count == 1 ? 1 : 0.4)
         VerseShare(text: selectedText, image: VerseImage.make(selectedRefs, in: translation)) {
@@ -857,6 +858,8 @@ struct ReaderView: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
+        // Gedrückt halten zeigt Zeichen und Wort groß in der Mitte, wie in den Leisten von iOS.
+        .accessibilityShowsLargeContentViewer { Label(title, systemImage: symbol) }
     }
 
     /// Zeichen über dem Wort (68 hoch); bei großer Schrift das Wort daneben (60 hoch), Farben und Befehle gleich groß.

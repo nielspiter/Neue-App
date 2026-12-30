@@ -48,6 +48,17 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
+extension Date {
+    /// Jeder Tag, den die App nennt, läuft hierüber: in der Sprache der App und im gregorianischen Kalender.
+    func text(_ style: Date.FormatStyle, locale: Locale = AppLang.locale, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = locale
+        own.calendar = device.inGregorian
+        own.timeZone = device.timeZone
+        return formatted(own)
+    }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }

@@ -276,7 +276,7 @@ struct PlansView: View {
                 // Öffnet den fertigen Durchgang: ansehen, letzten Tag zurücknehmen oder noch einmal beginnen.
                 Button { nav.plansPath.append(e.planID) } label: {
                     LineRow(title: e.plan?.title ?? e.planID,
-                            detail: e.finishedAt?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+                            detail: e.finishedAt?.text(Date.FormatStyle(date: .abbreviated, time: .omitted)))
                 }
                 .buttonStyle(.plain)
                 .hairlineBelow()
@@ -328,7 +328,7 @@ struct PlanWeek: View {
         let isToday = Calendar.current.isDate(date, inSameDayAs: today)
         return Button { onDay(day.index) } label: {
             VStack(spacing: 5) {
-                Text(date.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
+                Text(date.text(.dateTime.weekday(.abbreviated)))
                     .font(.footnote.weight(isToday ? .semibold : .regular))
                     .foregroundStyle(isToday ? Palette.ink : Palette.muted)
                     .lineLimit(1)
@@ -371,7 +371,7 @@ private struct PlanStartRow: View {
         let now = CoreClock.now
         let today = Calendar.current.startOfDay(for: now)
         let newYear = PlanProgress.nextNewYear(after: now)
-        let newYearText: String = newYear.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+        let newYearText: String = newYear.text(.dateTime.day().month(.wide))
         let selection = Binding<Date>(get: { day ?? now }, set: { day = $0 })
         AdaptiveStack(spacing: 12) {
             Text(T("plan.startDay")).font(.body).foregroundStyle(Palette.ink)
@@ -642,7 +642,7 @@ struct PlanDetailView: View {
     private var startArea: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let finishedAt = enrollment?.finishedAt {
-                Text(T("plan.finishedOn", finishedAt.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale))))
+                Text(T("plan.finishedOn", finishedAt.text(Date.FormatStyle(date: .long, time: .omitted))))
             }
             if !needsPlus { PlanStartRow(day: $startDay) }
             Button(action: start) {
@@ -988,14 +988,20 @@ struct PlanFinder: View {
     /// Gesetzt, wenn es schon Pläne gab: Dann fragt niemand nach der Erinnerung, und der Vorschlag öffnet sich als Plan.
     var onFound: ((OnboardingAnswers) -> Void)?
     let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var answers: OnboardingAnswers?
+
+    private var questions: [OnboardingQuestion] {
+        let all = onFound == nil ? AppRecipe.questions : AppRecipe.furtherQuestions
+        return typeSize.isAccessibilitySize ? AppRecipe.withoutSymbols(all) : all
+    }
 
     var body: some View {
         Group {
             if let answers {
                 FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onStart: { AppRecipe.applyReminder(answers) }, onContinue: onClose)
             } else {
-                OnboardingFlow(questions: onFound == nil ? AppRecipe.questions : AppRecipe.furtherQuestions, minimumAge: nil, initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
+                OnboardingFlow(questions: questions, minimumAge: nil, initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
                     if let onFound { onFound(result) } else { withAnimation { answers = result } }
                 }
             }

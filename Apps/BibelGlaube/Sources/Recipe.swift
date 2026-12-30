@@ -134,6 +134,19 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     ) }
 
+    /// Sehr große Schrift: Die Zeichen wachsen über ihren festen Platz im Kern hinaus und stießen an den Text. Dann stehen nur die Worte da,
+    /// die dasselbe sagen und so mehr Breite haben.
+    static func withoutSymbols(_ questions: [OnboardingQuestion]) -> [OnboardingQuestion] {
+        questions.map { (question: OnboardingQuestion) -> OnboardingQuestion in
+            guard case .choice(let options) = question.kind else { return question }
+            let plain: [OnboardingOption] = options.map {
+                OnboardingOption($0.id, title: $0.title, subtitle: $0.subtitle, isExclusive: $0.isExclusive)
+            }
+            return OnboardingQuestion(id: question.id, title: question.title, subtitle: question.subtitle, kind: .choice(plain),
+                                      isSkippable: question.isSkippable, isVisible: question.isVisible)
+        }
+    }
+
     /// Drei freiwillige Fragen unter „Pläne“ (`PlanFinder`): Sie bestimmen Planvorschlag und Erinnerung.
     static var questions: [OnboardingQuestion] {
         [

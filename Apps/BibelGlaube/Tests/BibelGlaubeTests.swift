@@ -2363,4 +2363,86 @@ final class CoreTextTests: XCTestCase {
         XCTAssertNotEqual(plan("daily", "10"), plan("daily", "20"))
         XCTAssertNotEqual(plan("new", "5"), plan("daily", "5"))
     }
+
+    // MARK: Geräte mit anderem Kalender
+
+    private func islamic() throws -> Calendar {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        calendar.firstWeekday = 7
+        return calendar
+    }
+
+    /// 17. Dezember 2026, 12 Uhr in Greenwich.
+    private var decemberNoon: Date { Date(timeIntervalSince1970: 1_797_508_800) }
+
+    func testCalendarIsGregorianAndKeepsDevice() throws {
+        let device = try islamic()
+        XCTAssertEqual(device.inGregorian.identifier, .gregorian)
+        XCTAssertEqual(device.inGregorian.timeZone, device.timeZone)
+        XCTAssertEqual(device.inGregorian.firstWeekday, 7)
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        berlin.firstWeekday = 2
+        XCTAssertEqual(berlin.inGregorian, berlin, "Wo der Kalender stimmt, ändert sich nichts")
+    }
+
+    func testDatesAreGregorianInEveryLanguage() throws {
+        let device = try islamic()
+        let style = Date.FormatStyle.dateTime.day().month(.wide).year()
+        for (code, month) in [("de_SA", "Dezember"), ("en_SA", "December"), ("fr_SA", "décembre"), ("en_SA@calendar=islamic-umalqura", "December")] {
+            let text = decemberNoon.text(style, locale: Locale(identifier: code), device: device)
+            XCTAssertTrue(text.contains(month) && text.contains("17") && text.contains("2026"), text)
+        }
+        XCTAssertEqual(PlusText.day(decemberNoon, device: device), PlusText.day(decemberNoon, device: Calendar(identifier: .gregorian)))
+    }
+
+    /// Tagesvers, Neujahr, Pläne und Wochen: auf jedem Gerät derselbe Tag.
+    func testPlansAndDailyVerseIgnoreDeviceCalendar() throws {
+        for identifier in [Calendar.Identifier.islamicUmmAlQura, .buddhist, .japanese, .persian] {
+            var device = Calendar(identifier: identifier)
+            device.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+            device.firstWeekday = 1
+            let own = device.inGregorian
+            XCTAssertEqual(DailyVerse.ref(for: decemberNoon, calendar: device), DailyVerse.ref(for: decemberNoon, calendar: own))
+            XCTAssertEqual(DailyTopic.index(for: decemberNoon, calendar: device), DailyTopic.index(for: decemberNoon, calendar: own))
+            let newYear = PlanProgress.nextNewYear(after: decemberNoon, calendar: device)
+            XCTAssertEqual(newYear, own.date(from: DateComponents(year: 2027, month: 1, day: 1)))
+            let progress = PlanProgress(length: 30, startDate: newYear, completed: [])
+            XCTAssertEqual(progress.startText(now: decemberNoon, calendar: device)?.contains("2027"), true)
+            XCTAssertEqual(ReadingStats.weeks(5, until: decemberNoon, calendar: device), ReadingStats.weeks(5, until: decemberNoon, calendar: own))
+            XCTAssertEqual(DemoData.offset(from: decemberNoon, calendar: device), 10)
+        }
+    }
+
+    // MARK: Kleinstes iPhone und größte Schrift
+
+    func testLowScreensGetTheSmallBook() {
+        XCTAssertTrue(PlusPage.isLow(screen: 667))
+        for height in [812, 844, 852, 874, 932, 956] as [CGFloat] { XCTAssertFalse(PlusPage.isLow(screen: height)) }
+    }
+
+    func testLargeTypeQuestionsHaveNoSymbols() {
+        let plain = AppRecipe.withoutSymbols(AppRecipe.questions)
+        XCTAssertEqual(plain.map(\.id), AppRecipe.questions.map(\.id))
+        for (question, before) in zip(plain, AppRecipe.questions) {
+            guard case .choice(let options) = question.kind, case .choice(let old) = before.kind else { return XCTFail(question.id) }
+            XCTAssertEqual(options.map(\.id), old.map(\.id))
+            XCTAssertEqual(options.map(\.title), old.map(\.title))
+            XCTAssertTrue(options.allSatisfy { $0.systemImage == nil })
+        }
+    }
+
+    /// Jede Zeile passt ganz in die Breite, dann trennt iOS kein Wort.
+    func testLinesKeepWordsWhole() {
+        let font = UIFont.systemFont(ofSize: 40)
+        let text = "7 von 66 Büchern begonnen"
+        let lines = WordFit.lines(text, font: font, room: 287)
+        XCTAssertEqual(lines.replacingOccurrences(of: "\n", with: " "), text)
+        for line in lines.components(separatedBy: "\n") {
+            XCTAssertLessThanOrEqual((line as NSString).size(withAttributes: [.font: font]).width, 287, line)
+        }
+        XCTAssertGreaterThan(lines.components(separatedBy: "\n").count, 1)
+        XCTAssertEqual(WordFit.lines(text, typeSize: .large), text)
+    }
 }

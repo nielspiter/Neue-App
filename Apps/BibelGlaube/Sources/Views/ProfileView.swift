@@ -7,6 +7,7 @@ import PhotoCore
 /// letzten Woche als Blätter. Der Stand führt zu allen 66 Büchern; die Herkunft der Texte steht in den Einstellungen.
 /// Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppNav.self) private var nav
     @Query private var marks: [VerseMark]
     @Query private var prayers: [Prayer]
@@ -91,7 +92,8 @@ struct ProfileView: View {
                 .padding(.top, 14)
             Button { nav.mePath.append(.shelf) } label: {
                 HStack(spacing: 12) {
-                    Text(T("shelf.begun", Shelf.started(read: read), Bible.books.count))
+                    // Neben dem Text stehen Abstand (12) und Pfeil (höchstens 28).
+                    Text(WordFit.lines(T("shelf.begun", Shelf.started(read: read), Bible.books.count), typeSize: typeSize, beside: 40))
                         .font(.body)
                         .foregroundStyle(Palette.muted)
                         .multilineTextAlignment(.leading)
@@ -235,7 +237,7 @@ private struct ShelfPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if !read.isEmpty {
-                    Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
+                    Text(WordFit.lines(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)), typeSize: typeSize))
                         .font(.body)
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -550,7 +552,7 @@ private struct DaysPage: View {
                                         enrollments: enrollments, notes: marks.filter(\.hasNote).count)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(nav.today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
+                Text(nav.today.text(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.body)
                     .foregroundStyle(Palette.muted)
                 Text(streak == 0 ? T("days.none") : T(streak == 1 ? "streak.days1" : "streak.days", streak))
@@ -593,7 +595,7 @@ private struct ReadingWeeks: View {
         VStack(spacing: 5) {
             HStack(spacing: 5) {
                 ForEach(weeks.first ?? [], id: \.self) { day in
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
+                    Text(day.text(.dateTime.weekday(.abbreviated)))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
                         .lineLimit(1)
@@ -616,7 +618,7 @@ private struct ReadingWeeks: View {
         if day > today {
             Color.clear.frame(maxWidth: .infinity).frame(height: 40)
         } else {
-            LeafCell(text: "\(Calendar.current.component(.day, from: day))", isDone: known.contains(DayKey.string(day)), isCurrent: false,
+            LeafCell(text: "\(Calendar.current.inGregorian.component(.day, from: day))", isDone: known.contains(DayKey.string(day)), isCurrent: false,
                      isOverdue: day == today, height: 40, size: 16)
         }
     }
@@ -741,7 +743,7 @@ struct MarkEntryRow: View {
                 }
                 if showDate {
                     Spacer(minLength: 8)
-                    Text(mark.changedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+                    Text(mark.changedAt.text(Date.FormatStyle(date: .abbreviated, time: .omitted)))
                         .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }

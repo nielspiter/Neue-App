@@ -40,6 +40,8 @@ struct BibelGlaubeApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            // Auch die Auswahl des Starttags zeigt den gregorianischen Kalender.
+            .environment(\.calendar, Calendar.autoupdatingCurrent.inGregorian)
             .id(textVersion)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: Achievements.badges)

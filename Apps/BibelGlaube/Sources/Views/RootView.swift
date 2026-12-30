@@ -230,7 +230,7 @@ enum DemoData {
     }
 
     static func offset(from now: Date, calendar: Calendar = .current) -> Int? {
-        guard let day = calendar.date(from: DateComponents(year: 2026, month: 12, day: 27)) else { return nil }
+        guard let day = calendar.inGregorian.date(from: DateComponents(year: 2026, month: 12, day: 27)) else { return nil }
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: day).day
     }
 

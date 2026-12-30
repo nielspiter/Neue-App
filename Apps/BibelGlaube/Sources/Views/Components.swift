@@ -184,6 +184,33 @@ enum WordFit {
         guard widest > space, widest > 0 else { return wanted }
         return (wanted * space / widest).rounded(.down)
     }
+
+    /// Sehr große Schrift: setzt Fließtext Wort für Wort in Zeilen, damit iOS kein Wort trennt („begon-nen“). Sonst bleibt der Text, wie er
+    /// ist. `beside`: Breite, die neben dem Text schon vergeben ist.
+    static func lines(_ text: String, typeSize: DynamicTypeSize, beside: CGFloat = 0) -> String {
+        guard typeSize.isAccessibilitySize else { return text }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let font = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+        return lines(text, font: font, room: UIScreen.main.bounds.width - 48 - beside)
+    }
+
+    static func lines(_ text: String, font: UIFont, room: CGFloat) -> String {
+        var done: [String] = []
+        var line = ""
+        for word in text.split(separator: " ").map(String.init) {
+            let longer = line.isEmpty ? word : line + " " + word
+            // Zwei Punkte Luft, weil SwiftUI Breiten rundet.
+            let width = (longer as NSString).size(withAttributes: [.font: font]).width + 2
+            if line.isEmpty || width <= room {
+                line = longer
+            } else {
+                done.append(line)
+                line = word
+            }
+        }
+        if !line.isEmpty { done.append(line) }
+        return done.joined(separator: "\n")
+    }
 }
 
 /// Schriftgröße für ganzseitige Ansichten, die über einer Seite mit begrenzter Größe erscheinen (Bezahlseite, Tag geschafft): die Größe,
@@ -728,10 +755,11 @@ enum ReadingStats {
 
     /// Volle Kalenderwochen bis zu der von `today`, die älteste zuerst. Beginn der Woche wie auf dem iPhone eingestellt.
     static func weeks(_ count: Int, until today: Date, calendar: Calendar = .current) -> [[Date]] {
-        guard let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
+        let own = calendar.inGregorian
+        guard let start = own.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
         return (0..<count).map { (row: Int) -> [Date] in
             (0..<7).compactMap { (column: Int) -> Date? in
-                calendar.date(byAdding: .day, value: (row - count + 1) * 7 + column, to: start)
+                own.date(byAdding: .day, value: (row - count + 1) * 7 + column, to: start)
             }
         }
     }
