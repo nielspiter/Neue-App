@@ -72,7 +72,7 @@ struct RootView: View {
         ViewThatFits(in: .horizontal) {
             tabs(maxSize: 15)
             tabs(maxSize: 11.5)
-            tabs(maxSize: 9.5)
+            tabs(maxSize: 11)
         }
         .padding(.horizontal, 6)
         .padding(.top, 6)

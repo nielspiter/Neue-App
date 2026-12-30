@@ -26,6 +26,8 @@ struct RestituApp: App {
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            // Datumswähler zeigen wie alle Daten gregorianisch.
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
             .onChange(of: language) { _, _ in
                 core.paywall = AppRecipe.paywall
@@ -44,6 +46,7 @@ struct RestituApp: App {
                     .environment(core)
                     .environment(\.theme, AppRecipe.theme)
                     .environment(\.locale, AppLang.locale)
+                    .environment(\.calendar, TextLanguage.calendar)
             }
     }
 }
@@ -67,6 +70,20 @@ final class AppNav {
     enum Tab: String, CaseIterable { case deadlines, check, proceedings, files, me }
     var tab: Tab = .deadlines
     var openCase: CaseFile?
+    /// Die Eingabe von „Prüfen“ liegt hier, nicht in der Seite: Ein Wechsel des Reiters verwirft sie sonst still.
+    var check = CheckInput()
+    var checkDone = false
+    private var parked: [TransportMode: CheckInput] = [:]
+
+    /// Jedes Verkehrsmittel behält seine eigene Eingabe, Flughäfen wandern nie in die Zugfahrt.
+    func selectCheckMode(_ mode: TransportMode) {
+        guard mode != check.mode else { return }
+        parked[check.mode] = check
+        var next = parked[mode] ?? CheckInput()
+        next.mode = mode
+        check = next
+        checkDone = false
+    }
 }
 
 /// Nach „Als gesendet“ (Sammelklagen-P3): beim ersten Mal die iOS-Abfrage für Mitteilungen zeigen, dann die Erinnerung planen.

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -27,7 +28,9 @@ enum AppLang {
 
     /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
     static var locale: Locale {
-        choice.isEmpty && letter == nil ? .autoupdatingCurrent : Locale(identifier: current)
+        // Kann das iPhone eine Sprache, die die App nicht hat (z. B. Arabisch), gelten für Zahlen und Datum die der Texte:
+        // Sonst stünden fremde Ziffern zwischen englischen Wörtern.
+        choice.isEmpty && letter == nil ? TextLanguage.dates(language: current, device: .autoupdatingCurrent) : Locale(identifier: current)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
@@ -99,9 +102,17 @@ extension String {
 }
 
 extension Date {
+    /// Datum in der Sprache der App, immer gregorianisch: Sonst stünde bei Region Saudi-Arabien „10. Radschab“ an der Frist.
+    func text(_ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = AppLang.locale
+        own.calendar = TextLanguage.calendar(device: device)
+        return formatted(own)
+    }
+
     /// Datum mit Wochentag in der gewählten Sprache, z. B. „Mo., 14. Dezember“ (Monat ausgeschrieben: kein doppelter Punkt am Satzende).
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLang.locale)).dayTied
+        text(.dateTime.weekday(.abbreviated).day().month(.wide)).dayTied
     }
 
     /// Mittag desselben Tages: Ein gewählter Tag bleibt derselbe, auch wenn das iPhone die Zeitzone wechselt.
@@ -109,18 +120,18 @@ extension Date {
 
     /// „14. November 2026“ in der gewählten Sprache.
     var longDay: String {
-        formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)).dayTied
+        text(.dateTime.day().month(.wide).year()).dayTied
     }
 
     /// „29. Dez.“ für Beschriftungen und Listen.
-    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)).dayTied }
+    var dayMonth: String { text(.dateTime.day().month(.abbreviated)).dayTied }
 
     /// „29. Dezember“.
-    var dayMonthLong: String { formatted(.dateTime.day().month(.wide).locale(AppLang.locale)).dayTied }
+    var dayMonthLong: String { text(.dateTime.day().month(.wide)).dayTied }
 
     /// „15. Nov. 2026“, bleibt als Ganzes in einer Zeile.
     var dayMonthYear: String {
-        formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        text(.dateTime.day().month(.abbreviated).year()).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 

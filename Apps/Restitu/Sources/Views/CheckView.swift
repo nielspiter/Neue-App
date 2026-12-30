@@ -12,10 +12,8 @@ struct CheckView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Query private var cases: [CaseFile]
-    @State private var input = CheckInput()
     @State private var editing = false
     @State private var scanning = false
-    @State private var hasInput = false
     @State private var noCamera = false
     @State private var cameraDenied = false
     /// Nach dem Scan geht das Eingabefeld erst auf, wenn die Kamera zu ist.
@@ -26,6 +24,17 @@ struct CheckView: View {
     @State private var showsReasons = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var input: CheckInput {
+        get { nav.check }
+        nonmutating set { nav.check = newValue }
+    }
+    private var hasInput: Bool {
+        get { nav.checkDone }
+        nonmutating set { nav.checkDone = newValue }
+    }
+    private var inputBinding: Binding<CheckInput> { Binding(get: { nav.check }, set: { nav.check = $0 }) }
+    private var doneBinding: Binding<Bool> { Binding(get: { nav.checkDone }, set: { nav.checkDone = $0 }) }
 
     private var result: Assessment? { hasInput ? input.assess(now: today) : nil }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -60,7 +69,7 @@ struct CheckView: View {
         .background(Palette.paper)
         .statusBarShield(Palette.paper)
         .sheet(isPresented: $editing, onDismiss: { fromScan = false }) {
-            CheckEditor(input: $input, hasInput: $hasInput, afterScan: scanMode)
+            CheckEditor(input: inputBinding, hasInput: doneBinding, afterScan: scanMode)
         }
         .sheet(isPresented: $showsHowTo) {
             HowToSheet(rows: ClaimRates.rows(input.mode), texts: Self.exceptions(input.mode, on: today))
@@ -141,7 +150,7 @@ struct CheckView: View {
     private var startBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScreenHeader(title: T("tab.check"))
-            ModeSwitch(mode: $input.mode).padding(.top, 6)
+            ModeSwitch(mode: Binding(get: { nav.check.mode }, set: { nav.selectCheckMode($0) })).padding(.top, 6)
             if notAPass, input.mode == .flight {
                 Text(T("check.notAPass")).font(Typo.text(16, .medium, .callout)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -700,6 +709,12 @@ struct CheckEditor: View {
             .navigationTitle(T("check.title.\(draft.mode.rawValue)"))
             .fixedHeader { editorHeader }
         }
+        // Vor dem ersten Ergebnis bleibt jede Eingabe stehen, auch wenn das Blatt weggewischt wird.
+        .onChange(of: draft) { _, new in
+            if !hasInput && !mustBeComplete { input = new }
+        }
+        // Eine Änderung am fertigen Ergebnis geht nicht durch Wegwischen verloren; das Kreuz verwirft sie bewusst.
+        .interactiveDismissDisabled(hasInput && draft != Self.start(input))
     }
 
     private var editorHeader: some View {
@@ -1187,7 +1202,7 @@ struct DurationField: View {
 
     /// Beide leer: keine Angabe.
     static func total(hours: String, minutes: String) -> Int? {
-        let h = Int(hours.filter(\.isNumber)), m = Int(minutes.filter(\.isNumber))
+        let h = Int(AmountField.latinDigits(hours).filter(\.isNumber)), m = Int(AmountField.latinDigits(minutes).filter(\.isNumber))
         guard h != nil || m != nil else { return nil }
         return min(h ?? 0, 240) * 60 + min(m ?? 0, 6000)
     }
@@ -1241,7 +1256,7 @@ struct AmountField: View {
 
     /// „1.250,50“, „1250.5“ und „89,90 €“. Ein einzelnes Zeichen vor genau drei Ziffern zählt als Tausenderpunkt, wenn die Sprache es so schreibt.
     static func parse(_ raw: String, locale: Locale = AppLang.locale) -> Double {
-        var s = raw.filter { $0.isNumber || $0 == "," || $0 == "." }
+        var s = latinDigits(raw).filter { $0.isNumber || $0 == "," || $0 == "." }
         let grouping = locale.groupingSeparator ?? ""
         if let last = s.lastIndex(where: { $0 == "," || $0 == "." }) {
             let mark = s[last]
@@ -1253,6 +1268,15 @@ struct AmountField: View {
             s = isGrouping ? whole + rest : whole + "." + rest
         }
         return min(Double(s) ?? 0, 100_000)
+    }
+
+    /// Arabische und andere Ziffern als 0 bis 9, das arabische Komma als Komma: Sonst würde aus dem Preis still 0.
+    static func latinDigits(_ raw: String) -> String {
+        String(raw.map { (sign: Character) -> Character in
+            if sign == "\u{066B}" { return "," }
+            guard let value = sign.wholeNumberValue, value >= 0, value <= 9 else { return sign }
+            return Character(String(value))
+        })
     }
 
     var body: some View {
