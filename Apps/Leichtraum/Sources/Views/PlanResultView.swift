@@ -33,6 +33,8 @@ struct PlanResultView: View {
     @State private var shown: DeclutterPlan?
     /// Nachher-Foto, bei dem noch gefragt wird, ob es derselbe Raum ist.
     @State private var asksForRoom = false
+    /// Das Sichern hat nicht geklappt: Dann steht nirgends „gespeichert“.
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -52,6 +54,7 @@ struct PlanResultView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .tint(Style.ink)
+        .saveAlert($saveFailed)
         .onAppear(perform: saveOnce)
     }
 
@@ -192,7 +195,7 @@ struct PlanResultView: View {
             SectionTitle(T("result.tasks")).padding(.top, 40)
             VStack(alignment: .leading, spacing: 4) {
                 if !plan.space.hiddenNote.isEmpty { Text(plan.space.hiddenNote) }
-                Text(T("result.saved"))
+                if !saveFailed { Text(T("result.saved")) }
             }
             .font(.subheadline).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
@@ -294,7 +297,7 @@ struct PlanResultView: View {
     private func finish(_ target: Space) {
         withAnimation(.easeInOut(duration: 0.25)) { target.finishedAt = .now }
         celebrate()
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 
@@ -339,7 +342,7 @@ struct PlanResultView: View {
             context.insert(new)
             space = new
         }
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 

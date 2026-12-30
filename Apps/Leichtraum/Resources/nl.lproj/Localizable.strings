@@ -371,3 +371,10 @@
 "zone.state.started" = "Begonnen";
 "zone.state.done" = "Klaar";
 "paywall.notNow" = "Niet nu";
+
+/* Sichern und Zurücknehmen */
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.text" = "Je iPhone kon de wijziging niet opslaan. Maak wat ruimte vrij en laat de app open, dan wordt het opnieuw geprobeerd.";
+"task.removed" = "Geschrapt: %@";
+"space.rename" = "Ruimte hernoemen";
+"me.keep.removed" = "Uit de lijst gehaald";

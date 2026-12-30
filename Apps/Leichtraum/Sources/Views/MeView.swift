@@ -17,6 +17,7 @@ struct MeView: View {
     /// Das iPhone erlaubt keine Mitteilungen: Grund und Weg stehen unter dem Schalter.
     @State private var isDenied = false
     @State private var keeps = AppRecipe.alwaysKeep.count
+    @State private var saveFailed = false
 
     private var afterPhoto: UIImage? {
         spaces.first { $0.isFinished && $0.afterPhoto != nil }.flatMap { PhotoStore.image($0.afterPhoto) }
@@ -204,12 +205,17 @@ struct MeView: View {
             .scrollContentBackground(.hidden)
             .subHeader(T("me.privacy"))
             .background(Style.soft.ignoresSafeArea())
+            .saveAlert($saveFailed)
     }
 
     private func deleteAll() {
-        try? context.deleteEach(Space.self)
-        try? context.deleteEach(FocusSession.self)
-        try? context.save()
+        // Ging das Löschen nicht, sagt die App es, statt leer auszusehen.
+        let isKept = context.keep {
+            try context.deleteEach(Space.self)
+            try context.deleteEach(FocusSession.self)
+            try context.save()
+        }
+        if !isKept { saveFailed = true }
         badges.reset()
         reminder = false
         hour = 18

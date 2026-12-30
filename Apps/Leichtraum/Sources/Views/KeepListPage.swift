@@ -3,6 +3,8 @@ import SwiftUI
 /// „Was immer bleibt“: die Dinge, die gegen den Vorschlag behalten wurden. Ihre Namen gehen bei neuen Fotos mit, deshalb sind sie hier zu sehen und zu löschen.
 struct KeepListPage: View {
     @State private var names = AppRecipe.alwaysKeep
+    /// Die Liste vor dem letzten Herausnehmen.
+    @State private var before: [String]?
 
     var body: some View {
         ScrollView {
@@ -18,11 +20,24 @@ struct KeepListPage: View {
                         .accessibilityHint(T("me.keep.remove"))
                 }
                 if names.count > 1 {
-                    Button(T("me.keep.clear")) { AppRecipe.alwaysKeep = []; names = [] }.buttonStyle(.soft).padding(.top, 20)
+                    Button(T("me.keep.clear")) { before = names; AppRecipe.alwaysKeep = []; names = [] }.buttonStyle(.soft).padding(.top, 20)
                 }
             }
             .padding(.horizontal, Style.gutter)
             .padding(.bottom, 28)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let before {
+                UndoLine(text: T("me.keep.removed")) {
+                    Haptics.tick()
+                    AppRecipe.alwaysKeep = before
+                    names = AppRecipe.alwaysKeep
+                    self.before = nil
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.vertical, 8)
+                .background(Style.page)
+            }
         }
         .subHeader(T("me.keep.title"))
         .leichtPage()
@@ -30,6 +45,7 @@ struct KeepListPage: View {
     }
 
     private func remove(_ name: String) {
+        before = names
         AppRecipe.noteKeep(name, false)
         names = AppRecipe.alwaysKeep
     }

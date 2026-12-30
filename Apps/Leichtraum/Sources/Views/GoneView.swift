@@ -178,7 +178,7 @@ struct HistoryPage: View {
                 ForEach(sessions) { session in
                     if session.persistentModelID != sessions.first?.persistentModelID { Hairline() }
                     ValueRow(title: session.taskTitle.isEmpty ? session.spaceName : session.taskTitle,
-                             detail: session.date.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                             detail: DayText.weekday(session.date),
                              value: TimeText.limit(session.minutes), symbol: nil)
                 }
             }

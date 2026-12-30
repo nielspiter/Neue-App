@@ -18,6 +18,11 @@ struct SpaceDetailView: View {
     @State private var newTaskTitle = ""
     @State private var renamingZone: String?
     @State private var newZoneName = ""
+    @State private var renamingRoom = false
+    @State private var newRoomName = ""
+    /// Die zuletzt gestrichene Aufgabe. Jede andere Änderung nimmt das Angebot weg, damit „Zurücknehmen“ nichts Neues überschreibt.
+    @State private var struck: StruckTask?
+    @State private var saveFailed = false
     /// Beim Öffnen schon geschaffte Fächer stehen unten. Beim Abhaken springt nichts, erst beim nächsten Öffnen.
     @State private var settled: Set<String> = []
 
@@ -52,8 +57,26 @@ struct SpaceDetailView: View {
                 .accessibilityLabel(T("space.share"))
         }
         .leichtPage()
-        .onAppear { settled = Set(space.tasks.map(\.zone)).subtracting(space.tasks.filter { !$0.isDone }.map(\.zone)) }
-        .safeAreaInset(edge: .bottom, spacing: 0) { mainButton }
+        .onAppear {
+            settled = Set(space.tasks.map(\.zone)).subtracting(space.tasks.filter { !$0.isDone }.map(\.zone))
+            #if DEBUG
+            // Nur für Bildschirmfotos: `-shotStruck YES` streicht die erste Aufgabe.
+            if UserDefaults.standard.bool(forKey: "shotStruck"), struck == nil, let first = space.tasks.first { remove(first) }
+            #endif
+        }
+        .onDisappear { struck = nil }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let struck {
+                    UndoLine(text: T("task.removed", struck.task.title)) { putBack(struck) }
+                        .padding(.horizontal, Style.gutter)
+                        .padding(.vertical, 8)
+                        .background(Style.page)
+                }
+                mainButton
+            }
+        }
+        .saveAlert($saveFailed)
         .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("space.delete"), role: .destructive, action: deleteSpace)
         } message: {
@@ -72,6 +95,11 @@ struct SpaceDetailView: View {
             TextField(T("zone.rename"), text: $newZoneName)
             Button(T("task.add.save"), action: renameZone)
             Button(T("task.add.cancel"), role: .cancel) { renamingZone = nil }
+        }
+        .alert(T("space.rename"), isPresented: $renamingRoom) {
+            TextField(T("space.rename"), text: $newRoomName)
+            Button(T("task.add.save"), action: renameRoom)
+            Button(T("task.add.cancel"), role: .cancel) {}
         }
     }
 
@@ -240,6 +268,12 @@ struct SpaceDetailView: View {
                 Button { confirmDeleteAfter = true } label: { ValueRow(title: T("space.after.delete"), symbol: nil) }.buttonStyle(.plain)
                 Hairline()
             }
+            Button {
+                newRoomName = space.name
+                renamingRoom = true
+            } label: { ValueRow(title: T("space.rename"), symbol: "pencil") }
+                .buttonStyle(.plain)
+            Hairline()
             if space.afterPhoto != nil, !space.isFinished {
                 Button { space.finishedAt = .now; Haptics.success(); save() } label: { ValueRow(title: T("after.finish"), symbol: "checkmark") }.buttonStyle(.plain)
                 Hairline()
@@ -249,10 +283,18 @@ struct SpaceDetailView: View {
     }
 
     private func deleteAfterPhoto() {
+        struck = nil
         space.afterPhoto = nil
         space.changes = []
         space.finishedAt = nil
-        try? context.save()
+        if !context.keep() { saveFailed = true }
+    }
+
+    private func renameRoom() {
+        let sessions = (try? context.fetch(FetchDescriptor<FocusSession>())) ?? []
+        let spaces = (try? context.fetch(FetchDescriptor<Space>())) ?? []
+        space.rename(newRoomName, sessions: sessions, others: spaces)
+        save()
     }
 
     private func deleteSpace() {
@@ -276,7 +318,15 @@ struct SpaceDetailView: View {
     }
 
     private func remove(_ task: PlanTask) {
-        space.strike(taskID: task.id)
+        let removed = space.strike(taskID: task.id)
+        save()
+        withAnimation(.easeInOut(duration: 0.2)) { struck = removed }
+        if let removed { AccessibilityNotification.Announcement(T("task.removed", removed.task.title)).post() }
+    }
+
+    private func putBack(_ removed: StruckTask) {
+        Haptics.tick()
+        space.putBack(removed)
         save()
     }
 
@@ -303,8 +353,10 @@ struct SpaceDetailView: View {
         save()
     }
 
+    /// Jede andere Änderung nimmt das Angebot „Zurücknehmen“ weg.
     private func save() {
-        try? context.save()
+        struck = nil
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 }

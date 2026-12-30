@@ -371,3 +371,10 @@
 "zone.state.started" = "Iniziato";
 "zone.state.done" = "Finito";
 "paywall.notNow" = "Non ora";
+
+/* Sichern und Zurücknehmen */
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "L'iPhone non è riuscito a salvare la modifica. Libera spazio e lascia l'app aperta, così ci riprova.";
+"task.removed" = "Tolta: %@";
+"space.rename" = "Rinomina stanza";
+"me.keep.removed" = "Tolto dall'elenco";

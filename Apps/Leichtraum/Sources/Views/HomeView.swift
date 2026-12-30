@@ -155,14 +155,19 @@ struct HomeView: View {
             fading = []
             return
         }
-        try? await Task.sleep(for: .milliseconds(450))
+        try? await Task.sleep(for: .milliseconds(300))
+        // Wer inzwischen weitergetippt hat, sieht den Moment beim nächsten Mal.
+        guard !Task.isCancelled else { return }
         if reduceMotion {
             withAnimation(.easeInOut(duration: 0.3)) { gone = target }
+            Haptics.tap()
             return
         }
-        withAnimation(.easeInOut(duration: 0.9)) { fading = target }
-        try? await Task.sleep(for: .milliseconds(900))
-        withAnimation(.easeInOut(duration: 0.5)) { gone = target }
+        withAnimation(.easeInOut(duration: 0.6)) { fading = target }
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeInOut(duration: 0.3)) { gone = target }
+        Haptics.tap()
     }
 
     private var cameraButton: some View { RoundButton(symbol: "camera", label: T("scan.title"), action: onScan) }

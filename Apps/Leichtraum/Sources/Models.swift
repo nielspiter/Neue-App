@@ -499,11 +499,36 @@ final class Space {
     }
 
     /// Aufgabe streichen. Gestrichen ist nicht getan: Bleibt in der Zone nichts übrig, verschwindet sie nicht aus dem Foto.
-    func strike(taskID: String) {
-        guard let task = tasks.first(where: { $0.id == taskID }) else { return }
+    @discardableResult
+    func strike(taskID: String) -> StruckTask? {
+        guard let index = tasks.firstIndex(where: { $0.id == taskID }) else { return nil }
+        let task = tasks[index]
+        let before = StruckTask(task: task, index: index, wasZoneStruck: struckZones.contains(task.zone), finishedAt: finishedAt)
         tasks = tasks.filter { $0.id != taskID }
         if !tasks.contains(where: { $0.zone == task.zone }), !struckZones.contains(task.zone) { struckZones.append(task.zone) }
         finishIfReady()
+        return before
+    }
+
+    /// Gestrichenes zurücknehmen: an den alten Platz, die Zone und „geschafft“ wie davor.
+    func putBack(_ struck: StruckTask) {
+        var all = tasks
+        guard !all.contains(where: { $0.id == struck.task.id }) else { return }
+        all.insert(struck.task, at: min(struck.index, all.count))
+        tasks = all
+        if !struck.wasZoneStruck { struckZones = struckZones.filter { $0 != struck.task.zone } }
+        finishedAt = struck.finishedAt
+    }
+
+    /// Den Raum umbenennen; seine Blöcke im Verlauf gehen mit, außer ein anderer Raum trägt denselben alten Namen.
+    func rename(_ new: String, sessions: [FocusSession], others: [Space]) {
+        let name = new.trimmingCharacters(in: .whitespacesAndNewlines)
+        let old = self.name
+        guard !name.isEmpty, name != old else { return }
+        if !others.contains(where: { $0.persistentModelID != persistentModelID && $0.name == old }) {
+            for session in sessions where session.spaceName == old { session.spaceName = name }
+        }
+        self.name = name
     }
 
     /// Nachher-Foto übernehmen. Fertig ist der Raum nur, wenn keine Aufgabe mehr offen ist; sonst entscheidet der Mensch.
@@ -531,6 +556,14 @@ final class FocusSession {
         self.spaceName = spaceName
         self.taskTitle = taskTitle
     }
+}
+
+/// Eine gestrichene Aufgabe mit allem, was zum Zurücknehmen nötig ist.
+struct StruckTask {
+    let task: PlanTask
+    let index: Int
+    let wasZoneStruck: Bool
+    let finishedAt: Date?
 }
 
 /// Stand einer Zone im Raum: noch nichts abgehakt, ein Teil oder alles.

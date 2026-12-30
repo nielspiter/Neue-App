@@ -20,6 +20,7 @@ light
 04-plan -shotStage 2 -seedDemo YES -shotScan YES
 05-raeume -shotStage 2 -seedDemo YES -startTab spaces
 05b-raum-offen -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open
+05d-aufgabe-gestrichen -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open -shotStruck YES
 05c-raum-fertig -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done
 06c-bezahlseite-eigener-raum -shotStage 2 -seedDemo YES -showPaywall YES
 07-heute-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

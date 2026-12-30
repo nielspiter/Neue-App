@@ -36,6 +36,7 @@ struct DecisionView: View {
     @State private var currentID: String?
     @State private var isFinished = false
     @State private var undo: Undo?
+    @State private var saveFailed = false
 
     private struct Undo: Equatable {
         let token = UUID()
@@ -59,8 +60,10 @@ struct DecisionView: View {
         .subHeader(isFinished ? space.name : item?.name ?? space.name)
         .leichtPage()
         .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
+        .saveAlert($saveFailed)
         .task(id: undo?.token) {
-            guard undo != nil else { return }
+            // Mit VoiceOver bleibt „Zurücknehmen“ stehen: Fünf Sekunden reichen nicht, um hinzufinden.
+            guard undo != nil, !UIAccessibility.isVoiceOverRunning else { return }
             try? await Task.sleep(for: .seconds(5))
             if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.2)) { undo = nil } }
         }
@@ -175,17 +178,7 @@ struct DecisionView: View {
     private var bottom: some View {
         VStack(spacing: 12) {
             if let undo {
-                HStack(spacing: 12) {
-                    Text(undo.text).font(.subheadline).foregroundStyle(Style.ink).lineLimit(2)
-                    Spacer(minLength: 0)
-                    Button(T("decide.undo")) { takeBack(undo) }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Style.ink)
-                        .frame(minHeight: 44)
-                }
-                .padding(.horizontal, 16)
-                .background(Style.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .transition(.opacity)
+                UndoLine(text: undo.text) { takeBack(undo) }.transition(.opacity)
             }
             if isFinished { Button(T("after.done")) { dismiss() }.buttonStyle(.yellow) }
         }
@@ -225,7 +218,7 @@ struct DecisionView: View {
     }
 
     private func save() {
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 }

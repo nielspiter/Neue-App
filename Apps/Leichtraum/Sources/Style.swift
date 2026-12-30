@@ -326,6 +326,25 @@ struct ValueRow: View {
     }
 }
 
+/// Was gerade geschehen ist, mit „Zurücknehmen“.
+struct UndoLine: View {
+    let text: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(text).font(.subheadline).foregroundStyle(Style.ink).lineLimit(2)
+            Spacer(minLength: 0)
+            Button(T("decide.undo"), action: action)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Style.ink)
+                .frame(minHeight: 44)
+        }
+        .padding(.horizontal, 16)
+        .background(Style.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
 /// Runder Haken zum Antippen.
 struct CheckCircle: View {
     let isOn: Bool

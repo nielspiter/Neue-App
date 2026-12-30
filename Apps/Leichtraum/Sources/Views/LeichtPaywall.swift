@@ -17,7 +17,7 @@ struct PlanLine: Identifiable, Equatable {
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         let charge = trialDays > 0
-            ? T("paywall.first", (Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now).formatted(.dateTime.day().month(.wide)), price)
+            ? T("paywall.first", DayText.long(TextLanguage.calendar.date(byAdding: .day, value: trialDays, to: now) ?? now), price)
             : T("paywall.first.today", price)
         return charge + " " + T(isYearly ? "paywall.renews.year" : "paywall.renews.month")
     }

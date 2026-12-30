@@ -371,3 +371,10 @@
 "zone.state.started" = "Rozpoczęte";
 "zone.state.done" = "Gotowe";
 "paywall.notNow" = "Nie teraz";
+
+/* Sichern und Zurücknehmen */
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "iPhone nie mógł zapisać zmiany. Zwolnij trochę miejsca i zostaw aplikację otwartą, wtedy spróbuje ponownie.";
+"task.removed" = "Usunięto: %@";
+"space.rename" = "Zmień nazwę";
+"me.keep.removed" = "Usunięto z listy";

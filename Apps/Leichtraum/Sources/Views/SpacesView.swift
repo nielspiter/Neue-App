@@ -200,7 +200,7 @@ struct SpacesView: View {
 enum SpaceText {
     /// „noch 10 Minuten“, „geschafft am 3. Jan.“ oder „bereit fürs Nachher-Foto“.
     static func state(_ space: Space) -> String {
-        if let date = space.finishedAt { return T("spaces.done", date.formatted(.dateTime.day().month(.abbreviated))) }
+        if let date = space.finishedAt { return T("spaces.done", DayText.short(date)) }
         switch space.minutesLeft {
         case 0: return T(space.tasks.isEmpty ? "spaces.notasks" : "spaces.ready")
         case 1: return T("spaces.left.one")

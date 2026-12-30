@@ -60,7 +60,7 @@ enum Achievements {
     static func minutesTotal(_ sessions: [FocusSession]) -> Int { sessions.reduce(0) { $0 + $1.minutes } }
 
     static func sessionsThisWeek(_ sessions: [FocusSession]) -> Int {
-        sessions.filter { Calendar.current.isDate($0.date, equalTo: .now, toGranularity: .weekOfYear) }.count
+        sessions.filter { TextLanguage.calendar.isDate($0.date, equalTo: .now, toGranularity: .weekOfYear) }.count
     }
 
     static func evaluate(context: ModelContext, badges: BadgeStore) {

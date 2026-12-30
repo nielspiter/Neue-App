@@ -23,6 +23,9 @@ struct FocusTimerView: View {
     @State private var finished = false
     @State private var reader = StepReader()
     @State private var confirmClose = false
+    @State private var saveFailed = false
+    /// Die Zeit dieses Blocks ist schon eingetragen, auch wenn das Sichern nicht geklappt hat: Sie zählt nie doppelt.
+    @State private var isNoted = false
     /// Beim ersten Start die Frage nach der Mitteilung.
     @State private var asksForNotice = false
     /// Mitteilungen sind aus: Das steht dann in der Uhr.
@@ -44,6 +47,7 @@ struct FocusTimerView: View {
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .leichtPage()
         .bottomArea { controls }
+        .saveAlert($saveFailed)
         .onAppear(perform: prepare)
         .onDisappear { reader.stop() }
         .confirmationDialog(T("timer.close.confirm"), isPresented: $confirmClose, titleVisibility: .visible) {
@@ -269,7 +273,8 @@ struct FocusTimerView: View {
     /// Schließen: Ist die Zeit schon um, zählt sie; läuft sie noch, fragt die App.
     private func leave() {
         if timeIsUp, !finished {
-            noteSession()
+            // Geht das Sichern nicht, bleibt die Seite offen und sagt es; ein zweites Schließen geht.
+            if !isNoted, !noteSession() { return }
             close()
         } else if isRunning {
             confirmClose = true
@@ -343,11 +348,15 @@ struct FocusTimerView: View {
     }
 
     /// Die gelaufene Zeit zählt, auch wenn die Aufgabe noch nicht fertig ist.
-    private func noteSession() {
+    @discardableResult
+    private func noteSession() -> Bool {
         let minutes = TimerRun.minutes(total: total, left: secondsLeft(at: .now))
         context.insert(FocusSession(minutes: minutes, spaceName: space.name, taskTitle: task.title))
-        try? context.save()
+        let isKept = context.keep()
+        if !isKept { saveFailed = true }
+        isNoted = true
         Achievements.evaluate(context: context, badges: badges)
+        return isKept
     }
 
     /// Aufgabe geschafft. Ohne Uhr („Schon erledigt“) zählt keine Zeit.
@@ -356,9 +365,9 @@ struct FocusTimerView: View {
         TimerRun.clear()
         Reminders.cancel([reminderID])
         reader.stop()
-        if countsAsSession { noteSession() }
+        if countsAsSession, !isNoted { noteSession() }
         if !task.isDone { markDone() }
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
         Haptics.success()
         withAnimation(.easeInOut(duration: 0.3)) { finished = true }

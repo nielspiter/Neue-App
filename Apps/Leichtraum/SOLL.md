@@ -1,5 +1,46 @@
 # Soll-Konzept: Leichtraum
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Ein Foto vom vollen Raum wird zu kleinen Aufgaben, und was geschafft ist, verschwindet aus dem Foto.
+**Signaturmoment:** Die geschaffte Zone verblasst aus dem eigenen Foto und wird zum leeren Fach mit Haken, dazu ein leiser Tick.
+**Gewolltes Gefühl:** Erleichterung, ruhig und ohne schlechtes Gewissen.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | die eine nächste Aufgabe | Minuten starten | Uhr |
+| Plan (nach dem Foto) | zeigen, wo man anfängt | Minuten starten | Uhr oder Raum |
+| Uhr | eine Aufgabe tun | Geschafft | Heute, das Fach verblasst |
+| Räume und Raum | Stand je Raum, ändern | Minuten starten oder Nachher-Foto | Vergleich |
+| Ein Ding | selbst entscheiden | eine der vier Flächen | nächstes Ding |
+| Losgelassen, Ich | was weg ist, Einstellungen | ansehen | teilen, Erinnerung |
+
+**Verletzte A-Regeln und Stand** (geprüft im Quelltext, nicht am Gerät)
+- ✓ R1 Rückgängig: „Aufgabe streichen“ und „Was immer bleibt“ ließen sich nicht zurückholen. Jetzt „Zurücknehmen“, ohne Ablauf.
+- ✓ R7 (kein A): „Zurücknehmen“ nach dem Entscheiden bleibt mit VoiceOver stehen, sonst weiter 5 Sekunden.
+- ◐ K1 Ändern mit einem Tipp: Der Raum lässt sich jetzt umbenennen. Offen: Name eines Dings ist nicht änderbar. Der Plan wird bewusst sofort gespeichert, damit nichts verloren geht.
+- ◐ D2 Schrift ab 11 pt: Die Leiste unten darf bei Platzmangel auf 8 pt schrumpfen. Am kleinsten iPhone in PL, NL, FR prüfen.
+- Ungeprüft ohne Gerät: D3, D4, D18 (größte Schrift, Kontrast auf Fotos, VoiceOver).
+
+**Behobene Fehler**
+- ✓ Region Saudi-Arabien: „geschafft am“, Verlauf und erste Abbuchung standen im islamischen Kalender.
+- ✓ Scheiterte das Speichern, stand trotzdem „Der Plan ist gespeichert“. Jetzt sagt die App, dass nicht gesichert ist.
+- ✓ Die Zeit eines Blocks kann beim Schließen nicht zweimal zählen.
+
+**Mögliche Probleme**
+
+| Thema | Problem | Vorbeugung | Prüfen |
+| --- | --- | --- | --- |
+| Technik | Speicher voll | Meldung, Änderung bleibt stehen | Gerät mit wenig Platz |
+| Bedienung | Raum umbenennen, Verlauf gleichnamiger Räume | Blöcke ziehen nur mit, wenn der alte Name eindeutig ist | zwei gleiche Räume |
+| Recht und Schutz | falscher Rat „Entsorgen“ | Vorsicht-Regel unverändert | 20 echte Fotos |
+| Apple-Prüfung | zu ähnlich wie andere Apps | eigener Signaturmoment | Bilder nebeneinander |
+| KI-Ausfall | keine Antwort | Seite „Zurzeit nicht möglich“, nichts gezählt | Flugmodus |
+| Daten | Raum löschen ist endgültig | Nachfrage bleibt | Löschen probieren |
+
+**Am Gerät prüfen:** Verblassen und Tick auf „Heute“ (auch „Bewegung reduzieren“), „Zurücknehmen“ über dem gelben Knopf, Meldung bei vollem Speicher.
+**Nur Niels:** Soll der Plan erst nach Bestätigung gespeichert werden (Regel K1)? Heute speichert er sofort.
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **81,4 von 100** (Grundniveau erreicht; nicht einreichbar: Sperrpunkt A19 offen, A3/A4/A20 nur teilweise belegt)
 
 ## Geprüft (unabhängige Gegenprüfung)
