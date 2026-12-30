@@ -33,6 +33,7 @@ struct RootView: View {
         }
         .environment(nav)
         .modifier(TagWechsel(nav: nav))
+        .meldetNichtGesichert()
         .reviewPrompt(core: core, isBusy: nav.blatt != nil)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { openAdd() } }
@@ -41,7 +42,7 @@ struct RootView: View {
         .onChange(of: shipments.filter(\.isOpen).count) { _, _ in geteiltes() }
         .onChange(of: core.purchases.hasAccess) { _, _ in geteiltes() }
         // Verglichen werden die Erinnerungen selbst: Was sie ändert (Termin, Frist, Code, Name, Betrag), plant neu.
-        .onChange(of: ReminderPlanner.plans(shipments: shipments, returns: returns)) { _, _ in replan() }
+        .onChange(of: ReminderPlanner.plans(shipments: shipments, returns: returns)) { _, _ in fragenUndPlanen() }
     }
 
     /// Direkt nach der Begrüßung: gleich hinzufügen.
@@ -94,7 +95,7 @@ struct RootView: View {
                 // Nach fünf Sekunden verschwindet die Zeile, das Foto braucht länger: immer wieder zeigen.
                 while !Task.isCancelled {
                     let retoure = wunsch == "retoure"
-                    nav.anbieten(T(retoure ? "undo.sent" : "undo.pickedUp"), name: T(retoure ? "demo.dress" : wunsch == "lang" ? "demo.sparepart" : "demo.coffee"), band: true) {}
+                    nav.anbieten(T(retoure ? "undo.sent" : wunsch == "geloescht" ? "undo.deleted" : "undo.pickedUp"), name: T(retoure ? "demo.dress" : wunsch == "lang" ? "demo.sparepart" : "demo.coffee"), band: wunsch != "geloescht") {}
                     try? await Task.sleep(for: .seconds(4))
                 }
             }
@@ -108,6 +109,13 @@ struct RootView: View {
                 Ledger.deleteAll(in: context)
             }
         }
+    }
+
+    /// Der erste Tag, an den erinnert werden soll, ist eingetragen: Jetzt fragt iOS nach Mitteilungen, nicht schon beim Anlegen.
+    private func fragenUndPlanen() {
+        // Auf Bildschirmfotos läge die Frage von iOS über der Seite.
+        guard UserDefaults.standard.object(forKey: "shotStage") == nil else { return replan() }
+        Task { await ReminderPlanner.askAndRefresh(context) }
     }
 
     private func replan() {

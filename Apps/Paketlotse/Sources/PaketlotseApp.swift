@@ -12,6 +12,8 @@ struct PaketlotseApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // Preise und Datum aus dem Kern folgen derselben Sprache wie die Texte, auch nach einem Wechsel in „Ich“.
+            let _ = CoreText.apply(language: AppLang.current)
             AppWurzel {
                 // Keine Fragen: Nach der Begrüßung geht es direkt zum Hinzufügen.
                 CoreRoot(
@@ -24,6 +26,7 @@ struct PaketlotseApp: App {
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
             .onChange(of: language) { _, _ in
                 core.paywall = AppRecipe.paywall
@@ -94,7 +97,7 @@ final class AppNav {
     private(set) var heute = Date.now
 
     /// Alle Seiten lesen `heute` und zeichnen sich damit neu.
-    func neuerTag(_ jetzt: Date = .now, calendar: Calendar = .current) {
+    func neuerTag(_ jetzt: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         // An einem neuen Tag kann eine andere Abholung dringender sein.
         if !calendar.isDate(jetzt, inSameDayAs: heute) { pickupID = nil }
         heute = jetzt
@@ -188,31 +191,46 @@ final class AppNav {
         fuerAbholung = false
     }
 
+    /// Nur für Tests: So lässt sich ein voller Speicher nachstellen.
+    @ObservationIgnored var schreiben: ((ModelContext) throws -> Void)?
+
+    /// Sichern oder alles zurücknehmen und es sagen. Nur was gesichert ist, bekommt danach ein „Rückgängig“.
+    private func sichern(_ context: ModelContext, meldet: Bool = true) -> Bool { context.sichern(meldet: meldet, durch: schreiben) }
+
     /// Angaben zur Abholung speichern. `bereit`: Das Paket liegt jetzt zur Abholung, auch wenn der Code noch fehlt.
-    func sichere(_ a: Abholangaben, fuer s: Shipment, bereit: Bool, in context: ModelContext) {
+    /// `false`: nicht gesichert, das Blatt bleibt mit dem Getippten offen und sagt es.
+    @discardableResult
+    func sichere(_ a: Abholangaben, fuer s: Shipment, bereit: Bool, in context: ModelContext) -> Bool {
         s.pickupCode = a.code.trimmingCharacters(in: .whitespacesAndNewlines)
         s.pickupPlace = a.ort
         s.pickupAddress = a.adresse.trimmingCharacters(in: .whitespacesAndNewlines)
         s.pickupDeadline = a.frist
+        if bereit, s.status != .pickupReady {
+            s.archived = false
+            s.record(.pickupReady)
+        }
+        guard sichern(context, meldet: false) else { return false }
         if bereit {
-            if s.status != .pickupReady { eintragen(.pickupReady, fuer: s, in: context) }
+            vergessen(s.uuid)
             pickupID = s.uuid
         }
-        try? context.save()
+        return true
     }
 
     /// Angekommen oder abgeholt: wandert ins Archiv, fünf Sekunden lang umkehrbar.
-    func angekommen(_ s: Shipment, in context: ModelContext) {
+    @discardableResult
+    func angekommen(_ s: Shipment, in context: ModelContext) -> Bool {
         let vorher = s.snapshot
         let vorlage = s.needsPickup ? T("undo.pickedUp") : Self.vorlage(.delivered)
         s.record(.delivered)
-        try? context.save()
+        guard sichern(context) else { return false }
         anbieten(vorlage, name: s.displayTitle, zu: s.uuid, band: true) {
             // Inzwischen gelöscht: nichts mehr zurückzuholen.
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
-            try? context.save()
+            context.sichern()
         }
+        return true
     }
 
     /// „%@ zugestellt“, in Sprachen mit gebeugten Wörtern „%@: entregado“.
@@ -234,31 +252,39 @@ final class AppNav {
     }
 
     private func umkehrbar(_ r: ReturnCase, _ vorher: ReturnCase.Snapshot, _ vorlage: String, band: Bool = false, in context: ModelContext) {
-        try? context.save()
+        guard sichern(context) else { return }
         anbieten(vorlage, name: r.title, zu: r.uuid, band: band) {
             guard r.modelContext != nil, !r.isDeleted else { return }
             r.restore(vorher)
-            try? context.save()
+            context.sichern()
         }
     }
 
+    /// Löschen fragt nicht nach, es lässt sich zehn Sekunden lang zurücknehmen.
     func loeschen(_ r: ReturnCase, in context: ModelContext) {
-        vergessen(r.uuid)
+        let kopie = RetourenKopie(r), name = r.title, id = r.uuid
         context.delete(r)
-        try? context.save()
+        guard sichern(context) else { return }
+        anbieten(T("undo.deleted"), name: name, zu: id, sekunden: Self.nachLoeschen) {
+            context.insert(kopie.neu())
+            context.sichern()
+        }
     }
 
     /// Neuer Stand von Hand (nicht „Zugestellt“). Ein altes „Rückgängig“ dieser Sendung würde ihn überschreiben und verfällt.
-    func eintragen(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
-        vergessen(s.uuid)
+    @discardableResult
+    func eintragen(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) -> Bool {
         s.archived = false
         s.record(neu)
-        try? context.save()
+        guard sichern(context) else { return false }
+        vergessen(s.uuid)
+        return true
     }
 
     /// Stand von Hand gewählt. War das Paket versehentlich als Abholung eingetragen, gehen Code und Frist mit: Mit Code gälte es weiter
     /// als Abholung. Lag es schon als zugestellt im Archiv, ist der alte Code verbraucht und bleibt nur bei „Liegt zur Abholung“. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
-    func waehleStand(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
+    @discardableResult
+    func waehleStand(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) -> Bool {
         let code = s.pickupCode, frist = s.pickupDeadline, vorher = s.snapshot
         let warAbholung = s.needsPickup || !code.isEmpty || frist != nil
         let keineAbholung = warAbholung && neu != .pickupReady && (!s.isOpen || neu == .inTransit || neu == .outForDelivery)
@@ -266,41 +292,52 @@ final class AppNav {
             s.pickupCode = ""
             s.pickupDeadline = nil
         }
-        eintragen(neu, fuer: s, in: context)
-        guard keineAbholung, !code.isEmpty || frist != nil else { return }
+        guard eintragen(neu, fuer: s, in: context) else { return false }
+        guard keineAbholung, !code.isEmpty || frist != nil else { return true }
         anbieten(Self.vorlage(neu), name: s.displayTitle, zu: s.uuid) {
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
             s.pickupCode = code
             s.pickupDeadline = frist
-            try? context.save()
+            context.sichern()
         }
+        return true
     }
 
     /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf: der letzte Stand vor „Zugestellt“, mit seinem Tag. Mit dem heutigen
     /// Tag stünde ein Paket, das vorige Woche in Zustellung war, unter „Heute“.
     func wiederherstellen(_ s: Shipment, in context: ModelContext) {
-        guard let vorher = s.letzterVorZustellung else { return eintragen(.inTransit, fuer: s, in: context) }
-        vergessen(s.uuid)
+        guard let vorher = s.letzterVorZustellung else {
+            eintragen(.inTransit, fuer: s, in: context)
+            return
+        }
         s.archived = false
         s.record(vorher.status, note: vorher.note, source: vorher.source, at: vorher.date)
-        try? context.save()
+        guard sichern(context) else { return }
+        vergessen(s.uuid)
     }
 
     func loeschen(_ s: Shipment, in context: ModelContext) {
-        vergessen(s.uuid)
+        let kopie = SendungKopie(s), name = s.displayTitle, id = s.uuid
         context.delete(s)
-        try? context.save()
+        guard sichern(context) else { return }
+        anbieten(T("undo.deleted"), name: name, zu: id, sekunden: Self.nachLoeschen) {
+            context.insert(kopie.neu())
+            context.sichern()
+        }
     }
 
-    func anbieten(_ vorlage: String, name: String, zu: UUID? = nil, band: Bool = false, zurueck: @escaping () -> Void) {
+    /// Nach dem Löschen bleibt „Rückgängig“ länger stehen: Hier ginge am meisten verloren.
+    nonisolated static let nachLoeschen = 10
+
+    func anbieten(_ vorlage: String, name: String, zu: UUID? = nil, band: Bool = false, sekunden: Int = 5, zurueck: @escaping () -> Void) {
         let neu = Undo(zu: zu, name: name, vorlage: vorlage, band: band, zurueck: zurueck)
         withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
         UIAccessibility.post(notification: .announcement, argument: neu.ganz + ", " + T("action.undo"))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
-        let sekunden = UIAccessibility.isVoiceOverRunning ? 20 : 5
+        let dauer = UIAccessibility.isVoiceOverRunning ? 20 : sekunden
         Task {
-            try? await Task.sleep(for: .seconds(sekunden))
+            try? await Task.sleep(for: .seconds(dauer))
             if undo?.id == neu.id { vergessen() }
         }
     }
@@ -354,24 +391,48 @@ enum ReminderPlanner {
     static func refresh(shipments: [Shipment], returns: [ReturnCase], center: ReminderCenter = SystemReminderCenter()) async {
         // Vor dem Warten rechnen: Danach könnte eine Sendung schon gelöscht sein.
         let items = plans(shipments: shipments, returns: returns, enabled: Kind.enabledNow)
-        await center.removePending(prefix: prefix)
-        guard UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
-        guard await center.isAuthorized() else { return }
-        for plan in items { await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body) }
+        await nacheinander {
+            await center.removePending(prefix: prefix)
+            guard eingeschaltet, await center.isAuthorized() else { return }
+            for plan in items { await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body) }
+        }
+    }
+
+    /// „Erinnere mich“ in „Ich“.
+    static var eingeschaltet: Bool { UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true }
+
+    @MainActor private static var letzte: Task<Void, Never>?
+
+    /// Immer nur eine Planung zugleich, in der Reihenfolge der Änderungen. Sonst schriebe eine ältere, die noch läuft, ihre Erinnerungen
+    /// nach dem Aufräumen der neueren hinein, und ein schon abgeholtes Paket meldete sich noch einmal.
+    @MainActor
+    private static func nacheinander(_ arbeit: @escaping @MainActor () async -> Void) async {
+        let vorher = letzte
+        let neu = Task { @MainActor in
+            await vorher?.value
+            await arbeit()
+        }
+        letzte = neu
+        await neu.value
     }
 
     /// „Alle Daten löschen“: nichts mehr geplant, und in der Mitteilungszentrale steht kein Paketname mehr.
+    @MainActor
     static func loescheAlles(center: ReminderCenter = SystemReminderCenter()) async {
-        await center.removePending(prefix: prefix)
-        await center.removeDelivered(prefix: prefix)
+        await nacheinander {
+            await center.removePending(prefix: prefix)
+            await center.removeDelivered(prefix: prefix)
+        }
     }
 
-    /// Nach dem Speichern: erst um Erlaubnis fragen, dann planen. So geht die erste Erinnerung nicht verloren.
+    /// Erst um Erlaubnis fragen, dann planen: So geht die erste Erinnerung nicht verloren. Gefragt wird nur, wenn es etwas zu erinnern gibt.
     @MainActor
     static func askAndRefresh(_ context: ModelContext, center: ReminderCenter = SystemReminderCenter()) async {
-        _ = await center.ask()
-        await refresh(shipments: (try? context.fetch(FetchDescriptor<Shipment>())) ?? [],
-                      returns: (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [], center: center)
+        func sendungen() -> [Shipment] { (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] }
+        func retouren() -> [ReturnCase] { (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] }
+        if eingeschaltet, !plans(shipments: sendungen(), returns: retouren(), enabled: Kind.enabledNow).isEmpty { _ = await center.ask() }
+        // Während der Frage kann sich etwas geändert haben: neu nachsehen.
+        await refresh(shipments: sendungen(), returns: retouren(), center: center)
     }
 
     struct Plan: Equatable {
@@ -403,16 +464,16 @@ enum ReminderPlanner {
     }
 
     /// Abholfrist: am Vortag um 9 Uhr, bei kurzer Frist am Fristtag. `nil` = es bleibt kein Zeitpunkt mehr.
-    static func pickupDate(_ deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func pickupDate(_ deadline: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         ([at(deadline, 9, -1, calendar)] + lastDayHours.map { at(deadline, $0, 0, calendar) }).first { $0 > now }
     }
 
     /// Rücksendefrist: zwei Tage vorher um 18 Uhr, bei kurzer Frist am Vorabend oder am Fristtag.
-    static func returnDate(_ by: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func returnDate(_ by: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         ([at(by, 18, -2, calendar), at(by, 18, -1, calendar)] + lastDayHours.map { at(by, $0, 0, calendar) }).first { $0 > now }
     }
 
-    static func plans(shipments: [Shipment], returns: [ReturnCase], calendar: Calendar = .current, now: Date = .now,
+    static func plans(shipments: [Shipment], returns: [ReturnCase], calendar: Calendar = TextLanguage.calendar, now: Date = .now,
                       enabled: Set<Kind> = Set(Kind.allCases)) -> [Plan] {
         var out: [Plan] = []
         for s in shipments where s.isOpen {

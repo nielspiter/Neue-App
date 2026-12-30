@@ -103,7 +103,7 @@ struct ShipmentsView: View {
                 hauptknopf(s, T("detail.arrived"), kennung: "startArrived") {
                     guard nav.tippFrei() else { return }
                     Haptics.success()
-                    withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+                    withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { _ = nav.angekommen(s, in: context) }
                 }
             }
         } else {
@@ -308,7 +308,6 @@ struct SendungsMenue: ViewModifier {
     let sendung: Shipment
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
-    @State private var fragtLoeschen = false
 
     func body(content: Content) -> some View {
         content
@@ -321,7 +320,7 @@ struct SendungsMenue: ViewModifier {
                 } else {
                     Button { nav.wiederherstellen(sendung, in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
                 }
-                Button(role: .destructive) { fragtLoeschen = true } label: { Label(T("action.delete"), systemImage: "trash") }
+                Button(role: .destructive) { loeschen() } label: { Label(T("action.delete"), systemImage: "trash") }
             }
             .accessibilityActions {
                 if sendung.isOpen {
@@ -329,20 +328,23 @@ struct SendungsMenue: ViewModifier {
                 } else {
                     Button(T("action.restore")) { nav.wiederherstellen(sendung, in: context) }
                 }
-                Button(T("action.delete")) { fragtLoeschen = true }
-            }
-            .confirmationDialog(T("delete.confirm"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
-                Button(T("action.delete"), role: .destructive) { nav.loeschen(sendung, in: context) }
+                Button(T("action.delete")) { loeschen() }
             }
     }
 
     private var ankunft: String { T(sendung.needsPickup ? "pickup.done.long" : "detail.arrived") }
 
+    /// Ohne Nachfrage: „Rückgängig“ steht danach zehn Sekunden da.
+    private func loeschen() {
+        Haptics.tap()
+        withAnimation(.easeInOut(duration: 0.3)) { nav.loeschen(sendung, in: context) }
+    }
+
     private func nochmal() { nav.eintragen(.outForDelivery, fuer: sendung, in: context) }
 
     private func angekommen() {
         Haptics.success()
-        withAnimation(.easeInOut(duration: 0.3)) { nav.angekommen(sendung, in: context) }
+        withAnimation(.easeInOut(duration: 0.3)) { _ = nav.angekommen(sendung, in: context) }
     }
 }
 

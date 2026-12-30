@@ -255,7 +255,7 @@ struct PickupView: View {
     private func erledigt(_ s: Shipment) {
         guard nav.tippFrei() else { return }
         Haptics.success()
-        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { _ = nav.angekommen(s, in: context) }
     }
 }
 
@@ -343,6 +343,7 @@ struct PickupEditor: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var angaben: Abholangaben
+    @State private var nichtGesichert = false
     @FocusState private var schreibtCode: Bool
 
     init(shipment: Shipment, mitCode: Bool = false, bereit: Bool = false) {
@@ -400,6 +401,7 @@ struct PickupEditor: View {
         .environment(\.locale, AppLang.locale)
         // Getipptes geht nicht durch ein Wischen verloren; schließen lässt sich das Blatt dann über das X.
         .interactiveDismissDisabled(geaendert)
+        .sicherHinweis($nichtGesichert)
         .task {
             guard mitCode else { return }
             // Solange das Blatt noch hochfährt, nimmt iOS den Zeiger nicht an.
@@ -421,7 +423,7 @@ struct PickupEditor: View {
     private var zuSpaet: Bool { angaben.frist.map { ReminderPlanner.pickupDate($0) == nil } ?? false }
 
     private func sichern() {
-        nav.sichere(angaben, fuer: shipment, bereit: bereit, in: context)
+        guard nav.sichere(angaben, fuer: shipment, bereit: bereit, in: context) else { return nichtGesichert = true }
         Haptics.success()
         dismiss()
     }

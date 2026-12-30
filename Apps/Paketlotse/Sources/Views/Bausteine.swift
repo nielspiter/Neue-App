@@ -613,6 +613,7 @@ struct TagWaehler: View {
         .background(Palette.grund.ignoresSafeArea())
         .presentationDetents([.height(entfernbar && tag != nil ? 620 : 576), .large])
         .environment(\.locale, AppLang.locale)
+        .environment(\.calendar, TextLanguage.calendar)
     }
 }
 
@@ -895,7 +896,7 @@ struct WannSatz: Equatable {
         }
         let kuerzer = breite(text, voll.groesse) > Self.hoechstens ? kurz ?? text : text
         var groesse = voll.groesse
-        while groesse > 10, breite(kuerzer, groesse) > Self.hoechstens { groesse -= 1 }
+        while groesse > 11, breite(kuerzer, groesse) > Self.hoechstens { groesse -= 1 }
         self.text = kuerzer
         self.groesse = groesse
     }

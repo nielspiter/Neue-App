@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import StoreKit
+import UIKit
 import PhotoCore
 
 /// „Ich“: oben wie viele Plätze belegt sind, dann Erinnerungen, darunter Einstellungen, Abo, Datenblatt und Rechtliches.
@@ -18,7 +19,15 @@ struct ProfileView: View {
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @State private var verwalten = false
     @State private var loeschen = false
-    @State private var meldung: String?
+    @State private var meldung: Meldung?
+    /// In den iPhone-Einstellungen sind Mitteilungen für Pakuno aus: Dann kommt keine Erinnerung, gleich was hier eingeschaltet ist.
+    @State private var gesperrt = UserDefaults.standard.bool(forKey: "shotRemindersBlocked")
+    @Environment(\.scenePhase) private var phase
+
+    struct Meldung {
+        let titel: String
+        var text = ""
+    }
     @State private var versionTipps = 0
 
     private var offeneSendungen: Int { shipments.filter(\.isOpen).count }
@@ -47,9 +56,24 @@ struct ProfileView: View {
         } message: {
             Text(T("ich.delete.message"))
         }
-        .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
+        .alert(meldung?.titel ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
             Button { meldung = nil } label: { Text(verbatim: "OK") }
+        } message: {
+            Text(meldung?.text ?? "")
         }
+        .task(id: phase) { await pruefeMitteilungen() }
+    }
+
+    private func pruefeMitteilungen() async {
+        // Bildschirmfotos zeigen den Hinweis nur mit `-shotRemindersBlocked YES`.
+        guard UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
+        gesperrt = await Reminders.promise() == .none
+    }
+
+    private func wiederherstellen() async {
+        let e = await core.purchases.restorePurchases()
+        if e == .restored { return meldung = Meldung(titel: T("ich.plusActive")) }
+        meldung = Bezahlseite.ergebnis(e).map { Meldung(titel: $0.titel, text: $0.text) }
     }
 
     // MARK: Oben
@@ -94,8 +118,10 @@ struct ProfileView: View {
                     Task {
                         if on { _ = await Reminders.requestPermission() }
                         await ReminderPlanner.refresh(shipments: shipments, returns: returns)
+                        await pruefeMitteilungen()
                     }
                 }
+            if reminders, gesperrt { mitteilungenAus }
             ForEach(ReminderPlanner.Kind.allCases) { kind in
                 ReminderKindToggle(kind: kind, aktiv: reminders) {
                     Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
@@ -103,6 +129,21 @@ struct ProfileView: View {
                 .padding(.leading, 16)
             }
         }
+    }
+
+    /// Erinnerungen sind an, aber iOS lässt keine durch: Das steht da, mit dem Weg, es zu ändern.
+    private var mitteilungenAus: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("remind.blocked")).schrift(.neben).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+            Button {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            } label: {
+                Text(T("add.scan.settings")).underline().schrift(.neben).foregroundStyle(Palette.text).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("openNotificationSettings")
+        }
+        .padding(.top, 4)
     }
 
     // MARK: Zeilen
@@ -117,7 +158,7 @@ struct ProfileView: View {
             }
             PfeilZeile(T("ich.manage"), linie: false) { verwalten = true }
             PfeilZeile(T("ich.restore"), linie: false) {
-                Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+                Task { await wiederherstellen() }
             }
             PfeilZeile(T("me.datasheet"), linie: false) { nav.path.append(.datenblatt) }.accessibilityIdentifier("datasheet")
             PfeilZeile(T("ich.policy"), linie: false) { openURL(core.config.legal.privacy) }
@@ -149,8 +190,9 @@ struct ProfileView: View {
 
     private func deleteAll() {
         nav.vergessen()
+        // Nicht gelöscht: Dann bleibt auch der Rest, wie er war, und die App sagt es.
+        guard Ledger.deleteAll(in: context) else { return }
         nav.path = []
-        Ledger.deleteAll(in: context)
         Ledger.resetSettings()
         Eingang.leeren()
         Task { await ReminderPlanner.loescheAlles() }

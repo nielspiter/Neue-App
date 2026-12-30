@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftData
 
 /// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`, Auswahl mit `-demo`). Gespeichert wird dabei nur im Arbeitsspeicher.
@@ -20,8 +21,8 @@ enum DemoData {
 
     /// Tag mit fester Uhrzeit vor 9:41, der Uhr auf den Fotos. Ohne Angabe 7:05.
     private static func tag(_ n: Int, _ stunde: Int = 7, _ minute: Int = 5) -> Date {
-        let tag = Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now
-        return Calendar.current.date(bySettingHour: stunde, minute: minute, second: 0, of: tag) ?? tag
+        let tag = TextLanguage.calendar.date(byAdding: .day, value: n, to: .now) ?? .now
+        return TextLanguage.calendar.date(bySettingHour: stunde, minute: minute, second: 0, of: tag) ?? tag
     }
 
     private static var zaehler: UInt8 = 0

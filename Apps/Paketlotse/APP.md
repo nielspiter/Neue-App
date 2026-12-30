@@ -33,3 +33,9 @@ Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/ents
 - „Teilen“ (Ziel `PaketlotseShare`): markierter Text oder Link aus Mail, Shop, Safari. Nummer und Dienst erkennt `Carriers` auf dem iPhone; bei mehreren Diensten wählt der Nutzer. Ablage `Eingang` in der App-Gruppe `group.com.nielspiter.paketlotse`, die App übernimmt beim Öffnen (`Ledger.uebernimmGeteiltes`). Die Gratis-Grenze gilt auch hier.
 - „Einfügen“ steht auf dem Start neben dem Datum, sobald Text in der Zwischenablage liegt; gelesen wird erst beim Tippen.
 - Vor dem nächsten TestFlight-Upload bei Apple freischalten: App-ID `com.nielspiter.paketlotse.share` und App Groups für beide IDs (`scripts/asc_faehigkeiten.json`).
+
+## Löschen, Sichern, Erinnern (30.12.2026)
+- Löschen fragt nicht nach: „Rückgängig“ steht zehn Sekunden da und bringt alles zurück (`SendungKopie`, `RetourenKopie`). Nur „Alle Daten löschen“ fragt.
+- Jedes Sichern läuft über `ModelContext.sichern()`: Geht es nicht, steht alles wieder wie davor, und die App sagt es.
+- Eine Nummer, die schon offen in der Liste steht, lässt sich nicht noch einmal anlegen; der Knopf führt zur vorhandenen Sendung.
+- Nach Mitteilungen fragt iOS erst, wenn der erste Tag mit Erinnerung eingetragen ist. Sind sie im iPhone aus, steht das in „Ich“ mit dem Weg zu den Einstellungen.

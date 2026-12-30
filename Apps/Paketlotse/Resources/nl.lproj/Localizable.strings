@@ -8,7 +8,6 @@
 "action.delete" = "Verwijder";
 "action.restore" = "Terugzetten";
 "action.remove" = "Haal weg";
-"delete.confirm" = "Deze zending verwijderen?";
 
 "status.added" = "Toegevoegd";
 "status.inTransit" = "Onderweg";
@@ -242,7 +241,6 @@
 "demo.calendar" = "Fotokalender";
 "demo.paper" = "Printerpapier";
 "pickup.enterCode" = "Code invoeren";
-"returns.delete.confirm" = "Deze retour verwijderen?";
 "state.open" = "uitgeklapt";
 "state.closed" = "ingeklapt";
 "pickup.choose" = "Pakket kiezen";
@@ -302,3 +300,11 @@
 "returns.refund.amount" = "%@ zou er moeten zijn";
 "returns.refund.due.row" = "Het geld zou er moeten zijn (geschat)";
 "sheet.local.5" = "Een gedeeld nummer wacht op deze iPhone tot je Pakuno opent. De rest van de tekst wordt niet bewaard.";
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.text" = "De opslag van je iPhone is waarschijnlijk vol. Maak wat ruimte vrij en probeer het opnieuw.";
+"undo.deleted" = "%@ verwijderd";
+"add.duplicate" = "‘%@’ heeft hetzelfde nummer en staat al in je lijst.";
+"pay.error.message" = "De App Store kon de aankoop nu niet verwerken. Controleer je internetverbinding en probeer het opnieuw.";
+"pay.restore.offline.title" = "App Store niet bereikbaar";
+"pay.restore.offline.message" = "We konden nu niet nagaan of je een abonnement hebt. Controleer je internetverbinding en probeer het opnieuw.";
+"remind.blocked" = "Meldingen voor Pakuno staan uit op deze iPhone. Zo komt er geen herinnering.";

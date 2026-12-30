@@ -40,23 +40,23 @@ struct Tarif: Identifiable {
         let guenstiger = kauf.yearly.flatMap { jahr in kauf.monthly.map { jahr.price / 12 < $0.price } } ?? false
         var liste: [Tarif] = []
         if let p = kauf.yearly {
-            liste.append(Tarif(id: p.id, titel: T("pay.year"), preis: p.displayPrice, zeitraum: T("pay.period.year"),
+            liste.append(Tarif(id: p.id, titel: T("pay.year"), preis: p.textPrice, zeitraum: T("pay.period.year"),
                                testTage: kauf.trialDays(for: p), guenstiger: guenstiger, proMonat: proMonat(p.price, p.priceFormatStyle), product: p))
         }
         if let p = kauf.monthly {
-            liste.append(Tarif(id: p.id, titel: T("pay.month"), preis: p.displayPrice, zeitraum: T("pay.period.month"),
+            liste.append(Tarif(id: p.id, titel: T("pay.month"), preis: p.textPrice, zeitraum: T("pay.period.month"),
                                testTage: kauf.trialDays(for: p), guenstiger: false, product: p))
         }
         return liste
     }
 
     /// Aus dem echten Jahrespreis des Shops gerechnet, nie fest eingetragen.
-    static func proMonat(_ jahrespreis: Decimal, _ schreibweise: Decimal.FormatStyle.Currency) -> String {
-        (jahrespreis / 12).formatted(schreibweise)
+    static func proMonat(_ jahrespreis: Decimal, _ schreibweise: Decimal.FormatStyle.Currency, locale: Locale = AppLang.numbers) -> String {
+        Money.store(jahrespreis / 12, style: schreibweise, locale: locale)
     }
 
     static func muster(_ config: SubscriptionConfig) -> [Tarif] {
-        func geld(_ wert: Double) -> String { wert.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
+        func geld(_ wert: Double) -> String { wert.formatted(.currency(code: "EUR").locale(AppLang.numbers)) }
         return [
             Tarif(id: config.yearlyID, titel: T("pay.year"), preis: geld(config.sampleYearlyPrice), zeitraum: T("pay.period.year"),
                   testTage: config.trialDays, guenstiger: config.sampleYearlyPrice / 12 < config.sampleMonthlyPrice,
@@ -80,7 +80,7 @@ struct Tarif: Identifiable {
 
     /// Tag der ersten Abbuchung.
     func ersteAbbuchung(ab heute: Date = .now) -> Date {
-        Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
+        TextLanguage.calendar.date(byAdding: .day, value: testTage, to: heute) ?? heute
     }
 
     /// Tag des Gratis-Tests, an dem die Erinnerung kommt: früh genug, um noch zu kündigen. Ohne Test keiner.
@@ -88,12 +88,12 @@ struct Tarif: Identifiable {
     var erinnerungsTag: Int? { testTage > 1 ? Reminders.trialReminderDay(trialDays: testTage) : nil }
 
     func erinnerung(ab heute: Date = .now) -> Date? {
-        erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: heute) }
+        erinnerungsTag.flatMap { TextLanguage.calendar.date(byAdding: .day, value: $0, to: heute) }
     }
 
     /// Steht direkt am Knopf in eigener Zeile: erste Abbuchung, Preis und Zeitraum. Darunter `pay.renews`.
     func abbuchung(ab heute: Date = .now) -> String {
-        let tag = ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(AppLang.locale))
+        let tag = ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: AppLang.locale, calendar: TextLanguage.calendar))
         return testTage > 0 ? T("pay.line.trial", tag, preis, zeitraum) : T("pay.line", preis, zeitraum)
     }
 
@@ -429,15 +429,22 @@ struct Bezahlseite: View {
                 break
             }
         } catch {
-            meldung = Meldung(titel: T("pay.error.title"), text: error.localizedDescription)
+            meldung = Meldung(titel: T("pay.error.title"), text: T("pay.error.message"))
         }
     }
 
     private func wiederherstellen() async {
         stelltWiederHer = true
         defer { stelltWiederHer = false }
-        if await !core.purchases.restore() {
-            meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        meldung = Self.ergebnis(await core.purchases.restorePurchases())
+    }
+
+    /// Was nach „Wiederherstellen“ zu sagen ist. Ohne Netz heißt es nie „kein Abo gefunden“. `nil`: Es hat geklappt oder wurde abgebrochen.
+    static func ergebnis(_ e: Purchases.RestoreOutcome) -> Meldung? {
+        switch e {
+        case .restored, .cancelled: return nil
+        case .notFound: return Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        case .unreachable: return Meldung(titel: T("pay.restore.offline.title"), text: T("pay.restore.offline.message"))
         }
     }
 }

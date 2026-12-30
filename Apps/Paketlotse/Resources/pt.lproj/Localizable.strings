@@ -8,7 +8,6 @@
 "action.delete" = "Eliminar";
 "action.restore" = "Restaurar";
 "action.remove" = "Remover";
-"delete.confirm" = "Eliminar esta encomenda?";
 
 "status.added" = "Adicionada";
 "status.inTransit" = "Em trânsito";
@@ -242,7 +241,6 @@
 "demo.calendar" = "Calendário de fotos";
 "demo.paper" = "Papel de impressora";
 "pickup.enterCode" = "Introduzir código";
-"returns.delete.confirm" = "Eliminar esta devolução?";
 "state.open" = "expandido";
 "state.closed" = "recolhido";
 "pickup.choose" = "Escolher encomenda";
@@ -302,3 +300,11 @@
 "returns.refund.amount" = "%@ já deviam cá estar";
 "returns.refund.due.row" = "O dinheiro já devia cá estar (estimado)";
 "sheet.local.5" = "Um número partilhado espera neste iPhone até abrir o Pakuno. O resto do texto não é guardado.";
+"save.failed.title" = "Não foi guardado";
+"save.failed.text" = "O armazenamento do iPhone deve estar cheio. Liberte algum espaço e tente novamente.";
+"undo.deleted" = "%@: eliminado";
+"add.duplicate" = "“%@” tem o mesmo número e já está na sua lista.";
+"pay.error.message" = "A App Store não conseguiu concluir a compra. Verifique a ligação à internet e tente novamente.";
+"pay.restore.offline.title" = "App Store indisponível";
+"pay.restore.offline.message" = "Não foi possível verificar a sua subscrição. Verifique a ligação à internet e tente novamente.";
+"remind.blocked" = "As notificações do Pakuno estão desativadas neste iPhone. Nenhum lembrete vai chegar.";

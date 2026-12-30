@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 // Was auf den Bildschirmen steht, ohne Ansicht berechnet und darum prüfbar. Jede Angabe stammt aus einem Datenfeld.
 
@@ -11,7 +12,7 @@ enum Frist: Equatable {
     case letzterTag
     case vorbei
 
-    init(_ tag: Date?, now: Date = .now, calendar: Calendar = .current) {
+    init(_ tag: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         guard let tag else { self = .keine; return }
         let tage = Ledger.daysUntil(tag, from: now, calendar: calendar)
         self = tage < 0 ? .vorbei : tage == 0 ? .letzterTag : .laeuft(tage)
@@ -46,10 +47,10 @@ struct FristBand: Equatable {
 
     /// „Mi“, „We“, „mer“: kurz genug für ein Feld auf dem schmalsten iPhone.
     static func tagName(_ tag: Date, locale: Locale) -> String {
-        tag.formatted(.dateTime.weekday(.short).locale(locale)).replacingOccurrences(of: ".", with: "")
+        tag.formatted(.appDatum.weekday(.short).locale(locale)).replacingOccurrences(of: ".", with: "")
     }
 
-    static func make(bis: Date?, now: Date = .now, calendar: Calendar = .current) -> FristBand? {
+    static func make(bis: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> FristBand? {
         guard let bis else { return nil }
         let rest = Ledger.daysUntil(bis, from: now, calendar: calendar)
         guard rest >= 0, rest < meiste else { return nil }
@@ -61,7 +62,7 @@ struct FristBand: Equatable {
 
 /// Merkt sich je Abholung, wann ihr Klebeband zuletzt zu sehen war: Beim ersten Mal an einem neuen Tag reißt das Feld von gestern ab.
 enum BandMerker {
-    static func istNeuerTag(_ id: UUID, now: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+    static func istNeuerTag(_ id: UUID, now: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let zuletzt = defaults.dictionary(forKey: Prefs.bandGesehenKey)?[id.uuidString] as? Double else { return false }
         return Ledger.daysUntil(Date(timeIntervalSinceReferenceDate: zuletzt), from: now, calendar: calendar) < 0
     }
@@ -720,17 +721,17 @@ struct ArchivMonat: Equatable, Identifiable {
     let id: Date
     let sendungen: [Shipment]
 
-    static func make(_ liste: [Shipment], calendar: Calendar = .current) -> [ArchivMonat] {
+    static func make(_ liste: [Shipment], calendar: Calendar = TextLanguage.calendar) -> [ArchivMonat] {
         func tag(_ s: Shipment) -> Date { s.zugestelltAm ?? s.events.last?.date ?? s.createdAt }
         let monate = Dictionary(grouping: liste) { calendar.dateInterval(of: .month, for: tag($0))?.start ?? tag($0) }
         return monate.map { ArchivMonat(id: $0.key, sendungen: $0.value.sorted { tag($0) > tag($1) }) }.sorted { $0.id > $1.id }
     }
 
     /// „Dezember“, in anderen Jahren „Dezember 2025“.
-    func titel(now: Date = .now, calendar: Calendar = .current) -> String {
+    func titel(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let diesesJahr = calendar.isDate(id, equalTo: now, toGranularity: .year)
-        let name = diesesJahr ? id.formatted(.dateTime.month(.wide).locale(AppLang.locale))
-                              : id.formatted(.dateTime.month(.wide).year().locale(AppLang.locale))
+        let name = diesesJahr ? id.formatted(.appDatum.month(.wide).locale(AppLang.locale))
+                              : id.formatted(.appDatum.month(.wide).year().locale(AppLang.locale))
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 }

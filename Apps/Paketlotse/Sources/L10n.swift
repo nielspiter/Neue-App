@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -21,10 +22,14 @@ enum AppLang {
         return "en"
     }
 
-    /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
+    /// Für Datum und Uhrzeit (z. B. „Montag“ / „lundi“), immer in der Sprache der Texte: Auf einem schwedischen iPhone ist die App
+    /// englisch, dann steht auch „Monday“ da und nicht „måndag“.
     static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+        choice.isEmpty ? TextLanguage.dates(language: current, device: .current) : Locale(identifier: current)
     }
+
+    /// Für Beträge: Komma, Punkt und Platz des Eurozeichens wie in der Sprache der Texte.
+    static var numbers: Locale { TextLanguage.numbers(language: current, device: .current) }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
     static func nativeName(_ code: String) -> String {
@@ -57,31 +62,40 @@ func Mehrzahl(_ key: String, _ n: Int) -> String {
 extension Double {
     /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
     func money(_ currency: String = "EUR") -> String {
-        formatted(.currency(code: currency).locale(AppLang.locale))
+        formatted(.currency(code: currency).locale(AppLang.numbers))
+    }
+}
+
+extension FormatStyle where Self == Date.FormatStyle {
+    /// Wie `.dateTime`, aber immer nach unserem Kalender: Sonst hieße der 30. Dezember bei Region Saudi-Arabien „10. Radschab“.
+    static var appDatum: Date.FormatStyle {
+        var stil = Date.FormatStyle.dateTime
+        stil.calendar = TextLanguage.calendar
+        return stil
     }
 }
 
 extension Date {
     /// Kurzes Datum in der gewählten Sprache, z. B. „Mo. 14. Dez.“ (ohne das Komma, das iOS im Deutschen setzt).
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ".,", with: ".")
+        formatted(.appDatum.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ".,", with: ".")
             // Ein Datum bricht nie mitten durch („29. / Dez.“).
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Ohne Wochentag, wenn die Spalte schmal ist: „29. Dez.“.
     var dayMonth: String {
-        formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        formatted(.appDatum.day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Alles ausgeschrieben, für VoiceOver und den Kopf der Startseite: „Dienstag, 29. Dezember“.
-    var fullDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
+    var fullDay: String { formatted(.appDatum.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
 
     /// Mit Jahr und ohne Abkürzung, also ohne Punkt am Ende: „30. Dezember 2026“.
-    var ganzesDatum: String { formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)) }
+    var ganzesDatum: String { formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLang.locale, calendar: TextLanguage.calendar)) }
 
     /// Uhrzeit im Verlauf: „9:05“.
-    var uhrzeit: String { formatted(.dateTime.hour().minute().locale(AppLang.locale)) }
+    var uhrzeit: String { formatted(.appDatum.hour().minute().locale(AppLang.locale)) }
 }
 
 extension Carrier {

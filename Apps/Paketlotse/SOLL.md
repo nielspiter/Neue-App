@@ -1,5 +1,41 @@
 # Soll-Konzept: Paketlotse (Paket-Verfolgung, Rücksendungen, Abholen)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Pakuno sagt auf einen Blick, was heute kommt, was du abholen musst und welches Geld noch fehlt.
+**Gewolltes Gefühl:** erleichtert, weil nichts mehr vergessen werden kann.
+**Signaturmoment:** Beim Abholen reißt das Klebeband, das vorher die Tage bis zur Frist gezählt hat, und der Karton geht auf.
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Sendungen | was heute zählt | das Oberste erledigen | Zeile „Rückgängig“, nächstes Paket |
+| Abholen | Code vorzeigen, Frist sehen | „Ich hab’s abgeholt“ | nächste Abholung |
+| Retouren | zurückschicken, Geld prüfen | „Ich hab’s abgeschickt“ | auf das Geld warten |
+| Neue Sendung | Nummer erfassen | Speichern | Sendungen |
+| Ich | Erinnerungen, Plus, Daten | Erinnerungen einstellen | zurück |
+
+**Verletzte A-Regeln**
+- R1 Rückgängig statt Nachfrage: Löschen fragte nur nach. ✓ löscht sofort, zehn Sekunden umkehrbar
+- S2 Berechtigung erst beim Auslöser: Mitteilungen wurden bei der ersten Sendung abgefragt, auch ohne Tag. ✓ erst mit dem ersten Tag
+- K6 nichts geht verloren: Speichern scheiterte still, das Blatt ging trotzdem zu. ✓ Meldung, das Getippte bleibt
+- K7 jede Taste tut, was sie sagt: „Erinnere mich“ stand auf an, obwohl iOS keine Mitteilung durchlässt. ✓ Hinweis mit Weg
+- R3 Fehlertext mit Ausweg: Kauf zeigte den Systemtext, ohne Netz hieß es „Kein aktives Abo gefunden“. ✓
+- D2 kleinste Schrift: Die linke Spalte durfte auf 10 Punkt schrumpfen. ✓ mindestens 11
+- Übrige A-Regeln im Programmtext geprüft, keine weitere Verletzung gefunden. D4 und D18 brauchen noch das Gerät.
+
+**Fehler behoben**
+- Dieselbe Nummer ließ sich zweimal anlegen, jede Erinnerung kam dann doppelt. ✓ führt zur vorhandenen Sendung
+- Zwei schnelle Änderungen: Die ältere Planung konnte eine Erinnerung für ein schon abgeholtes Paket zurücklassen. ✓ nacheinander
+- Datum nach islamischem Kalender bei Region Saudi-Arabien, fremde Wochentage bei nicht unterstützter Sprache. ✓
+
+**Mögliche Probleme und Vorbeugung**
+- Dienst falsch erkannt: Bei Zweifel fragt die App (Tests der Muster).
+- DHL zeigt manche Codes nur in der eigenen App: steht im Blatt „Angaben ändern“.
+- Kamera abgelehnt: Einfügen und Tippen gehen weiter.
+- Apple-Prüfung: Stand kommt vom Nutzer, keine Live-Verfolgung versprochen. KI-Ausfall entfällt, Pakuno nutzt keine KI.
+
+**Am Gerät prüfen:** Löschen und zurückholen auf allen Seiten; Mitteilungen ablehnen, dann „Ich“ öffnen; Teilen aus Mail; die Seiten der 12 Dienste mit echten Nummern; VoiceOver beim Abholen.
+**Nur Niels:** automatische Abfrage beim Paketdienst (Vertrag, Kosten); Beträge auch in anderen Währungen als Euro; Freigabe zum Einreichen.
+
 Stand: 14.12.2026 · Leitbild: pkge (`LEITBILD.md`), Abgleich Parcel · Code-Stand: noch kein Code · Punktzahl: keine (prüft Zugang 1) ·
 Vermerk: Vorsprung ungeprüft
 

@@ -789,8 +789,8 @@ final class AnzeigeTests: XCTestCase {
     func testMonthlyValueIsCalculatedFromTheShopPrice() {
         let euro = Decimal.FormatStyle.Currency(code: "EUR", locale: Locale(identifier: "de_DE"))
         let dollar = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
-        XCTAssertEqual(Tarif.proMonat(Decimal(string: "9.99") ?? 0, euro).filter { $0.isNumber || $0 == "," }, "0,83")
-        XCTAssertEqual(Tarif.proMonat(12, dollar), "$1.00")
+        XCTAssertEqual(Tarif.proMonat(Decimal(string: "9.99") ?? 0, euro, locale: Locale(identifier: "de_DE")).filter { $0.isNumber || $0 == "," }, "0,83")
+        XCTAssertEqual(Tarif.proMonat(12, dollar, locale: Locale(identifier: "en_US")), "$1.00")
     }
 }
 
@@ -966,10 +966,10 @@ final class NachpruefungTests: XCTestCase {
 
         nav.angekommen(a, in: context)
         nav.eintragen(.delayed, fuer: b, in: context)
-        nav.loeschen(b, in: context)
         XCTAssertNotNil(nav.undo, "B geht das Rückgängig von A nichts an")
         nav.zuruecknehmen()
         XCTAssertTrue(a.isOpen)
+        nav.loeschen(b, in: context)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Shipment>()), 1)
     }
 
@@ -2025,10 +2025,10 @@ final class RundeZehnTests: XCTestCase {
         XCTAssertEqual(r.phase, .waitingRefund)
         XCTAssertNotNil(r.sentAt, "nur der letzte Schritt")
 
-        // Gelöscht: Das alte „Rückgängig“ verfällt mit.
+        // Gelöscht: „Rückgängig“ gilt jetzt dem Löschen, nicht mehr dem Geld.
         nav.geldIstDa(r, in: context)
         nav.loeschen(r, in: context)
-        XCTAssertNil(nav.undo)
+        XCTAssertEqual(nav.undo?.vorlage, T("undo.deleted"))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<ReturnCase>()), 0)
     }
 

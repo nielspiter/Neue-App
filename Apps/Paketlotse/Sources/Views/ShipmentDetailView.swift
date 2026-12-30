@@ -12,7 +12,6 @@ struct ShipmentDetailView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
-    @State private var confirmDelete = false
     @State private var copied = false
     @State private var abholung: Bearbeitung?
     /// Der Name wird erst beim Antippen zum Feld: In einem Feld kann iOS weder nach Silben trennen noch neben dem Bild umbrechen.
@@ -41,18 +40,15 @@ struct ShipmentDetailView: View {
             }
             .padding(.top, Mass.titelUnterKopf)
         }
-        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive) {
-                nav.loeschen(shipment, in: context)
-                dismiss()
-            }
-        }
         .sheet(item: $abholung) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
         .sheet(isPresented: $notiz) { NotizBlatt(shipment: shipment) }
         .sheet(isPresented: $tagOffen) { TagWaehler(titel: T("detail.expected"), tag: $shipment.expectedDate, entfernbar: true) }
         // „Rückgängig“ oder ein neuer Stand: Der Karton ist wieder zu.
         .onChange(of: shipment.isOpen) { _, offen in if offen { withAnimation(.easeInOut(duration: 0.2)) { abriss = Abriss() } } }
-        .onDisappear { try? context.save() }
+        // Dienst und erwarteter Tag gelten sofort.
+        .onChange(of: shipment.carrierID) { _, _ in context.sichern() }
+        .onChange(of: shipment.expectedDate) { _, _ in context.sichern() }
+        .onDisappear { context.sichern() }
     }
 
     // MARK: Kopf
@@ -135,7 +131,7 @@ struct ShipmentDetailView: View {
                 }
             }
             Button { notiz = true } label: { Label(T("detail.note"), systemImage: "square.and.pencil") }
-            Button(role: .destructive) { confirmDelete = true } label: { Label(T("action.delete"), systemImage: "trash") }
+            Button(role: .destructive) { loeschen() } label: { Label(T("action.delete"), systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis").font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.text)
                 .frame(width: 44, height: 44, alignment: .trailing)
@@ -143,6 +139,13 @@ struct ShipmentDetailView: View {
         }
         .accessibilityLabel(T("detail.more"))
         .accessibilityIdentifier("more")
+    }
+
+    /// Ohne Nachfrage: Auf der Seite davor steht danach zehn Sekunden „Rückgängig“.
+    private func loeschen() {
+        Haptics.tap()
+        nav.loeschen(shipment, in: context)
+        dismiss()
     }
 
     // MARK: Nächster Schritt
@@ -192,7 +195,7 @@ struct ShipmentDetailView: View {
         withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeOut(duration: 0.3)) {
             if neu == .delivered {
                 Haptics.success()
-                nav.angekommen(shipment, in: context)
+                _ = nav.angekommen(shipment, in: context)
             } else {
                 Haptics.tap()
                 nav.waehleStand(neu, fuer: shipment, in: context)
@@ -205,7 +208,10 @@ struct ShipmentDetailView: View {
         Haptics.tap()
         Task { @MainActor in
             await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross)
-            withAnimation(.easeInOut(duration: 0.2)) { nav.angekommen(shipment, in: context) }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                // Nicht gesichert: Der Karton ist wieder zu, der Code gilt noch.
+                if !nav.angekommen(shipment, in: context) { abriss = Abriss() }
+            }
             nav.tippPauseNeu()
         }
     }
@@ -376,6 +382,7 @@ private struct NotizBlatt: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var text: String
+    @State private var nichtGesichert = false
     @FocusState private var schreibt: Bool
 
     init(shipment: Shipment) {
@@ -397,8 +404,7 @@ private struct NotizBlatt: View {
             .scrollBounceBehavior(.basedOnSize)
             Button(T("action.save")) {
                 shipment.note = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                try? context.save()
-                dismiss()
+                if context.sichern(meldet: false) { dismiss() } else { nichtGesichert = true }
             }
             .buttonStyle(KnopfStil())
             .padding(.vertical, 12)
@@ -407,6 +413,7 @@ private struct NotizBlatt: View {
         .padding(.top, 8)
         .background(Palette.grund.ignoresSafeArea())
         .interactiveDismissDisabled(text != shipment.note)
+        .sicherHinweis($nichtGesichert)
         .onAppear { schreibt = true }
     }
 }

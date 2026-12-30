@@ -568,7 +568,7 @@ struct FristBandAnsicht: View {
         VStack(spacing: 0) {
             Text(FristBand.tagName(tag, locale: AppLang.locale))
                 .schrift(.klein).foregroundStyle(Palette.neben)
-            Text(tag.formatted(.dateTime.day().locale(AppLang.locale)).filter(\.isNumber))
+            Text(tag.formatted(.appDatum.day().locale(AppLang.locale)).filter(\.isNumber))
                 .schrift(letzter ? .stark : .text).foregroundStyle(Palette.text)
         }
         .lineLimit(1)

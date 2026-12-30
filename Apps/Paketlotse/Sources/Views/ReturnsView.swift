@@ -12,7 +12,6 @@ struct ReturnsView: View {
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \ReturnCase.createdAt, order: .reverse) private var cases: [ReturnCase]
     @State private var editing: ReturnCase?
-    @State private var fragt: ReturnCase?
     @State private var erledigteOffen = UserDefaults.standard.bool(forKey: "shotDone")
     /// „Ich hab’s abgeschickt“ getippt: Das Band reißt, der Karton geht zu, dann erst gilt es.
     @State private var riss: CGFloat = 0
@@ -42,10 +41,6 @@ struct ReturnsView: View {
             .padding(.top, Mass.titelOben)
         }
         .fullScreenCover(item: $editing) { ReturnEditor(existing: $0) }
-        .confirmationDialog(T("returns.delete.confirm"), isPresented: Binding(get: { fragt != nil }, set: { if !$0 { fragt = nil } }),
-                            titleVisibility: .visible, presenting: fragt) { r in
-            Button(T("action.delete"), role: .destructive) { nav.loeschen(r, in: context) }
-        }
     }
 
     // MARK: Oben
@@ -83,12 +78,12 @@ struct ReturnsView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { editing = r }
-            .modifier(RetourenMenue(loeschen: { fragt = r }))
+            .modifier(RetourenMenue(loeschen: { loeschen(r) }))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(vorlesen(r, schritt))
             .accessibilityAddTraits([.isHeader, .isButton])
             .accessibilityAction { editing = r }
-            .accessibilityAction(named: T("action.delete")) { fragt = r }
+            .accessibilityAction(named: T("action.delete")) { loeschen(r) }
             .accessibilityIdentifier("returnsHeader")
             KnopfZeile(knopf: knopf, gesperrt: riss > 0, name: r.title, kennung: "returnDone", aendern: { editing = r }, erledigen: erledigen)
         }
@@ -147,8 +142,8 @@ struct ReturnsView: View {
                 Text(schritt.text).schrift(schritt.ton == .warnt ? .nebenStark : .neben).foregroundStyle(LageText.farbe(schritt.ton))
             }
         }
-        .modifier(RetourenMenue(loeschen: { fragt = r }))
-        .accessibilityAction(named: T("action.delete")) { fragt = r }
+        .modifier(RetourenMenue(loeschen: { loeschen(r) }))
+        .accessibilityAction(named: T("action.delete")) { loeschen(r) }
     }
 
     private func summenZeile(_ summe: String) -> some View {
@@ -201,8 +196,8 @@ struct ReturnsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(r.vorlesen(now: nav.heute))
-        .modifier(RetourenMenue(loeschen: { fragt = r }))
-        .accessibilityAction(named: T("action.delete")) { fragt = r }
+        .modifier(RetourenMenue(loeschen: { loeschen(r) }))
+        .accessibilityAction(named: T("action.delete")) { loeschen(r) }
     }
 
     // MARK: Erledigen
@@ -218,6 +213,12 @@ struct ReturnsView: View {
             riss = 0
             nav.tippPauseNeu()
         }
+    }
+
+    /// Ohne Nachfrage: „Rückgängig“ steht danach zehn Sekunden da.
+    private func loeschen(_ r: ReturnCase) {
+        Haptics.tap()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.loeschen(r, in: context) }
     }
 
     private func zeileSchicken(_ r: ReturnCase) {
@@ -267,7 +268,7 @@ struct ReturnEditor: View {
     @State private var number = ""
     @State private var loaded = false
     @State private var form = PaketForm(.breit)
-    @State private var fragtLoeschen = false
+    @State private var nichtGesichert = false
 
     private enum Foto { static var betrag: String? { UserDefaults.standard.string(forKey: "shotAmount") } }
 
@@ -286,7 +287,7 @@ struct ReturnEditor: View {
                         .accessibilityIdentifier("saveReturn")
                         .padding(.top, Mass.luecke)
                     if existing != nil {
-                        TextKnopf(T("action.delete")) { fragtLoeschen = true }
+                        TextKnopf(T("action.delete")) { loeschen() }
                             .accessibilityIdentifier("deleteReturn")
                             .padding(.top, 24)
                     }
@@ -300,11 +301,10 @@ struct ReturnEditor: View {
         }
         .background(Palette.grund.ignoresSafeArea())
         .onAppear(perform: load)
-        .confirmationDialog(T("returns.delete.confirm"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive, action: loeschen)
-        }
+        .sicherHinweis($nichtGesichert)
     }
 
+    /// Ohne Nachfrage: Auf „Retouren“ steht danach zehn Sekunden „Rückgängig“.
     private func loeschen() {
         guard let r = existing else { return }
         dismiss()
@@ -397,12 +397,11 @@ struct ReturnEditor: View {
         r.refundedAt = sent && refunded ? (r.refundedAt ?? .now) : nil
         r.number = Carriers.normalize(number)
         r.carrierID = Carriers.detect(r.number).first?.id ?? ""
+        if existing == nil { context.insert(r) }
+        guard context.sichern(meldet: false) else { return nichtGesichert = true }
         // Ein älteres „Rückgängig“ dieser Retoure überschriebe die neuen Angaben.
         nav.vergessen(r.uuid)
-        if existing == nil { context.insert(r) }
-        try? context.save()
         Haptics.success()
-        Task { await ReminderPlanner.askAndRefresh(context) }
         dismiss()
     }
 }

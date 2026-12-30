@@ -57,7 +57,7 @@ struct Einstieg: View {
                 Text(verbatim: "Packstation 127").schrift(.unterzeile).foregroundStyle(Palette.neben)
             }
             GrosserCode(code: "482 913").padding(.top, stufe.isAccessibilitySize ? 0 : Mass.luecke)
-            if !stufe.isAccessibilitySize, let band = FristBand.make(bis: Calendar.current.date(byAdding: .day, value: 6, to: .now)) {
+            if !stufe.isAccessibilitySize, let band = FristBand.make(bis: TextLanguage.calendar.date(byAdding: .day, value: 6, to: .now)) {
                 FristBandAnsicht(band: band).padding(.top, Mass.luecke)
             }
         }

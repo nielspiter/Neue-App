@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftData
 import PhotoCoreShared
 
@@ -202,11 +203,13 @@ final class ReturnCase {
 
 extension Ledger {
     /// „Alle Daten löschen“: einzeln, damit offene Listen jede Löschung mitbekommen.
+    /// `false`: Es ließ sich nicht löschen, alles steht noch da.
     @MainActor
-    static func deleteAll(in context: ModelContext) {
+    @discardableResult
+    static func deleteAll(in context: ModelContext, durch schreiben: ((ModelContext) throws -> Void)? = nil) -> Bool {
         for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] { context.delete(s) }
         for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
-        try? context.save()
+        return context.sichern(durch: schreiben)
     }
 
     /// Aus Mail, Shop oder Safari geteilte Nummern in die Liste übernehmen. Was schon offen in der Liste steht, kommt nicht doppelt;
@@ -228,13 +231,16 @@ extension Ledger {
                 erledigt.insert(eintrag.id)
             }
         }
-        do { try context.save() } catch {
-            // Nicht gesichert: Die Nummern bleiben in der Ablage.
-            neue.forEach { context.delete($0) }
-            return []
-        }
+        // Nicht gesichert: Die Nummern bleiben in der Ablage und kommen beim nächsten Öffnen.
+        guard context.sichern() else { return [] }
         if !erledigt.isEmpty { Eingang.entfernen(erledigt, store) }
         return neue
+    }
+
+    /// Steht diese Nummer schon offen in der Liste? Dann käme jedes „heute“ und jede Erinnerung doppelt.
+    static func schonOffen(_ nummer: String, in alle: [Shipment]) -> Shipment? {
+        let n = Carriers.normalize(nummer)
+        return n.isEmpty ? nil : alle.first { $0.isOpen && $0.number == n }
     }
 
     /// Freie Gratis-Plätze für „Teilen“; `nil` mit Plus.
@@ -243,14 +249,14 @@ extension Ledger {
     /// Frühere Fassungen setzten ungefragt „in sieben Tagen“ als Abholfrist, im selben Augenblick wie „Liegt zur Abholung“.
     /// Genau diese angenommenen Fristen werden einmal entfernt; von Hand eingetragene Tage bleiben stehen.
     @MainActor
-    static func dropAssumedDeadlines(in context: ModelContext, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    static func dropAssumedDeadlines(in context: ModelContext, defaults: UserDefaults = .standard, calendar: Calendar = TextLanguage.calendar) {
         guard !defaults.bool(forKey: Prefs.deadlinesCheckedKey) else { return }
         for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] where isAssumed(s, calendar: calendar) { s.pickupDeadline = nil }
-        try? context.save()
+        guard context.sichern(meldet: false) else { return }
         defaults.set(true, forKey: Prefs.deadlinesCheckedKey)
     }
 
-    static func isAssumed(_ s: Shipment, calendar: Calendar = .current) -> Bool {
+    static func isAssumed(_ s: Shipment, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let deadline = s.pickupDeadline else { return false }
         return s.events.contains { event in
             guard event.status == .pickupReady, let guess = calendar.date(byAdding: .day, value: 7, to: event.date) else { return false }
@@ -326,10 +332,10 @@ enum MoneyInput {
     }
 
     /// Platzhalter „0,00“ in der Schreibweise der Sprache.
-    static var zero: String { 0.0.formatted(.number.precision(.fractionLength(2)).locale(AppLang.locale)) }
+    static var zero: String { 0.0.formatted(.number.precision(.fractionLength(2)).locale(AppLang.numbers)) }
 
     /// Betrag zum Bearbeiten, leer bei null.
-    static func text(_ value: Double, locale: Locale = AppLang.locale) -> String {
+    static func text(_ value: Double, locale: Locale = AppLang.numbers) -> String {
         value > 0 ? value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(locale)) : ""
     }
 }
@@ -361,7 +367,7 @@ enum Ledger {
 
     /// Spätester Erstattungstag, wenn der Händler nichts angibt: 14 Tage nach Absenden (Widerrufsrecht, § 357 Abs. 1 BGB:
     /// 14 Tage nach Zugang des Widerrufs; das Absenden ist ein vorsichtiger Näherungswert).
-    static func defaultRefundBy(sentAt: Date, calendar: Calendar = .current) -> Date {
+    static func defaultRefundBy(sentAt: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         noon(calendar.date(byAdding: .day, value: 14, to: noon(sentAt, calendar: calendar)) ?? sentAt, calendar: calendar)
     }
 
@@ -377,13 +383,13 @@ enum Ledger {
 
     /// Ganze Tage bis zu einem Datum (heute = 0, gestern = -1). Gezählt von Mittag zu Mittag: In manchen Ländern beginnt der Tag
     /// der Zeitumstellung erst um 1 Uhr, von Tagesbeginn zu Tagesbeginn fehlte dort ein Tag.
-    static func daysUntil(_ date: Date, from now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysUntil(_ date: Date, from now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: noon(now, calendar: calendar), to: noon(date, calendar: calendar)).day ?? 0
     }
 
     /// Ein vom Nutzer gewählter Tag, immer mittags: So bleibt es auf Reisen derselbe Tag. Ausnahme: In Mitteleuropa eingetragen, rückt er
     /// in Neuseeland, Samoa und Tonga (im Winter 12 oder mehr Stunden voraus) auf den Folgetag; zu Hause stimmt er wieder.
-    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func noon(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
@@ -392,7 +398,7 @@ enum Ledger {
         case overdue, today, pickup, onTheWay, problem
     }
 
-    static func group(of s: Shipment, now: Date = .now, calendar: Calendar = .current) -> Group {
+    static func group(of s: Shipment, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Group {
         if s.status.isException { return .problem }
         if s.needsPickup { return .pickup }
         // Heute als „In Zustellung“ eingetragen: Es kommt heute, auch wenn der alte Termin gestern war.

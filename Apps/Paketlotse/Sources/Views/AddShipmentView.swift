@@ -15,6 +15,7 @@ struct AddShipmentView: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Environment(AppNav.self) private var nav
+    @Query private var shipments: [Shipment]
     @State private var number = ""
     @State private var carrierID: String?
     @State private var title = ""
@@ -25,6 +26,9 @@ struct AddShipmentView: View {
     @State private var fehler: Herkunft?
     /// Etikett gelesen: Der Klebestreifen läuft über die Oberkante, dann erst steht die Nummer da.
     @State private var gelesen = false
+    @State private var nichtGesichert = false
+    /// Gespeichert, das Blatt geht zu: Die eben angelegte Sendung ist keine doppelte.
+    @State private var gesichert = false
     @FocusState private var feld: Feld?
 
     private enum Feld { case nummer, name }
@@ -49,6 +53,8 @@ struct AddShipmentView: View {
         if let carrierID { return Carriers.carrier(carrierID) }
         return Carriers.isCertain(number) ? candidates.first : nil
     }
+    /// Dieselbe Nummer steht schon offen in der Liste: ein zweites Mal hieße alles doppelt.
+    private var vorhanden: Shipment? { gesichert ? nil : Ledger.schonOffen(number, in: shipments) }
     private var genug: Bool { clean.count >= 6 }
     /// Die Nummer passt zu mehreren Diensten: Man wählt auf dieser Seite, der Knopf darunter speichert.
     private var zurWahl: Bool {
@@ -66,9 +72,9 @@ struct AddShipmentView: View {
                 ScrollView {
                     // Das Nummernfeld bleibt an derselben Stelle im Aufbau, damit es beim Tippen den Zeiger nicht verliert.
                     VStack(alignment: .leading, spacing: 0) {
-                        if clean.isEmpty { titel.padding(.bottom, Mass.eng) } else { dienst }
+                        if clean.isEmpty || vorhanden != nil { titel.padding(.bottom, Mass.eng) } else { dienst }
                         numberField
-                        if clean.isEmpty { unterLeeremFeld } else { nameUndSichern }
+                        if clean.isEmpty { unterLeeremFeld } else if let vorhanden { schonDa(vorhanden) } else { nameUndSichern }
                     }
                     .padding(.horizontal, Mass.rand)
                     .frame(maxWidth: Mass.breiteste, alignment: .leading)
@@ -80,6 +86,7 @@ struct AddShipmentView: View {
             }
         }
         .background(Palette.grund.ignoresSafeArea())
+        .sicherHinweis($nichtGesichert)
         .task {
             // Auf dem Start eingesetzt: Die Nummer steht schon da, nach der Kamera fragt die App erst, wenn das Feld geleert wird.
             let text = nav.nimmEingesetztes()
@@ -276,6 +283,22 @@ struct AddShipmentView: View {
         .modifier(FeldLinie(aktiv: feld == .nummer, fehler: fehler != nil))
     }
 
+    /// Der eine Weg weiter: zur Sendung, die es schon gibt.
+    private func schonDa(_ s: Shipment) -> some View {
+        VStack(alignment: .leading, spacing: Mass.luecke) {
+            hinweis(T("add.duplicate", s.displayTitle)).accessibilityIdentifier("duplicate")
+            Button(T("start.openShipment")) {
+                Haptics.tick()
+                nav.tab = .shipments
+                nav.path = [.sendung(s.uuid)]
+                dismiss()
+            }
+            .buttonStyle(KnopfStil())
+            .accessibilityIdentifier("openExisting")
+        }
+        .padding(.vertical, Mass.luecke)
+    }
+
     @ViewBuilder
     private var nameUndSichern: some View {
         ClearField(T("add.name"), text: $title)
@@ -321,7 +344,7 @@ struct AddShipmentView: View {
         Task {
             // Das Namensfeld entsteht erst mit der Nummer; vorher ginge der Zeiger verloren.
             try? await Task.sleep(for: .milliseconds(350))
-            if !clean.isEmpty { feld = .name }
+            if !clean.isEmpty, vorhanden == nil { feld = .name }
         }
     }
 
@@ -329,9 +352,9 @@ struct AddShipmentView: View {
         guard let c = chosen else { return }
         let s = Shipment(number: number, carrierID: c.id, title: title.trimmingCharacters(in: .whitespacesAndNewlines))
         context.insert(s)
-        try? context.save()
+        guard context.sichern(meldet: false) else { return nichtGesichert = true }
+        gesichert = true
         Haptics.success()
-        Task { await ReminderPlanner.askAndRefresh(context) }
         nav.angelegt(s)
         dismiss()
     }

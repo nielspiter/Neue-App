@@ -147,3 +147,8 @@ klein
 156-klein-retouren-geld-ueberfaellig -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig
 157-klein-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
 158-klein-start-abholung-fr -shotStage 2 -seedDemo YES -demo abholung -app.language fr
+# 30.12.2026: Löschen mit „Rückgängig“, Nummer schon in der Liste, Mitteilungen im iPhone aus
+160-start-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -shotUndo geloescht
+161-neue-sendung-schon-in-der-liste -shotStage 2 -seedDemo YES -demo problem -shotAdd YES -shotScan YES -shotNumber H1001234567890123456
+162-ich-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab me -shotRemindersBlocked YES
+163-neue-sendung-schon-in-der-liste-groesste-schrift -shotStage 2 -seedDemo YES -demo problem -shotAdd YES -shotScan YES -shotNumber H1001234567890123456 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
