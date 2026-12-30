@@ -397,7 +397,7 @@ struct OfferView: View {
                 Button(action: item.action) {
                     Text(item.title).font(Praxis.text(15, relativeTo: .footnote, max: 20)).foregroundStyle(Praxis.ink)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(item.id == "restore" && isRestoring)

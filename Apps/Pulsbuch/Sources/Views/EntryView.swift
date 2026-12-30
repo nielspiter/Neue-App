@@ -19,6 +19,7 @@ struct EntryView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
     @Environment(VeryHighNotes.self) private var notes
+    @Environment(UndoCenter.self) private var undo
 
     enum Field: Hashable { case systolic, diastolic, pulse, weight, note }
     /// Welche der drei Zahlen die Tasten gerade füllen.
@@ -38,7 +39,6 @@ struct EntryView: View {
     @State private var dateChosen = false
     @State private var showDetails = false
     @State private var isFirstEver = false
-    @State private var confirmDelete = false
     @State private var confirmDiscard = false
     @State private var saveFailed = false
     @State private var isDone = false
@@ -102,8 +102,9 @@ struct EntryView: View {
                     .accessibilityIdentifier("entry.close")
             } trailing: {
                 if existing != nil {
-                    Button { confirmDelete = true } label: { PillLabel(text: T("entry.delete.short"), color: Praxis.delete) }
+                    Button { remove() } label: { PillLabel(text: T("entry.delete.short"), color: Praxis.delete) }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(T("entry.delete"))
                         .accessibilityIdentifier("entry.delete")
                 }
             }
@@ -117,10 +118,6 @@ struct EntryView: View {
         .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(T("entry.discard"), role: .destructive) { dismiss() }
             Button(T("entry.discard.keep"), role: .cancel) {}
-        }
-        .confirmationDialog(deleteQuestion, isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("entry.delete"), role: .destructive) { remove() }
-            Button(T("common.cancel"), role: .cancel) {}
         }
         .alert(T("entry.failed"), isPresented: $saveFailed) {
             Button(T("common.ok"), role: .cancel) {}
@@ -201,16 +198,6 @@ struct EntryView: View {
     private var isFirstOfTwo: Bool {
         guard let s = Int(systolic), let d = Int(diastolic) else { return place == 1 }
         return place == 1 && !Insights.isVeryHigh(systolic: s, diastolic: d)
-    }
-
-    /// „Messung 132/84 von Mi. 24. Dez., 7:42 löschen?“
-    private var deleteQuestion: String { Self.deleteQuestion(existing) }
-
-    /// Beim Schließen wird die Seite noch einmal gezeichnet. Ist die Messung dann schon gelöscht, dürfen ihre Werte nicht mehr gelesen werden.
-    static func deleteQuestion(_ reading: Reading?) -> String {
-        guard let reading, ![reading].alive.isEmpty else { return T("entry.delete") }
-        let when = reading.wallDate
-        return T("entry.delete.confirm", reading.value.pressure, "\(when.weekdayDay), \(when.shown(date: .omitted, time: .shortened))")
     }
 
     private var isVeryHigh: Bool { Self.showsVeryHigh(systolic: systolic, diastolic: diastolic) }
@@ -558,10 +545,8 @@ struct EntryView: View {
             return
         }
         isDone = true
-        if exports {
-            let item = HealthSync.Export(id: saved.exportID, date: saved.date, systolic: s, diastolic: d, pulse: p)
-            Task { await HealthSync.write(item) }
-        }
+        if exports { HealthSync.push(saved.exportID, from: context) }
+        undo.clear()
         let all = ((try? context.fetch(FetchDescriptor<Reading>())) ?? []).filter { $0.person == people.activeID }.map(\.value)
         // Vor dem Schließen: „Heute“ und die Frage nach einer Bewertung wissen dann schon von einem sehr hohen Wert.
         notes.update(all, person: people.activeID)
@@ -576,10 +561,11 @@ struct EntryView: View {
         dismiss()
     }
 
+    /// Löscht sofort. Danach steht „Rückgängig“ auf der Seite darunter.
     private func remove() {
         guard let existing, !isDone else { return }
-        let healthID = existing.healthID
-        let exportID = existing.exportID
+        let backup = ReadingBackup(existing)
+        let wasOpen = notes.isOpen(backup.date, person: backup.person)
         do {
             try ReadingStore.delete([existing], in: context)
         } catch {
@@ -587,8 +573,18 @@ struct EntryView: View {
             return
         }
         isDone = true
-        HealthSync.ignore(healthID)
-        Task { await HealthSync.remove(exportID) }
+        HealthSync.ignore(backup.healthID)
+        HealthSync.push(backup.exportID, from: context)
+        // Gemerkt, solange es diese Seite noch gibt.
+        let database = context
+        let highNotes = notes
+        undo.propose(T("undo.reading", backup.pressure)) {
+            try ReadingStore.restore(backup, in: database)
+            if wasOpen { highNotes.reopen(backup.date, person: backup.person) }
+            HealthSync.unignore(backup.healthID)
+            HealthSync.push(backup.exportID, from: database)
+        }
+        Haptics.tick()
         dismiss()
     }
 }

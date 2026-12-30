@@ -483,6 +483,7 @@ struct ReportPreview: View {
 /// eine Schreiblinie.
 struct ReportPersonSheet: View {
     let onDone: (String, Date?) -> Void
+    private let person: Person
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var hasBorn: Bool
@@ -490,10 +491,14 @@ struct ReportPersonSheet: View {
 
     init(person: Person, onDone: @escaping (String, Date?) -> Void) {
         self.onDone = onDone
+        self.person = person
         _name = State(initialValue: person.name)
         _hasBorn = State(initialValue: person.birthDate != nil)
         _born = State(initialValue: person.birthDate ?? Self.start)
     }
+
+    /// Eine Wischgeste nimmt nichts Eingetipptes mit.
+    private var hasChanges: Bool { name != person.name || (hasBorn ? Person.born(born) : nil) != person.born }
 
     /// Nur der Anfang des Rads, keine Vorgabe: Gespeichert wird erst, was der Nutzer eingeschaltet hat.
     private static var start: Date { AppClock.parse("1960-01-01T12:00:00") ?? AppClock.now }
@@ -515,6 +520,7 @@ struct ReportPersonSheet: View {
             .font(Praxis.text(17))
             .scrollContentBackground(.hidden)
             .background(Praxis.paper)
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(T("report.person"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

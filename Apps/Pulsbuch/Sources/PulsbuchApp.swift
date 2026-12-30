@@ -8,6 +8,7 @@ struct PulsbuchApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     @State private var people = People()
     @State private var notes = VeryHighNotes()
+    @State private var undo = UndoCenter()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     init() {
@@ -37,6 +38,7 @@ struct PulsbuchApp: App {
             .environment(badges)
             .environment(people)
             .environment(notes)
+            .environment(undo)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
             // Auch die Datumsräder zeigen den gregorianischen Kalender, wie jedes Datum der App.
@@ -46,6 +48,7 @@ struct PulsbuchApp: App {
             .onChange(of: language) { _, _ in
                 AppRecipe.applyLanguage()
                 core.paywall = AppRecipe.paywall
+                undo.clear()
                 badges = BadgeStore(badges: AppRecipe.badges)
                 // Die Mitteilungen tragen ihren Text fest in sich: in der neuen Sprache neu einplanen.
                 ReminderScheduler.apply(ask: false)

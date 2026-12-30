@@ -9,6 +9,7 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(People.self) private var people
     @Environment(VeryHighNotes.self) private var notes
+    @Environment(UndoCenter.self) private var undo
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -69,6 +70,7 @@ struct RootView: View {
             .id("\(people.activeID)-\(dynamicTypeSize)")
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .readableWidth()
+            UndoBar()
             wordBar
         }
         .background(Praxis.paper)
@@ -89,11 +91,19 @@ struct RootView: View {
         .sheet(isPresented: $showsGuide) { MeasuringGuideView() }
         .onAppear(perform: start)
         .onChange(of: high) { _, _ in updateNotes() }
-        .task { await importFromHealth() }
+        .modifier(UndoEnds(tab: tab, opened: cover?.rawValue, person: people.activeID))
+        .task {
+            await HealthSync.flush(from: context)
+            await importFromHealth()
+        }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .background { undo.clear() }
             guard phase == .active else { return }
             updateNotes()
-            Task { await importFromHealth() }
+            Task {
+                await HealthSync.flush(from: context)
+                await importFromHealth()
+            }
             // Mitteilungen inzwischen in den iPhone-Einstellungen erlaubt: Erinnerungen nachholen.
             ReminderScheduler.apply(ask: false)
         }
@@ -134,6 +144,13 @@ struct RootView: View {
         case "entry": cover = .entry
         case "week": cover = .week
         case "guide": showsGuide = true
+        // Verlauf nach dem Löschen: nur das Angebot, gelöscht wird nichts.
+        case "undo":
+            Task {
+                // Erst nach dem Wechsel zum Reiter, der das Angebot sonst wieder wegnimmt.
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                undo.propose(T("undo.reading", "134/84")) {}
+            }
         default: break
         }
         if defaults.bool(forKey: "showPaywall") { showsOffer = true }

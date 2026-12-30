@@ -48,7 +48,6 @@
 "entry.change" = "Wijzigen";
 "entry.check" = "Controleer: de bovenwaarde moet hoger zijn dan de onderwaarde en alle getallen moeten mogelijk zijn.";
 "entry.delete" = "Meting verwijderen";
-"entry.delete.confirm" = "Meting %1$@ verwijderen? (%2$@)";
 "entry.delete.short" = "Verwijderen";
 "entry.details" = "Over deze meting";
 "entry.discard" = "Weggooien";
@@ -347,3 +346,10 @@
 "entry.check.zero" = "Klopt dit? Een getal begint met 0. Typ het nog een keer.";
 "health.status" = "Overgenomen uit Apple Health: %1$@ van %2$@ tot %3$@. Laatste om %4$@.";
 "health.status.day" = "Overgenomen uit Apple Health: %1$@ op %2$@. Laatste om %3$@.";
+
+/* Rückgängig und Abgleich */
+"undo.action" = "Ongedaan maken";
+"undo.reading" = "Meting %@ verwijderd";
+"undo.meds" = "%@ verwijderd";
+"health.reading" = "Apple Health wordt gelezen";
+"health.pending" = "Nog niet in Apple Health: %@. TensiNote probeert het opnieuw als u de app weer opent.";

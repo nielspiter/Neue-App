@@ -825,7 +825,7 @@ struct WeekLine: View {
             return start + words(part)
         }
         .font(Praxis.text(17, relativeTo: .footnote)).foregroundColor(Praxis.ink)
-        .lineLimit(1).minimumScaleFactor(0.6)
+        .lineLimit(1).minimumScaleFactor(0.65)
         .accessibilityLabel(parts.map { WeekSentences.text(readings, $0, target: target) ?? $0.title }.joined(separator: ", "))
     }
 

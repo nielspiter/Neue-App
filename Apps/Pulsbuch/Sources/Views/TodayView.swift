@@ -30,10 +30,28 @@ struct TodayView: View {
         }
         .background(Praxis.paper)
         .onChange(of: readings.first?.date) { old, new in
-            guard old != nil, new != nil, !reduceMotion else { return }
+            guard Self.grows(from: old, to: new), let newest = readings.first, !reduceMotion else { return }
+            // Nach einem sehr hohen Wert zählt der Hinweis. Der Strich steht dann einfach da.
+            guard !Insights.isVeryHigh(systolic: newest.systolic, diastolic: newest.diastolic) else { return }
+            let isOwn = newest.healthID.isEmpty
             grown = 0
-            withAnimation(.easeOut(duration: 0.6).delay(0.35)) { grown = 1 }
+            Task {
+                // Einen Schritt später, damit der Strich sicher bei null beginnt.
+                withAnimation(.easeOut(duration: 0.6).delay(0.35)) {
+                    grown = 1
+                } completion: {
+                    // Leise spürbar: Der Strich ist am unteren Wert angekommen. Nicht, wenn die Messung von selbst aus Apple Health kam.
+                    if isOwn { Haptics.tap() }
+                }
+            }
         }
+    }
+
+    /// Nur eine neue Messung lässt den Strich wachsen, auch die allererste. Wird die neueste gelöscht, steht die davor sofort da.
+    static func grows(from old: Date?, to new: Date?) -> Bool {
+        guard let new else { return false }
+        guard let old else { return true }
+        return new > old
     }
 
     private func content(now: Date) -> some View {

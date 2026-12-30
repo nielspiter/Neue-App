@@ -64,6 +64,16 @@ final class VeryHighNotes {
         save()
     }
 
+    /// Steht der Hinweis zu dieser Messung noch offen?
+    func isOpen(_ instant: Date, person: String) -> Bool { Self.contains(marks[person]?.open ?? [], instant) }
+
+    /// Die Messung wurde gelöscht und zurückgeholt: Ihr offener Hinweis steht wieder da, auch wenn sie älter als ein Tag ist.
+    func reopen(_ instant: Date, person: String) {
+        guard !isOpen(instant, person: person) else { return }
+        marks[person, default: Marks()].open.append(instant)
+        save()
+    }
+
     /// Eine Person wurde entfernt.
     func forget(_ person: String) {
         marks[person] = nil

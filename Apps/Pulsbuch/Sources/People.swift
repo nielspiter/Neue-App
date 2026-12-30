@@ -128,6 +128,16 @@ final class People {
         save()
     }
 
+    /// Holt ein entferntes Medikament an seinen alten Platz zurück.
+    func restore(_ medication: Medication, at place: Int, for id: String) {
+        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        var all = list[index].medications ?? []
+        guard !all.contains(where: { $0.id == medication.id }) else { return }
+        all.insert(medication, at: min(max(place, 0), all.count))
+        list[index].medications = all
+        save()
+    }
+
     func setTarget(_ target: TargetRange?, for id: String) {
         guard let index = list.firstIndex(where: { $0.id == id }) else { return }
         list[index].target = target

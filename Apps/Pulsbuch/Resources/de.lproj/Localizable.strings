@@ -48,7 +48,6 @@
 "entry.change" = "Ändern";
 "entry.check" = "Bitte prüfen: Der obere Wert muss über dem unteren liegen, und alle Zahlen müssen möglich sein.";
 "entry.delete" = "Messung löschen";
-"entry.delete.confirm" = "Messung %1$@ löschen? (%2$@)";
 "entry.delete.short" = "Löschen";
 "entry.details" = "Angaben zur Messung";
 "entry.discard" = "Verwerfen";
@@ -347,3 +346,10 @@
 "entry.check.zero" = "Stimmt das? Eine Zahl beginnt mit 0. Bitte tippen Sie sie noch einmal.";
 "health.status" = "Aus Apple Health übernommen: %1$@ vom %2$@ bis %3$@. Neueste um %4$@.";
 "health.status.day" = "Aus Apple Health übernommen: %1$@ am %2$@. Neueste um %3$@.";
+
+/* Rückgängig und Abgleich */
+"undo.action" = "Rückgängig";
+"undo.reading" = "Messung %@ gelöscht";
+"undo.meds" = "%@ entfernt";
+"health.reading" = "Apple Health wird gelesen";
+"health.pending" = "Noch nicht in Apple Health: %@. TensiNote versucht es beim nächsten Öffnen wieder.";

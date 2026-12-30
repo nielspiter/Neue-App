@@ -13,6 +13,7 @@ struct MeView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(People.self) private var people
     @Environment(VeryHighNotes.self) private var notes
+    @Environment(UndoCenter.self) private var undo
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -211,7 +212,13 @@ struct MeView: View {
                         .accessibilityIdentifier("people.edit")
                 }
             })
-        case .medications: subpage(T("meds.title")) { form { medicationSection } }
+        case .medications:
+            subpage(T("meds.title")) {
+                VStack(spacing: 0) {
+                    form { medicationSection }
+                    UndoBar()
+                }
+            }
         case .health: subpage("Apple Health") { form { healthSection } }
         case .language: subpage(T("me.language")) { form { languageSection } }
         case .premium: subpage(T("premium.name")) { form { premiumSection } }
@@ -275,7 +282,7 @@ struct MeView: View {
             .sheet(item: $medication) { entry in
                 MedicationSheet(medication: entry, isNew: !medications.contains { $0.id == entry.id },
                                 onSave: { people.save($0, for: people.activeID) },
-                                onRemove: { people.removeMedication(entry.id, for: people.activeID) })
+                                onRemove: { removeMedication(entry.id) })
             }
             .sheet(isPresented: $showGuide) { MeasuringGuideView() }
             .sheet(item: $table, onDismiss: ShareFiles.clear) { file in
@@ -404,6 +411,7 @@ struct MeView: View {
     private func remove(_ person: Person) {
         do {
             try ReadingStore.remove(person, people: people, notes: notes, in: context)
+            undo.clear()
         } catch {
             failure = T("me.delete.failed")
         }
@@ -412,6 +420,15 @@ struct MeView: View {
     // MARK: Medikamente
 
     private var medications: [Medication] { people.active.medications ?? [] }
+
+    private func removeMedication(_ id: String) {
+        let owner = people.activeID
+        guard let place = medications.firstIndex(where: { $0.id == id }) else { return }
+        let old = medications[place]
+        let everyone = people
+        everyone.removeMedication(id, for: owner)
+        undo.propose(T("undo.meds", old.name)) { everyone.restore(old, at: place, for: owner) }
+    }
 
     /// Liste der angezeigten Person. Nur Aufschreiben: keine Prüfung, keine Deutung, keine Empfehlung.
     private var medicationSection: some View {
@@ -458,8 +475,12 @@ struct MeView: View {
                         healthNote = T("health.failed")
                         return
                     }
-                    let count = await HealthSync.importNew(into: context)
-                    healthNote = count > 0 ? T("health.imported", TN("count.readings", count)) : T("health.nothing")
+                    // Beim Schließen der Apple-Abfrage beginnt die Startseite schon einen Abgleich, vielleicht noch ohne Erlaubnis.
+                    // Deshalb darauf warten und selbst lesen.
+                    let count = await HealthSync.importNew(into: context, waits: true)
+                    guard healthRead else { return }
+                    // Kam nichts Neues, sagt die Zeile darunter, was schon da ist oder wo der Zugriff steht.
+                    healthNote = count > 0 ? T("health.imported", TN("count.readings", count)) : nil
                 }
             }))
             .tint(Praxis.action)
@@ -477,7 +498,18 @@ struct MeView: View {
             }))
             .tint(Praxis.action)
             if let healthNote { Text(healthNote).foregroundStyle(Praxis.mute) }
-            if healthRead, !healthBusy {
+            if healthWrite, let missing = Self.writeNote(mayWrite: HealthSync.mayWrite, isRunning: HealthSync.outbox.isRunning,
+                                                          pending: HealthSync.outbox.pending.count) {
+                Text(missing).foregroundStyle(Praxis.ink)
+                    .accessibilityIdentifier("health.pending")
+            }
+            if healthRead, healthBusy || HealthSync.activity.isReading {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text(T("health.reading")).foregroundStyle(Praxis.mute)
+                }
+                .accessibilityElement(children: .combine)
+            } else if healthRead {
                 if let summary = HealthImportSummary(readings) {
                     Text(summary.text()).foregroundStyle(Praxis.ink)
                         .accessibilityIdentifier("health.status")
@@ -487,6 +519,13 @@ struct MeView: View {
                 }
             }
         } footer: { Text(T("health.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
+    }
+
+    /// Warum eigene Einträge nicht in Apple Health ankommen. `nil`: Alles ist dort, oder es geht gerade hinaus.
+    static func writeNote(mayWrite: Bool, isRunning: Bool, pending: Int) -> String? {
+        if !mayWrite { return T("health.write.denied") }
+        guard pending > 0, !isRunning else { return nil }
+        return T("health.pending", TN("count.readings", pending))
     }
 
     // MARK: Daten
@@ -525,6 +564,7 @@ struct MeView: View {
             failure = T("me.delete.failed")
             return
         }
+        undo.clear()
         // Vor dem Schließen gemerkt: Danach gibt es diese Seite nicht mehr.
         let services = core
         ReminderScheduler.cancelAll()
@@ -723,6 +763,7 @@ struct MedicationSheet: View {
     let onSave: (Medication) -> Void
     let onRemove: () -> Void
     @Environment(\.dismiss) private var dismiss
+    private let original: Medication
     @State private var entry: Medication
     @State private var hasSince: Bool
     @State private var since: Date
@@ -731,9 +772,15 @@ struct MedicationSheet: View {
         self.isNew = isNew
         self.onSave = onSave
         self.onRemove = onRemove
+        original = medication
         _entry = State(initialValue: medication)
         _hasSince = State(initialValue: medication.sinceDate != nil)
         _since = State(initialValue: medication.sinceDate ?? AppClock.now)
+    }
+
+    private var hasChanges: Bool {
+        if entry.name != original.name || entry.dose != original.dose { return true }
+        return (hasSince ? Person.born(since) : nil) != original.since
     }
 
     var body: some View {
@@ -761,6 +808,8 @@ struct MedicationSheet: View {
             .font(Praxis.text(17))
             .scrollContentBackground(.hidden)
             .background(Praxis.paper)
+            // Eine Wischgeste nimmt nichts Eingetipptes mit; „Abbrechen“ und „Fertig“ stehen oben.
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(isNew ? T("meds.add") : T("meds.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -803,6 +852,14 @@ struct TargetEditor: View {
         _isConfirmed = State(initialValue: person.target?.forHome == true && person.target?.numbers == start.numbers)
     }
 
+    /// Eine Wischgeste nimmt ein geändertes Ziel nicht still mit.
+    private var hasChanges: Bool {
+        let start = Self.start(person.target)
+        if upper != start.systolicBelow || lower != start.diastolicBelow { return true }
+        if onDone == nil, on != (person.target != nil) { return true }
+        return isConfirmed != (person.target?.forHome == true && person.target?.numbers == start.numbers)
+    }
+
     static let uppers = 100...180
     /// Der untere Wert bleibt mindestens 10 unter dem oberen. Die Spanne ist nie leer, auch nicht bei einem ungewöhnlichen gespeicherten Ziel.
     static func lowers(_ upper: Int) -> ClosedRange<Int> { 60...Swift.max(60, Swift.min(110, upper - 10)) }
@@ -840,6 +897,7 @@ struct TargetEditor: View {
                 isConfirmed = false
             }
             .onChange(of: lower) { _, _ in isConfirmed = false }
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(T("me.goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

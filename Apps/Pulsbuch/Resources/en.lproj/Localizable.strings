@@ -48,7 +48,6 @@
 "entry.change" = "Change";
 "entry.check" = "Please check: the upper value must be above the lower one, and all numbers must be possible.";
 "entry.delete" = "Delete reading";
-"entry.delete.confirm" = "Delete the reading %1$@? (%2$@)";
 "entry.delete.short" = "Delete";
 "entry.details" = "About this reading";
 "entry.discard" = "Discard";
@@ -347,3 +346,10 @@
 "entry.check.zero" = "Is that right? A number starts with 0. Please type it again.";
 "health.status" = "Imported from Apple Health: %1$@ from %2$@ to %3$@. Latest at %4$@.";
 "health.status.day" = "Imported from Apple Health: %1$@ on %2$@. Latest at %3$@.";
+
+/* Rückgängig und Abgleich */
+"undo.action" = "Undo";
+"undo.reading" = "Reading %@ deleted";
+"undo.meds" = "%@ removed";
+"health.reading" = "Reading from Apple Health";
+"health.pending" = "Not in Apple Health yet: %@. TensiNote will try again the next time you open it.";

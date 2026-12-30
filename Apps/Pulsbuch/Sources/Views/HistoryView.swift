@@ -221,10 +221,15 @@ struct HistoryView: View {
             .frame(minHeight: 29, alignment: .bottomLeading)
             .padding(.leading, lead)
             if !count.isEmpty, !isLarge {
-                Text(count).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.leading, lead)
-                    .padding(.trailing, 4)
+                // Erst etwas kleiner, aber nie winzig; passt es dann nicht, bekommt der Satz zwei Zeilen.
+                ViewThatFits(in: .horizontal) {
+                    Text(count).font(Praxis.text(15, relativeTo: .footnote)).lineLimit(1)
+                    Text(count).font(Praxis.text(12.5, relativeTo: .footnote)).lineLimit(1)
+                    Text(count).font(Praxis.text(15, relativeTo: .footnote)).fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Praxis.ink)
+                .padding(.leading, lead)
+                .padding(.trailing, 4)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

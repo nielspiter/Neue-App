@@ -43,6 +43,7 @@ struct DaySheet: View {
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
+            UndoBar()
         }
         .background(Praxis.paper.ignoresSafeArea())
         .tint(Praxis.ink)

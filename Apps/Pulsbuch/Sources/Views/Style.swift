@@ -183,7 +183,7 @@ struct SheetHead<Leading: View, Trailing: View>: View {
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                 }
             }
             ZStack { trailing }
@@ -355,7 +355,8 @@ struct UnderlineTabs<Item: Hashable>: View {
                             if on { Capsule().fill(Praxis.ink).frame(height: 2).matchedGeometryEffect(id: "marker", in: marker) }
                         }
                         .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                        // Kurze Wörter wie „Alles“ sind schmaler als ein Finger: Der Platz dazwischen gehört dazu.
+                        .contentShape(Rectangle().inset(by: -8))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])

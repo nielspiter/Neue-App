@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 27.
 # 01 bis 11 heißen wie die Bilder des Entwurfs; z = Zustände, g = größte Schrift, d = dunkel.
 # Die Uhr des Fotos zeigt 9:41: Seiten, die eine Tageszeit nennen, zeigen deshalb den Morgen.
 # -shotNow hält die Zeit der App fest (nur Testbau), -seedDemo und -shotEmpty ersetzen vorhandene Werte.
@@ -17,6 +17,7 @@ z1-heute-nicht-im-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
 z6-heute-nach-erster-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T07:38:18
 z7-eintragen-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotNow 2026-12-10T07:37:30 -shotOpen entry -shotEntry 184/112/88
 z9-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
+z10-verlauf-nach-dem-loeschen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen undo
 z8-heute-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00
 z13-so-messen-sie-richtig -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotOpen guide
 # Größte Schrift

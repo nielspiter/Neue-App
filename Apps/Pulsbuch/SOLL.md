@@ -3,6 +3,48 @@
 Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild SmartBP, DE-Abgleich „Blutdruck App“ von Folkerts) ·
 Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3 (Funktionen und Menüführung wie Leitbild, eigenes Aussehen).
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Drei Zahlen und ein Tipp, dann steht der Strich da; die Arztpraxis bekommt den Bericht.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Heute | neueste Messung neben dem eigenen Ziel, darunter die Woche | Wert eintragen | Pause zählt herunter, dann zweite Messung |
+| Eintragen | drei Zahlen, Rest meist schon richtig | Speichern | zurück zu Heute, der Strich wächst |
+| Verlauf | jeder Tag in Zahlen | Tag antippen | Messung ändern oder löschen |
+| Bericht | Mittel und Diagramm für die Praxis | PDF ansehen | Name ergänzen, teilen |
+| Einstellungen | Ziel, Erinnerungen, Personen, Medikamente, Apple Health | Zeile antippen | je eine kurze Seite |
+
+**Signaturmoment:** Nach dem Speichern wächst auf Heute der eigene Strich vom oberen zum unteren Wert (knapp 1 Sekunde) und kommt leise
+spürbar an. ✓ jetzt auch bei der allerersten Messung. Nicht bei einem sehr hohen Wert, nicht beim Löschen, nicht bei „Bewegung reduzieren“.
+
+**Gefunden und behoben**
+- ✓ Schnelle Änderungen derselben Messung schrieben zweimal gleichzeitig nach Apple Health. Jetzt geht eine nach der anderen, immer der gespeicherte
+  Stand. Was nicht ankam (iPhone gesperrt, App geschlossen), kommt beim nächsten Öffnen dran; Einstellungen, Apple Health sagt es.
+- ✓ „Nichts gefunden“ stand kurz da, während der Abgleich noch lief. Jetzt steht dort „Apple Health wird gelesen“. Nach dem Einschalten liest die
+  App auch dann noch einmal, wenn schon ein Abgleich vor der Erlaubnis begonnen hatte.
+- ✓ Wird die Erlaubnis zum Ablegen später entzogen, sagt die Seite es dort und nennt den Weg.
+- ✓ Messung löschen: sofort, danach „Rückgängig“ statt Nachfrage. Zurück kommt alles: Zeit, Notiz, Hinweis bei sehr hohem Wert, Apple Health.
+- ✓ Medikament entfernen ging ohne Nachfrage und ohne Zurück. Jetzt „Rückgängig“, es kommt an seinen alten Platz.
+- ✓ Medikament, Ziel und Name: Eine Wischgeste schloss die Seite und nahm Eingetipptes still mit. Geht jetzt nur über „Abbrechen“ oder „Fertig“.
+- ✓ Schrift im Kopf des Verlaufs konnte unter 11 Punkt schrumpfen. Kurze Wörter („Alles“) haben jetzt genug Tippfläche.
+
+**Bleibt mit Nachfrage** (nicht zurückzuholen): alle Daten löschen, Person mit allen Messungen entfernen, angefangene Eingabe verwerfen.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Apple Health doppelt oder veraltet | eine Warteschlange, gleiche Kennung, erst weg, dann neu | `SpitzenTests`; am Gerät zweimal schnell ändern |
+| Datenverlust | Schreiben ganz oder gar nicht, Fehler wird gemeldet | `SicherheitTests` |
+| Sehr hoher Wert wird übersehen | Hinweis bleibt bis zum Schließen, keine Feier | Bilder z7, z8 |
+| App wirkt wie ein Medizinprodukt | misst nicht, deutet nicht, nur eigenes Ziel | Texte in 8 Sprachen |
+| Apple prüft Health-Nutzung | beides ab Werk aus, Grund steht dabei | Prüfhinweis vor dem Einreichen |
+| KI-Ausfall | betrifft die App nicht, sie nutzt keine KI | – |
+
+**Am echten iPhone prüfen:** Apple Health einschalten, ändern, löschen, zurückholen, Erlaubnis entziehen; Vibration am Ende des Strichs;
+VoiceOver sagt „gelöscht, Rückgängig“ einmal; größte Schrift mit der Zeile „Rückgängig“ auf dem SE.
+
+**Nur Niels:** Name und Marke; Anschrift im Impressum; fachliches Gegenlesen (Grenze 145/85, Schwangerschaft, Notruf-Liste).
+
 ## 1. Anspruch
 Blutdruck und Puls in unter 10 Sekunden eintragen und dem Arzt einen sauberen Bericht (PDF/CSV) mitgeben – ohne Konto,
 ohne Werbung, alles bleibt auf dem iPhone. **Kein Medizinprodukt:** misst nicht, deutet nicht, empfiehlt keine Behandlung.

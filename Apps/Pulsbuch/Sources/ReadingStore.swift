@@ -54,6 +54,15 @@ enum ReadingStore {
         try write(context, commit)
     }
 
+    /// Holt eine gelöschte Messung zurück.
+    @discardableResult
+    static func restore(_ backup: ReadingBackup, in context: ModelContext, commit: Commit = ReadingStore.commit) throws -> Reading {
+        let reading = backup.reading()
+        context.insert(reading)
+        try write(context, commit)
+        return reading
+    }
+
     /// Entfernt eine weitere Person mit allen ihren Messungen. Klappt das Löschen nicht, bleibt auch die Person.
     static func remove(_ person: Person, people: People, notes: VeryHighNotes, in context: ModelContext,
                        commit: Commit = ReadingStore.commit) throws {
