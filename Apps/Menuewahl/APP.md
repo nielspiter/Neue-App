@@ -86,3 +86,5 @@ Wann: nur nach der Zustimmung, je Auswertung einmal. Die Zustimmung nennt Ziel, 
 ausdrücklich (`scan.consent.note`); wer vorher zugestimmt hatte, wird einmal neu gefragt (`Einwilligung`). Ohne Dienst-Adresse wird nichts verschickt und nichts gezählt. Nicht übertragen: Name, Standort, Kontakte,
 gespeicherte Verläufe. Ortsangaben im Foto: der Kern zeichnet das Bild vor dem Senden neu (`ImagePrep`); ob dabei alle
 Metadaten wegfallen, prüft ein eigener Test am gebauten Stand (`DatenblattTests`).
+
+Geprüft am 30.12.2026: Kern-Pakete 1 und 2, Preise und Kaufprüfung, GitHub-Lauf 52753889242 grün.
