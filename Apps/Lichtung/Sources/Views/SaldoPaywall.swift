@@ -16,11 +16,11 @@ struct PaywallOffer: Identifiable {
     var product: Product? = nil
 
     /// Tag der ersten Abbuchung nach dem Gratis-Test und Tag der Erinnerung davor, nach derselben Regel wie die Mitteilung.
-    func chargeDay(from now: Date, calendar: Calendar = .current) -> Date {
+    func chargeDay(from now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
     }
 
-    func reminderDay(from now: Date, calendar: Calendar = .current) -> Date {
+    func reminderDay(from now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
     }
 

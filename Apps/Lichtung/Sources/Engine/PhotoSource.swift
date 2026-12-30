@@ -3,6 +3,7 @@ import Foundation
 import Photos
 import UIKit
 import Vision
+import PhotoCore
 
 /// Woher die Durchsicht ihre Bilder bekommt. Als Schnittstelle, damit der ganze Ablauf auch mit 6000 nachgebauten Bildern
 /// geprüft werden kann (Lichtung-P6). Alle Aufrufe kommen nacheinander aus einer Durchsicht.
@@ -421,7 +422,7 @@ enum ReportArchive {
     private static func name(_ version: Int, _ reading: Int) -> String { "durchsicht-v\(version)-\(reading).plist" }
     static func url(in folder: URL? = nil) -> URL? { CacheFile.url(name(version, ReadingCache.version), in: folder) }
 
-    static func load(from file: URL? = nil, in folder: URL? = nil, now: Date = .now, calendar: Calendar = .current) -> LibraryReport? {
+    static func load(from file: URL? = nil, in folder: URL? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> LibraryReport? {
         guard var report = CacheFile.load(LibraryReport.self, from: file ?? url(in: folder)) else { return nil }
         // Seither kann etwas abgelaufen sein, und der Durchgang meint den richtigen Monat.
         report.placeScreenshots(now: now, calendar: calendar)

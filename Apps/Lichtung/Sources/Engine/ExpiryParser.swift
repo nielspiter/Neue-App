@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Art eines Screenshots, die ein Ablaufdatum haben kann.
 enum ScreenshotKind: String, Codable, CaseIterable, Sendable {
@@ -20,11 +21,11 @@ struct ExpiryFinding: Equatable, Codable, Sendable {
     /// Nur „sicher“, wenn die App das ganze Bild verstanden hat (`SureRule`). Nur das wird vorausgewählt.
     var isSure: Bool { dateFromText && confidence >= ExpiryParser.sureConfidence }
 
-    func isExpired(now: Date, calendar: Calendar = .current) -> Bool { Self.isOver(expiresOn, now: now, calendar: calendar) }
+    func isExpired(now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool { Self.isOver(expiresOn, now: now, calendar: calendar) }
 
     /// Vorbei erst nach einem vollen Tag Abstand: Ein Nachtflug vom 24. landet am 25., ein Konzert endet nach Mitternacht, und in einer
     /// anderen Zeitzone ist hier schon der nächste Tag, während die Bordkarte noch gebraucht wird.
-    static func isOver(_ day: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func isOver(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let start = calendar.startOfDay(for: day)
         guard let safe = calendar.date(byAdding: .day, value: 1, to: start) else { return false }
         return calendar.startOfDay(for: now) > calendar.startOfDay(for: safe)
@@ -468,7 +469,7 @@ enum ExpiryParser {
     /// Der späteste Tag, der irgendwie im Bild steht, egal wozu. Auch „12/2027“, „bis 2028“ oder „Saison 2026/27“ (dann das Jahresende).
     /// Liegt er in der Zukunft, darf der Screenshot nicht unter „Alte Screenshots“ stehen, auch wenn die App ihn sonst nicht einordnen
     /// kann („Garantie bis 12.03.2028“, „Arzttermin 12.03.2027“).
-    static func furthestDay(in text: String, captured: Date, calendar: Calendar = .current) -> Date? {
+    static func furthestDay(in text: String, captured: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let low = normalized(text)
         let ns = low as NSString
         let whole = NSRange(location: 0, length: ns.length)
@@ -528,7 +529,7 @@ enum ExpiryParser {
     // MARK: Entscheidung
 
     /// nil = kein Vorschlag (kein bekannter Typ und kein „gültig bis“).
-    static func evaluate(text: String, captured: Date, calendar: Calendar = .current) -> ExpiryFinding? {
+    static func evaluate(text: String, captured: Date, calendar: Calendar = TextLanguage.calendar) -> ExpiryFinding? {
         let kind = classify(text)
         let low = normalized(text)
         let reading = read(text, captured: captured, calendar: calendar)

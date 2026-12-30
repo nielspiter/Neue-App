@@ -35,7 +35,7 @@ targets:
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         # IBM Plex Sans (SIL Open Font License 1.1, Resources/Fonts/IBMPlexSans-OFL.txt)

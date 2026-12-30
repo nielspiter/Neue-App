@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Lichtungs-Bilanz je Monat: wie viel gelöscht wurde, nach Bereich. Nur auf diesem iPhone gespeichert.
 struct Ledger: Codable, Equatable {
@@ -35,11 +36,11 @@ struct Ledger: Codable, Equatable {
         }
     }
 
-    func month(_ date: Date, calendar: Calendar = .current) -> Month {
+    func month(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Month {
         months[FreeAllowance.monthKey(date, calendar: calendar)] ?? Month()
     }
 
-    mutating func record(bytes: Int64, count: Int, area: AreaKind?, now: Date, isEstimate: Bool = false, calendar: Calendar = .current) {
+    mutating func record(bytes: Int64, count: Int, area: AreaKind?, now: Date, isEstimate: Bool = false, calendar: Calendar = TextLanguage.calendar) {
         let key = FreeAllowance.monthKey(now, calendar: calendar)
         var m = months[key] ?? Month()
         m.freed += max(0, bytes)
@@ -52,7 +53,7 @@ struct Ledger: Codable, Equatable {
     }
 
     /// "2026-09" → Datum am Monatsersten.
-    static func date(ofMonth key: String, calendar: Calendar = .current) -> Date? {
+    static func date(ofMonth key: String, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 2 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: 1))

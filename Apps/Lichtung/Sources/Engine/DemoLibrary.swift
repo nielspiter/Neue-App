@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PhotoCore
 
 /// Die Motive der Beispielfotos (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
 struct DemoMotif {
@@ -130,7 +131,7 @@ enum DemoLibrary {
 
     static func report(now: Date = DemoLibrary.today) -> LibraryReport {
         var r = LibraryReport()
-        let year = Calendar.current.component(.year, from: now)
+        let year = TextLanguage.calendar.component(.year, from: now)
         // Monat des Durchgangs: Bordkarte und Code liegen darin, damit sie dort vorkommen und sicher vorbei sind.
         let passStart = PassMonth.preset(now: now)
         r.passMonth = passStart

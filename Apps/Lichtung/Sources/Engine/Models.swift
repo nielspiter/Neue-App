@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Bereiche der Lichtung, in der Reihenfolge der Start-Liste. In „Unscharf“ und „Große Videos“ wählt man selbst; sie zählen nicht zur großen Zahl.
 enum AreaKind: String, CaseIterable, Identifiable, Codable {
@@ -367,7 +368,7 @@ struct LibraryReport: Codable {
         for i in duplicates.indices { duplicates[i].items = duplicates[i].items.map { $0.sized(sizes[$0.id]) } }
     }
 
-    func items(in month: Date, calendar: Calendar = .current) -> [LibItem] {
+    func items(in month: Date, calendar: Calendar = TextLanguage.calendar) -> [LibItem] {
         guard let end = calendar.date(byAdding: .month, value: 1, to: month) else { return [] }
         return items.filter { item in
             guard let d = item.date else { return false }
@@ -376,7 +377,7 @@ struct LibraryReport: Codable {
     }
 
     /// Je Monat mit Bildern: wie viele im Durchgang noch offen sind (weder behalten noch vorgemerkt). 0 = erledigt.
-    func openByMonth(decided: Set<String>, calendar: Calendar = .current) -> [Date: Int] {
+    func openByMonth(decided: Set<String>, calendar: Calendar = TextLanguage.calendar) -> [Date: Int] {
         var result: [Date: Int] = [:]
         var start = Date.distantFuture, end = Date.distantPast
         for item in items {
@@ -392,7 +393,7 @@ struct LibraryReport: Codable {
     }
 
     /// Monate, in denen es Bilder gibt, neuester zuerst.
-    func months(calendar: Calendar = .current) -> [Date] {
+    func months(calendar: Calendar = TextLanguage.calendar) -> [Date] {
         var result: [Date] = []
         var start: Date?
         for item in items.sorted(by: { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }) {
@@ -507,7 +508,7 @@ struct LibraryReport: Codable {
 
     /// Screenshots neu einordnen: abgelaufen, alt (über 1 Jahr) oder noch gültig. Ungelesene werden gekennzeichnet,
     /// Favoriten nie vorgeschlagen.
-    mutating func placeScreenshots(now: Date, calendar: Calendar = .current) {
+    mutating func placeScreenshots(now: Date, calendar: Calendar = TextLanguage.calendar) {
         let yearAgo = calendar.date(byAdding: .year, value: -1, to: now) ?? now
         expired = []
         oldScreenshots = []
@@ -532,7 +533,7 @@ struct LibraryReport: Codable {
     }
 
     /// Neue Lese-Ergebnisse übernehmen. `tried` = alle, die dafür geöffnet wurden.
-    mutating func take(_ fresh: [String: ScreenshotReading], tried: [LibItem], now: Date, calendar: Calendar = .current) {
+    mutating func take(_ fresh: [String: ScreenshotReading], tried: [LibItem], now: Date, calendar: Calendar = TextLanguage.calendar) {
         readings.merge(fresh) { _, new in new }
         for item in tried where fresh[item.id] == nil { unreadable.insert(item.id) }
         placeScreenshots(now: now, calendar: calendar)
@@ -595,12 +596,12 @@ struct LibraryReport: Codable {
 
 /// Monat des Durchgangs.
 enum PassMonth {
-    static func start(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func start(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
     }
 
     /// In den ersten 7 Tagen der Vormonat (die Erinnerung am 1. meint ihn), sonst der laufende Monat.
-    static func preset(now: Date, calendar: Calendar = .current) -> Date {
+    static func preset(now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let current = start(now, calendar: calendar)
         guard calendar.component(.day, from: now) <= 7 else { return current }
         return calendar.date(byAdding: .month, value: -1, to: current) ?? current
