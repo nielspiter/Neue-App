@@ -458,6 +458,16 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
         if kept.count != lines.count { note = kept.joined(separator: "\n") }
     }
 
+    /// Ein neues Dokument, in das der Nutzer noch nichts eingetragen hat; nur ein solches verschwindet beim Verlassen von selbst.
+    /// Der Steuerhinweis, den die App selbst einsetzt, zählt nicht als Eingabe.
+    var isUntouchedDraft: Bool {
+        guard sentAt == nil, payments.isEmpty, items.isEmpty, customer == Party() else { return false }
+        guard photoFileNames.isEmpty, !hasSignature, buyerReference.isEmpty else { return false }
+        var copy = self
+        for tax in TaxNote.allCases { copy.removeNote(tax) }
+        return !FieldFormat.isFilled(copy.note)
+    }
+
     /// Hängt einen Hinweis als eigene Zeile an die Notiz.
     mutating func addNote(_ text: String) {
         let own = note.trimmingCharacters(in: .whitespacesAndNewlines)

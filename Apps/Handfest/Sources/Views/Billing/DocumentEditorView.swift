@@ -85,7 +85,7 @@ struct DocumentEditorView: View {
             // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen – aber nur, wenn die Seite
             // wirklich verlassen wurde (nicht, wenn nur „Senden“ oder die Kamera darüber liegt).
             let isStillOpen = (navigator.invoicePath + navigator.offerPath).contains(DocRoute(id: documentID))
-            if !isStillOpen, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil {
+            if !isStillOpen, let doc, doc.isUntouchedDraft {
                 store.delete(doc.id)
             }
         }

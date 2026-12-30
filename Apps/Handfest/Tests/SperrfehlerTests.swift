@@ -92,4 +92,32 @@ final class SperrfehlerTests: XCTestCase {
         XCTAssertEqual(t.dueCents, t.grossCents - 10_000)
         XCTAssertEqual(t.breakdown.count, 2)
     }
+
+    /// Nur ein wirklich leeres neues Dokument verschwindet beim Verlassen; wer mit Notiz, Fotos oder Bestellnummer anfängt, behält es.
+    func testOnlyUntouchedDraftIsDiscarded() {
+        let store = BillingStore(fileURL: nil)
+        let fresh = store.draft(.invoice, date: date(2026, 12, 1))
+        XCTAssertTrue(fresh.isUntouchedDraft)
+
+        var noted = fresh
+        noted.note = "Bad im Obergeschoss, Schlüssel beim Nachbarn"
+        XCTAssertFalse(noted.isUntouchedDraft)
+        var photographed = fresh
+        photographed.photoFileNames = ["foto-1.jpg"]
+        XCTAssertFalse(photographed.isUntouchedDraft)
+        var signed = fresh
+        signed.hasSignature = true
+        XCTAssertFalse(signed.isUntouchedDraft)
+        var referenced = fresh
+        referenced.buyerReference = "B-4711"
+        XCTAssertFalse(referenced.isUntouchedDraft)
+
+        // Der Hinweis für Kleinunternehmer kommt von der App und ist keine Eingabe.
+        var company = store.company
+        company.isSmallBusiness = true
+        store.saveCompany(company)
+        let small = store.draft(.invoice, date: date(2026, 12, 1))
+        XCTAssertFalse(small.note.isEmpty)
+        XCTAssertTrue(small.isUntouchedDraft)
+    }
 }
