@@ -216,6 +216,7 @@ struct Z2BoldDayPlate: View {
                 .font(.system(size: fit.numberSize, weight: .regular))
                 .tracking(-fit.numberSize * Z2BoldPlateLayout.tracking)
                 .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .fixedSize()
                 .contentTransition(.numericText())
                 // Zeilenhöhe wie in `Z2BoldPlateLayout.number` gerechnet.
