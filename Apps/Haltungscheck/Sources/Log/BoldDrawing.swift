@@ -36,6 +36,16 @@ struct BoldBar: Equatable {
     /// Linkes Ende der Hülse samt Rundung.
     var tip: CGFloat { (spots.last?.front ?? collar) - sleeveLength - sleeveRadius * Self.lean }
 
+    /// Linkester Punkt aller Scheiben oberhalb von `bottom`: So weit nach rechts darf Text reichen, der dort endet. `nil`: keine reicht so hoch.
+    func left(above bottom: CGFloat) -> CGFloat? {
+        spots.compactMap { spot -> CGFloat? in
+            let up = max(y - bottom, 0)
+            guard up < spot.radius else { return nil }
+            let share = up / spot.radius
+            return spot.front - spot.radius * Self.lean * (1 - share * share).squareRoot()
+        }.min()
+    }
+
     private static func width(_ plate: LoadPlate) -> CGFloat { LoadBarMath.width(plate.size) * 0.58 }
     private static func share(_ plate: LoadPlate) -> CGFloat { LoadBarMath.diameter(plate.size) / 450 }
 
@@ -198,6 +208,14 @@ extension LoadPainter {
         return path
     }
 
+    /// Lichtkante links am Rand. Auf kleinen Scheiben (größte Schrift) kräftiger, sonst ginge sie dort unter.
+    private func litEdge(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, tone: LoadTone) {
+        let light = Gradient(stops: [.init(color: tone.edge, location: 0), .init(color: tone.edge, location: 0.45), .init(color: tone.side, location: 0.9)])
+        var half = context
+        half.clip(to: Path(CGRect(x: x - radius, y: y - radius - 2, width: radius, height: 2 * radius + 4)))
+        half.stroke(ellipse(x, y, radius - 1), with: Self.shading(light, y: y, radius: radius), lineWidth: radius < 100 ? 2.6 : 1.8)
+    }
+
     /// Weicher Schatten auf dem Boden.
     func floorShadow(x: CGFloat, y: CGFloat, half: CGFloat, isDark: Bool, blur: CGFloat, high: CGFloat = 16) {
         let shape = Path(ellipseIn: CGRect(x: x - half, y: y - high, width: 2 * half, height: 2 * high))
@@ -227,6 +245,7 @@ extension LoadPainter {
         cylinder(x, y, width: width, radius: radius, tone.sides)
         disc(front, y, radius, tone.faces)
         ring(front, y, radius - 1, tone.edges, width: 1.8)
+        litEdge(front, y, radius, tone: tone)
         let groove = Gradient(stops: [.init(color: tone.bottom, location: 0), .init(color: tone.well, location: 0.5), .init(color: tone.face, location: 1)])
         disc(front, y, radius * 0.86, groove)
         let inner = radius * 0.845
@@ -318,13 +337,16 @@ struct Arriving<Content: View>: View {
     }
 }
 
-/// Heller Schein hinter einem Motiv, läuft in den Seitengrund aus.
+/// Heller Schein hinter einem Motiv, `reach` weit in alle Richtungen. Er wird nach außen immer flacher, damit nirgends eine Kante steht,
+/// und ist so groß wie nötig, auch wenn sein Motiv in einem schmalen Band steht.
 struct BoldGlow: View {
-    let center: UnitPoint
     let reach: CGFloat
 
     var body: some View {
-        RadialGradient(colors: [Brand.glow, Brand.glow.opacity(0)], center: center, startRadius: min(40, reach / 3), endRadius: max(reach, 1))
+        let steps: [(place: CGFloat, share: Double)] = [(0, 1), (0.3, 0.86), (0.5, 0.58), (0.7, 0.26), (0.85, 0.08), (1, 0)]
+        let stops: [Gradient.Stop] = steps.map { Gradient.Stop(color: Brand.glow.opacity($0.share), location: $0.place) }
+        RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: max(reach, 1))
+            .frame(width: 2 * reach, height: 2 * reach)
             .accessibilityHidden(true)
     }
 }

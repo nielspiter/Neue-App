@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium; cenę zobaczysz, zanim cokolwiek zostanie pobrane.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Oszacowane z filmu. iPhone nie rozpozna zaokrąglonych pleców ani kolan schodzących do środka.";
+"video.limits.short" = "Nie wykrywa: zaokrąglonych pleców, kolan do środka.";
+"video.pain" = "Przerwij natychmiast, jeśli coś boli.";
 "faults.fixed.video" = "W zakresie docelowym w ostatnim filmie";
 "faults.fixed.video.d" = "Tylko oszacowane kąty z jednego kąta widzenia. To nie potwierdza, że błąd został poprawiony.";
 "fault.conf.estimate" = "Oszacowane z filmu";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ miesięcznie";
 "paywall.terms" = "%@. Odnawia się automatycznie, możesz zrezygnować w każdej chwili.";
 "paywall.terms.trial" = "Od %1$@ %2$@. Odnawia się automatycznie, możesz zrezygnować w każdej chwili.";
-"paywall.terms.short" = "Odnawia się automatycznie, możesz zrezygnować w każdej chwili.";
-"paywall.terms.short.trial" = "Pierwsza płatność %@. Odnawia się automatycznie, możesz zrezygnować w każdej chwili.";
 "q.count" = "Pytanie %1$d z %2$d";
 "rest.done" = "Seria %1$d zapisana, %2$@";
 "rest.look" = "Pokazuje następną serię";

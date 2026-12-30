@@ -94,6 +94,16 @@ final class VideoHonestyTests: XCTestCase {
         XCTAssertFalse(deviation.contains("video.noDeviation"))
     }
 
+    /// Neue Gestaltung: Die Grenze steht immer offen da, hinter „Mehr“ nur ihr voller Wortlaut.
+    func testNewLookKeepsTheLimitsInSight() {
+        XCTAssertEqual(VideoHonesty.openNoteKeys(hasFindings: true), ["video.limits.short"])
+        XCTAssertEqual(VideoHonesty.openNoteKeys(hasFindings: false), ["video.noDeviation", "video.limits.short"])
+        for key in VideoHonesty.reportHeadNoteKeys(hasFindings: true) + ["disclaimer"] {
+            XCTAssertTrue(VideoHonesty.moreNoteKeys.contains(key), key)
+        }
+        for key in ["video.limits.short", "video.pain"] { XCTAssertNotEqual(T(key), key) }
+    }
+
     func testHonestVideoTextsInAllLanguages() throws {
         for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), "fehlt: \(code).lproj")

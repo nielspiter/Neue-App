@@ -270,7 +270,9 @@ struct TimelineRow: View {
                     if isLarge {
                         stacked(item, entries: entries, isRecord: item.id == record?.id)
                     } else {
+                        // Unter der großen Zahl braucht die nächste Zeile Luft.
                         line(item, entries: entries, isRecord: item.id == record?.id, isLead: item.id == lead?.id)
+                            .padding(.bottom, item.id == lead?.id ? 8 : 0)
                     }
                 }
             }

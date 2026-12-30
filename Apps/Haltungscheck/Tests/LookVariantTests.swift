@@ -79,6 +79,33 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(BoldBar.showsNumber(radius: 63, next: nil), "zu klein zum Lesen")
     }
 
+    /// Titel und Unterzeile enden links von jeder Scheibe, auf jedem iPhone und mit jeder Beladung.
+    func testHeadNeverTouchesThePlates() {
+        for (width, height, inset) in [(CGFloat(375), CGFloat(613), CGFloat(20)), (393, 761, 59), (420, 828, 59), (440, 872, 62)] {
+            let look = BoldTrainingLook.of(width: width, height: height)
+            let top = inset + (look.isSmall ? 6 : 10)
+            let line: CGFloat = look.isSmall ? 36 : 43
+            for kg in stride(from: 22.5, through: 300, by: 2.5) {
+                let plates = BoldTrainingLook.plates(planned("squat", kg: kg), unit: .kg)
+                let bar = BoldBar.make(plates, width: width, y: look.y, radius: look.radius)
+                let room = BoldHeadRoom.of(bar: bar, width: width, top: top, line: line, noteLine: 22)
+                XCTAssertGreaterThanOrEqual(room.one, room.two)
+                for (part, bottom) in [(room.one, top + line), (room.two, top + 2 * line), (room.note, top + 2 * line + 44)] {
+                    XCTAssertGreaterThan(part, 100, "\(kg) auf \(width)")
+                    guard let edge = bar.left(above: bottom) else { continue }
+                    XCTAssertLessThanOrEqual(BoldHeadRoom.left + part, edge - BoldHeadRoom.gap + 0.01, "\(kg) auf \(width)")
+                }
+            }
+        }
+    }
+
+    func testThenNamesTheNextTwoLifts() {
+        XCTAssertNil(TrainingScreen.thenText([]))
+        XCTAssertEqual(TrainingScreen.thenText(["A"]), T("focus.after", "A"))
+        XCTAssertEqual(TrainingScreen.thenText(["A", "B"]), T("focus.after", "A, B"))
+        XCTAssertEqual(TrainingScreen.thenText(["A", "B", "C"]), T("focus.after", "A, B, …"))
+    }
+
     func testNumberFitsItsRoom() {
         for value in ["70", "102,5", "1.234.567", "8"] {
             let size = BoldNumber.fit(value, unit: "kg", room: 210, largest: 158)
@@ -163,6 +190,16 @@ final class LookVariantTests: XCTestCase {
         let half = BoldStageMath.turned(CGPoint(x: 0, y: 100), around: pivot, to: end, share: 1)
         XCTAssertEqual(half.x, end.x, accuracy: 0.01)
         XCTAssertEqual(half.y, end.y, accuracy: 0.01)
+    }
+
+    /// Die Ziellinie beginnt am Rand des Gelenkpunkts, auch wenn das Glied nur wenige Grad danebenliegt.
+    func testGoalLineStartsAtTheJoint() {
+        let limb = BoldPoseLines.Limb(pivot: CGPoint(x: 100, y: 100), now: CGPoint(x: 0, y: 95), end: CGPoint(x: 0, y: 100),
+                                      reference: CGPoint(x: 100, y: 200))
+        let start = limb.start(to: limb.far(share: 1))
+        XCTAssertEqual(start.x, 90, accuracy: 0.01)
+        XCTAssertEqual(start.y, 100, accuracy: 0.01)
+        XCTAssertEqual(limb.start(to: limb.pivot), limb.pivot)
     }
 
     func testNumberStandsBesideTheBody() {

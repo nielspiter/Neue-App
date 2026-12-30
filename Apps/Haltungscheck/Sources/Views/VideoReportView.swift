@@ -34,6 +34,8 @@ struct VideoReportView: View {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neue Gestaltung: Der Bericht ist gerollt, ab dann bleibt der Streifen unter der Uhr frei.
     @State private var isMoved = false
+    /// Neue Gestaltung: Das Kleingedruckte ist ganz aufgeklappt.
+    @State private var showsAllNotes = false
 
     /// Neue Gestaltung nur für ein fertiges Ergebnis; Auswerten und Fehlschlag sehen aus wie bisher.
     private var isBold: Bool {
@@ -249,7 +251,7 @@ struct VideoReportView: View {
                         boldStage(output, results: results, top: geo.safeAreaInsets.top)
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: 260, maxHeight: isLarge ? 260 : .infinity)
-                        boldHead(output, results: results, findings: findings)
+                        boldHead(results: results, findings: findings)
                             .padding(.horizontal, 24)
                     }
                     .frame(minHeight: isLarge ? nil : geo.size.height, alignment: .top)
@@ -270,9 +272,7 @@ struct VideoReportView: View {
             .coordinateSpace(name: ScrollMark.space)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge {
-                saveButton(output, findings: findings, results: results).thumbPanel(hasLine: isMoved)
-            }
+            saveButton(output, findings: findings, results: results).thumbPanel(hasLine: isMoved || isLarge)
         }
     }
 
@@ -286,9 +286,8 @@ struct VideoReportView: View {
         return BoldStage(image: output.keyImage, art: art, pose: pose, exercise: exercise, results: results, top: top)
     }
 
-    private func boldHead(_ output: VideoAnalyzer.Output, results: [AngleResult], findings: [MotionFinding]) -> some View {
-        let notes = VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty).map { T($0) } + [T("disclaimer")]
-        return VStack(alignment: .leading, spacing: 0) {
+    private func boldHead(results: [AngleResult], findings: [MotionFinding]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             boldTitle(titleText(results: results, findings: findings))
             if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
                 Text(advice)
@@ -299,18 +298,50 @@ struct VideoReportView: View {
             }
             // Im Zielbereich stehen alle Winkel gleich hier, damit das Urteil nicht wie eine Entwarnung allein steht.
             if !isOutside(results) { angles(results).padding(.top, 10) }
-            Text(notes.joined(separator: " "))
-                .font(Brand.font(.footnote))
-                .foregroundStyle(Brand.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+            boldNotes(hasFindings: !findings.isEmpty).padding(.top, 8)
             if typeSize.isAccessibilitySize {
-                saveButton(output, findings: findings, results: results).padding(.top, 20)
                 Button(T("video.retake"), action: retake)
                     .buttonStyle(SoftButtonStyle())
                     .padding(.top, 10)
             }
         }
+    }
+
+    /// Die Grenze der Prüfung und der Schmerz-Hinweis stehen immer da, der volle Wortlaut hinter „Mehr“.
+    private func boldNotes(hasFindings: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            noteText(VideoHonesty.openNoteKeys(hasFindings: hasFindings))
+            AdaptiveStack(spacing: 8, vertical: .center) {
+                Text(T("video.pain"))
+                    .font(Brand.font(.footnote, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button {
+                    ListMotion.run { showsAllNotes.toggle() }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(showsAllNotes ? T("lifts.less") : T("routine.more"))
+                            .font(Brand.font(.subheadline, weight: .medium))
+                        Image(systemName: showsAllNotes ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 11, weight: .semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Brand.ink)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            if showsAllNotes { noteText(VideoHonesty.moreNoteKeys).padding(.bottom, 8) }
+        }
+    }
+
+    private func noteText(_ keys: [String]) -> some View {
+        Text(keys.map { T($0) }.joined(separator: " "))
+            .font(Brand.font(.footnote))
+            .foregroundStyle(Brand.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func boldTitle(_ full: String) -> some View {
@@ -362,7 +393,7 @@ struct VideoReportView: View {
         // Nur der eine Winkel, um den es im Urteil geht, steht groß.
         let main = AngleVerdict.mostImportant(results).flatMap { ($0.status ?? .ok) != .ok ? $0.joint : nil }
         return VStack(alignment: .leading, spacing: 12) {
-            ForEach(parts.open) { AngleSpanScale(result: $0, isProminent: $0.joint == main, isValueDark: !isBold) }
+            ForEach(parts.open) { AngleSpanScale(result: $0, isProminent: $0.joint == main) }
             if !parts.fine.isEmpty {
                 Text(T("angle.fine", parts.fine.map(\.joint.title).joined(separator: ", ")))
                     .font(Brand.font(.subheadline))

@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium; vedi il prezzo prima di qualsiasi addebito.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Stimato dal video. L’iPhone non riconosce la schiena curva né le ginocchia che cedono verso l’interno.";
+"video.limits.short" = "Non rilevati: schiena curva, ginocchia verso l’interno.";
+"video.pain" = "Fermati subito se qualcosa fa male.";
 "faults.fixed.video" = "Nel range ideale nell’ultimo video";
 "faults.fixed.video.d" = "Solo angoli stimati da un’unica angolazione. Non conferma che l’errore sia corretto.";
 "fault.conf.estimate" = "Stimato dal video";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ al mese";
 "paywall.terms" = "%@. Si rinnova automaticamente, disdici quando vuoi.";
 "paywall.terms.trial" = "Dal %1$@, %2$@. Si rinnova automaticamente, disdici quando vuoi.";
-"paywall.terms.short" = "Si rinnova automaticamente, disdici quando vuoi.";
-"paywall.terms.short.trial" = "Primo pagamento il %@. Si rinnova automaticamente, disdici quando vuoi.";
 "q.count" = "Domanda %1$d di %2$d";
 "rest.done" = "Serie %1$d registrata, %2$@";
 "rest.look" = "Mostra la prossima serie";

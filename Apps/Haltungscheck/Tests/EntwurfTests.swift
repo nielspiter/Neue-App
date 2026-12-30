@@ -310,6 +310,22 @@ final class EntwurfTests: XCTestCase {
         XCTAssertNotNil(UIImage(named: "figur-stand"))
     }
 
+    /// Der Monat auf „Ich“: jeder Tag ein Punkt, voll nur die mit Training in diesem Monat.
+    func testMonthDotsMarkTrainedDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        calendar.firstWeekday = 2
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 18)))
+        }
+        // Der 1. Dezember 2026 ist ein Dienstag.
+        let days = MonthDots.days(try day(12, 25), trained: [try day(12, 1), try day(12, 25), try day(11, 3)], calendar: calendar)
+        XCTAssertEqual(days.count, 31)
+        XCTAssertEqual(days[0].column, 1)
+        XCTAssertEqual(days.enumerated().filter { $0.element.trained }.map { $0.offset + 1 }, [1, 25])
+        XCTAssertEqual(days[24].row, 3)
+    }
+
     /// Vier Trainings mit genug Abstand tragen alle ihr Datum, dichter liegende nicht.
     func testChartNamesEveryDayThatFits() {
         let dates = [0, 7, 14, 20].map { Date(timeIntervalSinceReferenceDate: Double($0) * 86_400 + 43_200) }

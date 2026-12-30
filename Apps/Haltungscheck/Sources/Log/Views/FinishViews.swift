@@ -30,7 +30,13 @@ struct FinishWorkoutSheet: View {
                         numbers(current)
                             .padding(.horizontal, 20)
                             .padding(.top, 10)
-                            .padding(.bottom, 32)
+                            .padding(.bottom, current.idle == nil ? 32 : 14)
+                        // Gleich unter den Minuten, um die es geht; weiter unten läge der Knopf unter der Kante.
+                        if let idle = current.idle {
+                            idleHint(current, idle: idle)
+                                .padding(.horizontal, 20)
+                                .padding(.bottom, 28)
+                        }
                     }
                     PageTitle(T("finish.feeling"))
                         .padding(.horizontal, 20)
@@ -93,8 +99,7 @@ struct FinishWorkoutSheet: View {
         }
     }
 
-    /// Dauer mit − und +. Darunter steht nur dann etwas, wenn sie vermutlich nicht stimmt: das Beenden wurde vergessen oder
-    /// mittendrin lag eine lange Lücke. Abgezogen wird nie von selbst.
+    /// Dauer mit − und +. Darunter steht nur dann etwas, wenn das Beenden vermutlich vergessen wurde.
     private func duration(_ current: ActiveWorkout) -> some View {
         let minutes = current.minutesForSaving()
         let choice = Binding<Int>(get: { minutes }, set: { new in
@@ -126,17 +131,19 @@ struct FinishWorkoutSheet: View {
         if current.chosenMinutes == nil, current.startedAt == nil, let last = current.forgottenEnd() {
             hintText(T("finish.forgotten", last.text(date: .omitted, time: .shortened)))
         }
-        if let idle = current.idle {
-            let skipped = current.skipsIdle == true
-            let long = LogMath.duration(idle)
-            VStack(alignment: .leading, spacing: 8) {
-                hintText(skipped ? T("finish.idle.skipped", long) : T("finish.idle", long))
-                Button(skipped ? T("finish.idle.keep") : T("finish.idle.skip")) {
-                    session.countIdle(skipped)
-                    Haptics.tick()
-                }
-                .buttonStyle(SoftButtonStyle())
+    }
+
+    /// Mittendrin lag eine lange Lücke. Abgezogen wird sie nie von selbst.
+    private func idleHint(_ current: ActiveWorkout, idle: TimeInterval) -> some View {
+        let skipped = current.skipsIdle == true
+        let long = LogMath.duration(idle)
+        return VStack(alignment: .leading, spacing: 8) {
+            hintText(skipped ? T("finish.idle.skipped", long) : T("finish.idle", long))
+            Button(skipped ? T("finish.idle.keep") : T("finish.idle.skip")) {
+                session.countIdle(skipped)
+                Haptics.tick()
             }
+            .buttonStyle(SoftButtonStyle())
         }
     }
 
@@ -458,16 +465,19 @@ struct WorkoutSummaryView: View {
     }
 
     /// Alles auf einer Seite: Passt es nicht, wird erst das Bild kleiner; reicht auch das nicht, rollt der Inhalt über dem Knopf.
+    /// Größte Schrift: Nur der Hauptknopf bleibt stehen, alles andere rollt.
     @ViewBuilder
     private func pages(_ facts: Facts) -> some View {
         if typeSize.isAccessibilitySize {
             ScrollView {
                 VStack(spacing: 24) {
                     content(facts, image: 130)
-                    foot(facts)
+                    footNotes(facts)
+                        .padding(.horizontal, 20)
                 }
                 .padding(.bottom, 20)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { doneButton.thumbPanel() }
         } else {
             ViewThatFits(in: .vertical) {
                 page(facts, image: 250)
@@ -496,6 +506,15 @@ struct WorkoutSummaryView: View {
     private func foot(_ facts: Facts) -> some View {
         VStack(spacing: 12) {
             doneButton
+            footNotes(facts)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+    }
+
+    /// Unter dem Hauptknopf: wieder öffnen und die Zahlen zum Training.
+    private func footNotes(_ facts: Facts) -> some View {
+        VStack(spacing: 12) {
             if session.current == nil, WorkoutSession.canReopen(facts.workout) {
                 Button(T("reopen.cta")) {
                     if session.reopen(facts.workout, present: false) { onResume() }
@@ -513,8 +532,6 @@ struct WorkoutSummaryView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 10)
     }
 
     private func content(_ facts: Facts, image: CGFloat) -> some View {

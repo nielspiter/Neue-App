@@ -87,8 +87,15 @@ struct WelcomeView: View {
             let image = min(max(geo.size.height - 361, 220), 432)
             FootedPage {
                 column(image: typeSize.isAccessibilitySize ? 220 : image)
-            } foot: {
-                footer
+            } action: {
+                Button(T("welcome.start"), action: onStart)
+                    .buttonStyle(MainButtonStyle())
+            } note: {
+                Text(T("welcome.free"))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .screenBackground()
@@ -120,19 +127,6 @@ struct WelcomeView: View {
             .padding(.horizontal, 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var footer: some View {
-        VStack(spacing: 12) {
-            Button(T("welcome.start"), action: onStart)
-                .buttonStyle(MainButtonStyle())
-            Text(T("welcome.free"))
-                .font(Brand.font(.subheadline))
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 

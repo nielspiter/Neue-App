@@ -45,6 +45,15 @@ enum VideoHonesty {
         hasFindings ? ["video.limits", "video.head.d"] : ["video.noDeviation", "video.limits", "video.head.d"]
     }
 
+    /// Neue Gestaltung: was immer offen steht, über „Bei Schmerzen sofort aufhören.“ (`video.pain`). Die Grenze der Prüfung in einer
+    /// kurzen Zeile; ohne Abweichung davor der Satz, dass das keine Bestätigung ist.
+    static func openNoteKeys(hasFindings: Bool) -> [String] {
+        hasFindings ? ["video.limits.short"] : ["video.noDeviation", "video.limits.short"]
+    }
+
+    /// Neue Gestaltung: der volle Wortlaut hinter „Mehr“.
+    static let moreNoteKeys = ["video.limits", "video.head.d", "disclaimer"]
+
     /// Wie sicher ein Fehlerbild angezeigt wird.
     enum Certainty: Equatable {
         case sure

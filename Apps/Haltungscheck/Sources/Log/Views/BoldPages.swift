@@ -34,6 +34,27 @@ struct BoldTrainingLook: Equatable {
     }
 }
 
+/// Wie breit Titel und Unterzeile oben links sein dürfen, ohne die Scheibe zu berühren. Reine Rechnung, testbar.
+struct BoldHeadRoom: Equatable {
+    /// Titel in einer Zeile, umbrochen in zwei, und die Unterzeile.
+    let one: CGFloat
+    let two: CGFloat
+    let note: CGFloat
+
+    static let left: CGFloat = 24
+    static let gap: CGFloat = 10
+
+    /// `top`: Oberkante des Titels, `line` und `noteLine`: Zeilenhöhen. Ohne Langhantel (`bar` ist `nil`) gelten feste Anteile der Breite.
+    static func of(bar: BoldBar?, width: CGFloat, top: CGFloat, line: CGFloat, noteLine: CGFloat) -> BoldHeadRoom {
+        guard let bar else { return BoldHeadRoom(one: width * 0.56, two: width * 0.56, note: width * 0.42) }
+        func room(_ bottom: CGFloat) -> CGFloat {
+            let edge = bar.left(above: bottom) ?? width
+            return min(max(edge - gap - left, 100), width * 0.7)
+        }
+        return BoldHeadRoom(one: room(top + line), two: room(top + 2 * line), note: min(room(top + 2 * line + 2 * noteLine), width * 0.42))
+    }
+}
+
 /// Das Motiv der Trainingsseite: das Hantelende über den rechten Rand hinaus, sonst das Gerät der Übung.
 struct BoldLoadImage: View {
     let item: PlannedLift
@@ -43,9 +64,9 @@ struct BoldLoadImage: View {
     var body: some View {
         let unit = WeightUnit.current
         GeometryReader { geo in
-            let center = UnitPoint(x: (geo.size.width - 128) / max(geo.size.width, 1), y: y / max(geo.size.height, 1))
             ZStack(alignment: .topLeading) {
-                BoldGlow(center: center, reach: radius * 1.9)
+                BoldGlow(reach: radius * 1.9)
+                    .position(x: geo.size.width - 128, y: y)
                 if Gear.of(item.lift, kg: item.todayKg) == .barbell {
                     let bar = BoldBar.make(BoldTrainingLook.plates(item, unit: unit), width: geo.size.width, y: y, radius: radius)
                     Arriving { seated in
@@ -102,18 +123,6 @@ struct BoldLoadText: View {
     }
 }
 
-/// Leiser Weg neben dem Hauptknopf: nur das Wort, 44 hoch.
-struct QuietTextStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Brand.font(.body))
-            .foregroundStyle(Brand.ink)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
 /// Maße der Seite „Ich“ in der neuen Gestaltung.
 struct BoldMeLook: Equatable {
     let radius: CGFloat
@@ -143,9 +152,7 @@ struct BoldStackPicture: View {
             .frame(height: 2 * radius + 64)
             .background {
                 GeometryReader { geo in
-                    let side = geo.size.width * 1.6
-                    BoldGlow(center: .center, reach: side / 2)
-                        .frame(width: side, height: side)
+                    BoldGlow(reach: geo.size.width * 0.8)
                         .position(x: geo.size.width / 2, y: geo.size.height / 2)
                 }
             }

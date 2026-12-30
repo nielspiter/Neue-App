@@ -656,7 +656,7 @@
 "setup.timer.video" = "On your own? Video with self-timer: 10 seconds to get ready, then 12 seconds of recording.";
 "liftpage.tech.d.video" = "A short video from the side. Your iPhone estimates the joint angles across the whole movement and counts the reps.";
 "paywall.headline.diary" = "As many routines as you want";
-"paywall.sub.diary" = "Plus as many custom exercises as you want.";
+"paywall.sub.diary" = "Plus unlimited custom exercises.";
 "paywall.b.private.diary" = "No account: log, videos and history stay on your iPhone";
 "me.footer.video" = "Workouts, routines, videos and history stay on your iPhone, with no account. The app does not send any photos or videos.";
 "profile.safety.3.video" = "Videos are analysed only on your iPhone and are never sent anywhere. Videos, photos and history stay on your iPhone.";
@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Logging and history stay free. More routines and custom exercises come with Premium; you will see the price before anything is charged.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Estimated from the video. Your iPhone cannot detect a rounded back or knees caving in.";
+"video.limits.short" = "Not detected: rounded back, knees caving in.";
+"video.pain" = "Stop immediately if anything hurts.";
 "faults.fixed.video" = "In the target range in the latest video";
 "faults.fixed.video.d" = "Only estimated angles from one viewing angle. This does not confirm that the fault is fixed.";
 "fault.conf.estimate" = "Estimated from video";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ a month";
 "paywall.terms" = "%@. Renews automatically, cancel anytime.";
 "paywall.terms.trial" = "From %1$@, %2$@. Renews automatically, cancel anytime.";
-"paywall.terms.short" = "Renews automatically, cancel anytime.";
-"paywall.terms.short.trial" = "First payment on %@. Renews automatically, cancel anytime.";
 "q.count" = "Question %1$d of %2$d";
 "rest.done" = "Set %1$d is logged, %2$@";
 "rest.look" = "Shows the next set";
@@ -903,7 +903,7 @@
 "paywall.per.year" = "a year";
 "paywall.per.month" = "a month";
 "paywall.bar.free" = "%d routines free";
-"paywall.bar.more" = "As many as you want with the subscription";
+"paywall.bar.more" = "Unlimited with the subscription";
 "paywall.bar.more.own" = "Unlimited with the subscription, custom exercises too";
 "stats.week.more" = "%@ more this week than last";
 "stats.week" = "This week %@";

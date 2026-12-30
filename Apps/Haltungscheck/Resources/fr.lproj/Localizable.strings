@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium ; tu vois le prix avant tout prélèvement.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Estimé à partir de la vidéo. L’iPhone ne détecte ni un dos arrondi ni des genoux qui rentrent.";
+"video.limits.short" = "Non détecté : dos arrondi, genoux qui rentrent.";
+"video.pain" = "Arrête immédiatement si quelque chose fait mal.";
 "faults.fixed.video" = "Dans la zone cible sur la dernière vidéo";
 "faults.fixed.video.d" = "Uniquement des angles estimés sous un seul angle de vue. Cela ne confirme pas que le défaut est corrigé.";
 "fault.conf.estimate" = "Estimé d’après la vidéo";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ par mois";
 "paywall.terms" = "%@. Renouvellement automatique, résiliable à tout moment.";
 "paywall.terms.trial" = "À partir du %1$@, %2$@. Renouvellement automatique, résiliable à tout moment.";
-"paywall.terms.short" = "Renouvellement automatique, résiliable à tout moment.";
-"paywall.terms.short.trial" = "Premier paiement le %@. Renouvellement automatique, résiliable à tout moment.";
 "q.count" = "Question %1$d sur %2$d";
 "rest.done" = "Série %1$d notée, %2$@";
 "rest.look" = "Affiche la prochaine série";

@@ -222,33 +222,43 @@ struct PageBar<Leading: View, Trailing: View>: View {
 }
 
 /// Seite mit festem Fuß: Passt alles, steht der Fuß ohne Linie unter dem Inhalt. Sonst rollt der Inhalt unter ihm durch,
-/// und eine Haarlinie zeigt die Kante. Bei sehr großer Schrift rollt der Fuß mit.
-struct FootedPage<Content: View, Foot: View>: View {
+/// und eine Haarlinie zeigt die Kante. Bei sehr großer Schrift bleibt nur der Knopf (`action`) stehen, die Zeile darunter (`note`) rollt mit.
+struct FootedPage<Content: View, Action: View, Note: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let content: () -> Content
-    @ViewBuilder let foot: () -> Foot
+    @ViewBuilder let action: () -> Action
+    @ViewBuilder let note: () -> Note
+
+    private var foot: some View {
+        VStack(spacing: 12) {
+            action()
+            note()
+        }
+        .frame(maxWidth: .infinity)
+    }
 
     var body: some View {
         if typeSize.isAccessibilitySize {
             ScrollView {
                 VStack(spacing: 24) {
                     content()
-                    foot().padding(.horizontal, 20)
+                    note().padding(.horizontal, 20)
                 }
                 .padding(.bottom, 24)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { action().thumbPanel() }
         } else {
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) {
                     content()
                     Spacer(minLength: 12)
-                    foot().thumbPanel(hasLine: false)
+                    foot.thumbPanel(hasLine: false)
                 }
                 ScrollView {
                     content().padding(.bottom, 20)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .safeAreaInset(edge: .bottom, spacing: 0) { foot().thumbPanel() }
+                .safeAreaInset(edge: .bottom, spacing: 0) { foot.thumbPanel() }
             }
         }
     }

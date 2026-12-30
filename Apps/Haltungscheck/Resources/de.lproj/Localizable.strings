@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen gibt es mit Premium; den Preis siehst du, bevor etwas abgebucht wird.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Aus dem Video geschätzt. Einen runden Rücken oder einknickende Knie erkennt das iPhone nicht.";
+"video.limits.short" = "Nicht erkennbar: runder Rücken, einknickende Knie.";
+"video.pain" = "Bei Schmerzen sofort aufhören.";
 "faults.fixed.video" = "Im letzten Video im Zielbereich";
 "faults.fixed.video.d" = "Nur geschätzte Winkel aus einem Blickwinkel. Das bestätigt nicht, dass der Fehler behoben ist.";
 "fault.conf.estimate" = "Aus dem Video geschätzt";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ im Monat";
 "paywall.terms" = "%@. Verlängert sich automatisch, jederzeit kündbar.";
 "paywall.terms.trial" = "Ab %1$@ %2$@. Verlängert sich automatisch, jederzeit kündbar.";
-"paywall.terms.short" = "Verlängert sich automatisch, jederzeit kündbar.";
-"paywall.terms.short.trial" = "Erste Zahlung am %@. Verlängert sich automatisch, jederzeit kündbar.";
 "q.count" = "Frage %1$d von %2$d";
 "rest.done" = "Satz %1$d ist eingetragen, %2$@";
 "rest.look" = "Zeigt den nächsten Satz";

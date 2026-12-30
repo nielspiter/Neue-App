@@ -21,6 +21,8 @@ struct TrainingScreen: View {
 
     let onTechnique: () -> Void
 
+    /// Wie stark die Überschrift mit der Schriftgröße wächst.
+    @ScaledMetric(relativeTo: .largeTitle) private var headScale: CGFloat = 1
     @State private var showsRoutines = false
     /// Training, das nach der Frage nach Schmerzen beginnt.
     @State private var afterPain: PendingStart?
@@ -294,17 +296,25 @@ struct TrainingScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        boldHead(next, look: look, width: width)
+                        boldHead(next, main: main, look: look, width: width, top: top)
                         Spacer(minLength: 24)
-                        BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.52, isSmall: look.isSmall)
+                        BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.46, isSmall: look.isSmall)
                             .padding(.horizontal, 24)
+                        if let then = Self.thenText(rest.map(\.name)) {
+                            Text(then)
+                                .font(Brand.font(.subheadline))
+                                .foregroundStyle(Brand.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 24)
+                                .padding(.top, 4)
+                        }
                         startButton(next)
                             .padding(.horizontal, 20)
                             .padding(.top, look.isSmall ? 12 : 20)
-                        boldWays
-                            .padding(.horizontal, 24)
-                            .padding(.top, look.isSmall ? 2 : 8)
-                            .padding(.bottom, look.isSmall ? 0 : 8)
+                        otherWays
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                            .padding(.bottom, 8)
                     }
                     .frame(minHeight: geo.size.height)
                     .background(alignment: .top) {
@@ -323,36 +333,49 @@ struct TrainingScreen: View {
         }
     }
 
-    private func boldHead(_ next: NextUp, look: BoldTrainingLook, width: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(next.routine.name.softHyphens)
-                .font(Brand.headingBig(look.isSmall ? 28 : 34))
-                .kerning(-0.6)
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: width * 0.56, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
+    /// „Danach Bankdrücken, Rudern, …“: die nächsten zwei Übungen; alle stehen beim Rollen darunter.
+    static func thenText(_ names: [String]) -> String? {
+        guard !names.isEmpty else { return nil }
+        let shown: String = names.prefix(2).joined(separator: ", ")
+        return T("focus.after", names.count > 2 ? shown + ", …" : shown)
+    }
+
+    private func boldTitle(_ name: String, size: CGFloat) -> some View {
+        Text(name.softHyphens)
+            .font(Brand.headingBig(size))
+            .kerning(-0.6)
+            .foregroundStyle(Brand.ink)
+    }
+
+    /// Der Titel endet immer vor der Scheibe: erst wird er etwas kleiner, dann bricht er um.
+    private func boldHead(_ next: NextUp, main: PlannedLift, look: BoldTrainingLook, width: CGFloat, top: CGFloat) -> some View {
+        let name = next.routine.name
+        let size: CGFloat = look.isSmall ? 28 : 34
+        let isBar = Gear.of(main.lift, kg: main.todayKg) == .barbell
+        let bar: BoldBar? = isBar ? BoldBar.make(BoldTrainingLook.plates(main), width: width, y: look.y, radius: look.radius) : nil
+        let room = BoldHeadRoom.of(bar: bar, width: width, top: top + (look.isSmall ? 6 : 10), line: size * 1.26 * headScale,
+                                   noteLine: 22 * headScale)
+        return VStack(alignment: .leading, spacing: 2) {
+            ViewThatFits(in: .horizontal) {
+                boldTitle(name, size: size).lineLimit(1)
+                boldTitle(name, size: size - 4).lineLimit(1)
+                boldTitle(name, size: size - 7).lineLimit(1)
+                boldTitle(name, size: size - 4)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: room.two, alignment: .leading)
+            }
+            .frame(maxWidth: room.one, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
             // „Heute dran,“ und „etwa 52 Minuten“ untereinander, links neben der Scheibe.
             Text(next.dueText.replacingOccurrences(of: ", ", with: ",\n"))
                 .font(Brand.font(look.isSmall ? .subheadline : .body))
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: width * 0.42, alignment: .leading)
+                .frame(maxWidth: room.note, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .padding(.leading, 24)
         .padding(.top, look.isSmall ? 6 : 10)
-    }
-
-    private var boldWays: some View {
-        HStack(spacing: 16) {
-            Button(T("train.other")) { showsRoutines = true }
-            Spacer(minLength: 0)
-            Button(T("train.tile.empty"), action: startEmpty)
-        }
-        .buttonStyle(QuietTextStyle())
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
     }
 
     private func boldRest(_ rest: [PlannedLift]) -> some View {
@@ -365,7 +388,7 @@ struct TrainingScreen: View {
         .padding(.horizontal, 24)
     }
 
-    /// Größte Schrift: Das Motiv schrumpft auf ein Band, alles steht untereinander und rollt.
+    /// Größte Schrift: Das Motiv schrumpft auf ein Band, alles steht untereinander und rollt über dem festen Knopf.
     private func boldLarge(_ next: NextUp, main: PlannedLift, rest: [PlannedLift]) -> some View {
         GeometryReader { geo in
             let room = geo.size.width - 40
@@ -381,11 +404,11 @@ struct TrainingScreen: View {
                     BoldLoadImage(item: main, radius: 72, y: 84)
                         .frame(height: 176)
                         .padding(.top, 4)
+                        // Der Schein reicht über das Band hinaus und liegt hinter dem Text.
+                        .zIndex(-1)
                     VStack(alignment: .leading, spacing: 0) {
                         BoldLoadText(item: main, size: 104, room: room, nameRoom: room)
-                        startButton(next)
-                            .padding(.top, 20)
-                            .padding(.bottom, 12)
+                            .padding(.bottom, 16)
                         ForEach(rest) { item in
                             Hairline()
                             PlannedRow(item: item, isRegular: true)
@@ -397,6 +420,13 @@ struct TrainingScreen: View {
                     .padding(.horizontal, 20)
                 }
                 .padding(.vertical, 12)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                startButton(next)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Brand.page)
+                    .overlay(alignment: .top) { Hairline() }
             }
         }
     }

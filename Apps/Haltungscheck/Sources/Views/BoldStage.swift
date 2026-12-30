@@ -338,6 +338,14 @@ struct BoldPoseLines: View, Animatable {
         let end: CGPoint
         let reference: CGPoint
 
+        /// Die gestrichelte Linie beginnt am Rand des Gelenkpunkts.
+        func start(to far: CGPoint) -> CGPoint {
+            let way = hypot(far.x - pivot.x, far.y - pivot.y)
+            guard way > 0 else { return pivot }
+            let share = min(10 / way, 1)
+            return CGPoint(x: pivot.x + (far.x - pivot.x) * share, y: pivot.y + (far.y - pivot.y) * share)
+        }
+
         var length: CGFloat { hypot(now.x - pivot.x, now.y - pivot.y) }
 
         /// Ende der gestrichelten Linie, ein Viertel länger als das Glied.
@@ -368,7 +376,7 @@ struct BoldPoseLines: View, Animatable {
                 context.fill(BoldStageMath.wedge(at: limb.pivot, from: limb.now, to: limb.reference, radius: radius),
                              with: .radialGradient(light, center: limb.pivot, startRadius: 0, endRadius: max(radius, 1)))
                 let far = limb.far(share: CGFloat(reveal))
-                let start = TargetLimb.clear(limb.pivot, end: far, now: limb.now, gap: 6, most: 0.5)
+                let start = limb.start(to: far)
                 var goal = Path()
                 for dash in TargetLimb.dashes(from: start, to: far, dash: 7, gap: 11) { goal.addLines([dash.from, dash.to]) }
                 stroke(goal, Brand.page.opacity(0.9), 8)

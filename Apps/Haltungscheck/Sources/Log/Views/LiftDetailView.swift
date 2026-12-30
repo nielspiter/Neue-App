@@ -580,10 +580,8 @@ struct LiftDetailView: View {
 /// geschätzten Wert. Außerhalb des Zielbereichs ist der Punkt offen und rot, der Wert ebenso; Orange bleibt dem Gewicht vorbehalten.
 struct AngleSpanScale: View {
     let result: AngleResult
-    /// Der Winkel, um den es geht: Wert groß, Balken kräftiger.
+    /// Der Winkel, um den es geht: Wert etwas größer, Balken kräftiger.
     var isProminent = false
-    /// Der Wert in Tinte; rot bleibt dann nur der Punkt auf der Skala.
-    var isValueDark = false
 
     private var maxValue: Double { max(180, result.check?.target.upperBound ?? 0) }
     private var isOutside: Bool { result.status.map { $0 != .ok } ?? false }
@@ -596,8 +594,8 @@ struct AngleSpanScale: View {
                     .foregroundStyle(Brand.ink)
                 Spacer(minLength: 4)
                 Text(T("angle.short", AngleText.shown(result)))
-                    .font(isProminent ? Brand.headingBig(40) : Brand.font(.body, weight: isOutside ? .medium : .regular))
-                    .foregroundStyle(valueColor)
+                    .font(isProminent ? Brand.sized(26) : Brand.font(.body, weight: isOutside ? .medium : .regular))
+                    .foregroundStyle(isOutside ? Brand.miss : Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             GeometryReader { geo in
@@ -637,11 +635,6 @@ struct AngleSpanScale: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var valueColor: Color {
-        if !isOutside { return Brand.muted }
-        return isValueDark ? Brand.ink : Brand.miss
     }
 
     private var barHeight: CGFloat { isProminent ? 8 : 4 }

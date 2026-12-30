@@ -667,6 +667,8 @@
 "kern.price.nofree.unknown" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium; je ziet de prijs voordat er iets wordt afgeschreven.";
 /* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
 "video.limits" = "Geschat uit de video. Je iPhone herkent geen ronde rug en geen naar binnen knikkende knieën.";
+"video.limits.short" = "Niet herkend: ronde rug, naar binnen knikkende knieën.";
+"video.pain" = "Stop meteen als iets pijn doet.";
 "faults.fixed.video" = "Binnen het doelbereik in de laatste video";
 "faults.fixed.video.d" = "Alleen geschatte hoeken vanuit één kijkhoek. Dat bevestigt niet dat de fout verholpen is.";
 "fault.conf.estimate" = "Geschat uit de video";
@@ -836,8 +838,6 @@
 "paywall.price.month" = "%@ per maand";
 "paywall.terms" = "%@. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.terms.trial" = "Vanaf %1$@ %2$@. Wordt automatisch verlengd, altijd opzegbaar.";
-"paywall.terms.short" = "Wordt automatisch verlengd, altijd opzegbaar.";
-"paywall.terms.short.trial" = "Eerste betaling op %@. Wordt automatisch verlengd, altijd opzegbaar.";
 "q.count" = "Vraag %1$d van %2$d";
 "rest.done" = "Set %1$d is genoteerd, %2$@";
 "rest.look" = "Toont de volgende set";
