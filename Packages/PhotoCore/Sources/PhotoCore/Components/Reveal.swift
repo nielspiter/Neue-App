@@ -18,7 +18,7 @@ public struct CountingNumber: View, Animatable {
     }
 
     public var body: some View {
-        Text(value.formatted(.number.precision(.fractionLength(fractionDigits))))
+        Text(value.formatted(.number.precision(.fractionLength(fractionDigits)).locale(TextLanguage.numbers)))
             .font(font)
             .monospacedDigit()
     }
@@ -48,7 +48,7 @@ public struct CountUp: View {
             .onChange(of: target) { _, newValue in
                 withAnimation(.snappy) { shown = newValue }
             }
-            .accessibilityLabel(target.formatted(.number.precision(.fractionLength(fractionDigits))))
+            .accessibilityLabel(target.formatted(.number.precision(.fractionLength(fractionDigits)).locale(TextLanguage.numbers)))
     }
 }
 
