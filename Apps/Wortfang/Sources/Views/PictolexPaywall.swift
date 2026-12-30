@@ -70,11 +70,11 @@ struct PictolexPaywall: View {
         }
         var liste: [Angebot] = []
         if let jahr = kaeufe.yearly {
-            liste.append(Angebot(id: jahr.id, jaehrlich: true, preis: jahr.displayPrice,
-                                 jeMonat: (jahr.price / 12).formatted(jahr.priceFormatStyle), testTage: kaeufe.trialDays(for: jahr)))
+            liste.append(Angebot(id: jahr.id, jaehrlich: true, preis: jahr.textPrice,
+                                 jeMonat: Money.store(jahr.price / 12, style: jahr.priceFormatStyle), testTage: kaeufe.trialDays(for: jahr)))
         }
         if let monat = kaeufe.monthly {
-            liste.append(Angebot(id: monat.id, jaehrlich: false, preis: monat.displayPrice, jeMonat: nil,
+            liste.append(Angebot(id: monat.id, jaehrlich: false, preis: monat.textPrice, jeMonat: nil,
                                  testTage: kaeufe.trialDays(for: monat)))
         }
         return liste
