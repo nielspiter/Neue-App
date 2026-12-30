@@ -54,6 +54,10 @@ targets:
     platform: iOS
     sources:
       - Tests
+      # Gemeinsame Kauf-Prüfung (Preise, Gratis-Tage, Kaufen, Wiederherstellen, Ablauf) im simulierten App Store.
+      - path: ../../qa/StoreTests
+      - path: Config/Store.storekit
+        buildPhase: resources
     dependencies:
       - target: Briefklar
     settings:
