@@ -416,8 +416,6 @@
 "rem.noDate" = "Foto di controllo il %@, senza promemoria";
 "resolve.title" = "La zona è davvero sparita?";
 "resolve.message" = "Non arriveranno più promemoria. Foto e cronologia restano salvate e puoi riaprirla quando vuoi.";
-"spots.delete.title" = "Eliminare la zona e tutte le sue foto?";
-"spots.delete.message" = "Vengono eliminati anche cronologia, contorni, risposte e promemoria. Non si può annullare.";
 "result.pro.trade" = "Serve un professionista: %@";
 "save.remind" = "Ricordami la foto di controllo il %@";
 "spot.next.due" = "È ora della foto di controllo.";
@@ -457,8 +455,6 @@
 "result.discard" = "Scarta";
 "spot.edit" = "Cambia stanza e nome";
 "spot.photo.delete" = "Elimina la foto scelta";
-"spot.photo.delete.title" = "Eliminare la foto del %@?";
-"spot.photo.delete.message" = "La foto, il cerchio e la valutazione di quel giorno andranno persi. Le altre foto restano.";
 "measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Sembra più grande che il %@ (non misurato)";
 "keep.title" = "Conserva la foto";
 "keep.body" = "L'analisi non è riuscita. La foto va nella cronologia senza valutazione e puoi farla più tardi. L'app non ha ancora valutato nulla.";
-"keep.body.rated" = "Non è stato possibile rispondere alla tua domanda. Il risultato di prima resta se lo salvi qui.";
+"keep.body.rated" = "Per questa foto c'è già un risultato. Salvalo qui e resterà nel tuo storico.";
 "keep.new" = "Conserva la foto senza analisi";
 "keep.spot" = "Aggiungi la foto alla zona senza analisi";
 "keep.save" = "Salva foto";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "La tua risposta «%@» fa pensare ad acqua proveniente dall'edificio. Se era sbagliata, tocca quella giusta.";
 "scan.more" = "Aggiungi primo piano e panoramica";
 "scan.single" = "Solo una foto";
+"save.failed.title" = "Non salvato";
+"save.failed.body" = "Tutto è come prima. Di solito la memoria dell'iPhone è piena: libera spazio e riprova.";
+"draft.title" = "Eliminare quanto inserito?";
+"draft.keep" = "Continua a modificare";
+"undo.cta" = "Annulla";
+"undo.spot" = "Zona “%@” eliminata.";
+"undo.photo" = "Foto del %@ eliminata.";
+"undo.reading" = "Misurazione eliminata.";
+"letter.pdf.failed" = "Non è stato possibile creare il PDF. Libera spazio sull'iPhone e riprova. La tua lettera resta salvata.";

@@ -52,11 +52,9 @@ struct SpotDetailView: View {
     @State private var selected: SpotCheck?
     @State private var showMeasure = false
     @State private var drawOn: SpotCheck?
-    @State private var confirmDelete = false
     @State private var confirmResolve = false
     @State private var confirmReopen = false
     @State private var confirmFixed = false
-    @State private var confirmPhotoDelete = false
     @State private var showEdit = false
     @State private var dating: SpotCheck?
     @State private var day = Date.now
@@ -70,13 +68,6 @@ struct SpotDetailView: View {
     var body: some View {
         let _ = day
         statements
-        .confirmationDialog(T("spots.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("spots.delete"), role: .destructive, action: delete)
-        } message: { Text(T("spots.delete.message")) }
-        .confirmationDialog(T("spot.photo.delete.title", (selected?.date ?? .now).mediumDay), isPresented: $confirmPhotoDelete,
-                            titleVisibility: .visible) {
-            Button(T("spot.photo.delete"), role: .destructive, action: deletePhoto)
-        } message: { Text(T("spot.photo.delete.message")) }
         .confirmationDialog(T("resolve.title"), isPresented: $confirmResolve, titleVisibility: .visible) {
             Button(T("step.resolve.cta"), action: resolve)
         } message: { Text(T("resolve.message")) }
@@ -171,9 +162,9 @@ struct SpotDetailView: View {
                 Button { confirmResolve = true } label: { Label(T("step.resolve.cta"), systemImage: "checkmark.circle") }
             }
             if spot.checks.count >= 2, selected != nil {
-                Button(role: .destructive) { confirmPhotoDelete = true } label: { Label(T("spot.photo.delete"), systemImage: "photo") }
+                Button(role: .destructive, action: deletePhoto) { Label(T("spot.photo.delete"), systemImage: "photo") }
             }
-            Button(role: .destructive) { confirmDelete = true } label: { Label(T("spots.delete"), systemImage: "trash") }
+            Button(role: .destructive, action: delete) { Label(T("spots.delete"), systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis.circle").accessibilityLabel(T("a11y.more"))
         }
@@ -181,7 +172,7 @@ struct SpotDetailView: View {
 
     private func prepare() {
         selected = spot.latest
-        // Nur für Bildschirmfotos (`-openSheet cause|wrong|fixed|undo|reopen|date|guide|letter|pdf|edit|measure`).
+        // Nur für Bildschirmfotos (`-openSheet cause|wrong|fixed|undo|reopen|date|guide|letter|pdf|edit|measure|removephoto`).
         guard let sheet = ScreenshotSupport.openSheet else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             switch sheet {
@@ -195,6 +186,7 @@ struct SpotDetailView: View {
             case "letter", "pdf": showLetter = true
             case "edit": showEdit = true
             case "measure": showMeasure = true
+            case "removephoto": deletePhoto()
             default: break
             }
         }
@@ -207,7 +199,8 @@ struct SpotDetailView: View {
                 if typeSize.isAccessibilitySize { header }
                 if let pair = comparePair {
                     VStack(alignment: .leading, spacing: 10) {
-                        CompareCard(before: ComparePhoto(check: pair.base), after: ComparePhoto(check: pair.last), showsVerdict: false)
+                        CompareCard(before: ComparePhoto(check: pair.base), after: ComparePhoto(check: pair.last), showsVerdict: false,
+                                    grows: FreshPhoto.shared.id == pair.last.id ? pair.last.id : nil)
                         OutlineRequest(checks: [pair.base, pair.last]) { drawOn = $0 }
                     }
                 } else if let only = spot.latest {
@@ -479,7 +472,9 @@ struct SpotDetailView: View {
 
     private func persist() {
         spot.dropOutdatedVisit()
-        try? context.save()
+        // Wer weiterarbeitet, hat sich gegen das Zurücknehmen entschieden.
+        UndoCenter.shared.clear()
+        guard context.keep() else { return }
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let readings = (try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0
         Achievements.evaluate(spots: all, readings: readings, badges: badges)
@@ -488,19 +483,16 @@ struct SpotDetailView: View {
     private func deletePhoto() {
         guard let check = selected else { return }
         selected = nil
-        spot.remove(check, from: context)
-        persist()
+        withAnimation(Moves.soft) { _ = SpotStore.delete(check, of: spot, context: context) }
         selected = spot.latest
     }
 
     private func delete() {
-        reminders.cancel(spot: spot.id)
         // Erst schließen, dann löschen: Sonst zeichnet sich diese Seite noch einmal mit einer gelöschten Stelle.
-        let context = self.context, spot = self.spot
+        let context = self.context, spot = self.spot, reminders = self.reminders
         dismiss()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            context.delete(spot)
-            try? context.save()
+            withAnimation(Moves.soft) { SpotStore.delete(spot, context: context, reminders: reminders) }
         }
     }
 }
@@ -520,6 +512,8 @@ struct EditSpotSheet: View {
         _label = State(initialValue: spot.label)
     }
 
+    private var hasChanges: Bool { room != spot.room || label != spot.label }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -536,8 +530,9 @@ struct EditSpotSheet: View {
             .wandBackground()
             .navigationTitle(T("spot.edit"))
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(hasChanges)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         if let room { spot.roomRaw = room.rawValue }

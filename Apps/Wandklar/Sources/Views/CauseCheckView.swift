@@ -17,6 +17,8 @@ struct CauseCheckView: View {
     @State private var causeFixed = false
     @State private var change: AnswerChange?
 
+    private var hasChanges: Bool { answers != spot.causeAnswers || causeFixed || !corrected.isEmpty }
+
     private struct AnswerChange {
         var id: String
         var value: CauseCheck.Answer?
@@ -73,7 +75,7 @@ struct CauseCheckView: View {
             .navigationTitle(T("cc.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         spot.saveAnswers(answers, corrected: corrected, causeFixed: causeFixed)
@@ -104,7 +106,7 @@ struct CauseCheckView: View {
                 Button(T("common.cancel"), role: .cancel) {}
             } message: { change in Text(changeMessage(change.id)) }
             // Ein Wisch nach unten soll beantwortete Fragen nicht still verwerfen.
-            .interactiveDismissDisabled(answers != spot.causeAnswers)
+            .interactiveDismissDisabled(hasChanges)
         }
     }
 
@@ -178,6 +180,7 @@ struct LetterView: View {
     @State private var deadlineDays = 14
     @State private var pdf: URL?
     @State private var showPreview = false
+    @State private var pdfFailed = false
     @AppStorage(DefectPDF.senderNameKey) private var senderName = ""
     @AppStorage(DefectPDF.senderAddressKey) private var senderAddress = ""
     @AppStorage(DefectPDF.recipientKey) private var recipient = ""
@@ -240,6 +243,7 @@ struct LetterView: View {
                             Text(spot.checks.count == 1 ? T("letter.pdf.one") : T("letter.pdf", spot.checks.count))
                         }
                         .buttonStyle(.chalkPrimary)
+                        if pdfFailed { hint(T("letter.pdf.failed")) }
                     }
                     if mustWarn {
                         Button { warnFor = .text } label: { Label(T("letter.share"), systemImage: "text.alignleft") }
@@ -303,7 +307,7 @@ struct LetterView: View {
             } message: { _ in Text(T("letter.gaps.message", missing.map { T($0) }.joined(separator: ", "))) }
             .onDisappear {
                 DefectPDF.removeFiles()
-                try? spot.modelContext?.save()
+                spot.modelContext?.keep()
             }
             .confirmationDialog(T("letter.rebuild"), isPresented: $confirmRebuild, titleVisibility: .visible) {
                 Button(T("letter.rebuild"), role: .destructive) { rebuild() }
@@ -352,7 +356,8 @@ struct LetterView: View {
 
     private func createPDF() {
         pdf = makePDF()
-        Haptics.success()
+        pdfFailed = pdf == nil
+        if pdfFailed { Haptics.warning() } else { Haptics.success() }
     }
 
     /// Die Beschreibung stammt von der KI und bleibt in ihrer Sprache; steht der Brief in einer anderen, sagt die App das.

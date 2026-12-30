@@ -416,8 +416,6 @@
 "rem.noDate" = "Controlefoto op %@, zonder herinnering";
 "resolve.title" = "Is de plek echt weg?";
 "resolve.message" = "Je krijgt geen herinnering meer. Foto's en verloop blijven bewaard en je kunt hem altijd heropenen.";
-"spots.delete.title" = "Plek en alle foto's verwijderen?";
-"spots.delete.message" = "Ook verloop, omtrekken, antwoorden en herinnering verdwijnen. Dit kan niet ongedaan worden gemaakt.";
 "result.pro.trade" = "Vakman nodig: %@";
 "save.remind" = "Herinner me aan de controlefoto op %@";
 "spot.next.due" = "De controlefoto is aan de beurt.";
@@ -457,8 +455,6 @@
 "result.discard" = "Weggooien";
 "spot.edit" = "Kamer en naam wijzigen";
 "spot.photo.delete" = "Gekozen foto verwijderen";
-"spot.photo.delete.title" = "Foto van %@ verwijderen?";
-"spot.photo.delete.message" = "De foto, cirkel en inschatting van die dag gaan verloren. De andere foto's blijven.";
 "measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Lijkt groter dan op %@ (niet gemeten)";
 "keep.title" = "Foto bewaren";
 "keep.body" = "De analyse is niet gelukt. De foto komt zonder inschatting in het verloop; die kun je daar later laten maken. De app heeft nog niets beoordeeld.";
-"keep.body.rated" = "Je vraag kon niet worden beantwoord. Het eerdere resultaat blijft bewaard als je het hier opslaat.";
+"keep.body.rated" = "Er is al een resultaat voor deze foto. Sla het hier op, dan blijft het in je verloop.";
 "keep.new" = "Foto zonder analyse bewaren";
 "keep.spot" = "Foto zonder analyse bij de plek zetten";
 "keep.save" = "Foto opslaan";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "Je antwoord \"%@\" wijst op water uit het gebouw. Klopte het niet, tik dan het juiste antwoord aan.";
 "scan.more" = "Close-up en overzicht erbij";
 "scan.single" = "Slechts één foto";
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.body" = "Alles is zoals het was. Meestal is de iPhone vol: maak wat ruimte vrij en probeer het opnieuw.";
+"draft.title" = "Ingevoerde gegevens weggooien?";
+"draft.keep" = "Verder bewerken";
+"undo.cta" = "Ongedaan maken";
+"undo.spot" = "'%@' verwijderd.";
+"undo.photo" = "Foto van %@ verwijderd.";
+"undo.reading" = "Meting verwijderd.";
+"letter.pdf.failed" = "De pdf kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw. Je brief blijft bewaard.";

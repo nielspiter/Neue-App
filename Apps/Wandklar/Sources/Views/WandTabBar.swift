@@ -47,8 +47,9 @@ struct WandTabBar: View {
             if !typeSize.isAccessibilitySize {
                 Text(title)
                     .font(.system(size: 11, weight: isOn ? .semibold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    // Zwei Zeilen statt kleinerer Schrift: „Nouvelle zone“, „Nowe miejsce“.
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
             }
         }
         .foregroundStyle(isOn ? Style.ink : Style.mute)

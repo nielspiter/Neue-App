@@ -49,9 +49,10 @@ struct AirView: View {
             .sheet(isPresented: $showReading) {
                 ReadingSheet { reading in
                     context.insert(reading)
-                    try? context.save()
+                    guard context.keep() else { return false }
                     let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
                     Achievements.evaluate(spots: spots, readings: readings.count + 1, badges: badges)
+                    return true
                 }
                 .presentationDetents([.medium, .large])
             }
@@ -379,6 +380,7 @@ private struct ReadingList: View {
                 .padding(Style.gutter)
             }
             .wandBackground()
+            .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
             .navigationTitle(T("air.readings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
@@ -406,8 +408,7 @@ private struct ReadingList: View {
     }
 
     private func delete(_ reading: ClimateReading) {
-        context.delete(reading)
-        try? context.save()
+        withAnimation(Moves.soft) { SpotStore.delete(reading, context: context) }
         if ((try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0) == 0 { dismiss() }
     }
 }
@@ -447,11 +448,14 @@ struct AiringReminderToggle: View {
 struct ReadingSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
-    let onSave: (ClimateReading) -> Void
+    /// Sagt, ob der Wert wirklich gespeichert ist; sonst bleibt das Blatt offen.
+    let onSave: (ClimateReading) -> Bool
 
     @State private var room: Room = .bedroom
     @State private var humidity: Double = 55
     @State private var temperature: Double = 20
+
+    private var hasChanges: Bool { room != .bedroom || humidity != 55 || temperature != 20 }
 
     var body: some View {
         NavigationStack {
@@ -473,13 +477,14 @@ struct ReadingSheet: View {
             }
             .scrollContentBackground(.hidden)
             .wandBackground()
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(T("reading.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        onSave(ClimateReading(room: room, humidity: humidity, temperature: temperature))
+                        guard onSave(ClimateReading(room: room, humidity: humidity, temperature: temperature)) else { return }
                         Haptics.success()
                         dismiss()
                     }

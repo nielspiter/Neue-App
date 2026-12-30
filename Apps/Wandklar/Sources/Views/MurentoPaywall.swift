@@ -141,20 +141,39 @@ struct MurentoPaywall: View {
             if !isLarge { finePrint.padding(.bottom, 12) }
             buyButton
             if !isLarge {
-                HStack(spacing: 8) {
-                    restoreLink
-                    Spacer(minLength: 0)
-                    termsLink
-                    Spacer(minLength: 0)
-                    privacyLink
-                }
-                .padding(.top, 4)
+                links.padding(.top, 4)
             }
         }
         .padding(.horizontal, Style.gutter)
         .padding(.top, 10)
         .padding(.bottom, isLarge ? 10 : 0)
         .background(Style.paper)
+    }
+
+    /// Alle drei Links nebeneinander; passen sie nicht, bricht die Zeile um, statt die Schrift zu verkleinern.
+    private var links: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                restoreLink
+                Spacer(minLength: 0)
+                termsLink
+                Spacer(minLength: 0)
+                privacyLink
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                HStack(spacing: 8) {
+                    termsLink
+                    Spacer(minLength: 0)
+                    privacyLink
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                termsLink
+                privacyLink
+            }
+        }
     }
 
     /// Was ohne Abo gratis bleibt.
@@ -319,7 +338,6 @@ struct MurentoPaywall: View {
                 .font(isLarge ? .body : .caption)
                 .foregroundStyle(Style.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }

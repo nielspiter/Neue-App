@@ -26,6 +26,9 @@ struct ScanSheet: View {
     @State private var draft = FindingDraft()
     /// Vor dem Auslösen gewählt: Nahaufnahme und Überblick dazu.
     @State private var morePhotos = false
+    @Environment(\.scenePhase) private var scenePhase
+    /// Befund, der gerade offen und noch nicht gespeichert ist.
+    @State private var unsaved: (id: UUID, image: UIImage)?
 
     var body: some View {
         ScanFlowView<MoldAnalysis, AnyView>(
@@ -54,21 +57,34 @@ struct ScanSheet: View {
                 question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
                 onLetter: onLetter,
                 onDone: { spot in
+                    unsaved = nil
+                    onKeep(nil)
                     scan.close()
                     if let spot { onOpen(spot) }
                 }
             )
-            .onAppear { onKeep(nil) }
+            .onAppear {
+                onKeep(nil)
+                let counts = scan.output.isUsable && !scan.isDemo && request.rating == nil
+                if counts { unsaved = (id: scan.captureID, image: scan.image) } else { unsaved = nil }
+            }
             .id("\(scan.captureID)\(scan.question ?? "")"))
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        // Beendet iOS die App im Hintergrund, wäre ein offener Befund samt Gratis-Prüfung weg. Beim nächsten Start fragt sie, wohin er soll.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .background, let unsaved else { return }
+            onKeep(kept(id: unsaved.id, image: unsaved.image))
+        }
     }
 
     private func kept(_ failure: ScanFailure) -> KeptPhoto? {
-        guard request.rating == nil else { return nil }
-        return KeptPhoto(id: failure.captureID, image: failure.image, target: request.target, room: request.room,
-                         date: failure.image === request.photo ? request.date : nil,
-                         analysis: draft.analysis(for: failure.captureID), outline: draft.outline(for: failure.captureID))
+        request.rating == nil ? kept(id: failure.captureID, image: failure.image) : nil
+    }
+
+    private func kept(id: UUID, image: UIImage) -> KeptPhoto {
+        KeptPhoto(id: id, image: image, target: request.target, room: request.room, date: image === request.photo ? request.date : nil,
+                  analysis: draft.analysis(for: id), outline: draft.outline(for: id))
     }
 }
 

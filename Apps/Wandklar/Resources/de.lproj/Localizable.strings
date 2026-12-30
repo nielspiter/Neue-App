@@ -416,8 +416,6 @@
 "rem.noDate" = "Kontrollfoto am %@, ohne Erinnerung";
 "resolve.title" = "Ist die Stelle wirklich weg?";
 "resolve.message" = "Danach kommt keine Erinnerung mehr. Fotos und Verlauf bleiben gespeichert, wieder öffnen geht jederzeit.";
-"spots.delete.title" = "Stelle und alle Fotos löschen?";
-"spots.delete.message" = "Verlauf, Kringel, Antworten und Erinnerung dieser Stelle gehen mit verloren. Das lässt sich nicht rückgängig machen.";
 "result.pro.trade" = "Fachleute nötig: %@";
 "save.remind" = "Ans Kontrollfoto am %@ erinnern";
 "spot.next.due" = "Das Kontrollfoto ist fällig.";
@@ -457,8 +455,6 @@
 "result.discard" = "Verwerfen";
 "spot.edit" = "Raum und Name ändern";
 "spot.photo.delete" = "Gewähltes Foto löschen";
-"spot.photo.delete.title" = "Foto vom %@ löschen?";
-"spot.photo.delete.message" = "Foto, Kringel und Einschätzung dieses Tages gehen verloren. Die anderen Fotos bleiben.";
 "measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Wirkt größer als am %@ (nicht gemessen)";
 "keep.title" = "Foto behalten";
 "keep.body" = "Die Auswertung hat nicht geklappt. Das Foto kommt ohne Einschätzung in den Verlauf, du kannst sie dort später nachholen. Die App hat noch nichts beurteilt.";
-"keep.body.rated" = "Deine Rückfrage ließ sich nicht beantworten. Der Befund von vorhin bleibt erhalten, wenn du ihn hier speicherst.";
+"keep.body.rated" = "Zu diesem Foto gibt es schon einen Befund. Speichere ihn hier, dann bleibt er in deinem Verlauf.";
 "keep.new" = "Foto ohne Auswertung behalten";
 "keep.spot" = "Foto ohne Auswertung zur Stelle legen";
 "keep.save" = "Foto speichern";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "Deine Antwort „%@“ spricht für Wasser aus dem Bau. War sie falsch, tippe die richtige an.";
 "scan.more" = "Nah- und Raumfoto dazu";
 "scan.single" = "Nur ein Foto";
+"save.failed.title" = "Nicht gespeichert";
+"save.failed.body" = "Es ist alles wie vorher. Meist ist der Speicher des iPhones voll: Mach etwas Platz und versuch es noch einmal.";
+"draft.title" = "Eingaben verwerfen?";
+"draft.keep" = "Weiter bearbeiten";
+"undo.cta" = "Zurücknehmen";
+"undo.spot" = "„%@“ gelöscht.";
+"undo.photo" = "Foto vom %@ gelöscht.";
+"undo.reading" = "Messwert gelöscht.";
+"letter.pdf.failed" = "Das PDF ließ sich nicht erstellen. Mach etwas Platz auf dem iPhone frei und versuch es noch einmal. Der Brief bleibt erhalten.";

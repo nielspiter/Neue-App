@@ -96,6 +96,7 @@ struct KeepPhotoSheet: View {
     @State private var label = ""
     @State private var date: PhotoDate?
     @State private var confirmDiscard = false
+    @State private var isSaved = false
 
     init(photo: KeptPhoto, onSettled: @escaping () -> Void = {}, onSaved: @escaping (Spot) -> Void) {
         self.photo = photo
@@ -141,7 +142,7 @@ struct KeepPhotoSheet: View {
     }
 
     private func save() {
-        guard let date else { return }
+        guard let date, !isSaved else { return }
         let spot: Spot
         if let target = photo.target {
             spot = target
@@ -155,6 +156,9 @@ struct KeepPhotoSheet: View {
         let data = photo.analysis == nil ? ImagePrep.uploadJPEG(photo.image) : ImagePrep.thumbnailJPEG(photo.image)
         SpotStore.add(photo.analysis, photo: data, outline: photo.outline, date: date, to: spot,
                       nextCheck: Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now, context: context)
+        // Nicht gespeichert: Das Foto bleibt behalten, und das Blatt bleibt offen.
+        guard context.keep() else { return }
+        isSaved = true
         onSettled()
         Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? [], center = reminders

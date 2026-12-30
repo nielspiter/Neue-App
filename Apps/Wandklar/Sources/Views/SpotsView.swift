@@ -14,7 +14,6 @@ struct SpotsView: View {
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
     let onRate: (Spot, SpotCheck) -> Void
-    @State private var toDelete: Spot?
 
     /// Offene Stellen: was wächst zuerst, dann nach dem jüngsten Foto.
     private var open: [Spot] {
@@ -60,10 +59,6 @@ struct SpotsView: View {
             .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .confirmationDialog(T("spots.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
-                                titleVisibility: .visible, presenting: toDelete) { spot in
-                Button(T("spots.delete"), role: .destructive) { delete(spot) }
-            } message: { _ in Text(T("spots.delete.message")) }
             .navigationDestination(item: $openSpot) { spot in
                 SpotDetailView(spot: spot, letterFor: $letterFor, onRecheck: { onRecheck(spot) }, onRate: { onRate(spot, $0) })
             }
@@ -100,7 +95,7 @@ struct SpotsView: View {
     }
 
     private func deleteButton(_ spot: Spot) -> some View {
-        Button(T("spots.delete"), role: .destructive) { toDelete = spot }
+        Button(T("spots.delete"), role: .destructive) { delete(spot) }
     }
 
     /// Noch keine Stelle: ein Beispiel zeigt, was hier entsteht.
@@ -116,10 +111,8 @@ struct SpotsView: View {
     }
 
     private func delete(_ spot: Spot) {
-        reminders.cancel(spot: spot.id)
         if openSpot?.id == spot.id { openSpot = nil }
-        context.delete(spot)
-        try? context.save()
+        withAnimation(Moves.soft) { SpotStore.delete(spot, context: context, reminders: reminders) }
     }
 }
 
@@ -165,7 +158,7 @@ struct DrawOnCheck: View {
         if let image = check.photo.flatMap(UIImage.init(data:)) {
             OutlineSheet(image: image, current: check.outline) { outline in
                 check.outline = outline
-                try? context.save()
+                context.keep()
             }
         }
     }

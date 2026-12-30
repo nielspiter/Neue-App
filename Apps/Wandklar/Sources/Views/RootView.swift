@@ -36,6 +36,7 @@ struct RootView: View {
                     .tag("profile")
                     .toolbar(.hidden, for: .tabBar)
             }
+            UndoBar()
             WandTabBar(selection: $tab, onNew: { startScan(nil) })
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)

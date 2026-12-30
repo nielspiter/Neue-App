@@ -29,13 +29,13 @@ struct WandklarApp: App {
         WindowGroup {
             Group {
                 if stage == 0 && !welcomed {
-                    WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                    WelcomePage { withAnimation(Moves.soft) { welcomed = true } }
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 } else if stage == 0 {
                     QuestionsPage(questions: AppRecipe.questions, finishTitle: T("q.finish")) {
                         // Wie im Kern beim Einstieg `.straightToScan`: nach den Fragen kommt sofort das erste Foto.
                         core.wantsImmediateScan = true
-                        withAnimation(.easeInOut) { stage = 2 }
+                        withAnimation(Moves.soft) { stage = 2 }
                     }
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 } else {

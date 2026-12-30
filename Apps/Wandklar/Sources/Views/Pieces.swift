@@ -405,10 +405,11 @@ struct MeasureSheet: View {
             }
             .scrollContentBackground(.hidden)
             .wandBackground()
+            .interactiveDismissDisabled(!(width + height).isEmpty)
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: !(width + height).isEmpty) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("measure.save")) {
                         guard let size else { return }

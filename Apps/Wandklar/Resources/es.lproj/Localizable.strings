@@ -416,8 +416,6 @@
 "rem.noDate" = "Foto de control el %@, sin aviso";
 "resolve.title" = "¿Ha desaparecido de verdad la zona?";
 "resolve.message" = "No habrá más avisos. Las fotos y el historial se guardan y puedes reabrirla cuando quieras.";
-"spots.delete.title" = "¿Eliminar la zona y todas sus fotos?";
-"spots.delete.message" = "También se borran su historial, contornos, respuestas y aviso. No se puede deshacer.";
 "result.pro.trade" = "Hace falta un profesional: %@";
 "save.remind" = "Avisarme de la foto de control el %@";
 "spot.next.due" = "Toca hacer la foto de control.";
@@ -457,8 +455,6 @@
 "result.discard" = "Descartar";
 "spot.edit" = "Cambiar habitación y nombre";
 "spot.photo.delete" = "Eliminar la foto elegida";
-"spot.photo.delete.title" = "¿Eliminar la foto del %@?";
-"spot.photo.delete.message" = "Se perderán la foto, el trazo y la valoración de ese día. Las demás fotos se quedan.";
 "measure.placeholder" = "en cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Parece más grande que el %@ (sin medir)";
 "keep.title" = "Guardar la foto";
 "keep.body" = "El análisis no ha funcionado. La foto se guarda en el historial sin valoración y puedes hacerla más tarde. La app aún no ha valorado nada.";
-"keep.body.rated" = "No se pudo responder a tu pregunta. El resultado anterior se conserva si lo guardas aquí.";
+"keep.body.rated" = "Ya hay un resultado para esta foto. Guárdalo aquí y se quedará en tu historial.";
 "keep.new" = "Guardar la foto sin análisis";
 "keep.spot" = "Añadir la foto a la zona sin análisis";
 "keep.save" = "Guardar foto";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "Tu respuesta «%@» apunta a agua procedente del edificio. Si era incorrecta, toca la correcta.";
 "scan.more" = "Añadir primer plano y vista general";
 "scan.single" = "Solo una foto";
+"save.failed.title" = "No se ha guardado";
+"save.failed.body" = "Todo está como antes. Casi siempre el iPhone no tiene espacio: libera un poco e inténtalo otra vez.";
+"draft.title" = "¿Descartar lo introducido?";
+"draft.keep" = "Seguir editando";
+"undo.cta" = "Deshacer";
+"undo.spot" = "Zona «%@» eliminada.";
+"undo.photo" = "Foto del %@ eliminada.";
+"undo.reading" = "Medición eliminada.";
+"letter.pdf.failed" = "No se pudo crear el PDF. Libera espacio en el iPhone e inténtalo otra vez. Tu carta se conserva.";

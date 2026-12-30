@@ -10,11 +10,14 @@ enum LocalData {
 
     static func deleteAll(context: ModelContext, badges: BadgeStore, reminders: ReminderCenter, defaults: UserDefaults = .standard) {
         let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-        reminders.cancelAll(spots: spots.map(\.id))
+        let ids = spots.map(\.id)
         for spot in spots { context.delete(spot) }
         for check in (try? context.fetch(FetchDescriptor<SpotCheck>())) ?? [] { context.delete(check) }
         for reading in (try? context.fetch(FetchDescriptor<ClimateReading>())) ?? [] { context.delete(reading) }
-        try? context.save()
+        // Ging das Löschen nicht, bleibt alles stehen, und die App sagt es.
+        guard context.keep() else { return }
+        reminders.cancelAll(spots: ids)
+        UndoCenter.shared.clear()
         badges.reset()
         let hadLanguage = AppLanguage.selected(defaults: defaults) != nil
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) { defaults.removeObject(forKey: key) }

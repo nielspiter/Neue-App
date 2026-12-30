@@ -416,8 +416,6 @@
 "rem.noDate" = "Photo de contrôle le %@, sans rappel";
 "resolve.title" = "La zone a-t-elle vraiment disparu ?";
 "resolve.message" = "Il n'y aura plus de rappel. Les photos et l'historique sont conservés et vous pouvez rouvrir la zone à tout moment.";
-"spots.delete.title" = "Supprimer la zone et toutes ses photos ?";
-"spots.delete.message" = "L'historique, les contours, les réponses et le rappel sont aussi supprimés. Cette action est irréversible.";
 "result.pro.trade" = "Professionnel nécessaire : %@";
 "save.remind" = "Me rappeler la photo de contrôle le %@";
 "spot.next.due" = "La photo de contrôle est à faire.";
@@ -457,8 +455,6 @@
 "result.discard" = "Ne pas enregistrer";
 "spot.edit" = "Modifier la pièce et le nom";
 "spot.photo.delete" = "Supprimer la photo choisie";
-"spot.photo.delete.title" = "Supprimer la photo du %@ ?";
-"spot.photo.delete.message" = "La photo, le tracé et l'évaluation de ce jour seront perdus. Les autres photos restent.";
 "measure.placeholder" = "en cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Semble plus grande que le %@ (non mesuré)";
 "keep.title" = "Garder la photo";
 "keep.body" = "L'analyse n'a pas abouti. La photo rejoint l'historique sans évaluation ; vous pourrez la lancer plus tard. L'app n'a encore rien évalué.";
-"keep.body.rated" = "Votre question n'a pas pu obtenir de réponse. Le résultat précédent est conservé si vous l'enregistrez ici.";
+"keep.body.rated" = "Il existe déjà un résultat pour cette photo. Enregistrez-le ici pour le garder dans votre historique.";
 "keep.new" = "Garder la photo sans analyse";
 "keep.spot" = "Ajouter la photo à la zone sans analyse";
 "keep.save" = "Enregistrer la photo";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "Votre réponse « %@ » fait penser à de l'eau venant du bâtiment. Si elle était fausse, touchez la bonne.";
 "scan.more" = "Ajouter gros plan et vue d'ensemble";
 "scan.single" = "Une seule photo";
+"save.failed.title" = "Non enregistré";
+"save.failed.body" = "Tout est comme avant. Le plus souvent, l'iPhone n'a plus de place : libérez de l'espace et réessayez.";
+"draft.title" = "Abandonner la saisie ?";
+"draft.keep" = "Continuer la saisie";
+"undo.cta" = "Annuler";
+"undo.spot" = "« %@ » : zone supprimée.";
+"undo.photo" = "Photo du %@ supprimée.";
+"undo.reading" = "Mesure supprimée.";
+"letter.pdf.failed" = "Le PDF n'a pas pu être créé. Libérez de l'espace sur l'iPhone et réessayez. Votre lettre est conservée.";

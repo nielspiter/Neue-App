@@ -416,8 +416,6 @@
 "rem.noDate" = "Check photo on %@, no reminder";
 "resolve.title" = "Is the spot really gone?";
 "resolve.message" = "You will get no more reminders. Photos and history are kept, and you can reopen it any time.";
-"spots.delete.title" = "Delete the spot and all its photos?";
-"spots.delete.message" = "Its history, outlines, answers and reminder are deleted too. This cannot be undone.";
 "result.pro.trade" = "Professional needed: %@";
 "save.remind" = "Remind me of the check photo on %@";
 "spot.next.due" = "The check photo is due.";
@@ -457,8 +455,6 @@
 "result.discard" = "Discard";
 "spot.edit" = "Change room and name";
 "spot.photo.delete" = "Delete selected photo";
-"spot.photo.delete.title" = "Delete the photo from %@?";
-"spot.photo.delete.message" = "The photo, circle and assessment from that day will be lost. The other photos stay.";
 "measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
@@ -553,7 +549,7 @@
 "spots.trend.growing.unsure" = "Looks bigger than on %@ (not measured)";
 "keep.title" = "Keep the photo";
 "keep.body" = "The analysis did not work. The photo goes into the history without an assessment, and you can run it there later. The app has not judged anything yet.";
-"keep.body.rated" = "Your question could not be answered. The earlier finding is kept if you save it here.";
+"keep.body.rated" = "There is already a finding for this photo. Save it here to keep it in your history.";
 "keep.new" = "Keep photo without analysis";
 "keep.spot" = "Add photo to the spot without analysis";
 "keep.save" = "Save photo";
@@ -617,3 +613,12 @@
 "cc.water.counts" = "Your answer “%@” points to water from the building. If it was wrong, tap the right one.";
 "scan.more" = "Add close-up and room photo";
 "scan.single" = "Just one photo";
+"save.failed.title" = "Not saved";
+"save.failed.body" = "Everything is as it was before. Usually the iPhone storage is full: free up some space and try again.";
+"draft.title" = "Discard what you entered?";
+"draft.keep" = "Keep editing";
+"undo.cta" = "Undo";
+"undo.spot" = "“%@” deleted.";
+"undo.photo" = "Photo from %@ deleted.";
+"undo.reading" = "Reading deleted.";
+"letter.pdf.failed" = "The PDF could not be created. Free up some space on your iPhone and try again. Your letter is kept.";

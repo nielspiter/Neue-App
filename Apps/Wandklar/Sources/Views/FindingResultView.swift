@@ -80,6 +80,8 @@ struct FindingResultView: View {
     @State private var outline: Outline?
     /// Wird nach dem Schließen des Blatts gespeichert (sonst schließen zwei Seiten gleichzeitig).
     @State private var pending: PendingSave?
+    /// Ein zweiter schneller Tipp legt dasselbe Foto nicht noch einmal ab.
+    @State private var isSaved = false
 
     private struct PendingSave {
         var spot: Spot?
@@ -477,8 +479,7 @@ struct FindingResultView: View {
 
     /// Speichert das Foto als neue Stelle oder im Verlauf einer bestehenden und plant das nächste Kontrollfoto.
     private func save(into existing: Spot?, room: Room, label: String, remind: Bool, letter: Bool) {
-        guard let photoDate else { return }
-        Haptics.success()
+        guard let photoDate, !isSaved else { return }
         let spot: Spot
         if let existing {
             spot = existing
@@ -486,13 +487,17 @@ struct FindingResultView: View {
             spot = Spot(room: room, label: label.trimmingCharacters(in: .whitespacesAndNewlines), kind: analysis.kind)
             context.insert(spot)
         }
-        SpotStore.add(analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline, date: photoDate, to: spot,
+        let check = SpotStore.add(analysis, photo: images.first.flatMap(ImagePrep.thumbnailJPEG), outline: outline, date: photoDate, to: spot,
                       replacing: rating, completing: completing, nextCheck: nextCheck, context: context)
         if let kept = keptFollowUp.flatMap({ ImagePrep.uploadJPEG($0) }) {
             SpotStore.addUnconfirmed(kept, after: photoDate, to: spot, nextCheck: nextCheck, context: context)
         }
         spot.remindsMe = remind
-        try? context.save()
+        // Nicht gespeichert: Der Befund bleibt offen, nichts geht verloren.
+        guard context.keep() else { return }
+        isSaved = true
+        Haptics.success()
+        FreshPhoto.shared.id = check.id
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let readings = (try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0
         Achievements.evaluate(spots: all, readings: readings, badges: badges)
@@ -627,8 +632,32 @@ struct KringelCompare: View {
     let before: ComparePhoto
     let after: ComparePhoto
     var height: CGFloat = 240
+    /// Gerade gespeichertes Kontrollfoto: Einmal wird aus dem Kringel vom letzten Mal der von heute.
+    var grows: UUID? = nil
     /// 0 = früheres Foto, 1 = neuestes.
     @State private var moment: Double = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// So lange wächst der Kringel, in Sekunden; davor steht kurz der alte, bis die Prüfung ganz geschlossen ist.
+    static let growing: Double = 0.8
+    private static let steps = 32
+
+    /// Stand nach `step` von `steps` Schritten: weich los, weich an.
+    static func moment(at step: Int, of steps: Int) -> Double {
+        guard steps > 0 else { return 1 }
+        let share = min(max(Double(step) / Double(steps), 0), 1)
+        return share * share * (3 - 2 * share)
+    }
+
+    private var isComparable: Bool {
+        guard let old = before.sample.outline, let new = after.sample.outline else { return false }
+        return old.isComparable(to: new)
+    }
+
+    /// Wer den Schieber anfasst, übernimmt sofort.
+    private var byHand: Binding<Double> {
+        Binding(get: { moment }, set: { FreshPhoto.shared.id = nil; moment = $0 })
+    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -637,7 +666,7 @@ struct KringelCompare: View {
                 .frame(height: height)
                 // Das Foto reicht bis an beide Ränder; der Text daneben bleibt eingerückt.
                 .padding(.horizontal, -Style.gutter)
-            InkSlider(value: $moment, label: T("compare.slider"))
+            InkSlider(value: byHand, label: T("compare.slider"))
                 .frame(height: 44)
                 .padding(.top, 6)
             HStack(alignment: .top) {
@@ -650,7 +679,39 @@ struct KringelCompare: View {
         .onAppear {
             if let shot = UserDefaults.standard.string(forKey: "shotMoment"), let value = Double(shot) { moment = value }
         }
+        .task(id: grows) { await grow() }
     }
+}
+
+extension KringelCompare {
+    /// Läuft genau einmal je gespeichertem Foto. Bricht die Seite oder der Finger ab, steht gleich der heutige Stand da.
+    @MainActor
+    private func grow() async {
+        guard let grows else { return }
+        guard isComparable, !reduceMotion else {
+            FreshPhoto.shared.id = nil
+            return
+        }
+        moment = 0
+        try? await Task.sleep(for: .milliseconds(600))
+        for step in 1...Self.steps {
+            guard !Task.isCancelled, FreshPhoto.shared.id == grows else { break }
+            moment = Self.moment(at: step, of: Self.steps)
+            try? await Task.sleep(for: .seconds(Self.growing / Double(Self.steps)))
+        }
+        // Hat der Finger übernommen, bleibt sein Stand.
+        guard FreshPhoto.shared.id == grows else { return }
+        moment = 1
+        if !Task.isCancelled { Haptics.tick() }
+        FreshPhoto.shared.id = nil
+    }
+}
+
+/// Das gerade gespeicherte Foto, solange sein Kringel noch nicht gewachsen ist.
+@MainActor @Observable
+final class FreshPhoto {
+    static let shared = FreshPhoto()
+    var id: UUID?
 }
 
 /// Vergleich mit Urteil in Worten und dem Satz, worauf es beruht.
@@ -660,12 +721,13 @@ struct CompareCard: View {
     var height: CGFloat = 240
     /// Auf der Seite der Stelle steht das Urteil unter Ort und Dringlichkeit statt am Foto.
     var showsVerdict = true
+    var grows: UUID? = nil
 
     private var comparison: Growth.Comparison { Growth.compare(before.sample, after.sample) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            KringelCompare(before: before, after: after, height: height)
+            KringelCompare(before: before, after: after, height: height, grows: grows)
             if showsVerdict {
                 VerdictText(comparison: comparison, since: before.date ?? .now, change: Growth.percentChange(before.sample, after.sample))
             }
@@ -722,7 +784,6 @@ struct RoomGrid: View {
 
 /// Wo ist die Stelle? Raum wählen, kurz benennen oder zu einer bestehenden Stelle hinzufügen.
 struct SaveSpotSheet: View {
-    @Environment(\.dismiss) private var dismiss
     @Query(filter: #Predicate<Spot> { $0.resolvedAt == nil }, sort: \Spot.createdAt, order: .reverse) private var openSpots: [Spot]
 
     let image: UIImage?
@@ -731,6 +792,7 @@ struct SaveSpotSheet: View {
     /// Tag des nächsten Kontrollfotos.
     let due: Date
     let onSave: (Room, String, Spot?, Bool) -> Void
+    private let presetRoom: Room?
 
     /// Ohne Vorauswahl: Der Raum steht später in der Mängelanzeige.
     @State private var room: Room?
@@ -744,8 +806,11 @@ struct SaveSpotSheet: View {
         _date = date
         self.due = due
         self.onSave = onSave
+        self.presetRoom = presetRoom
         _room = State(initialValue: presetRoom)
     }
+
+    private var hasChanges: Bool { room != presetRoom || !label.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -812,10 +877,11 @@ struct SaveSpotSheet: View {
                 .padding(20)
             }
             .wandBackground()
+            .interactiveDismissDisabled(hasChanges)
             .navigationTitle(T("save.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges) }
             }
             .fullScreenCover(isPresented: $showOutline) {
                 if let image { OutlineSheet(image: image, current: outline) { outline = $0 } }

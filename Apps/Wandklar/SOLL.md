@@ -2,6 +2,57 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 84 von 100 (genau 83,7, am Code gemessen; Bildschirmfotos kommen mit dem nächsten Bau) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Wissen, ob der Fleck an der Wand wächst und was heute zu tun ist.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Prüfen | die wichtigste Stelle und wie eilig sie ist | Kontrollfoto machen | der Befund |
+| Verlauf | alle Stellen, was sich verändert hat zuerst | Stelle antippen | die Stelle |
+| Stelle | Vergleich alt und neu, nächster Schritt | Kontrollfoto machen | Befund oder Mängelanzeige |
+| Befund | wie eilig, was es sein könnte, was heute zu tun ist | Speichern | die Stelle |
+| Lüften | nächste Lüftzeit und Raumluft | „Jetzt gelüftet“ | nächste Zeit |
+| Profil | Wohnung, Haushalt, Erinnerungen, Abo, Daten | Zeile antippen | die Unterseite |
+
+**Signaturmoment:** Nach dem Speichern eines Kontrollfotos wird auf der eigenen Wand aus dem Kringel vom letzten Mal der Kringel von heute, mit leisem Tick am Ende.
+
+**Gewolltes Gefühl:** „Ich sehe, was passiert, und weiß, was ich tun muss.“
+
+**Verstöße und Abhilfe**
+- ✓ R1: Stelle und Foto löschen fragte vorher und ging nicht zurück, ein Messwert verschwand ohne Frage und ohne Rückweg. Jetzt ist es gleich weg, und
+  darunter steht „Zurücknehmen“, ohne Ablauf. Es holt Fotos, Kringel, Antworten, Haken und den Brief zurück.
+- ✓ K6: Ein offener Befund war weg, wenn iOS die App im Hintergrund beendete, samt Gratis-Prüfung. Beim nächsten Start fragt die App, wohin er soll.
+- ✓ K6: Raum und Name, Messung, Messwert, Ursachen-Fragen und „Stelle speichern“: Angefangenes geht nicht mehr durch Wischen oder „Abbrechen“ still verloren.
+- ✓ R3: Ließ sich nichts speichern, tat die App so, als wäre es geschehen. Jetzt steht alles wie vorher, und sie sagt, was zu tun ist.
+- ✓ D2: Die Leiste unten und die Links der Bezahlseite durften auf unter 11 Punkt schrumpfen. Jetzt brechen sie um.
+- ✓ B6: Auch die Übergänge am Anfang achten auf „Bewegung reduzieren“.
+- ✓ E2: Der Vergleich stand schon fertig da. Jetzt wächst der Kringel einmal, unter einer Sekunde. Wer den Schieber anfasst, übernimmt sofort.
+- Offen, K1: Die Art des Flecks („Verdacht auf Schimmel“) lässt sich nicht von Hand ändern, nur Größe, Kringel, Raum, Datum und eine Rückfrage. Das ist Absicht:
+  Einen Verdacht wegzutippen nähme den Schutz weg.
+
+**Behobene Fehler**
+- ✓ Das PDF der Mängelanzeige konnte scheitern, die App meldete Erfolg, und nichts geschah. Jetzt steht der Grund am Knopf.
+- ✓ „Alle Daten löschen“ räumte Erinnerungen und Einstellungen auch dann weg, wenn die Stellen gar nicht gelöscht waren.
+
+**A-Regeln ohne Befund im Quelltext:** F1, F4, S2 (Mitteilungen erst beim Speichern mit Schalter), K2 (Vorbehalt in Überschrift und Vergleich), K3 (keine
+Entwarnung, Fachleute, kein Gutachten), K7, T2, T3, T5 (Löschen steht auch im Menü der Stelle), B3, D3, D4, D5, D15, D18.
+
+**Was schiefgehen könnte und wie es geprüft ist**
+- Zurückgeholte Stelle ohne Foto, Haken oder Brief: `testDeletedSpotComesBackCompletely`, `testCopiesKnowEveryStoredField`.
+- Altes „Zurücknehmen“ überschreibt ein neues Foto: `testNewPhotoEndsTheOldOffer`.
+- Speicher voll: `testFailedSaveLeavesNothingBehind`.
+
+**Am Gerät prüfen**
+- Zeile „Zurücknehmen“ über der Leiste unten und in „Alle Messwerte“, auch bei größter Schrift.
+- Kontrollfoto speichern: wächst der Kringel ruhig? Auch mit großem Foto und wenn der Fleck kleiner ist.
+- Befund offen lassen, App im Hintergrund beenden, neu starten: Er wird zum Speichern angeboten.
+- Zweizeilige Leiste unten auf dem iPhone SE, Französisch und Polnisch.
+
+**Nur Niels**
+- Soll man die Art des Flecks selbst ändern können? Empfehlung: nein, wegen des Schutzes.
+- „Neue Stelle“ in der Leiste unten ist kein Ort, sondern eine Handlung. Der Meisterentwurf will es so. Soll es dabei bleiben?
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · kein Bildschirmfoto vorhanden

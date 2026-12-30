@@ -309,7 +309,7 @@ struct ReminderPage: View {
 
     private func set(_ spot: Spot, _ on: Bool) {
         spot.remindsMe = on
-        try? context.save()
+        guard context.keep() else { return }
         let center = reminders, all = Array(spots)
         Task { if on { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
     }

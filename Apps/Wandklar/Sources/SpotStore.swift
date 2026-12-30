@@ -20,6 +20,8 @@ enum SpotStore {
     @discardableResult
     static func add(_ analysis: MoldAnalysis?, photo: Data?, outline: Outline? = nil, date: PhotoDate, to spot: Spot,
                     replacing: SpotCheck? = nil, completing: Rated? = nil, nextCheck: Date, context: ModelContext) -> SpotCheck {
+        // Ein neues Foto ändert den Stand der Stelle: Ein altes „Zurücknehmen“ passt dann nicht mehr dazu.
+        UndoCenter.shared.clear()
         if let completing, !completing.check.isRated {
             var first = completing.analysis
             if first.languageRaw == nil { first.languageRaw = AppLanguage.currentCode }
