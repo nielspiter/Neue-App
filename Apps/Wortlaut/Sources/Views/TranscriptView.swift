@@ -559,7 +559,7 @@ struct TranscriptView: View {
 
     private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool, isLarge: Bool = false) -> some View {
         ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: tab == .text && segment.id == focusID, isLarge: isLarge, player: player,
-                     onSpeaker: { speakerFor = segment }, onPlay: { play(segment) })
+                     onSpeaker: { speakerFor = segment }, onPlay: { play(segment) }, onEdit: { edit(segment) })
             .background(GeometryReader { geo in
                 let frame = geo.frame(in: .named(Self.space))
                 Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, head: 0, frames: [
@@ -577,6 +577,12 @@ struct TranscriptView: View {
                 Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
                 Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { paragraphToDelete = segment }
             }
+    }
+
+    /// Tipp in den Text: Er lässt sich sofort ändern, dabei läuft kein Ton.
+    private func edit(_ segment: Segment) {
+        player.pause()
+        editing = segment
     }
 
     /// Tipp auf die Zeit: Ab hier wird abgespielt, und der Text folgt wieder.
@@ -1415,6 +1421,7 @@ struct ParagraphRow: View {
     let player: Player
     let onSpeaker: () -> Void
     let onPlay: () -> Void
+    let onEdit: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
@@ -1439,6 +1446,7 @@ struct ParagraphRow: View {
                 .lineSpacing(isAtThread ? 2 : 1)
                 .foregroundStyle(P.ink)
                 .modifier(WholeWords())
+                .accessibilityAction(named: Text(T("transcript.edit")), onEdit)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, ThreadPath.indent)
@@ -1460,6 +1468,9 @@ struct ParagraphRow: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous).fill(P.marker).padding(.horizontal, -12)
             }
         }
+        // Name und Zeit sind eigene Knöpfe und behalten ihren Tipp.
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onEdit)
     }
 
     private static let space: CGFloat = 9

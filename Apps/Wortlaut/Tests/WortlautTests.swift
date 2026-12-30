@@ -123,3 +123,18 @@ final class WortlautTests: XCTestCase {
         XCTAssertEqual(conversation.markedCount, 1)
     }
 }
+
+final class VorteileTests: XCTestCase {
+    func testGermanIPhoneGetsGermanWithoutAnySetting() {
+        XCTAssertEqual(Recorder.language(saved: nil, device: "de_DE"), "de-DE")
+        XCTAssertEqual(Recorder.language(saved: "", device: "de_AT"), "de-AT")
+        XCTAssertEqual(Recorder.language(saved: "fr-FR", device: "de_DE"), "fr-FR")
+    }
+
+    @MainActor
+    func testOfferNamesTheFreeLimitWithAndWithoutSummary() {
+        let limit = T("plus.f.talks.week", Allowance.freePerWeek)
+        XCTAssertTrue(PlusView.advantages(canSummarize: true).contains(limit))
+        XCTAssertTrue(PlusView.advantages(canSummarize: false).contains(limit))
+    }
+}

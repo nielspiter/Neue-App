@@ -319,10 +319,13 @@ struct PlusView: View {
     // MARK: Was man bekommt
 
     /// Was auf diesem iPhone wirklich geht. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit Zahlen da.
-    private var advantages: [String] {
-        // Bei großer Schrift einzeln: Kurze Zeilen brechen besser um.
-        if canSummarize { return [T("plus.f.ai")] + (scrollsAll ? [T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.all"), T("plus.f.files")]) }
-        return [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
+    private var advantages: [String] { Self.advantages(canSummarize: canSummarize) }
+
+    /// Die Gratis-Grenze steht in beiden Fassungen dabei.
+    static func advantages(canSummarize: Bool) -> [String] {
+        let talks = T("plus.f.talks.week", Allowance.freePerWeek)
+        if canSummarize { return [T("plus.f.ai"), talks, T("plus.f.more")] }
+        return [talks, T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
     }
 
     /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.

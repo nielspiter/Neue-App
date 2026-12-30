@@ -37,10 +37,13 @@ struct AppShell<Content: View>: View {
     /// Kennung aus `AppTab`.
     @Binding var selection: String
     let onRecord: () -> Void
+    let onLanguage: () -> Void
     @ViewBuilder let content: (AppTab) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Der Knopf wächst mit der Schrift, deshalb wird die Leiste gemessen.
-    @State private var barHeight: CGFloat = 136
+    @State private var barHeight: CGFloat = 180
+    /// Nur damit der Knopf über „Aufnehmen“ nach einer Wahl sofort neu zeichnet.
+    @AppStorage("wortlaut.language") private var language = ""
 
     private typealias P = AppRecipe.Palette
 
@@ -73,14 +76,40 @@ struct AppShell<Content: View>: View {
 
     private var bar: some View {
         VStack(spacing: 8) {
-            if selection == AppTab.home.rawValue { recordKey }
+            if selection == AppTab.home.rawValue {
+                languageKey
+                recordKey
+            }
             HStack(spacing: 0) {
                 ForEach(AppTab.allCases) { tab in button(tab) }
             }
             .padding(.horizontal, 6)
         }
-        .padding(.top, selection == AppTab.home.rawValue ? 13 : 8)
+        .padding(.top, selection == AppTab.home.rawValue ? 4 : 8)
         .padding(.bottom, ScreenEdge.gap(34))
+    }
+
+    /// Die Sprache der Erkennung, sichtbar vor jeder Aufnahme; ein Tipp öffnet die Auswahl.
+    private var languageKey: some View {
+        let code = language.isEmpty ? Recorder.preferredLanguage : language
+        let name = ProfileView.shortLanguageName(code)
+        return Button(action: onLanguage) {
+            HStack(spacing: 6) {
+                Image(systemName: "globe").accessibilityHidden(true)
+                Text(name).lineLimit(1)
+                Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(P.ink)
+            .padding(.horizontal, 12)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityLabel(T("me.language"))
+        .accessibilityValue(name)
+        .accessibilityIdentifier("home.language")
     }
 
     private var recordKey: some View {

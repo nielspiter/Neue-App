@@ -77,7 +77,7 @@ struct RootView: View {
 
     private var pages: some View {
         NavigationStack(path: $path) {
-            AppShell(selection: $tab, onRecord: startRecording) { page($0).pageText() }
+            AppShell(selection: $tab, onRecord: startRecording, onLanguage: { path.append(Route.recognitionLanguage) }) { page($0).pageText() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
                 .navigationDestination(for: SearchTarget.self) { target in

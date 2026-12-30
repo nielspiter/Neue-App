@@ -342,7 +342,6 @@
 "plus.renews.monthly" = "Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vor der nächsten Abbuchung.";
 "speaker.listen" = "Anhören";
 "speaker.later" = "Später weiter";
-"plus.f.talks" = "Unbegrenzt Gespräche";
 "plus.f.more" = "Mehr Ordner, PDF, Untertitel";
 "plus.f.talks.week" = "Unbegrenzt Gespräche statt %d je Woche";
 "plus.f.folders" = "Mehr als %d Ordner anlegen";
@@ -351,7 +350,6 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Zusammenfassungen\nmit Apple Intelligence, ab iOS 26";
-"plus.f.all" = "Unbegrenzt Gespräche und Ordner";
 "plus.due.then" = "Danach %@";
 "gap.label" = "Unterbrochen um %@ Uhr";
 "gap.label.pause" = "Pause um %@ Uhr";

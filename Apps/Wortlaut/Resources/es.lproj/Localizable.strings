@@ -342,7 +342,6 @@
 "plus.renews.monthly" = "Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";
 "speaker.listen" = "Escuchar";
 "speaker.later" = "Seguir luego";
-"plus.f.talks" = "Conversaciones sin límite";
 "plus.f.more" = "Más carpetas, PDF, subtítulos";
 "plus.f.talks.week" = "Conversaciones sin límite, no %d por semana";
 "plus.f.folders" = "Crear más de %d carpetas";
@@ -351,7 +350,6 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Resúmenes\ncon Apple Intelligence, desde iOS 26";
-"plus.f.all" = "Conversaciones y carpetas sin límite";
 "plus.due.then" = "Después, %@";
 "gap.label" = "Interrumpido a las %@ h";
 "gap.label.pause" = "Pausa a las %@ h";
