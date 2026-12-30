@@ -952,3 +952,12 @@
 "video.close.msg" = "Beim Verwerfen ist auch die Auswertung weg.";
 "timer.blocked" = "Setfolio darf die Kamera nicht benutzen. Schalte sie in den iPhone-Einstellungen ein, oder geh auf „Abbrechen“ und wähle ein Video aus Fotos.";
 "timer.failed" = "Die Aufnahme ist nicht gestartet. Versuche es noch einmal oder geh auf „Abbrechen“ und wähle ein Video aus Fotos.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"me.moved" = "in %d Trainings bewegt";
+"me.moved.one" = "in einem Training bewegt";
+"me.goal.short.one" = "Noch ein Training";
+"me.goal.short" = "Noch %d Trainings";
+"me.goal.short.done" = "Geschafft";
+"angle.about" = "%@ etwa";

@@ -952,3 +952,12 @@
 "video.close.msg" = "Se o descartares, a análise também se perde.";
 "timer.blocked" = "O Setfolio não pode usar a câmara. Ativa-a nos Ajustes do iPhone, ou toca em «Cancelar» e escolhe um vídeo das Fotos.";
 "timer.failed" = "A gravação não começou. Tenta de novo, ou toca em «Cancelar» e escolhe um vídeo das Fotos.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"me.moved" = "levantados em %d treinos";
+"me.moved.one" = "levantados num treino";
+"me.goal.short.one" = "Falta um treino";
+"me.goal.short" = "Faltam %d treinos";
+"me.goal.short.done" = "Atingido";
+"angle.about" = "%@, cerca de";

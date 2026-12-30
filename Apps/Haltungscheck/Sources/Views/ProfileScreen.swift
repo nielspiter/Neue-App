@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
     /// Gewichts-Einheit für Anzeige und Eingabe; gespeichert bleibt kg.
     @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var exportURL: URL?
     @State private var remindersBlocked = false
     @Environment(\.scenePhase) private var scenePhase
@@ -29,6 +30,7 @@ struct ProfileScreen: View {
                 remindersSection
                 exportSection
                 safetySection
+                lookSection
             }
             // Heißt so wie der Weg dorthin („Ich → Einstellungen“), Freigabe vierte Runde.
             .navigationTitle(T("me.settings"))
@@ -150,6 +152,20 @@ struct ProfileScreen: View {
             Text(T("profile.safety"))
         }
         .font(Brand.font(.footnote))
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    @ViewBuilder
+    private var lookSection: some View {
+        if LookVariant.isTestBuild {
+            Section {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { look in
+                        Text(look.title).tag(look.rawValue)
+                    }
+                }
+            }
+        }
     }
 
     /// Schalter nie auf „an“ lassen, wenn iOS die Mitteilungen inzwischen gesperrt hat.

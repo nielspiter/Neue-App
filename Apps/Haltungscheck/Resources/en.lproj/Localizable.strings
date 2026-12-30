@@ -952,3 +952,12 @@
 "video.close.msg" = "If you discard it, the analysis is gone too.";
 "timer.blocked" = "Setfolio is not allowed to use the camera. Turn it on in iPhone Settings, or tap “Cancel” and choose a video from Photos.";
 "timer.failed" = "Recording did not start. Try again, or tap “Cancel” and choose a video from Photos.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"me.moved" = "moved in %d workouts";
+"me.moved.one" = "moved in one workout";
+"me.goal.short.one" = "One more workout";
+"me.goal.short" = "%d more workouts";
+"me.goal.short.done" = "Done";
+"angle.about" = "%@ about";

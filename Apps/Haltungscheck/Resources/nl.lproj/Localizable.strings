@@ -952,3 +952,12 @@
 "video.close.msg" = "Als je het weggooit, is ook de analyse weg.";
 "timer.blocked" = "Setfolio mag de camera niet gebruiken. Zet die aan in de iPhone-instellingen, of tik op ‘Annuleren’ en kies een video uit Foto’s.";
 "timer.failed" = "De opname is niet gestart. Probeer het opnieuw, of tik op ‘Annuleren’ en kies een video uit Foto’s.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"me.moved" = "verplaatst in %d trainingen";
+"me.moved.one" = "verplaatst in één training";
+"me.goal.short.one" = "Nog één training";
+"me.goal.short" = "Nog %d trainingen";
+"me.goal.short.done" = "Gehaald";
+"angle.about" = "%@, ongeveer";

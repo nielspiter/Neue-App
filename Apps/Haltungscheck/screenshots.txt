@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 28 Fotos. Leere Seiten zuerst.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 28 Fotos, dazu die mit der Endung -neu (neue Gestaltung zum Vergleich). Leere Seiten zuerst.
 light
 10-verlauf-leer -shotStage 2 -seedDemo YES -shotEmpty YES -startTab history
 19-start-leer -shotStage 2 -seedDemo YES -shotEmpty YES
@@ -24,8 +24,15 @@ light
 22-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
 23-satz-polnisch -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
 28-koerpermasse -shotStage 2 -seedDemo YES -shotScreen measures
+29-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
+30-technik-check-neu -shotStage 2 -seedDemo YES -shotVideo deviation -lookVariant bold
+31-ich-neu -shotStage 2 -seedDemo YES -shotToday YES -startTab me -lookVariant bold
+32-start-groesste-schrift-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 15-start-dunkel -shotStage 2 -seedDemo YES
 16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -shotLift lat_pulldown
 25-satz-kurzhantel-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift lunge
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+33-start-dunkel-neu -shotStage 2 -seedDemo YES -lookVariant bold
+34-technik-check-dunkel-neu -shotStage 2 -seedDemo YES -shotVideo deviation -lookVariant bold
+35-ich-dunkel-neu -shotStage 2 -seedDemo YES -shotToday YES -startTab me -lookVariant bold

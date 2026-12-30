@@ -952,3 +952,12 @@
 "video.close.msg" = "Si tu l’abandonnes, l’analyse est perdue aussi.";
 "timer.blocked" = "Setfolio n’a pas accès à l’appareil photo. Active-le dans les réglages de l’iPhone, ou touche « Annuler » et choisis une vidéo dans Photos.";
 "timer.failed" = "L’enregistrement n’a pas démarré. Réessaie, ou touche « Annuler » et choisis une vidéo dans Photos.";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"me.moved" = "soulevés en %d séances";
+"me.moved.one" = "soulevés en une séance";
+"me.goal.short.one" = "Encore une séance";
+"me.goal.short" = "Encore %d séances";
+"me.goal.short.done" = "Atteint";
+"angle.about" = "%@, environ";

@@ -952,3 +952,12 @@
 "video.close.msg" = "Si lo descartas, también se pierde el análisis.";
 "timer.blocked" = "Setfolio no puede usar la cámara. Actívala en Ajustes del iPhone, o toca «Cancelar» y elige un vídeo de Fotos.";
 "timer.failed" = "La grabación no ha empezado. Inténtalo de nuevo, o toca «Cancelar» y elige un vídeo de Fotos.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"me.moved" = "movidos en %d entrenamientos";
+"me.moved.one" = "movidos en un entrenamiento";
+"me.goal.short.one" = "Falta un entrenamiento";
+"me.goal.short" = "Faltan %d entrenamientos";
+"me.goal.short.done" = "Conseguido";
+"angle.about" = "%@, unos";

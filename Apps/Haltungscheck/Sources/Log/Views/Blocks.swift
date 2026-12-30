@@ -263,11 +263,14 @@ extension View {
     }
 
     /// Reiter: keine Leiste, der Titel steht im Inhalt; beim Rollen läuft nichts unter die Uhr.
-    func tabPage() -> some View {
+    /// `hasGuard` aus: Das Motiv reicht bis unter die Uhr, solange die Seite nicht gerollt ist.
+    func tabPage(hasGuard: Bool = true) -> some View {
         self
             .screenBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .statusBarGuard()
+            .overlay(alignment: .top) {
+                if hasGuard { Color.clear.frame(height: 1).background(Brand.page, ignoresSafeAreaEdges: .top) }
+            }
     }
 }
 

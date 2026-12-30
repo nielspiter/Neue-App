@@ -23,6 +23,7 @@ struct MeScreen: View {
         case faults, techniqueProgress, settings
         var id: String { rawValue }
     }
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var sheet: Sheet?
     @State private var pendingCheck: Exercise??
 
@@ -30,29 +31,12 @@ struct MeScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    TabHead(T("tab.me"))
-                    if let total = Self.total(workouts, unit: WeightUnit(rawValue: unitRaw) ?? .current) {
-                        Text(total)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 2)
-                    }
-                    bests.padding(.top, 20)
-                    lifts.padding(.top, 10)
-                    results.padding(.top, 28)
-                    Hairline()
-                    options
-                    Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
-                        .font(Brand.font(.footnote))
-                        .foregroundStyle(Brand.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 20)
+            Group {
+                if let stack = boldStack {
+                    boldPage(stack)
+                } else {
+                    classicPage
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
             .tabPage()
             .navigationDestination(for: LiftRoute.self) { LiftDetailView(liftID: $0.id) }
@@ -74,6 +58,33 @@ struct MeScreen: View {
         }
     }
 
+    private var classicPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                TabHead(T("tab.me"))
+                if let total = Self.total(workouts, unit: WeightUnit(rawValue: unitRaw) ?? .current) {
+                    Text(total)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
+                bests.padding(.top, 20)
+                lifts.padding(.top, 10)
+                results.padding(.top, 28)
+                Hairline()
+                options
+                Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
     private func closeAndCheck(_ exercise: Exercise?) {
         pendingCheck = .some(exercise)
         sheet = nil
@@ -84,6 +95,115 @@ struct MeScreen: View {
         if planStore.plan != nil {
             planStore.plan?.sessionsPerWeek = value
         }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Ohne bewegtes Gewicht gibt es keinen Stapel; dann bleibt die bisherige Seite.
+    private var boldStack: BoldStack? {
+        guard LookVariant.shown(lookRaw) == .bold else { return nil }
+        return BoldStack.of((WeightUnit(rawValue: unitRaw) ?? .current).moved(workouts))
+    }
+
+    private func boldPage(_ stack: BoldStack) -> some View {
+        let unit = WeightUnit(rawValue: unitRaw) ?? .current
+        let isLarge = typeSize.isAccessibilitySize
+        return GeometryReader { geo in
+            let look = BoldMeLook.of(width: geo.size.width, height: geo.size.height + geo.safeAreaInsets.top, isLargeType: isLarge)
+            let room = geo.size.width - 48
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    TabHead(T("tab.me"))
+                    boldTotal(unit, look: look, room: room)
+                    BoldStackPicture(stack: stack, radius: look.radius, unit: unit)
+                        .padding(.horizontal, -24)
+                        .padding(.top, -20)
+                        // Der Schein liegt hinter der Zahl darüber.
+                        .zIndex(-1)
+                    boldBests(look: look, room: room)
+                        .padding(.top, look.isSmall ? 20 : 40)
+                    boldRows
+                        .padding(.top, look.isSmall ? 8 : 16)
+                    Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
+                        .font(Brand.font(.footnote))
+                        .foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 20)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
+            }
+        }
+    }
+
+    private func boldTotal(_ unit: WeightUnit, look: BoldMeLook, room: CGFloat) -> some View {
+        let value = unit.moved(workouts).whole
+        let size = BoldNumber.fit(value, unit: unit.symbol, room: room, largest: look.number, unitShare: 0.395)
+        return VStack(alignment: .leading, spacing: 0) {
+            BoldNumber(value: value, unit: unit.symbol, size: size, unitShare: 0.395)
+                .padding(.vertical, -size * 0.06)
+            Text(workouts.count == 1 ? T("me.moved.one") : T("me.moved", workouts.count))
+                .font(Brand.sized(look.isSmall ? 16 : 18))
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.total(workouts, unit: unit) ?? "")
+    }
+
+    @ViewBuilder
+    private func boldBests(look: BoldMeLook, room: CGFloat) -> some View {
+        let shown = top
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(T("me.bests"))
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(shown) { BoldBest(item: $0, custom: custom, size: 52) }
+                    }
+                } else {
+                    let size = BoldBest.size(shown, room: (room - 24) / 3, largest: look.best)
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(shown) { BoldBest(item: $0, custom: custom, size: size) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Nur Wörter und Werte; der Stapel darüber bleibt das einzige Bild.
+    private var boldRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            Menu { goalChoices } label: {
+                RegisterRow(title: T("me.goal"), value: goalText)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("me.goal.a11y", WeeklyGoal.doneThisWeek(workouts, now: today), goal))
+            }
+            Hairline()
+            NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: monthText) }
+            Hairline()
+            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hintsText) }
+            Hairline()
+            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats")) }
+            Hairline()
+            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+            Hairline()
+            lifts
+            Hairline()
+            options
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var goalText: String {
+        Self.goalText(left: goal - WeeklyGoal.doneThisWeek(workouts, now: today))
+    }
+
+    /// „Noch 2 Trainings“ bis zum Wochenziel, danach „Geschafft“.
+    static func goalText(left: Int) -> String {
+        if left <= 0 { return T("me.goal.short.done") }
+        return left == 1 ? T("me.goal.short.one") : T("me.goal.short", left)
     }
 
     // MARK: Insgesamt und Bestwerte
@@ -145,20 +265,30 @@ struct MeScreen: View {
         .padding(.top, isLarge ? 6 : 0)
     }
 
-    private var results: some View {
-        let weight = measures.first(where: { $0.measureKind == .weight })
+    private var hintsText: String {
         let open = ProgressMath.openFaults(checks).count
-        let hints = open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open)
-        let weightText = weight.map { WeightUnit.current.format($0.weightKg) } ?? ""
-        let month = today.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased
-        return VStack(alignment: .leading, spacing: 0) {
+        return open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open)
+    }
+
+    private var weightText: String {
+        measures.first(where: { $0.measureKind == .weight }).map { WeightUnit.current.format($0.weightKg) } ?? ""
+    }
+
+    private var monthText: String { today.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased }
+
+    private var goalChoices: some View {
+        Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
+            ForEach(1...7, id: \.self) { value in
+                Text(T("me.goal.option", value)).tag(value)
+            }
+        }
+    }
+
+    private var results: some View {
+        VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("me.group.progress"))
             Menu {
-                Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
-                    ForEach(1...7, id: \.self) { value in
-                        Text(T("me.goal.option", value)).tag(value)
-                    }
-                }
+                goalChoices
             } label: {
                 goalRow
             }
@@ -172,15 +302,15 @@ struct MeScreen: View {
             }
             Hairline()
             if typeSize.isAccessibilitySize {
-                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
+                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: monthText) }
                 Hairline()
                 NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
                 Hairline()
-                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hintsText) }
             } else {
                 // Drei leise Zeilen mit kleinem Bild: die Trainingstage des Monats, der Körper, die Haltung. Groß bleibt nur die Statistik.
                 NavigationLink { CalendarScreen() } label: {
-                    PictureRow(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
+                    PictureRow(title: T("me.calendar"), value: monthText) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
                 }
                 Hairline()
                 NavigationLink { MeasuresScreen() } label: {
@@ -190,7 +320,7 @@ struct MeScreen: View {
                 }
                 Hairline()
                 Menu { techniqueChoices } label: {
-                    PictureRow(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                    PictureRow(title: T("me.technique"), value: hintsText) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
                 }
             }
         }

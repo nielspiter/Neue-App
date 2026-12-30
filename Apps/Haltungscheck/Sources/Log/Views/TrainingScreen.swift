@@ -24,6 +24,25 @@ struct TrainingScreen: View {
     @State private var showsRoutines = false
     /// Training, das nach der Frage nach Schmerzen beginnt.
     @State private var afterPain: PendingStart?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Die Seite ist gerollt, ab dann bleibt der Streifen unter der Uhr frei.
+    @State private var isMoved = false
+
+    private var next: NextUp? { session.current == nil ? NextUp.find(routines: routines, workouts: workouts) : nil }
+
+    private func planned(_ next: NextUp) -> [PlannedLift] {
+        PlannedLift.list(next.routine.items, workouts: workouts, custom: custom, pain: planStore.plan?.painCaution ?? false, now: max(today, .now))
+    }
+
+    private func isBold(_ planned: [PlannedLift]) -> Bool {
+        LookVariant.shown(lookRaw) == .bold && planned.first.map { BoldTrainingLook.fits($0) } == true
+    }
+
+    /// Reicht das Motiv gerade bis unter die Uhr?
+    private var isFullBleed: Bool {
+        guard !isMoved, !typeSize.isAccessibilitySize, LookVariant.shown(lookRaw) == .bold, let next else { return false }
+        return isBold(planned(next))
+    }
 
     var body: some View {
         NavigationStack {
@@ -31,13 +50,13 @@ struct TrainingScreen: View {
                 // Läuft ein Training, gibt es nur einen Hauptknopf: Fortsetzen.
                 if session.current != nil {
                     running
-                } else if let next = NextUp.find(routines: routines, workouts: workouts) {
+                } else if let next {
                     due(next)
                 } else {
                     first
                 }
             }
-            .tabPage()
+            .tabPage(hasGuard: !isFullBleed)
             .sheet(isPresented: $showsRoutines) {
                 RoutinesSheet(onTechnique: onTechnique)
             }
@@ -49,9 +68,14 @@ struct TrainingScreen: View {
 
     @ViewBuilder
     private func due(_ next: NextUp) -> some View {
-        let planned = PlannedLift.list(next.routine.items, workouts: workouts, custom: custom,
-                                       pain: planStore.plan?.painCaution ?? false, now: max(today, .now))
-        if typeSize.isAccessibilitySize {
+        let planned = self.planned(next)
+        if isBold(planned), let main = planned.first {
+            if typeSize.isAccessibilitySize {
+                boldLarge(next, main: main, rest: Array(planned.dropFirst()))
+            } else {
+                boldPage(next, main: main, rest: Array(planned.dropFirst()))
+            }
+        } else if typeSize.isAccessibilitySize {
             dueLarge(next, planned: planned)
         } else {
             // Alles soll ganz zu sehen sein: Passt es nicht, wird erst das Bild kleiner und die Zeilen enger.
@@ -256,6 +280,124 @@ struct TrainingScreen: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
+        }
+    }
+
+    // MARK: Heute dran, neue Gestaltung
+
+    /// Ein Bild füllt die Seite: das Hantelende mit dem Gewicht vom letzten Mal. Darunter beim Rollen die übrigen Übungen.
+    private func boldPage(_ next: NextUp, main: PlannedLift, rest: [PlannedLift]) -> some View {
+        GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            let width = geo.size.width
+            let look = BoldTrainingLook.of(width: width, height: geo.size.height + top)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        boldHead(next, look: look, width: width)
+                        Spacer(minLength: 24)
+                        BoldLoadText(item: main, size: look.number, room: width * 0.56, nameRoom: width * 0.52, isSmall: look.isSmall)
+                            .padding(.horizontal, 24)
+                        startButton(next)
+                            .padding(.horizontal, 20)
+                            .padding(.top, look.isSmall ? 12 : 20)
+                        boldWays
+                            .padding(.horizontal, 24)
+                            .padding(.top, look.isSmall ? 2 : 8)
+                            .padding(.bottom, look.isSmall ? 0 : 8)
+                    }
+                    .frame(minHeight: geo.size.height)
+                    .background(alignment: .top) {
+                        BoldLoadImage(item: main, radius: look.radius, y: look.y)
+                            .frame(width: width, height: geo.size.height + top)
+                            .offset(y: -top)
+                    }
+                    if !rest.isEmpty { boldRest(rest).padding(.bottom, 16) }
+                }
+                .background { ScrollMark(isMoved: $isMoved) }
+            }
+            .coordinateSpace(name: ScrollMark.space)
+            .scrollBounceBehavior(.basedOnSize)
+            // Zeigt kurz, dass unter dem Bild noch etwas kommt.
+            .scrollIndicatorsFlash(onAppear: !rest.isEmpty)
+        }
+    }
+
+    private func boldHead(_ next: NextUp, look: BoldTrainingLook, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(next.routine.name.softHyphens)
+                .font(Brand.headingBig(look.isSmall ? 28 : 34))
+                .kerning(-0.6)
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: width * 0.56, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            // „Heute dran,“ und „etwa 52 Minuten“ untereinander, links neben der Scheibe.
+            Text(next.dueText.replacingOccurrences(of: ", ", with: ",\n"))
+                .font(Brand.font(look.isSmall ? .subheadline : .body))
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: width * 0.42, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.leading, 24)
+        .padding(.top, look.isSmall ? 6 : 10)
+    }
+
+    private var boldWays: some View {
+        HStack(spacing: 16) {
+            Button(T("train.other")) { showsRoutines = true }
+            Spacer(minLength: 0)
+            Button(T("train.tile.empty"), action: startEmpty)
+        }
+        .buttonStyle(QuietTextStyle())
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+    }
+
+    private func boldRest(_ rest: [PlannedLift]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(rest) { item in
+                Hairline()
+                PlannedRow(item: item, height: 54, isRegular: true)
+            }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    /// Größte Schrift: Das Motiv schrumpft auf ein Band, alles steht untereinander und rollt.
+    private func boldLarge(_ next: NextUp, main: PlannedLift, rest: [PlannedLift]) -> some View {
+        GeometryReader { geo in
+            let room = geo.size.width - 40
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        PageTitle(next.routine.name.softHyphens)
+                        Text(next.dueShort)
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                    }
+                    .padding(.horizontal, 20)
+                    BoldLoadImage(item: main, radius: 72, y: 84)
+                        .frame(height: 176)
+                        .padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 0) {
+                        BoldLoadText(item: main, size: 104, room: room, nameRoom: room)
+                        startButton(next)
+                            .padding(.top, 20)
+                            .padding(.bottom, 12)
+                        ForEach(rest) { item in
+                            Hairline()
+                            PlannedRow(item: item, isRegular: true)
+                                .padding(.vertical, 10)
+                        }
+                        Hairline()
+                        otherWays.padding(.top, 12)
+                    }
+                    .padding(.horizontal, 20)
+                }
+                .padding(.vertical, 12)
+            }
         }
     }
 

@@ -55,6 +55,11 @@ enum Brand {
     static let figureCast = adaptive(light: 0x33415C, dark: 0x33415C)
     /// Nur für den Muskel, der in der Übung vor allem arbeitet, und den Punkt vor seinem Namen.
     static let muscle = adaptive(light: 0x3E6FD8, dark: 0x8DB2FF)
+    /// Schein hinter den großen Motiven und der Raum im Technik-Bild (neue Gestaltung).
+    static let glow = adaptive(light: 0xD9E2EE, dark: 0x2A3543)
+    static let roomTop = adaptive(light: 0xF3F6FA, dark: 0x161C25)
+    static let roomBottom = adaptive(light: 0xDCE4EE, dark: 0x2A3441)
+    static let roomFloor = adaptive(light: 0xCBD5E2, dark: 0x1C232D)
     static let corner: CGFloat = 24
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
@@ -148,6 +153,13 @@ enum Brand {
         let face: Face = medium ? .outfitMedium : .outfitRegular
         guard face.isAvailable else { return .system(size: size, weight: medium ? .medium : .regular) }
         return .custom(face.rawValue, fixedSize: size)
+    }
+
+    /// Beschriftung in eigener Grundgröße, die mit der Schriftgröße mitwächst.
+    static func sized(_ size: CGFloat, medium: Bool = false) -> Font {
+        let face: Face = medium ? .outfitMedium : .outfitRegular
+        guard face.isAvailable else { return .system(size: size, weight: medium ? .medium : .regular) }
+        return .custom(face.rawValue, size: size, relativeTo: .title3)
     }
 
     /// Zahl auf einer gezeichneten Scheibe.

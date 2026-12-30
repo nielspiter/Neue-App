@@ -122,6 +122,8 @@ struct PlannedRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: PlannedLift
     var height: CGFloat = 64
+    /// Gewicht in normaler Stärke statt dünn (neue Gestaltung).
+    var isRegular = false
 
     var body: some View {
         row
@@ -168,7 +170,7 @@ struct PlannedRow: View {
         }
     }
 
-    private var amount: some View { LoadValue(value: item.value) }
+    private var amount: some View { LoadValue(value: item.value, isRegular: isRegular) }
 
     private func name(_ text: String) -> some View {
         Text(text)
@@ -187,6 +189,7 @@ struct PlannedRow: View {
 struct LoadValue: View {
     let value: String
     var plus: String?
+    var isRegular = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -196,7 +199,7 @@ struct LoadValue: View {
                     .foregroundStyle(Brand.accent)
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(parts.number).font(Brand.big(24)).foregroundStyle(Brand.ink)
+                Text(parts.number).font(isRegular ? Brand.font(.title3) : Brand.big(24)).foregroundStyle(Brand.ink)
                 if !parts.unit.isEmpty { Text(parts.unit).font(Brand.font(.callout)).foregroundStyle(Brand.muted) }
             }
         }

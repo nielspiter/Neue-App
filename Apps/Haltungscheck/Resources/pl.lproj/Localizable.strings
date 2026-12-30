@@ -952,3 +952,12 @@
 "video.close.msg" = "Jeśli odrzucisz wynik, zniknie też analiza.";
 "timer.blocked" = "Setfolio nie ma dostępu do aparatu. Włącz go w ustawieniach iPhone’a albo stuknij „Anuluj” i wybierz film ze Zdjęć.";
 "timer.failed" = "Nagrywanie się nie zaczęło. Spróbuj ponownie albo stuknij „Anuluj” i wybierz film ze Zdjęć.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"me.moved" = "łącznie, treningi: %d";
+"me.moved.one" = "w jednym treningu";
+"me.goal.short.one" = "Jeszcze jeden trening";
+"me.goal.short" = "Do zrobienia: %d";
+"me.goal.short.done" = "Zrobione";
+"angle.about" = "%@, około";

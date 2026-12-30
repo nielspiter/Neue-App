@@ -31,6 +31,15 @@ struct VideoReportView: View {
     @State private var saved = false
     @State private var saveFailed = false
     @State private var confirmClose = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Der Bericht ist gerollt, ab dann bleibt der Streifen unter der Uhr frei.
+    @State private var isMoved = false
+
+    /// Neue Gestaltung nur für ein fertiges Ergebnis; Auswerten und Fehlschlag sehen aus wie bisher.
+    private var isBold: Bool {
+        guard case .done = phase else { return false }
+        return LookVariant.shown(lookRaw) == .bold
+    }
 
     /// Fertiges Ergebnis, das noch nicht im Verlauf steht; mit dem Schließen wäre es samt Aufnahme weg.
     private var isUnsaved: Bool {
@@ -44,18 +53,27 @@ struct VideoReportView: View {
                 switch phase {
                 case .working: working
                 case .failed(let failure): failed(failure)
-                case .done(let output): report(output)
+                case .done(let output):
+                    if isBold { boldReport(output) } else { report(output) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
-                PageBar(title: exercise.title) {
-                    Button { if isUnsaved { confirmClose = true } else { close() } } label: { HeadIcon("xmark") }
-                        .accessibilityLabel(T("common.close"))
-                } trailing: {
-                    EmptyView()
+                if !isBold {
+                    PageBar(title: exercise.title) {
+                        Button(action: askClose) { HeadIcon("xmark") }
+                            .accessibilityLabel(T("common.close"))
+                    } trailing: {
+                        EmptyView()
+                    }
+                    .background(Brand.page, ignoresSafeAreaEdges: .top)
                 }
-                .background(Brand.page, ignoresSafeAreaEdges: .top)
+            }
+            .overlay(alignment: .top) {
+                if isBold, isMoved { Color.clear.frame(height: 1).background(Brand.page, ignoresSafeAreaEdges: .top) }
+            }
+            .overlay(alignment: .topTrailing) {
+                if isBold { floatingClose }
             }
             .screenBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -86,6 +104,26 @@ struct VideoReportView: View {
                 phase = .failed(.unreadable)
             }
         }
+    }
+
+    private func askClose() {
+        if isUnsaved { confirmClose = true } else { close() }
+    }
+
+    /// Schließen über dem Bild, auf eigenem Grund.
+    private var floatingClose: some View {
+        Button(action: askClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Brand.ink)
+                .frame(width: 44, height: 44)
+                .background(Brand.page, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+        .padding(.trailing, 16)
+        .padding(.top, 6)
     }
 
     // MARK: Ablauf
@@ -197,6 +235,107 @@ struct VideoReportView: View {
         }
     }
 
+    // MARK: Bericht, neue Gestaltung
+
+    /// Das Bild randlos bis unter die Uhr, darunter Urteil, Handlung und die Grenze der Prüfung. Das Bild nimmt, was der Text übrig lässt.
+    private func boldReport(_ output: VideoAnalyzer.Output) -> some View {
+        let results = results(output)
+        let findings = output.part.findings
+        let isLarge = typeSize.isAccessibilitySize
+        return GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        boldStage(output, results: results, top: geo.safeAreaInsets.top)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: 260, maxHeight: isLarge ? 260 : .infinity)
+                        boldHead(output, results: results, findings: findings)
+                            .padding(.horizontal, 24)
+                    }
+                    .frame(minHeight: isLarge ? nil : geo.size.height, alignment: .top)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isOutside(results) { angles(results).padding(.top, 20) }
+                        if !isLarge {
+                            Button(T("video.retake"), action: retake)
+                                .buttonStyle(SoftButtonStyle())
+                                .padding(.top, 20)
+                        }
+                        details(output)
+                    }
+                    .padding(.horizontal, 24)
+                }
+                .padding(.bottom, 24)
+                .background { ScrollMark(isMoved: $isMoved) }
+            }
+            .coordinateSpace(name: ScrollMark.space)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                saveButton(output, findings: findings, results: results).thumbPanel(hasLine: isMoved)
+            }
+        }
+    }
+
+    private func boldStage(_ output: VideoAnalyzer.Output, results: [AngleResult], top: CGFloat) -> some View {
+        // Nur im Beispiel für Bildschirmfotos: die Figur freigestellt, mit den am Bild gemessenen Gelenken.
+        let figure = BodyFigure.example()
+        let isExample = preset != nil && !output.part.findings.isEmpty
+        let art: String? = isExample && figure.joints != nil ? figure.art : nil
+        let shown: BodyPose = output.part.shown.pose
+        let pose: BodyPose = art == nil ? shown : figure.joints ?? shown
+        return BoldStage(image: output.keyImage, art: art, pose: pose, exercise: exercise, results: results, top: top)
+    }
+
+    private func boldHead(_ output: VideoAnalyzer.Output, results: [AngleResult], findings: [MotionFinding]) -> some View {
+        let notes = VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty).map { T($0) } + [T("disclaimer")]
+        return VStack(alignment: .leading, spacing: 0) {
+            boldTitle(titleText(results: results, findings: findings))
+            if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
+                Text(advice)
+                    .font(Brand.sized(18))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+            // Im Zielbereich stehen alle Winkel gleich hier, damit das Urteil nicht wie eine Entwarnung allein steht.
+            if !isOutside(results) { angles(results).padding(.top, 10) }
+            Text(notes.joined(separator: " "))
+                .font(Brand.font(.footnote))
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+            if typeSize.isAccessibilitySize {
+                saveButton(output, findings: findings, results: results).padding(.top, 20)
+                Button(T("video.retake"), action: retake)
+                    .buttonStyle(SoftButtonStyle())
+                    .padding(.top, 10)
+            }
+        }
+    }
+
+    private func boldTitle(_ full: String) -> some View {
+        let parts = AngleVerdict.estimateParts(full)
+        var text = Text(parts.verdict).foregroundStyle(Brand.ink)
+        if let note = parts.note {
+            text = text + Text(" " + note.replacingOccurrences(of: " ", with: "\u{00A0}")).font(Brand.font(.body)).kerning(0).foregroundStyle(Brand.muted)
+        }
+        return text
+            .font(Brand.headingBig(typeSize.isAccessibilitySize ? 34 : 30))
+            .kerning(-0.6)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Liegt ein Winkel daneben, steht er groß im Bild; die Skalen folgen dann beim Rollen.
+    private func isOutside(_ results: [AngleResult]) -> Bool {
+        (AngleVerdict.mostImportant(results)?.status ?? .ok) != .ok
+    }
+
+    private func titleText(results: [AngleResult], findings: [MotionFinding]) -> String {
+        let count = findings.count == 1 ? T("video.head.count.one") : T("video.head.count", findings.count)
+        return AngleVerdict.title(exercise: exercise, results: results) ?? (findings.isEmpty ? T("video.head.noDeviation") : count)
+    }
+
     private func head(_ output: VideoAnalyzer.Output, results: [AngleResult], findings: [MotionFinding]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             verdict(results: results, findings: findings)
@@ -234,10 +373,8 @@ struct VideoReportView: View {
     }
 
     private func verdict(results: [AngleResult], findings: [MotionFinding]) -> some View {
-        let head = findings.count == 1 ? T("video.head.count.one") : T("video.head.count", findings.count)
-        return VStack(alignment: .leading, spacing: 4) {
-            title(AngleVerdict.title(exercise: exercise, results: results)
-                  ?? (findings.isEmpty ? T("video.head.noDeviation") : head))
+        VStack(alignment: .leading, spacing: 4) {
+            title(titleText(results: results, findings: findings))
             if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
                 // Die Handlung ist das, was man nach dem Bild liest: groß und dunkel.
                 Text(advice)
