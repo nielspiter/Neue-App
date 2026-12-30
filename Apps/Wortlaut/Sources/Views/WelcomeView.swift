@@ -97,7 +97,7 @@ struct WelcomeView: View {
     private var priceHint: String {
         let free = Allowance.freePerWeek
         if let product = core.purchases.yearly {
-            return Self.priceHint(free: free, price: T("plus.perYear", product.displayPrice), trial: core.purchases.trialDays(for: product))
+            return Self.priceHint(free: free, price: T("plus.perYear", product.textPrice), trial: core.purchases.trialDays(for: product))
         }
         #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil {
