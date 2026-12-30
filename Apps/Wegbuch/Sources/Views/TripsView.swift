@@ -276,7 +276,10 @@ struct TripsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TripText.route(trip)).weg(isOpen ? .bodyStrong : .body).foregroundStyle(ink)
                             .strikethrough(trip.deleted)
-                        Text(what(trip)).weg(.note).foregroundStyle(W.mute)
+                        HStack(spacing: 6) {
+                            if !trip.deleted { RoadMark(kind: RoadKind(trip), width: 12) }
+                            Text(what(trip)).weg(.note).foregroundStyle(W.mute)
+                        }
                         TripFlags(trip: trip, conflict: conflict, overlap: overlap)
                         if let change = lastChange(trip) {
                             Text(ChangeText.when(change.date, trip: trip)).weg(.note).foregroundStyle(W.mute)
@@ -338,12 +341,20 @@ struct TripsView: View {
         }
     }
 
-    /// Reisezweck, sonst die Fahrtart; offen als Frage wie im Eingang („Geschäftlich?“), gelöschte Fahrten als „gelöscht“.
+    /// Zweite Zeile der Fahrt; offen mit dem Vorschlag als Frage wie im Eingang, gelöschte Fahrten als „gelöscht“.
     private func what(_ trip: Trip) -> String {
+        let suggested: Purpose = trip.purpose ?? store.suggestion(for: trip).purpose
+        return Self.word(trip, suggested: suggested)
+    }
+
+    /// Immer in Worten: „Geschäftlich · Kundentermin“, „Privat“, „Offen · Geschäftlich?“.
+    static func word(_ trip: Trip, suggested: Purpose) -> String {
         if trip.deleted { return T("trip.deleted") }
-        guard let purpose = trip.purpose else { return T("inbox.ask", T(store.suggestion(for: trip).purpose.titleKey)) }
+        guard let purpose = trip.purpose else { return T("trips.kind.open") + " · " + T("inbox.ask", T(suggested.titleKey)) }
+        let name: String = T(purpose.titleKey)
+        if RoadKind(trip) == .open { return T("trips.kind.open") + " · " + name }
         let reason: String = trip.reason.trimmed
-        return purpose == .business && !reason.isEmpty ? reason : T(purpose.titleKey)
+        return purpose == .business && !reason.isEmpty ? name + " · " + reason : name
     }
 
     /// Letzte echte Änderung (nicht das bloße Einordnen).

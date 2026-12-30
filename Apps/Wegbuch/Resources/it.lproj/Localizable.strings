@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Scopo, partner";
 "report.deleted" = "eliminato";
+"trips.kind.open" = "Aperto";
+"stop.ask" = "Breve sosta a %@. Era un unico viaggio?";
+"stop.merge" = "Unisci in un viaggio";
+"auto.warn.power" = "Il risparmio energetico è attivo. Possono mancare dei viaggi. Disattivalo in Impostazioni, Batteria.";
 "report.open" = "Non ancora ordinato";
 "report.late" = "dopo la scadenza";
 "report.file" = "Registro";
@@ -91,7 +95,7 @@
 "more.places" = "Luoghi";
 "more.hours" = "Orario di lavoro";
 "more.check" = "Verifica registro";
-"more.check.ok" = "Integro: %ld righe verificate.";
+"more.check.ok" = "Invariato dal salvataggio: %ld righe verificate.";
 "lang.system" = "Come l'iPhone";
 "vehicle.default" = "La mia auto";
 "vehicle.add" = "Aggiungi veicolo";
@@ -162,7 +166,7 @@
 "report.year" = "Anno";
 "report.sorted" = "%ld viaggi ordinati";
 "report.km" = "%@ km";
-"report.seal.ok" = "Registro integro, %ld voci";
+"report.seal.ok" = "Invariato dal salvataggio, %ld voci";
 "report.seal.hash" = "Checksum %@";
 "report.preparing" = "Preparazione PDF …";
 "more.since.none" = "Ancora nessuna voce";
@@ -292,7 +296,7 @@
 "reason.completed" = "Dati completati";
 "odo.mismatch" = "Non corrisponde alle letture precedenti o successive. Controlla.";
 "report.sorted.one" = "%ld viaggio ordinato";
-"report.seal.ok.one" = "Registro integro, %ld voce";
+"report.seal.ok.one" = "Invariato dal salvataggio, %ld voce";
 "report.seal.changes" = "%ld modifiche motivate";
 "report.seal.changes.one" = "%ld modifica motivata";
 "report.odoFirst" = "Km all'inizio";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Voce";
 "report.col.what" = "Prima → dopo";
 "report.col.reason" = "Motivo";
-"report.chain.ok" = "Verificato: %ld voci, nessuna alterazione successiva della catena. Checksum: %@";
+"report.chain.ok" = "Invariato dal salvataggio: %ld voci verificate. Checksum: %@";
 "report.chain.broken" = "Attenzione: la verifica del registro non è riuscita. Alcune voci sono state modificate fuori dall'app.";
 "report.page" = "Pagina %ld di %ld";
 "report.state" = "Voce";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Crea il rapporto mensile";
 "more.remind.report.value" = "Il primo giorno lavorativo del nuovo mese";
 "more.check.sub" = "Controlla se le voci sono state modificate fuori dall'app";
-"more.check.ok.one" = "Integro: %ld riga verificata.";
+"more.check.ok.one" = "Invariato dal salvataggio: %ld riga verificata.";
 "readings.title" = "Letture del contachilometri";
 "readings.empty" = "Ancora nessuna lettura. Aggiungile con ＋.";
 "readings.footer" = "Tocca una lettura per correggerla.";

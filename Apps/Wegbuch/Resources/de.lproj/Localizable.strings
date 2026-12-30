@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Zweck, Partner";
 "report.deleted" = "gelöscht";
+"trips.kind.open" = "Offen";
+"stop.ask" = "Kurzer Halt bei %@. War das eine Fahrt?";
+"stop.merge" = "Zu einer Fahrt verbinden";
+"auto.warn.power" = "Der Stromsparmodus ist an. Dann können Fahrten fehlen. Ausschalten in den Einstellungen unter Batterie.";
 "report.open" = "Noch nicht eingeordnet";
 "report.late" = "nach Frist";
 "report.file" = "Fahrtenbuch";
@@ -91,7 +95,7 @@
 "more.places" = "Orte";
 "more.hours" = "Arbeitszeiten";
 "more.check" = "Buch prüfen";
-"more.check.ok" = "Unverändert: %ld Zeilen geprüft.";
+"more.check.ok" = "Unverändert seit Speicherung: %ld Zeilen geprüft.";
 "lang.system" = "Wie das iPhone";
 "vehicle.default" = "Mein Auto";
 "vehicle.add" = "Fahrzeug hinzufügen";
@@ -162,7 +166,7 @@
 "report.year" = "Jahr";
 "report.sorted" = "%ld Fahrten eingeordnet";
 "report.km" = "%@ km";
-"report.seal.ok" = "Buch unverändert, %ld Einträge";
+"report.seal.ok" = "Unverändert seit Speicherung, %ld Einträge";
 "report.seal.hash" = "Prüfsumme %@";
 "report.preparing" = "PDF wird vorbereitet …";
 "more.since.none" = "Noch keine Einträge";
@@ -292,7 +296,7 @@
 "reason.completed" = "Angaben ergänzt";
 "odo.mismatch" = "Passt nicht zu den Ständen davor oder danach. Bitte prüfen.";
 "report.sorted.one" = "%ld Fahrt eingeordnet";
-"report.seal.ok.one" = "Buch unverändert, %ld Eintrag";
+"report.seal.ok.one" = "Unverändert seit Speicherung, %ld Eintrag";
 "report.seal.changes" = "%ld Änderungen mit Grund";
 "report.seal.changes.one" = "%ld Änderung mit Grund";
 "report.odoFirst" = "Tachostand am Anfang";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Eintrag";
 "report.col.what" = "Vorher → nachher";
 "report.col.reason" = "Grund";
-"report.chain.ok" = "Geprüft: %ld Einträge, keine nachträgliche Veränderung an der Kette. Prüfsumme: %@";
+"report.chain.ok" = "Unverändert seit Speicherung: %ld Einträge geprüft. Prüfsumme: %@";
 "report.chain.broken" = "Achtung: Die Prüfung des Buchs ist fehlgeschlagen. Einträge wurden außerhalb der App verändert.";
 "report.page" = "Seite %ld von %ld";
 "report.state" = "Eintrag";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Monatsbericht erstellen";
 "more.remind.report.value" = "Am ersten Werktag des neuen Monats";
 "more.check.sub" = "Prüft, ob Einträge außerhalb der App verändert wurden";
-"more.check.ok.one" = "Unverändert: %ld Zeile geprüft.";
+"more.check.ok.one" = "Unverändert seit Speicherung: %ld Zeile geprüft.";
 "readings.title" = "Abgelesene Tachostände";
 "readings.empty" = "Noch kein Stand eingetragen. Neue Stände tragen Sie über ＋ ein.";
 "readings.footer" = "Tippen Sie einen Stand an, um ihn zu berichtigen.";

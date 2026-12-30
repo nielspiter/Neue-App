@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Finalidade, parceiro";
 "report.deleted" = "eliminado";
+"trips.kind.open" = "Em aberto";
+"stop.ask" = "Paragem curta em %@. Foi uma só viagem?";
+"stop.merge" = "Juntar numa viagem";
+"auto.warn.power" = "O modo de poupança de energia está ligado. Podem faltar viagens. Desligue-o em Definições, Bateria.";
 "report.open" = "Por classificar";
 "report.late" = "após o prazo";
 "report.file" = "Livro";
@@ -91,7 +95,7 @@
 "more.places" = "Locais";
 "more.hours" = "Horário de trabalho";
 "more.check" = "Verificar livro";
-"more.check.ok" = "Intacto: %ld linhas verificadas.";
+"more.check.ok" = "Inalterado desde que foi guardado: %ld linhas verificadas.";
 "lang.system" = "Como o iPhone";
 "vehicle.default" = "O meu carro";
 "vehicle.add" = "Adicionar veículo";
@@ -162,7 +166,7 @@
 "report.year" = "Ano";
 "report.sorted" = "%ld viagens classificadas";
 "report.km" = "%@ km";
-"report.seal.ok" = "Livro intacto, %ld registos";
+"report.seal.ok" = "Inalterado desde que foi guardado, %ld registos";
 "report.seal.hash" = "Soma de controlo %@";
 "report.preparing" = "A preparar PDF …";
 "more.since.none" = "Ainda sem registos";
@@ -292,7 +296,7 @@
 "reason.completed" = "Dados completados";
 "odo.mismatch" = "Não bate com as leituras anteriores ou seguintes. Verifique.";
 "report.sorted.one" = "%ld viagem classificada";
-"report.seal.ok.one" = "Livro intacto, %ld registo";
+"report.seal.ok.one" = "Inalterado desde que foi guardado, %ld registo";
 "report.seal.changes" = "%ld alterações com motivo";
 "report.seal.changes.one" = "%ld alteração com motivo";
 "report.odoFirst" = "Km no início";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Registo";
 "report.col.what" = "Antes → depois";
 "report.col.reason" = "Motivo";
-"report.chain.ok" = "Verificado: %ld registos, sem alterações posteriores na cadeia. Soma de controlo: %@";
+"report.chain.ok" = "Inalterado desde que foi guardado: %ld registos verificados. Soma de controlo: %@";
 "report.chain.broken" = "Atenção: a verificação do livro falhou. Foram alterados registos fora da app.";
 "report.page" = "Página %ld de %ld";
 "report.state" = "Registo";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Criar o relatório mensal";
 "more.remind.report.value" = "No primeiro dia útil do novo mês";
 "more.check.sub" = "Verifica se houve alterações fora da app";
-"more.check.ok.one" = "Intacto: %ld linha verificada.";
+"more.check.ok.one" = "Inalterado desde que foi guardado: %ld linha verificada.";
 "readings.title" = "Leituras do conta-quilómetros";
 "readings.empty" = "Ainda sem leituras. Adicione-as com ＋.";
 "readings.footer" = "Toque numa leitura para a corrigir.";

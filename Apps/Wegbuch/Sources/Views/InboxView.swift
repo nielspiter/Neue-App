@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import PhotoCore
 
 /// Startseite. Die Fahrt mit der nächsten Frist als Stück im Band, mit einem Knopf eingetragen; die übrigen offenen sind eine
@@ -32,6 +33,7 @@ struct InboxView: View {
     @AppStorage("wb.reminderAsked") private var reminderAsked = false
     @AppStorage(DeadlineReminders.key) private var remindersOn = true
     @State private var canAskReminder = false
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -59,6 +61,9 @@ struct InboxView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.inbox"))
             .task(id: store.dayStamp) { await checkReminderPermission() }
+            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)) { _ in
+                lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
             .sheet(isPresented: $explainDeadline) {
                 DeadlineSheet(open: open)
                     .presentationDetents([.medium, .large])
@@ -159,6 +164,7 @@ struct InboxView: View {
     @ViewBuilder
     private func openPart(_ open: [Trip]) -> some View {
         if let first = open.first {
+            if let stop = stopSuggestion(open) { stopQuestion(stop.first, stop.second).wegMargin() }
             urgentStrip(first)
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) { trailingSwipes(first) }
                 .swipeActions(edge: .leading, allowsFullSwipe: true) { leadingSwipes(first) }
@@ -169,6 +175,26 @@ struct InboxView: View {
             }
             confirmRow(open, listed: showsRest)
         }
+    }
+
+    // MARK: Kurzer Halt
+
+    private func stopSuggestion(_ open: [Trip]) -> (first: Trip, second: Trip)? {
+        let waiting = Set(store.pending.trips.map(\.id))
+        let booked: [Trip] = store.trips.filter { !waiting.contains($0.id) }
+        return Rules.stopSuggestion(open: open, trips: booked, readings: store.readings)
+    }
+
+    private func stopQuestion(_ first: Trip, _ second: Trip) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("stop.ask", second.from)).weg(.note).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            WegTextButton(title: T("stop.merge")) {
+                if store.merge(first, with: second) { Haptics.success() }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 10)
     }
 
     /// Die übrigen offenen Fahrten als eine Zeile mit ihren Kilometern; Tippen klappt sie auf und zu.
@@ -642,8 +668,13 @@ struct InboxView: View {
         Rules.autoLine(enabled: tracker.enabled, isOn: tracker.isOn, driving: tracker.isDriving, trips: store.trips)
     }
 
-    /// Automatik-Zeile: bei leerem Eingang immer, sonst nur bei fehlendem Standort oder laufender Erkennung.
+    private var autoWarning: AutoWarning? {
+        Rules.autoWarning(enabled: tracker.enabled, hasAccess: tracker.hasAccess, permission: tracker.permission, lowPower: lowPower)
+    }
+
+    /// Automatik-Zeile: bei leerem Eingang immer, sonst nur bei einer Störung oder laufender Erkennung.
     private func showsAutoStatus(_ kind: InboxState.Kind) -> Bool {
+        if autoWarning != nil { return true }
         if kind == .first || kind == .done || kind == .gaps { return true }
         switch autoState {
         case .blocked, .driving: return true
@@ -663,7 +694,14 @@ struct InboxView: View {
             value = T("toggle.on")
             sub = last.map { T("auto.status.last", Date(timeIntervalSince1970: $0).dayAndTimeInside) }
         }
-        return WegRow(T("more.auto"), sub: sub, value: value, line: false) { openMore() }
+        return VStack(alignment: .leading, spacing: 4) {
+            WegRow(T("more.auto"), sub: sub, value: value, line: false) { openMore() }
+            if let warning = autoWarning {
+                WegWarning(T(warning.textKey))
+                // Die iOS-Seite der App hilft nur beim Standort, nicht beim Stromsparen.
+                if warning != .lowPower { SystemSettingsButton() }
+            }
+        }
     }
 
     @ViewBuilder

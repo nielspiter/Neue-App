@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Motif, partenaire";
 "report.deleted" = "supprimé";
+"trips.kind.open" = "Ouvert";
+"stop.ask" = "Court arrêt à %@. Était-ce un seul trajet ?";
+"stop.merge" = "Réunir en un trajet";
+"auto.warn.power" = "Le mode économie d'énergie est activé. Des trajets peuvent manquer. Désactivez-le dans Réglages, Batterie.";
 "report.open" = "Pas encore classé";
 "report.late" = "après délai";
 "report.file" = "Carnet";
@@ -91,7 +95,7 @@
 "more.places" = "Lieux";
 "more.hours" = "Horaires de travail";
 "more.check" = "Vérifier le carnet";
-"more.check.ok" = "Intact : %ld lignes vérifiées.";
+"more.check.ok" = "Inchangé depuis l'enregistrement : %ld lignes vérifiées.";
 "lang.system" = "Comme l'iPhone";
 "vehicle.default" = "Ma voiture";
 "vehicle.add" = "Ajouter un véhicule";
@@ -162,7 +166,7 @@
 "report.year" = "Année";
 "report.sorted" = "%ld trajets classés";
 "report.km" = "%@ km";
-"report.seal.ok" = "Carnet intact, %ld entrées";
+"report.seal.ok" = "Inchangé depuis l'enregistrement, %ld entrées";
 "report.seal.hash" = "Somme de contrôle %@";
 "report.preparing" = "Préparation du PDF …";
 "more.since.none" = "Aucune entrée";
@@ -292,7 +296,7 @@
 "reason.completed" = "Informations complétées";
 "odo.mismatch" = "Ne correspond pas aux relevés d'avant ou d'après. Vérifiez.";
 "report.sorted.one" = "%ld trajet classé";
-"report.seal.ok.one" = "Carnet intact, %ld entrée";
+"report.seal.ok.one" = "Inchangé depuis l'enregistrement, %ld entrée";
 "report.seal.changes" = "%ld modifications motivées";
 "report.seal.changes.one" = "%ld modification motivée";
 "report.odoFirst" = "Compteur au début";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Entrée";
 "report.col.what" = "Avant → après";
 "report.col.reason" = "Raison";
-"report.chain.ok" = "Vérifié : %ld entrées, aucune altération ultérieure de la chaîne. Somme de contrôle : %@";
+"report.chain.ok" = "Inchangé depuis l'enregistrement : %ld entrées vérifiées. Somme de contrôle : %@";
 "report.chain.broken" = "Attention : la vérification du carnet a échoué. Des entrées ont été modifiées hors de l'app.";
 "report.page" = "Page %ld sur %ld";
 "report.state" = "Entrée";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Créer le rapport mensuel";
 "more.remind.report.value" = "Le premier jour ouvré du mois suivant";
 "more.check.sub" = "Vérifie si des entrées ont été modifiées hors de l'app";
-"more.check.ok.one" = "Intact : %ld ligne vérifiée.";
+"more.check.ok.one" = "Inchangé depuis l'enregistrement : %ld ligne vérifiée.";
 "readings.title" = "Relevés du compteur";
 "readings.empty" = "Aucun relevé pour l'instant. Ajoutez-en avec ＋.";
 "readings.footer" = "Touchez un relevé pour le corriger.";

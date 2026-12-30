@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Cel, partner";
 "report.deleted" = "usunięty";
+"trips.kind.open" = "Otwarty";
+"stop.ask" = "Krótki postój: %@. Czy to był jeden przejazd?";
+"stop.merge" = "Połącz w jeden przejazd";
+"auto.warn.power" = "Włączony jest tryb niskiego zużycia energii. Może brakować przejazdów. Wyłącz go w Ustawieniach, Bateria.";
 "report.open" = "Nieprzypisane";
 "report.late" = "po terminie";
 "report.file" = "Ewidencja";
@@ -91,7 +95,7 @@
 "more.places" = "Miejsca";
 "more.hours" = "Godziny pracy";
 "more.check" = "Sprawdź ewidencję";
-"more.check.ok" = "Nienaruszona: sprawdzono wiersze: %ld.";
+"more.check.ok" = "Bez zmian od zapisania: sprawdzono wiersze: %ld.";
 "lang.system" = "Jak w iPhonie";
 "vehicle.default" = "Mój samochód";
 "vehicle.add" = "Dodaj pojazd";
@@ -162,7 +166,7 @@
 "report.year" = "Rok";
 "report.sorted" = "przypisane przejazdy: %ld";
 "report.km" = "%@ km";
-"report.seal.ok" = "Ewidencja nienaruszona, wpisy: %ld";
+"report.seal.ok" = "Bez zmian od zapisania, wpisy: %ld";
 "report.seal.hash" = "Suma kontrolna %@";
 "report.preparing" = "Przygotowanie PDF …";
 "more.since.none" = "Brak wpisów";
@@ -292,7 +296,7 @@
 "reason.completed" = "Uzupełniono dane";
 "odo.mismatch" = "Nie zgadza się z wcześniejszymi lub późniejszymi stanami. Sprawdź.";
 "report.sorted.one" = "przypisane przejazdy: %ld";
-"report.seal.ok.one" = "Ewidencja nienaruszona, wpisy: %ld";
+"report.seal.ok.one" = "Bez zmian od zapisania, wpisy: %ld";
 "report.seal.changes" = "zmiany z powodem: %ld";
 "report.seal.changes.one" = "zmiany z powodem: %ld";
 "report.odoFirst" = "Stan licznika na początku";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Wpis";
 "report.col.what" = "Przed → po";
 "report.col.reason" = "Powód";
-"report.chain.ok" = "Sprawdzono: wpisy %ld, brak późniejszych ingerencji w łańcuch. Suma kontrolna: %@";
+"report.chain.ok" = "Bez zmian od zapisania: sprawdzono wpisy: %ld. Suma kontrolna: %@";
 "report.chain.broken" = "Uwaga: kontrola ewidencji nie powiodła się. Wpisy zmieniono poza aplikacją.";
 "report.page" = "Strona %ld z %ld";
 "report.state" = "Wpis";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Przygotuj raport miesięczny";
 "more.remind.report.value" = "W pierwszy dzień roboczy nowego miesiąca";
 "more.check.sub" = "Sprawdza, czy wpisy zmieniono poza aplikacją";
-"more.check.ok.one" = "Nienaruszona: sprawdzono wiersze: %ld.";
+"more.check.ok.one" = "Bez zmian od zapisania: sprawdzono wiersze: %ld.";
 "readings.title" = "Odczyty licznika";
 "readings.empty" = "Brak odczytów. Nowe dodasz przez ＋.";
 "readings.footer" = "Dotknij odczytu, aby go poprawić.";

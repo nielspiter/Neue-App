@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Purpose, contact";
 "report.deleted" = "deleted";
+"trips.kind.open" = "Open";
+"stop.ask" = "Short stop at %@. Was it all one trip?";
+"stop.merge" = "Combine into one trip";
+"auto.warn.power" = "Low Power Mode is on. Trips may be missed. Turn it off in Settings under Battery.";
 "report.open" = "Not sorted yet";
 "report.late" = "after deadline";
 "report.file" = "Logbook";
@@ -91,7 +95,7 @@
 "more.places" = "Places";
 "more.hours" = "Working hours";
 "more.check" = "Check logbook";
-"more.check.ok" = "Unaltered: %ld lines checked.";
+"more.check.ok" = "Unaltered since saving: %ld lines checked.";
 "lang.system" = "Same as iPhone";
 "vehicle.default" = "My car";
 "vehicle.add" = "Add vehicle";
@@ -162,7 +166,7 @@
 "report.year" = "Year";
 "report.sorted" = "%ld trips sorted";
 "report.km" = "%@ km";
-"report.seal.ok" = "Logbook unaltered, %ld entries";
+"report.seal.ok" = "Unaltered since saving, %ld entries";
 "report.seal.hash" = "Checksum %@";
 "report.preparing" = "Preparing PDF …";
 "more.since.none" = "No entries yet";
@@ -292,7 +296,7 @@
 "reason.completed" = "Details added";
 "odo.mismatch" = "Does not match the readings before or after. Please check.";
 "report.sorted.one" = "%ld trip sorted";
-"report.seal.ok.one" = "Logbook unaltered, %ld entry";
+"report.seal.ok.one" = "Unaltered since saving, %ld entry";
 "report.seal.changes" = "%ld changes with a reason";
 "report.seal.changes.one" = "%ld change with a reason";
 "report.odoFirst" = "Odometer at the start";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Entry";
 "report.col.what" = "Before → after";
 "report.col.reason" = "Reason";
-"report.chain.ok" = "Checked: %ld entries, no later alteration of the chain. Checksum: %@";
+"report.chain.ok" = "Unaltered since saving: %ld entries checked. Checksum: %@";
 "report.chain.broken" = "Warning: the logbook check failed. Entries were changed outside the app.";
 "report.page" = "Page %ld of %ld";
 "report.state" = "Entry";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Create the monthly report";
 "more.remind.report.value" = "On the first workday of the new month";
 "more.check.sub" = "Checks whether entries were changed outside the app";
-"more.check.ok.one" = "Unaltered: %ld line checked.";
+"more.check.ok.one" = "Unaltered since saving: %ld line checked.";
 "readings.title" = "Odometer readings";
 "readings.empty" = "No reading entered yet. Add new readings with ＋.";
 "readings.footer" = "Tap a reading to correct it.";

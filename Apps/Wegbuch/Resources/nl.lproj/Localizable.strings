@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Doel, partner";
 "report.deleted" = "verwijderd";
+"trips.kind.open" = "Open";
+"stop.ask" = "Korte stop bij %@. Was het één rit?";
+"stop.merge" = "Tot één rit samenvoegen";
+"auto.warn.power" = "De energiebesparingsmodus staat aan. Er kunnen ritten ontbreken. Zet hem uit bij Instellingen, Batterij.";
 "report.open" = "Nog niet ingedeeld";
 "report.late" = "na termijn";
 "report.file" = "Rittenregistratie";
@@ -91,7 +95,7 @@
 "more.places" = "Plaatsen";
 "more.hours" = "Werktijden";
 "more.check" = "Logboek controleren";
-"more.check.ok" = "Ongewijzigd: %ld regels gecontroleerd.";
+"more.check.ok" = "Ongewijzigd sinds het opslaan: %ld regels gecontroleerd.";
 "lang.system" = "Zoals de iPhone";
 "vehicle.default" = "Mijn auto";
 "vehicle.add" = "Voertuig toevoegen";
@@ -162,7 +166,7 @@
 "report.year" = "Jaar";
 "report.sorted" = "%ld ritten ingedeeld";
 "report.km" = "%@ km";
-"report.seal.ok" = "Logboek ongewijzigd, %ld regels";
+"report.seal.ok" = "Ongewijzigd sinds het opslaan, %ld regels";
 "report.seal.hash" = "Controlesom %@";
 "report.preparing" = "Pdf wordt voorbereid …";
 "more.since.none" = "Nog geen regels";
@@ -292,7 +296,7 @@
 "reason.completed" = "Gegevens aangevuld";
 "odo.mismatch" = "Past niet bij de standen ervoor of erna. Controleer dit.";
 "report.sorted.one" = "%ld rit ingedeeld";
-"report.seal.ok.one" = "Logboek ongewijzigd, %ld regel";
+"report.seal.ok.one" = "Ongewijzigd sinds het opslaan, %ld regel";
 "report.seal.changes" = "%ld wijzigingen met reden";
 "report.seal.changes.one" = "%ld wijziging met reden";
 "report.odoFirst" = "Kilometerstand aan het begin";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Invoer";
 "report.col.what" = "Voor → na";
 "report.col.reason" = "Reden";
-"report.chain.ok" = "Gecontroleerd: %ld regels, geen latere verandering in de keten. Controlesom: %@";
+"report.chain.ok" = "Ongewijzigd sinds het opslaan: %ld regels gecontroleerd. Controlesom: %@";
 "report.chain.broken" = "Let op: de controle van het logboek is mislukt. Regels zijn buiten de app gewijzigd.";
 "report.page" = "Pagina %ld van %ld";
 "report.state" = "Invoer";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Maandrapport maken";
 "more.remind.report.value" = "Op de eerste werkdag van de nieuwe maand";
 "more.check.sub" = "Controleert of regels buiten de app zijn gewijzigd";
-"more.check.ok.one" = "Ongewijzigd: %ld regel gecontroleerd.";
+"more.check.ok.one" = "Ongewijzigd sinds het opslaan: %ld regel gecontroleerd.";
 "readings.title" = "Afgelezen kilometerstanden";
 "readings.empty" = "Nog geen stand ingevoerd. Nieuwe standen voeg je toe met ＋.";
 "readings.footer" = "Tik op een stand om die te corrigeren.";

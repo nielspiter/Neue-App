@@ -629,6 +629,38 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNil(Rules.mergeCandidate(after: b, in: [a, b, late], readings: []))
     }
 
+    func testShortStopSuggestsMerging() {
+        let a = trip(date(2026, 12, 7, 9), minutes: 20, to: "Bäcker")
+        var b = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 30, to: "Kunde")
+        b.from = "Bäcker"
+        let found = Rules.stopSuggestion(open: [b], trips: [a, b], readings: [])
+        XCTAssertEqual(found?.first.id, a.id)
+        XCTAssertEqual(found?.second.id, b.id)
+        var late = b
+        late.startTime += 6 * 60
+        late.endTime += 6 * 60
+        XCTAssertNil(Rules.stopSuggestion(open: [late], trips: [a, late], readings: []), "Halt länger als 10 Minuten")
+        var elsewhere = b
+        elsewhere.from = "Post"
+        XCTAssertNil(Rules.stopSuggestion(open: [elsewhere], trips: [a, elsewhere], readings: []))
+    }
+
+    func testAutoWarningNamesWhatIsWrong() {
+        XCTAssertEqual(Rules.autoWarning(enabled: true, hasAccess: true, permission: .denied, lowPower: false), .denied)
+        XCTAssertEqual(Rules.autoWarning(enabled: true, hasAccess: true, permission: .whenInUse, lowPower: false), .whileUsing)
+        XCTAssertEqual(Rules.autoWarning(enabled: true, hasAccess: true, permission: .always, lowPower: true), .lowPower)
+        XCTAssertNil(Rules.autoWarning(enabled: true, hasAccess: true, permission: .always, lowPower: false))
+        XCTAssertNil(Rules.autoWarning(enabled: false, hasAccess: true, permission: .denied, lowPower: true))
+        XCTAssertNil(Rules.autoWarning(enabled: true, hasAccess: false, permission: .denied, lowPower: true))
+    }
+
+    @MainActor func testTripListSaysTheKindInWords() {
+        let open = trip(date(2026, 12, 7), to: "Kunde")
+        XCTAssertTrue(TripsView.word(open, suggested: .business).hasPrefix(T("trips.kind.open")))
+        let privat = trip(date(2026, 12, 7), odo: (1000, 1012), purpose: .privat, to: "See")
+        XCTAssertTrue(TripsView.word(privat, suggested: .privat).contains(T("purpose.privat")))
+    }
+
     func testMergeKeepsStartTakesEndAndJoinsOdometer() {
         var a = trip(date(2026, 12, 7, 9), minutes: 20, odo: (1000, 1012), purpose: .business, to: "Bäcker")
         a.reason = "Kundentermin"

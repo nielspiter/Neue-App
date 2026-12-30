@@ -1289,6 +1289,26 @@ enum Rules {
         return next.flatMap { canMerge(trip, with: $0, readings: readings) ? $0 : nil }
     }
 
+    /// Halt, nach dem die App von sich aus „verbinden“ vorschlägt (10 Minuten).
+    static let stopMaxGap: Double = 10 * 60
+
+    /// Kurzer Halt: Eine offene Fahrt beginnt innerhalb von zehn Minuten dort, wo die vorige endete. Die jüngste zuerst.
+    static func stopSuggestion(open: [Trip], trips: [Trip], readings: [OdometerReading]) -> (first: Trip, second: Trip)? {
+        for second in open.sorted(by: Trip.inOrder).reversed() {
+            let place: String = second.from.trimmed.lowercased()
+            guard !place.isEmpty else { continue }
+            let before: Trip? = trips.first { first in
+                guard first.id != second.id, !first.deleted, first.vehicleID == second.vehicleID,
+                      first.to.trimmed.lowercased() == place else { return false }
+                let pause: Double = second.startTime - first.endTime
+                guard pause >= 0, pause <= stopMaxGap else { return false }
+                return mergeCandidate(after: first, in: trips, readings: readings)?.id == second.id
+            }
+            if let before { return (before, second) }
+        }
+        return nil
+    }
+
     /// Zwei Angaben zu einer: gleiche einmal, verschiedene hintereinander.
     private static func joined(_ a: String, _ b: String) -> String {
         let first = a.trimmed
@@ -1441,6 +1461,19 @@ struct OdoProposal: Equatable, Sendable {
 struct KnownStand: Equatable, Sendable {
     var value: Double
     var isCalculated: Bool
+}
+
+/// Warnung unter der Statuszeile: fehlendes Recht oder Stromsparen.
+enum AutoWarning: Equatable, Sendable {
+    case denied, whileUsing, lowPower
+
+    var textKey: String {
+        switch self {
+        case .denied: return "auto.status.denied"
+        case .whileUsing: return "auto.status.whenInUse"
+        case .lowPower: return "auto.warn.power"
+        }
+    }
 }
 
 /// Was die kleine Zeile „Automatik“ oben im Eingang zeigt.
@@ -1733,6 +1766,17 @@ extension Rules {
     /// Ende der zuletzt automatisch erkannten Fahrt.
     static func lastAutomatic(_ trips: [Trip]) -> Double? {
         trips.filter { !$0.deleted && $0.origin == .automatic }.map(\.endTime).max()
+    }
+
+    /// Was die eingeschaltete Erkennung stört; `nil` = nichts, oder sie ist gar nicht gewollt.
+    static func autoWarning(enabled: Bool, hasAccess: Bool, permission: AutoTracker.Permission, lowPower: Bool) -> AutoWarning? {
+        guard enabled, hasAccess else { return nil }
+        switch permission {
+        case .denied: return .denied
+        case .whenInUse: return .whileUsing
+        case .always: return lowPower ? .lowPower : nil
+        case .notAsked: return nil
+        }
     }
 
     /// Zustand der Statuszeile im Eingang.

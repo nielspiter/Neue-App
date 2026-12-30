@@ -84,6 +84,10 @@
 "report.col.km" = "km";
 "report.col.purpose" = "Motivo, contacto";
 "report.deleted" = "eliminado";
+"trips.kind.open" = "Pendiente";
+"stop.ask" = "Parada corta en %@. ¿Fue un solo viaje?";
+"stop.merge" = "Unir en un viaje";
+"auto.warn.power" = "El modo de bajo consumo está activado. Pueden faltar viajes. Desactívalo en Ajustes, Batería.";
 "report.open" = "Sin clasificar";
 "report.late" = "tras el plazo";
 "report.file" = "Libro";
@@ -91,7 +95,7 @@
 "more.places" = "Lugares";
 "more.hours" = "Horario laboral";
 "more.check" = "Comprobar libro";
-"more.check.ok" = "Intacto: %ld líneas comprobadas.";
+"more.check.ok" = "Sin cambios desde que se guardó: %ld líneas comprobadas.";
 "lang.system" = "Como el iPhone";
 "vehicle.default" = "Mi coche";
 "vehicle.add" = "Añadir vehículo";
@@ -162,7 +166,7 @@
 "report.year" = "Año";
 "report.sorted" = "%ld viajes clasificados";
 "report.km" = "%@ km";
-"report.seal.ok" = "Libro intacto, %ld entradas";
+"report.seal.ok" = "Sin cambios desde que se guardó, %ld entradas";
 "report.seal.hash" = "Suma de control %@";
 "report.preparing" = "Preparando PDF …";
 "more.since.none" = "Sin entradas aún";
@@ -292,7 +296,7 @@
 "reason.completed" = "Datos completados";
 "odo.mismatch" = "No encaja con las lecturas anteriores o posteriores. Revísalo.";
 "report.sorted.one" = "%ld viaje clasificado";
-"report.seal.ok.one" = "Libro intacto, %ld entrada";
+"report.seal.ok.one" = "Sin cambios desde que se guardó, %ld entrada";
 "report.seal.changes" = "%ld cambios con motivo";
 "report.seal.changes.one" = "%ld cambio con motivo";
 "report.odoFirst" = "Km al inicio";
@@ -303,7 +307,7 @@
 "report.col.trip" = "Entrada";
 "report.col.what" = "Antes → después";
 "report.col.reason" = "Motivo";
-"report.chain.ok" = "Comprobado: %ld entradas, sin alteraciones posteriores en la cadena. Suma de control: %@";
+"report.chain.ok" = "Sin cambios desde que se guardó: %ld entradas comprobadas. Suma de control: %@";
 "report.chain.broken" = "Atención: la comprobación del libro ha fallado. Se modificaron entradas fuera de la app.";
 "report.page" = "Página %ld de %ld";
 "report.state" = "Entrada";
@@ -316,7 +320,7 @@
 "more.remind.report" = "Crear el informe mensual";
 "more.remind.report.value" = "El primer día laborable del mes nuevo";
 "more.check.sub" = "Comprueba si se cambiaron entradas fuera de la app";
-"more.check.ok.one" = "Intacto: %ld línea comprobada.";
+"more.check.ok.one" = "Sin cambios desde que se guardó: %ld línea comprobada.";
 "readings.title" = "Lecturas del cuentakilómetros";
 "readings.empty" = "Aún no hay lecturas. Añádelas con ＋.";
 "readings.footer" = "Toca una lectura para corregirla.";
