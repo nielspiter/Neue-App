@@ -433,8 +433,6 @@
 "child.think.default" = "Lees de opdracht nog eens rustig. Wat valt je op?";
 "child.way" = "De weg";
 "common.cancel" = "Annuleren";
-"detail.delete.body" = "Foto, resultaat en oefeningen van dit werk worden verwijderd. Dit kan niet ongedaan worden gemaakt.";
-"detail.delete.named" = "“%@” verwijderen?";
 "example.a11y" = "Voorbeeld: een schriftpagina met zes sommen, waarvan twee geel gemarkeerd";
 "example.caption" = "Voorbeeld";
 "example.think" = "Je kent 8 · 8. Hoeveel blijft er over als je er één 8 afhaalt?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Eenvoudiger";
 "explain.more" = "Uitgebreider";
 "explain.normal" = "Weer kort";
+"undo.deleted" = "‘%@’ verwijderd";
+"undo.action" = "Herstellen";
+"undo.failed" = "Terughalen is niet gelukt. Kijk of er nog opslagruimte is en tik nog een keer.";

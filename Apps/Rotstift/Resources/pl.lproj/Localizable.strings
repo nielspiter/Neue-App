@@ -433,8 +433,6 @@
 "child.think.default" = "Przeczytaj zadanie jeszcze raz spokojnie. Co widzisz?";
 "child.way" = "Droga do wyniku";
 "common.cancel" = "Anuluj";
-"detail.delete.body" = "Zdjęcie, wynik i ćwiczenia z tej pracy zostaną usunięte. Tego nie można cofnąć.";
-"detail.delete.named" = "Usunąć „%@”?";
 "example.a11y" = "Przykład: strona zeszytu z sześcioma działaniami, dwa zaznaczone na żółto";
 "example.caption" = "Przykład";
 "example.think" = "Znasz 8 · 8. Ile zostanie, gdy odejmiesz jedną ósemkę?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Prościej";
 "explain.more" = "Dokładniej";
 "explain.normal" = "Znowu krótko";
+"undo.deleted" = "Usunięto „%@”";
+"undo.action" = "Cofnij";
+"undo.failed" = "Nie udało się przywrócić. Sprawdź, czy jest wolne miejsce, i stuknij jeszcze raz.";

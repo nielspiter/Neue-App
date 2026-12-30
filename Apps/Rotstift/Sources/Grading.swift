@@ -289,6 +289,19 @@ enum FollowUp {
         }
     }
 
+    /// Nach „Rückgängig“: die Erinnerung zum alten Tag wieder stellen, ohne neu nach der Erlaubnis zu fragen.
+    @MainActor
+    static func restoreRepeatReminder(for correction: Correction) {
+        guard correction.practiceCount > 0, correction.repeatedAt == nil,
+              let date = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: repeatDate(for: correction)) else { return }
+        let id = repeatReminderID(for: correction)
+        let topic = correction.topic.isEmpty ? correction.subject.title : correction.topic
+        Task {
+            guard await Reminders.isAuthorized() else { return }
+            await Reminders.scheduleOnce(id: id, at: date, title: T("reminder.repeat.title"), body: T("reminder.repeat.body", topic))
+        }
+    }
+
     static func cancelRepeatReminder(for correction: Correction) {
         Reminders.cancel([repeatReminderID(for: correction)])
     }
@@ -548,6 +561,16 @@ enum GoalLog {
 
     /// Kennungen aller als geübt markierten Ziele (dieselben wie ihre Erinnerungen).
     static var ids: [String] { Array(all(key).keys) }
+
+    /// Beide Protokolle, wie sie gerade stehen (für „Rückgängig“).
+    static func snapshot() -> [[String: Double]] { [all(key), all(startedKey)] }
+
+    /// Holt zurück, was seit der Aufnahme verschwunden ist; Neueres bleibt.
+    static func restore(_ snapshot: [[String: Double]]) {
+        for (name, old) in zip([key, startedKey], snapshot) {
+            save(all(name).merging(old) { now, _ in now }, name)
+        }
+    }
 
     static func clear() {
         UserDefaults.standard.removeObject(forKey: key)

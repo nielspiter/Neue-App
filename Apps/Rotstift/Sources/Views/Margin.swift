@@ -451,6 +451,7 @@ extension PageTitle where Trailing == EmptyView {
 /// Bei großer Schrift rollt der Hauptknopf mit, damit er nichts verdeckt.
 struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.showsUndo) private var showsUndo
     private let head: Head
     private let lined: Lined
     private let foot: Foot
@@ -491,14 +492,17 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
             .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if pinsFoot {
-                foot
-                    .padding(.horizontal, Raster.side)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
-                    .background(Color.ground)
-                    // Klare Oberkante, solange darunter etwas weiterrollt; am Ende der Seite keine Linie.
-                    .overlay(alignment: .top) { HairLine().opacity(runsUnder ? 1 : 0) }
+            VStack(spacing: 0) {
+                if showsUndo { UndoBar() }
+                if pinsFoot {
+                    foot
+                        .padding(.horizontal, Raster.side)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.ground)
+                        // Klare Oberkante, solange darunter etwas weiterrollt; am Ende der Seite keine Linie.
+                        .overlay(alignment: .top) { HairLine().opacity(runsUnder ? 1 : 0) }
+                }
             }
         }
         .modifier(ShellBarClearance(fill: pinsFoot ? Color.ground : Color.clear))

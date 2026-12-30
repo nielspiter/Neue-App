@@ -433,8 +433,6 @@
 "child.think.default" = "Read the task again slowly. What do you notice?";
 "child.way" = "The way";
 "common.cancel" = "Cancel";
-"detail.delete.body" = "The photo, result and exercises of this work will be deleted. This cannot be undone.";
-"detail.delete.named" = "Delete “%@”?";
 "example.a11y" = "Example: an exercise book page with six sums, two of them marked in yellow";
 "example.caption" = "Example";
 "example.think" = "You know 8 · 8. How much is left if you take away one 8?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Simpler";
 "explain.more" = "In more detail";
 "explain.normal" = "Short again";
+"undo.deleted" = "“%@” deleted";
+"undo.action" = "Undo";
+"undo.failed" = "Bringing it back did not work. Check that there is free storage and tap again.";

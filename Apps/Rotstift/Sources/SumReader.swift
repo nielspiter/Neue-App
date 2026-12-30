@@ -84,6 +84,9 @@ enum SumReader {
         var result = ""
         for character in text {
             if character.isWhitespace { result += " " }
+            // Ziffern anderer Tastaturen („٥٦“) und ihr Komma zählen wie unsere.
+            else if let digit = otherDigit(character) { result += String(digit) }
+            else if character == "\u{066B}" { result += "." }
             else if "−–—".contains(character) { result += "-" }
             else if let (top, bottom) = vulgar[character] { result += " \(top)⁄\(bottom)" }
             else { result.append(character) }
@@ -91,6 +94,12 @@ enum SumReader {
         // „£5.20“ und „$ 3“ wie „5.20 £“.
         result = result.replacingOccurrences(of: "(?<![0-9])(?<![0-9] )([€$£]) ?([0-9]+(?:[.,][0-9]+)*)", with: "$2 $1", options: .regularExpression)
         return result.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Wert einer Dezimalziffer außerhalb von 0 bis 9; Hochzahlen und Bruchzeichen zählen nicht.
+    private static func otherDigit(_ character: Character) -> Int? {
+        guard !character.isASCII, character.unicodeScalars.first?.properties.generalCategory == .decimalNumber else { return nil }
+        return character.wholeNumberValue
     }
 
     static func matches(_ text: String, _ pattern: String) -> Bool {

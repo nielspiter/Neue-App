@@ -11,8 +11,6 @@ struct FolderView: View {
     @State private var learnerFilter: Learner?
     @State private var subjectFilter: Subject?
     @State private var path: [Correction] = []
-    /// Arbeit, die gerade gelöscht werden soll (Nachfrage nennt ihren Namen).
-    @State private var pendingDelete: Correction?
     let onScan: () -> Void
 
     private var forLearner: [Correction] {
@@ -38,15 +36,9 @@ struct FolderView: View {
             } foot: {
                 ScanButton(action: onScan)
             }
+            .environment(\.showsUndo, true)
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }
-            .alert(T("detail.delete.named", pendingDelete?.displayTitle ?? ""), isPresented: deleteAsked, presenting: pendingDelete) { item in
-                // Erinnerung zur gelöschten Arbeit abbestellen (Rotstift-P6).
-                Button(T("detail.delete"), role: .destructive) { FollowUp.delete([item], in: context) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { _ in
-                Text(T("detail.delete.body"))
-            }
             .task {
                 // Nur für Bildschirmfotos (`-shotDetail YES`): gleich eine Arbeit öffnen.
                 guard ScreenshotSupport.opensDetail, path.isEmpty else { return }
@@ -63,10 +55,6 @@ struct FolderView: View {
                 ScanSideButton(compact: true, action: onScan)
             }
         }
-    }
-
-    private var deleteAsked: Binding<Bool> {
-        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
     private var empty: some View {
@@ -115,11 +103,17 @@ struct FolderView: View {
         NavigationLink(value: correction, label: card)
             .buttonStyle(.plain)
             .contextMenu {
-                Button(role: .destructive) { pendingDelete = correction } label: {
+                Button(role: .destructive) { delete(correction) } label: {
                     Label(T("detail.delete"), systemImage: "trash")
                 }
             }
-            .accessibilityAction(named: Text(T("detail.delete"))) { pendingDelete = correction }
+            .accessibilityAction(named: Text(T("detail.delete"))) { delete(correction) }
+    }
+
+    /// Ohne Nachfrage: Danach steht „Rückgängig“ da.
+    private func delete(_ correction: Correction) {
+        Haptics.tick()
+        UndoCenter.shared.delete(correction, in: context)
     }
 }
 

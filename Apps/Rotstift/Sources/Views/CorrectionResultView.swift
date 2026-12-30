@@ -158,7 +158,7 @@ struct CorrectionResultView: View {
 
     @ViewBuilder private var followUpPage: some View {
         if let saved {
-            CorrectionDetailView(correction: saved)
+            CorrectionDetailView(correction: saved, offersUndo: false)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if let onNext {
                         Button(T("result.next")) { Haptics.tick(); onNext() }
@@ -558,7 +558,7 @@ struct CorrectionResultView: View {
         saved.update(analysis)
         saved.asksUsed = max(saved.asksUsed, asksUsed)
         if let question, !question.isEmpty { saved.lastQuestion = question }
-        try? context.save()
+        if !ResultDraft.persist(context) { saveFailed = true }
     }
 }
 
@@ -593,7 +593,7 @@ struct ScoreHead: View {
                 } else {
                     NavigationLink {
                         GradingKeyView(scale: GradingScale.current, passMark: GradingScale.currentPassMark)
-                    } label: { meta.frame(minHeight: 32, alignment: .top).contentShape(Rectangle()) }
+                    } label: { meta.frame(minHeight: 44, alignment: .top).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("result.key.link"))
                 }

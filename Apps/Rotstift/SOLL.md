@@ -2,6 +2,52 @@
 
 Stand: 2026-11-29 (Runde 3) · Messlatte-Fassung: 3.2 · **Gültige Punktzahl: 69,8 (Gegenprüfung 29.11., Stand `058f880`)**. Eigenwertungen unten sind nur Arbeitsstand und geben nichts frei.
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Heftseite fotografieren, sehen, was stimmt, und den Fehler selbst verstehen.
+Gewolltes Gefühl: ruhig und zutrauend, wie mit jemandem, der geduldig neben einem sitzt.
+Signaturmoment: Auf dem eigenen Heft wird aus dem gelben Textmarker ein Strich, und daneben erscheint die richtige Lösung.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | letzte Arbeit und eine offene Frage | Frage klären, sonst Foto | Denkfrage |
+| Ergebnis | prüfen, was die KI gelesen hat | unsichere Stelle entscheiden, Speichern | Nachbereitung |
+| Denkfrage | selbst drauf kommen | Prüfen | nächste Frage |
+| Mappe | was noch zu klären ist | Arbeit öffnen | Nachbereitung |
+| Lernstand | was wiederkommt | Fehler-Sammlung | Übungsblatt |
+| Profil | Einstellungen und Daten | Zeile wählen | zurück |
+
+Behoben:
+- ✓ Daten im islamischen oder anderen Kalender (z. B. Region Saudi-Arabien) stehen jetzt gregorianisch da.
+- ✓ Antworten mit Ziffern einer anderen Tastatur galten als falsch, jetzt zählen sie.
+- ✓ Änderungen in der Nachbereitung, die nicht gespeichert werden konnten, blieben still. Jetzt gibt es die Meldung.
+- ✓ R1: Löschen fragt nicht mehr, sondern zeigt „Rückgängig“ (Foto, Ergebnis, Übungsstand, Lernziel, Erinnerung).
+- ✓ T3: Die Zeile zum Notenschlüssel ist 44 Punkt hoch.
+- ✓ Regel 10: Der Signaturmoment dauert etwa 1 statt 1,7 Sekunden.
+
+A-Regeln im Übrigen (F1, F4, K1 bis K3, K7, R3, T2, T5, B3, B6, D2 bis D5, D15, E2): im Quelltext kein neuer Verstoß gefunden.
+
+Noch verletzt oder offen:
+- S2: Die Frage nach Mitteilungen kommt beim ersten Speichern ohne eigenen Satz davor. Offen (siehe unten).
+- K6: Wird die App vor dem Speichern beendet, ist das Ergebnis weg. Offen, braucht einen Zwischenspeicher.
+- D18: VoiceOver nur im Quelltext geprüft, nicht am Gerät.
+
+Mögliche Probleme, Vorbeugung, Prüfung:
+| Problem | Vorbeugung | Prüfung |
+| --- | --- | --- |
+| KI liest falsch | nachrechnen, „Was steht da?“, keine Note solange offen | Testblätter |
+| KI fällt aus oder kein Netz | Meldung, nichts gezählt | Flugmodus |
+| Speicher voll | Meldung beim Speichern und in der Nachbereitung | am Gerät schwer zu stellen, Test der Meldung |
+| Versehentlich gelöscht | Rückgängig bis zum Weitermachen | Test und am Gerät |
+| Name auf dem Blatt | Schwärzen vor dem Senden | echtes Blatt |
+| Apple: Kinder, KI-Hinweis | Zustimmung und Hinweis unverändert | Prüfliste |
+
+Am Gerät prüfen: Löschen und Rückgängig (Mappe und Heute, größte Schrift, VoiceOver); Daten bei Region Saudi-Arabien;
+Zahleneingabe mit arabischer Tastatur; Signaturmoment auf dem iPhone; Schwärzen am echten Blatt.
+
+Nur Niels: Soll vor der Mitteilungs-Frage ein eigener Knopf „An das Wiederholen erinnern“ stehen? Dann kommt die
+Erinnerung nur noch, wenn jemand ihn tippt.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · Messlatte 3.2 mit Nr. 36 · Stand: Sammelzweig `058f880` (App-Code `6248e04` von 00:39 UTC gebaut und fotografiert um 00:54 UTC; `d2f1cdf` von 01:41 UTC noch nicht gebaut) · Bildschirmfotos in `docs/screenshots`

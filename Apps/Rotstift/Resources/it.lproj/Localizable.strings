@@ -433,8 +433,6 @@
 "child.think.default" = "Rileggi l'esercizio con calma. Cosa noti?";
 "child.way" = "La strada";
 "common.cancel" = "Annulla";
-"detail.delete.body" = "Foto, risultato ed esercizi di questo compito verranno eliminati. Non si può annullare.";
-"detail.delete.named" = "Eliminare «%@»?";
 "example.a11y" = "Esempio: una pagina di quaderno con sei calcoli, due segnati in giallo";
 "example.caption" = "Esempio";
 "example.think" = "Conosci 8 · 8. Quanto resta se togli un 8?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Più semplice";
 "explain.more" = "Più dettagli";
 "explain.normal" = "Di nuovo breve";
+"undo.deleted" = "«%@» eliminato";
+"undo.action" = "Annulla";
+"undo.failed" = "Il ripristino non è riuscito. Controlla che ci sia spazio libero e tocca di nuovo.";

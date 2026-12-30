@@ -16,7 +16,10 @@ struct CorrectionDetailView: View {
     @Query(sort: \Correction.createdAt, order: .reverse) private var all: [Correction]
     @Bindable var correction: Correction
 
-    @State private var confirmDelete = false
+    /// Aus im frischen Ergebnis: Dort steht „Speichern“ noch da, „Rückgängig“ legte die Arbeit ein zweites Mal an.
+    var offersUndo = true
+
+    @State private var saveFailed = false
     @State private var showSheet = false
     /// Denkfragen zu den Fehlern dieser Arbeit.
     @State private var showThink = false
@@ -64,19 +67,24 @@ struct CorrectionDetailView: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
-        // Mittig auf deckendem Grund und mit dem Namen der Arbeit: klar, was gelöscht wird.
-        .alert(T("detail.delete.named", title), isPresented: $confirmDelete) {
-            Button(T("detail.delete"), role: .destructive) {
-                FollowUp.delete([correction], in: context)
-                dismiss()
-            }
-            Button(T("common.cancel"), role: .cancel) {}
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(T("common.close"), role: .cancel) {}
         } message: {
-            Text(T("detail.delete.body"))
+            Text(T("save.failed.body"))
         }
     }
 
-    private var title: String { correction.displayTitle }
+    /// Sagt, wenn eine Änderung nicht gespeichert werden konnte.
+    private func keep() {
+        if !ResultDraft.persist(context) { saveFailed = true }
+    }
+
+    /// Ohne Nachfrage: Danach steht „Rückgängig“ da.
+    private func delete() {
+        Haptics.tick()
+        UndoCenter.shared.delete(correction, in: context, offers: offersUndo)
+        dismiss()
+    }
 
     /// Beschriftet statt nur drei Punkte.
     private var moreMenu: some View {
@@ -100,7 +108,7 @@ struct CorrectionDetailView: View {
                     }
                 }
             }
-            Button(role: .destructive) { confirmDelete = true } label: {
+            Button(role: .destructive, action: delete) {
                 Label(T("detail.delete"), systemImage: "trash")
             }
         } label: {
@@ -124,7 +132,7 @@ struct CorrectionDetailView: View {
         Binding(get: { correction.learner }, set: { new in
             guard new != correction.learner else { return }
             correction.learnerRaw = new.rawValue
-            try? context.save()
+            keep()
             FollowUp.pruneGoals(in: context)
         })
     }
@@ -355,7 +363,7 @@ struct CorrectionDetailView: View {
                 correction.update(current.merging(reply: reply))
                 correction.lastQuestion = sent["user_question"] ?? trimmed
                 correction.asksUsed += 1
-                try? context.save()
+                keep()
                 Haptics.success()
             } catch is CancellationError {
                 return
@@ -499,7 +507,7 @@ struct CorrectionDetailView: View {
                         var changed = analysis
                         changed.pointsConfirmed = true
                         correction.update(changed)
-                        try? context.save()
+                        keep()
                     }
                 }
             }
@@ -546,7 +554,7 @@ struct CorrectionDetailView: View {
                 guard var changed = correction.analysis, changed.tasks.indices.contains(index) else { return }
                 changed.tasks[index] = newValue
                 correction.update(changed)
-                try? context.save()
+                keep()
             }
         )
     }
@@ -562,7 +570,7 @@ struct CorrectionDetailView: View {
                 showParents = false
             }
         }
-        try? context.save()
+        keep()
         let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
         Achievements.evaluate(corrections: all, badges: badges)
         if !wasComplete && FollowUp.isComplete(correction) {

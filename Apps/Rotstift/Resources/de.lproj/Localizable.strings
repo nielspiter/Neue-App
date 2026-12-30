@@ -433,8 +433,6 @@
 "child.think.default" = "Lies die Aufgabe noch einmal in Ruhe. Was fällt dir auf?";
 "child.way" = "Der Weg";
 "common.cancel" = "Abbrechen";
-"detail.delete.body" = "Foto, Ergebnis und Übungen dieser Arbeit werden gelöscht. Das lässt sich nicht rückgängig machen.";
-"detail.delete.named" = "„%@“ löschen?";
 "example.a11y" = "Beispiel: ein Heftblatt mit sechs Rechenaufgaben, zwei davon gelb markiert";
 "example.caption" = "Beispiel";
 "example.think" = "Du kennst 8 · 8. Wie viel bleibt, wenn du davon einmal 8 wegnimmst?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Einfacher";
 "explain.more" = "Ausführlicher";
 "explain.normal" = "Wieder kurz";
+"undo.deleted" = "„%@“ gelöscht";
+"undo.action" = "Rückgängig";
+"undo.failed" = "Das Zurückholen hat nicht geklappt. Prüfe, ob noch Speicher frei ist, und tippe noch einmal.";

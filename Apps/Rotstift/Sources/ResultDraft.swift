@@ -101,8 +101,10 @@ final class ResultDraft {
     }
 
     /// `false`, wenn das iPhone nicht speichern konnte (z. B. Speicher voll).
-    private static func persist(_ context: ModelContext) -> Bool {
-        do { try context.save(); return true } catch { return false }
+    static func persist(_ context: ModelContext) -> Bool { persist { try context.save() } }
+
+    static func persist(_ write: () throws -> Void) -> Bool {
+        do { try write(); return true } catch { return false }
     }
 
     /// Ablauf geschlossen: nichts mehr merken.

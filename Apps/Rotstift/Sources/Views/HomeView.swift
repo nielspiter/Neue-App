@@ -33,6 +33,7 @@ struct HomeView: View {
             } foot: {
                 foot
             }
+            .environment(\.showsUndo, true)
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }
         }

@@ -85,6 +85,9 @@ struct RootView: View {
                 .id(scan.question ?? ""))
             }
         }
+        // An anderer Stelle weitergemacht: „Rückgängig“ hat ausgedient.
+        .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
+        .onChange(of: showScan) { _, open in if open { UndoCenter.shared.clear() } }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }

@@ -84,12 +84,15 @@ extension Double {
 
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
+    /// Immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen führt.
     func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+        var style = style
+        style.calendar = TextLanguage.calendar
+        return formatted(style.locale(AppSprache.locale))
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        local(Date.FormatStyle(date: date, time: time))
     }
 }

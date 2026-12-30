@@ -433,8 +433,6 @@
 "child.think.default" = "Lê o exercício outra vez com calma. O que notas?";
 "child.way" = "O caminho";
 "common.cancel" = "Cancelar";
-"detail.delete.body" = "A foto, o resultado e os exercícios deste trabalho serão apagados. Não é possível anular.";
-"detail.delete.named" = "Apagar «%@»?";
 "example.a11y" = "Exemplo: uma página de caderno com seis contas, duas marcadas a amarelo";
 "example.caption" = "Exemplo";
 "example.think" = "Já sabes 8 · 8. Quanto fica se tirares um 8?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Mais simples";
 "explain.more" = "Mais detalhes";
 "explain.normal" = "Voltar ao curto";
+"undo.deleted" = "«%@» apagado";
+"undo.action" = "Anular";
+"undo.failed" = "Não foi possível recuperar. Verifica se ainda há espaço livre e toca outra vez.";

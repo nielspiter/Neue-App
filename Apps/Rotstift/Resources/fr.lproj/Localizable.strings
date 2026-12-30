@@ -433,8 +433,6 @@
 "child.think.default" = "Relis l'exercice tranquillement. Que remarques-tu ?";
 "child.way" = "Le chemin";
 "common.cancel" = "Annuler";
-"detail.delete.body" = "La photo, le résultat et les exercices de ce devoir seront supprimés. C'est définitif.";
-"detail.delete.named" = "Supprimer « %@ » ?";
 "example.a11y" = "Exemple : une page de cahier avec six calculs, dont deux marqués en jaune";
 "example.caption" = "Exemple";
 "example.think" = "Tu connais 8 · 8. Combien reste-t-il si tu enlèves une fois 8 ?";
@@ -563,3 +561,6 @@
 "explain.simpler" = "Plus simple";
 "explain.more" = "Plus détaillé";
 "explain.normal" = "Version courte";
+"undo.deleted" = "« %@ » supprimé";
+"undo.action" = "Annuler";
+"undo.failed" = "La restauration n’a pas marché. Vérifie qu’il reste de la place et touche à nouveau.";

@@ -570,6 +570,28 @@ final class Correction {
         self.excludedTasks = analysis.excludedCount
     }
 
+    /// Eine gelöschte Arbeit zurückholen, mit derselben Kennung und demselben Datum.
+    init(_ backup: WorkBackup) {
+        id = backup.id
+        createdAt = backup.createdAt
+        subjectRaw = backup.subjectRaw
+        topic = backup.topic
+        learnerRaw = backup.learnerRaw
+        analysisData = backup.analysisData
+        photo = backup.photo
+        pagesData = backup.pagesData
+        asksUsed = backup.asksUsed
+        lastQuestion = backup.lastQuestion
+        pointsAwarded = backup.pointsAwarded
+        pointsMax = backup.pointsMax
+        openTasks = backup.openTasks
+        excludedTasks = backup.excludedTasks
+        practiceDoneRaw = backup.practiceDoneRaw
+        discussedAt = backup.discussedAt
+        understoodAt = backup.understoodAt
+        repeatedAt = backup.repeatedAt
+    }
+
     var analysis: CorrectionAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(CorrectionAnalysis.self, from: $0) }
     }

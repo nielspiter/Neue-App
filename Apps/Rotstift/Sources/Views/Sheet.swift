@@ -664,7 +664,7 @@ enum SolveStep: Int, CaseIterable, Comparable {
     static func < (lhs: SolveStep, rhs: SolveStep) -> Bool { lhs.rawValue < rhs.rawValue }
 
     /// Was nach `before` kommt, mit der Wartezeit davor in Millisekunden.
-    static let timeline: [(step: SolveStep, wait: Int)] = [(.wiped, 550), (.struck, 350), (.answered, 320), (.checked, 320)]
+    static let timeline: [(step: SolveStep, wait: Int)] = [(.wiped, 300), (.struck, 220), (.answered, 200), (.checked, 150)]
 }
 
 /// Ausschnitt einer Heftseite: Zeichen links auf Höhe ihrer Zeile, Fehlerstellen gelb hinterlegt,
