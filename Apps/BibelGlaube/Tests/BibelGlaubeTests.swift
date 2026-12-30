@@ -2498,6 +2498,19 @@ final class CoreTextTests: XCTestCase {
         for height in [812, 844, 852, 874, 932, 956] as [CGFloat] { XCTAssertFalse(PlusPage.isLow(screen: height)) }
     }
 
+    /// Unter jedem Bändchen steht sein Name, auch beim größeren Buch ganz im Bild.
+    func testPlanNamesStayUnderTheirRibbons() {
+        XCTAssertTrue(PlusPage.isRoomy(screen: 912))
+        XCTAssertFalse(PlusPage.isRoomy(screen: 812))
+        for height in [812, 912] as [CGFloat] {
+            let zoom = PlusPage.bookZoom(screen: height)
+            let middles = (0..<3).map { PlusPage.ribbonMiddle($0, zoom: zoom) }
+            XCTAssertGreaterThan(middles[0] - 46, 0)
+            XCTAssertLessThan(middles[2] + 46, 393)
+            XCTAssertGreaterThan(middles[2] - middles[1], 92)
+        }
+    }
+
     func testLargeTypeQuestionsHaveNoSymbols() {
         let plain = AppRecipe.withoutSymbols(AppRecipe.questions)
         XCTAssertEqual(plain.map(\.id), AppRecipe.questions.map(\.id))

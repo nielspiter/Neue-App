@@ -266,6 +266,7 @@
 "days.none" = "Lê um capítulo hoje para começares a tua série.";
 "legend.marked" = "destacado ou anotado";
 "book.chapters" = "Capítulos lidos: %1$d de %2$d";
+"me.chaptersOf" = "de %d capítulos lidos";
 "book.noMarks" = "Ainda não destacaste nem anotaste nada neste livro.";
 "short.GEN" = "Gn";
 "short.EXO" = "Ex";

@@ -266,6 +266,7 @@
 "days.none" = "Read a chapter today to start your streak.";
 "legend.marked" = "highlighted or noted";
 "book.chapters" = "%1$d of %2$d chapters read";
+"me.chaptersOf" = "of %d chapters read";
 "book.noMarks" = "You have not highlighted or noted anything in this book yet.";
 "short.GEN" = "Gen";
 "short.EXO" = "Exod";

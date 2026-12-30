@@ -266,6 +266,7 @@
 "days.none" = "Lees vandaag een hoofdstuk, dan begint je reeks.";
 "legend.marked" = "gemarkeerd of genoteerd";
 "book.chapters" = "%1$d van %2$d hoofdstukken gelezen";
+"me.chaptersOf" = "van %d hoofdstukken gelezen";
 "book.noMarks" = "In dit boek heb je nog niets gemarkeerd of genoteerd.";
 "short.GEN" = "Gen";
 "short.EXO" = "Ex";

@@ -266,6 +266,7 @@
 "days.none" = "Lis un chapitre aujourd’hui pour commencer ta série.";
 "legend.marked" = "surligné ou annoté";
 "book.chapters" = "Chapitres lus : %1$d sur %2$d";
+"me.chaptersOf" = "chapitres lus sur %d";
 "book.noMarks" = "Tu n’as encore rien surligné ni noté dans ce livre.";
 "short.GEN" = "Gn";
 "short.EXO" = "Ex";

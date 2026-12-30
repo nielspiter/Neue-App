@@ -266,6 +266,7 @@
 "days.none" = "Przeczytaj dziś rozdział, a zaczniesz swoją serię.";
 "legend.marked" = "zaznaczone lub z notatką";
 "book.chapters" = "Przeczytane rozdziały: %1$d z %2$d";
+"me.chaptersOf" = "przeczytane z %d rozdziałów";
 "book.noMarks" = "W tej księdze nie ma jeszcze zaznaczeń ani notatek.";
 "short.GEN" = "Rdz";
 "short.EXO" = "Wj";

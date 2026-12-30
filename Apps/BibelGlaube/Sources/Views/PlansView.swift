@@ -29,8 +29,10 @@ struct PlansView: View {
         return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Laufen weitere Pläne oder ist einer fertig, ist das Buch kleiner: Sie stehen dann schon im ersten Bild.
+    /// Laufen weitere Pläne oder ist einer fertig, ist das Buch etwas kleiner: Sie stehen dann schon im ersten Bild.
     private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
+    /// Niedriger Bildschirm: Dort bleibt das Buch dann noch kleiner.
+    private var isLow: Bool { PlusPage.isLow(screen: UIScreen.main.bounds.height) }
 
     var body: some View {
         @Bindable var nav = nav
@@ -87,7 +89,7 @@ struct PlansView: View {
     @ViewBuilder
     private func planTitle(_ plan: ReadingPlan) -> some View {
         let title = Text(plan.title)
-            .font(.title2.weight(.semibold))
+            .font(.title.weight(.bold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
             .titleSize()
@@ -186,12 +188,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasMore ? 230 : 320)
+                        .frame(maxWidth: hasMore ? (isLow ? 230 : 300) : 320)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasMore ? 264 : 520)
+                        .frame(maxWidth: hasMore ? (isLow ? 264 : 352) : 520)
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -270,7 +272,12 @@ struct PlansView: View {
 
     private var finishedList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("plans.finished"))
+            // Leiser als der laufende Plan darüber.
+            Text(T("plans.finished"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             ForEach(finished) { e in
                 // Öffnet den fertigen Durchgang: ansehen, letzten Tag zurücknehmen oder noch einmal beginnen.
                 Button { nav.plansPath.append(e.planID) } label: {
@@ -333,7 +340,7 @@ struct PlanWeek: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 48)
+                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 40)
             }
             .contentShape(Rectangle())
         }

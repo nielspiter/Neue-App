@@ -144,19 +144,20 @@ struct PlusPage: View {
     @ViewBuilder
     private var content: some View {
         let isLow = Self.isLow(screen: UIScreen.main.bounds.height)
+        let isRoomy = Self.isRoomy(screen: UIScreen.main.bounds.height)
         headline.padding(.top, 3)
-        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, 10) }
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isRoomy ? 24 : 10) }
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
         }
-        .font(.subheadline)
+        .font(isRoomy ? .body : .subheadline)
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 16)
         offerRows.padding(.top, 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, isLow ? 78 : 62)
+        facts.padding(.top, isLow ? 78 : (isRoomy ? 28 : 62))
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -224,25 +225,34 @@ struct PlusPage: View {
         })
     }
 
-    /// Drei gleich breite Spalten mit gleichem Abstand unter den Enden der Bändchen (71, 177 und 268 von 393 pt im Bild): Das erste und
-    /// letzte Bändchen treffen die Mitte ihrer Spalte, das mittlere steht 7 pt daneben.
-    private static let nameWidth: CGFloat = 84
-    private static let nameGap: CGFloat = 14.5
-    private static let nameStart: CGFloat = 29
+    /// Enden der drei Bändchen im Bild (von 393 pt Breite) und die Spalte für den Namen mittig darunter.
+    nonisolated private static let ribbonEnds: [CGFloat] = [71, 177, 268]
+    private static let nameWidth: CGFloat = 92
+
+    /// Hoher Bildschirm: Das Buch ragt etwas über den Rand hinaus und wird größer.
+    nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }
+    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { isRoomy(screen: height) ? 1.08 : 1 }
+
+    /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst um seine Mitte.
+    nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place] * zoom - (zoom - 1) * 196.5 }
 
     /// So groß, dass auch das längste Wort („Pocieszenie“) und die Dauer („in 30 Tagen“) ungetrennt in die Spalte passen.
     private var nameSize: CGFloat {
         let room = (Self.nameWidth - 2) * UIScreen.main.bounds.width / 393
-        return planLines.lines.map { WordFit.size(PlusText.columnName($0.plan.title), wanted: 16, weight: .semibold, room: room) }.min() ?? 16
+        return planLines.lines.map { WordFit.size(PlusText.columnName($0.plan.title), wanted: 15, weight: .semibold, room: room) }.min() ?? 15
     }
 
     /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.
     private var planBook: some View {
-        let scale = UIScreen.main.bounds.width / 393
+        let width = UIScreen.main.bounds.width
+        let scale = width / 393
+        let zoom = Self.bookZoom(screen: UIScreen.main.bounds.height)
         return VStack(spacing: 2) {
             BookScene(name: "buch-plus")
-            HStack(alignment: .top, spacing: Self.nameGap * scale) {
-                ForEach(planLines.lines, id: \.self) { line in
+                .frame(width: width * zoom)
+                .frame(width: width)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(planLines.lines.prefix(Self.ribbonEnds.count).enumerated()), id: \.offset) { place, line in
                     Text(PlusText.columnName(line.plan.title))
                         .font(.system(size: nameSize, weight: .semibold))
                         .foregroundStyle(Palette.ink)
@@ -250,10 +260,10 @@ struct PlusPage: View {
                         .lineLimit(4)
                         .frame(width: Self.nameWidth * scale)
                         .accessibilityLabel(line.plan.title)
+                        .padding(.leading, (Self.ribbonMiddle(place, zoom: zoom) - Self.nameWidth / 2) * scale)
                 }
-                Spacer(minLength: 0)
             }
-            .padding(.leading, Self.nameStart * scale)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .fixedSize(horizontal: false, vertical: true)
         }
