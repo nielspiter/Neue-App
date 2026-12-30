@@ -120,7 +120,7 @@
 "q.finish" = "Continuar";
 "plan.title" = "Como surgem as voltas de casa";
 "plan.s1" = "Permitir localização";
-"plan.s1.d" = "Só durante a gravação, também com a tela bloqueada.";
+"plan.s1.d" = "O iOS pergunta na primeira vez que você inicia. Só é usada durante a gravação, também com a tela bloqueada.";
 "plan.s2" = "Saia correndo ou pedalando";
 "plan.s2.d" = "Um toque em Iniciar. As pausas são detectadas sozinhas.";
 "plan.s3" = "Duas vezes igual = volta de casa";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Sem diferença: o GPS chegou tarde.";
 "sum.pulse" = "Pulso médio %1$d, máximo %2$d";
 "sum.pulse.ask" = "Mostrar o pulso do Apple Saúde";
+"undo.action" = "Desfazer";
+"undo.run" = "Excluído: %@";
+"undo.route" = "Volta removida: %@";
+"keep.failed.title" = "Não foi salvo";
+"keep.failed.text" = "Tudo continua como antes. O armazenamento do iPhone pode estar cheio. Libere espaço e tente de novo.";
+"me.restore.offline" = "Não foi possível contactar a App Store. Verifique a ligação à internet e tente de novo.";
+"plus.failed" = "A compra não foi concluída. Verifique a ligação à internet e tente de novo.";

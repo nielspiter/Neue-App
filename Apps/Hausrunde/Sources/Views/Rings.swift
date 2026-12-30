@@ -122,7 +122,7 @@ struct RingWord: Equatable {
 
     /// Statt „zuletzt“ der gewählte Lauf: „4. Dez.“ über „+1:20“. War er nicht die ganze Runde, steht da, warum, und passt das nicht, seine Zeit.
     @MainActor static func chosen(_ run: Activity, best: Activity?, on route: HomeRoute, width: CGFloat, size: CGFloat) -> RingWord {
-        let title = run.start.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)), time = RouteMath.durationText(run.moving)
+        let title = run.start.formatted(.appDate.day().month(.abbreviated)), time = RouteMath.durationText(run.moving)
         let fit = Library.fit(run, on: route)
         if fit == .whole, let best {
             let gap = RouteMath.shownGap(run.moving, best.moving)

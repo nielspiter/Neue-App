@@ -1,5 +1,42 @@
 # Soll-Konzept: Hausrunde (Laufen & Rad)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Lapio erkennt deine Hausrunde von selbst und zeigt dir, ob du heute schneller warst als du selbst.
+**Gewolltes Gefühl:** ruhig und ehrlich, wie ein Trainingspartner, der die Uhr hält und nichts schönredet.
+**Signaturmoment:** Nach dem Speichern legt sich der Lauf als neuer Ring um die eigene Runde, Kilometer für Kilometer in seiner Farbe, mit leisem Tick am Ende. (Gebaut, unverändert.)
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Heute | meine wahrscheinliche Runde | Laufen starten | Aufzeichnen |
+| Runden | alle Hausrunden mit Bestzeit | Runde öffnen | Start auf dieser Runde |
+| Verlauf | Wochen und alle Einheiten | Einheit öffnen | Auswertung |
+| Ich | Ziel, Daten, Plus | Wochenziel ändern | zurück zu Heute |
+| Aufzeichnen | vor oder hinter der Bestzeit | Pause | Ende halten, Auswertung |
+
+**Verletzte A-Regeln**
+- S2 Berechtigung erst beim Auslöser: Der Standort wurde schon am Ende der Einführung abgefragt. ✓ fragt jetzt beim ersten Start.
+- R1 Rückgängig statt Nachfrage: Einheit löschen und Runde auflösen fragten nur nach. ✓ „Rückgängig“ über der Menüleiste.
+- R3 Fehlertext mit Ausweg: Kauf zeigte den Systemtext; Wiederherstellen ohne Netz sagte „Kein Kauf gefunden“. ✓
+- K6 nichts geht verloren: Umbenennen, Auflösen, Löschen, eigene Angabe scheiterten still. ✓ alles bleibt wie vorher, Lapio sagt es.
+- Übrige A-Regeln im Quelltext geprüft, keine weitere Verletzung gefunden. D3, D4, D18 brauchen noch das Gerät.
+
+**Fehler behoben**
+- Uhr und iPhone zeichnen denselben Lauf auf: Er zählte doppelt und bildete mit sich selbst eine Hausrunde. ✓
+- „Ich“ las bei jedem Tipp auf das Wochenziel alle Spuren neu ein. ✓ einmal je Einheit, dazwischen bleibt die Seite bedienbar.
+- Die Auswertung las beim Ziehen über die Runde die Spur mehrmals je Bild. ✓
+- Tage nach islamischem Kalender bei Region Saudi-Arabien, Zahlen in fremder Schreibweise bei nicht unterstützter Sprache. ✓
+- Nach einem Sprachwechsel blieben die Kern-Texte in der alten Sprache. ✓
+
+**Mögliche Probleme und Vorbeugung**
+- GPS schlecht oder spät: Lapio sagt, dass kein Vergleich möglich ist (Tests Runde 10 und 14).
+- App wird unterwegs beendet: Zwischenstand alle 50 m oder 10 s, beim nächsten Öffnen anbieten.
+- Speicher voll: Einheit bleibt gesichert, Knopf „Noch einmal speichern“.
+- Apple-Prüfung: Standort im Hintergrund nur während einer Einheit, Health-Zugriff begründet, kein medizinischer Rat.
+- KI-Ausfall: entfällt, Lapio nutzt keine KI.
+
+**Am Gerät prüfen:** 30 Minuten gesperrt laufen; Uhr und iPhone gleichzeitig; Standort beim ersten Start ablehnen; „Rückgängig“ mit VoiceOver; „Ich“ mit 300 Einheiten.
+**Nur Niels:** Namen und Anschrift für Datenschutz- und Hilfeseite; Freigabe zum Einreichen.
+
 Arbeitsname „Hausrunde“ (Annahme 14.12.2026; Namensprüfung im App Store vor Einreichung). Leitbild: Strava (LEITBILD.md).
 
 ## 1. Anspruch

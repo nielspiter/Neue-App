@@ -13,7 +13,7 @@ enum TrialReminder {
         /// Erste Abbuchung.
         let end: Date
 
-        init?(trialDays: Int, from start: Date, calendar: Calendar = .current) {
+        init?(trialDays: Int, from start: Date, calendar: Calendar = TextLanguage.calendar) {
             guard trialDays > 1, let end = calendar.date(byAdding: .day, value: trialDays, to: start),
                   let reminder = calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: start) else { return nil }
             self.reminder = reminder
@@ -21,7 +21,7 @@ enum TrialReminder {
         }
 
         /// Laufender Test, Ende wie von Apple gemeldet.
-        init?(end: Date, calendar: Calendar = .current) {
+        init?(end: Date, calendar: Calendar = TextLanguage.calendar) {
             guard let reminder = calendar.date(byAdding: .day, value: -2, to: end) else { return nil }
             self.reminder = reminder
             self.end = end
@@ -31,7 +31,7 @@ enum TrialReminder {
     }
 
     static func day(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale))
+        date.formatted(.appDate.day().month(.wide))
     }
 
     /// Zeile auf der Bezahlseite; zugesagt wird nur, was auch kommen kann.

@@ -31,7 +31,7 @@ struct HistoryView: View {
                     if let first = activities.last {
                         // Größte Schrift: nur die Zahl, sonst stünde vom Inhalt nichts mehr auf der ersten Seite.
                         Text(typeSize.isAccessibilitySize ? Self.units(activities.count)
-                             : T("history.summary", activities.count, first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))))
+                             : T("history.summary", activities.count, first.start.formatted(.appDate.month(.wide).year())))
                             .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -163,7 +163,7 @@ struct HistoryView: View {
 
     private func weekTitle(_ start: Date) -> String {
         let end = cal.date(byAdding: .day, value: 6, to: start) ?? start
-        let f = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)
+        let f = Date.FormatStyle.appDate.day().month(.abbreviated)
         return T("history.kwRange", cal.component(.weekOfYear, from: start), start.formatted(f), end.formatted(f))
     }
 
@@ -179,9 +179,9 @@ struct HistoryView: View {
         return Button { open = a } label: {
             line {
                 VStack(alignment: large ? .leading : .center, spacing: 0) {
-                    Text(a.start.formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)))
+                    Text(a.start.formatted(.appDate.weekday(.abbreviated)))
                         .font(S.text(13)).foregroundStyle(S.sub)
-                    Text(a.start.formatted(.dateTime.day().locale(LanguageChoice.locale)))
+                    Text(a.start.formatted(.appDate.day()))
                         .font(S.num(22)).foregroundStyle(S.ink).hrLine(22, 26)
                 }
                 .frame(width: large ? nil : 34)
@@ -220,8 +220,8 @@ struct HistoryView: View {
                 if k != keys.first { Hairline() }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(unit == .month ? k.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))
-                                            : k.formatted(.dateTime.year().locale(LanguageChoice.locale)))
+                        Text(unit == .month ? k.formatted(.appDate.month(.wide).year())
+                                            : k.formatted(.appDate.year()))
                             .font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                         Spacer()
                         Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20, bold: false)).foregroundStyle(S.ink).monospacedDigit()

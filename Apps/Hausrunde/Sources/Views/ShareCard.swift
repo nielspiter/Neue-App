@@ -48,7 +48,7 @@ struct ShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("\(title) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))")
+            Text("\(title) · \(date.formatted(.appDate.day().month(.abbreviated)))")
                 .font(S.text(17, weight: .semibold)).foregroundStyle(Color(white: 0.42))
             if let shown = PrivacyZone.range(points), index.count == points.count {
                 RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, most: most, showsStart: false)

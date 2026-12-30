@@ -154,10 +154,10 @@ struct StartFragen: View {
     private var priceLine: String {
         let purchases = core.purchases
         if let product = purchases.yearly {
-            return Self.priceLine(product.displayPrice, period: T("core.period.year"), trialDays: purchases.trialDays(for: product))
+            return Self.priceLine(product.textPrice, period: T("core.period.year"), trialDays: purchases.trialDays(for: product))
         }
         if let product = purchases.monthly {
-            return Self.priceLine(product.displayPrice, period: T("core.period.month"), trialDays: purchases.trialDays(for: product))
+            return Self.priceLine(product.textPrice, period: T("core.period.month"), trialDays: purchases.trialDays(for: product))
         }
         #if DEBUG
         // Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann der geplante Beispielpreis.

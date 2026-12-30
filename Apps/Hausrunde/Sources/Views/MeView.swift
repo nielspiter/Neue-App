@@ -10,6 +10,7 @@ struct MeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(Recorder.self) private var recorder
+    @Environment(UndoCenter.self) private var undo
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @AppStorage(Prefs.goalKey) private var goal = 20.0
@@ -37,10 +38,13 @@ struct MeView: View {
                 .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
             }
             .hrPage()
+            .task(id: activities.map(\.id)) { await readBests() }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .fullScreenCover(isPresented: $showsPlus) { PlusView() }
             .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("me.delete"), role: .destructive) { Library.deleteAll(context: context, keepsDraft: recorder.isActive) }
+                Button(T("me.delete"), role: .destructive) {
+                    if Library.deleteAll(context: context, keepsDraft: recorder.isActive) { undo.clear() }
+                }
             } message: {
                 Text(T("me.delete.keeps"))
             }
@@ -54,7 +58,7 @@ struct MeView: View {
             Text(T("me.goal")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
             HStack(spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(goal.formatted(.number.precision(.fractionLength(0)))).font(S.num(60)).foregroundStyle(S.ink).monospacedDigit().hrLine(60, 72)
+                    Text(goal.whole).font(S.num(60)).foregroundStyle(S.ink).monospacedDigit().hrLine(60, 72)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Text(Units.distanceUnit).font(S.text(17)).foregroundStyle(S.sub)
                 }
@@ -162,7 +166,16 @@ struct MeView: View {
         .contentShape(Rectangle())
     }
 
-    private var bestsLine: String {
+    /// 5 und 10 km, sobald sie gerechnet sind; bis dahin bleibt die Zeile leer statt „noch keine“ zu behaupten.
+    @State private var bestsLine = " "
+
+    private func readBests() async {
+        await Library.prepareBests(activities)
+        guard !Task.isCancelled else { return }
+        bestsLine = Self.bestsLine(activities)
+    }
+
+    static func bestsLine(_ activities: [Activity]) -> String {
         let bests = Library.personalBests(activities, sport: .run).filter { $0.meters == 5000 || $0.meters == 10_000 }
         guard !bests.isEmpty else { return T("me.bests.none") }
         return bests.map { "\(BestsView.label($0.meters)) \(RouteMath.durationText($0.time))" }.joined(separator: " · ")
@@ -176,10 +189,10 @@ struct MeView: View {
             if !core.purchases.hasAccess {
                 WrapLayout(spacing: 22) {
                     // Nur echte Preise aus dem App Store; solange sie fehlen, steht hier keiner.
-                    if let year = core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice) {
+                    if let year = core.purchases.yearly?.textPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice) {
                         price(year, T("me.plus.year"))
                     }
-                    if let month = core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice) {
+                    if let month = core.purchases.monthly?.textPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice) {
                         price(month, T("me.plus.month"))
                     }
                 }
@@ -216,7 +229,7 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: 0) {
             accountRow(T("me.manage")) { showManage = true }
             accountRow(T("me.restore")) {
-                Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
+                Task { restoreNote = await core.purchases.restorePurchases().note }
             }
             if let restoreNote { Text(restoreNote).font(S.text(14)).foregroundStyle(S.sub).padding(.bottom, 12) }
             accountRow(T("me.delete"), color: S.warn) { confirmDelete = true }
@@ -258,6 +271,7 @@ struct MeView: View {
 /// Bestleistungen (aus allen Einheiten auf dem Gerät berechnet).
 struct BestsView: View {
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
+    @State private var isReady = false
 
     static func label(_ meters: Double) -> String {
         if meters == 21_097.5 { return T("bests.half") }
@@ -268,11 +282,19 @@ struct BestsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(T("me.bests"))
-                ForEach([Sport.run, Sport.ride]) { sport in section(sport) }
+                if isReady {
+                    ForEach([Sport.run, Sport.ride]) { sport in section(sport) }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
+                }
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
         .hrPage()
+        .task {
+            await Library.prepareBests(activities)
+            isReady = true
+        }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)

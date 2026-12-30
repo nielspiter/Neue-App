@@ -16,6 +16,7 @@ struct RootView: View {
     @State private var finished: Recording?
     @State private var showLocationHint = false
     @State private var showsPlus = false
+    @State private var undo = UndoCenter()
     /// Unterbrochene Einheit (App war beendet), die noch gespeichert oder fortgesetzt werden kann.
     @State private var interrupted: Recording?
 
@@ -72,11 +73,15 @@ struct RootView: View {
             if phase == .active { importFromHealth() }
         }
         .modifier(DayChange(day: day))
+        // Wer auf einem anderen Reiter weitermacht, braucht „Rückgängig“ nicht mehr.
+        .onChange(of: tab) { _, _ in undo.clear() }
+        .tellsWhenNotSaved()
         // Beim Öffnen und sobald Apple die Abos geliefert hat: Erinnerung vor Testende passt zum Stand des Abos.
         .task(id: "\(scenePhase == .active)\(core.purchases.products.count)") {
             if scenePhase == .active { await TrialReminder.sync(core.purchases) }
         }
         .reviewPrompt(core: core, isBusy: showRecord || finished != nil)
+        .environment(undo)
     }
 
     /// Startet eine Einheit (optional auf einer Hausrunde).
@@ -116,22 +121,25 @@ struct RootView: View {
 
     /// Neue Trainings aus Apple Health übernehmen (nur wenn im Profil eingeschaltet, nie für Bildschirmfotos).
     private func importFromHealth() {
-        guard HealthLink.isOn, !DemoData.requested, !recorder.isActive else { return }
+        // Wartet noch eine eigene Aufzeichnung auf „Speichern“, käme derselbe Lauf der Uhr vor ihr an und stünde doppelt da (`HealthLink.isTwin`).
+        guard HealthLink.isOn, !DemoData.requested, !recorder.isActive, finished == nil, interrupted == nil, !showRecord else { return }
         Task { await HealthLink.importNew(context: context) }
     }
 
     private func prepare() {
-        importFromHealth()
         // Nach einem Neustart der App kann keine Aufzeichnung mehr laufen: alte Sperrbildschirm-Anzeigen weg.
         if !recorder.isActive {
             LiveRun.end()
             if finished == nil, let draft = unsaved() { interrupted = draft }
         }
+        importFromHealth()
         DemoData.seedIfRequested(context: context)
         if UserDefaults.standard.bool(forKey: "shotOffer") { DemoData.showOffer(context: context) }
         DemoData.showExtremes(context: context)
         if !DemoData.requested { Task { await Library.upgrade(context: context) } }
         if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
+        // Belegbild „Rückgängig“ auf „Heute“.
+        if DemoData.shot("shotUndo") != nil { undo.propose(T("undo.run", "\(Sport.run.title) · \(Units.distance(7400)) \(Units.distanceUnit)")) {} }
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "record":
             if let snap = DemoData.recordingSnapshot(context: context) {

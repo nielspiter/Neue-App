@@ -64,13 +64,13 @@ struct PlusView: View {
         guard let product = purchases.yearly else { return sample(purchases.config.sampleYearlyPrice, isYear: true) }
         let month = product.price / 12
         let cheaper = purchases.monthly.map { month < $0.price } ?? false
-        return Offer(product: product, price: product.displayPrice, trialDays: purchases.trialDays(for: product),
-                     perMonth: cheaper ? month.formatted(product.priceFormatStyle) : nil)
+        return Offer(product: product, price: product.textPrice, trialDays: purchases.trialDays(for: product),
+                     perMonth: cheaper ? Money.store(month, style: product.priceFormatStyle) : nil)
     }
 
     private var month: Offer? {
         guard let product = purchases.monthly else { return sample(purchases.config.sampleMonthlyPrice, isYear: false) }
-        return Offer(product: product, price: product.displayPrice, trialDays: purchases.trialDays(for: product))
+        return Offer(product: product, price: product.textPrice, trialDays: purchases.trialDays(for: product))
     }
 
     /// Beispielpreise gibt es nur in Bildschirmfotos (`-seedDemo YES`), nie in der App aus dem App Store.
@@ -249,7 +249,7 @@ struct PlusView: View {
     }
 
     @ViewBuilder private var links: some View {
-        link(T("plus.restore")) { Task { note = await purchases.restore() ? T("me.restore.ok") : T("me.restore.none") } }
+        link(T("plus.restore")) { Task { note = await purchases.restorePurchases().note } }
         link(T("plus.terms")) { openURL(core.config.legal.terms) }
         link(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
     }
@@ -265,9 +265,9 @@ struct PlusView: View {
     static func terms(price: String, isYear: Bool, trialDays: Int, today: Date) -> String {
         let amount = T(isYear ? "plus.amount.year" : "plus.amount.month", price)
         guard trialDays > 0 else { return T("plus.fine", amount) }
-        let day = Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
+        let day = TextLanguage.calendar.date(byAdding: .day, value: trialDays, to: today) ?? today
         // Betrag, Tag und der Weg zum Kündigen, mit den Namen, die in der App stehen.
-        return T("plus.fine.trial", day.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)), amount,
+        return T("plus.fine.trial", day.formatted(.appDate.day().month(.wide).year()), amount,
                  T("tab.me"), T("me.manage"))
     }
 
@@ -288,7 +288,7 @@ struct PlusView: View {
             case .cancelled: break
             }
         } catch {
-            note = error.localizedDescription
+            note = T("plus.failed")
         }
     }
 }

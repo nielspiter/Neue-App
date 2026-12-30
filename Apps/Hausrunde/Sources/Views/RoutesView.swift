@@ -181,7 +181,7 @@ struct RouteDetailView: View {
     @Environment(\.dynamicTypeSize) private var size
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @State private var open: Activity?
-    @State private var confirmRemove = false
+    @Environment(UndoCenter.self) private var undo
     @State private var renames = false
     @State private var newName = ""
 
@@ -221,7 +221,7 @@ struct RouteDetailView: View {
                     .buttonStyle(StartButtonStyle())
                     .padding(.bottom, 12)
                 list(Self.years(runs), best: best, large: large)
-                Button { confirmRemove = true } label: {
+                Button { dissolve() } label: {
                     Text(T("route.remove")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                         .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(Rectangle())
                 }
@@ -261,16 +261,20 @@ struct RouteDetailView: View {
                 let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !name.isEmpty else { return }
                 route.name = name
-                try? context.save()
+                context.keep()
             }
+            // Ein leerer Name ließe sich nicht speichern.
+            .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button(T("common.cancel"), role: .cancel) {}
         }
-        .confirmationDialog(T("route.remove"), isPresented: $confirmRemove, titleVisibility: .visible) {
-            Button(T("route.remove"), role: .destructive) {
-                Library.remove(route, context: context)
-                dismiss()
-            }
-        }
+    }
+
+    /// Ohne Nachfrage: „Rückgängig“ bringt Name, Bestzeit und alle Einheiten der Runde zurück.
+    private func dissolve() {
+        let copy = RouteBackup(route, activities: activities), context = context
+        guard Library.remove(route, context: context) else { return }
+        undo.propose(T("undo.route", copy.name)) { try copy.restore(in: context) }
+        dismiss()
     }
 
     /// Der Lauf, dessen Ring gewählt ist.
@@ -284,7 +288,7 @@ struct RouteDetailView: View {
     }
 
     static func spoken(_ run: Activity, best: Activity?, on route: HomeRoute) -> String {
-        [run.start.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)), RouteMath.durationText(run.moving),
+        [run.start.formatted(.appDate.day().month(.wide).year()), RouteMath.durationText(run.moving),
          delta(run, best: best, on: route) ?? Library.fit(run, on: route).word].compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -338,9 +342,9 @@ struct RouteDetailView: View {
         return Button { open = a } label: {
             layout {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(a.start.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
+                    Text(a.start.formatted(.appDate.day().month(.abbreviated)))
                         .font(S.text(17, weight: isChosen ? .semibold : .regular)).foregroundStyle(S.ink)
-                        .accessibilityLabel(a.start.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)))
+                        .accessibilityLabel(a.start.formatted(.appDate.day().month(.wide).year()))
                     // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
                     if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
                 }

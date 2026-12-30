@@ -120,7 +120,7 @@
 "q.finish" = "Continuer";
 "plan.title" = "Comment naissent les boucles";
 "plan.s1" = "Autoriser la position";
-"plan.s1.d" = "Uniquement pendant l’enregistrement, écran verrouillé compris.";
+"plan.s1.d" = "iOS vous le demande au premier départ. Elle ne sert que pendant l’enregistrement, écran verrouillé compris.";
 "plan.s2" = "Partez courir ou rouler";
 "plan.s2.d" = "Un geste sur Départ. Les pauses sont détectées seules.";
 "plan.s3" = "Deux fois pareil = boucle";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Pas d’écart : le GPS est arrivé trop tard.";
 "sum.pulse" = "Pouls moyen %1$d, maximum %2$d";
 "sum.pulse.ask" = "Afficher le pouls d’Apple Santé";
+"undo.action" = "Annuler";
+"undo.run" = "Supprimé : %@";
+"undo.route" = "Boucle supprimée : %@";
+"keep.failed.title" = "Non enregistré";
+"keep.failed.text" = "Tout est resté comme avant. Le stockage de l’iPhone est peut-être plein. Libérez un peu d’espace et réessayez.";
+"me.restore.offline" = "L’App Store est injoignable. Vérifiez votre connexion internet et réessayez.";
+"plus.failed" = "L’achat n’a pas abouti. Vérifiez votre connexion internet et réessayez.";

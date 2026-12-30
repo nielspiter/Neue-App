@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026, SOLL-Nachtrag 04:40): „Wie das iPhone“ oder eine der 8 Sprachen.
 /// Die Wahl liegt nur lokal (UserDefaults) und wirkt sofort: `T()` liest aus dem passenden `<sprache>.lproj`,
@@ -28,7 +29,11 @@ enum LanguageChoice {
         return "en"
     }
 
-    static var locale: Locale { stored.isEmpty ? .autoupdatingCurrent : Locale(identifier: effective) }
+    /// Schreibweise von Zahlen: immer die der Texte, auch wenn das iPhone eine Sprache spricht, die Lapio nicht kennt.
+    static var locale: Locale { TextLanguage.numbers(language: effective, device: .current) }
+
+    /// Schreibweise von Tagen: Sprache der Texte, Region des iPhones.
+    static var dates: Locale { TextLanguage.dates(language: effective, device: .current) }
 
     private static var cache: (code: String, bundle: Bundle)?
     static var bundle: Bundle {
@@ -61,7 +66,17 @@ extension Double {
 extension Date {
     /// Datum/Uhrzeit in der gewählten App-Sprache (nicht nur der des iPhones).
     func shown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time, locale: LanguageChoice.locale))
+        formatted(Date.FormatStyle(date: date, time: time, locale: LanguageChoice.dates, calendar: TextLanguage.calendar))
+    }
+}
+
+/// Jeder Tag zählt gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen Kalender führt: Sonst hieße der
+/// 30. Dezember im Verlauf „10. Radschab“. Dazu in der Sprache der Texte.
+extension FormatStyle where Self == Date.FormatStyle {
+    static var appDate: Date.FormatStyle {
+        var style = Date.FormatStyle.dateTime.locale(LanguageChoice.dates)
+        style.calendar = TextLanguage.calendar
+        return style
     }
 }
 

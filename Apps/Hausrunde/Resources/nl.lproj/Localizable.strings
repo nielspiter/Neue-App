@@ -120,7 +120,7 @@
 "q.finish" = "Verder";
 "plan.title" = "Zo ontstaan thuisrondes";
 "plan.s1" = "Locatie toestaan";
-"plan.s1.d" = "Alleen tijdens het opnemen, ook met vergrendeld scherm.";
+"plan.s1.d" = "iOS vraagt het bij je eerste start. Het is alleen nodig tijdens het opnemen, ook met vergrendeld scherm.";
 "plan.s2" = "Gewoon gaan lopen of fietsen";
 "plan.s2.d" = "Eén tik op Start. Pauzes worden vanzelf herkend.";
 "plan.s3" = "Twee keer hetzelfde = thuisronde";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Geen verschil: de gps kwam te laat.";
 "sum.pulse" = "Hartslag gemiddeld %1$d, hoogste %2$d";
 "sum.pulse.ask" = "Hartslag uit Apple Gezondheid tonen";
+"undo.action" = "Ongedaan maken";
+"undo.run" = "Verwijderd: %@";
+"undo.route" = "Opgeheven: %@";
+"keep.failed.title" = "Niet opgeslagen";
+"keep.failed.text" = "Alles is nog zoals het was. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
+"me.restore.offline" = "De App Store was niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.";
+"plus.failed" = "De aankoop is niet gelukt. Controleer je internetverbinding en probeer het opnieuw.";

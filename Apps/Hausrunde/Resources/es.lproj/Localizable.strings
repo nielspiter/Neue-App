@@ -120,7 +120,7 @@
 "q.finish" = "Continuar";
 "plan.title" = "Así nacen las rutas de casa";
 "plan.s1" = "Permitir ubicación";
-"plan.s1.d" = "Solo al grabar, también con la pantalla bloqueada.";
+"plan.s1.d" = "iOS lo pregunta la primera vez que empiezas. Solo se usa al grabar, también con la pantalla bloqueada.";
 "plan.s2" = "Sal a correr o a pedalear";
 "plan.s2.d" = "Un toque en Salir. Las pausas se detectan solas.";
 "plan.s3" = "Dos veces igual = ruta de casa";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Sin diferencia: el GPS llegó tarde.";
 "sum.pulse" = "Pulso medio %1$d, máximo %2$d";
 "sum.pulse.ask" = "Mostrar el pulso de Apple Salud";
+"undo.action" = "Deshacer";
+"undo.run" = "Eliminado: %@";
+"undo.route" = "Ruta quitada: %@";
+"keep.failed.title" = "No se ha guardado";
+"keep.failed.text" = "Todo sigue como antes. Puede que el almacenamiento del iPhone esté lleno. Libera espacio e inténtalo de nuevo.";
+"me.restore.offline" = "No se pudo contactar con el App Store. Revisa tu conexión a internet e inténtalo de nuevo.";
+"plus.failed" = "La compra no se completó. Revisa tu conexión a internet e inténtalo de nuevo.";

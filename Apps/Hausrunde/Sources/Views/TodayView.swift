@@ -287,7 +287,7 @@ struct TodayView: View {
                                   Units.distance(band.goalKm * Units.unitMeters)))
             Text(band.missing < 0.05 ? T("today.goal.done")
                  : T("today.goal.left", Units.distance(band.missing * Units.unitMeters), Units.distanceUnit,
-                     sunday.formatted(.dateTime.weekday(.wide).locale(LanguageChoice.locale))))
+                     sunday.formatted(.appDate.weekday(.wide))))
                 .font(S.text(15)).foregroundStyle(S.sub)
         }
     }

@@ -43,6 +43,9 @@ struct SummaryView: View {
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @State private var confirmDelete = false
+    @Environment(UndoCenter.self) private var undo
+    /// Eine Angabe oder das Löschen ließ sich nicht sichern.
+    @State private var isUnsaved = false
     @State private var shareURL: URL?
     @State private var gpxURL: URL?
     @State private var selected: Int?
@@ -81,7 +84,7 @@ struct SummaryView: View {
     private var points: [GeoPoint] {
         switch mode {
         case .new(let r): return r.points
-        case .saved(let a): return a.points
+        case .saved(let a): return memo.points(of: a)
         }
     }
     private var moving: TimeInterval {
@@ -126,6 +129,18 @@ struct SummaryView: View {
     private final class Memo {
         var key = ""
         var look = Look()
+        private var trackKey = ""
+        private var track: [GeoPoint] = []
+
+        /// Die Spur einer gespeicherten Einheit, nur einmal gelesen: Sie hat tausende Orte, und beim Ziehen über die Runde wird laufend neu gezeichnet.
+        func points(of activity: Activity) -> [GeoPoint] {
+            let key = "\(activity.id) \(activity.moving) \(activity.healthRule ?? 0)"
+            if trackKey != key {
+                track = activity.points
+                trackKey = key
+            }
+            return track
+        }
     }
     @State private var memo = Memo()
 
@@ -294,7 +309,8 @@ struct SummaryView: View {
             shareURL = points.count > 2 ? card(look).fileURL() : nil
         }
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
-        .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { deleteButton }
+        .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { discardButton }
+        .saveAlert($isUnsaved)
     }
 
     private func header(_ look: Look) -> some View {
@@ -390,14 +406,12 @@ struct SummaryView: View {
     }
 
     private func claim(_ activity: Activity, _ whole: Bool) {
-        Library.setOwnWhole(activity, whole, context: context)
-        Haptics.tick()
+        if Library.setOwnWhole(activity, whole, context: context) { Haptics.tick() } else { isUnsaved = true }
     }
 
     /// „Nicht als Bestzeit werten“; „Doch als ganze Runde werten“ nimmt es zurück.
     private func skip(_ activity: Activity) {
-        Library.setNotBest(activity, context: context)
-        Haptics.tick()
+        if Library.setNotBest(activity, context: context) { Haptics.tick() } else { isUnsaved = true }
     }
 
     private var showsRing: Bool { ringed && isWhole }
@@ -456,7 +470,7 @@ struct SummaryView: View {
     }
 
     private func title(_ name: String) -> some View {
-        let day = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
+        let day = start.formatted(.appDate.weekday(.abbreviated).day().month(.abbreviated))
         // Größte Schrift: feste 20 pt neben den Symbolen, die Zeit darunter ist die Hauptsache.
         let font = typeSize.isAccessibilitySize ? S.fixed(20, medium: true) : S.text(15, weight: .semibold)
         // Passt es nicht in eine Zeile, steht das Datum darunter, ohne Punkt.
@@ -486,7 +500,7 @@ struct SummaryView: View {
                     .accessibilityLabel(T("share.image"))
                     .accessibilityHint(T("share.zone"))
             }
-            Button { confirmDelete = true } label: { icon("trash") }
+            Button { if case .saved(let a) = mode { delete(a) } else { confirmDelete = true } } label: { icon("trash") }
                 .accessibilityLabel(T(isNew ? "rec.discard" : "sum.delete"))
             if !isNew {
                 Button { onDone() } label: { icon("xmark") }.accessibilityLabel(T("common.done"))
@@ -781,17 +795,26 @@ struct SummaryView: View {
         }
     }
 
-    private var deleteButton: some View {
-        Button(T(isNew ? "rec.discard" : "sum.delete"), role: .destructive) {
-            let now = mode
+    /// Ohne Nachfrage: „Rückgängig“ steht danach über der Menüleiste und bringt die Einheit an ihren alten Platz zurück.
+    private func delete(_ activity: Activity) {
+        let copy = ActivityBackup(activity), context = context
+        removed = true
+        guard Library.delete(activity, context: context) else {
+            removed = false
+            isUnsaved = true
+            return
+        }
+        undo.propose(T("undo.run", copy.title)) { try copy.restore(in: context) }
+        onDone()
+    }
+
+    /// Eine noch nicht gespeicherte Einheit wäre endgültig weg, deshalb hier die Nachfrage.
+    private var discardButton: some View {
+        Button(T("rec.discard"), role: .destructive) {
+            guard case .new(let recording) = mode else { return }
             removed = true
-            switch now {
-            case .saved(let a):
-                Library.delete(a, context: context)
-            case .new(let recording):
-                Library.withdraw(recording, context: context)
-                RunDraft.clear()
-            }
+            Library.withdraw(recording, context: context)
+            RunDraft.clear()
             onDone()
         }
     }

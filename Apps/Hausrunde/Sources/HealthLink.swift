@@ -270,6 +270,34 @@ enum HealthLink {
         UserDefaults.standard.set(ignored.union(ids).map(\.uuidString), forKey: ignoredKey)
     }
 
+    /// „Rückgängig“ nach dem Löschen: Das Training gilt wieder als übernommen.
+    static func forgive(_ ids: [UUID]) {
+        guard !ids.isEmpty else { return }
+        UserDefaults.standard.set(ignored.subtracting(ids).map(\.uuidString), forKey: ignoredKey)
+    }
+
+    // MARK: Doppelt aufgenommen
+
+    /// Derselbe Lauf, mit Uhr und iPhone oder von zwei Apps aufgenommen: Beide Zeiträume decken sich zum größten Teil. Sonst zählte er doppelt in
+    /// Woche und Verlauf und bildete mit sich selbst eine Hausrunde.
+    static func isTwin(_ a: DateInterval, _ b: DateInterval) -> Bool {
+        guard let both = a.intersection(with: b) else { return false }
+        return both.duration > 0 && both.duration >= 0.5 * max(a.duration, b.duration)
+    }
+
+    /// Von „Start“ bis zum Ende, soweit bekannt; sonst so lang wie die Bewegungszeit.
+    static func span(of activity: Activity) -> DateInterval {
+        let shortest = activity.start.addingTimeInterval(max(activity.moving, 1))
+        return DateInterval(start: activity.start, end: max(activity.ended ?? shortest, shortest))
+    }
+
+    /// Zeiträume, in denen Lapio schon eine Einheit hat. Eigene zählen immer; übernommene nur mit Spur, sonst verdrängte ein Eintrag ohne Strecke
+    /// den mit Strecke. `since`: Ältere können sich mit nichts Neuem decken.
+    @MainActor
+    static func taken(_ activities: [Activity], since: Date) -> [DateInterval] {
+        activities.filter { $0.start > since.addingTimeInterval(-86_400) && ($0.source == .iphone || $0.points.count > 1) }.map { span(of: $0) }
+    }
+
     /// Übernimmt neue Trainings anderer Quellen (nicht die eigenen) seit der letzten Übernahme. Gibt die Anzahl zurück.
     @MainActor
     @discardableResult
@@ -289,7 +317,10 @@ enum HealthLink {
         let query = HKSampleQueryDescriptor(predicates: [.workout(predicate)],
                                             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)], limit: 200)
         guard let workouts = try? await query.result(for: store) else { return 0 }
-        let known = Set(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID)).union(ignored)
+        let stored = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
+        let known = Set(stored.compactMap(\.healthID)).union(ignored)
+        var spans = taken(stored, since: since)
+        var twins: [UUID] = []
         var added = 0
         var newest = last
         for workout in workouts {
@@ -299,6 +330,11 @@ enum HealthLink {
             let meters = workout.statistics(for: distanceType(for: kind))?.sumQuantity()?.doubleValue(for: .meter())
                 ?? workout.totalDistance?.doubleValue(for: .meter()) ?? 0
             guard meters >= 50 else { continue }
+            let span = DateInterval(start: workout.startDate, end: max(workout.endDate, workout.startDate))
+            if spans.contains(where: { isTwin($0, span) }) {
+                twins.append(workout.uuid)
+                continue
+            }
             let read = track(locations: await route(of: workout).places, of: workout), pts = read.points
             let activity = Activity(start: workout.startDate, sport: kind, distance: meters, moving: pts.count > 1 ? read.moving : workout.duration,
                                     ascent: RouteBook.ascent(pts), source: .health, points: pts)
@@ -309,6 +345,7 @@ enum HealthLink {
                 activity.unknownPause = read.unknown > 0 ? read.unknown : nil
             }
             context.insert(activity)
+            if pts.count > 1 { spans.append(span) }
             if pts.count > 1 { Library.assign(activity, context: context) }
             added += 1
         }
@@ -316,6 +353,8 @@ enum HealthLink {
         if added > 0 {
             do { try context.save() } catch { return added }
         }
+        // Gemerkt wie Gelöschtes: Wer die eigene Aufzeichnung später löscht, bekommt nicht plötzlich die zweite.
+        ignore(twins)
         if let newest { UserDefaults.standard.set(newest, forKey: lastImportKey) }
         return added
     }

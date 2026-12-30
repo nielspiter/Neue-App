@@ -191,7 +191,7 @@ final class LibraryTests: XCTestCase {
 
     /// Der Tag auf der Bezahlseite und der geplante Zeitpunkt sind derselbe, und danach bleibt Zeit zum Kündigen.
     func testErinnerungKommtAmAngezeigtenTag() async throws {
-        let buy = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 21, minute: 30)))
+        let buy = try XCTUnwrap(TextLanguage.calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 21, minute: 30)))
         for days in [2, 3, 7, 14] {
             let plan = try XCTUnwrap(TrialReminder.Plan(trialDays: days, from: buy))
             var sent: (id: String, date: Date, body: String)?
@@ -199,7 +199,7 @@ final class LibraryTests: XCTestCase {
             let mail = try XCTUnwrap(sent)
             let line = try XCTUnwrap(TrialReminder.line(trialDays: days, today: buy, promise: .sure))
             XCTAssertTrue(line.contains(TrialReminder.day(mail.date)), "\(line) gegen \(mail.date)")
-            XCTAssertEqual(Calendar.current.dateComponents([.day], from: buy, to: mail.date).day, Reminders.trialReminderDay(trialDays: days))
+            XCTAssertEqual(TextLanguage.calendar.dateComponents([.day], from: buy, to: mail.date).day, Reminders.trialReminderDay(trialDays: days))
             XCTAssertGreaterThanOrEqual(plan.end.timeIntervalSince(mail.date), 23 * 3600)
             if days > 2 { XCTAssertGreaterThan(plan.end.timeIntervalSince(mail.date), 46 * 3600) }
             // Die Mitteilung nennt den Tag der Abbuchung und den Weg zum Kündigen; die Bezahlseite nennt dieselben.
@@ -213,7 +213,7 @@ final class LibraryTests: XCTestCase {
 
     func testErinnerungFaelltBeiKuendigungUndWechselWeg() throws {
         let buy = Date(timeIntervalSince1970: 1_798_000_000)
-        let end = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: buy))
+        let end = try XCTUnwrap(TextLanguage.calendar.date(byAdding: .day, value: 7, to: buy))
         XCTAssertEqual(TrialReminder.wanted(TrialReminder.Status(trialEnd: end, renews: true)), TrialReminder.Plan(trialDays: 7, from: buy), "derselbe Zeitpunkt wie beim Kauf")
         XCTAssertNil(TrialReminder.wanted(TrialReminder.Status(trialEnd: end, renews: false)), "gekündigt")
         XCTAssertNil(TrialReminder.wanted(TrialReminder.Status(trialEnd: nil, renews: true)), "schon bezahltes Abo")
@@ -242,8 +242,8 @@ final class LibraryTests: XCTestCase {
         let today = Date(timeIntervalSince1970: 1_797_900_000)
         let text = PlusView.terms(price: "24,99 €", isYear: true, trialDays: 7, today: today)
         XCTAssertTrue(text.contains("24,99 €"))
-        let day = Calendar.current.date(byAdding: .day, value: 7, to: today)!
-        XCTAssertTrue(text.contains(day.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale))))
+        let day = TextLanguage.calendar.date(byAdding: .day, value: 7, to: today)!
+        XCTAssertTrue(text.contains(day.formatted(.appDate.day().month(.wide).year())))
         XCTAssertFalse(PlusView.terms(price: "3,99 €", isYear: false, trialDays: 0, today: today).contains(T("plus.try", 7)))
     }
 

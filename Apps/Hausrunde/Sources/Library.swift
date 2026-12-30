@@ -185,22 +185,25 @@ enum Library {
 
     /// „Das war die ganze Runde“ und zurück. Die Messung bleibt daneben stehen, deshalb lässt sich die Angabe jederzeit zurücknehmen; nach „Nicht als
     /// Bestzeit werten“ gilt wieder sie.
-    static func setOwnWhole(_ activity: Activity, _ whole: Bool, context: ModelContext) {
-        guard activity.routeID != nil else { return }
+    /// false: nicht gesichert, dann gilt wieder die Angabe von vorher.
+    @discardableResult
+    static func setOwnWhole(_ activity: Activity, _ whole: Bool, context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        guard activity.routeID != nil else { return true }
         activity.ownWhole = whole && activity.ownWhole != false ? true : nil
-        settle(context)
+        return settle(context, by: write)
     }
 
     /// „Nicht als Bestzeit werten“, für einen Lauf, dem laut GPS ein kleines Stück fehlt.
-    static func setNotBest(_ activity: Activity, context: ModelContext) {
-        guard activity.routeID != nil else { return }
+    @discardableResult
+    static func setNotBest(_ activity: Activity, context: ModelContext) -> Bool {
+        guard activity.routeID != nil else { return true }
         activity.ownWhole = false
-        settle(context)
+        return settle(context)
     }
 
-    private static func settle(_ context: ModelContext) {
+    private static func settle(_ context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
-        try? context.save()
+        return context.keep(tells: false, by: write)
     }
 
     // MARK: Pausen aus Apple Health
@@ -246,7 +249,7 @@ enum Library {
 
     /// Dreimal auf dieselbe Weise anders: Dann wird gefragt, je Strecke höchstens einmal. Wurde die Runde selbst erst einmal ganz
     /// gelaufen, genügen zwei, denn dann kann auch ihre Referenz der Ausreißer sein. Die Runde selbst bleibt, wie sie ist.
-    private static func considerOffer(_ route: HomeRoute, all: [Activity]) {
+    static func considerOffer(_ route: HomeRoute, all: [Activity]) {
         guard route.offer == nil else { return }
         let mine = runs(of: route, in: all), odd = mine.filter { isOdd($0, on: route) }
         let enough = mine.count - odd.count > 1 ? 3 : 2
@@ -274,7 +277,7 @@ enum Library {
             let count = (try? context.fetchCount(FetchDescriptor<HomeRoute>())) ?? 1
             if runs.count > 1 { makeRoute(from: runs, count: count + 1, context: context) }
         }
-        try? context.save()
+        context.keep()
     }
 
     // MARK: Ältere Fassungen
@@ -338,15 +341,18 @@ enum Library {
     // MARK: Löschen
 
     /// Eine Einheit löschen. Bleibt von den Läufen, nach denen gerade gefragt wird, höchstens einer übrig, ist die Frage erledigt: Sonst
-    /// verdeckte sie unsichtbar die Fragen anderer Runden, und diese Runde fragte nie wieder.
-    static func delete(_ activity: Activity, context: ModelContext) {
-        HealthLink.ignore([activity.healthID].compactMap { $0 })
-        // Die Dateien zum Teilen gehören dazu, GPX enthält den Startort.
-        Export.removeFiles(of: activity.start)
+    /// verdeckte sie unsichtbar die Fragen anderer Runden, und diese Runde fragte nie wieder. false: nicht gesichert, dann ist sie noch da.
+    @discardableResult
+    static func delete(_ activity: Activity, context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        let healthID = activity.healthID, start = activity.start
         context.delete(activity)
-        try? context.save()
+        guard context.keep(tells: false, by: write) else { return false }
+        HealthLink.ignore([healthID].compactMap { $0 })
+        // Die Dateien zum Teilen gehören dazu, GPX enthält den Startort.
+        Export.removeFiles(of: start)
         closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
         try? context.save()
+        return true
     }
 
     private static func closeEmptyOffers(_ routes: [HomeRoute], all: [Activity]) {
@@ -354,7 +360,8 @@ enum Library {
     }
 
     /// Runde auflösen: Die Einheiten bleiben im Verlauf.
-    static func remove(_ route: HomeRoute, context: ModelContext) {
+    @discardableResult
+    static func remove(_ route: HomeRoute, context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         let id = route.id
         for run in (try? context.fetch(FetchDescriptor<Activity>())) ?? [] where run.routeID == id {
             run.routeID = nil
@@ -362,7 +369,7 @@ enum Library {
             run.ownWhole = nil
         }
         context.delete(route)
-        try? context.save()
+        return context.keep(by: write)
     }
 
     static func defaultName(length: Double, count: Int) -> String {
@@ -378,25 +385,51 @@ enum Library {
     /// Bestleistungen über alle Lauf-Einheiten (1 km, 5 km, 10 km, Halbmarathon) bzw. Rad (20 km, 40 km).
     static func personalBests(_ activities: [Activity], sport: Sport) -> [(meters: Double, time: TimeInterval)] {
         let distances: [Double] = sport == .ride ? [20_000, 40_000] : [1000, 5000, 10_000, 21_097.5]
-        let mine = activities.filter { $0.sport == sport }
+        let mine = activities.filter { $0.sport == sport && $0.distance >= distances[0] }.map { efforts($0, distances) }
         return distances.compactMap { d in
-            let times = mine.filter { $0.distance >= d }.compactMap { RouteBook.bestEffort($0.points, meters: d) }
-            guard let t = times.min() else { return nil }
+            guard let t = mine.compactMap({ $0[d] }).min() else { return nil }
             return (meters: d, time: t)
+        }
+    }
+
+    /// Bestleistungen einer Einheit. Ihre Spur hat tausende Orte: Sie wird nur einmal gelesen, nicht bei jedem Zeichnen von „Ich“.
+    private static func efforts(_ activity: Activity, _ distances: [Double]) -> [Double: TimeInterval] {
+        let key = "\(activity.id) \(activity.sportRaw) \(activity.distance) \(activity.moving) \(activity.healthRule ?? 0)"
+        if let known = knownEfforts[key] { return known }
+        let points = activity.points
+        var found: [Double: TimeInterval] = [:]
+        for d in distances where activity.distance >= d { found[d] = RouteBook.bestEffort(points, meters: d) }
+        knownEfforts[key] = found
+        return found
+    }
+    private static var knownEfforts: [String: [Double: TimeInterval]] = [:]
+
+    /// Rechnet die Bestleistungen Einheit für Einheit vor; dazwischen bleibt Lapio bedienbar, auch bei hunderten Läufen.
+    static func prepareBests(_ activities: [Activity]) async {
+        for activity in activities {
+            guard !Task.isCancelled else { return }
+            // Zwischendurch kann etwas gelöscht worden sein.
+            guard activity.modelContext != nil else { continue }
+            _ = personalBests([activity], sport: activity.sport)
+            await Task.yield()
         }
     }
 
     /// Alle Einheiten und Runden löschen, dazu die Sicherung einer unterbrochenen Einheit und die Dateien zum Teilen (GPX enthält den Startort).
     /// Was bleibt, steht in `kept` und in der Rückfrage. `keepsDraft`: Gerade wird aufgezeichnet, die laufende Einheit bleibt.
-    static func deleteAll(context: ModelContext, keepsDraft: Bool = false) {
+    /// false: nicht gesichert, dann ist alles noch da.
+    @discardableResult
+    static func deleteAll(context: ModelContext, keepsDraft: Bool = false, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
-        HealthLink.ignore(all.compactMap(\.healthID))
+        let healthIDs = all.compactMap(\.healthID)
         // Einzeln: Nur so merkt eine Stelle, die gerade noch wartet (Apple Health, Umstellung), dass es die Einheit nicht mehr gibt.
         for activity in all { context.delete(activity) }
         for route in (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [] { context.delete(route) }
-        try? context.save()
+        guard context.keep(by: write) else { return false }
+        HealthLink.ignore(healthIDs)
         if !keepsDraft { RunDraft.clear() }
         Export.removeFiles()
+        return true
     }
 
     /// Alles, was nach „Alle Einheiten löschen“ noch gespeichert ist: Einstellungen, und die Kennungen gelöschter Trainings, damit Apple Health

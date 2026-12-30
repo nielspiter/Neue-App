@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Seite nach dem Fragebogen: so entstehen Hausrunden, in vier Schritten. Fragt hier nach dem Standort (nur während der Aufzeichnung).
+/// Seite nach dem Fragebogen: so entstehen Hausrunden, in vier Schritten. Nach dem Standort fragt iOS erst beim ersten Start einer Einheit (`Recorder.start`).
 struct PlanView: View {
     let onContinue: () -> Void
-    @Environment(Recorder.self) private var recorder
 
     var body: some View {
         ScrollView {
@@ -32,7 +31,6 @@ struct PlanView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button {
-                recorder.requestPermission()
                 onContinue()
             } label: { Text(T("plan.go")) }
             .buttonStyle(StartButtonStyle())

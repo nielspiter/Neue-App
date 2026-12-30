@@ -2,7 +2,7 @@ import Foundation
 
 /// Der Kern liefert seine Texte (Bezahlseite, Fragebogen, Gratis-Test) nur auf Deutsch und Englisch. Lapio gibt sie
 /// über `AppConfig(texts:)` in allen 8 eigenen Sprachen vor (Schlüssel `core.<kernschlüssel>` in Localizable.strings);
-/// dabei heißt das Abo wie überall in Lapio „Plus“. Gilt für die Sprache beim Start der App.
+/// dabei heißt das Abo wie überall in Lapio „Plus“. `HausrundeApp` setzt sie bei jedem Sprachwechsel neu.
 enum CoreTexts {
     static let keys = [
         "common.back",

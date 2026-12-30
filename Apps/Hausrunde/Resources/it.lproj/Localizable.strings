@@ -120,7 +120,7 @@
 "q.finish" = "Continua";
 "plan.title" = "Come nascono i giri di casa";
 "plan.s1" = "Consenti posizione";
-"plan.s1.d" = "Solo durante la registrazione, anche a schermo bloccato.";
+"plan.s1.d" = "iOS lo chiede al primo avvio. Serve solo durante la registrazione, anche a schermo bloccato.";
 "plan.s2" = "Parti a correre o in bici";
 "plan.s2.d" = "Un tocco su Via. Le pause vengono rilevate da sole.";
 "plan.s3" = "Due volte uguale = giro di casa";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Nessun distacco: il GPS è arrivato tardi.";
 "sum.pulse" = "Battito medio %1$d, massimo %2$d";
 "sum.pulse.ask" = "Mostra il battito da Apple Salute";
+"undo.action" = "Annulla";
+"undo.run" = "Eliminato: %@";
+"undo.route" = "Giro rimosso: %@";
+"keep.failed.title" = "Non salvato";
+"keep.failed.text" = "Tutto è rimasto come prima. Forse la memoria dell’iPhone è piena. Libera un po’ di spazio e riprova.";
+"me.restore.offline" = "L’App Store non è raggiungibile. Controlla la connessione a internet e riprova.";
+"plus.failed" = "L’acquisto non è riuscito. Controlla la connessione a internet e riprova.";

@@ -7,6 +7,8 @@ light
 3-plan -shotStage 1 -seedDemo YES
 4-heute -shotStage 2 -seedDemo YES
 4b-heute-unten -shotStage 2 -seedDemo YES -shotBottom YES
+4c-heute-rueckgaengig -shotStage 2 -seedDemo YES -shotUndo YES
+4d-heute-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
 5b-aufzeichnen-vorn -shotStage 2 -seedDemo YES -shotOpen record -shotRecord vorn
 5c-von-selbst-pausiert -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause

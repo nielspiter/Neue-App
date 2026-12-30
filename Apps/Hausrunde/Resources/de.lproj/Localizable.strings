@@ -120,7 +120,7 @@
 "q.finish" = "Weiter";
 "plan.title" = "So entstehen Hausrunden";
 "plan.s1" = "Standort erlauben";
-"plan.s1.d" = "Nur während einer Aufzeichnung, auch bei gesperrtem Bildschirm.";
+"plan.s1.d" = "iOS fragt beim ersten Start. Gebraucht wird er nur während einer Aufzeichnung, auch bei gesperrtem Bildschirm.";
 "plan.s2" = "Einfach loslaufen oder losfahren";
 "plan.s2.d" = "Ein Tipp auf Start. Pausen erkennt die App selbst.";
 "plan.s3" = "Zweimal gleich = Hausrunde";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Ohne Abstand: Das GPS kam zu spät.";
 "sum.pulse" = "Puls im Schnitt %1$d, höchstens %2$d";
 "sum.pulse.ask" = "Puls aus Apple Health zeigen";
+"undo.action" = "Rückgängig";
+"undo.run" = "Gelöscht: %@";
+"undo.route" = "Aufgelöst: %@";
+"keep.failed.title" = "Nicht gespeichert";
+"keep.failed.text" = "Alles ist noch wie vorher. Vielleicht ist der Speicher des iPhones voll. Mach etwas Platz frei und versuch es noch einmal.";
+"me.restore.offline" = "Der App Store war nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.";
+"plus.failed" = "Der Kauf hat nicht geklappt. Prüf deine Internetverbindung und versuch es noch einmal.";

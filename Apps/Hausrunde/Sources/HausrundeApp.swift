@@ -12,6 +12,8 @@ struct HausrundeApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // Preise, Tage und Kern-Texte folgen der Sprache in Lapio, auch gleich nach einem Wechsel.
+            let _ = CoreText.apply(language: LanguageChoice.effective, overrides: CoreTexts.all)
             Group {
                 if stage == 0 {
                     StartFragen { answers in
@@ -31,6 +33,7 @@ struct HausrundeApp: App {
             .environment(recorder)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
             .modifier(ShotWidth())
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }

@@ -35,7 +35,11 @@ struct PageTabs: View {
                         .toolbar(.hidden, for: .tabBar)
                 }
             }
-            bar.onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            VStack(spacing: 0) {
+                UndoBar()
+                bar
+            }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
                 barHeight = size.height
                 width = size.width
             }

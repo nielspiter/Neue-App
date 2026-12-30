@@ -120,7 +120,7 @@
 "q.finish" = "Dalej";
 "plan.title" = "Tak powstają pętle";
 "plan.s1" = "Zezwól na lokalizację";
-"plan.s1.d" = "Tylko podczas zapisu, także przy zablokowanym ekranie.";
+"plan.s1.d" = "iOS zapyta przy pierwszym starcie. Lokalizacja jest potrzebna tylko podczas zapisu, także przy zablokowanym ekranie.";
 "plan.s2" = "Po prostu biegnij lub jedź";
 "plan.s2.d" = "Jedno stuknięcie w Start. Przerwy wykrywane są same.";
 "plan.s3" = "Dwa razy to samo = pętla";
@@ -314,3 +314,10 @@
 "rec.unsure" = "Bez różnicy: GPS złapał sygnał za późno.";
 "sum.pulse" = "Tętno średnie %1$d, najwyższe %2$d";
 "sum.pulse.ask" = "Pokaż tętno z Apple Zdrowie";
+"undo.action" = "Cofnij";
+"undo.run" = "Usunięto: %@";
+"undo.route" = "Usunięto pętlę: %@";
+"keep.failed.title" = "Nie zapisano";
+"keep.failed.text" = "Wszystko jest tak jak wcześniej. Pamięć iPhone’a może być pełna. Zwolnij trochę miejsca i spróbuj ponownie.";
+"me.restore.offline" = "Nie udało się połączyć z App Store. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"plus.failed" = "Zakup się nie powiódł. Sprawdź połączenie z internetem i spróbuj ponownie.";
