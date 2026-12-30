@@ -531,6 +531,8 @@ struct CenteringSheet: View {
     @Environment(\.displayScale) private var displayScale
     let image: UIImage
     let onSave: (CenteringGuides) -> Void
+    /// Stand beim Öffnen; weicht er ab, fragt das Schließen nach.
+    private let start: CenteringGuides
     @State private var guides: CenteringGuides
     @State private var dragStart: Double?
     @State private var dragged: CenteringGuides.Side?
@@ -538,6 +540,7 @@ struct CenteringSheet: View {
     init(image: UIImage, guides: CenteringGuides, onSave: @escaping (CenteringGuides) -> Void) {
         self.image = image
         self.onSave = onSave
+        start = guides
         _guides = State(initialValue: guides)
     }
 
@@ -564,7 +567,7 @@ struct CenteringSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() }
+                    DraftCancel(hasChanges: guides != start, isCross: true) { dismiss() }
                 }
             }
         }

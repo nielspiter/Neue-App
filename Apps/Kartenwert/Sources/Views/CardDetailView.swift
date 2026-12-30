@@ -15,11 +15,12 @@ struct CardDetailView: View {
     var onDeleted: () -> Void = {}
 
     @State private var loadingLive = false
+    /// Eine Abfrage läuft schon; sie fragt von selbst noch einmal, wenn sich die Angaben währenddessen ändern.
+    @State private var isAsking = false
     @State private var isOffline = false
     @State private var image: UIImage?
     @State private var corners: [UIImage] = []
     @State private var inspected: InspectionPart?
-    @State private var confirmDelete = false
     @State private var showListing = false
     @State private var showEdit = false
     @State private var showDoubt = false
@@ -57,13 +58,6 @@ struct CardDetailView: View {
                     card.centering = measured
                     save()
                 }, analysis: analysis, onEdit: { apply($0) }) { menu }
-            }
-        }
-        .confirmationDialog(T("detail.delete.confirm", card.name), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("detail.delete"), role: .destructive) {
-                dismiss()
-                onDeleted()
-                context.deleteAfterClosing(card)
             }
         }
         .sheet(isPresented: $showListing) { SingleListingSheet(card: card) }
@@ -114,7 +108,7 @@ struct CardDetailView: View {
             if card.identityConfirmed, card.analysis != nil {
                 Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
             }
-            Button(role: .destructive) { fromHere { confirmDelete = true } } label: { Label(T("detail.delete"), systemImage: "trash") }
+            Button(role: .destructive) { fromHere { remove() } } label: { Label(T("detail.delete"), systemImage: "trash") }
         } label: {
             KWBarSymbol(name: "ellipsis")
         }
@@ -169,7 +163,8 @@ struct CardDetailView: View {
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
                    soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
-                   isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
+                   isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
+                   onRetry: isOffline ? { Task { await refresh() } } : nil)
             .padding(.top, card.hasDoubt ? 22 : card.priceBasis.isProven ? 18 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -352,6 +347,13 @@ struct CardDetailView: View {
         Task { await refresh() }
     }
 
+    /// Ohne Rückfrage: Die Leiste „Rückgängig“ holt die Karte samt Fotos und Preisen zurück (`RemovedPiece`).
+    private func remove() {
+        dismiss()
+        onDeleted()
+        context.removeAfterClosing(card)
+    }
+
     private func save() {
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
@@ -359,26 +361,13 @@ struct CardDetailView: View {
     }
 
     private func refresh() async {
-        guard !loadingLive, Valuation.canAskMarket(card) else { return }
+        guard !isAsking, Valuation.canAskMarket(card) else { return }
+        isAsking = true
         // Einen vorhandenen Preis nicht gegen einen Ladekreis tauschen.
         loadingLive = !card.priceBasis.isProven
-        isOffline = await PriceRefresher.refresh(card, context: context) == .offline
+        isOffline = await PriceRefresher.refreshUntilCurrent(card, context: context) == .offline
         loadingLive = false
-    }
-}
-
-extension ModelContext {
-    /// Erst die Seite schließen, dann löschen: Sonst liest die ausblendende Seite ein Stück, das es nicht mehr gibt.
-    @MainActor
-    func deleteAfterClosing(_ piece: any PersistentModel) {
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 600_000_000)
-            // Liste und Ordner dahinter schließen die Lücke sichtbar.
-            withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.3)) {
-                delete(piece)
-                try? save()
-            }
-        }
+        isAsking = false
     }
 }
 

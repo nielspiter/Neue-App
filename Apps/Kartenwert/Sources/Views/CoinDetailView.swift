@@ -12,7 +12,6 @@ struct CoinDetailView: View {
     @Bindable var coin: CollectedCoin
     var onDeleted: () -> Void = {}
 
-    @State private var confirmDelete = false
     @State private var showEdit = false
     @State private var showPrice = false
 
@@ -38,18 +37,11 @@ struct CoinDetailView: View {
                     if coin.identityConfirmed, coin.analysis != nil {
                         Button { showEdit = true } label: { Label(T("coin.fix.title"), systemImage: "pencil") }
                     }
-                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
+                    Button(role: .destructive) { remove() } label: { Label(T("detail.delete"), systemImage: "trash") }
                 } label: {
                     KWBarSymbol(name: "ellipsis")
                 }
                 .accessibilityLabel(T("detail.more"))
-            }
-        }
-        .confirmationDialog(T("coin.delete.confirm", coin.name), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("detail.delete"), role: .destructive) {
-                dismiss()
-                onDeleted()
-                context.deleteAfterClosing(coin)
             }
         }
         .sheet(isPresented: $showEdit) {
@@ -146,6 +138,13 @@ struct CoinDetailView: View {
         save()
     }
 
+    /// Ohne Rückfrage: Die Leiste „Rückgängig“ holt die Münze zurück (`RemovedPiece`).
+    private func remove() {
+        dismiss()
+        onDeleted()
+        context.removeAfterClosing(coin)
+    }
+
     private func save() { try? context.save() }
 }
 
@@ -155,9 +154,15 @@ struct CoinPriceSheet: View {
     let currency: String
     let onSave: (Double) -> Void
     @State private var value: Double
+    /// Was gerade im Feld steht, ist kein Betrag.
+    @State private var isUnreadable = false
+    private let start: Double
+
+    private var hasChanges: Bool { isUnreadable || abs(value - start) > 0.001 }
 
     init(currency: String, value: Double, onSave: @escaping (Double) -> Void) {
         self.currency = currency
+        start = value
         self.onSave = onSave
         _value = State(initialValue: value)
     }
@@ -165,7 +170,7 @@ struct CoinPriceSheet: View {
     var body: some View {
         NavigationStack {
             KWPage(top: 12) {
-                AmountField(label: T("coin.own.label"), currency: currency, value: value) { value = $0 }
+                AmountField(label: T("coin.own.label"), currency: currency, value: value, isUnreadable: $isUnreadable) { value = $0 }
                 Text(T("own.hint")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
@@ -175,11 +180,13 @@ struct CoinPriceSheet: View {
                     dismiss()
                 }
                 .buttonStyle(.kwFilled)
+                .disabled(isUnreadable)
             }
             .navigationTitle(T("coin.own.label"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges, isCross: true) { dismiss() } } }
         }
+        .interactiveDismissDisabled(hasChanges)
         .presentationDetents([.medium, .large])
     }
 }

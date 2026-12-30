@@ -466,11 +466,11 @@ final class InspectionTests: XCTestCase {
 
     // MARK: Texte
 
-    /// Löschen nennt das Stück beim Namen, in jeder Sprache.
-    func testDeleteQuestionsNameThePiece() throws {
+    /// Die Leiste nach dem Entfernen nennt das Stück beim Namen, in jeder Sprache.
+    func testRemovedBarNamesThePiece() throws {
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            for key in ["detail.delete.confirm", "coin.delete.confirm"] {
+            for key in ["removed.line"] {
                 XCTAssertTrue(bundle.localizedString(forKey: key, value: nil, table: nil).contains("%@"), "\(code) \(key)")
             }
         }

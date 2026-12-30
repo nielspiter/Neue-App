@@ -95,7 +95,6 @@
 
 /* coin */
 "coin.choose.navTitle" = "Comprobar moneda";
-"coin.delete.confirm" = "¿Quitar «%@» de verdad?";
 "coin.discard.title" = "Esta moneda aún no está en tu colección.";
 "coin.fix.country" = "País";
 "coin.fix.mint" = "Marca de ceca";
@@ -189,7 +188,6 @@
 "detail.broken.body" = "Los datos guardados están dañados. Quita la entrada y vuelve a fotografiar la pieza.";
 "detail.broken.title" = "Entrada ilegible";
 "detail.delete" = "Quitar de la colección";
-"detail.delete.confirm" = "¿Quitar «%@» de verdad?";
 "detail.favorite" = "Marcar como favorita";
 "detail.forTrade" = "Marcar para vender";
 "detail.gain" = "%@ más de lo pagado";
@@ -669,3 +667,8 @@
 "lookup.german" = "Carta en alemán";
 "price.market.short.language" = "Precio de mercado, sin estado ni idioma";
 "live.caveat.german" = "No hay un precio propio para la edición alemana. La base de datos no separa por idioma: tu carta puede valer más o menos.";
+"removed.line" = "«%@» fuera de la colección";
+"removed.undo" = "Deshacer";
+"draft.title" = "¿Descartar los cambios?";
+"draft.keep" = "Seguir editando";
+"amount.unreadable" = "Eso no es un importe. Escribe solo números, por ejemplo %@.";

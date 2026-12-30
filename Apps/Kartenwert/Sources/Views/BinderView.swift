@@ -19,6 +19,8 @@ struct BinderView: View {
     @State private var sheetID: String?
     @State private var refreshing = false
     @State private var message: String?
+    /// Wichtiges (keine Verbindung, Datei nicht erstellt) bleibt stehen, bis man es schließt.
+    @State private var staysOpen = false
     @State private var showLookup = false
     @State private var showBundle = false
     @State private var exportFile: ExportFile?
@@ -131,7 +133,7 @@ struct BinderView: View {
             if !(cards.isEmpty && coins.isEmpty) {
                 Button {
                     exportFile = CollectionExport.file(cards: cards, coins: coins).map { ExportFile(url: $0) }
-                    if exportFile == nil { show(T("csv.failed")) }
+                    if exportFile == nil { show(T("csv.failed"), stays: true) }
                 } label: { Label(T("csv.export"), systemImage: "tablecells") }
             }
         } label: {
@@ -143,11 +145,22 @@ struct BinderView: View {
     @ViewBuilder
     private var toast: some View {
         if let message {
-            Text(message)
-                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            HStack(spacing: 0) {
+                Text(message)
+                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                    .multilineTextAlignment(staysOpen ? .leading : .center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 12)
+                if staysOpen {
+                    Button { self.message = nil } label: {
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+                }
+            }
                 .foregroundStyle(KWStyle.onFg)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 18).padding(.vertical, 12)
+                .padding(.leading, 18).padding(.trailing, staysOpen ? 4 : 18)
                 .background(KWStyle.fg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .padding(20)
                 .transition(.opacity)
@@ -284,12 +297,15 @@ struct BinderView: View {
         let result = await PriceRefresher.refreshAll(targets, context: context)
         refreshing = false
         let found = result.updated > 0 ? TN("binder.refreshed", result.updated) : ""
-        show(result.isOffline ? [found, T("price.offline")].filter { !$0.isEmpty }.joined(separator: " ") : found.isEmpty ? T("binder.refresh.nothing") : found)
+        show(result.isOffline ? [found, T("price.offline")].filter { !$0.isEmpty }.joined(separator: " ") : found.isEmpty ? T("binder.refresh.nothing") : found,
+             stays: result.isOffline)
     }
 
-    private func show(_ text: String) {
+    private func show(_ text: String, stays: Bool = false) {
+        staysOpen = stays
         message = text
         UIAccessibility.post(notification: .announcement, argument: text)
+        guard !stays else { return }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             if message == text { message = nil }

@@ -9,12 +9,14 @@ struct CardEditSheet: View {
 
     @State private var facts: CardFacts
     @State private var grade: String
+    private let startGrade: String
 
     init(analysis: CardAnalysis, onSave: @escaping (CardAnalysis) -> Void) {
         self.analysis = analysis
         self.onSave = onSave
         _facts = State(initialValue: analysis.card)
-        _grade = State(initialValue: analysis.condition.isUnknown ? "" : analysis.condition.safeGrade)
+        startGrade = analysis.condition.isUnknown ? "" : analysis.condition.safeGrade
+        _grade = State(initialValue: startGrade)
     }
 
     var body: some View {
@@ -41,7 +43,7 @@ struct CardEditSheet: View {
             .kwScreen()
             .navigationTitle(T("fix.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .editToolbar(canSave: !facts.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+            .editToolbar(canSave: !facts.name.trimmingCharacters(in: .whitespaces).isEmpty, hasChanges: facts != analysis.card || grade != startGrade) {
                 onSave(analysis.with(facts: facts.trimmed, grade: grade))
                 dismiss()
             } cancel: { dismiss() }
@@ -229,7 +231,7 @@ struct CoinEditSheet: View {
             .kwScreen()
             .navigationTitle(T("coin.fix.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .editToolbar(canSave: !coin.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+            .editToolbar(canSave: !coin.name.trimmingCharacters(in: .whitespaces).isEmpty, hasChanges: coin != analysis.coin || grade != shownGrade) {
                 onSave(analysis.with(coin: coin, grade: grade == shownGrade ? nil : grade))
                 dismiss()
             } cancel: { dismiss() }
@@ -252,11 +254,40 @@ private struct EditField: View {
 }
 
 private extension View {
-    func editToolbar(canSave: Bool, save: @escaping () -> Void, cancel: @escaping () -> Void) -> some View {
+    /// Abbrechen und Sichern. Mit ungesicherten Änderungen schließt Wischen das Blatt nicht, und „Abbrechen“ fragt nach.
+    func editToolbar(canSave: Bool, hasChanges: Bool, save: @escaping () -> Void, cancel: @escaping () -> Void) -> some View {
         toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: cancel) }
+            ToolbarItem(placement: .cancellationAction) { DraftCancel(hasChanges: hasChanges, action: cancel) }
             ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save).disabled(!canSave) }
         }
+        .interactiveDismissDisabled(hasChanges)
+    }
+}
+
+/// Schließt ein Blatt zum Bearbeiten. Ist etwas geändert, geht es nicht still verloren: erst „Änderungen verwerfen?“.
+struct DraftCancel: View {
+    let hasChanges: Bool
+    /// Kreuz statt „Abbrechen“.
+    var isCross = false
+    let action: () -> Void
+    @State private var asks = false
+
+    var body: some View {
+        Group {
+            if isCross {
+                KWBarButton(symbol: "xmark", label: T("common.close"), action: tapped)
+            } else {
+                Button(T("common.cancel"), action: tapped)
+            }
+        }
+        .confirmationDialog(T("draft.title"), isPresented: $asks, titleVisibility: .visible) {
+            Button(T("result.discard"), role: .destructive, action: action)
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+    }
+
+    private func tapped() {
+        if hasChanges { asks = true } else { action() }
     }
 }
 
@@ -277,11 +308,32 @@ struct AmountField: View {
     let label: String
     let currency: String
     let value: Double
+    /// Meldet, ob gerade etwas im Feld steht, das kein Betrag ist.
+    var isUnreadable: Binding<Bool> = .constant(false)
     let onChange: (Double) -> Void
     @State private var text = ""
     @FocusState private var isEditing: Bool
 
+    /// Etwas steht im Feld, aber es ist kein Betrag, etwa nur ein Komma.
+    static func isNoAmount(_ text: String) -> Bool {
+        !text.trimmingCharacters(in: .whitespaces).isEmpty && AmountText.parse(text) == nil
+    }
+
+    private var isWrong: Bool { Self.isNoAmount(text) }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            row
+            if isWrong {
+                Text(T("amount.unreadable", AmountText.string(12.5)))
+                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .onChange(of: isWrong) { _, wrong in isUnreadable.wrappedValue = wrong }
+    }
+
+    private var row: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Text(label).fixedSize()
@@ -307,7 +359,8 @@ struct AmountField: View {
             }
         }
         .onChange(of: isEditing) { _, editing in
-            if !editing { text = AmountText.string(value) }
+            // Unlesbares bleibt stehen, mit dem Hinweis darunter: So verschwindet nichts still.
+            if !editing, !isWrong { text = AmountText.string(value) }
         }
     }
 

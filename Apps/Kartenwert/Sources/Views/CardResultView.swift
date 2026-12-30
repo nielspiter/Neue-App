@@ -22,6 +22,7 @@ struct CardResultView: View {
     @State private var live: LiveQuote?
     @State private var triedAt: Date?
     @State private var isOffline = false
+    @State private var retries = 0
     @State private var isShared = false
     @State private var isLoading = false
     @State private var cut: CardCut?
@@ -93,6 +94,7 @@ struct CardResultView: View {
                 .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                     Button(T("result.add")) {
                         save()
+                        Haptics.success()
                         onDone(true)
                     }
                     Button(T("result.discard"), role: .destructive) { onDone(false) }
@@ -118,12 +120,14 @@ struct CardResultView: View {
         .tint(KWStyle.fg)
         .task { await prepare() }
         .task(id: confirmed) { await turnOver() }
-        .task(id: LookupKey(card: analysis.card, confirmed: confirmed)) { await loadLive() }
+        .task(id: LookupKey(card: analysis.card, confirmed: confirmed, retries: retries)) { await loadLive() }
     }
 
     private struct LookupKey: Equatable {
         var card: CardFacts
         var confirmed: Bool
+        /// „Nochmal versuchen“ nach einer Abfrage ohne Verbindung.
+        var retries: Int
     }
 
     @ViewBuilder
@@ -196,7 +200,8 @@ struct CardResultView: View {
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
-                   soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
+                   soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
+                   onRetry: isOffline ? { retries += 1 } : nil)
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : analysis.authenticity.concerns ? 22 : basis.isProven ? 18 : 12)
         KWHairline().padding(.top, 8).padding(.bottom, 10)
@@ -296,7 +301,8 @@ struct CardResultView: View {
         }
         guard LivePrices.isSupported(analysis.card, currency: currency) else { return }
         isLoading = true
-        let answer = await LivePrices.fetch(for: analysis.card, currency: currency)
+        let asked = analysis.card
+        let answer = await LivePrices.fetch(for: asked, currency: currency)
         guard !Task.isCancelled else { return }
         isLoading = false
         if case .found(let quote) = answer { live = quote }
@@ -305,7 +311,8 @@ struct CardResultView: View {
         isShared = answer == .shared
         triedAt = isOffline ? nil : .now
         // Schon abgelegt, während die Antwort unterwegs war.
-        if let saved, saved.modelContext != nil {
+        // Inzwischen auf der Kartenseite geändert: Dann gehört die Antwort zu einer anderen Ausgabe.
+        if let saved, saved.modelContext != nil, saved.analysis?.card == asked {
             saved.note(answer)
             try? context.save()
         }
@@ -314,7 +321,6 @@ struct CardResultView: View {
     private func save() {
         // Das Beispiel der Bildschirmfotos lässt sich nicht ablegen.
         guard saved == nil, !isDemo else { return }
-        Haptics.success()
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity
         card.identityConfirmed = confirmed

@@ -396,6 +396,48 @@ final class CollectedCard {
         setBinderKeys(analysis.card)
     }
 
+    /// Vollständige Kopie, z. B. für „Rückgängig“ nach dem Entfernen. Jedes neue Feld der Karte gehört auch hierher.
+    init(copying other: CollectedCard) {
+        id = other.id
+        createdAt = other.createdAt
+        name = other.name
+        game = other.game
+        setName = other.setName
+        number = other.number
+        analysisData = other.analysisData
+        photo = other.photo
+        quantity = other.quantity
+        purchasePrice = other.purchasePrice
+        isFavorite = other.isFavorite
+        storage = other.storage
+        currencyCode = other.currencyCode
+        marketPrice = other.marketPrice
+        marketCurrency = other.marketCurrency
+        marketSource = other.marketSource
+        marketCheckedAt = other.marketCheckedAt
+        marketAsOf = other.marketAsOf
+        marketTriedAt = other.marketTriedAt
+        marketIsShared = other.marketIsShared
+        marketLink = other.marketLink
+        marketLow = other.marketLow
+        marketHigh = other.marketHigh
+        largePhoto = other.largePhoto
+        cornersData = other.cornersData
+        centeringData = other.centeringData
+        forTrade = other.forTrade
+        identityConfirmed = other.identityConfirmed
+        ownPrice = other.ownPrice
+        ownPriceAt = other.ownPriceAt
+        gradedPrice = other.gradedPrice
+        gradedPriceAt = other.gradedPriceAt
+        priceHistoryData = other.priceHistoryData
+        printedSetCode = other.printedSetCode
+        printedLanguage = other.printedLanguage
+        ownPriceMemory = other.ownPriceMemory
+        gradedPriceMemory = other.gradedPriceMemory
+        checkedAt = other.checkedAt
+    }
+
     private func setBinderKeys(_ facts: CardFacts) {
         printedSetCode = facts.setCode
         printedLanguage = KWStyle.languageCode(facts.language)

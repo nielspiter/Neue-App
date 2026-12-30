@@ -11,6 +11,8 @@ enum ScreenshotSupport {
     static var showsCorrection: Bool { isOn("shotEdit") }
     static var showsFiled: Bool { isOn("shotFiled") }
     /// Lange Seiten von unten zeigen (`-shotEnd YES`).
+    /// Nach dem Entfernen: die Leiste „Rückgängig“ (`-shotRemoved YES`); sie bleibt für das Foto stehen.
+    static var showsRemoved: Bool { isOn("shotRemoved") }
     static var showsEnd: Bool { isOn("shotEnd") }
     /// Nutzer ohne Abo, der alle Gratis-Bestimmungen verbraucht hat (`-shotFreeUsed YES`).
     static var showsFreeUsed: Bool { isOn("shotFreeUsed") }

@@ -12,6 +12,9 @@ struct FiledMoment: View {
     var rank: ValueRank?
     @State private var step = 0
 
+    /// Dauer: hineinfallen, kurz liegen, der Rahmen setzt sich.
+    static let fall = 0.32, rest = 0.3, settle = 0.25
+
     var body: some View {
         let sheet = BinderPages.sheets(cards.map(\.binderEntry)).first { $0.pockets.contains(.card(card.id)) }
         KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 74, 64]) { pocket in
@@ -21,11 +24,20 @@ struct FiledMoment: View {
             guard step == 0 else { return }
             if reduceMotion {
                 step = 2
+                Haptics.success()
                 return
             }
-            withAnimation(.easeOut(duration: 0.45)) { step = 1 }
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            withAnimation(.easeInOut(duration: 0.3)) { step = 2 }
+            // Zusammen unter einer Sekunde; die Knöpfe darunter gehen sofort.
+            withAnimation(.easeIn(duration: Self.fall)) { step = 1 }
+            try? await Task.sleep(for: .seconds(Self.fall))
+            guard !Task.isCancelled else {
+                step = 2
+                return
+            }
+            // Genau wenn die Karte in der Tasche ankommt, spürt man es.
+            Haptics.success()
+            try? await Task.sleep(for: .seconds(Self.rest))
+            withAnimation(.easeOut(duration: Self.settle)) { step = 2 }
         }
     }
 

@@ -610,4 +610,119 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(Counter.count, 0)
         XCTAssertEqual(result.updated, 0)
     }
+
+    // MARK: Abfrage während einer Änderung
+
+    /// Die Karte wird geändert, während die Datenbank noch antwortet: Die App fragt gleich nach den neuen Angaben.
+    func testChangeDuringLookupAsksAgain() async throws {
+        let context = container.mainContext
+        let card = try make()
+        try context.save()
+        var asked: [String] = []
+        let answer = await PriceRefresher.refreshUntilCurrent(card, context: context) { facts, _ in
+            asked.append(facts.number)
+            if asked.count == 1, var changed = card.analysis {
+                changed.card.number = "77"
+                card.update(to: changed)
+                // Diese Antwort gehört zur alten Nummer und darf nicht an der Karte landen.
+                return .found(LiveQuote(trend: 500, currency: "EUR", source: "Quelle A", fetchedAt: .now))
+            }
+            return .found(LiveQuote(trend: 9, currency: "EUR", source: "Quelle A", fetchedAt: .now))
+        }
+        XCTAssertEqual(asked.count, 2)
+        XCTAssertEqual(asked.last, "77")
+        XCTAssertEqual(card.marketPrice, 9)
+        XCTAssertNotNil(card.marketTriedAt)
+        guard case .found = answer else { return XCTFail("Preis erwartet") }
+    }
+
+    /// Ohne Änderung bleibt es bei einer Anfrage, auch ohne Verbindung.
+    func testLookupAsksOnlyOnceWithoutChange() async throws {
+        let card = try make()
+        var count = 0
+        let answer = await PriceRefresher.refreshUntilCurrent(card, context: container.mainContext) { _, _ in
+            count += 1
+            return .offline
+        }
+        XCTAssertEqual(count, 1)
+        XCTAssertEqual(answer, .offline)
+        XCTAssertNil(card.marketTriedAt)
+    }
+
+    // MARK: Entfernen und Rückgängig
+
+    func testRemovedCardComesBackComplete() throws {
+        let context = container.mainContext
+        let card = try make(market: 12, own: 20)
+        card.photo = Data([1, 2])
+        card.largePhoto = Data([3])
+        card.cornerPhotos = [Data([1]), Data([2]), Data([3]), Data([4])]
+        card.centering = .start
+        card.quantity = 3
+        card.purchasePrice = 4
+        card.isFavorite = true
+        card.storage = "sleeve"
+        card.forTrade = true
+        card.setGradedPrice(90)
+        card.checkedAt = .now
+        card.marketLow = 10
+        card.marketHigh = 14
+        try context.save()
+        let id = card.id, created = card.createdAt, basis = card.priceBasis, quote = card.liveQuote
+        let analysis = card.analysis, history = card.priceHistory, checked = card.checkedAt, own = card.own, graded = card.graded
+
+        let removed = RemovedPiece()
+        removed.remove(card, from: context)
+        XCTAssertEqual(removed.name, "Funkendrache")
+        XCTAssertTrue(try context.fetch(FetchDescriptor<CollectedCard>()).isEmpty)
+
+        removed.restore(in: context)
+        let back = try XCTUnwrap(context.fetch(FetchDescriptor<CollectedCard>()).first)
+        XCTAssertNil(removed.kept)
+        XCTAssertEqual(back.id, id)
+        XCTAssertEqual(back.createdAt, created)
+        XCTAssertEqual(back.analysis, analysis)
+        XCTAssertEqual(back.priceBasis, basis)
+        XCTAssertEqual(back.liveQuote, quote)
+        XCTAssertEqual(back.priceHistory, history)
+        XCTAssertEqual(back.own, own)
+        XCTAssertEqual(back.graded, graded)
+        XCTAssertEqual(back.checkedAt, checked)
+        XCTAssertEqual(back.photo, Data([1, 2]))
+        XCTAssertEqual(back.largePhoto, Data([3]))
+        XCTAssertEqual(back.cornerPhotos.count, 4)
+        XCTAssertEqual(back.centering, .start)
+        XCTAssertEqual(back.quantity, 3)
+        XCTAssertEqual(back.purchasePrice, 4)
+        XCTAssertTrue(back.isFavorite)
+        XCTAssertTrue(back.forTrade)
+        XCTAssertEqual(back.storage, "sleeve")
+        // Noch einmal tippen legt nichts doppelt an.
+        removed.restore(in: context)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<CollectedCard>()).count, 1)
+    }
+
+    /// „Alle Daten löschen“ lässt auch das eben entfernte Stück nicht zurück.
+    func testDeletingEverythingForgetsRemovedPiece() throws {
+        let context = container.mainContext
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kartenwert.tests.removed"))
+        RemovedPiece.shared.remove(try make(), from: context)
+        XCTAssertNotNil(RemovedPiece.shared.kept)
+        AppData.deleteAll(context: context, defaults: defaults)
+        XCTAssertNil(RemovedPiece.shared.kept)
+    }
+
+    /// Hineinfallen, liegen, setzen: zusammen unter einer Sekunde.
+    func testFilingIsShort() {
+        XCTAssertLessThan(FiledMoment.fall + FiledMoment.rest + FiledMoment.settle, 1)
+    }
+
+    /// Was kein Betrag ist, meldet das Feld, statt es still zu verwerfen.
+    func testAmountFieldSaysWhatItCannotRead() {
+        XCTAssertFalse(AmountField.isNoAmount(""))
+        XCTAssertFalse(AmountField.isNoAmount("12,50"))
+        XCTAssertTrue(AmountField.isNoAmount(","))
+        XCTAssertTrue(AmountField.isNoAmount("abc"))
+        XCTAssertTrue(T("amount.unreadable", AmountText.string(12.5)).contains("12"))
+    }
 }

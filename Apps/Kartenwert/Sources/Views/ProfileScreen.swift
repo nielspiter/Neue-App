@@ -384,6 +384,7 @@ enum AppData {
                               PriceLookupView.germanKey]
 
     static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard) {
+        RemovedPiece.shared.forget()
         // Einzeln statt in einem Rutsch: So verschwinden auch die ausgelagerten Fotos, und offene Listen merken es.
         for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { context.delete(card) }
         for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { context.delete(coin) }

@@ -63,6 +63,7 @@ Stücke einen Preis haben, sobald einer fehlt. Auf dem Start steht unter der Sum
 ## Besonderheiten
 - Keine Marken in Name, Symbol und Store-Bildern. Bildschirmfotos zeigen erfundene Karten mit eigenen Bildern (Fotokarte und Kartenecken mit KI erzeugt, den Spieler gibt es nicht); Beispielpreise tragen
   die Quelle „Beispiel-Datenbank“.
+- Entfernen fragt nicht nach: Zehn Sekunden holt „Rückgängig“ das Stück samt Fotos und Preisen zurück (`RemovedPiece`).
 - Je Karte höchstens eine Preisabfrage am Tag, mit kleiner Pause zwischen den Karten.
 - „Alle Daten löschen“ entfernt Stücke, Fotos, Einstellungen, Abzeichen und die geteilte Tabelle. Die Erinnerung an das Ende der
   Testzeit bleibt bewusst stehen, sie schützt vor einer ungewollten Abbuchung. Eigene Mitteilungen verschickt die App nicht.

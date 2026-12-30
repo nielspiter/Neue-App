@@ -95,7 +95,6 @@
 
 /* coin */
 "coin.choose.navTitle" = "Check coin";
-"coin.delete.confirm" = "Really remove “%@”?";
 "coin.discard.title" = "This coin is not in your collection yet.";
 "coin.fix.country" = "Country";
 "coin.fix.mint" = "Mint mark";
@@ -189,7 +188,6 @@
 "detail.broken.body" = "The saved data is damaged. Remove the entry and photograph the piece again.";
 "detail.broken.title" = "Entry cannot be read";
 "detail.delete" = "Remove from collection";
-"detail.delete.confirm" = "Really remove “%@”?";
 "detail.favorite" = "Mark as favourite";
 "detail.forTrade" = "Mark for sale";
 "detail.gain" = "%@ more than you paid";
@@ -669,3 +667,8 @@
 "lookup.german" = "German card";
 "price.market.short.language" = "Market price, any condition or language";
 "live.caveat.german" = "There is no separate price for the German edition. The database does not separate languages, so your card may be worth more or less.";
+"removed.line" = "“%@” removed";
+"removed.undo" = "Undo";
+"draft.title" = "Discard changes?";
+"draft.keep" = "Keep editing";
+"amount.unreadable" = "That is not an amount. Enter numbers only, for example %@.";

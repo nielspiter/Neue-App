@@ -95,7 +95,6 @@
 
 /* coin */
 "coin.choose.navTitle" = "Münze prüfen";
-"coin.delete.confirm" = "„%@“ wirklich entfernen?";
 "coin.discard.title" = "Diese Münze ist noch nicht abgelegt.";
 "coin.fix.country" = "Land";
 "coin.fix.mint" = "Prägezeichen";
@@ -189,7 +188,6 @@
 "detail.broken.body" = "Die gespeicherten Daten sind beschädigt. Entferne den Eintrag und fotografiere das Stück neu.";
 "detail.broken.title" = "Eintrag nicht lesbar";
 "detail.delete" = "Aus der Sammlung entfernen";
-"detail.delete.confirm" = "„%@“ wirklich entfernen?";
 "detail.favorite" = "Als Lieblingskarte markieren";
 "detail.forTrade" = "Zum Verkaufen vormerken";
 "detail.gain" = "%@ mehr als bezahlt";
@@ -669,3 +667,8 @@
 "lookup.german" = "Deutsche Karte";
 "price.market.short.language" = "Marktpreis ohne Zustand und Sprache";
 "live.caveat.german" = "Für die deutsche Ausgabe gibt es keinen eigenen Preis. Die Datenbank trennt nicht nach Sprache, deine Karte kann mehr oder weniger wert sein.";
+"removed.line" = "„%@“ entfernt";
+"removed.undo" = "Rückgängig";
+"draft.title" = "Änderungen verwerfen?";
+"draft.keep" = "Weiter bearbeiten";
+"amount.unreadable" = "Das ist kein Betrag. Gib nur Zahlen ein, zum Beispiel %@.";

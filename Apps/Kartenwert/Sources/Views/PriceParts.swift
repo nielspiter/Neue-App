@@ -20,6 +20,8 @@ struct PriceBlock: View {
     var soldURL: URL?
     /// Die Karte ist keine englische: Dann steht direkt an der Zahl, dass der Preis auch die Sprache nicht berücksichtigt.
     var isOtherLanguage = false
+    /// Ohne Verbindung: gleich noch einmal fragen, der Weg steht direkt unter dem Grund.
+    var onRetry: (() -> Void)?
     @State private var showsSource = false
 
     var body: some View {
@@ -47,6 +49,9 @@ struct PriceBlock: View {
                     .tracking(-0.6)
                     .padding(.bottom, 6)
                 line(basis == .open ? T("price.open.detail") : unknownText, isQuiet: true)
+                if let onRetry, basis != .open {
+                    Button(coreText("common.retry"), action: onRetry).buttonStyle(.kwLink)
+                }
             }
         }
         .foregroundStyle(KWStyle.fg)

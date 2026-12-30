@@ -131,6 +131,10 @@ struct RootView: View {
         for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { card.fillBinderKeys() }
         for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { coin.adoptOldConfirmation() }
         try? context.save()
+        if ScreenshotSupport.showsRemoved,
+           let card = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])))?.first {
+            RemovedPiece.shared.remove(card, from: context)
+        }
         guard let sheet = ScreenshotSupport.sheet else { return }
         shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         shotCoins = (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? []
@@ -186,6 +190,7 @@ struct KWShell: View {
                         .toolbar(.hidden, for: .tabBar)
                 }
             }
+            .kwRemovedBar()
             bar
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)

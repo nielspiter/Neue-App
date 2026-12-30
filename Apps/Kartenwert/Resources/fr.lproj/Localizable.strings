@@ -95,7 +95,6 @@
 
 /* coin */
 "coin.choose.navTitle" = "Vérifier la pièce";
-"coin.delete.confirm" = "Vraiment retirer « %@ » ?";
 "coin.discard.title" = "Cette pièce n’est pas encore dans ta collection.";
 "coin.fix.country" = "Pays";
 "coin.fix.mint" = "Marque d’atelier";
@@ -189,7 +188,6 @@
 "detail.broken.body" = "Les données enregistrées sont abîmées. Retire l’entrée et reprends une photo.";
 "detail.broken.title" = "Entrée illisible";
 "detail.delete" = "Retirer de la collection";
-"detail.delete.confirm" = "Vraiment retirer « %@ » ?";
 "detail.favorite" = "Ajouter aux favoris";
 "detail.forTrade" = "Marquer à vendre";
 "detail.gain" = "%@ de plus que payé";
@@ -669,3 +667,8 @@
 "lookup.german" = "Carte allemande";
 "price.market.short.language" = "Prix du marché, sans état ni langue";
 "live.caveat.german" = "Il n’y a pas de prix à part pour l’édition allemande. La base de données ne distingue pas les langues : ta carte peut valoir plus ou moins.";
+"removed.line" = "« %@ » retirée de la collection";
+"removed.undo" = "Annuler";
+"draft.title" = "Abandonner les modifications ?";
+"draft.keep" = "Continuer";
+"amount.unreadable" = "Ce n’est pas un montant. Saisis uniquement des chiffres, par exemple %@.";

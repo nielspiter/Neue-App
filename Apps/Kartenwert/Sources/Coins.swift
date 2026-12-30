@@ -172,6 +172,24 @@ final class CollectedCoin {
         self.currencyCode = analysis.price.normalized.currency
     }
 
+    /// Vollständige Kopie, z. B. für „Rückgängig“ nach dem Entfernen. Jedes neue Feld der Münze gehört auch hierher.
+    init(copying other: CollectedCoin) {
+        id = other.id
+        createdAt = other.createdAt
+        name = other.name
+        country = other.country
+        year = other.year
+        analysisData = other.analysisData
+        photo = other.photo
+        quantity = other.quantity
+        identityConfirmed = other.identityConfirmed
+        currencyCode = other.currencyCode
+        ownPrice = other.ownPrice
+        ownPriceAt = other.ownPriceAt
+        ownPriceMemory = other.ownPriceMemory
+        checkedAt = other.checkedAt
+    }
+
     var analysis: CoinAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(CoinAnalysis.self, from: $0) }
     }

@@ -100,6 +100,7 @@ struct StartView: View {
             // In sehr großer Schrift bleiben Überschrift und Nebentext klein genug, dass der Betrag die Hauptsache ist.
             Text(T("start.total"))
                 .font(.system(size: min(KWStyle.scaled(17, .headline), 34), weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
             if summary.pricedCount > 0 {
                 BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency), size: 64)
             } else {
@@ -412,6 +413,7 @@ struct SumSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
         }
         .tint(KWStyle.fg)
+        .kwRemovedBar()
         .presentationDetents([.medium, .large])
     }
 }

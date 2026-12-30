@@ -95,7 +95,6 @@
 
 /* coin */
 "coin.choose.navTitle" = "Munt controleren";
-"coin.delete.confirm" = "“%@” echt verwijderen?";
 "coin.discard.title" = "Deze munt zit nog niet in je verzameling.";
 "coin.fix.country" = "Land";
 "coin.fix.mint" = "Muntteken";
@@ -189,7 +188,6 @@
 "detail.broken.body" = "De bewaarde gegevens zijn beschadigd. Verwijder het item en fotografeer het opnieuw.";
 "detail.broken.title" = "Item niet leesbaar";
 "detail.delete" = "Uit verzameling verwijderen";
-"detail.delete.confirm" = "“%@” echt verwijderen?";
 "detail.favorite" = "Als favoriet markeren";
 "detail.forTrade" = "Markeren om te verkopen";
 "detail.gain" = "%@ meer dan betaald";
@@ -669,3 +667,8 @@
 "lookup.german" = "Duitse kaart";
 "price.market.short.language" = "Marktprijs, los van staat en taal";
 "live.caveat.german" = "Voor de Duitse editie is er geen aparte prijs. De database maakt geen onderscheid per taal, dus jouw kaart kan meer of minder waard zijn.";
+"removed.line" = "“%@” verwijderd";
+"removed.undo" = "Ongedaan maken";
+"draft.title" = "Wijzigingen weggooien?";
+"draft.keep" = "Verder bewerken";
+"amount.unreadable" = "Dit is geen bedrag. Vul alleen cijfers in, bijvoorbeeld %@.";

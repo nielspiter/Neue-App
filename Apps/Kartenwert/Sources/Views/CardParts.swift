@@ -139,15 +139,30 @@ struct HoloShine: View {
 /// Fragt Marktpreise für gespeicherte Karten ab und speichert sie.
 @MainActor
 enum PriceRefresher {
+    typealias Ask = (CardFacts, String) async -> LiveAnswer
+
     /// Höchstens einmal am Tag je Karte; auch eine Suche ohne Treffer wird gemerkt, eine Abfrage ohne Verbindung nicht. `nil` = nicht gefragt.
-    static func refresh(_ card: CollectedCard, context: ModelContext) async -> LiveAnswer? {
+    static func refresh(_ card: CollectedCard, context: ModelContext, ask: Ask = { await LivePrices.fetch(for: $0, currency: $1) }) async -> LiveAnswer? {
         guard Valuation.canAskMarket(card), let analysis = card.analysis else { return nil }
-        let answer = await LivePrices.fetch(for: analysis.card, currency: card.currencyCode)
+        let answer = await ask(analysis.card, card.currencyCode)
         // Während der Abfrage gelöscht oder korrigiert: Der Preis gehört nicht mehr zu dieser Karte.
         guard !card.isDeleted, card.modelContext != nil, card.analysis?.card == analysis.card else { return nil }
         card.note(answer)
         try? context.save()
         return answer
+    }
+
+    /// Wie `refresh`. Ändert der Nutzer die Karte, während die Datenbank noch antwortet, wird gleich nach den neuen Angaben gefragt.
+    static func refreshUntilCurrent(_ card: CollectedCard, context: ModelContext,
+                                    ask: Ask = { await LivePrices.fetch(for: $0, currency: $1) }) async -> LiveAnswer? {
+        while !Task.isCancelled {
+            guard !card.isDeleted, card.modelContext != nil else { return nil }
+            let asked = card.analysis?.card
+            if let answer = await refresh(card, context: context, ask: ask) { return answer }
+            // Nicht gefragt oder gelöscht: fertig. Nur geänderte Angaben sind ein Grund, noch einmal zu fragen.
+            guard !card.isDeleted, card.modelContext != nil, card.analysis?.card != asked else { return nil }
+        }
+        return nil
     }
 
     /// Mehrere Karten nacheinander, mit kleiner Pause (die Datenbanken bitten darum).

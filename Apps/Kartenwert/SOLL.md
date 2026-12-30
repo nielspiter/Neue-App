@@ -1,5 +1,48 @@
 # Soll-Konzept: Kartenwert
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Eine Karte fotografieren und wissen, welche Ausgabe es ist, was sie laut belegter Quelle kostet und wo sie in der Sammlung steckt.
+
+| Seite | Zweck | Hauptaktion | Wohin danach |
+| --- | --- | --- | --- |
+| Start | was die Sammlung wert ist, eigene Stücke nach Betrag | Foto (Mitte der Leiste) | ein Vorschlag: bestätigen, Preis nachtragen, schützen oder auffrischen |
+| Ergebnis | Ausgabe, Preis mit Quelle, Zustand; alles noch änderbar | In die Sammlung | Tasche im Ordner, nächste Karte |
+| Ausgabe klären | eine Frage nach einem sichtbaren Merkmal | Diese Ausgabe nehmen | Ergebnis mit Preis |
+| Karte | alles zu einem Stück | Karte verkaufen, bei Auffälligkeit zuerst prüfen | Nahansicht, Inserat |
+| Sammlung | Ordnerseiten mit Lücken, Liste, Münzen | Karte öffnen | Karte |
+| Wert | Summe und Veränderung | Karte öffnen | Kaufpreise, Verkaufsliste, Abzeichen |
+| Profil | Abo, Kosten, Daten | keine | Unterseiten |
+
+**Signaturmoment:** Die Karte dreht sich um und fällt danach in ihre Tasche im Ordner, zwischen die eigenen Nachbarn und Lücken.
+✓ Geschärft: zusammen unter einer Sekunde (vorher über zwei), spürbar genau beim Ankommen; die Knöpfe gehen sofort. Mit „Bewegung reduzieren“ steht sie gleich da.
+
+**Verstöße und Abhilfe**
+- ✓ Angaben geändert, während die erste Preisabfrage lief: Die Seite blieb bei „noch nicht abgerufen“. Jetzt fragt sie gleich mit den neuen Angaben.
+- ✓ Abgelegte Karte geändert, während das Ergebnis noch wartete: Der Preis der alten Ausgabe konnte an der Karte landen. Jetzt nicht mehr.
+- ✓ Entfernen fragte nach und war endgültig. Jetzt ohne Frage, zehn Sekunden „Rückgängig“ (mit VoiceOver bis zum Schließen), samt Fotos und Preisen.
+- ✓ Angaben, Münzpreis und Randmaß gingen beim Schließen still verloren. Jetzt fragt „Änderungen verwerfen?“, Wischen schließt nicht.
+- ✓ Ein unlesbarer Betrag verschwand still. Jetzt bleibt er stehen, darunter steht, was zu tun ist.
+- ✓ Ohne Verbindung gab es keinen Weg auf der Seite. Jetzt „Nochmal versuchen“ direkt beim Grund.
+- ✓ „Keine Verbindung“ und „Datei nicht erstellt“ in der Sammlung verschwanden nach drei Sekunden. Jetzt bleiben sie bis zum Schließen.
+- Bewusst gelassen: Ein ungespeichertes Ergebnis und „Alle Daten löschen“ fragen weiter nach, denn das ist endgültig.
+
+**Mögliche Probleme**
+| Was | Vorbeugung | Wie prüfen |
+| --- | --- | --- |
+| Falsche Ausgabe, falscher Preis | Preis nur bei genauer Übereinstimmung, sonst Frage oder „Preis unbekannt“ | verdeckte Fotos echter Karten, noch nicht gemessen |
+| Preis-Datenbank fällt aus | eigener Preis, Weg zu verkauften Karten, nochmal versuchen | Flugmodus während der Abfrage |
+| KI fällt aus | Fehler des Kerns, Foto bleibt; „Preis ohne Foto nachsehen“ geht weiter | Flugmodus beim Auswerten |
+| Daten weg | nur auf dem iPhone; Tabelle als Sicherung der Angaben | Entfernen und Rückgängig, App neu starten |
+| Neues Feld fehlt bei Rückgängig | `init(copying:)` und Test `testRemovedCardComesBackComplete` | Test |
+| Apple-Prüfung | keine Marken in Bildern, Preise gratis zugänglich, Abo mit Tag und Betrag | STORE.md vor dem Einreichen lesen |
+| Recht | Nutzung der Preisdaten, Markennamen | siehe unten |
+
+**Am Gerät prüfen:** Gefühl beim Einordnen; Leiste „Rückgängig“ auf dem SE, in größter Schrift und nach dem Entfernen aus dem Blatt „ohne Preis“;
+„Änderungen verwerfen?“ beim Wischen; sehr schnelles Tippen auf „In die Sammlung“.
+
+**Nur Niels:** Erlaubnis für die Preisdaten von TCGdex und YGOPRODeck, Spielnamen im Text, Marke „Valtago“, Preise des Abos, Testfotos echter Karten.
+
 > **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** Die Punkte mit „Spanne“, „KI-Schätzung“ und „Kleinkram“ sind überholt.
 > Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
 > KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
