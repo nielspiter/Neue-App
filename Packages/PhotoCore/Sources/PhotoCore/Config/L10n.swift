@@ -19,17 +19,16 @@ public enum CoreText {
     /// Vor dem Zeichnen aufrufen; `overrides` ersetzt die eigenen Wortlaute der App (`nil` = unverändert).
     public static func apply(language: String?, overrides: [String: String]? = nil) {
         self.language = language
+        TextLanguage.chosen = language
         languageBundle = language.flatMap { Bundle.module.path(forResource: $0, ofType: "lproj") }.flatMap { Bundle(path: $0) }
         if let overrides { self.overrides = overrides }
     }
 
     /// Schreibweise von Datum und Zahlen in Kern-Texten.
-    static var locale: Locale { language.map { Locale(identifier: $0) } ?? .current }
+    static var locale: Locale { TextLanguage.numbers }
 
     /// „31. Dezember 2026“ in der Sprache der Kern-Texte.
-    static func longDate(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(locale))
-    }
+    static func longDate(_ date: Date) -> String { date.inTextLanguage() }
 
     static func template(_ key: String) -> String {
         if let own = overrides[key], !own.isEmpty { return own }
