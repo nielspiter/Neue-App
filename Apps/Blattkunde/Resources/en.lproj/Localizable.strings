@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Swiss cheese plant";
 "q.welcome.sub" = "One photo is enough. After that, the colour shows when the next watering is due. All grey means: water today.";
 "q.welcome.title" = "Which plant is this?";
+"reject.fake.tip" = "There is no result for artificial plants. Please photograph a real plant.";
+"reject.fake.title" = "This looks like an artificial plant";
 "reject.fungus.tip" = "Mushrooms are too easy to confuse. Never pick or eat them based on a photo.";
 "reject.fungus.title" = "We don't identify mushrooms";
 "reject.none.tip" = "Please photograph a leaf or flower sharply, filling the frame.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Follow-up: how is %@ doing? A photo shows whether it helps.";
 "rem.water" = "%@: check the soil and water if it's dry.";
 "rem.water.again" = "%@ is still open: check the soil and water if it's dry.";
+"result.candidates" = "Also possible: %@";
 "result.disclaimer" = "Identification is an estimate. Never eat anything based on this app. No mushrooms.";
 "result.family" = "Family: %@";
 "result.features.a11y" = "Recognised by: %@";

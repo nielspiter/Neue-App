@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Monstera";
 "q.welcome.sub" = "Une photo suffit. Ensuite, la couleur montre quand arroser. Tout gris veut dire : arroser aujourd'hui.";
 "q.welcome.title" = "Quelle est cette plante ?";
+"reject.fake.tip" = "Il n’y a pas de résultat pour les plantes artificielles. Photographiez une vraie plante.";
+"reject.fake.title" = "Cela ressemble à une plante artificielle";
 "reject.fungus.tip" = "Les champignons se confondent trop facilement. Ne les cueillez et ne les mangez jamais sur la foi d'une photo.";
 "reject.fungus.title" = "Nous n'identifions pas les champignons";
 "reject.none.tip" = "Photographiez une feuille ou une fleur bien nette, qui remplit l'image.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Contrôle : comment va %@ ? Une photo montre si cela aide.";
 "rem.water" = "%@ : vérifiez la terre et arrosez si elle est sèche.";
 "rem.water.again" = "%@ reste à faire : vérifiez la terre et arrosez si elle est sèche.";
+"result.candidates" = "Aussi possible : %@";
 "result.disclaimer" = "L'identification est une estimation. Ne mangez jamais rien sur la foi de cette app. Pas de champignons.";
 "result.family" = "Famille : %@";
 "result.features.a11y" = "Reconnue à : %@";

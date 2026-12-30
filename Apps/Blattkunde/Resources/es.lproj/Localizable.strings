@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Costilla de Adán";
 "q.welcome.sub" = "Basta una foto. Después, el color muestra cuándo toca regar. Todo gris significa: regar hoy.";
 "q.welcome.title" = "¿Qué planta es esta?";
+"reject.fake.tip" = "No hay resultado para plantas artificiales. Fotografíe una planta de verdad.";
+"reject.fake.title" = "Parece una planta artificial";
 "reject.fungus.tip" = "Las setas se confunden con demasiada facilidad. Nunca las recoja ni las coma basándose en una foto.";
 "reject.fungus.title" = "No identificamos setas";
 "reject.none.tip" = "Fotografíe una hoja o una flor nítida, llenando el encuadre.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Revisión: ¿cómo está %@? Una foto muestra si ayuda.";
 "rem.water" = "%@: compruebe la tierra y riegue si está seca.";
 "rem.water.again" = "%@ sigue pendiente: compruebe la tierra y riegue si está seca.";
+"result.candidates" = "También posible: %@";
 "result.disclaimer" = "La identificación es una estimación. Nunca coma nada basándose en esta app. No identifica setas.";
 "result.family" = "Familia: %@";
 "result.features.a11y" = "Reconocida por: %@";

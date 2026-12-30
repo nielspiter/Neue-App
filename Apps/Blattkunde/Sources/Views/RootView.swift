@@ -388,6 +388,7 @@ enum DemoGarden {
 extension PlantID {
     var rejection: ScanRejection? {
         if isFungus { return ScanRejection(title: T("reject.fungus.title"), tip: T("reject.fungus.tip")) }
+        if isArtificial { return ScanRejection(title: T("reject.fake.title"), tip: T("reject.fake.tip")) }
         guard !isUsable else { return nil }
         return ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
     }
@@ -395,6 +396,7 @@ extension PlantID {
 
 extension Diagnosis {
     var rejection: ScanRejection? {
-        isUsable ? nil : ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
+        if isArtificial { return ScanRejection(title: T("reject.fake.title"), tip: T("reject.fake.tip")) }
+        return isUsable ? nil : ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
     }
 }

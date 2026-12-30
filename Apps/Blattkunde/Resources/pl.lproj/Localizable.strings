@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Monstera";
 "q.welcome.sub" = "Wystarczy jedno zdjęcie. Potem kolor pokazuje, kiedy znów podlać. Całkiem szary znaczy: podlać dziś.";
 "q.welcome.title" = "Co to za roślina?";
+"reject.fake.tip" = "Dla sztucznych roślin nie ma wyniku. Sfotografuj prawdziwą roślinę.";
+"reject.fake.title" = "To wygląda na sztuczną roślinę";
 "reject.fungus.tip" = "Grzyby zbyt łatwo pomylić. Nigdy nie zbierać ani nie jeść ich na podstawie zdjęcia.";
 "reject.fungus.title" = "Nie rozpoznajemy grzybów";
 "reject.none.tip" = "Proszę sfotografować liść lub kwiat ostro, na cały kadr.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Kontrola: jak się ma %@? Zdjęcie pokaże, czy to pomaga.";
 "rem.water" = "%@: sprawdzić ziemię i podlać, jeśli jest sucha.";
 "rem.water.again" = "%@ wciąż czeka: sprawdzić ziemię i podlać, jeśli jest sucha.";
+"result.candidates" = "Możliwe też: %@";
 "result.disclaimer" = "Rozpoznanie to szacunek. Nigdy nie jeść niczego na podstawie tej aplikacji. Nie dla grzybów.";
 "result.family" = "Rodzina: %@";
 "result.features.a11y" = "Rozpoznano po: %@";

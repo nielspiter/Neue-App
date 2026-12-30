@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Monstera";
 "q.welcome.sub" = "Basta una foto. Poi il colore mostra quando annaffiare. Tutto grigio vuol dire: annaffiare oggi.";
 "q.welcome.title" = "Che pianta è questa?";
+"reject.fake.tip" = "Per le piante finte non c’è un risultato. Fotografi una pianta vera.";
+"reject.fake.title" = "Sembra una pianta finta";
 "reject.fungus.tip" = "I funghi si confondono troppo facilmente. Non li raccolga né li mangi mai in base a una foto.";
 "reject.fungus.title" = "Non identifichiamo funghi";
 "reject.none.tip" = "Fotografi una foglia o un fiore ben a fuoco, a tutto schermo.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Controllo: come sta %@? Una foto mostra se aiuta.";
 "rem.water" = "%@: controlli il terreno e annaffi se è asciutto.";
 "rem.water.again" = "%@ è ancora in sospeso: controlli il terreno e annaffi se è asciutto.";
+"result.candidates" = "Possibile anche: %@";
 "result.disclaimer" = "L'identificazione è una stima. Non mangi mai nulla in base a questa app. Non vale per i funghi.";
 "result.family" = "Famiglia: %@";
 "result.features.a11y" = "Riconosciuta da: %@";

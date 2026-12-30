@@ -165,7 +165,7 @@ struct PlantID: Codable, Equatable {
     }
 
     /// Brauchbar: eine Pflanze (kein Pilz) mit Namen. Nur dann zählt die Bestimmung.
-    var isUsable: Bool { isPlant && !isFungus && !commonName.isEmpty }
+    var isUsable: Bool { isPlant && !isFungus && !commonName.isEmpty && !isArtificial }
 
     /// Sicherheitsstufe 1–3 (für die drei Balken).
     var confidenceLevel: Int {
@@ -283,7 +283,7 @@ struct Diagnosis: Codable, Equatable {
         spot = severity == "healthy" ? nil : (try? c.decode(DamageSpot.self, forKey: .spot))?.checked
     }
 
-    var isUsable: Bool { isPlant && (!causes.isEmpty || severity == "healthy") }
+    var isUsable: Bool { isPlant && !isArtificial && (!causes.isEmpty || severity == "healthy") }
 
     /// Name für Überschriften und Mitteilungen; ohne erkannten Namen „Ihre Pflanze“.
     var shownName: String {

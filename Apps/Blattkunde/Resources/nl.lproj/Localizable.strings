@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Gatenplant";
 "q.welcome.sub" = "Eén foto is genoeg. Daarna laat de kleur zien wanneer er weer water nodig is. Helemaal grijs betekent: vandaag water geven.";
 "q.welcome.title" = "Welke plant is dit?";
+"reject.fake.tip" = "Voor kunstplanten is er geen resultaat. Fotografeer een echte plant.";
+"reject.fake.title" = "Dit lijkt op een kunstplant";
 "reject.fungus.tip" = "Paddenstoelen zijn te makkelijk te verwarren. Pluk of eet ze nooit op basis van een foto.";
 "reject.fungus.title" = "Paddenstoelen herkennen we niet";
 "reject.none.tip" = "Fotografeer een blad of bloem scherp en beeldvullend.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Controle: hoe gaat het met %@? Een foto laat zien of het helpt.";
 "rem.water" = "%@: controleer de aarde en geef water als die droog is.";
 "rem.water.again" = "%@ staat nog open: controleer de aarde en geef water als die droog is.";
+"result.candidates" = "Ook mogelijk: %@";
 "result.disclaimer" = "Een herkenning is een inschatting. Eet nooit iets op basis van deze app. Niet voor paddenstoelen.";
 "result.family" = "Familie: %@";
 "result.features.a11y" = "Herkend aan: %@";

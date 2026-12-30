@@ -397,3 +397,44 @@ extension Diagnosis {
         return copy
     }
 }
+
+/// Kunstpflanze erkennen: Die KI meldet sie nur in ihrem freien Satz. Die App zeigt dann ihren eigenen festen Hinweis und nie eine
+/// Gesundmeldung.
+enum ArtificialPlant {
+    /// Eindeutige Wendungen, auch bei einer erkannten Pflanze.
+    static let phrases = [
+        "kunstpflanz", "kunstblum", "plastikpflanz", "plastikblum", "seidenblum", "künstliche pflanz", "pflanze ist künstlich",
+        "artificial plant", "artificial flower", "fake plant", "plastic plant", "silk plant", "silk flower", "plant is artificial",
+        "plante artificielle", "fausse plante", "plante est artificielle",
+        "planta artificial", "planta es artificial", "planta é artificial", "planta de plástico",
+        "pianta artificiale", "pianta finta", "pianta di plastica", "pianta è artificiale",
+        "kunstplant", "kunstbloem", "nepplant", "plant is kunstmatig",
+        "sztuczna roślina", "sztuczny kwiat", "roślina jest sztuczna"
+    ]
+    /// Nur wenn ohnehin keine Pflanze erkannt wurde.
+    static let loose = ["künstlich", "artificial", "artificiel", "artificiale", "sztuczn"]
+
+    static func isNamed(in texts: [String], noPlant: Bool) -> Bool {
+        let words = noPlant ? phrases + loose : phrases
+        return texts.contains { text in
+            let lower = text.lowercased()
+            return words.contains { lower.contains($0) }
+        }
+    }
+}
+
+extension PlantID {
+    var isArtificial: Bool { ArtificialPlant.isNamed(in: [tip], noPlant: !isPlant) }
+
+    /// Bei unsicherer Bestimmung die weiteren Kandidaten (Namen der Doppelgänger), sonst leer.
+    var otherCandidates: [String] {
+        guard confidence == "low" else { return [] }
+        return lookalikes.map(\.commonName).filter { !$0.isEmpty && $0 != commonName }
+    }
+}
+
+extension Diagnosis {
+    var isArtificial: Bool {
+        ArtificialPlant.isNamed(in: [plantName, problem, quickFix, tip], noPlant: !isPlant)
+    }
+}

@@ -184,6 +184,12 @@ struct PlantResultView: View {
                 .font(HerbFont.scaled(20, weight: .semibold))
                 .foregroundStyle(Herb.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            if !analysis.otherCandidates.isEmpty {
+                Text(T("result.candidates", analysis.otherCandidates.joined(separator: ", ")))
+                    .font(HerbFont.scaled(17))
+                    .foregroundStyle(Herb.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             quiet(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
         }
     }

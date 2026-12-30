@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Costela-de-adão";
 "q.welcome.sub" = "Basta uma foto. Depois, a cor mostra quando regar. Tudo cinzento quer dizer: regar hoje.";
 "q.welcome.title" = "Que planta é esta?";
+"reject.fake.tip" = "Não há resultado para plantas artificiais. Fotografe uma planta verdadeira.";
+"reject.fake.title" = "Parece uma planta artificial";
 "reject.fungus.tip" = "Os cogumelos confundem-se com demasiada facilidade. Nunca os apanhe nem coma com base numa foto.";
 "reject.fungus.title" = "Não identificamos cogumelos";
 "reject.none.tip" = "Fotografe uma folha ou flor nítida, preenchendo o enquadramento.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Revisão: como está %@? Uma foto mostra se ajuda.";
 "rem.water" = "%@: verifique a terra e regue se estiver seca.";
 "rem.water.again" = "%@ ainda está pendente: verifique a terra e regue se estiver seca.";
+"result.candidates" = "Também possível: %@";
 "result.disclaimer" = "A identificação é uma estimativa. Nunca coma nada com base nesta app. Não identifica cogumelos.";
 "result.family" = "Família: %@";
 "result.features.a11y" = "Reconhecida por: %@";

@@ -281,6 +281,8 @@
 "q.welcome.l1" = "Fensterblatt";
 "q.welcome.sub" = "Ein Foto genügt. Danach zeigt die Farbe, wann das nächste Gießen dran ist. Ganz grau heißt: heute gießen.";
 "q.welcome.title" = "Welche Pflanze ist das?";
+"reject.fake.tip" = "Für Kunstpflanzen gibt es kein Ergebnis. Bitte fotografieren Sie eine echte Pflanze.";
+"reject.fake.title" = "Das sieht nach einer Kunstpflanze aus";
 "reject.fungus.tip" = "Pilze sind zu leicht zu verwechseln. Bitte nie nach einem Foto sammeln oder essen.";
 "reject.fungus.title" = "Pilze bestimmen wir nicht";
 "reject.none.tip" = "Bitte ein Blatt oder eine Blüte formatfüllend und scharf fotografieren.";
@@ -292,6 +294,7 @@
 "rem.recheck" = "Nachkontrolle: Wie geht es %@? Ein Foto zeigt, ob es hilft.";
 "rem.water" = "%@: Erde prüfen, gießen, wenn sie trocken ist.";
 "rem.water.again" = "%@ ist noch offen: Erde prüfen, gießen, wenn sie trocken ist.";
+"result.candidates" = "Auch möglich: %@";
 "result.disclaimer" = "Bestimmung ist eine Einschätzung. Nie nach dieser App essen. Keine Pilze.";
 "result.family" = "Familie: %@";
 "result.features.a11y" = "Erkannt an: %@";
