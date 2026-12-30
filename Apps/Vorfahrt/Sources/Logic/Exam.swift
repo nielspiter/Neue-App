@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Prüfungsart Klasse B: erster Führerschein oder Erweiterung (z. B. schon AM oder A1). Davon hängen Fragenzahl
 /// und erlaubte Fehlerpunkte ab (FeV Anlage 7).
@@ -24,7 +25,7 @@ struct ExamRules: Equatable, Sendable {
     var minutes: Int { kind == .first ? 45 : 30 }
 
     /// Ab diesem Tag sind neue Bewertungsregeln geplant (BR-Drs. 365/26).
-    static func mayChange(by examDate: Date?, calendar: Calendar = .current) -> Bool {
+    static func mayChange(by examDate: Date?, calendar: Calendar = TextLanguage.calendar) -> Bool {
         // Das Stichdatum ist gregorianisch, auch wenn das iPhone anders zählt (z. B. islamisch oder buddhistisch).
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone

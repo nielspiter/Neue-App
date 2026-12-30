@@ -21,7 +21,7 @@ enum StageReminder {
     }
 
     /// Zeitpunkte der nächsten Erinnerungen: nicht in der Vergangenheit, nicht nach geschaffter Etappe, nur vor dem Prüfungstag.
-    nonisolated static func dates(minutes: Int, examDate: Date?, doneToday: Bool, now: Date, calendar: Calendar = .current) -> [Date] {
+    nonisolated static func dates(minutes: Int, examDate: Date?, doneToday: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let today = calendar.startOfDay(for: now)
         return (0..<daysAhead).compactMap { n in
             guard let day = calendar.date(byAdding: .day, value: n, to: today),

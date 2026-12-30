@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Lernkasten als „Strecke“: vier Abschnitte. Falsch → zurück an den Start („unsicher“), richtig → ein Abschnitt weiter.
 /// Abstände bis zur nächsten Wiederholung: unsicher sofort (0 Tage), fast 1 → 3 Tage, sicher 7 Tage.
@@ -22,7 +23,7 @@ struct CardState: Codable, Hashable, Sendable {
 
 enum Leitner {
     /// Neuer Zustand nach einer Antwort.
-    static func answer(_ s: CardState, correct: Bool, now: Date, calendar: Calendar = .current) -> CardState {
+    static func answer(_ s: CardState, correct: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> CardState {
         var n = s
         let day = calendar.startOfDay(for: now)
         if correct {

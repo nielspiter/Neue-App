@@ -359,7 +359,7 @@ struct ExamDateSheet: View {
     }
 
     /// Ein Termin ab heute steht wieder da, auch der von heute früh: Sonst schöbe „Speichern“ ihn still um vier Wochen.
-    static func initialDraft(exam: Date?, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func initialDraft(exam: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         if let exam, exam >= calendar.startOfDay(for: now) { return exam }
         return calendar.date(byAdding: .day, value: 28, to: now) ?? now
     }
