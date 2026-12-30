@@ -69,7 +69,10 @@ Je App am Simulator durchgehen, Ergebnis in ABLAUF.md. Abgestürzt, abgeschnitte
 4. **Berechtigungen:** jede einzeln ablehnen (Kamera, Fotos, Mitteilungen, Ort, Mikrofon). Die App sagt, was dann fehlt und wie es ohne geht.
 5. **Abbrechen:** Einführung mittendrin beenden, beim Bezahlen zurückgehen, App während der Auswertung schließen.
 6. **Zeit:** andere Zeitzone, 24- und 12-Stunden-Anzeige, Monats- und Jahreswechsel, Zeitumstellung.
-7. **Neuanfang:** alle Daten löschen, App löschen und neu laden, Sicherung einlesen, Käufe wiederherstellen.
+7. **Kleinstes iPhone (375 x 667):** Haupttaste auf Einstieg und Bezahlseite ohne Rollen sichtbar, beide Tarife erkennbar, nichts hinter der Uhr. Dasselbe mit größter Schrift: Überschrift ganz lesbar.
+8. **Fremder Kalender (Region Saudi-Arabien):** Datum, Jahr, Berichte und Rechnungen bleiben gregorianisch (`Calendar.current` und Datumsanzeigen ohne Kalenderangabe sind dort islamisch). Vorbild: Pulsbuch `L10n.swift`, JagdKarte.
+9. **Eigene Blätter** in halber Höhe mit deckendem Hintergrund (`presentationBackground`), sonst scheinen dunkle Knöpfe durch. Kurzes Datum nie ans Satzende (deutsch „27.12.“ plus Punkt).
+10. **Neuanfang:** alle Daten löschen, App löschen und neu laden, Sicherung einlesen, Käufe wiederherstellen.
 
 Bezahlseite dazu: Jahresabo vorausgewählt, Ablauf „heute, Erinnerung, Abbuchung“ sichtbar, Preis und „jederzeit kündbar“ beim Knopf, Schließen immer möglich. Keine erfundenen Bewertungen, keine Angebote beim Weggehen. Tage der Probezeit kommen vom Apple-Produkt, nie fest im Text.
 

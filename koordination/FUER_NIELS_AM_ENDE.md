@@ -334,3 +334,5 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **KI-Dienst, Schutz gegen Missbrauch:** gebaut und getestet auf `claude/proxy-sammel` (571454901), nicht veröffentlicht: Grenze je Netzadresse, höchstens 3000 Auswertungen je App und Tag, Ablehnung ohne App-Geheimnis. Der stärkste Schutz („App Attest“, Apple bestätigt, dass die Anfrage aus der echten App kommt) braucht eine Änderung in allen Apps und eine neue Berechtigung bei Apple. Empfehlung: vor dem Verkaufsstart in einem Zug für alle Apps.
 - **Formwerk:** Die neue Sicherungsdatei enthält Körperfotos ohne Passwort; das steht in der App darunter. Empfehlung: so lassen, der Nutzer legt sie selbst ab.
 - **Aspekta:** Heute sind zwei Vergleiche gratis. Der Vorschlag „nur der erste gratis“ würde den Gratis-Umfang verkleinern und ist nicht umgesetzt.
+
+- **Valtago, Jahrespreis USA:** Auf einem Testbild lädt die App von Apple 49,99 $ im Jahr, geplant sind 29,99 €. Vermutlich ist für die USA ein anderer Preis hinterlegt. Vor dem Verkaufsstart entscheiden: angleichen oder so lassen.
