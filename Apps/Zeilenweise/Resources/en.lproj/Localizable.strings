@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "It is empty, damaged or protected with a password. Nothing was sent.";
 "folder.search" = "Search the folder";
 "folder.search.none" = "No page found. Try a shorter word or another spelling.";
+"edit.failed.title" = "Change not saved";
+"edit.failed.text" = "Your iPhone could not save the change. Its storage may be full. Free up space and make the change again.";
+"line.discard.title" = "Discard your changes?";
+"line.keep" = "Keep editing";

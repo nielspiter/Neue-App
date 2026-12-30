@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "Jest pusty, uszkodzony lub chroniony hasłem. Nic nie zostało wysłane.";
 "folder.search" = "Szukaj w teczce";
 "folder.search.none" = "Nie znaleziono strony. Proszę spróbować krótszego słowa lub innej pisowni.";
+"edit.failed.title" = "Zmiana niezapisana";
+"edit.failed.text" = "iPhone nie mógł zapisać zmiany. Być może brakuje miejsca. Zwolnij miejsce i zmień jeszcze raz.";
+"line.discard.title" = "Odrzucić zmiany?";
+"line.keep" = "Edytuj dalej";

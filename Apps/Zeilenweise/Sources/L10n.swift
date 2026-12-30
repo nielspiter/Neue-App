@@ -86,6 +86,11 @@ extension Date {
         formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).day().month(.wide).year())
     }
 
+    /// Tag und Monat, z. B. „1. Januar“, auch wenn das iPhone einen anderen Kalender zeigt.
+    var dayAndMonth: String {
+        formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).day().month(.wide))
+    }
+
     /// Nur Monat und Jahr, z. B. „März 1864“.
     var longMonth: String {
         formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).month(.wide).year())

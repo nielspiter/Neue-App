@@ -90,6 +90,17 @@ extension SavedDocument {
         return true
     }
 
+    /// Änderungen an einer Seite in der Mappe sofort sichern. `false`, wenn das iPhone nicht sichern konnte.
+    @MainActor
+    static func keep(_ context: ModelContext, saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        do {
+            try saving(context)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     /// Seite löschen und alles, was sonst noch von ihr auf dem iPhone liegt: zwischengespeicherte Antworten, Ausschnitte und Ausfuhren.
     @MainActor
     func remove(from context: ModelContext, answers: URL = AnswerCache.directory) {
@@ -152,6 +163,17 @@ struct DraftScreen: View {
 }
 
 extension View {
+    /// Eine Änderung an einer gespeicherten Seite ließ sich nicht sichern: Der Nutzer muss es wissen.
+    func changeAlert(_ isPresented: Binding<Bool>) -> some View {
+        background {
+            Color.clear.alert(T("edit.failed.title"), isPresented: isPresented) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("edit.failed.text"))
+            }
+        }
+    }
+
     /// Das iPhone kann die offene Seite nicht zwischensichern: Dann muss der Nutzer es wissen, solange sie noch da ist.
     func draftAlert(_ isPresented: Binding<Bool>) -> some View {
         background {

@@ -160,6 +160,8 @@ struct ReadingView: View {
     @State private var asksConsent = false
     /// Das Ablegen in der Mappe ist gescheitert (Speicher voll).
     @State private var saveFailed = false
+    /// Eine Änderung an einer Seite der Mappe ließ sich nicht sichern.
+    @State private var changeFailed = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
     /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen etwas zurückgenommen, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
@@ -236,6 +238,7 @@ struct ReadingView: View {
                 Text(T("save.failed.text"))
             }
         }
+        .changeAlert($changeFailed)
         .fullScreenCover(isPresented: $showsPhoto) { OriginalPhotoView(images: images) }
         .onDisappear {
             speaker.stop()
@@ -732,13 +735,21 @@ struct ReadingView: View {
         problem = nil
         if let target = document ?? saved {
             target.apply(edited.edits)
-            try? context.save()
+            if !SavedDocument.keep(context) { reportUnsavedChange() }
         } else {
             onEdits(edited.edits)
         }
         Task {
             await strips?.prepare(reading.lines, in: edited)
             await strips?.prepareInk(inkLines(reading.lines, in: edited), in: edited)
+        }
+    }
+
+    /// Erst wenn „Zeile ändern“ ganz zu ist, kann iOS den Hinweis zeigen.
+    private func reportUnsavedChange() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            changeFailed = true
         }
     }
 
@@ -821,6 +832,7 @@ struct ReadingView: View {
     private func copy() {
         UIPasteboard.general.string = plainText
         Haptics.success()
+        AccessibilityNotification.Announcement(T("action.copied")).post()
         withAnimation { copied = true }
         Task { try? await Task.sleep(for: .seconds(2)); withAnimation { copied = false } }
     }

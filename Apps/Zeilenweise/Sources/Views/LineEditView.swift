@@ -19,6 +19,7 @@ struct LineEditView: View {
     @State private var offset: Double
     @State private var movesBelow = false
     @State private var asksToReset = false
+    @State private var asksToDiscard = false
     /// „Übersetzung passt“ ist angetippt; gilt mit „Sichern“.
     @State private var isFitting = false
     /// Verschieben ist selten nötig und steht erst nach „Ausschnitt anpassen“ da.
@@ -32,6 +33,16 @@ struct LineEditView: View {
         _translation = State(initialValue: now.translation)
         _offset = State(initialValue: LineGeometry.limited(offset: page.edits.offsets[line.id] ?? 0, top: line.top, bottom: line.bottom))
     }
+
+    /// Wurde etwas getippt oder verschoben? Dann geht beim Schließen nichts still verloren.
+    private var hasChanges: Bool {
+        let before = page.line(line, language: language)
+        let shift = LineGeometry.limited(offset: page.edits.offsets[line.id] ?? 0, top: line.top, bottom: line.bottom)
+        return Self.isChanged(typed: [original, modern, translation], before: [before.original, before.modern, before.translation],
+                              moved: offset != shift || isFitting)
+    }
+
+    static func isChanged(typed: [String], before: [String], moved: Bool) -> Bool { moved || typed != before }
 
     var body: some View {
         NavigationStack {
@@ -65,9 +76,20 @@ struct LineEditView: View {
             .navigationTitle(T("line.number", line.line))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { cancelButton }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() }.disabled(modern.trimmingCharacters(in: .whitespaces).isEmpty && original.trimmingCharacters(in: .whitespaces).isEmpty) }
             }
+        }
+        .interactiveDismissDisabled(hasChanges)
+    }
+
+    private var cancelButton: some View {
+        Button(T("common.cancel")) {
+            if hasChanges { asksToDiscard = true } else { dismiss() }
+        }
+        .confirmationDialog(T("line.discard.title"), isPresented: $asksToDiscard, titleVisibility: .visible) {
+            Button(T("result.close.discard"), role: .destructive) { dismiss() }
+            Button(T("line.keep"), role: .cancel) {}
         }
     }
 

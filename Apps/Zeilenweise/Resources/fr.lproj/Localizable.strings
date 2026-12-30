@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "Il est vide, endommagé ou protégé par un mot de passe. Rien n'a été envoyé.";
 "folder.search" = "Chercher dans le dossier";
 "folder.search.none" = "Aucune page trouvée. Essayez un mot plus court ou une autre orthographe.";
+"edit.failed.title" = "Modification non enregistrée";
+"edit.failed.text" = "L’iPhone n’a pas pu enregistrer la modification. La mémoire est peut-être pleine. Libérez de l’espace et recommencez.";
+"line.discard.title" = "Abandonner les modifications ?";
+"line.keep" = "Continuer à modifier";

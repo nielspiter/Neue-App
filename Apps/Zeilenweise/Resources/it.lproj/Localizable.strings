@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "È vuoto, danneggiato o protetto da password. Non è stato inviato nulla.";
 "folder.search" = "Cerca nella cartella";
 "folder.search.none" = "Nessuna pagina trovata. Provi una parola più corta o un'altra grafia.";
+"edit.failed.title" = "Modifica non salvata";
+"edit.failed.text" = "L’iPhone non è riuscito a salvare la modifica. Forse la memoria è piena. Libera spazio e rifai la modifica.";
+"line.discard.title" = "Eliminare le modifiche?";
+"line.keep" = "Continua a modificare";

@@ -116,6 +116,18 @@ enum RetakeStep {
     }
 }
 
+/// Was passiert beim Tipp auf „Fotografieren“? Liegt noch eine gelesene Seite ungesichert da, wird zuerst nach ihr gefragt: Eine neue
+/// Lesung würde ihren Entwurf sonst still ersetzen.
+enum ScanStep {
+    case offerDraft, showLimit, paywall, camera
+
+    static func next(hasDraft: Bool, isBlocked: Bool, canScan: Bool) -> ScanStep {
+        if hasDraft { return .offerDraft }
+        if isBlocked { return .showLimit }
+        return canScan ? .camera : .paywall
+    }
+}
+
 #if canImport(Security)
 /// Schlüsselbund-Eintrag dieser App. Verweigert ihn das System (nicht unterschriebener Test-Bau), liegt der Wert in den App-Einstellungen.
 enum SecureCounter {

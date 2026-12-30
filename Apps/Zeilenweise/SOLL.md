@@ -1,5 +1,45 @@
 # Soll-Konzept: Zeilenweise (Übersetzer für alte Handschrift)
 
+## Spitzenplan (30.12.2026)
+Hauptsache: Eine alte Handschrift fotografieren und Zeile für Zeile lesen, was sie heißt.
+Gewolltes Gefühl: behutsam und verlässlich, wie beim Entziffern mit jemandem, der ehrlich sagt, was er nicht sicher weiß.
+Signaturmoment (schon gebaut, so lassen): Beim neuen Ergebnis legt sich Zeile für Zeile der alte Streifen hin und darunter steht, was er heißt (bei „Bewegung reduzieren“ sofort da).
+
+### Hauptseiten (Zweck / Hauptaktion / nächster Schritt)
+- Lesen: an der gemerkten Stelle weitermachen / Seite fotografieren / Weiterlesen.
+- Lesung: verstehen und berichtigen / In die Mappe / unsicheres Wort prüfen.
+- Mappe: Seiten wiederfinden / Seite öffnen / Namen und Daten.
+- Wörterbuch: alte Wörter nachschlagen / suchen / Fundstelle ansehen.
+- Ich: Sprache, freie Seiten, Daten löschen / Angebote ansehen.
+
+### Verstöße und Abhilfe
+- ✓ K6/R1 (A): War eine gelesene Seite noch ungesichert und man wählte „Abbrechen“, ersetzte das nächste Foto sie still. Jetzt fragt die App vorher nach ihr.
+- ✓ Regel 4: „Zeile ändern“ ging durch Wischen oder „Abbrechen“ zu und verlor Getipptes. Jetzt bleibt es offen und fragt nach.
+- ✓ R3 (A): Scheiterte das Sichern einer Änderung oder der Person in der Mappe, sagte die App nichts. Jetzt steht eine Meldung da.
+- ✓ Kalender: Der nächste Monatstermin konnte im fremden Kalender erscheinen. Jetzt immer gregorianisch.
+- ✓ D18 (A): „Kopiert“ wird auch vorgelesen.
+- Offen, keine A-Regel: Selbst getipptes Wort im Wort-Detail geht mit „Zurück“ verloren (ein Wort).
+- Offen: Zeile ändern geht nur durch langes Drücken (oder bei unsicheren Stellen über die Knöpfe unten); der Hinweis unter der Lesung erklärt es.
+- Offen: Scheitert das Sichern beim Löschen einer Seite, kommt sie beim nächsten Start wieder, ohne Meldung.
+- Übrige A-Regeln im Quelltext ohne Verstoß gefunden (Vorschau vor dem Speichern, Unsicheres markiert, löschende Tasten unauffällig, Systemschrift wächst mit).
+
+### Mögliche Probleme, Vorbeugung, Prüfung
+- Technik: Speicher voll: Entwurf und Änderungen melden sich. Prüfen mit fast vollem iPhone.
+- Bedienung: langer Druck wird nicht gefunden: fremden Menschen eine Zeile ändern lassen.
+- Recht/Schutz: Briefe Dritter gehen an die KI: Zustimmung bleibt vor dem ersten Foto.
+- Apple-Prüfung: Nähe zu Übersetzern (4.3): Beschreibung auf alte Handschrift führen.
+- KI-Ausfall: kein Netz während der Lesung: Flugmodus, Foto muss bleiben (Kern).
+- Daten: App beim Lesen beenden, neu starten, Entwurf öffnen.
+
+### Am Gerät prüfen
+- Draft-Hinweis: Seite lesen, App beenden, „Abbrechen“, dann „Fotografieren“.
+- „Zeile ändern“ nach unten wischen mit und ohne Änderung.
+- Kontrast, VoiceOver, größte Schrift auf den Kernseiten; Meldung nach dem Schließen des Blatts.
+
+### Nur Niels
+- Nachträgliches Übersetzen gelesener Seiten einschalten (Text ginge zusätzlich an die KI).
+- Name und echtes Familienstück als Beispielfoto.
+
 Stand: 14.12.2026 · Leitbild: iTranslate (`LEITBILD.md`), Abgleich Transkribus · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
 ## 1. Anspruch

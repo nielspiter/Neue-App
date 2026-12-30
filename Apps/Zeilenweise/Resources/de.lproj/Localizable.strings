@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "Sie ist leer, beschädigt oder mit einem Passwort geschützt. Es wurde nichts gesendet.";
 "folder.search" = "In der Mappe suchen";
 "folder.search.none" = "Keine Seite gefunden. Versuchen Sie ein kürzeres Wort oder eine andere Schreibweise.";
+"edit.failed.title" = "Änderung nicht gesichert";
+"edit.failed.text" = "Das iPhone konnte die Änderung nicht sichern. Vielleicht ist der Speicher voll. Schaffen Sie Platz und ändern Sie es noch einmal.";
+"line.discard.title" = "Änderungen verwerfen?";
+"line.keep" = "Weiter bearbeiten";

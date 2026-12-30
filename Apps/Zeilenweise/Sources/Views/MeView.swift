@@ -62,7 +62,7 @@ struct MeView: View {
                 if core.purchases.hasAccess {
                     let month = MonthlyPages.own
                     headline(T("me.pages.month", month.used, MonthlyPages.limit))
-                    note(T("me.pages.rule", month.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+                    note(T("me.pages.rule", month.renewal.dayAndMonth))
                 } else {
                     let left = core.gate.freeScansLeft
                     headline(left == 1 ? T("me.free.one") : T("me.free", left))

@@ -280,3 +280,7 @@
 "scan.pdf.broken.text" = "Hij is leeg, beschadigd of beveiligd met een wachtwoord. Er is niets verzonden.";
 "folder.search" = "Zoeken in de map";
 "folder.search.none" = "Geen pagina gevonden. Probeer een korter woord of een andere spelling.";
+"edit.failed.title" = "Wijziging niet bewaard";
+"edit.failed.text" = "Je iPhone kon de wijziging niet bewaren. Misschien is de opslag vol. Maak ruimte vrij en pas het opnieuw aan.";
+"line.discard.title" = "Wijzigingen verwijderen?";
+"line.keep" = "Verder bewerken";

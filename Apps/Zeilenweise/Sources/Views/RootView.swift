@@ -80,10 +80,12 @@ struct RootView: View {
     }
 
     /// Nach einem Neustart: die Lesung anbieten, die noch nicht in der Mappe liegt.
-    private func offerDraft() {
-        guard !ScreenshotSupport.isShot, !showScan, openedDraft == nil, let found = DraftStore.load() else { return }
+    @discardableResult
+    private func offerDraft() -> Bool {
+        guard !ScreenshotSupport.isShot, !showScan, openedDraft == nil, let found = DraftStore.load() else { return false }
         draft = found
         offersDraft = true
+        return true
     }
 
     @ViewBuilder private func content(_ item: RootTab) -> some View {
@@ -98,12 +100,11 @@ struct RootView: View {
     /// Im Abo sind 300 Seiten im Monat enthalten, danach gelten gekaufte Paket-Seiten. Sind auch die verbraucht, öffnet sich statt
     /// der Kamera ein Hinweis mit dem nächsten Termin; ohne Abo und ohne freie Seite die Bezahlseite.
     private func scan() {
-        if PageAllowance.isBlocked(core) {
-            showLimit = true
-        } else if !core.gate.canScan {
-            core.isPaywallPresented = true
-        } else {
-            showScan = true
+        switch ScanStep.next(hasDraft: offerDraft(), isBlocked: PageAllowance.isBlocked(core), canScan: core.gate.canScan) {
+        case .offerDraft: break
+        case .showLimit: showLimit = true
+        case .paywall: core.isPaywallPresented = true
+        case .camera: showScan = true
         }
     }
 }
@@ -203,7 +204,7 @@ private extension View {
         alert(T("limit.title", MonthlyPages.limit), isPresented: isPresented) {
             Button(T("common.close"), role: .cancel) {}
         } message: {
-            Text(T("limit.text", MonthlyPages.own.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+            Text(T("limit.text", MonthlyPages.own.renewal.dayAndMonth))
         }
     }
 }

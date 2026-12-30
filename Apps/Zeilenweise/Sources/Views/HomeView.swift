@@ -146,6 +146,7 @@ struct DocumentScreen: View {
     @State private var renaming = false
     @State private var newPerson = ""
     @State private var confirmDelete = false
+    @State private var changeFailed = false
 
     var body: some View {
         Group {
@@ -158,11 +159,15 @@ struct DocumentScreen: View {
         }
         .alert(T("doc.person"), isPresented: $renaming) {
             TextField(T("doc.person.placeholder"), text: $newPerson)
-            Button(T("common.save")) { document.person = newPerson.trimmingCharacters(in: .whitespaces); try? context.save() }
+            Button(T("common.save")) {
+                document.person = newPerson.trimmingCharacters(in: .whitespaces)
+                if !SavedDocument.keep(context) { changeFailed = true }
+            }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(T("doc.person.hint"))
         }
+        .changeAlert($changeFailed)
         .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("doc.delete"), role: .destructive) {
                 let page = document, store = context
