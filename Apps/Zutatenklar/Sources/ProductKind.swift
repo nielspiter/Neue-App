@@ -40,7 +40,8 @@ enum Substitutes {
 
     static func find(for check: Check, in all: [Check], profile: DietProfile) -> [Check] {
         guard let kind = check.kind, Rules.status(check, profile: profile) == .conflicts else { return [] }
-        var seen: Set<String> = [key(check)].filter { !$0.isEmpty }
+        let own: String = key(check)
+        var seen: Set<String> = own.isEmpty ? [] : [own]
         var result: [Check] = []
         for old in all.sorted(by: { $0.date > $1.date }) where old !== check && old.kind == kind {
             // Je Produkt zählt nur die neueste Prüfung: Ein geändertes Rezept wird nicht aus einer alten empfohlen.
