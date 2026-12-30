@@ -40,7 +40,7 @@ enum PlusStatus: Equatable {
             return info.willAutoRenew
         }
         guard renews else { return nil }
-        return productID == purchases.config.yearlyID ? T("plus.perYear", product.displayPrice) : T("plus.perMonth", product.displayPrice)
+        return productID == purchases.config.yearlyID ? T("plus.perYear", product.textPrice) : T("plus.perMonth", product.textPrice)
     }
 
     /// Wert in der Zeile auf „Ich“: „gratis bis 16. März“.
