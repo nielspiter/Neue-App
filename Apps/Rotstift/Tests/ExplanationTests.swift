@@ -25,6 +25,8 @@ final class ExplanationTests: XCTestCase {
 
     func testAbbreviationDoesNotEndASentence() {
         XCTAssertEqual(Explanation.sentences("Wörter wie z. B. Haus sind Nomen. Man schreibt sie groß.").count, 2)
+        XCTAssertEqual(Explanation.sentences("Nimm z. B. 8 und 5. Rechne dann zusammen.").count, 2)
+        XCTAssertEqual(Explanation.sentences("Am 3. Mai beginnt es. Schau in Aufg. 4 nach.").count, 2)
         XCTAssertEqual(Explanation.sentences("").count, 0)
         XCTAssertEqual(Explanation.text(.normal, explanation: ""), "")
     }

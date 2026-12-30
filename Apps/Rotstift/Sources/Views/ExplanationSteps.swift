@@ -16,7 +16,7 @@ enum Explanation {
         var pieces: [String] = []
         text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: [.bySentences]) { piece, _, _, _ in
             let trimmed = piece?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if !trimmed.isEmpty { pieces.append(trimmed) }
+            if !trimmed.isEmpty { pieces.append(contentsOf: splitBeforeNumbers(trimmed)) }
         }
         var result: [String] = []
         for piece in pieces {
@@ -26,6 +26,28 @@ enum Explanation {
                 result.append(piece)
             }
         }
+        return result
+    }
+
+    /// Kürzel, nach denen eine Zahl zum selben Satz gehört („Aufg. 4“).
+    private static let beforeNumbers: Set<String> = ["aufg", "abb", "bzw", "usw", "evtl", "kap", "art", "fig", "vgl", "max", "min", "zad", "rys"]
+
+    /// Das iPhone trennt nicht, wenn der nächste Satz mit einer Zahl beginnt („… vorwärts. 8 und 5 sind 13.“).
+    /// Getrennt wird nur nach einem Wort ab drei Buchstaben; „am 3. Mai“ und „z. B. 8“ bleiben ganz.
+    private static func splitBeforeNumbers(_ text: String) -> [String] {
+        let words: [String] = text.split(separator: " ").map(String.init)
+        var result: [String] = []
+        var current: [String] = []
+        for (index, word) in words.enumerated() {
+            current.append(word)
+            guard index + 1 < words.count, let mark = word.last, ".!?".contains(mark),
+                  let next = words[index + 1].first, next.isNumber else { continue }
+            let plain: String = word.lowercased().filter(\.isLetter)
+            guard plain.count >= 3, !word.contains(where: \.isNumber), !beforeNumbers.contains(plain) else { continue }
+            result.append(current.joined(separator: " "))
+            current = []
+        }
+        if !current.isEmpty { result.append(current.joined(separator: " ")) }
         return result
     }
 
