@@ -1,0 +1,8 @@
+{
+ "_": "Angaben, die die App zu einem Foto mitschickt. Der App-Test vergleicht seine echte Anfrage damit, der Vermittler-Test schickt sie weiter.",
+ "context": {
+  "session_minutes": "15",
+  "goal": "calm",
+  "description": "Die Kabel unter dem Tisch stören mich am meisten."
+ }
+}

@@ -20,3 +20,16 @@ test("furniture: schema lists the channels and attributions the app knows", () =
   assert.match(recipe.system("de"), /German/);
   assert.match(recipe.system("en"), /never call a piece a "designer piece"/i);
 });
+
+test("furniture: protected species, weapons and banned symbols are flagged, without selling advice or legal claims", () => {
+  const schema = recipe.schema as any;
+  assert.deepEqual(schema.properties.clarify_before_sale.items.enum, ["protected_species", "weapon", "banned_symbol", "cultural_property"]);
+  assert.ok(schema.required.includes("clarify_before_sale"));
+  const text = recipe.system("de");
+  assert.match(text, /Never state or imply that owning or selling it is allowed or forbidden/);
+  assert.match(text, /ask the responsible authority before any sale/);
+  assert.match(text, /crocodile or snake leather/);
+  assert.match(text, /possible excavation finds/);
+  assert.match(text, /leave listing\.title and listing\.description empty/);
+  assert.match(text, /on every try: 1, 2, 3, 5, 10,/);
+});

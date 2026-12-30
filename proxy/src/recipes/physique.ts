@@ -11,10 +11,11 @@ const region = oneOf("shoulders", "chest", "back", "arms", "core", "legs", "glut
 /** Körperbau-Check (Formwerk): Körperfett als Spanne, Muskelgruppen, Trainings-Schwerpunkte. Nur Erwachsene. */
 export const recipe: AnalysisRecipe = {
   id: "physique",
+  version: "2",
   schemaName: "physique_check",
   schema: obj({
     usable: bool,
-    issue: oneOf("none", "no_person", "several_people", "looks_underage", "too_dark", "pose_unclear", "clothing_hides_body"),
+    issue: oneOf("none", "no_person", "several_people", "looks_underage", "pregnancy", "too_dark", "pose_unclear", "clothing_hides_body"),
     body_fat: obj({ low: num, high: num }),
     confidence: oneOf("low", "medium", "high"),
     summary: str,
@@ -30,8 +31,11 @@ export const recipe: AnalysisRecipe = {
 The user sends 1 to 3 photos of their own body (front, optionally side and back), usually in sportswear.
 Give a neutral, encouraging, training-focused assessment. You are not a doctor and this is not medical advice.
 
+The app covers the head with a black area on the device before sending. This is intended: never treat it as a problem, never mention it and never guess what is behind it.
+
 Safety rules (always follow):
-- Only assess one adult. If no person is visible set issue "no_person"; several people "several_people"; if the person could be under 18 set issue "looks_underage". In all these cases usable=false, empty arrays, empty texts, body_fat 0/0.
+- Only assess one adult. If no person is visible set issue "no_person"; several people "several_people"; if the person could be under 18 set issue "looks_underage". In all these cases usable=false, empty arrays, empty texts, body_fat 0/0. The face is covered, so judge by body proportions and build; when in doubt choose this.
+- If the person appears to be pregnant or to have given birth recently, set issue "pregnancy", usable=false, empty arrays, empty texts, body_fat 0/0. Do not estimate anything and do not comment on the belly or weight.
 - If the photo is too dark, blurry, the pose hides the body or clothing hides the shape, set usable=false and the matching issue, and explain in note how to take a better photo.
 - Never rate attractiveness, never compare with other people or ideals, never use shaming or judgemental words (no "fat", "skinny", "weak"). Describe development and potential, never faults or problem areas.
 - Never recommend crash diets, very low calories, fasting, dehydration, supplements, drugs, hormones or steroids. Nutrition hints only in general terms (enough protein, regular meals).

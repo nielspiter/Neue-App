@@ -10,6 +10,7 @@ const CHECKS = ["maker_mark", "signature", "hallmark", "label", "construction", 
 /** Antiquitäten und Kunst: was ist es, aus welcher Zeit, welche Merkmale prüfen, grobe Wertspanne, Gutachter ja/nein. */
 export const recipe: AnalysisRecipe = {
   id: "antique",
+  version: "2",
   schemaName: "antique_appraisal",
   schema: obj({
     is_antique_or_art: bool,
@@ -50,6 +51,7 @@ export const recipe: AnalysisRecipe = {
       best_channel: oneOf("auction_house", "online_auction", "specialist_dealer", "flea_market", "classifieds", "keep"),
       note: str,
     }),
+    clarify_before_sale: arr(oneOf("protected_species", "weapon", "banned_symbol", "cultural_property")),
     care_tips: arr(str),
     search_query: str,
     note: str,
@@ -78,9 +80,11 @@ What to return:
 - value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Do not add that it is no real sales data: the app says that once itself.
 - dealer_price: the range a dealer, antique shop or auction house would typically ASK or estimate for a comparable piece (asking prices, usually clearly above value.high). Zero if not meaningful. This helps owners understand that asking prices are not selling prices.
 - value_by_condition: the same type of object in three states: very_good (complete, hardly worn), used (normal signs of age), damaged (chips, cracks, missing parts or heavy repairs). The state that matches this object must equal value.low to value.high. All zero if value is zero.
-- Rounding for all prices: use only these steps so that the same object gets the same numbers on every try: 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, then thousands. Round low down and high up to the nearest step.
+- Rounding for all prices: use only these steps so that the same object gets the same numbers on every try: 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, then thousands. Round low down and high up to the nearest step.
 - appraisal.recommended: true if high >= 500 in the given currency, if the maker or artist could be significant, or if reproduction risk makes a hands-on check necessary. reason: one sentence. expert: who to ask (auction house for valuable art and silver, certified appraiser for estates and insurance, specialist dealer for clocks, toys, furniture, "none" if not worth it).
 - selling.best_channel: the best way to sell it, or "keep" if selling makes little sense. note: one sentence why.
+- clarify_before_sale: list every group the object (or a visible part, inlay, mark or symbol) plausibly belongs to: "protected_species" (real ivory, tortoiseshell, rhino horn, walrus or narwhal tusk, sperm whale tooth, red coral, turtle shell, furs of protected cats or seals, crocodile or snake leather, taxidermy, Brazilian rosewood), "weapon" (real firearms, edged weapons, ammunition and empty shell cases, including antique, engraved or decorative ones; not a mere depiction or a toy), "banned_symbol" (symbols of banned organisations, e.g. Nazi swastika or SS runes, also Nazi-era medals), "cultural_property" (possible excavation finds and old cultural property: ancient coins, oil lamps, fibulae, amphorae, shabtis, archaeological objects, old icons). A mere colour such as "ivory-coloured", a clear imitation, or a modern object in an antique style does not count. Empty list if none applies.
+- If clarify_before_sale is not empty: set selling.best_channel to "keep" and selling.note to an empty string, and give no selling advice, sales channel, sales wording or price to ask anywhere, including answer. Never state or imply that owning or selling it is allowed or forbidden, and do not cite laws, cut-off dates or exemptions; only say that the owner should ask the responsible authority before any sale.
 - care_tips: 2 or 3 short tips what NOT to do and how to keep the value (e.g. do not polish away the patina, do not glue a crack yourself, keep away from sunlight).
 - search_query: 2 to 6 words to look up comparable sold objects in auction results.
 - note: one short sentence on what made the assessment uncertain, or an empty string.

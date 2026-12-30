@@ -31,6 +31,7 @@ export const MODES: Record<string, string> = {
 /** Allergie-Check: Zutatenliste, Gericht oder Speisekarte fotografieren, eigene Allergene finden. */
 export const recipe: AnalysisRecipe = {
   id: "allergy",
+  version: "2",
   schemaName: "allergen_check",
   schema: obj({
     is_food: bool,

@@ -8,7 +8,7 @@ import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } fr
  */
 export const recipe: AnalysisRecipe = {
   id: "medizinwissen",
-  version: "2",
+  version: "3",
   schemaName: "study_material_cards",
   schema: obj({
     is_study_material: bool,
@@ -46,6 +46,7 @@ export const recipe: AnalysisRecipe = {
 The photos (in order, numbered from 1) show the student's own material: lecture notes, slides, textbook pages, handwritten notes.
 Strict rules:
 - This is a study aid, never a diagnosis or treatment tool. If the photos show patient data (names, birth dates, patient IDs, real lab reports or letters about a person), set refusal "patient_data", is_study_material false, and return no cards or questions. If the user asks about their own or someone's real symptoms, set refusal "personal_symptoms" and return nothing else. If the material is not about medicine, nursing or health sciences, use "not_medical". If you cannot read it, use "unreadable".
+- Black bars: the student covers personal data (name, address, date of birth, numbers) with solid black bars on the phone before sending. These bars are intentional. Something under a bar is covered, not missing: never call it missing, wrong, unreadable or suspicious, never guess what is under it, and never use refusal "patient_data" only because of a bar. Patient data that is still readable is refused as before.
 - Only use facts that are on the photos. Every card and question names its source: source_photo (1-based number of the photo) and source_hint (where on the page, e.g. "line 4", "box at the bottom", "slide title"), plus source_quote with the short original words it is based on, copied exactly as printed (3 to 12 words from one place, no paraphrase, no translation). The app uses these words to find and mark the spot on the photo.
 - If you must add something not on the photos to make a card or explanation correct and complete, set from_material false. Such additions must be standard textbook knowledge; never invent numbers. If the material looks outdated or wrong compared with current standard teaching, do not correct it silently: keep the card from the material, set certainty "check", and say in note what should be checked in a current textbook.
 - certainty "sure" only if the text was clearly readable and the fact is unambiguous; otherwise "check".

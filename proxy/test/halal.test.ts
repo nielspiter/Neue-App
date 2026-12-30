@@ -24,3 +24,14 @@ test("halal: the AI never gives a religious verdict", () => {
   assert.match(system, /German/);
   assert.match(recipe.system("en"), /English/);
 });
+
+test("halal: the answer proves that the list is complete (start, end, overlapping photos)", () => {
+  const schema = recipe.schema as any;
+  for (const key of ["shows_start", "shows_end", "gapless"]) {
+    assert.equal(schema.properties[key].type, "boolean");
+    assert.ok(schema.required.includes(key), key);
+  }
+  const system = recipe.system("de");
+  assert.match(system, /shows_end: true only if you can see that the list ends there/);
+  assert.match(system, /If you cannot see an overlap, false/);
+});

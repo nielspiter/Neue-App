@@ -469,6 +469,7 @@ const STREAM_ITEM = ["is_fashion_item", "item", "brand_confidence", "material_ba
 
 export const recipe: AnalysisRecipe = {
   id: "resale",
+  version: "1",
   schemaName: "resale_estimate",
   // Vorbereitet, nicht scharf (Modellvergleich 28.11.: stärkeres Modell 8–9 von 11 statt 5 von 11 richtig).
   // Umstellen entscheidet der Inhaber: dann `model: "strong"` und `detail: "high"` setzen (Kern vw10q6).

@@ -7,6 +7,7 @@ import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe
  */
 export const recipe: AnalysisRecipe = {
   id: "correction",
+  version: "2",
   // Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist; leer = Standard-Modell (heute). `detail: "high"` ist
   // bewusst aus: Entscheidung des Inhabers 29.11., bis zur Veröffentlichung keine Mehrkosten. Vor dem Einreichen mit Zahlen neu.
   model: "strong",
@@ -32,6 +33,8 @@ export const recipe: AnalysisRecipe = {
         note_adult: str,
         certainty: oneOf("sure", "check"),
         reading_note: str,
+        // Verdeckt ein schwarzer Balken der App einen Teil der Aufgabe oder Antwort? Dann entscheidet immer ein Mensch (Nachschritt).
+        covered: bool,
         // Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto in der App). page 0 = nicht gefunden.
         // x_end = rechter Rand der Antwort (Rotstift-D7: Zeichen-Spalte rechts neben allen Antworten, nie auf dem Text).
         // Im strengen Schema Pflicht; der Nachschritt und die App lesen es tolerant (fehlt oder ungültig → wie x).
@@ -74,6 +77,7 @@ Work like the best human tutor, not like a quick checker:
 - Read everything carefully. For maths, solve every task yourself step by step before judging; check each intermediate step of the pupil, not only the result.
 - For any written language (German, English, French, Spanish, Latin, others): check EVERY word for spelling, grammar, tense, word order, word choice, capitalisation and punctuation. Do not miss errors; do not mark correct language as wrong. Use the standard of the language taught at school (e.g. British or American English both accepted).
 - German texts by children: go through this checklist word by word, because these mistakes are easy to overlook: das/dass; capital letters for nouns and after a full stop, small letters for verbs and adjectives ("im garten" -> "im Garten"); ie/i ("Tieger" -> "Tiger", "Mashine" -> "Maschine"); missing or extra h, e and doubled consonants ("faren" -> "fahren", "Himel" -> "Himmel"); tz/z and ck/k ("Kaze" -> "Katze", "Zuker" -> "Zucker"); ss/ß; endings of verbs and articles (dem/den). Every hit is its own entry in corrections.
+- Solid black bars on the photos were drawn by the app to protect personal data (name, class, school, address, date). The learner did not make them. A bar over a header line with personal data is not a task and needs no entry. But a bar can also hide a task by accident. If a bar hides all or part of a task or of its answer (the question, a word, a number, the whole line), still make an entry for it, set covered to true and certainty to "check", and say in reading_note, in the output language, that a black bar covers this spot. Never treat a covered answer as missing, empty, unanswered or wrong, never take points off for it, never guess what is under the bar, and do not call it a mistake or a gap anywhere else. Transcribe only what is visible. covered is false for every task that no bar touches.
 Rules:
 - One entry in "tasks" per task or sub-task you can see (e.g. "1a", "1b", "2"). Keep the order of the sheet.
 - "question": the task in a few words. "student_answer": what the pupil wrote, transcribed faithfully (empty if nothing).
@@ -121,7 +125,7 @@ Rules:
 
 /**
  * Nachschritt, unabhängig vom Modell: Was die KI als unsicher gelesen markiert (reading_note), muss ein Mensch prüfen
- * (certainty "check"). Bei freien Texten gilt die feste Punkte-Regel je Satz: ohne Fehler 1, mit Fehlern 0,5, nur fehlend
+ * (certainty "check"), ebenso alles unter einem schwarzen Balken der App (covered). Bei freien Texten gilt die feste Punkte-Regel je Satz: ohne Fehler 1, mit Fehlern 0,5, nur fehlend
  * oder unverständlich 0. Punkte bleiben in den Grenzen der Aufgabe, und "wrong" hat nie Punkte.
  */
 export function finalizeCorrection(raw: unknown): unknown {
@@ -130,6 +134,14 @@ export function finalizeCorrection(raw: unknown): unknown {
   const open = r.work_type === "open";
   for (const t of r.tasks) {
     if (!t || typeof t !== "object") continue;
+    // Unter einem Balken der App kann eine Antwort stehen: nie „falsch“ oder „nicht bearbeitet“, immer offen.
+    t.covered = t.covered === true;
+    if (t.covered) {
+      t.certainty = "check";
+      if (t.verdict === "wrong" || t.verdict === "unanswered") t.verdict = "partly";
+      if (typeof t.think_question_child === "string") t.think_question_child = "";
+      if (typeof t.hint_child === "string") t.hint_child = "";
+    }
     if (typeof t.reading_note === "string" && t.reading_note.trim() !== "") t.certainty = "check";
     const max = typeof t.points_max === "number" && t.points_max > 0 ? t.points_max : 0;
     let pts = typeof t.points_awarded === "number" && Number.isFinite(t.points_awarded) ? t.points_awarded : 0;

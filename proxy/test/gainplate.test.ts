@@ -56,7 +56,7 @@ test("gainplate: Schema hat Alltagsmenge je Posten und die eine Rückfrage", () 
   assert.match(text, /main_uncertainty: the ONE thing/);
   assert.match(text, /Most ordinary plates are "none"/);
   assert.match(text, /household_measure \(every item\)/);
-  assert.match(text, /when main_uncertainty is "fat", do not add a guess for hidden fat/);
+  assert.match(text, /total always includes the usual fat, also when main_uncertainty is "fat"/);
 });
 
 test("gainplate: finalize ordnet die Rückfrage ein", () => {
@@ -252,7 +252,7 @@ test("gainplate: Gericht aus Link (recipe_link) schätzt eine Portion aus der Ad
 });
 
 test("gainplate: Fassung 8 (Gewichtsprobe, Eiweiß nach Stückgröße, Portionsfrage nur bei unsichtbarer Menge)", () => {
-  assert.equal(recipe.version, "8");
+  assert.equal(recipe.version, "9");
   const text = recipe.system("de");
   // Gewichtsprobe in beide Richtungen, keine Korrekturzahl.
   assert.match(text, /Weight check: add up the grams/);
@@ -314,10 +314,10 @@ test("8h: Gemini bekommt Zusatzregeln, Terra und andere @8 wortgleich", () => {
     assert.match(g, /Fat counted once/);
     assert.match(g, /Same photo, same answer/);
   }
-  assert.equal(recipe.versionFor(gemini), "8h");
-  assert.equal(recipe.versionFor({ provider: "openai", model: "google/gemini-3-flash-preview" }), "8h");
+  assert.equal(recipe.versionFor(gemini), "9h");
+  assert.equal(recipe.versionFor({ provider: "openai", model: "google/gemini-3-flash-preview" }), "9h");
   assert.equal(recipe.versionFor(terra), undefined);
-  assert.equal(recipe.version, "8");
+  assert.equal(recipe.version, "9");
 });
 
 test("gainplate: Paket P2 eigenes Lebensmittel aus Fotos (scan_kind own_food)", () => {

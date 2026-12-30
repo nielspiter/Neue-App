@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES, LAMP_COLORS, LAMP_KINDS } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -171,4 +171,37 @@ test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
   assert.match(system, /never state millimetres in any text/);
   assert.match(system, /low tread/);
   assert.doesNotMatch(system, /only 3 mm/);
+});
+
+test("autolupe: version 9 asks for name, color and kind of each warning light, seen and not guessed", () => {
+  assert.equal(recipe.version, "9");
+  const lamp = (recipe.schema as any).properties.warning_lights.items;
+  assert.deepEqual(lamp.properties.color.enum, [...LAMP_COLORS]);
+  assert.deepEqual([...lamp.required].sort(), ["color", "kind", "name"]);
+  assert.deepEqual(lamp.properties.kind.enum, [...LAMP_KINDS]);
+  assert.equal(new Set(LAMP_KINDS).size, 20);
+  const system = recipe.system("de");
+  assert.match(system, /Never infer the color from the meaning/);
+  assert.match(system, /never join two lights in one name/);
+  for (const kind of LAMP_KINDS) assert.ok(system.includes(`"${kind}"`), kind);
+  assert.match(system, /never the battery of the key/);
+  assert.match(system, /an electric car only needs charging/);
+  assert.match(system, /merely low charge level of an electric car/);
+  assert.match(system, /choose the serious one/);
+  assert.match(system, /never oil, coolant, brake fluid, power steering fluid or a leak/);
+  assert.match(system, /or the electronic steering lock/);
+  assert.match(system, /A fault or warning message always counts, whatever its color, also white text/);
+  assert.match(system, /copy the message in full/);
+});
+
+test("autolupe: the app gets names, colors and kinds as lists of the same length, older apps still get names", () => {
+  const lights = (warning_lights: unknown) => {
+    const out = finalize({ is_vehicle: true, findings: [], warning_lights }) as any;
+    return [out.warning_lights, out.warning_light_colors, out.warning_light_kinds];
+  };
+  assert.deepEqual(lights([{ name: " Lenkung ", color: "red", kind: "other" }, { name: "Airbag", color: "yellow", kind: "airbag" }, { name: "ABS", color: "pink", kind: "abs" }, { name: "Motor" }, { name: "Gurt", color: "red", kind: "seat_belt" }, { name: "Fernlicht", color: "green", kind: "indicator" }, { name: "Getriebe gestört", color: "white", kind: "other" }]),
+    [["Lenkung", "Airbag", "ABS", "Motor", "Gurt", "Fernlicht", "Getriebe gestört"], ["red", "yellow", "unknown", "unknown", "red", "green", "white"],
+      ["other", "airbag", "unknown", "unknown", "seat_belt", "indicator", "other"]]);
+  assert.deepEqual(lights([{ name: "", color: "red" }, null, 7, "Airbag"]), [["Airbag"], ["unknown"], ["unknown"]]);
+  assert.deepEqual(lights(undefined), [[], [], []]);
 });

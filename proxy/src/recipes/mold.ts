@@ -27,6 +27,7 @@ export const CAUSES = ["ventilation", "thermal_bridge", "leak", "rising_damp", "
  */
 export const recipe: AnalysisRecipe = {
   id: "mold",
+  version: "2",
   schemaName: "wall_stain_assessment",
   schema: obj({
     is_wall_issue: bool,

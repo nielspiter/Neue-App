@@ -12,6 +12,7 @@ const CATEGORIES = [
 /** Handwerker-Kosten: Was ist kaputt, was kostet der Profi, kann ich es selbst, was frage ich den Handwerker. */
 export const recipe: AnalysisRecipe = {
   id: "repair",
+  version: "1",
   schemaName: "repair_estimate",
   schema: obj({
     is_home_issue: bool,

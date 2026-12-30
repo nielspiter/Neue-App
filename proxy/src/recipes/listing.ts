@@ -9,6 +9,7 @@ const MARKETS = ["vinted", "kleinanzeigen", "ebay"] as const;
  */
 export const recipe: AnalysisRecipe = {
   id: "listing",
+  version: "1",
   schemaName: "marketplace_listing",
   schema: obj({
     is_sellable: bool,

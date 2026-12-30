@@ -6,6 +6,7 @@ const joint = oneOf("knee", "hip", "elbow", "shoulder", "trunk_lean", "body_line
 /** Übungs-Technik-Check (Haltungscheck): Fehlerbilder mit Korrektur, Winkel-Einschätzung. Keine Note. Ab 16 Jahren. */
 export const recipe: AnalysisRecipe = {
   id: "exercise",
+  version: "1",
   schemaName: "exercise_technique_check",
   schema: obj({
     usable: bool,

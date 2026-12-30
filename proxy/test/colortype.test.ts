@@ -34,3 +34,14 @@ test("colortype: ehrlich, nur Farben, kein Raten bei schlechtem Licht", () => {
   assert.match(s, /No percentages, no promises of accuracy/);
   assert.doesNotMatch(s, /point to Soft Autumn/);
 });
+
+test("colortype: dunkle Haut, Brille, gefärbtes Haar, Schminke und mehrere Gesichter sind geregelt", () => {
+  const s = recipe.system("de").replace(/\s+/g, " ");
+  assert.match(s, /depth of the skin alone never decides the type/);
+  assert.match(s, /do not put dark skin into deep_autumn or deep_winter by default/);
+  assert.match(s, /Dark skin is not poor lighting/);
+  assert.match(s, /ignore the frame colour\. Tinted or reflecting lenses and coloured contact lenses hide the eye colour/);
+  assert.match(s, /clearly dyed hair counts little/);
+  assert.match(s, /do not read undertone from foundation, blush or lipstick/);
+  assert.match(s, /more than one face/);
+});

@@ -43,7 +43,7 @@ const WORD = obj({
 /** Zeilenweise: alte Handschrift lesen, in heutige Schreibweise bringen und übersetzen. */
 export const recipe: AnalysisRecipe = {
   id: "zeilenweise",
-  version: "2",
+  version: "3",
   model: "strong",
   schemaName: "handwriting_read",
   schema: obj({
@@ -59,6 +59,8 @@ export const recipe: AnalysisRecipe = {
         line: num,
         top: num,
         bottom: num,
+        left: num,
+        right: num,
         original: str,
         modern: str,
         translation: str,
@@ -79,7 +81,9 @@ Your job, line by line:
 - original: transcribe exactly what is written, letter by letter, keeping old spelling, abbreviations and punctuation. Mark unreadable characters with [?] and unreadable words with [...]. Never modernise here.
 - modern: the same line in today's spelling of the SAME language, abbreviations expanded in brackets (e.g. "Anno Domini" stays, "d. 14. Mart." -> "den 14. März").
 - translation: the line translated into the TARGET LANGUAGE named in the user message. If the source language already is the target language, repeat the modern line.
-- page and line: page number (1-4) and line number on that page, starting at 1. top and bottom: vertical position of the line on that page as a fraction 0..1 of the image height, so the app can cut out the strip of the original line.
+- page and line: page number (1-4) and line number on that page, starting at 1. top and bottom: vertical position of the line on that page as a fraction 0..1 of the image height, so the app can cut out the strip of the original line. left and right: where the writing of this line begins and ends, as a fraction 0..1 of the image width.
+- Columns: in a table, a register with columns or a double page, a line never runs across two columns. Read one column (or one page half) completely from top to bottom, then the next one to its right, and number the lines in that order. left and right cover only that column. If one entry of a register runs across all columns in a single row, still return one line per column cell, from left to right, entry by entry.
+- Marginal notes: return each as its own line after the line it stands beside, with its own top, bottom, left and right. Never mix it into the main text. If the text stands upside down or sideways, skip it and mention it in note.
 - legibility: "sure" if every word is clear, "unsure" if one or more words are uncertain, "illegible" if most of the line cannot be read.
 - uncertain_words: every word you are not sure about, with 1 or 2 possible readings and a confidence each. term: a short explanation if it is an old word (profession, unit, disease, Latin formula), else "".
   For every uncertain word also give its exact place in both texts: text_original = the word exactly as it stands in original, nth_original = which occurrence of that whole word in original it is (1 = first). text_modern = the word exactly as it stands in modern, nth_modern = which occurrence of that whole word in modern (1 = first). text repeats text_original. Always one complete word as it stands between spaces, without surrounding punctuation, never a part of a longer word. If the word has no counterpart in modern, text_modern is "" and nth_modern is 0.
@@ -96,6 +100,7 @@ Also return:
 - title: a short plain title, at most 6 words (e.g. "Feldpost an die Mutter, 1916", "Taufe Johann Friedrich Hansen 1843").
 - people: persons named, with role (e.g. "Täufling", "Vater", "Pate", "Absender").
 - events: genealogical facts (birth, baptism, marriage, death, burial, residence, occupation) with date as YYYY-MM-DD or as written if partial, place, quote = the words of the original line, and page and line = the page and line number of that line (0 if it cannot be tied to one line).
+  Dates: 7ber = September, 8ber = October, 9ber = November, 10ber or Xber = December (never July to October). If only month and year are known, write YYYY-MM. If you had to work a date out (a feast day such as "Dom. Laetare" or "Michaelis", the French Republican calendar, "the day before", a year taken from another line), set uncertain: true. Keep Julian (old style) dates exactly as written, never convert them to the Gregorian calendar.
 - terms: 0 to 8 old terms explained in one plain sentence each.
 - summary: 2 or 3 plain sentences what the document is about.
 - note: one short sentence about damage, missing pages, faded ink, or "".

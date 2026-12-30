@@ -10,6 +10,7 @@ export const LINE_KINDS = ["callout", "labour", "material", "disposal", "vat", "
  */
 export const recipe: AnalysisRecipe = {
   id: "repairquote",
+  version: "1",
   schemaName: "repair_quote_review",
   schema: obj({
     is_quote: bool,

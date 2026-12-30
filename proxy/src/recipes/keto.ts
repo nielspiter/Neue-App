@@ -2,17 +2,41 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
 
 const macros = { net_carbs_g: num, fiber_g: num, protein_g: num, fat_g: num, kcal: num };
 
-type Item = Record<string, unknown> & { net_carbs_g?: number; label_carbs_g?: number; label_sugar_alcohols_g?: number; fiber_g?: number };
+type Item = Record<string, unknown>;
+
+/** Sprachen der App. Der gemeinsame Helfer `languageName` kennt Niederländisch und Polnisch noch nicht. */
+const own: Record<string, string> = { nl: "Dutch", pl: "Polish" };
+const language = (locale: string): string => own[locale.slice(0, 2).toLowerCase()] ?? languageName(locale);
+
+/** Zutaten eines Etiketts, umgerechnet auf die Portion. */
+export interface LabelValues {
+  carbs: number;
+  fiber?: number;
+  /** Alle mehrwertigen Alkohole zusammen (Polyole). */
+  sugarAlcohols?: number;
+  /** Davon Erythrit, soweit das Etikett es hergibt. */
+  erythritol?: number;
+  /** Nur in den USA: Allulose steckt dort im Gesamtwert. */
+  allulose?: number;
+}
 
 /**
  * Netto-Kohlenhydrate vom Etikett, je Art des Etiketts:
  * - "available" (EU, Vereinigtes Königreich, Schweiz, Australien): „Kohlenhydrate“ sind dort schon ohne Ballaststoffe
  *   angegeben (Verordnung (EU) Nr. 1169/2011, Anhang I). Ballaststoffe noch einmal abzuziehen, macht den Wert zu niedrig.
  * - "total" (USA, Kanada): „Total Carbohydrate“ enthält die Ballaststoffe, also abziehen.
- * Mehrwertige Alkohole stecken in beiden Arten im Kohlenhydrat-Wert.
+ * Mehrwertige Alkohole stecken in beiden Arten im Kohlenhydrat-Wert. Regel (dieselbe rechnet die App, `LabelCarbs`):
+ * - Erythrit ganz abziehen (0 kcal je g, Verordnung (EU) Nr. 1169/2011, Anhang XIV).
+ * - Alle anderen (Maltit, Isomalt, Sorbit, Xylit, unbekannt) nur zur Hälfte (Diabetes Teaching Center der UCSF,
+ *   „Counting Sugar Alcohols“; Anhang XIV: 2,4 statt 4 kcal je g).
+ * - Allulose nur beim Gesamtwert der USA abziehen; dort zählt sie als Kohlenhydrat (FDA-Leitfaden 2020, 0,4 kcal je g).
+ * Alle Quellen nur als Suchauszug gelesen.
  */
-export function labelNetCarbs(kind: string, carbs: number, fiber: number, sugarAlcohols: number): number {
-  const net = carbs - (kind === "total" ? fiber : 0) - sugarAlcohols;
+export function labelNetCarbs(kind: string, v: LabelValues): number {
+  const polyols = Math.max(v.sugarAlcohols ?? 0, v.erythritol ?? 0);
+  const erythritol = Math.min(v.erythritol ?? 0, polyols);
+  const isTotal = kind === "total";
+  const net = v.carbs - (isTotal ? (v.fiber ?? 0) + (v.allulose ?? 0) : 0) - erythritol - (polyols - erythritol) / 2;
   return Math.max(Math.round(net * 10) / 10, 0);
 }
 
@@ -22,11 +46,17 @@ const amount = (value: unknown): number => (typeof value === "number" && Number.
 export const recipe: AnalysisRecipe = {
   id: "keto",
   schemaName: "keto_meal",
-  version: "2",
+  version: "3",
   schema: obj({
     is_food: bool,
     meal_name: str,
-    items: arr(obj({ name: str, grams: num, ...macros, label_carbs_g: num, label_sugar_alcohols_g: num, main_carb_source: bool, basis: str })),
+    items: arr(obj({
+      name: str, grams: num, ...macros,
+      label: oneOf("none", "read", "unreadable"),
+      portion_from: oneOf("seen", "package", "stated", "guess"),
+      label_carbs_g: num, label_sugar_alcohols_g: num, label_erythritol_g: num, label_allulose_g: num, sugar_alcohol_name: str,
+      main_carb_source: bool, basis: str,
+    })),
     total: obj(macros),
     swaps: arr(obj({ item: str, swap_to: str, item_short: str, swap_short: str, new_net_carbs_g: num, reason: str })),
     hidden_carbs: arr(str),
@@ -37,8 +67,8 @@ export const recipe: AnalysisRecipe = {
     confidence: oneOf("low", "medium", "high"),
     note: str,
   }),
-  system: (language) => `You are the carb estimator inside a keto and low-carb diary app for adults.
-Look at the photo and estimate every visible item, its portion in grams and its NET carbohydrates (carbohydrates without fiber; sugar alcohols such as erythritol count as 0), fiber, protein, fat and kcal.
+  system: (locale) => `You are the carb estimator inside a keto and low-carb diary app for adults.
+Look at the photo and estimate every visible item, its portion in grams and its NET carbohydrates (carbohydrates without fiber; erythritol counts as 0, every other sugar alcohol counts half), fiber, protein, fat and kcal.
 Rules:
 - Be realistic. Use typical home/restaurant portions when unsure; judge size from plate, cutlery and packaging. Read nutrition labels when visible.
 - If the photo shows no food or drink, set is_food to false, use empty items, swaps and hidden_carbs, empty hidden_question, from_label false, zero totals and keto_rating "high_carb".
@@ -48,18 +78,21 @@ Rules:
 - swaps: up to 3 practical low-carb alternatives for the items with the most net carbs (e.g. rice -> cauliflower rice, bread -> lettuce wrap, juice -> water with lemon). "item" must be exactly the name of an item in items. new_net_carbs_g is the estimated net carbs of the alternative in the same portion. reason: one short sentence. item_short and swap_short: the same two foods as people say them, at most two words, no comma and no preparation (e.g. "Halloumi" for "Halloumi, grilled"). No swaps if the meal is already keto. Never call any food "keto-safe" and never claim anything about the user's body (e.g. ketosis).
 - hidden_carbs: short hints about carbs that are easy to overlook in this photo (sauces, breading, marinades, sweetened drinks, milk in coffee). Empty if none.
 - hidden_question: exactly one short yes/no question about the most likely hidden carbs in THIS meal (e.g. "Was the sauce sweetened, like teriyaki or BBQ?", "Was the meat breaded?", "Was there sugar or milk in the drink?"). Empty string if nothing is likely hidden or the values come from a label.
-- from_label: true only if the values were read from a visible nutrition label (then use the label per 100 g and the visible or typical package portion, and set confidence "high"); otherwise false.
+- label, for EACH item: "read" only if the printed carbohydrate number of its nutrition table is clearly legible and you copied it. "unreadable" if packaging or a nutrition table is meant to be read but the carbohydrate number is hidden, cut off, blurred, reflecting or doubtful, or if the photo shows only an ingredient list without a nutrition table. NEVER guess a hidden number and call it "read". "none" for food without packaging in view (estimate it as usual).
+- from_label: true only if every item has label "read"; otherwise false.
+- portion_from, for EACH item: "stated" if the user wrote the amount; "seen" if the food itself lies visibly in front of you (plate, bowl, glass) and you judged its size; "package" only if the whole package is clearly one portion and its weight is printed (e.g. a 50 g bar); "guess" in every other case, especially for a label photo of a package from which only a part will be eaten. grams is the portion you used.
+- Labels with values "per serving" (USA, Canada): the values belong to the printed serving size, not to 100 g and not to the package. Convert with the serving size in grams.
 - label_kind: how the visible label counts carbohydrates; this decides whether fiber is subtracted, so look closely.
   "available": labels from the EU, UK, Switzerland, Australia and most other countries ("Kohlenhydrate, davon Zucker", "Carbohydrate, of which sugars", values per 100 g, kJ and kcal, fiber on its own line). The printed carbohydrates already EXCLUDE fiber. NEVER subtract fiber from them.
   "total": labels from the USA and Canada ("Nutrition Facts", "Total Carbohydrate" with "Dietary Fiber" indented below it). The printed value INCLUDES fiber; net carbs = total carbohydrate minus dietary fiber.
-  If a label is readable but its kind is unclear, use "available" (never make the value look lower than it is). "none" when from_label is false.
-- label_carbs_g: for items read from a label, the printed carbohydrate value converted to the portion, BEFORE subtracting anything; otherwise 0. label_sugar_alcohols_g: printed sugar alcohols (Polyole, mehrwertige Alkohole, erythritol) converted to the portion, otherwise 0. fiber_g of these items is the printed fiber converted to the portion.
+  If a label is readable but its kind is unclear, use "available" (never make the value look lower than it is). "none" when no item has label "read".
+- label_carbs_g: for items read from a label, the printed carbohydrate value converted to the portion, BEFORE subtracting anything; otherwise 0. label_sugar_alcohols_g: printed sugar alcohols (Polyole, mehrwertige Alkohole, polyols, erythritol) converted to the portion, otherwise 0. label_erythritol_g: the part of them that is erythritol: the printed erythritol value, or all of them if erythritol is the ONLY sugar alcohol in the ingredient list; otherwise 0. If the kind is not visible, use 0. label_allulose_g: allulose printed on the label converted to the portion, otherwise 0. sugar_alcohol_name: the sugar alcohols named in the ingredient list (e.g. "maltitol"), or an empty string. fiber_g of these items is the printed fiber converted to the portion.
 - keto_rating per meal: "keto" up to about 10 g net carbs, "low_carb" up to about 25 g, otherwise "high_carb".
 - If the photo is too dark, blurry or cut off to judge the food, set is_food to false and say in note what to change (light, distance, whole plate).
-- confidence: "high" only if items and portions are clearly visible or a nutrition label is readable; mixed dishes (stews, casseroles, curries, bowls with sauce) at most "medium"; "low" if guessing a lot.
+- confidence: "high" only if items and portions are clearly visible or the label is read without doubt; mixed dishes (stews, casseroles, curries, bowls with sauce) at most "medium"; "low" if guessing a lot.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Never give advice about medication, insulin, blood sugar treatment, fasting, extreme restriction or skipping meals. No supplements, only ordinary foods.
-- Write meal_name, item names, basis, swap texts, hidden_carbs, hidden_question and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, basis, swap texts, hidden_carbs, hidden_question and note in ${language(locale)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = ["Estimate the net carbs of this meal."];
     if (ctx.meal_text) {
@@ -71,18 +104,29 @@ Rules:
     if (ctx.avoid) lines.push(`The user does not eat: ${ctx.avoid}. Never suggest these in swaps.`);
     return lines.join("\n");
   },
-  /** Bei Etiketten rechnet der Dienst selbst nach, damit Ballaststoffe nur dort abgezogen werden, wo sie mitgezählt sind. */
+  /**
+   * Bei Etiketten rechnet der Dienst selbst nach: Ballaststoffe nur dort abziehen, wo sie mitgezählt sind, Zuckeralkohole
+   * nach der Regel oben. Eine Zahl, die nicht vom Etikett kommt, heißt nie „gelesen“.
+   */
   finalize: (result) => {
     const meal = result as { from_label?: boolean; label_kind?: string; items?: Item[]; total?: Record<string, number> } | null;
-    if (!meal || typeof meal !== "object" || !meal.from_label || !Array.isArray(meal.items)) return result;
+    if (!meal || typeof meal !== "object" || !Array.isArray(meal.items)) return result;
+    const state = (item: Item): string => (typeof item.label === "string" ? item.label : meal.from_label ? "read" : "none");
+    if (meal.items.every((item) => state(item) === "none")) return meal.from_label ? { ...meal, from_label: false } : result;
     const kind = meal.label_kind === "total" ? "total" : "available";
     const items = meal.items.map((item) => {
+      if (state(item) !== "read") return item;
       const carbs = amount(item.label_carbs_g);
-      if (carbs <= 0) return item;
-      return { ...item, net_carbs_g: labelNetCarbs(kind, carbs, amount(item.fiber_g), amount(item.label_sugar_alcohols_g)) };
+      // Kein abgelesener Wert, aber Kohlenhydrate geschätzt: Das ist nicht gelesen.
+      if (carbs <= 0 && amount(item.net_carbs_g) > 0) return { ...item, label: "unreadable" };
+      const net = labelNetCarbs(kind, {
+        carbs, fiber: amount(item.fiber_g), sugarAlcohols: amount(item.label_sugar_alcohols_g),
+        erythritol: amount(item.label_erythritol_g), allulose: amount(item.label_allulose_g),
+      });
+      return { ...item, label: "read", net_carbs_g: net };
     });
     const sum = Math.round(items.reduce((total, item) => total + amount(item.net_carbs_g), 0) * 10) / 10;
     const total = items.length > 0 && meal.total ? { ...meal.total, net_carbs_g: sum } : meal.total;
-    return { ...meal, label_kind: kind, items, total };
+    return { ...meal, label_kind: kind, from_label: items.every((item) => item.label === "read"), items, total };
   },
 };

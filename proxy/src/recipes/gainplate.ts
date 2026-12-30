@@ -36,7 +36,7 @@ export function isGemini(target?: GainTarget): boolean {
 export const recipe: AnalysisRecipe & {
   /** Anweisung je Modell: Gemini bekommt @8 plus GEMINI_RULES, alle anderen @8 wortgleich. */
   system(language: string, target?: GainTarget): string;
-  /** Fassung je Modell: „8h“ für Gemini, sonst `version`. */
+  /** Fassung je Modell: „9h“ für Gemini, sonst `version`. */
   versionFor(target: GainTarget): string | undefined;
 } = {
   id: "gainplate",
@@ -53,7 +53,7 @@ export const recipe: AnalysisRecipe & {
    *     mehr Eiweiß-Werte; Portionsfrage der KI nur noch, wenn die Menge wirklich nicht zu sehen ist (bei „mittel“ und
    *     sichtbarer Menge streicht finalizeMeal sie, die App fragt bei kleinen Tellern selbst). Abgestimmt nur an den 40
    *     öffentlichen Tellern (Lauf at7), siehe /mnt/project-files/gainplate/rezept-8.md. */
-  version: "8",
+  version: "9",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
@@ -120,7 +120,7 @@ Rules:
   confidence "high" always has "none".
 - amount_visible: false when the amount of food cannot really be seen on the photo: food hidden under other food or under a sauce, a deep bowl, pot, cup or container whose depth or filling height is unknown, stacked, wrapped or filled food (burrito, sandwich, pie), or no way at all to judge how big the plate or bowl is. Otherwise true: food lying openly on a plate or in a shallow bowl is amount_visible true (usually "medium"), also when it is a small plate, when pieces overlap a little, when a sauce or mixed dish hides only details, or when the plate size is only assumed from its look. When amount_visible is false, do not pretend: confidence is "low", confidence_reason says what cannot be seen, and main_uncertainty is exactly the one question that would help most ("portion", "plate" or "fat", never "none"). Keep the typical amount for what is visible; do not guess higher or lower to make up for what is hidden.
 - protein_confidence: how sure the protein estimate is, on its own. Protein is harder to judge on a photo than the amount: it is never higher than confidence. "low" when the protein source cannot be identified or seen (meat, fish, egg, tofu, cheese or legumes mixed into a sauce, stew, filling, minced or covered), when the dish could be made with or without a protein source, or when confidence is "low". "medium" when the protein source is visible but its amount is only roughly judged. "high" only when the protein source and its size are clearly visible.
-- Hidden fat: when main_uncertainty is "fat", do not add a guess for hidden fat to the items; the app asks the user. Otherwise the user is not asked about fat: if cooking oil, butter or dressing is likely, add the amount from the rule "Fat you cannot see" as its own item (e.g. "cooking oil", household_measure "about 1 teaspoon").
+- Hidden fat: the app shows one clear number and never asks the user about fat. So the total always includes the usual fat, also when main_uncertainty is "fat": add it as its own item with a typical household_measure. Use the rule "Fat you cannot see" for ordinary cooking. Only for dishes that are clearly deep-fried, swimming in oil or in a creamy sauce or thick dressing, use the normal amount for that dish instead of the 2 teaspoon limit (deep-fried or breaded food: about 10 g fat per 100 g; cream or cheese sauce: about 15 g fat per 100 g of sauce; thick dressing: 1 to 2 tablespoons). Never count it twice: foods whose values already include their fat (fries, hash browns, sausage) get no extra item.
 - Protein from the cooked grams with standard values, e.g. per 100 g cooked: chicken breast 31 g, chicken thigh or wing meat 26 g, turkey 29 g, lean beef or steak 28 g, pork 27 g, ham 18 g, salmon 24 g, white fish 22 g, tuna 25 g, shrimp 24 g, egg 13 g, egg white 11 g, sausage 13 g (chicken sausage 15 g), bacon 37 g, cheese 25 g (parmesan 35 g, mozzarella or feta 20 g), cottage cheese or Greek yoghurt 10 g, cooked lentils or beans 8 g, tofu 12 g, quinoa 4.4 g, cooked rice 2.7 g, cooked pasta 5 g. List every visible protein source as its own item, also small amounts (egg, cheese, meat or fish on a salad, a pizza or a side), and weigh meat, fish and egg by the size of the pieces, not by a default serving.
 - Fried potatoes: hash browns, rösti or fried potato patties have about 200 kcal per 100 g with their fat included (no extra oil item for them); fries about 300 kcal per 100 g, also with their fat.
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
@@ -130,7 +130,7 @@ Rules:
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Text only: amount_visible is true when the text names amounts, otherwise false (but no question is asked for text, so main_uncertainty may stay "none").
 - Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`, target),
-  versionFor: (target: GainTarget) => (isGemini(target) ? "8h" : undefined),
+  versionFor: (target: GainTarget) => (isGemini(target) ? "9h" : undefined),
   userText: (ctx) => {
     const kind = SCAN_KINDS[ctx.scan_kind ?? ""];
     const lines = kind
