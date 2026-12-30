@@ -177,7 +177,8 @@ struct FindResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isFlea { fleaBlock } else if undetermined { openBlock } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
-                                  titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false) {
+                                  titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false,
+                                  empfehlung: Valuation.headline(for: analysis, klaerung: klaerung)) {
                             if gross { actions.padding(.vertical, 12) }
                         }
                     }
@@ -433,6 +434,8 @@ struct Wertblock<Knopf: View>: View {
     var waechst = false
     /// Im Ergebnis stehen die Schäden unter „Woran erkannt“, damit die wichtigen Zeilen ins erste Bild passen.
     var zeigtSchaeden = true
+    /// Die eine Empfehlung unter Name und Datierung (nur im Ergebnis); die Gründe stehen aufklappbar darunter.
+    var empfehlung: Valuation.Recommendation? = nil
     /// Steht gleich unter Name und Datierung, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -446,6 +449,16 @@ struct Wertblock<Knopf: View>: View {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                if let empfehlung {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: empfehlung.symbol).accessibilityHidden(true)
+                        Text(empfehlung.title)
+                    }
+                    .font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
+                    .foregroundStyle(Inv.ink)
+                    .padding(.vertical, 4)
+                    .accessibilityElement(children: .combine)
+                }
                 knopf()
                 Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             }

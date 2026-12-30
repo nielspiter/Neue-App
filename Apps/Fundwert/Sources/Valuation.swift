@@ -516,6 +516,15 @@ enum Valuation {
         }
     }
 
+    /// Die eine Empfehlung oben im Ergebnis. Keine, solange etwas mit einer Behörde zu klären ist (das sagt der Hinweis darunter)
+    /// oder die Einschätzung absichtlich keinen Verkaufsweg nennt.
+    static func headline(for analysis: AntiqueAnalysis, klaerung: [Klaerung]) -> Recommendation? {
+        guard klaerung.isEmpty else { return nil }
+        let step = recommendation(for: analysis, asking: 0)
+        if step == .keep, ohneVerkaufsweg(analysis) { return nil }
+        return step
+    }
+
     static func recommendation(for analysis: AntiqueAnalysis, asking: Double) -> Recommendation {
         let value = analysis.value.normalized
         if isUndetermined(analysis) {
