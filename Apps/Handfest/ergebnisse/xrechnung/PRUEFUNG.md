@@ -2,7 +2,9 @@
 
 Regelwerk: amtliche Prüfkonfiguration XRechnung der KoSIT (Fassung v2026-08-31): Schema CII D16B, Regeln EN 16931 (CEN 1.3.16),
 Regeln XRechnung 3.0.2. Ausgeführt mit Saxon-HE 12.5 und xmllint; Herkunft und Prüfsummen: `qa/regelwerk/QUELLEN.md`.
-Das ist das Regelwerk der KoSIT, nicht ihr Prüfprogramm (die Oberfläche „validator“ lief hier nicht).
+Der Bauschritt nutzt das Regelwerk der KoSIT über Saxon. Am 30.12.2026 lief zusätzlich ihr Prüfprogramm selbst
+(KoSIT Validator 1.6.3, `qa/amtlich-pruefen.sh`): alle 23 Beispiele und 17 zugelassenen Grenzfälle angenommen, 0 abgelehnt. Einziger
+Hinweis: BR-DE-TMP-32 (Stufe „information“) bei `abschlag` und `storno-abschlag`, weil ein Abschlag vor der Arbeit kein Leistungsdatum hat.
 Die Dateien entstehen mit dem echten Speicher der App (`Tests/EInvoiceCases.swift`: Umwandeln, Abschlag, Storno).
 
 Nachprüfen: `bash Apps/Handfest/qa/e-rechnung-pruefen.sh` (Mac), unter Linux `SWIFTC=<swiftc>` davor.

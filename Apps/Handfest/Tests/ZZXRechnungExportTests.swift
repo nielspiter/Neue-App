@@ -14,6 +14,34 @@ final class ZZXRechnungExportTests: XCTestCase {
         XCTAssertEqual(samples.count, 23)
     }
 
+    /// Legt jede Datei, die die App herausgeben würde, als Anhang in den Prüflauf (Beispiele und zugelassene Grenzfälle).
+    /// Daraus prüft `qa/amtlich-pruefen.sh` mit dem amtlichen Prüfprogramm der KoSIT.
+    func testAttachEveryEInvoiceFile() {
+        let allowed = EInvoiceCases.edgeCases().filter { $0.gaps.isEmpty }
+        let files = EInvoiceCases.all().map { ($0.name, $0.xml) } + allowed.map { ("grenzfall-" + $0.sample.name, $0.sample.xml) }
+        for (name, xml) in files {
+            let attachment = XCTAttachment(data: Data(xml.utf8), uniformTypeIdentifier: "public.xml")
+            attachment.name = name + ".xml"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
+    /// Kein Grün bei einer Datei, die die Prüfliste sperrt: weder geht die XRechnung mit noch ist die Liste vollständig.
+    func testBlockedCasesNeverShowGreen() {
+        for edge in EInvoiceCases.edgeCases() where !edge.gaps.isEmpty {
+            var doc = edge.sample.document
+            doc.wantsEInvoice = true
+            let checks = Checklist.check(doc, company: edge.sample.company)
+            // „Nummer doppelt“ weiß nur der Speicher; ohne die übrigen Nummern sieht die Liste sie nicht.
+            guard !edge.gaps.contains(.number) else { continue }
+            let now = SendSituation(doc: doc, checks: checks)
+            XCTAssertFalse(now.shareXML, edge.sample.name)
+            XCTAssertFalse(now.checks.allSatisfy(\.ok), edge.sample.name)
+            XCTAssertTrue(now.isBlocked, edge.sample.name)
+        }
+    }
+
     /// Der Bauschritt legt seinen Beleg ins Testpaket. Fehlt er, lief die Prüfung nicht, und der Lauf wird rot.
     func testOfficialRuleCheckRanBeforeTheseTests() throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "e-rechnung-pruefung", withExtension: "txt"))
