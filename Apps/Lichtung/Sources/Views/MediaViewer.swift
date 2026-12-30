@@ -101,7 +101,7 @@ struct MediaViewer: View {
             player = p
             p.play()
             // Läuft es wirklich? Erst wenn die Zeit fortschreitet.
-            for _ in 0..<100 where !Task.isCancelled {
+            while !Task.isCancelled {
                 if p.currentTime().seconds > 0.1 { isPlaying = true; return }
                 try? await Task.sleep(nanoseconds: 200_000_000)
             }

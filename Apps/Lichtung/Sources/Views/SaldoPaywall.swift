@@ -33,8 +33,8 @@ struct PaywallOffer: Identifiable {
             let isYearly = product.id == core.config.subscriptions.yearlyID
             let style = product.priceFormatStyle
             return PaywallOffer(id: product.id, isYearly: isYearly, price: product.textPrice,
-                                perMonth: isYearly ? (product.price / 12).formatted(style) : nil,
-                                zero: Decimal(0).formatted(style), trialDays: purchases.trialDays(for: product), product: product)
+                                perMonth: isYearly ? Money.store(product.price / 12, style: style) : nil,
+                                zero: Money.store(0, style: style), trialDays: purchases.trialDays(for: product), product: product)
         }
     }
 

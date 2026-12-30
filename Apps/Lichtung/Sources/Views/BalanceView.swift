@@ -44,11 +44,19 @@ struct BalanceView: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .onAppear { withAnimation(.easeIn(duration: 1.1).delay(0.35)) { fall = 1 } }
+        .task { await fade() }
         .onceShown(if: ScreenshotSupport.opens("help")) { showsHelp = true }
         .shotReady(.balance)
         .saldoDialog($showsHelp, title: T("balance.undoTitle"), message: helpText)
         .shotCurtain()
+    }
+
+    /// Der Anteil, der weg ist, verblasst im Balken; ein leiser Tick, wenn er steht. Zusammen eine Sekunde, nichts ist dabei gesperrt.
+    private func fade() async {
+        guard !isStill else { return }
+        withAnimation(.easeInOut(duration: 0.8).delay(0.2)) { fall = 1 }
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        if !Task.isCancelled { Haptics.tick() }
     }
 
     /// Aus jeder durchgesehenen Serie das Bild, das geblieben ist.

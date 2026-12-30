@@ -22,7 +22,7 @@
 "balance.step2" = "Kolekcje";
 "balance.step3" = "Ostatnio usunięte";
 "balance.step4" = "Sprawdź i usuń";
-"delete.failed.body" = "iOS niczego nie usunął. Nic nie zostało policzone.";
+"delete.failed.body" = "iOS niczego nie usunął. Nic nie zostało policzone. Stuknij jeszcze raz „Usuń”. Jeśli znów się nie uda, usuń zdjęcia w aplikacji Zdjęcia.";
 "delete.failed.title" = "Nie usunięto";
 "demo.boarding" = "Karta pokładowa VIE → BER";
 "demo.boarding2" = "Karta pokładowa BER → VIE";

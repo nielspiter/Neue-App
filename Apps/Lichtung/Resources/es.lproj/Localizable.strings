@@ -22,7 +22,7 @@
 "balance.step2" = "Colecciones";
 "balance.step3" = "Eliminado";
 "balance.step4" = "Revisar y borrar";
-"delete.failed.body" = "iOS no ha borrado nada. No se ha contado nada.";
+"delete.failed.body" = "iOS no ha borrado nada. No se ha contado nada. Toca otra vez «Borrar». Si vuelve a fallar, borra las fotos en la app Fotos.";
 "delete.failed.title" = "No se borró";
 "demo.boarding" = "Tarjeta de embarque VIE → BER";
 "demo.boarding2" = "Tarjeta de embarque BER → VIE";

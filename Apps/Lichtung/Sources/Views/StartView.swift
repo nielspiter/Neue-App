@@ -374,7 +374,7 @@ struct StartView: View {
                 ThinRule()
             }
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
-                LineRow(title: T("start.since", Fmt.month(first)),
+                LineRow(title: T("start.since", Fmt.since(first)),
                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)), mutedTitle: true, minHeight: 36)
             }
             LineRow(title: T("start.seen"), value: TCount("balance.deleted", report.scannedCount), mutedTitle: true, minHeight: 36)

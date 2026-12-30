@@ -9,9 +9,19 @@ enum LichtClock {
 
 /// Datum und Zahlen in der gewählten Sprache.
 enum Fmt {
+    /// Führt das iPhone einen anderen Kalender (Region Saudi-Arabien oder Thailand), stünden sonst fremde Monate und Jahre da, während die App
+    /// gregorianisch zählt.
+    static func gregorian(_ locale: Locale) -> Locale {
+        guard locale.calendar.identifier != .gregorian else { return locale }
+        var parts = Locale.Components(locale: locale)
+        parts.calendar = .gregorian
+        return Locale(components: parts)
+    }
+
     private static func formatter(_ template: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = LichtLanguage.locale
+        f.locale = gregorian(LichtLanguage.locale)
+        f.calendar = TextLanguage.calendar
         f.setLocalizedDateFormatFromTemplate(template)
         return f
     }
@@ -37,12 +47,14 @@ enum Fmt {
         guard let comma = whole.range(of: ", ") else { return whole }
         return String(whole[..<comma.upperBound]) + glued(String(whole[comma.upperBound...]))
     }
-    private static func isSameYear(_ a: Date, _ b: Date) -> Bool { Calendar.current.isDate(a, equalTo: b, toGranularity: .year) }
+    private static func isSameYear(_ a: Date, _ b: Date) -> Bool { TextLanguage.calendar.isDate(a, equalTo: b, toGranularity: .year) }
     private static func glued(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// "Dezember 2026"
     static func monthYear(_ date: Date) -> String { formatter("MMMMyyyy").string(from: date) }
     /// "Dezember"; allein stehend, darum im Polnischen im Nominativ
     static func month(_ date: Date) -> String { formatter("LLLL").string(from: date) }
+    /// „gelöscht seit September“, in früheren Jahren mit Jahr
+    static func since(_ date: Date, now: Date = LichtClock.now) -> String { isSameYear(date, now) ? month(date) : monthYear(date) }
     /// "Dez."
     static func monthShort(_ date: Date) -> String { formatter("LLL").string(from: date) }
     /// "9:40"

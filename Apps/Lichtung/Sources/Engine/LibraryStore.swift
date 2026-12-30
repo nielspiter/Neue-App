@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import Photos
+import PhotoCore
 import UIKit
 import UserNotifications
 
@@ -865,6 +866,15 @@ final class LibraryStore {
         _ = await setMonthlyReminder(true, title: title, body: body)
     }
 
+    /// Der 1. um 9:00, immer gregorianisch: Der Durchgang danach zeigt den gregorianischen Vormonat.
+    static var reminderDay: DateComponents {
+        var when = DateComponents()
+        when.calendar = TextLanguage.calendar
+        when.day = 1
+        when.hour = 9
+        return when
+    }
+
     static func setMonthlyReminder(_ on: Bool, title: String, body: String) async -> Bool {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [reminderID])
@@ -874,10 +884,7 @@ final class LibraryStore {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        var when = DateComponents()
-        when.day = 1
-        when.hour = 9
-        let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: true)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: reminderDay, repeats: true)
         try? await center.add(UNNotificationRequest(identifier: reminderID, content: content, trigger: trigger))
         return true
     }

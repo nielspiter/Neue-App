@@ -1,3 +1,4 @@
+import PhotoCore
 import XCTest
 @testable import Lichtung
 
@@ -96,6 +97,49 @@ final class VorteileTests: XCTestCase {
         XCTAssertFalse(done.duplicates.isEmpty)
         XCTAssertLessThan(shareAtFirstFind ?? 1, 1)
         XCTAssertFalse(LibraryStore.finds(in: snapshots[snapshots.count - 1], choices: Choices()).isEmpty)
+    }
+
+    // MARK: Fremder Kalender und eigene Sprachwahl (30.12.2026)
+
+    /// Region Saudi-Arabien oder Thailand: Monat und Jahr stehen trotzdem gregorianisch da.
+    func testDatesIgnoreForeignCalendars() {
+        for name in ["ar_SA", "de_DE@calendar=islamic-umalqura", "en_TH@calendar=buddhist"] {
+            let locale = Fmt.gregorian(Locale(identifier: name))
+            XCTAssertEqual(locale.calendar.identifier, .gregorian, name)
+        }
+        let german = Locale(identifier: "de_DE")
+        XCTAssertEqual(Fmt.gregorian(german), german)
+    }
+
+    /// Die Erinnerung am 1. meint den gregorianischen 1., denn danach zeigt der Durchgang den Vormonat.
+    @MainActor func testReminderDayIsGregorian() {
+        let day = LibraryStore.reminderDay
+        XCTAssertEqual(day.calendar?.identifier, .gregorian)
+        XCTAssertEqual(day.day, 1)
+        XCTAssertEqual(day.hour, 9)
+        XCTAssertNil(day.month)
+    }
+
+    /// „gelöscht seit September“ reicht nur im laufenden Jahr.
+    func testSinceNamesTheYearOfEarlierYears() {
+        let now = DemoLibrary.date(2026, 12, 14)
+        XCTAssertFalse(Fmt.since(DemoLibrary.date(2026, 9, 1), now: now).contains("2026"))
+        XCTAssertTrue(Fmt.since(DemoLibrary.date(2025, 9, 1), now: now).contains("2025"))
+    }
+
+    /// Preise des Kerns folgen der in der App gewählten Sprache.
+    func testCoreFollowsTheChosenLanguage() {
+        let saved = UserDefaults.standard.string(forKey: LichtLanguage.key)
+        defer {
+            UserDefaults.standard.set(saved, forKey: LichtLanguage.key)
+            LichtLanguage.tellCore()
+        }
+        UserDefaults.standard.set("fr", forKey: LichtLanguage.key)
+        LichtLanguage.tellCore()
+        XCTAssertEqual(TextLanguage.code, "fr")
+        UserDefaults.standard.set("", forKey: LichtLanguage.key)
+        LichtLanguage.tellCore()
+        XCTAssertNil(TextLanguage.chosen)
     }
 
     func testCompareShowsEveryOtherPicture() throws {

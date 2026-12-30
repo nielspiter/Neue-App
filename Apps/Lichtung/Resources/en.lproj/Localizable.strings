@@ -22,7 +22,7 @@
 "balance.step2" = "Collections";
 "balance.step3" = "Recently Deleted";
 "balance.step4" = "Check selection, delete";
-"delete.failed.body" = "iOS did not delete anything. Nothing was counted.";
+"delete.failed.body" = "iOS did not delete anything. Nothing was counted. Tap “Delete” again. If it still fails, delete the pictures in the Photos app.";
 "delete.failed.title" = "Not deleted";
 "demo.boarding" = "Boarding pass VIE → BER";
 "demo.boarding2" = "Boarding pass BER → VIE";

@@ -37,8 +37,15 @@ enum UITestSupport {
         }
     }
 
+    /// Je Prüf-Lauf (`-uiTestSeedRun`) einmal. Ohne Angabe nur, wenn noch nie angelegt wurde.
+    static var isSeeded: Bool {
+        guard let seeded = UserDefaults.standard.string(forKey: "uiTestSeeded") else { return false }
+        guard let run = UserDefaults.standard.string(forKey: "uiTestSeedRun") else { return true }
+        return run == seeded
+    }
+
     static func seedIfAsked() async {
-        guard isOn, !UserDefaults.standard.bool(forKey: "uiTestSeeded") else { return }
+        guard isOn, !isSeeded else { return }
         let day: TimeInterval = 86_400
         let base = Date.now.addingTimeInterval(-40 * day)
         // Jeder Lauf malt eigene Motive: Reste eines abgebrochenen Laufs wären sonst exakte Kopien und fielen aus der neuen Serie.
@@ -57,7 +64,7 @@ enum UITestSupport {
                 PHAssetCreationRequest.creationRequestForAssetFromVideo(atFileURL: movie)?.creationDate = base
             }
         }
-        UserDefaults.standard.set(true, forKey: "uiTestSeeded")
+        UserDefaults.standard.set(UserDefaults.standard.string(forKey: "uiTestSeedRun") ?? "ohne", forKey: "uiTestSeeded")
     }
 
     private static func add(_ data: Data, at date: Date) async {
@@ -147,7 +154,8 @@ struct UITestPanel: View {
             Text("\(count)").accessibilityIdentifier("ui.count")
             Text("\(store.report?.series.count ?? -1)").accessibilityIdentifier("ui.series")
             Text("\(store.report?.duplicates.count ?? -1)").accessibilityIdentifier("ui.duplicates")
-            Text(store.isScanning ? "liest" : (store.report == nil ? "leer" : "fertig")).accessibilityIdentifier("ui.state")
+            // Die gespeicherte Durchsicht vom letzten Mal steht schon da, bevor die neuen Bilder angelegt sind: Das ist noch nicht „fertig“.
+            Text(store.isScanning || !UITestSupport.isSeeded ? "liest" : (store.report == nil ? "leer" : "fertig")).accessibilityIdentifier("ui.state")
             Text("F\(UITestSupport.asked)/\(UITestSupport.answered)/\(PHPhotoLibrary.authorizationStatus(for: .readWrite).rawValue)/\(tick)")
         }
         .font(.system(size: 9))

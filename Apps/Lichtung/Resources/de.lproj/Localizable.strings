@@ -22,7 +22,7 @@
 "balance.step2" = "Sammlungen";
 "balance.step3" = "Zuletzt gelöscht";
 "balance.step4" = "Auswahl prüfen, löschen";
-"delete.failed.body" = "iOS hat das Löschen nicht ausgeführt. Es wurde nichts gezählt.";
+"delete.failed.body" = "iOS hat das Löschen nicht ausgeführt. Es wurde nichts gezählt. Tippe noch einmal auf „Löschen“. Klappt es wieder nicht, lösche die Bilder in der Fotos-App.";
 "delete.failed.title" = "Nicht gelöscht";
 "demo.boarding" = "Bordkarte VIE → BER";
 "demo.boarding2" = "Bordkarte BER → VIE";

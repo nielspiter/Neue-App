@@ -6,6 +6,7 @@ import PhotoCore
 struct PassView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onClose: () -> Void
     @State private var drag: CGSize = .zero
     @State private var viewing: LibItem?
@@ -117,7 +118,7 @@ struct PassView: View {
                 .onEnded { value in
                     if value.translation.width < -100 { decide(item, keep: false) }
                     else if value.translation.width > 100 { decide(item, keep: true) }
-                    withAnimation(.spring(response: 0.3)) { drag = .zero }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3)) { drag = .zero }
                 }
         )
         .accessibilityElement(children: .ignore)

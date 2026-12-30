@@ -3,6 +3,7 @@ import Vision
 import UIKit
 import CoreGraphics
 import CoreML
+import PhotoCore
 
 /// Sieht die Mediathek durch und findet abgelaufene Screenshots, Serien, Kopien, verwackelte Einzelfotos und große Videos.
 /// Alles läuft mit Apples Bilderkennung auf dem Gerät, ohne Internet. Die Bilder kommen aus einer `PhotoSource`.
@@ -12,7 +13,7 @@ final class LibraryScanner {
     static let maxSeriesCandidates = 1500
     static let largeVideoBytes: Int64 = 100_000_000
 
-    private let calendar = Calendar.current
+    private let calendar = TextLanguage.calendar
     private let source: PhotoSource
     private let videoLimit: Int64
     /// So viele Sekunden darf jede der drei teuren Messungen je Durchsicht dauern (Videogrößen, Kopien, Größen der Vorschläge).

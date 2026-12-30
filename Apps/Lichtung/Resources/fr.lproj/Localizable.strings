@@ -22,7 +22,7 @@
 "balance.step2" = "Collections";
 "balance.step3" = "Supprimés récemment";
 "balance.step4" = "Vérifier, puis supprimer";
-"delete.failed.body" = "iOS n’a rien supprimé. Rien n’a été compté.";
+"delete.failed.body" = "iOS n’a rien supprimé. Rien n’a été compté. Touche encore une fois « Supprimer ». Si cela échoue encore, supprime les photos dans l’app Photos.";
 "delete.failed.title" = "Non supprimé";
 "demo.boarding" = "Carte d’embarquement VIE → BER";
 "demo.boarding2" = "Carte d’embarquement BER → VIE";

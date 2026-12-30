@@ -22,7 +22,7 @@
 "balance.step2" = "Coleções";
 "balance.step3" = "Apagados recentemente";
 "balance.step4" = "Verificar e apagar";
-"delete.failed.body" = "O iOS não apagou nada. Nada foi contado.";
+"delete.failed.body" = "O iOS não apagou nada. Nada foi contado. Toca outra vez em «Apagar». Se voltar a falhar, apaga as imagens na app Fotografias.";
 "delete.failed.title" = "Não apagado";
 "demo.boarding" = "Cartão de embarque VIE → BER";
 "demo.boarding2" = "Cartão de embarque BER → VIE";

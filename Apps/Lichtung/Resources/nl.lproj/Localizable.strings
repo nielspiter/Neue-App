@@ -22,7 +22,7 @@
 "balance.step2" = "Collecties";
 "balance.step3" = "Recent verwijderd";
 "balance.step4" = "Controleren, verwijderen";
-"delete.failed.body" = "iOS heeft niets verwijderd. Er is niets geteld.";
+"delete.failed.body" = "iOS heeft niets verwijderd. Er is niets geteld. Tik nog een keer op ‘Verwijderen’. Lukt het weer niet, verwijder de foto’s dan in de app Foto’s.";
 "delete.failed.title" = "Niet verwijderd";
 "demo.boarding" = "Instapkaart VIE → BER";
 "demo.boarding2" = "Instapkaart BER → VIE";

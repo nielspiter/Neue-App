@@ -22,7 +22,7 @@
 "balance.step2" = "Raccolte";
 "balance.step3" = "Eliminati di recente";
 "balance.step4" = "Controlla ed elimina";
-"delete.failed.body" = "iOS non ha eliminato nulla. Non è stato conteggiato nulla.";
+"delete.failed.body" = "iOS non ha eliminato nulla. Non è stato conteggiato nulla. Tocca di nuovo «Elimina». Se non riesce ancora, elimina le immagini nell’app Foto.";
 "delete.failed.title" = "Non eliminato";
 "demo.boarding" = "Carta d’imbarco VIE → BER";
 "demo.boarding2" = "Carta d’imbarco BER → VIE";

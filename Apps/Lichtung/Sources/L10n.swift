@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App: Auswahl im Profil („Wie das iPhone“ + 8 Sprachen), sofort wirksam.
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -21,10 +22,13 @@ enum LichtLanguage {
         return "en"
     }
 
-    /// Für Zahlen und Datum.
+    /// Für Zahlen und Datum. Kann die App die Sprache des iPhones nicht, gehören zu englischen Texten auch englische Monatsnamen.
     static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+        choice.isEmpty ? TextLanguage.dates(language: current, device: .current) : Locale(identifier: current)
     }
+
+    /// Sagt dem Kern die Sprache der App. Sonst schreibt er Preise weiter in der Sprache des iPhones, „€19.99“ neben „1,67 €“.
+    static func tellCore() { TextLanguage.chosen = codes.contains(choice) ? choice : nil }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
     static func nativeName(_ code: String) -> String {

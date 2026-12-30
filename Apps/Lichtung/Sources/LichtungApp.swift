@@ -15,6 +15,7 @@ struct LichtungApp: App {
     init() {
         // Auf Bildschirmfotos steht jede Seite sofort, ohne Übergang.
         if ShotCurtain.shared.goal != nil { UIView.setAnimationsEnabled(false) }
+        LichtLanguage.tellCore()
         let store = LibraryStore()
         _store = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
@@ -32,6 +33,7 @@ struct LichtungApp: App {
             .id(generation)
             .onChange(of: language) { _, _ in
                 // Neue Dienste mit den Kern-Texten der neuen Sprache, dann alles neu zeichnen.
+                LichtLanguage.tellCore()
                 core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
                 generation += 1
                 Task { await LibraryStore.renewReminder(title: T("reminder.title"), body: T("reminder.body")) }

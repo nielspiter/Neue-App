@@ -2,6 +2,50 @@
 
 Stand: 14.12.2026 · Leitbild: Cleanup (Codeway), Abgleich Swipewipe/Slidebox (`LEITBILD.md`) · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** FotoSaldo zeigt in echten Megabyte, was aus der Mediathek weg kann, und sagt bei jedem Bild warum.
+**Gewolltes Gefühl:** ruhig und sicher: Ich verliere nichts, was mir wichtig ist.
+**Signaturmoment:** Nach dem Löschen verblasst im Balken nach Speicherplatz genau der Anteil, der weg ist; steht er, kommt ein leiser Tick. ✓ auf
+eine Sekunde gekürzt, bei „Bewegung reduzieren“ steht der Balken sofort fertig da, „Fertig“ geht jederzeit.
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Start | große Zahl, Balken je Bereich | größten Bereich ansehen | Bereich |
+| Serien | bestes Bild je Serie mit Grund | Durchsehen | Vorgemerkt, dort löschen |
+| Durchgang | einen Monat Bild für Bild | Weg oder Behalten | Vorgemerkt |
+| Abgelaufen, Duplikate, Screenshots, Videos, Unscharf | Funde mit Grund | Auswahl löschen | Gelöscht |
+| Gelöscht | was weg ist und wann Platz frei wird | Fertig | Start |
+| Ich | Bilanz, Gratis-Rest, Erinnerung | keine auffällige Taste | Abo, Datenschutz, Hilfe |
+
+**Fehler gefunden und behoben**
+- ✓ Tickets wurden auf iPhones mit fremdem Kalender (Region Saudi-Arabien, Thailand) mit falschem Jahr gelesen (`LibraryScanner`).
+- ✓ Dort standen auch fremde Monatsnamen und Jahre auf allen Seiten (`Fmt`), und die Erinnerung kam am 1. des fremden Monats.
+- ✓ Bei eigener Sprachwahl schrieb der Kern Preise weiter in der Sprache des iPhones, daneben stand der Monatspreis anders (`LichtLanguage.tellCore`).
+- ✓ „gelöscht seit September“ nannte im nächsten Jahr das Jahr nicht.
+- ✓ Prüflauf mit echten Bildern: Er suchte die iOS-Rückfrage mit einer Texterkennung, die den Simulator über 20 Sekunden je Blick bremste; die
+  Rückfrage kam erst nach dem Ende der Wartezeit (Lauf 52403228986). Jetzt schaut er schonend, wartet auf den freien Knopf und legt je Lauf neue Bilder an.
+
+**A-Regeln**
+| Regel | Stand |
+|---|---|
+| R3 Fehlertext sagt, was zu tun ist | „Nicht gelöscht“ sagte es nicht ✓ behoben |
+| B6 „Bewegung reduzieren“ | beim Wählen in der Serie und im Durchgang fehlte es ✓ behoben |
+| T2 löschende Taste nie auffällig | **offen:** „12 löschen“ ist auf den Fundseiten die rote Hauptaktion. Löschen ist hier der Zweck, iOS fragt immer nach, 30 Tage zurückholbar. Entscheidung Niels |
+| F1, F4, S2, K1, K2, K3, K6, K7, R1, T5, B3, D2, D5, D15, D18, E2 | im Quelltext erfüllt |
+| T3, D3, D4 | im Quelltext erfüllt, am Gerät noch messen |
+
+**Bewusst gelassen:** Der Start heißt „FotoSaldo“ (F2, keine A-Regel); die große Zahl darunter sagt, worum es geht.
+
+**Mögliche Probleme und Vorbeugung**
+- Falsch „sicher vorbei“: nur Bordkarten und Tickets mit eindeutigem Datum, Gegenbeispiele in `GegenbeispieleTests`.
+- Letztes Bild eines Motivs: `DeletionGuard` sieht vor jedem Löschen in der Mediathek nach.
+- Apple 2.3.1 und 4.3: keine Angst-Texte, „gelöscht“ statt „frei“, Begründung je Bild.
+- Bild nur in iCloud: Größe steht mit „ca.“, geladen wird nur beim Großansehen.
+
+**Am Gerät prüfen:** Balken mit Tick nach echtem Löschen; Wischen im Durchgang, während ein Anruf kommt (springt die Karte zurück?);
+Region Saudi-Arabien; Mediathek mit über 5.000 Bildern.
+
 ## 1. Anspruch
 Wer sein iPhone-Speicher-Problem lösen will, ohne sich ein Wochenabo andrehen zu lassen, öffnet Lichtung und sieht in echten Megabyte, was weg kann –
 und bei **jedem** Vorschlag warum: „Bordkarte VIE→BER vom 3.11. – Flug vorbei“, „Bild 3 von 7: einziges mit offenen Augen und scharf“.

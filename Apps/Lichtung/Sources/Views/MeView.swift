@@ -51,7 +51,7 @@ struct MeView: View {
     @ViewBuilder private var deleted: some View {
         if let first = store.ledger.firstMonth, let date = Ledger.date(ofMonth: first) {
             BigNumber(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate, size: 64).padding(.top, 2)
-            Text(T("me.since", Fmt.month(date))).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+            Text(T("me.since", Fmt.since(date))).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
             MonthField(months: store.ledger.past(6)).padding(.top, 8)
         } else {
             Text(T("me.since.none")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)

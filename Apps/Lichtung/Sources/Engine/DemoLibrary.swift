@@ -94,11 +94,11 @@ enum DemoLibrary {
     private static let mb: Int64 = 1_000_000
 
     static func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12, _ min: Int = 0, _ s: Int = 0) -> Date {
-        Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s)) ?? .now
+        TextLanguage.calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s)) ?? .now
     }
 
     /// Uhrzeit der Statusleiste auf den Bildschirmfotos, damit „Stand“ dazu passt.
-    static func clock(_ day: Date = DemoLibrary.today) -> Date { Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day }
+    static func clock(_ day: Date = DemoLibrary.today) -> Date { TextLanguage.calendar.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day }
 
     private static func shot(_ id: String, _ kb: Int64, _ date: Date, head: String) -> LibItem {
         LibItem(id: id, bytes: kb * 1000, date: date, isVideo: false, duration: 0, pixelWidth: 1179, pixelHeight: 2556,
@@ -135,7 +135,7 @@ enum DemoLibrary {
         // Monat des Durchgangs: Bordkarte und Code liegen darin, damit sie dort vorkommen und sicher vorbei sind.
         let passStart = PassMonth.preset(now: now)
         r.passMonth = passStart
-        func inPass(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day - 1, to: passStart) ?? passStart }
+        func inPass(_ day: Int) -> Date { TextLanguage.calendar.date(byAdding: .day, value: day - 1, to: passStart) ?? passStart }
 
         // Abgelaufene Screenshots (14). Art, Datum und „sicher“ kommen aus der echten Erkennung, nicht aus einer Vorgabe:
         // Was hier „sicher vorbei“ heißt, würde die App bei einem gleichen Screenshot auch so sagen.
@@ -156,8 +156,8 @@ enum DemoLibrary {
             ("MUSEUM 2 ERW.", T("demo.museum"), "Museum Eintrittskarte\n#\n2 Erwachsene", date(year, 8, 22), 1_900),
         ]
         r.expired = expired.enumerated().compactMap { i, e in
-            let captured = Calendar.current.date(byAdding: .day, value: -2, to: e.day) ?? e.day
-            let c = Calendar.current.dateComponents([.year, .month, .day], from: e.day)
+            let captured = TextLanguage.calendar.date(byAdding: .day, value: -2, to: e.day) ?? e.day
+            let c = TextLanguage.calendar.dateComponents([.year, .month, .day], from: e.day)
             let written = String(format: "%02d.%02d.%04d", c.day ?? 1, c.month ?? 1, c.year ?? 2026)
             guard let f = ExpiryParser.evaluate(text: e.text.replacingOccurrences(of: "#", with: written), captured: captured) else { return nil }
             return ExpiredShot(item: shot("demo-exp-\(i)", e.kb, captured, head: e.head), kind: f.kind, expiresOn: f.expiresOn,
@@ -251,7 +251,7 @@ enum DemoLibrary {
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
         var month: [LibItem] = [r.expired[0].item, r.expired[5].item]
         // Gleichmäßig vom Monatsanfang bis jetzt (höchstens bis Monatsende), nichts in der Zukunft.
-        let monthEnd = Calendar.current.date(byAdding: .month, value: 1, to: passStart) ?? now
+        let monthEnd = TextLanguage.calendar.date(byAdding: .month, value: 1, to: passStart) ?? now
         let step = min(now, monthEnd).timeIntervalSince(passStart) / 112
         for i in 0..<110 {
             let special = monthSpecials[i]
@@ -291,7 +291,7 @@ enum DemoLibrary {
     /// Beispiel für „Ich“: 6,10 GB seit September.
     static func ledger(now: Date = DemoLibrary.today) -> Ledger {
         var l = Ledger()
-        let cal = Calendar.current
+        let cal = TextLanguage.calendar
         let year = cal.component(.year, from: now)
         l.record(bytes: 2_200_000_000, count: 148, area: .series, now: date(year, 9, 20))
         l.record(bytes: 1_900_000_000, count: 142, area: .duplicates, now: date(year, 10, 11))

@@ -171,6 +171,7 @@ struct SeriesDetailView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let seriesID: String
     /// Reihenfolge beim Öffnen: von dieser Serie an bis ans Ende, dann die davor. Sie bleibt stehen, auch wenn Serien verschwinden.
     @State private var order: [String] = []
@@ -350,7 +351,7 @@ struct SeriesDetailView: View {
         return LazyVGrid(columns: columns, spacing: 10) {
             ForEach(Array(s.members.enumerated()).filter { $0.offset != k }, id: \.element.id) { i, member in
                 other(member, number: i + 1, reason: s.rejectReason(i).label) {
-                    withAnimation(.spring(response: 0.3)) { store.choose(member.id, in: s) }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3)) { store.choose(member.id, in: s) }
                 }
             }
         }
