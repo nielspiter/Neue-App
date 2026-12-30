@@ -202,11 +202,11 @@ struct TechniqueStage: View {
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            // Die Striche beginnen erst, wo auch ihr heller Rand das rote Glied nicht mehr berührt; bei wenigen Grad Abstand
-            // ist das erst hinter dessen Ende.
+            // Die Striche beginnen, sobald sie neben dem roten Glied zu sehen sind, spätestens nach drei Vierteln des Weges.
+            // Kurz und dicht, damit auch ein kurzes Stück als Linie zu erkennen ist.
             var line = Path()
-            let start = TargetLimb.clear(pivot, end: end, now: now, gap: 7, most: 1.1)
-            for dash in TargetLimb.dashes(from: start, to: far) {
+            let start = TargetLimb.clear(pivot, end: end, now: now, gap: 5, most: 0.75)
+            for dash in TargetLimb.dashes(from: start, to: far, dash: 6, gap: 7) {
                 line.addLines([dash.from, dash.to])
             }
             // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.

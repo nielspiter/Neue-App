@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter die Woche (Ziel und bewegtes Gewicht), der Monat als Kalender, Zeilen für Körpermaße, Technik und die Einstellungen. Premium steht als letzte Zeile.
+/// darunter die Woche (Ziel und bewegtes Gewicht), Zeilen für Körpermaße und Technik, der Monat als Kalender und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -165,7 +165,11 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            // Der Kalender führt, Körpermaße und Technik folgen als ruhige Zeilen.
+            // Körpermaße und Technik stehen vor dem Kalender, damit sie ohne Rollen erreichbar sind.
+            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+            Hairline()
+            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            Hairline()
             NavigationLink { CalendarScreen() } label: {
                 if typeSize.isAccessibilitySize {
                     RegisterRow(title: T("me.calendar"), value: month)
@@ -173,10 +177,6 @@ struct MeScreen: View {
                     MonthPreview(title: month, starts: workouts.map(\.start), month: today)
                 }
             }
-            Hairline()
-            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
-            Hairline()
-            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
         }
         .buttonStyle(.plain)
     }
