@@ -9,6 +9,12 @@ enum AngleVerdict {
         return hint(results)
     }
 
+    /// Trennt den Zusatz in Klammern am Ende („(geschätzt)“) vom Urteil, damit er leiser stehen kann. Der Wortlaut bleibt.
+    static func estimateParts(_ title: String) -> (verdict: String, note: String?) {
+        guard title.hasSuffix(")"), let open = title.range(of: " (", options: .backwards) else { return (title, nil) }
+        return (String(title[..<open.lowerBound]), String(title[title.index(after: open.lowerBound)...]))
+    }
+
     /// Was zu tun ist, mit den geschätzten Graden bis zum Zielbereich. `nil`, wenn kein Winkel danebenliegt.
     static func advice(exercise: Exercise, results: [AngleResult]) -> String? {
         guard let worst = mostImportant(results), (worst.status ?? .ok) != .ok else { return nil }

@@ -580,6 +580,8 @@ struct LiftDetailView: View {
 /// geschätzten Wert. Außerhalb des Zielbereichs ist der Punkt offen und rot, der Wert ebenso; Orange bleibt dem Gewicht vorbehalten.
 struct AngleSpanScale: View {
     let result: AngleResult
+    /// Der Winkel, um den es geht: Wert groß, Balken kräftiger.
+    var isProminent = false
 
     private var maxValue: Double { max(180, result.check?.target.upperBound ?? 0) }
     private var isOutside: Bool { result.status.map { $0 != .ok } ?? false }
@@ -592,36 +594,36 @@ struct AngleSpanScale: View {
                     .foregroundStyle(Brand.ink)
                 Spacer(minLength: 4)
                 Text(T("angle.short", AngleText.shown(result)))
-                    .font(Brand.font(.body, weight: isOutside ? .medium : .regular))
+                    .font(isProminent ? Brand.headingBig(40) : Brand.font(.body, weight: isOutside ? .medium : .regular))
                     .foregroundStyle(isOutside ? Brand.miss : Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             GeometryReader { geo in
                 let width = geo.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Brand.surface2).frame(height: 4)
+                    Capsule().fill(Brand.surface2).frame(height: barHeight)
                     if let check = result.check {
                         let low = position(check.target.lowerBound)
                         let high = position(check.target.upperBound)
                         Capsule()
                             .fill(Brand.steel)
-                            .frame(width: max((high - low) * width, 6), height: 4)
+                            .frame(width: max((high - low) * width, 6), height: barHeight)
                             .offset(x: low * width)
                     }
                     Circle()
                         .fill(isOutside ? Brand.page : Brand.ink)
                         .overlay { if isOutside { Circle().strokeBorder(Brand.miss, lineWidth: 3) } }
-                        .frame(width: 12, height: 12)
-                        .offset(x: position(result.degrees) * width - 6)
+                        .frame(width: dotSize, height: dotSize)
+                        .offset(x: position(result.degrees) * width - dotSize / 2)
                 }
                 .frame(maxHeight: .infinity)
             }
-            .frame(height: 12)
+            .frame(height: dotSize)
             .accessibilityHidden(true)
             if let check = result.check, let goal = AngleText.goal(check.target) {
                 CenteredAt(share: (position(check.target.lowerBound) + position(check.target.upperBound)) / 2) {
                     Text(goal)
-                        .font(Brand.font(.footnote))
+                        .font(Brand.font(isProminent ? .subheadline : .footnote))
                         .foregroundStyle(Brand.muted)
                 }
             }
@@ -634,6 +636,9 @@ struct AngleSpanScale: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    private var barHeight: CGFloat { isProminent ? 8 : 4 }
+    private var dotSize: CGFloat { isProminent ? 18 : 12 }
 
     private func position(_ value: Double) -> Double {
         min(max(value / maxValue, 0), 1)

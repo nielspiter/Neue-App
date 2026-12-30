@@ -883,6 +883,7 @@
 "workout.alldone.d" = "Termina l’allenamento o aggiungi un altro esercizio.";
 "workout.open.q.one" = "Una serie non spuntata";
 "me.group.progress" = "I tuoi progressi";
+"me.bests" = "I tuoi record";
 
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Oggi";

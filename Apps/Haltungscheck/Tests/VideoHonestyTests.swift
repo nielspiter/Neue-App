@@ -121,4 +121,12 @@ final class VideoHonestyTests: XCTestCase {
         // Der Satz unter jedem Video-Ergebnis sagt, dass alles geschätzt ist.
         XCTAssertTrue(de.localizedString(forKey: "video.limits", value: nil, table: nil).contains("geschätzt"))
     }
+
+    /// Der Schätz-Zusatz wird nur anders gesetzt, nie gestrichen.
+    func testEstimateNoteStaysVerbatim() {
+        let parts = AngleVerdict.estimateParts("Fast tief genug (geschätzt)")
+        XCTAssertEqual(parts.verdict, "Fast tief genug")
+        XCTAssertEqual(parts.note, "(geschätzt)")
+        XCTAssertNil(AngleVerdict.estimateParts("Knie weiter beugen").note)
+    }
 }

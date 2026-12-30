@@ -883,6 +883,7 @@
 "workout.alldone.d" = "Beende das Training oder häng noch eine Übung an.";
 "workout.open.q.one" = "Ein Satz ohne Haken";
 "me.group.progress" = "Dein Fortschritt";
+"me.bests" = "Deine Bestwerte";
 
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Heute";

@@ -220,8 +220,10 @@ struct VideoReportView: View {
     /// Offen steht nur, was neben dem Ziel liegt; die übrigen Winkel nennt eine Zeile. Liegt nichts daneben, stehen alle offen.
     private func angles(_ results: [AngleResult]) -> some View {
         let parts = AngleVerdict.split(results)
+        // Nur der eine Winkel, um den es im Urteil geht, steht groß.
+        let main = AngleVerdict.mostImportant(results).flatMap { ($0.status ?? .ok) != .ok ? $0.joint : nil }
         return VStack(alignment: .leading, spacing: 12) {
-            ForEach(parts.open) { AngleSpanScale(result: $0) }
+            ForEach(parts.open) { AngleSpanScale(result: $0, isProminent: $0.joint == main) }
             if !parts.fine.isEmpty {
                 Text(T("angle.fine", parts.fine.map(\.joint.title).joined(separator: ", ")))
                     .font(Brand.font(.subheadline))
@@ -234,16 +236,34 @@ struct VideoReportView: View {
     private func verdict(results: [AngleResult], findings: [MotionFinding]) -> some View {
         let head = findings.count == 1 ? T("video.head.count.one") : T("video.head.count", findings.count)
         return VStack(alignment: .leading, spacing: 4) {
-            PageTitle(AngleVerdict.title(exercise: exercise, results: results)
-                      ?? (findings.isEmpty ? T("video.head.noDeviation") : head))
+            title(AngleVerdict.title(exercise: exercise, results: results)
+                  ?? (findings.isEmpty ? T("video.head.noDeviation") : head))
             if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
+                // Die Handlung ist das, was man nach dem Bild liest: groß und dunkel.
                 Text(advice)
-                    .font(Brand.font(.body))
-                    .foregroundStyle(Brand.muted)
+                    .font(Brand.font(.title3))
+                    .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
         }
         .padding(.top, 14)
+    }
+
+    /// Seitentitel; der Zusatz „(geschätzt)“ bleibt gleich groß, tritt aber grau und in normaler Stärke zurück.
+    private func title(_ full: String) -> some View {
+        let parts = AngleVerdict.estimateParts(full)
+        var text = Text(parts.verdict).foregroundStyle(Brand.ink)
+        if let note = parts.note {
+            text = text + Text(" " + note).font(Brand.font(.largeTitle)).foregroundStyle(Brand.muted)
+        }
+        return text
+            .font(Brand.heading(.largeTitle))
+            .kerning(-0.6)
+            .typesettingLanguage(Locale.Language(identifier: "und"))
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func saveButton(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) -> some View {

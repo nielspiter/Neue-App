@@ -883,6 +883,7 @@
 "workout.alldone.d" = "Rond de training af of voeg nog een oefening toe.";
 "workout.open.q.one" = "Eén set niet afgevinkt";
 "me.group.progress" = "Je voortgang";
+"me.bests" = "Je records";
 
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Vandaag";

@@ -3,8 +3,8 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
+/// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, groß die drei Bestwerte auf ihrer Stange und der Weg zu allen Übungen,
+/// darunter die Woche (Ziel und bewegtes Gewicht), je eine Zeile mit Bild für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -112,14 +112,20 @@ struct MeScreen: View {
             EmptyBar()
                 .frame(height: 90)
                 .padding(.horizontal, -20)
-        } else if typeSize.isAccessibilitySize {
-            // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, alignment: .leading) }
-            }
         } else {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 34) }
+            VStack(alignment: .leading, spacing: 14) {
+                // Sagt, was die drei Zahlen sind.
+                SectionTitle(T("me.bests"))
+                if typeSize.isAccessibilitySize {
+                    // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(shown) { LiftTile(item: $0, custom: custom, size: 44, alignment: .leading) }
+                    }
+                } else {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(shown) { LiftTile(item: $0, custom: custom, size: 44) }
+                    }
+                }
             }
         }
     }
@@ -172,22 +178,20 @@ struct MeScreen: View {
                 Hairline()
                 Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
             } else {
-                // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
-                HStack(alignment: .top, spacing: 12) {
-                    NavigationLink { CalendarScreen() } label: {
-                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
-                    }
-                    NavigationLink { MeasuresScreen() } label: {
-                        PictureTile(title: T("me.measures.short"), value: weightText) {
-                            Image("figur-stand").resizable().interpolation(.high).scaledToFit()
-                        }
-                    }
-                    Menu { techniqueChoices } label: {
-                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                // Drei leise Zeilen mit kleinem Bild: die Trainingstage des Monats, der Körper, die Haltung. Groß bleibt nur die Statistik.
+                NavigationLink { CalendarScreen() } label: {
+                    PictureRow(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
+                }
+                Hairline()
+                NavigationLink { MeasuresScreen() } label: {
+                    PictureRow(title: T("me.measures.short"), value: weightText) {
+                        Image("figur-stand").resizable().interpolation(.high).scaledToFit()
                     }
                 }
-                .padding(.top, 14)
-                .padding(.bottom, 16)
+                Hairline()
+                Menu { techniqueChoices } label: {
+                    PictureRow(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                }
             }
         }
         .buttonStyle(.plain)
@@ -306,7 +310,7 @@ struct StatsPreview: View {
     }
 }
 
-/// Ein Bestgewicht („Ich“): das Bild seiner Übung, darunter Gewicht und Name.
+/// Ein Bestgewicht („Ich“): das Gewicht groß, darunter das Bild seiner Übung und der Name.
 struct LiftTile: View {
     let item: LiftLoad.Lifted
     let custom: [CustomLift]
@@ -321,10 +325,10 @@ struct LiftTile: View {
         VStack(alignment: alignment, spacing: 0) {
             if alignment == .leading {
                 // Größte Schrift: Zahl und Bild nebeneinander, sonst füllt eine Übung die halbe Seite.
-                HStack(spacing: 8) { number; Spacer(minLength: 0); image.frame(width: 104, height: 84) }
+                HStack(spacing: 8) { number; Spacer(minLength: 0); image.frame(width: 104, height: 80) }
             } else {
-                image.frame(height: 108)
-                number.padding(.top, 2)
+                number
+                image.frame(height: 80)
             }
             Text(lift.name.softHyphens)
                 .font(alignment == .leading ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
@@ -339,28 +343,36 @@ struct LiftTile: View {
     }
 }
 
-/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
-struct PictureTile<Picture: View>: View {
+/// Zeile mit kleinem Bild: Bild, Name, Wert und Pfeil („Ich“: Kalender, Körpermaße, Technik).
+struct PictureRow<Picture: View>: View {
     let title: String
     let value: String
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
-        VStack(spacing: 0) {
+        HStack(spacing: 12) {
             picture()
-                .frame(height: 92)
-                .frame(maxWidth: .infinity)
+                .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
-            Text(title.softHyphens)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.ink)
-                .padding(.top, 8)
-            if !value.isEmpty {
-                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                Text(title.softHyphens)
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !value.isEmpty {
+                    Text(value)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .multilineTextAlignment(.leading)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RowArrow()
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(.vertical, 6)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
