@@ -198,6 +198,9 @@ struct SceneDetailView: View {
     @State private var renaming = false
     @State private var titleDraft = ""
     @State private var confirmDelete = false
+    /// Zuletzt am Bild angetipptes Wort: Darunter lässt es sich ändern oder löschen.
+    @State private var angetippt: UUID?
+    @State private var loeschen: WordCard?
 
     var body: some View {
         Group {
@@ -221,20 +224,49 @@ struct SceneDetailView: View {
 
     private var gross: Bool { schriftgroesse.isAccessibilitySize }
 
+    /// Das am Bild angetippte Wort mit den zwei Handgriffen dazu.
+    private func amBild(_ word: WordCard) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            WortZeile(display: word.display, kurz: word.geschlechtKurz, translation: word.translation)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 24) {
+                Button(T("words.edit")) { editing = word }.buttonStyle(WortLinkTaste())
+                Button(T("edit.delete")) { loeschen = word }.buttonStyle(WortLinkTaste())
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .listRowSeparator(.hidden)
+        .listRowBackground(Stil.papier)
+        .confirmationDialog(T("word.delete.title", word.display.gesetzt),
+                            isPresented: Binding(get: { loeschen != nil }, set: { if !$0 { loeschen = nil } }),
+                            titleVisibility: .visible, presenting: loeschen) { ziel in
+            let kopien: Int = store.kopien(von: ziel.id).count
+            if kopien > 1 {
+                Button(TN("word.delete.all", kopien), role: .destructive) { store.deleteWord(ziel.id, ueberall: true) }
+                Button(T("word.delete.here"), role: .destructive) { store.deleteWord(ziel.id, ueberall: false) }
+            } else {
+                Button(T("edit.delete"), role: .destructive) { store.deleteWord(ziel.id, ueberall: true) }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
     private func content(_ scene: SceneEntry) -> some View {
         List {
             if let bild = store.bild(for: scene) {
-                // Schild antippen: das Wort hören. Dieselben Wörter stehen mit Lautsprecher in der Liste darunter.
+                // Schild antippen: das Wort hören; darunter erscheint es mit „Bearbeiten“ und „Wort löschen“.
                 SzenenFoto(bild: bild, schilder: Schild.aus(scene.words) { _ in gross ? .punkt : .wort },
                            ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse), frei: scene.freieStellen, aussen: .alle,
                            ohneDing: scene.words.filter { $0.lage == nil }.count, onTipp: { id in
                     guard let word = scene.words.first(where: { $0.id == id }) else { return }
+                    angetippt = id
                     Aussprache.shared.sprich(word.display, sprache: word.language)
                 })
                 .aspectRatio(min(max(bild.size.width / max(bild.size.height, 1), 0.8), 1.6), contentMode: .fit)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(Stil.papier)
+                if let word = scene.words.first(where: { $0.id == angetippt }) { amBild(word) }
             }
             Section {
                 ForEach(scene.words) { word in

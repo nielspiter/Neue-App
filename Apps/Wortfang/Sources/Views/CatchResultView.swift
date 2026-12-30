@@ -23,6 +23,8 @@ struct CatchResultView: View {
     @State private var title: String
     @State private var fokus: UUID?
     @State private var editing: CaughtWord?
+    /// Rückfrage, bevor ein Wort aus dem Ergebnis gelöscht wird: Zurückholen ginge nur mit einem neuen Foto.
+    @State private var loeschen: CaughtWord?
     /// Rückfrage, bevor das Ergebnis verworfen wird: Es hat ein Gratis-Foto gekostet.
     @State private var fragtNach = false
     /// Zweizeilige Titel nehmen dem Foto Platz, nicht den Antworten darunter.
@@ -188,11 +190,13 @@ struct CatchResultView: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         andere(word, hatWahl: vorschlag.hatAlternative)
+                        weg(word)
                         Spacer(minLength: 0)
                         alle(leser)
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         andere(word, hatWahl: vorschlag.hatAlternative)
+                        weg(word)
                         alle(leser)
                     }
                 }
@@ -204,6 +208,21 @@ struct CatchResultView: View {
 
     private func andere(_ word: CaughtWord, hatWahl: Bool) -> some View {
         Button(hatWahl ? T("catch.other") : T("words.edit")) { editing = word }.buttonStyle(WortLinkTaste())
+    }
+
+    /// Schild am Bild antippen, dann hier löschen.
+    private func weg(_ word: CaughtWord) -> some View {
+        Button(T("edit.delete")) { loeschen = word }
+            .buttonStyle(WortLinkTaste())
+            .confirmationDialog(T("word.delete.title", word.display.gesetzt),
+                                isPresented: Binding(get: { loeschen != nil }, set: { if !$0 { loeschen = nil } }),
+                                titleVisibility: .visible, presenting: loeschen) { ziel in
+                Button(T("edit.delete"), role: .destructive) {
+                    words.removeAll { $0.id == ziel.id }
+                    fokus = nil
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
     }
 
     private func alle(_ leser: ScrollViewProxy) -> some View {
