@@ -51,7 +51,9 @@ struct SystemReminderCenter: ReminderCenter {
         content.body = plan.body
         content.sound = .default
         content.userInfo = [Self.aboutKey: plan.about]
-        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: plan.date)
+        // Kalender ausdrücklich mitgeben: Jahr und Monat dürfen nie in einem anderen Kalender gelesen werden.
+        var parts = DateScan.calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: plan.date)
+        parts.calendar = DateScan.calendar
         let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: plan.id, content: content, trigger: trigger))
     }

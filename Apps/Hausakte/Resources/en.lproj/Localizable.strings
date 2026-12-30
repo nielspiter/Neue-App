@@ -424,3 +424,5 @@
 "doc.oneSheet" = "Both sides on one A4 sheet";
 "doc.oneSheet.failed" = "No card can be clearly made out on these pages. Scan just the card, front and back, without a border.";
 "incoming.waiting" = "A shared file is waiting. It opens as soon as you close this.";
+"common.undo" = "Undo";
+"me.personRemoved" = "%@ removed";

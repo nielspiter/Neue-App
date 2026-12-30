@@ -424,3 +424,5 @@
 "doc.oneSheet" = "Recto et verso sur une feuille A4";
 "doc.oneSheet.failed" = "Aucune carte n’est clairement reconnaissable sur ces pages. Scannez uniquement la carte, recto et verso, sans bordure.";
 "incoming.waiting" = "Un fichier partagé attend. Il s’ouvrira dès que vous fermerez ceci.";
+"common.undo" = "Annuler";
+"me.personRemoved" = "Retiré : %@";

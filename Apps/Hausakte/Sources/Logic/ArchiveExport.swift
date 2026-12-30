@@ -57,7 +57,7 @@ enum ArchiveExport {
         guard !docs.isEmpty else { throw ExportError.empty }
         let fm = FileManager.default
         clear()
-        let day = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let day = DateScan.calendar.dateComponents([.year, .month, .day], from: date)
         let name = AppBrand.displayName + String(format: " %04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
         let folder = workDirectory.appendingPathComponent(name, isDirectory: true)
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)

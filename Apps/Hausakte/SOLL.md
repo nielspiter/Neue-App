@@ -2,6 +2,44 @@
 
 Stand: 14.12.2026 · Leitbild: CamScanner (`LEITBILD.md`) · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Ein Papier abfotografieren und zur richtigen Zeit an die Frist erinnert werden, die darin steht.
+**Gefühl:** ruhig und sicher („Ich verpasse nichts“).
+**Signaturmoment:** Die violette Klammer schließt sich um die Fundstelle im eigenen Papier (0,2 s, einmal spürbar, ohne Bewegung bei „Bewegung reduzieren“). ✓
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Akte | nächste Frist, Mappen, Suche | Scannen (Leiste) | Papier, Mappe |
+| Ablegen | Vorschau prüfen | Ablegen | Ergebnis, nächstes Papier |
+| Papier | Seite, Frist, Angaben | Erledigt / Teilen | zurück zur Akte |
+| Fristen | alles nach Datum | Erledigt | Papier |
+| Notfallmappe | PDF für Angehörige | PDF erstellen | Teilen |
+| Ich | Haushalt, Sicherung, Hilfe | Unterseite öffnen | zurück |
+
+**Verstöße und Abhilfe** (A = Ausschluss-Regel des Maßstabs)
+- ✓ Kalender Saudi-Arabien: Anzeigen, Datumsfeld, Jahresgruppen und Dateiname der Sicherung zeigten das Jahr 1448.
+- ✓ R1 (A): „Aus dem Haushalt entfernen“ löste alle Zuordnungen ohne Rückweg. Jetzt „Rückgängig“.
+- ✓ K6 (A): Frist-, Titel- und Kontaktblatt verwarfen Eingaben beim Wegwischen still.
+- ✓ B6 (A): Sperrbild hob sich auch bei „Bewegung reduzieren“.
+- ✓ T1: Mappe mit mehreren Lücken hatte mehrere dunkle Knöpfe.
+- ✓ Haushaltsname ging verloren, wenn das iPhone die App im Hintergrund beendete.
+- F1, F4, S2, K1, K2, K3, K7, T2, T3, T5, B3, D2, D3, D4, D15, D18, E2: im Quelltext kein Verstoß gefunden; D3, D4, D18 am Gerät bestätigen.
+- Offen: „Frist entfernen“ verwirft die Fundstelle ohne Rückweg (nur neu eintragen).
+- Offen: Löschen eines Papiers fragt nach (die PDF ist danach weg, bewusst so).
+
+| Mögliches Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| Speichern scheitert bei offenem Papier, Meldung liegt dahinter | Änderung wird nicht übernommen | Gerät: Speicher voll, Frist ändern |
+| Erkennung liest Datum falsch | „bitte prüfen“, ein Tipp ändert | unscharfe Fotos |
+| Mitteilungen abgelehnt | Hinweis mit Weg in die Einstellungen | ablehnen |
+| Fremder Kalender | gregorianisch erzwungen, Test | Region Saudi-Arabien |
+| Apple 4.3 (viele Scanner) | Frist mit Fundstelle, Notfallmappe | Store-Texte |
+| Ausweiskopien (Recht) | Hinweis beim Ablegen, alles bleibt auf dem Gerät | Sichtprüfung |
+
+**Am Gerät prüfen:** Dokumentkamera, Erinnerung kommt an, Face-ID-Sperre, größte Schrift, VoiceOver, neue Rückfrage beim Wegwischen.
+**Nur Niels:** Soll „Frist entfernen“ zusätzlich „Rückgängig“ bekommen (kleiner Umbau des Papiers)?
+
 ## 1. Anspruch
 Wer Ausweis, Mietvertrag, Versicherungspolicen, Zeugnisse und Garantiebelege griffbereit haben will, fotografiert sie mit Hausakte einmal ab
 und findet sie danach geordnet wieder: jedes Papier als saubere PDF in der passenden Mappe (Ausweise, Wohnen, Versicherung, Auto, Gesundheit,

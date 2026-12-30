@@ -424,3 +424,5 @@
 "doc.oneSheet" = "Fronte e retro su un foglio A4";
 "doc.oneSheet.failed" = "In queste pagine non si riconosce chiaramente una tessera. Scansioni solo la tessera, fronte e retro, senza bordo.";
 "incoming.waiting" = "Un file condiviso è in attesa. Si aprirà appena chiuderà questa schermata.";
+"common.undo" = "Annulla";
+"me.personRemoved" = "Rimosso: %@";

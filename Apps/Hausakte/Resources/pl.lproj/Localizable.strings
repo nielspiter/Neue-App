@@ -424,3 +424,5 @@
 "doc.oneSheet" = "Obie strony na jednej kartce A4";
 "doc.oneSheet.failed" = "Na tych stronach nie widać wyraźnie karty. Zeskanuj samą kartę, przód i tył, bez marginesu.";
 "incoming.waiting" = "Udostępniony plik czeka. Otworzy się po zamknięciu tego ekranu.";
+"common.undo" = "Cofnij";
+"me.personRemoved" = "Usunięto: %@";

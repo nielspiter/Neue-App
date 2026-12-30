@@ -384,10 +384,35 @@ final class DocStore {
         change { $0.people.append(Person(name: clean)) }
     }
 
-    func removePerson(_ person: Person) {
-        change { next in
+    /// Eine entfernte Person samt Platz und ihren Papieren, damit „Rückgängig“ alles wiederherstellt.
+    struct RemovedPerson: Equatable {
+        var person: Person
+        var position: Int
+        var docIDs: Set<UUID>
+    }
+
+    /// `nil`, wenn es die Person nicht gibt oder sich nichts sichern ließ.
+    @discardableResult
+    func removePerson(_ person: Person) -> RemovedPerson? {
+        guard let position = index.people.firstIndex(where: { $0.id == person.id }) else { return nil }
+        let removed = RemovedPerson(person: index.people[position], position: position,
+                                    docIDs: Set(index.docs.filter { $0.personID == person.id }.map(\.id)))
+        let isSaved = change { next in
             next.people.removeAll { $0.id == person.id }
             for i in next.docs.indices where next.docs[i].personID == person.id { next.docs[i].personID = nil }
+        }
+        return isSaved ? removed : nil
+    }
+
+    /// Person und Zuordnungen zurückholen. Was inzwischen jemand anderem gehört, bleibt dort.
+    @discardableResult
+    func restorePerson(_ removed: RemovedPerson) -> Bool {
+        change { next in
+            guard !next.people.contains(where: { $0.id == removed.person.id }) else { return }
+            next.people.insert(removed.person, at: min(removed.position, next.people.count))
+            for i in next.docs.indices where removed.docIDs.contains(next.docs[i].id) && next.docs[i].personID == nil {
+                next.docs[i].personID = removed.person.id
+            }
         }
     }
 

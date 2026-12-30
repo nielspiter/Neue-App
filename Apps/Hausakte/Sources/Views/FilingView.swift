@@ -255,6 +255,8 @@ struct FilingView: View {
     }
 
     private func located(_ isThere: Bool) {
+        // Der Signaturmoment: Die Klammer schließt sich um die Fundstelle, einmal spürbar.
+        if isThere, proof != .found { Haptics.tick() }
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proof = isThere ? .found : .missing }
     }
 
@@ -743,9 +745,11 @@ struct TitleSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var kind: DocKind
+    private let start: (title: String, kind: DocKind)
 
     init(title: String, kind: DocKind, onSave: @escaping (String, DocKind) -> Void) {
         self.onSave = onSave
+        start = (title, kind)
         _title = State(initialValue: title)
         _kind = State(initialValue: kind)
     }
@@ -767,8 +771,8 @@ struct TitleSheet: View {
             .background(Palette.paper.ignoresSafeArea())
             .navigationTitle(T("filing.titlePlaceholder"))
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(title != start.title || kind != start.kind)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         onSave(title.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces), kind)
@@ -790,6 +794,11 @@ func leadText(_ days: Int) -> String {
 extension Deadline {
     /// Auswahl für den Vorlauf; der jetzige Wert ist immer dabei.
     static func leadChoices(including current: Int) -> [Int] { Set([7, 14, 28, 60, 90, current]).sorted() }
+
+    /// Wurde im Fristen-Blatt etwas geändert? Die Uhrzeit zählt nicht, eine Frist ist ein Kalendertag.
+    static func isDraftChanged(from start: Deadline, kind: Kind, date: Date, leadDays: Int, remind: Bool) -> Bool {
+        start.kind != kind || !DateScan.calendar.isDate(start.date, inSameDayAs: date) || start.leadDays != leadDays || start.remind != remind
+    }
 
     /// Ergebnis des Fristen-Blatts. Bleiben Art und Datum gleich, bleibt die Textstelle; ein unklarer Fund gilt damit als
     /// geprüft. Ein anderes Datum hat keinen Beleg im Papier mehr und heißt „von Ihnen eingetragen“.
@@ -817,15 +826,21 @@ struct DeadlineEditor: View {
     @State private var date: Date
     @State private var leadDays: Int
     @State private var remind: Bool
+    /// Der Stand beim Öffnen: Nur eine Änderung daran gilt als begonnene Eingabe.
+    @State private var start: Deadline
 
     init(deadline: Deadline?, suggestedKind: Deadline.Kind, onSave: @escaping (Deadline?) -> Void) {
         self.deadline = deadline
         self.onSave = onSave
         let kind = deadline?.kind ?? suggestedKind
+        let date = deadline?.date ?? DateScan.calendar.date(byAdding: .year, value: 1, to: AppClock.now) ?? AppClock.now
+        let leadDays = deadline?.leadDays ?? kind.defaultLeadDays
+        let remind = deadline?.remind ?? true
         _kind = State(initialValue: kind)
-        _date = State(initialValue: deadline?.date ?? Calendar.current.date(byAdding: .year, value: 1, to: AppClock.now) ?? AppClock.now)
-        _leadDays = State(initialValue: deadline?.leadDays ?? kind.defaultLeadDays)
-        _remind = State(initialValue: deadline?.remind ?? true)
+        _date = State(initialValue: date)
+        _leadDays = State(initialValue: leadDays)
+        _remind = State(initialValue: remind)
+        _start = State(initialValue: Deadline(kind: kind, date: date, certainty: .manual, leadDays: leadDays, remind: remind))
     }
 
     var body: some View {
@@ -836,6 +851,7 @@ struct DeadlineEditor: View {
                         ForEach(Deadline.Kind.allCases, id: \.self) { Text($0.label.capitalizedFirst).tag($0) }
                     }
                     DatePicker(T("deadline.date"), selection: $date, displayedComponents: .date)
+                        .environment(\.calendar, AppLang.calendar())
                 }
                 reminderSection
                 if deadline != nil {
@@ -851,8 +867,8 @@ struct DeadlineEditor: View {
             .background(Palette.paper.ignoresSafeArea())
             .navigationTitle(T("deadline.edit"))
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(Deadline.isDraftChanged(from: start, kind: kind, date: date, leadDays: leadDays, remind: remind))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         onSave(Deadline.edited(from: deadline, kind: kind, date: date, leadDays: leadDays, remind: remind))

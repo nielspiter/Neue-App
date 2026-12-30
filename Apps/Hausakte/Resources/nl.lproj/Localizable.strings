@@ -424,3 +424,5 @@
 "doc.oneSheet" = "Beide kanten op één A4";
 "doc.oneSheet.failed" = "Op deze pagina’s is geen kaart duidelijk te herkennen. Scan alleen de kaart, voor- en achterkant, zonder rand.";
 "incoming.waiting" = "Er wacht een gedeeld bestand. Het wordt geopend zodra u dit sluit.";
+"common.undo" = "Ongedaan maken";
+"me.personRemoved" = "%@ verwijderd";

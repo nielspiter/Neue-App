@@ -340,6 +340,9 @@ struct HouseholdPage: View {
     @State private var household = ""
     @State private var newPerson = ""
     @State private var addingPerson = false
+    /// Zuletzt entfernt: „Rückgängig“ steht da, bis die Seite verlassen wird.
+    @State private var removed: DocStore.RemovedPerson?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         MeSubpage(title: T("me.household")) {
@@ -360,6 +363,7 @@ struct HouseholdPage: View {
                     addingPerson = true
                 } label: { MeRow(title: T("me.addPerson")) }
             }
+            if let removed { undoRow(removed).padding(.top, 14) }
         }
         .holdsIncoming(when: addingPerson)
         .alert(T("me.addPerson"), isPresented: $addingPerson) {
@@ -369,6 +373,17 @@ struct HouseholdPage: View {
         }
         .onAppear { household = store.index.household }
         .onDisappear(perform: save)
+        // Beendet das iPhone die App im Hintergrund, ist der halb getippte Name sonst weg.
+        .onChange(of: scenePhase) { _, phase in if phase != .active { save() } }
+    }
+
+    private func undoRow(_ removed: DocStore.RemovedPerson) -> some View {
+        MeGroup {
+            Button {
+                if store.restorePerson(removed) { self.removed = nil }
+            } label: { MeRow(title: T("common.undo"), detail: T("me.personRemoved", removed.person.name), hasArrow: false) }
+                .accessibilityIdentifier("undoRemovePerson")
+        }
     }
 
     private func personRow(_ person: Person) -> some View {
@@ -380,7 +395,7 @@ struct HouseholdPage: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Menu {
-                Button(T("me.removePerson"), role: .destructive) { store.removePerson(person) }
+                Button(T("me.removePerson"), role: .destructive) { removed = store.removePerson(person) }
             } label: {
                 Image(systemName: "ellipsis").font(.system(size: 17)).foregroundStyle(Palette.quiet)
                     .frame(width: 44, height: 44)

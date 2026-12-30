@@ -26,7 +26,8 @@ struct FolderView: View {
                     ForEach(docs) { doc in
                         Button { nav.openDoc = doc } label: { paper(doc) }.buttonStyle(.plain)
                     }
-                    ForEach(check.missing) { kind in gap(kind) }
+                    // Nur der erste leere Platz trägt den dunklen Knopf: eine Haupttaste je Seite.
+                    ForEach(check.missing) { kind in gap(kind, isFirst: kind == check.missing.first) }
                 }
                 .padding(.top, isLarge ? 14 : 26)
                 if docs.isEmpty, check.missing.isEmpty {
@@ -120,7 +121,7 @@ struct FolderView: View {
     }
 
     /// Leerer Platz für ein Papier, das hier üblicherweise liegt.
-    private func gap(_ kind: DocKind) -> some View {
+    private func gap(_ kind: DocKind, isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 14) {
                 Text(kind.title).font(Typo.inColumn(kind.title, 17, .medium, columns: columns, pad: 28)).foregroundStyle(Palette.ink)
@@ -132,7 +133,7 @@ struct FolderView: View {
                         Text(T("tab.scan"))
                     }
                 }
-                .buttonStyle(.pillMain)
+                .buttonStyle(PillButtonStyle(isMain: isFirst))
                 .accessibilityLabel(T("tab.scan") + ": " + kind.title)
                 .accessibilityIdentifier("scanMissing")
             }

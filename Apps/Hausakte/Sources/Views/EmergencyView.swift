@@ -552,8 +552,8 @@ struct ContactsEditor: View {
             .tint(Palette.ink)
             .navigationTitle(T("emergency.pdf.contacts"))
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(text != store.index.contacts.joined(separator: "\n"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         store.setContacts(text.components(separatedBy: .newlines))

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -24,6 +25,14 @@ enum AppLang {
     /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
     static var locale: Locale {
         choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+    }
+
+    /// Daten zählen immer gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen Kalender führt: Sonst stünde bei
+    /// einer Frist „1448“. Zeitzone und erster Wochentag bleiben die des iPhones.
+    static func calendar(device: Calendar = .current) -> Calendar {
+        var result = TextLanguage.calendar(device: device)
+        result.locale = locale
+        return result
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
@@ -71,29 +80,37 @@ enum Plural {
 }
 
 extension Date {
+    /// Jede Datumsanzeige läuft hierüber: gewählte Sprache, gregorianischer Kalender.
+    func text(_ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = AppLang.locale
+        own.calendar = AppLang.calendar(device: device)
+        return formatted(own)
+    }
+
     /// Datum kurz in Ziffern, z. B. „30.09.2027“ (Reihenfolge je nach Sprache).
     var numeric: String {
-        formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(AppLang.locale))
+        text(.dateTime.day(.twoDigits).month(.twoDigits).year())
     }
 
     /// Tag und Monat für die großen Zahlen, z. B. „15. Feb“ (ohne Abkürzungspunkt, bricht nicht um).
     var shortDay: String {
-        Self.tidy(formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
+        Self.tidy(text(.dateTime.day().month(.abbreviated)))
     }
 
     /// Dasselbe mit Jahr, z. B. „31. Dez 2027“.
     var shortDate: String {
-        Self.tidy(formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)))
+        Self.tidy(text(.dateTime.day().month(.abbreviated).year()))
     }
 
     /// Tag und Monat ausgeschrieben, z. B. „15. Februar“.
     var longDay: String {
-        Self.tidy(formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))
+        Self.tidy(text(.dateTime.day().month(.wide)))
     }
 
     /// Dasselbe mit Jahr, z. B. „31. Dezember 2027“.
     var longDate: String {
-        Self.tidy(formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)))
+        Self.tidy(text(.dateTime.day().month(.wide).year()))
     }
 
     /// Ausgeschrieben, das Jahr nur, wenn es sonst unklar wäre („15. Februar“ im Dezember davor braucht keins).
@@ -103,7 +120,7 @@ extension Date {
     func plainShortDay(from now: Date = AppClock.now) -> String { needsYear(from: now) ? shortDate : shortDay }
 
     private func needsYear(from now: Date) -> Bool {
-        if Calendar.current.isDate(self, equalTo: now, toGranularity: .year) { return false }
+        if AppLang.calendar().isDate(self, equalTo: now, toGranularity: .year) { return false }
         return !(0..<300).contains(daysUntil(self, from: now))
     }
 
@@ -114,11 +131,11 @@ extension Date {
 
     /// Monat und Jahr, z. B. „Februar 2027“.
     var monthYear: String {
-        formatted(.dateTime.month(.wide).year().locale(AppLang.locale))
+        text(.dateTime.month(.wide).year())
     }
 
     var yearString: String {
-        formatted(.dateTime.year().locale(AppLang.locale))
+        text(.dateTime.year())
     }
 }
 

@@ -586,6 +586,7 @@ private struct LostNotice: ViewModifier {
 struct LockView: View {
     let onUnlock: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var unlockTitle: String {
         switch AppLock.method {
@@ -633,7 +634,7 @@ struct LockView: View {
         // Der Schatten gehört nur zum Blatt: An der ganzen Ansicht bekämen ihn auch Schrift und Schloss.
         .background { shape.fill(Palette.card).shadow(color: .black.opacity(0.06), radius: 7, y: 4) }
         .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
-        .offset(y: isOpening ? -28 : 0)
+        .offset(y: isOpening && !reduceMotion ? -28 : 0)
         .opacity(isOpening ? 0 : 1)
         .animation(.easeOut(duration: 0.24), value: isOpening)
     }

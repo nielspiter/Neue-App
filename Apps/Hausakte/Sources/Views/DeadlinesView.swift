@@ -286,7 +286,7 @@ struct DeadlineYear: Identifiable {
     var id: Int { year }
 
     /// `docs` ist nach Datum sortiert.
-    static func groups(_ docs: [Doc], calendar: Calendar = .current) -> [DeadlineYear] {
+    static func groups(_ docs: [Doc], calendar: Calendar = DateScan.calendar) -> [DeadlineYear] {
         var out: [DeadlineYear] = []
         for doc in docs {
             guard let date = doc.deadline?.date else { continue }

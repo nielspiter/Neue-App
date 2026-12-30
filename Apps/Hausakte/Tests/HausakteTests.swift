@@ -3174,3 +3174,37 @@ final class ThirdDesignTests: XCTestCase {
         XCTAssertTrue(text.uppercased().contains("VERSICHERUNG"), text)
     }
 }
+
+/// Kalender außerhalb Gregorianisch, Person entfernen mit Rückgängig, begonnene Eingaben.
+final class TopPassTests: XCTestCase {
+    func testDatesStayGregorianOnIslamicPhone() {
+        var islamic = Calendar(identifier: .islamicUmmAlQura)
+        islamic.timeZone = .current
+        XCTAssertEqual(AppLang.calendar(device: islamic).identifier, .gregorian)
+        XCTAssertEqual(AppLang.calendar(device: islamic).timeZone, islamic.timeZone)
+        XCTAssertTrue(day(2027, 9, 30).text(.dateTime.year(), device: islamic).contains("2027"))
+    }
+
+    @MainActor
+    func testRemovedPersonComesBackWithPapers() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let store = DocStore(root: root, inbox: root.appendingPathComponent("inbox", isDirectory: true))
+        store.addPerson("Jana")
+        store.addPerson("Tobias")
+        let jana = try XCTUnwrap(store.people.first)
+        let paper = try store.add(Doc(title: "Pass", kind: .passport, folder: .ids, personID: jana.id, pageCount: 1, pageTexts: []),
+                                  pdf: linePDF(["Pass"]))
+        let removed = try XCTUnwrap(store.removePerson(jana))
+        XCTAssertNil(store.docs.first { $0.id == paper.id }?.personID)
+        XCTAssertTrue(store.restorePerson(removed))
+        XCTAssertEqual(store.people.map(\.name), ["Jana", "Tobias"])
+        XCTAssertEqual(store.docs.first { $0.id == paper.id }?.personID, jana.id)
+    }
+
+    func testDeadlineSheetKnowsUnsavedChanges() {
+        let start = Deadline(kind: .expires, date: day(2027, 5, 1), certainty: .manual, leadDays: 90, remind: true)
+        XCTAssertFalse(Deadline.isDraftChanged(from: start, kind: .expires, date: nineOClock(2027, 5, 1), leadDays: 90, remind: true))
+        XCTAssertTrue(Deadline.isDraftChanged(from: start, kind: .expires, date: day(2027, 5, 2), leadDays: 90, remind: true))
+        XCTAssertTrue(Deadline.isDraftChanged(from: start, kind: .expires, date: day(2027, 5, 1), leadDays: 28, remind: true))
+    }
+}
