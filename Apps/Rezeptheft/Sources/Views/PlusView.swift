@@ -467,12 +467,12 @@ struct PlusView: View {
         }
         var result: [PlusPlan] = []
         if let yearly = purchases.yearly {
-            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                   perMonth: PlusPlan.monthlyShare(of: yearly.price).formatted(yearly.priceFormatStyle),
+            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                   perMonth: Money.store(PlusPlan.monthlyShare(of: yearly.price), style: yearly.priceFormatStyle),
                                    trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice,
+            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.textPrice,
                                    trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result

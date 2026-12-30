@@ -34,7 +34,7 @@ struct ProfileView: View {
         if core.purchases.hasAccess { return T("profile.plus.active") }
         guard let yearly = core.purchases.yearly else { return T("profile.plus.noPrice") }
         let days = core.purchases.trialDays(for: yearly)
-        return days > 0 ? T("profile.plus.trial", days, yearly.displayPrice) : T("profile.plus.price", yearly.displayPrice)
+        return days > 0 ? T("profile.plus.trial", days, yearly.textPrice) : T("profile.plus.price", yearly.textPrice)
     }
 
     var body: some View {
