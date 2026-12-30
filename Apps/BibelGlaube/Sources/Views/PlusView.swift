@@ -227,7 +227,7 @@ struct PlusPage: View {
 
     /// Enden der drei Bändchen im Bild (von 393 pt Breite) und die Spalte für den Namen mittig darunter.
     nonisolated private static let ribbonEnds: [CGFloat] = [71, 177, 268]
-    private static let nameWidth: CGFloat = 92
+    nonisolated static let nameWidth: CGFloat = 90
 
     /// Hoher Bildschirm: Das Buch ragt etwas über den Rand hinaus und wird größer.
     nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }

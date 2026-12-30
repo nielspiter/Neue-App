@@ -2505,9 +2505,9 @@ final class CoreTextTests: XCTestCase {
         for height in [812, 912] as [CGFloat] {
             let zoom = PlusPage.bookZoom(screen: height)
             let middles = (0..<3).map { PlusPage.ribbonMiddle($0, zoom: zoom) }
-            XCTAssertGreaterThan(middles[0] - 46, 0)
-            XCTAssertLessThan(middles[2] + 46, 393)
-            XCTAssertGreaterThan(middles[2] - middles[1], 92)
+            XCTAssertGreaterThan(middles[0] - PlusPage.nameWidth / 2, 0)
+            XCTAssertLessThan(middles[2] + PlusPage.nameWidth / 2, 393)
+            XCTAssertGreaterThan(middles[2] - middles[1], PlusPage.nameWidth)
         }
     }
 
