@@ -928,3 +928,4 @@
 "weight.missing.log" = "Ohne Gewicht eintragen";
 "video.fail.pushup" = "Liegestütze klappen hier nur mit gestreckten Beinen und den Händen am Boden.";
 "pain.again" = "Davon hängt ab, ob Setfolio dir mehr Gewicht vorschlägt.";
+"summary.record.values" = "%1$@, vorher %2$@";

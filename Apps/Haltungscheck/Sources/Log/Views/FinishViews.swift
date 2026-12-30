@@ -294,6 +294,41 @@ struct WorkoutSummaryView: View {
         return Array(steps.suffix(3))
     }
 
+    /// Bewegtes Gewicht und das vom letzten Mal mit derselben Routine, in Zahlen. `showsMoved`: die heutige Zahl steht nicht
+    /// schon groß auf der Seite. Ohne Gewicht oder ohne früheres Training dieser Routine fällt der jeweilige Teil weg.
+    static func volumeLine(_ workout: Workout, all workouts: [Workout], showsMoved: Bool, unit: WeightUnit = .current) -> String? {
+        guard workout.volume > 0 else { return nil }
+        var parts: [String] = []
+        if showsMoved {
+            parts.append(T("finish.moved", unit.movedText(unit.moved(workout.volume))))
+        }
+        if let routine = workout.routineID {
+            let earlier = workouts.filter { $0.routineID == routine && $0.start < workout.start }
+            if let last = earlier.max(by: { $0.start < $1.start }), last.volume > 0 {
+                parts.append(T("focus.last") + ": " + unit.movedText(unit.moved(last.volume)))
+            }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: ". ")
+    }
+
+    /// Neuer und alter Wert eines Rekords ohne mehr Gewicht (Wiederholungen, Zeit, geschätztes Maximum).
+    static func recordValues(liftID: String, kind: String, in workout: Workout, all workouts: [Workout],
+                             unit: WeightUnit = .current) -> (now: String, before: String)? {
+        let earlier = workouts.filter { $0.start < workout.start && $0.id != workout.id }.flatMap(\.entries)
+        let before = LogMath.Best(LogMath.doneSets(of: liftID, in: earlier))
+        let now = LogMath.Best(LogMath.doneSets(of: liftID, in: workout.entries))
+        guard !before.isEmpty else { return nil }
+        let values: (now: String, before: String)
+        switch kind {
+        case "reps": values = (now: T("set.text.reps", now.reps), before: T("set.text.reps", before.reps))
+        case "time": values = (now: SetText.time(now.reps), before: SetText.time(before.reps))
+        case "orm": values = (now: unit.formatWhole(now.orm), before: unit.formatWhole(before.orm))
+        default: return nil
+        }
+        // Gerundet gleich sähe wie ein Fehler aus; dann steht nur die Art des Rekords da.
+        return values.now == values.before ? nil : values
+    }
+
     /// Als Routine behalten geht nur bei einem freien Training, zu dem es noch keine Routine mit denselben Übungen gibt.
     static func canKeep(_ workout: Workout, routines: [Routine]) -> Bool {
         let lifts = LogMath.routineItems(from: workout.entries).map(\.liftID)
@@ -393,11 +428,16 @@ struct WorkoutSummaryView: View {
     private func foot(_ facts: Facts) -> some View {
         VStack(spacing: 12) {
             doneButton
-            Text(T("summary.number", facts.number))
-                .font(Brand.font(.subheadline))
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 2) {
+                if let line = Self.volumeLine(facts.workout, all: workouts, showsMoved: facts.gained) {
+                    Text(line)
+                }
+                Text(T("summary.number", facts.number))
+            }
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 10)
@@ -411,7 +451,7 @@ struct WorkoutSummaryView: View {
                 moved(facts.workout, top: facts.top, image: image)
             }
             VStack(alignment: .leading, spacing: 0) {
-                otherRecords(facts.records)
+                otherRecords(facts.records, in: facts.workout)
                 WorkoutLifts(workout: facts.workout, lifted: facts.rows, custom: custom)
             }
             .padding(.horizontal, 20)
@@ -478,16 +518,26 @@ extension WorkoutSummaryView {
         }
     }
 
-    /// Weitere Rekorde ohne mehr Gewicht (Wiederholungen, Zeit, geschätztes Maximum) als ruhige Zeilen.
+    /// Weitere Rekorde ohne mehr Gewicht (Wiederholungen, Zeit, geschätztes Maximum) als ruhige Zeilen, darunter neu und alt.
     @ViewBuilder
-    fileprivate func otherRecords(_ records: [(liftID: String, kind: String)]) -> some View {
+    fileprivate func otherRecords(_ records: [(liftID: String, kind: String)], in workout: Workout) -> some View {
         ForEach(Array(records.enumerated()), id: \.offset) { _, record in
-            Text(LiftLibrary.lift(record.liftID, custom: custom).name + ": " + T("record.kind.\(record.kind)"))
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 12)
+            let values = Self.recordValues(liftID: record.liftID, kind: record.kind, in: workout, all: workouts)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LiftLibrary.lift(record.liftID, custom: custom).name + ": " + T("record.kind.\(record.kind)"))
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                if let values {
+                    Text(T("summary.record.values", values.now, values.before))
+                        .font(Brand.font(.subheadline))
+                        .foregroundStyle(Brand.muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .padding(.bottom, 12)
         }
     }
 

@@ -928,3 +928,4 @@
 "weight.missing.log" = "Zapisz bez ciężaru";
 "video.fail.pushup" = "Pompki da się tu ocenić tylko z wyprostowanymi nogami i dłońmi na podłodze.";
 "pain.again" = "Od tego zależy, czy Setfolio zaproponuje większy ciężar.";
+"summary.record.values" = "%1$@, wcześniej %2$@";

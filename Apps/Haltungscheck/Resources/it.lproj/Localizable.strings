@@ -928,3 +928,4 @@
 "weight.missing.log" = "Registra senza peso";
 "video.fail.pushup" = "I piegamenti vengono valutati solo con le gambe tese e le mani a terra.";
 "pain.again" = "Da questo dipende se Setfolio ti propone più peso.";
+"summary.record.values" = "%1$@, prima %2$@";

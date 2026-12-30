@@ -928,3 +928,4 @@
 "weight.missing.log" = "Zonder gewicht noteren";
 "video.fail.pushup" = "Push-ups werken hier alleen met gestrekte benen en je handen op de vloer.";
 "pain.again" = "Hiervan hangt af of Setfolio je meer gewicht voorstelt.";
+"summary.record.values" = "%1$@, eerder %2$@";

@@ -928,3 +928,4 @@
 "weight.missing.log" = "Log without weight";
 "video.fail.pushup" = "Push-ups only work here with straight legs and hands on the floor.";
 "pain.again" = "This decides whether Setfolio suggests more weight.";
+"summary.record.values" = "%1$@, before %2$@";

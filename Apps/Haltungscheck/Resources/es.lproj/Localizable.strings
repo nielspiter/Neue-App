@@ -928,3 +928,4 @@
 "weight.missing.log" = "Anotar sin peso";
 "video.fail.pushup" = "Las flexiones solo se valoran con las piernas estiradas y las manos en el suelo.";
 "pain.again" = "De esto depende que Setfolio te sugiera más peso.";
+"summary.record.values" = "%1$@, antes %2$@";

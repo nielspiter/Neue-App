@@ -606,6 +606,8 @@ struct RoutineEditor: View {
     @State private var folder = ""
     @State private var items: [RoutineItem] = []
     @State private var picking = false
+    /// Übung, die gerade getauscht wird.
+    @State private var swapping: RoutineItem?
     @State private var loaded = false
 
     var body: some View {
@@ -640,6 +642,16 @@ struct RoutineEditor: View {
                                 }
                             }
                             .pickerStyle(.menu)
+                            Button {
+                                swapping = item
+                            } label: {
+                                Label(T("workout.replace"), systemImage: "arrow.triangle.2.circlepath")
+                                    .frame(minHeight: 44, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            // Ohne eigenen Stil löst in der Liste die ganze Zeile aus.
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(T("workout.replace") + ", " + lift.name)
                         }
                     }
                     .onDelete { items.remove(atOffsets: $0) }
@@ -670,6 +682,11 @@ struct RoutineEditor: View {
                     })
                 }
             }
+            .sheet(item: $swapping) { old in
+                LiftPickerSheet(single: true) { ids in
+                    if let id = ids.first { replaceItem(old, with: id) }
+                }
+            }
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
@@ -680,6 +697,13 @@ struct RoutineEditor: View {
                 }
             }
         }
+    }
+
+    private func replaceItem(_ old: RoutineItem, with liftID: String) {
+        guard let index = items.firstIndex(where: { $0.id == old.id }) else { return }
+        let from = LiftLibrary.lift(old.liftID, custom: custom)
+        let to = LiftLibrary.lift(liftID, custom: custom)
+        items[index] = old.swapped(from: from, to: to)
     }
 
     /// Pause je Übung im Picker: -1 steht für „Standard“ (`nil`).

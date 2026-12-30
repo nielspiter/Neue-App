@@ -125,6 +125,18 @@ extension RoutineItem {
         if lift.countsMinutes { return RoutineItem(liftID: lift.id, sets: 1, reps: 20 * 60) }
         return RoutineItem(liftID: lift.id, sets: 3, reps: lift.measure == .time ? 30 : 10)
     }
+
+    /// Übung in einer Routine tauschen: Platz und Pause bleiben, das Startgewicht fällt weg. Sätze und Ziel bleiben nur,
+    /// wenn beide Übungen in derselben Art zählen; sonst würden aus 8 Wiederholungen 8 Sekunden.
+    func swapped(from old: Lift, to new: Lift) -> RoutineItem {
+        guard new.id != liftID else { return self }
+        var item = old.countsLike(new) ? self : RoutineItem.fresh(new)
+        item.id = id
+        item.liftID = new.id
+        item.kg = nil
+        item.restSeconds = restSeconds
+        return item
+    }
 }
 
 /// Eigene Routine (Vorlage für ein Training), optional in einem Ordner.
