@@ -88,8 +88,8 @@ struct ProfileView: View {
             Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .padding(.horizontal, -24)
-                // Das Bild hat oben 13 und unter dem Schatten 18 pt leeren Rand: So bleibt die jüngste Markierung im ersten Bild.
-                .padding(.top, -13)
+                // Das Bild hat oben 13 und unter dem Schatten 18 pt leeren Rand. Oben bleiben zum Stand 18 pt Luft.
+                .padding(.top, 5)
                 .padding(.bottom, -18)
                 // Unter den Texten, damit sein leerer Rand ihnen keinen Tipp nimmt.
                 .zIndex(-1)
@@ -128,6 +128,8 @@ struct ProfileView: View {
                     .font(.body)
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Rechts in der Flucht der Pfeile darunter.
                 RowArrow()
             }
         }

@@ -188,12 +188,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasMore ? (isLow ? 230 : 288) : 320)
+                        .frame(maxWidth: hasMore ? (isLow ? 210 : 260) : 290)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasMore ? (isLow ? 264 : 336) : 520)
+                        .frame(maxWidth: hasMore ? (isLow ? 240 : 304) : 352)
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -786,9 +786,8 @@ struct DayDoneView: View {
                     headline.padding(.top, 4)
                     verse
                     if isLarge {
-                        // Buch, Satz, Vers, „Morgen“ und Knopf stehen zusammen im ersten Bild; die Notiz folgt darunter.
+                        // Der Knopf steht fest unten: So ist „Fertig“ auch auf dem kleinen iPhone immer ganz zu sehen.
                         next.padding(.top, 14)
-                        doneButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 8)
                         if takeaway != nil && !showThought { thoughtLink.padding(.top, 8) }
                     }
                     if showThought { thoughtField.padding(.vertical, 18) }
@@ -802,7 +801,13 @@ struct DayDoneView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .statusBarCover()
-        .bottomAction(isFixed: !isLarge) { doneButton }
+        .bottomBar {
+            // In großer Schrift bleibt der Knopf so groß wie vorher im Inhalt.
+            doneButton
+                .dynamicTypeSize(...(isLarge ? DynamicTypeSize.accessibility1 : DynamicTypeSize.xxxLarge))
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+        }
         .paperBackground()
         .plusPage($showPlus)
         .saveAlert($notSaved)

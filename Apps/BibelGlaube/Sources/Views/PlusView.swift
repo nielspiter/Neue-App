@@ -300,8 +300,8 @@ struct PlusPage: View {
     /// Niedriger Bildschirm (iPhone SE, vergrößerte Anzeige): Das große Buch schöbe die Preise unter den Kaufbereich.
     nonisolated static func isLow(screen height: CGFloat) -> Bool { height < 750 }
 
-    /// Farben der drei Bändchen im Bild, von links nach rechts.
-    private static let ribbons = [Palette.dynamic(0x353C90, 0x4D5ACC), Palette.dynamic(0x6372EA, 0x7C8BF6), Palette.dynamic(0xBCCAFE, 0xC6D1FF)]
+    /// Farben der drei Bändchen im Bild, von links nach rechts. Das helle dritte ist als Strich dunkler: 3:1 auf Weiß.
+    private static let ribbons = [Palette.dynamic(0x353C90, 0x4D5ACC), Palette.dynamic(0x6372EA, 0x7C8BF6), Palette.dynamic(0x788CDE, 0xC6D1FF)]
 
     /// Niedriger Bildschirm: das Buch kleiner, daneben die Namen, jeder an einem Strich in der Farbe seines Bändchens.
     private var lowBook: some View {
