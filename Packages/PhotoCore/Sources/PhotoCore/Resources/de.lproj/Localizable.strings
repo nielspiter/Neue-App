@@ -41,15 +41,26 @@
 
 /* Hilfe */
 "help.title" = "Hilfe bei Essstörungen";
-"help.intro" = "Wenn sich Essen, Gewicht oder dein Körperbild oft wie ein Kampf anfühlen, bist du nicht allein. Diese Stellen helfen kostenlos und vertraulich.";
-"help.bzga.detail" = "Telefonische Beratung zu Essstörungen, auch für Angehörige.";
+"help.intro" = "Wenn sich Essen, Gewicht oder dein Körperbild oft wie ein Kampf anfühlen, bist du nicht allein. Diese Stellen hören dir vertraulich zu. Nicht alle sind rund um die Uhr erreichbar.";
+"help.bzga.detail" = "Telefonische Beratung zu Essstörungen, auch für Angehörige. Montag bis Donnerstag 10 bis 22 Uhr, Freitag bis Sonntag 10 bis 18 Uhr.";
 "help.anad.detail" = "Beratung und Hilfe bei Essstörungen, online und vor Ort.";
-"help.ts.detail" = "Rund um die Uhr erreichbar, anonym und kostenlos.";
-"help.beat.detail" = "UK-Hilfetelefon für Essstörungen.";
-"help.anadus.detail" = "Kostenlose Hilfe bei Essstörungen in den USA.";
-"help.988.detail" = "Krisentelefon in den USA, rund um die Uhr.";
+"help.ts.detail" = "Allgemeines Krisentelefon, nicht nur für Essstörungen. Rund um die Uhr, anonym und kostenlos.";
+"help.beat.detail" = "Hilfetelefon für Essstörungen in Großbritannien. Feste Sprechzeiten, siehe Website.";
+"help.anadus.detail" = "Kostenlose Hilfe bei Essstörungen in den USA. Feste Sprechzeiten, siehe Website.";
+"help.988.detail" = "Allgemeines Krisentelefon in den USA, nicht nur für Essstörungen. Rund um die Uhr.";
+"help.at.detail" = "Kostenlose, anonyme Beratung zu Essstörungen in Österreich. Montag bis Donnerstag 12 bis 17 Uhr.";
+"help.aes.detail" = "Fachstelle für Essstörungen in der Schweiz, auch für Angehörige.";
+"help.143.detail" = "Allgemeines Krisentelefon, nicht nur für Essstörungen. Rund um die Uhr, anonym. Der Anruf ist gebührenpflichtig.";
+"help.fr.detail" = "Telefonische Beratung zu Essstörungen in Frankreich, auf Französisch. Montag, Dienstag, Donnerstag und Freitag 16 bis 18 Uhr.";
+"help.it.detail" = "Kostenlose, anonyme Beratung zu Essstörungen in Italien, auf Italienisch.";
+"help.pl.detail" = "Allgemeines Krisentelefon für Erwachsene in Polen, auf Polnisch, nicht nur für Essstörungen. Anonym und kostenlos.";
+"help.pt.detail" = "Allgemeine psychologische Beratung in Portugal, auf Portugiesisch, nicht nur für Essstörungen. Nach der Ansage Taste 4.";
+"help.ie.detail" = "Hilfetelefon für Essstörungen in Irland, auch für Angehörige. Feste Sprechzeiten, siehe Website.";
+"help.directory.detail" = "Verzeichnis kostenloser Hilfetelefone, nach Ländern geordnet.";
 "help.website" = "Website";
-"help.emergency" = "In einem Notfall wähle sofort 112.";
+"help.emergency" = "Wähle in einem Notfall sofort die Notrufnummer des Landes, in dem du gerade bist.";
+"help.emergency.one" = "In einem Notfall wähle sofort %@.";
+"help.emergency.two" = "In einem Notfall wähle sofort %1$@ oder %2$@.";
 "disclaimer.medical" = "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wende dich an eine Ärztin oder einen Arzt.";
 
 /* Bezahlseite */
@@ -290,3 +301,4 @@
 "report.chain.ok" = "Prüfsummen-Kette geprüft: unverändert. Kopf-Prüfsumme %@";
 "report.chain.broken" = "Prüfsummen-Kette geprüft: ab Zeile %d verändert oder beschädigt.";
 "due.many" = "%d Fristen";
+"paywall.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";

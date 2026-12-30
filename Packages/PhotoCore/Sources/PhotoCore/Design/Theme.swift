@@ -56,6 +56,52 @@ public struct Theme: Sendable {
     /// Gestaltungs-System. `.premium` schaltet die strenge Gestaltung nach docs/design/PREMIUM_LEITFADEN.md ein
     /// (ruhige Tasten ohne Verlauf und Federn, Karten ohne Schatten). Am einfachsten über `Theme.premium(accent:)`.
     public var system: DesignSystem = .classic
+    /// Eigene Schrift der App (Dateien liegen in der App). `nil` = Systemschrift.
+    public var typeface: Typeface?
+    /// Eigene Seitenfarbe für Fragebogen und Bezahlseite, damit sie zur restlichen App passen. `nil` = nach `backdrop`.
+    public var page: Color?
+    /// Akzentfarbe für Schrift, wenn `accent` auf hellem Grund zu blass zum Lesen ist. `nil` = `accent`.
+    public var accentInk: Color?
+    /// Hauptknopf im Fragebogen: Text links, Pfeil rechts (statt mittig).
+    public var buttonArrow = false
+
+    /// Namen der eigenen Schriftschnitte, z. B. „NataSans-Regular“ und „NataSans-SemiBold“.
+    public struct Typeface: Sendable, Equatable {
+        public let regular: String
+        public let strong: String
+        public init(regular: String, strong: String) { self.regular = regular; self.strong = strong }
+
+        func font(_ style: Font.TextStyle, weight: Font.Weight) -> Font {
+            let font = Font.custom(Self.isStrong(weight) ? strong : regular, size: Self.size(style), relativeTo: style)
+            // Eine einzige variable Schriftdatei (gleicher Name für beide Schnitte): Das Gewicht stellt iOS darin ein.
+            return regular == strong ? font.weight(weight) : font
+        }
+
+        /// Kräftiger Schnitt in fester Größe (die Größe ist schon mit der Schriftgröße des iPhones gerechnet).
+        func fixed(_ size: CGFloat) -> Font {
+            let font = Font.custom(strong, fixedSize: size)
+            return regular == strong ? font.weight(.semibold) : font
+        }
+
+        static func isStrong(_ weight: Font.Weight) -> Bool { [.semibold, .bold, .heavy, .black].contains(weight) }
+
+        /// Grundgrößen von iOS; wachsen über `relativeTo` mit der Schriftgröße des iPhones.
+        static func size(_ style: Font.TextStyle) -> CGFloat {
+            switch style {
+            case .largeTitle: 34
+            case .title: 28
+            case .title2: 22
+            case .title3: 20
+            case .headline, .body: 17
+            case .callout: 16
+            case .subheadline: 15
+            case .footnote: 13
+            case .caption: 12
+            case .caption2: 11
+            default: 17
+            }
+        }
+    }
 
     /// Welche Gestaltungsregeln die Kern-Bausteine anwenden.
     public enum DesignSystem: Sendable {
@@ -116,12 +162,18 @@ public struct Theme: Sendable {
     }
 
     public func font(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        .system(style, design: fontDesign, weight: weight)
+        typeface?.font(style, weight: weight) ?? .system(style, design: fontDesign, weight: weight)
+    }
+
+    /// Wie `font`, aber ohne eigene Schrift immer die normale Systemschrift (für Stellen, die `fontDesign` nie nutzten).
+    public func text(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> Font {
+        typeface?.font(style, weight: weight ?? (style == .headline ? .semibold : .regular))
+            ?? weight.map { Font.system(style, weight: $0) } ?? .system(style)
     }
 
     /// Schrift für Überschriften im Gewicht der App.
     public func heading(_ style: Font.TextStyle) -> Font {
-        .system(style, design: fontDesign, weight: headingWeight)
+        font(style, weight: headingWeight)
     }
 
     /// Aufbau des Abo-Blocks im Profil: ausdrücklich gewählt oder passend zum Hintergrund.
@@ -389,7 +441,17 @@ private struct ThemeKey: EnvironmentKey {
     static let defaultValue = Theme.default
 }
 
+private struct OnboardingHeroKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: AnyView? = nil
+}
+
 public extension EnvironmentValues {
+    /// Eigenes Bild der App auf der Begrüßungsseite (`.info`) statt des großen Symbols.
+    var onboardingHero: AnyView? {
+        get { self[OnboardingHeroKey.self] }
+        set { self[OnboardingHeroKey.self] = newValue }
+    }
+
     var theme: Theme {
         get { self[ThemeKey.self] }
         set { self[ThemeKey.self] = newValue }
@@ -427,6 +489,10 @@ public struct ScreenBackdrop: View {
     public init() {}
 
     public var body: some View {
+        if let page = theme.page { page } else { standard }
+    }
+
+    @ViewBuilder private var standard: some View {
         switch theme.backdrop {
         case .grouped:
             Color.screenBackground
