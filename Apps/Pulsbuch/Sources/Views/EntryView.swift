@@ -43,8 +43,10 @@ struct EntryView: View {
     @State private var earlier = 0
 
     private var numbersCheck: EntryCheck {
-        Insights.check(systolic: Int(systolic), diastolic: Int(diastolic), pulse: Int(pulse))
+        if startsWithZero { return .implausible }
+        return Insights.check(systolic: Int(systolic), diastolic: Int(diastolic), pulse: Int(pulse))
     }
+    private var startsWithZero: Bool { Self.startsWithZero([systolic, diastolic, pulse]) }
     private var weightIsFine: Bool {
         if case .failure = Insights.weight(weight) { return false }
         return true
@@ -341,7 +343,7 @@ struct EntryView: View {
     @ViewBuilder
     private var message: some View {
         if numbersCheck == .implausible, !isTyping {
-            hint(T("entry.check"), strong: true)
+            hint(startsWithZero ? T("entry.check.zero") : T("entry.check"), strong: true)
         } else if !weightIsFine {
             hint(T("entry.weight.check"), strong: true)
         } else if isFirstEver, systolic.isEmpty {
@@ -413,6 +415,12 @@ struct EntryView: View {
     /// Eine Ziffer anhängen. Nach drei Ziffern ist Schluss; eine angetippte fertige Zahl beginnt neu.
     static func typed(_ current: String, digit: Int, replacing: Bool) -> String {
         digits((replacing ? "" : current) + String(digit))
+    }
+
+    /// Keine Messung beginnt mit 0. Passiert es doch, ist vorher eine Ziffer zu viel getippt worden: Aus „1200“ und „80“ wird
+    /// sonst still 120 zu 80, weil die vierte Ziffer schon in das nächste Feld läuft.
+    static func startsWithZero(_ numbers: [String]) -> Bool {
+        numbers.contains { $0.hasPrefix("0") }
     }
 
     /// Höchstens drei Ziffern, alles andere fällt weg (auch eingefügter Text).

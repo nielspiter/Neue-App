@@ -343,3 +343,6 @@
 "meds.footer" = "Nur Ihre eigenen Angaben für die Praxis. Sie stehen oben im PDF. TensiNote prüft und deutet sie nicht und empfiehlt keine Dosis.";
 "report.meds" = "Medikamente";
 "report.meds.note" = "Eigene Angaben, von TensiNote nicht geprüft.";
+"entry.check.zero" = "Stimmt das? Eine Zahl beginnt mit 0. Bitte tippen Sie sie noch einmal.";
+"health.status" = "Aus Apple Health übernommen: %1$@ vom %2$@ bis %3$@. Neueste um %4$@.";
+"health.status.day" = "Aus Apple Health übernommen: %1$@ am %2$@. Neueste um %3$@.";

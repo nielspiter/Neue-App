@@ -9,6 +9,7 @@ struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
+    @Environment(VeryHighNotes.self) private var notes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
     /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
@@ -75,7 +76,9 @@ struct ReportView: View {
         }
         .background(Praxis.paper)
         .offerCover($showsOffer, period: period)
-        .fullScreenCover(isPresented: $showsPreview) { ReportPreview(readings: everything, period: period) }
+        .fullScreenCover(isPresented: $showsPreview, onDismiss: offerAfterFirstReport) {
+            ReportPreview(readings: everything, period: period)
+        }
         .sheet(isPresented: $showsComparison) { ComparisonSheet(readings: everything, period: period, target: target) }
         .onAppear {
             #if DEBUG
@@ -90,6 +93,23 @@ struct ReportView: View {
             }
             #endif
         }
+    }
+
+    static let reportOfferKey = "pulsbuch.offer.firstReport"
+
+    /// Das Angebot einmal, nachdem der erste Bericht zugemacht wurde: nie davor, nie beim Eintragen, nie mit Abo und nie an
+    /// einem Tag mit sehr hohem Wert.
+    static func offersAfterReport(hasAccess: Bool, wasOffered: Bool, isQuiet: Bool) -> Bool {
+        !hasAccess && !wasOffered && !isQuiet
+    }
+
+    private func offerAfterFirstReport() {
+        let isQuiet = notes.hasOpen || VeryHighNotes.isQuietDay(readings.map(\.value), now: AppClock.now)
+        let defaults = UserDefaults.standard
+        guard Self.offersAfterReport(hasAccess: core.purchases.hasAccess, wasOffered: defaults.bool(forKey: Self.reportOfferKey),
+                                     isQuiet: isQuiet) else { return }
+        defaults.set(true, forKey: Self.reportOfferKey)
+        showsOffer = true
     }
 
     private func empty(isFirst: Bool) -> some View {

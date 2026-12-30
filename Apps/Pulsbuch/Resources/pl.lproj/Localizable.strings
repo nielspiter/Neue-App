@@ -343,3 +343,6 @@
 "meds.footer" = "Tylko własne zapiski dla lekarza. Znajdują się u góry pliku PDF. TensiNote ich nie sprawdza ani nie interpretuje i nie zaleca żadnej dawki.";
 "report.meds" = "Leki";
 "report.meds.note" = "Dane własne, niesprawdzone przez TensiNote.";
+"entry.check.zero" = "Czy to się zgadza? Liczba zaczyna się od 0. Proszę wpisać ją jeszcze raz.";
+"health.status" = "Pobrano z Apple Health: %1$@ od %2$@ do %3$@. Ostatni o %4$@.";
+"health.status.day" = "Pobrano z Apple Health: %1$@, dnia %2$@. Ostatni o %3$@.";

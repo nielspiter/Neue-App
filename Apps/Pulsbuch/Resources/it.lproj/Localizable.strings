@@ -343,3 +343,6 @@
 "meds.footer" = "Solo ciò che inserisce Lei, per lo studio medico. Compare in alto nel PDF. TensiNote non lo verifica, non lo interpreta e non consiglia alcuna dose.";
 "report.meds" = "Farmaci";
 "report.meds.note" = "Dati inseriti in autonomia, non verificati da TensiNote.";
+"entry.check.zero" = "È corretto? Un numero inizia con 0. Lo digiti di nuovo.";
+"health.status" = "Importato da Apple Health: %1$@ dal %2$@ al %3$@. L’ultima alle %4$@.";
+"health.status.day" = "Importato da Apple Health: %1$@ il %2$@. L’ultima alle %3$@.";

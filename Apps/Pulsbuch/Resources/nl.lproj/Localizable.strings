@@ -343,3 +343,6 @@
 "meds.footer" = "Alleen uw eigen gegevens, voor de praktijk. Ze staan bovenaan in de pdf. TensiNote controleert en duidt ze niet en raadt geen dosering aan.";
 "report.meds" = "Medicijnen";
 "report.meds.note" = "Eigen opgave, niet gecontroleerd door TensiNote.";
+"entry.check.zero" = "Klopt dit? Een getal begint met 0. Typ het nog een keer.";
+"health.status" = "Overgenomen uit Apple Health: %1$@ van %2$@ tot %3$@. Laatste om %4$@.";
+"health.status.day" = "Overgenomen uit Apple Health: %1$@ op %2$@. Laatste om %3$@.";

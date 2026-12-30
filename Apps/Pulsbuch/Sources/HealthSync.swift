@@ -85,6 +85,31 @@ enum HealthMerge {
     }
 }
 
+/// Was aus Apple Health tatsächlich angekommen ist: Anzahl, erster und neuester Zeitpunkt (Uhrzeit am Ort der Messung).
+struct HealthImportSummary: Equatable {
+    var count: Int
+    var first: Date
+    var last: Date
+
+    /// Nur übernommene Messungen der Hauptperson; `nil`, wenn keine da ist.
+    init?(_ readings: [Reading]) {
+        let imported = readings.filter { $0.person == Person.mainID && !$0.healthID.isEmpty }.map(\.wallDate)
+        guard let first = imported.min(), let last = imported.max() else { return nil }
+        count = imported.count
+        self.first = first
+        self.last = last
+    }
+
+    /// Ein Satz für die Einstellungen; alle Daten mit Jahr.
+    func text(calendar: Calendar = .current) -> String {
+        let number = TN("count.readings", count)
+        let day = last.shown(date: .abbreviated, time: .omitted)
+        let time = last.shown(date: .omitted, time: .shortened)
+        if calendar.isDate(first, inSameDayAs: last) { return T("health.status.day", number, day, time) }
+        return T("health.status", number, first.shown(date: .abbreviated, time: .omitted), day, time)
+    }
+}
+
 /// Apple Health in beide Richtungen, beides ab Werk aus und einzeln schaltbar. Alles geschieht auf dem iPhone.
 ///
 /// - Lesen: Blutdruck (und der Puls derselben Quelle dazu) des letzten Jahres, z. B. von einem Messgerät mit eigener App.

@@ -38,6 +38,8 @@ struct MeView: View {
     @AppStorage(HealthSync.readKey) private var healthRead = false
     @AppStorage(HealthSync.writeKey) private var healthWrite = false
     @State private var healthNote: String?
+    /// Der erste Abgleich läuft: noch nicht „nichts gefunden“ sagen.
+    @State private var healthBusy = false
     @State private var path: [Page] = []
     @State private var showsOffer = false
     @AppStorage(LanguageChoice.storageKey) private var language = ""
@@ -448,7 +450,9 @@ struct MeView: View {
                 healthRead = on
                 healthNote = nil
                 guard on else { return }
+                healthBusy = true
                 Task {
+                    defer { healthBusy = false }
                     guard await HealthSync.askToRead() else {
                         healthRead = false
                         healthNote = T("health.failed")
@@ -473,6 +477,15 @@ struct MeView: View {
             }))
             .tint(Praxis.action)
             if let healthNote { Text(healthNote).foregroundStyle(Praxis.mute) }
+            if healthRead, !healthBusy {
+                if let summary = HealthImportSummary(readings) {
+                    Text(summary.text()).foregroundStyle(Praxis.ink)
+                        .accessibilityIdentifier("health.status")
+                } else if healthNote == nil {
+                    // Apple verrät nicht, ob der Zugriff erlaubt ist: Ist nichts angekommen, steht hier der Weg dorthin.
+                    Text(T("health.nothing")).foregroundStyle(Praxis.mute)
+                }
+            }
         } footer: { Text(T("health.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
     }
 
