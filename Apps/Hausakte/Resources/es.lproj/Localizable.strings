@@ -60,6 +60,7 @@
 "deadlines.empty" = "Aún no hay plazos. Cada plazo detectado aparece aquí con el fragmento de texto correspondiente.";
 "deadlines.notifDenied" = "Las notificaciones están desactivadas. Permítalas en los ajustes del iPhone.";
 "remind.body" = "Plazo: %@ %@";
+"remind.body.check" = "Posible plazo: %@ %@. Compruébelo en la carta.";
 "doc.noText" = "No se reconoció texto en esta página.";
 "doc.share" = "Compartir como PDF";
 "doc.editDeadline" = "Cambiar plazo";

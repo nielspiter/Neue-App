@@ -60,6 +60,7 @@
 "deadlines.empty" = "Noch keine Fristen. Erkannte Fristen erscheinen hier mit der zugehörigen Textstelle.";
 "deadlines.notifDenied" = "Mitteilungen sind aus. Bitte in den iPhone-Einstellungen erlauben.";
 "remind.body" = "Frist: %@ %@";
+"remind.body.check" = "Mögliche Frist: %@ %@. Bitte im Schreiben prüfen.";
 "doc.noText" = "Auf dieser Seite wurde kein Text erkannt.";
 "doc.share" = "Als PDF teilen";
 "doc.editDeadline" = "Frist ändern";

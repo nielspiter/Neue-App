@@ -60,6 +60,7 @@
 "deadlines.empty" = "No deadlines yet. Each detected deadline appears here with the relevant text excerpt.";
 "deadlines.notifDenied" = "Notifications are off. Please allow them in the iPhone settings.";
 "remind.body" = "Deadline: %@ %@";
+"remind.body.check" = "Possible deadline: %@ %@. Please check the letter.";
 "doc.noText" = "No text was recognised on this page.";
 "doc.share" = "Share as PDF";
 "doc.editDeadline" = "Edit deadline";

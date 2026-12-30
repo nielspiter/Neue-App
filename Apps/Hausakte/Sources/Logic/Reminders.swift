@@ -150,13 +150,19 @@ enum ReminderPlanner {
         return at
     }
 
+    /// Unklar gelesene Daten werden trotzdem erinnert (eine stumme App wäre bei einer echten Frist schlimmer), aber nie als
+    /// sicher ausgegeben.
+    static func body(for d: Deadline) -> String {
+        T(d.certainty == .likely ? "remind.body.check" : "remind.body", d.kind.label, d.date.numeric)
+    }
+
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar).
     static func plans(docs: [Doc], now: Date = AppClock.now, calendar: Calendar = .current, ledger: [String: Date] = [:]) -> [Plan] {
         docs.compactMap { doc -> Plan? in
             guard let d = doc.deadline, let at = date(for: d, docID: doc.id, now: now, calendar: calendar, ledger: ledger)
             else { return nil }
             return Plan(id: prefix + doc.id.uuidString, key: key(doc.id, d), about: about(d), date: at, title: doc.title,
-                        body: T("remind.body", d.kind.label, d.date.numeric))
+                        body: body(for: d))
         }
         .sorted { $0.date < $1.date }
         .prefix(limit)

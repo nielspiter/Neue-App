@@ -60,6 +60,7 @@
 "deadlines.empty" = "Brak terminów. Każdy wykryty termin pojawi się tutaj wraz z odpowiednim fragmentem tekstu.";
 "deadlines.notifDenied" = "Powiadomienia są wyłączone. Można je włączyć w ustawieniach iPhone'a.";
 "remind.body" = "Termin: %@ %@";
+"remind.body.check" = "Możliwy termin: %@ %@. Proszę sprawdzić w piśmie.";
 "doc.noText" = "Na tej stronie nie rozpoznano tekstu.";
 "doc.share" = "Udostępnij jako PDF";
 "doc.editDeadline" = "Zmień termin";

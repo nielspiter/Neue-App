@@ -60,6 +60,7 @@
 "deadlines.empty" = "Nessuna scadenza. Le scadenze rilevate appaiono qui con il relativo estratto di testo.";
 "deadlines.notifDenied" = "Le notifiche sono disattivate. Può attivarle nelle Impostazioni dell’iPhone.";
 "remind.body" = "Scadenza: %@ %@";
+"remind.body.check" = "Possibile scadenza: %@ %@. Controlli nella lettera.";
 "doc.noText" = "Nessun testo riconosciuto in questa pagina.";
 "doc.share" = "Condividi come PDF";
 "doc.editDeadline" = "Modifica scadenza";

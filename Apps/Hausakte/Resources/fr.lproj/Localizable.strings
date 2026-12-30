@@ -60,6 +60,7 @@
 "deadlines.empty" = "Aucune échéance pour l’instant. Chaque échéance détectée apparaît ici avec l’extrait correspondant.";
 "deadlines.notifDenied" = "Les notifications sont désactivées. Autorisez-les dans les réglages de l’iPhone.";
 "remind.body" = "Échéance : %@ %@";
+"remind.body.check" = "Échéance possible : %@ %@. Vérifiez dans le courrier.";
 "doc.noText" = "Aucun texte reconnu sur cette page.";
 "doc.share" = "Partager en PDF";
 "doc.editDeadline" = "Modifier l’échéance";

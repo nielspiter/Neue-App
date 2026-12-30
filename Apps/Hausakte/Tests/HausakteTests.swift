@@ -419,6 +419,21 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(ReminderPlanner.plans(docs: [past], now: now, calendar: cal).map(\.date), [nineOClock(2026, 12, 15)])
     }
 
+    /// Unklar gelesene Daten werden erinnert, aber die Mitteilung bittet ums Prüfen.
+    func testUnsureDeadlineRemindsAsPleaseCheck() {
+        let now = day(2026, 12, 14)
+        var doc = Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: [""],
+                      deadline: Deadline(kind: .expires, date: day(2027, 11, 14), quote: "14.11.2027", page: 1, line: 1,
+                                         certainty: .likely))
+        let unsure = ReminderPlanner.plans(docs: [doc], now: now, calendar: cal)
+        XCTAssertEqual(unsure.count, 1)
+        doc.deadline?.certainty = .checked
+        let checked = ReminderPlanner.plans(docs: [doc], now: now, calendar: cal)
+        XCTAssertEqual(checked.count, 1)
+        XCTAssertNotEqual(unsure.first?.body, checked.first?.body)
+        XCTAssertEqual(unsure.first?.date, checked.first?.date)
+    }
+
     func testDraftFromText() {
         let draft = FilingDraft.make(pageTexts: ["REISEPASS\nDate of expiry 14.11.2027"], pdf: Data(), pageCount: 1,
                                      now: day(2026, 12, 14))

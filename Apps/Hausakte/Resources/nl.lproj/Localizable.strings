@@ -60,6 +60,7 @@
 "deadlines.empty" = "Nog geen termijnen. Elke gevonden termijn staat hier met het bijbehorende tekstfragment.";
 "deadlines.notifDenied" = "Meldingen staan uit. Sta ze toe in de iPhone-instellingen.";
 "remind.body" = "Termijn: %@ %@";
+"remind.body.check" = "Mogelijke termijn: %@ %@. Controleer dit in de brief.";
 "doc.noText" = "Op deze pagina is geen tekst herkend.";
 "doc.share" = "Delen als pdf";
 "doc.editDeadline" = "Termijn wijzigen";

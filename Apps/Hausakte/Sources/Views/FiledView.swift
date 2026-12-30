@@ -104,7 +104,17 @@ struct FiledView: View {
                 }
                 .accessibilityElement(children: .combine)
             } else {
-                ReminderLine(text: reminderText(d, docID: docID, status: .on))
+                VStack(spacing: 10) {
+                    // Unklar gelesen: gleich hier bestätigen; bis dahin bittet die Erinnerung ums Prüfen.
+                    if d.certainty == .likely, !d.isDone {
+                        UnsureDate {
+                            var checked = doc
+                            checked.deadline?.certainty = .checked
+                            store.update(checked)
+                        }
+                    }
+                    ReminderLine(text: reminderText(d, docID: docID, status: .on))
+                }
             }
         } else if doc.needsText {
             Text(T("doc.rereading")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
