@@ -24,6 +24,9 @@ public struct AppConfig: Sendable {
     /// Eigene Wortlaute der App für Texte des Kerns (Zustimmung, Datenschutz-Satz, Preis-Hinweis, Kündigen ...),
     /// bereits übersetzt, z. B. `["consent.title": T("consent.title")]`. Siehe `CoreText`.
     public var texts: [String: String]
+    /// Dürfen gespeicherte Antworten (bis zu 14 Tage) wieder gezeigt werden? Bei Rat zu Gesundheit oder Sicherheit `false`
+    /// (Medikamente, Allergien, Pilze, Tiere, Technik mit Gefahr): Dort darf nie ein überholter Rat stehen bleiben.
+    public var reusesAnswers: Bool
 
     public init(
         id: String,
@@ -37,7 +40,8 @@ public struct AppConfig: Sendable {
         showsMedicalDisclaimer: Bool = false,
         proxy: ProxyConfig = .fromInfoPlist(),
         aiService: AIService = .fromInfoPlist(),
-        texts: [String: String] = [:]
+        texts: [String: String] = [:],
+        reusesAnswers: Bool? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -54,6 +58,8 @@ public struct AppConfig: Sendable {
         self.proxy = proxy
         self.aiService = aiService
         self.texts = texts
+        // Ohne Angabe: Apps mit Gesundheits-Hinweis fragen immer neu.
+        self.reusesAnswers = reusesAnswers ?? !(showsMedicalDisclaimer || showsEatingDisorderHelp)
     }
 }
 
