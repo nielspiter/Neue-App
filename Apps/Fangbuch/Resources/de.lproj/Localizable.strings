@@ -7,7 +7,7 @@
 "unit.g" = "%@ g";
 "tab.log" = "Fangbuch";
 "q.welcome.title" = "Wie lang ist dein Fang?";
-"q.welcome.sub" = "Leg ein Maßband neben den Fisch und mach ein Foto. Finmetra nennt dir Art und Länge.";
+"q.welcome.sub" = "Leg ein Maß⁠band neben den Fisch und mach ein Foto. Finmetra nennt dir Art und Länge.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Tabellen gibt es für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen. Baden-Württemberg ist noch nicht am amtlichen Text bestätigt. Der Weg dorthin steht immer dabei.";
 "q.finish" = "Mein Fangbuch anlegen";

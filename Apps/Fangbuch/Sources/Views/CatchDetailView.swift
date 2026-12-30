@@ -61,6 +61,8 @@ struct CatchDetailView: View {
                                 FangLink(title: T("result.species.confirm")) { item.confirmSpecies() }
                             }
                         }
+                        // Näher an den Angaben, damit die Köder-Auswahl ganz über der Tableiste steht.
+                        .padding(.bottom, -15)
                     }
                     entryBlock
                     weatherBlock
@@ -153,7 +155,10 @@ struct CatchDetailView: View {
     private var verdict: some View {
         let text = VerdictText(outcome: item.outcome, species: item.fishSpecies, region: item.region, length: item.lengthInfo, date: item.date)
         return VerdictBlock(text: text) { showsRule = true }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            // Unten knapp: Der Weg zum Amt ist schon 44 Punkte hoch.
+            .padding(.bottom, 1)
             .overlay {
                 RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
                     .strokeBorder(text.color.opacity(0.4), lineWidth: 1.5)
@@ -215,7 +220,7 @@ struct CatchDetailView: View {
                         headline(isRecord)
                     }
                 } else {
-                    CatchPhotoStrip(item: item)
+                    CatchPhotoStrip(item: item, height: 180)
                     HangingCard(picture: .of(item), info: item.shownLength, minSize: item.released ? 0 : item.minSizeCm,
                                 note: item.lengthLabel.word, action: remeasureAction) { headline(isRecord) }
                 }
@@ -234,7 +239,7 @@ struct CatchDetailView: View {
         }
     }
 
-    private static let photoHeight: CGFloat = 220
+    private static let photoHeight: CGFloat = 200
 
     /// Misst das Foto selbst, trägt es Länge und Schonmaß; sonst liegt darunter die Zeichnung am Lineal.
     private func measuredEnds(_ photo: UIImage) -> FishEnds? {

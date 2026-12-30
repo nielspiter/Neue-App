@@ -5,8 +5,7 @@ import PhotoCore
 /// Bezahlseite: was das Foto liefert, also ein aus dem Foto geschätzter Fang (der letzte eigene, sonst ein beschriftetes Beispiel) am
 /// Lineal. Wo es dafür zu eng wird, liegt der Fisch flach am Lineal, die Worte daneben. Darunter ein Satz, zwei Preise als Zeilen, leise
 /// die Mengen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift entfällt
-/// das Bild: Überschrift, was man bekommt, Preise, Bedingung und die drei Verweise rollen, der Knopf steht fest. Auf dem kleinsten iPhone
-/// stehen die Preise dort direkt unter der Überschrift.
+/// das Lineal: Überschrift, Preise, Bedingung, ein liegendes Beispiel, der Nutzen und die drei Verweise rollen, der Knopf steht fest.
 struct FangPaywall: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -50,12 +49,16 @@ struct FangPaywall: View {
                     .readsHeight($pageHeight)
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner, dann legt sich der Fisch
-                // flach. Ohne diese Stufe fiel das Bild wegen einer einzigen Zeile Text ganz weg, und an seiner Stelle blieb ein Loch. Nur auf
-                // dem kleinsten iPhone steht kein Bild da; reicht es auch so nicht, rollt der Text und der Knopf steht fest.
+                // flach, auf dem kleinsten iPhone steht ein kleines Beispiel in einer Zeile. Reicht es auch so nicht, rollt der Text und der
+                // Knopf steht fest.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, picture: .hanging(170))
+                    page(plans, selected, picture: .hanging(270))
+                    page(plans, selected, picture: .hanging(240))
+                    page(plans, selected, picture: .hanging(210))
+                    page(plans, selected, picture: .hanging(180))
                     page(plans, selected, picture: .lying(96))
                     page(plans, selected, picture: .lying(64))
+                    page(plans, selected, picture: .small)
                     page(plans, selected, picture: .none)
                     ScrollView { page(plans, selected, picture: .none, hasButton: false) }
                         .safeAreaInset(edge: .bottom, spacing: 0) { fixedButton(selected).fadesAbove(height: FangFold.fade) }
@@ -72,7 +75,7 @@ struct FangPaywall: View {
 
     /// Wie viel Platz das Bild bekommt: der Fisch am hängenden Lineal, flach am liegenden, oder keins.
     private enum Picture {
-        case hanging(CGFloat), lying(CGFloat), none
+        case hanging(CGFloat), lying(CGFloat), small, none
     }
 
     /// Der Knopf steht fest am unteren Rand, der Text rollt darüber.
@@ -120,23 +123,20 @@ struct FangPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Große Schrift: Überschrift, was man bekommt, Preise, was abgebucht wird und gleich danach die Verweise; der Knopf steht fest darunter.
+    /// Große Schrift: Überschrift, beide Preise und was abgebucht wird, dann Bild und Nutzen; der Knopf steht fest darunter.
     private func largePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
-        // Auf dem kleinsten iPhone füllten Überschrift und Satz allein das erste Bild, darum stehen dort die Preise zuerst.
-        let plansFirst = FangScreen.bounds.height < 700
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: 0) {
-                // Was nach den Gratis-Tagen abgebucht wird, steht gleich unter den Preisen, damit es ohne Rollen zu lesen ist.
-                if plansFirst {
-                    planList(plans, selected).padding(.top, 10)
-                    charge(selected).padding(.top, 8)
-                }
-                sentence(T("paywall.large", FairCap.subscriptionDaily)).padding(.top, plansFirst ? 10 : 4)
-                if !plansFirst {
-                    planList(plans, selected).padding(.top, 10)
-                    charge(selected).padding(.top, 10)
-                }
+                planList(plans, selected).padding(.top, 10)
+                // Was nach den Gratis-Tagen abgebucht wird, steht gleich unter den Preisen.
+                charge(selected).padding(.top, 8)
+            }
+            .padding(.horizontal, FangStyle.gutter)
+            // Die Worte im Bild haben eine feste Spalte, darum wächst es nur bis zu dieser Größe.
+            hero(.lying(96)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            VStack(alignment: .leading, spacing: 0) {
+                sentence(T("paywall.large", FairCap.subscriptionDaily)).padding(.top, 12)
                 links.padding(.top, 6)
                 // Die Umrechnung auf den Monat steht bei großer Schrift hier statt in der Preiszeile.
                 if let selected, selected.showsDetail {
@@ -168,6 +168,8 @@ struct FangPaywall: View {
             stage(fish, info: info, name: name, note: note, height: height).padding(.top, 12)
         case .lying(let tallest):
             LyingCard(picture: fish, info: info, name: name, note: note, tallest: tallest).padding(.top, 12)
+        case .small:
+            line(fish, info: info, name: name, note: note).padding(.top, 8)
         case .none:
             EmptyView()
         }
@@ -179,22 +181,46 @@ struct FangPaywall: View {
         return CatchTable.list(T("hero.example"), origin.prefix(1).lowercased() + origin.dropFirst())
     }
 
-    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art über der Spanne und woher sie kommt. Band und Linien enden am Fisch.
+    /// Der Fisch groß am Lineal, die geschätzte Spanne als Band bis zum rechten Rand. Art, Länge und woher sie kommt stehen als eine
+    /// Gruppe daneben, mittig auf dem Band.
     private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String, height: CGFloat) -> some View {
         let layout = CardLayout(picture: picture, info: info, minSize: 0, height: height)
-        return ZStack(alignment: .leading) {
-            HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall, isShort: true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
-                BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: CardLayout.guessed)
-                Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+        let middle = (layout.low + layout.high) / 2
+        // Halbe Höhe der Gruppe: So viel Platz braucht sie unter der Bandmitte.
+        let below = max(middle + 62 - (layout.tall + HangingScale.foot), 0)
+        return HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall)
+            .overlay(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
+                    BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: CardLayout.guessed)
+                    Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, max(layout.edge + 14, 150))
+                .padding(.trailing, FangStyle.gutter)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .alignmentGuide(.top) { $0.height / 2 - middle }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, max(layout.edge + 14, 150))
-            .padding(.trailing, FangStyle.gutter)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, below)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityElement(children: .combine)
+    }
+
+    /// Kleinstes iPhone: der Beispielfisch klein, daneben Art und Spanne in einer Zeile.
+    private func line(_ picture: FishPicture, info: LengthInfo, name: String, note: String) -> some View {
+        let title = CatchTable.list(name, T("unit.cm", LengthLabel(info).number))
+        return HStack(spacing: 12) {
+            FishImage(picture: picture, covers: true)
+                .frame(width: 92, height: min(92 * picture.ratio, 40))
+                .clipped()
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(FangStyle.font(17, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(title, lines: 1)
+                Text(note).font(FangStyle.font(13)).foregroundStyle(FangStyle.sub).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 0)
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, FangStyle.gutter)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)
     }
@@ -255,7 +281,7 @@ struct FangPaywall: View {
             if isBuying {
                 ProgressView().tint(FangStyle.onChartreuse)
             } else {
-                Text(plan?.button(short: large) ?? CoreText.current("paywall.cta.start"))
+                Text(plan?.button() ?? CoreText.current("paywall.cta.start"))
             }
         }
         .buttonStyle(FangPrimaryButtonStyle())

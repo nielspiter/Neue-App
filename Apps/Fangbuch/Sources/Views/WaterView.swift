@@ -434,11 +434,12 @@ struct CatchPicture: View {
 /// Das eigene Foto über die volle Breite, ohne Foto nichts.
 struct CatchPhotoStrip: View {
     let item: Catch
+    var height: CGFloat = 200
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let photo = FangPhoto.image(item.photo) {
-            MeasuredPhoto(image: photo, ends: item.analysis?.ends, height: typeSize.isAccessibilitySize ? 156 : 200)
+            MeasuredPhoto(image: photo, ends: item.analysis?.ends, height: typeSize.isAccessibilitySize ? 156 : height)
         }
     }
 }

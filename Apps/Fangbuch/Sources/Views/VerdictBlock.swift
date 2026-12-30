@@ -270,7 +270,8 @@ struct VerdictBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 2) {
+                // Auf der Fangkarte bekommen die Zeilen unter dem Foto Luft, außer auf dem kleinsten iPhone.
+                VStack(alignment: .leading, spacing: part == .facts && !large && FangScreen.bounds.height >= 700 ? 8 : 2) {
                     switch part {
                     case .all:
                         answer
@@ -434,7 +435,7 @@ struct VerdictBlock: View {
         if namesSize { line(text.detail, 15) }
         if let season = text.season {
             // Auf der Fangkarte ist die Schonzeit nach der Antwort die wichtigste Angabe.
-            if part == .facts { line(season, 17, weight: .semibold) } else { line(season, 15) }
+            line(season, 15, weight: part == .facts ? .semibold : .regular)
         }
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
