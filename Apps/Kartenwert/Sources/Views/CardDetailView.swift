@@ -166,7 +166,7 @@ struct CardDetailView: View {
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
                    soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
                    isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
-                   isQuiet: true, onRetry: isOffline ? { Task { await refresh() } } : nil)
+                   onRetry: isOffline ? { Task { await refresh() } } : nil)
             .padding(.top, card.hasDoubt ? 22 : card.priceBasis.isProven ? 18 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -175,9 +175,10 @@ struct CardDetailView: View {
         }
         // In sehr großer Schrift rollt der Fuß mit; dort steht die Frage gleich hier.
         if typeSize.isAccessibilitySize { priceQuestion.padding(.top, 12) }
-        // Oben der Preis mit seiner Quelle, mit Abstand darunter der eigene Zustand. Mit Warnung folgt er unter „Mehr“, sonst bliebe die Karte winzig.
+        // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand. Mit Warnung folgt er unter „Mehr“, sonst bliebe die Karte winzig.
         if !card.hasDoubt {
-            conditionBlock(analysis).padding(.top, 20)
+            KWHairline().padding(.top, 6).padding(.bottom, 8)
+            conditionBlock(analysis)
         }
     }
 
@@ -239,7 +240,7 @@ struct CardDetailView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
-                         measured: measured.map { InspectionPart.centering.title + "\u{00A0}" + $0 }, isQuiet: true,
+                         measured: measured.map { InspectionPart.centering.title + "\u{00A0}" + $0 },
                          onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
                 InspectionScores(condition: analysis.condition, guides: card.centering, isLeading: true, showsRatio: false) { inspected = $0 }

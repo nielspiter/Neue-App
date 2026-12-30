@@ -68,7 +68,7 @@ struct BinderView: View {
 
     // MARK: Leiste
 
-    /// Kopfzeile: links Karten oder Münzen, rechts leise Suche und alles Weitere.
+    /// Kopfzeile: links Karten oder Münzen, rechts Suche und alles Weitere als Kreise.
     private var bar: some View {
         HStack(spacing: 8) {
             if cards.isEmpty || coins.isEmpty {
@@ -102,7 +102,7 @@ struct BinderView: View {
     }
 
     private func roundSymbol(_ name: String) -> some View {
-        KWBarSymbol(name: name).frame(width: 44, height: 44).contentShape(Circle())
+        KWBarSymbol(name: name).frame(width: 44, height: 44).background(KWStyle.soft, in: Circle()).contentShape(Circle())
     }
 
     /// Öffnet die Liste mit dem Suchfeld.
@@ -325,8 +325,10 @@ struct BinderBook: View {
     let onOwn: () -> Void
 
     private static let rowGap: CGFloat = 6, captionGap: CGFloat = 4, stripHeight: CGFloat = 52
-    /// Luft über und unter dem Streifen.
-    private static let stripTop: CGFloat = 8, stripBottom: CGFloat = 6
+    /// Luft über und unter dem Streifen, dazwischen seine Zeile „Seite 13 von 20, 6 Karten fehlen“.
+    private static let stripTop: CGFloat = 8, stripBottom: CGFloat = 14, lineGap: CGFloat = 6
+    private static var lineSize: CGFloat { min(KWStyle.scaled(13, .footnote), 20) }
+    private static var lineHeight: CGFloat { (lineSize * 1.3).rounded(.up) }
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
     private static let headTop: CGFloat = 6, headBottom: CGFloat = 8, headline: CGFloat = 52
 
@@ -361,7 +363,7 @@ struct BinderBook: View {
     /// So groß, dass neun Taschen mit Preis ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize, caption: CGFloat) -> CGFloat {
         let byWidth = min((size.width - 2 * KWStyle.side - 2 * 20) / 3, 113)
-        let around = headTop + headline + headBottom + stripTop + stripHeight + stripBottom + 2
+        let around = headTop + headline + headBottom + stripTop + lineHeight + lineGap + stripHeight + stripBottom + 2
         let byHeight = ((size.height - around - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
@@ -425,9 +427,14 @@ struct BinderBook: View {
     @ViewBuilder
     private func foot(_ sheets: [BinderSheet], index: Int, width: CGFloat) -> some View {
         if let shown = sheets[index].pageInSet {
-            // Sichtbar sagt das der Streifen und die leeren Taschen; vorgelesen wird der Satz.
             let line = Self.pageLine(sheets[index], page: shown.page, count: shown.count)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Self.lineGap) {
+                Text(line)
+                    .font(.system(size: Self.lineSize)).monospacedDigit()
+                    .foregroundStyle(KWStyle.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: Self.lineHeight)
                 strip(sheets, index: index, count: shown.count, width: width)
             }
             .padding(.horizontal, KWStyle.side)
