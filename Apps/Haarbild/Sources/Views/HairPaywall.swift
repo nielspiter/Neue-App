@@ -67,11 +67,11 @@ struct HairPaywall: View {
         }
         var list: [HairOffer] = []
         if let yearly = purchases.yearly {
-            list.append(HairOffer(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                  perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+            list.append(HairOffer(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                  perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(HairOffer(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            list.append(HairOffer(id: monthly.id, isYearly: false, price: monthly.textPrice, perMonth: nil,
                                   trialDays: purchases.trialDays(for: monthly)))
         }
         return list

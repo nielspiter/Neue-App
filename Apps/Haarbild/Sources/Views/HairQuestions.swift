@@ -300,7 +300,7 @@ struct HairQuestions: View {
         let purchases = core.purchases
         if let product = purchases.yearly ?? purchases.monthly {
             let period = CoreText.current(product.id == purchases.config.yearlyID ? "period.year" : "period.month")
-            return Self.priceText(free: free, price: product.displayPrice, period: period, trial: purchases.trialDays(for: product))
+            return Self.priceText(free: free, price: product.textPrice, period: period, trial: purchases.trialDays(for: product))
         }
         #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil {
