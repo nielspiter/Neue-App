@@ -221,7 +221,7 @@
 "plus.fine.monthly" = "Si rinnova ogni mese, annullabile fino a 24 ore prima della scadenza.";
 "plus.fine.yearly" = "Si rinnova ogni anno, annullabile fino a 24 ore prima della scadenza.";
 "plus.free" = "Sveglia e diario restano gratis.";
-"plus.more" = "Con Tintono Plus anche: storico di 30 giorni e di tutti i mesi, registro del sonno in PDF.";
+"plus.more" = "Storico: 30 giorni, tutti i mesi e registro PDF";
 "plus.permonth" = "pari a %@ al mese";
 "plus.price.month" = "%@ al mese";
 "plus.title" = "Le tue serate a confronto";

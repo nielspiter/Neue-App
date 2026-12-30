@@ -89,7 +89,7 @@ struct TrendView: View {
 
     var body: some View {
         Group {
-            if isBold { boldPage } else { classicPage(showsTabs: true) }
+            if isBold, showsWeekPicture { boldPage } else { classicPage }
         }
         .nachtBackground()
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = .now }
@@ -98,12 +98,11 @@ struct TrendView: View {
         }
     }
 
-    /// `showsTabs` = Zeiträume oben; in der neuen Gestaltung stehen sie immer unten.
-    private func classicPage(showsTabs: Bool) -> some View {
+    private var classicPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.trend")) {}
-                if showsTabs { rangeTabs.padding(.top, 12) }
+                rangeTabs.padding(.top, 12)
                 if isLocked {
                     lockedPreview.padding(.top, 24)
                 } else if facts.isEmpty {
@@ -331,8 +330,7 @@ struct TrendView: View {
         }
     }
 
-    /// `showsLength` = „Im Bett“; in der neuen Gestaltung steht es schon im ersten Bild.
-    private func values(_ facts: [NightFacts], showsLength: Bool = true) -> some View {
+    private func values(_ facts: [NightFacts]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Trennt den Schnitt von der einzelnen Nacht darüber.
             if range != .all { PageTitle(T("trend.mean", range.title), size: 20).padding(.bottom, 4) }
@@ -342,7 +340,7 @@ struct TrendView: View {
                     if let title = group.title, let word = group.average { valueRow(title, word) }
                 }
             }
-            averageNight(facts, showsLength: showsLength)
+            averageNight(facts)
             if let sleep = SleepMath.averageDuration(facts) {
                 valueRow(T("trend.duration"), SleepMath.durationText(sleep)).padding(.top, 14)
                 footnote(T("trend.duration.sub", SleepMath.nightsWithDuration(facts)))
@@ -352,7 +350,7 @@ struct TrendView: View {
 
     /// Zeit im Bett, Zubettgehzeit und Gefühl als eine gezeichnete Nacht. Bei 7 und 30 Tagen steht sie unter der Leiste
     /// angeschnitten, bei sehr großer Schrift ist sie zu breit: dann als Zeilen. Das Gefühl steht bei 7 und 30 Tagen schon darüber.
-    @ViewBuilder private func averageNight(_ facts: [NightFacts], showsLength: Bool) -> some View {
+    @ViewBuilder private func averageNight(_ facts: [NightFacts]) -> some View {
         let length = SleepMath.averageInBed(facts).map { SleepMath.durationText($0) }
         let regular = SleepMath.bedtimeRegularity(facts)
         let bed = regular.map { SleepMath.clockLabel(minutesOfDay: $0.eveningMinutes + 18 * 60) }
@@ -362,7 +360,7 @@ struct TrendView: View {
             AverageNight(bed: bed, spread: spread, length: length, feeling: feeling)
                 .padding(.top, 24)
         } else {
-            if showsLength, let length { valueRow(T(range == .all ? "trend.inbed" : "trend.inbed.short"), length, line: range == .all) }
+            if let length { valueRow(T(range == .all ? "trend.inbed" : "trend.inbed.short"), length, line: range == .all) }
             if let bed { valueRow(T("trend.bedtime"), bed, detail: spread) }
             if range == .all, let feeling { valueRow(T("trend.feeling"), Feeling.title(Int(feeling.rounded())), sun: feeling.rounded()) }
         }
@@ -486,32 +484,17 @@ struct TrendView: View {
 
 // MARK: Neue Gestaltung
 
-/// Die Woche als randloses Bild: der Satz am Himmel, darunter die Nächte als aufgehende Sonnen über dem Tal, nach der Bettzeit geordnet. Die
-/// Zeiträume stehen unten. 30 Tage, alle Monate, leere Seite und sehr große Schrift zeigen die bisherige Ansicht.
+/// Die Woche als randloses Bild: der Satz am Himmel, darunter die Nächte als aufgehende Sonnen über dem Tal, nach der Bettzeit geordnet.
+/// Direkt unter dem Bild stehen die Zeiträume und die gewählte Nacht; der Schnitt der Woche ragt schon ins erste Bild. 30 Tage, alle Monate, leere Seite und sehr große Schrift zeigen die bisherige Ansicht.
 extension TrendView {
     private var isBold: Bool { LookVariant.make(look) == .bold }
-    /// Leiste der Zeiträume mit ihren Abständen.
-    private static let tabsHeight: CGFloat = 58
 
     private var showsWeekPicture: Bool {
         range == .week && !typeSize.isAccessibilitySize && facts.contains { Feeling.range.contains($0.feeling) }
     }
 
     private var boldPage: some View {
-        GeometryReader { proxy in
-            Group {
-                if showsWeekPicture { boldWeek(proxy) } else { classicPage(showsTabs: typeSize.isAccessibilitySize) }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !typeSize.isAccessibilitySize {
-                    rangeTabs
-                        .padding(.horizontal, Metrics.side)
-                        .padding(.top, 8)
-                        .padding(.bottom, 6)
-                        .background(Palette.ground)
-                }
-            }
-        }
+        GeometryReader { proxy in boldWeek(proxy) }
     }
 
     private func boldWeek(_ proxy: GeometryProxy) -> some View {
@@ -519,8 +502,7 @@ extension TrendView {
         let nights = DawnWeek.order(facts)
         let statement = TrendStatement.make(facts)
         let width = proxy.size.width, top = proxy.safeAreaInsets.top
-        let height = proxy.size.height - Self.tabsHeight
-        let plan = DawnWeek.make(width: width, height: height, text: skyText, count: nights.count)
+        let plan = DawnWeek.make(width: width, height: proxy.size.height, text: skyText, count: nights.count)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 skyTitle(facts, statement: statement, size: min(32, width * 0.076))
@@ -528,9 +510,10 @@ extension TrendView {
                     .frame(height: plan.horizon, alignment: .top)
                 groups(nights, plan: plan, width: width)
                     .padding(.top, plan.captionTop)
-                boldRow(facts).padding(.horizontal, Metrics.side).padding(.top, plan.isCompact ? 12 : 14)
                 VStack(alignment: .leading, spacing: 0) {
-                    values(facts, showsLength: false).padding(.top, 28)
+                    rangeTabs.padding(.top, plan.isCompact ? 8 : 14)
+                    if let shown = chosenNight(facts) { chosen(shown).padding(.top, plan.isCompact ? 2 : 6) }
+                    values(facts).padding(.top, plan.isCompact ? 12 : 18)
                     if statement.compared != nil, let proof = Self.proof(facts) { footnote(proof).padding(.top, 8) }
                     leftRow
                     comparison(without: nil)
@@ -546,6 +529,8 @@ extension TrendView {
         .coordinateSpace(name: SkyPage.space)
         .softBottom()
         .shotScroll()
+        // Kurz zu sehen: Unter dem Bild geht es weiter.
+        .scrollIndicatorsFlash(onAppear: true)
         .modifier(SkyPage(isScrolled: isScrolled))
         .onAppear {
             // Die eine Bewegung der Seite: Beim Öffnen gehen die Sonnen auf.
@@ -588,27 +573,21 @@ extension TrendView {
         }
     }
 
-    /// Zwei Wörter erklären die Höhe. Sie stehen nur, wo keine Sonne ist.
+    /// Die Skala: jede Stufe, die in der Woche vorkommt, mit ihrem Wort.
     private func levels(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            level(5, color: Palette.skyWordHigh, nights: nights, plan: plan, width: width)
-            level(3, color: Palette.skyWordLow, nights: nights, plan: plan, width: width)
+            ForEach(plan.scale(nights.map(\.feeling), width: width) { Feeling.title($0) }) { level in
+                Text(Feeling.title(level.feeling)).font(Typo.scaled(13, weight: .medium, limit: 16))
+                    .foregroundStyle(level.feeling > 3 ? Palette.skyWordHigh : Palette.skyWordLow)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(width: level.width, height: 20)
+                    .position(x: level.x, y: plan.horizon - level.lift)
+            }
         }
+        .frame(width: width, height: plan.horizon, alignment: .topLeading)
+        .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func level(_ value: Int, color: Color, nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> some View {
-        let feelings = nights.map(\.feeling)
-        let right = plan.isFree(value, trailing: true, feelings: feelings, width: width)
-        if right || plan.isFree(value, trailing: false, feelings: feelings, width: width) {
-            Text(Feeling.title(value)).font(Typo.scaled(13, weight: .regular, limit: 16)).foregroundStyle(color)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .frame(maxWidth: 92, alignment: right ? .trailing : .leading)
-                .frame(maxWidth: .infinity, minHeight: 20, alignment: right ? .trailing : .leading)
-                .padding(.horizontal, Metrics.side)
-                .offset(y: plan.horizon - plan.lift(value) - 10)
-        }
     }
 
     /// Je Nacht eine Spalte von der höchsten Sonne bis zur Bettzeit, ganz antippbar.
@@ -616,7 +595,7 @@ extension TrendView {
         let sky = plan.lift(5) + plan.radius
         return HStack(spacing: 0) {
             ForEach(nights) { night in
-                let on = night.item.id == selectedNight
+                let on = night.item.id == chosenNight(facts)?.id
                 Button { choose(night.item.id) } label: {
                     Text(night.item.detail).font(Typo.scaled(14, weight: on || night.isEarly ? .semibold : .regular, limit: 17)).monospacedDigit()
                         .foregroundStyle(on ? Palette.onPick : Palette.ink)
@@ -639,10 +618,12 @@ extension TrendView {
         .offset(x: plan.first - plan.step / 2, y: plan.horizon - sky)
     }
 
-    /// Ein zweiter Tipp zeigt wieder den Schnitt.
     private func choose(_ id: Date) {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selectedNight = selectedNight == id ? nil : id }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selectedNight = id }
     }
+
+    /// Die angetippte Nacht, sonst wie bisher die jüngste.
+    private func chosenNight(_ facts: [NightFacts]) -> SunItem? { WeekSuns.shown(SunGroup.items(facts), selected: selectedNight) }
 
     /// „Vor Mitternacht“ und „Nach Mitternacht“, jedes unter seinen Nächten.
     @ViewBuilder private func groups(_ nights: [DawnWeek.Night], plan: DawnWeek, width: CGFloat) -> some View {
@@ -666,15 +647,6 @@ extension TrendView {
         Text(T(key)).font(Typo.scaled(15, weight: .regular, limit: 19)).foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 6)
-    }
-
-    /// Die angetippte Nacht, sonst der Schnitt der Woche.
-    @ViewBuilder private func boldRow(_ facts: [NightFacts]) -> some View {
-        if let shown = SunGroup.items(facts).first(where: { $0.id == selectedNight }) {
-            chosen(shown).frame(minHeight: 54).overlay(alignment: .top) { Hairline() }
-        } else if let length = SleepMath.averageInBed(facts) {
-            valueRow(T("trend.inbed"), SleepMath.durationText(length))
-        }
     }
 }
 

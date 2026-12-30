@@ -118,30 +118,43 @@ struct DawnBeam: View {
 struct DawnNight: Equatable {
     let horizon: CGFloat
     let radius: CGFloat
-    /// Mitte der Sonne über dem Horizont; gestellt liegt sie darunter.
+    /// Mitte der Sonne über dem Horizont.
     let lift: CGFloat
     /// Platz unter dem Horizont im ersten Bild.
     let below: CGFloat
+    /// Davon für das Tal; darunter ist nur noch Grund, dort stehen Texte und Knöpfe.
+    let hill: CGFloat
 
-    /// Mitte der Sonne über dem Horizont, in Radien.
+    /// Mitte der Sonne über dem Horizont, in Radien. Gestellt steht sie halb über dem Kamm.
     static let up: CGFloat = 0.52
-    static let sunk: CGFloat = -0.74
-    /// Knopf, Satz und Nebenwege, solange der Wecker steht.
-    static let setContent: CGFloat = 166
+    static let half: CGFloat = 0
 
     /// Sichtbarer Anteil der Sonne: so weit nimmt sie den Tipp an.
     static var visible: Double { Double((1 + up) / 2) }
 
-    /// `text` = gemessene Höhe der Schrift über der Sonne. Braucht sie mehr Platz, schrumpft erst die Sonne, dann rückt der Horizont tiefer.
-    static func make(size: CGSize, text: CGFloat, isSet: Bool, isBig: Bool) -> DawnNight {
-        let share = isSet ? sunk : up
+    /// `text` und `ground` = gemessene Höhen der Schrift über der Sonne und des Inhalts unter dem Tal. Brauchen sie mehr Platz, schrumpft
+    /// erst die Sonne, dann rückt der Horizont tiefer und die Seite rollt.
+    static func make(size: CGSize, text: CGFloat, ground: CGFloat, isSet: Bool, isBig: Bool) -> DawnNight {
+        let share = isSet ? half : up
         let cap = 1 + share
-        let below = isSet ? max(size.height * 0.31, setContent + 16) : size.height * 0.31
-        let gap: CGFloat = isSet ? 20 : (isBig ? 28 : 56)
-        let least: CGFloat = isSet ? 90 : (isBig ? 110 : 84)
+        let isShort = size.height < 640
+        let below: CGFloat, hill: CGFloat, gap: CGFloat, least: CGFloat, most: CGFloat
+        if isSet {
+            hill = isShort || isBig ? 44 : min(100, size.height * 0.12)
+            below = hill + ground
+            gap = isBig ? 8 : (isShort ? 12 : 20)
+            least = isBig ? 56 : 64
+            most = size.width * 0.3
+        } else {
+            below = max(size.height * 0.31, ground + 72)
+            hill = isBig ? below * 0.87 : below - ground
+            gap = isBig ? 28 : (isShort ? 40 : 56)
+            least = isBig ? 110 : 84
+            most = size.width * 0.357
+        }
         let horizon = max(size.height - below, text + gap + least * cap)
-        let radius = min(size.width * 0.357, (horizon - text - gap) / cap)
-        return DawnNight(horizon: horizon, radius: radius, lift: radius * share, below: below)
+        let radius = min(most, (horizon - text - gap) / cap)
+        return DawnNight(horizon: horizon, radius: radius, lift: radius * share, below: below, hill: hill)
     }
 }
 
@@ -165,9 +178,12 @@ struct DawnWeek: Equatable {
     let isCompact: Bool
 
     /// Bettzeiten und Gruppen unter dem Horizont.
-    var timeTop: CGFloat { isCompact ? 41 : 69 }
-    var captionTop: CGFloat { isCompact ? 70 : 106 }
-    var fade: (start: CGFloat, length: CGFloat) { isCompact ? (20, 40) : (34, 62) }
+    var timeTop: CGFloat { isCompact ? 46 : 70 }
+    var captionTop: CGFloat { isCompact ? 73 : 100 }
+    /// Das Bild endet über den Bettzeiten: Sie stehen auf dem Grund, nicht im Nebel.
+    var fade: (start: CGFloat, length: CGFloat) { isCompact ? (14, 30) : (22, 46) }
+    /// Vom Horizont bis zum unteren Rand des ersten Bildes: Zeiten, Gruppen, Zeiträume, gewählte Nacht und der Anfang dessen, was folgt.
+    static func below(isCompact: Bool) -> CGFloat { isCompact ? 244 : 304 }
     static let timeHeight: CGFloat = 26
 
     /// Früheste Bettzeit zuerst, gerechnet vom Abend an: 23:10 steht vor 0:20.
@@ -184,13 +200,13 @@ struct DawnWeek: Equatable {
 
     /// `height` = sichtbare Höhe der Rollfläche, `text` = gemessene Höhe von Satz und Beleg.
     static func make(width: CGFloat, height: CGFloat, text: CGFloat, count: Int) -> DawnWeek {
-        let isCompact = height < 580
+        let isCompact = height < 640
         let columns = CGFloat(max(7, count))
         // Alle Sonnen bleiben im Seitenrand, mit etwas Luft dazwischen.
         let radius = min(27, (width - 2 * Metrics.side - 5 * (columns - 1)) / (2 * columns))
         let step = (width - 2 * Metrics.side - 2 * radius) / (columns - 1)
         let least = text + 24 + 2 * radius + 3 * 50
-        let horizon = max(height - (isCompact ? 135 : 190), least)
+        let horizon = max(height - below(isCompact: isCompact), least)
         let rise = min(84 * min(1.15, horizon / 512), (horizon - text - 24 - radius) / 3)
         let first = (width - step * CGFloat(max(0, count - 1))) / 2
         return DawnWeek(horizon: horizon, radius: radius, rise: rise, first: first, step: step, isCompact: isCompact)
@@ -211,6 +227,46 @@ struct DawnWeek: Equatable {
         }
     }
 
+    /// Ein Wort der Skala: Mitte und Höhe über dem Horizont.
+    struct Level: Equatable, Identifiable {
+        let feeling: Int
+        let x: CGFloat
+        let lift: CGFloat
+        let width: CGFloat
+        var id: Int { feeling }
+    }
+
+    /// Je vorkommender Stufe genau ein Wort: auf ihrer Höhe am rechten, sonst am linken Rand. Ist dort überall eine Sonne, steht es über
+    /// einer Sonne dieser Stufe, möglichst weit rechts und nicht unter einer Nachbarin, die eine Stufe höher steht.
+    func scale(_ feelings: [Int], width: CGFloat, title: (Int) -> String) -> [Level] {
+        let found = Set(feelings.filter { $0 > 0 }).sorted(by: >)
+        return found.map { level -> Level in
+            let word = min(92, CGFloat(title(level).count) * 7.6 + 8)
+            let low = Metrics.side + word / 2, high = width - Metrics.side - word / 2
+            if isFree(level, trailing: true, feelings: feelings, width: width) {
+                return Level(feeling: level, x: high, lift: wordLift(level, with: found), width: word)
+            }
+            if isFree(level, trailing: false, feelings: feelings, width: width) {
+                return Level(feeling: level, x: low, lift: wordLift(level, with: found), width: word)
+            }
+            let own = feelings.indices.filter { feelings[$0] == level }
+            let open = own.filter { index in
+                ![index - 1, index + 1].contains { feelings.indices.contains($0) && feelings[$0] == level + 1 }
+            }
+            let place = x(open.last ?? own.last ?? 0)
+            return Level(feeling: level, x: min(max(place, low), high), lift: lift(level) + radius + (level <= 1 ? 9 : 11), width: word)
+        }
+    }
+
+    /// Die beiden untersten Stufen liegen dicht beieinander und halb hinter dem Kamm: Ihre Wörter stehen über ihm und nie aufeinander.
+    private func wordLift(_ level: Int, with others: [Int]) -> CGFloat {
+        switch level {
+        case ...1: return 11
+        case 2: return others.contains(1) ? 40 : 16
+        default: return lift(level)
+        }
+    }
+
     /// Trennlinie zwischen den Nächten vor und nach Mitternacht; `nil`, wenn es nur eine Art gibt.
     func middle(_ nights: [Night]) -> CGFloat? {
         let early = nights.filter(\.isEarly).count
@@ -223,16 +279,17 @@ struct DawnWeek: Equatable {
 struct DawnPlus: Equatable {
     let horizon: CGFloat
     let radius: CGFloat
-    /// Abstand vom Horizont bis zu den Unterschriften.
+    /// Abstand vom Horizont bis zu den Unterschriften. Das Bild endet darüber.
     let caption: CGFloat
+    var fade: (start: CGFloat, length: CGFloat) { (caption * 0.28, caption * 0.68) }
     /// Titel neben dem Schließen-Knopf statt darunter.
     let isCompact: Bool
 
-    static let large = DawnPlus(horizon: 312, radius: 88, caption: 76, isCompact: false)
-    static let medium = DawnPlus(horizon: 284, radius: 76, caption: 62, isCompact: false)
-    static let small = DawnPlus(horizon: 256, radius: 64, caption: 48, isCompact: false)
-    static let compact = DawnPlus(horizon: 206, radius: 60, caption: 42, isCompact: true)
-    static let tiny = DawnPlus(horizon: 186, radius: 50, caption: 36, isCompact: true)
+    static let large = DawnPlus(horizon: 312, radius: 88, caption: 58, isCompact: false)
+    static let medium = DawnPlus(horizon: 284, radius: 76, caption: 50, isCompact: false)
+    static let small = DawnPlus(horizon: 256, radius: 64, caption: 42, isCompact: false)
+    static let compact = DawnPlus(horizon: 206, radius: 60, caption: 36, isCompact: true)
+    static let tiny = DawnPlus(horizon: 186, radius: 50, caption: 32, isCompact: true)
 
     /// Mitten der beiden Sonnen, Anteil der Breite.
     static let centers: [CGFloat] = [0.29, 0.735]
@@ -255,7 +312,8 @@ struct DawnPlus: Equatable {
 
 // MARK: Seite
 
-/// Rollende Seite mit Himmel bis unter die Statusleiste: Erst beim Rollen legt sich dort Milchglas über die Schrift.
+/// Rollende Seite mit Himmel bis unter die Statusleiste: Erst beim Rollen legt sich dort die Farbe des Himmels über die Schrift, unten
+/// weich auslaufend.
 struct SkyPage: ViewModifier {
     let isScrolled: Bool
     static let space = "himmel.rollen"
@@ -264,9 +322,16 @@ struct SkyPage: ViewModifier {
         content
             .background { SkyGround() }
             .overlay(alignment: .top) {
-                Color.clear.frame(height: 1)
-                    .background(.ultraThinMaterial, ignoresSafeAreaEdges: .top)
+                LinearGradient(stops: [.init(color: Palette.skyTop, location: 0), .init(color: Palette.skyTop.opacity(0.7), location: 0.4),
+                                       .init(color: Palette.skyTop.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 32)
+                    .background(alignment: .top) {
+                        // Nur der Streifen der Statusleiste selbst ist deckend.
+                        Color.clear.frame(height: 1).background(Palette.skyTop, ignoresSafeAreaEdges: .top)
+                    }
                     .opacity(isScrolled ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: isScrolled)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }

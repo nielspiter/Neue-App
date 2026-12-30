@@ -43,9 +43,11 @@ enum Palette {
     static let skyShade = Color(hex: 0x141B2E)
     static let sunGlow = Color(hex: 0xFFAA32)
     static let skyButton = dynamic(0xFFFFFF, 0x1D2436)
-    /// Wörter im Bild des Verlaufs: weit oben auf dem dunklen Himmel hell, nah am Horizont auf dem Morgenrot dunkel.
+    /// Uhrzeit auf dem Himmel, solange der Wecker nicht gestellt ist: grau wie bisher, auf dem Himmel mindestens 4,5:1.
+    static let skyIdle = dynamic(0x646C79, 0xBEC5D0)
+    /// Wörter im Bild des Verlaufs: weit oben auf dem dunklen Himmel hell, nah am Horizont, auf Morgenrot und neben Sonnen, dunkel.
     static let skyWordHigh = dynamic(0x5F6672, 0xFFFFFF)
-    static let skyWordLow = dynamic(0x5F6672, 0x191C23)
+    static let skyWordLow = Color(hex: 0x191C23)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
     static let pick = dynamic(0x191C23, 0xF3F4F6)
     static let onPick = dynamic(0xFFFFFF, 0x111418)

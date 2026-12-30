@@ -221,7 +221,7 @@
 "plus.fine.monthly" = "Verlängert sich monatlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.fine.yearly" = "Verlängert sich jährlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.free" = "Wecker und Tagebuch bleiben gratis.";
-"plus.more" = "Mit Tintono Plus dazu: Verlauf über 30 Tage und alle Monate, Schlafprotokoll als PDF.";
+"plus.more" = "Verlauf: 30 Tage, alle Monate und PDF-Protokoll";
 "plus.permonth" = "entspricht %@ im Monat";
 "plus.price.month" = "%@ im Monat";
 "plus.title" = "Ihre Abende im Vergleich";

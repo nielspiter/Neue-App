@@ -33,31 +33,44 @@ final class GestaltungTests: XCTestCase {
     func testTheSunIsALargeButtonBelowTheText() {
         for size in screens {
             for text in [CGFloat(190), 235, 330] {
-                let plan = DawnNight.make(size: size, text: text, isSet: false, isBig: false)
+                let plan = DawnNight.make(size: size, text: text, ground: 54, isSet: false, isBig: false)
                 let top = plan.horizon - plan.lift - plan.radius
-                XCTAssertGreaterThanOrEqual(top, text + 55, "Die Sonne berührt die Schrift nicht")
+                XCTAssertGreaterThanOrEqual(top, text + 39.9, "Die Sonne berührt die Schrift nicht")
                 XCTAssertGreaterThanOrEqual(plan.radius, 83.9, "Immer eine große Tippfläche")
                 XCTAssertLessThan(plan.radius * 2, size.width)
             }
         }
-        let air = DawnNight.make(size: screens[2], text: 234, isSet: false, isBig: false)
+        let air = DawnNight.make(size: screens[2], text: 240, ground: 54, isSet: false, isBig: false)
         XCTAssertEqual(air.radius, 150, accuracy: 1, "Wie in der Vorlage")
         XCTAssertEqual(air.horizon, 524, accuracy: 2)
+        XCTAssertEqual(air.below, air.hill + 54, accuracy: 0.01, "Das Bild endet über den beiden Wegen")
+        XCTAssertGreaterThan(air.hill, 90)
         XCTAssertEqual(Double(air.lift + air.radius), 2 * Double(air.radius) * DawnNight.visible, accuracy: 0.01, "Tippfläche = sichtbare Sonne")
     }
 
-    func testTheSetSunSinksAndLeavesRoomForTheSteps() {
+    func testTheSetSunStandsHalfAboveTheHill() {
         for size in screens {
-            let plan = DawnNight.make(size: size, text: 310, isSet: true, isBig: false)
-            XCTAssertLessThan(plan.lift, 0, "Hinter dem Kamm")
-            XCTAssertGreaterThan(plan.lift + plan.radius, 0, "Ein Rand bleibt zu sehen")
-            XCTAssertGreaterThanOrEqual(plan.below, DawnNight.setContent, "Knopf, Satz und Nebenwege passen")
+            // Tag und Uhrzeit wie auf der Seite.
+            let text = 54 + min(168, size.height * 0.215) * 0.95
+            let plan = DawnNight.make(size: size, text: text, ground: 296, isSet: true, isBig: false)
+            XCTAssertEqual(plan.lift, 0, "Halb über dem Kamm")
+            XCTAssertGreaterThanOrEqual(plan.radius, 64, "Kräftig zu sehen")
+            XCTAssertGreaterThanOrEqual(plan.horizon - plan.radius, text + 11.9, "Unter der Uhrzeit")
+            XCTAssertGreaterThanOrEqual(plan.hill, 44, "Das Tal ist zu sehen, Text und Knopf liegen darunter")
             XCTAssertEqual(plan.horizon + plan.below, size.height, accuracy: 0.5, "Alles im ersten Bild")
         }
     }
 
+    /// Lange Hinweise (Warnung, zweizeilige Nebenwege): Die Seite rollt, nichts schiebt sich ineinander.
+    func testLongNotesMakeTheSetPageScroll() {
+        let plan = DawnNight.make(size: screens[0], text: 172, ground: 420, isSet: true, isBig: false)
+        XCTAssertGreaterThanOrEqual(plan.radius, 63.9)
+        XCTAssertGreaterThan(plan.horizon + plan.below, screens[0].height)
+        XCTAssertGreaterThanOrEqual(plan.horizon - plan.radius, 183.9)
+    }
+
     func testTheLargestTypePushesTheHorizonDown() {
-        let plan = DawnNight.make(size: screens[0], text: 700, isSet: false, isBig: true)
+        let plan = DawnNight.make(size: screens[0], text: 700, ground: 0, isSet: false, isBig: true)
         XCTAssertGreaterThan(plan.horizon - plan.lift - plan.radius, 700)
         XCTAssertGreaterThanOrEqual(plan.radius, 109.9)
     }
@@ -65,7 +78,7 @@ final class GestaltungTests: XCTestCase {
     func testTheWeekStaysInsideTheMargins() {
         for size in screens {
             for count in [1, 2, 7, 9] {
-                let plan = DawnWeek.make(width: size.width, height: size.height - 58, text: 110, count: count)
+                let plan = DawnWeek.make(width: size.width, height: size.height, text: 110, count: count)
                 XCTAssertGreaterThanOrEqual(plan.x(0) - plan.radius, Metrics.side - 0.01)
                 XCTAssertLessThanOrEqual(plan.x(count - 1) + plan.radius, size.width - Metrics.side + 0.01)
                 XCTAssertGreaterThan(plan.step, 2 * plan.radius, "Luft zwischen den Sonnen")
@@ -73,6 +86,8 @@ final class GestaltungTests: XCTestCase {
                 let lifts = (1...5).map { plan.lift($0) }
                 XCTAssertEqual(lifts, lifts.sorted(), "Je besser, desto höher")
                 XCTAssertGreaterThan(plan.lift(1) + plan.radius, 0, "Auch „Schlecht“ ist zu sehen")
+                XCTAssertLessThanOrEqual(plan.fade.start + plan.fade.length, plan.timeTop, "Das Bild endet über den Uhrzeiten")
+                XCTAssertGreaterThanOrEqual(plan.captionTop, plan.timeTop + DawnWeek.timeHeight)
             }
         }
     }
@@ -89,20 +104,41 @@ final class GestaltungTests: XCTestCase {
         let nights = DawnWeek.order(facts, calendar: calendar)
         XCTAssertEqual(nights.map(\.feeling), [5, 4, 2, 3], "22, 23, 0, 1 Uhr")
         XCTAssertEqual(nights.map(\.isEarly), [true, true, false, false])
-        let plan = DawnWeek.make(width: 420, height: 702, text: 110, count: 4)
+        let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 4)
         XCTAssertEqual(try XCTUnwrap(plan.middle(nights)), 210, accuracy: 0.01)
         XCTAssertNil(plan.middle(Array(nights.prefix(2))), "Nur eine Art: keine Trennlinie")
         XCTAssertTrue(DawnWeek.order([], calendar: calendar).isEmpty)
     }
 
     func testWordsInThePictureNeverCoverASun() {
-        let plan = DawnWeek.make(width: 420, height: 702, text: 110, count: 7)
+        let plan = DawnWeek.make(width: 420, height: 760, text: 110, count: 7)
         let example = [4, 4, 5, 3, 4, 2, 2], reverse = [2, 2, 4, 3, 5, 4, 4], full = [5, 5, 5, 5, 5, 5, 5]
         XCTAssertTrue(plan.isFree(3, trailing: true, feelings: example, width: 420))
         XCTAssertFalse(plan.isFree(3, trailing: true, feelings: reverse, width: 420))
         XCTAssertTrue(plan.isFree(3, trailing: false, feelings: reverse, width: 420))
         XCTAssertFalse(plan.isFree(5, trailing: true, feelings: full, width: 420))
-        XCTAssertFalse(plan.isFree(5, trailing: false, feelings: full, width: 420), "Dann entfällt das Wort")
+        XCTAssertFalse(plan.isFree(5, trailing: false, feelings: full, width: 420), "Dann steht das Wort über einer Sonne")
+    }
+
+    /// Jede Stufe der Woche hat genau ein Wort, im Seitenrand, nie auf einem anderen und nie auf einer Sonne ihrer Stufe.
+    func testTheScaleNamesEveryLevel() {
+        let weeks = [[4, 4, 5, 3, 4, 2, 2], [5, 5, 5, 5, 5, 5, 5], [1, 2, 3, 4, 5, 2, 1], [2, 1, 2, 1, 2, 1, 2], [0, 3, 0, 4, 0, 0, 0], [3], [0]]
+        for size in screens {
+            for feelings in weeks {
+                let plan = DawnWeek.make(width: size.width, height: size.height, text: 110, count: feelings.count)
+                let words = plan.scale(feelings, width: size.width) { Feeling.title($0) }
+                XCTAssertEqual(Set(words.map(\.feeling)), Set(feelings.filter { $0 > 0 }))
+                XCTAssertEqual(words.count, Set(words.map(\.feeling)).count)
+                for word in words {
+                    XCTAssertGreaterThanOrEqual(word.x - word.width / 2, Metrics.side - 0.01)
+                    XCTAssertLessThanOrEqual(word.x + word.width / 2, size.width - Metrics.side + 0.01)
+                    for other in words where other.feeling < word.feeling {
+                        let isBeside = abs(other.x - word.x) >= (other.width + word.width) / 2
+                        XCTAssertTrue(isBeside || abs(other.lift - word.lift) >= 14, "\(feelings) \(other.feeling) auf \(word.feeling)")
+                    }
+                }
+            }
+        }
     }
 
     func testPlusSunsKeepTheirDistance() {
@@ -110,6 +146,7 @@ final class GestaltungTests: XCTestCase {
             for plan in [DawnPlus.large, .medium, .small, .compact, .tiny] {
                 let gap = (DawnPlus.centers[1] - DawnPlus.centers[0]) * width - 2 * plan.fitting(width: width)
                 XCTAssertGreaterThanOrEqual(gap, 11.9)
+                XCTAssertLessThan(plan.fade.start + plan.fade.length, plan.caption, "Die Unterschriften stehen unter dem Bild")
             }
         }
         let lifts = stride(from: 1.0, through: 5.0, by: 0.5).map { DawnPlus.lift($0) }

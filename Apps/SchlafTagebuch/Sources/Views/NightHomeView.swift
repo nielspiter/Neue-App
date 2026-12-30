@@ -28,8 +28,10 @@ struct NightHomeView: View {
     @State private var showFacts = false
     @State private var confirmOff = false
     @AppStorage(LookVariant.key) private var look = ""
-    /// Nur neue Gestaltung: Höhe der Schrift über der Sonne, Finger auf der Sonne, Seite gerollt.
+    /// Nur neue Gestaltung: Höhen der Schrift über der Sonne und des Inhalts unter dem Tal, Finger auf der Sonne, Seite gerollt.
     @State private var skyText: CGFloat = 0
+    @State private var idleGround: CGFloat = 0
+    @State private var setGround: CGFloat = 0
     @State private var isPressed = false
     @State private var isScrolled = false
 
@@ -263,23 +265,27 @@ struct NightHomeView: View {
 
     @ViewBuilder private var state: some View {
         if isSet {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
-                    StateCircle(on: true, size: isBig ? 40 : 32)
-                    stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
-                }
-                // Darunter, wann er klingelt, dann kräftig, was Sie tun, und leise, was gilt, falls die App doch ausgeht.
-                times.padding(.top, 4)
-                keepText.padding(.top, 10)
-                if !AlarmWarnings.texts(engine).isEmpty {
-                    AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
-                }
-            }
+            setState(gap: 10)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 // Ohne Kreis davor: Er sähe aus wie ein Kästchen zum Antippen. Den Haken gibt es erst, wenn er gestellt ist.
                 stateText(T("home.unset"), limit: 53)
                 SafetyLine().padding(.top, 4)
+            }
+        }
+    }
+
+    /// Haken, wann er klingelt, dann kräftig, was Sie tun, und leise, was gilt, falls die App doch ausgeht.
+    private func setState(gap: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                StateCircle(on: true, size: isBig ? 40 : 32)
+                stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
+            }
+            times.padding(.top, 4)
+            keepText.padding(.top, gap)
+            if !AlarmWarnings.texts(engine).isEmpty {
+                AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
             }
         }
     }
@@ -298,7 +304,7 @@ struct NightHomeView: View {
                 }
             }
             if let backupText {
-                Text(backupText.keepingEnd).font(Typo.scaled(16, weight: .regular, limit: 24)).monospacedDigit().foregroundStyle(isBold ? Palette.onSky : Palette.muted)
+                Text(backupText.keepingEnd).font(Typo.scaled(16, weight: .regular, limit: 24)).monospacedDigit().foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -444,25 +450,24 @@ struct NightHomeView: View {
 
 // MARK: Neue Gestaltung
 
-/// Ein Bild statt Ringen und Linie: Die Sonne über dem Tal ist der Knopf „Wecker stellen“. Gestellt versinkt sie hinter dem Kamm, die Weckzeit
-/// bleibt groß stehen, darunter „Bettzeit merken“ und die Nebenwege. Was nicht ins erste Bild gehört, steht als Liste darunter.
+/// Ein Bild statt Ringen und Linie: Die Sonne über dem Tal ist der Knopf „Wecker stellen“, die Weckzeit so lange grau. Gestellt steht die Sonne
+/// halb hinter dem Kamm und die Weckzeit kräftig da; unter dem Tal folgen Haken, Zeiten, Schutzhinweis und „Bettzeit merken“.
+/// „Ändern“, der Abend und der zweite Weg stehen immer im ersten Bild.
 extension NightHomeView {
     private var isBold: Bool { LookVariant.make(look) == .bold }
 
     private func boldPage(_ proxy: GeometryProxy) -> some View {
         let size = proxy.size, top = proxy.safeAreaInsets.top
-        let plan = DawnNight.make(size: size, text: skyText, isSet: isSet, isBig: isBig)
+        let plan = DawnNight.make(size: size, text: skyText, ground: groundHeight, isSet: isSet, isBig: isBig)
         return ScrollView {
             VStack(spacing: 0) {
                 boldText(height: size.height)
                     .readsHeight($skyText)
                     .frame(height: plan.horizon, alignment: .top)
                     .overlay(alignment: .bottom) { if !isSet { boldSun(radius: plan.radius) } }
-                boldGround(below: plan.below)
+                boldGround(plan)
                 if isBig {
                     bigWays.padding(.top, 8).padding(.bottom, Metrics.softEdge(isBig: true))
-                } else if !isSet {
-                    boldList
                 }
             }
             .background(alignment: .top) { boldPicture(plan, width: size.width, top: top).offset(y: -top) }
@@ -472,17 +477,21 @@ extension NightHomeView {
         .softBottom(onlyBig: true)
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
-        // Kurz zu sehen: Unter dem Bild geht es weiter.
-        .scrollIndicatorsFlash(onAppear: true)
         .modifier(SkyPage(isScrolled: isScrolled))
+    }
+
+    /// Gemessener Inhalt unter dem Tal; vor der ersten Messung ein üblicher Wert, damit nichts springt.
+    private var groundHeight: CGFloat {
+        if isSet { return setGround > 0 ? setGround : 290 }
+        if isBig { return 0 }
+        return idleGround > 0 ? idleGround : 54
     }
 
     /// Die eine Bewegung der Seite: Beim Stellen sinkt die Sonne, beim Ausschalten steigt sie wieder.
     private func boldPicture(_ plan: DawnNight, width: CGFloat, top: CGFloat) -> some View {
         let horizon = top + plan.horizon
-        // Gestellt liegt „Bettzeit merken“ noch auf dem Bild, der Satz darunter schon auf dem Grund.
-        let start = isSet ? max(8, setTop(plan.below) - 20) : plan.below * 0.41
-        let length = isSet ? 70 : plan.below * 0.46
+        // Das Bild endet kurz vor Text und Knöpfen.
+        let start = plan.hill * (isSet ? 0.35 : 0.45), length = plan.hill - start - 6
         let radius = plan.radius * (isPressed && !reduceMotion ? 0.97 : 1)
         return DawnPicture(width: width, horizon: horizon, fadeStart: start, fadeLength: length, isDusk: isSet) {
             DawnSun(center: CGPoint(x: width / 2, y: horizon - plan.lift), radius: radius)
@@ -491,25 +500,27 @@ extension NightHomeView {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.9), value: plan)
     }
 
-    private func setTop(_ below: CGFloat) -> CGFloat { max(16, below - DawnNight.setContent) }
-
     private func boldText(height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { showAlarm = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     TimelineView(.everyMinute) { timeline in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        HStack(alignment: .center, spacing: 12) {
                             Text(day(now: ShotClock.now(timeline.date)))
                                 .font(Typo.scaled(20, weight: .semibold, limit: isSet ? 36 : 53))
                                 .multilineTextAlignment(.leading)
                                 .minimumScaleFactor(0.6)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Image(systemName: "chevron.right").font(Typo.scaled(14, weight: .semibold, limit: 22))
-                                .accessibilityHidden(true)
+                            Spacer(minLength: 0)
+                            // In sehr großer Schrift steht „Ändern“ als Zeile darunter (`bigWays`).
+                            if !isBig { PillLabel(text: T("morning.times.hint"), fill: Palette.skyButton).fixedSize() }
                         }
                         .foregroundStyle(Palette.ink)
                     }
-                    BigClock(text: clock, size: isBig ? 113 : min(168, height * 0.215)).padding(.top, isBig ? 16 : 6)
+                    .frame(minHeight: 44)
+                    // Grau heißt: noch nicht gestellt.
+                    BigClock(text: clock, size: isBig ? 113 : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle)
+                        .padding(.top, isBig ? 16 : 6)
                         .contentTransition(.numericText())
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: clock)
                 }
@@ -518,13 +529,11 @@ extension NightHomeView {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("home.alarm.hint"))
-            if isSet {
-                state.padding(.top, 16)
-            } else {
-                Text(T("home.unset")).font(Typo.scaled(20, weight: .regular, limit: 40)).foregroundStyle(Palette.ink)
+            if !isSet {
+                Text(T("home.unset")).font(Typo.scaled(22, weight: .semibold, limit: 40)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 20)
+                    .padding(.top, 14)
                 SafetyLine().padding(.top, 4)
             }
         }
@@ -551,43 +560,30 @@ extension NightHomeView {
         .accessibilityAction { onAlarm(nil) }
     }
 
-    /// Unter dem Horizont. Nicht gestellt genau ein Weg, damit das Bild wirkt: die Nacht ohne Wecker, vorher die offene letzte Nacht.
-    @ViewBuilder private func boldGround(below: CGFloat) -> some View {
-        if isSet {
-            VStack(spacing: 0) {
-                bedButton.padding(.top, setTop(below))
-                anywayText.multilineTextAlignment(.center).padding(.top, 8)
-                if !isBig { ways.padding(.top, 16) }
-            }
-            .padding(.horizontal, Metrics.side)
-            .frame(maxWidth: .infinity, minHeight: below, alignment: .top)
-        } else if isBig {
-            Color.clear.frame(height: below * 0.87)
+    /// Unter dem Tal, ganz auf dem Grund. Nicht gestellt der Abend und die Nacht ohne Wecker, am unteren Rand.
+    @ViewBuilder private func boldGround(_ plan: DawnNight) -> some View {
+        if isBig, !isSet {
+            Color.clear.frame(height: plan.hill)
         } else {
             Group {
-                if let openNight {
-                    Button { onOpenNight(openNight) } label: { WayLabel(text: openLabel(openNight)) }
-                } else {
-                    Button(action: onFree) { WayLabel(text: T("home.free")) }
-                }
+                if isSet { boldSet } else { ways.padding(.bottom, 6) }
             }
-            .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
-            .padding(.bottom, 6)
-            .frame(maxWidth: .infinity, minHeight: below, alignment: .bottom)
+            .readsHeight(isSet ? $setGround : $idleGround)
+            .padding(.top, plan.hill)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
     }
 
-    private var boldList: some View {
-        VStack(spacing: 0) {
-            Button { showAlarm = true } label: { ListRow(T("home.alarm.change"), clock) }
-            if showsEvening { Button { showEvening = true } label: { ListRow(eveningLabel) } }
-            if openNight != nil { Button(action: onFree) { ListRow(T("home.free")) } }
+    /// Gestellt: Haken und Zeiten direkt unter der Sonne, mit Abstand der Schutzhinweis, dann „Bettzeit merken“ und die Nebenwege.
+    private var boldSet: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            setState(gap: 14)
+            bedButton.padding(.top, 14)
+            anywayText.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
+            if !isBig { ways.padding(.top, 6) }
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, Metrics.side)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

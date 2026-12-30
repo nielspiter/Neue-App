@@ -221,7 +221,7 @@
 "plus.fine.monthly" = "Renews monthly, cancel up to 24 hours before it ends.";
 "plus.fine.yearly" = "Renews yearly, cancel up to 24 hours before it ends.";
 "plus.free" = "Alarm and diary stay free.";
-"plus.more" = "Also with Tintono Plus: history over 30 days and all months, sleep log as PDF.";
+"plus.more" = "History: 30 days, all months and PDF sleep log";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
 "plus.title" = "Your evenings compared";

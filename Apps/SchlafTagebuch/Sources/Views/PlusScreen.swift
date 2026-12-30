@@ -442,7 +442,7 @@ struct PlusScreen: View {
 
 // MARK: Neue Gestaltung
 
-/// Der Vergleich als randloses Bild, darunter ein Satz zum Rest, unten fest beide Abos, Preis am Knopf und Bedingungen. Passt es nirgends
+/// Der Vergleich als randloses Bild, darunter zwei kurze Zeilen zum Rest, unten fest beide Abos, Preis am Knopf und Bedingungen. Passt es nirgends
 /// ganz auf den Bildschirm (sehr große Schrift), erscheint die bisherige Seite.
 extension PlusScreen {
     private var isBold: Bool { LookVariant.make(look) == .bold && !isBig }
@@ -476,10 +476,14 @@ extension PlusScreen {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 3)
-                (Text(T("plus.more") + " ").foregroundStyle(Palette.ink) + Text(T("plus.free")).foregroundStyle(Palette.muted))
-                    .font(Typo.text(plan.isCompact ? 15 : 16))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, plan.isCompact ? 8 : 14)
+                // Zwei kurze Zeilen: was dazukommt, was gratis bleibt.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("plus.more")).foregroundStyle(Palette.ink)
+                    Text(T("plus.free")).foregroundStyle(Palette.muted)
+                }
+                .font(Typo.text(plan.isCompact ? 15 : 16))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, plan.isCompact ? 8 : 16)
                 Spacer(minLength: plan.isCompact ? 4 : 10)
                 plans
                 buyButton(showsPrice: true).padding(.top, plan.isCompact ? 6 : 12)
@@ -518,7 +522,7 @@ extension PlusScreen {
         let radius = plan.fitting(width: width)
         let lifts = pair.heights.map { DawnPlus.lift($0) }
         let words = pair.words
-        return DawnPicture(width: width, horizon: horizon, fadeStart: plan.caption / 2, fadeLength: plan.caption * 0.8) {
+        return DawnPicture(width: width, horizon: horizon, fadeStart: plan.fade.start, fadeLength: plan.fade.length) {
             ForEach(lifts.indices, id: \.self) { index in
                 let x = width * DawnPlus.centers[index]
                 DawnSun(center: CGPoint(x: x, y: horizon - lifts[index] * radius), radius: radius)
