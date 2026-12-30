@@ -541,7 +541,10 @@ enum RuleCheck {
                 return RuleOutcome(verdict: .undersized, rule: rule, tableFound: true, areaNote: rule.minSizeArea)
             }
             let verdict = sizeVerdict(min: min, length: length)
-            if verdict != .legal {
+            // Geschätzt über dem Mindestmaß heißt nur "bitte messen": Dann entscheidet noch die Obergrenze, sonst bliebe ein deutlich
+            // zu großer Fisch ohne den Hinweis "zurück".
+            let checksUpper = verdict == .measure && rule.maxSizeCm != nil
+            if verdict != .legal, !checksUpper {
                 if let area = rule.minSizeArea, verdict == .undersized {
                     return RuleOutcome(verdict: .checkArea, rule: rule, tableFound: true, areaNote: area)
                 }

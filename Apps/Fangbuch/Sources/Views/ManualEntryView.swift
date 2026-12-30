@@ -84,6 +84,10 @@ struct ManualEntryView: View {
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var clock: Calendar { WaterTime.calendar(stamp: stamp, date: date, region: region) }
     private var lengthInfo: LengthInfo { length > 0 ? .measured(length) : .unknown }
+    private var hasInput: Bool {
+        Self.hasInput(species: species, lengthCm: length, hasPhoto: photo != nil || pickedPhoto != nil, dateTouched: dateTouched,
+                      texts: [rig, note, water == defaultWater ? "" : water])
+    }
     private func outcome(for species: FishSpecies) -> RuleOutcome {
         RuleCheck.evaluate(species: species, region: region, date: date, length: lengthInfo,
                            water: water, club: clubRaw.isEmpty ? nil : ClubRules.rule(for: species))
@@ -107,6 +111,8 @@ struct ManualEntryView: View {
         }
         .padding(.top, 10)
         .background(FangStyle.paper.ignoresSafeArea())
+        // Ein Wisch nach unten (beim Rollen oder am Lineal) wirft nichts Eingetragenes weg; das Kreuz schließt weiter.
+        .interactiveDismissDisabled(hasInput)
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }), targets: profile.targets)
         }
@@ -331,6 +337,12 @@ struct ManualEntryView: View {
     /// Erst mit Art, fertig geladenem Bild und bekannter Fangzeit (reine Logik, getestet).
     static func canSave(_ species: FishSpecies?, photoLoading: Bool, asksWhen: Bool) -> Bool {
         species != nil && !photoLoading && !asksWhen
+    }
+
+    /// Steht schon etwas da, das beim Schließen verloren ginge? Vorbelegte Angaben zählen nicht (reine Logik, getestet).
+    static func hasInput(species: FishSpecies?, lengthCm: Double, hasPhoto: Bool, dateTouched: Bool, texts: [String]) -> Bool {
+        if species != nil || lengthCm > 0 || hasPhoto || dateTouched { return true }
+        return texts.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     private func save() {

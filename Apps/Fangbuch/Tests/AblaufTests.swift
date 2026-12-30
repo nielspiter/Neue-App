@@ -221,6 +221,20 @@ final class AblaufTests: XCTestCase {
         XCTAssertFalse(ManualEntryView.canSave(.pike, photoLoading: false, asksWhen: unknown.asksWhen), "erst die Fangzeit")
     }
 
+    /// Was eingetragen ist, geht nicht durch einen Wisch nach unten verloren; eine leere Seite schließt weiter damit.
+    func testManualEntryKnowsWhenInputWouldBeLost() {
+        func has(_ species: FishSpecies? = nil, length: Double = 0, photo: Bool = false, date: Bool = false, texts: [String] = []) -> Bool {
+            ManualEntryView.hasInput(species: species, lengthCm: length, hasPhoto: photo, dateTouched: date, texts: texts)
+        }
+        XCTAssertFalse(has())
+        XCTAssertFalse(has(texts: ["", " \n"]))
+        XCTAssertTrue(has(.pike))
+        XCTAssertTrue(has(length: 46))
+        XCTAssertTrue(has(photo: true))
+        XCTAssertTrue(has(date: true))
+        XCTAssertTrue(has(texts: ["", "am Steg"]))
+    }
+
     /// Schonzeit und Schonmaß gelten für diesen Eintrag voll, und ohne bestimmte Art gibt es nie eine Entwarnung.
     func testManualEntryAfterFailureKeepsTheRules() throws {
         useProvenTables()

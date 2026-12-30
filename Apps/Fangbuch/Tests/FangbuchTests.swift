@@ -218,6 +218,16 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(Verdict.oversized.suggestsRelease)
     }
 
+    /// Auch eine geschätzte Länge meldet die Obergrenze des Entnahmefensters (Hecht in Hessen: 50 bis 90 cm).
+    func testHesseHarvestSlotForEstimatedLength() {
+        useProvenTables()
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .estimated(low: 95, mid: 100, high: 105)), .oversized)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .estimated(low: 84, mid: 88, high: 92)), .borderline)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .estimated(low: 60, mid: 64, high: 68)), .measure)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .estimated(low: 40, mid: 44, high: 48)), .undersized)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .unknown), .measure)
+    }
+
     func testUncertainSpeciesNeverGreen() {
         useProvenTables()
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
