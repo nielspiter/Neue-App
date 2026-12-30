@@ -291,12 +291,12 @@ struct PlusPage: View {
         if let p = purchases.yearly {
             let cheaper = purchases.monthly.map { p.price > 0 && p.price / 12 < $0.price } ?? false
             let share: Decimal = p.price / 12
-            let perMonth: String? = cheaper ? share.formatted(p.priceFormatStyle) : nil
-            list.append(PlusOffer(id: p.id, title: year, price: p.displayPrice, period: CoreText.current("period.year"), per: T("plus.perYear"),
+            let perMonth: String? = cheaper ? Money.store(share, style: p.priceFormatStyle) : nil
+            list.append(PlusOffer(id: p.id, title: year, price: p.textPrice, period: CoreText.current("period.year"), per: T("plus.perYear"),
                                   trialDays: purchases.trialDays(for: p), perMonth: perMonth, product: p))
         }
         if let p = purchases.monthly {
-            list.append(PlusOffer(id: p.id, title: month, price: p.displayPrice, period: CoreText.current("period.month"), per: T("plus.perMonthShort"),
+            list.append(PlusOffer(id: p.id, title: month, price: p.textPrice, period: CoreText.current("period.month"), per: T("plus.perMonthShort"),
                                   trialDays: purchases.trialDays(for: p), product: p))
         }
         return list
