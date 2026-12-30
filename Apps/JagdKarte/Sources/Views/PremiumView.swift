@@ -117,12 +117,12 @@ struct PremiumPlan: Identifiable {
         }
         var result: [PremiumPlan] = []
         if let yearly = purchases.yearly {
-            result.append(PremiumPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                      perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
+            result.append(PremiumPlan(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                      perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle),
                                       trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PremiumPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            result.append(PremiumPlan(id: monthly.id, isYearly: false, price: monthly.textPrice, perMonth: nil,
                                       trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
