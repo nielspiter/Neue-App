@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
+/// darunter die Woche (Ziel und bewegtes Gewicht), der Monat als Kalender, Zeilen für Körpermaße, Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -165,30 +165,18 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            if typeSize.isAccessibilitySize {
-                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
-                Hairline()
-                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
-                Hairline()
-                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
-            } else {
-                // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
-                HStack(alignment: .top, spacing: 12) {
-                    NavigationLink { CalendarScreen() } label: {
-                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
-                    }
-                    NavigationLink { MeasuresScreen() } label: {
-                        PictureTile(title: T("me.measures.short"), value: weightText) {
-                            Image("figur-stand").resizable().interpolation(.high).scaledToFit()
-                        }
-                    }
-                    Menu { techniqueChoices } label: {
-                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
-                    }
+            // Der Kalender führt, Körpermaße und Technik folgen als ruhige Zeilen.
+            NavigationLink { CalendarScreen() } label: {
+                if typeSize.isAccessibilitySize {
+                    RegisterRow(title: T("me.calendar"), value: month)
+                } else {
+                    MonthPreview(title: month, starts: workouts.map(\.start), month: today)
                 }
-                .padding(.top, 14)
-                .padding(.bottom, 16)
             }
+            Hairline()
+            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+            Hairline()
+            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
         }
         .buttonStyle(.plain)
     }
@@ -339,34 +327,28 @@ struct LiftTile: View {
     }
 }
 
-/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
-struct PictureTile<Picture: View>: View {
+/// Kalender als Vorschau auf „Ich“: Kopfzeile wie die übrigen Zeilen, darunter der laufende Monat über die ganze Breite.
+struct MonthPreview: View {
     let title: String
-    let value: String
-    @ViewBuilder let picture: () -> Picture
+    /// Beginn aller Trainings, auch aus anderen Monaten.
+    let starts: [Date]
+    let month: Date
 
     var body: some View {
-        VStack(spacing: 0) {
-            picture()
-                .frame(height: 92)
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-            Text(title.softHyphens)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.ink)
-                .padding(.top, 8)
-            if !value.isEmpty {
-                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
-            }
+        let count = starts.filter { Calendar.current.isDate($0, equalTo: month, toGranularity: .month) }.count
+        VStack(alignment: .leading, spacing: 2) {
+            RegisterRow(title: T("me.calendar"), value: title)
+            MonthDots(trained: Set(starts), month: month)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(.bottom, 14)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.calendar"))
+        .accessibilityValue(title + ", " + (count == 1 ? T("calendar.count.one") : T("calendar.count", count)))
     }
 }
 
-/// Der laufende Monat als Punkte, eine Woche je Reihe; voll sind die Tage mit Training.
+/// Der laufende Monat klein: oben die Wochentage, darunter eine Woche je Reihe. Voll sind die Tage mit Training, heute steht kräftiger.
 struct MonthDots: View {
     let trained: Set<Date>
     var month: Date = .now
@@ -383,18 +365,53 @@ struct MonthDots: View {
         }
     }
 
+    private static let cell: CGFloat = 25
+
     var body: some View {
         let days = Self.days(month, trained: trained)
-        Canvas { context, size in
-            let step = min(size.width / 7, size.height / 6)
-            let left = (size.width - 7 * step) / 2
-            let rows = CGFloat((days.last?.row ?? 0) + 1)
-            let top = (size.height - rows * step) / 2
-            for day in days {
-                let dot = CGRect(x: left + (CGFloat(day.column) + 0.14) * step, y: top + (CGFloat(day.row) + 0.14) * step, width: 0.72 * step, height: 0.72 * step)
-                context.fill(Path(ellipseIn: dot), with: .color(day.trained ? Brand.ink : Brand.surface2))
+        let leading = days.first?.column ?? 0
+        let rows = (days.last?.row ?? 0) + 1
+        let today = Calendar.current.component(.day, from: month)
+        let symbols = MonthGrid.weekdays()
+        VStack(spacing: 2) {
+            row { column in
+                Text(symbols[column])
+                    .font(Brand.fixed(12))
+                    .foregroundStyle(Brand.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(width: Self.cell, height: 18)
+            }
+            ForEach(0..<rows, id: \.self) { week in
+                row { column in
+                    let day = week * 7 + column - leading + 1
+                    if day >= 1, day <= days.count {
+                        cell(day, trained: days[day - 1].trained, isToday: day == today)
+                    } else {
+                        Color.clear.frame(width: Self.cell, height: Self.cell)
+                    }
+                }
             }
         }
+        .accessibilityHidden(true)
+    }
+
+    /// Sieben Felder, das erste und das letzte bündig mit den Rändern der Seite.
+    private func row<Cell: View>(@ViewBuilder _ content: @escaping (Int) -> Cell) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<7, id: \.self) { column in
+                if column > 0 { Spacer(minLength: 0) }
+                content(column)
+            }
+        }
+    }
+
+    private func cell(_ day: Int, trained: Bool, isToday: Bool) -> some View {
+        Text("\(day)")
+            .font(Brand.fixed(13, medium: trained || isToday))
+            .foregroundStyle(trained ? Brand.onInk : isToday ? Brand.ink : Brand.muted)
+            .frame(width: Self.cell, height: Self.cell)
+            .background(trained ? Brand.ink : Color.clear, in: Circle())
     }
 }
 
@@ -482,13 +499,18 @@ struct MonthGrid: View {
     let month: Date
     let trainedDays: Set<Date>
 
+    /// Kürzel der Wochentage in der App-Sprache, beginnend mit dem ersten Tag der Woche.
+    static func weekdays(_ calendar: Calendar = .current) -> [String] {
+        let names = AppLanguage.calendar.veryShortStandaloneWeekdaySymbols
+        return Array(names[(calendar.firstWeekday - 1)...]) + Array(names[..<(calendar.firstWeekday - 1)])
+    }
+
     var body: some View {
         let calendar = Calendar.current
         let days = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
         let weekday = calendar.component(.weekday, from: month)
         let leading = (weekday - calendar.firstWeekday + 7) % 7
-        let names = AppLanguage.calendar.veryShortStandaloneWeekdaySymbols
-        let symbols = Array(names[(calendar.firstWeekday - 1)...]) + Array(names[..<(calendar.firstWeekday - 1)])
+        let symbols = Self.weekdays(calendar)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
         LazyVGrid(columns: columns, spacing: 6) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
@@ -520,6 +542,18 @@ struct MeasuresScreen: View {
     @State private var input = ""
     @State private var kind: BodyMeasureKind = .weight
     @State private var day = Date.now
+    /// Gerade gelöscht; ein paar Sekunden lang zurückzuholen.
+    @State private var removed: Removed?
+
+    private struct Removed: Equatable {
+        struct Entry: Equatable {
+            let date: Date
+            let kind: BodyMeasureKind
+            let value: Double
+        }
+        let id = UUID()
+        let entries: [Entry]
+    }
 
     private var unit: WeightUnit { WeightUnit.current }
     /// Geprüfter Wert zum Speichern, `nil` bei leerer oder unplausibler Eingabe.
@@ -550,6 +584,25 @@ struct MeasuresScreen: View {
                 }
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if removed != nil {
+                HStack(spacing: 12) {
+                    Text(T("measures.removed"))
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.ink)
+                    Spacer(minLength: 0)
+                    Button(T("measures.undo")) { undo() }.buttonStyle(SoftButtonStyle())
+                }
+                .thumbPanel()
+                .transition(.opacity)
+            }
+        }
+        .task(id: removed) {
+            guard removed != nil else { return }
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled else { return }
+            ListMotion.run { removed = nil }
+        }
         .navigationTitle(T("me.measures"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -568,6 +621,25 @@ struct MeasuresScreen: View {
         input = ""
     }
 
+    private func remove(_ gone: [BodyMeasure], of kind: BodyMeasureKind) {
+        guard !gone.isEmpty else { return }
+        let copy = Removed(entries: gone.map { Removed.Entry(date: $0.date, kind: kind, value: $0.weightKg) })
+        for entry in gone { context.delete(entry) }
+        try? context.save()
+        ListMotion.run { removed = copy }
+    }
+
+    private func undo() {
+        guard let back = removed else { return }
+        ListMotion.run {
+            for entry in back.entries {
+                context.insert(BodyMeasure(date: entry.date, kind: entry.kind, value: entry.value))
+            }
+            try? context.save()
+            removed = nil
+        }
+    }
+
     private func section(_ item: BodyMeasureKind, entries: [BodyMeasure]) -> some View {
         Section {
             if entries.count > 1 {
@@ -584,8 +656,7 @@ struct MeasuresScreen: View {
                 LabeledContent(m.date.text(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
             }
             .onDelete { offsets in
-                for index in offsets where index < entries.count { context.delete(entries[index]) }
-                try? context.save()
+                remove(offsets.filter { $0 < entries.count }.map { entries[$0] }, of: item)
             }
         } header: {
             Text(item.title)

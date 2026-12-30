@@ -937,3 +937,5 @@
 "pause.end" = "Retomar";
 "pause.title" = "Treino interrompido";
 "pause.msg" = "O relógio está parado até retomares.";
+"measures.removed" = "Registo eliminado";
+"measures.undo" = "Anular";

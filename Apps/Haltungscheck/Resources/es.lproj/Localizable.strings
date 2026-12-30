@@ -937,3 +937,5 @@
 "pause.end" = "Seguir";
 "pause.title" = "Entrenamiento interrumpido";
 "pause.msg" = "El reloj está parado hasta que sigas.";
+"measures.removed" = "Entrada eliminada";
+"measures.undo" = "Deshacer";

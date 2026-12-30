@@ -937,3 +937,5 @@
 "pause.end" = "Trenuj dalej";
 "pause.title" = "Trening przerwany";
 "pause.msg" = "Zegar stoi, dopóki nie wrócisz do treningu.";
+"measures.removed" = "Wpis usunięty";
+"measures.undo" = "Cofnij";

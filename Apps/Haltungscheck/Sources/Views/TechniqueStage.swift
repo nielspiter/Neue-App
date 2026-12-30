@@ -32,13 +32,13 @@ enum TargetLimb {
     }
 
     /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten). Erst dort beginnt sie, sonst verschwänden
-    /// ihre ersten Striche darunter. Höchstens 60 % des Weges.
-    static func clear(_ pivot: CGPoint, end: CGPoint, now: CGPoint, gap: CGFloat = 7) -> CGPoint {
+    /// ihre ersten Striche darunter. Höchstens `most` des Weges.
+    static func clear(_ pivot: CGPoint, end: CGPoint, now: CGPoint, gap: CGFloat = 7, most: CGFloat = 0.6) -> CGPoint {
         let length = hypot(end.x - pivot.x, end.y - pivot.y)
         let other = hypot(now.x - pivot.x, now.y - pivot.y)
         guard length > 0, other > 0 else { return pivot }
         let across = abs((end.x - pivot.x) * (now.y - pivot.y) - (end.y - pivot.y) * (now.x - pivot.x)) / (length * other)
-        let share = min(max(gap / max(across, 0.001), 14) / length, 0.6)
+        let share = min(max(gap / max(across, 0.001), 14) / length, most)
         return CGPoint(x: pivot.x + (end.x - pivot.x) * share, y: pivot.y + (end.y - pivot.y) * share)
     }
 
@@ -118,8 +118,12 @@ struct TechniqueStage: View {
     /// Höhe des Bildes, aus `height(room:)`.
     var height: CGFloat = 228
 
-    /// Knapp die halbe Seite, damit Urteil, Winkel und Grenze der Prüfung noch darunter passen.
-    static func height(room: CGFloat) -> CGFloat { min(max(room * 0.5, 228), 356) }
+    /// Gut zwei Fünftel der Seite, damit Urteil, Winkel und die Grenze der Prüfung im ersten Bild darunter passen.
+    /// Jede weitere offene Skala (`scales`) nimmt dem Bild etwas Höhe.
+    static func height(room: CGFloat, scales: Int = 1) -> CGFloat {
+        let extra = CGFloat(max(scales - 1, 0)) * 36
+        return min(max(room * 0.41 - extra, 200), 300)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -198,9 +202,11 @@ struct TechniqueStage: View {
             func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
             }
-            // Die Striche beginnen erst, wo das rote Glied sie nicht mehr verdeckt.
+            // Die Striche beginnen erst, wo auch ihr heller Rand das rote Glied nicht mehr berührt; bei wenigen Grad Abstand
+            // ist das erst hinter dessen Ende.
             var line = Path()
-            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) {
+            let start = TargetLimb.clear(pivot, end: end, now: now, gap: 7, most: 1.1)
+            for dash in TargetLimb.dashes(from: start, to: far) {
                 line.addLines([dash.from, dash.to])
             }
             // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.

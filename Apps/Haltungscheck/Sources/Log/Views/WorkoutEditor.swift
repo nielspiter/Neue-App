@@ -99,15 +99,15 @@ struct WorkoutEditor: View {
                            changed.done.toggle()
                            draft.update(changed, in: entry.id)
                        },
-                       onDelete: { draft.removeSet(set.id, from: entry.id) },
+                       onDelete: { ListMotion.run { draft.removeSet(set.id, from: entry.id) } },
                        showsRPE: rpeOn)
             }
-            Button(T("workout.addset")) { draft.addSet(to: entry.id) }
+            Button(T("workout.addset")) { ListMotion.run { draft.addSet(to: entry.id) } }
         } header: {
             HStack {
                 Text(lift.name)
                 Spacer()
-                Button(role: .destructive) { draft.remove(entry.id) } label: {
+                Button(role: .destructive) { ListMotion.run { draft.remove(entry.id) } } label: {
                     Image(systemName: "trash").frame(minWidth: 44, minHeight: 32)
                 }
                 .accessibilityLabel(T("workout.remove"))

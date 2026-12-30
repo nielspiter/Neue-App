@@ -937,3 +937,5 @@
 "pause.end" = "Weitermachen";
 "pause.title" = "Training unterbrochen";
 "pause.msg" = "Die Uhr steht, bis du weitermachst.";
+"measures.removed" = "Eintrag gelöscht";
+"measures.undo" = "Rückgängig";

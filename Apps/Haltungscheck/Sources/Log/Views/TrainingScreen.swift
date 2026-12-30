@@ -405,8 +405,10 @@ struct RoutinesSheet: View {
             ), titleVisibility: .visible) {
                 Button(T("routine.delete"), role: .destructive) {
                     if let deleting {
-                        context.delete(deleting)
-                        try? context.save()
+                        ListMotion.run {
+                            context.delete(deleting)
+                            try? context.save()
+                        }
                     }
                     deleting = nil
                 }

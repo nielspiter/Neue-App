@@ -53,7 +53,7 @@ struct LiftsListScreen: View {
                 SectionTitle(T("lifts.trained"))
                 Spacer(minLength: 8)
                 if all.count > 4 {
-                    Button(showsAll ? T("lifts.less") : T("lifts.all")) { showsAll.toggle() }
+                    Button(showsAll ? T("lifts.less") : T("lifts.all")) { ListMotion.run { showsAll.toggle() } }
                         .buttonStyle(SoftButtonStyle())
                 }
             }
@@ -114,13 +114,41 @@ struct MuscleTile: View {
         muscle == .cardio ? nil : "figur-muscle-" + muscle.rawValue
     }
 
+    /// Näher am Muskel, wo er klein im Bild sitzt: Vergrößerung und die Bildstelle, die in die Mitte rückt (Anteil der Kante).
+    /// An Arm und Schulter reicht eine Seite, sonst sähen sechs Kacheln gleich aus.
+    static func closeUp(_ muscle: MuscleGroup) -> (zoom: CGFloat, x: CGFloat, y: CGFloat) {
+        switch muscle {
+        case .shoulders: return (1.6, 0.2, 0.3)
+        case .biceps: return (1.6, 0.2, 0.44)
+        case .triceps: return (1.6, 0.2, 0.5)
+        case .forearms: return (1.6, 0.2, 0.46)
+        case .chest: return (1.25, 0.5, 0.33)
+        case .abs: return (1.35, 0.5, 0.5)
+        case .lowerBack: return (1.35, 0.5, 0.56)
+        case .traps: return (1.2, 0.5, 0.42)
+        case .glutes: return (1.15, 0.5, 0.27)
+        case .back, .quadriceps, .hamstrings, .calves, .fullBody, .cardio: return (1, 0.5, 0.5)
+        }
+    }
+
+    /// Verschiebung des vergrößerten Bildes, damit `spot` in der Mitte steht; nie mit einer Lücke am Rand.
+    static func shift(_ spot: CGFloat, zoom: CGFloat, side: CGFloat) -> CGFloat {
+        min(max(side / 2 - spot * zoom * side, side - zoom * side), 0)
+    }
+
     var body: some View {
         let colors = LoadColors.of(scheme)
         VStack(alignment: .leading, spacing: 7) {
             ZStack {
                 Brand.calm
                 if let name = Self.picture(muscle) {
-                    Image(name).resizable().interpolation(.high).scaledToFit()
+                    let near = Self.closeUp(muscle)
+                    GeometryReader { geo in
+                        let side = geo.size.width
+                        Image(name).resizable().interpolation(.high)
+                            .frame(width: side * near.zoom, height: side * near.zoom)
+                            .offset(x: Self.shift(near.x, zoom: near.zoom, side: side), y: Self.shift(near.y, zoom: near.zoom, side: side))
+                    }
                 } else {
                     Canvas { context, size in
                         GearDrawing(gear: .watch).draw(in: context, size: size, colors: colors)
@@ -269,8 +297,10 @@ struct LiftRows: View {
         let inHistory = workouts.contains { workout in workout.entries.contains { $0.liftID == id } }
         let inRoutine = routines.contains { routine in routine.items.contains { $0.liftID == id } }
         let inCurrent = (session.current?.entries ?? []).contains { $0.liftID == id }
-        if inHistory || inRoutine || inCurrent { lift.hidden = true } else { context.delete(lift) }
-        try? context.save()
+        ListMotion.run {
+            if inHistory || inRoutine || inCurrent { lift.hidden = true } else { context.delete(lift) }
+            try? context.save()
+        }
     }
 }
 

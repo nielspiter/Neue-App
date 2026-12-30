@@ -937,3 +937,5 @@
 "pause.end" = "Riprendi";
 "pause.title" = "Allenamento interrotto";
 "pause.msg" = "Il cronometro è fermo finché non riprendi.";
+"measures.removed" = "Voce eliminata";
+"measures.undo" = "Annulla";

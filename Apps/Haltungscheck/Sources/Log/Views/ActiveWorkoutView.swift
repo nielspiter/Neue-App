@@ -163,7 +163,7 @@ struct ActiveWorkoutView: View {
             .modifier(WeightQuestion(pending: $withoutWeight) { complete($0.set, in: $0.entry) })
             .confirmationDialog(removeTitle, isPresented: isRemoving, titleVisibility: .visible) {
                 if let entry = removing {
-                    Button(T("workout.remove"), role: .destructive) { session.remove(entry: entry.id) }
+                    Button(T("workout.remove"), role: .destructive) { ListMotion.run { session.remove(entry: entry.id) } }
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
@@ -544,7 +544,7 @@ struct ActiveWorkoutView: View {
                         .buttonStyle(MainButtonStyle())
                         .disabled(current.doneSetCount == 0)
                 }
-                Button(T("workout.addset")) { session.addSet(to: entry.id) }
+                Button(T("workout.addset")) { ListMotion.run { session.addSet(to: entry.id) } }
                     .buttonStyle(SoftButtonStyle())
             }
         } else if current.entries.isEmpty {
@@ -611,7 +611,7 @@ struct ActiveWorkoutView: View {
         let finished = !entry.sets.isEmpty && entry.sets.allSatisfy(\.done)
         return Button {
             hideKeyboard()
-            withAnimation(.easeInOut(duration: 0.2)) { focusID = entry.id }
+            ListMotion.run { focusID = entry.id }
         } label: {
             HStack(spacing: 12) {
                 Group {
@@ -722,10 +722,10 @@ struct ActiveWorkoutView: View {
                          var changed = set
                          changed.rpe = value
                          session.update(changed, in: entry.id)
-                         withAnimation(.easeInOut(duration: 0.2)) { rpePending = nil }
+                         ListMotion.run { rpePending = nil }
                      },
                      onDismiss: {
-                         withAnimation(.easeInOut(duration: 0.2)) { rpePending = nil }
+                         ListMotion.run { rpePending = nil }
                      })
         }
     }
@@ -791,13 +791,13 @@ struct ActiveWorkoutView: View {
         Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
         Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
         Button(role: .destructive) {
-            if entry.doneSets.isEmpty { session.remove(entry: entry.id) } else { removing = entry }
+            if entry.doneSets.isEmpty { ListMotion.run { session.remove(entry: entry.id) } } else { removing = entry }
         } label: { Label(T("workout.remove"), systemImage: "trash") }
     }
 
     private func open(_ entry: LoggedExercise) {
         hideKeyboard()
-        withAnimation(.easeInOut(duration: 0.2)) { focusID = entry.id }
+        ListMotion.run { focusID = entry.id }
     }
 
     @ViewBuilder
@@ -882,12 +882,12 @@ struct ActiveWorkoutView: View {
         // Freiwillige Anstrengung (RPE) für genau diesen Satz anbieten, nur wenn eingeschaltet.
         rpePending = rpeOn ? RPEPending(entry: entry, set: set.id) : nil
         if let partner, let id = session.current?.entries[partner.index].id {
-            withAnimation(.easeInOut(duration: 0.2)) { focusID = id }
+            ListMotion.run { focusID = id }
             return
         }
         let open = session.current?.entries.first(where: { $0.id == entry })?.sets.contains { !$0.done } ?? false
         if !open {
-            withAnimation(.easeInOut(duration: 0.2)) { focusID = nil }
+            ListMotion.run { focusID = nil }
         }
     }
 
@@ -1040,7 +1040,7 @@ struct SetTableSheet: View {
             ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
                 row(set, index: index, entry: entry, lift: lift)
             }
-            Button(T("workout.addset")) { session.addSet(to: entry.id) }
+            Button(T("workout.addset")) { ListMotion.run { session.addSet(to: entry.id) } }
                 .buttonStyle(SoftButtonStyle())
                 .padding(.top, 8)
         }
@@ -1082,7 +1082,7 @@ struct SetTableSheet: View {
                           session.toggleDone(ready, in: entry.id)
                           onChecked()
                       },
-                      onDelete: { session.removeSet(set.id, from: entry.id) },
+                      onDelete: { ListMotion.run { session.removeSet(set.id, from: entry.id) } },
                       showsRPE: showsRPE,
                       canToggle: set.done || (ready.reps ?? 0) > 0)
     }

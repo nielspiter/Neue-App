@@ -342,6 +342,33 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(narrow.x, 60, accuracy: 0.01)
     }
 
+    /// Bei wenigen Grad Abstand beginnt die Ziellinie erst hinter dem roten Glied und bleibt vor dem Wort „Ziel“.
+    func testGoalLineMayStartBeyondTheLimb() {
+        let start = TargetLimb.clear(.zero, end: CGPoint(x: 100, y: 0), now: CGPoint(x: 100, y: 3), gap: 7, most: 1.1)
+        XCTAssertEqual(start.x, 110, accuracy: 0.01)
+        XCTAssertLessThan(1.1, TargetLimb.lineReach)
+    }
+
+    /// Mehr offene Skalen lassen dem Bild weniger Höhe, aber nie zu wenig.
+    func testStageLeavesRoomForTheNote() {
+        XCTAssertEqual(TechniqueStage.height(room: 600), 246, accuracy: 0.01)
+        XCTAssertEqual(TechniqueStage.height(room: 600, scales: 3), 200, accuracy: 0.01)
+        XCTAssertEqual(TechniqueStage.height(room: 1_000), 300, accuracy: 0.01)
+    }
+
+    /// Der nahe Ausschnitt füllt seine Kachel immer ganz.
+    func testMuscleCloseUpLeavesNoGap() {
+        for muscle in MuscleGroup.allCases {
+            let near = MuscleTile.closeUp(muscle)
+            XCTAssertGreaterThanOrEqual(near.zoom, 1)
+            for spot in [near.x, near.y] {
+                let shift = MuscleTile.shift(spot, zoom: near.zoom, side: 100)
+                XCTAssertLessThanOrEqual(shift, 0)
+                XCTAssertGreaterThanOrEqual(shift + near.zoom * 100, 99.99)
+            }
+        }
+    }
+
     func testExampleWeekHasAsManyDaysAsChosen() {
         for times in 0...5 {
             XCTAssertEqual(QuestionsView.exampleWeek(times: times).filter(\.trained).count, times)

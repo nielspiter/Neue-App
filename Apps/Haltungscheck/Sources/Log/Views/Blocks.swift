@@ -21,6 +21,16 @@ struct MainButtonStyle: ButtonStyle {
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.82 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in isPressed }
+    }
+}
+
+/// Einträge kommen, gehen und klappen auf mit einer kurzen Bewegung; mit „Bewegung reduzieren“ ohne.
+@MainActor
+enum ListMotion {
+    static func run(_ change: () -> Void) {
+        let animation: Animation? = UIAccessibility.isReduceMotionEnabled ? nil : Animation.easeInOut(duration: 0.2)
+        withAnimation(animation) { change() }
     }
 }
 
@@ -60,6 +70,7 @@ struct NumberUnit: View {
     /// Verschiebung im Verhältnis zur Schriftgröße, aus den Maßen von Outfit Light (die 1 beginnt bei 0,186 statt 0,056).
     static func shift(_ clock: String) -> CGFloat { clock.first == "1" ? -0.06 : 0 }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var grown: CGFloat = 100
 
     private var points: CGFloat { min(size * grown / 100, cap) }
@@ -86,6 +97,8 @@ struct NumberUnit: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.45)
+        // Eine geänderte Zahl läuft zum neuen Wert, samt Einheit daneben. Uhren ticken ohne Bewegung.
+        .animation(isClock || reduceMotion ? nil : Animation.easeOut(duration: 0.2), value: value)
         .offset(x: isCentered ? Self.shift(value) * points : 0)
         .accessibilityElement(children: .combine)
     }

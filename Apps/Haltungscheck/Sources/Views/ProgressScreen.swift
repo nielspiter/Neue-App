@@ -325,8 +325,10 @@ struct ExerciseDetailView: View {
                 Label(T("diary.edit"), systemImage: "square.and.pencil")
             }
             Button(role: .destructive) {
-                context.delete(check)
-                try? context.save()
+                ListMotion.run {
+                    context.delete(check)
+                    try? context.save()
+                }
             } label: {
                 Label(T("common.delete"), systemImage: "trash")
             }

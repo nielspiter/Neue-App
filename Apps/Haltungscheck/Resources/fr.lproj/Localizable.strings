@@ -937,3 +937,5 @@
 "pause.end" = "Continuer";
 "pause.title" = "Séance interrompue";
 "pause.msg" = "Le chrono est arrêté jusqu’à ce que tu continues.";
+"measures.removed" = "Entrée supprimée";
+"measures.undo" = "Annuler";

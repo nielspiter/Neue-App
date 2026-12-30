@@ -937,3 +937,5 @@
 "pause.end" = "Verder gaan";
 "pause.title" = "Training onderbroken";
 "pause.msg" = "De klok staat stil tot je verder gaat.";
+"measures.removed" = "Invoer verwijderd";
+"measures.undo" = "Ongedaan maken";

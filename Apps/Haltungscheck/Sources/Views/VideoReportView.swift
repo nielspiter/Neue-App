@@ -146,13 +146,14 @@ struct VideoReportView: View {
     private func report(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = output.part.findings
+        let scales = AngleVerdict.split(results).open.count
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         TechniqueStage(image: output.keyImage, pose: output.part.shown.pose, exercise: exercise, results: results,
                                        drawn: preset != nil,
-                                       height: typeSize.isAccessibilitySize ? 228 : TechniqueStage.height(room: geo.size.height))
+                                       height: typeSize.isAccessibilitySize ? 228 : TechniqueStage.height(room: geo.size.height, scales: scales))
                         head(output, results: results, findings: findings)
                             .padding(.horizontal, 20)
                     }

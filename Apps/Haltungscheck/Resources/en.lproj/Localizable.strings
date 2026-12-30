@@ -937,3 +937,5 @@
 "pause.end" = "Carry on";
 "pause.title" = "Workout paused";
 "pause.msg" = "The clock stands still until you carry on.";
+"measures.removed" = "Entry deleted";
+"measures.undo" = "Undo";
