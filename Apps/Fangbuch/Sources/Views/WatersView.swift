@@ -5,10 +5,12 @@ import PhotoCore
 
 /// Reiter „Gewässer“: Jedes Gewässer ist eine Zeile mit großem Namen, daneben Zahl der Fänge und Tag des letzten. Darunter trägt das
 /// neueste eigene Foto die Zeile; ohne Foto liegt dort klein der längste selbst gemessene Fisch am Lineal, alle im selben Maßstab. Ab vier
-/// Gewässern stehen Foto oder Fisch klein neben dem Namen. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Gewässern stehen Foto oder Fisch klein neben dem Namen. Ohne eigene Standortabfrage. Antippen zeigt die Fänge dort.
+/// Haben Fänge einen Ort, führt oben ein Knopf zur eigenen Karte (`SpotMapView`).
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var opened: WaterStat?
+    @State private var showsMap = false
     let onScan: () -> Void
 
     /// Punkte je Zentimeter, für alle Zeilen gleich: Der längste Fisch wird höchstens 170 Punkte lang.
@@ -26,6 +28,14 @@ struct WatersView: View {
                     FangTabTitle(text: T("tab.waters"), onScan: onScan)
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.bottom, 14)
+                    if !CatchSpot.all(catches).isEmpty {
+                        Button { showsMap = true } label: {
+                            Label(T("map.button"), systemImage: "map")
+                        }
+                        .buttonStyle(FangOutlineButtonStyle())
+                        .padding(.horizontal, FangStyle.gutter)
+                        .padding(.bottom, 8)
+                    }
                     if rows.isEmpty {
                         EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"), actionTitle: T("scan.button"), action: onScan)
                     } else {
@@ -51,6 +61,7 @@ struct WatersView: View {
             .navigationTitle(T("tab.waters"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { stat in WaterCatchesView(stat: stat) }
+            .navigationDestination(isPresented: $showsMap) { SpotMapView() }
         }
     }
 }

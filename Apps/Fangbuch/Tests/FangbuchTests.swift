@@ -5,6 +5,11 @@ import PhotoCore
 @testable import Fangbuch
 
 final class FangbuchTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!

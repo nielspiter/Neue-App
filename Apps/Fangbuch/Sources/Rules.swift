@@ -4,7 +4,8 @@ import Foundation
 //
 // Jeder Eintrag trägt, ob er am amtlichen Text belegt ist (`RegionTable.proofs`). Ohne Beleg gibt es nie Grün, kein
 // Prüfdatum und keine Erinnerung, sondern einmal den Hinweis „noch nicht am amtlichen Text bestätigt“ mit Verweis dorthin.
-// Stand 22.12.2026: In keiner ausgelieferten Tabelle ist ein Eintrag belegt. Auszüge aus Suchtreffern sind kein Beleg.
+// Stand 30.12.2026: Belegt sind Bayern, Nordrhein-Westfalen, Hessen und Niedersachsen, nicht Baden-Württemberg (amtlicher Text
+// nicht erreichbar). Auszüge aus Suchtreffern sind kein Beleg.
 // Regionen ohne Tabelle zeigen "nicht geprüft" statt einer Zahl. Die KI liefert keine Regeln.
 
 /// Eine Schonzeit. `from`/`to` = nil heißt ganzjährig geschont.
@@ -140,6 +141,14 @@ enum WaterScope {
 }
 
 enum RulesTables {
+    /// Tag, an dem die belegten Einträge mit dem amtlichen Text verglichen wurden.
+    private static let compared = "30.12.2026"
+
+    /// Belege eines Vergleichs: je Art die Fundstelle im amtlichen Text.
+    private static func proofs(_ places: [FishSpecies: String]) -> [FishSpecies: RuleProof] {
+        places.mapValues { RuleProof(checked: compared, place: $0) }
+    }
+
     #if DEBUG
     /// Nur für Tests: eigene Tabellen mit Beleg, um den Weg zu Grün, Prüftag und Erinnerung zu prüfen. In der App immer leer.
     static var testTables: [FishingRegion: RegionTable] = [:]
@@ -166,6 +175,48 @@ enum RulesTables {
         default: return nil
         }
     }
+
+    // Fundstellen der Belege. Verglichen wurde mit: gesetze-bayern.de (Anlage, gilt ab 01.06.2025), recht.nrw.de (LFischVO,
+    // Fassung 03.07.2026), rp-kassel.hessen.de (HFischV 14.04.2023) mit starweb.hessen.de GVBl. 2025 Nr. 110 (Änderung
+    // 16.12.2025 betrifft nur §§ 18 und 34) und NI-VORIS (BiFischO §§ 2 bis 4). Baden-Württemberg: kein Beleg.
+
+    private static let bavariaPlaces: [FishSpecies: String] = [
+        .eel: "Anlage Nr. 2.30", .grayling: "Anlage Nr. 2.31", .brown_trout: "Anlage Nr. 2.32", .barbel: "Anlage Nr. 2.33",
+        .minnow: "Anlage Nr. 2.34", .dace: "Anlage Nr. 2.35", .pike: "Anlage Nr. 2.36", .huchen: "Anlage Nr. 2.37",
+        .carp: "Anlage Nr. 2.38", .bullhead: "Anlage Nr. 2.39", .nase: "Anlage Nr. 2.41", .ide: "Anlage Nr. 2.42",
+        .rainbow_trout: "Anlage Nr. 2.43", .whitefish: "Anlage Nr. 2.44", .burbot: "Anlage Nr. 2.45", .asp: "Anlage Nr. 2.46",
+        .tench: "Anlage Nr. 2.47", .lake_trout: "Anlage Nr. 2.48", .char: "Anlage Nr. 2.49", .zander: "Anlage Nr. 2.50",
+        .salmon: "Anlage Nr. 2.3", .sea_trout: "Anlage Nr. 2.15", .sturgeon: "Anlage Nr. 2.4", .bitterling: "Anlage Nr. 2.6",
+        .crucian_carp: "Anlage Nr. 2.13", .chub: "Anlage Nr. 2.51", .brook_trout: "Anlage Nr. 2.52", .bream: "Anlage Nr. 2.54",
+        .perch: "Anlage Nr. 2.56", .prussian_carp: "Anlage Nr. 2.57", .gudgeon: "Anlage Nr. 2.58", .white_bream: "Anlage Nr. 2.59",
+        .ruffe: "Anlage Nr. 2.60", .bleak: "Anlage Nr. 2.61", .roach: "Anlage Nr. 2.63", .rudd: "Anlage Nr. 2.64",
+        .catfish: "Anlage Nr. 2.65", .vimba: "Anlage Nr. 2.66"
+    ]
+
+    private static let northRhineWestphaliaPlaces: [FishSpecies: String] = [
+        .sturgeon: "§ 1", .bullhead: "§ 1", .burbot: "§ 1", .minnow: "§ 1",
+        .bitterling: "§ 1", .salmon: "§ 1", .sea_trout: "§ 1", .brown_trout: "§§ 2, 3",
+        .lake_trout: "§§ 2, 3", .char: "§§ 2, 3", .eel: "§§ 2, 3", .nase: "§§ 2, 3",
+        .zander: "§§ 2, 3", .barbel: "§§ 2, 3", .pike: "§§ 2, 3", .grayling: "§§ 1a, 2, 3",
+        .carp: "§ 3", .ide: "§ 3", .tench: "§ 3"
+    ]
+
+    private static let hessePlaces: [FishSpecies: String] = [
+        .salmon: "§ 1", .sturgeon: "§ 1", .bitterling: "§ 1", .minnow: "§ 1",
+        .crucian_carp: "§ 1", .bullhead: "§ 1", .burbot: "§ 1", .whitefish: "§ 1",
+        .vimba: "§ 1", .eel: "§ 2", .grayling: "§ 2", .brown_trout: "§ 2",
+        .sea_trout: "§ 2", .lake_trout: "§ 2", .barbel: "§ 2", .pike: "§ 2",
+        .carp: "§ 2", .nase: "§ 2", .rudd: "§ 2", .tench: "§ 2",
+        .zander: "§ 2"
+    ]
+
+    private static let lowerSaxonyPlaces: [FishSpecies: String] = [
+        .salmon: "§ 2", .sea_trout: "§ 2", .nase: "§ 2", .asp: "§ 2",
+        .sturgeon: "§ 2", .bullhead: "§ 2", .minnow: "§ 2", .bitterling: "§ 2",
+        .pike: "§§ 3, 4", .zander: "§§ 3, 4", .brown_trout: "§§ 3, 4", .grayling: "§§ 3, 4",
+        .eel: "§ 3", .rainbow_trout: "§ 3", .barbel: "§ 3", .burbot: "§ 3",
+        .catfish: "§ 3"
+    ]
 
     /// Bayern: AVBayFiG, Anlage (zu §§ 11, 14, 22, 27, 32), Text gilt ab 01.06.2025.
     /// Gebiete laut Anlage: D = Donau, E = Elbe, R = Rhein, W = Weser.
@@ -208,7 +259,7 @@ enum RulesTables {
             .chub: .free, .brook_trout: .free, .bream: .free, .perch: .free, .prussian_carp: .free, .gudgeon: .free,
             .white_bream: .free, .ruffe: .free, .bleak: .free, .roach: .free, .rudd: .free, .catfish: .free, .vimba: .free
         ],
-        proofs: [:]
+        proofs: proofs(bavariaPlaces)
     )
 
     /// Baden-Württemberg: LFischVO § 1 (landesrecht-bw.de), gültig ab 04.02.2022.
@@ -256,7 +307,7 @@ enum RulesTables {
         region: .he,
         source: "HFischV Hessen §§ 1–2",
         sourceURL: URL(string: "https://www.rv.hessenrecht.hessen.de/perma?j=FischSchutzV_HE_!_2")!,
-        version: "gültig ab 29.04.2023",
+        version: "gültig ab 29.04.2023, geändert am 16.12.2025",
         validFrom: "29.04.2023",
         reviewBy: "31.12.2027",
         rules: [
@@ -284,7 +335,7 @@ enum RulesTables {
             .tench: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 45),
             .zander: FishRule(minSizeCm: 50, seasons: [])
         ],
-        proofs: [:]
+        proofs: proofs(hessePlaces)
     )
 
     /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005.
@@ -316,7 +367,7 @@ enum RulesTables {
             .burbot: FishRule(minSizeCm: 35, seasons: []),
             .catfish: FishRule(minSizeCm: 50, seasons: [])
         ],
-        proofs: [:]
+        proofs: proofs(lowerSaxonyPlaces)
     )
 
     /// Nordrhein-Westfalen: Landesfischereiverordnung (LFischVO) §§ 1 bis 3, gültig ab 03.07.2026.
@@ -348,7 +399,7 @@ enum RulesTables {
             .ide: FishRule(minSizeCm: 25, seasons: []),
             .tench: FishRule(minSizeCm: 25, seasons: [])
         ],
-        proofs: [:]
+        proofs: proofs(northRhineWestphaliaPlaces)
     )
 }
 

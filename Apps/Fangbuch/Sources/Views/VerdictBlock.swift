@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Was das Urteil auf einen Blick sagt: zuerst, wie die Länge zum Schonmaß steht und ob am Fangtag Schonzeit ist, dann wie sicher das ist.
 /// Reine Logik, getestet. Ein unbelegter Tabellenwert wird nie zur Auskunft „erlaubt“: Er nennt nur, wie die Länge zur Tabelle steht, und
-/// darunter steht immer, dass er nicht amtlich bestätigt ist. Grün gibt es nicht.
+/// darunter steht immer, dass er nicht amtlich bestätigt ist. Grün gibt es nur auf einem belegten Eintrag, gelb ohne Beleg.
 struct VerdictText: Equatable {
     enum Tone: Equatable { case ink, warn, bad }
 
@@ -34,6 +34,8 @@ struct VerdictText: Equatable {
 
     enum Mark: String {
         case passes = "checkmark.circle.fill"
+        /// Nach der Tabelle spräche nichts dagegen, sie ist aber nicht am amtlichen Text bestätigt.
+        case unconfirmed = "exclamationmark.circle.fill"
         case measure = "ruler.fill"
         case open = "info.circle.fill"
         case care = "exclamationmark.triangle.fill"
@@ -57,7 +59,7 @@ struct VerdictText: Equatable {
         checked = proof
         explains = rule == nil || outcome.verdict == .confirmSpecies || outcome.verdict == .checkArea
         if let proof {
-            source = T("verdict.checked", proof)
+            source = T("verdict.checked", RulesTables.table(for: region)?.source ?? region.title, proof)
         } else {
             source = rule == nil || isClub ? T("verdict.noGuarantee") : T("verdict.unproven", region.title)
         }
@@ -83,7 +85,9 @@ struct VerdictText: Equatable {
         let guessed = Self.isAboveByGuess(outcome, length: length)
         caveat = guessed ? T("verdict.guess.note") : nil
         isFree = free
-        mark = Self.mark(outcome, length: length, isFree: free, guessed: guessed)
+        // Ampel: Der Haken (grün) steht nur auf einem belegten Eintrag, sonst gelb mit eigenem Zeichen.
+        let found = Self.mark(outcome, length: length, isFree: free, guessed: guessed)
+        mark = found == .passes && proof == nil ? .unconfirmed : found
         let isOpenVerdict = outcome.verdict == .legal || outcome.verdict == .notVerified
         let noSeason: String? = free ? T(isToday ? "verdict.today.none" : "verdict.day.none") : nil
         if guessed {
@@ -235,7 +239,9 @@ struct VerdictText: Equatable {
 
     var color: Color {
         switch tone {
-        case .ink: return FangStyle.ink
+        case .ink:
+            if mark == .passes { return FangStyle.good }
+            return mark == .unconfirmed ? FangStyle.warn : FangStyle.ink
         case .warn: return FangStyle.warn
         case .bad: return FangStyle.bad
         }

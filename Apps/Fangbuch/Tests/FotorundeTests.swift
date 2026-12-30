@@ -6,6 +6,11 @@ import PhotoCore
 /// Designprüfung und kleine Punkte der Funktionsprüfung vom 28.12.2026. Jeder Test scheitert am Stand davor.
 @MainActor
 final class FotorundeTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private let calendar = WaterTime.central
     private let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 

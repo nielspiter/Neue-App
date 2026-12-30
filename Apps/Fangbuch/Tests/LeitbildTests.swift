@@ -7,6 +7,11 @@ import PhotoCore
 
 /// Wirkung der Aufgaben P1–P8 und D1–D5 (Bericht 22.12.2026): nie zu günstig, nichts erfunden, Sicherung wirklich lesbar.
 final class LeitbildTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!

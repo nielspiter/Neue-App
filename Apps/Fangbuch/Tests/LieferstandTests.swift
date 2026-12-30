@@ -1,9 +1,9 @@
 import XCTest
 @testable import Fangbuch
 
-/// Was ausgeliefert wird, solange niemand die Tabellen mit dem vollen amtlichen Text verglichen hat: kein Grün, kein Prüftag, kein
-/// Siegel, keine Erinnerung, und kein Text, der etwas davon verspricht. Rot aus Vorsicht bleibt.
-/// Wer einen Eintrag nach dem Vergleich mit dem Volltext belegt, passt diese Tests bewusst an.
+/// Was ausgeliefert wird: Bayern, NRW, Hessen und Niedersachsen sind am amtlichen Text belegt, Baden-Württemberg nicht. Ohne Beleg
+/// kein Grün, kein Prüftag, keine Erinnerung, und kein Text verspricht etwas davon. Rot aus Vorsicht bleibt.
+/// Wer einen Eintrag belegt oder einen Beleg zurücknimmt, passt diese Tests bewusst an.
 final class LieferstandTests: XCTestCase {
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -22,21 +22,48 @@ final class LieferstandTests: XCTestCase {
         text.range(of: "[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}", options: .regularExpression) != nil
     }
 
-    func testNoShippedEntryCountsAsProven() {
+    func testProofsMatchWhatWasCompared() {
         XCTAssertTrue(RulesTables.testTables.isEmpty, "Test-Tabellen dürfen nicht liegen bleiben")
+        let expected: [FishingRegion: Int] = [.by: 38, .nw: 19, .he: 21, .ni: 17, .bw: 0]
         for table in shipped {
-            XCTAssertTrue(table.proofs.isEmpty, "\(table.source): Beleg nur nach Vergleich mit dem amtlichen Volltext")
-            XCTAssertFalse(table.hasProofs)
-            XCTAssertEqual(table.region.coverage, .unproven)
-            XCTAssertFalse(table.region.hasProvenRules)
-            XCTAssertNotEqual(table.region.symbol, "checkmark.seal.fill")
+            XCTAssertEqual(table.proofs.count, expected[table.region], table.source)
+            XCTAssertEqual(table.provenCount, expected[table.region], table.source)
+            for (species, proof) in table.proofs {
+                XCTAssertNotNil(table.rules[species], "Beleg ohne Eintrag: \(species)")
+                XCTAssertTrue(hasDate(proof.checked), proof.checked)
+                XCTAssertFalse(proof.place.isEmpty)
+            }
+        }
+        XCTAssertEqual(RulesTables.badenWuerttemberg.region.coverage, .unproven)
+        XCTAssertFalse(FishingRegion.bw.hasProvenRules)
+        XCTAssertEqual(FishingRegion.by.coverage, .full)
+    }
+
+    /// Ampel: der Haken nur mit Beleg, sonst das gelbe Zeichen; unter der Antwort stehen Quelle und Prüftag.
+    func testLightNeedsAProof() {
+        func text(_ species: FishSpecies, _ region: FishingRegion, _ length: LengthInfo) -> VerdictText {
+            let outcome = RuleCheck.evaluate(species: species, region: region, date: day(1, 7), length: length, calendar: calendar)
+            return VerdictText(outcome: outcome, species: species, region: region, length: length, date: day(1, 7), now: day(1, 7))
+        }
+        let proven = text(.pike, .by, .measured(70))
+        XCTAssertEqual(proven.mark, .passes)
+        XCTAssertEqual(proven.source, T("verdict.checked", RulesTables.bavaria.source, "30.12.2026"))
+        let open = text(.pike, .bw, .measured(70))
+        XCTAssertEqual(open.mark, .unconfirmed)
+        XCTAssertNil(open.checked)
+        // Geschätzt, örtlich abweichend oder verboten: auch mit Beleg nie der Haken.
+        XCTAssertNotEqual(text(.pike, .by, .estimated(low: 60, mid: 64, high: 68)).mark, .passes)
+        XCTAssertNotEqual(text(.eel, .by, .measured(70)).mark, .passes)
+        XCTAssertEqual(text(.pike, .by, .measured(42)).mark, .stop)
+        for species in RulesTables.badenWuerttemberg.rules.keys {
+            XCTAssertNotEqual(text(species, .bw, .measured(150)).mark, .passes, "\(species)")
         }
     }
 
     /// Kein Grün: jede Art, jeder Monat, jede Länge, auch mit bestätigter Art und mit lockerer eigener Regel.
-    func testShippedTablesNeverShowGreen() {
+    func testUnprovenShippedTableNeverShowsGreen() {
         let lengths: [LengthInfo] = [.unknown, .estimated(low: 60, mid: 65, high: 70), .measured(55), .measured(80), .measured(150)]
-        for table in shipped {
+        for table in shipped where table.proofs.isEmpty {
             for species in table.rules.keys {
                 for month in 1...12 {
                     for length in lengths {
@@ -51,8 +78,8 @@ final class LieferstandTests: XCTestCase {
     }
 
     /// Kein Prüftag: weder unter dem Band noch im Kalender noch unter „Ich“. Der Hinweis steht einmal, mit der amtlichen Stelle.
-    func testShippedTablesShowNoCheckDate() {
-        for table in shipped {
+    func testUnprovenShippedTableShowsNoCheckDate() {
+        for table in shipped where table.proofs.isEmpty {
             let all = Array(table.rules.keys)
             XCTAssertEqual(table.coverageText, T("rules.table.unproven", table.source))
             XCTAssertFalse(hasDate(table.coverageText), table.coverageText)
@@ -69,6 +96,7 @@ final class LieferstandTests: XCTestCase {
 
     /// Vorsicht bleibt: untermaßig, Schonzeit und ganzjährig geschont stehen auch ohne Beleg als „zurücksetzen“ da.
     func testCautionStaysWithoutProof() {
+        useUnprovenTables()
         func result(_ species: FishSpecies, _ date: Date, _ length: LengthInfo) -> RuleOutcome {
             RuleCheck.evaluate(species: species, region: .by, date: date, length: length, calendar: calendar)
         }
@@ -97,6 +125,7 @@ final class LieferstandTests: XCTestCase {
 
     /// Keine Erinnerung, für keine Art; Termine aus einer älteren Fassung der App werden zurückgenommen.
     func testNoRemindersAndOldOnesAreCancelled() async {
+        useUnprovenTables()
         for table in shipped {
             XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: Array(table.rules.keys), region: table.region, after: day(1, 1),
                                                          calendar: calendar).isEmpty)

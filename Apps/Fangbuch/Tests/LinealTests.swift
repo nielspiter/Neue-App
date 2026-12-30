@@ -7,6 +7,11 @@ import PhotoCore
 /// Rechnungen hinter dem Bild „Der eigene Fisch hängt am Lineal“: Silhouetten, Länge und Herkunft, Bildregel, Beißzeit, Sonne, Urteil, Beispieldaten, Preise.
 @MainActor
 final class LinealTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
@@ -155,7 +160,7 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(above.under, T("verdict.today.none"))
         XCTAssertEqual(above.compact, T("verdict.season.today.none", T("verdict.above.short")))
         XCTAssertNil(above.today, "steht schon unter der Antwort")
-        XCTAssertEqual(above.mark, .passes)
+        XCTAssertEqual(above.mark, .unconfirmed, "ohne Beleg gelb, nie der grüne Haken")
         XCTAssertTrue(above.folds)
         let guess = verdict(.brown_trout, summer, .estimated(low: 49, mid: 52, high: 55))
         XCTAssertEqual(guess.headline, T("verdict.above.guess.short"))

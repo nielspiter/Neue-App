@@ -9,6 +9,11 @@ import PhotoCore
 /// der Platte und nach einem neuen Öffnen zurück.
 @MainActor
 final class AblaufTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private struct SaveError: Error {}
 
     private let calendar: Calendar = {
@@ -573,7 +578,7 @@ final class AblaufTests: XCTestCase {
     }
 
     func testProofsAreCompleteAndDated() throws {
-        XCTAssertEqual(FishingRegion.by.coverage, .unproven, "ausgeliefert: nichts belegt")
+        XCTAssertEqual(FishingRegion.by.coverage, .unproven, "ohne Beleg")
         useProvenTables()
         for table in [RulesTables.bavaria, RulesTables.badenWuerttemberg, RulesTables.hesse, RulesTables.lowerSaxony,
                       RulesTables.northRhineWestphalia] + Array(ProvenTables.all.values) {

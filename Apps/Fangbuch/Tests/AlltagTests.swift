@@ -4,6 +4,11 @@ import PhotoCore
 
 /// Alltag mit der App: Zeitzone, Sprachwechsel, Korrekturen am Fang, sehr große Schrift.
 final class AlltagTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private func day(_ d: Int, _ m: Int, _ y: Int = 2027) -> Date {
         RuleCheck.calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))!
     }

@@ -15,6 +15,8 @@ struct CatchDetailView: View {
     @Bindable var item: Catch
     @State private var deletion = DeletionRequest()
     @State private var deleteFailed = false
+    @State private var asksPlace = false
+    @State private var placeFailed = false
     /// Neue eigene Messung für einen Fang ohne Messwert: beginnt leer, die Schätzung steht nur daneben.
     @State private var typedLength: Double = 0
     /// Minus und Plus stehen erst nach „Nachmessen“ da: Die Zahl steht schon groß oben.
@@ -136,6 +138,9 @@ struct CatchDetailView: View {
             Button(T("common.cancel"), role: .cancel) { deletion.cancel() }
         } message: { _ in
             Text(deletion.info)
+        }
+        .alert(T("place.remove.failed"), isPresented: $placeFailed) {
+            Button(T("common.close"), role: .cancel) {}
         }
         .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
             Button(T("common.close"), role: .cancel) {}
@@ -319,6 +324,40 @@ struct CatchDetailView: View {
                 .tint(FangStyle.chartreuse)
             let moon = CatchInsights.MoonPhase.of(item.date)
             FangFact(title: T("detail.moon"), value: moon.title)
+            if item.latitude != nil { placeRow }
+        }
+    }
+
+    /// Der ungefähre Ort lässt sich weglassen, dann verschwindet auch die Nadel auf der eigenen Karte.
+    private var placeRow: some View {
+        Button { asksPlace = true } label: {
+            Text(T("place.remove"))
+                .font(FangStyle.text(.body))
+                .foregroundStyle(FangStyle.chartreuse)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .confirmationDialog(T("place.remove.ask"), isPresented: $asksPlace, titleVisibility: .visible) {
+            Button(T("place.remove"), role: .destructive, action: removePlace)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("place.remove.body"))
+        }
+    }
+
+    private func removePlace() {
+        let latitude = item.latitude, longitude = item.longitude, fromPhoto = item.placeFromPhoto
+        item.removePlace()
+        do {
+            try context.save()
+        } catch {
+            item.latitude = latitude
+            item.longitude = longitude
+            item.placeFromPhoto = fromPhoto
+            placeFailed = true
         }
     }
 

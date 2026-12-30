@@ -18,12 +18,12 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 ## Eigener Nutzen
 - **Fangkarte mit Lineal:** oben die Antwort mit dem Kreuz daneben, dann das eigene Foto als Hauptbild mit Strichen an Maul und Schwanzende, dem Schonmaß als Linie bis vor die Ziffern des Maßbands und der Schätzspanne als grauem Band, darunter Art und Länge; liegen die Enden nicht im Bild, stattdessen die Zeichnung am Lineal (Antippen ändert die Art oder misst nach, bei Schätzung „Nachmessen“ als Knopf), unter der Antwort genau eine Zeile, unter Foto und Name immer sichtbar der Vorbehalt „nicht amtlich bestätigt“ mit „Beim Amt prüfen“, bei Verbot und Warnung alles offen, Gewässer und Köder; Verbleib direkt umschaltbar. Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`). Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
-  Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst die Antwort für den Fangtag („Laut Tabelle über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
+  Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle; grün nur auf belegtem Eintrag, ohne Beleg gelb: zuerst die Antwort für den Fangtag („Laut Tabelle über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
   immer „Tabelle Bayern, nicht amtlich bestätigt“, solange der Eintrag unbelegt ist. Liegt eine geschätzte
   Spanne ganz über dem Schonmaß, heißt es „Geschätzt über dem Schonmaß“ mit „Vor dem Mitnehmen nachmessen“. Fälle: über dem Schonmaß, wohl darüber, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
 - **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; das Urteil rechnet sofort neu.
-- **Regel-Tabellen, Beleg je Eintrag möglich, derzeit keiner belegt** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle und Fassung; Prüftag nur bei belegten Einträgen (siehe unten). Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
-- **Schonzeit-Erinnerungen** für die Zielfische: nur für belegte Schonzeiten, **derzeit also keine**. Der Schalter erscheint erst, wenn das Bundesland belegte Einträge hat; alte Termine werden beim Start zurückgenommen.
+- **Regel-Tabellen mit Beleg je Eintrag (95 von 119 belegt)** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle und Fassung; Prüftag nur bei belegten Einträgen (siehe unten). Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
+- **Schonzeit-Erinnerungen** für die Zielfische: nur für belegte Schonzeiten (derzeit nicht in Baden-Württemberg). Der Schalter erscheint erst, wenn das Bundesland belegte Einträge hat; alte Termine werden beim Start zurückgenommen.
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
 - **Region aus dem Fragebogen:** alle 16 Bundesländer, Österreich, Schweiz. Datum geht mit, damit die Schonzeit passt.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art), vor dem Auslöser über „Weitere Fotos“. Sonst beginnt die Auswertung sofort nach dem ersten Foto.
@@ -42,31 +42,27 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
   geschätzt ist eine Spanne und nie ein Rekord.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
 
-## Regel-Tabellen: Stand der Prüfung (22.12.2026)
+## Regel-Tabellen: Stand der Prüfung (30.12.2026)
 - Eine Art, die in der Tabelle fehlt, gilt überall als „nicht geprüft“ und wird nie grün. Der Karpfen in Hessen steht dort nur als Wildform
   und führt immer zu „Gewässer prüfen“.
 
-**Belegt: 0 von 119 Einträgen, in keinem Bundesland.** Jeder Eintrag trägt im Code, ob er am amtlichen Text belegt ist
-(`RegionTable.proofs`, in allen ausgelieferten Tabellen leer). Die amtlichen Seiten waren aus der Arbeitsumgebung nicht erreichbar; der
-Volltext wurde nie gelesen. Unbelegt heißt nicht falsch, sondern nicht bestätigt: nie Grün, kein Prüftag, keine Erinnerung, dafür der
-Tabellenwert, einmal je Seite „noch nicht am amtlichen Text bestätigt“ und der Verweis auf die amtliche Stelle. Warnungen (untermaßig,
-Schonzeit, geschont) bleiben. `Tests/LieferstandTests.swift` hält das fest; der Weg zu Grün wird mit eigenen Tabellen aus
-`Tests/ProvenTables.swift` geprüft. Wer Einträge belegt, passt die Lieferstand-Tests bewusst an.
+**Belegt: 95 von 119 Einträgen.** Beleg je Eintrag in `RegionTable.proofs` (Prüftag und Fundstelle). Verglichen wurde der amtliche Text,
+abgerufen über ein Lesewerkzeug, das die Seite ausgewertet wiedergibt (nicht der Rohtext); alle Werte stimmten überein, kein Wert wurde
+geändert. Eine Stichprobe von Hand an den amtlichen Seiten steht noch aus.
 
-### Vorstufe: stimmt mit Auszügen überein (kein Beleg)
-Diese Werte wurden am 22.12.2026 nur mit Auszügen aus Suchtreffern verglichen, nicht mit dem amtlichen Text. Die Liste hilft beim
-Vergleich, ersetzt ihn aber nicht. In der App steht davon nichts.
+| Land | belegt | Gelesen (Stand des Abrufs) |
+|---|---|---|
+| Bayern | 38 von 38 | gesetze-bayern.de, AVBayFiG Anlage, gilt ab 01.06.2025 (29.12.2026) |
+| Nordrhein-Westfalen | 19 von 19 | recht.nrw.de, LFischVO, Fassung 03.07.2026 (22.12.2026) |
+| Hessen | 21 von 21 | rp-kassel.hessen.de, HFischV 14.04.2023; starweb.hessen.de, GVBl. 2025 Nr. 110: Änderung betrifft nur §§ 18 und 34 (29.12.2026) |
+| Niedersachsen | 17 von 17 | NI-VORIS, BiFischO §§ 2 bis 4, „aktuelle Fassung“ (29.12.2026) |
+| Baden-Württemberg | 0 von 24 | nicht belegt: landesrecht-bw.de erlaubt keinen automatischen Abruf; die erreichbare Fassung (Stand 2012) ist veraltet |
 
-| Land | stimmt mit Auszug überein | Arten | ganz offen |
-|---|---|---|---|
-| Bayern | 20 von 38 | Äsche, Bachforelle, Barbe, Hecht, Huchen, Karpfen, Nase, Aland (Nerfling), Regenbogenforelle, Quappe (Rutte), Rapfen, Schleie, Seeforelle, Seesaibling, Zander, Lachs, Meerforelle, Stör, Bitterling, Karausche | Aal, Elritze, Hasel, Groppe (Koppe), Renke (Felchen, Maräne), Döbel (Aitel), Bachsaibling, Brachse (Blei), Flussbarsch, Giebel, Gründling, Güster, Kaulbarsch, Ukelei (Laube), Rotauge, Rotfeder, Wels, Zährte |
-| Baden-Württemberg | 0 von 24 | keine | Stör, Lachs, Meerforelle, Zährte, Bitterling, Groppe (Koppe), Seeforelle, Bachforelle, Regenbogenforelle, Huchen, Seesaibling, Bachsaibling, Äsche, Renke (Felchen, Maräne), Hecht, Zander, Aal, Quappe (Rutte), Karpfen, Schleie, Barbe, Rapfen, Nase, Aland (Nerfling) |
-| Hessen | 1 von 21 | Hecht | Lachs, Stör, Bitterling, Elritze, Karausche, Groppe (Koppe), Quappe (Rutte), Renke (Felchen, Maräne), Zährte, Aal, Äsche, Bachforelle, Meerforelle, Seeforelle, Barbe, Karpfen, Nase, Rotfeder, Schleie, Zander |
-| Niedersachsen | 0 von 17 | keine | Lachs, Meerforelle, Nase, Rapfen, Stör, Groppe (Koppe), Elritze, Bitterling, Hecht, Zander, Aal, Bachforelle, Regenbogenforelle, Äsche, Barbe, Quappe (Rutte), Wels |
-| Nordrhein-Westfalen | 1 von 19 | Zander | Stör, Groppe (Koppe), Quappe (Rutte), Elritze, Bitterling, Lachs, Meerforelle, Bachforelle, Seeforelle, Seesaibling, Aal, Äsche, Nase, Barbe, Hecht, Karpfen, Aland (Nerfling), Schleie |
+Ohne Beleg gibt es nie Grün, keinen Prüftag und keine Erinnerung; die Antwort, die sonst den Haken trüge, ist gelb. Warnungen bleiben.
+`Tests/LieferstandTests.swift` hält den Stand fest. So wird ein weiterer Eintrag belegt: vollständigen amtlichen Text öffnen, Schonzeit,
+Schonmaß und Fassung vergleichen, bei Abweichung zuerst den Wert berichtigen, dann in `proofs` ergänzen.
 
-So wird ein Eintrag belegt: vollständigen amtlichen Text öffnen (Adresse steht in `Rules.swift`), Schonzeit, Schonmaß und Fassung vergleichen,
-dann in `proofs` eine Zeile mit Tag und Fundstelle ergänzen. Weicht ein Wert ab, zuerst den Wert berichtigen.
+**Offen:** `STORE.md` nennt noch „keine Werte bestätigt, nie Grün“ und muss vor dem Einreichen angepasst werden.
 
 - Bodensee (Bayern, Baden-Württemberg) und Küste (Niedersachsen) haben eigene Verordnungen: Bei passendem Gewässernamen gibt es keine
   Auskunft (`WaterScope`), sonst steht der Geltungsbereich an der Tabelle. Felchen/Renke heißt dort immer „Gewässer prüfen“.
@@ -75,6 +71,9 @@ dann in `proofs` eine Zeile mit Tag und Fundstelle ergänzen. Weicht ein Wert ab
 
 **Kern-Wunsch:** „Alle Daten löschen“ im Profil des Kerns setzt den Fragebogen auch dann zurück, wenn die App das Löschen der Fänge
 nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern dann anhalten. Bis dahin meldet die App „Nicht gelöscht“.
+
+- **Karte der eigenen Fangplätze** (`Views/SpotMapView.swift`, Knopf oben auf „Gewässer“): Apple-Karte, Nadeln nur aus Fängen mit Ort (auf etwa 1 km gerundet), kein eigener Standort, keine Nadel durch Antippen. Im Fang lässt sich der Ort entfernen.
+- **Art bei Zweifel** (`SpeciesChoice.swift`): Ist die Art nicht sicher, stehen zwei bis drei Arten mit Merkmal zur Wahl; die Länge heißt „geschätzt“. Trefferquote an echten Fangfotos ist noch nicht gemessen.
 
 ## Besonderheiten
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
@@ -149,6 +148,8 @@ Route zum Gewässer (Gewässer-Seite, nur auf Tippen): öffnet Apple Karten mit 
 
 Sichern und Teilen: nur auf Tippen, an den Ort, den der Nutzer im Apple-Fenster wählt. Der Fang-Text nennt das Gewässer nur, wenn der
 Nutzer es einschaltet, nie Koordinaten. Die Sicherungsdatei enthält den gerundeten Ort (steht dort als Hinweis).
+
+Eigene Karte (nur beim Öffnen): Apple Karten lädt die Kartenbilder des angezeigten Gebiets; Fänge und Nadeln werden nicht übertragen.
 
 Nicht gesendet: Gewässername, Standort an den KI-Dienst, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
 Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.

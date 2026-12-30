@@ -146,7 +146,7 @@ struct CatchResultView: View {
 
     /// Der Moment nach dem Speichern: nur der Fang, beim Rekord mit dem bisherigen darunter.
     private var savedMoment: some View {
-        SavedMoment(photo: image, species: species, name: speciesName, info: lengthInfo,
+        SavedMoment(photo: image, species: species, name: isDoubtful ? T("species.unconfirmed", speciesName) : speciesName, info: lengthInfo,
                     isRecord: newRecord, isFirst: measure.isMeasured && chosenSpecies != nil && previous == nil,
                     previous: previous, shareCard: shareCard, onDone: { onDone(true) })
     }
@@ -304,7 +304,7 @@ struct CatchResultView: View {
                 quiet(LengthLabel(lengthInfo).word, 15)
                 if offersMeasure { FangLink(title: T("result.measure.action")) { openMeasure() } }
             }
-            quiet(speciesOrigin, 15).padding(.top, 10)
+            quiet(originLine, 15).padding(.top, 10)
             FangLink(title: T("result.species.other")) { checksSpecies = true }
             if isDemo { demoNote.padding(.top, 6) }
         }
@@ -350,6 +350,47 @@ struct CatchResultView: View {
         chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed")
     }
 
+    private var isDoubtful: Bool { SpeciesChoice.isDoubtful(analysis, chosen: chosenSpecies) }
+
+    /// Unter dem Namen: woher die Art kommt, bei Zweifel gleich mit der zweiten Möglichkeit.
+    private var originLine: String {
+        guard isDoubtful, let other = SpeciesChoice.list(for: analysis).dropFirst().first else { return speciesOrigin }
+        return T("species.choice.maybe", other.name)
+    }
+
+    /// Bei Zweifel: zwei bis drei Arten mit Merkmal zur Wahl; Antippen bestätigt die Art.
+    private var speciesChoices: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FangLabel(T("species.choice.title"), ruled: true)
+            ForEach(SpeciesChoice.list(for: analysis)) { choiceRow($0) }
+            FangLink(title: T("result.species.edit")) { checksSpecies = true }
+        }
+        .padding(.top, 12)
+    }
+
+    private func choiceRow(_ choice: SpeciesChoice) -> some View {
+        Button {
+            // Eine Art außerhalb der Liste lässt sich nicht wählen; dafür das Blatt zur Art.
+            if choice.species == .other, choice.name != analysis.speciesName { checksSpecies = true } else { setSpecies(choice.species) }
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(choice.name).font(FangStyle.font(17, .semibold)).foregroundStyle(FangStyle.ink)
+                if !choice.trait.isEmpty {
+                    Text(choice.trait).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
     private var demoNote: some View {
         Text(CoreText.current("demo.pill"))
             .font(FangStyle.font(13, .semibold))
@@ -360,6 +401,7 @@ struct CatchResultView: View {
     /// Schonzeit mit Datum und der Weg zum Amt, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if isDoubtful { speciesChoices }
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
                 .padding(.top, large ? 0 : 8)
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
@@ -436,7 +478,7 @@ struct CatchResultView: View {
                         .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
                     EditMark()
                 }
-                if chosenSpecies == nil, analysis.species.confidence != "high" { quiet(speciesOrigin, 13) }
+                if isDoubtful { quiet(originLine, 13) }
                 if isDemo { demoNote }
             }
             .multilineTextAlignment(.leading)
@@ -444,7 +486,7 @@ struct CatchResultView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin))
+        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, originLine))
     }
 
     private func quiet(_ text: String, _ size: CGFloat) -> some View {

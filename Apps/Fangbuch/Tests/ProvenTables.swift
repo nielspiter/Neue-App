@@ -1,8 +1,8 @@
 import XCTest
 @testable import Fangbuch
 
-/// Eigene Tabellen nur für Tests, mit erfundener Verordnung und Beleg. Damit bleibt der Weg zu Grün, Prüftag und Erinnerung
-/// geprüft, obwohl in den ausgelieferten Tabellen noch nichts belegt ist (`LieferstandTests`).
+/// Eigene Tabellen nur für Tests, mit erfundener Verordnung und Beleg. Damit bleiben beide Wege geprüft, mit und ohne Beleg,
+/// unabhängig davon, was die ausgelieferten Tabellen belegen (`LieferstandTests`).
 enum ProvenTables {
     static let checked = "05.02.2026"
     private static let proof = RuleProof(checked: checked, place: "Testverordnung § 1")
@@ -38,12 +38,29 @@ enum ProvenTables {
     ], proven: [.pike])
 
     static let all: [FishingRegion: RegionTable] = [.by: bavaria, .nw: northRhineWestphalia, .he: hesse]
+
+    /// Die ausgelieferten Tabellen ohne ihre Belege.
+    static var unproven: [FishingRegion: RegionTable] {
+        var copies: [FishingRegion: RegionTable] = [:]
+        for region in FishingRegion.allCases {
+            guard let t = RulesTables.shipped(region) else { continue }
+            copies[region] = RegionTable(region: region, source: t.source, sourceURL: t.sourceURL, version: t.version,
+                                         validFrom: t.validFrom, reviewBy: t.reviewBy, scopeNote: t.scopeNote, rules: t.rules, proofs: [:])
+        }
+        return copies
+    }
 }
 
 extension XCTestCase {
     /// Bis zum Ende dieses Tests gelten für Bayern, NRW und Hessen die eigenen, belegten Test-Tabellen.
     func useProvenTables() {
-        RulesTables.testTables = ProvenTables.all
+        RulesTables.testTables = ProvenTables.unproven.merging(ProvenTables.all) { _, own in own }
+        addTeardownBlock { RulesTables.testTables = [:] }
+    }
+
+    /// Bis zum Ende dieses Tests gelten die ausgelieferten Werte ohne Beleg.
+    func useUnprovenTables() {
+        RulesTables.testTables = ProvenTables.unproven
         addTeardownBlock { RulesTables.testTables = [:] }
     }
 }

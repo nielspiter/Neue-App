@@ -7,6 +7,11 @@ import PhotoCore
 
 /// Nachprüfung vom 28.12.2026, „Funktion nach Umbau“: N1 bis N6 und K1 bis K6. Jeder Test scheitert am Stand davor.
 final class NachpruefungTests: XCTestCase {
+    /// Diese Tests prüfen das Verhalten ohne Beleg; die ausgelieferten Belege hält `LieferstandTests` fest.
+    override func setUp() {
+        super.setUp()
+        useUnprovenTables()
+    }
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
