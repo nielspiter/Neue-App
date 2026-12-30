@@ -428,7 +428,7 @@ struct PlateQuestions: View {
         let free = core.gate.freeScans
         let purchases = core.purchases
         if let yearly = purchases.yearly {
-            return priceText(yearly.displayPrice, trial: purchases.trialDays(for: yearly), free: free)
+            return priceText(yearly.textPrice, trial: purchases.trialDays(for: yearly), free: free)
         }
         #if DEBUG
         // Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann steht der geplante da.
