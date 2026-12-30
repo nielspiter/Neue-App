@@ -72,7 +72,7 @@ X = [
  ("me.settings", "Einstellungen", "Settings"), 
  ("me.export", "Notizen als Text teilen", "Share notes as text"),
  ("me.private", "Ohne Konto. Deine Einträge werden nur auf diesem Gerät gespeichert, nicht bei uns.", "No account. Your entries are stored only on this device, not with us."),
- ("me.empty", "Noch nichts hier. Tippe beim Lesen auf einen Vers.", "Nothing here yet. Tap a verse while reading."),
+ ("me.empty", "Noch nichts hier. Halte beim Lesen einen Vers lange gedrückt.", "Nothing here yet. Touch and hold a verse while reading."),
  ("me.search", "In Versen und Notizen suchen", "Search verses and notes"),
  ("settings.translation", "Übersetzung", "Translation"), ("settings.font", "Schrift", "Text size"),
  ("settings.reminder", "Tägliche Erinnerung", "Daily reminder"),
@@ -364,6 +364,9 @@ X = [
  ("plans.find", "Passenden Plan finden", "Find a plan that suits you"),
  ("share.image", "Als Bild teilen", "Share as image"),
  ("share.text", "Als Text teilen", "Share as text"),
+ ("plan.startDay", "Beginnt am", "Starts on"),
+ ("plan.startsOn", "Beginnt am %@", "Starts on %@"),
+ ("reader.holdHint", "Halte einen Vers lange gedrückt, um ihn zu markieren oder eine Notiz zu schreiben.", "Touch and hold a verse to highlight it or add a note."),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

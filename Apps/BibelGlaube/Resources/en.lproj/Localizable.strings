@@ -91,7 +91,7 @@
 "me.settings" = "Settings";
 "me.export" = "Share notes as text";
 "me.private" = "No account. Your entries are stored only on this device, not with us.";
-"me.empty" = "Nothing here yet. Tap a verse while reading.";
+"me.empty" = "Nothing here yet. Touch and hold a verse while reading.";
 "me.search" = "Search verses and notes";
 "settings.translation" = "Translation";
 "settings.font" = "Text size";
@@ -360,6 +360,9 @@
 "plans.find" = "Find a plan that suits you";
 "share.image" = "Share as image";
 "share.text" = "Share as text";
+"plan.startDay" = "Starts on";
+"plan.startsOn" = "Starts on %@";
+"reader.holdHint" = "Touch and hold a verse to highlight it or add a note.";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

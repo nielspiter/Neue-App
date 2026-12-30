@@ -91,7 +91,7 @@
 "me.settings" = "Réglages";
 "me.export" = "Partager les notes en texte";
 "me.private" = "Sans compte. Tes entrées sont enregistrées uniquement sur cet appareil, pas chez nous.";
-"me.empty" = "Rien ici pour l’instant. Touche un verset pendant ta lecture.";
+"me.empty" = "Rien pour l’instant. Appuie longuement sur un verset en lisant.";
 "me.search" = "Chercher dans les versets et les notes";
 "settings.translation" = "Traduction";
 "settings.font" = "Taille du texte";
@@ -360,6 +360,9 @@
 "plans.find" = "Trouver un plan qui te convient";
 "share.image" = "Partager en image";
 "share.text" = "Partager en texte";
+"plan.startDay" = "Commence le";
+"plan.startsOn" = "Commence le %@";
+"reader.holdHint" = "Appuie longuement sur un verset pour le surligner ou écrire une note.";
 "book.GEN" = "Genèse";
 "book.EXO" = "Exode";
 "book.LEV" = "Lévitique";

@@ -234,6 +234,7 @@ struct TodayView: View {
 
     /// Ein Satz zum Stand: Tag und Zahl der offenen Tage in einer Zeile (welche, sagt „Pläne“), sonst Tag und gelesene Kapitel.
     private func state(_ step: Step) -> String {
+        if let starts = step.enrollment.progress.startText(now: nav.today) { return starts }
         guard step.isDue else { return T("plans.doneToday") }
         let open = step.enrollment.progress.openDays(now: nav.today)
         let day = step.day.index + 1

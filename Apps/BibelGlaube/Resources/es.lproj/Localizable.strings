@@ -91,7 +91,7 @@
 "me.settings" = "Ajustes";
 "me.export" = "Compartir notas como texto";
 "me.private" = "Sin cuenta. Tus entradas se guardan solo en este dispositivo, no en nuestros servidores.";
-"me.empty" = "Aún no hay nada. Toca un versículo mientras lees.";
+"me.empty" = "Aún no hay nada. Mantén pulsado un versículo al leer.";
 "me.search" = "Buscar en versículos y notas";
 "settings.translation" = "Traducción";
 "settings.font" = "Tamaño del texto";
@@ -360,6 +360,9 @@
 "plans.find" = "Encontrar un plan para ti";
 "share.image" = "Compartir como imagen";
 "share.text" = "Compartir como texto";
+"plan.startDay" = "Empieza el";
+"plan.startsOn" = "Empieza el %@";
+"reader.holdHint" = "Mantén pulsado un versículo para marcarlo o escribir una nota.";
 "book.GEN" = "Génesis";
 "book.EXO" = "Éxodo";
 "book.LEV" = "Levítico";

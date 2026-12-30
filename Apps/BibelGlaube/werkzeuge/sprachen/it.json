@@ -92,7 +92,7 @@
  "me.settings": "Impostazioni",
  "me.export": "Condividi le note come testo",
  "me.private": "Senza account. Le tue voci sono salvate solo su questo dispositivo, non da noi.",
- "me.empty": "Ancora niente qui. Tocca un versetto mentre leggi.",
+ "me.empty": "Ancora niente. Tieni premuto un versetto mentre leggi.",
  "me.search": "Cerca nei versetti e nelle note",
  "settings.translation": "Traduzione",
  "settings.font": "Dimensione testo",
@@ -426,5 +426,8 @@
  "note.discard": "Scarta le modifiche",
  "picker.unclear": "Non ho capito. Esempio: Salmi 23 o Giovanni 3,16-18",
  "note.resume": "Continuare la nota iniziata su %@?",
- "note.resumeYes": "Continua"
+ "note.resumeYes": "Continua",
+ "plan.startDay": "Inizia il",
+ "plan.startsOn": "Inizia il %@",
+ "reader.holdHint": "Tieni premuto un versetto per evidenziarlo o scrivere una nota."
 }

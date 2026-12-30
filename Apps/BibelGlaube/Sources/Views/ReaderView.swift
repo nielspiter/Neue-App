@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Bibel lesen, gesetzt wie ein gutes Buch: große Stelle als Titel, eine ruhige Textspalte, die Versnummern außen am Rand.
-/// Markierungen liegen als eine runde Fläche hinter den Zeilen, Lesezeichen hängen als Bändchen am Rand. Vers antippen → die
+/// Markierungen liegen als eine runde Fläche hinter den Zeilen, Lesezeichen hängen als Bändchen am Rand. Vers lange drücken → die
 /// Werkzeuge öffnen sich direkt darunter und verdecken nichts. Unten die Kapitel des Plan-Tags als Blätter (golden = gelesen,
 /// blau = hier), ohne Plan-Tag die Blätter dieses Buchs. Am Ende des Kapitels steht der nächste Schritt. Wer ein Kapitel bis zum Ende liest oder
 /// hört, hat heute gelesen, auch ohne Leseplan.
@@ -36,6 +36,8 @@ struct ReaderView: View {
     @State private var endSeen: ChapterRef?
     @State private var stayedIn: ChapterRef?
     @AppStorage(Prefs.speechRateKey) private var speechRate = 1.0
+    /// Wer einmal lange gedrückt hat, braucht den Hinweis dazu nicht mehr.
+    @AppStorage("bibel.holdLearned") private var holdLearned = false
 
     struct FinishedDay: Identifiable {
         let planID: String
@@ -158,6 +160,14 @@ struct ReaderView: View {
     private var chapterText: some View {
         LazyVStack(alignment: .leading, spacing: 6) {
             opening.id("top")
+            if !holdLearned {
+                Text(T("reader.holdHint"))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, textIndent)
+                    .padding(.bottom, 6)
+            }
             if let range = localRange {
                 Text(T("reader.localRange", translation.title, range))
                     .font(.footnote)
@@ -555,14 +565,30 @@ struct ReaderView: View {
                 .background { if let marker { MarkerGround(text: lines, fontSize: CGFloat(fontSize), color: marker) } }
         }
         .contentShape(Rectangle())
-        .onTapGesture {
-            Haptics.tick()
-            if isSelected { selected.remove(number) } else { selected.insert(number) }
-        }
+        // Kurzes Antippen löst erst etwas aus, wenn die Werkzeuge schon offen sind: Lesen und Rollen bleiben ungestört.
+        .onTapGesture { touch(number, isHold: false) }
+        .onLongPressGesture(minimumDuration: 0.35) { touch(number, isHold: true) }
         .accessibilityElement(children: .combine)
+        // VoiceOver kennt kein kurzes Versehen: Doppeltippen wählt den Vers direkt.
+        .accessibilityAction { touch(number, isHold: true) }
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint(T("reader.verse.hint"))
+    }
+
+    private func touch(_ number: Int, isHold: Bool) {
+        let next = ReaderView.selection(selected, touching: number, isHold: isHold)
+        guard next != selected else { return }
+        Haptics.tick()
+        selected = next
+        if isHold { holdLearned = true }
+    }
+
+    /// Gewählte Verse nach einer Berührung: Die Werkzeuge öffnet nur langes Drücken; sind sie offen, wählt auch kurzes Antippen
+    /// weitere Verse dazu oder ab.
+    nonisolated static func selection(_ selected: Set<Int>, touching number: Int, isHold: Bool) -> Set<Int> {
+        guard isHold || !selected.isEmpty else { return selected }
+        return selected.symmetricDifference([number])
     }
 
     /// Randspalte: Versnummer, darunter ein Zeichen für die Notiz und das Bändchen eines Lesezeichens.

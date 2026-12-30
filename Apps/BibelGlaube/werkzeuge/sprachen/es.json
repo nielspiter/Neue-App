@@ -92,7 +92,7 @@
  "me.settings": "Ajustes",
  "me.export": "Compartir notas como texto",
  "me.private": "Sin cuenta. Tus entradas se guardan solo en este dispositivo, no en nuestros servidores.",
- "me.empty": "Aún no hay nada. Toca un versículo mientras lees.",
+ "me.empty": "Aún no hay nada. Mantén pulsado un versículo al leer.",
  "me.search": "Buscar en versículos y notas",
  "settings.translation": "Traducción",
  "settings.font": "Tamaño del texto",
@@ -426,5 +426,8 @@
  "note.discard": "Descartar los cambios",
  "picker.unclear": "No lo he entendido. Ejemplo: Salmos 23 o Juan 3:16-18",
  "note.resume": "¿Continuar la nota empezada sobre %@?",
- "note.resumeYes": "Continuar"
+ "note.resumeYes": "Continuar",
+ "plan.startDay": "Empieza el",
+ "plan.startsOn": "Empieza el %@",
+ "reader.holdHint": "Mantén pulsado un versículo para marcarlo o escribir una nota."
 }

@@ -400,6 +400,45 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertFalse(PlanProgress(length: 3, startDate: start, completed: [0, 1, 2]).isDue(now: now, calendar: cal))
     }
 
+    /// Späterer Starttag: Bis dahin ist nichts fällig und nichts offen; am Starttag ist genau die erste Lesung dran.
+    func testLaterStartHasNoBacklog() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10)))
+        let start = PlanProgress.nextNewYear(after: now, calendar: cal)
+        XCTAssertEqual([cal.component(.year, from: start), cal.component(.month, from: start), cal.component(.day, from: start)], [2027, 1, 1])
+        let p = PlanProgress(length: 30, startDate: start, completed: [])
+        XCTAssertTrue(p.isUpcoming(now: now, calendar: cal))
+        XCTAssertNotNil(p.startText(now: now, calendar: cal))
+        XCTAssertFalse(p.isDue(now: now, calendar: cal))
+        XCTAssertTrue(p.openDays(now: now, calendar: cal).isEmpty)
+        XCTAssertEqual(PlanRow.rows(p, now: now, calendar: cal), [PlanRow(name: .day(0), day: 0, isNext: true)])
+        XCTAssertFalse(p.isUpcoming(now: start, calendar: cal))
+        XCTAssertNil(p.startText(now: start, calendar: cal))
+        XCTAssertTrue(p.isDue(now: start, calendar: cal))
+        XCTAssertEqual(p.currentDay, 0)
+        XCTAssertEqual(p.scheduledDay(now: start, calendar: cal), 0)
+    }
+
+    /// Der Stand über dem Balken nennt Tag, Länge und Buch.
+    func testPlanStand() throws {
+        let plan = try XCTUnwrap(PlanCatalog.plan("psalmen30"))
+        let psalms = try XCTUnwrap(Bible.book("PSA")).name
+        XCTAssertEqual(PlanStand.text(plan, done: [0, 1], current: 2), "\(T("plan.dayOf", 3, 30)) · \(psalms)")
+        XCTAssertEqual(PlanStand.text(plan, done: Set(0..<30), current: nil), T("plans.daysRead", 30, 30))
+        XCTAssertEqual(PlanStand.fraction(plan, done: Set(0..<15)), 0.5, accuracy: 0.001)
+    }
+
+    /// Kurzes Antippen öffnet die Werkzeuge nie, langes Drücken immer.
+    func testOnlyHoldingOpensVerseTools() {
+        var selected: Set<Int> = []
+        for verse in 1...20 { selected = ReaderView.selection(selected, touching: verse, isHold: false) }
+        XCTAssertTrue(selected.isEmpty)
+        selected = ReaderView.selection(selected, touching: 3, isHold: true)
+        XCTAssertEqual(selected, [3])
+        XCTAssertEqual(ReaderView.selection(selected, touching: 4, isHold: false), [3, 4])
+        XCTAssertTrue(ReaderView.selection(selected, touching: 3, isHold: false).isEmpty)
+    }
+
     /// Ein Plan-Tag ist erst geschafft, wenn alle seine Kapitel einzeln abgehakt sind.
     func testPlanPartsCompleteDay() {
         let day = PlanDay(index: 4, chapters: [ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "PSA", chapter: 22)])

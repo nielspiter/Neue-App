@@ -466,8 +466,8 @@
  },
  {
   "key": "me.empty",
-  "de": "Noch nichts hier. Tippe beim Lesen auf einen Vers.",
-  "en": "Nothing here yet. Tap a verse while reading."
+  "de": "Noch nichts hier. Halte beim Lesen einen Vers lange gedrückt.",
+  "en": "Nothing here yet. Touch and hold a verse while reading."
  },
  {
   "key": "me.search",
@@ -1808,6 +1808,21 @@
   "key": "share.text",
   "de": "Als Text teilen",
   "en": "Share as text"
+ },
+ {
+  "key": "plan.startDay",
+  "de": "Beginnt am",
+  "en": "Starts on"
+ },
+ {
+  "key": "plan.startsOn",
+  "de": "Beginnt am %@",
+  "en": "Starts on %@"
+ },
+ {
+  "key": "reader.holdHint",
+  "de": "Halte einen Vers lange gedrückt, um ihn zu markieren oder eine Notiz zu schreiben.",
+  "en": "Touch and hold a verse to highlight it or add a note."
  },
  {
   "key": "book.GEN",

@@ -91,7 +91,7 @@
 "me.settings" = "Instellingen";
 "me.export" = "Notities als tekst delen";
 "me.private" = "Geen account. Je notities worden alleen op dit apparaat bewaard, niet bij ons.";
-"me.empty" = "Hier staat nog niets. Tik tijdens het lezen op een vers.";
+"me.empty" = "Nog niets. Houd tijdens het lezen een vers ingedrukt.";
 "me.search" = "Zoeken in verzen en notities";
 "settings.translation" = "Vertaling";
 "settings.font" = "Tekstgrootte";
@@ -360,6 +360,9 @@
 "plans.find" = "Een passend plan vinden";
 "share.image" = "Delen als afbeelding";
 "share.text" = "Delen als tekst";
+"plan.startDay" = "Begint op";
+"plan.startsOn" = "Begint op %@";
+"reader.holdHint" = "Houd een vers ingedrukt om het te markeren of een notitie te schrijven.";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

@@ -91,7 +91,7 @@
 "me.settings" = "Einstellungen";
 "me.export" = "Notizen als Text teilen";
 "me.private" = "Ohne Konto. Deine Einträge werden nur auf diesem Gerät gespeichert, nicht bei uns.";
-"me.empty" = "Noch nichts hier. Tippe beim Lesen auf einen Vers.";
+"me.empty" = "Noch nichts hier. Halte beim Lesen einen Vers lange gedrückt.";
 "me.search" = "In Versen und Notizen suchen";
 "settings.translation" = "Übersetzung";
 "settings.font" = "Schrift";
@@ -360,6 +360,9 @@
 "plans.find" = "Passenden Plan finden";
 "share.image" = "Als Bild teilen";
 "share.text" = "Als Text teilen";
+"plan.startDay" = "Beginnt am";
+"plan.startsOn" = "Beginnt am %@";
+"reader.holdHint" = "Halte einen Vers lange gedrückt, um ihn zu markieren oder eine Notiz zu schreiben.";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

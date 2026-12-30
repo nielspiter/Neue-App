@@ -135,10 +135,27 @@ struct PlanProgress: Sendable {
         return completed.filter { $0 >= 0 && $0 < day }.max() ?? day
     }
 
+    /// Der Plan beginnt erst an einem späteren Tag: Bis dahin ist nichts fällig und nichts offen.
+    func isUpcoming(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
+        calendar.startOfDay(for: now) < calendar.startOfDay(for: startDate)
+    }
+
+    /// „Beginnt am 1. Januar 2027“, solange der Starttag noch kommt, sonst `nil`.
+    func startText(now: Date = CoreClock.now, calendar: Calendar = .current) -> String? {
+        guard isUpcoming(now: now, calendar: calendar) else { return nil }
+        return T("plan.startsOn", startDate.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)))
+    }
+
+    /// Der nächste 1. Januar nach heute.
+    static func nextNewYear(after now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+        let first = DateComponents(month: 1, day: 1)
+        return calendar.nextDate(after: now, matching: first, matchingPolicy: .nextTime) ?? now
+    }
+
     /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.
     /// Wer schon vorgelesen hat, hat heute nichts mehr offen; ein fertiger Plan ist nie fällig.
     func isDue(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
-        guard let day = currentDay else { return false }
+        guard let day = currentDay, !isUpcoming(now: now, calendar: calendar) else { return false }
         return day <= scheduledDay(now: now, calendar: calendar)
     }
 
@@ -187,6 +204,8 @@ struct PlanRow: Hashable {
         guard let current = progress.currentDay else { return [] }
         let today = progress.scheduledDay(now: now, calendar: calendar)
         let open = progress.openDays(now: now, calendar: calendar)
+        // Vor dem Starttag gibt es kein „Heute“: nur der erste Tag.
+        if progress.isUpcoming(now: now, calendar: calendar) { return [PlanRow(name: .day(current), day: current, isNext: true)] }
         if !open.isEmpty {
             // Der erste offene Tag, gleich danach heute: Wie viele offen sind, sagt die Zeile mit dem Rückstand.
             return [PlanRow(name: .day(current), day: current, isNext: true),
@@ -214,6 +233,21 @@ enum PlanParts {
 
 extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
+
+/// Stand eines Plans in Worten, über dem Balken: „Tag 5 von 30 · Psalmen“. Reine Rechnung, getestet.
+enum PlanStand {
+    static func text(_ plan: ReadingPlan, done: Set<Int>, current: Int?) -> String {
+        guard let current, let ref = plan.days[safe: current]?.chapters.first else {
+            return T("plans.daysRead", done.count, plan.length)
+        }
+        return "\(T("plan.dayOf", current + 1, plan.length)) · \(Bible.book(ref.book)?.name ?? ref.book)"
+    }
+
+    /// Gelesener Anteil (0 bis 1) für den Balken.
+    static func fraction(_ plan: ReadingPlan, done: Set<Int>) -> Double {
+        plan.length == 0 ? 0 : min(1, Double(done.count) / Double(plan.length))
+    }
 }
 
 /// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.

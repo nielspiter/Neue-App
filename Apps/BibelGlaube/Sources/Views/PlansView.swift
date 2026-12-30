@@ -148,6 +148,7 @@ struct PlansView: View {
     /// „Tag 5 von 30 · Psalm 23 bis 25“ (nur, was am Tag noch offen ist), bei Rückstand „Tag 5 und 6 offen“, heute schon gelesen: das.
     private func state(_ e: PlanEnrollment, plan: ReadingPlan, overdue: [Int]) -> String {
         if !overdue.isEmpty { return OpenDays.text(overdue) }
+        if let starts = e.progress.startText(now: nav.today) { return starts }
         guard e.progress.isDue(now: nav.today), let index = e.progress.currentDay, let day = plan.days[safe: index] else {
             return T("plans.doneToday")
         }
@@ -220,15 +221,16 @@ struct PlansView: View {
         let progress = e.progress
         let day = progress.currentDay ?? 0
         let passage = plan.days[safe: day]?.label ?? ""
-        let state = progress.isDue(now: nav.today) ? passage : T("plans.doneToday")
+        let state = progress.startText(now: nav.today) ?? (progress.isDue(now: nav.today) ? passage : T("plans.doneToday"))
         return AdaptiveStack(spacing: 16) {
             Button { selectedID = e.planID } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.title).font(.body).foregroundStyle(Palette.ink)
-                    Text("\(T("plans.dayShort", day + 1, plan.length)) · \(state)")
+                    Text("\(T("plan.dayOf", day + 1, plan.length)) · \(state)")
                         .font(.footnote).foregroundStyle(Palette.muted)
-                    LeafStrip(count: plan.length, filled: Set(e.completedDays), current: day, height: 13)
-                        .padding(.top, 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    PlanBar(fraction: PlanStand.fraction(plan, done: Set(e.completedDays)), height: 6)
+                        .padding(.vertical, 6)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -343,6 +345,49 @@ struct PlanWeek: View {
     }
 }
 
+/// Ruhiger Balken zum Stand eines Plans: golden = gelesen. Die Worte dazu stehen darüber.
+struct PlanBar: View {
+    let fraction: Double
+    var height: CGFloat = 8
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.track)
+                Capsule().fill(Palette.gold).frame(width: geo.size.width * CGFloat(min(1, max(0, fraction))))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Wann der Plan beginnt: heute (vorgewählt), an einem späteren Tag oder am nächsten 1. Januar. Frühere Tage gibt es nicht,
+/// damit kein Plan mit Rückstand beginnt.
+private struct PlanStartRow: View {
+    @Binding var day: Date?
+
+    var body: some View {
+        let now = CoreClock.now
+        let today = Calendar.current.startOfDay(for: now)
+        let newYear = PlanProgress.nextNewYear(after: now)
+        let newYearText: String = newYear.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+        let selection = Binding<Date>(get: { day ?? now }, set: { day = $0 })
+        AdaptiveStack(spacing: 12) {
+            Text(T("plan.startDay")).font(.body).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            DatePicker(T("plan.startDay"), selection: selection, in: today..., displayedComponents: .date)
+                .labelsHidden()
+                .tint(Palette.accent)
+                .frame(minHeight: 44)
+            Button { day = newYear } label: { LinkLabel(newYearText).frame(minWidth: 44) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("plan.startsOn", newYearText))
+        }
+    }
+}
+
 /// „Neuer Plan“: alle Pläne, kurze zuerst.
 private struct NewPlansPage: View {
     var body: some View {
@@ -366,6 +411,8 @@ private struct PlanCatalogList: View {
     @Environment(\.modelContext) private var context
     @Query private var enrollments: [PlanEnrollment]
     @State private var showFinder = false
+    /// Gewählter Starttag; `nil` = heute.
+    @State private var startDay: Date?
 
     private var needsPlus: Bool {
         let active = enrollments.filter { $0.finishedAt == nil && $0.plan != nil }.count
@@ -424,13 +471,14 @@ private struct PlanCatalogList: View {
             SectionLabel(T("plans.starter")).padding(.top, 8)
             Text(plan.title).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize().padding(.top, 4)
             Text(plan.detail).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
+            PlanStartRow(day: $startDay).padding(.top, 12)
             Button {
-                context.insert(PlanEnrollment(planID: plan.id))
+                context.insert(PlanEnrollment(planID: plan.id, startDate: startDay ?? CoreClock.now))
                 try? context.save()
                 Haptics.success()
             } label: { InkTitle(text: T("plan.start")) }
                 .buttonStyle(.ink)
-                .padding(.top, 18)
+                .padding(.top, 8)
             // Freiwillig: drei Fragen, dann ein passender Plan und auf Wunsch die Erinnerung.
             findLink.padding(.top, 4)
         }
@@ -527,6 +575,8 @@ struct PlanDetailView: View {
     @Query private var enrollments: [PlanEnrollment]
     @State private var confirmStop = false
     @State private var showPlus = false
+    /// Gewählter Starttag; `nil` = heute.
+    @State private var startDay: Date?
 
     /// Der laufende Durchgang, sonst der zuletzt beendete.
     private var enrollment: PlanEnrollment? { PlanEnrollment.shown(plan.id, in: enrollments) }
@@ -549,8 +599,14 @@ struct PlanDetailView: View {
                 Text(plan.detail).font(.body).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
-                LeafStrip(count: plan.length, filled: done, current: progress?.currentDay, height: 40, spacing: 3)
-                    .padding(.top, 14)
+                if enrollment != nil {
+                    Text(progress?.startText(now: nav.today) ?? PlanStand.text(plan, done: done, current: progress?.currentDay))
+                        .font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
+                    PlanBar(fraction: PlanStand.fraction(plan, done: done))
+                        .padding(.top, 8)
+                }
                 if !isRunning { startArea.padding(.top, 16) }
                 LazyVStack(spacing: 0) {
                     ForEach(plan.days, id: \.index) { day in
@@ -588,6 +644,7 @@ struct PlanDetailView: View {
             if let finishedAt = enrollment?.finishedAt {
                 Text(T("plan.finishedOn", finishedAt.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale))))
             }
+            if !needsPlus { PlanStartRow(day: $startDay) }
             Button(action: start) {
                 Text(needsPlus ? T("plan.startPlus") : T(enrollment == nil ? "plan.start" : "plan.again"))
                     .lineLimit(1)
@@ -655,7 +712,7 @@ struct PlanDetailView: View {
             showPlus = true
             return
         }
-        context.insert(PlanEnrollment(planID: plan.id))
+        context.insert(PlanEnrollment(planID: plan.id, startDate: startDay ?? CoreClock.now))
         try? context.save()
         Haptics.success()
     }
