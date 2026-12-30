@@ -364,3 +364,11 @@
 "shrink.both.body" = "L’originale non è stato eliminato. In Foto ora ci sono l’originale e la nuova versione; insieme occupano più spazio di prima.";
 "shrink.both.keep" = "Tieni entrambe";
 "shrink.both.remove" = "Rimuovi la nuova versione";
+"compare.open" = "Confronta in grande";
+"compare.zoom" = "Ingrandisci con due dita";
+"compare.prev" = "Foto precedente";
+"compare.next" = "Foto successiva";
+"scan.found" = "Già trovato: %@";
+"scan.found.hint" = "Tocca una foto per vederla in grande. Non si elimina nulla prima della fine della ricerca.";
+"pass.month.open" = "da vedere: %d";
+"pass.month.done" = "fatto";

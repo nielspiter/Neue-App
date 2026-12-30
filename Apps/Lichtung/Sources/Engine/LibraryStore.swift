@@ -64,8 +64,13 @@ final class LibraryStore {
     /// Anzahl der Bilder beim letzten Abgleich: Sind es mehr geworden, lohnt eine neue Durchsicht.
     @ObservationIgnored private var knownCount: Int?
     @ObservationIgnored private var needsScan = false
-    /// Von Hand gewählter Monat des Durchgangs; sonst gilt die Voreinstellung.
+    /// Monat, an dem man zuletzt war (gewählt oder darin entschieden), auch nach einem Neustart; sonst gilt die Voreinstellung.
     @ObservationIgnored private var chosenMonth: Date?
+    /// Der Monat stammt von vor dem Start und wird einmal geprüft: Ist er erledigt, gilt wieder die Voreinstellung.
+    @ObservationIgnored private var isRestoredMonth = false
+    static let passMonthKey = "lichtung.pass.month"
+    /// Erste Funde der laufenden ersten Durchsicht: nur zum Ansehen, gelöscht wird erst danach.
+    private(set) var finds: [LibItem] = []
     /// Steigt bei „Alle Daten löschen“: Eine noch laufende Durchsicht von davor wird dann verworfen statt wieder gespeichert.
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private let cancelReminder: () -> Void
@@ -93,6 +98,8 @@ final class LibraryStore {
             allowance = FreeAllowance.load(defaults)
             access = Self.currentAccess()
             choices = Choices.load(defaults)
+            chosenMonth = defaults.object(forKey: Self.passMonthKey) as? Date
+            isRestoredMonth = chosenMonth != nil
             // Reste eines Verkleinerns, das mit der App beendet wurde.
             VideoShrinker.clear()
         }
@@ -243,6 +250,24 @@ final class LibraryStore {
     func decideInPass(_ id: String, keep stays: Bool) {
         passHistory.append(choices)
         if stays { keep(id) } else { mark(id) }
+        if let month = base?.passMonth, month != chosenMonth { rememberMonth(month) }
+    }
+
+    private func rememberMonth(_ month: Date) {
+        chosenMonth = month
+        isRestoredMonth = false
+        if !isDemo { defaults.set(month, forKey: Self.passMonthKey) }
+    }
+
+    /// Nach einem Neustart: Ein Monat, in dem nichts mehr offen ist, hält niemanden fest.
+    private func settleRestoredMonth(_ report: LibraryReport) {
+        guard isRestoredMonth, let month = chosenMonth else { return }
+        isRestoredMonth = false
+        let open = report.openByMonth(decided: choices.kept.union(choices.trashIDs))[month] ?? 0
+        if open == 0 {
+            chosenMonth = nil
+            defaults.removeObject(forKey: Self.passMonthKey)
+        }
     }
 
     /// Serie durchgesehen: Alles, was nicht bleibt, kommt auf den Weg-Stapel. Gelöscht wird erst dort, gesammelt.
@@ -310,7 +335,7 @@ final class LibraryStore {
     }
 
     func choosePassMonth(_ month: Date) {
-        chosenMonth = month
+        rememberMonth(month)
         passHistory = []
         base?.passMonth = month
         rederive()
@@ -385,7 +410,9 @@ final class LibraryStore {
             // Die letzte Durchsicht sofort zeigen und im Hintergrund erneuern.
             let folder = folder
             if !Self.ignoresChanges, !isScanning,
-               let saved = await Task.detached(priority: .userInitiated, operation: { ReportArchive.load(in: folder) }).value, report == nil {
+               var saved = await Task.detached(priority: .userInitiated, operation: { ReportArchive.load(in: folder) }).value, report == nil {
+                settleRestoredMonth(saved)
+                if let chosenMonth { saved.passMonth = chosenMonth }
                 install(saved)
                 await sync()
             }
@@ -432,12 +459,22 @@ final class LibraryStore {
         }
         let limit = Self.videoLimit
         let started = epoch
+        finds = []
+        // Nur bei der ersten Durchsicht ist die Seite noch leer; danach steht das letzte Ergebnis schon da.
+        let decisions = choices
+        let partial: @Sendable (LibraryReport) -> Void = { [weak self] snapshot in
+            let items = LibraryStore.finds(in: snapshot, choices: decisions)
+            Task { @MainActor [weak self] in self?.showFinds(items, epoch: started) }
+        }
+        let wantsFinds = report == nil
         var result: LibraryReport
         if let scanner {
             result = await scanner()
         } else {
             result = await Task.detached(priority: .userInitiated) { () -> LibraryReport in
-                await LibraryScanner(videoLimit: limit).scan(now: now, progress: update)
+                let finder = LibraryScanner(videoLimit: limit)
+                if wantsFinds { finder.onFound = partial }
+                return await finder.scan(now: now, progress: update)
             }.value
         }
         guard started == epoch else {
@@ -448,9 +485,11 @@ final class LibraryStore {
             await scan()
             return
         }
-        // Der von Hand gewählte Monat bleibt.
+        // Der Monat, an dem man war, bleibt.
+        settleRestoredMonth(result)
         if let chosenMonth { result.passMonth = chosenMonth }
         install(result)
+        finds = []
         knownCount = result.scannedCount
         isScanning = false
         progress = 1
@@ -458,6 +497,18 @@ final class LibraryStore {
         remember(result, readings: true)
         // Was während der Durchsicht gelöscht wurde, gleich wieder herausnehmen.
         await sync()
+    }
+
+    /// Was bisher gefunden ist und in die große Zahl zählen wird, jedes Bild einmal. Behaltenes und Favoriten fehlen.
+    nonisolated static func finds(in report: LibraryReport, choices: Choices) -> [LibItem] {
+        let shown = report.applying(choices)
+        return LibraryReport.counted.flatMap { shown.photos($0) }
+    }
+
+    /// Ein verspäteter älterer Stand oder einer von vor „Alle Daten löschen“ zählt nicht.
+    func showFinds(_ items: [LibItem], epoch started: Int) {
+        guard started == epoch, isScanning, items.count >= finds.count else { return }
+        finds = items
     }
 
     /// Speichert im Hintergrund. Kam „Alle Daten löschen“ dazwischen, wird gleich wieder aufgeräumt.
@@ -845,9 +896,11 @@ final class LibraryStore {
         bothKept = nil
         lastDeletion = nil
         chosenMonth = nil
+        isRestoredMonth = false
+        finds = []
         tab = "start"
         for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments",
-                    "core.reviewAskedVersion", FirstOffer.key] {
+                    "core.reviewAskedVersion", FirstOffer.key, Self.passMonthKey] {
             defaults.removeObject(forKey: key)
         }
         if isDemo { return }

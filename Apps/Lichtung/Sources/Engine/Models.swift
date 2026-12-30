@@ -375,6 +375,22 @@ struct LibraryReport: Codable {
         }
     }
 
+    /// Je Monat mit Bildern: wie viele im Durchgang noch offen sind (weder behalten noch vorgemerkt). 0 = erledigt.
+    func openByMonth(decided: Set<String>, calendar: Calendar = .current) -> [Date: Int] {
+        var result: [Date: Int] = [:]
+        var start = Date.distantFuture, end = Date.distantPast
+        for item in items {
+            guard let d = item.date else { continue }
+            // Der Kalender wird nur beim Wechsel des Monats gefragt, damit auch 20.000 Bilder schnell gezählt sind.
+            if d < start || d >= end {
+                start = PassMonth.start(d, calendar: calendar)
+                end = calendar.date(byAdding: .month, value: 1, to: start) ?? d
+            }
+            result[start, default: 0] += decided.contains(item.id) ? 0 : 1
+        }
+        return result
+    }
+
     /// Monate, in denen es Bilder gibt, neuester zuerst.
     func months(calendar: Calendar = .current) -> [Date] {
         var result: [Date] = []

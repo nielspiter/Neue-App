@@ -23,6 +23,9 @@ final class LibraryScanner {
     /// gemerkt, jede weitere Durchsicht kommt weiter zurück.
     private let blurBudget: TimeInterval
 
+    /// Zwischenstände der Durchsicht (nach Screenshots, Kopien, Serien), damit erste Funde früh zu sehen sind.
+    var onFound: ((LibraryReport) -> Void)?
+
     init(source: PhotoSource = SystemPhotoSource(), videoLimit: Int64 = LibraryScanner.largeVideoBytes, budget: TimeInterval = 90,
          blurBudget: TimeInterval = 20) {
         self.source = source
@@ -49,7 +52,18 @@ final class LibraryScanner {
         report.readings = (readings ?? ReadingCache.load()).filter { known.contains($0.key) }
         report.placeScreenshots(now: now, calendar: calendar)
         let next = report.nextUnread(limit: Self.screenshotsPerRun)
-        report.take(await readMore(next) { progress(0.05 + 0.35 * $0) }, tried: next, now: now, calendar: calendar)
+        onFound?(report)
+        // In Portionen, damit Abgelaufenes schon während des Lesens erscheint.
+        let portion = 40
+        for start in stride(from: 0, to: next.count, by: portion) {
+            let batch = Array(next[start..<min(start + portion, next.count)])
+            let fresh = await readMore(batch) { part in
+                let done = Double(start) + part * Double(batch.count)
+                progress(0.05 + 0.35 * done / Double(next.count))
+            }
+            report.take(fresh, tried: batch, now: now, calendar: calendar)
+            onFound?(report)
+        }
 
         // 3. Videos messen. Geht schnell, weil nur die Dateigröße abgefragt wird; längste zuerst.
         var sizes: [String: Int64] = [:]
@@ -63,6 +77,7 @@ final class LibraryScanner {
         }
         report.duplicates = await findCopies(candidates, byID: byID, sizes: &sizes, unchecked: &report.copiesUnchecked) { progress(0.45 + 0.2 * $0) }
         let extraIDs = Set(report.duplicates.flatMap(\.extras).map(\.id))
+        onFound?(report)
 
         // 5. Serien: nur Bilder mit zeitlichem Nachbarn (≤ 10 s) brauchen Bild-Merkmale
         let neighbors = SeriesGrouping.neighbors(candidates)
@@ -84,6 +99,7 @@ final class LibraryScanner {
             }
         }
         report.series.sort { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+        onFound?(report)
         progress(0.88)
 
         // 6. Verwackelte Einzelfotos, neueste zuerst. Was in einer Serie oder Kopien-Gruppe steht, wird dort beurteilt.

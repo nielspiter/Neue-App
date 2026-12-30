@@ -364,3 +364,11 @@
 "shrink.both.body" = "Het origineel is niet verwijderd. In Foto’s staan nu het origineel en de nieuwe versie; samen nemen ze meer ruimte in dan eerst.";
 "shrink.both.keep" = "Beide houden";
 "shrink.both.remove" = "Nieuwe versie verwijderen";
+"compare.open" = "Groot vergelijken";
+"compare.zoom" = "Vergroot met twee vingers";
+"compare.prev" = "Vorige foto";
+"compare.next" = "Volgende foto";
+"scan.found" = "Al gevonden: %@";
+"scan.found.hint" = "Tik op een foto om hem groot te zien. Er wordt niets gewist voor het zoeken klaar is.";
+"pass.month.open" = "%d open";
+"pass.month.done" = "klaar";

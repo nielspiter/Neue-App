@@ -364,3 +364,11 @@
 "shrink.both.body" = "Das Original wurde nicht gelöscht. In Fotos liegen jetzt Original und neue Fassung, zusammen brauchen sie mehr Platz als vorher.";
 "shrink.both.keep" = "Beide behalten";
 "shrink.both.remove" = "Neue Fassung entfernen";
+"compare.open" = "Groß vergleichen";
+"compare.zoom" = "Mit zwei Fingern vergrößern";
+"compare.prev" = "Vorheriges Bild";
+"compare.next" = "Nächstes Bild";
+"scan.found" = "Schon gefunden: %@";
+"scan.found.hint" = "Antippen zeigt das Bild groß. Gelöscht wird erst nach der Durchsicht.";
+"pass.month.open" = "%d offen";
+"pass.month.done" = "erledigt";

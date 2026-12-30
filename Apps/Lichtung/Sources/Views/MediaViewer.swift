@@ -123,6 +123,112 @@ struct MediaViewer: View {
     }
 }
 
+/// Zwei Bilder einer Serie groß zusammen: oben das bleibende, unten eines der anderen, beide mit Zwei-Finger-Zoom und dem Grund.
+/// Hier wird nur angesehen; gewählt und gelöscht wird auf der Serienseite.
+struct SeriesCompareView: View {
+    let series: PhotoSeries
+    @Environment(\.dismiss) private var dismiss
+    @State private var step = 0
+
+    /// Alle Plätze außer dem bleibenden Bild.
+    static func others(of series: PhotoSeries) -> [Int] { series.members.indices.filter { $0 != series.keepIndex } }
+
+    var body: some View {
+        let others = Self.others(of: series)
+        let at = min(step, max(0, others.count - 1))
+        VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                Text(T("compare.zoom")).lFont(.small).foregroundStyle(.white.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                circle("xmark", T("action.close")) { dismiss() }
+                    .accessibilityIdentifier("compare.close")
+            }
+            pane(series.keepIndex, caption: keptCaption)
+            if others.indices.contains(at) {
+                pane(others[at], caption: otherCaption(others[at]))
+            }
+            if others.count > 1 {
+                HStack(spacing: 16) {
+                    circle("chevron.left", T("compare.prev")) { step = (at + others.count - 1) % others.count }
+                    Text(T("count.of", at + 1, others.count)).lFont(.small).foregroundStyle(.white)
+                    circle("chevron.right", T("compare.next")) { step = (at + 1) % others.count }
+                        .accessibilityIdentifier("compare.next")
+                }
+            }
+        }
+        .padding(.horizontal, LStyle.gutter)
+        .padding(.vertical, 8)
+        .background(Color.black.ignoresSafeArea())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var keptCaption: String {
+        let why = series.keepReasons.first.map { $0.keeps.hasPrefix(",") ? $0.keeps : " " + $0.keeps } ?? ""
+        return T("series.keepBadge") + why
+    }
+
+    private func otherCaption(_ index: Int) -> String {
+        let state = series.members[index].item.isProtected ? T("series.keepBadge") : T("pass.away")
+        return state + ", " + series.rejectReason(index).label
+    }
+
+    private func pane(_ index: Int, caption: String) -> some View {
+        let item = series.members[index].item
+        return VStack(spacing: 4) {
+            ComparePhoto(item: item, caption: caption)
+                .id(item.id)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            Text(caption).lFont(.small).foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func circle(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.18)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct ComparePhoto: View {
+    let item: LibItem
+    let caption: String
+    @State private var image: UIImage?
+    @State private var failed = false
+
+    var body: some View {
+        ZStack {
+            if let image {
+                ZoomableImage(image: image).accessibilityLabel(caption)
+            } else if let demo = item.demo {
+                if demo.head.isEmpty, let photo = DemoThumb.photo(demo.palette, variant: DemoThumb.variant(item.id), flaw: demo.flaw, clearly: true) {
+                    ZoomableImage(image: photo).accessibilityLabel(caption)
+                } else {
+                    DemoThumb(look: demo, variant: DemoThumb.variant(item.id), whole: true)
+                }
+            } else if failed {
+                Text(T("viewer.failed")).lFont(.small).foregroundStyle(.white).multilineTextAlignment(.center).padding(16)
+            } else {
+                ProgressView().tint(.white)
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard item.demo == nil, image == nil else { return }
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [item.id], options: nil).firstObject else { failed = true; return }
+        let result = await SystemPhotoSource.load(asset, side: 2000, timeout: 60, network: true)
+        if let cg = result.image { image = UIImage(cgImage: cg) } else { failed = true }
+    }
+}
+
 /// Bild mit Zwei-Finger-Zoom und Doppeltipp.
 private struct ZoomableImage: UIViewRepresentable {
     let image: UIImage

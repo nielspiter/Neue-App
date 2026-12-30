@@ -253,8 +253,17 @@ struct SectionHead: View {
 /// Erste Durchsicht läuft: Anteil als große Zahl, Balken, ein Satz.
 struct ScanningBlock: View {
     @Environment(LibraryStore.self) private var store
+    @State private var viewing: LibItem?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            state.accessibilityElement(children: .combine)
+            if !store.finds.isEmpty { found(store.finds).padding(.top, 28) }
+        }
+        .mediaViewer($viewing)
+    }
+
+    private var state: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(Int((store.progress * 100).rounded()))").font(.custom(LType.light, fixedSize: 76)).tracking(-3)
@@ -266,6 +275,29 @@ struct ScanningBlock: View {
             Text(T("scan.running")).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
             Text(T("scan.running.detail")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    /// Erste Funde mit wachsender Summe. Nur wenige Vorschaubilder, damit auch eine große Mediathek flüssig bleibt.
+    private func found(_ items: [LibItem]) -> some View {
+        let title = T("scan.found", Fmt.size(items)) + ", " + TCount("series.count", items.count)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(title).lFont(.strong).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    ForEach(Array(items.prefix(12))) { item in
+                        Button { viewing = item } label: {
+                            Tile(item: item)
+                                .frame(width: 72, height: 72)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel([item.date.map { Fmt.day($0) }, Fmt.size(item)].compactMap { $0 }.joined(separator: ", "))
+                        .accessibilityHint(T("viewer.open"))
+                    }
+                }
+            }
+            Hint(T("scan.found.hint"))
+        }
+        .accessibilityIdentifier("scan.found")
     }
 }

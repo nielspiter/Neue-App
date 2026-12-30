@@ -364,3 +364,11 @@
 "shrink.both.body" = "The original was not deleted. Photos now holds the original and the new version; together they take more space than before.";
 "shrink.both.keep" = "Keep both";
 "shrink.both.remove" = "Remove new version";
+"compare.open" = "Compare large";
+"compare.zoom" = "Pinch to zoom";
+"compare.prev" = "Previous picture";
+"compare.next" = "Next picture";
+"scan.found" = "Found so far: %@";
+"scan.found.hint" = "Tap to see a picture large. Nothing is deleted before the search is done.";
+"pass.month.open" = "%d left";
+"pass.month.done" = "done";

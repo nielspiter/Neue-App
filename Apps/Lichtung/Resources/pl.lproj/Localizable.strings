@@ -364,3 +364,11 @@
 "shrink.both.body" = "Oryginał nie został usunięty. W Zdjęciach są teraz oryginał i nowa wersja; razem zajmują więcej miejsca niż wcześniej.";
 "shrink.both.keep" = "Zachowaj obie";
 "shrink.both.remove" = "Usuń nową wersję";
+"compare.open" = "Porównaj w dużym widoku";
+"compare.zoom" = "Powiększ dwoma palcami";
+"compare.prev" = "Poprzednie zdjęcie";
+"compare.next" = "Następne zdjęcie";
+"scan.found" = "Już znaleziono: %@";
+"scan.found.hint" = "Dotknij zdjęcia, aby je powiększyć. Nic nie zostanie usunięte przed końcem przeglądu.";
+"pass.month.open" = "do przejrzenia: %d";
+"pass.month.done" = "gotowe";

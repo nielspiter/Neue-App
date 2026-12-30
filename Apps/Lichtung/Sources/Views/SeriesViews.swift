@@ -179,6 +179,7 @@ struct SeriesDetailView: View {
     @State private var trail: [Step] = []
     @State private var viewing: LibItem?
     @State private var showsWhy = false
+    @State private var comparing = false
 
     private struct Step {
         let place: Int
@@ -214,6 +215,9 @@ struct SeriesDetailView: View {
         // Letzte Serie durch und nichts vorgemerkt, oder der Stapel ist gelöscht: zurück zur Liste.
         .onChange(of: isOver) { _, over in if over { dismiss() } }
         .mediaViewer($viewing)
+        .fullScreenCover(isPresented: $comparing) {
+            if let series { SeriesCompareView(series: series) }
+        }
     }
 
     private func page(_ s: PhotoSeries) -> some View {
@@ -223,6 +227,10 @@ struct SeriesDetailView: View {
             // Bei Bedienhilfen-Schrift zuerst das Bild; der Satz steht dann bei den anderen Bildern, die man antippt.
             if !large { Hint(T("series.hint")) }
             keeper(s, k).padding(.top, 8)
+            if s.members.count > 1 {
+                TextLink(title: T("compare.open"), symbol: "rectangle.split.1x2") { comparing = true }
+                    .accessibilityIdentifier("series.compare")
+            }
             if large { Hint(T("series.hint")).padding(.top, 14) }
             others(s, k).padding(.top, 14)
             if large { keepAll(s, wide: true).padding(.top, 20) }

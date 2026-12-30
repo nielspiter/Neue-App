@@ -16,6 +16,8 @@ struct PassView: View {
     @State private var shownMonth: Date?
     @State private var hints: [String: PassHint] = [:]
     @State private var months: [Date] = []
+    /// Je Monat: wie viele noch offen sind.
+    @State private var openCounts: [Date: Int] = [:]
 
     private var month: Date { store.report?.passMonth ?? PassMonth.preset(now: LichtClock.now) }
 
@@ -40,7 +42,10 @@ struct PassView: View {
         .shotCurtain()
         .onChange(of: store.reportVersion) { _, _ in rebuild() }
         // Nach jeder Entscheidung stimmen auch die Hinweise wieder: „ein besseres Bild bleibt“ steht nur da, wenn es noch so ist.
-        .onChange(of: store.choices) { _, _ in hints = store.report?.passHints() ?? [:] }
+        .onChange(of: store.choices) { _, _ in
+            hints = store.report?.passHints() ?? [:]
+            countOpen()
+        }
     }
 
     /// Der Weg-Stapel gilt über alle Monate, damit nichts Vorgemerktes unbemerkt verschwindet.
@@ -213,6 +218,26 @@ struct PassView: View {
         shownMonth = report.passMonth
         months = report.months()
         if !months.contains(report.passMonth) { months = ([report.passMonth] + months).sorted(by: >) }
+        countOpen()
+    }
+
+    private func countOpen() {
+        let decided = store.choices.kept.union(store.choices.trashIDs)
+        openCounts = store.report?.openByMonth(decided: decided) ?? [:]
+    }
+
+    /// „März 2026, 12 offen“ oder „März 2026, erledigt“ mit Haken.
+    @ViewBuilder private func monthChoice(_ m: Date) -> some View {
+        let left = openCounts[m]
+        let state = left.map { $0 > 0 ? T("pass.month.open", $0) : T("pass.month.done") }
+        let title = [Fmt.monthYear(m), state].compactMap { $0 }.joined(separator: ", ")
+        if left == 0 {
+            Label(title, systemImage: "checkmark.circle.fill")
+        } else if m == month {
+            Label(title, systemImage: "checkmark")
+        } else {
+            Text(title)
+        }
     }
 
     /// Monat zum Wählen, Zurücknehmen, Schließen.
@@ -220,9 +245,7 @@ struct PassView: View {
         HStack(spacing: 10) {
             Menu {
                 ForEach(months, id: \.self) { m in
-                    Button { store.choosePassMonth(m) } label: {
-                        if m == month { Label(Fmt.monthYear(m), systemImage: "checkmark") } else { Text(Fmt.monthYear(m)) }
-                    }
+                    Button { store.choosePassMonth(m) } label: { monthChoice(m) }
                 }
             } label: {
                 HStack(spacing: 8) {
