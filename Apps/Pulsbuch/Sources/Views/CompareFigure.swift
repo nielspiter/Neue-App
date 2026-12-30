@@ -57,7 +57,8 @@ struct CompareLayout: Equatable {
     }
 }
 
-/// Zwei gleich lange Zeiträume nebeneinander: links davor, rechts jetzt. Dasselbe Bild auf der Bezahlseite und im Vergleich, den sie
+/// Zwei gleich lange Zeiträume nebeneinander: links davor, rechts jetzt, beide gleich gebaut. Grenzen und „Oben“/„Unten“ stehen rechts am Rand
+/// wie im Diagramm des Berichts. Dasselbe Bild auf der Bezahlseite und im Vergleich, den sie
 /// bewirbt. Größte Schrift: untereinander.
 struct CompareFigure: View {
     let comparison: PeriodComparison
@@ -86,13 +87,15 @@ struct CompareFigure: View {
         Group {
             if isLarge {
                 VStack(alignment: .leading, spacing: 32) {
-                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size, showsGoal: true)
-                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size, showsGoal: true)
+                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size)
+                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size)
                 }
             } else {
-                HStack(alignment: .top, spacing: 0) {
-                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size, showsGoal: false)
-                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size, showsGoal: true)
+                // Unten bündig: Die Randspalte steht so auf Höhe der Zeichnungen.
+                HStack(alignment: .bottom, spacing: 0) {
+                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size)
+                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size)
+                    margin(plan)
                 }
             }
         }
@@ -103,7 +106,7 @@ struct CompareFigure: View {
         }
     }
 
-    private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat, showsGoal: Bool) -> some View {
+    private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Praxis.text(17, .semibold, max: isCompact ? 22 : .infinity)).foregroundStyle(Praxis.ink)
@@ -117,7 +120,7 @@ struct CompareFigure: View {
             }
             .padding(.trailing, 6)
             GeometryReader { geo in
-                drawing(mean, index: index, plan: plan, size: size, width: geo.size.width, showsGoal: showsGoal)
+                drawing(mean, index: index, plan: plan, size: size, width: geo.size.width)
             }
             .frame(height: plan.height)
         }
@@ -132,12 +135,30 @@ struct CompareFigure: View {
         return target.check(mean).isUnder ? T("today.under") : T("today.notunder")
     }
 
-    private func word(_ goal: Int, isUpper: Bool, showsGoal: Bool) -> String {
-        if showsGoal { return T("goal.short", goal) }
-        return isUpper ? T("value.top") : T("value.bottom")
+    /// Je Grenze ihre Zahl auf Höhe der Linie, darunter, ob sie zum oberen oder unteren Wert gehört. Ohne Ziel nur die Namen an den Werten.
+    private func margin(_ plan: CompareLayout) -> some View {
+        let text = plan.label
+        let line = Praxis.lineHeight(text)
+        return ZStack(alignment: .topTrailing) {
+            ForEach(Array(Track.allCases.enumerated()), id: \.offset) { _, track in
+                let limit = comparison.target.map { track.limit($0) }
+                let level: CGFloat = limit.map { plan.y(Double($0)) - line / 2 }
+                    ?? plan.number(comparison.current, isUpper: track == .upper) + (plan.digit - line) / 2
+                VStack(alignment: .trailing, spacing: 0) {
+                    if let limit {
+                        Text(verbatim: "\(limit)").font(.system(size: text, weight: .medium)).foregroundStyle(Praxis.ink)
+                    }
+                    Text(track.name).font(.system(size: text)).foregroundStyle(Praxis.mute)
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .offset(y: level)
+            }
+        }
+        .frame(width: TrackSide.width(text), height: plan.height, alignment: .topTrailing)
+        .accessibilityHidden(true)
     }
 
-    private func drawing(_ mean: Average, index: Int, plan: CompareLayout, size: CGFloat, width: CGFloat, showsGoal: Bool) -> some View {
+    private func drawing(_ mean: Average, index: Int, plan: CompareLayout, size: CGFloat, width: CGFloat) -> some View {
         let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
         let shown = mean.shown(comparison.target)
         let goals = comparison.target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
@@ -152,10 +173,10 @@ struct CompareFigure: View {
                 .offset(y: span.top)
             InkNumber(shown.systolic, size: own, isOver: span.check.isUpperOver).offset(x: x, y: plan.number(mean, isUpper: true))
             InkNumber(shown.diastolic, size: own, isOver: span.check.isLowerOver).offset(x: x, y: plan.number(mean, isUpper: false))
-            // Links steht, welche Zahl der obere und welche der untere Wert ist, rechts an derselben Stelle ihr Ziel.
-            if showsGoal || !isLarge {
+            // Untereinander (größte Schrift) gibt es keine Randspalte: Jedes Bild nennt seine Ziele selbst.
+            if isLarge {
                 ForEach(Array(goals.enumerated()), id: \.offset) { place, goal in
-                    Text(word(goal, isUpper: place == 0, showsGoal: showsGoal)).font(.system(size: plan.label)).foregroundStyle(Praxis.mute)
+                    Text(T("goal.short", goal)).font(.system(size: plan.label)).foregroundStyle(Praxis.mute)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(width: max(width - x, 1), alignment: .leading)
                         .offset(x: x, y: plan.word(mean, isUpper: place == 0))

@@ -302,7 +302,6 @@
 "next.today.morning" = "Nächste Messung heute Morgen";
 "next.tomorrow" = "Nächste Messung morgen, %@";
 "next.tomorrow.morning" = "Nächste Messung morgen früh";
-"paywall.includes" = "Premium: Zeiträume vergleichen, Diagramm ab 90 Tagen, mehrere Personen.";
 "report.avg.every" = "Mittel aller Messungen";
 "report.born" = "Geburtsdatum";
 "report.days.few" = "%1$d von %2$d Tagen\nim Ziel";

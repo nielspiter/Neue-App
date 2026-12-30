@@ -302,7 +302,6 @@
 "next.today.morning" = "Next reading this morning";
 "next.tomorrow" = "Next reading tomorrow, %@";
 "next.tomorrow.morning" = "Next reading tomorrow morning";
-"paywall.includes" = "Premium: compare periods, charts of 90 days and longer, several people.";
 "report.avg.every" = "Average of all readings";
 "report.born" = "Date of birth";
 "report.days.few" = "%1$d of %2$d days\nin target";

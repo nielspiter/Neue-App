@@ -21,7 +21,7 @@ extension View {
 
 /// Premium: das Bild ist das Angebot. Der gewählte Zeitraum neben dem gleich langen davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
 /// mit eigenen Werten, sobald beide Zeiträume Messungen haben, gleich ob besser oder schlechter; sonst ein benanntes Beispiel.
-/// Darunter in Worten, was Premium kann, dann zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
+/// Darunter in drei Zeilen, was Premium kann, dann zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
@@ -167,7 +167,7 @@ struct OfferView: View {
     }
 
     /// Alles steht ohne Rollen da: Bild, Nutzen, Preise, Bedingungen. `isTight`: letzte Stufe vor dem Rollen, auch der Nutzen etwas kleiner.
-    private func fixed(_ unit: CGFloat, digits: CGFloat = 46, isTight: Bool = false) -> some View {
+    private func fixed(_ unit: CGFloat, digits: CGFloat = 42, isTight: Bool = false) -> some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Self.gap(unit)) {
                 picture(unit, digits: digits)
@@ -177,7 +177,8 @@ struct OfferView: View {
             }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.top, Self.gap(unit) - 4)
-                .padding(.bottom, 10)
+                // Luft zwischen Bedingungen und Knopf.
+                .padding(.bottom, isTight ? 10 : 16)
             Spacer(minLength: 0)
             footer
         }
@@ -234,7 +235,7 @@ struct OfferView: View {
         return nil
     }
 
-    private func picture(_ unit: CGFloat, digits: CGFloat = 46) -> some View {
+    private func picture(_ unit: CGFloat, digits: CGFloat = 42) -> some View {
         let own = Self.own(everyone.alive.filter { $0.person == people.activeID }.map(\.value), target: people.active.homeTarget, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning
@@ -248,9 +249,14 @@ struct OfferView: View {
     }
 
     private func benefits(isTight: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
-            Text(T("paywall.includes")).font(Praxis.text(isLarge || isTight ? 15 : 17, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+        let size: CGFloat = isLarge || isTight ? 15 : 17
+        return VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
+            Text(T("premium.name")).font(Praxis.text(15, .semibold, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+            ForEach(["paywall.b.compare", "paywall.b.long", "paywall.b.people"], id: \.self) { key in
+                Text(T(key)).font(Praxis.text(size, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+            }
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+                .padding(.top, isLarge ? 0 : 4)
         }
         .fixedSize(horizontal: false, vertical: true)
     }

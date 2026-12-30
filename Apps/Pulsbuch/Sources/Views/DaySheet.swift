@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Tag mit jeder einzelnen Messung nebeneinander auf einer Skala. Antippen öffnet sie zum Ändern.
+/// Ein Tag: oben die Mittel je Tageszeit groß, darunter jede einzelne Messung nebeneinander auf einer Skala. Antippen öffnet sie zum Ändern.
 struct DaySheet: View {
     let day: Date
     @Environment(People.self) private var people
@@ -28,7 +28,6 @@ struct DaySheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge { stacked(shown) } else { chart(shown) }
-                    means(shown)
                     if Insights.hidesVeryHigh(shown.map(\.value), target: target) { SingleHighNote().padding(.top, 12) }
                     remarks(shown)
                     if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 12) }
@@ -47,7 +46,7 @@ struct DaySheet: View {
         }
         .background(Praxis.paper.ignoresSafeArea())
         .tint(Praxis.ink)
-        .presentationDetents(isLarge ? [.large] : [.fraction(0.72), .large])
+        .presentationDetents(isLarge ? [.large] : [.fraction(0.85), .large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(32)
         .fullScreenCover(item: $editing) { EntryView(existing: $0) }
@@ -110,20 +109,21 @@ struct DaySheet: View {
         }
     }
 
-    /// Nebeneinander, bei mehr als vier Messungen waagerecht rollbar.
+    /// Oben je Tageszeit ihr Mittel groß, darunter alle Messungen nebeneinander über die ganze Breite, bei mehr als vier waagerecht rollbar.
     @ViewBuilder
     private func chart(_ shown: [Reading]) -> some View {
-        let width: CGFloat = 88
+        let count = max(shown.count, 1)
+        let room = UIScreen.main.bounds.width - 2 * Praxis.gutter - goalWidth
+        let width: CGFloat = count > 4 ? 88 : min(180, max(72, (room / CGFloat(count)).rounded(.down)))
         let drawing = VStack(alignment: .leading, spacing: 22) {
-            HStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(groups(shown)) { group in
-                    Text(group.part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                    header(group)
                         .padding(.trailing, 6)
                         .frame(width: width * CGFloat(group.columns.count), alignment: .leading)
                 }
             }
-            figures(groups(shown).flatMap(\.columns), scale: Scale(shown.map(\.value), target: target, height: 168), width: width)
+            figures(groups(shown).flatMap(\.columns), scale: Scale(shown.map(\.value), target: target, height: 230), width: width, showsGoal: true)
         }
         if shown.count > 4 {
             ScrollView(.horizontal) { drawing.padding(.bottom, 8) }
@@ -138,21 +138,66 @@ struct DaySheet: View {
         return VStack(alignment: .leading, spacing: 30) {
             ForEach(groups(shown)) { group in
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(group.part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                    ScrollView(.horizontal) { figures(group.columns, scale: scale, width: 164) }
+                    header(group)
+                    ScrollView(.horizontal) { figures(group.columns, scale: scale, width: 164, showsGoal: false) }
                         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                 }
             }
         }
     }
 
-    private func figures(_ columns: [Column], scale: Scale, width: CGFloat) -> some View {
+    /// Die Tageszeit und, bei mehreren Messungen, ihr Mittel, so wie es im Verlauf steht. Verdeckt das Mittel eine Messung über dem Ziel,
+    /// steht dabei, wie viele im Ziel sind.
+    private func header(_ group: PartColumns) -> some View {
+        let values = group.columns.map(\.value)
+        let mean = values.count > 1 ? Insights.average(values) : nil
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(group.part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            if let mean {
+                let check = target?.check(mean) ?? TargetCheck()
+                let missed = target.map { Insights.hiddenByMean(values, mean: mean, target: $0) } ?? 0
+                PairText.make(mean.shown(target), check: check)
+                    .font(.system(size: Praxis.size(40, relativeTo: .largeTitle, max: 56), weight: .light))
+                    .kerning(-1)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(T("history.meanof", mean.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if missed > 0 {
+                    Text(T("history.single", values.count - missed, values.count)).font(Praxis.text(15, relativeTo: .footnote))
+                        .foregroundStyle(Praxis.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var goalTextSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 22) }
+    /// Platz rechts neben den Strichen für die Zahlen der Grenzen.
+    private var goalWidth: CGFloat { target == nil ? 0 : Praxis.width("135", goalTextSize) + 10 }
+
+    /// „135“ und „85“ rechts an ihren Linien.
+    private func goalLabels(_ goal: TargetRange, scale: Scale, lead: CGFloat) -> some View {
+        let half = Praxis.lineHeight(goalTextSize) / 2
+        return ZStack(alignment: .topTrailing) {
+            ForEach(Array([goal.systolicBelow, goal.diastolicBelow].enumerated()), id: \.offset) { _, limit in
+                Text(verbatim: "\(limit)").font(.system(size: goalTextSize, weight: .medium)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).fixedSize()
+                    .offset(y: lead + scale.y(Double(limit)) - half)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func figures(_ columns: [Column], scale: Scale, width: CGFloat, showsGoal: Bool) -> some View {
         let digit = InkMetrics("0", size: numberSize).height
         let places = columns.map { Self.places(span($0.value, scale), digit: digit, height: scale.height) }
         // Eine Zahl über der oberen oder unter der unteren Grenze braucht am Rand etwas mehr Platz.
         let lead = max(-(places.map { $0.upper }.min() ?? 0), 0)
         let tail = max((places.map { $0.lower }.max() ?? 0) + digit - scale.height, 0)
         let spans = columns.map { span($0.value, scale, lead: lead) }
+        let goal = showsGoal ? scale.target : nil
         return HStack(alignment: .top, spacing: 0) {
             ForEach(columns) { column in
                 Button { editing = column.reading } label: { figure(column.value, scale: scale, lead: lead, tail: tail) }
@@ -165,6 +210,10 @@ struct DaySheet: View {
             GoalZonesView(zones: scale.target.map { goal in
                 GoalZones(goal, spans: spans, bottom: lead + scale.height + tail + 5) { lead + scale.y($0) }
             })
+        }
+        .padding(.trailing, goal == nil ? 0 : goalWidth)
+        .overlay(alignment: .topTrailing) {
+            if let goal { goalLabels(goal, scale: scale, lead: lead) }
         }
     }
 
@@ -204,7 +253,7 @@ struct DaySheet: View {
         .padding(.horizontal, 3)
     }
 
-    private var numberSize: CGFloat { isLarge ? 40 : 24 }
+    private var numberSize: CGFloat { isLarge ? 40 : 20 }
 
     /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander. Keine Zahl sitzt
     /// auf einer Grenze: Was im Ziel ist, steht ganz darunter in seinem Bereich, was nicht, ganz darüber.
@@ -229,34 +278,6 @@ struct DaySheet: View {
     /// Luft zwischen Zahl und Grenze.
     static let lineGap: CGFloat = 5
 
-    // MARK: Mittel
-
-    /// Das Mittel je Tageszeit, so wie es im Verlauf steht, und wie viele der einzelnen Messungen im Ziel sind.
-    private func means(_ shown: [Reading]) -> some View {
-        let found = groups(shown).filter { $0.columns.count > 1 }
-        return VStack(alignment: .leading, spacing: 0) {
-            ForEach(found) { group in
-                let values = group.columns.map(\.value)
-                if let mean = Insights.average(values) {
-                    LedgerRow(label: "\(group.part.title), \(T("history.meanof", mean.count))") { meanValue(mean, values) }
-                }
-            }
-        }
-        .padding(.top, found.isEmpty ? 0 : 18)
-    }
-
-    private func meanValue(_ mean: Average, _ values: [ReadingValue]) -> some View {
-        let check = target?.check(mean) ?? TargetCheck()
-        let missed = target.map { Insights.hiddenByMean(values, mean: mean, target: $0) } ?? 0
-        return VStack(alignment: .trailing, spacing: 2) {
-            PairText.make(mean.shown(target), check: check).font(Praxis.text(20, max: 40))
-            if missed > 0 {
-                Text(T("history.single", values.count - missed, values.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-            }
-        }
-        .padding(.vertical, 6)
-    }
-
     // MARK: Notizen
 
     @ViewBuilder
@@ -264,10 +285,7 @@ struct DaySheet: View {
         let items = shown.map(\.value).filter { !Insights.remarks($0).isEmpty }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                // Stehen darüber Mittel, schließt deren letzte Zeile schon mit einer Linie ab.
-                if !groups(shown).contains(where: { $0.columns.count > 1 }) {
-                    Rectangle().fill(Praxis.line).frame(height: 1).padding(.bottom, 6)
-                }
+                Rectangle().fill(Praxis.line).frame(height: 1).padding(.bottom, 6)
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(item.date.shown(date: .omitted, time: .shortened)).foregroundStyle(Praxis.mute)

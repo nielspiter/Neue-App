@@ -87,11 +87,11 @@ struct BandLayout: Equatable {
     let radius: CGFloat
 
     /// `means`: alle Tageszeiten der Seite, damit sie auf derselben Skala liegen.
-    init(_ means: [Average], target: TargetRange?, count: Int, width: CGFloat, height: CGFloat, dot: CGFloat = 5) {
+    init(_ means: [Average], target: TargetRange?, count: Int, width: CGFloat, height: CGFloat, dot: CGFloat = 5, share: CGFloat = 0.35) {
         tracks = TrackLayout(means, target: target, height: height)
         self.width = width
         self.count = max(count, 1)
-        radius = min(max(width / CGFloat(max(count, 1)) * 0.35, 1.2), dot)
+        radius = min(max(width / CGFloat(max(count, 1)) * share, 1.2), dot)
     }
 
     private var inset: CGFloat { radius + 2 }
@@ -331,8 +331,9 @@ struct PartTracks: View {
     var target: TargetRange?
 
     private static var textSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 25) }
-    private static let gap: CGFloat = 20
-    private static let headroom: CGFloat = 8
+    /// Platz über jeder Spur, auch für den beschrifteten Ausreißer.
+    private static var headroom: CGFloat { ceil(textSize) + 10 }
+    private static var gap: CGFloat { max(20, headroom) }
     private static let dates: CGFloat = TrackLayout.tail + 7
 
     var body: some View {
@@ -355,8 +356,33 @@ struct PartTracks: View {
                 guard let dot else { continue }
                 field.fillDot(x: plan.x(day), y: dot.y, radius: plan.radius, color: dot.isOver ? Praxis.over : part.color)
             }
+            if let target, let worst = Self.worst(means, target: target), worst.track == track, let dot = dots[worst.day],
+               let mean = means[worst.day] {
+                label(track.number(mean.shown(target)), x: plan.x(worst.day), y: dot.y - plan.radius - 2, limit: plan.width, in: field)
+            }
         }
         drawDates(plan, width: width, y: Self.headroom + 2 * height + Self.gap + Self.dates, in: context)
+    }
+
+    /// Der höchste Wert über dem Ziel: zuerst beim oberen Wert gesucht, sonst beim unteren. `nil`: alles im Ziel.
+    static func worst(_ means: [Average?], target: TargetRange) -> (track: Track, day: Int)? {
+        for track in Track.allCases {
+            var found: (day: Int, value: Double)?
+            for (day, mean) in means.enumerated() {
+                guard let mean, track.isOver(target.check(mean)) else { continue }
+                let value = track.value(mean)
+                if value >= (found?.value ?? 0) { found = (day, value) }
+            }
+            if let found { return (track, found.day) }
+        }
+        return nil
+    }
+
+    private func label(_ value: Int, x: CGFloat, y: CGFloat, limit: CGFloat, in context: GraphicsContext) {
+        let text = "\(value)"
+        let half = Praxis.width(text, Self.textSize) * 1.08 / 2
+        context.draw(Text(verbatim: text).font(.system(size: Self.textSize, weight: .semibold)).foregroundColor(Praxis.over),
+                     at: CGPoint(x: min(max(x, half), max(limit - half, half)), y: y), anchor: .bottom)
     }
 
     private struct Mark {

@@ -302,7 +302,6 @@
 "next.today.morning" = "Prochaine mesure ce matin";
 "next.tomorrow" = "Prochaine mesure demain, %@";
 "next.tomorrow.morning" = "Prochaine mesure demain matin";
-"paywall.includes" = "Premium : comparer des périodes, graphique à partir de 90 jours, plusieurs personnes.";
 "report.avg.every" = "Moyenne de toutes les mesures";
 "report.born" = "Date de naissance";
 "report.days.few" = "%1$d sur %2$d jours\ndans l’objectif";

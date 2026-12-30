@@ -33,7 +33,7 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [76] : [88, 64, 40]) { height in
+            FittingPage(sizes: isLarge ? [76] : [116, 84, 44]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
@@ -214,7 +214,8 @@ struct ReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
+            // Leiser als das Ergebnis darunter.
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 28, width: isLarge ? 260 : 128),
                       check: target?.check(mean) ?? TargetCheck())
         }
     }
@@ -226,20 +227,46 @@ struct ReportView: View {
             let isLarge = dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 10) {
                 if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(result(part, mean, values: values))
-                        .font(target == nil ? Praxis.text(15, relativeTo: .footnote) : Praxis.text(22, .semibold, relativeTo: .title2, max: 38))
-                        .foregroundStyle(Praxis.ink)
-                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute).fixedSize()
-                }
+                headline(result(part, mean, values: values))
                 if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
             .accessibilityHidden(true)
         }
+    }
+
+    /// „20 von 28“ groß, „Morgen im Ziel“ darunter. Ohne Ziel eine leise Zeile.
+    @ViewBuilder
+    private func headline(_ text: String) -> some View {
+        let unit = Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        if target != nil, let parts = Self.split(text) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(parts.count).font(Praxis.text(40, .semibold, relativeTo: .largeTitle, max: 56)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(parts.rest).font(Praxis.text(20, relativeTo: .title3, max: 34)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    unit.fixedSize()
+                }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                unit.fixedSize()
+            }
+        }
+    }
+
+    /// Teilt „20 von 28 Morgen im Ziel“ nach der zweiten Zahl; in allen Sprachen der App stehen beide Zahlen vorn.
+    static func split(_ text: String) -> (count: String, rest: String)? {
+        guard let first = text.range(of: "[0-9]+", options: .regularExpression),
+              let second = text.range(of: "[0-9]+", options: .regularExpression, range: first.upperBound..<text.endIndex) else { return nil }
+        let rest = text[second.upperBound...].trimmingCharacters(in: .whitespaces)
+        guard !rest.isEmpty else { return nil }
+        return (String(text[..<second.upperBound]), rest)
     }
 
     /// Der Satz über dem Diagramm. Morgens und abends mit ihrem Namen, sonst „von 28 Tagen“; ohne Ziel Zahl der Messungen und Puls.
@@ -267,7 +294,8 @@ struct ReportView: View {
         let own = all.firstIndex(of: part).map { bands[$0] } ?? []
         let goal = target
         return PartTracks(means: own, first: days.first, part: part,
-                          layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
+                          // Größere Punkte als im PDF: Hier ist Platz.
+                          layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height, share: 0.45) },
                           height: height, target: target)
     }
 
