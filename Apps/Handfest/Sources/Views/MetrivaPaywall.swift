@@ -77,8 +77,8 @@ struct MetrivaPaywall: View {
         if let yearly = purchases.yearly {
             let saving = purchases.monthly.flatMap { Self.saving(yearly: yearly.price, monthly: $0.price) }
             list.append(Offer(id: yearly.id, isYearly: true, price: yearly.textPrice.plainSpaces,
-                              perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle).plainSpaces,
-                              saving: saving.map { Money.store($0, style: yearly.priceFormatStyle).plainSpaces }, trialDays: purchases.trialDays(for: yearly)))
+                              perMonth: PhotoCore.Money.store(yearly.price / 12, style: yearly.priceFormatStyle).plainSpaces,
+                              saving: saving.map { PhotoCore.Money.store($0, style: yearly.priceFormatStyle).plainSpaces }, trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
             list.append(Offer(id: monthly.id, isYearly: false, price: monthly.textPrice.plainSpaces, perMonth: nil, saving: nil,
