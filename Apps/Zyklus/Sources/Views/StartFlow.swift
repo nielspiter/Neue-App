@@ -239,7 +239,7 @@ struct StartFlow: View {
     private var priceText: String {
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             let period = product.id == core.purchases.yearly?.id ? T("core.period.year") : T("core.period.month")
-            return priceText(NoBreak.all(product.displayPrice), period, trial: core.purchases.trialDays(for: product))
+            return priceText(NoBreak.all(product.textPrice), period, trial: core.purchases.trialDays(for: product))
         }
         #if DEBUG
         // Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann der geplante Beispielpreis.
