@@ -123,7 +123,16 @@ enum BadgeProgress {
 /// Wöchentliches Ziel und Abzeichen.
 @MainActor
 enum Achievements {
-    static var weeklyGoal: Int { OnboardingStore.load().int("goal") ?? 3 }
+    /// FM3: Nicht mehr im Fragebogen. Vorgabe 3, änderbar im Profil; wer früher im Fragebogen gewählt hat, behält es.
+    static var weeklyGoal: Int {
+        weeklyGoal(stored: UserDefaults.standard.integer(forKey: RestlosKeys.weeklyGoal), answers: OnboardingStore.load())
+    }
+
+    static let weeklyGoalChoices: [Int] = [2, 3, 5]
+
+    static func weeklyGoal(stored: Int, answers: OnboardingAnswers) -> Int {
+        stored > 0 ? stored : answers.int("goal") ?? 3
+    }
 
     static func cookedThisWeek(_ recipes: [SavedRecipe]) -> Int {
         let calendar = Calendar.current

@@ -74,7 +74,9 @@ enum AppRecipe {
             // (`-showPaywall YES`, nie im App Store) und stand dort mitten im Kleingedruckten. Leer kann der Kern-Text nicht
             // gesetzt werden (leer = Standard), darum ein unsichtbarer Wortverbinder, wie in Spurenfrei.
             "paywall.fine.sample": hiddenSampleNote
-        ]
+        ],
+        // Kern-Paket 2: Bei Allergien nie eine gemerkte Antwort wiederverwenden, immer neu fragen.
+        reusesAnswers: false
     )
 
     /// Unsichtbarer, nicht leerer Text (U+2060 WORD JOINER) für den Beispielpreis-Hinweis.
@@ -106,6 +108,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.1"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.2"), hint: T("scan.extra.hint"))
             ],
+            // FM2: Ein Foto reicht, der Auslöser wertet gleich aus. Weitere Fotos: vorher „Weitere Fotos“ antippen.
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var context: [String: String] = [:]
                 switch answers["diet"] {
@@ -139,7 +143,7 @@ enum AppRecipe {
     /// „Keine“ und je wählbare Allergie eine Kachel (Texte „q.allergies.gluten“ usw.).
     static var allergyOptions: [OnboardingOption] {
         var options: [OnboardingOption] = [OnboardingOption("none", title: T("q.allergies.none"))]
-        for id: String in AllergyCheck.selectable {
+        for id: String in AllergyCheck.selectable + AllergyCheck.wordOnly {
             options.append(OnboardingOption(id, title: allergyTitle(id)))
         }
         return options
@@ -153,6 +157,13 @@ enum AppRecipe {
         case "nuts": return T("q.allergies.nuts")
         case "eggs": return T("q.allergies.eggs")
         case "fish": return T("q.allergies.fish")
+        case "peanuts": return T("q.allergies.peanuts")
+        case "soy": return T("q.allergies.soy")
+        case "sesame": return T("q.allergies.sesame")
+        case "crustaceans": return T("q.allergies.crustaceans")
+        case "molluscs": return T("q.allergies.molluscs")
+        case "celery": return T("q.allergies.celery")
+        case "mustard": return T("q.allergies.mustard")
         default: return id
         }
     }
@@ -176,7 +187,7 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "allergies", title: T("q.allergies.title"), subtitle: T("q.allergies.sub"),
-                // Auswahl aus `AllergyCheck.selectable`: dieselbe Liste prüft die App und erlaubt der Proxy als `allergens`.
+                // `AllergyCheck.selectable` prüft die App und erlaubt der Proxy als `allergens`; `wordOnly` prüft nur die App.
                 kind: .multiChoice(allergyOptions)
             ),
             OnboardingQuestion(
@@ -202,14 +213,6 @@ enum AppRecipe {
                     OnboardingOption("beginner", title: T("q.skill.beginner"), subtitle: T("q.skill.beginner.sub")),
                     OnboardingOption("intermediate", title: T("q.skill.intermediate"), subtitle: T("q.skill.intermediate.sub")),
                     OnboardingOption("advanced", title: T("q.skill.advanced"), subtitle: T("q.skill.advanced.sub"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"),
-                kind: .choice([
-                    OnboardingOption("2", title: T("q.goal.2")),
-                    OnboardingOption("3", title: T("q.goal.3")),
-                    OnboardingOption("5", title: T("q.goal.5"))
                 ])
             )
         ]

@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Ich komme gut zurecht";
 "q.skill.advanced" = "Profi";
 "q.skill.advanced.sub" = "Gern auch anspruchsvoll";
-"q.goal.title" = "Wie oft willst du pro Woche Reste verkochen?";
 "q.goal.2" = "2 Mal";
 "q.goal.3" = "3 Mal";
 "q.goal.5" = "5 Mal";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "%d fehlen";
 "progress.badges.nextWeek" = "Nächstes Abzeichen: %d Reste-Gerichte in einer Woche";
 "progress.badge.weekHave" = "Diese Woche %1$d von %2$d";
+"q.allergies.peanuts" = "Erdnüsse";
+"q.allergies.soy" = "Soja";
+"q.allergies.sesame" = "Sesam";
+"q.allergies.crustaceans" = "Krebstiere";
+"q.allergies.molluscs" = "Weichtiere";
+"q.allergies.celery" = "Sellerie";
+"q.allergies.mustard" = "Senf";
+"result.allergy.wordonly" = "Allergie-Prüfung eingeschränkt: Einen Teil deiner Auswahl meldet die KI noch nicht, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
+"result.note.allergy" = "In deiner Notiz steht etwas zu Allergien. Bitte wähle sie im Profil unter „Küchenprofil ändern“, nur dann prüft Restlos die Rezepte darauf.";
+"profile.goal" = "Reste-Ziel pro Woche";
+"backup.save" = "Sicherung speichern";
+"backup.restore" = "Sicherung einlesen";
+"backup.footer" = "Vorrat, Rezepte und Einkaufsliste als Datei, die du wieder einlesen kannst. Ohne Anmeldung.";
+"backup.done" = "Eingelesen. Neue Einträge: %d";
+"backup.failed" = "Diese Datei lässt sich nicht einlesen. Bitte wähle eine Sicherung aus Restlos.";
+"backup.saveFailed" = "Die Sicherung ließ sich nicht speichern. Bitte versuch es noch einmal.";

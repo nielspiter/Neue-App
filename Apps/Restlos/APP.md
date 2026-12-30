@@ -29,6 +29,10 @@ Kühlschrank fotografieren → drei Rezepte aus dem, was da ist, plus ein Vorrat
 - Erinnerungen (abschaltbar, fragt nach der Erlaubnis): je Lebensmittel am Vortag und am Tag selbst um 17 Uhr, dazu
   täglich 17:30 die Frage nach dem Abendessen. Wird bei jedem Start neu geplant; ist die Erlaubnis in iOS entzogen,
   geht der Schalter aus.
+- Allergien zur Wahl: Gluten, Laktose, Nüsse, Eier, Fisch und Meeresfrüchte; dazu Erdnüsse, Soja, Sesam, Krebstiere,
+  Weichtiere, Sellerie, Senf (diese sieben prüft nur die App mit Suchwörtern und sagt das beim Ergebnis; im KI-Auftrag
+  `allergens` fehlen sie noch). Ein Foto wird sofort ausgewertet. Das Reste-Ziel pro Woche steht im Profil (Vorgabe 3).
+- Sicherung als Datei (Vorrat, Rezepte mit Fotos, Einkaufsliste) im Profil speichern und wieder einlesen, ohne Anmeldung.
 - Export als CSV (Vorrat, Rezepte, Einkaufsliste), immer frei. Sprachen: de, en, fr, es, it, pt, nl, pl.
 
 ## Lauf 20: Richtung Zeitleiste

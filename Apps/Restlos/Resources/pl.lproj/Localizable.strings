@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Dobrze sobie radzę";
 "q.skill.advanced" = "Profesjonalista";
 "q.skill.advanced.sub" = "Może być wymagające";
-"q.goal.title" = "Ile razy w tygodniu chcesz gotować z resztek?";
 "q.goal.2" = "2 razy";
 "q.goal.3" = "3 razy";
 "q.goal.5" = "5 razy";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "Brakuje: %d";
 "progress.badges.nextWeek" = "Następna odznaka: %d dań z resztek w tygodniu";
 "progress.badge.weekHave" = "W tym tygodniu %1$d z %2$d";
+"q.allergies.peanuts" = "Orzeszki ziemne";
+"q.allergies.soy" = "Soja";
+"q.allergies.sesame" = "Sezam";
+"q.allergies.crustaceans" = "Skorupiaki";
+"q.allergies.molluscs" = "Mięczaki";
+"q.allergies.celery" = "Seler";
+"q.allergies.mustard" = "Gorczyca";
+"result.allergy.wordonly" = "Ograniczona kontrola alergii: AI nie zgłasza jeszcze części twojego wyboru, sprawdzono tylko słowa kluczowe. Sprawdź sam każdy składnik.";
+"result.note.allergy" = "W notatce jest mowa o alergiach. Wybierz je w profilu w „Zmień profil kuchni”, dopiero wtedy Restlos sprawdza przepisy.";
+"profile.goal" = "Cel resztek na tydzień";
+"backup.save" = "Zapisz kopię zapasową";
+"backup.restore" = "Przywróć kopię";
+"backup.footer" = "Zapasy, przepisy i lista zakupów w pliku, który możesz ponownie wczytać. Bez logowania.";
+"backup.done" = "Wczytano. Nowe wpisy: %d";
+"backup.failed" = "Nie można odczytać tego pliku. Wybierz kopię z Restlos.";
+"backup.saveFailed" = "Nie udało się zapisać kopii. Spróbuj ponownie.";

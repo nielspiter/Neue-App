@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Ik red me prima";
 "q.skill.advanced" = "Pro";
 "q.skill.advanced.sub" = "Mag best uitdagend";
-"q.goal.title" = "Hoe vaak per week wil je restjes verwerken?";
 "q.goal.2" = "2 keer";
 "q.goal.3" = "3 keer";
 "q.goal.5" = "5 keer";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "%d ontbreken";
 "progress.badges.nextWeek" = "Volgende badge: %d restjesgerechten in één week";
 "progress.badge.weekHave" = "Deze week %1$d van %2$d";
+"q.allergies.peanuts" = "Pinda’s";
+"q.allergies.soy" = "Soja";
+"q.allergies.sesame" = "Sesam";
+"q.allergies.crustaceans" = "Schaaldieren";
+"q.allergies.molluscs" = "Weekdieren";
+"q.allergies.celery" = "Selderij";
+"q.allergies.mustard" = "Mosterd";
+"result.allergy.wordonly" = "Beperkte allergiecontrole: de AI meldt een deel van je keuze nog niet, er is alleen op zoekwoorden gecontroleerd. Controleer elk ingrediënt zelf.";
+"result.note.allergy" = "In je notitie staat iets over allergieën. Kies ze in je profiel onder ‘Keukenprofiel wijzigen’, alleen dan controleert Restlos de recepten daarop.";
+"profile.goal" = "Restjesdoel per week";
+"backup.save" = "Back-up bewaren";
+"backup.restore" = "Back-up terugzetten";
+"backup.footer" = "Voorraad, recepten en boodschappenlijst als bestand dat je weer kunt inlezen. Zonder account.";
+"backup.done" = "Teruggezet. Nieuwe items: %d";
+"backup.failed" = "Dit bestand kan niet worden gelezen. Kies een back-up van Restlos.";
+"backup.saveFailed" = "De back-up kon niet worden bewaard. Probeer het opnieuw.";

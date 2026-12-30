@@ -247,6 +247,8 @@ struct FoodLexicon {
     private(set) var exact: Set<String> = []
     private(set) var exactStrict: Set<String> = []
     private(set) var groups: [String: Group] = [:]
+    /// Alle Gruppen ohne die Allergien aus `AllergyCheck.wordOnly`.
+    private(set) var pantryGroups: [Group] = []
 
     static let supported = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
     private static let built: [String: FoodLexicon] = {
@@ -322,6 +324,7 @@ struct FoodLexicon {
             merged[name]?.keys = unique.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
         }
         groups = merged
+        pantryGroups = merged.filter { !AllergyCheck.wordOnly.contains($0.key) }.map { $0.value }
     }
 
     func wordMatches(_ token: String, _ key: String, compound: Bool) -> Bool {
@@ -383,8 +386,9 @@ struct FoodLexicon {
     }
 
     /// Ist das Wort ein Lebensmittel aus den Suchwörtern („noodles“, „Mozzarella“)? Für den Abgleich im Vorrat.
+    /// Die Wörter aus `AllergyCheck.wordOnly` zählen hier nicht (`pantryGroups`): Der Abgleich bleibt, wie er war.
     func isFoodWord(_ word: String) -> Bool {
-        groups.values.contains { group in
+        pantryGroups.contains { group in
             group.keys.contains { !$0.contains(" ") && wordMatches(word, $0, compound: compound) }
         }
     }
@@ -392,7 +396,7 @@ struct FoodLexicon {
     /// Lauf 13 (AC5): wie `isFoodWord`, aber ohne Suchwörter, die nur mit Akzent zählen: „brät“ ohne Akzent steckt in
     /// „anbraten“ („Gehacktes anbraten“ bleibt Fleisch).
     func isPlainFoodWord(_ word: String) -> Bool {
-        groups.values.contains { group in
+        pantryGroups.contains { group in
             group.keys.contains { !$0.contains(" ") && group.accentKeys[$0] == nil && wordMatches(word, $0, compound: compound) }
         }
     }
@@ -799,7 +803,18 @@ enum AllergyCheck {
     /// Proxy als erlaubte Werte von `allergens` (proxy/src/recipes/fridge.ts); der Proxy-Test liest diese Zeile.
     static let selectable: [String] = ["gluten", "lactose", "nuts", "eggs", "fish"]
 
-    static let groups: [String: [String]] = ["gluten": ["gluten"], "lactose": ["lactose"], "nuts": ["nuts"], "eggs": ["eggs"], "fish": ["fish"]]
+    /// FM1: Weitere Allergene. Der Proxy meldet sie noch nicht unter `allergens`; die App prüft sie nur mit Suchwörtern
+    /// und sagt das (`isLimited`). „Nüsse“ schließt Erdnüsse weiter ein, „Fisch“ weiter die Meeresfrüchte.
+    static let wordOnly: [String] = ["peanuts", "soy", "sesame", "crustaceans", "molluscs", "celery", "mustard"]
+
+    /// Alles, was man wählen kann.
+    static let choices: [String] = selectable + wordOnly
+
+    static let groups: [String: [String]] = Dictionary(uniqueKeysWithValues: choices.map { ($0, [$0]) })
+
+    static func hasWordOnly(_ allergies: [String]) -> Bool {
+        allergies.contains { wordOnly.contains($0) }
+    }
 
     /// Andere Schreibweisen, falls ein KI-Dienst das Schema nicht streng einhält („milk“ statt „lactose“).
     static let aliases: [String: String] = [
@@ -819,7 +834,7 @@ enum AllergyCheck {
     }
 
     /// Allergien, die in der Liste `animal_products` der KI stehen können (Milch, Ei, Fisch).
-    static let animalAllergies: Set<String> = ["lactose", "eggs", "fish"]
+    static let animalAllergies: Set<String> = ["lactose", "eggs", "fish", "crustaceans", "molluscs"]
 
     /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken? Drei Netze: die eigene Angabe der KI
     /// je Rezept (`allergens`, gilt in jeder Sprache, auch Schwedisch), die Suchwörter der Sprache und, für Milch, Ei und
@@ -841,8 +856,8 @@ enum AllergyCheck {
     /// das nicht wie „keine Allergene“ aussehen. Lauf 5, L1: in jeder Sprache, nicht nur ohne Suchwörter, denn der
     /// veröffentlichte Proxy meldet `allergens` noch nicht; Suchwörter allein übersehen manches.
     static func isLimited(_ ideas: [RecipeIdea], allergies: [String]) -> Bool {
-        guard !allergies.isEmpty else { return false }
-        return ideas.contains { $0.allergensMissing }
+        guard !allergies.isEmpty, !ideas.isEmpty else { return false }
+        return hasWordOnly(allergies) || ideas.contains { $0.allergensMissing }
     }
 
     /// Ältere Form mit Sprache (Tests, Aufrufer): Die Sprache ändert nur den Text (`limitedNote`), nicht ob der Hinweis kommt.
@@ -851,8 +866,22 @@ enum AllergyCheck {
     }
 
     /// Text des Hinweises: In den acht Sprachen mit Suchwörtern „nur mit Suchwörtern geprüft“, sonst „keine Suchwörter“.
-    static func limitedNote(language: String = AppLanguage.current) -> String {
-        FoodLexicon.supported.contains(language) ? T("result.allergy.unreported") : T("result.allergy.limited")
+    /// `unreported`: Fehlt die Angabe `allergens` ganz? Sonst liegt es an einer Allergie aus `wordOnly`.
+    static func limitedNote(language: String = AppLanguage.current, unreported: Bool = true) -> String {
+        guard FoodLexicon.supported.contains(language) else { return T("result.allergy.limited") }
+        return unreported ? T("result.allergy.unreported") : T("result.allergy.wordonly")
+    }
+}
+
+/// Steht in der Notiz an der Kamera etwas zu Allergien? Die Notiz gilt der KI nur als Liste von Lebensmitteln; geprüft
+/// wird, was im Küchenprofil gewählt ist.
+enum NoteCheck {
+    static let stems: [String] = ["allerg", "alerg", "intoler", "unvertrag", "vertrage kein", "nietoleran", "uczul",
+                                  "coeliac", "celiac", "coeliaq", "celiaq", "zoliak", "celiach"]
+
+    static func mentionsAllergy(_ note: String) -> Bool {
+        let text: String = FoodWords.normalized(note)
+        return stems.contains { text.contains($0) }
     }
 }
 
@@ -1002,7 +1031,13 @@ enum RecipeSafety {
         if !conflicts.isEmpty { result.append(T("recipe.dietWarn", conflicts.joined(separator: ", "))) }
         let allergyLimited: Bool = AllergyCheck.isLimited([idea], allergies: allergies)
         let dietLimited: Bool = DietCheck.isLimited([idea], diet: diet)
-        if let limited: String = limitedNote(allergy: allergyLimited, diet: dietLimited, language: language) { result.append(limited) }
+        if allergyLimited && !idea.allergensMissing {
+            // Nur wegen einer Allergie, die die KI noch nicht meldet: eigener Satz.
+            result.append(AllergyCheck.limitedNote(language: language, unreported: false))
+            if dietLimited { result.append(DietCheck.limitedNote(language: language)) }
+        } else if let limited: String = limitedNote(allergy: allergyLimited, diet: dietLimited, language: language) {
+            result.append(limited)
+        }
         return result
     }
 

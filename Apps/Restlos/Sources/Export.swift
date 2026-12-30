@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -52,5 +53,137 @@ struct KitchenExport: Transferable {
             try Data(export.csv.utf8).write(to: url, options: .atomic)
             return SentTransferredFile(url)
         }
+    }
+}
+
+/// Sicherung als Datei (JSON): Vorrat, Rezepte mit Fotos und Einkaufsliste, wieder einlesbar. Der Nutzer legt sie selbst
+/// ab; nichts wird gesendet. Küchenprofil und Grundvorrat gehören nicht dazu, damit ein altes Backup keine Angaben zu
+/// Allergien überschreibt.
+struct KitchenBackup: Codable, Equatable {
+    struct Pantry: Codable, Equatable {
+        var name: String
+        var amount: String
+        var category: String
+        var addedAt: Date
+        var useBy: Date
+        var estValue: Double
+        var usedAt: Date?
+        var discardedAt: Date?
+    }
+
+    struct Recipe: Codable, Equatable {
+        var title: String
+        var savedAt: Date
+        var cookedAt: Date?
+        var ideaData: Data?
+        var photo: Data?
+        var language: String?
+        var openedAt: Date?
+        var rescuedCount: Int?
+    }
+
+    struct Shopping: Codable, Equatable {
+        var name: String
+        var addedAt: Date
+        var done: Bool
+        var fromRecipe: String?
+    }
+
+    enum ReadError: Error { case newerVersion, tooLarge }
+
+    static let currentVersion = 1
+    static let maxBytes = 200_000_000
+    static let fileName = "Restlos-Backup.json"
+
+    var version: Int
+    var pantry: [Pantry]
+    var recipes: [Recipe]
+    var shopping: [Shopping]
+
+    static func make(pantry: [PantryItem], recipes: [SavedRecipe], shopping: [ShoppingItem]) -> KitchenBackup {
+        KitchenBackup(
+            version: currentVersion,
+            pantry: pantry.map {
+                Pantry(name: $0.name, amount: $0.amount, category: $0.category, addedAt: $0.addedAt, useBy: $0.useBy,
+                       estValue: $0.estValue, usedAt: $0.usedAt, discardedAt: $0.discardedAt)
+            },
+            recipes: recipes.map {
+                Recipe(title: $0.title, savedAt: $0.savedAt, cookedAt: $0.cookedAt, ideaData: $0.ideaData, photo: $0.photo,
+                       language: $0.language, openedAt: $0.openedAt, rescuedCount: $0.rescuedCount)
+            },
+            shopping: shopping.map { Shopping(name: $0.name, addedAt: $0.addedAt, done: $0.done, fromRecipe: $0.fromRecipe) }
+        )
+    }
+
+    func data() throws -> Data { try JSONEncoder().encode(self) }
+
+    static func read(_ data: Data) throws -> KitchenBackup {
+        guard data.count <= maxBytes else { throw ReadError.tooLarge }
+        let backup = try JSONDecoder().decode(KitchenBackup.self, from: data)
+        guard backup.version <= currentVersion else { throw ReadError.newerVersion }
+        return backup
+    }
+
+    /// Fügt nur hinzu, was noch fehlt (gleicher Name und Zeitpunkt = schon da). Gibt die Zahl der neuen Einträge zurück.
+    func restore(into context: ModelContext) throws -> Int {
+        var added: Int = 0
+        func key(_ name: String, _ date: Date) -> String { "\(name)|\(Int(date.timeIntervalSinceReferenceDate))" }
+
+        var knownPantry = Set<String>()
+        for item in try context.fetch(FetchDescriptor<PantryItem>()) { knownPantry.insert(key(item.name, item.addedAt)) }
+        for entry in pantry where !knownPantry.contains(key(entry.name, entry.addedAt)) {
+            let item = PantryItem(name: entry.name, amount: entry.amount, category: entry.category, useBy: entry.useBy,
+                                  estValue: entry.estValue, addedAt: entry.addedAt)
+            item.usedAt = entry.usedAt
+            item.discardedAt = entry.discardedAt
+            context.insert(item)
+            added += 1
+        }
+
+        var knownRecipes = Set<String>()
+        for item in try context.fetch(FetchDescriptor<SavedRecipe>()) { knownRecipes.insert(key(item.title, item.savedAt)) }
+        for entry in recipes where !knownRecipes.contains(key(entry.title, entry.savedAt)) {
+            let empty = RecipeIdea(title: entry.title, minutes: 0, difficulty: "easy", servings: 2, uses: [], missing: [],
+                                   steps: [], kcalPerServing: 0)
+            let recipe = SavedRecipe(idea: empty, photo: entry.photo)
+            // Das gespeicherte Rezept unverändert übernehmen, damit „nicht gemeldet“ bei Allergenen erhalten bleibt.
+            recipe.ideaData = entry.ideaData
+            recipe.savedAt = entry.savedAt
+            recipe.cookedAt = entry.cookedAt
+            recipe.language = entry.language
+            recipe.openedAt = entry.openedAt
+            recipe.rescuedCount = entry.rescuedCount
+            context.insert(recipe)
+            added += 1
+        }
+
+        var knownShopping = Set<String>()
+        for item in try context.fetch(FetchDescriptor<ShoppingItem>()) { knownShopping.insert(key(item.name, item.addedAt)) }
+        for entry in shopping where !knownShopping.contains(key(entry.name, entry.addedAt)) {
+            let item = ShoppingItem(name: entry.name, fromRecipe: entry.fromRecipe)
+            item.addedAt = entry.addedAt
+            item.done = entry.done
+            context.insert(item)
+            added += 1
+        }
+
+        try context.save()
+        return added
+    }
+}
+
+/// Die Sicherung für den Speichern-Dialog von iOS. Erst beim Antippen gebaut (mit allen Fotos).
+struct BackupDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+
+    init(data: Data) { self.data = data }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
     }
 }

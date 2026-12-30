@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Me defiendo bien";
 "q.skill.advanced" = "Experto";
 "q.skill.advanced.sub" = "También algo exigente";
-"q.goal.title" = "¿Cuántas veces por semana quieres cocinar sobras?";
 "q.goal.2" = "2 veces";
 "q.goal.3" = "3 veces";
 "q.goal.5" = "5 veces";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "Faltan %d";
 "progress.badges.nextWeek" = "Próxima insignia: %d platos de sobras en una semana";
 "progress.badge.weekHave" = "Esta semana %1$d de %2$d";
+"q.allergies.peanuts" = "Cacahuetes";
+"q.allergies.soy" = "Soja";
+"q.allergies.sesame" = "Sésamo";
+"q.allergies.crustaceans" = "Crustáceos";
+"q.allergies.molluscs" = "Moluscos";
+"q.allergies.celery" = "Apio";
+"q.allergies.mustard" = "Mostaza";
+"result.allergy.wordonly" = "Control de alergias limitado: la IA aún no informa sobre parte de tu selección, solo se han revisado palabras clave. Revisa tú cada ingrediente.";
+"result.note.allergy" = "Tu nota menciona alergias. Elígelas en tu perfil en «Cambiar perfil de cocina»; solo así Restlos revisa las recetas.";
+"profile.goal" = "Meta de sobras por semana";
+"backup.save" = "Guardar copia de seguridad";
+"backup.restore" = "Restaurar copia";
+"backup.footer" = "Despensa, recetas y lista de la compra en un archivo que puedes volver a cargar. Sin registro.";
+"backup.done" = "Restaurado. Entradas nuevas: %d";
+"backup.failed" = "No se puede leer este archivo. Elige una copia de Restlos.";
+"backup.saveFailed" = "No se ha podido guardar la copia. Inténtalo de nuevo.";

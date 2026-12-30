@@ -709,9 +709,9 @@ final class RestlosTests: XCTestCase {
     /// H1: Eine Liste für Fragebogen, Prüfung und Proxy (der Proxy-Test liest `AllergyCheck.selectable`).
     @MainActor
     func testAllergyChoicesComeFromOneList() {
-        XCTAssertEqual(Set(AllergyCheck.groups.keys), Set(AllergyCheck.selectable))
-        XCTAssertEqual(AppRecipe.allergyOptions.map(\.id), ["none"] + AllergyCheck.selectable)
-        for id in AllergyCheck.selectable { XCTAssertNotEqual(AppRecipe.allergyTitle(id), id, id) }
+        XCTAssertEqual(Set(AllergyCheck.groups.keys), Set(AllergyCheck.choices))
+        XCTAssertEqual(AppRecipe.allergyOptions.map(\.id), ["none"] + AllergyCheck.choices)
+        for id in AllergyCheck.choices { XCTAssertNotEqual(AppRecipe.allergyTitle(id), id, id) }
         XCTAssertEqual(AllergyCheck.allergenKeys(["Eggs", "dairy", "shellfish", "soy"]), ["eggs", "lactose", "fish"])
     }
 
@@ -7427,6 +7427,81 @@ final class RestlosTests: XCTestCase {
         }
         XCTAssertEqual(PlanSummary.dietText("all"), T("q.diet.all"))
         XCTAssertEqual(PlanSummary.dietText(nil), T("q.diet.all"))
+    }
+    // MARK: FM1–FM3, Notiz und Sicherung
+
+    /// FM1: Jedes neue Allergen wird in jeder Sprache erkannt, das Rezept also nicht gezeigt.
+    func testMoreAllergensAreFoundInEveryLanguage() {
+        let words: [String: [String]] = [
+            "de": ["Erdnussbutter", "Sojasauce", "Sesamöl", "Garnelen", "Miesmuscheln", "Staudensellerie", "Senf"],
+            "en": ["peanut butter", "soy sauce", "sesame oil", "prawns", "mussels", "celery", "mustard"],
+            "fr": ["cacahuètes", "sauce soja", "graines de sésame", "crevettes", "moules", "céleri", "moutarde"],
+            "es": ["cacahuetes", "salsa de soja", "sésamo", "gambas", "mejillones", "apio", "mostaza"],
+            "it": ["arachidi", "salsa di soia", "sesamo", "gamberetti", "cozze", "sedano", "senape"],
+            "pt": ["amendoins", "molho de soja", "gergelim", "camarão", "mexilhões", "aipo", "mostarda"],
+            "nl": ["pindakaas", "sojasaus", "sesamzaad", "garnalen", "mosselen", "selderij", "mosterd"],
+            "pl": ["orzeszki ziemne", "sos sojowy", "sezam", "krewetki", "małże", "seler", "musztarda"]
+        ]
+        for code in FoodLexicon.supported {
+            let list: [String] = words[code] ?? []
+            XCTAssertEqual(list.count, AllergyCheck.wordOnly.count, code)
+            for (allergy, word) in zip(AllergyCheck.wordOnly, list) {
+                let recipe = idea(uses: [word])
+                XCTAssertEqual(AllergyCheck.hits(in: recipe, allergies: [allergy], language: code), [allergy], "\(code): \(word)")
+                XCTAssertFalse(RecipeSafety.isSafe(recipe, diet: nil, allergies: [allergy], language: code), "\(code): \(word)")
+            }
+        }
+    }
+
+    /// FM1: Gegenproben und der ehrliche Hinweis, weil die KI diese Allergene noch nicht meldet.
+    func testMoreAllergensNoFalseAlarmAndSayLimited() {
+        for (allergy, word) in [("molluscs", "Austernpilze"), ("molluscs", "Muschelnudeln"), ("celery", "Gemüse ohne Sellerie")] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [word]), allergies: [allergy], language: "de").isEmpty, word)
+        }
+        XCTAssertTrue(AllergyCheck.isLimited([idea(uses: ["Reis"])], allergies: ["soy"]))
+        XCTAssertFalse(AllergyCheck.isLimited([idea(uses: ["Reis"])], allergies: ["gluten"]))
+        XCTAssertEqual(RecipeSafety.note(for: idea(uses: ["Reis"]), diet: nil, allergies: ["soy"], language: "de"),
+                       T("result.allergy.wordonly"))
+    }
+
+    /// FM2 und FM3: ein Foto reicht; kein Wochenziel im Fragebogen, Vorgabe 3, Wahl aus dem Profil geht vor.
+    @MainActor
+    func testOnePhotoAndNoGoalQuestion() {
+        XCTAssertTrue(AppRecipe.scanConfig(answers: OnboardingAnswers()).autoAnalyzeAfterFirstShot)
+        XCTAssertFalse(AppRecipe.questions.contains { $0.id == "goal" })
+        XCTAssertEqual(Achievements.weeklyGoal(stored: 0, answers: OnboardingAnswers()), 3)
+        XCTAssertEqual(Achievements.weeklyGoal(stored: 0, answers: OnboardingAnswers(values: ["goal": "5"])), 5)
+        XCTAssertEqual(Achievements.weeklyGoal(stored: 2, answers: OnboardingAnswers(values: ["goal": "5"])), 2)
+    }
+
+    func testNoteWithAllergyIsNoticed() {
+        XCTAssertTrue(NoteCheck.mentionsAllergy("Eier im Schrank, ich habe eine Nussallergie"))
+        XCTAssertTrue(NoteCheck.mentionsAllergy("lactose intolerant"))
+        XCTAssertFalse(NoteCheck.mentionsAllergy("halbe Packung Reis"))
+    }
+
+    /// Sicherung: wieder einlesbar, nichts doppelt.
+    @MainActor
+    func testBackupRestoresOnceAndOnlyOnce() throws {
+        let source = ModelContext(try makeContainer())
+        let pantry = PantryItem(name: "Tomaten aus der Dose", amount: "1", category: "produce", useBy: .now, estValue: 1)
+        let recipe = SavedRecipe(idea: idea("Omelett", uses: ["Eier"]), photo: Data([1, 2, 3]))
+        recipe.cookedAt = .now
+        let shopping = ShoppingItem(name: "Basilikum")
+        source.insert(pantry)
+        source.insert(recipe)
+        source.insert(shopping)
+        try source.save()
+        let data = try KitchenBackup.make(pantry: [pantry], recipes: [recipe], shopping: [shopping]).data()
+
+        let target = ModelContext(try makeContainer())
+        XCTAssertEqual(try KitchenBackup.read(data).restore(into: target), 3)
+        XCTAssertEqual(try KitchenBackup.read(data).restore(into: target), 0)
+        XCTAssertEqual(try target.fetch(FetchDescriptor<PantryItem>()).map(\.name), ["Tomaten aus der Dose"])
+        let restored = try XCTUnwrap(try target.fetch(FetchDescriptor<SavedRecipe>()).first)
+        XCTAssertEqual(restored.idea?.uses, ["Eier"])
+        XCTAssertNotNil(restored.cookedAt)
+        XCTAssertThrowsError(try KitchenBackup.read(Data("{}".utf8)))
     }
 }
 

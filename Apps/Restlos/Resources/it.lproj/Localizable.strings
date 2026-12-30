@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Me la cavo bene";
 "q.skill.advanced" = "Esperto";
 "q.skill.advanced.sub" = "Anche impegnativo";
-"q.goal.title" = "Quante volte a settimana vuoi cucinare gli avanzi?";
 "q.goal.2" = "2 volte";
 "q.goal.3" = "3 volte";
 "q.goal.5" = "5 volte";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "Mancano %d";
 "progress.badges.nextWeek" = "Prossimo badge: %d piatti di avanzi in una settimana";
 "progress.badge.weekHave" = "Questa settimana %1$d di %2$d";
+"q.allergies.peanuts" = "Arachidi";
+"q.allergies.soy" = "Soia";
+"q.allergies.sesame" = "Sesamo";
+"q.allergies.crustaceans" = "Crostacei";
+"q.allergies.molluscs" = "Molluschi";
+"q.allergies.celery" = "Sedano";
+"q.allergies.mustard" = "Senape";
+"result.allergy.wordonly" = "Controllo allergie limitato: l’IA non segnala ancora una parte della tua scelta, sono state controllate solo parole chiave. Controlla tu ogni ingrediente.";
+"result.note.allergy" = "La tua nota parla di allergie. Sceglile nel profilo in “Modifica profilo cucina”: solo così Restlos controlla le ricette.";
+"profile.goal" = "Obiettivo avanzi a settimana";
+"backup.save" = "Salva backup";
+"backup.restore" = "Ripristina backup";
+"backup.footer" = "Dispensa, ricette e lista della spesa in un file che puoi ricaricare. Senza account.";
+"backup.done" = "Ripristinato. Nuove voci: %d";
+"backup.failed" = "Impossibile leggere questo file. Scegli un backup di Restlos.";
+"backup.saveFailed" = "Impossibile salvare il backup. Riprova.";

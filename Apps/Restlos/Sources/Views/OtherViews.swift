@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UserNotifications
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Gerettet, Lauf 5 „Küchentisch“ (D29, Übernahme 1/2, Verbesserung 7): Monat als Oberzeile, Titel New York, grüner
@@ -31,13 +32,17 @@ struct ProgressScreen: View {
     private var balance: Pantry.Balance { Pantry.balance(pantry) }
     private var cooked: [SavedRecipe] { recipes.filter { $0.cookedAt != nil } }
     private var monthItems: [PantryItem] { RescueGoal.monthItems(pantry) }
-    private var goal: Int { RescueGoal.monthlyGoal(weekly: Achievements.weeklyGoal) }
+    /// FM3: nur gelesen, damit die Seite nach einer Änderung im Profil neu rechnet.
+    @AppStorage(RestlosKeys.weeklyGoal) private var storedGoal = 0
+    private var goal: Int {
+        RescueGoal.monthlyGoal(weekly: storedGoal > 0 ? storedGoal : Achievements.weeklyGoal)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: ProgressLayout.spacing) {
-                    KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide)), title: T("tab.progress")) {
+                    KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide).locale(TextLanguage.dates)), title: T("tab.progress")) {
                         profileButton
                     }
                     .padding(.bottom, 4)
@@ -394,7 +399,7 @@ struct ProgressScreen: View {
 
     private func medalNote(_ badge: Badge, on: Bool) -> String {
         if on, let date = badges.unlocked[badge.id] {
-            return date.formatted(.dateTime.day().month(.abbreviated))
+            return date.formatted(.dateTime.day().month(.abbreviated).locale(TextLanguage.dates))
         }
         guard let step = BadgeProgress.step(badge.id, counts: badgeCounts) else { return "" }
         return MedalNote.locked(badge.id, step: step)
@@ -644,6 +649,11 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(RestlosKeys.reminder) private var reminder = false
     @AppStorage(Staples.key) private var staples = ""
+    @AppStorage(RestlosKeys.weeklyGoal) private var storedGoal = 0
+    @State private var showsRestore = false
+    @State private var showsBackup = false
+    @State private var backupDocument: BackupDocument?
+    @State private var restoreMessage: String?
     @Query private var pantryItems: [PantryItem]
     @Query private var savedRecipes: [SavedRecipe]
     @Query private var shoppingItems: [ShoppingItem]
@@ -661,10 +671,35 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("export.footer"))
                 }
+                // Alles bleibt ohne Anmeldung: Sicherung als Datei, die sich wieder einlesen lässt.
+                Section {
+                    Button { saveBackup() } label: {
+                        Label(T("backup.save"), systemImage: "externaldrive")
+                    }
+                    .fileExporter(isPresented: $showsBackup, document: backupDocument, contentType: .json,
+                                  defaultFilename: KitchenBackup.fileName) { result in
+                        if case .failure = result { restoreMessage = T("backup.saveFailed") }
+                        backupDocument = nil
+                    }
+                    .disabled(pantryItems.isEmpty && savedRecipes.isEmpty && shoppingItems.isEmpty)
+                    Button { showsRestore = true } label: {
+                        Label(T("backup.restore"), systemImage: "arrow.down.doc")
+                    }
+                } footer: {
+                    Text(restoreMessage ?? T("backup.footer"))
+                }
                 // Lauf 8 (G14, App-Teil): jede eigene Zeile mit Linien-Symbol, damit die Texte gleich weit eingerückt stehen.
                 Section {
                     Button { OnboardingStore.reset() } label: {
                         Label(T("profile.redo"), systemImage: "slider.horizontal.3")
+                    }
+                    Picker(selection: Binding(get: { storedGoal > 0 ? storedGoal : Achievements.weeklyGoal },
+                                             set: { storedGoal = $0 })) {
+                        ForEach(Achievements.weeklyGoalChoices, id: \.self) { value in
+                            Text(T("q.goal.\(value)")).tag(value)
+                        }
+                    } label: {
+                        Label(T("profile.goal"), systemImage: "target")
                     }
                     Toggle(isOn: Binding(get: { reminder }, set: { on in
                         Task {
@@ -711,6 +746,9 @@ struct ProfileScreen: View {
             .scrollContentBackground(.hidden)
             .background(Kitchen.background.ignoresSafeArea())
             .tint(Kitchen.ink)
+            .fileImporter(isPresented: $showsRestore, allowedContentTypes: [.json]) { result in
+                restore(result)
+            }
             .navigationTitle(T("tab.profile"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -724,6 +762,31 @@ struct ProfileScreen: View {
                 let settings = await UNUserNotificationCenter.current().notificationSettings()
                 reminderDenied = NotificationHint.needsSettings(settings.authorizationStatus)
             }
+        }
+    }
+
+    private func saveBackup() {
+        let backup = KitchenBackup.make(pantry: pantryItems, recipes: savedRecipes, shopping: shoppingItems)
+        do {
+            backupDocument = BackupDocument(data: try backup.data())
+            showsBackup = true
+        } catch {
+            restoreMessage = T("backup.saveFailed")
+        }
+    }
+
+    /// Sicherung einlesen: Vorhandenes bleibt, nur Fehlendes kommt dazu.
+    private func restore(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let access: Bool = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let backup: KitchenBackup = try KitchenBackup.read(Data(contentsOf: url))
+            let added: Int = try backup.restore(into: context)
+            restoreMessage = T("backup.done", added)
+            Task { await PantryReminder.syncWithSystem(context: context) }
+        } catch {
+            restoreMessage = T("backup.failed")
         }
     }
 

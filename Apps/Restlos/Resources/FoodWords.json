@@ -216,6 +216,13 @@
         "gehackte"
       ],
       "groups": {
+        "peanuts": {"keys": ["erdnuss", "erdnüsse", "erdnüssen", "satésoße", "satésauce"], "falseFriends": ["ohne erdnuss", "erdnussfrei"]},
+        "soy": {"keys": ["soja", "tofu", "tempeh", "edamame", "miso", "teriyaki"], "falseFriends": ["ohne soja", "sojafrei"]},
+        "sesame": {"keys": ["sesam", "tahin", "tahini", "hummus", "gomasio", "halva"], "falseFriends": ["ohne sesam", "sesamfrei"]},
+        "crustaceans": {"keys": ["garnele", "shrimp", "krabbe", "krebs", "flusskrebs", "hummer", "languste", "scampi", "gamba", "gambas", "crevette", "currypaste", "meeresfrüchte"], "falseFriends": ["ohne krebstiere", "krebstierefrei"], "markers": ["vegan", "pflanzlich"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["muschel", "jakobsmuschel", "miesmuschel", "auster", "tintenfisch", "calamari", "kalmar", "oktopus", "pulpo", "krake", "sepia", "weinbergschnecke", "meeresfrüchte"], "falseFriends": ["ohne weichtiere", "weichtierefrei", "muschelnudel", "muschelnudeln", "austernpilz", "austernpilze", "austernseitling"], "markers": ["vegan", "pflanzlich"], "exempt": ["vegan"]},
+        "celery": {"keys": ["sellerie", "suppengrün", "suppengemüse", "gemüsebrühe"], "falseFriends": ["ohne sellerie", "selleriefrei"]},
+        "mustard": {"keys": ["senf", "remoulade", "mayonnaise"], "falseFriends": ["ohne senf", "senffrei"]},
         "gluten": {
           "keys": [
             "maultasche",
@@ -1498,6 +1505,13 @@
         "the"
       ],
       "groups": {
+        "peanuts": {"keys": ["peanut", "groundnut", "satay"], "falseFriends": ["without peanut", "peanut-free"]},
+        "soy": {"keys": ["soy", "soya", "soybean", "tofu", "tempeh", "edamame", "miso", "teriyaki"], "falseFriends": ["without soy", "soy-free"]},
+        "sesame": {"keys": ["sesame", "tahini", "hummus", "houmous", "halva"], "falseFriends": ["without sesame", "sesame-free"]},
+        "crustaceans": {"keys": ["shrimp", "prawn", "crab", "lobster", "crayfish", "crawfish", "langoustine", "scampi", "krill", "seafood", "curry paste"], "falseFriends": ["without shellfish", "shellfish-free", "crabapple", "crab apple", "crab apples"], "markers": ["vegan", "plant-based"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["mussel", "clam", "oyster", "squid", "calamari", "octopus", "scallop", "cuttlefish", "snail", "seafood"], "falseFriends": ["without molluscs", "molluscs-free", "oyster mushroom", "oyster mushrooms"], "markers": ["vegan", "plant-based"], "exempt": ["vegan"]},
+        "celery": {"keys": ["celery", "celeriac", "vegetable stock", "vegetable broth", "stock cube", "bouillon"], "falseFriends": ["without celery", "celery-free"]},
+        "mustard": {"keys": ["mustard", "dijon", "mayonnaise"], "falseFriends": ["without mustard", "mustard-free"]},
         "gluten": {
           "keys": [
             "muffin",
@@ -2110,6 +2124,13 @@
         "l"
       ],
       "groups": {
+        "peanuts": {"keys": ["cacahuète", "cacahuètes", "arachide", "arachides", "satay"], "falseFriends": ["sans cacahuètes"]},
+        "soy": {"keys": ["soja", "tofu", "tempeh", "edamame", "miso"], "falseFriends": ["sans soja"]},
+        "sesame": {"keys": ["sésame", "tahin", "tahini", "houmous", "halva"], "falseFriends": ["sans sésame"]},
+        "crustaceans": {"keys": ["crevette", "homard", "langouste", "langoustine", "écrevisse", "crabe", "gambas", "scampi", "fruits de mer"], "falseFriends": ["sans crustacés"], "markers": ["vegan", "végétal"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["moule", "moules", "huître", "huîtres", "calamar", "calmar", "poulpe", "seiche", "encornet", "escargot", "palourde", "saint jacques", "bulot", "fruits de mer"], "falseFriends": ["sans mollusques", "moule a gateau", "moule a cake", "moule a tarte", "moule a muffin", "moule a muffins"], "markers": ["vegan", "végétal"], "exempt": ["vegan"]},
+        "celery": {"keys": ["céleri", "bouillon"], "falseFriends": ["sans céleri"]},
+        "mustard": {"keys": ["moutarde", "mayonnaise"], "falseFriends": ["sans moutarde"]},
         "gluten": {
           "keys": [
             "croissant",
@@ -2517,6 +2538,13 @@
         "dorada"
       ],
       "groups": {
+        "peanuts": {"keys": ["cacahuete", "cacahuetes", "maní", "mani", "satay"], "falseFriends": ["sin cacahuete"]},
+        "soy": {"keys": ["soja", "soya", "tofu", "tempeh", "edamame", "miso"], "falseFriends": ["sin soja"]},
+        "sesame": {"keys": ["sésamo", "ajonjolí", "tahini", "hummus", "humus"], "falseFriends": ["sin sésamo"]},
+        "crustaceans": {"keys": ["gamba", "gambas", "gambón", "langostino", "cangrejo", "langosta", "bogavante", "camarón", "camarones", "marisco", "mariscos"], "falseFriends": ["sin marisco"], "markers": ["vegano", "vegana", "vegetal"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["mejillón", "mejillones", "almeja", "ostra", "calamar", "pulpo", "sepia", "vieira", "chipirón", "chipirones", "caracoles", "marisco", "mariscos"], "falseFriends": ["sin moluscos"], "markers": ["vegano", "vegana", "vegetal"], "exempt": ["vegan"]},
+        "celery": {"keys": ["apio", "caldo"], "falseFriends": ["sin apio"]},
+        "mustard": {"keys": ["mostaza", "mayonesa"], "falseFriends": ["sin mostaza"]},
         "gluten": {
           "keys": [
             "sémola",
@@ -2893,6 +2921,13 @@
         "e"
       ],
       "groups": {
+        "peanuts": {"keys": ["arachid", "arachidi", "noccioline", "satay"], "falseFriends": ["senza arachidi"]},
+        "soy": {"keys": ["soia", "tofu", "tempeh", "edamame", "miso"], "falseFriends": ["senza soia"]},
+        "sesame": {"keys": ["sesamo", "tahini", "tahina", "hummus"], "falseFriends": ["senza sesamo"]},
+        "crustaceans": {"keys": ["gamber", "gamberetto", "gamberetti", "gamberoni", "scampi", "scampo", "aragosta", "granchio", "granchi", "astice", "frutti di mare"], "falseFriends": ["senza crostacei"], "markers": ["vegano", "vegana", "vegetale", "vegan", "vegetal"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["cozza", "cozze", "vongola", "vongole", "ostrica", "ostriche", "calamar", "calamaro", "calamari", "polpo", "polpi", "seppia", "seppie", "capasanta", "capesante", "lumache", "totani", "frutti di mare"], "falseFriends": ["senza molluschi"], "markers": ["vegano", "vegana", "vegetale", "vegan", "vegetal"], "exempt": ["vegan"]},
+        "celery": {"keys": ["sedano", "brodo"], "falseFriends": ["senza sedano"]},
+        "mustard": {"keys": ["senape", "maionese"], "falseFriends": ["senza senape"]},
         "gluten": {
           "keys": [
             "semola",
@@ -3298,6 +3333,13 @@
         "as"
       ],
       "groups": {
+        "peanuts": {"keys": ["amendoi", "amendoim", "amendoins", "satay"], "falseFriends": ["sem amendoim"]},
+        "soy": {"keys": ["soja", "tofu", "tempeh", "edamame", "miso"], "falseFriends": ["sem soja"]},
+        "sesame": {"keys": ["sésamo", "gergelim", "tahini", "tahine", "húmus", "hummus"], "falseFriends": ["sem sésamo"]},
+        "crustaceans": {"keys": ["camarão", "camarões", "gamba", "gambas", "lagosta", "lagostim", "caranguejo", "sapateira", "marisco", "mariscos"], "falseFriends": ["sem marisco"], "markers": ["vegano", "vegana", "vegetal"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["mexilhão", "mexilhões", "ostra", "lula", "lulas", "polvo", "amêijoa", "vieira", "choco", "chocos", "marisco", "mariscos"], "falseFriends": ["sem moluscos"], "markers": ["vegano", "vegana", "vegetal"], "exempt": ["vegan"]},
+        "celery": {"keys": ["aipo", "salsão", "caldo"], "falseFriends": ["sem aipo"]},
+        "mustard": {"keys": ["mostarda", "maionese"], "falseFriends": ["sem mostarda"]},
         "gluten": {
           "keys": [
             "cerveja",
@@ -3658,6 +3700,13 @@
         "het"
       ],
       "groups": {
+        "peanuts": {"keys": ["pinda", "satésaus", "satesaus"], "falseFriends": ["zonder pinda", "pindavrij"]},
+        "soy": {"keys": ["soja", "tofu", "tahoe", "tempeh", "edamame", "miso"], "falseFriends": ["zonder soja", "sojavrij"]},
+        "sesame": {"keys": ["sesam", "tahin", "tahini", "hummus", "humus"], "falseFriends": ["zonder sesam", "sesamvrij"]},
+        "crustaceans": {"keys": ["garnaal", "garnalen", "kreeft", "krab", "scampi", "gamba", "gamba's", "schaaldier", "zeevruchten"], "falseFriends": ["zonder schaaldieren", "schaaldierenvrij", "krabbetje", "krabbetjes"], "markers": ["vegan", "plantaardig", "plantaardige"], "exempt": ["vegan"]},
+        "molluscs": {"keys": ["mossel", "mosselen", "oester", "inktvis", "octopus", "coquille", "sint-jakobs", "schelpdier", "zeevruchten"], "falseFriends": ["zonder weekdieren", "weekdierenvrij", "oesterzwam", "oesterzwammen"], "markers": ["vegan", "plantaardig", "plantaardige"], "exempt": ["vegan"]},
+        "celery": {"keys": ["selderij", "selderie", "bouillon", "soepgroente"], "falseFriends": ["zonder selderij", "selderijvrij"]},
+        "mustard": {"keys": ["mosterd", "mayonaise"], "falseFriends": ["zonder mosterd", "mosterdvrij"]},
         "gluten": {
           "keys": [
             "bier",
@@ -4113,6 +4162,13 @@
         "wrzuć"
       ],
       "groups": {
+        "peanuts": {"keys": ["orzeszki ziemne", "orzeszków ziemnych", "orzeszkami ziemnymi", "arachid", "fistaszk"], "falseFriends": ["bez arachidowych"]},
+        "soy": {"keys": ["soja", "soi", "soję", "sojow", "tofu", "tempeh", "miso"], "falseFriends": ["bez soi"]},
+        "sesame": {"keys": ["sezam", "tahini", "hummus", "humus", "chałw"], "falseFriends": ["bez sezamu"]},
+        "crustaceans": {"keys": ["krewetk", "krewetek", "homar", "krab", "langust", "owoce morza", "owoców morza"], "falseFriends": ["bez skorupiaków"], "markers": ["wegan", "roślin", "roslin"], "exempt": ["wegan"]},
+        "molluscs": {"keys": ["małż", "małże", "małży", "ostryg", "kalmar", "ośmiornic", "omułk", "owoce morza", "owoców morza"], "falseFriends": ["bez mięczaków"], "markers": ["wegan", "roślin", "roslin"], "exempt": ["wegan"]},
+        "celery": {"keys": ["seler", "włoszczyzn", "bulion"], "falseFriends": ["bez selera"]},
+        "mustard": {"keys": ["musztard", "gorczyc", "majonez"], "falseFriends": ["bez musztardy"]},
         "gluten": {
           "keys": [
             "spaghetti",

@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "I manage well";
 "q.skill.advanced" = "Pro";
 "q.skill.advanced.sub" = "Challenging is fine";
-"q.goal.title" = "How often per week do you want to cook leftovers?";
 "q.goal.2" = "2 times";
 "q.goal.3" = "3 times";
 "q.goal.5" = "5 times";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "%d missing";
 "progress.badges.nextWeek" = "Next badge: %d leftover meals in one week";
 "progress.badge.weekHave" = "This week %1$d of %2$d";
+"q.allergies.peanuts" = "Peanuts";
+"q.allergies.soy" = "Soy";
+"q.allergies.sesame" = "Sesame";
+"q.allergies.crustaceans" = "Crustaceans";
+"q.allergies.molluscs" = "Molluscs";
+"q.allergies.celery" = "Celery";
+"q.allergies.mustard" = "Mustard";
+"result.allergy.wordonly" = "Limited allergy check: the AI does not report part of your selection yet, so only keywords were checked. Please check every ingredient yourself.";
+"result.note.allergy" = "Your note mentions allergies. Please choose them in your profile under “Change kitchen profile”; only then does Restlos check recipes for them.";
+"profile.goal" = "Leftover goal per week";
+"backup.save" = "Save backup";
+"backup.restore" = "Restore backup";
+"backup.footer" = "Pantry, recipes and shopping list as a file you can load again. No sign-in.";
+"backup.done" = "Restored. New entries: %d";
+"backup.failed" = "This file cannot be read. Please choose a backup from Restlos.";
+"backup.saveFailed" = "The backup could not be saved. Please try again.";

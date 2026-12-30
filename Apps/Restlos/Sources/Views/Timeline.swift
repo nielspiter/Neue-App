@@ -71,7 +71,7 @@ enum TimelineDays {
     /// Lauf 21 (AC2): „30.12.“ (Tag und Monat als Zahl, in der Schreibweise des iPhones, ohne Wochentag). Vorher
     /// „Mi 30.“ unter „Morgen“ und „11. Jan.“ unter „Später“: zwei Schreibweisen.
     static func dateLabel(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.defaultDigits))
+        date.formatted(.dateTime.day().month(.defaultDigits).locale(TextLanguage.dates))
     }
 
     /// Lauf 25 (AJ10): alle Stufen der Zeitleiste tragen dieselbe Unterzeile „ca. <Datum>“ (auch „Heute“). Getestet.

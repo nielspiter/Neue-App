@@ -40,7 +40,6 @@
 "q.skill.intermediate.sub" = "Je me débrouille bien";
 "q.skill.advanced" = "Pro";
 "q.skill.advanced.sub" = "Volontiers plus exigeant";
-"q.goal.title" = "Combien de fois par semaine veux-tu cuisiner tes restes ?";
 "q.goal.2" = "2 fois";
 "q.goal.3" = "3 fois";
 "q.goal.5" = "5 fois";
@@ -423,3 +422,19 @@
 "recipe.missingCount" = "%d manquants";
 "progress.badges.nextWeek" = "Prochain badge : %d plats de restes en une semaine";
 "progress.badge.weekHave" = "Cette semaine %1$d sur %2$d";
+"q.allergies.peanuts" = "Arachides";
+"q.allergies.soy" = "Soja";
+"q.allergies.sesame" = "Sésame";
+"q.allergies.crustaceans" = "Crustacés";
+"q.allergies.molluscs" = "Mollusques";
+"q.allergies.celery" = "Céleri";
+"q.allergies.mustard" = "Moutarde";
+"result.allergy.wordonly" = "Contrôle des allergies limité : l’IA ne signale pas encore une partie de ton choix, seuls des mots-clés ont été vérifiés. Vérifie chaque ingrédient toi-même.";
+"result.note.allergy" = "Ta note parle d’allergies. Choisis-les dans ton profil sous « Modifier le profil cuisine », c’est seulement alors que Restlos vérifie les recettes.";
+"profile.goal" = "Objectif restes par semaine";
+"backup.save" = "Enregistrer une sauvegarde";
+"backup.restore" = "Restaurer une sauvegarde";
+"backup.footer" = "Réserves, recettes et liste de courses dans un fichier que tu peux recharger. Sans compte.";
+"backup.done" = "Restauré. Nouvelles entrées : %d";
+"backup.failed" = "Ce fichier ne peut pas être lu. Choisis une sauvegarde de Restlos.";
+"backup.saveFailed" = "La sauvegarde n’a pas pu être enregistrée. Réessaie.";

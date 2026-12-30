@@ -340,7 +340,7 @@ enum Pantry {
         guard let data = FoodWordData.bundled else { return [] }
         var result = Set<String>()
         for language in data.lang.values {
-            for group in language.groups.values {
+            for (name, group) in language.groups where !AllergyCheck.wordOnly.contains(name) {
                 for entry in (group.exempt ?? []) + (group.markers ?? []) {
                     let word = FoodWords.key(entry)
                     if word.contains(" ") || word.contains("-") { continue }
@@ -1060,7 +1060,8 @@ extension Array where Element == RecipeIdea {
 enum LocalMoney {
     /// Betrag in der Währung des iPhones, ohne Nachkommastellen ("ca. 12 €").
     static func local(_ value: Double) -> String {
-        value.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0)))
+        value.formatted(.currency(code: Locale.current.currency?.identifier ?? "EUR").precision(.fractionLength(0))
+            .locale(TextLanguage.numbers))
     }
 }
 
@@ -1158,6 +1159,8 @@ extension Staples {
 enum RestlosKeys {
     /// Erinnerungen an (Abendessen und bald Fälliges).
     static let reminder = "restlos.reminder"
+    /// FM3: Reste-Ziel pro Woche (Profil). 0 = nicht gewählt.
+    static let weeklyGoal = "restlos.goal.weekly"
 }
 
 /// Der Speicher der App: dieselben Modelle in der App (`RestlosApp`) und in den Tests.
@@ -1269,7 +1272,8 @@ enum RecipeStore {
 
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
-    static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey, UseByPlan.plannedKey, UseByPlan.sentKey]
+    static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey, UseByPlan.plannedKey, UseByPlan.sentKey,
+                               RestlosKeys.weeklyGoal]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }

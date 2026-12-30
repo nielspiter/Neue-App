@@ -20,7 +20,9 @@ struct ResultPlan {
         shown = safe
         hidden = analysis.recipes.count - safe.count
         allHidden = RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies, language: language)
-        limitedNote = AllergyCheck.isLimited(safe, allergies: allergies) ? AllergyCheck.limitedNote(language: language) : nil
+        let unreported: Bool = safe.contains { $0.allergensMissing }
+        limitedNote = AllergyCheck.isLimited(safe, allergies: allergies)
+            ? AllergyCheck.limitedNote(language: language, unreported: unreported) : nil
         dietNote = DietCheck.isLimited(safe, diet: diet) ? DietCheck.limitedNote(language: language) : nil
     }
 }
@@ -168,24 +170,27 @@ struct FridgeResultView: View {
     private let canReanalyze: Bool
     private let reanalyze: ([String: String]) -> Void
     private let retake: () -> Void
+    /// Notiz von der Kamera. Eine Allergie darin prüft die App nicht; das wird gesagt (`NoteCheck`).
+    private let note: String
     /// Schließen; optional zu einem Tab wechseln.
     let onDone: (String?) -> Void
 
     init(scan: ScanResult<FridgeAnalysis>, onDone: @escaping (String?) -> Void) {
         self.init(analysis: scan.output, image: scan.image, isDemo: scan.isDemo, canReanalyze: scan.canReanalyze,
-                  reanalyze: scan.reanalyze, retake: scan.retake, onDone: onDone)
+                  reanalyze: scan.reanalyze, retake: scan.retake, note: scan.userDescription, onDone: onDone)
     }
 
     /// Auch für Tests: dieselbe Seite ohne Kamera-Ablauf.
     init(analysis: FridgeAnalysis, image: UIImage, isDemo: Bool, canReanalyze: Bool = false,
          reanalyze: @escaping ([String: String]) -> Void = { _ in }, retake: @escaping () -> Void = {},
-         onDone: @escaping (String?) -> Void) {
+         note: String = "", onDone: @escaping (String?) -> Void) {
         self.analysis = analysis
         self.image = image
         self.isDemo = isDemo
         self.canReanalyze = canReanalyze
         self.reanalyze = reanalyze
         self.retake = retake
+        self.note = note
         self.onDone = onDone
     }
 
@@ -353,6 +358,9 @@ struct FridgeResultView: View {
                     .padding(.top, ResultLayout.headerTop)
                     if plan.hidden > 0 {
                         hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
+                    }
+                    if NoteCheck.mentionsAllergy(note) {
+                        KitchenNotice(text: T("result.note.allergy"), systemImage: "exclamationmark.triangle")
                     }
                     // J2/L1: Die KI hat keine Allergene gemeldet (in jeder Sprache): nicht so tun, als sei vollständig geprüft.
                     if let note = plan.limitedNote {
