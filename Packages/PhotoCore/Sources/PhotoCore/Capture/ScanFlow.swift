@@ -307,6 +307,17 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var autoRetried = false
     /// Fotos, deren Auswertung bei der Rückkehr in die App fortgesetzt wird.
     @State private var resumeImages: [UIImage]?
+    /// Ergebnis vor einer Neuauswertung oder Rückfrage, falls der Nutzer sie abbricht.
+    @State private var kept: Kept?
+
+    /// Alles, was eine Neuauswertung ändert.
+    struct Kept {
+        let images: [UIImage]
+        let output: Output
+        let corrections: [String: String]
+        let question: String?
+        let reanalysesLeft: Int
+    }
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -403,7 +414,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 switch phase {
                 case .capture where !presetImages.isEmpty && !presetUsed:
                     // Vorgegebene Bilder: Die Kamera wird gar nicht erst geöffnet.
-                    Color.black.ignoresSafeArea()
+                    ScreenBackdrop().ignoresSafeArea()
                 case .capture:
                     CaptureView(
                         title: config.title,
@@ -428,8 +439,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     .transition(.opacity)
                 case .analyzing(let images):
                     DiscoveryView(image: images[0], steps: config.analyzingSteps, onCancel: {
-                        task?.cancel()
-                        withAnimation { phase = .capture }
+                        cancelAnalysis()
                     })
                     .transition(.opacity)
                 case .quality(let images, let issue):
@@ -583,6 +593,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     private func ask(_ images: [UIImage], question text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard reanalysesLeft > 0, !trimmed.isEmpty else { return }
+        keepResult()
         reanalysesLeft -= 1
         question = String(trimmed.prefix(280))
         start(images, reanalysis: true)
@@ -590,9 +601,32 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
 
     private func reanalyze(_ images: [UIImage], additions: [String: String]) {
         guard reanalysesLeft > 0 else { return }
+        keepResult()
         reanalysesLeft -= 1
         corrections.merge(additions) { _, new in new }
         start(images, reanalysis: true)
+    }
+
+    private func keepResult() {
+        guard case .result(let images, let output) = phase else { return }
+        kept = Kept(images: images, output: output, corrections: corrections, question: question, reanalysesLeft: reanalysesLeft)
+    }
+
+    /// Eine abgebrochene Neuauswertung führt zurück zum alten Ergebnis, sonst geht es zur Kamera.
+    private func cancelAnalysis() {
+        task?.cancel()
+        resumeImages = nil
+        if isReanalysis, let kept {
+            corrections = kept.corrections
+            question = kept.question
+            reanalysesLeft = kept.reanalysesLeft
+        }
+        withAnimation { phase = Self.phaseAfterCancel(isReanalysis: isReanalysis, kept: kept) }
+    }
+
+    static func phaseAfterCancel(isReanalysis: Bool, kept: Kept?) -> Phase {
+        guard isReanalysis, let kept else { return .capture }
+        return .result(kept.images, kept.output)
     }
 
     /// Scheitern während der Auswertung. Lag die App dabei im Hintergrund, wird einmal still wiederholt
@@ -619,6 +653,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         leftWhileAnalyzing = scenePhase != .active
         resumeImages = nil
         if !reanalysis {
+            kept = nil
             corrections = [:]
             question = nil
             reanalysesLeft = ScanLimits.reanalyses
