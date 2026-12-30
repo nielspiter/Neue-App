@@ -1680,7 +1680,8 @@ struct NewTodayView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
         } trailing: {
-            if let sum = Z2EatenHeader.sumText(kcal: todayMeals.totals.kcal, estimate: todayMeals.hasEstimates, gate: gate) {
+            if !sumIsBigNumber,
+               let sum = Z2EatenHeader.sumText(kcal: todayMeals.totals.kcal, estimate: todayMeals.hasEstimates, gate: gate) {
                 Text(sum)
                     .font(.body)
                     .monospacedDigit()
@@ -1696,6 +1697,13 @@ struct NewTodayView: View {
         }
         .padding(.top, style.spacing.m + firstMealPush)
         .padding(.bottom, Z2FirstMealRow.drop(push: firstMealPush))
+    }
+
+    /// Die Tagessumme steht schon als große Zahl oben (`Z2IntakeCard`), dann nicht noch einmal über der Liste.
+    private var sumIsBigNumber: Bool {
+        guard showsNumbers, Z2Balance.isOn(), !archiveBalanceCard else { return false }
+        let values: Z2Intake.Values = Z2Intake.values(Z2Intake.values(summary: summary), range: targetRange)
+        return Z2Intake.bigNumberIsEaten(values)
     }
 
     private static let listSpace = "gp385.today"

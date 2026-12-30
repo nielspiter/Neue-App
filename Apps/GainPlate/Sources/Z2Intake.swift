@@ -116,6 +116,17 @@ enum Z2Intake {
         return .band(low: low, high: high)
     }
 
+    /// „Eine große Zahl“: Nennt der Satz die Grenzen schon, stehen sie nicht noch einmal am Teller.
+    static func namesLimits(_ sentence: Sentence?) -> Bool {
+        switch sentence {
+        case .inside(_, _)?, .band(_, _)?: return true
+        case .reached(_)?, .over?, nil: return false
+        }
+    }
+
+    /// Im Zielbereich ist die große Zahl das Gegessene; die Überschrift der Liste nennt die Summe dann nicht noch einmal.
+    static func bigNumberIsEaten(_ values: Values) -> Bool { values.isInRange }
+
     static let proteinSuffix = ".protein"
     static let overSentenceKey = "gp377.over.sentence"
 

@@ -102,7 +102,7 @@ struct Z2IntakeCard: View {
     /// „2.740–3.000“ klein unter dem Wort; nur, wenn der Satz die Grenzen nicht schon nennt und der Teller Platz lässt.
     private func plateLimits(side: CGFloat, left: CGFloat, wordY: CGFloat) -> String? {
         guard let low = shown.rangeLow, let high = shown.rangeHigh else { return nil }
-        if !isFirstDay, case .band? = Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein) { return nil }
+        if !isFirstDay, Z2Intake.namesLimits(Z2Intake.sentence(shown, planned: planned, reachesProtein: reachesProtein)) { return nil }
         let text: String = Z2Units.energyNumber(low) + "–" + Z2Units.energyNumber(high)
         // Unterkante der Zeile: halbe Höhe des Worts (10) und die Zeile selbst (18).
         let free: CGFloat = left + Self.plateEdge(side: side, y: wordY + 28)
@@ -196,8 +196,13 @@ struct Z2IntakeCard: View {
                     line(T(key))
                 }
             case .inside(let low, let high)?:
-                line(Z2Units.sentence("gp374.range.inside", Z2Units.energyNumber(low), Z2Units.energyNumber(high)),
-                     isGood: true)
+                // Größte Schrift: die Grenzen stehen schon als eigene Zeilen unter dem Teller.
+                if plate != nil, typeSize.isAccessibilitySize {
+                    line(T(Z2Intake.insideKey), isGood: true)
+                } else {
+                    line(Z2Units.sentence("gp374.range.inside", Z2Units.energyNumber(low), Z2Units.energyNumber(high)),
+                         isGood: true)
+                }
             case .band(let low, let high)?:
                 // Größte Schrift: die Grenzen stehen schon als eigene Zeilen unter dem Teller.
                 if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high)) }
