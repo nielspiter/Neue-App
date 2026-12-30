@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Die sieben festen Mappen des Haushalts (SOLL.md 1). Reihenfolge = Nummer im Aktenplan.
 enum Folder: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -194,7 +195,7 @@ struct Deadline: Codable, Hashable, Sendable {
     }
 
     /// Gewünschter Tag der Erinnerung (9 Uhr). Liegt er schon zurück, holt `ReminderPlanner` sie am nächsten Tag nach.
-    func reminderDate(calendar: Calendar = .current) -> Date {
+    func reminderDate(calendar: Calendar = TextLanguage.calendar) -> Date {
         let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: date)) ?? date
         return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
     }

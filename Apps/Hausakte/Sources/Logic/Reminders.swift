@@ -138,7 +138,7 @@ enum ReminderPlanner {
 
     /// Wann wirklich erinnert wird: am gewünschten Tag um 9 Uhr. Ist der schon vorbei, am nächsten Tag um 9 Uhr
     /// (einmal, spätestens am Tag der Frist). `nil` = dafür ist es zu spät oder es wurde schon erinnert.
-    static func date(for d: Deadline, docID: UUID, now: Date = AppClock.now, calendar: Calendar = .current,
+    static func date(for d: Deadline, docID: UUID, now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar,
                      ledger: [String: Date] = [:]) -> Date? {
         guard d.remind, !d.isDone else { return nil }
         let wanted = d.reminderDate(calendar: calendar)
@@ -159,7 +159,7 @@ enum ReminderPlanner {
     }
 
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar).
-    static func plans(docs: [Doc], now: Date = AppClock.now, calendar: Calendar = .current, ledger: [String: Date] = [:]) -> [Plan] {
+    static func plans(docs: [Doc], now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar, ledger: [String: Date] = [:]) -> [Plan] {
         docs.compactMap { doc -> Plan? in
             guard let d = doc.deadline, let at = date(for: d, docID: doc.id, now: now, calendar: calendar, ledger: ledger)
             else { return nil }

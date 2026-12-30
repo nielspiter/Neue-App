@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PDFKit
+import PhotoCore
 
 /// Ablage aller Papiere, nur auf diesem iPhone (SOLL.md 10): ein Ordner in „Application Support“ mit
 /// `index.json` (Verzeichnis) und je Papier einer PDF-Datei. Nichts wird übertragen.
@@ -79,14 +80,14 @@ final class DocStore {
     func canAdd(hasAccess: Bool) -> Bool { hasAccess || index.docs.count < Self.freeDocuments }
 
     /// Alle Fristen, die noch kommen (ab heute), nach Datum.
-    func upcoming(from now: Date = AppClock.now, calendar: Calendar = .current) -> [Doc] {
+    func upcoming(from now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> [Doc] {
         let today = calendar.startOfDay(for: now)
         return index.docs.filter { ($0.deadline?.date ?? .distantPast) >= today && $0.deadline?.isDone != true }
             .sorted { ($0.deadline?.date ?? .distantFuture) < ($1.deadline?.date ?? .distantFuture) }
     }
 
     /// Fristen, deren Tag vorbei ist und die niemand abgehakt hat, die jüngste zuerst. Sie verschwinden nicht still.
-    func overdue(from now: Date = AppClock.now, calendar: Calendar = .current) -> [Doc] {
+    func overdue(from now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> [Doc] {
         let today = calendar.startOfDay(for: now)
         return index.docs.filter { ($0.deadline?.date ?? .distantFuture) < today && $0.deadline?.isDone != true }
             .sorted { ($0.deadline?.date ?? .distantPast) > ($1.deadline?.date ?? .distantPast) }
