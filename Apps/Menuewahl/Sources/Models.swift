@@ -1147,7 +1147,7 @@ enum MenuInsights {
     }
 
     /// Tag eines Besuchs: „Heute“, „Gestern“ oder „5. Januar“, bei älteren mit Jahr.
-    static func dayText(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = .current) -> String {
+    static func dayText(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
         if calendar.isDate(date, inSameDayAs: now) { return T("date.today") }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
             return T("date.yesterday")
