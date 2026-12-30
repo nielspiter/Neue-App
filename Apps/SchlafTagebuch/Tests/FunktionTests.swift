@@ -557,6 +557,23 @@ final class FunktionTests: XCTestCase {
         ShareFiles.clear()
     }
 
+    /// Unter „Ich“ über „Vorhandenen Eintrag öffnen“ geändert: Die Zahl der Nächte bleibt gleich, Protokoll und Tabelle müssen trotzdem neu entstehen.
+    func testChangedNightRenewsTheSharedFiles() throws {
+        let context = try store()
+        let first = night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), zone: vienna)
+        context.insert(first)
+        let before = ShareFiles.contents([first])
+        XCTAssertEqual(ShareFiles.contents([first]), before, "Ohne Änderung wird nichts neu geschrieben")
+        var draft = MorningDraft(night: first)
+        draft.feeling = 2
+        _ = try draft.store(in: context)
+        let rated = ShareFiles.contents([first])
+        XCTAssertNotEqual(rated, before)
+        draft.memo = "Gewitter"
+        _ = try draft.store(in: context)
+        XCTAssertNotEqual(ShareFiles.contents([first]), rated, "Auch die Notiz steht in der Tabelle")
+    }
+
     func testFailedSaveIsReportedAndLeavesTheDiaryAsItWas() throws {
         struct Full: Error {}
         let context = try store()

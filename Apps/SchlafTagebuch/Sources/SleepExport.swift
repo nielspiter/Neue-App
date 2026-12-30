@@ -27,6 +27,21 @@ enum ShareFiles {
         return (counted.isEmpty ? nil : SleepProtocol.file(counted, left: SleepProtocol.left(nights)), NightTable.file(nights))
     }
 
+    /// Was in den Dateien steht. Ändert sich davon etwas, müssen sie neu geschrieben werden, auch wenn die Zahl der Nächte gleich bleibt.
+    struct Entry: Equatable {
+        let id: UUID
+        let facts: NightFacts
+        let bedtimeIsOpen: Bool
+        let wakeTimeIsOpen: Bool
+        let memo: String
+    }
+
+    static func contents(_ nights: [Night]) -> [Entry] {
+        nights.map { night in
+            Entry(id: night.id, facts: night.facts, bedtimeIsOpen: night.bedtimeIsOpen, wakeTimeIsOpen: night.wakeTimeIsOpen, memo: night.memo)
+        }
+    }
+
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 

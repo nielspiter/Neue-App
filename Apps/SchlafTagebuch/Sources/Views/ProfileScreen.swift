@@ -88,8 +88,8 @@ struct ProfileScreen: View {
             // Nur für Bildschirmfotos: `-shotPage plus|data|…` öffnet eine Unterseite.
             if path.isEmpty, let page = UserDefaults.standard.string(forKey: "shotPage").flatMap({ Page(rawValue: $0) }) { path = [page] }
         }
-        .onChange(of: finished.count) { _, _ in prepareFiles() }
-        .onChange(of: entries.count) { _, _ in prepareFiles() }
+        // Von hier aus lässt sich auch eine vorhandene Nacht ändern: Dann bleibt die Zahl gleich, der Inhalt nicht.
+        .onChange(of: ShareFiles.contents(entries)) { _, _ in prepareFiles() }
         .task { level = await SafetyLevel.current() }
         .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
     }
