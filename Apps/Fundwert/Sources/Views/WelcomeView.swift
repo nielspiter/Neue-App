@@ -130,7 +130,7 @@ struct WelcomeView: View {
         let gratis = core.gate.freeScans
         if let abo = core.purchases.yearly ?? core.purchases.monthly {
             let zeitraum = CoreText.current(abo.id == core.purchases.yearly?.id ? "period.year" : "period.month")
-            return satz(gratis, abo.displayPrice, zeitraum, tage: core.purchases.trialDays(for: abo))
+            return satz(gratis, abo.textPrice, zeitraum, tage: core.purchases.trialDays(for: abo))
         }
         #if DEBUG
         // Bildschirmfotos: Der Simulator bekommt keinen Preis von Apple, dann steht der geplante Beispielpreis da.

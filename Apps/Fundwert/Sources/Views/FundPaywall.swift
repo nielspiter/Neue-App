@@ -74,11 +74,11 @@ struct FundPaywall: View {
         }
         var list: [PlanZeile] = []
         if let yearly = purchases.yearly {
-            list.append(PlanZeile(id: yearly.id, jaehrlich: true, preis: yearly.displayPrice,
-                                  jeMonat: (yearly.price / 12).formatted(yearly.priceFormatStyle), gratisTage: purchases.trialDays(for: yearly)))
+            list.append(PlanZeile(id: yearly.id, jaehrlich: true, preis: yearly.textPrice,
+                                  jeMonat: Money.store(yearly.price / 12, style: yearly.priceFormatStyle), gratisTage: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(PlanZeile(id: monthly.id, jaehrlich: false, preis: monthly.displayPrice, jeMonat: nil,
+            list.append(PlanZeile(id: monthly.id, jaehrlich: false, preis: monthly.textPrice, jeMonat: nil,
                                   gratisTage: purchases.trialDays(for: monthly)))
         }
         return list
