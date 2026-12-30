@@ -825,7 +825,7 @@
 "sources.row.footer" = "Skąd biorą się liczby w Kalorama i jak są obliczane.";
 "sources.intro" = "Tak powstają liczby w Kalorama. To wartości orientacyjne dla dorosłych, a nie porada medyczna.";
 "sources.photo.title" = "Szacunek ze zdjęcia";
-"sources.photo.body" = "Usługa AI szacuje ilość kalorii i białka na podstawie twojego zdjęcia lub opisu. Widzisz przybliżony wynik. Jeśli szacunek jest bardzo zgrubny, Kalorama to zaznacza. W dzienniku zapisywana jest wartość szacunkowa. Zdjęcie trafia do usługi AI przez nasz serwer pośredniczący, który niczego nie przechowuje. Służy tylko do tego jednego oszacowania, nie do trenowania AI.";
+"sources.photo.body" = "Usługa AI szacuje ilość kalorii i białka na podstawie twojego zdjęcia lub opisu. Przy zdjęciu widzisz jedną wyraźną liczbę, ale to nadal szacunek. Jeśli szacunek na podstawie twojego opisu jest bardzo zgrubny, Kalorama to zaznacza. W dzienniku zapisywana jest wartość szacunkowa. Zdjęcie trafia do usługi AI przez nasz serwer pośredniczący, który niczego nie przechowuje. Służy tylko do tego jednego oszacowania, nie do trenowania AI.";
 "sources.barcode.title" = "Kod kreskowy i wyszukiwanie produktów";
 "sources.barcode.body" = "Wartości odżywcze pochodzą z Open Food Facts, otwartej bazy, do której użytkownicy wpisują dane z opakowań. Kalorama wysyła zapytanie do bazy bez zdjęcia i identyfikatora urządzenia, a wartości przelicza na twoją porcję na iPhone. W bazie mogą zdarzać się błędy.";
 "sources.label.title" = "Tabela wartości odżywczej";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "Co oznacza postęp w drodze do celu?";
 "insight.about.goalProgress" = "Pokazuje, jaką część drogi od wagi początkowej do docelowej masz już za sobą. Liczy się trend wagi, a nie pojedynczy pomiar. Wynik jest zaokrąglony, bo trend też się waha.";
 "insight.about.kcal.title" = "O kaloriach";
-"insight.about.kcal" = "Kalorie mówią, ile energii dostarcza jedzenie. Średnia uwzględnia tylko dni, w których coś wpisujesz. Dni bez wpisów nie są traktowane jak dni z zerową liczbą kalorii. Szacunki ze zdjęć podajemy jako zakresy, dlatego średnia jest zaokrąglona i oznaczona symbolem „≈”.";
+"insight.about.kcal" = "Kalorie mówią, ile energii dostarcza jedzenie. Średnia uwzględnia tylko dni, w których coś wpisujesz. Dni bez wpisów nie są traktowane jak dni z zerową liczbą kalorii. Liczby ze zdjęć to szacunki, dlatego średnia jest zaokrąglona i oznaczona symbolem „≈”.";
 "insight.about.protein.title" = "O białku";
 "insight.about.protein" = "Białko dostarcza budulca mięśniom. Według badań osoby budujące masę mięśniową zwykle jedzą około 1,6 do 2,2 g białka na kg masy ciała dziennie, rozkładając tę ilość na kilka posiłków. Dobrymi źródłami białka są nabiał, jajka, mięso, ryby, rośliny strączkowe i tofu.";
 "insight.about.carbs.title" = "O węglowodanach";

@@ -29,10 +29,23 @@ final class ClearNumberTests: XCTestCase {
         }
     }
 
-    /// Öl rechnet sofort dazu, ohne Auswahl bleibt die Zahl unverändert.
-    func testOilOnlyAddsWhenChosen() {
+    /// Öl rechnet sofort dazu, ohne Auswahl bleibt die Zahl unverändert. Die Summe der Ergebnisseite ist nicht von außen
+    /// aufrufbar, darum prüft der Test ihre Zeilen: angezeigte Zahl und gebuchter Öl-Posten.
+    func testOilOnlyAddsWhenChosen() throws {
         XCTAssertEqual(HiddenFat.none.extraKcal, 0)
+        XCTAssertEqual(HiddenFat.none.extraFat, 0)
         XCTAssertGreaterThan(HiddenFat.little.extraKcal, 0)
         XCTAssertGreaterThan(HiddenFat.lot.extraKcal, HiddenFat.little.extraKcal)
+
+        let page = try String(contentsOf: app.appendingPathComponent("Sources/Views/MealResultView.swift"), encoding: .utf8)
+        let lines = [
+            "let extra = fat ?? HiddenFat.none",
+            "kcal: base.kcal * portion + extra.extraKcal,",
+            "fat: base.fat * portion + extra.extraFat",
+            "return EatenShare.scale(served, by: eaten.factor)",
+            "if let fat, fat != .none {",
+            "kcal: fat.extraKcal * share,"
+        ]
+        for line in lines { XCTAssertTrue(page.contains(line), line) }
     }
 }

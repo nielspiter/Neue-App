@@ -824,7 +824,7 @@
 "sources.row.footer" = "Woher jede Zahl in Kalorama kommt und wie sie gerechnet wird.";
 "sources.intro" = "So entstehen die Zahlen in Kalorama. Es sind Richtwerte für Erwachsene, keine ärztliche Beratung.";
 "sources.photo.title" = "Foto-Schätzung";
-"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst eine Circa-Zahl; bei einer sehr groben Schätzung sagt Kalorama das dazu. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
+"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Beim Foto siehst du eine klare Zahl; sie bleibt eine Schätzung. Ist eine Schätzung aus deiner Beschreibung sehr grob, sagt Kalorama das dazu. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
 "sources.barcode.title" = "Strichcode und Produktsuche";
 "sources.barcode.body" = "Die Nährwerte kommen aus Open Food Facts, einer offenen Datenbank, in die Menschen die Angaben von Packungen eintragen. Kalorama fragt dort ohne Foto und ohne Geräte-Kennung und rechnet auf dem iPhone auf deine Menge um. Fehler in der Datenbank sind möglich.";
 "sources.label.title" = "Nährwert-Etikett";
@@ -1233,7 +1233,7 @@
 "insight.about.goalProgress.title" = "Was ist der Zielfortschritt?";
 "insight.about.goalProgress" = "Wie viel deines Wegs vom Startgewicht zum Zielgewicht du schon geschafft hast. Gemessen wird am Gewichtstrend, nicht an einer einzelnen Wiegung, und der Wert ist grob gerundet, weil auch der Trend schwankt.";
 "insight.about.kcal.title" = "Über Kalorien";
-"insight.about.kcal" = "Kalorien sind die Energie aus dem Essen. Der Durchschnitt zählt nur Tage, an denen du etwas eingetragen hast; Tage ohne Eintrag sind unbekannt und zählen nicht als null. Foto-Schätzungen sind Spannen, darum steht der Schnitt gerundet und mit „≈“ da.";
+"insight.about.kcal" = "Kalorien sind die Energie aus dem Essen. Der Durchschnitt zählt nur Tage, an denen du etwas eingetragen hast; Tage ohne Eintrag sind unbekannt und zählen nicht als null. Zahlen aus Fotos sind Schätzungen, darum steht der Schnitt gerundet und mit „≈“ da.";
 "insight.about.protein.title" = "Über Eiweiß";
 "insight.about.protein" = "Eiweiß liefert die Bausteine für Muskeln. Wer Muskeln aufbauen will, isst laut Studien meist etwa 1,6 bis 2,2 g pro kg Körpergewicht am Tag, verteilt auf mehrere Mahlzeiten. Gute Quellen sind Milchprodukte, Eier, Fleisch, Fisch, Hülsenfrüchte und Tofu.";
 "insight.about.carbs.title" = "Über Kohlenhydrate";

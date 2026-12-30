@@ -825,7 +825,7 @@
 "sources.row.footer" = "D’où viennent les chiffres de Kalorama et comment ils sont calculés.";
 "sources.intro" = "Voici comment Kalorama calcule ses chiffres. Ce sont des repères pour les adultes, pas des conseils médicaux.";
 "sources.photo.title" = "Estimation d’après une photo";
-"sources.photo.body" = "Un service d’IA estime les calories et les protéines à partir de ta photo ou de ta description. La valeur affichée est approximative, et Kalorama te prévient si l’estimation est très incertaine. C’est cette estimation qui est enregistrée dans ton journal. Ta photo passe par notre relais, qui ne stocke rien, avant d’arriver au service d’IA. Elle sert uniquement à cette estimation, pas à l’entraînement de l’IA.";
+"sources.photo.body" = "Un service d’IA estime les calories et les protéines à partir de ta photo ou de ta description. Pour une photo, tu vois un seul chiffre clair, mais il reste une estimation. Si une estimation tirée de ta description est très incertaine, Kalorama te prévient. C’est cette estimation qui est enregistrée dans ton journal. Ta photo passe par notre relais, qui ne stocke rien, avant d’arriver au service d’IA. Elle sert uniquement à cette estimation, pas à l’entraînement de l’IA.";
 "sources.barcode.title" = "Code-barres et recherche de produits";
 "sources.barcode.body" = "Les valeurs nutritionnelles viennent d’Open Food Facts, une base de données ouverte et collaborative qui reprend les infos des emballages. Kalorama la consulte sans envoyer de photo ni d’identifiant d’appareil, puis ajuste les valeurs à ta quantité sur ton iPhone. La base peut contenir des erreurs.";
 "sources.label.title" = "Étiquette nutritionnelle";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "Comment est calculée ta progression vers l’objectif ?";
 "insight.about.goalProgress" = "Elle te montre la part du chemin déjà parcourue entre ton poids de départ et ton poids cible. Elle se base sur la tendance de ton poids, pas sur une seule pesée. Le chiffre est arrondi, car la tendance varie elle aussi.";
 "insight.about.kcal.title" = "À propos des calories";
-"insight.about.kcal" = "Les calories mesurent l’énergie apportée par les aliments. La moyenne ne prend en compte que les jours où tu as noté quelque chose. Sans entrée, on ne connaît pas ton apport : il ne compte donc jamais comme zéro. Les estimations à partir de photos donnent des fourchettes, alors la moyenne est arrondie et affichée avec « ≈ ».";
+"insight.about.kcal" = "Les calories mesurent l’énergie apportée par les aliments. La moyenne ne prend en compte que les jours où tu as noté quelque chose. Sans entrée, on ne connaît pas ton apport : il ne compte donc jamais comme zéro. Les valeurs tirées de photos sont des estimations, alors la moyenne est arrondie et affichée avec « ≈ ».";
 "insight.about.protein.title" = "À propos des protéines";
 "insight.about.protein" = "Les protéines aident à construire les muscles. D’après les études, les personnes qui cherchent à prendre du muscle consomment généralement environ 1,6 à 2,2 g de protéines par kg de poids corporel et par jour, répartis sur plusieurs repas. On en trouve notamment dans les produits laitiers, les œufs, la viande, le poisson, les légumineuses et le tofu.";
 "insight.about.carbs.title" = "À propos des glucides";

@@ -825,7 +825,7 @@
 "sources.row.footer" = "De onde vem cada valor no Kalorama e como é calculado.";
 "sources.intro" = "É assim que o Kalorama chega a estes valores. São valores de referência para adultos e não substituem aconselhamento médico.";
 "sources.photo.title" = "Estimativa por foto";
-"sources.photo.body" = "Um serviço de IA estima as calorias e as proteínas a partir da tua foto ou descrição. Vês um valor aproximado e, se a estimativa for pouco precisa, o Kalorama avisa-te. O diário usa o valor estimado. A foto passa por um servidor nosso que não guarda nada antes de chegar ao serviço de IA. É usada só para esta estimativa, não para treinar a IA.";
+"sources.photo.body" = "Um serviço de IA estima as calorias e as proteínas a partir da tua foto ou descrição. Numa foto vês um único número claro, mas continua a ser uma estimativa. Se uma estimativa a partir da tua descrição for pouco precisa, o Kalorama avisa-te. O diário usa o valor estimado. A foto passa por um servidor nosso que não guarda nada antes de chegar ao serviço de IA. É usada só para esta estimativa, não para treinar a IA.";
 "sources.barcode.title" = "Código de barras e pesquisa de produtos";
 "sources.barcode.body" = "Os valores nutricionais vêm da Open Food Facts, uma base de dados aberta onde as pessoas registam as informações das embalagens. O Kalorama consulta a base de dados sem enviar fotos nem o identificador do dispositivo e ajusta os valores à tua quantidade no teu iPhone. A base de dados pode conter erros.";
 "sources.label.title" = "Rótulo nutricional";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "O que é o progresso rumo ao objetivo?";
 "insight.about.goalProgress" = "Mostra quanto do caminho entre o teu peso inicial e o peso que queres atingir já fizeste. O cálculo usa a tendência do peso, não uma pesagem isolada. O valor é arredondado porque a tendência também oscila.";
 "insight.about.kcal.title" = "Sobre as calorias";
-"insight.about.kcal" = "As calorias medem a energia dos alimentos. A média só inclui os dias em que registaste algo. Nos dias sem registos, o valor é desconhecido e nunca conta como zero. As estimativas por foto dão intervalos, por isso a média é arredondada e aparece com «≈».";
+"insight.about.kcal" = "As calorias medem a energia dos alimentos. A média só inclui os dias em que registaste algo. Nos dias sem registos, o valor é desconhecido e nunca conta como zero. Os valores obtidos de fotos são estimativas, por isso a média é arredondada e aparece com «≈».";
 "insight.about.protein.title" = "Sobre as proteínas";
 "insight.about.protein" = "As proteínas fornecem ao corpo o que precisa para construir músculo. Segundo os estudos, quem quer ganhar massa muscular costuma consumir cerca de 1,6 a 2,2 g por kg de peso corporal por dia, repartidos por várias refeições. Boas fontes incluem laticínios, ovos, carne, peixe, leguminosas e tofu.";
 "insight.about.carbs.title" = "Sobre os hidratos de carbono";

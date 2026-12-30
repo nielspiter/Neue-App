@@ -825,7 +825,7 @@
 "sources.row.footer" = "De dónde sale cada cifra de Kalorama y cómo se calcula.";
 "sources.intro" = "Así se calculan las cifras de Kalorama. Son valores orientativos para adultos y no sustituyen el consejo médico.";
 "sources.photo.title" = "Estimación por foto";
-"sources.photo.body" = "Un servicio de IA estima las calorías y las proteínas a partir de tu foto o descripción. Verás una cifra aproximada. Si la estimación es muy imprecisa, Kalorama te lo indica. Tu diario usa el valor estimado. La foto pasa por nuestro servidor intermediario, que no guarda nada, antes de llegar al servicio de IA. Solo se usa para esa estimación, no para entrenar la IA.";
+"sources.photo.body" = "Un servicio de IA estima las calorías y las proteínas a partir de tu foto o descripción. Con una foto ves una sola cifra clara, pero sigue siendo una estimación. Si una estimación a partir de tu descripción es muy imprecisa, Kalorama te lo indica. Tu diario usa el valor estimado. La foto pasa por nuestro servidor intermediario, que no guarda nada, antes de llegar al servicio de IA. Solo se usa para esa estimación, no para entrenar la IA.";
 "sources.barcode.title" = "Código de barras y búsqueda de productos";
 "sources.barcode.body" = "Los valores nutricionales proceden de Open Food Facts, una base de datos abierta en la que se añaden los datos de los envases. Kalorama consulta la base sin enviar ninguna foto ni el identificador del dispositivo y ajusta los valores a tu cantidad en tu iPhone. La base de datos puede contener errores.";
 "sources.label.title" = "Etiqueta nutricional";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "¿Qué es el progreso hacia el objetivo?";
 "insight.about.goalProgress" = "Indica cuánto has avanzado desde tu peso inicial hasta tu peso objetivo. Se calcula con la tendencia del peso, no con un solo pesaje. La cifra se redondea porque la tendencia también fluctúa.";
 "insight.about.kcal.title" = "Sobre las calorías";
-"insight.about.kcal" = "Las calorías miden la energía que aportan los alimentos. La media solo incluye los días en los que has registrado algo. Si no hay registros de un día, no sabemos cuánto consumiste y ese día nunca cuenta como cero. Las estimaciones por foto son intervalos, así que la media se redondea y se muestra con «≈».";
+"insight.about.kcal" = "Las calorías miden la energía que aportan los alimentos. La media solo incluye los días en los que has registrado algo. Si no hay registros de un día, no sabemos cuánto consumiste y ese día nunca cuenta como cero. Las cifras obtenidas de fotos son estimaciones, así que la media se redondea y se muestra con «≈».";
 "insight.about.protein.title" = "Sobre las proteínas";
 "insight.about.protein" = "Las proteínas aportan los componentes que tu cuerpo necesita para formar músculo. Según los estudios, quienes buscan ganar masa muscular suelen tomar entre 1,6 y 2,2 g de proteína por kg de peso corporal al día, repartidos en varias comidas. Los lácteos, los huevos, la carne, el pescado, las legumbres y el tofu son buenas fuentes.";
 "insight.about.carbs.title" = "Sobre los hidratos de carbono";

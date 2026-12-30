@@ -825,7 +825,7 @@
 "sources.row.footer" = "Da dove vengono i valori di Kalorama e come si calcolano.";
 "sources.intro" = "Ecco come si ottengono i valori di Kalorama. Sono valori indicativi per adulti, non consigli medici.";
 "sources.photo.title" = "Stima da foto";
-"sources.photo.body" = "Un servizio di IA stima calorie e proteine a partire da una foto o da una descrizione. Il valore è approssimativo: se la stima è molto imprecisa, Kalorama te lo segnala. Nel diario viene registrata la stima. La foto passa attraverso un nostro server che non conserva nulla e arriva al servizio di IA solo per questa stima, non per addestrare l’IA.";
+"sources.photo.body" = "Un servizio di IA stima calorie e proteine a partire da una foto o da una descrizione. Per una foto vedi un solo numero chiaro, ma resta una stima. Se una stima ricavata dalla tua descrizione è molto imprecisa, Kalorama te lo segnala. Nel diario viene registrata la stima. La foto passa attraverso un nostro server che non conserva nulla e arriva al servizio di IA solo per questa stima, non per addestrare l’IA.";
 "sources.barcode.title" = "Codice a barre e ricerca prodotti";
 "sources.barcode.body" = "I valori nutrizionali vengono da Open Food Facts, un database aperto a cui chiunque può contribuire con i dati delle confezioni. Kalorama lo consulta senza inviare foto né l’identificativo del dispositivo e adatta i valori alla tua quantità direttamente sul tuo iPhone. Il database può contenere errori.";
 "sources.label.title" = "Etichetta nutrizionale";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "Cosa indicano i progressi verso l’obiettivo?";
 "insight.about.goalProgress" = "Indicano quanto hai già percorso dal peso iniziale a quello che vuoi raggiungere. Il calcolo si basa sull’andamento del peso, non su una singola pesata. Il valore è arrotondato perché anche l’andamento può oscillare.";
 "insight.about.kcal.title" = "Le calorie";
-"insight.about.kcal" = "Le calorie misurano l’energia che ricavi dal cibo. La media include solo i giorni in cui hai registrato qualcosa: se non ci sono dati per un giorno, non viene mai contato come zero. Le stime da foto sono intervalli, quindi la media è arrotondata e indicata con «≈».";
+"insight.about.kcal" = "Le calorie misurano l’energia che ricavi dal cibo. La media include solo i giorni in cui hai registrato qualcosa: se non ci sono dati per un giorno, non viene mai contato come zero. I valori ricavati dalle foto sono stime, quindi la media è arrotondata e indicata con «≈».";
 "insight.about.protein.title" = "Le proteine";
 "insight.about.protein" = "Le proteine forniscono i mattoni con cui il corpo costruisce i muscoli. Secondo gli studi, chi vuole aumentare la massa muscolare di solito assume da circa 1,6 a 2,2 g di proteine per kg di peso corporeo al giorno, distribuiti su più pasti. Latticini, uova, carne, pesce, legumi e tofu sono buone fonti di proteine.";
 "insight.about.carbs.title" = "I carboidrati";

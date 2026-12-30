@@ -824,7 +824,7 @@
 "sources.row.footer" = "Where every number in Kalorama comes from and how it is calculated.";
 "sources.intro" = "This is how the numbers in Kalorama come about. They are guide values for adults, not medical advice.";
 "sources.photo.title" = "Photo estimate";
-"sources.photo.body" = "An AI service estimates calories and protein from your photo or your description. You see an approximate number; for a very rough estimate Kalorama says so. Your diary counts the estimate. The photo goes through our relay, which stores nothing, to the AI service: only for this one estimate, not for training.";
+"sources.photo.body" = "An AI service estimates calories and protein from your photo or your description. For a photo you see one clear number; it is still an estimate. If an estimate from your description is very rough, Kalorama says so. Your diary counts the estimate. The photo goes through our relay, which stores nothing, to the AI service: only for this one estimate, not for training.";
 "sources.barcode.title" = "Barcode and product search";
 "sources.barcode.body" = "Nutrition values come from Open Food Facts, an open database where people enter the details from packages. Kalorama asks it without a photo and without a device ID and scales the values to your amount on your iPhone. The database can contain mistakes.";
 "sources.label.title" = "Nutrition label";
@@ -1233,7 +1233,7 @@
 "insight.about.goalProgress.title" = "What is goal progress?";
 "insight.about.goalProgress" = "How much of the way from your start weight to your goal weight you have covered. It uses the weight trend, not a single weigh-in, and is roughly rounded because the trend moves too.";
 "insight.about.kcal.title" = "About calories";
-"insight.about.kcal" = "Calories are the energy in food. The average only counts days on which you logged something; days without entries are unknown and never count as zero. Photo estimates are ranges, so the average is rounded and shown with “≈”.";
+"insight.about.kcal" = "Calories are the energy in food. The average only counts days on which you logged something; days without entries are unknown and never count as zero. Numbers from photos are estimates, so the average is rounded and shown with “≈”.";
 "insight.about.protein.title" = "About protein";
 "insight.about.protein" = "Protein provides the building blocks for muscle. According to studies, people building muscle usually eat about 1.6 to 2.2 g per kg of body weight a day, spread over several meals. Good sources are dairy, eggs, meat, fish, legumes and tofu.";
 "insight.about.carbs.title" = "About carbs";

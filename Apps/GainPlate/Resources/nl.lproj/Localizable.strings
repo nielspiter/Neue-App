@@ -825,7 +825,7 @@
 "sources.row.footer" = "Waar elk getal in Kalorama vandaan komt en hoe het wordt berekend.";
 "sources.intro" = "Zo komen de getallen in Kalorama tot stand. Het zijn richtwaarden voor volwassenen, geen medisch advies.";
 "sources.photo.title" = "Schatting op basis van foto";
-"sources.photo.body" = "Een AI-dienst schat het aantal calorieën en de hoeveelheid eiwitten op basis van je foto of beschrijving. Je ziet een schatting. Als die erg grof is, meldt Kalorama dat. Je dagboek telt de geschatte waarde mee. Je foto gaat via onze server, die niets opslaat, naar de AI-dienst: alleen voor deze schatting, niet om de AI te trainen.";
+"sources.photo.body" = "Een AI-dienst schat het aantal calorieën en de hoeveelheid eiwitten op basis van je foto of beschrijving. Bij een foto zie je één duidelijk getal; het blijft een schatting. Is een schatting op basis van je beschrijving erg grof, dan meldt Kalorama dat. Je dagboek telt de geschatte waarde mee. Je foto gaat via onze server, die niets opslaat, naar de AI-dienst: alleen voor deze schatting, niet om de AI te trainen.";
 "sources.barcode.title" = "Barcode en producten zoeken";
 "sources.barcode.body" = "De voedingswaarden komen uit Open Food Facts, een open databank waarin mensen gegevens van verpakkingen invoeren. Kalorama vraagt de gegevens op zonder foto of apparaat-ID en rekent de waarden op je iPhone om naar jouw hoeveelheid. Er kunnen fouten in de databank staan.";
 "sources.label.title" = "Voedingswaarde-etiket";
@@ -1234,7 +1234,7 @@
 "insight.about.goalProgress.title" = "Wat betekent voortgang naar je doel?";
 "insight.about.goalProgress" = "Je ziet hoever je op weg bent van je startgewicht naar je streefgewicht. Kalorama gebruikt je gewichtstrend, niet één losse weging. Het resultaat is afgerond, omdat ook je trend schommelt.";
 "insight.about.kcal.title" = "Over calorieën";
-"insight.about.kcal" = "Calorieën geven aan hoeveel energie er in je eten zit. Voor het gemiddelde tellen alleen dagen mee waarop je iets hebt bijgehouden. Dagen zonder gegevens tellen nooit als nul. Schattingen op basis van foto’s hebben een bereik. Daarom is het gemiddelde afgerond en staat er “≈” bij.";
+"insight.about.kcal" = "Calorieën geven aan hoeveel energie er in je eten zit. Voor het gemiddelde tellen alleen dagen mee waarop je iets hebt bijgehouden. Dagen zonder gegevens tellen nooit als nul. Getallen uit foto’s zijn schattingen. Daarom is het gemiddelde afgerond en staat er “≈” bij.";
 "insight.about.protein.title" = "Over eiwitten";
 "insight.about.protein" = "Eiwitten leveren de bouwstenen voor je spieren. Uit onderzoek blijkt dat mensen die spiermassa willen opbouwen meestal zo’n 1,6 tot 2,2 g eiwit per kg lichaamsgewicht per dag eten, verdeeld over meerdere maaltijden. Goede bronnen zijn zuivel, eieren, vlees, vis, peulvruchten en tofu.";
 "insight.about.carbs.title" = "Over koolhydraten";
