@@ -81,6 +81,20 @@ final class TextLanguageTests: XCTestCase {
         XCTAssertTrue(day.inTextLanguage().contains("December"), day.inTextLanguage())
     }
 
+    /// Die Sprachwahl des Kerns gilt auch für Preise und Datum.
+    func testLanguageChoiceOfTheCoreCounts() {
+        defer { CoreText.apply(language: nil) }
+        for language in ["de", "en", "pl"] {
+            CoreText.apply(language: language)
+            XCTAssertEqual(TextLanguage.code, language)
+            XCTAssertEqual(CoreText.locale.language.languageCode?.identifier, language)
+        }
+        CoreText.apply(language: "de")
+        XCTAssertTrue(CoreText.longDate(Date(timeIntervalSince1970: 1_798_459_200)).contains("Dezember"))
+        CoreText.apply(language: nil)
+        XCTAssertNil(TextLanguage.chosen)
+    }
+
     func testChosenLanguage() {
         TextLanguage.chosen = "de-AT"
         XCTAssertEqual(TextLanguage.code, "de")
@@ -90,5 +104,17 @@ final class TextLanguageTests: XCTestCase {
         XCTAssertTrue(CoreText.bundle.preferredLocalizations.first?.hasPrefix(system) == true, system)
         TextLanguage.chosen = "sv"
         XCTAssertEqual(TextLanguage.code, system)
+    }
+
+    func testDatesCountInTheGregorianCalendar() {
+        var device = Calendar(identifier: .islamicUmmAlQura)
+        device.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        device.firstWeekday = 1
+        let shown = TextLanguage.calendar(device: device)
+        XCTAssertEqual(shown.identifier, .gregorian)
+        XCTAssertEqual(shown.timeZone, device.timeZone)
+        XCTAssertEqual(shown.firstWeekday, 1)
+        let own = Calendar(identifier: .gregorian)
+        XCTAssertEqual(TextLanguage.calendar(device: own), own)
     }
 }
