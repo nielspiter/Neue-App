@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Antwort der KI (Format im Proxy unter recipes/declutter.ts).
 struct DeclutterPlan: Codable, Equatable {
@@ -634,7 +635,7 @@ enum Tally {
     }
 
     /// Serie, die nicht beschämt: zählt Tage in Folge, eine Lücke von einem Tag bricht sie nicht ("Pausentag").
-    static func gentleStreak(_ dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func gentleStreak(_ dates: [Date], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let days = Set(dates.map { calendar.startOfDay(for: $0) })
         guard !days.isEmpty else { return 0 }
         var day = calendar.startOfDay(for: now)
