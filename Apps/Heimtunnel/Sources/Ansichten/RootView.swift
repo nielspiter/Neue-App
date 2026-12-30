@@ -77,6 +77,7 @@ struct RootView: View {
         .sheet(isPresented: $zeigeEinrichten) { EinrichtenAnsicht().htBlatt() }
         .sheet(item: $bearbeiten) { EinrichtenAnsicht(bearbeiten: $0).htBlatt() }
         .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht().htBlatt() }
+        .sichernHinweis(daten, offen: !zeigeEinrichten && bearbeiten == nil && !zeigeBezahlseite)
         .task {
             let d = daten
             let p = plus
@@ -141,6 +142,7 @@ struct RootView: View {
                 if tunnel.anmeldung != nil { anmeldungBeobachten() }
             }
             if neu == .active {
+                daten.nachsichern()
                 Task {
                     await ortVergleichen()
                     await tunnel.laden()

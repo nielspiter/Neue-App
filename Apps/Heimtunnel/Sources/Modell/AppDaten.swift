@@ -13,6 +13,10 @@ final class AppDaten: ObservableObject {
     @Published private(set) var letztePruefung: Date?
     @Published private(set) var pruefungLaeuft = false
 
+    /// Etwas ließ sich nicht sichern (meist ist der Speicher voll). Es gilt nur, bis Homevia beendet wird; das sagt die App.
+    @Published var sichernGescheitert = false
+    private var ungesichert: Set<String> = []
+
     /// Misst das WLAN; in Tests ersetzt.
     var messen: (String?, AutoSchutzEinstellungen) async -> WLANBefund = { adresse, einstellungen in
         await WLANPruefung.pruefen(zuhauseAdresse: adresse, einstellungen: einstellungen)
@@ -201,7 +205,7 @@ final class AppDaten: ObservableObject {
 
     func eintragen(_ e: TagebuchEintrag) {
         tagebuch.eintragenOderErgaenzen(e)
-        ablage.speichern(tagebuch, als: "tagebuch")
+        merken("tagebuch", ablage.speichern(tagebuch, als: "tagebuch"))
     }
 
     /// Löscht alles, was über Verbindungen gespeichert ist: die Einträge, die Merkzettel des WireGuard-Tunnels und die gemerkte Verbindung.
@@ -210,6 +214,7 @@ final class AppDaten: ObservableObject {
     func tagebuchLeeren(laeuft: Bool = false, merker: UserDefaults = .standard) {
         tagebuch.leeren()
         ablage.loeschen("tagebuch")
+        ungesichert.remove("tagebuch")
         VerbindungsProtokoll.leeren(laeuft: laeuft)
         if !laeuft { VerbindungsUhr.loeschen(merker) }
     }
@@ -217,7 +222,17 @@ final class AppDaten: ObservableObject {
     // MARK: Speichern
 
     private func sichern() {
-        ablage.speichern(Gespeichert(zuhause: zuhause, aktiveID: aktiveID, autoSchutz: autoSchutz), als: "daten")
+        merken("daten", ablage.speichern(Gespeichert(zuhause: zuhause, aktiveID: aktiveID, autoSchutz: autoSchutz), als: "daten"))
+    }
+
+    private func merken(_ name: String, _ gelungen: Bool) {
+        if gelungen { ungesichert.remove(name) } else if ungesichert.insert(name).inserted { sichernGescheitert = true }
+    }
+
+    /// Beim Zurückkommen: Ist inzwischen Platz frei, holt die App das Sichern still nach.
+    func nachsichern() {
+        if ungesichert.contains("daten") { sichern() }
+        if ungesichert.contains("tagebuch") { merken("tagebuch", ablage.speichern(tagebuch, als: "tagebuch")) }
     }
 
     /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`). Ohne Schlüsselbund-Einträge, verbindet also nicht.
@@ -268,7 +283,7 @@ final class AppDaten: ObservableObject {
 
     /// Eine Uhrzeit vor so vielen Tagen; die Belegbilder stehen alle auf 9:41.
     static func demoZeit(tage: Int, stunde: Int, minute: Int) -> Date {
-        let k = Calendar.current, tag = k.date(byAdding: .day, value: -tage, to: Date()) ?? Date()
+        let k = Calendar.app, tag = k.date(byAdding: .day, value: -tage, to: Date()) ?? Date()
         return k.date(bySettingHour: stunde, minute: minute, second: 0, of: tag) ?? tag
     }
 }

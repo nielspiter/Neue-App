@@ -517,3 +517,13 @@
 "check.advice.router" = "Ist dein Router an?";
 "start.button.now" = "Nicht warten, jetzt verbinden";
 "homes.choose" = "Als Ziel";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Auf dem iPhone ist wohl kein Platz mehr frei. Schaffe etwas Platz und öffne Homevia wieder, dann sichert es die Änderung. Sonst ist sie weg, sobald Homevia beendet wird.";
+"setup.discard.title" = "Deine Eingaben sind noch nicht gesichert.";
+"setup.discard.confirm" = "Eingaben verwerfen";
+"setup.discard.keep" = "Weiter eingeben";
+"pay.retry" = "Noch einmal versuchen";
+"pay.price.missing" = "Der App Store antwortet gerade nicht. Bitte Internet prüfen.";
+"profile.trusted.undo" = "„%@“ wieder aufnehmen";
+"wg.camera.off" = "Homevia darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen oder öffne die Datei.";
+"wg.camera.settings" = "Einstellungen öffnen";

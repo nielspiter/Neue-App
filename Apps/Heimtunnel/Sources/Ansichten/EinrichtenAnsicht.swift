@@ -46,7 +46,11 @@ struct EinrichtenAnsicht: View {
     @State private var wgFehler: String?
     @State private var wgKonfig: WireGuardKonfig?
     @State private var wgName = ""
+    /// So stand es beim Öffnen: Was sich seitdem geändert hat, geht nicht ohne Frage verloren.
+    @State private var anfang = Anfang()
+    @State private var verwerfenFragen = false
     @FocusState private var feld: Feld?
+    @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
     private let vorhanden: HomeTunnel?
     /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
@@ -63,7 +67,9 @@ struct EinrichtenAnsicht: View {
         VStack(spacing: 0) {
             if seite != .fertig {
                 BlattKopf(zurueck: zurueckKnopf) {
-                    WortKnopf(text: T("common.cancel")) { schliessen() }
+                    WortKnopf(text: T("common.cancel")) {
+                        if istOffen { verwerfenFragen = true } else { schliessen() }
+                    }
                 }
             }
             if seite == .fertig {
@@ -80,7 +86,17 @@ struct EinrichtenAnsicht: View {
             }
         }
         .onAppear(perform: vorbelegen)
-        .interactiveDismissDisabled(speichert)
+        .interactiveDismissDisabled(speichert || istOffen)
+        .onChange(of: eingabe) { _, _ in entwurfSichern() }
+        .onChange(of: erledigt) { _, _ in entwurfSichern() }
+        .sichernHinweis(daten)
+        .confirmationDialog(T("setup.discard.title"), isPresented: $verwerfenFragen, titleVisibility: .visible) {
+            Button(T("setup.discard.confirm"), role: .destructive) {
+                if bearbeiten == nil { EinrichtungsEntwurf.loeschen() }
+                schliessen()
+            }
+            Button(T("setup.discard.keep"), role: .cancel) {}
+        }
         .confirmationDialog(T("homes.delete.title"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("homes.delete.confirm"), role: .destructive) {
                 guard let home = bearbeiten else { return }
@@ -111,6 +127,30 @@ struct EinrichtenAnsicht: View {
             if let f = feld, klartext.offen.contains(f) { feld = nil }
             klartext.verlassen()
         }
+    }
+
+    struct Anfang: Equatable {
+        var eingabe = EinrichtungsEingabe()
+        var wireGuard: String?
+        var wgName = ""
+    }
+
+    /// Ginge beim Schließen etwas verloren? Neu: Kennwort, Schlüssel oder gelesener QR-Code; alles andere merkt sich `EinrichtungsEntwurf`.
+    /// Beim Ändern jede Abweichung vom Gespeicherten.
+    static func istOffen(_ jetzt: Anfang, anfang: Anfang, bearbeiten: Bool) -> Bool {
+        guard bearbeiten else { return !jetzt.eingabe.kennwort.isEmpty || !jetzt.eingabe.geheimnis.isEmpty || jetzt.wireGuard != nil }
+        return jetzt != anfang
+    }
+
+    private var stand0: Anfang { Anfang(eingabe: eingabe, wireGuard: wgKonfig?.wgQuickText, wgName: wgName) }
+
+    private var istOffen: Bool {
+        seite != .fertig && !gebaut && !UserDefaults.standard.bool(forKey: "seedDemo") && Self.istOffen(stand0, anfang: anfang, bearbeiten: bearbeiten != nil)
+    }
+
+    private func entwurfSichern() {
+        guard bearbeiten == nil, seite != .fertig, !speichert, !UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        EinrichtungsEntwurf(eingabe, erledigt: erledigt).sichern()
     }
 
     /// Woran die Seite das Feld wiederfindet, wenn die Tastatur kommt.
@@ -179,12 +219,14 @@ struct EinrichtenAnsicht: View {
     private func zugangPruefen(_ grund: String?) {
         guard let home = daten.zuhause.first(where: { $0.id == fertigID }) else { return schliessen() }
         nachbessern = home
+        anfang = stand0
         fehlerAnzeigen = false
         wechseln(Self.pruefSeite(grund, art: home.art))
     }
 
     private func wechseln(_ ziel: Seite) {
         feld = nil
+        speicherFehler = nil
         klartext = Klartext()
         withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.4)) { seite = ziel }
     }
@@ -597,6 +639,15 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             if let wgFehler { fehlerZeile(wgFehler).padding(.top, 10) }
+            if WireGuardQRSucher.kameraAus {
+                Text(T("wg.camera.off").fest)
+                    .ht(.zusatz, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
+                WortKnopf(text: T("wg.camera.settings"), pfeil: true) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
             if !gross {
                 Spacer(minLength: 12)
                 SucherBild()
@@ -766,11 +817,13 @@ struct EinrichtenAnsicht: View {
     private func neuAnlegen(_ anlegen: () throws -> HomeTunnel) async {
         guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
         speichert = true
+        speicherFehler = nil
         defer { speichert = false }
         do {
             let neu = try await TunnelBedienung.neuesZuhause(daten: daten, tunnel: tunnel, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil,
                                                              anlegen: anlegen)
             HeimErinnerung.loeschen()
+            EinrichtungsEntwurf.loeschen()
             guard neu.art != .abgelehnt else { return await fertigGebaut() }
             angelegt = neu.art
             fertigID = neu.home.id
@@ -801,7 +854,8 @@ struct EinrichtenAnsicht: View {
             demoSeite(d.string(forKey: "demoSchritt") ?? "")
             return
         }
-        guard let home = bearbeiten, seite == .frage else { return }
+        guard let home = bearbeiten else { return entwurfHolen() }
+        guard seite == .frage else { return }
         if home.art == .wireGuard {
             wgKonfig = daten.wireGuardKonfig(home)
             wgName = home.name
@@ -813,6 +867,16 @@ struct EinrichtenAnsicht: View {
             if istFritz, !gruppeEigen { eingabe.gruppe = "" }
             seite = .adresse
         }
+        anfang = stand0
+    }
+
+    /// Weiter, wo man war: bei der Adresse, oder noch beim Vorbereiten.
+    private func entwurfHolen() {
+        guard seite == .frage, eingabe == EinrichtungsEingabe(), let entwurf = EinrichtungsEntwurf.laden() else { return }
+        eingabe = entwurf.eingabe
+        erledigt = Set(entwurf.erledigt)
+        gruppeEigen = Self.zeigtMehr(eingabe)
+        seite = entwurf.adresse.isEmpty ? .anleitung : .adresse
     }
 
     /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen | fertig |

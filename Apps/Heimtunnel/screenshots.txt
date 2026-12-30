@@ -55,6 +55,7 @@ light
 6c-ohne-autoschutz -seedDemo YES -plus YES -startTab profile -demoZustand autoaus
 6d-pause -seedDemo YES -plus YES -startTab profile -demoZustand pause
 7-bezahlseite -seedDemo YES -showPaywall YES
+7z-bezahlseite-ohne-app-store -showPaywall YES
 9-en-start -seedDemo YES -plus YES -appLanguage en
 9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -appLanguage en
 9c-en-bezahlseite -seedDemo YES -showPaywall YES -appLanguage en

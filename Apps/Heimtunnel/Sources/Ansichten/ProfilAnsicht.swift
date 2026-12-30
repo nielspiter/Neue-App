@@ -289,6 +289,8 @@ struct VertrauteWLANsAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @State private var neuesWLAN = ""
     @State private var eingabeOffen = false
+    /// Eben mit einem Tipp entfernt: Darunter steht der Weg zurück.
+    @State private var entfernt: String?
 
     var body: some View {
         ScrollView {
@@ -304,6 +306,7 @@ struct VertrauteWLANsAnsicht: View {
                     ForEach(daten.autoSchutz.bereinigteWLANs, id: \.self) { name in
                         Button {
                             daten.vertrautEntfernen(name)
+                            entfernt = name
                         } label: {
                             HStack(spacing: 6) {
                                 Text(name)
@@ -336,6 +339,12 @@ struct VertrauteWLANsAnsicht: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.vertical, 10)
+                if let name = entfernt, !daten.autoSchutz.istVertraut(name) {
+                    WortKnopf(text: T("profile.trusted.undo", name)) {
+                        daten.vertrautHinzufuegen(name)
+                        entfernt = nil
+                    }
+                }
                 if daten.autoSchutz.bereinigteWLANs.isEmpty {
                     Text(T("profile.trusted.empty"))
                         .ht(.zusatz, HTStyle.Farbe.leise)

@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import VisionKit
 
@@ -71,6 +72,11 @@ struct WireGuardQRSucher: UIViewControllerRepresentable {
     @MainActor static var moeglich: Bool {
         DataScannerViewController.isSupported && DataScannerViewController.isAvailable
     }
+
+    /// Die Kamera ist für Homevia ausgeschaltet: Dann hilft nur der Weg in die iPhone-Einstellungen oder die Datei.
+    static var kameraAus: Bool { istAus(AVCaptureDevice.authorizationStatus(for: .video)) }
+
+    static func istAus(_ erlaubnis: AVAuthorizationStatus) -> Bool { erlaubnis == .denied || erlaubnis == .restricted }
 
     func makeCoordinator() -> Koordinator { Koordinator(gelesen: gelesen) }
 

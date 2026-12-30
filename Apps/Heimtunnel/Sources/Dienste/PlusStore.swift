@@ -15,6 +15,10 @@ final class PlusStore: ObservableObject {
     @Published private(set) var produkt: Product?
     @Published private(set) var gekauft: Bool
     @Published private(set) var kaufLaeuft = false
+    @Published private(set) var laedt = false
+    private var warDa = false
+    /// Der App Store hat keinen Preis geliefert, und gerade fragt niemand: Dann hilft nur ein neuer Versuch.
+    var preisFehlt: Bool { produkt == nil && warDa && !laedt }
     /// Hinweis nach Kauf/Wiederherstellen als Text-Schlüssel.
     @Published var hinweisKey: String?
 
@@ -36,6 +40,11 @@ final class PlusStore: ObservableObject {
     }
 
     func laden() async {
+        laedt = true
+        defer {
+            warDa = true
+            laedt = false
+        }
         do {
             produkt = try await Product.products(for: [produktID]).first
         } catch {
@@ -82,14 +91,21 @@ final class PlusStore: ObservableObject {
     }
 
     func wiederherstellen() async {
+        hinweisKey = nil
         do {
             try await AppStore.sync()
         } catch {
-            hinweisKey = "pay.restore.failed"
+            hinweisKey = Self.hinweis(nach: error)
             return
         }
         await berechtigungPruefen()
         hinweisKey = gekauft ? "pay.restore.ok" : "pay.restore.none"
+    }
+
+    /// Wer bei der Anmeldung selbst „Abbrechen“ tippt, bekommt keine Fehlermeldung.
+    nonisolated static func hinweis(nach fehler: Error) -> String? {
+        if case StoreKitError.userCancelled = fehler { return nil }
+        return "pay.restore.failed"
     }
 
     private func verarbeiten(_ ergebnis: VerificationResult<Transaction>) async {

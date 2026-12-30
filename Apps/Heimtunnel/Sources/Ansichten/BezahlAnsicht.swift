@@ -22,7 +22,11 @@ struct BezahlAnsicht: View {
         } fuss: {
             fuss
         }
-        .task { if plus.produkt == nil { await plus.laden() } }
+        .task {
+            // Eine Antwort von letztem Mal gehört nicht auf die neu geöffnete Seite.
+            plus.hinweisKey = nil
+            if plus.produkt == nil { await plus.laden() }
+        }
     }
 
     private var inhalt: some View {
@@ -112,7 +116,16 @@ struct BezahlAnsicht: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Ohne Netz im Café: Der Knopf wartet nicht ewig, sondern fragt noch einmal.
+    private var preisFehlt: Bool { plus.preisFehlt && demoPreis == nil }
+
     @ViewBuilder private var hinweise: some View {
+        if preisFehlt, !plus.hatPlus {
+            Text(T("pay.price.missing").fest)
+                .ht(.zusatz, HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HTStyle.Mass.eng)
+        }
         if let key = plus.hinweisKey {
             Text(T(key).fest)
                 .ht(.zusatz, HTStyle.Farbe.text)
@@ -141,7 +154,7 @@ struct BezahlAnsicht: View {
     /// deshalb zeigt die Bezahlseite dort den geplanten Preis statt „Preis wird geladen“. Kaufen bleibt gesperrt.
     private var demoPreis: String? {
         guard plus.produkt == nil, UserDefaults.standard.bool(forKey: "seedDemo") else { return nil }
-        return Decimal(string: "9.99")!.formatted(.currency(code: "EUR"))
+        return Decimal(string: "9.99")!.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale))
     }
 
     /// „Zahlung über Apple · Familienfreigabe“ nur, wenn das Produkt in App Store Connect dafür freigegeben ist (StoreKit).
@@ -154,7 +167,7 @@ struct BezahlAnsicht: View {
             .ht(.preis, HTStyle.Farbe.text)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
+            .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T(preisFehlt ? "pay.price.missing" : "pay.loading") : preisText))
     }
 
     /// Größte Schrift: Preis und „Einmalkauf · kein Abo“ gleich unter dem Titel.
@@ -218,18 +231,20 @@ struct BezahlAnsicht: View {
 
     private var kaufKnopf: some View {
         Button {
-            Task { await plus.kaufen() }
+            Task { if preisFehlt { await plus.laden() } else { await plus.kaufen() } }
         } label: {
             if plus.kaufLaeuft {
                 ProgressView().tint(HTStyle.Farbe.aufAkzent)
             } else if let preis = plus.produkt?.displayPrice ?? demoPreis {
                 Text(T("pay.buy.plus", preis))
+            } else if preisFehlt {
+                Text(T("pay.retry"))
             } else {
                 Text(T("pay.loading"))
             }
         }
-        .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil || demoPreis != nil))
-        .disabled(plus.produkt == nil || plus.kaufLaeuft)
+        .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil || demoPreis != nil || preisFehlt))
+        .disabled((plus.produkt == nil && !preisFehlt) || plus.kaufLaeuft)
     }
 
     /// „Gratis bleiben“ und „Kauf wiederherstellen“ nebeneinander, immer einzeilig und nie kleiner als 15. Passt es bei größerer Schrift nicht,

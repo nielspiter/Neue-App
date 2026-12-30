@@ -20,7 +20,7 @@ struct TagebuchEintrag: Codable, Identifiable, Equatable {
 extension TagebuchEintrag {
     /// Teilt an jeder Mitternacht. Ohne bekannte Dauer gehört der Eintrag nur zu seinem Tag. Ein Rest unter einer Minute nach Mitternacht
     /// macht keinen eigenen Tag auf.
-    func jeTag(kalender: Calendar = .current) -> [TagebuchEintrag] {
+    func jeTag(kalender: Calendar = .app) -> [TagebuchEintrag] {
         guard dauer > 0, dauerUnbekannt != true else { return [self] }
         let ende = beginn.addingTimeInterval(dauer)
         var stuecke: [TagebuchEintrag] = []
@@ -157,14 +157,14 @@ struct Besuche: Equatable {
 
 extension Tagebuch {
     /// Abschnitte eines Kalendertags, aus denselben Stücken wie Liste und Tagessumme (`nachTagen`).
-    func abschnitte(am tag: Date, kalender: Calendar = .current, mindestens: TimeInterval = 1_800) -> [TagesAbschnitt] {
+    func abschnitte(am tag: Date, kalender: Calendar = .app, mindestens: TimeInterval = 1_800) -> [TagesAbschnitt] {
         let beginn = kalender.startOfDay(for: tag)
         let gruppe = nachTagen(kalender: kalender).first { $0.tag == beginn }
         return gruppe?.abschnitte(kalender: kalender, mindestens: mindestens) ?? []
     }
 
     /// Verschiedene WLANs der letzten `tage` Kalendertage (heute eingeschlossen): wie viele davon mindestens einmal geschützt.
-    func zaehlwerk(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .current) -> Zaehlwerk {
+    func zaehlwerk(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .app) -> Zaehlwerk {
         let heute = kalender.startOfDay(for: jetzt)
         let ab = kalender.date(byAdding: .day, value: -(Swift.max(tage, 1) - 1), to: heute) ?? heute
         var alle = Set<String>()
@@ -178,7 +178,7 @@ extension Tagebuch {
     }
 
     /// Einträge ohne Tunnel in fremden WLANs der letzten `tage` Kalendertage, neueste zuerst („Ausreißer“ für den Kopf des Tagebuchs).
-    func ausreisser(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .current) -> [TagebuchEintrag] {
+    func ausreisser(bis jetzt: Date, tage: Int = 7, kalender: Calendar = .app) -> [TagebuchEintrag] {
         let heute = kalender.startOfDay(for: jetzt)
         let ab = kalender.date(byAdding: .day, value: -(Swift.max(tage, 1) - 1), to: heute) ?? heute
         return eintraege
@@ -247,7 +247,7 @@ struct TagesGruppe: Equatable, Identifiable {
     }
 
     /// Lage eines Eintrags im Tag (0…1). Einträge ohne Dauer werden mit `mindestens` Sekunden gezeigt, damit sie sichtbar sind.
-    func abschnitt(_ e: TagebuchEintrag, kalender: Calendar = .current, mindestens: TimeInterval = 60) -> TagesAbschnitt {
+    func abschnitt(_ e: TagebuchEintrag, kalender: Calendar = .app, mindestens: TimeInterval = 60) -> TagesAbschnitt {
         let (beginn, ende) = Self.grenzen(tag, kalender)
         let laenge = Swift.max(ende.timeIntervalSince(beginn), 1)
         let schluss = Swift.min(e.beginn.addingTimeInterval(Swift.max(e.dauer, mindestens)), ende)
@@ -255,12 +255,12 @@ struct TagesGruppe: Equatable, Identifiable {
                               geschuetzt: e.geschuetzt)
     }
 
-    func abschnitte(kalender: Calendar = .current, mindestens: TimeInterval = 60) -> [TagesAbschnitt] {
+    func abschnitte(kalender: Calendar = .app, mindestens: TimeInterval = 60) -> [TagesAbschnitt] {
         eintraege.map { abschnitt($0, kalender: kalender, mindestens: mindestens) }.sorted { $0.von < $1.von }
     }
 
     /// Wo eine volle Stunde im Tag liegt (0…1). Am Tag der Zeitumstellung ist 6 Uhr nicht nach einem Viertel.
-    func stelle(stunde: Int, kalender: Calendar = .current) -> Double {
+    func stelle(stunde: Int, kalender: Calendar = .app) -> Double {
         let (beginn, ende) = Self.grenzen(tag, kalender)
         guard stunde < 24 else { return 1 }
         guard stunde > 0, let zeit = kalender.date(bySettingHour: stunde, minute: 0, second: 0, of: beginn) else { return 0 }
@@ -290,7 +290,7 @@ struct TagesGruppe: Equatable, Identifiable {
 extension Tagebuch {
     /// Einträge nach Kalendertagen, neuester Tag und neuester Eintrag zuerst. Eine Verbindung über Mitternacht steht an jedem Tag mit ihrem
     /// Stück dieses Tages; Balken, Summe, Liste und Tipp nehmen alle diese Stücke.
-    func nachTagen(kalender: Calendar = .current) -> [TagesGruppe] {
+    func nachTagen(kalender: Calendar = .app) -> [TagesGruppe] {
         var tage: [Date: [TagebuchEintrag]] = [:]
         var seit: Set<UUID> = [], weiter: Set<UUID> = []
         for e in eintraege {

@@ -1,5 +1,49 @@
 # SOLL – Heimtunnel (Projekt `vpn`), Fassung 1 vom 14.12.2026
 
+## Spitzenplan (30.12.2026)
+
+**Hauptzweck:** Mit einem Tipp surfe ich im Café, Hotel oder Zug über meinen eigenen Router zu Hause, ohne fremden VPN-Anbieter.
+
+**Seiten**
+| Seite | Zweck | Haupthandlung | Danach |
+| --- | --- | --- | --- |
+| Unterwegs | bin ich gerade geschützt? | „Nach Hause tunneln“ | Tunnel steht, oder was zu tun ist |
+| WLAN-Prüfung | ist dieses WLAN in Ordnung? | prüfen, dann verbinden | zurück zu Unterwegs |
+| Zuhause | wohin führt der Tunnel? | Ziel wählen, einrichten, bearbeiten | verbinden |
+| Tagebuch (Plus) | wann lief der Tunnel, wann nicht? | Tag ansehen | teilen, Lücken erklärt |
+| Ich | Auto-Schutz, Notbremse, Sprache | Auto-Schutz einschalten | vertraute WLANs |
+| Homevia Plus | was kostet was, was bleibt gratis? | einmal kaufen oder gratis bleiben | zurück |
+
+**Signaturmoment:** Die Röhre vom iPhone nach Hause schließt sich, am Ende geht im Haus das Licht an, und das iPhone tippt einmal leise.
+**Gefühl:** Geborgen. Ich bin unterwegs und doch zu Hause.
+
+**Verstöße und Abhilfe**
+- ✓ K6 Einrichten: Wer zur FRITZ!Box wechselte oder das Blatt wegwischte, fing von vorn an. Adresse, Benutzer und Häkchen bleiben jetzt da. Kennwort und Schlüssel merkt sich der Entwurf nie; bevor sie verloren gehen, fragt die App.
+- ✓ F4 Bezahlseite: Ohne Netz stand für immer „Preis wird geladen“. Jetzt steht da, warum, und der Knopf versucht es noch einmal.
+- ✓ R3 Kamera: War sie gesperrt, war „QR-Code scannen“ grau ohne ein Wort. Jetzt steht der Grund da, mit Weg in die Einstellungen; die Datei geht weiter.
+- ✓ R1 Vertraute WLANs: Ein Tipp entfernte ein WLAN sofort. Jetzt lässt es sich mit einem Tipp wieder aufnehmen.
+- ✓ Volles iPhone: Sichern scheiterte still. Jetzt sagt es die App und holt es beim nächsten Öffnen nach.
+- ✓ Unlesbare Datei: Das nächste Sichern überschrieb sie. Jetzt bleibt eine Kopie liegen.
+- ✓ „Wiederherstellen“ selbst abgebrochen: Es hieß „Bitte Internet prüfen“. Jetzt kommt keine falsche Meldung.
+- ✓ iPhones mit buddhistischem oder islamischem Kalender: Das Tagebuch zeigte andere Tage und Monate.
+- Bleibt mit Absicht: Die Rückfrage vor „Zuhause löschen“ und „Tagebuch leeren“. Kennwörter und Einträge sind danach unwiderruflich weg.
+
+**Mögliche Probleme**
+| Bereich | Problem | Vorbeugung | So prüfen |
+| --- | --- | --- | --- |
+| Technik | Router antwortet nicht | Grund und nächster Schritt in Worten | Router ausschalten |
+| Technik | Notbremse hält das Internet an | steht als eigener Zustand da, mit Ausweg | Hotel-WLAN mit Anmeldeseite |
+| Bedienung | Einrichten ist zu schwer | Wörter wie im Menü der FRITZ!Box, Häkchen je Schritt | fremde Person richtet ein |
+| Bedienung | „geschützt“ zu viel versprochen | nur, wenn nachweislich alles durch den Tunnel läuft | Tests zur Schutzlage |
+| Recht | Kennwörter | nur im Schlüsselbund dieses iPhones | `Runde15Tests` |
+| Apple | VPN-Apps nur von Firmenkonten (Regel 5.4) | offen, siehe Hürden | vor dem Einreichen klären |
+| Ausfall | kein Netz, App Store fern | Verbinden und Tagebuch hängen nicht am App Store; gekauftes Plus bleibt | Flugmodus |
+| Daten | Speicher voll | Hinweis und Nachholen | volles iPhone |
+
+**Am Gerät prüfen:** Tunnel zu einer echten FRITZ!Box per IPSec und per WireGuard; Einrichten unterbrechen, App beenden, wieder öffnen; Kamera verbieten; Bezahlseite im Flugmodus, dann Netz an; Wechsel WLAN zu Mobilfunk; Licht und Tippen beim Verbinden.
+
+**Nur Niels entscheidet:** ob für die Einreichung ein Firmenkonto bei Apple angelegt wird (Regel 5.4); ob der Name Homevia amtlich geprüft wird; ob „FRITZ!Box“ in den Store-Texten genannt werden darf.
+
 ## Eigener Nutzen (Apple 4.3) – warum nicht „noch ein VPN“
 Der VPN-Markt ist voll mit Server-Abos. Heimtunnel verkauft **keine Server**, sondern macht den Router, den der Nutzer schon besitzt, zum VPN:
 1. **Zuhause verbinden in 1 Tipp** – QR-Code der FRITZ!Box (WireGuard) scannen oder IPSec-Daten eintragen; geführte Einrichtung mit Bildern je Router-Menü.

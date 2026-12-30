@@ -14,6 +14,7 @@ struct HeimtunnelApp: App {
                 .environmentObject(tunnel)
                 .environmentObject(plus)
                 .environment(\.locale, AppLanguageChoice.locale)
+                .environment(\.calendar, .app)
                 // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL „Sprachen“).
                 .id(sprache)
         }

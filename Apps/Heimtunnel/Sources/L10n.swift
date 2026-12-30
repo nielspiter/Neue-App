@@ -70,17 +70,42 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguageChoice.locale, arguments: args)
 }
 
+extension Calendar {
+    /// Jedes Datum zählt gregorianisch, auch wenn das iPhone (zum Beispiel in Saudi-Arabien oder Thailand) einen anderen Kalender führt: Sonst
+    /// stünde im Tagebuch „10. Radschab“. Zeitzone und Wochenbeginn bleiben die des iPhones.
+    static var app: Calendar { gregorianisch(geraet: .current) }
+
+    static func gregorianisch(geraet: Calendar) -> Calendar {
+        guard geraet.identifier != .gregorian else { return geraet }
+        var kalender = Calendar(identifier: .gregorian)
+        kalender.locale = geraet.locale
+        kalender.timeZone = geraet.timeZone
+        kalender.firstWeekday = geraet.firstWeekday
+        return kalender
+    }
+}
+
+extension Date.FormatStyle {
+    /// In der gewählten Sprache und im Kalender der App.
+    var inApp: Date.FormatStyle {
+        var stil = self
+        stil.locale = AppLanguageChoice.locale
+        stil.calendar = .app
+        return stil
+    }
+}
+
 extension Date {
     /// "Mo, 14. Dez., 18:30" in der gewählten Sprache.
     var tagUndZeit: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguageChoice.locale))
+        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().inApp)
     }
 }
 
 extension Date {
     /// „9:41“ wie in der Statusleiste des iPhones: ohne führende Null, in der Schreibweise der gewählten Sprache.
     var uhrzeit: String {
-        let text = formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
+        let text = formatted(.dateTime.hour().minute().inApp)
         guard text.first == "0", text.dropFirst().first?.isNumber == true else { return text }
         return String(text.dropFirst())
     }
@@ -101,7 +126,7 @@ extension TimeInterval {
         f.unitsStyle = .short
         // „1 Std.“, nicht „1 Std., 0 Min.“
         f.zeroFormattingBehavior = .dropAll
-        var cal = Calendar.current
+        var cal = Calendar.app
         cal.locale = AppLanguageChoice.locale
         f.calendar = cal
         return f.string(from: Swift.max(self, 60)) ?? ""

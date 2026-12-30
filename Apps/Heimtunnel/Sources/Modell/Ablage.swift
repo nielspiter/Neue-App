@@ -3,6 +3,7 @@ import Foundation
 /// Speichert kleine JSON-Dateien im Ordner „Application Support/Heimtunnel“ des Geräts. Nichts verlässt das iPhone.
 struct Ablage {
     let ordner: URL
+    static let beschaedigt = "-beschaedigt"
 
     /// Standard-Ablage der App.
     static func standard() -> Ablage {
@@ -20,7 +21,10 @@ struct Ablage {
         guard let data = try? Data(contentsOf: datei(name)) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(typ, from: data)
+        if let wert = try? decoder.decode(typ, from: data) { return wert }
+        // Unlesbar: Das nächste Sichern überschriebe die Datei. Eine Kopie bleibt daneben liegen, damit sich noch etwas retten lässt.
+        try? data.write(to: datei(name + Self.beschaedigt), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        return nil
     }
 
     @discardableResult
@@ -40,5 +44,6 @@ struct Ablage {
 
     func loeschen(_ name: String) {
         try? FileManager.default.removeItem(at: datei(name))
+        try? FileManager.default.removeItem(at: datei(name + Self.beschaedigt))
     }
 }

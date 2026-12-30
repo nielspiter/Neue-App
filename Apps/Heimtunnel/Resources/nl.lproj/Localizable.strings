@@ -517,3 +517,13 @@
 "check.advice.router" = "Staat je router aan?";
 "start.button.now" = "Niet wachten, nu verbinden";
 "homes.choose" = "Kiezen";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is waarschijnlijk geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en open Homevia opnieuw, dan bewaart het de wijziging. Anders is die weg zodra Homevia sluit.";
+"setup.discard.title" = "Je invoer is nog niet bewaard.";
+"setup.discard.confirm" = "Invoer weggooien";
+"setup.discard.keep" = "Verder invullen";
+"pay.retry" = "Opnieuw proberen";
+"pay.price.missing" = "De App Store reageert nu niet. Controleer je internetverbinding.";
+"profile.trusted.undo" = "“%@” weer toevoegen";
+"wg.camera.off" = "Homevia mag de camera niet gebruiken. Sta dit toe in Instellingen of open het bestand.";
+"wg.camera.settings" = "Instellingen openen";

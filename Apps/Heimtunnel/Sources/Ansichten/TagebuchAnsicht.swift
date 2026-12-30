@@ -110,7 +110,7 @@ struct TagebuchAnsicht: View {
     /// Noch nichts gemessen: dieselbe Röhre, leer bis jetzt gebaut.
     private var leer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            heutigeRoehre(teile: [], uhrzeiten: Tagesstrahl.uhrzeiten(TagesGruppe(tag: Calendar.current.startOfDay(for: heute), eintraege: [])), tippen: { _ in })
+            heutigeRoehre(teile: [], uhrzeiten: Tagesstrahl.uhrzeiten(TagesGruppe(tag: Calendar.app.startOfDay(for: heute), eintraege: [])), tippen: { _ in })
                 .padding(.top, 34)
             Text(T("diary.empty.title").fest)
                 .ht(.aussage, HTStyle.Farbe.text)
@@ -129,24 +129,24 @@ struct TagebuchAnsicht: View {
 
     enum Naehe: Equatable { case heute, gestern, frueher }
 
-    static func naehe(_ tag: Date, heute: Date, kalender: Calendar = .current) -> Naehe {
+    static func naehe(_ tag: Date, heute: Date, kalender: Calendar = .app) -> Naehe {
         if kalender.isDate(tag, inSameDayAs: heute) { return .heute }
         if let gestern = kalender.date(byAdding: .day, value: -1, to: heute), kalender.isDate(tag, inSameDayAs: gestern) { return .gestern }
         return .frueher
     }
 
     static func tagTitel(_ tag: Date, heute: Date) -> String {
-        let datum = tag.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))
+        let datum = tag.formatted(.dateTime.day().month(.wide).inApp)
         switch naehe(tag, heute: heute) {
         case .heute: return T("diary.today") + " · " + datum
         case .gestern: return T("diary.yesterday") + " · " + datum
-        case .frueher: return tag.formatted(.dateTime.weekday(.wide).locale(AppLanguageChoice.locale)) + " · " + datum
+        case .frueher: return tag.formatted(.dateTime.weekday(.wide).inApp) + " · " + datum
         }
     }
 
     /// Bei sehr großer Schrift sagt schon die Zeile über der Zahl „Gestern“: Der Tag heißt dann nur „23. Dezember“.
     static func tagKurz(_ tag: Date) -> String {
-        tag.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))
+        tag.formatted(.dateTime.day().month(.wide).inApp)
     }
 
     /// Was die roten Punkte im Balken sind: „ohne Tunnel“, bei mehreren mit Zahl davor.
@@ -413,12 +413,12 @@ struct Tagesstrahl: View {
         let stelle: Double
     }
 
-    static func uhrzeiten(_ g: TagesGruppe, kalender: Calendar = .current) -> [Uhrzeit] {
+    static func uhrzeiten(_ g: TagesGruppe, kalender: Calendar = .app) -> [Uhrzeit] {
         [0, 6, 12, 18, 24].map { Uhrzeit(stunde: $0, stelle: g.stelle(stunde: $0, kalender: kalender)) }
     }
 
     /// Wo ein Zeitpunkt in seinem Tag liegt, 0…1.
-    static func stelle(_ d: Date, kalender: Calendar = .current) -> Double {
+    static func stelle(_ d: Date, kalender: Calendar = .app) -> Double {
         let (beginn, ende) = TagesGruppe.grenzen(d, kalender)
         return min(1, max(0, d.timeIntervalSince(beginn) / max(1, ende.timeIntervalSince(beginn))))
     }
@@ -448,7 +448,7 @@ struct Tagesstrahl: View {
     static func mitte(_ u: Uhrzeit, breite: CGFloat) -> CGFloat { breite * CGFloat(u.stelle) }
 
     /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Weiter als 22 pt daneben: keiner.
-    static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .current) -> UUID? {
+    static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .app) -> UUID? {
         let breite = stelle.y
         func abstand(_ e: TagebuchEintrag) -> CGFloat {
             let (x, laenge) = lage(gruppe.abschnitt(e, kalender: kalender), breite: breite)
