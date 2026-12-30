@@ -195,6 +195,8 @@ final class Item {
     var warrantyUntil: Date?
     /// Das Ende ist nur vorgeschlagen (Kauf plus zwei Jahre) und zieht mit dem Kaufdatum mit, bis der Nutzer es selbst ändert.
     var warrantySuggested: Bool = false
+    /// Vom Nutzer für dieses Stück abgestellt: Das Datum bleibt, die Mitteilung kommt nicht.
+    var warrantyReminderOff: Bool = false
     /// Vom Nutzer gesagt: Den Beleg gibt es nicht mehr. Dann fragt Habgut nicht weiter danach.
     var receiptUnavailable: Bool = false
     var note: String = ""

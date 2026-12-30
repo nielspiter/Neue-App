@@ -71,6 +71,8 @@ struct BackupFile: Codable, Equatable {
         var warrantySuggested: Bool? = nil
         /// Weitere Seiten einer PDF-Rechnung; auch leer vorhanden, wenn sie nur eine Seite hat.
         var receiptMore: [Data]? = nil
+        /// true, wenn die Garantie-Erinnerung für dieses Stück abgestellt ist.
+        var warrantyReminderOff: Bool? = nil
     }
 
     enum Failure: Error { case unreadable, newerVersion }
@@ -294,7 +296,8 @@ extension BackupFile.ItemRecord {
             receiptTotal: item.receiptTotal,
             foreignPrice: item.foreignPrice, foreignCurrency: item.foreignCurrency,
             warrantySuggested: item.warrantySuggested ? true : nil,
-            receiptMore: item.receiptMore.map(ReceiptPages.decode)
+            receiptMore: item.receiptMore.map(ReceiptPages.decode),
+            warrantyReminderOff: item.warrantyReminderOff ? true : nil
         )
     }
 
@@ -328,6 +331,7 @@ extension BackupFile.ItemRecord {
         item.foreignPrice = foreignPrice
         item.foreignCurrency = foreignCurrency
         item.warrantySuggested = warrantySuggested ?? false
+        item.warrantyReminderOff = warrantyReminderOff ?? false
         item.createdAt = createdAt
         let wanted = morePhotos ?? []
         if item.morePhotos != wanted {

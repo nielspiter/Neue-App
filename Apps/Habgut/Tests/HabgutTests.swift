@@ -655,6 +655,33 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(copy.name, "Sofa")
     }
 
+    @MainActor
+    func testWarrantyReminderCanBeSwitchedOffPerItem() {
+        let until = Date.now.addingTimeInterval(400 * 86_400)
+        let item = Item(name: "TV", category: .electronics)
+        item.warrantyUntil = until
+        XCTAssertEqual(WarrantyReminder.plans([item]).count, 1)
+        item.warrantyReminderOff = true
+        XCTAssertTrue(WarrantyReminder.plans([item]).isEmpty)
+        XCTAssertEqual(item.warrantyUntil, until)
+        let copy = Item(name: "", category: .other)
+        BackupFile.ItemRecord(item).apply(to: copy)
+        XCTAssertTrue(copy.warrantyReminderOff)
+    }
+
+    func testTappedReminderNamesItsItem() {
+        let id = UUID()
+        XCTAssertEqual(WarrantyReminder.itemID(from: WarrantyReminder.id(id)), id)
+        XCTAssertNil(WarrantyReminder.itemID(from: "core.trial"))
+    }
+
+    func testBrandSuggestionsComeFromEarlierEntries() {
+        let brands = ["Bosch", "Sony", "sony", "", "Miele"]
+        XCTAssertEqual(BrandSuggestions.make(typed: "", brands: brands), ["Sony", "Bosch", "Miele"])
+        XCTAssertEqual(BrandSuggestions.make(typed: "mie", brands: brands), ["Miele"])
+        XCTAssertTrue(BrandSuggestions.make(typed: "Miele", brands: brands).isEmpty)
+    }
+
     /// Eine Datei aus einer neueren Fassung wird als solche erkannt, auch wenn ihr Inhalt unbekannt ist.
     func testNewerBackupIsNamedAsSuch() {
         let json = "{\"version\":\(BackupFile.currentVersion + 1),\"etwas\":true}"

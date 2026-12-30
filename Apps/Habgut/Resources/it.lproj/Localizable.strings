@@ -218,6 +218,11 @@
 "edit.condition" = "Stato";
 "edit.room" = "Stanza";
 "edit.note.placeholder" = "Nota";
+"edit.warranty.remind" = "Avvisami prima";
+"edit.warranty.off" = "Nessun promemoria per questo oggetto.";
+"edit.brand.use" = "Usa %@";
+"home.backup.last" = "Ultima copia su file: %@";
+"home.backup.never" = "Ancora nessuna copia su file";
 "edit.warranty.known" = "Garanzia";
 "edit.warranty" = "Garanzia fino al";
 "edit.warranty.expired" = "Questa garanzia è scaduta.";

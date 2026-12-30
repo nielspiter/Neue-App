@@ -261,6 +261,11 @@ edit.category | Art | Type | Type | Tipo | Tipo | Tipo | Soort | Rodzaj
 edit.condition | Zustand | Condition | État | Estado | Stato | Estado | Staat | Stan
 edit.room | Raum | Room | Pièce | Habitación | Stanza | Divisão | Kamer | Pomieszczenie
 edit.note.placeholder | Notiz | Note | Note | Nota | Nota | Nota | Notitie | Notatka
+edit.warranty.remind | Vorher erinnern | Remind me before | Me prévenir avant | Avisarme antes | Avvisami prima | Lembrar antes | Vooraf herinneren | Przypomnij wcześniej
+edit.warranty.off | Für diese Sache kommt keine Erinnerung. | No reminder will come for this item. | Aucun rappel pour cet objet. | No habrá aviso para este objeto. | Nessun promemoria per questo oggetto. | Não haverá lembrete para este objeto. | Voor dit voorwerp komt geen herinnering. | Dla tej rzeczy nie będzie przypomnienia.
+edit.brand.use | %@ übernehmen | Use %@ | Reprendre %@ | Usar %@ | Usa %@ | Usar %@ | %@ overnemen | Użyj: %@
+home.backup.last | Sicherung als Datei zuletzt am %@ | Last backup file: %@ | Dernière sauvegarde en fichier : %@ | Última copia en archivo: %@ | Ultima copia su file: %@ | Última cópia em ficheiro: %@ | Laatste back-upbestand: %@ | Ostatnia kopia w pliku: %@
+home.backup.never | Noch keine Sicherung als Datei | No backup file yet | Pas encore de sauvegarde en fichier | Aún no hay copia en archivo | Ancora nessuna copia su file | Ainda sem cópia em ficheiro | Nog geen back-upbestand | Nie ma jeszcze kopii w pliku
 edit.warranty.known | Garantie | Warranty | Garantie | Garantía | Garanzia | Garantia | Garantie | Gwarancja
 edit.warranty | Garantie bis | Warranty until | Garantie jusqu’au | Garantía hasta | Garanzia fino al | Garantia até | Garantie tot | Gwarancja do
 edit.warranty.expired | Diese Garantie ist abgelaufen. | This warranty has expired. | Cette garantie est terminée. | Esta garantía ha caducado. | Questa garanzia è scaduta. | Esta garantia terminou. | Deze garantie is verlopen. | Ta gwarancja wygasła.

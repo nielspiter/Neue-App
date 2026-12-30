@@ -218,6 +218,11 @@
 "edit.condition" = "Staat";
 "edit.room" = "Kamer";
 "edit.note.placeholder" = "Notitie";
+"edit.warranty.remind" = "Vooraf herinneren";
+"edit.warranty.off" = "Voor dit voorwerp komt geen herinnering.";
+"edit.brand.use" = "%@ overnemen";
+"home.backup.last" = "Laatste back-upbestand: %@";
+"home.backup.never" = "Nog geen back-upbestand";
 "edit.warranty.known" = "Garantie";
 "edit.warranty" = "Garantie tot";
 "edit.warranty.expired" = "Deze garantie is verlopen.";

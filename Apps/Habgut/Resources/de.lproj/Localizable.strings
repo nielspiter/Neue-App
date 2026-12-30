@@ -218,6 +218,11 @@
 "edit.condition" = "Zustand";
 "edit.room" = "Raum";
 "edit.note.placeholder" = "Notiz";
+"edit.warranty.remind" = "Vorher erinnern";
+"edit.warranty.off" = "Für diese Sache kommt keine Erinnerung.";
+"edit.brand.use" = "%@ übernehmen";
+"home.backup.last" = "Sicherung als Datei zuletzt am %@";
+"home.backup.never" = "Noch keine Sicherung als Datei";
 "edit.warranty.known" = "Garantie";
 "edit.warranty" = "Garantie bis";
 "edit.warranty.expired" = "Diese Garantie ist abgelaufen.";

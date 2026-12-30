@@ -218,6 +218,11 @@
 "edit.condition" = "État";
 "edit.room" = "Pièce";
 "edit.note.placeholder" = "Note";
+"edit.warranty.remind" = "Me prévenir avant";
+"edit.warranty.off" = "Aucun rappel pour cet objet.";
+"edit.brand.use" = "Reprendre %@";
+"home.backup.last" = "Dernière sauvegarde en fichier : %@";
+"home.backup.never" = "Pas encore de sauvegarde en fichier";
 "edit.warranty.known" = "Garantie";
 "edit.warranty" = "Garantie jusqu’au";
 "edit.warranty.expired" = "Cette garantie est terminée.";

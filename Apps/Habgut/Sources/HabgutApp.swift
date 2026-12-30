@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -20,6 +21,8 @@ struct HabgutApp: App {
             defaults.set(defaults.object(forKey: "shotQuestion") != nil, forKey: WelcomeView.seenKey)
         }
         ScreenshotSupport.seedAnswersIfRequested()
+        // Vor dem ersten Bild gesetzt, damit auch ein Tipp auf eine Mitteilung beim Start ankommt.
+        UNUserNotificationCenter.current().delegate = ReminderTap.shared
         _core = State(initialValue: AppRecipe.services())
     }
 

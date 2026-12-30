@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import UserNotifications
 import PhotoCore
 
@@ -42,6 +43,12 @@ enum WarrantyReminder {
 
     static func id(_ itemID: UUID) -> String { prefix + itemID.uuidString }
 
+    /// Welche Sache zu einer angetippten Mitteilung gehört; nil bei allen anderen Mitteilungen.
+    static func itemID(from identifier: String) -> UUID? {
+        guard identifier.hasPrefix(prefix) else { return nil }
+        return UUID(uuidString: String(identifier.dropFirst(prefix.count)))
+    }
+
     /// 30 Tage vor Ende, 18 Uhr; nil, wenn das schon vorbei ist.
     static func remindDate(until: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
         guard let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: until)),
@@ -72,7 +79,7 @@ enum WarrantyReminder {
     /// Welche Erinnerungen vorgemerkt gehören: nur künftige, die nächsten zuerst.
     static func plans(_ items: [Item], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
         let all = items.compactMap { item -> Plan? in
-            guard let until = item.warrantyUntil, let at = remindDate(until: until, now: now, calendar: calendar) else { return nil }
+            guard !item.warrantyReminderOff, let until = item.warrantyUntil, let at = remindDate(until: until, now: now, calendar: calendar) else { return nil }
             return Plan(id: id(item.id), name: item.displayName, until: until, at: at)
         }
         return Array(all.sorted { $0.at < $1.at }.prefix(maxPending))
@@ -93,6 +100,24 @@ enum WarrantyReminder {
     static func cancelAll() async {
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
         Reminders.cancel(pending.filter { $0.hasPrefix(prefix) })
+    }
+}
+
+/// Merkt sich die angetippte Garantie-Erinnerung, damit die App die Sache öffnet.
+@MainActor
+@Observable
+final class ReminderTap: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ReminderTap()
+
+    var itemID: UUID?
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let identifier = response.notification.request.identifier
+        Task { @MainActor in
+            if let id = WarrantyReminder.itemID(from: identifier) { self.itemID = id }
+        }
+        completionHandler()
     }
 }
 

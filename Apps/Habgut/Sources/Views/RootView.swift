@@ -52,6 +52,9 @@ struct RootView: View {
             }
         }) { scanCover }
         .reviewPrompt(core: core, isBusy: showScan)
+        // Angetippte Garantie-Erinnerung öffnet ihre Sache, nach der Kamera, falls die gerade offen ist.
+        .onChange(of: ReminderTap.shared.itemID, initial: true) { _, _ in openReminded() }
+        .onChange(of: showScan) { _, open in if !open { openReminded() } }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -161,6 +164,12 @@ struct RootView: View {
             showScan = finished != nil
         }
         if UserDefaults.standard.bool(forKey: "openItem") { item = rooms.flatMap(\.items).first { $0.hasReceipt } }
+    }
+
+    private func openReminded() {
+        guard !showScan, let id = ReminderTap.shared.itemID else { return }
+        ReminderTap.shared.itemID = nil
+        if let found = RoomSetup.all(context).flatMap(\.items).first(where: { $0.id == id }) { item = found }
     }
 
     private func startScan(_ room: Room?) {

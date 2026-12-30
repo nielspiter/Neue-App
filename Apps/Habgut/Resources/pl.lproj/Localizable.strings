@@ -218,6 +218,11 @@
 "edit.condition" = "Stan";
 "edit.room" = "Pomieszczenie";
 "edit.note.placeholder" = "Notatka";
+"edit.warranty.remind" = "Przypomnij wcześniej";
+"edit.warranty.off" = "Dla tej rzeczy nie będzie przypomnienia.";
+"edit.brand.use" = "Użyj: %@";
+"home.backup.last" = "Ostatnia kopia w pliku: %@";
+"home.backup.never" = "Nie ma jeszcze kopii w pliku";
 "edit.warranty.known" = "Gwarancja";
 "edit.warranty" = "Gwarancja do";
 "edit.warranty.expired" = "Ta gwarancja wygasła.";

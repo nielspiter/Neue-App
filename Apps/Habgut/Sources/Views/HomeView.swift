@@ -40,6 +40,7 @@ struct HomeView: View {
                     .frame(minHeight: 44)
                     .padding(.top, 8)
                     .accessibilityIdentifier("home.rooms")
+                if !all.isEmpty { backupDate }
             }
             .padding(.horizontal, PageGrid.side)
             .padding(.top, PageGrid.top)
@@ -57,6 +58,14 @@ struct HomeView: View {
             Button(T("common.ok"), role: .cancel) {}
         }
         .onAppear { lastBackup = BackupFile.lastBackup }
+    }
+
+    /// Wann zuletzt eine Sicherung als Datei abgelegt wurde.
+    private var backupDate: some View {
+        Text(lastBackup.map { T("home.backup.last", $0.shortText) } ?? T("home.backup.never"))
+            .font(.footnote).foregroundStyle(Tone.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("home.backup.date")
     }
 
     @ViewBuilder private func head(_ totals: Totals) -> some View {

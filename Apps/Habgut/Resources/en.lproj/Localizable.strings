@@ -218,6 +218,11 @@
 "edit.condition" = "Condition";
 "edit.room" = "Room";
 "edit.note.placeholder" = "Note";
+"edit.warranty.remind" = "Remind me before";
+"edit.warranty.off" = "No reminder will come for this item.";
+"edit.brand.use" = "Use %@";
+"home.backup.last" = "Last backup file: %@";
+"home.backup.never" = "No backup file yet";
 "edit.warranty.known" = "Warranty";
 "edit.warranty" = "Warranty until";
 "edit.warranty.expired" = "This warranty has expired.";

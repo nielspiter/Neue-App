@@ -11,6 +11,8 @@ struct ItemEditView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Room.createdAt) private var rooms: [Room]
+    @Query(sort: \Item.createdAt) private var allItems: [Item]
+    @FocusState private var onBrand: Bool
     @Bindable var item: Item
 
     /// Wofür gerade ein Bild gesucht wird.
@@ -430,6 +432,9 @@ struct ItemEditView: View {
         Section {
             Group {
                 TextField(T("edit.brand"), text: $item.brandModel)
+                    .focused($onBrand)
+                    .accessibilityIdentifier("item.brand")
+                if onBrand { brandChoices }
                 TextField(T("edit.serial"), text: $item.serial).autocorrectionDisabled().textInputAutocapitalization(.characters)
                 if !item.serialHint.isEmpty, item.serial.isEmpty {
                     Text(item.serialHint).font(.subheadline).foregroundStyle(Tone.mute)
@@ -448,6 +453,23 @@ struct ItemEditView: View {
         }
     }
 
+    /// Schon einmal eingetragene Marken zum Antippen.
+    @ViewBuilder private var brandChoices: some View {
+        let others: [String] = allItems.filter { $0.id != item.id }.map(\.brandModel)
+        ForEach(BrandSuggestions.make(typed: item.brandModel, brands: others), id: \.self) { brand in
+            Button {
+                item.brandModel = brand
+                onBrand = false
+            } label: {
+                Text(brand)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(T("edit.brand.use", brand))
+        }
+    }
+
     // MARK: Garantie
 
     private var warrantySection: some View {
@@ -460,6 +482,10 @@ struct ItemEditView: View {
                         item.warrantyUntil = Self.noon(new)
                         item.warrantySuggested = false
                     }), displayedComponents: .date)
+                    if !isExpired, WarrantyReminder.remindDate(until: warranty) != nil {
+                        Toggle(T("edit.warranty.remind"), isOn: Binding(get: { !item.warrantyReminderOff }, set: { item.warrantyReminderOff = !$0 }))
+                            .accessibilityIdentifier("item.warranty.remind")
+                    }
                     Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.ink : Tone.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -474,6 +500,7 @@ struct ItemEditView: View {
     private var warrantyNote: String {
         if isExpired { return T("edit.warranty.expired") }
         if WarrantyReminder.remindDate(until: warranty) == nil { return T("edit.warranty.soon", WarrantyReminder.leadDays) }
+        if item.warrantyReminderOff { return T("edit.warranty.off") }
         if mayRemind { return T("edit.warranty.reminder", WarrantyReminder.leadDays) }
         return denied ? T("reminder.denied") : T("edit.warranty.ask")
     }

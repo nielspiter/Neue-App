@@ -41,6 +41,29 @@ struct ItemState: Equatable {
     }
 }
 
+/// Frühere Einträge unter „Marke und Modell“, die häufigsten zuerst.
+enum BrandSuggestions {
+    static func make(typed: String, brands: [String], limit: Int = 3) -> [String] {
+        let wanted = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        var names: [String: String] = [:]
+        var counts: [String: Int] = [:]
+        for brand in brands {
+            let name = brand.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = name.lowercased()
+            guard !key.isEmpty, key != wanted.lowercased() else { continue }
+            if names[key] == nil { names[key] = name }
+            counts[key, default: 0] += 1
+        }
+        let fitting: [String] = counts.keys.filter { wanted.isEmpty || $0.contains(wanted.lowercased()) }
+        let sorted: [String] = fitting.sorted { left, right in
+            let a = counts[left, default: 0]
+            let b = counts[right, default: 0]
+            return a != b ? a > b : left < right
+        }
+        return sorted.prefix(limit).compactMap { names[$0] }
+    }
+}
+
 /// Die zwei Betragsfelder, während getippt wird. In die Sache kommt ein Betrag erst mit `commit`, also wenn die Eingabe fertig ist.
 /// Ein eigenes Objekt, damit der letzte Stand auch beim Schließen des Blatts sicher noch da ist.
 @Observable
