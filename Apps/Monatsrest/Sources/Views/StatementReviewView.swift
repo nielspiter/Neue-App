@@ -29,7 +29,9 @@ struct StatementDraft {
         case .zip: return T("statement.error.zip")
         case .cut: return T("statement.error.cut")
         case .tooLarge: return T("statement.error.large")
-        case .noTable, .empty, nil: return T("statement.error.format")
+        case .noTable, .empty: return T("statement.error.format")
+        // Gar nicht erst gelesen, etwa weil die Datei noch in iCloud liegt.
+        case nil: return T("statement.error.open")
         }
     }
 
@@ -172,11 +174,15 @@ struct StatementReviewView: View {
     @State private var draft: StatementDraft
     /// Umsatz, zu dem gerade gefragt wird.
     @State private var asking: StatementSuggestion?
+    @State private var asksDiscard = false
+    @State private var isBooked = false
+    private let start: StatementDraft
     private let today: Date
     private let onBook: (StatementDraft) -> Void
 
     init(draft: StatementDraft, today: Date, onBook: @escaping (StatementDraft) -> Void) {
         _draft = State(initialValue: draft)
+        start = draft
         self.today = today
         self.onBook = onBook
     }
@@ -187,7 +193,7 @@ struct StatementReviewView: View {
         VStack(spacing: 0) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    MRCloseHead(title: T("statement.title"), label: T("common.cancel")) { dismiss() }
+                    MRCloseHead(title: T("statement.title"), label: T("common.cancel"), onClose: close)
                     Text(large ? shortSummary : summary.mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
                         .accessibilityLabel(summary)
                     if draft.hasNoNames {
@@ -218,6 +224,19 @@ struct StatementReviewView: View {
             UIAccessibility.post(notification: .announcement, argument: T("statement.open", String(open)))
         }
         .task { await shotAsk() }
+        .mrAsksDiscard($asksDiscard) { dismiss() }
+    }
+
+    /// Beantwortete Fragen und gewählte Kategorien sind Arbeit: Das Kreuz fragt erst nach.
+    private func close() {
+        if draft.suggestions == start.suggestions && draft.recurring == start.recurring { dismiss() } else { asksDiscard = true }
+    }
+
+    /// Ein zweiter Tipp, bevor die Seite zu ist, bucht nichts noch einmal.
+    private func book() {
+        guard !isBooked else { return }
+        isBooked = true
+        onBook(draft)
     }
 
     /// Nur für Bildschirmfotos: Frage öffnen (`-shotAsk 1`, 0 = erste Frage).
@@ -247,7 +266,7 @@ struct StatementReviewView: View {
         let title = nothing ? T("statement.none") : count == 0 ? T("common.save") : T("statement.book", count)
         return MRFoot {
             if draft.open > 0 && !large { MRCenteredNote(text: T("statement.open", String(draft.open))).padding(.bottom, 10) }
-            Button { onBook(draft) } label: { Text(title) }
+            Button(action: book) { Text(title) }
                 .buttonStyle(MRButtonStyle())
                 .disabled(nothing)
                 .accessibilityIdentifier("bookStatement")

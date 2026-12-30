@@ -283,11 +283,18 @@ struct ProfileView: View {
     }
 
     private func readBackup(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            message = T("statement.error.open")
+            return
+        }
         let open = url.startAccessingSecurityScopedResource()
         defer { if open { url.stopAccessingSecurityScopedResource() } }
+        guard let raw = try? Data(contentsOf: url) else {
+            message = T("statement.error.open")
+            return
+        }
         do {
-            restore = try Backup.decode(Data(contentsOf: url))
+            restore = try Backup.decode(raw)
         } catch Backup.Failure.newer {
             message = T("backup.newer")
         } catch {
@@ -345,7 +352,7 @@ struct MonthValuesSheet: View {
     }
 
     var body: some View {
-        MRForm(fits: true, opensKeyboard: focusIncome, canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, opensKeyboard: focusIncome, hasChanges: income.isChanged || startDay != store.monthStartDay, canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
             MRTitle(T("profile.yourMonth"), icons: 1)
         } content: {
             MRFormRow(T("profile.income"), first: true) {

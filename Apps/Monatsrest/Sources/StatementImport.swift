@@ -20,7 +20,7 @@ enum StatementReader {
 
     static let maximumBytes = 20_000_000
 
-    static func read(_ raw: Data, calendar: Calendar = .current) throws -> [StatementRow] {
+    static func read(_ raw: Data, calendar: Calendar = .app) throws -> [StatementRow] {
         guard raw.count <= maximumBytes else { throw Failure.tooLarge }
         if raw.starts(with: Data("%PDF".utf8)) { throw Failure.pdf }
         if raw.starts(with: [0x50, 0x4B, 0x03, 0x04]) { throw Failure.zip }
@@ -65,7 +65,7 @@ enum StatementReader {
         var direction: Int?
     }
 
-    static func table(_ text: String, calendar: Calendar = .current) throws -> [StatementRow] {
+    static func table(_ text: String, calendar: Calendar = .app) throws -> [StatementRow] {
         for separator in [";", ",", "\t"] as [Character] {
             let lines = split(text, separator: separator)
             // Vor der eigentlichen Tabelle stehen oft Zeilen mit Kontonummer und Zeitraum.
@@ -258,7 +258,7 @@ enum StatementReader {
         }
     }
 
-    static func date(_ text: String, monthFirst: Bool = false, calendar: Calendar = .current) -> Date? {
+    static func date(_ text: String, monthFirst: Bool = false, calendar: Calendar = .app) -> Date? {
         guard let p = parts(text) else { return nil }
         var year = p[2], month = p[1], day = p[0]
         if p[0] > 31 {
@@ -644,7 +644,7 @@ struct FixedPlan {
 /// Gleicht einen Auszug mit den vorhandenen Buchungen ab. Regel: Im Zweifel ohne Haken und mit Frage, nie still doppelt.
 enum StatementMatcher {
     static func suggestions(_ rows: [StatementRow], entries: [Entry], fixed: [FixedCost], currency: String, monthStartDay: Int = 1,
-                            calendar: Calendar = .current) -> [StatementSuggestion] {
+                            calendar: Calendar = .app) -> [StatementSuggestion] {
         let sorted = rows.sorted { $0.date > $1.date }
         var seen: [String: Int] = [:]
         let keys = sorted.map { row -> String in

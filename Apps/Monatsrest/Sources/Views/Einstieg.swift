@@ -47,6 +47,8 @@ struct Einstieg: View {
             MRFoot(line: page == 2) {
                 Button(action: forward) { Text(T(page == 2 ? "setup.go" : page == 0 ? "setup.begin" : "q.finish")) }
                     .buttonStyle(MRButtonStyle())
+                    // „1,2,3“ ist kein Betrag: Er fiele sonst still weg.
+                    .disabled(page == 2 && rows.contains { $0.amount.isUnreadable })
                     .accessibilityIdentifier("continue")
             }
         }

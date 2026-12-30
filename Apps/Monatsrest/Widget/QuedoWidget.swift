@@ -48,7 +48,7 @@ struct PerDayProvider: TimelineProvider {
 extension QuedoStand {
     /// Beispiel für die Auswahl der Widgets.
     static var sample: QuedoStand {
-        let start = Calendar.current.startOfDay(for: .now)
+        let start = Calendar(identifier: .gregorian).startOfDay(for: .now)
         let amount = Decimal(24).formatted(.currency(code: "EUR"))
         return QuedoStand(days: [Day(start: start, label: W("widget.sample.label"), amount: amount, note: W("widget.sample.note"))], hidden: nil,
                           button: W("widget.sample.button"), end: .distantFuture)

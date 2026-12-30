@@ -35,7 +35,7 @@ enum RecurringFinder {
     /// Bei Jahreszahlungen gibt es nur wenige Belege: nur, wo sie üblich sind.
     private static let yearly: Set<Category> = [.insurance, .subscriptions, .energy, .phone, .housing]
 
-    static func find(_ suggestions: [StatementSuggestion], entries: [Entry], fixed: [FixedCost], calendar: Calendar = .current) -> [RecurringCost] {
+    static func find(_ suggestions: [StatementSuggestion], entries: [Entry], fixed: [FixedCost], calendar: Calendar = .app) -> [RecurringCost] {
         guard let newest = suggestions.map(\.row.date).max() else { return [] }
         let byKey = Dictionary(entries.compactMap { e in e.bankKey.map { ($0, e) } }, uniquingKeysWith: { first, _ in first })
         var groups: [String: [Payment]] = [:]

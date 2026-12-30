@@ -61,6 +61,7 @@
 58-monat-gehaltstag -shotStage 2 -seedDemo YES -shotPick 0 -shotDate 2026-12-24
 60-kontoauszug-regelmaessig -shotStage 2 -seedDemo YES -shotOpen statement -demo regel -shotReply alle -shotDate 2026-12-24
 59-tippen-gebucht-zu-viel -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotSaved YES -shotDate 2026-12-24
+61-topf-entfernt-rueckgaengig -shotStage 2 -seedDemo YES -startTab pots -shotPots normal -shotOpen potgone -shotDate 2026-12-24
 # Größte Schrift
 probe-82-groesste-schrift-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
 probe-13-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24

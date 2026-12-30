@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contract met einddatum";
 "fix.notice.none" = "geen";
 "fix.notice.months" = "%ld maanden";
-"fix.delete.confirm" = "Deze vaste last verwijderen? Al afgevinkte betalingen blijven als uitgave staan.";
 "pots.of" = "van %@";
 "pots.overBy" = "%@ te veel";
 "month.fixedComing" = "Binnenkort";
@@ -435,3 +434,15 @@
 "widget.days" = "nog %ld dagen";
 "widget.noIncome" = "Geld per maand ontbreekt nog";
 "widget.hidden" = "Bedragen verborgen";
+"draft.title" = "Wijzigingen weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"receipt.discard.title" = "Deze bon niet boeken?";
+"receipt.otherCurrency" = "De bon is in %@, Quedo rekent in %@. Vul het omgerekende bedrag in.";
+"receipt.noPhoto" = "De foto kon niet worden bewaard";
+"save.failed" = "Nog niet bewaard. Is er nog ruimte vrij?";
+"save.again" = "Opnieuw";
+"undo.fixedDeleted" = "Vaste last verwijderd";
+"undo.potDeleted" = "Potje verwijderd";
+"fix.delete.note" = "Al afgevinkte betalingen blijven als uitgave staan.";
+"statement.error.open" = "Het bestand kon niet worden geopend. Staat het nog in iCloud, download het dan eerst naar de iPhone in Bestanden.";

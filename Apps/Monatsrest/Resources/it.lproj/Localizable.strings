@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contratto con scadenza";
 "fix.notice.none" = "nessuno";
 "fix.notice.months" = "%ld mesi";
-"fix.delete.confirm" = "Eliminare questa spesa fissa? I pagamenti già spuntati restano come spese.";
 "pots.of" = "su %@";
 "pots.overBy" = "%@ di troppo";
 "month.fixedComing" = "In arrivo";
@@ -435,3 +434,15 @@
 "widget.days" = "ancora %ld giorni";
 "widget.noIncome" = "Manca il denaro del mese";
 "widget.hidden" = "Importi nascosti";
+"draft.title" = "Eliminare le modifiche?";
+"draft.discard" = "Elimina";
+"draft.keep" = "Continua a modificare";
+"receipt.discard.title" = "Non registrare questo scontrino?";
+"receipt.otherCurrency" = "Lo scontrino è in %@, Quedo calcola in %@. Inserisci l'importo convertito.";
+"receipt.noPhoto" = "Impossibile salvare la foto";
+"save.failed" = "Non ancora salvato. C'è spazio libero?";
+"save.again" = "Riprova";
+"undo.fixedDeleted" = "Spesa fissa eliminata";
+"undo.potDeleted" = "Busta rimossa";
+"fix.delete.note" = "I pagamenti già spuntati restano come spese.";
+"statement.error.open" = "Impossibile aprire il file. Se è ancora in iCloud, scaricalo prima sull'iPhone in File.";

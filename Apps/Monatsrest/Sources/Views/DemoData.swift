@@ -6,7 +6,7 @@ enum DemoData {
     @MainActor
     static func seed(into store: BudgetStore, kind: String = "") {
         guard store.isEmpty else { return }
-        let cal = Calendar.current
+        let cal = Calendar.app
         if kind == "gehaltstag" { store.setMonthStartDay(25) }
         let today = cal.startOfDay(for: store.now())
         let month = store.currentMonth
@@ -109,7 +109,7 @@ enum DemoData {
     /// Beispiel-Auszug für ein Foto der Prüfliste.
     @MainActor
     static func statement(_ store: BudgetStore) -> StatementDraft {
-        let cal = Calendar.current
+        let cal = Calendar.app
         func day(_ back: Int) -> Date { (cal.date(byAdding: .day, value: -back, to: store.today) ?? store.today).noon() }
         func money(_ text: String) -> Decimal { Decimal(string: text) ?? 0 }
         let two = UserDefaults.standard.string(forKey: "demo") == "zwei"

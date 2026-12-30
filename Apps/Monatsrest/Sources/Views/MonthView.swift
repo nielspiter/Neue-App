@@ -45,7 +45,7 @@ struct MonthView: View {
             .padding(.bottom, 16)
         }
         .mrScreen()
-        .onChange(of: Calendar.current.startOfDay(for: store.today)) { _, _ in picked = nil }
+        .onChange(of: Calendar.app.startOfDay(for: store.today)) { _, _ in picked = nil }
         // Neu gebucht, aber nicht an dem gewählten Tag: zurück zu heute, sonst wäre von der Buchung nichts zu sehen.
         .onChange(of: store.entries.count) { old, new in
             guard new > old, let index = picked else { return }
@@ -189,7 +189,7 @@ struct MonthView: View {
 
     /// Was noch abgebucht wird, nach offenem Punkt der Linie; Punkt 0 ist heute.
     private func upcoming(_ ramp: MonthRamp, _ month: BudgetMonth) -> [Int: [FixedDue]] {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         return Dictionary(grouping: store.fixedDues(month).filter { !$0.booked }) { due in
             (ramp.days.firstIndex { calendar.isDate($0, inSameDayAs: due.due) } ?? -1) - ramp.todayIndex
         }
@@ -286,7 +286,7 @@ struct MonthView: View {
             MRSectionHead(title: day.day(store.today)).padding(.bottom, 4)
             ForEach(dues) { due in dueRow(due, detail: due.cost.category.title) }
             ForEach(entries) { entry in
-                entryRow(entry, detail: Calendar.current.isDate(entry.date, inSameDayAs: day) ? entry.category.title : entry.date.near(store.today))
+                entryRow(entry, detail: Calendar.app.isDate(entry.date, inSameDayAs: day) ? entry.category.title : entry.date.near(store.today))
             }
             ForEach(story.notes, id: \.self) { Text(T($0)).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 4) }
         }
@@ -296,7 +296,7 @@ struct MonthView: View {
 
     /// `marked` sind die Abbuchungen, für die auf der Linie ein gefüllter Punkt sitzt.
     private func lists(_ month: BudgetMonth, marked: Set<String>) -> some View {
-        let today = Calendar.current.startOfDay(for: store.today)
+        let today = Calendar.app.startOfDay(for: store.today)
         let next = Array(store.fixedDues(month).filter { !$0.booked && $0.due >= today }.prefix(3))
         let last = Array(store.entries(in: month).filter { $0.source != .fixed }.prefix(4))
         return VStack(alignment: .leading, spacing: 0) {

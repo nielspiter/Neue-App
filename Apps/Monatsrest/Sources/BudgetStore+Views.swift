@@ -72,10 +72,12 @@ extension BudgetStore {
         add(entry)
     }
 
-    /// Buchung einer Fixkosten-Fälligkeit zurücknehmen.
-    func unbookFixed(_ due: FixedDue) {
-        guard let entry = FixedBook(entries: data.entries, fixed: data.fixed).entry(for: due.cost, due: due.due) else { return }
+    /// Buchung einer Fixkosten-Fälligkeit zurücknehmen. Gibt sie zurück: Sie kann aus einem Auszug stammen oder eine Notiz tragen.
+    @discardableResult
+    func unbookFixed(_ due: FixedDue) -> Entry? {
+        guard let entry = FixedBook(entries: data.entries, fixed: data.fixed).entry(for: due.cost, due: due.due) else { return nil }
         delete(entry)
+        return entry
     }
 
     /// Nächste laufende Kündigungsfrist.

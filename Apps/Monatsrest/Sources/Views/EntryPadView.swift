@@ -18,6 +18,7 @@ struct EntryPadView: View {
     @State private var date = MRClock.now
     @State private var pickingDate = false
     @State private var addsCategory = false
+    @State private var asksDiscard = false
     /// Gerade angelegte Kategorie: Sie steht vorn, damit der nächste Tipp sie trifft.
     @State private var fresh: Category?
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
@@ -79,6 +80,7 @@ struct EntryPadView: View {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
         .sheet(isPresented: $addsCategory) { OwnCategoryView { fresh = $0 } }
+        .mrAsksDiscard($asksDiscard) { dismiss() }
         .onChange(of: noteFocused) { _, focused in if !focused && !opensNote { writesNote = false } }
     }
 
@@ -113,7 +115,9 @@ struct EntryPadView: View {
                 MRHead {
                     MRTwin(first: T("pad.expense"), second: T("pad.income"), onSecond: $income)
                 } icons: {
-                    MRHeadButton(glyph: .close, label: T("common.cancel"), id: "cancel") { dismiss() }
+                    MRHeadButton(glyph: .close, label: T("common.cancel"), id: "cancel") {
+                        if text.isEmpty && note.trimmed.isEmpty { dismiss() } else { asksDiscard = true }
+                    }
                 }
                 amountLine.padding(.top, 12)
             }
@@ -170,7 +174,7 @@ struct EntryPadView: View {
     private var dayMenu: some View {
         Menu {
             Button(T("day.today")) { date = store.today }
-            Button(T("day.yesterday")) { date = Calendar.current.date(byAdding: .day, value: -1, to: store.today) ?? store.today }
+            Button(T("day.yesterday")) { date = Calendar.app.date(byAdding: .day, value: -1, to: store.today) ?? store.today }
             Button(T("pad.pick")) { pickingDate = true }
         } label: {
             MRValue(text: date.near(store.today)).lineLimit(1).fixedSize().mrTap(11, 8)
@@ -359,7 +363,7 @@ struct EntryPadView: View {
             return
         }
         // Uhrzeit von jetzt, Tag wie gewählt.
-        let cal = Calendar.current
+        let cal = Calendar.app
         let time = cal.dateComponents([.hour, .minute], from: store.today)
         let when = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: date) ?? date
         let entry = Entry(amount: value, isIncome: income, category: category, date: when, note: note.trimmed, source: .hand)

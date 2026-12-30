@@ -18,7 +18,7 @@ struct DayStory: Equatable {
 
     /// Bezahltes gehört an den Tag der Buchung, Offenes an den Tag, an dem es fällig ist.
     static func make(_ index: Int, of ramp: MonthRamp, in month: BudgetMonth, entries: [Entry], fixed: [FixedCost],
-                     calendar: Calendar = .current) -> DayStory? {
+                     calendar: Calendar = .app) -> DayStory? {
         guard let day = ramp.day(index) else { return nil }
         let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
         var out = DayStory(isAhead: index > ramp.todayIndex)

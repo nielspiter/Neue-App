@@ -5,6 +5,7 @@ import PhotoCore
 struct PotsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
+    @Environment(\.mrActions) private var actions
     @State private var editing: PotDraft?
     @State private var comparing = UserDefaults.standard.bool(forKey: "shotCompare")
 
@@ -29,7 +30,7 @@ struct PotsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .mrScreen()
-        .sheet(item: $editing) { PotEditView(draft: $0) }
+        .sheet(item: $editing) { PotEditView(draft: $0, onDelete: remove) }
         .task {
             // Nur für Bildschirmfotos: Topf ändern, sobald die Seite steht.
             guard UserDefaults.standard.string(forKey: "shotOpen") == "pot" else { return }
@@ -88,6 +89,14 @@ struct PotsView: View {
         }
         if !core.purchases.hasAccess {
             Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
+        }
+    }
+
+    /// Topf weg, mit „Rückgängig“ über der Menüleiste.
+    private func remove(_ pot: Pot) {
+        store.setPot(pot.category, limit: nil)
+        actions.undo(T("undo.potDeleted"), pot.category.title) {
+            if store.pot(for: pot.category) == nil { store.setPot(pot.category, limit: pot.limit) }
         }
     }
 
@@ -252,16 +261,21 @@ struct PotEditView: View {
     @State private var category: Category
     @State private var amount: AmountInput
     @State private var addsCategory = false
-    let isNew: Bool
+    private let pot: Pot?
+    private let suggested: Category
+    private let onDelete: (Pot) -> Void
+    private var isNew: Bool { pot == nil }
 
-    init(draft: PotDraft) {
+    init(draft: PotDraft, onDelete: @escaping (Pot) -> Void) {
         _category = State(initialValue: draft.pot?.category ?? draft.category)
         _amount = State(initialValue: AmountInput(draft.pot?.limit))
-        isNew = draft.pot == nil
+        pot = draft.pot
+        suggested = draft.pot?.category ?? draft.category
+        self.onDelete = onDelete
     }
 
     var body: some View {
-        MRForm(fits: true, opensKeyboard: true, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, opensKeyboard: true, hasChanges: amount.isChanged || category != suggested, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
             MRTitle(isNew ? T("pots.add") : category.title, icons: 1)
         } content: {
             if isNew {
@@ -276,9 +290,9 @@ struct PotEditView: View {
             }
             MRRule()
             Text(hint).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
-            if !isNew {
+            if let pot {
                 Button {
-                    store.setPot(category, limit: nil)
+                    onDelete(pot)
                     dismiss()
                 } label: { MRLink(T("pots.delete"), color: MR.over) }
                     .buttonStyle(.plain)

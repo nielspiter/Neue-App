@@ -5,6 +5,7 @@ import PhotoCore
 /// Zahlung als bezahlt; sie bucht eine Zeile mit `fixedID`, die `Budget.swift` nicht doppelt abzieht.
 struct FixedView: View {
     @Environment(BudgetStore.self) private var store
+    @Environment(\.mrActions) private var actions
     @State private var editing: FixedCost?
     @State private var noticeFor: FixedCost?
 
@@ -27,7 +28,7 @@ struct FixedView: View {
         }
         .mrScreen()
         .sheet(item: $editing) { cost in
-            FixedEditView(cost: cost, isNew: !store.fixed.contains { $0.id == cost.id }, today: store.today)
+            FixedEditView(cost: cost, isNew: !store.fixed.contains { $0.id == cost.id }, today: store.today, onDelete: remove)
         }
         .confirmationDialog(noticeFor?.name ?? "", isPresented: Binding(get: { noticeFor != nil }, set: { if !$0 { noticeFor = nil } }),
                             titleVisibility: .visible) {
@@ -129,7 +130,7 @@ struct FixedView: View {
     }
 
     private func days(until day: Date) -> Int {
-        let cal = Calendar.current
+        let cal = Calendar.app
         return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: store.today), to: cal.startOfDay(for: day)).day ?? 0)
     }
 
@@ -153,14 +154,30 @@ struct FixedView: View {
     }
 
     private func payment(_ due: FixedDue) -> some View {
-        let today = Calendar.current.startOfDay(for: store.today)
-        let isLate = !due.booked && Calendar.current.startOfDay(for: due.due) < today
+        let today = Calendar.app.startOfDay(for: store.today)
+        let isLate = !due.booked && Calendar.app.startOfDay(for: due.due) < today
         return FixedDueRow(due: due, currency: store.currency, isLate: isLate, detail: due.due.near(store.today)) {
-            if due.booked { store.unbookFixed(due) } else { store.bookFixed(due) }
-            if due.booked { Haptics.tick() } else { Haptics.success() }
+            toggle(due)
         } onEdit: {
             editing = due.cost
         }
+    }
+
+    /// Haken weg löscht die Buchung dahinter; sie kann aus dem Kontoauszug stammen oder eine Notiz tragen. Deshalb gibt es einen Weg zurück.
+    private func toggle(_ due: FixedDue) {
+        guard due.booked else {
+            store.bookFixed(due)
+            Haptics.success()
+            return
+        }
+        guard let entry = store.unbookFixed(due) else { return }
+        Haptics.tick()
+        actions.undo(T("undo.deleted"), store.title(of: entry)) { store.restore(entry, paidFixed: true) }
+    }
+
+    private func remove(_ cost: FixedCost) {
+        store.deleteFixed(cost)
+        actions.undo(T("undo.fixedDeleted"), cost.name) { store.upsertFixed(cost) }
     }
 
     /// Diesen Monat nicht fällig (z. B. Jahresverträge): mit dem nächsten Termin.
@@ -292,51 +309,63 @@ struct FixedEditView: View {
     @State private var renews: Bool
     @State private var next: Date
     @State private var picking: Picking?
-    @State private var confirmDelete = false
+    /// Nächste Zahlung, bevor jemand sie verschiebt; mit einem neuen Rhythmus ist es eine andere.
+    @State private var oldNext: Date
     let isNew: Bool
-    private let oldNext: Date
+    private let start: FixedCost
+    private let onDelete: (FixedCost) -> Void
 
     private enum Picking: String, Identifiable {
         case next, end
         var id: String { rawValue }
     }
 
-    init(cost: FixedCost, isNew: Bool, today: Date) {
+    init(cost: FixedCost, isNew: Bool, today: Date, onDelete: @escaping (FixedCost) -> Void) {
         let due = cost.nextDue(from: today) ?? cost.firstDue
         _cost = State(initialValue: cost)
         _amountInput = State(initialValue: AmountInput(cost.amount))
         _hasEnd = State(initialValue: cost.contractEnd != nil)
-        _end = State(initialValue: cost.contractEnd ?? Calendar.current.date(byAdding: .year, value: 1, to: today) ?? today)
+        _end = State(initialValue: cost.contractEnd ?? Calendar.app.date(byAdding: .year, value: 1, to: today) ?? today)
         _renews = State(initialValue: cost.contractEnd == nil ? true : cost.renewsItself)
         _next = State(initialValue: due)
-        oldNext = due
+        _oldNext = State(initialValue: due)
         self.isNew = isNew
+        start = cost
+        self.onDelete = onDelete
     }
 
     private var amount: Decimal { amountInput.value ?? 0 }
 
+    private var hasChanges: Bool {
+        if cost != start || amountInput.isChanged || !Calendar.app.isDate(next, inSameDayAs: oldNext) { return true }
+        if hasEnd != (start.contractEnd != nil) { return true }
+        guard let old = start.contractEnd else { return false }
+        return renews != start.renewsItself || !Calendar.app.isDate(end, inSameDayAs: old)
+    }
+
     var body: some View {
-        MRForm(canSave: amount > 0 && !cost.name.trimmed.isEmpty, onCancel: { dismiss() }, onSave: save) {
+        MRForm(hasChanges: hasChanges, canSave: amount > 0 && !cost.name.trimmed.isEmpty, onCancel: { dismiss() }, onSave: save) {
             MRTitle(isNew ? T("fix.add") : T("fix.edit"), icons: 1)
         } content: {
             payment
             contract
             if !isNew {
-                Button { confirmDelete = true } label: { MRLink(T("fix.delete"), color: MR.over) }
+                Button {
+                    // „Rückgängig“ bringt die Zeile zurück, wie sie war, ohne halbe Änderungen.
+                    onDelete(start)
+                    dismiss()
+                } label: { MRLink(T("fix.delete"), color: MR.over) }
                     .buttonStyle(.plain)
+                    .accessibilityHint(T("fix.delete.note"))
+                    .accessibilityIdentifier("deleteFixed")
                     .padding(.top, 4)
+                Text(T("fix.delete.note").mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().accessibilityHidden(true)
             }
         }
         .sheet(item: $picking) { kind in
             switch kind {
             case .next: DayPicker(title: T("fix.firstDue"), date: $next)
             case .end: DayPicker(title: T("fix.end"), date: $end)
-            }
-        }
-        .confirmationDialog(T("fix.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("fix.delete"), role: .destructive) {
-                store.deleteFixed(cost)
-                dismiss()
             }
         }
     }
@@ -348,12 +377,22 @@ struct FixedEditView: View {
             MRAmountField(label: T("edit.amount"), text: $amountInput.text, currency: store.currency, type: .amount)
         }
         Menu {
-            ForEach(FixedCost.Rhythm.allCases, id: \.self) { r in Button(T("rhythm.\(r.rawValue)")) { cost.rhythm = r } }
+            ForEach(FixedCost.Rhythm.allCases, id: \.self) { r in Button(T("rhythm.\(r.rawValue)")) { change(r) } }
         } label: { MRChoiceRow(title: T("fix.rhythm"), value: T("rhythm.\(cost.rhythm.rawValue)")) }
         Button { picking = .next } label: { MRChoiceRow(title: T("fix.firstDue"), value: next.day(store.today)) }.buttonStyle(.plain)
         Menu {
             ForEach(Category.fixed + store.ownCategories) { c in Button(c.title) { cost.category = c } }
         } label: { MRChoiceRow(title: T("receipt.category"), value: cost.category.title) }
+    }
+
+    /// Neuer Rhythmus: „Nächste Zahlung“ zeigt gleich den Tag, der dann gilt. Ein selbst gewählter Tag bleibt.
+    private func change(_ rhythm: FixedCost.Rhythm) {
+        let new = cost.changed(to: rhythm, today: store.today)
+        cost = new.cost
+        guard !isNew else { return }
+        let isPicked = !Calendar.app.isDate(next, inSameDayAs: oldNext)
+        oldNext = new.next
+        if !isPicked { next = new.next }
     }
 
     // MARK: Vertrag
@@ -397,7 +436,7 @@ struct FixedEditView: View {
         if !hasEnd { result.noticeMonths = 0 }
         if isNew {
             result.firstDue = next
-        } else if !Calendar.current.isDate(next, inSameDayAs: oldNext) {
+        } else if !Calendar.app.isDate(next, inSameDayAs: oldNext) {
             result = result.moved(from: oldNext, to: next)
         }
         return result

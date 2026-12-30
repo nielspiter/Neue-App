@@ -66,7 +66,7 @@ enum ExportFile {
 extension BudgetStore {
     /// Tabelle aller Buchungen. Mit Dezimalkomma trennt das Semikolon, sonst das Komma: So öffnen Tabellenprogramme
     /// die Beträge der jeweiligen Sprache als Zahl.
-    func csv(locale: Locale = MRLanguage.locale, calendar: Calendar = .current) -> String {
+    func csv(locale: Locale = MRLanguage.locale, calendar: Calendar = .app) -> String {
         let comma = locale.decimalSeparator == ","
         let separator = comma ? ";" : ","
         func line(_ fields: [String]) -> String {
@@ -86,7 +86,7 @@ extension BudgetStore {
     func backup() -> Backup { Backup(version: data.ownCategories.isEmpty ? 1 : 2, created: now(), data: data) }
 
     /// Dateiname mit Tag, z. B. „Quedo-2026-12-23.csv“.
-    func exportName(_ ending: String, calendar: Calendar = .current) -> String {
+    func exportName(_ ending: String, calendar: Calendar = .app) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: now())
         return String(format: "Quedo-%04d-%02d-%02d.", c.year ?? 0, c.month ?? 0, c.day ?? 0) + ending
     }

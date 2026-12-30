@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contrat avec date de fin";
 "fix.notice.none" = "aucun";
 "fix.notice.months" = "%ld mois";
-"fix.delete.confirm" = "Supprimer ce frais fixe ? Les paiements déjà cochés restent comme dépenses.";
 "pots.of" = "sur %@";
 "pots.overBy" = "%@ de trop";
 "month.fixedComing" = "À venir";
@@ -435,3 +434,15 @@
 "widget.days" = "encore %ld jours";
 "widget.noIncome" = "Argent du mois à indiquer";
 "widget.hidden" = "Montants masqués";
+"draft.title" = "Abandonner vos modifications ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer";
+"receipt.discard.title" = "Ne pas enregistrer ce ticket ?";
+"receipt.otherCurrency" = "Le ticket est en %@, Quedo calcule en %@. Saisissez le montant converti.";
+"receipt.noPhoto" = "La photo n'a pas pu être enregistrée";
+"save.failed" = "Pas encore enregistré. Reste-t-il de l'espace ?";
+"save.again" = "Réessayer";
+"undo.fixedDeleted" = "Frais fixe supprimé";
+"undo.potDeleted" = "Enveloppe retirée";
+"fix.delete.note" = "Les paiements déjà cochés restent comme dépenses.";
+"statement.error.open" = "Le fichier n'a pas pu être ouvert. S'il est encore dans iCloud, téléchargez-le d'abord sur l'iPhone dans Fichiers.";

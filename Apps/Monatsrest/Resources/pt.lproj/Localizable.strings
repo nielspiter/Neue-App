@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contrato com data de fim";
 "fix.notice.none" = "nenhum";
 "fix.notice.months" = "%ld meses";
-"fix.delete.confirm" = "Apagar esta despesa fixa? Os pagamentos já marcados ficam como despesas.";
 "pots.of" = "de %@";
 "pots.overBy" = "%@ a mais";
 "month.fixedComing" = "A seguir";
@@ -435,3 +434,15 @@
 "widget.days" = "faltam %ld dias";
 "widget.noIncome" = "Falta o dinheiro do mês";
 "widget.hidden" = "Valores ocultos";
+"draft.title" = "Rejeitar as alterações?";
+"draft.discard" = "Rejeitar";
+"draft.keep" = "Continuar a editar";
+"receipt.discard.title" = "Não registar este talão?";
+"receipt.otherCurrency" = "O talão está em %@ e o Quedo calcula em %@. Introduza o valor convertido.";
+"receipt.noPhoto" = "Não foi possível guardar a foto";
+"save.failed" = "Ainda não guardado. Há espaço livre?";
+"save.again" = "Tentar de novo";
+"undo.fixedDeleted" = "Despesa fixa apagada";
+"undo.potDeleted" = "Envelope removido";
+"fix.delete.note" = "Os pagamentos já marcados ficam como despesas.";
+"statement.error.open" = "Não foi possível abrir o ficheiro. Se ainda estiver no iCloud, descarregue-o primeiro para o iPhone em Ficheiros.";

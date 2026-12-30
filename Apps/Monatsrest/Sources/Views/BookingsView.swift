@@ -159,7 +159,7 @@ struct BookingsView: View {
     }
 
     private func grouped(_ entries: [Entry]) -> [(day: Date, entries: [Entry])] {
-        let cal = Calendar.current
+        let cal = Calendar.app
         let dict = Dictionary(grouping: entries) { cal.startOfDay(for: $0.date) }
         return dict.keys.sorted(by: >).map { (day: $0, entries: (dict[$0] ?? []).sorted { $0.date > $1.date }) }
     }
@@ -225,7 +225,7 @@ struct MonthStepper: View {
     }
 
     private var title: String {
-        startDay == 1 ? month.start.formatted(.dateTime.month(.wide).year().locale(MRLanguage.locale)).capitalizedFirst : month.rangeText
+        startDay == 1 ? month.start.formatted(Date.FormatStyle.mr.month(.wide).year()).capitalizedFirst : month.rangeText
     }
 
     private func arrow(_ glyph: MRGlyph) -> some View {

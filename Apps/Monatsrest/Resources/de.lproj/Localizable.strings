@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Vertrag mit Enddatum";
 "fix.notice.none" = "keine";
 "fix.notice.months" = "%ld Monate";
-"fix.delete.confirm" = "Diese Fixkosten löschen? Schon bezahlte bleiben als Ausgabe stehen.";
 "pots.of" = "von %@";
 "pots.overBy" = "zu viel %@";
 "month.fixedComing" = "Demnächst";
@@ -435,3 +434,15 @@
 "widget.days" = "noch %ld Tage";
 "widget.noIncome" = "Geld im Monat fehlt noch";
 "widget.hidden" = "Beträge verborgen";
+"draft.title" = "Eingaben verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"receipt.discard.title" = "Diesen Bon nicht buchen?";
+"receipt.otherCurrency" = "Der Bon ist in %@, Quedo rechnet in %@. Bitte trage den umgerechneten Betrag ein.";
+"receipt.noPhoto" = "Das Foto ließ sich nicht speichern";
+"save.failed" = "Noch nicht gespeichert. Ist noch Speicher frei?";
+"save.again" = "Noch einmal";
+"undo.fixedDeleted" = "Fixkosten gelöscht";
+"undo.potDeleted" = "Topf entfernt";
+"fix.delete.note" = "Schon bezahlte bleiben als Ausgabe stehen.";
+"statement.error.open" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.";

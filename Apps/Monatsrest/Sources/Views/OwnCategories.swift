@@ -48,10 +48,11 @@ struct OwnCategoryView: View {
     }
 
     private var wanted: Category? { Category.own(name: name, sign: sign) }
+    private var hasChanges: Bool { name != (old?.own?.name ?? "") || sign != (old?.own?.sign ?? "") }
     private var taken: Bool { store.isTaken(wanted?.own?.name ?? "", except: old) }
 
     var body: some View {
-        MRForm(fits: true, canSave: wanted != nil && !taken, onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, hasChanges: hasChanges, canSave: wanted != nil && !taken, onCancel: { dismiss() }, onSave: save) {
             MRTitle(old?.title ?? T("cat.own.new"), icons: 1)
         } content: {
             MRTextRow(title: T("cat.own.name"), prompt: T("edit.add"), text: $name, first: true)

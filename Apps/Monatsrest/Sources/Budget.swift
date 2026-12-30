@@ -181,7 +181,7 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     var yearly: Decimal { amount * Decimal(12 / rhythm.months) }
 
     /// Fälligkeiten im Zeitraum [start, end). Ein Vertrag, der sich nicht verlängert, endet mit `contractEnd`.
-    func dues(from start: Date, to end: Date, calendar: Calendar = .current) -> [Date] {
+    func dues(from start: Date, to end: Date, calendar: Calendar = .app) -> [Date] {
         var result: [Date] = []
         let lastDay: Date? = renewsItself ? nil : contractEnd.map { calendar.startOfDay(for: $0) }
         // Alte Fälligkeiten überspringen, statt sie einzeln durchzugehen.
@@ -198,14 +198,14 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// Nächste Fälligkeit ab dem Tag `day`; `nil`, wenn der Vertrag vorher endet.
-    func nextDue(from day: Date, calendar: Calendar = .current) -> Date? {
+    func nextDue(from day: Date, calendar: Calendar = .app) -> Date? {
         let start = calendar.startOfDay(for: day)
         guard let end = calendar.date(byAdding: .month, value: rhythm.months + 1, to: max(start, firstDue)) else { return nil }
         return dues(from: start, to: end, calendar: calendar).first
     }
 
     /// Fälligkeit Nummer `step` ab der ersten.
-    func due(_ step: Int, calendar: Calendar = .current) -> Date? {
+    func due(_ step: Int, calendar: Calendar = .app) -> Date? {
         guard let date = calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue) else { return nil }
         guard let dueDay, let days = calendar.range(of: .day, in: .month, for: date) else { return date }
         var parts = calendar.dateComponents([.year, .month, .hour, .minute], from: date)
@@ -214,7 +214,7 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// Die wievielte Fälligkeit liegt an diesem Tag?
-    func step(of day: Date, calendar: Calendar = .current) -> Int? {
+    func step(of day: Date, calendar: Calendar = .app) -> Int? {
         (0..<1200).first { step in
             guard let date = due(step, calendar: calendar) else { return false }
             return calendar.isDate(date, inSameDayAs: day)
@@ -222,7 +222,7 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// Verschiebt die nächste Fälligkeit von `old` auf `next`; frühere Monate rücken mit, keiner fällt weg.
-    func moved(from old: Date, to next: Date, calendar: Calendar = .current) -> FixedCost {
+    func moved(from old: Date, to next: Date, calendar: Calendar = .app) -> FixedCost {
         var out = self
         let steps = step(of: old, calendar: calendar) ?? 0
         out.firstDue = calendar.date(byAdding: .month, value: -steps * rhythm.months, to: next) ?? next
@@ -232,26 +232,33 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
         return out
     }
 
+    /// Neuer Rhythmus: die nächste Zahlung, wie sie dann wirklich fällt. Steht in der Zeile und gilt als Ausgang, wenn jemand sie verschiebt.
+    func changed(to rhythm: Rhythm, today: Date, calendar: Calendar = .app) -> (cost: FixedCost, next: Date) {
+        var out = self
+        out.rhythm = rhythm
+        return (cost: out, next: out.nextDue(from: today, calendar: calendar) ?? out.firstDue)
+    }
+
     /// Letzter Tag, an dem gekündigt werden kann (Vertragsende minus Frist).
-    func noticeDeadline(calendar: Calendar = .current) -> Date? {
+    func noticeDeadline(calendar: Calendar = .app) -> Date? {
         guard let end = contractEnd, noticeMonths > 0 else { return nil }
         return calendar.date(byAdding: .month, value: -noticeMonths, to: end)
     }
 
     /// Frist, die noch läuft: der letzte Tag selbst zählt mit. Gekündigte Verträge haben keine mehr.
-    func openNotice(now: Date, calendar: Calendar = .current) -> Date? {
+    func openNotice(now: Date, calendar: Calendar = .app) -> Date? {
         guard !isIncome, renewsItself, let day = noticeDeadline(calendar: calendar) else { return nil }
         return calendar.startOfDay(for: day) >= calendar.startOfDay(for: now) ? day : nil
     }
 
     /// Der Vertrag ist über sein Ende hinaus weitergelaufen: Ohne neues Ende käme keine Erinnerung mehr.
-    func needsNewEnd(now: Date, calendar: Calendar = .current) -> Bool {
+    func needsNewEnd(now: Date, calendar: Calendar = .app) -> Bool {
         guard !isIncome, renewsItself, noticeMonths > 0, let end = contractEnd else { return false }
         return calendar.startOfDay(for: end) < calendar.startOfDay(for: now)
     }
 
     /// Fälligkeit und Vertragsende auf mittags legen: So bleibt der Tag auch in einer anderen Zeitzone derselbe.
-    func atNoon(calendar: Calendar = .current) -> FixedCost {
+    func atNoon(calendar: Calendar = .app) -> FixedCost {
         var out = self
         out.firstDue = firstDue.noon(calendar)
         out.contractEnd = contractEnd?.noon(calendar)
@@ -260,7 +267,7 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
 }
 
 extension Date {
-    func noon(_ calendar: Calendar = .current) -> Date {
+    func noon(_ calendar: Calendar = .app) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: self) ?? self
     }
 }
@@ -277,7 +284,7 @@ struct FixedBook {
     private var matched: Set<UUID> = []
     private let calendar: Calendar
 
-    init(entries: [Entry], fixed: [FixedCost], calendar: Calendar = .current) {
+    init(entries: [Entry], fixed: [FixedCost], calendar: Calendar = .app) {
         self.calendar = calendar
         let costs = Dictionary(fixed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var open: [(entry: Entry, cost: FixedCost, day: Date)] = []
@@ -320,7 +327,7 @@ struct BudgetMonth: Hashable, Sendable {
     let end: Date
 
     /// Monat, der `date` enthält, wenn Monate am Tag `startDay` (1…28) beginnen.
-    init(containing date: Date, startDay: Int, calendar: Calendar = .current) {
+    init(containing date: Date, startDay: Int, calendar: Calendar = .app) {
         let day = min(max(startDay, 1), 28)
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         let thisMonth = calendar.date(from: DateComponents(year: comps.year, month: comps.month, day: day)) ?? calendar.startOfDay(for: date)
@@ -338,20 +345,20 @@ struct BudgetMonth: Hashable, Sendable {
     func contains(_ date: Date) -> Bool { date >= start && date < end }
 
     /// Der Kalendertag `day` (1…28) innerhalb dieses Monats, mittags.
-    func date(day: Int, calendar: Calendar = .current) -> Date {
+    func date(day: Int, calendar: Calendar = .app) -> Date {
         let wanted = min(max(day, 1), 28)
         let hit = days(calendar: calendar).first { calendar.component(.day, from: $0) == wanted } ?? start
         return hit.noon(calendar)
     }
 
-    func shifted(by months: Int, calendar: Calendar = .current) -> BudgetMonth {
+    func shifted(by months: Int, calendar: Calendar = .app) -> BudgetMonth {
         let s = calendar.date(byAdding: .month, value: months, to: start) ?? start
         let e = calendar.date(byAdding: .month, value: 1, to: s) ?? s
         return BudgetMonth(start: s, end: e)
     }
 
     /// Alle Tage des Monats (Tagesanfang).
-    func days(calendar: Calendar = .current) -> [Date] {
+    func days(calendar: Calendar = .app) -> [Date] {
         var out: [Date] = []
         var d = start
         while d < end {
@@ -362,7 +369,7 @@ struct BudgetMonth: Hashable, Sendable {
     }
 
     /// Verbleibende Tage inklusive heute (mindestens 1).
-    func daysLeft(from now: Date, calendar: Calendar = .current) -> Int {
+    func daysLeft(from now: Date, calendar: Calendar = .app) -> Int {
         let today = calendar.startOfDay(for: now)
         guard today < end else { return 1 }
         let from = max(today, start)
@@ -386,7 +393,7 @@ struct MonthSummary: Sendable {
     /// Wie viel pro verbleibendem Tag noch geht (nie negativ geteilt).
     var perDay: Decimal { rest > 0 ? rest / Decimal(daysLeft) : 0 }
 
-    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthSummary {
+    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .app) -> MonthSummary {
         let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
         let today = calendar.startOfDay(for: now)
         var income: Decimal = 0
@@ -454,7 +461,7 @@ struct MonthRamp: Equatable, Sendable {
     }
 
     /// Stelle der Linie, an der eine Buchung dieses Tages zählt. Vorgebuchtes zählt sofort, wie in der großen Zahl.
-    func slot(of date: Date, calendar: Calendar = .current) -> Int {
+    func slot(of date: Date, calendar: Calendar = .app) -> Int {
         Self.slot(of: date, days: days, last: todayIndex, calendar: calendar)
     }
 
@@ -469,7 +476,7 @@ struct MonthRamp: Equatable, Sendable {
         return max(0, start.double) * (1 - Double(index + 1) / Double(days.count))
     }
 
-    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthRamp {
+    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .app) -> MonthRamp {
         let summary = MonthSummary.make(month: month, entries: entries, fixed: fixed, now: now, calendar: calendar)
         let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
         let days = month.days(calendar: calendar)
@@ -531,7 +538,7 @@ struct MonthComparison: Equatable, Sendable {
     var now: Decimal { rows.reduce(0) { $0 + $1.now } }
     var before: Decimal { rows.reduce(0) { $0 + $1.before } }
 
-    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthComparison {
+    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .app) -> MonthComparison {
         let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
         let previous = month.shifted(by: -1, calendar: calendar)
         let running = month.contains(now)

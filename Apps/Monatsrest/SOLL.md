@@ -4,6 +4,57 @@ Stand 14.12.2026 · Grundlage: `Apps/Monatsrest/LEITBILD.md` (Leitbild Finanzgur
 Branchenreport 4.12. (Kategorie „Haushaltsbuch & Budget“). Regel Leitbild-Verfahren Schritt 3: Funktionen und Menüführung des Leitbilds in den
 Kernfunktionen; eigenes Aussehen, eigener Name, eigene Texte. Bankanbindung gibt es nicht (Lizenz und Geld; nur mit Ja des Inhabers).
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Eine Zahl sagt jeden Tag, wie viel vom Monat noch übrig ist und was pro Tag noch geht. Fixkosten sind schon abgezogen. Ohne Bankzugang.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Monat | was noch übrig ist, was pro Tag geht | Plus | Tag auf der Linie, Buchungen, Fix |
+| Tippen | eine Ausgabe in drei Tipps | Kategorie antippen bucht | zurück zu Monat mit „Rückgängig“ |
+| Bon prüfen | gelesene Zahlen bestätigen | „13,80 € buchen“ | Monat mit „Rückgängig“ |
+| Kontoauszug | Umsätze einer Datei übernehmen | offene Fragen beantworten, dann buchen | Monat mit „Rückgängig“ |
+| Buchungen | finden und berichtigen | Zeile antippen | Bearbeiten, anderer Monat |
+| Töpfe | Grenze je Kategorie, Vergleich zum Vormonat | Topf antippen oder anlegen | Buchungen der Kategorie |
+| Fix | was fest abgeht, was kündbar ist | Kreis antippen, wenn bezahlt | Vertrag bearbeiten |
+| Profil | Monatsbeginn, Geld, Sperre, Sicherung | Wert ändern | Abo, Daten löschen |
+
+**Signaturmoment (bleibt):** Beim Tippen antwortet die Restkurve auf jede Ziffer: Man sieht vor dem Buchen, was danach pro Tag bleibt.
+**Gefühl:** Ruhe: Ich weiß, was ich heute ausgeben kann.
+
+**Gefunden und behoben**
+- ✓ (K6) **Nicht gespeichert, ohne ein Wort:** War der Speicher voll, stand die Buchung nur in der laufenden App und war später weg. Jetzt bleibt eine
+  Zeile mit „Noch einmal“ stehen, bis alles auf dem iPhone liegt. War die Datei beim Start verschlossen, ging Getipptes verloren; jetzt kommt es dazu.
+- ✓ **Zwei schnelle Tipps auf „Rückgängig“** konnten eine Buchung doppelt zurückholen. Auch „buchen“ bei Bon und Auszug zählt nur noch einmal.
+- ✓ **Bon in anderer Währung:** 23,40 Franken wurden still als 23,40 Euro gebucht. Jetzt steht die Währung da, gebucht wird erst der umgerechnete Betrag.
+- ✓ **Vorab abgehakt, dann Fixkosten gelöscht:** Die Zahlung verschwand, der Rest war zu hoch, obwohl „Schon bezahlte bleiben stehen“ dastand.
+- ✓ **Neuer Rhythmus** (monatlich auf jährlich): Die Seite zeigte einen Tag, abgezogen wurde an einem anderen. Jetzt zeigt sie sofort den richtigen.
+- ✓ (R1) **Haken bei Fix weg** löschte die Buchung dahinter samt Notiz und Kennung der Bank. Topf entfernen war endgültig. Beides jetzt mit
+  „Rückgängig“; Fixkosten löschen ebenso, statt vorher zu fragen.
+- ✓ (K6) **Eingaben gingen beim Schließen still verloren** (Tippen, Buchung, Topf, Fixkosten, Kategorie, Monat, Bon, Auszug). Jetzt wird einmal gefragt.
+- ✓ (K6) **Taste im Widget** schloss eine offene Buchung mit halben Änderungen. Jetzt bleibt sie offen.
+- ✓ (K2) Fehlte der Tag auf dem Bon oder lag er in der Zukunft, stand heute da, ohne „bitte prüfen“.
+- ✓ (K7) „Wird aufgeteilt gebucht“ stand auch da, wenn sich der Bon nicht teilen ließ.
+- ✓ (R3) Datei nicht zu öffnen: gar keine oder eine falsche Meldung. Foto nicht zu speichern: jetzt gesagt. „1,2,3“ fiel in der Einrichtung still weg.
+- ✓ Sprache aus dem Profil galt nicht für Kamera und Zustimmung. Fremder Kalender (Thailand, Saudi-Arabien): Monat, Fristen, Export jetzt gregorianisch.
+
+**A-Regeln offen**
+- K6: Beendet iOS die App während „Bon prüfen“ oder im Auszug, ist das Ungebuchte weg. Bon-Foto und Auszug liegen bis dahin mit Absicht nirgends.
+- R1: Eigene Kategorie löschen, Sicherung einlesen und alle Daten löschen fragen vorher und haben kein „Rückgängig“.
+- F1, T3, D3, D4, D18: nur am Bild und am Gerät zu belegen.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Lesen: Summe falsch erkannt | „bitte prüfen“ am Wert, Posten gegen Summe, nichts bucht von selbst | echte Bons, auch in Franken |
+| Doppelt gezählt | Fixkosten und Auszug werden zugeordnet, im Zweifel gefragt | Tests, zweimal derselbe Auszug |
+| Recht: wirkt wie Beratung | Hinweis im Profil „keine Beratung“ | Texte in 8 Sprachen |
+| Apple-Prüfung | läuft ohne Konto und ohne Abo, Beispiel-Bon | Erststart ohne Netz |
+| Daten: iPhone verloren | Sicherung als Datei, Tabelle | auf zweitem iPhone einlesen |
+
+**Am echten iPhone prüfen:** neue Fassung über eine alte mit Daten laden; Widget-Taste bei geschlossener App, bei offener Buchung und mit App-Sperre; Haken bei
+Fix weg und „Rückgängig“; Sprache umstellen, dann Kamera öffnen; Region Thailand; größte Schrift und VoiceOver.
+**Nur Niels:** Preise und die Grenze von 150 Bons im Monat; Kennung und App-Gruppe für das Widget bei Apple.
+
 ## 1. Ein Satz
 Kassenbon fotografieren oder Betrag tippen – Monatsrest ordnet ein und zeigt jeden Tag, wie viel vom Monat noch übrig ist und wie viel pro Tag
 bleibt; Fixkosten und Verträge stehen schon drin. Kein Bankzugang, kein Konto, alles auf dem iPhone.

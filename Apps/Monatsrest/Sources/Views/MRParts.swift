@@ -907,19 +907,31 @@ struct MRSheetPage<Content: View, Foot: View>: View {
     }
 }
 
-/// Blatt zum Eingeben: Titel mit Kreuz, Zeilen, unten fest „Sichern“.
+extension View {
+    /// Begonnene Eingaben gehen nie still verloren: Das Kreuz fragt einmal nach.
+    func mrAsksDiscard(_ asking: Binding<Bool>, discard: @escaping () -> Void) -> some View {
+        confirmationDialog(T("draft.title"), isPresented: asking, titleVisibility: .visible) {
+            Button(T("draft.discard"), role: .destructive, action: discard)
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+    }
+}
+
+/// Blatt zum Eingeben: Titel mit Kreuz, Zeilen, unten fest „Sichern“. Ist etwas geändert, schließt Wischen es nicht, und das Kreuz fragt.
 struct MRForm<Title: View, Content: View>: View {
     var fits = false
     var opensKeyboard = false
+    var hasChanges = false
     let canSave: Bool
     let onCancel: () -> Void
     let onSave: () -> Void
     @ViewBuilder var title: Title
     @ViewBuilder var content: Content
+    @State private var asksDiscard = false
 
     var body: some View {
         MRSheetPage(fits: fits, opensKeyboard: opensKeyboard) {
-            MRHead { title } icons: { MRHeadButton(glyph: .close, label: T("common.cancel"), id: "cancel", action: onCancel) }
+            MRHead { title } icons: { MRHeadButton(glyph: .close, label: T("common.cancel"), id: "cancel", action: cancel) }
             VStack(alignment: .leading, spacing: 0) { content }.padding(.top, 12)
         } foot: {
             MRFoot {
@@ -929,5 +941,13 @@ struct MRForm<Title: View, Content: View>: View {
                     .accessibilityIdentifier("save")
             }
         }
+        .interactiveDismissDisabled(hasChanges)
+        .mrAsksDiscard($asksDiscard, discard: onCancel)
+    }
+
+    private func cancel() {
+        guard hasChanges else { return onCancel() }
+        MRKeyboard.dismiss()
+        asksDiscard = true
     }
 }

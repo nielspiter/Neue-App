@@ -54,7 +54,7 @@ struct Tarif: Identifiable {
 
     /// Tag der ersten Abbuchung.
     func firstCharge(from today: Date = MRClock.now) -> Date {
-        Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
+        Calendar.app.date(byAdding: .day, value: trialDays, to: today) ?? today
     }
 
     /// Tag des Gratis-Tests, an dem die Erinnerung kommt: früh genug, um noch zu kündigen. Ohne Test keiner.
@@ -62,7 +62,7 @@ struct Tarif: Identifiable {
     var reminderDay: Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
 
     func reminder(from today: Date = MRClock.now) -> Date? {
-        reminderDay.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
+        reminderDay.flatMap { Calendar.app.date(byAdding: .day, value: $0, to: today) }
     }
 
     /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.

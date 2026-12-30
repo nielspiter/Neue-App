@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contrato con fecha de fin";
 "fix.notice.none" = "ninguno";
 "fix.notice.months" = "%ld meses";
-"fix.delete.confirm" = "¿Borrar este gasto fijo? Los pagos ya marcados se quedan como gastos.";
 "pots.of" = "de %@";
 "pots.overBy" = "%@ de más";
 "month.fixedComing" = "Próximamente";
@@ -435,3 +434,15 @@
 "widget.days" = "quedan %ld días";
 "widget.noIncome" = "Falta el dinero del mes";
 "widget.hidden" = "Importes ocultos";
+"draft.title" = "¿Descartar los cambios?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir editando";
+"receipt.discard.title" = "¿No anotar este tique?";
+"receipt.otherCurrency" = "El tique está en %@ y Quedo calcula en %@. Introduce el importe convertido.";
+"receipt.noPhoto" = "No se pudo guardar la foto";
+"save.failed" = "Aún sin guardar. ¿Queda espacio libre?";
+"save.again" = "Reintentar";
+"undo.fixedDeleted" = "Gasto fijo borrado";
+"undo.potDeleted" = "Sobre quitado";
+"fix.delete.note" = "Los pagos ya marcados se quedan como gastos.";
+"statement.error.open" = "No se pudo abrir el archivo. Si sigue en iCloud, descárgalo primero al iPhone en Archivos.";

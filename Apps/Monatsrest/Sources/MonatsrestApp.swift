@@ -8,6 +8,8 @@ struct MonatsrestApp: App {
     @AppStorage(MRLanguage.key) private var language = ""
     @AppStorage(MRAppearance.key) private var appearance = 0
 
+    init() { MRLanguage.applyToCore() }
+
     var body: some Scene {
         WindowGroup {
             MRLockGate { AppWurzel() }
@@ -15,11 +17,13 @@ struct MonatsrestApp: App {
                 .environment(store)
                 .environment(\.theme, AppRecipe.theme)
                 .environment(\.locale, MRLanguage.locale)
+                .environment(\.calendar, .app)
                 .tint(MR.ac)
                 .preferredColorScheme(MRAppearance.scheme(appearance))
                 // Sprache gewechselt: alle Ansichten neu aufbauen.
                 .id(language)
                 .onChange(of: language) { _, _ in
+                    MRLanguage.applyToCore()
                     core.paywall = AppRecipe.paywall
                     Task { await NoticeReminders.refresh(store) }
                 }

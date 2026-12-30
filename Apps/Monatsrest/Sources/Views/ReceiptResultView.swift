@@ -14,6 +14,13 @@ struct ReceiptResultView: View {
     @State private var pickingDate = false
     @State private var showPhoto = false
     @State private var allItems = false
+    /// Betrag in der Währung von Quedo eingetragen, nachdem der Bon eine andere hatte.
+    @State private var isConverted = false
+    @State private var editsAmount = false
+    @State private var leaving: Leaving?
+    @State private var isBooked = false
+
+    private enum Leaving { case close, retake }
 
     init(scan: ScanResult<ReceiptReading>, onConfirm: @escaping ([Entry]) -> Void, onShown: @escaping () -> Void) {
         self.scan = scan
@@ -23,7 +30,10 @@ struct ReceiptResultView: View {
     }
 
     private var reading: ReceiptReading { scan.output }
-    private var code: String { store.currency }
+    /// Fremde Währung auf dem Bon, solange der Betrag noch nicht umgerechnet ist.
+    private var foreign: String? { isConverted ? nil : reading.otherCurrency(than: store.currency) }
+    /// So steht der Betrag da: in der Währung des Bons, bis er umgerechnet ist.
+    private var code: String { foreign ?? store.currency }
 
     /// So viele Posten sind gleich zu sehen, lange Bons klappen auf.
     private static let shortList = 8
@@ -38,7 +48,7 @@ struct ReceiptResultView: View {
                         fields.padding(.top, 8)
                         items
                         if let hint = splitHint { splitLine(hint).padding(.top, 16) }
-                        if store.summary().income > 0 {
+                        if foreign == nil, store.summary().income > 0 {
                             AfterLine(now: store.summary(), then: store.summary(adding: draft.amount, on: draft.date), isEmpty: draft.amount <= 0, currency: code)
                                 .padding(.top, 12)
                         }
@@ -55,13 +65,36 @@ struct ReceiptResultView: View {
         .mrScreen()
         .onAppear(perform: onShown)
         .sheet(isPresented: $editing) {
-            EntryEditView(entry: draft, onSave: { edited in
-                draft = edited
-                split = false
-            })
+            EntryEditView(entry: draft, onSave: take)
         }
         .sheet(isPresented: $pickingDate) { DayPicker(title: T("receipt.date"), date: $draft.date, through: store.today) }
         .sheet(isPresented: $showPhoto) { ReceiptPhotoSheet(images: scan.images) }
+        // Der Bon ist schon gelesen und zählt: Ein Tipp daneben wirft ihn nicht weg.
+        .confirmationDialog(T("receipt.discard.title"), isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
+                            titleVisibility: .visible, presenting: leaving) { way in
+            Button(T(way == .close ? "receipt.discard" : "receipt.newPhoto"), role: .destructive) {
+                if way == .close { scan.close() } else { scan.retake() }
+            }
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+    }
+
+    /// Geändert zurück aus dem Blatt. Aus Franken werden nie still Euro: Erst ein neuer oder bestätigter Betrag gilt, und die Posten
+    /// in der fremden Währung gehen nicht mit.
+    private func take(_ edited: Entry) {
+        let isNewAmount = edited.amount != draft.amount || editsAmount
+        let wasForeign = foreign != nil
+        draft = edited
+        split = false
+        if wasForeign && isNewAmount {
+            isConverted = true
+            draft.items = []
+        }
+    }
+
+    private func edit(amount: Bool) {
+        editsAmount = amount
+        editing = true
     }
 
     /// Nur für Bildschirmfotos: der untere Teil.
@@ -75,7 +108,7 @@ struct ReceiptResultView: View {
 
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MRCloseHead(title: T("receipt.check.title"), label: T("receipt.discard"), id: "discard") { scan.close() }
+            MRCloseHead(title: T("receipt.check.title"), label: T("receipt.discard"), id: "discard") { leaving = .close }
             Text(T("receipt.check.hint").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
             HStack(spacing: 12) {
                 Button { showPhoto = true } label: { MRLink(T("receipt.viewPhoto"), type: .link, glyph: .doc) }
@@ -110,6 +143,7 @@ struct ReceiptResultView: View {
                     changeAmount
                 }
             }
+            if let foreign { Text(T("receipt.otherCurrency", foreign, store.currency)).mr(.link).foregroundStyle(MR.over).mrWrap() }
         }
     }
 
@@ -123,7 +157,7 @@ struct ReceiptResultView: View {
     }
 
     private var changeAmount: some View {
-        Button { editing = true } label: { MRInlineLink(T("receipt.changeAmount")) }
+        Button { edit(amount: true) } label: { MRInlineLink(T("receipt.changeAmount")) }
             .buttonStyle(.plain)
             .accessibilityIdentifier("changeAmount")
     }
@@ -136,12 +170,12 @@ struct ReceiptResultView: View {
         let categories = Set(reading.items.map(\.category))
         let unknown = draft.merchant.isEmpty ? T("receipt.unknown") : draft.merchant
         VStack(spacing: 0) {
-            Button { editing = true } label: {
+            Button { edit(amount: false) } label: {
                 field(T("receipt.merchant"), unknown, glyph: .chevronRight, unsure: reading.merchant.trimmed.isEmpty, first: true)
             }
             .buttonStyle(.plain)
             Button { pickingDate = true } label: {
-                field(T("receipt.date"), draft.date.day(store.today), unsure: reading.date.trimmed.isEmpty || unreadable.contains("dat"))
+                field(T("receipt.date"), draft.date.day(store.today), unsure: !reading.isDateSure(now: store.today) || unreadable.contains("dat"))
             }
             .buttonStyle(.plain)
             Menu {
@@ -213,9 +247,10 @@ struct ReceiptResultView: View {
 
     // MARK: Aufteilen
 
-    /// Posten, die nicht zur Hauptkategorie passen (z. B. Spülmittel auf einem Lebensmittel-Bon).
+    /// Posten, die nicht zur Hauptkategorie passen (z. B. Spülmittel auf einem Lebensmittel-Bon). Nur wenn sich der Bon wirklich teilen
+    /// lässt: Sonst stünde da „wird aufgeteilt“, und gebucht würde ein Betrag.
     private var splitHint: (item: String, category: Category)? {
-        guard let other = draft.items.first(where: { $0.category != draft.category && $0.amount > 0 }) else { return nil }
+        guard foreign == nil, ReceiptSplit.entries(draft).count > 1, let other = draft.items.first(where: { $0.category != draft.category && $0.amount > 0 }) else { return nil }
         return (other.text, other.category)
     }
 
@@ -233,6 +268,13 @@ struct ReceiptResultView: View {
         }
     }
 
+    /// Nur einmal, auch bei zwei schnellen Tipps.
+    private func book() {
+        guard !isBooked else { return }
+        isBooked = true
+        onConfirm(entriesToBook)
+    }
+
     /// Buchungen beim Bestätigen: eine, oder aufgeteilt je Kategorie der Posten.
     private var entriesToBook: [Entry] { split ? ReceiptSplit.entries(draft) : [draft] }
 
@@ -241,16 +283,12 @@ struct ReceiptResultView: View {
     private var foot: some View {
         MRFoot {
             Button {
-                guard draft.amount > 0 else {
-                    editing = true
-                    return
-                }
-                onConfirm(entriesToBook)
+                if draft.amount > 0 && foreign == nil { book() } else { edit(amount: true) }
             } label: {
-                Text(draft.amount > 0 ? T("receipt.book", draft.amount.money(code)) : T("receipt.enterAmount"))
+                Text(draft.amount > 0 && foreign == nil ? T("receipt.book", draft.amount.money(code)) : T("receipt.enterAmount"))
             }
             .buttonStyle(MRButtonStyle())
-            Button { scan.retake() } label: { MRLink(T("receipt.newPhoto")) }
+            Button { leaving = .retake } label: { MRLink(T("receipt.newPhoto")) }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
                 .padding(.bottom, -14)

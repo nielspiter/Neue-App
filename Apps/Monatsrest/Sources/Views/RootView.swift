@@ -59,6 +59,8 @@ struct MRActions {
     var edit: @MainActor (Entry) -> Void = { _ in }
     /// Löschen mit „Rückgängig“.
     var delete: @MainActor (Entry) -> Void = { _ in }
+    /// Zeile mit „Rückgängig“ für alles andere: was geschehen ist, woran, und der Weg zurück.
+    var undo: @MainActor (_ text: String, _ detail: String, _ back: @escaping @MainActor () -> Void) -> Void = { _, _, _ in }
     /// Zu einem Reiter wechseln („Alle“ auf „Monat“).
     var show: @MainActor (MRTab) -> Void = { _ in }
     /// Buchungen einer Kategorie zeigen, `offset` Monate zurück.
@@ -113,6 +115,7 @@ struct RootView: View {
         VStack(spacing: 0) {
             pages
             // Angedockt über der Menüleiste: Die Zeile verdeckt nichts.
+            if store.unsaved { unsavedBar }
             if let undo { undoBar(undo).transition(.asymmetric(insertion: .identity, removal: .opacity)) }
             MRDock(selection: $tab) { sheet = .plus }
         }
@@ -164,6 +167,7 @@ struct RootView: View {
             type: { income in cover = .type(income: income) },
             edit: { entry in sheet = .edit(entry) },
             delete: remove,
+            undo: { text, detail, back in show(Undo(text: text, detail: detail, back: back)) },
             show: { next in tab = next },
             showCategory: { category, offset in
                 bookingFilter = BookingFilter(offset: offset, category: category)
@@ -267,11 +271,16 @@ struct RootView: View {
         core.notePositiveMoment()
         Haptics.success()
         let total = list.reduce(Decimal(0)) { $0 + $1.amount }
-        offerUndo(list, text: T("undo.booked", total.money(store.currency)), detail: list.first?.merchant ?? "")
+        // Ging das Foto nicht mit, steht das da, statt dass es später fehlt.
+        let isPhotoLost = photo != nil && name == nil
+        offerUndo(list, text: T("undo.booked", total.money(store.currency)), detail: isPhotoLost ? T("receipt.noPhoto") : list.first?.merchant ?? "")
     }
 
     private func openStatement(_ result: Result<URL, Error>) {
-        guard case .success(let url) = result else { return }
+        guard case .success(let url) = result else {
+            message = Message(title: T("statement.error.title"), text: T("statement.error.open"))
+            return
+        }
         let entries = store.entries, fixed = store.fixed, currency = store.currency, startDay = store.monthStartDay
         Task { @MainActor in
             do {
@@ -304,7 +313,8 @@ struct RootView: View {
 
     // MARK: Widget
 
-    /// Taste im Widget: sofort das Ausgabe-Tastenfeld. Ein offener Bon oder Auszug bleibt, wie er ist; er ginge sonst verloren.
+    /// Taste im Widget: sofort das Ausgabe-Tastenfeld. Ein offener Bon, ein Auszug oder ein Blatt mit Eingaben bleibt, wie es ist; es
+    /// ginge sonst verloren.
     private func openLink(_ url: URL) {
         guard QuedoLink.opensPad(url) else { return }
         Task { @MainActor in
@@ -313,12 +323,18 @@ struct RootView: View {
             guard !core.isPaywallPresented, !pickFile else { return }
             switch cover {
             case .type(_), .scan, .statement(_): return
-            case .profile, nil: break
+            // Nur das Profil selbst liegt oben: Ein Blatt darüber bleibt offen.
+            case .profile: if MRStack.count > 1 { return }
+            case nil: break
             }
-            if sheet != nil {
+            switch sheet {
+            case .edit(_): return
+            case .plus:
                 next = .expense
                 sheet = nil
-            } else {
+            case nil:
+                // Topf oder Fixkosten gerade in Bearbeitung.
+                if cover == nil && MRStack.count > 0 { return }
                 cover = .type(income: false)
             }
         }
@@ -327,8 +343,9 @@ struct RootView: View {
     // MARK: Rückgängig
 
     private func remove(_ entry: Entry) {
+        let paidFixed = store.paysFixed(entry)
         store.delete(entry)
-        show(Undo(text: T("undo.deleted"), detail: store.title(of: entry)) { store.add(entry) })
+        show(Undo(text: T("undo.deleted"), detail: store.title(of: entry)) { store.restore(entry, paidFixed: paidFixed) })
     }
 
     private func offerUndo(_ entries: [Entry], text: String, detail: String) {
@@ -363,6 +380,8 @@ struct RootView: View {
                 .mrWrap()
                 Spacer(minLength: 0)
                 Button {
+                    // Der zweite von zwei schnellen Tipps kommt noch an, während die Zeile ausblendet.
+                    guard undo?.id == item.id else { return }
                     item.back()
                     withAnimation(.easeOut(duration: 0.2)) { undo = nil }
                     Haptics.tick()
@@ -377,6 +396,25 @@ struct RootView: View {
         }
         .background(MR.bg)
         .accessibilityElement(children: .contain)
+    }
+
+    /// Bleibt stehen, bis die Änderung wirklich auf dem iPhone liegt.
+    private var unsavedBar: some View {
+        VStack(spacing: 0) {
+            MRRule()
+            HStack(spacing: 14) {
+                Text(T("save.failed").mrTied).mr(.link).foregroundStyle(MR.over).mrWrap()
+                Spacer(minLength: 0)
+                Button { store.saveAgain() } label: { Text(T("save.again")).mr(.strong).foregroundStyle(MR.ac).lineLimit(1).fixedSize().mrTap(12, 12) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("saveAgain")
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, MRGrid.margin)
+        }
+        .background(MR.bg)
+        .accessibilityElement(children: .contain)
+        .onAppear { UIAccessibility.post(notification: .announcement, argument: T("save.failed")) }
     }
 
     // MARK: Start
@@ -425,6 +463,10 @@ struct RootView: View {
             core.giveAIConsent()
             cover = .profile
         case "statement": cover = .statement(DemoData.statement(store))
+        case "potgone": if let pot = store.pots.first {
+            store.setPot(pot.category, limit: nil)
+            show(Undo(text: T("undo.potDeleted"), detail: pot.category.title) { store.setPot(pot.category, limit: pot.limit) })
+        }
         case "imported": take(DemoData.statement(store))
         case "edit": if let entry = store.entries.first(where: { $0.photo != nil }) { sheet = .edit(entry) }
         case "undo":
@@ -433,6 +475,22 @@ struct RootView: View {
             offerUndo([entry], text: T("undo.booked", entry.amount.money(store.currency)), detail: entry.category.title)
         default: break
         }
+    }
+}
+
+/// Was gerade über dem Hauptbereich liegt.
+@MainActor
+enum MRStack {
+    /// Zahl der Blätter und Vollbilder übereinander; das Fenster der App-Sperre zählt nicht.
+    static var count: Int {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        var top = windows.first { $0.windowLevel == .normal && $0.rootViewController != nil }?.rootViewController
+        var count = 0
+        while let next = top?.presentedViewController {
+            count += 1
+            top = next
+        }
+        return count
     }
 }
 

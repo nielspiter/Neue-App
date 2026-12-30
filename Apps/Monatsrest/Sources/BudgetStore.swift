@@ -57,6 +57,8 @@ final class BudgetStore {
 
     private(set) var data = Snapshot()
     private(set) var loaded: Loaded = .fresh
+    /// Die letzte Änderung steht nur in der App und noch nicht auf dem iPhone (Speicher voll, Datei verschlossen).
+    private(set) var unsaved = false
     /// Zählt hoch, wenn ein neuer Tag beginnt oder Uhr und Zeitzone wechseln; alle Seiten lesen `today` und zeichnen neu.
     private(set) var dayMark = 0
     /// Die Datei auf dem iPhone ist beschädigt und noch nicht beiseitegelegt: Vorher wird nichts darübergeschrieben.
@@ -82,6 +84,8 @@ final class BudgetStore {
             loaded = .locked
             return
         }
+        // Was getippt wurde, solange die Datei noch verschlossen war, kommt zu ihrem Inhalt dazu.
+        let typed = loaded == .locked ? data : Snapshot()
         let decoder = JSONDecoder(), loss = DecodeLoss()
         decoder.userInfo[DecodeLoss.key] = loss
         guard let snap = try? decoder.decode(Snapshot.self, from: raw) else {
@@ -92,10 +96,20 @@ final class BudgetStore {
         }
         data = snap
         data.fixed = snap.fixed.map { $0.atNoon() }
+        adopt(typed)
         loaded = loss.count == 0 ? .ok : .partly
         guard loaded == .partly else { return }
         needsCopy = true
         save()
+    }
+
+    /// Nur Neues: Was die Datei schon kennt, bleibt, wie es dort steht. Ein zweites Gehalt kommt nie dazu.
+    private func adopt(_ typed: Snapshot) {
+        let entries = Set(data.entries.map(\.id)), costs = Set(data.fixed.map(\.id)), pots = Set(data.pots.map(\.category))
+        data.entries += typed.entries.filter { !entries.contains($0.id) }
+        data.fixed += typed.fixed.filter { !$0.isIncome && !costs.contains($0.id) }
+        data.pots += typed.pots.filter { !pots.contains($0.category) }
+        data.ownCategories = (data.ownCategories + typed.ownCategories).uniqued()
     }
 
     /// Beiseitegelegte Dateien („monatsrest.json.defekt“, „….defekt2“ …), nie von der App überschrieben.
@@ -125,8 +139,14 @@ final class BudgetStore {
 
     /// Beim Zurückkommen, um Mitternacht, bei neuer Uhrzeit oder Zeitzone.
     func refreshDay() {
-        if loaded == .locked { read() }
+        saveAgain()
         dayMark += 1
+    }
+
+    /// Noch ein Versuch, wenn beim letzten Mal etwas nicht auf dem iPhone ankam.
+    func saveAgain() {
+        if loaded == .locked { read() }
+        if unsaved { save() }
     }
 
     // MARK: Lesen
@@ -198,9 +218,22 @@ final class BudgetStore {
 
     func add(_ entry: Entry) { add([entry]) }
 
+    /// Dieselbe Buchung kommt nie zweimal dazu, auch nicht bei zwei schnellen Tipps auf „Rückgängig“.
     func add(_ list: [Entry]) {
-        data.entries.append(contentsOf: list)
+        let known = Set(data.entries.map(\.id))
+        data.entries.append(contentsOf: list.filter { !known.contains($0.id) })
         save()
+    }
+
+    /// Gehört die Buchung zu einer Fälligkeit und zählt deshalb nicht noch einmal?
+    func paysFixed(_ entry: Entry) -> Bool { FixedBook(entries: data.entries, fixed: data.fixed).isFixed(entry) }
+
+    /// Gelöschtes zurückholen. Ist seine Fälligkeit inzwischen neu abgehakt, bleibt es dabei: Sonst zählte die Zahlung doppelt.
+    func restore(_ entry: Entry, paidFixed: Bool) {
+        if paidFixed, data.fixed.contains(where: { $0.id == entry.fixedID }) {
+            guard FixedBook(entries: data.entries + [entry], fixed: data.fixed).isFixed(entry) else { return }
+        }
+        add(entry)
     }
 
     func update(_ entry: Entry) {
@@ -283,7 +316,7 @@ final class BudgetStore {
     /// Termin geändert: Schon bezahlte Monate bleiben ihrer Fälligkeit zugeordnet.
     private func rebook(from old: FixedCost, to new: FixedCost) {
         guard old.rhythm == new.rhythm,
-              old.dueDay != new.dueDay || !Calendar.current.isDate(old.firstDue, inSameDayAs: new.firstDue) else { return }
+              old.dueDay != new.dueDay || !Calendar.app.isDate(old.firstDue, inSameDayAs: new.firstDue) else { return }
         for i in data.entries.indices where data.entries[i].fixedID == old.id {
             let day = data.entries[i].fixedDue ?? data.entries[i].date
             if let step = old.step(of: day), let due = new.due(step) { data.entries[i].fixedDue = due }
@@ -291,8 +324,8 @@ final class BudgetStore {
     }
 
     func deleteFixed(_ cost: FixedCost) {
+        // Bezahltes bleibt als Ausgabe stehen, auch wenn sein Termin erst in ein paar Tagen ist.
         data.fixed.removeAll { $0.id == cost.id }
-        data.entries.removeAll { $0.fixedID == cost.id && $0.date > now() }
         save()
     }
 
@@ -325,6 +358,8 @@ final class BudgetStore {
         needsCopy = false
         loaded = .ok
         save()
+        // Lässt sich nichts schreiben, muss wenigstens die alte Datei weg.
+        if unsaved, (try? FileManager.default.removeItem(at: url)) != nil { unsaved = false }
     }
 
     /// Bon-Fotos ohne Buchung entfernen (beim Start, damit „Rückgängig“ vorher noch alles zurückholt).
@@ -355,12 +390,20 @@ final class BudgetStore {
     }
 
     private func save() {
-        guard loaded != .locked, let raw = try? JSONEncoder().encode(data), keepCopy() else { return }
-        try? raw.write(to: url, options: [.atomic, .completeFileProtection])
+        guard loaded != .locked, let raw = try? JSONEncoder().encode(data), keepCopy() else {
+            unsaved = true
+            return
+        }
+        do {
+            try raw.write(to: url, options: [.atomic, .completeFileProtection])
+            unsaved = false
+        } catch {
+            unsaved = true
+        }
     }
 
     static func monthKey(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month], from: date)
+        let c = Calendar.app.dateComponents([.year, .month], from: date)
         return "\(c.year ?? 0)-\(c.month ?? 0)"
     }
 }

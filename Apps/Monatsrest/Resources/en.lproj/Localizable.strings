@@ -324,7 +324,6 @@
 "fix.hasEnd" = "Contract with an end date";
 "fix.notice.none" = "none";
 "fix.notice.months" = "%ld months";
-"fix.delete.confirm" = "Delete this fixed cost? Payments already ticked off stay as spending.";
 "pots.of" = "of %@";
 "pots.overBy" = "%@ over";
 "month.fixedComing" = "Coming up";
@@ -435,3 +434,15 @@
 "widget.days" = "%ld days to go";
 "widget.noIncome" = "Monthly money not set yet";
 "widget.hidden" = "Amounts hidden";
+"draft.title" = "Discard your changes?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"receipt.discard.title" = "Don't enter this receipt?";
+"receipt.otherCurrency" = "The receipt is in %@, Quedo calculates in %@. Please enter the converted amount.";
+"receipt.noPhoto" = "The photo could not be saved";
+"save.failed" = "Not saved yet. Is there free storage?";
+"save.again" = "Try again";
+"undo.fixedDeleted" = "Fixed cost deleted";
+"undo.potDeleted" = "Pot removed";
+"fix.delete.note" = "Payments already ticked off stay as spending.";
+"statement.error.open" = "The file could not be opened. If it is still in iCloud, download it to the iPhone in Files first.";

@@ -39,7 +39,7 @@ enum NoticeReminders {
     }
 
     /// Nur Zeitpunkte, die noch kommen: Erneutes Planen meldet nie sofort.
-    static func plans(_ fixed: [FixedCost], now: Date, discreet: Bool, calendar: Calendar = .current) -> [Plan] {
+    static func plans(_ fixed: [FixedCost], now: Date, discreet: Bool, calendar: Calendar = .app) -> [Plan] {
         var out: [Plan] = []
         for cost in fixed {
             guard let deadline = cost.openNotice(now: now, calendar: calendar) else { continue }

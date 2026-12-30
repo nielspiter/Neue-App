@@ -8,7 +8,7 @@ enum WidgetSync {
     static let daysAhead = 14
 
     /// `nil`, wenn es nichts zu zeigen gibt.
-    static func stand(_ store: BudgetStore, calendar: Calendar = .current) -> QuedoStand? {
+    static func stand(_ store: BudgetStore, calendar: Calendar = .app) -> QuedoStand? {
         guard !store.isEmpty else { return nil }
         let today = calendar.startOfDay(for: store.today)
         let end = calendar.date(byAdding: .day, value: daysAhead, to: today) ?? today

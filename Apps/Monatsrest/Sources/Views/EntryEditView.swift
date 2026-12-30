@@ -25,7 +25,7 @@ struct EntryEditView: View {
     private var isDraft: Bool { onSave != nil }
 
     var body: some View {
-        MRForm(canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
+        MRForm(hasChanges: entry != original || amount.isChanged, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
             if isDraft {
                 MRTitle(T("edit.titleNew"), icons: 1)
             } else {
@@ -51,7 +51,12 @@ struct EntryEditView: View {
             if let photo = store.photos.image(entry.photo) { ReceiptPhotoSheet(images: [photo]) }
         }
         .onChange(of: entry.isIncome) { _, income in
-            if income { entry.category = .income } else if entry.category == .income { entry.category = .other }
+            // Hin und wieder zurück: Die Kategorie ist wieder die, die da stand.
+            if income == original.isIncome {
+                entry.category = original.category
+            } else {
+                entry.category = income ? .income : .other
+            }
         }
     }
 

@@ -16,6 +16,12 @@ enum MRLanguage {
         return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
     }
 
+    /// Kamera, Zustimmung und Fehlermeldungen kommen aus dem gemeinsamen Teil: Auch sie folgen der Sprache aus dem Profil.
+    static func applyToCore() {
+        let code = current
+        CoreText.apply(language: code.isEmpty ? nil : code)
+    }
+
     /// Bundle der gewählten Sprache (sofort wirksam, ohne Neustart).
     static var bundle: Bundle {
         let code = current
@@ -124,18 +130,33 @@ enum MRClock {
     static var now: Date {
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "shotDate"), let day = StatementReader.date(text),
-           let fixed = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: day) { return fixed }
+           let fixed = Calendar.app.date(bySettingHour: 18, minute: 0, second: 0, of: day) { return fixed }
         #endif
         return CoreClock.now
+    }
+}
+
+extension Calendar {
+    /// Gerechnet und geschrieben wird immer gregorianisch, auch wenn das iPhone einen anderen Kalender führt (Thailand, Saudi-Arabien):
+    /// Sonst begänne der Monat an einem anderen Tag, und im Export stünde ein anderes Jahr. Zeitzone und Wochenbeginn bleiben die des iPhones.
+    static var app: Calendar { TextLanguage.calendar }
+}
+
+extension Date.FormatStyle {
+    /// Sprache der App und ihr Kalender, für jedes Datum in Worten.
+    static var mr: Date.FormatStyle {
+        var style = Date.FormatStyle.dateTime.locale(MRLanguage.locale)
+        style.calendar = .app
+        return style
     }
 }
 
 /// Eine Schreibweise für Tage: „So. 27. Dez.“, auf Achsen und in Sätzen ohne Wochentag.
 extension Date {
     /// Monatsname allein („Dezember“).
-    var monthName: String { formatted(.dateTime.month(.wide).locale(MRLanguage.locale)) }
+    var monthName: String { formatted(Date.FormatStyle.mr.month(.wide)) }
     /// „24. Dezember“, nur zum Vorlesen.
-    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)) }
+    var dayAndMonthName: String { formatted(Date.FormatStyle.mr.day().month(.wide)) }
 
     /// „31. Dez.“
     var dayShort: String { MRDay.text(self, year: false) }
@@ -143,20 +164,20 @@ extension Date {
     var dayShortYear: String { MRDay.text(self, year: true) }
 
     /// „So. 27. Dez.“; mit Jahr, wenn der Tag nicht in den nächsten oder letzten elf Monaten liegt.
-    func day(_ now: Date, calendar: Calendar = .current) -> String {
+    func day(_ now: Date, calendar: Calendar = .app) -> String {
         let from = calendar.date(byAdding: .month, value: -11, to: now) ?? now
         let to = calendar.date(byAdding: .month, value: 11, to: now) ?? now
         return MRDay.weekday(self) + MRDay.text(self, year: self < from || self > to)
     }
 
     /// „Do. 1. Apr. 2027“: mit Jahr, sobald es nicht das laufende ist.
-    func dayInYear(_ now: Date, calendar: Calendar = .current) -> String {
+    func dayInYear(_ now: Date, calendar: Calendar = .app) -> String {
         let same = calendar.component(.year, from: self) == calendar.component(.year, from: now)
         return MRDay.weekday(self) + MRDay.text(self, year: !same)
     }
 
     /// „Heute“, „Gestern“, „Morgen“, sonst „So. 27. Dez.“.
-    func near(_ now: Date, calendar: Calendar = .current) -> String {
+    func near(_ now: Date, calendar: Calendar = .app) -> String {
         switch calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 99 {
         case 0: return T("day.today")
         case -1: return T("day.yesterday")
@@ -166,7 +187,7 @@ extension Date {
     }
 
     /// Tag im Monat als Zahl.
-    var dayNumber: Int { Calendar.current.component(.day, from: self) }
+    var dayNumber: Int { Calendar.app.component(.day, from: self) }
     /// „31.“, wo für „31. Dez.“ kein Platz ist.
     var dayOnly: String { "\(dayNumber)" + (MRLanguage.locale.language.languageCode?.identifier == "de" ? "." : "") }
 }
@@ -177,7 +198,7 @@ enum MRDay {
         let language = MRLanguage.locale.language.languageCode?.identifier ?? "de"
         let text: String
         if language == "en" {
-            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(MRLanguage.locale)
+            let style = Date.FormatStyle.mr.day().month(.abbreviated)
             text = date.formatted(year ? style.year() : style)
         } else {
             text = format(date, language == "de" ? "d. MMM" : "d MMM") + (year ? " " + format(date, "y") : "")
@@ -194,6 +215,7 @@ enum MRDay {
     private static func format(_ date: Date, _ pattern: String) -> String {
         let f = DateFormatter()
         f.locale = MRLanguage.locale
+        f.calendar = .app
         f.dateFormat = pattern
         return f.string(from: date)
     }
@@ -215,7 +237,7 @@ extension Category {
 
 extension BudgetMonth {
     /// Letzter Tag, der noch dazugehört.
-    var lastDay: Date { Calendar.current.date(byAdding: .day, value: -1, to: end) ?? end }
+    var lastDay: Date { Calendar.app.date(byAdding: .day, value: -1, to: end) ?? end }
 
     /// „25. Nov. – 24. Dez.“
     var rangeText: String { start.dayShort + " – " + lastDay.dayShort }
