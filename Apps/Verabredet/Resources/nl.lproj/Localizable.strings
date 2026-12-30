@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "core.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";
 "core.trust.nextStep" = "Je volgende stap";
+"core.help.emergency" = "Bel in een noodgeval meteen het alarmnummer van het land waar je bent.";
 "time.city" = "Lokale tijd in %@";
 "clash.note" = "Op dit tijdstip staat al een afspraak: %1$@ met %2$@, %3$@.";
 "save.failed" = "Opslaan is niet gelukt, misschien is de iPhone vol. Anders gaan je laatste wijzigingen verloren als de app sluit.";

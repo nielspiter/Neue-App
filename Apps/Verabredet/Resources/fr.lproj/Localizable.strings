@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "core.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";
 "core.trust.nextStep" = "Votre prochaine étape";
+"core.help.emergency" = "En cas d'urgence, appelez immédiatement le numéro d'urgence du pays où vous êtes.";
 "time.city" = "Heure locale à %@";
 "clash.note" = "Vous avez déjà un rendez-vous à cette heure : %1$@ avec %2$@, %3$@.";
 "save.failed" = "L’enregistrement a échoué, l’iPhone est peut-être plein. Sinon, vos dernières modifications seront perdues à la fermeture de l’app.";

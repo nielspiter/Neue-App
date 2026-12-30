@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "core.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "core.trust.nextStep" = "Your next step";
+"core.help.emergency" = "In an emergency, call the emergency number of the country you are in right away.";
 "time.city" = "Local time in %@";
 "clash.note" = "You already have a meeting at this time: %1$@ with %2$@, %3$@.";
 "save.failed" = "Saving didn’t work, maybe the iPhone is full. Otherwise your latest changes are lost when the app closes.";

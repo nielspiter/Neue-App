@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "core.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos de que la prueba termina pronto.";
 "core.trust.nextStep" = "Tu siguiente paso";
+"core.help.emergency" = "En caso de emergencia, llama enseguida al número de emergencias del país en el que estás.";
 "time.city" = "Hora local de %@";
 "clash.note" = "A esa hora ya tienes una cita: %1$@ con %2$@, %3$@.";
 "save.failed" = "No se ha podido guardar, quizá el iPhone esté lleno. Si no, tus últimos cambios se perderán al cerrar la app.";

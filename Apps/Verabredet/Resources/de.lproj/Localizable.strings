@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "core.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";
 "core.trust.nextStep" = "Ihr nächster Schritt";
+"core.help.emergency" = "Wählen Sie in einem Notfall sofort die Notrufnummer des Landes, in dem Sie gerade sind.";
 "time.city" = "Ortszeit in %@";
 "clash.note" = "Zu dieser Zeit steht schon ein Treffen: %1$@ mit %2$@, %3$@.";
 "save.failed" = "Speichern hat nicht geklappt, vielleicht ist das iPhone voll. Was Sie zuletzt geändert haben, geht sonst beim Schließen der App verloren.";

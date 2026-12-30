@@ -587,6 +587,7 @@
 "core.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "core.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";
 "core.trust.nextStep" = "Twój następny krok";
+"core.help.emergency" = "W nagłym wypadku od razu zadzwoń pod numer alarmowy kraju, w którym jesteś.";
 "time.city" = "Czas lokalny: %@";
 "clash.note" = "W tym czasie jest już umówione spotkanie: %1$@, %2$@, %3$@.";
 "save.failed" = "Nie udało się zapisać, może iPhone jest pełny. Inaczej ostatnie zmiany przepadną po zamknięciu aplikacji.";
