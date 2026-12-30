@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
 @Model
@@ -29,7 +30,7 @@ final class KetoMeal {
 
     init(date: Date = .now, name: String, macros: KetoMacros, confidence: String = "manual",
          swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, photoIsOutdated: Bool = false,
-         photoShowsSwap: Bool = false, items: [KetoItem] = [], calendar: Calendar = .current) {
+         photoShowsSwap: Bool = false, items: [KetoItem] = [], calendar: Calendar = TextLanguage.calendar) {
         self.date = date
         self.day = DayKey.key(date, calendar: calendar)
         self.name = name
@@ -69,16 +70,16 @@ final class KetoMeal {
     }
 
     /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
-    func repeated(at date: Date = .now, calendar: Calendar = .current) -> KetoMeal {
+    func repeated(at date: Date = .now, calendar: Calendar = TextLanguage.calendar) -> KetoMeal {
         KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
                  photo: photo, photoIsOutdated: showsOldFood, photoShowsSwap: photoShowsSwap, items: items, calendar: calendar)
     }
 
     /// Kalendertag des Eintrags.
-    func dayKey(calendar: Calendar = .current) -> String { day.isEmpty ? DayKey.key(date, calendar: calendar) : day }
+    func dayKey(calendar: Calendar = TextLanguage.calendar) -> String { day.isEmpty ? DayKey.key(date, calendar: calendar) : day }
 
     /// Neuer Zeitpunkt; der Tag wandert nur mit, wenn sich der Zeitpunkt wirklich ändert.
-    func move(to new: Date, calendar: Calendar = .current) {
+    func move(to new: Date, calendar: Calendar = TextLanguage.calendar) {
         guard new != date else { return }
         date = new
         day = DayKey.key(new, calendar: calendar)
@@ -102,13 +103,13 @@ final class KetoMeal {
 
 /// Kalendertag als Text, unabhängig von späteren Zeitzonen.
 enum DayKey {
-    static func key(_ date: Date, calendar: Calendar = .current) -> String {
+    static func key(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let parts = gregorian(calendar).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// Beginn dieses Tages im Kalender des Geräts.
-    static func date(_ key: String, calendar: Calendar = .current) -> Date? {
+    static func date(_ key: String, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         let noon = gregorian(calendar).date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
@@ -394,7 +395,7 @@ extension Array where Element == KetoMeal {
     /// Mindestens ein Eintrag ist eine KI-Schätzung: Folgeansichten dürfen dann keine genaue Zahl behaupten.
     var containsEstimate: Bool { contains { $0.isEstimate } }
 
-    func on(_ day: Date, calendar: Calendar = .current) -> [KetoMeal] {
+    func on(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> [KetoMeal] {
         let key = DayKey.key(day, calendar: calendar)
         return filter { $0.dayKey(calendar: calendar) == key }
     }
@@ -418,7 +419,7 @@ struct DaySummary: Identifiable, Equatable {
 
 enum KetoStats {
     /// Die letzten `count` Tage bis heute, ältester zuerst. Jeder Tag zählt mit der Grenze, die an ihm galt.
-    static func days(_ meals: [KetoMeal], limits: BudgetHistory, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
+    static func days(_ meals: [KetoMeal], limits: BudgetHistory, count: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [DaySummary] {
         let today = calendar.startOfDay(for: now)
         return (0..<count).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
@@ -430,13 +431,13 @@ enum KetoStats {
         }
     }
 
-    static func days(_ meals: [KetoMeal], budget: Double, count: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [DaySummary] {
+    static func days(_ meals: [KetoMeal], budget: Double, count: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [DaySummary] {
         days(meals, limits: BudgetHistory(always: budget), count: count, now: now, calendar: calendar)
     }
 
     /// Abgeschlossene Tage in Folge, die ins Budget passten. Der laufende Tag zählt noch nicht mit; liegt er schon über dem
     /// Budget, ist die Serie gerissen.
-    static func greenStreak(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func greenStreak(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let today = calendar.startOfDay(for: now)
         let grouped = Dictionary(grouping: meals) { $0.dayKey(calendar: calendar) }
         func fits(_ day: Date) -> Bool? {
@@ -454,21 +455,21 @@ enum KetoStats {
         return streak
     }
 
-    static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         greenStreak(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
     }
 
     /// Anzahl aller abgeschlossenen Tage mit Einträgen, die ins Budget passten.
-    static func greenDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func greenDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         fittingDays(meals, limits: limits, now: now, calendar: calendar).count
     }
 
-    static func greenDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func greenDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         greenDays(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
     }
 
     /// Diese abgeschlossenen Tage, ältester zuerst.
-    static func fittingDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func fittingDays(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let today = DayKey.key(now, calendar: calendar)
         let grouped = Dictionary(grouping: meals) { $0.dayKey(calendar: calendar) }
         return grouped.filter { key, list in
@@ -478,7 +479,7 @@ enum KetoStats {
     }
 
     /// Fünf Kalenderwochen bis zur laufenden, jede ab dem ersten Wochentag des Landes. Die letzte enthält auch die kommenden Tage.
-    static func calendarWeeks(count: Int = 5, now: Date = .now, calendar: Calendar = .current) -> [[Date]] {
+    static func calendarWeeks(count: Int = 5, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [[Date]] {
         let today = calendar.startOfDay(for: now)
         let back = (calendar.component(.weekday, from: today) - calendar.firstWeekday + 7) % 7 + (count - 1) * 7
         return (0..<count).map { week in
@@ -488,13 +489,13 @@ enum KetoStats {
 
     /// Wochenbilanz: von den eingetragenen, abgeschlossenen Tagen der letzten sieben passten so viele ins Budget. Tage ohne Grenze zählen nicht.
     static func weekResult(_ meals: [KetoMeal], limits: BudgetHistory, now: Date = .now,
-                           calendar: Calendar = .current) -> (fitting: Int, finished: Int) {
+                           calendar: Calendar = TextLanguage.calendar) -> (fitting: Int, finished: Int) {
         let finished = days(meals, limits: limits, count: 7, now: now, calendar: calendar).dropLast().filter(\.isJudged)
         return (finished.filter { $0.light == .green }.count, finished.count)
     }
 
     static func weekResult(_ meals: [KetoMeal], budget: Double, now: Date = .now,
-                           calendar: Calendar = .current) -> (fitting: Int, finished: Int) {
+                           calendar: Calendar = TextLanguage.calendar) -> (fitting: Int, finished: Int) {
         weekResult(meals, limits: BudgetHistory(always: budget), now: now, calendar: calendar)
     }
 }

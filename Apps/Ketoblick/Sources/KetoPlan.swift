@@ -146,7 +146,7 @@ struct KetoPlan: Codable, Equatable {
         let goal = Goal(rawValue: answers["goal"] ?? "") ?? .explore
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? previous?.sex
         let birthYear = answers.int("birthYear")
-        let age = max(18, AgeGate.age(birthYear: birthYear ?? Calendar.current.component(.year, from: now) - 35, now: now))
+        let age = max(18, AgeGate.age(birthYear: birthYear ?? TextLanguage.calendar.component(.year, from: now) - 35, now: now))
         // Fehlt eine Angabe, bleibt sie leer. Der Fragebogen fragt Größe und Gewicht nur beim Ziel „Abnehmen“, alles andere steht unter „Ich“.
         let height = answers.double("height") ?? previous?.heightCm
         let weight = answers.double("weight") ?? previous?.weightKg
@@ -257,7 +257,7 @@ extension KetoPlan {
             known["pregnant"] = pregnancyCaution ? "yes" : "no"
             return known
         }
-        let year = Calendar.current.component(.year, from: now) - age
+        let year = TextLanguage.calendar.component(.year, from: now) - age
         var answers = OnboardingAnswers(values: [
             "goal": goal.rawValue, "style": style.rawValue, "birthYear": String(year), "kidney": kidneyCaution ? "yes" : "no",
             "pregnant": pregnancyCaution ? "yes" : "no", "edHistory": edCaution ? "yes" : "no"
