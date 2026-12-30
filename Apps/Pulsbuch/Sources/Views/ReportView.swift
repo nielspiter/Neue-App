@@ -9,7 +9,7 @@ struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
-    @Environment(VeryHighNotes.self) private var notes
+    @Environment(VeryHighNotes.self) private var highNotes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
     /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
@@ -104,7 +104,7 @@ struct ReportView: View {
     }
 
     private func offerAfterFirstReport() {
-        let isQuiet = notes.hasOpen || VeryHighNotes.isQuietDay(readings.map(\.value), now: AppClock.now)
+        let isQuiet = highNotes.hasOpen || VeryHighNotes.isQuietDay(readings.map(\.value), now: AppClock.now)
         let defaults = UserDefaults.standard
         guard Self.offersAfterReport(hasAccess: core.purchases.hasAccess, wasOffered: defaults.bool(forKey: Self.reportOfferKey),
                                      isQuiet: isQuiet) else { return }
