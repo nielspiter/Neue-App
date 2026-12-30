@@ -177,7 +177,8 @@ final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard isPlaced else { return }
+        // Nur wenn das Rad für seine jetzige Höhe gestellt ist: Eine Größenänderung ist kein Drehen.
+        guard isPlaced, bounds.height == placedHeight else { return }
         let next = row(at: contentOffset.y)
         guard next != row else { return }
         row = next
