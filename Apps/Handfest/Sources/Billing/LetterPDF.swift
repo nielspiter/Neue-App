@@ -17,13 +17,13 @@ struct LetterPDF {
         var bottom: CGFloat?
     }
 
-    /// Der Ausschnitt der ersten Seite vom Titel bis einschließlich Endsumme, ohne die Seitenränder, in Punkten des Blatts.
+    /// Der Ausschnitt der ersten Seite vom Titel bis einschließlich Endsumme, knapp ohne Ränder und Leerraum, in Punkten des Blatts.
     /// Für die Vorschau beim Senden. `nil`, wenn die Summe nicht mehr auf der ersten Seite steht.
     static func excerptArea(doc: BillingDocument, company: Company) -> CGRect? {
         let spot = Spot()
         _ = LetterPDF(doc: doc, company: company, spot: spot).data()
         guard let bottom = spot.bottom, bottom > spot.top else { return nil }
-        return CGRect(x: left - 8, y: spot.top, width: width + 16, height: bottom - spot.top)
+        return CGRect(x: left - 3, y: spot.top + 4, width: width + 6, height: bottom - 10 - spot.top)
     }
 
     private static let page = ReportPDF.pageSize

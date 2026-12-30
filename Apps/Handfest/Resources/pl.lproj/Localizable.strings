@@ -489,7 +489,7 @@
 "paywall.title" = "Faktury i oferty\nbez limitu.";
 "paywall.line.photos" = "Także propozycje ze zdjęć, bez limitu.";
 "paywall.perMonth" = "%@ miesięcznie";
-"paywall.terms" = "Pierwsza opłata %1$@: %2$@ za %3$@. Odnawia się automatycznie, rezygnacja w Apple do 24 godzin przed końcem.";
+"paywall.terms" = "Pierwsza opłata %1$@: %2$@ za %3$@.\nOdnawia się automatycznie, rezygnacja w Apple do 24 godzin przed końcem.";
 "paywall.link.restore" = "Przywróć";
 "paywall.link.terms" = "Warunki";
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
@@ -652,8 +652,8 @@
 "row.paidSkonto" = "opłacona z rabatem %@";
 "status.paidSkonto" = "opłacona z rabatem";
 "overview.skonto" = "Udzielone rabaty w tym roku";
-"overview.skonto.net" = "W tym netto (%@)";
-"overview.skonto.tax" = "W tym VAT (%@)";
+"overview.skonto.net" = "Rabat netto (%@)";
+"overview.skonto.tax" = "VAT od rabatu (%@)";
 "pay.how" = "Ile zapłacono?";
 "pay.how.full" = "Pełna kwota";
 "pay.how.skonto" = "Z rabatem";

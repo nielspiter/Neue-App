@@ -489,7 +489,7 @@
 "paywall.title" = "Rechnungen und\nAngebote ohne Limit.";
 "paywall.line.photos" = "Dazu Vorschläge aus Fotos, so oft Sie wollen.";
 "paywall.perMonth" = "%@ im Monat";
-"paywall.terms" = "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bei Apple kündbar bis 24 Stunden vor Ablauf.";
+"paywall.terms" = "Erste Abbuchung am %1$@: %2$@ pro %3$@.\nVerlängert sich automatisch, bei Apple kündbar bis 24 Stunden vor Ablauf.";
 "paywall.link.restore" = "Wiederherstellen";
 "paywall.link.terms" = "Bedingungen";
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
@@ -652,8 +652,8 @@
 "row.paidSkonto" = "bezahlt mit Skonto %@";
 "status.paidSkonto" = "bezahlt mit Skonto";
 "overview.skonto" = "Gewährter Skonto dieses Jahr";
-"overview.skonto.net" = "Davon netto (%@)";
-"overview.skonto.tax" = "Davon Umsatzsteuer (%@)";
+"overview.skonto.net" = "Skonto netto (%@)";
+"overview.skonto.tax" = "Skonto Umsatzsteuer (%@)";
 "pay.how" = "Wie viel wurde bezahlt?";
 "pay.how.full" = "Voller Betrag";
 "pay.how.skonto" = "Mit Skonto";

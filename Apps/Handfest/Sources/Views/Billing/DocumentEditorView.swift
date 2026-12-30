@@ -757,6 +757,7 @@ struct DocumentDetailsSheet: View {
 
 /// Zahlungen einer Rechnung (eine Ebene tiefer).
 struct PaymentsView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var doc: BillingDocument
     @State private var showPayment = false
     /// Eben gelöscht: Solange sich danach nichts geändert hat, holt „Rückgängig“ den Stand davor zurück.
@@ -846,14 +847,17 @@ struct PaymentsView: View {
         } trailing: {
             HStack(spacing: 4) {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(payment.amountCents.euro).monospacedDigit()
+                    Text(payment.amountCents.euro).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     if let skonto = payment.skontoCents, skonto > 0 {
                         Text(T("editor.skonto") + ": " + skonto.euro)
                             .font(.app(.footnote)).monospacedDigit().foregroundStyle(Palette.muted)
                     }
                 }
+                // Sehr große Schrift: der Papierkorb am rechten Rand und nicht größer als seine Tippfläche, sonst klebt er am Betrag.
+                if typeSize.isAccessibilitySize { Spacer(minLength: 20) }
                 Button { remove([payment.id]) } label: {
                     Image(systemName: "trash")
+                        .font(typeSize.isAccessibilitySize ? Font.system(size: 28) : Font.app(.body))
                         .foregroundStyle(Palette.muted)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

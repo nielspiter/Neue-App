@@ -411,15 +411,22 @@ struct OverviewView: View {
             Hairline()
             paid.padding(.vertical, 12)
             if !skonto.isEmpty {
+                // Eigene Gruppe: Die Teile gehören zum Skonto, nicht zum Jahreseingang darüber.
+                Hairline()
                 VStack(alignment: .leading, spacing: 8) {
                     line(T("overview.skonto"), skonto.reduce(0) { $0 + $1.netCents + $1.taxCents }.euro)
+                        .foregroundStyle(Palette.ink)
                     ForEach(skonto, id: \.rate) { part in
-                        line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
-                        if part.taxCents != 0 { line(T("overview.skonto.tax", part.rate.shortText), part.taxCents.euro) }
+                        Group {
+                            line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
+                            if part.taxCents != 0 { line(T("overview.skonto.tax", part.rate.shortText), part.taxCents.euro) }
+                        }
+                        .padding(.leading, 14)
                     }
                 }
                 .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
+                .padding(.top, 12)
                 .padding(.bottom, 12)
             }
             Hairline()
@@ -663,12 +670,12 @@ struct CSVExportSection: View {
                     Haptics.tap()
                     showsNote = true
                 } label: {
-                    Text(T("csv.more"))
-                        .font(.app(.footnote, .medium))
-                        .foregroundStyle(Palette.ink)
-                        .underline()
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 6) {
+                        Text(T("csv.more")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                        RowArrow(symbol: "chevron.down")
+                    }
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

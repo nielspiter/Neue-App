@@ -540,7 +540,9 @@ extension View {
         background {
             GeometryReader { proxy in
                 let isCovered = proxy.frame(in: .global).maxY > edge.wrappedValue.footerTop + 1
-                Color.clear.onChange(of: isCovered, initial: true) { _, new in edge.wrappedValue.showsLine = new }
+                Color.clear.onChange(of: isCovered, initial: true) { _, new in
+                    if edge.wrappedValue.showsLine != new { edge.wrappedValue.showsLine = new }
+                }
             }
         }
     }
@@ -549,7 +551,9 @@ extension View {
     func footerGround(_ edge: Binding<FooterEdge>) -> some View {
         background {
             GeometryReader { proxy in
-                Color.clear.onChange(of: proxy.frame(in: .global).minY, initial: true) { _, new in edge.wrappedValue.footerTop = new }
+                Color.clear.onChange(of: proxy.frame(in: .global).minY.rounded(), initial: true) { _, new in
+                    if edge.wrappedValue.footerTop != new { edge.wrappedValue.footerTop = new }
+                }
             }
         }
         .background {

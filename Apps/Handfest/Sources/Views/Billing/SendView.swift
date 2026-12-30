@@ -52,7 +52,11 @@ struct SendView: View {
 
     /// Wege, auf denen ein Dokument die App verlässt.
     private enum Way { case send, other, pdfOnly }
-    @Environment(\.dismiss) private var dismiss
+    /// Schließt die Seite über `CloseOnRequest`. Läse diese Seite `dismiss` selbst, berechnete SwiftUI sie bei jeder Bewegung im
+    /// Seitenstapel neu; unter Last kam sie so nie zur Ruhe und blieb weiß.
+    @State private var wantsClose = false
+    /// Einmal beim Erscheinen gefragt: Die Antwort kommt vom Maildienst des Systems und ist zu langsam für jedes Neuzeichnen.
+    @State private var canMail = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -78,7 +82,7 @@ struct SendView: View {
         } footer: {
             footer(doc, company: company, now)
         }
-        .modifier(SendHeader(title: now.step == .remind ? T("job.sendReminder") : sendTitle(doc), isSheet: isSheet, close: { dismiss() }, menu: menu(doc, now)))
+        .modifier(SendHeader(title: now.step == .remind ? T("job.sendReminder") : sendTitle(doc), isSheet: isSheet, close: { wantsClose = true }, menu: menu(doc, now)))
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
             makeFiles(doc, xml: now.shareXML)
             if let pdf = pdfOnly.first {
@@ -132,7 +136,9 @@ struct SendView: View {
             today: { answerDate(movesToToday: true) },
             keep: { answerDate(movesToToday: false) }
         ))
+        .background { CloseOnRequest(isRequested: $wantsClose) }
         .onAppear {
+            canMail = MailComposer.canSend
             if ScreenshotSupport.shotOpen == "sendMissing" { showAllChecks = true }
         }
     }
@@ -156,7 +162,7 @@ struct SendView: View {
             if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
                 Button(T("send.share.pdfOnly"), systemImage: "doc") { leave(.pdfOnly, doc, now) }
             }
-            if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.step == .remind {
+            if !now.isBlocked, !files.isEmpty, canMail || now.step == .remind {
                 Button(T("send.share.other"), systemImage: "square.and.arrow.up") { leave(.other, doc, now) }
             }
         } label: {
@@ -187,7 +193,8 @@ struct SendView: View {
                 largeSheetRow(doc, isReminder: isReminder).padding(.top, 10)
             } else {
                 dueLine(doc, isReminder: isReminder)
-                sheet(doc, content).padding(.top, 20)
+                // Das Blatt ragt in die Seitenränder: So steht seine Schrift größer da.
+                sheet(doc, content).padding(.horizontal, -Self.sheetReach).padding(.top, 20)
             }
             if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 20) }
             if !isReminder { serviceLine(issued) }
@@ -292,6 +299,8 @@ struct SendView: View {
     /// So hoch wie der Ausschnitt vom Titel bis zur Endsumme einer kurzen Rechnung; darunter bleibt in jeder Sprache der Schalter für die
     /// XRechnung ganz über dem festen Knopf.
     private static let sheetHeight: CGFloat = 220
+    /// So weit ragt das Blatt links und rechts in den Seitenrand von 20.
+    private static let sheetReach: CGFloat = 14
     /// So viel vom leeren oberen Rand des Papiers bleibt weg, wenn die ganze Seite gezeigt wird.
     private static let sheetLift: CGFloat = 22
 
@@ -304,7 +313,7 @@ struct SendView: View {
     }
 
     private static func firstPage(_ url: URL) -> UIImage? {
-        guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox) else { return nil }
+        guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_428, height: 2_021), for: .mediaBox) else { return nil }
         // Falz- und Lochmarke am linken Rand helfen nur auf dem gedruckten Blatt; im kleinen Auszug sähen sie wie Schmutz aus.
         let format = UIGraphicsImageRendererFormat()
         format.scale = page.scale
@@ -331,8 +340,8 @@ struct SendView: View {
                         Image(uiImage: sheetImage)
                             .resizable()
                             .aspectRatio(contentMode: isExcerpt ? .fit : .fill)
-                            .padding(.vertical, isExcerpt ? 10 : 0)
-                            .padding(.horizontal, isExcerpt ? 10 : 0)
+                            .padding(.vertical, isExcerpt ? 6 : 0)
+                            .padding(.horizontal, isExcerpt ? 4 : 0)
                             .offset(y: isExcerpt ? 0 : -Self.sheetLift)
                             .allowsHitTesting(false)
                     }
@@ -694,7 +703,7 @@ struct SendView: View {
             Button(fixTitle(key, doc)) { fix(key) }
                 .buttonStyle(InkPillStyle())
         } else if now.step == .remind {
-            Button(MailComposer.canSend ? T("mail.reminder") : T("reminder.share")) {
+            Button(canMail ? T("mail.reminder") : T("reminder.share")) {
                 let subject = T("reminder.subject", doc.number), text = reminderText(doc, company: company)
                 if MailComposer.canSend {
                     mailDraft = MailDraft(recipient: doc.customer.email, subject: subject, body: text, attachments: files)
@@ -736,7 +745,7 @@ struct SendView: View {
             backToForm()
         case .partialTooLate:
             if let doc = store.document(documentID), let final = store.finalInvoiceBlockingSend(of: doc) {
-                if isSheet { dismiss() }
+                if isSheet { wantsClose = true }
                 navigator.open(final)
             }
         default:
@@ -746,7 +755,7 @@ struct SendView: View {
 
     /// Als Blatt über der Liste liegt das Formular nicht darunter; dann öffnet es sich.
     private func backToForm() {
-        dismiss()
+        wantsClose = true
         if isSheet, let doc = store.document(documentID) { navigator.open(doc) }
     }
 
@@ -794,6 +803,22 @@ private struct OldDateAlert: ViewModifier {
         } message: {
             Text(message)
         }
+    }
+}
+
+/// Liest `dismiss` abseits der Seite, damit nur diese leere Ansicht neu berechnet wird, wenn sich der Seitenstapel bewegt.
+private struct CloseOnRequest: View {
+    @Binding var isRequested: Bool
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Color.clear
+            .accessibilityHidden(true)
+            .onChange(of: isRequested) { _, wanted in
+                guard wanted else { return }
+                isRequested = false
+                dismiss()
+            }
     }
 }
 

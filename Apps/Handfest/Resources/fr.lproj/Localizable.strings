@@ -489,7 +489,7 @@
 "paywall.title" = "Factures et devis\nsans limite.";
 "paywall.line.photos" = "Suggestions photo aussi, sans limite.";
 "paywall.perMonth" = "%@ par mois";
-"paywall.terms" = "Premier prélèvement le %1$@ : %2$@ par %3$@. Renouvellement automatique, résiliable chez Apple jusqu’à 24 heures avant l’échéance.";
+"paywall.terms" = "Premier prélèvement le %1$@ : %2$@ par %3$@.\nRenouvellement automatique, résiliable chez Apple jusqu’à 24 heures avant l’échéance.";
 "paywall.link.restore" = "Restaurer";
 "paywall.link.terms" = "Conditions";
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
@@ -652,8 +652,8 @@
 "row.paidSkonto" = "payée avec escompte le %@";
 "status.paidSkonto" = "payée avec escompte";
 "overview.skonto" = "Escomptes accordés cette année";
-"overview.skonto.net" = "Dont HT (%@)";
-"overview.skonto.tax" = "Dont TVA (%@)";
+"overview.skonto.net" = "Escompte HT (%@)";
+"overview.skonto.tax" = "TVA sur l’escompte (%@)";
 "pay.how" = "Combien a été payé ?";
 "pay.how.full" = "Montant total";
 "pay.how.skonto" = "Avec escompte";

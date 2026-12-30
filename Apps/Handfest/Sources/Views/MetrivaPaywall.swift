@@ -399,9 +399,15 @@ struct MetrivaPaywall: View {
     private var smallPrint: some View {
         VStack(spacing: 2) {
             if let offer = selected {
-                Text(terms(offer))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Erster Abbuchungstag und Betrag kräftig, darunter leiser Verlängerung und Erinnerung, je in eigener Zeile.
+                let lines: [String] = terms(offer).components(separatedBy: "\n")
+                VStack(spacing: 3) {
+                    Text(lines[0]).font(.app(.footnote, .semibold)).foregroundStyle(Palette.ink)
+                    ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in Text(line) }
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
             if isSample { Text(coreText("paywall.fine.sample")).font(.app(.caption2)) }
             ViewThatFits(in: .horizontal) {
@@ -434,8 +440,8 @@ struct MetrivaPaywall: View {
         let reminderDay = Reminders.trialReminderDay(trialDays: offer.trialDays)
         guard offer.trialDays > 1 else { return text }
         switch promise {
-        case .sure: text += " " + coreText("paywall.trialNote", reminderDay)
-        case .ifAllowed: text += " " + coreText("paywall.trialNote.ask", reminderDay)
+        case .sure: text += "\n" + coreText("paywall.trialNote", reminderDay)
+        case .ifAllowed: text += "\n" + coreText("paywall.trialNote.ask", reminderDay)
         case .none: break
         }
         return text
@@ -512,27 +518,22 @@ private struct BilledSample: View {
     @Environment(\.colorScheme) private var scheme
 
     /// Grund hinter Uhr und „Metriva Plus“. Dunkel fast deckend bis unter den Namen, denn die helle Schrift steht dort auf dem hellen
-    /// Fenster; darunter läuft er lang und weich aus, ohne sichtbare Kante.
-    private var shade: LinearGradient {
+    /// Fenster; darunter läuft er lang und weich aus, ohne sichtbare Kante. Er liegt unter dem Maßband, damit dessen Limette kräftig bleibt.
+    private var shade: Gradient {
         let dark: [(opacity: Double, location: CGFloat)] = [(0.94, 0), (0.88, 0.42), (0.8, 0.52), (0.58, 0.64), (0.3, 0.77), (0.1, 0.9), (0, 1)]
-        let light: [(opacity: Double, location: CGFloat)] = [(0.92, 0), (0.85, 0.75), (0, 1)]
+        let light: [(opacity: Double, location: CGFloat)] = [(0.88, 0), (0.8, 0.35), (0.62, 0.55), (0.38, 0.72), (0.16, 0.86), (0.04, 0.95), (0, 1)]
         let steps = scheme == .dark ? dark : light
         let stops: [Gradient.Stop] = steps.map { Gradient.Stop(color: Palette.canvas.opacity($0.opacity), location: $0.location) }
-        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+        return Gradient(stops: stops)
     }
 
     /// So weit reicht der Grund unter die Statusleiste.
     private var shadeReach: CGFloat { scheme == .dark ? 140 : 72 }
 
     var body: some View {
-        MeasuredPhoto()
+        MeasuredPhoto(shade: shade, shadeHeight: statusBar > 0 ? statusBar + shadeReach : 0)
             .frame(maxWidth: .infinity)
             .frame(height: height + statusBar)
-            .overlay(alignment: .top) {
-                if statusBar > 0 {
-                    shade.frame(height: statusBar + shadeReach)
-                }
-            }
             .overlay(alignment: .bottom) { position.padding(.horizontal, 20).padding(.bottom, 10) }
             .clipped()
             .padding(.top, -statusBar)
@@ -564,6 +565,10 @@ private struct BilledSample: View {
 
 /// Das Beispielfoto mit dem Maßband genau an den Kanten der gefliesten Wand. Alle Punkte sind Bildpunkte des Fotos `demo-bad.jpg`.
 private struct MeasuredPhoto: View {
+    /// Grund hinter Uhr und Namen, von oben; er liegt zwischen Foto und Maßband.
+    let shade: Gradient
+    let shadeHeight: CGFloat
+
     private static let photo = Bundle.main.url(forResource: "demo-bad", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
     private static let pixels = CGSize(width: 1396, height: 930)
     /// Raumecke oben, Außenecke oben, Raumecke unten.
@@ -585,6 +590,10 @@ private struct MeasuredPhoto: View {
             // Der Ausschnitt hält die gemessene Wand im Bild.
             let origin = CGPoint(x: -(full.width - size.width) * 0.69, y: -(full.height - size.height) * 0.5)
             context.draw(Image(uiImage: photo), in: CGRect(origin: origin, size: full))
+            if shadeHeight > 0 {
+                let top = CGRect(x: 0, y: 0, width: size.width, height: shadeHeight)
+                context.fill(Path(top), with: .linearGradient(shade, startPoint: .zero, endPoint: CGPoint(x: 0, y: shadeHeight)))
+            }
             func place(_ point: CGPoint) -> CGPoint { CGPoint(x: origin.x + point.x * scale, y: origin.y + point.y * scale) }
             let wall = MetrivaPaywall.sampleWall
             // Die Raumecke liegt 1,8-mal so weit weg wie die Außenecke: Die Striche rücken nach hinten zusammen.

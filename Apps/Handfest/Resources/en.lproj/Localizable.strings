@@ -489,7 +489,7 @@
 "paywall.title" = "Unlimited invoices\nand quotes.";
 "paywall.line.photos" = "Photo suggestions too, as often as you like.";
 "paywall.perMonth" = "%@ a month";
-"paywall.terms" = "First charge on %1$@: %2$@ per %3$@. Renews automatically; cancel with Apple up to 24 hours before it ends.";
+"paywall.terms" = "First charge on %1$@: %2$@ per %3$@.\nRenews automatically; cancel with Apple up to 24 hours before it ends.";
 "paywall.link.restore" = "Restore";
 "paywall.link.terms" = "Terms";
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
@@ -652,8 +652,8 @@
 "row.paidSkonto" = "paid with discount %@";
 "status.paidSkonto" = "paid with discount";
 "overview.skonto" = "Discounts granted this year";
-"overview.skonto.net" = "Of which net (%@)";
-"overview.skonto.tax" = "Of which VAT (%@)";
+"overview.skonto.net" = "Discount, net (%@)";
+"overview.skonto.tax" = "Discount, VAT (%@)";
 "pay.how" = "How much was paid?";
 "pay.how.full" = "Full amount";
 "pay.how.skonto" = "With discount";

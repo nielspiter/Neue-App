@@ -489,7 +489,7 @@
 "paywall.title" = "Onbeperkt facturen\nen offertes.";
 "paywall.line.photos" = "Ook fotovoorstellen, zo vaak u wilt.";
 "paywall.perMonth" = "%@ per maand";
-"paywall.terms" = "Eerste afschrijving op %1$@: %2$@ per %3$@. Wordt automatisch verlengd; bij Apple opzegbaar tot 24 uur voor het einde.";
+"paywall.terms" = "Eerste afschrijving op %1$@: %2$@ per %3$@.\nWordt automatisch verlengd; bij Apple opzegbaar tot 24 uur voor het einde.";
 "paywall.link.restore" = "Herstellen";
 "paywall.link.terms" = "Voorwaarden";
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
@@ -652,8 +652,8 @@
 "row.paidSkonto" = "betaald met korting op %@";
 "status.paidSkonto" = "betaald met korting";
 "overview.skonto" = "Verleende korting dit jaar";
-"overview.skonto.net" = "Waarvan netto (%@)";
-"overview.skonto.tax" = "Waarvan btw (%@)";
+"overview.skonto.net" = "Korting netto (%@)";
+"overview.skonto.tax" = "Btw over korting (%@)";
 "pay.how" = "Hoeveel is er betaald?";
 "pay.how.full" = "Volledig bedrag";
 "pay.how.skonto" = "Met korting";
