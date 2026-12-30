@@ -92,7 +92,7 @@ struct InspectionScores: View {
                                 Text(T("cond.score", part.score(condition))).font(KWStyle.figure(17, relativeTo: .body))
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 if let ratio = Self.ratio(part, guides) {
-                                    Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.ac)
+                                    Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.mute)
                                 }
                             }
                             .layoutPriority(1)
@@ -126,7 +126,7 @@ struct InspectionScores: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let ratio = Self.ratio(part, guides) {
-                Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.ac).padding(.top, 1)
+                Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.mute).padding(.top, 1)
             }
         }
         .padding(.horizontal, isSpread ? 0 : 2)

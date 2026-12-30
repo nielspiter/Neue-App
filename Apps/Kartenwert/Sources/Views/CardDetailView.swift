@@ -158,7 +158,7 @@ struct CardDetailView: View {
     @ViewBuilder
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
-                   gap: 14, onPicture: closerLook(analysis))
+                   gap: 20, onPicture: closerLook(analysis))
         if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
         // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
         if card.hasDoubt { doubt(analysis).padding(.top, 14) }

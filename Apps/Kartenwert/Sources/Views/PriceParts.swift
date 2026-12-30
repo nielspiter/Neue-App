@@ -652,7 +652,7 @@ struct ValueHistoryChart: View {
             parts
             ValueMovers(steady: steady, cardWidth: cardWidth)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, isLarge ? 28 : 16)
+                .padding(.top, isLarge ? 32 : 26)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -682,14 +682,13 @@ struct ValueHistoryChart: View {
         summary.currency == "EUR" ? Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) : nil
     }
 
-    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf  165 €“ und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
+    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf“ (der Betrag steht schon am Ende der Linie) und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
     /// derselbe wie am Ende der Linie. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
-        let last = points.last?.value ?? 0
         if let rest {
             VStack(spacing: 4) {
-                part(TN("history.with", included), shownAmount(last), isLine: true)
+                part(TN("history.with", included), nil, isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -698,7 +697,7 @@ struct ValueHistoryChart: View {
         }
     }
 
-    private func part(_ title: String, _ value: Double, isLine: Bool) -> some View {
+    private func part(_ title: String, _ value: Double?, isLine: Bool) -> some View {
         // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
         let size = min(KWStyle.scaled(15, .subheadline), 26)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -707,7 +706,9 @@ struct ValueHistoryChart: View {
                 .accessibilityHidden(true)
             Text(title).font(.system(size: size)).foregroundStyle(KWStyle.mute)
             Spacer(minLength: 4)
-            Text(valueText(value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            if let value {
+                Text(valueText(value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            }
         }
         .accessibilityElement(children: .combine)
     }
