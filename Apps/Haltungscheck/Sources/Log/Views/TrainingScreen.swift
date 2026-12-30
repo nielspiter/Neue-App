@@ -288,7 +288,7 @@ struct EmptyBarPage: View {
     let action: String
     let run: () -> Void
     var second: String?
-    /// Die sieben Tage dieser Woche statt der leeren Stange.
+    /// Unter der leeren Stange die sieben Tage dieser Woche.
     var showsWeek = false
     var runSecond: () -> Void = {}
     @Environment(\.today) private var today
@@ -302,6 +302,9 @@ struct EmptyBarPage: View {
                         .padding(.horizontal, 20)
                     Spacer(minLength: 24)
                     if showsWeek {
+                        EmptyBar()
+                            .frame(height: typeSize.isAccessibilitySize ? 80 : 130)
+                            .padding(.bottom, 24)
                         WeekRow(days: LogMath.weekDays([], now: today))
                             .padding(.horizontal, 20)
                     } else {

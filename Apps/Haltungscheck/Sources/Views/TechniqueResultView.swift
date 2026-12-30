@@ -253,7 +253,17 @@ struct TechniqueResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            if !typeSize.isAccessibilitySize { actions.thumbPanel() }
+            if !typeSize.isAccessibilitySize {
+                actions
+                    .thumbPanel(hasLine: false)
+                    // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein.
+                    .background(alignment: .top) {
+                        LinearGradient(colors: [Brand.page.opacity(0), Brand.page], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 40)
+                            .offset(y: -40)
+                            .allowsHitTesting(false)
+                    }
+            }
         }
     }
 
