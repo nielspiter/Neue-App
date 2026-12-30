@@ -69,7 +69,7 @@ Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pi
 
 ## Datenblatt (Stand 2026-12-28, Zweig claude/menuewahl-leitbild)
 
-Gespeichert wird nur auf dem iPhone. Die Antworten des Dienstes (auch `note_check` und die Nachfrage zur Allergie) liegen dort bis zu 14 Tage im Zwischenspeicher des Kerns, nicht in der Geräte-Sicherung; „Alle Daten löschen“ und das Zurücknehmen der Zustimmung leeren ihn, das Löschen eines einzelnen Besuchs nicht. Zur Auswertung werden Foto und diese Angaben übertragen:
+Gespeichert wird nur auf dem iPhone. Die Antworten des Dienstes (auch `note_check` und die Nachfrage zur Allergie) werden nicht aufgehoben, jede Auswertung fragt neu (`reusesAnswers` ist wegen des Gesundheits-Hinweises aus). Zur Auswertung werden Foto und diese Angaben übertragen:
 
 | Wann | Feld | An wen | Wozu |
 | --- | --- | --- | --- |
