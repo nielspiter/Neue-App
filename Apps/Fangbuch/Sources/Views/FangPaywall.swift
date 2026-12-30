@@ -100,7 +100,7 @@ struct FangPaywall: View {
                 planList(plans, selected).padding(.top, 16)
                 charge(selected).padding(.top, 12)
                 limits(selected).padding(.top, 8)
-                if hasButton { buyButton(selected).padding(.top, 24) }
+                if hasButton { buyButton(selected).padding(.top, 14) }
                 links
             }
             .padding(.horizontal, FangStyle.gutter)
@@ -181,14 +181,13 @@ struct FangPaywall: View {
         return CatchTable.list(T("hero.example"), origin.prefix(1).lowercased() + origin.dropFirst())
     }
 
-    /// Der Fisch groß am Lineal, die geschätzte Spanne als Band bis zum rechten Rand. Art, Länge und woher sie kommt stehen als eine
-    /// Gruppe daneben, mittig auf dem Band.
+    /// Der Fisch groß am Lineal, die geschätzte Spanne als Band, das am Fisch endet. Art, Länge und woher sie kommt stehen als eine
+    /// Gruppe daneben auf freiem Grund, auf der Höhe des Bands und nie tiefer als das Lineal.
     private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String, height: CGFloat) -> some View {
         let layout = CardLayout(picture: picture, info: info, minSize: 0, height: height)
         let middle = (layout.low + layout.high) / 2
-        // Halbe Höhe der Gruppe: So viel Platz braucht sie unter der Bandmitte.
-        let below = max(middle + 62 - (layout.tall + HangingScale.foot), 0)
-        return HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall)
+        let bottom = HangMath.zero + layout.tall + HangingScale.foot
+        return HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall, isShort: true)
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
@@ -199,9 +198,8 @@ struct FangPaywall: View {
                 .padding(.leading, max(layout.edge + 14, 150))
                 .padding(.trailing, FangStyle.gutter)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .alignmentGuide(.top) { $0.height / 2 - middle }
+                .alignmentGuide(.top) { max($0.height / 2 - middle, $0.height - bottom) }
             }
-            .padding(.bottom, below)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .accessibilityElement(children: .combine)
     }

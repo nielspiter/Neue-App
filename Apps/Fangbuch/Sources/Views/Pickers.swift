@@ -117,11 +117,19 @@ struct BaitPicker: View {
     @Binding var selection: Bait
     let baits: [Bait]
     private static let fade: CGFloat = 28
+    /// Der beim Öffnen gewählte Köder steht vorn. So ist er ganz zu sehen, und links ragt kein angeschnittenes Wort herein.
+    @State private var first: Bait?
+
+    /// Der gewählte zuerst, die anderen in ihrer Reihenfolge (reine Logik, getestet).
+    nonisolated static func ordered(_ baits: [Bait], first: Bait) -> [Bait] {
+        guard baits.contains(first) else { return baits }
+        return [first] + baits.filter { $0 != first }
+    }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            row.onAppear { proxy.scrollTo(selection, anchor: .center) }
-        }
+        row
+        // Beim Antippen eines anderen bleibt die Reihe stehen.
+        .onAppear { if first == nil { first = selection } }
         .mask {
             HStack(spacing: 0) {
                 Rectangle()
@@ -133,7 +141,7 @@ struct BaitPicker: View {
     private var row: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(baits) { bait in
+                ForEach(Self.ordered(baits, first: first ?? selection)) { bait in
                     let selected = bait == selection
                     Button {
                         Haptics.tick()
@@ -150,7 +158,6 @@ struct BaitPicker: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
-                    .id(bait)
                 }
             }
             .padding(.vertical, 2)

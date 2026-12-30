@@ -280,13 +280,17 @@ struct VerdictBlock: View {
                     case .answer:
                         signal
                     case .facts:
-                        if text.folds {
+                        if text.folds, !large {
+                            if namesSize { line(text.detail, 15) }
+                            paragraph
+                        } else if text.folds {
                             if namesSize { line(text.detail, 15) }
                             if let today = text.today { line(today, 15) }
+                            sourceAndLink
                         } else {
                             facts
+                            sourceAndLink
                         }
-                        sourceAndLink
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: part == .answer ? nil : 44, alignment: .leading)
@@ -438,6 +442,19 @@ struct VerdictBlock: View {
             line(season, 15, weight: part == .facts ? .semibold : .regular)
         }
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
+    }
+
+    /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
+    private var paragraph: some View {
+        let source = text.source.hasSuffix(".") ? text.source : text.source + "."
+        let today: Text = Text(verbatim: text.today.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
+        let origin: Text = Text(verbatim: source + " ").foregroundColor(FangStyle.sub)
+        let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
+            .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
+        let whole: Text = today + origin + link
+        return whole.font(FangStyle.font(15))
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Woher die Auskunft kommt, wird nie ausgeblendet; daneben der Weg zum Amt. Reicht der Platz nicht, steht er darunter.

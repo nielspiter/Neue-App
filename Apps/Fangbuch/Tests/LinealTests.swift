@@ -1019,4 +1019,11 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(windows.map(\.count), [6, 4])
         #endif
     }
+
+    /// Der gewählte Köder steht beim Öffnen vorn, die anderen behalten ihre Reihenfolge, keiner geht verloren.
+    func testChosenBaitComesFirst() {
+        XCTAssertEqual(BaitPicker.ordered([.worm, .dough, .deadbait], first: .deadbait), [.deadbait, .worm, .dough])
+        XCTAssertEqual(BaitPicker.ordered([.worm, .dough], first: .worm), [.worm, .dough])
+        XCTAssertEqual(BaitPicker.ordered([.worm, .dough], first: .fly), [.worm, .dough])
+    }
 }

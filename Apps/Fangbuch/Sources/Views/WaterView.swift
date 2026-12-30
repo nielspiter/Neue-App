@@ -455,6 +455,8 @@ struct CatchHeadline: View {
     var showsOrigin = true
     /// Das Gewässer in einer eigenen Zeile, sonst hinter der Zeit.
     var splitsPlace = false
+    /// Aus, wo das Gewässer gleich darunter in seiner Zeile steht.
+    var showsPlace = true
     /// Schriftgröße der Art.
     var size: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -477,7 +479,7 @@ struct CatchHeadline: View {
                 // Eine Auszeichnung, kein Verweis: darum in Schriftfarbe.
                 Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.ink)
             }
-            quiet(CatchTable.list(item.lengthCm > 0 ? "" : T("length.none"), whenText, splitsPlace ? "" : item.water))
+            quiet(CatchTable.list(item.lengthCm > 0 ? "" : T("length.none"), whenText, splitsPlace || !showsPlace ? "" : item.water))
             if splitsPlace, !item.water.isEmpty { quiet(item.water) }
         }
         .multilineTextAlignment(.leading)

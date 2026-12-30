@@ -226,7 +226,7 @@ struct CatchDetailView: View {
                 }
             } else {
                 CatchPicture(item: item, showsMinimum: !item.released)
-                CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord)
+                CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsPlace: false)
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.top, item.lengthCm > 0 ? HangMath.air - HangingScale.foot : HangMath.air)
             }
@@ -254,7 +254,7 @@ struct CatchDetailView: View {
     }
 
     private func headline(_ isRecord: Bool) -> some View {
-        CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, size: 28)
+        CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, showsPlace: false, size: 28)
     }
 
     private var photoSheet: some View {
@@ -353,10 +353,14 @@ struct CatchDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { pickingSpecies = true } label: {
+                    // Der Name steht groß oben, hier nur der wissenschaftliche und der Weg, ihn zu ändern.
                     valueRow(T("detail.species")) {
-                        Text(item.displaySpecies)
-                            .font(FangStyle.text(.body))
-                            .fixedSize(horizontal: false, vertical: true)
+                        if !item.latinName.isEmpty {
+                            Text(item.latinName)
+                                .font(FangStyle.text(.body))
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         Spacer(minLength: 4)
                         FangChange(word: T("water.at.change"))
                     }
@@ -424,7 +428,16 @@ struct CatchDetailView: View {
     /// Zeile mit Beschriftung und Wert, 52 Punkte hoch, mit Haarlinie. Bei großer Schrift steht der Wert darunter.
     private func valueRow<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
         FangStack(alignment: .center, spacing: 10) {
-            quietLabel(title)
+            // Beide Beschriftungen sind gleich breit, damit die Werte auf einer Kante stehen.
+            ZStack(alignment: .leading) {
+                if !typeSize.isAccessibilitySize {
+                    ForEach(["detail.species", "result.log.water"], id: \.self) { key in
+                        quietLabel(T(key)).hidden().accessibilityHidden(true)
+                    }
+                }
+                quietLabel(title)
+            }
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             value()
         }
         .padding(.vertical, 8)
