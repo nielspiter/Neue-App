@@ -430,7 +430,7 @@ struct RecipeSortMenu: View {
 
 /// Wochen-Anzeige „14.–20. Dezember“.
 enum WeekLabel {
-    static func range(_ start: Date, calendar: Calendar = .current) -> String {
+    static func range(_ start: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
         guard end > start else { return start.formatted(AppLanguage.dateStyle.day().month(.wide)) }
         // Sprachrichtig zusammengefasst über DateIntervalFormatter, z. B. „14.–20. Dezember“ bzw. „December 14 – 20“.
@@ -447,7 +447,7 @@ enum WeekLabel {
         Calendar(identifier: .iso8601).component(.weekOfYear, from: date)
     }
 
-    static func isoWeek(weekStart: Date, calendar: Calendar = .current) -> Int {
+    static func isoWeek(weekStart: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let start = calendar.startOfDay(for: weekStart)
         let thursday = calendar.date(byAdding: .day, value: 3, to: start) ?? start
         return isoWeek(of: thursday)

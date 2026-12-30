@@ -40,7 +40,7 @@ targets:
         CFBundleDisplayName: "CookTab"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSCameraUsageDescription: "CookTab fotografiert Kochbuch-Seiten, um das Rezept auf dem iPhone zu lesen."
         UILaunchScreen: {}
@@ -71,7 +71,7 @@ targets:
         CFBundleDisplayName: "CookTab"
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services

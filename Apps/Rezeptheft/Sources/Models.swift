@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Ein gespeichertes Rezept (nur auf diesem iPhone).
 @Model
@@ -132,7 +133,7 @@ enum DayKey {
     }
 
     /// Die sieben Tage einer Woche.
-    static func week(from start: Date, calendar: Calendar = .current) -> Set<String> {
+    static func week(from start: Date, calendar: Calendar = TextLanguage.calendar) -> Set<String> {
         Set(Week.days(from: start, calendar: calendar).map { string($0, calendar: calendar) })
     }
 }
@@ -166,7 +167,7 @@ final class PlanEntry {
     var servings: Int = 2
     var createdAt: Date = Date()
 
-    init(day: Date, meal: Meal, recipeID: UUID?, servings: Int, text: String = "", calendar: Calendar = .current) {
+    init(day: Date, meal: Meal, recipeID: UUID?, servings: Int, text: String = "", calendar: Calendar = TextLanguage.calendar) {
         self.day = calendar.startOfDay(for: day)
         self.dayKey = DayKey.string(day, calendar: calendar)
         self.meal = meal.rawValue
@@ -183,7 +184,7 @@ final class PlanEntry {
     func isOn(_ date: Date) -> Bool { key == DayKey.string(date) }
 
     /// Auf einen anderen Tag legen.
-    func move(to date: Date, calendar: Calendar = .current) {
+    func move(to date: Date, calendar: Calendar = TextLanguage.calendar) {
         day = calendar.startOfDay(for: date)
         dayKey = DayKey.string(date, calendar: calendar)
     }
@@ -311,13 +312,13 @@ enum ImportAllowance {
     static let freePerWeek = 5
     static let key = "import.timestamps"
 
-    static func used(now: Date = .now, calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Int {
+    static func used(now: Date = .now, calendar: Calendar = TextLanguage.calendar, defaults: UserDefaults = .standard) -> Int {
         let stamps = defaults.array(forKey: key) as? [Double] ?? []
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
         return stamps.map { Date(timeIntervalSince1970: $0) }.filter { week.contains($0) }.count
     }
 
-    static func remaining(now: Date = .now, calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Int {
+    static func remaining(now: Date = .now, calendar: Calendar = TextLanguage.calendar, defaults: UserDefaults = .standard) -> Int {
         max(0, freePerWeek - used(now: now, calendar: calendar, defaults: defaults))
     }
 
@@ -333,11 +334,11 @@ enum ImportAllowance {
 
 /// Wochen-Helfer (Montag als Wochenbeginn, wenn der Kalender es so will).
 enum Week {
-    static func start(of date: Date, calendar: Calendar = .current) -> Date {
+    static func start(of date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
     }
 
-    static func days(from start: Date, calendar: Calendar = .current) -> [Date] {
+    static func days(from start: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 }
@@ -369,7 +370,7 @@ enum ShoppingBuilder {
     }
 
     /// Rezepte ohne Plan, die in der Woche ab `weekStart` auf der Liste stehen.
-    static func extras(_ all: [ShoppingRecipe], weekStart: Date, calendar: Calendar = .current) -> [ShoppingRecipe] {
+    static func extras(_ all: [ShoppingRecipe], weekStart: Date, calendar: Calendar = TextLanguage.calendar) -> [ShoppingRecipe] {
         let week = DayKey.week(from: weekStart, calendar: calendar)
         return all.filter { $0.isIn(week) }
     }

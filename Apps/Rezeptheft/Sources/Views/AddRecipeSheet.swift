@@ -324,7 +324,7 @@ struct AddRecipeSheet: View {
     }
 
     /// „Bis Sonntag lesen Sie noch 3 Rezepte gratis ein, …“: letzter Tag der laufenden Kalenderwoche (wie `ImportAllowance` zählt).
-    static func freeUntilText(_ remaining: Int, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func freeUntilText(_ remaining: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         var day = ""
         if let week = calendar.dateInterval(of: .weekOfYear, for: now) {
             let last = week.end.addingTimeInterval(-1)

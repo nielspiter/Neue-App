@@ -17,7 +17,7 @@ struct PlusPlan: Identifiable {
     static func monthlyShare(of yearly: Decimal) -> Decimal { yearly / 12 }
 
     /// Tag der ersten Abbuchung.
-    static func chargeDay(after days: Int, from today: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    static func chargeDay(after days: Int, from today: Date = CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: days, to: today) ?? today
     }
 }
