@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// „Welches Wort ist das?“: das Wort groß im Original, die Lesarten als ganze antippbare Zeilen, darunter die Zeile mit der Auswahl.
-/// Geändert wird erst mit „Übernehmen“.
+/// Ein Tipp auf eine Lesart übernimmt sie gleich (zurücknehmen geht). „Übernehmen“ bestätigt die vorgewählte oder die selbst getippte.
 struct WordDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let source: PageSource
@@ -12,8 +12,6 @@ struct WordDetailView: View {
     let onChoose: (String) -> Void
     let onUndo: () -> Void
 
-    /// Angetippt, aber noch nicht übernommen.
-    @State private var marked: String?
     @State private var ownReading = ""
     @State private var isOwn = false
     @FocusState private var isTyping: Bool
@@ -23,7 +21,7 @@ struct WordDetailView: View {
     private var chosen: String? { page.edits.chosen[PageText.key(line, word)] }
     private var typed: String { ownReading.trimmingCharacters(in: .whitespacesAndNewlines) }
     /// Was „Übernehmen“ einträgt: Selbst Getipptes geht vor.
-    private var pick: String { isOwn && !typed.isEmpty ? typed : marked ?? chosen ?? options.first?.text ?? word.text }
+    private var pick: String { isOwn && !typed.isEmpty ? typed : chosen ?? options.first?.text ?? word.text }
 
     /// Lesarten der KI, immer mit dem zuerst gelesenen Wort, die wahrscheinlichste oben, höchstens drei; dazu die selbst eingetippte.
     private var options: [WordReading] {
@@ -77,12 +75,12 @@ struct WordDetailView: View {
     }
 
     private var takeButton: some View {
-        Button { take() } label: { Text(T("word.take")).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
+        Button { take(pick) } label: { Text(T("word.take")).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
     }
 
-    private func take() {
+    private func take(_ reading: String) {
         Haptics.success()
-        onChoose(pick)
+        onChoose(reading)
         onBack()
     }
 
@@ -94,12 +92,7 @@ struct WordDetailView: View {
     private func row(_ option: WordReading) -> some View {
         let isOn = !(isOwn && !typed.isEmpty) && option.text == pick
         let sureness = T("word.confidence.\(["high", "medium", "own", "first"].contains(option.confidence) ? option.confidence : "low")")
-        return Button {
-            Haptics.tick()
-            marked = option.text
-            isOwn = false
-            isTyping = false
-        } label: {
+        return Button { take(option.text) } label: {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     if typeSize.isAccessibilitySize {
@@ -120,6 +113,7 @@ struct WordDetailView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHint(T("word.take"))
     }
 
     private func name(_ option: WordReading, _ isOn: Bool) -> some View {
