@@ -32,6 +32,9 @@ struct SeatScreen: View {
     @AppStorage("map.rings") private var showRings = false
     /// Gemessene Höhe des Blatts: Die Rose steht mittig zwischen Kopf und Blatt.
     @State private var sheetHeight: CGFloat = 356
+    /// Gemessene Höhe der Quellenzeile, in langen Sprachen zwei Zeilen: Die Rose hält Abstand davon.
+    @State private var creditsHeight: CGFloat = SeatFrame.creditLine
+    @State private var edge = FooterEdge()
     /// Vergessener Ansitz: erst nach dem Ende fragen.
     @State private var correcting: Sitting?
     /// Kam das Kartenbild an? `nil`, solange es noch geholt wird.
@@ -75,25 +78,37 @@ struct SeatScreen: View {
             let top = g.safeAreaInsets.top
             let height = g.size.height + top + g.safeAreaInsets.bottom
             // Bliebe über dem Blatt kein Platz für die Rose, rollt die Seite, statt sie zu verdecken.
-            let isTight = SeatFrame.isTight(screen: height, headBottom: top + 88, sheet: sheetHeight)
+            let notes: [WindDir: String] = isSeat && !isRunningHere ? ringNotes : [:]
+            let foot = creditsHeight + 16
+            let isTight = SeatFrame.isTight(screen: height, headBottom: top + 88, sheet: sheetHeight, foot: foot, notes: notes, width: g.size.width)
             Group {
                 if big || isTight {
-                    // Sehr große Schrift: Karte und Blatt rollen zusammen, der Hauptknopf rollt mit.
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            // Bei sehr großer Schrift ein niedrigeres Bild: Urteil und Hauptknopf stehen im ersten Blick.
-                            picture(big ? largeFrame(g.size.width) : SeatFrame(width: g.size.width, rolling: top + 88),
-                                    fade: top + (big ? 150 : 112))
-                                .overlay(alignment: .top) { head.padding(.top, top) }
-                                .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
-                            sheet.padding(.bottom, big ? 40 : max(g.safeAreaInsets.bottom, 16)).jkSheet()
-                                .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { sheetHeight = $0 }
-                                .padding(.top, -SeatFrame.overlap)
+                    // Karte und Blatt rollen zusammen. Bei sehr großer Schrift bleibt der Hauptknopf fest unten, sonst schnitte der Rand ihn an.
+                    VStack(spacing: 0) {
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                // Bei sehr großer Schrift ein niedrigeres Bild: Das Urteil steht im ersten Blick.
+                                picture(big ? largeFrame(g.size.width) : SeatFrame(width: g.size.width, rolling: top + 88, foot: foot, notes: notes),
+                                        fade: top + (big ? 150 : 112))
+                                    .overlay(alignment: .top) { head.padding(.top, top) }
+                                    .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
+                                sheet.padding(.bottom, big ? 40 : max(g.safeAreaInsets.bottom, 16)).jkSheet()
+                                    .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { sheetHeight = $0 }
+                                    .padding(.top, -SeatFrame.overlap)
+                            }
+                            .jkEnds(edge)
+                        }
+                        if big, isSeat, !isRunningHere {
+                            beginButton
+                                .padding(.horizontal, 20)
+                                .padding(.top, 10)
+                                .padding(.bottom, max(g.safeAreaInsets.bottom, 12))
+                                .jkFooter(edge)
                         }
                     }
                     .background(AppRecipe.page)
                 } else {
-                    let frame = SeatFrame(width: g.size.width, screen: height, headBottom: top + 88, sheet: sheetHeight, foot: 30)
+                    let frame = SeatFrame(width: g.size.width, screen: height, headBottom: top + 88, sheet: sheetHeight, foot: foot, notes: notes)
                     ZStack(alignment: .bottom) {
                         VStack(spacing: 0) {
                             picture(frame, fade: top + 112)
@@ -127,7 +142,9 @@ struct SeatScreen: View {
 
     /// Beim laufenden Ansitz ohne Rose noch niedriger, damit „Abschuss“ nicht unten angeschnitten ist.
     private func largeFrame(_ width: CGFloat) -> SeatFrame {
-        isRunningHere ? SeatFrame(width: width, height: 450, mid: 290, ring: 84) : SeatFrame(width: width, height: 520, mid: 312, ring: 84)
+        // Zwei Quellenzeilen brauchen mehr Platz unter der Rose.
+        let more = creditsHeight - SeatFrame.creditLine
+        return isRunningHere ? SeatFrame(width: width, height: 450, mid: 290, ring: 84) : SeatFrame(width: width, height: 520 + more, mid: 312, ring: 84)
     }
 
     // MARK: Karte
@@ -241,6 +258,7 @@ struct SeatScreen: View {
         }
         // Eine Zeile auch bei sehr großer Schrift, sonst läge sie über der Windrose.
         .dynamicTypeSize(...DynamicTypeSize.large)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { creditsHeight = max($0, SeatFrame.creditLine) }
         .modifier(Halo())
         .environment(\.colorScheme, markScheme)
     }
@@ -383,8 +401,8 @@ struct SeatScreen: View {
         } else {
             Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
         }
-        // Sehr große Schrift: der Hauptknopf gleich unter dem Urteil, alles Weitere rollt.
-        if big, isSeat { beginPart.padding(.top, 14) }
+        // Sehr große Schrift: Der Hauptknopf steht fest am unteren Rand.
+        if big, isSeat { runningElsewhere.padding(.top, 14) }
         Group {
             if let lightLine { lightLine.jk(17).padding(.top, big ? 14 : 5) }
             if let restingLine { Text(restingLine).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
@@ -398,7 +416,10 @@ struct SeatScreen: View {
         if isSeat {
             VStack(alignment: .leading, spacing: 10) {
                 entryPair { kind in entryButton(kind).buttonStyle(JKQuietStyle(minHeight: big ? 60 : 44)) }
-                if !big { beginPart }
+                if !big {
+                    runningElsewhere
+                    beginButton
+                }
             }
             .padding(.top, 14)
         } else {
@@ -521,18 +542,20 @@ struct SeatScreen: View {
         }
     }
 
-    /// „Ansitz beginnen“; läuft anderswo einer, steht darüber wo. An einem anderen Tag führt der Knopf zurück zu heute.
-    @ViewBuilder private var beginPart: some View {
+    /// Läuft anderswo ein Ansitz, steht hier wo.
+    @ViewBuilder private var runningElsewhere: some View {
+        if otherDay == nil, let running = sittings.running {
+            Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// „Ansitz beginnen“. An einem anderen Tag führt der Knopf zurück zu heute.
+    @ViewBuilder private var beginButton: some View {
         if otherDay != nil {
             Button(T("seat.today")) { focus.open(seat.id) }.buttonStyle(.jkPrimary)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                if let running = sittings.running {
-                    Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(T(sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting).buttonStyle(.jkPrimary)
-            }
+            Button(T(sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting).buttonStyle(.jkPrimary)
         }
     }
 
@@ -602,6 +625,10 @@ struct SeatScreen: View {
 /// Maße der Sitzansicht: wo der Sitz im Bild steht und wie groß die Rose ist. Der Maßstab hängt nur daran, nie an einer laufenden Karte.
 struct SeatFrame: Equatable {
     static let maxRing: CGFloat = 112
+    /// Kleiner wird die Rose nicht; reicht auch das nicht, rollt die Seite.
+    static let minRing: CGFloat = 60
+    /// Höhe einer Quellenzeile über dem Blatt.
+    static let creditLine: CGFloat = 14
     /// So weit reicht das Bild unter die runden Ecken des Blatts.
     static let overlap: CGFloat = 30
     /// Entfernungskreise in Metern.
@@ -619,22 +646,50 @@ struct SeatFrame: Equatable {
     }
 
     /// Mittig zwischen Kopf und Blatt; auf kleinen iPhones schrumpft die Rose, statt unter das Blatt zu geraten.
-    /// `foot`: Platz für die Quellenzeile knapp über dem Blatt.
-    init(width: CGFloat, screen: CGFloat, headBottom: CGFloat, sheet: CGFloat, foot: CGFloat = 0) {
+    /// `foot`: Platz für die Quellenzeile knapp über dem Blatt. `notes`: Worte an den Zeigern der Rose („Wind jetzt“).
+    init(width: CGFloat, screen: CGFloat, headBottom: CGFloat, sheet: CGFloat, foot: CGFloat = 0, notes: [WindDir: String] = [:]) {
         let free = max(screen - sheet - headBottom - foot, 0)
-        // 30 für die Buchstaben außen am Kranz.
-        let ring = min(max(free / 2 - 30, 72), Self.maxRing)
-        self.init(width: width, height: max(screen - sheet + Self.overlap, headBottom + 2 * ring), mid: headBottom + max(free / 2, ring + 30), ring: ring)
+        func outside(_ ring: CGFloat) -> (above: CGFloat, below: CGFloat) {
+            (Self.outside(notes, above: true, ring: ring, width: width), Self.outside(notes, above: false, ring: ring, width: width))
+        }
+        var ring = Self.maxRing, words = outside(Self.maxRing)
+        while ring > Self.minRing, 2 * ring + words.above + words.below > free {
+            ring = max(ring - 0.5, Self.minRing)
+            words = outside(ring)
+        }
+        let spare = max(free - 2 * ring - words.above - words.below, 0)
+        self.init(width: width, height: max(screen - sheet + Self.overlap, headBottom + 2 * ring), mid: headBottom + words.above + ring + spare / 2, ring: ring)
+    }
+
+    /// So viel Platz brauchen Buchstaben und Worte außen am Kranz, darüber oder darunter: Sonst läge „Wind jetzt“ auf der Quellenzeile.
+    static func outside(_ notes: [WindDir: String], above: Bool, ring: CGFloat, width: CGFloat) -> CGFloat {
+        let usual: CGFloat = 30
+        let straight: WindDir = above ? .n : .s
+        // Zeiger, Buchstabe und Zeile stehen genau übereinander.
+        if notes[straight] != nil { return 48 }
+        let sides: [WindDir] = above ? [.ne, .nw] : [.se, .sw]
+        let words: [String] = sides.compactMap { notes[$0] }
+        guard !words.isEmpty else { return usual }
+        // Wie `WindRing` an den Schrägen setzt: Was dort nicht bis zum Bildrand passt, bekommt eine zweite Zeile.
+        let free = width / 2 - (ring + 25) * 0.71 - 17
+        let font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        let isSplit = words.contains { ($0 as NSString).size(withAttributes: [.font: font]).width > free }
+        let line: CGFloat = isSplit ? 17 : 0
+        return max(44 + line - ring * 0.29, usual)
     }
 
     /// Maße der rollenden Seite auf kleinen iPhones: Die Rose behält ihren Platz, das Blatt folgt darunter.
-    init(width: CGFloat, rolling headBottom: CGFloat) {
+    init(width: CGFloat, rolling headBottom: CGFloat, foot: CGFloat = 30, notes: [WindDir: String] = [:]) {
         let ring: CGFloat = 84
-        self.init(width: width, height: headBottom + 2 * (ring + 30) + 30 + Self.overlap, mid: headBottom + 30 + ring, ring: ring)
+        let above = Self.outside(notes, above: true, ring: ring, width: width), below = Self.outside(notes, above: false, ring: ring, width: width)
+        self.init(width: width, height: headBottom + 2 * ring + above + below + foot + Self.overlap, mid: headBottom + above + ring, ring: ring)
     }
 
-    /// Zwischen Kopf und Blatt ist weniger Platz, als die kleinste Rose braucht.
-    static func isTight(screen: CGFloat, headBottom: CGFloat, sheet: CGFloat) -> Bool { screen - headBottom - sheet - 30 < 180 }
+    /// Zwischen Kopf und Blatt ist weniger Platz, als die kleinste Rose mit ihren Worten braucht.
+    static func isTight(screen: CGFloat, headBottom: CGFloat, sheet: CGFloat, foot: CGFloat = 30, notes: [WindDir: String] = [:], width: CGFloat = 375) -> Bool {
+        let above = outside(notes, above: true, ring: minRing, width: width), below = outside(notes, above: false, ring: minRing, width: width)
+        return screen - headBottom - sheet - foot < 2 * minRing + above + below
+    }
 
     /// Wo die Uhrzeit der späteren Fahne steht, vom Sitz aus: in ihrem gepunkteten Umriss, wenn sie dort ringsum frei ist, sonst daneben auf der Seite,
     /// die der jetzigen Fahne (`away`) abgewandt ist.

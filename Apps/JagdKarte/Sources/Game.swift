@@ -330,18 +330,19 @@ extension Coord {
     }
 }
 
-/// Jagdjahr: 1. April bis 31. März (§ 11 Abs. 4 BJagdG).
+/// Jagdjahr: 1. April bis 31. März (§ 11 Abs. 4 BJagdG), gleich welchen Kalender das iPhone führt.
 enum HuntingYear {
     /// Startjahr des Jagdjahres, in dem `date` liegt (Dezember 2026 → 2026, Februar 2027 → 2026).
     static func startYear(of date: Date, calendar: Calendar = .current) -> Int {
-        let c = calendar.dateComponents([.year, .month], from: date)
+        let c = LanguageChoice.calendar(device: calendar).dateComponents([.year, .month], from: date)
         let y = c.year ?? 2026
         return (c.month ?? 1) >= 4 ? y : y - 1
     }
 
     static func range(startYear: Int, calendar: Calendar = .current) -> Range<Date> {
-        let from = calendar.date(from: DateComponents(year: startYear, month: 4, day: 1)) ?? .distantPast
-        let to = calendar.date(from: DateComponents(year: startYear + 1, month: 4, day: 1)) ?? .distantFuture
+        let own = LanguageChoice.calendar(device: calendar)
+        let from = own.date(from: DateComponents(year: startYear, month: 4, day: 1)) ?? .distantPast
+        let to = own.date(from: DateComponents(year: startYear + 1, month: 4, day: 1)) ?? .distantFuture
         return from..<to
     }
 

@@ -33,7 +33,7 @@ enum ScreenshotSupport {
         let d = Date()
         guard isShot else { return d }
         let year = HuntingYear.startYear(of: d)
-        return Calendar.current.date(from: DateComponents(year: year, month: 12, day: 20, hour: 9, minute: 41)) ?? d
+        return LanguageChoice.calendar().date(from: DateComponents(year: year, month: 12, day: 20, hour: 9, minute: 41)) ?? d
     }
 
     /// Das Beispiel-Revier liegt in Hessen: Fotos rechnen in deutscher Zeit, auch wenn der Rechner woanders steht. Vor allem anderen aufrufen.
@@ -116,7 +116,7 @@ enum DemoData {
             context.insert(f)
             ids[seat.key] = f.id
         }
-        let cal = Calendar.current
+        let cal = LanguageChoice.calendar()
         let year = HuntingYear.startYear(of: ScreenshotSupport.now)
         func day(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
             cal.date(from: DateComponents(year: year, month: m, day: d, hour: h, minute: min)) ?? ScreenshotSupport.now
@@ -275,9 +275,12 @@ struct WeatherCredit: View {
 struct MapCredit: View {
     /// Auf Luftbildern in voller Schriftfarbe, Grau ginge dort unter.
     var isStrong = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Text(T("map.credit")).jk(11, isStrong ? .medium : .regular).foregroundStyle(isStrong ? AppRecipe.ink : AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7)
+        // Die Herkunft steht immer ganz da: Bei sehr großer Schrift lieber zwei Zeilen als ein gekürzter Name.
+        Text(T("map.credit")).jk(11, isStrong ? .medium : .regular).foregroundStyle(isStrong ? AppRecipe.ink : AppRecipe.muted)
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7)
     }
 }
 
@@ -802,13 +805,17 @@ struct TrackDot: View {
 }
 
 extension Date {
+    /// Jeder Tag, den die App nennt, läuft hierüber: in der gewählten Sprache und im gregorianischen Kalender.
+    func text(_ style: Date.FormatStyle, locale: Locale = LanguageChoice.locale, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = locale
+        own.calendar = LanguageChoice.calendar(device: device)
+        return formatted(own).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
     /// „20. Dez.“, der Tag bricht nie vom Monat ab.
-    var shortDay: String {
-        formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
-    }
+    var shortDay: String { text(.dateTime.day().month(.abbreviated)) }
     /// „2. Dezember“
-    var longDay: String {
-        formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
-    }
+    var longDay: String { text(.dateTime.day().month(.wide)) }
     var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
 }

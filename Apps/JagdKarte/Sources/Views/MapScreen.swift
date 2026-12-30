@@ -821,7 +821,8 @@ struct MapScreen: View {
         .overlay(alignment: .bottom) {
             // Dieselbe Grundlinie wie Apples Zeichen links.
             // Bei sehr großer Schrift steht Apples Angabe höher, die Quelle des Winds darunter statt mitten darin.
-            if !isAiming { credits.environment(\.colorScheme, markScheme).padding(.horizontal, 16).padding(.bottom, mapBottom + (big ? -18 : 8)) }
+            // Über dem Beispiel gibt es Apples Angabe nicht: Dort steht unsere Zeile immer ganz über dem Blatt.
+            if !isAiming { credits.environment(\.colorScheme, markScheme).padding(.horizontal, 16).padding(.bottom, mapBottom + (big && !showsExample ? -18 : 8)) }
         }
         .ignoresSafeArea(edges: .bottom)
     }
@@ -855,8 +856,11 @@ struct MapScreen: View {
     private var firstSeat: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("map.empty.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
-            Text(T("map.first.message")).jk(16).foregroundStyle(AppRecipe.muted).padding(.top, 6).padding(.bottom, 16)
+            // Bei sehr großer Schrift nähme der Satz der Karte fast die ganze Höhe; die beiden Knöpfe sagen dasselbe, vorgelesen wird er weiter.
+            if !big { Text(T("map.first.message")).jk(16).foregroundStyle(AppRecipe.muted).padding(.top, 6) }
             Button(T("quick.here"), action: addQuickSeat).buttonStyle(.jkPrimary)
+                .accessibilityHint(big ? T("map.first.message") : "")
+                .padding(.top, big ? 12 : 16)
             Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 8)
         }
         .fixedSize(horizontal: false, vertical: true)

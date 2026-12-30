@@ -44,7 +44,7 @@ struct PremiumPlan: Identifiable {
     func finePrint(today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> String {
         guard trialDays > 0 else { return coreText("paywall.fine.plain", price, period) }
         let charge = calendar.date(byAdding: .day, value: trialDays, to: today) ?? today
-        let day = charge.formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        let day = charge.text(.dateTime.day().month(.wide), device: calendar)
         return T("pay.fine.trial", day, price, period)
     }
 
@@ -53,7 +53,7 @@ struct PremiumPlan: Identifiable {
         guard trialDays > 0 else { return [] }
         func day(_ offset: Int) -> String {
             let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
-            return date.formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+            return date.text(.dateTime.day().month(.wide), device: calendar)
         }
         var result = [(day: T("sit.day.today"), text: T("pay.step.today", trialDays))]
         // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
@@ -78,7 +78,10 @@ struct PremiumPlan: Identifiable {
     /// Dieselben Tage wie `steps`, kurz genug für einen maßstäblichen Strich. Leer ohne Gratis-Test.
     func line(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> [TrialPoint] {
         guard trialDays > 0 else { return [] }
-        func day(_ offset: Int) -> String { (calendar.date(byAdding: .day, value: offset, to: today) ?? today).shortDay }
+        func day(_ offset: Int) -> String {
+            let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+            return date.text(.dateTime.day().month(.abbreviated), device: calendar)
+        }
         var result = [TrialPoint(share: 0, day: T("sit.day.today"), text: T("pay.line.today"))]
         let note: String?
         switch reminder {
@@ -192,7 +195,7 @@ struct PremiumView: View {
                         page { content(236) }
                         page { content(200) }
                         page { content(164) }
-                        scrolling { content(200) }
+                        scrolling { compactContent }
                     }
                 }
             }
@@ -234,6 +237,25 @@ struct PremiumView: View {
     }
 
     // MARK: Übliche Schrift
+
+    /// Kleines iPhone: Der obere Teil rollt. Beide Tarife stehen gleich unter der Überschrift, damit keiner unter dem Fuß verschwindet;
+    /// was Premium bringt und was gratis bleibt, folgt angeschnitten darunter. Mit größerer Schrift entfällt das Bild.
+    @ViewBuilder private var compactContent: some View {
+        let hasPicture = typeSize <= .xLarge
+        if hasPicture { picture(164).padding(.horizontal, -20) }
+        Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, hasPicture ? 12 : 4)
+            // Ohne Bild steht das Kreuz neben der Überschrift.
+            .padding(.trailing, hasPicture ? 0 : 56)
+            .accessibilityAddTraits(.isHeader)
+        planList.padding(.top, 8)
+        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+        guestLine.padding(.top, 6)
+        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+    }
 
     @ViewBuilder private func content(_ height: CGFloat) -> some View {
         picture(height).padding(.horizontal, -20)

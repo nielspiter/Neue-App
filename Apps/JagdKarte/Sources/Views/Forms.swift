@@ -30,7 +30,8 @@ extension ModelContext {
 
 /// Zeitpunkt eines Eintrags: nie in der Zukunft.
 func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now) -> ClosedRange<Date> {
-    let start = calendar.date(from: DateComponents(year: 1950, month: 1, day: 1)) ?? .distantPast
+    // Im islamischen Kalender läge das Jahr 1950 in der Zukunft, und es ließe sich kein Tag mehr wählen.
+    let start = LanguageChoice.calendar(device: calendar).date(from: DateComponents(year: 1950, month: 1, day: 1)) ?? .distantPast
     return start...max(start, now)
 }
 
@@ -379,10 +380,18 @@ private struct PlaceCard: View {
         }
         .overlay(alignment: .bottom) {
             // Der Knopf auf der Seite, auf der die Marke nicht steht.
-            HStack(alignment: .bottom, spacing: 12) {
-                if toWest { moveButton } else { credit }
-                Spacer(minLength: 0)
-                if toWest { credit } else { moveButton }
+            // Passen beide nicht ganz nebeneinander, steht die Herkunft der Karte über dem Knopf, statt gekürzt zu werden.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: 12) {
+                    if toWest { moveButton } else { credit }
+                    Spacer(minLength: 0)
+                    if toWest { credit } else { moveButton }
+                }
+                VStack(alignment: toWest ? .leading : .trailing, spacing: 6) {
+                    credit
+                    moveButton
+                }
+                .frame(maxWidth: .infinity, alignment: toWest ? .leading : .trailing)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, big ? 10 : Self.overlap + 10)

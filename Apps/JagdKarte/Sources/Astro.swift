@@ -36,7 +36,8 @@ enum Astro {
     static func time(_ date: Date, lat: Double, lon: Double, event: Event, rising: Bool, calendar: Calendar = .current) -> Date? {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
-        let local = calendar.dateComponents([.year, .month, .day], from: date)
+        // Der Tag des Jahres bestimmt den Sonnenstand: Mit einem islamischen Datum wären Büchsenlicht und Nachtzeit falsch.
+        let local = LanguageChoice.calendar(device: calendar).dateComponents([.year, .month, .day], from: date)
         guard let dayStartUTC = utc.date(from: local) else { return nil }
         let n = Double(utc.ordinality(of: .day, in: .year, for: dayStartUTC) ?? 1)
 

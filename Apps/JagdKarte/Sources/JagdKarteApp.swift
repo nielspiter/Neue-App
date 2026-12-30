@@ -35,6 +35,8 @@ struct JagdKarteApp: App {
                 .environment(\.theme, AppRecipe.theme)
                 // Schrift wächst bis zur größten Stufe mit; die Obergrenzen in `JKType` halten Wörter ganz.
                 .environment(\.locale, LanguageChoice.locale)
+                // Auch die Datumsräder zeigen den gregorianischen Kalender.
+                .environment(\.calendar, LanguageChoice.calendar(device: .autoupdatingCurrent))
                 .id(language)
                 .onChange(of: language) { _, _ in core = Self.services() }
                 // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.

@@ -5,22 +5,30 @@ import PhotoCore
 struct WelcomeView: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var edge = FooterEdge()
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
         GeometryReader { g in
+            let top = g.safeAreaInsets.top
             if big {
-                // Sehr große Schrift: alles rollt, auch der Knopf.
+                // Sehr große Schrift: Bild und Text rollen, der Knopf bleibt fest unten. Auf kleinen iPhones ist das Bild kleiner, damit die Überschrift
+                // im ersten Blick steht.
+                let share = WelcomeScale.large(screen: g.size.height + top)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        WelcomePicture(large: true).frame(height: 470).padding(.top, -g.safeAreaInsets.top)
-                        words(T("q.welcome.sub.short"))
-                        button.padding(.top, 28).padding(.bottom, 20)
+                        ScaledPicture(large: true, share: share, top: top).frame(height: WelcomeScale.largeHeight * share).padding(.top, -top)
+                        words(T("q.welcome.sub.short")).padding(.bottom, 20)
                     }
+                    .jkEnds(edge)
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { button.padding(.top, 10).padding(.bottom, 8).jkFooter(edge) }
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    WelcomePicture(large: false).padding(.top, -g.safeAreaInsets.top)
+                    GeometryReader { p in
+                        ScaledPicture(large: false, share: WelcomeScale.usual(height: p.size.height, top: top), top: top)
+                    }
+                    .padding(.top, -top)
                     words(T("q.welcome.sub"))
                     button.padding(.top, 34).padding(.bottom, 8)
                 }
@@ -44,10 +52,48 @@ struct WelcomeView: View {
     }
 }
 
+/// Wie groß das Bild der Begrüßung gezeichnet wird. 1 = volle Größe; auf kleinen iPhones das ganze Bild kleiner, statt es oben unter die Uhr zu schieben.
+enum WelcomeScale {
+    /// Höhe des Bildes bei sehr großer Schrift in voller Größe.
+    static let largeHeight: CGFloat = 470
+    /// So weit reicht die Fährte über den Sitz hinaus.
+    static let trail: CGFloat = 315
+
+    /// Mitte des Bildes bei üblicher Schrift. Der Sitz steht 138 tiefer.
+    static func middle(_ height: CGFloat) -> CGFloat { 262 + min(height - 560, 40) * 0.7 }
+
+    /// Größter Maßstab, bei dem der oberste Tritt unter der Statusleiste (`top`) steht.
+    static func usual(height: CGFloat, top: CGFloat) -> CGFloat {
+        let steps = stride(from: CGFloat(1), through: 0.6, by: -0.02)
+        return steps.first { (middle(height / $0) + 138 - trail) * $0 >= top + 4 } ?? 0.6
+    }
+
+    /// Lässt unter dem Bild Platz für den festen Knopf (100) und den Anfang der Überschrift (200).
+    static func large(screen: CGFloat) -> CGFloat { min(max((screen - 300) / largeHeight, 0.7), 1) }
+}
+
+/// Das Bild im gewünschten Maßstab, immer über die ganze Fläche.
+private struct ScaledPicture: View {
+    let large: Bool
+    let share: CGFloat
+    let top: CGFloat
+
+    var body: some View {
+        GeometryReader { g in
+            WelcomePicture(large: large, top: top / share)
+                .frame(width: g.size.width / share, height: g.size.height / share)
+                .scaleEffect(share, anchor: .topLeading)
+                .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
+        }
+    }
+}
+
 /// Gezeichneter Ausschnitt eines Reviers (Beispiel, kein Kartenbild): Waldkante, Wege, eine Rehfährte und der Sitz mit seiner Fahne
 /// bei Wind aus Südwesten. Die Fährte läuft an der Fahne vorbei: Dort bekommt das Reh keinen Wind.
 private struct WelcomePicture: View {
     let large: Bool
+    /// Höhe der Statusleiste im Maßstab des Bildes: Darunter beginnt die Fährte.
+    let top: CGFloat
     @Environment(\.colorScheme) private var scheme
 
     /// Meter östlich und nördlich der Reviermitte.
@@ -112,6 +158,8 @@ private struct WelcomePicture: View {
             let t = CGFloat(i) / 7
             let side: CGFloat = i % 2 == 0 ? 6 : -6
             let p = CGPoint(x: seat.x + (-50 + 158 * t + side * 0.7) * k, y: seat.y + (-140 - 160 * t - 12 * sin(t * .pi) + side * 0.7) * k)
+            // Nie ein halber Tritt hinter der Uhr.
+            guard p.y - 7 >= top else { continue }
             TrackArt.mark(ctx, .reh, at: p, size: 22, color: AppRecipe.ink, turn: 45)
         }
     }
@@ -145,7 +193,7 @@ private struct WelcomePicture: View {
         let scale: CGFloat = large ? 0.56 : 0.62
         // Bei großer Schrift rückt der Sitz weiter nach innen: Links unten kommt der Pfeil des Winds ganz aufs Bild.
         let middle = large ? CGPoint(x: -341, y: -390) : CGPoint(x: -300, y: -390)
-        let height: CGFloat = large ? 208 : 262 + min(size.height - 560, 40) * 0.7
+        let height: CGFloat = large ? 208 : WelcomeScale.middle(size.height)
         return { p in CGPoint(x: size.width / 2 + (p.x - middle.x) * scale, y: height - (p.y - middle.y) * scale) }
     }
 }
@@ -195,7 +243,7 @@ struct PlanView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
-                if big { foot.padding(.top, 20) }
+                if big { price.padding(.top, 20) }
             }
             .jkEnds(edge)
             .padding(.top, 2)
@@ -204,7 +252,12 @@ struct PlanView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big { foot.padding(.horizontal, 20).padding(.vertical, 8).jkFooter(edge) }
+            // Der Knopf steht immer fest unten; bei sehr großer Schrift rollt nur der Preis mit.
+            VStack(alignment: .leading, spacing: 10) {
+                if !big { price }
+                Button(T("plan.go"), action: onContinue).buttonStyle(.jkPrimary)
+            }
+            .padding(.horizontal, 20).padding(.vertical, 8).jkFooter(edge)
         }
         .jkCoversStatusBar()
         .background(AppRecipe.page.ignoresSafeArea())
@@ -218,11 +271,8 @@ struct PlanView: View {
         return T("wind.spoken", wind.longTitle) + ". " + T("plan.fit", good, seats.count)
     }
 
-    private var foot: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(PremiumPlan.intro(PremiumPlan.all(core.purchases).first) + " " + T("plan.privacy")).jk(13).foregroundStyle(AppRecipe.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(T("plan.go"), action: onContinue).buttonStyle(.jkPrimary)
-        }
+    private var price: some View {
+        Text(PremiumPlan.intro(PremiumPlan.all(core.purchases).first) + " " + T("plan.privacy")).jk(13).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -249,38 +249,74 @@ struct LogView: View {
     @ViewBuilder private var groundPicture: some View {
         let order = self.ranks, places = self.entries
         let total = places.reduce(0) { $0 + $1.count }
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
-        layout {
-            if let pictured {
-                let inside = places.filter { Geo.contains(pictured.boundary, $0.coord) }
+        Group {
+            if let pictured, !big {
+                // Die Namen der Wildarten stehen immer ganz und gleich groß da: Auf schmalen iPhones und in langen Sprachen gibt das Bild nach,
+                // zuletzt stehen sie darunter.
+                ViewThatFits(in: .horizontal) {
+                    beside(pictured, places, total, order, width: 196)
+                    beside(pictured, places, total, order, width: 172)
+                    beside(pictured, places, total, order, width: 152)
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .top, spacing: 20) {
+                            cutout(pictured, places, width: 152)
+                            yearSum(total)
+                        }
+                        VStack(alignment: .leading, spacing: 0) { legend(order) }
+                    }
+                }
+            } else {
                 VStack(alignment: .leading, spacing: 14) {
-                    // Die Liste beginnt mit dem Neuesten: Das jüngste Stück ist der schwarze Punkt.
-                    RevierCutout(boundary: pictured.boundary, spots: inside.enumerated().map {
-                        SpotMark(coord: $0.element.coord, species: $0.element.species, isLatest: $0.offset == 0)
-                    })
-                        .frame(width: 196, height: 204)
-                    MapCredit()
+                    if let pictured { cutout(pictured, places, width: 196) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        yearSum(total)
+                        VStack(alignment: .leading, spacing: 0) { legend(order) }
+                    }
                 }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(total)").jk(92, .light).foregroundStyle(AppRecipe.ink)
-                        // Läuft nur, wenn sich die Zahl ändert, nicht beim ersten Anzeigen.
-                        .contentTransition(reduceMotion ? .identity : .numericText(value: Double(total)))
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: total)
-                    Text(T(showSightings ? "log.seen" : "log.pieces")).jk(18).foregroundStyle(AppRecipe.ink)
-                }
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityElement(children: .combine)
-                Text(T("log.year") + " " + HuntingYear.title(startYear: year)).jk(15).foregroundStyle(AppRecipe.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let name = activeRevier?.name { Text(name).jk(13).foregroundStyle(AppRecipe.muted) }
-                VStack(alignment: .leading, spacing: 0) { legend(order) }.padding(.top, 8)
             }
         }
         .padding(.top, 14)
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func beside(_ revier: Revier, _ places: [(species: Species, count: Int, coord: Coord)], _ total: Int, _ order: [SpeciesCount], width: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 20) {
+            cutout(revier, places, width: width)
+            VStack(alignment: .leading, spacing: 8) {
+                yearSum(total)
+                VStack(alignment: .leading, spacing: 0) { legend(order) }
+            }
+        }
+    }
+
+    private func cutout(_ revier: Revier, _ places: [(species: Species, count: Int, coord: Coord)], width: CGFloat) -> some View {
+        let inside = places.filter { Geo.contains(revier.boundary, $0.coord) }
+        // Die Liste beginnt mit dem Neuesten: Das jüngste Stück ist der schwarze Punkt.
+        let spots: [SpotMark] = inside.enumerated().map { SpotMark(coord: $0.element.coord, species: $0.element.species, isLatest: $0.offset == 0) }
+        return VStack(alignment: .leading, spacing: 14) {
+            RevierCutout(boundary: revier.boundary, spots: spots).frame(width: width, height: width * 204 / 196)
+            MapCredit().frame(width: big ? nil : width, alignment: .leading)
+        }
+    }
+
+    /// Zahl des Jagdjahres. Gibt keine Breite vor (`idealWidth`): Ob neben dem Bild Platz ist, entscheiden allein die Namen der Wildarten.
+    private func yearSum(_ total: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(total)").jk(92, .light).foregroundStyle(AppRecipe.ink)
+                    // Läuft nur, wenn sich die Zahl ändert, nicht beim ersten Anzeigen.
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(total)))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: total)
+                Text(T(showSightings ? "log.seen" : "log.pieces")).jk(18).foregroundStyle(AppRecipe.ink)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityElement(children: .combine)
+            Text(T("log.year") + " " + HuntingYear.title(startYear: year)).jk(15).foregroundStyle(AppRecipe.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let name = activeRevier?.name { Text(name).jk(13).foregroundStyle(AppRecipe.muted) }
+        }
+        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
     /// Drei häufigste Arten einzeln, der Rest als „Andere“; eine einzelne vierte Art heißt bei ihrem Namen. Tipp filtert, zweiter Tipp zeigt wieder alles.

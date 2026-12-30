@@ -36,6 +36,17 @@ enum LanguageChoice {
         return Locale(identifier: "\(effective)_\(current.region?.identifier ?? "DE")")
     }
 
+    /// Tag, Monat und Jahr stehen und zählen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen führt:
+    /// Sonst hieße das Jagdjahr „1448/49“. Zeitzone und erster Wochentag bleiben die des iPhones. Ein gregorianisches iPhone behält seinen Kalender.
+    static func calendar(device: Calendar = .current) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+
     /// Texte des Kerns (Bezahlseite, Begrüßung) folgen derselben Sprache. Vor dem Zeichnen aufrufen.
     static func syncCore() { CoreText.apply(language: effective, overrides: AppRecipe.coreTexts) }
 

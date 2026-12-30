@@ -186,4 +186,109 @@ final class VorteileTests: XCTestCase {
         XCTAssertEqual(problem(String(text.dropLast(20))), .notAShare)
         XCTAssertEqual(problem(text.replacingOccurrences(of: "\"version\":1", with: "\"version\":2")), .newer)
     }
+
+    // MARK: Geräte mit anderem Kalender
+
+    private func islamic() throws -> Calendar {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        calendar.firstWeekday = 7
+        return calendar
+    }
+
+    /// 17. Dezember 2026, 12 Uhr in Greenwich: überall derselbe Tag.
+    private let noon = Date(timeIntervalSince1970: 1_797_508_800)
+
+    func testCalendarIsGregorianAndKeepsDevice() throws {
+        let device = try islamic(), own = LanguageChoice.calendar(device: device)
+        XCTAssertEqual(own.identifier, .gregorian)
+        XCTAssertEqual(own.timeZone, device.timeZone)
+        XCTAssertEqual(own.firstWeekday, 7)
+        let berlin = try self.berlin()
+        XCTAssertEqual(LanguageChoice.calendar(device: berlin), berlin, "Wo der Kalender stimmt, ändert sich nichts")
+    }
+
+    func testDatesAreGregorianInEveryLanguage() throws {
+        let device = try islamic()
+        let style = Date.FormatStyle.dateTime.day().month(.wide).year()
+        for (code, month) in [("de_SA", "Dezember"), ("en_SA", "December"), ("fr_SA", "décembre"), ("en_SA@calendar=islamic-umalqura", "December")] {
+            let text = noon.text(style, locale: Locale(identifier: code), device: device)
+            XCTAssertTrue(text.contains(month) && text.contains("17") && text.contains("2026"), text)
+        }
+    }
+
+    func testHuntingYearIsGregorian() throws {
+        for identifier in [Calendar.Identifier.islamicUmmAlQura, .buddhist, .japanese, .persian] {
+            var device = Calendar(identifier: identifier)
+            device.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+            let berlin = try self.berlin()
+            XCTAssertEqual(HuntingYear.startYear(of: noon, calendar: device), 2026)
+            XCTAssertEqual(HuntingYear.startYear(of: try at(berlin, 3, 31, 23, 59), calendar: device), 2025)
+            XCTAssertEqual(HuntingYear.startYear(of: try at(berlin, 4, 1, 0), calendar: device), 2026)
+            XCTAssertEqual(HuntingYear.range(startYear: 2026, calendar: device), HuntingYear.range(startYear: 2026, calendar: berlin))
+            XCTAssertTrue(LogFilter(year: 2026).matches(date: noon, species: .reh, revierID: nil, calendar: device))
+        }
+    }
+
+    /// Büchsenlicht und Mond hängen am Tag, nicht am Kalender des Geräts.
+    func testLightIsTheSameInEveryCalendar() throws {
+        let berlin = try self.berlin()
+        var device = try islamic()
+        device.timeZone = berlin.timeZone
+        XCTAssertEqual(Astro.day(noon, lat: here.lat, lon: here.lon, calendar: device), Astro.day(noon, lat: here.lat, lon: here.lon, calendar: berlin))
+    }
+
+    func testEntryDatesInIslamicCalendar() throws {
+        let range = entryDates(calendar: try islamic(), now: noon)
+        XCTAssertEqual(range.upperBound, noon)
+        XCTAssertTrue(range.contains(noon.addingTimeInterval(-40 * 365 * 86_400)))
+    }
+
+    func testFirstChargeIsGregorian() throws {
+        let device = try islamic()
+        let plan = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: nil, trialDays: 7, product: nil)
+        let day = noon.addingTimeInterval(7 * 86_400).text(.dateTime.day().month(.wide), device: try berlin())
+        XCTAssertTrue(day.contains("24"), day)
+        XCTAssertTrue(plan.finePrint(today: noon, calendar: device).contains(day))
+        XCTAssertEqual(plan.steps(.none, today: noon, calendar: device).last?.day, day)
+        XCTAssertEqual(plan.line(.none, today: noon, calendar: device).last?.day.contains("24"), true)
+    }
+
+    // MARK: Kleinstes iPhone
+
+    /// „Wind jetzt“ liegt nie auf der Quellenzeile, auch nicht bei Südwind und zwei Quellenzeilen.
+    func testRoseWordsStayAboveCredits() {
+        for wind in WindDir.allCases {
+            let notes = [wind: "Wind jetzt"]
+            for foot in [30, 48] as [CGFloat] {
+                for sheet in stride(from: CGFloat(240), through: 380, by: 5) {
+                    let isTight = SeatFrame.isTight(screen: 667, headBottom: 108, sheet: sheet, foot: foot, notes: notes, width: 375)
+                    let frame = isTight ? SeatFrame(width: 375, rolling: 108, foot: foot, notes: notes)
+                        : SeatFrame(width: 375, screen: 667, headBottom: 108, sheet: sheet, foot: foot, notes: notes)
+                    let below = SeatFrame.outside(notes, above: false, ring: frame.ring, width: 375)
+                    let above = SeatFrame.outside(notes, above: true, ring: frame.ring, width: 375)
+                    let end = isTight ? frame.size.height - SeatFrame.overlap : 667 - sheet
+                    XCTAssertLessThanOrEqual(frame.mid.y + frame.ring + below, end - foot + 0.01, "\(wind) \(sheet)")
+                    XCTAssertGreaterThanOrEqual(frame.mid.y - frame.ring - above, 108 - 0.01, "\(wind) \(sheet)")
+                }
+            }
+        }
+    }
+
+    func testRoseKeepsItsPlaceOnLargePhones() {
+        let frame = SeatFrame(width: 393, screen: 852, headBottom: 147, sheet: 340, foot: 30)
+        XCTAssertEqual(frame.ring, SeatFrame.maxRing)
+        XCTAssertEqual(frame.mid.y, 147 + (852 - 340 - 147 - 30) / 2, accuracy: 0.01)
+    }
+
+    /// Die Fährte beginnt unter der Uhr; große iPhones behalten das Bild in voller Größe.
+    func testWelcomeTrailStaysBelowClock() {
+        for (height, top) in [(431, 20), (390, 20), (500, 50), (582, 59), (604, 62)] as [(CGFloat, CGFloat)] {
+            let share = WelcomeScale.usual(height: height, top: top)
+            XCTAssertGreaterThanOrEqual((WelcomeScale.middle(height / share) + 138 - WelcomeScale.trail) * share, top)
+        }
+        XCTAssertEqual(WelcomeScale.usual(height: 582, top: 59), 1)
+        XCTAssertEqual(WelcomeScale.large(screen: 852), 1)
+        XCTAssertLessThan(WelcomeScale.large(screen: 667) * WelcomeScale.largeHeight, 370)
+    }
 }
