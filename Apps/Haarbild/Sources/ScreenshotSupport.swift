@@ -42,6 +42,9 @@ enum ScreenshotSupport {
     nonisolated static var showDetail: Bool { shotValue("shotDetail") != nil }
     nonisolated static var sheet: String? { shotValue("shotSheet") }
 
+    /// Rollt die Pflege-Seite gleich bis zur Haarstruktur (`-shotCareType YES`).
+    static var scrollsToHairType: Bool { UserDefaults.standard.bool(forKey: "shotCareType") }
+
     /// Rollt „Heute“ gleich bis zur Pflege (`-shotScrollCare YES`).
     static var scrollsToCare: Bool { UserDefaults.standard.bool(forKey: "shotScrollCare") }
     /// Läuft gerade das Bildschirmfoto-Werkzeug? In der ausgelieferten App immer `false`.

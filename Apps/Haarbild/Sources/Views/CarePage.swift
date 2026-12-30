@@ -10,6 +10,16 @@ struct CarePage: View {
     private static let rowInsets = EdgeInsets(top: 12, leading: Ink.margin, bottom: 12, trailing: Ink.margin)
 
     var body: some View {
+        ScrollViewReader { proxy in
+            list.task {
+                guard ScreenshotSupport.scrollsToHairType else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                proxy.scrollTo("answers", anchor: .top)
+            }
+        }
+    }
+
+    private var list: some View {
         List {
             if let plan = planStore.plan {
                 Section {
@@ -37,6 +47,7 @@ struct CarePage: View {
                 .listRowBackground(Ink.page)
                 Section {
                     HairAnswers(plan: plan) { change in planStore.plan?.answer(change) }
+                        .id("answers")
                         .listRowInsets(Self.rowInsets)
                         .listRowSeparator(.hidden)
                 }
