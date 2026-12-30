@@ -119,7 +119,6 @@
 "morning.decline" = "Non annotare";
 "morning.decline.confirm" = "Non annotare nel diario? La proposta sparirà.";
 "morning.delete" = "Elimina notte";
-"morning.delete.confirm" = "Eliminare questa notte dal diario?";
 "morning.evening" = "Ieri sera";
 "morning.feeling" = "Come hai dormito?";
 "morning.inbed" = "%@ a letto";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Risvegli";
 "morning.wakeups.open" = "non indicato";
 "nap.delete" = "Elimina sonnellino";
-"nap.delete.confirm" = "Eliminare questo sonnellino dal diario?";
 "night.alarm.at" = "Sveglia: %@";
 "night.awake" = "Sono sveglio/a";
 "night.backup.notification" = "Se l’app si chiude, arriva solo una notifica: %@.";
@@ -356,4 +354,10 @@
 "note.own" = "Nota personale";
 "note.own.example" = "ad es. sonnellino";
 "note.own.remove" = "Togli dalla lista";
-"note.own.hint" = "Tieni premuta una nota personale per toglierla dalla lista. Resta nelle notti precedenti.";
+"undo.action" = "Annulla eliminazione";
+"undo.night" = "Notte eliminata";
+"undo.nap" = "Sonnellino eliminato";
+"undo.close" = "Chiudi avviso";
+"note.own.edit" = "Togli note personali";
+"note.own.hint" = "Tocca una nota per toglierla dalla lista. Resta nelle altre notti.";
+"wake.ask.invalid" = "Quest’ora non va bene: deve ancora arrivare oppure viene prima dell’ora in cui eri a letto (%@).";

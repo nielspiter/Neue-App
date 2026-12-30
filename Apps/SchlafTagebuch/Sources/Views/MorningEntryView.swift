@@ -30,6 +30,8 @@ struct MorningDraft: Identifiable, Equatable {
     private(set) var isUnrated = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
+    /// Vom Wecker unterbrochen und wieder geöffnet: Es steht schon Ungespeichertes darin.
+    var wasEdited = false
 
     init(night: Night, isFresh: Bool = false) {
         self.night = night
@@ -191,13 +193,16 @@ struct MorningEntryView: View {
     @State var draft: MorningDraft
     /// Nach dem Speichern: die Nacht und ob sie im Tagebuch neu ist.
     var onSaved: (Night, Bool) -> Void = { _, _ in }
+    /// Nach jeder Änderung der ungespeicherte Stand; `nil` = nichts geändert.
+    var onEdit: (MorningDraft?) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(UndoCenter.self) private var undo
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editTimes = false
-    @State private var confirmDelete = false
+    @State private var confirmLeave = false
     @State private var extra: Extra?
     @State private var original: MorningDraft?
     @State private var problem: MorningDraft.Problem?
@@ -215,7 +220,7 @@ struct MorningEntryView: View {
     private var isNew: Bool { draft.night == nil }
     /// „Später“ nur, solange das Gefühl noch fehlt; beim Ändern alter Nächte heißt es „Abbrechen“.
     private var isOpen: Bool { draft.isUnrated }
-    private var isChanged: Bool { original.map { $0 != draft } ?? false }
+    private var isChanged: Bool { draft.wasEdited || (original.map { $0 != draft } ?? false) }
     /// Fünf Wörter nebeneinander passen nur bis zu einer mittleren Schrift.
     private var usesList: Bool { typeSize >= .xxLarge }
 
@@ -230,6 +235,17 @@ struct MorningEntryView: View {
                 Button(T("morning.decline"), role: .destructive, action: decline)
                 Button(T("common.cancel"), role: .cancel) {}
             }
+            .confirmationDialog(T("alarm.discard.title"), isPresented: $confirmLeave, titleVisibility: .visible) {
+                Button(T("alarm.discard"), role: .destructive) { dismiss() }
+                Button(T("alarm.keep"), role: .cancel) {}
+            }
+            .onAppear { if original == nil { original = draft } }
+            .onChange(of: draft) { _, _ in onEdit(isChanged ? draft : nil) }
+    }
+
+    /// „Später“ und „Abbrechen“: Eingetragenes geht nicht still verloren.
+    private func leave() {
+        if isChanged { confirmLeave = true } else { dismiss() }
     }
 
     @ViewBuilder private var pages: some View {
@@ -239,7 +255,7 @@ struct MorningEntryView: View {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksBedtime = false }
             }
         } else if draft.asksWake {
-            TimeQuestion(asks: .wake, draft: draft, isNap: isNap, onLater: { dismiss() }) { wake in
+            TimeQuestion(asks: .wake, draft: draft, isNap: isNap, onLater: leave) { wake in
                 draft.wake = wake
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksWake = false }
             }
@@ -254,9 +270,20 @@ struct MorningEntryView: View {
         if NightStart.decline(night, in: context) { dismiss() } else { deleteFailed = true }
     }
 
+    /// Löscht sofort. Danach steht „Rückgängig“ über der Menüleiste.
     private func delete() {
         guard let night = draft.night else { return dismiss() }
-        if DiaryStore.remove([night], in: context) { dismiss() } else { deleteFailed = true }
+        let backup = NightBackup(night)
+        let text = T(isNap ? "undo.nap" : "undo.night")
+        guard DiaryStore.remove([night], in: context) else {
+            deleteFailed = true
+            return
+        }
+        // Gemerkt, solange es diese Seite noch gibt.
+        let diary = context
+        undo.propose(text) { try DiaryStore.restore(backup, in: diary) }
+        Haptics.tick()
+        dismiss()
     }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
@@ -280,11 +307,6 @@ struct MorningEntryView: View {
         .nachtSheet()
         .alert(T("morning.savefailed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
         .onChange(of: draft) { old, new in recheck(old, new) }
-        .confirmationDialog(T(isNap ? "nap.delete.confirm" : "morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T(isNap ? "nap.delete" : "morning.delete"), role: .destructive) {
-                delete()
-            }
-        }
         .confirmationDialog(T("morning.overlap.leave"), isPresented: Binding(get: { confirmOpen != nil }, set: { if !$0 { confirmOpen = nil } }),
                             titleVisibility: .visible, presenting: confirmOpen) { other in
             Button(T("morning.overlap.open"), role: .destructive) { open(other) }
@@ -299,8 +321,6 @@ struct MorningEntryView: View {
             }
         }
         .onAppear {
-            guard original == nil else { return }
-            original = draft
             if isNew { editTimes = true }
             #if DEBUG
             if UserDefaults.standard.string(forKey: "shotOpen") == "overlap" { problem = draft.problem(in: context) }
@@ -329,7 +349,7 @@ struct MorningEntryView: View {
     }
 
     private var deleteButton: some View {
-        Button { confirmDelete = true } label: {
+        Button(action: delete) {
             Text(T(isNap ? "nap.delete" : "morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
@@ -339,7 +359,7 @@ struct MorningEntryView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            RoundHeadButton(label: isOpen ? T("morning.later") : T("common.cancel")) { dismiss() }
+            RoundHeadButton(label: isOpen ? T("morning.later") : T("common.cancel"), action: leave)
             Spacer(minLength: 0)
             Text(draft.wake.local(.dateTime.weekday(.wide).day().month(.wide), zone: draft.wakeZone)).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.trailing)
@@ -710,7 +730,7 @@ struct TimeQuestion: View {
                 TimeWheel(hour: $hour, minute: $minute)
                 Spacer(minLength: 20)
                 PlanLine { EmptyView() }
-                times.padding(.top, 10)
+                if picked == nil { notPossible.padding(.top, 10) } else { times.padding(.top, 10) }
                 Spacer(minLength: 0)
                 InlineAction { next.padding(.top, 24) }
             }
@@ -726,6 +746,12 @@ struct TimeQuestion: View {
         .nachtSheet()
         // Am Rad gezogen wird senkrecht: Das Blatt darf dabei nicht zugehen.
         .interactiveDismissDisabled()
+    }
+
+    /// Warum es mit dieser Uhrzeit nicht weitergeht.
+    private var notPossible: some View {
+        Text(T("wake.ask.invalid", clock(draft.bed, draft.bedZone))).font(Typo.text(16, bold: true)).foregroundStyle(Palette.danger)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var times: some View {

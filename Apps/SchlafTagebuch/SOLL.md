@@ -3,6 +3,50 @@
 Stand: 14.12.2026 · Leitbild: Sleep Cycle (`LEITBILD.md`) · Code-Stand: noch kein Code · Punktzahl: keine (prüft Zugang 1) ·
 Vermerk: Vorsprung ungeprüft
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Abends ein Tipp auf die Sonne, morgens leise geweckt, ein Wort zur Nacht, fertig.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Nacht | sehen, ob der Wecker steht und ob er sicher klingelt | Wecker stellen, danach Bettzeit merken | Nachtbildschirm |
+| Weckzeit | Uhrzeit und sanften Anstieg wählen | Wecker auf 7:00 stellen | zurück zu Nacht, mit Haken |
+| Es klingelt | schlaftrunken das Richtige treffen | Aufstehen, Ton aus | Morgen-Eintrag |
+| Morgen-Eintrag | ein Wort genügt, der Rest ist freiwillig | Eintrag speichern | Tagebuch, die neue Linie wächst |
+| Tagebuch | jede Nacht finden | Nacht antippen | ändern oder löschen |
+| Verlauf | was die eigenen Einträge zeigen | Zeitraum wählen | Nacht antippen |
+| Ich | Schlafplan, Protokoll, Einstellungen | Zeile antippen | je eine kurze Seite |
+
+**Signaturmoment:** „Bettzeit merken“: Die Sonne geht unter und die Startseite wird zur Nacht (0,8 Sekunden, ein leiser Ruck beim Tippen). Er ist
+schon da und bleibt so: Die Knöpfe gehen währenddessen, bei „Bewegung reduzieren“ ist es sofort dunkel. Kein zweiter Moment dazu.
+
+**Gefunden und behoben**
+- ✓ „Später“ und „Abbrechen“ im Morgen-Eintrag warfen Eingetragenes still weg. Jetzt fragt die App, wenn etwas geändert wurde.
+- ✓ Klingelte der Wecker, während ein Eintrag offen war, ging er verloren. Jetzt kommt er nach dem Aufstehen wieder.
+- ✓ Nacht oder Schläfchen löschen: sofort, danach „Rückgängig“ statt Nachfrage. Zurück kommt alles, auch Notizen, Weckzeit und Ort.
+- ✓ Misslang das Löschen, konnte eine andere, noch nicht gesicherte Nacht mit verschwinden. Jetzt wird sie zuerst gesichert.
+- ✓ Eigene Notizen ließen sich nur durch Gedrückthalten entfernen. Jetzt gibt es dafür ein Wort zum Antippen.
+- ✓ „Weiter“ bei der Aufstehzeit wurde grau, ohne zu sagen, warum. Jetzt steht der Grund unter dem Rad.
+- Weckzeiten-Rechnung geprüft: kein Fehler belegt, nichts geändert.
+
+**Bleibt mit Nachfrage:** Wecker ausschalten (sonst verschläft man durch einen Fehltipp), Nacht beenden oder verwerfen, Vorschlag nicht
+eintragen, alle Daten löschen.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| iOS beendet die App nachts | Ersatzwecker des iPhones, dazu Mitteilungen; die Startseite nennt, was wirklich steht | eine Nacht am Gerät, App beendet |
+| Zu leise, Kopfhörer, stumm | Warnung auf der Startseite und nachts; Liste „So klingelt der Wecker“ | am Gerät je einmal |
+| Erlaubnis abgelehnt | App läuft weiter, sagt „Es klingelt nur, solange Tintono offen ist“ | Bild 02-nacht-ohne-erlaubnis |
+| Datenverlust | ganz oder gar nicht sichern, Fehler wird gemeldet | `FunktionTests`, `SpitzenTests` |
+| Apple fragt nach dem stillen Ton | läuft nur bei gestelltem Wecker, Grund steht in `APPREVIEW.md` | vor dem Einreichen |
+| App wirkt wie ein Medizinprodukt | misst nichts, stellt nichts fest, „kann auch Zufall sein“ | Texte in 8 Sprachen |
+| KI-Ausfall | betrifft die App nicht, sie nutzt keine KI | – |
+
+**Am echten iPhone prüfen:** eine ganze Nacht gesperrt; einen Eintrag ändern, während der Wecker klingelt; löschen und zurückholen mit
+VoiceOver; „Rückgängig“ in größter Schrift auf dem SE; Akkuverbrauch.
+
+**Nur Niels:** Name und Marke; Preis; Ja zum Einreichen nach der Nacht am eigenen iPhone.
+
 ## 1. Anspruch
 Wer abends kurz einträgt und morgens sanft geweckt werden will, führt mit Nachtbuch in unter 30 Sekunden pro Tag ein
 vollständiges Schlaf-Tagebuch, das beim Arzttermin als Protokoll vorliegt, ohne dass Daten das iPhone verlassen.

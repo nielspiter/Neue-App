@@ -29,6 +29,10 @@ final class DiaryStore {
 
     /// Löscht ganz oder gar nicht: Misslingt es, steht alles wieder da. Wer aufruft, sagt es.
     static func remove(_ nights: [Night], in context: ModelContext) -> Bool {
+        // Was noch aussteht, zuerst: Sonst nähme das Zurücknehmen unten einen Eintrag mit, der vorher nicht gesichert werden konnte.
+        if context.hasChanges {
+            do { try commit(context) } catch { return false }
+        }
         for night in nights { context.delete(night) }
         do {
             try commit(context)
@@ -36,6 +40,18 @@ final class DiaryStore {
         } catch {
             context.rollback()
             return false
+        }
+    }
+
+    /// Holt eine gelöschte Nacht zurück. Misslingt es, bleibt das Tagebuch, wie es war.
+    static func restore(_ backup: NightBackup, in context: ModelContext) throws {
+        let night = backup.night()
+        context.insert(night)
+        do {
+            try commit(context)
+        } catch {
+            context.delete(night)
+            throw error
         }
     }
 }

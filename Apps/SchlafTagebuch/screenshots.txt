@@ -16,6 +16,7 @@ light
 02-nacht-abends-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotEveningDark YES
 02-nacht-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotEvening YES -shotSafety none
 02-abend -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen evening
+02-abend-eigene-entfernen -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ownNotes
 03-weckzeit -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
 04-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set
 04-gestellt-aendern -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen change
@@ -29,6 +30,7 @@ light
 15-aufstehzeit-fehlt -shotStage 2 -seedDemo YES -shotOpen wakeTime
 10-tagebuch-mittagsschlaf -shotStage 2 -seedDemo YES -startTab diary -shotOpen napDiary
 07-verlauf-nicht-mitgezaehlt -shotStage 2 -seedDemo YES -startTab trend -shotOpen shift -shotScroll bottom
+10-tagebuch-nach-dem-loeschen -shotStage 2 -seedDemo YES -startTab diary -shotOpen undo
 10-tagebuch-schichtarbeit -shotStage 2 -seedDemo YES -startTab diary -shotOpen shift
 06-ueberschneidung -shotStage 2 -seedDemo YES -shotOpen overlap
 06-morgen -shotStage 2 -seedDemo YES -shotOpen morning

@@ -119,7 +119,6 @@
 "morning.decline" = "Não registar";
 "morning.decline.confirm" = "Não registar no diário? A sugestão desaparece.";
 "morning.delete" = "Apagar noite";
-"morning.delete.confirm" = "Apagar esta noite do diário?";
 "morning.evening" = "Ontem à noite";
 "morning.feeling" = "Como dormiu?";
 "morning.inbed" = "%@ na cama";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Despertares";
 "morning.wakeups.open" = "não indicado";
 "nap.delete" = "Apagar sesta";
-"nap.delete.confirm" = "Apagar esta sesta do diário?";
 "night.alarm.at" = "Alarme: %@";
 "night.awake" = "Já acordei";
 "night.backup.notification" = "Se a app parar, chega só uma notificação: %@.";
@@ -356,4 +354,10 @@
 "note.own" = "Nota própria";
 "note.own.example" = "p. ex. sesta";
 "note.own.remove" = "Retirar da lista";
-"note.own.hint" = "Mantenha premida uma nota própria para a retirar da lista. Continua nas noites anteriores.";
+"undo.action" = "Desfazer";
+"undo.night" = "Noite apagada";
+"undo.nap" = "Sesta apagada";
+"undo.close" = "Fechar aviso";
+"note.own.edit" = "Retirar notas próprias";
+"note.own.hint" = "Toque numa nota para a retirar da lista. Continua nas outras noites.";
+"wake.ask.invalid" = "Esta hora não é possível: ainda não chegou ou é anterior à hora de deitar (%@).";

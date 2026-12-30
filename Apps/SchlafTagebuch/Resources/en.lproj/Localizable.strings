@@ -119,7 +119,6 @@
 "morning.decline" = "Don’t add it";
 "morning.decline.confirm" = "Leave this out of your diary? The suggestion will be gone.";
 "morning.delete" = "Delete night";
-"morning.delete.confirm" = "Delete this night from your diary?";
 "morning.evening" = "Last evening";
 "morning.feeling" = "How did you sleep?";
 "morning.inbed" = "%@ in bed";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Woke up";
 "morning.wakeups.open" = "not entered";
 "nap.delete" = "Delete nap";
-"nap.delete.confirm" = "Delete this nap from your diary?";
 "night.alarm.at" = "Alarm at %@";
 "night.awake" = "I'm awake";
 "night.backup.notification" = "If the app stops, you only get a notification at %@.";
@@ -356,4 +354,10 @@
 "note.own" = "Your own note";
 "note.own.example" = "e.g. afternoon nap";
 "note.own.remove" = "Remove from the choices";
-"note.own.hint" = "Touch and hold your own note to remove it from the choices. It stays in earlier nights.";
+"undo.action" = "Undo";
+"undo.night" = "Night deleted";
+"undo.nap" = "Nap deleted";
+"undo.close" = "Close notice";
+"note.own.edit" = "Remove your own notes";
+"note.own.hint" = "Tap a note to remove it from the choices. It stays in other nights.";
+"wake.ask.invalid" = "This time doesn’t work: it is still in the future or before your bedtime at %@.";

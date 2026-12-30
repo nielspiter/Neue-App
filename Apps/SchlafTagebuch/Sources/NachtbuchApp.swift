@@ -7,6 +7,7 @@ import PhotoCore
 struct NachtbuchApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     @State private var engine = AlarmEngine.shared
+    @State private var undo = UndoCenter()
     /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
     /// Stand des Einstiegs, gemeinsam mit dem Kern: 0 = Begrüßung und Fragen, 1 = Plan, 2 = App.
@@ -31,6 +32,7 @@ struct NachtbuchApp: App {
             }
             .environment(core)
             .environment(engine)
+            .environment(undo)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
             // Auch die Datumsräder im Eintrag zeigen den gregorianischen Kalender.
@@ -40,6 +42,7 @@ struct NachtbuchApp: App {
             .modifier(EveningDarkness())
             .task { await core.purchases.loadProducts() }
             .onChange(of: language) { _, code in
+                undo.clear()
                 AppSprache.applyToSystem(code)
                 TextLanguage.chosen = AppSprache.code
                 // Bezahlseite sofort in der neuen Sprache.

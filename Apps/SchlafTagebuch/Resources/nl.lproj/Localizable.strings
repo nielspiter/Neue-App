@@ -119,7 +119,6 @@
 "morning.decline" = "Niet invoeren";
 "morning.decline.confirm" = "Niet in je dagboek zetten? Het voorstel verdwijnt dan.";
 "morning.delete" = "Nacht verwijderen";
-"morning.delete.confirm" = "Deze nacht uit je dagboek verwijderen?";
 "morning.evening" = "Gisteravond";
 "morning.feeling" = "Hoe heb je geslapen?";
 "morning.inbed" = "%@ in bed";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Wakker geworden";
 "morning.wakeups.open" = "niet ingevuld";
 "nap.delete" = "Dutje verwijderen";
-"nap.delete.confirm" = "Dit dutje uit je dagboek verwijderen?";
 "night.alarm.at" = "Wekker om %@";
 "night.awake" = "Ik ben wakker";
 "night.backup.notification" = "Stopt de app, dan komt er om %@ alleen een melding.";
@@ -356,4 +354,10 @@
 "note.own" = "Eigen notitie";
 "note.own.example" = "bijv. middagdutje";
 "note.own.remove" = "Uit de lijst halen";
-"note.own.hint" = "Houd een eigen notitie ingedrukt om die uit de lijst te halen. In eerdere nachten blijft ze staan.";
+"undo.action" = "Ongedaan maken";
+"undo.night" = "Nacht verwijderd";
+"undo.nap" = "Dutje verwijderd";
+"undo.close" = "Melding sluiten";
+"note.own.edit" = "Eigen notities verwijderen";
+"note.own.hint" = "Tik op een notitie om die uit de lijst te halen. In andere nachten blijft ze staan.";
+"wake.ask.invalid" = "Deze tijd kan niet: die moet nog komen of ligt vóór je bedtijd om %@.";

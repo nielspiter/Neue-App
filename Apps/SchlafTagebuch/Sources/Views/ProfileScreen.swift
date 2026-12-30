@@ -16,6 +16,7 @@ struct ProfileScreen: View {
 
     @Environment(CoreServices.self) private var core
     @Environment(AlarmEngine.self) private var engine
+    @Environment(UndoCenter.self) private var undo
     @Environment(\.modelContext) private var context
     @State private var deleteFailed = false
     @Environment(\.openURL) private var openURL
@@ -334,6 +335,7 @@ struct ProfileScreen: View {
             deleteFailed = true
             return
         }
+        undo.clear()
         hour = 7
         minute = 0
         window = 20

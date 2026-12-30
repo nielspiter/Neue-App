@@ -12,6 +12,13 @@ struct RootView: View {
     @State private var tab = RootView.lastTab
     @State private var evening: NightEntry?
     @State private var morning: MorningDraft?
+    /// Geänderter, noch nicht gespeicherter Stand des offenen Eintrags.
+    @State private var unsaved: MorningDraft?
+    /// Eintrag, den der Wecker unterbrochen hat. Er kommt nach dem Aufstehen wieder.
+    @State private var interrupted: MorningDraft?
+    /// Solange der Wecker und der neue Morgen vorgehen.
+    @State private var holdsBack = false
+    @Environment(UndoCenter.self) private var undo
     /// Gerade eingetragene Nacht: Ihre Linie wächst im Tagebuch einmal.
     @State private var fresh: UUID?
     /// Neuer Wert baut das Menü neu auf und schließt damit alles, was darüber offen ist.
@@ -34,7 +41,12 @@ struct RootView: View {
             // Kein Blatt darüber, sondern statt des Menüs: So kann nichts Offenes den Knopf zum Ausschalten verdecken.
             if engine.isSet, engine.hasRung {
                 NightFlowView(night: nil, alarmTime: engine.goal, isNew: false) { night in
-                    if let night { openMorning(night) }
+                    if let night {
+                        openMorning(night)
+                    } else {
+                        holdsBack = false
+                        morningClosed()
+                    }
                 }
             } else {
                 menu.id(shell)
@@ -51,14 +63,14 @@ struct RootView: View {
         .onChange(of: engine.hasRung) { _, hasRung in
             guard hasRung, engine.isSet else { return }
             // Blätter dieser Ebene liegen über allem und müssen selbst weichen.
-            morning = nil
+            setAside()
             core.isPaywallPresented = false
         }
         .onReceive(NotificationCenter.default.publisher(for: AlarmEngine.stoppedBySystem, object: engine)) { _ in
             // „Aufstehen“ auf dem Sperrbildschirm, ohne dass eine Nacht begonnen hatte. Läuft eine, übernimmt der Nachtbildschirm.
             guard evening == nil, let night = NightStart.wake(in: context, engine: engine) else { return }
             shell += 1
-            morning = nil
+            setAside()
             core.isPaywallPresented = false
             Task {
                 // Erst muss Offenes verschwinden, sonst erscheint das neue Blatt nicht.
@@ -66,13 +78,14 @@ struct RootView: View {
                 openMorning(night)
             }
         }
-        .sheet(item: $morning) { draft in
-            MorningEntryView(draft: draft) { night, isFirst in
+        .sheet(item: $morning, onDismiss: morningClosed) { draft in
+            MorningEntryView(draft: draft, onSaved: { night, isFirst in
                 guard isFirst else { return }
                 fresh = night.id
                 tab = "diary"
-            }
+            }, onEdit: { unsaved = $0 })
         }
+        .modifier(UndoEnds(tab: tab, opened: morning?.id ?? evening?.id, hasRung: engine.hasRung))
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             PlusScreen { core.isPaywallPresented = false }
         }
@@ -141,7 +154,29 @@ struct RootView: View {
         withTransaction(still) { evening = NightEntry(night: night, isNew: true) }
     }
 
-    private func openMorning(_ night: Night) { morning = MorningDraft(night: night, isFresh: true) }
+    private func openMorning(_ night: Night) {
+        holdsBack = false
+        morning = MorningDraft(night: night, isFresh: true)
+    }
+
+    /// Der Wecker geht vor: Ein offener Eintrag weicht, was darin geändert war, bleibt aufgehoben.
+    private func setAside() {
+        if var kept = unsaved {
+            kept.wasEdited = true
+            interrupted = kept
+        }
+        unsaved = nil
+        holdsBack = interrupted != nil
+        morning = nil
+    }
+
+    private func morningClosed() {
+        unsaved = nil
+        guard !holdsBack, let kept = interrupted else { return }
+        interrupted = nil
+        unsaved = kept
+        morning = kept
+    }
 
     /// Wurde die App beendet, steht noch ein gestellter Wecker oder eine Nacht ohne Aufstehzeit da: weitermachen oder abschließen, nie
     /// verlieren.
@@ -196,6 +231,8 @@ struct RootView: View {
             let isEvening = defaults.bool(forKey: "shotEvening")
             DemoNights.insert(into: context)
             defaults.set(isEvening ? EveningDraft.encode([.sport]) : "", forKey: AlarmSettings.eveningKey)
+            let own = shot == "ownNotes" ? [T("note.own.example")].compactMap { EveningNote(own: $0) } : []
+            defaults.set(EveningNote.encode(own), forKey: AlarmSettings.ownNotesKey)
             for (key, value) in [(AlarmSettings.hourKey, 7), (AlarmSettings.minuteKey, 0), (AlarmSettings.windowKey, 20), (SleepPlan.needKey, 450)] {
                 defaults.set(value, forKey: key)
             }
@@ -257,6 +294,12 @@ struct RootView: View {
             latest.latency = .unknown
             latest.wakeupCount = nil
             morning = shot == "morning" ? chosen : MorningDraft(night: latest, isFresh: true)
+        case "undo":
+            // Nur das Angebot, gelöscht wird nichts. Kurz danach, weil der Wechsel zum Reiter es sonst wieder wegnimmt.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                undo.propose(T("undo.night")) {}
+            }
         case "edit":
             morning = latest.map { MorningDraft(night: $0) }
         case "add":
@@ -313,6 +356,7 @@ struct NachtShell<Content: View>: View {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .coversStatusBar()
+            UndoBar()
             Hairline()
             Group {
                 if isBig {

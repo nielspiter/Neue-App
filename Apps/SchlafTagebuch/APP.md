@@ -37,6 +37,8 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Schläfchen (`SleepDays`): Schlaf unter vier Stunden neben einem längeren am selben Tag, egal zu welcher Uhrzeit. Der längste oder einzige Schlaf des
   Tages ist der Hauptschlaf, auch mittags (Schichtarbeit); nur unter zwei Stunden am hellen Tag bleibt es ein Schläfchen. Steht im Tagebuch und in der
   Tabelle, nie in Schnitt, Vergleich, Kalender und PDF; der Verlauf nennt die Zahl („Nicht mitgezählt“). Nur ein Vorschlag, im Eintrag umstellbar.
+- Löschen im Tagebuch fragt nicht vorher, danach steht „Rückgängig“ über der Menüleiste (`UndoCenter`, `NightBackup`). Neue Felder von `Night` gehören auch in `NightBackup`.
+- Klingelt es, während ein Eintrag offen ist, geht der Wecker vor; der angefangene Eintrag öffnet sich nach dem Aufstehen wieder (`RootView.setAside`).
 - Ein Wecker in weniger als vier Stunden wird nie zur gewohnten Weckzeit.
 - Jede Nacht behält ihre Zeitzone (`bedZoneID`, `wakeZoneID`). Alte Einträge bekommen beim ersten Start die des iPhones (`NightZones.adopt`); war man da gerade
   verreist, stellt ein Tipp im Eintrag sie um.

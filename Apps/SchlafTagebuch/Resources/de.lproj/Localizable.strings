@@ -119,7 +119,6 @@
 "morning.decline" = "Nicht eintragen";
 "morning.decline.confirm" = "Nicht ins Tagebuch eintragen? Der Vorschlag verschwindet dann.";
 "morning.delete" = "Nacht löschen";
-"morning.delete.confirm" = "Diese Nacht aus dem Tagebuch löschen?";
 "morning.evening" = "Gestern Abend";
 "morning.feeling" = "Wie haben Sie geschlafen?";
 "morning.inbed" = "%@ im Bett";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Nachts wach";
 "morning.wakeups.open" = "keine Angabe";
 "nap.delete" = "Schläfchen löschen";
-"nap.delete.confirm" = "Dieses Schläfchen aus dem Tagebuch löschen?";
 "night.alarm.at" = "Wecker um %@";
 "night.awake" = "Ich bin wach";
 "night.backup.notification" = "Falls die App ausgeht, kommt um %@ nur eine Mitteilung.";
@@ -356,4 +354,10 @@
 "note.own" = "Eigene Notiz";
 "note.own.example" = "z. B. Mittagsschlaf";
 "note.own.remove" = "Aus der Auswahl nehmen";
-"note.own.hint" = "Eigene Notiz gedrückt halten, um sie aus der Auswahl zu nehmen. In früheren Nächten bleibt sie stehen.";
+"undo.action" = "Rückgängig";
+"undo.night" = "Nacht gelöscht";
+"undo.nap" = "Schläfchen gelöscht";
+"undo.close" = "Hinweis schließen";
+"note.own.edit" = "Eigene Notizen entfernen";
+"note.own.hint" = "Tippen Sie auf eine Notiz, um sie aus der Auswahl zu nehmen. In anderen Nächten bleibt sie stehen.";
+"wake.ask.invalid" = "Diese Uhrzeit geht nicht: Sie liegt noch in der Zukunft oder vor Ihrer Bettzeit %@.";

@@ -119,7 +119,6 @@
 "morning.decline" = "Nie zapisuj";
 "morning.decline.confirm" = "Nie zapisywać w dzienniku? Propozycja zniknie.";
 "morning.delete" = "Usuń noc";
-"morning.delete.confirm" = "Usunąć tę noc z dziennika?";
 "morning.evening" = "Wczorajszy wieczór";
 "morning.feeling" = "Jak ci się spało?";
 "morning.inbed" = "%@ w łóżku";
@@ -140,7 +139,6 @@
 "morning.wakeups" = "Przebudzenia";
 "morning.wakeups.open" = "nie podano";
 "nap.delete" = "Usuń drzemkę";
-"nap.delete.confirm" = "Usunąć tę drzemkę z dziennika?";
 "night.alarm.at" = "Budzik: %@";
 "night.awake" = "Już nie śpię";
 "night.backup.notification" = "Jeśli aplikacja się wyłączy, przyjdzie tylko powiadomienie o %@.";
@@ -356,4 +354,10 @@
 "note.own" = "Własna notatka";
 "note.own.example" = "np. drzemka";
 "note.own.remove" = "Usuń z listy";
-"note.own.hint" = "Przytrzymaj własną notatkę, aby usunąć ją z listy. We wcześniejszych nocach pozostanie.";
+"undo.action" = "Cofnij";
+"undo.night" = "Usunięto noc";
+"undo.nap" = "Usunięto drzemkę";
+"undo.close" = "Zamknij komunikat";
+"note.own.edit" = "Usuń własne notatki";
+"note.own.hint" = "Stuknij notatkę, aby usunąć ją z listy. W innych nocach pozostanie.";
+"wake.ask.invalid" = "Ta godzina nie pasuje: jeszcze nie nadeszła albo jest wcześniejsza niż pójście spać (%@).";

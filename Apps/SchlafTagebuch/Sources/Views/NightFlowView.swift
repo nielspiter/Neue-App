@@ -129,19 +129,26 @@ struct EveningSheet: View {
     }
 }
 
-/// Auswahl der Abend-Notizen als Chips, zuletzt „+ Eigene Notiz“.
+/// Auswahl der Abend-Notizen als Chips, zuletzt „+ Eigene Notiz“. „Eigene Notizen entfernen“ steht als Wort darunter; gedrückt halten geht auch.
 struct NoteChips: View {
     @Binding var selection: Set<EveningNote>
     @AppStorage(AlarmSettings.ownNotesKey) private var own = ""
     @State private var isAdding = false
     @State private var name = ""
+    /// Ein Tipp auf eine eigene Notiz nimmt sie jetzt aus der Auswahl.
+    @State private var isRemoving = UserDefaults.standard.string(forKey: "shotOpen") == "ownNotes"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             FlowLayout(spacing: 8) {
                 ForEach(OwnNotes.choices(own, selected: selection)) { note in
-                    if note.isOwn {
+                    if note.isOwn, removes, isListed(note) {
+                        Button { remove(note) } label: { ChipLabel(text: "× " + note.title, on: false) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(note.title)
+                            .accessibilityHint(T("note.own.remove"))
+                    } else if note.isOwn {
                         chip(note).contextMenu {
                             Button(T("note.own.remove"), role: .destructive) { remove(note) }
                         }
@@ -152,15 +159,26 @@ struct NoteChips: View {
                 if EveningNote.decode(own).count < OwnNotes.limit {
                     Button {
                         name = ""
+                        isRemoving = false
                         isAdding = true
                     } label: { ChipLabel(text: "+ " + T("note.own"), on: false) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("note.own"))
                 }
             }
-            if !own.isEmpty {
-                Text(T("note.own.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            if hasOwn {
+                if removes {
+                    Text(T("note.own.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button { isRemoving.toggle() } label: {
+                    Text(T(removes ? "common.done" : "note.own.edit")).font(Typo.text(15, bold: true)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .alert(T("note.own"), isPresented: $isAdding) {
@@ -169,6 +187,11 @@ struct NoteChips: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
     }
+
+    private var hasOwn: Bool { !EveningNote.decode(own).isEmpty }
+    private var removes: Bool { isRemoving && hasOwn }
+    /// Steht sie noch in der Auswahl? Sonst gehört sie nur zu dieser Nacht und lässt sich wie jede andere abwählen.
+    private func isListed(_ note: EveningNote) -> Bool { EveningNote.decode(own).contains(note) }
 
     private func chip(_ note: EveningNote) -> some View {
         let on = selection.contains(note)

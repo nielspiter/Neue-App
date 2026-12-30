@@ -120,12 +120,12 @@ struct NightHomeView: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
-        // Nur für Bildschirmfotos: `-shotOpen settings|change|evening|facts`.
+        // Nur für Bildschirmfotos: `-shotOpen settings|change|evening|ownNotes|facts`.
         .onAppear {
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "settings": showAlarm = true
             case "change": Task { showAlarm = true }
-            case "evening": showEvening = true
+            case "evening", "ownNotes": showEvening = true
             case "facts": showFacts = true
             default: break
             }
