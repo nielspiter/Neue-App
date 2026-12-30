@@ -2,6 +2,20 @@ import PhotosUI
 import SwiftUI
 import PhotoCore
 
+/// Lage der Schablone im Kamerabild. Das Blatt liegt links, der Mund rechts daneben, ohne sich zu berühren.
+struct MouthTemplate: Equatable {
+    let paper: CGRect
+    let mouth: CGRect
+
+    init(_ size: CGSize) {
+        let mouthWidth = size.width * 0.4
+        let mouthHeight = min(mouthWidth * 0.45, size.height * 0.4)
+        mouth = CGRect(x: size.width * 0.46, y: (size.height - mouthHeight) / 2, width: mouthWidth, height: mouthHeight)
+        let paperHeight = min(size.width * 0.34, size.height * 0.7)
+        paper = CGRect(x: size.width * 0.1, y: (size.height - paperHeight) / 2, width: size.width * 0.24, height: paperHeight)
+    }
+}
+
 /// Kamera wie beim letzten Mal: oben das letzte gute Foto, darunter das laufende Bild, beide gleich groß. Eine feine
 /// Mundkontur zeigt im laufenden Bild, wo der Mund im letzten Foto lag.
 /// Kamera, Auslöser und Prüfung kommen vom Kern (`CapturePageContext`).
@@ -144,9 +158,34 @@ struct CapturePage: View {
         Color.black
             .overlay { if typeSize.isAccessibilitySize { largePreview } else { context.preview } }
             .clipped()
+            .overlay {
+                if !Self.isShot { template }
+            }
             // Größte Schrift: nicht höher, sonst ist das Bild so schmal beschnitten, dass der Mund nicht ganz hineinpasst.
             .frame(minHeight: 160, maxHeight: typeSize.isAccessibilitySize ? 300 : .infinity)
             .accessibilityElement(children: .contain)
+    }
+
+    /// Schablone beim ersten Foto (noch kein Vorbild): Feld fürs weiße Blatt links, Mundumriss rechts daneben.
+    private var template: some View {
+        GeometryReader { geo in
+            let layout = MouthTemplate(geo.size)
+            ZStack {
+                line(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .frame(width: layout.paper.width, height: layout.paper.height)
+                    .position(x: layout.paper.midX, y: layout.paper.midY)
+                Text(T("capture.paper")).font(.footnote.weight(.semibold)).foregroundStyle(Smile.paperInk)
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .position(x: layout.paper.midX, y: layout.paper.midY)
+                line(MouthOutline())
+                    .frame(width: layout.mouth.width, height: layout.mouth.height)
+                    .position(x: layout.mouth.midX, y: layout.mouth.midY)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Im Beispielfoto der Bildschirmfotos liegt der Mund rechts neben dem Blatt (Mitte bei 0,61 der Breite, Format 1400 × 820):

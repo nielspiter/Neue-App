@@ -239,6 +239,7 @@ struct ShadeResultView: View {
 
     @ViewBuilder
     private var more: some View {
+        if let goal = GoalNote.make(OnboardingStore.load()) { Fact(title: goal.title, detail: goal.detail) }
         if !analysis.visibleStains.isEmpty || !analysis.shade.even { observations }
         if !tips.isEmpty {
             PageSection(T("result.tips")) {

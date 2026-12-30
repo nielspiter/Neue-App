@@ -430,3 +430,9 @@
 "source.trend.start" = "Si l’une des deux premières photos n’est que moyennement comparable, la comparaison peut aussi commencer par les deux premières bien comparables des quatre premières semaines.";
 "paywall.own" = "Votre première photo. Votre comparaison commence ici.";
 "poor.free" = "Elle ne compte pas parmi les analyses gratuites.";
+"capture.paper" = "Feuille";
+"result.goal" = "Ton objectif : %@";
+"result.goal.whitening" = "Seule la comparaison de plusieurs photos avec la même lumière montre si quelque chose change.";
+"result.goal.stains" = "Note d’un geste dans le journal ce qui tache. Les photos montrent ensuite si la couleur change.";
+"result.goal.care" = "Règle dans l’app les rappels pour le brossage et le contrôle.";
+"result.goal.curious" = "Chaque nouvelle photo avec la même lumière montre si la couleur reste la même.";

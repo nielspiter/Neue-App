@@ -430,3 +430,9 @@
 "source.trend.start" = "Se uma das duas primeiras fotos for só medianamente comparável, a comparação também pode começar nas duas primeiras bem comparáveis das primeiras quatro semanas.";
 "paywall.own" = "A sua primeira foto. A sua comparação começa aqui.";
 "poor.free" = "Não gasta nenhuma análise gratuita.";
+"capture.paper" = "Folha";
+"result.goal" = "O teu objetivo: %@";
+"result.goal.whitening" = "Só a comparação de várias fotos com a mesma luz mostra se algo muda.";
+"result.goal.stains" = "Regista com um toque no diário o que mancha. As fotos mostram depois se a cor muda.";
+"result.goal.care" = "Define na app os lembretes para escovar os dentes e para a consulta.";
+"result.goal.curious" = "Cada nova foto com a mesma luz mostra se a cor se mantém.";

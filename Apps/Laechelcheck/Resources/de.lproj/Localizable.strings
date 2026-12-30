@@ -430,3 +430,9 @@
 "source.trend.start" = "Ist eines der ersten zwei Fotos nur mittel vergleichbar, kann der Vergleich auch mit den ersten zwei gut vergleichbaren der ersten vier Wochen beginnen.";
 "paywall.own" = "Dein erstes Foto. Damit beginnt dein Vergleich.";
 "poor.free" = "Es kostet keine Gratis-Auswertung.";
+"capture.paper" = "Blatt";
+"result.goal" = "Dein Ziel: %@";
+"result.goal.whitening" = "Ob sich etwas tut, zeigt erst der Vergleich über mehrere Fotos bei gleichem Licht.";
+"result.goal.stains" = "Was dazu beiträgt, trägst du mit einem Tipp ins Tagebuch ein. Die Fotos zeigen dann, ob sich die Farbe ändert.";
+"result.goal.care" = "Die Erinnerung ans Putzen und an die Kontrolle stellst du in der App ein.";
+"result.goal.curious" = "Jedes weitere Foto bei gleichem Licht zeigt, ob die Farbe gleich bleibt.";

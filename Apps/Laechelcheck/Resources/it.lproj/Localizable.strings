@@ -430,3 +430,9 @@
 "source.trend.start" = "Se una delle prime due foto è solo mediamente confrontabile, il confronto può iniziare anche dalle prime due ben confrontabili delle prime quattro settimane.";
 "paywall.own" = "La tua prima foto. Il tuo confronto inizia da qui.";
 "poor.free" = "Non consuma un’analisi gratuita.";
+"capture.paper" = "Foglio";
+"result.goal" = "Il tuo obiettivo: %@";
+"result.goal.whitening" = "Solo il confronto di più foto con la stessa luce mostra se qualcosa cambia.";
+"result.goal.stains" = "Segna nel diario con un tocco ciò che macchia. Le foto mostrano poi se il colore cambia.";
+"result.goal.care" = "Imposta nell’app i promemoria per lavare i denti e per il controllo.";
+"result.goal.curious" = "Ogni nuova foto con la stessa luce mostra se il colore resta uguale.";

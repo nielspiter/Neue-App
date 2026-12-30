@@ -430,3 +430,9 @@
 "source.trend.start" = "Jeśli jedno z dwóch pierwszych zdjęć jest tylko średnio porównywalne, porównanie może zacząć się też od dwóch pierwszych dobrze porównywalnych z pierwszych czterech tygodni.";
 "paywall.own" = "Twoje pierwsze zdjęcie. Od niego zaczyna się porównanie.";
 "poor.free" = "Nie zużywa darmowej analizy.";
+"capture.paper" = "Kartka";
+"result.goal" = "Twój cel: %@";
+"result.goal.whitening" = "Dopiero porównanie kilku zdjęć w tym samym świetle pokazuje, czy coś się zmienia.";
+"result.goal.stains" = "Zapisuj w dzienniku jednym dotknięciem to, co przebarwia. Zdjęcia pokażą potem, czy kolor się zmienia.";
+"result.goal.care" = "W aplikacji ustawisz przypomnienia o myciu zębów i kontroli.";
+"result.goal.curious" = "Każde kolejne zdjęcie w tym samym świetle pokazuje, czy kolor się nie zmienia.";

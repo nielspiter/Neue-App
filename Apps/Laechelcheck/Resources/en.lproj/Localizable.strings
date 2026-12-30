@@ -430,3 +430,9 @@
 "source.trend.start" = "If one of the first two photos is only fairly comparable, the comparison can also start with the first two well comparable ones from the first four weeks.";
 "paywall.own" = "Your first photo. Your comparison starts here.";
 "poor.free" = "It doesn’t use up a free analysis.";
+"capture.paper" = "Paper";
+"result.goal" = "Your goal: %@";
+"result.goal.whitening" = "Only a comparison of several photos in the same light shows whether anything is changing.";
+"result.goal.stains" = "Log what contributes to stains in the diary with one tap. The photos then show whether the colour changes.";
+"result.goal.care" = "Set reminders for brushing and check-ups in the app.";
+"result.goal.curious" = "Each new photo in the same light shows whether the colour stays the same.";

@@ -141,7 +141,7 @@ enum DiaryPhotos {
     }
 }
 
-/// Pflegetipps: erst die zum eigenen Tagebuch passenden, dann die der KI, ohne Doppelungen, höchstens vier.
+/// Pflegetipps: erst die zum eigenen Tagebuch passenden, dann die der KI, ohne Doppelungen, höchstens drei.
 enum CareTips {
     static func merged(diary: [StainKind], habits: [String], ai: [String]) -> [String] {
         var kinds = diary
@@ -150,7 +150,23 @@ enum CareTips {
         }
         var tips = kinds.prefix(2).map(\.tip)
         for tip in ai where !tips.contains(tip) { tips.append(tip) }
-        return Array(tips.prefix(4))
+        return Array(tips.prefix(3))
+    }
+}
+
+/// Die Antwort auf die erste Frage im Ergebnis: das Ziel und was dieses Foto dafür bedeutet. `nil` ohne Antwort.
+@MainActor
+enum GoalNote {
+    static func key(_ answers: OnboardingAnswers) -> String? {
+        guard let goal = answers["goal"], GoalView.goals.contains(goal) else { return nil }
+        // Unter 18 fällt „Aufhellung verfolgen“ weg: dann wie „Einfach wissen“.
+        if goal == "whitening", !Adult.isAdult(answers) { return "curious" }
+        return goal
+    }
+
+    static func make(_ answers: OnboardingAnswers) -> (title: String, detail: String)? {
+        guard let key = key(answers) else { return nil }
+        return (T("result.goal", ProfileScreen.goalText(answers)), T("result.goal.\(key)"))
     }
 }
 

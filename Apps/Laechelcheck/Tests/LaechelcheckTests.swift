@@ -129,7 +129,7 @@ final class LaechelcheckTests: XCTestCase {
         let tips = CareTips.merged(diary: [.coffee], habits: ["coffee", "red_wine"], ai: ["A", "A", "B", "C"])
         XCTAssertEqual(tips.first, StainKind.coffee.tip)
         XCTAssertEqual(tips[1], StainKind.redWine.tip)
-        XCTAssertEqual(tips.count, 4)
+        XCTAssertEqual(tips.count, 3)
         XCTAssertEqual(Set(tips).count, tips.count)
     }
 
