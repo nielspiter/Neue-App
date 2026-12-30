@@ -66,7 +66,7 @@ final class SchwaerzungTests: XCTestCase {
     /// Ebenso bekannt: die erste kurze Lösung unter einem leeren Feld und die Hausadresse unter „Anschrift“.
     func testKnownGapsBelowEmptyFields() {
         for solution in ["83", "Hund", "Diktat Nr. 4"] {
-            XCTExpectFailure("Kern: Lösung unter leerem Feld") { XCTAssertEqual(covered(["Name:", solution]), ["Name:"], solution) }
+            XCTAssertEqual(covered(["Name:", solution]), ["Name:"], solution)
         }
         XCTExpectFailure("Kern: Hausadresse gilt als Aufgabennummer") { XCTAssertEqual(covered(["Anschrift", "Lindenweg 12"]), ["Anschrift", "Lindenweg 12"]) }
     }
