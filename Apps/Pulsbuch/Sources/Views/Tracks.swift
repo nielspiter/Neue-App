@@ -385,7 +385,7 @@ struct PartTracks: View {
             // Gleiche Abstände: Passen bei großer Schrift nicht alle Daten, werden es weniger, statt dass mittendrin eines fehlt.
             for wanted in [3, 2, 1] {
                 let dates = plan.labelled(wanted).map { index -> Mark in
-                    let name = day(index).formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
+                    let name = day(index).dayMonthShort
                     return mark(index, plain(name), plan: plan, limit: width, in: context)
                 }
                 marks = dates + [last]

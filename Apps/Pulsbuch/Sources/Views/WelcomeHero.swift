@@ -4,12 +4,13 @@ import PhotoCore
 /// Begrüßung: ein Messgerät, dessen zwei Zahlen zum Strich werden. An seinen Enden stehen dieselben Zahlen: So liest man ihn überall. Darunter in zwei Sätzen, was die App tut und was nicht.
 struct WelcomeHero: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.theme) private var theme
     @State private var progress: CGFloat = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        HeroLayout(isLarge: dynamicTypeSize.isAccessibilitySize, line: Praxis.lineHeight(Praxis.size(17))) {
             DeviceDrawing(progress: progress)
-                .frame(height: DeviceDrawing.size.height)
                 // Bis an den Bildschirmrand: Das Gerät ragt links hinaus.
                 .padding(.horizontal, -Praxis.gutter)
                 .accessibilityHidden(true)
@@ -17,6 +18,9 @@ struct WelcomeHero: View {
                 .accessibilityAddTraits(.isHeader)
             Text(T("q.welcome.sub")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(T("disclaimer.short") + " " + T("q.welcome.foot")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            // Zwei Messlatten, nie zu sehen: die Höhe des Ausschnitts und der leere Titel, den der Kern über das Bild setzt.
+            Color.clear.containerRelativeFrame(.vertical).allowsHitTesting(false).accessibilityHidden(true)
+            Text(verbatim: "").font(theme.heading(.largeTitle)).accessibilityHidden(true)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -30,6 +34,67 @@ struct WelcomeHero: View {
     }
 }
 
+/// Bild, Überschrift, zwei Sätze. Das Bild ist so groß, dass darunter alles ohne Rollen über „Weiter“ steht. Geht das nicht (größte Schrift),
+/// so groß, dass die ganze Überschrift und der Anfang des Textes zu sehen sind; bleibt dafür zu wenig, entfällt es.
+struct HeroLayout: Layout {
+    let isLarge: Bool
+    /// Höhe einer Textzeile.
+    let line: CGFloat
+
+    static let full: CGFloat = 376
+    /// Kleiner ist auf dem Bild nichts mehr zu erkennen.
+    static let least: CGFloat = 120
+    private static let gap: CGFloat = 12
+    /// Was der Kern um das Bild herum lässt (18 + 22 + 16 oben, 16 + 24 unten), weniger dem Rand, den `WelcomeHero` zurücknimmt (64 + 16).
+    private static let around: CGFloat = 16
+
+    /// `room`: Höhe für Bild und Texte zusammen. `title`: Überschrift, `rest`: die Sätze darunter, beide mit ihren Abständen.
+    static func picture(room: CGFloat, title: CGFloat, rest: CGFloat, line: CGFloat, isLarge: Bool) -> CGFloat {
+        guard room > 0 else { return full }
+        let whole = room - title - rest
+        if whole >= least { return min(whole, full) }
+        // Es rollt ohnehin: Eine angeschnittene Zeile unter der Überschrift zeigt, dass es weitergeht.
+        let start = room - title - gap - line * 1.5
+        return isLarge && start >= least ? min(start, full) : 0
+    }
+
+    private struct Plan {
+        var picture: CGFloat = 0
+        var heights: [CGFloat] = []
+        var total: CGFloat { picture + heights.reduce(0) { $0 + $1 + HeroLayout.gap } }
+    }
+
+    private func measure(_ width: CGFloat, _ subviews: Subviews) -> Plan {
+        guard subviews.count == 6 else { return Plan() }
+        let texts = (1...3).map { subviews[$0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        let shown = subviews[4].sizeThatFits(.unspecified).height
+        let empty = subviews[5].sizeThatFits(.unspecified).height
+        let picture = Self.picture(room: shown > 0 ? shown - empty - Self.around : 0, title: texts[0] + Self.gap,
+                                   rest: texts[1] + texts[2] + 2 * Self.gap, line: line, isLarge: isLarge)
+        return Plan(picture: picture, heights: texts)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: measure(width, subviews).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 6 else { return }
+        let plan = measure(bounds.width, subviews)
+        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: plan.picture))
+        // Ohne Bild hält der Abstand die Überschrift vom Fortschritt oben fern.
+        var y = bounds.minY + plan.picture
+        for (index, height) in plan.heights.enumerated() {
+            y += Self.gap
+            subviews[index + 1].place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading,
+                                      proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height
+        }
+        for index in 4...5 { subviews[index].place(at: bounds.origin, anchor: .topLeading, proposal: .zero) }
+    }
+}
+
 /// Gezeichnetes Blutdruck-Messgerät mit 132 zu 84, daneben derselbe Wert als Strich mit beiden Zahlen.
 private struct DeviceDrawing: View, Animatable {
     /// 0 bis 1: erst laufen die Linien vom Gerät zum Strich, dann wächst er.
@@ -40,7 +105,7 @@ private struct DeviceDrawing: View, Animatable {
         set { progress = newValue }
     }
 
-    static let size = CGSize(width: 393, height: 376)
+    static let size = CGSize(width: 393, height: HeroLayout.full)
     private let casing = CGRect(x: -46, y: 4, width: 282, height: 344)
     private static let digit = CGSize(width: 37, height: 76)
     private static let small = CGSize(width: 16, height: 31)
@@ -49,7 +114,14 @@ private struct DeviceDrawing: View, Animatable {
     private let lower: CGFloat = 222
 
     var body: some View {
-        Canvas { context, _ in
+        Canvas { context, size in
+            // Weniger Höhe: dieselbe Zeichnung im Ganzen kleiner, in der Mitte.
+            let scale = min(size.height / Self.size.height, 1)
+            guard scale > 0 else { return }
+            if scale < 1 {
+                context.translateBy(x: max(size.width - Self.size.width * scale, 0) / 2, y: 0)
+                context.scaleBy(x: scale, y: scale)
+            }
             drawDevice(in: context)
             let right = casing.maxX - 40
             // Unbenutzte Balken schimmern schwach durch, wie auf einer echten Anzeige.

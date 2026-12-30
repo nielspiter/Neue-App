@@ -512,8 +512,10 @@ enum Insights {
     /// Tabelle zum Teilen (CSV mit Semikolon, Datum ISO). Bei mehreren Personen steht der Name in der ersten Spalte.
     static func csv(_ groups: [ExportGroup], calendar: Calendar = .current) -> String {
         let withName = groups.count > 1
-        let day = formatter("yyyy-MM-dd", calendar)
-        let time = formatter("HH:mm", calendar)
+        // ISO heißt gregorianisch, gleich welchen Kalender das iPhone führt.
+        let own = LanguageChoice.calendar(device: calendar)
+        let day = formatter("yyyy-MM-dd", own)
+        let time = formatter("HH:mm", own)
         var lines = [(withName ? T("report.name") + ";" : "") + T("csv.header")]
         for group in groups {
             for r in group.readings.sorted(by: { $0.date < $1.date }) {

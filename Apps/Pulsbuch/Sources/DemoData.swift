@@ -63,7 +63,7 @@ enum DemoData {
 
     /// Mit festgehaltener Zeit (`-shotNow`) liegen die Werte fest im Dezember 2026, sonst ist Tag 0 heute. Die Zukunft fehlt immer.
     static func samples(now: Date = AppClock.now, isFixed: Bool = AppClock.fixed != nil, calendar: Calendar = .current) -> [Reading] {
-        let thursday = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10)) ?? now
+        let thursday = LanguageChoice.calendar(device: calendar).date(from: DateComponents(year: 2026, month: 12, day: 10)) ?? now
         let anchor = calendar.startOfDay(for: isFixed ? thursday : now)
         return rows.compactMap { row in
             guard let day = calendar.date(byAdding: .day, value: row.day, to: anchor),

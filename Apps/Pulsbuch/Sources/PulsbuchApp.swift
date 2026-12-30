@@ -39,6 +39,8 @@ struct PulsbuchApp: App {
             .environment(notes)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
+            // Auch die Datumsräder zeigen den gregorianischen Kalender, wie jedes Datum der App.
+            .environment(\.calendar, LanguageChoice.calendar(device: .autoupdatingCurrent))
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .id(language)
             .onChange(of: language) { _, _ in

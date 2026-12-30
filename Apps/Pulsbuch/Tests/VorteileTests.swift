@@ -35,4 +35,64 @@ final class VorteileTests: XCTestCase {
         XCTAssertFalse(ReportView.offersAfterReport(hasAccess: false, wasOffered: true, isQuiet: false))
         XCTAssertFalse(ReportView.offersAfterReport(hasAccess: false, wasOffered: false, isQuiet: true))
     }
+
+    // MARK: Datum auf Geräten mit anderem Kalender
+
+    private func islamic() throws -> Calendar {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        calendar.firstWeekday = 7
+        return calendar
+    }
+
+    /// 17. Dezember 2026, 12 Uhr in Greenwich: überall derselbe Tag.
+    private let noon = Date(timeIntervalSince1970: 1_797_508_800)
+
+    func testCalendarForDisplayIsGregorianAndKeepsDevice() throws {
+        let device = try islamic()
+        let shown = LanguageChoice.calendar(device: device)
+        XCTAssertEqual(shown.identifier, .gregorian)
+        XCTAssertEqual(shown.timeZone, device.timeZone)
+        XCTAssertEqual(shown.firstWeekday, 7)
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        XCTAssertEqual(LanguageChoice.calendar(device: berlin), berlin, "Wo der Kalender stimmt, ändert sich nichts")
+    }
+
+    func testDatesAreGregorianInAppLanguage() throws {
+        let device = try islamic()
+        let style = Date.FormatStyle.dateTime.day().month(.wide).year()
+        for (code, month) in [("de", "Dezember"), ("en", "December"), ("fr", "décembre"), ("pl", "grudnia")] {
+            let locale = LanguageChoice.locale(code: code, device: Locale(identifier: "ar_SA"))
+            let text = noon.text(style, locale: locale, device: device)
+            XCTAssertTrue(text.contains(month), text)
+            XCTAssertTrue(text.contains("17"), text)
+            XCTAssertTrue(text.contains("2026"), text)
+        }
+        // Auch wenn die Region selbst einen anderen Kalender mitbringt.
+        let own = noon.text(style, locale: Locale(identifier: "en_SA@calendar=islamic-umalqura"), device: device)
+        XCTAssertTrue(own.contains("December"), own)
+    }
+
+    func testReportRangeAndTableAreGregorian() throws {
+        let device = try islamic()
+        let range = DoctorReport.range(from: noon.addingTimeInterval(-6 * 86_400), to: noon, device: device)
+        XCTAssertTrue(range.contains("2026"), range)
+        XCTAssertTrue(range.contains("11") && range.contains("17"), range)
+        let reading = ReadingValue(date: noon, systolic: 132, diastolic: 84, pulse: 0)
+        let csv = Insights.csv([.init(name: "", readings: [reading])], calendar: device)
+        XCTAssertTrue(csv.contains("2026-12-17;15:00;132;84"), "Tag gregorianisch, Uhrzeit in der Zeitzone des Geräts: \(csv)")
+    }
+
+    // MARK: Begrüßung
+
+    func testWelcomePictureLeavesRoomForText() {
+        func picture(_ room: CGFloat, title: CGFloat, rest: CGFloat, isLarge: Bool) -> CGFloat {
+            HeroLayout.picture(room: room, title: title, rest: rest, line: 20, isLarge: isLarge)
+        }
+        XCTAssertEqual(picture(640, title: 98, rest: 121, isLarge: false), HeroLayout.full, "Genug Platz: volle Größe")
+        XCTAssertEqual(picture(495, title: 98, rest: 121, isLarge: false), 276, "iPhone SE: kleiner, dafür steht aller Text da")
+        XCTAssertEqual(picture(470, title: 180, rest: 900, isLarge: true), 248, "Größte Schrift: Überschrift und Anfang des Textes")
+        XCTAssertEqual(picture(300, title: 180, rest: 900, isLarge: true), 0, "Zu wenig Platz: ohne Bild")
+    }
 }

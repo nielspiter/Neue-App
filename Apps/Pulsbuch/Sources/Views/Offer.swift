@@ -21,7 +21,7 @@ extension View {
 
 /// Premium: das Bild ist das Angebot. Der gewählte Zeitraum neben dem gleich langen davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
 /// mit eigenen Werten, sobald beide Zeiträume Messungen haben, gleich ob besser oder schlechter; sonst ein benanntes Beispiel.
-/// Davor steht in Worten, was Premium kann. Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
+/// Darunter in Worten, was Premium kann, dann zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
@@ -98,32 +98,15 @@ struct OfferView: View {
         VStack(spacing: 0) {
             head
             ScrollViewReader { proxy in
-                // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
-                FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
-                    VStack(alignment: .leading, spacing: isLarge ? 14 : Self.gap(unit)) {
-                        if isLarge {
-                            // Größte Schrift: Titel, der Vergleich klein als Bild und beide Preise im ersten Ausschnitt. Danach
-                            // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
-                            VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
-                            plans; terms
-                            benefits
-                            linkRows.id("end")
-                        } else {
-                            benefits; picture(unit); plans; terms
+                page
+                    .onAppear {
+                        #if DEBUG
+                        // Nur für automatische Bildschirmfotos: gleich ganz unten.
+                        if UserDefaults.standard.string(forKey: "shotScroll") == "end" {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("end", anchor: .bottom) }
                         }
+                        #endif
                     }
-                    .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 12 : Self.gap(unit) - 4)
-                    .padding(.bottom, isLarge ? 24 : 10)
-                } foot: { footer }
-                .onAppear {
-                    #if DEBUG
-                    // Nur für automatische Bildschirmfotos: gleich ganz unten.
-                    if UserDefaults.standard.string(forKey: "shotScroll") == "end" {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("end", anchor: .bottom) }
-                    }
-                    #endif
-                }
             }
         }
         .readableWidth()
@@ -134,6 +117,67 @@ struct OfferView: View {
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
             Button(T("common.ok"), role: .cancel) {}
         } message: { Text(notice?.message ?? "") }
+    }
+
+    /// Wird es eng, wird zuerst das Bild flacher. Reicht auch das nicht (kleines iPhone), rollt nur der obere Teil: Bedingungen mit Preis,
+    /// Dauer, Verlängerung und Kündigung stehen dann fest direkt über dem Knopf.
+    @ViewBuilder
+    private var page: some View {
+        if isLarge {
+            pinned {
+                // Größte Schrift: Titel, der Vergleich klein als Bild und beide Preise im ersten Ausschnitt. Danach
+                // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
+                    plans; terms
+                    benefits
+                    linkRows.id("end")
+                }
+                .padding(.top, 12)
+                .padding(.bottom, 24)
+            } foot: { footer }
+        } else {
+            ViewThatFits(in: .vertical) {
+                fixed(1.9)
+                fixed(1.5)
+                fixed(1.1)
+                pinned {
+                    // Beide Preise zusammen mit dem Bild im ersten Ausschnitt, der Nutzen darunter.
+                    VStack(alignment: .leading, spacing: 12) {
+                        picture(1.1); plans
+                        benefits.id("end")
+                    }
+                    .padding(.top, 4)
+                    .padding(.bottom, 16)
+                } foot: {
+                    VStack(spacing: 4) {
+                        terms.frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, Praxis.gutter)
+                            .padding(.top, 8)
+                        footer
+                    }
+                }
+            }
+        }
+    }
+
+    /// Alles steht ohne Rollen da.
+    private func fixed(_ unit: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: Self.gap(unit)) { picture(unit); benefits; plans; terms }
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, Self.gap(unit) - 4)
+                .padding(.bottom, 10)
+            Spacer(minLength: 0)
+            footer
+        }
+    }
+
+    /// Der Inhalt rollt, der Fuß bleibt fest, mit klarer Oberkante.
+    private func pinned<Content: View, Foot: View>(@ViewBuilder _ content: () -> Content, @ViewBuilder foot: () -> Foot) -> some View {
+        ScrollView { content().padding(.horizontal, Praxis.gutter) }
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) { foot().modifier(FootEdge()) }
     }
 
     /// Titel neben dem Kreuz, damit darunter Platz für Preise und Bedingungen bleibt. Größte Schrift: Der Titel rollt mit.
@@ -189,7 +233,7 @@ struct OfferView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: 40, isCompact: isLarge)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: 46, isCompact: isLarge)
         }
     }
 

@@ -48,8 +48,9 @@ enum DoctorReport {
     }
 
     /// „4. bis 10. Dezember 2026“ in der gewählten Sprache.
-    static func range(from first: Date, to last: Date) -> String {
-        let style = Date.IntervalFormatStyle(date: .long, time: .omitted, locale: LanguageChoice.locale)
+    static func range(from first: Date, to last: Date, device: Calendar = .current) -> String {
+        let style = Date.IntervalFormatStyle(date: .long, time: .omitted, locale: LanguageChoice.locale,
+                                             calendar: LanguageChoice.calendar(device: device))
         return (min(first, last)..<max(first, last)).formatted(style)
     }
 
@@ -297,7 +298,7 @@ struct ReportChart {
         var free = x
         for index in plan.labelled(6) {
             guard let day = Calendar.current.date(byAdding: .day, value: index, to: first) else { continue }
-            let name = plan.count <= 7 ? day.weekdayShort : day.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
+            let name = plan.count <= 7 ? day.weekdayShort : day.dayMonthShort
             let left = x + plan.x(index) - plan.radius
             guard left >= free else { continue }
             Ink.text(name, x: left, baseline: baseline, size: 9)

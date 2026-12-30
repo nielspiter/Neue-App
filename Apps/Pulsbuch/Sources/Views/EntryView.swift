@@ -73,7 +73,7 @@ struct EntryView: View {
         let keyText: CGFloat
         /// Abstand zwischen den Zahlen.
         let gap: CGFloat
-        /// Größte Schrift auf hohen iPhones: Luft zwischen „mmHg“ und „Puls“.
+        /// Größte Schrift: mehr Luft zwischen „mmHg“ und „Puls“. Auf kleinen iPhones rücken dafür die zwei oberen Zahlen etwas zusammen.
         let beforePulse: CGFloat
 
         init(height: CGFloat, isLarge: Bool) {
@@ -82,8 +82,8 @@ struct EntryView: View {
             pulse = isRoomy ? 60 : 50
             key = isLarge ? (isRoomy ? 59 : 46) : (isRoomy ? 56 : 48)
             keyText = isLarge ? 38 : 28
-            gap = isRoomy ? 28 : 20
-            beforePulse = isLarge && isRoomy ? gap + 18 : gap
+            gap = isRoomy ? 28 : (isLarge ? 18 : 20)
+            beforePulse = isLarge ? gap + (isRoomy ? 18 : 15) : gap
         }
 
         var digit: CGFloat { InkMetrics("0", size: digits).height }
@@ -133,26 +133,29 @@ struct EntryView: View {
 
     private func page(_ sizes: Sizes) -> some View {
         VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: isVeryHigh ? 12 : 16) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: isVeryHigh ? 12 : 16) {
+                    if noticeLeads {
+                        VeryHighNotice()
+                        numbers(sizes).padding(.top, ScaleStroke.headroom)
+                        message
+                    } else {
                         if isVeryHigh, !isLarge { numberRow } else { numbers(sizes) }
                         message
-                        if isVeryHigh { VeryHighNotice().id("veryhigh") }
+                        if isVeryHigh { VeryHighNotice() }
                     }
-                    .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, isLarge ? 22 : isVeryHigh ? 4 : 20)
-                    .padding(.bottom, 16)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .onChange(of: isVeryHigh) { _, high in
-                    guard high else { return }
-                    wantsKeys = false
-                    AccessibilityNotification.Announcement(T("veryhigh.title") + ". " + EmergencyCall.text()).post()
-                    // Bei normaler Schrift stehen Zahlen und Hinweis zusammen da, nur größte Schrift rollt: bis zum Anfang des Hinweises.
-                    guard isLarge else { return }
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("veryhigh", anchor: .top) }
-                }
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, noticeLeads ? 4 : isLarge ? 22 : isVeryHigh ? 4 : 20)
+                .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            // Wechselt, was oben steht, beginnt die Seite wieder ganz oben.
+            .id(noticeLeads)
+            .onChange(of: isVeryHigh) { _, high in
+                guard high else { return }
+                wantsKeys = false
+                AccessibilityNotification.Announcement(T("veryhigh.title") + ". " + EmergencyCall.text()).post()
             }
             VStack(spacing: 0) {
                 detailsRow
@@ -210,6 +213,9 @@ struct EntryView: View {
     private var isVeryHigh: Bool { Self.showsVeryHigh(systolic: systolic, diastolic: diastolic) }
 
     private var hidesKeys: Bool { isVeryHigh && !wantsKeys }
+    /// Größte Schrift: Zahlen und Hinweis passen nicht zusammen auf die Seite. Dann steht der Hinweis zuerst, auch wenn die Seite gleich mit
+    /// einem sehr hohen Wert aufgeht; die Zahlen folgen darunter. Ein Tipp auf eine Zahl holt sie mit den Tasten wieder nach oben.
+    private var noticeLeads: Bool { isLarge && hidesKeys }
     /// Welche Zahl als aktiv gezeichnet wird. Ohne Tasten keine.
     private func isMarked(_ field: Field) -> Bool { active == field && !hidesKeys }
 

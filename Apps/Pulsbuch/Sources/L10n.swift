@@ -38,6 +38,18 @@ enum LanguageChoice {
         return Locale(components: parts)
     }
 
+    /// Nur für Anzeigen: Tag, Monat und Jahr stehen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien)
+    /// einen anderen führt. Sonst stünde beim Abbuchungstag „8 Rajab“. Zeitzone und erster Wochentag bleiben die des iPhones.
+    /// Tage und Zeiträume rechnet die App weiter mit `Calendar.current`.
+    static func calendar(device: Calendar = .current) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+
     private static var cache: (code: String, bundle: Bundle)?
     /// `T()` ist an keinen Strang gebunden. Ohne Schloss könnten zwei gleichzeitig in `cache` schreiben, und die App bräche ab.
     private static let lock = NSLock()
@@ -99,45 +111,58 @@ extension Double {
 }
 
 extension Date {
+    /// Jede Datumsanzeige der App läuft hierüber: in der gewählten Sprache und im gregorianischen Kalender.
+    func text(_ style: Date.FormatStyle, locale: Locale = LanguageChoice.locale, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = locale
+        own.calendar = LanguageChoice.calendar(device: device)
+        return formatted(own)
+    }
+
     /// Datum/Uhrzeit in der gewählten App-Sprache (nicht nur der des iPhones).
     func shown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time, locale: LanguageChoice.locale))
+        text(Date.FormatStyle(date: date, time: time))
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// „Mo. 14. Dez.“
     var weekdayDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
+        text(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Kurzer Wochentag ohne Punkt: „Mo“, „lun“.
     var weekdayShort: String {
-        formatted(.dateTime.weekday(.short).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
+        text(.dateTime.weekday(.short)).replacingOccurrences(of: ".", with: "")
     }
 
     /// „Okt“
     var monthShort: String {
-        formatted(.dateTime.month(.abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: ".", with: "")
+        text(.dateTime.month(.abbreviated)).replacingOccurrences(of: ".", with: "")
     }
 
     /// „9.12.“, bei einem anderen Jahr mit Jahreszahl.
     func dayMonth(now: Date = AppClock.now, calendar: Calendar = .current) -> String {
-        let isThisYear = calendar.component(.year, from: self) == calendar.component(.year, from: now)
-        let style = Date.FormatStyle.dateTime.day().month(.defaultDigits).locale(LanguageChoice.locale)
-        return isThisYear ? formatted(style) : formatted(style.year(.twoDigits))
+        // Das Jahr, das auch dasteht: das gregorianische.
+        let own = LanguageChoice.calendar(device: calendar)
+        let isThisYear = own.component(.year, from: self) == own.component(.year, from: now)
+        let style = Date.FormatStyle.dateTime.day().month(.defaultDigits)
+        return isThisYear ? text(style) : text(style.year(.twoDigits))
     }
 
     /// „Mittwoch“
-    var weekdayLong: String { formatted(.dateTime.weekday(.wide).locale(LanguageChoice.locale)) }
+    var weekdayLong: String { text(.dateTime.weekday(.wide)) }
 
     /// „Mittwoch, 9. Dezember“
     var longDay: String {
-        formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageChoice.locale))
+        text(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     /// „17. Dezember“, zusammengehalten.
     var dayMonthLong: String {
-        formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        text(.dateTime.day().month(.wide)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
+
+    /// „17. Dez.“
+    var dayMonthShort: String { text(.dateTime.day().month(.abbreviated)) }
 }
