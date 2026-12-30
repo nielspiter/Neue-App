@@ -179,6 +179,17 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(ResultWording.brief(results([item("Lammfleisch")], halal)[0]), T("brief.slaughter"))
     }
 
+    /// Bei mehreren Prüfprofilen nennt die Zeile, welches anschlägt; bei einem bleibt sie kurz.
+    func testCausesNameTheProfileThatObjects() {
+        let both = DietProfile(diets: [.halal, .vegan], strictness: .normal)
+        let list = results([item("Schweinefleisch"), item("Zucker")], both)
+        XCTAssertEqual(ResultWording.causes(list, namesDiets: true).map(\.text),
+                       [T("mark.pair", "Schweinefleisch", Source.pork.title) + " · \(Diet.halal.title), \(Diet.vegan.title)"])
+        let milk = results([item("Milch")], both)
+        XCTAssertEqual(ResultWording.dietNames(milk[0]), Diet.vegan.title)
+        XCTAssertEqual(ResultWording.causes(list).map(\.text), [T("mark.pair", "Schweinefleisch", Source.pork.title)])
+    }
+
     func testMoreThanThreeNamesAreShortened() {
         let many = results(["Xa", "Xb", "Xc", "Xd"].map { item($0) }, halal)
         XCTAssertEqual(ResultWording.names(many), "Xa, Xb, Xc \(T("names.more"))")

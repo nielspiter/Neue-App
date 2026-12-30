@@ -694,7 +694,8 @@ struct ResultVerdict: View {
 
     /// Je auffälliger Zutat eine kurze Zeile. Gibt es keine (nichts Fragliches, nur die Mischung passt nicht), steht der Satz da.
     @ViewBuilder private var causes: some View {
-        let all = ResultWording.causes(results)
+        // Bei mehreren Prüfprofilen sagt jede Zeile, welches anschlägt.
+        let all = ResultWording.causes(results, namesDiets: profile.diets.count > 1)
         let shown = Array(all.prefix(ResultWording.causeLimit))
         let mixOnly = status == .conflicts && !results.contains { $0.worst == .conflicts }
         let sentence = ResultWording.reason(results: results, products: products, status: status)
@@ -844,16 +845,25 @@ enum ResultWording {
     static let causeLimit = 3
 
     /// Alle Zutaten, die das Urteil beeinflussen, je eine Zeile, was nicht passt zuerst. Strittiges ohne Folge fehlt hier.
-    static func causes(_ results: [IngredientResult]) -> [Cause] {
+    /// Mit `namesDiets` steht hinter jeder Zeile, bei welchem Prüfprofil die Zutat so eingestuft ist („· Halal, Vegan“).
+    static func causes(_ results: [IngredientResult], namesDiets: Bool = false) -> [Cause] {
         let conflicts = results.filter { $0.worst == .conflicts }
         let unclear = results.filter { $0.worst == .unclear }
         var seen = Set<Cause>()
         var list: [Cause] = []
         for item in conflicts + unclear {
-            let cause = Cause(verdict: item.worst, text: T("mark.pair", causeName(item), brief(item)))
+            var text = T("mark.pair", causeName(item), brief(item))
+            if namesDiets { text += " · " + dietNames(item) }
+            let cause = Cause(verdict: item.worst, text: text)
             if seen.insert(cause).inserted { list.append(cause) }
         }
         return list
+    }
+
+    /// Die Prüfprofile, die bei dieser Zutat zur gezeigten Stufe führen, in fester Reihenfolge.
+    static func dietNames(_ item: IngredientResult) -> String {
+        let hit: [Diet] = Diet.allCases.filter { item.perDiet[$0]?.verdict == item.worst }
+        return hit.map(\.title).joined(separator: ", ")
     }
 
     /// Bei feststehender Herkunft reicht der Name vor der Klammer („Salami: Schwein“); sonst bleibt er ganz, damit nichts fehlt.
