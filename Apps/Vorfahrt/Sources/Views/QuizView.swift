@@ -312,7 +312,16 @@ struct QuizView: View {
     @State private var notice: Notice?
     @FocusState private var typing: Bool
 
-    private var q: Question? { questions.indices.contains(index) ? questions[index] : nil }
+    private var q: Question? {
+        questions.indices.contains(index) ? Self.localized(questions[index], in: store.bank) : nil
+    }
+
+    /// Dieselbe Frage in der gerade gewählten Sprache; die Reihenfolge der Antworten bleibt, damit die Kreuze stehen bleiben.
+    static func localized(_ q: Question, in bank: [Question]) -> Question {
+        guard let other = bank.first(where: { $0.id == q.id }) else { return q }
+        let origins: [Int] = q.answers.enumerated().map { $1.origin ?? $0 }
+        return other.ordered(by: origins)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -356,6 +365,7 @@ struct QuizView: View {
         return QuestionHeader(index: offset + index, total: offset + questions.count,
                               spoken: T(q.topic.titleKey),
                               done: offset + index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
+            LanguageSwitch()
             IconButton(symbol: flagged ? "bookmark.fill" : "bookmark", label: flagged ? T("quiz.unflag") : T("quiz.flag")) { store.toggleFlag(q) }
         }
     }
@@ -516,6 +526,32 @@ struct QuestionReview: View {
         }
         .asphalt()
         .presentationDragIndicator(.visible)
+    }
+}
+
+/// Kleiner Umschalter Deutsch/Englisch im Kopf einer Frage. Der Lernstand bleibt, nur die Sprache der Fragen wechselt.
+struct LanguageSwitch: View {
+    @AppStorage(ContentLang.key) private var content = ""
+
+    var body: some View {
+        let english = ContentLang.resolve(choice: content, app: AppLang.current) == "en"
+        Button { content = english ? "de" : "en" } label: {
+            HStack(spacing: 6) {
+                code("DE", on: !english)
+                code("EN", on: english)
+            }
+            .padding(.horizontal, 10).frame(height: 44)
+            .background(Palette.card, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityLabel(english ? T("content.switchDE") : T("content.switchEN"))
+        .accessibilityValue(english ? T("content.english") : T("content.german"))
+    }
+
+    private func code(_ text: String, on: Bool) -> some View {
+        Text(verbatim: text).font(AppFont.text(13, weight: on ? .bold : .regular, relativeTo: .footnote))
+            .foregroundStyle(on ? Palette.ink : Palette.muted).underline(on)
     }
 }
 

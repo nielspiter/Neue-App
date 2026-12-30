@@ -168,6 +168,18 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(again.isTimeUp(now: noon.addingTimeInterval(45 * 60)))
     }
 
+    /// Sprachwechsel mitten in der Frage: andere Texte, gleiche Reihenfolge der Antworten.
+    @MainActor func testLanguageSwitchKeepsTheQuestion() throws {
+        var rng = SeededRNG(seed: 3)
+        let de = bank("de"), en = bank("en")
+        let q = try XCTUnwrap(de.first { !$0.isNumber }).shuffled(using: &rng)
+        let other = QuizView.localized(q, in: en)
+        XCTAssertEqual(other.id, q.id)
+        XCTAssertNotEqual(other.text, q.text)
+        XCTAssertEqual(other.answers.map(\.origin), q.answers.map(\.origin))
+        XCTAssertEqual(other.answers.map(\.correct), q.answers.map(\.correct))
+    }
+
     func testDraftNavigationStaysInside() {
         var d = ExamDraft(kind: .first, questions: [question(3, id: "a"), question(3, id: "b")], start: noon)
         d.go(to: -3); XCTAssertEqual(d.index, 0)

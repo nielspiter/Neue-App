@@ -322,6 +322,8 @@ struct ExamRunView: View {
             showNumber()
             if UserDefaults.standard.string(forKey: "shotOpen") == "overview" { prepareOverviewShot() }
         }
+        // Sprache gewechselt: gleiche Fragen in gleicher Reihenfolge, Antworten bleiben.
+        .onChange(of: store.bank) { _, bank in questions = draft.questions(from: bank) }
         .onChange(of: draft) { _, d in if !submitted { store.saveExam(d) } }
         .onChange(of: draft.index) { _, _ in typing = false; showNumber() }
         .onChange(of: numberText) { _, t in
@@ -393,6 +395,7 @@ struct ExamRunView: View {
                            detail: T("quiz.minutesLeft", (left + 59) / 60),
                            detailColor: left <= 300 ? Palette.bad : Palette.muted,
                            done: draft.answeredCount, closeLabel: T("exam.quit.title"), onClose: askQuit) {
+                LanguageSwitch()
                 IconButton(symbol: "square.grid.2x2", label: T("exam.overview")) { typing = false; showOverview = true }
             }
         }
