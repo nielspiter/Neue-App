@@ -408,3 +408,5 @@
 "new.practice.one" = "Esercitati su %d parola nuova";
 "new.practice.few" = "Esercitati su %d parole nuove";
 "round.new.note" = "Questo esercizio non conta per il piano. Le parole nuove tornano nella tua sessione.";
+"undo.deleted" = "«%@» eliminata";
+"undo.action" = "Annulla";

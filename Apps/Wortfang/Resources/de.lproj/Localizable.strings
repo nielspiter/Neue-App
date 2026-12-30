@@ -408,3 +408,5 @@
 "new.practice.one" = "%d neues Wort jetzt üben";
 "new.practice.few" = "%d neue Wörter jetzt üben";
 "round.new.note" = "Diese Übung zählt nicht für den Plan. Die neuen Wörter kommen in deiner Runde wieder.";
+"undo.deleted" = "„%@“ gelöscht";
+"undo.action" = "Rückgängig";

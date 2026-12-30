@@ -408,3 +408,5 @@
 "new.practice.one" = "S’entraîner sur %d nouveau mot";
 "new.practice.few" = "S’entraîner sur %d nouveaux mots";
 "round.new.note" = "Cet exercice ne compte pas pour le programme. Les nouveaux mots reviennent dans ta session.";
+"undo.deleted" = "« %@ » supprimé";
+"undo.action" = "Annuler";

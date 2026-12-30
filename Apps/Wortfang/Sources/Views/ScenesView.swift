@@ -201,6 +201,8 @@ struct SceneDetailView: View {
     /// Zuletzt am Bild angetipptes Wort: Darunter lässt es sich ändern oder löschen.
     @State private var angetippt: UUID?
     @State private var loeschen: WordCard?
+    /// Weggewischte Wörter, das letzte zuerst zurück. Die Leiste läuft nicht von selbst ab.
+    @State private var geloeschte: [WortSpeicher.GeloeschtesWort] = []
 
     var body: some View {
         Group {
@@ -211,6 +213,9 @@ struct SceneDetailView: View {
             }
         }
         .wortGrund()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let letztes = geloeschte.last { rueckgaengig(letztes) }
+        }
         .toolbar {
             if let onFertig {
                 ToolbarItem(placement: .confirmationAction) { Button(T("round.done.close"), action: onFertig) }
@@ -223,6 +228,39 @@ struct SceneDetailView: View {
     }
 
     private var gross: Bool { schriftgroesse.isAccessibilitySize }
+
+    /// „„la tazza“ gelöscht“ mit „Rückgängig“ und Schließen.
+    private func rueckgaengig(_ weg: WortSpeicher.GeloeschtesWort) -> some View {
+        let text = Text(T("undo.deleted", weg.wort.display.gesetzt)).schrift(.text).foregroundStyle(Stil.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+        let zurueck = Button(T("undo.action")) {
+            Haptics.tick()
+            store.holeZurueck(weg)
+            geloeschte.removeLast()
+        }
+        .buttonStyle(WortLinkTaste(rolle: .textStark))
+        let zu = RundKnopf(symbol: "xmark", ansage: T("common.close")) { geloeschte = [] }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                text.lineLimit(1)
+                Spacer(minLength: 0)
+                zurueck
+                zu
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                text
+                HStack(spacing: 16) {
+                    zurueck
+                    Spacer(minLength: 0)
+                    zu
+                }
+            }
+        }
+        .padding(.horizontal, Stil.rand)
+        .padding(.vertical, 8)
+        .background(Stil.papier.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Haarlinie() }
+    }
 
     /// Das am Bild angetippte Wort mit den zwei Handgriffen dazu.
     private func amBild(_ word: WordCard) -> some View {
@@ -274,7 +312,11 @@ struct SceneDetailView: View {
                 }
                 .onDelete { offsets in
                     // Wischen in einem Foto meint dieses Foto; erst sammeln, denn das Löschen verschiebt die Stellen.
-                    for id in offsets.map({ scene.words[$0].id }) { store.deleteWord(id, ueberall: false) }
+                    for id in offsets.map({ scene.words[$0].id }) {
+                        guard let weg = store.loescheMitRueckweg(id) else { continue }
+                        geloeschte.append(weg)
+                        AccessibilityNotification.Announcement(T("undo.deleted", weg.wort.display.gesetzt)).post()
+                    }
                 }
             } header: {
                 Text(TN("scene.words", scene.words.count)).schrift(.notizStark).foregroundStyle(Stil.tinte)

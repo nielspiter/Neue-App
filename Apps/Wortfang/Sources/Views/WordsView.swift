@@ -275,7 +275,7 @@ struct WortEintrag: View {
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Stil.leise)
                             .accessibilityHidden(true)
                     }
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -370,6 +370,8 @@ struct WordEditSheet: View {
             .wortGrund()
             .navigationTitle(T("edit.title"))
             .navigationBarTitleDisplayMode(.inline)
+            // Geänderte Angaben gehen nicht durch ein Wischen verloren; „Abbrechen“ verwirft sie.
+            .interactiveDismissDisabled(draft != vorher)
             .confirmationDialog(T("word.delete.title", vorher.display.gesetzt), isPresented: $fragtNach, titleVisibility: .visible) {
                 if kopien > 1 {
                     Button(TN("word.delete.all", kopien), role: .destructive) { loesche(ueberall: true) }

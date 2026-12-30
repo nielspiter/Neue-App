@@ -408,3 +408,5 @@
 "new.practice.one" = "Practise %d new word now";
 "new.practice.few" = "Practise %d new words now";
 "round.new.note" = "This practice does not count for your plan. The new words come back in your round.";
+"undo.deleted" = "“%@” deleted";
+"undo.action" = "Undo";

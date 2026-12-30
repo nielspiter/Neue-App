@@ -408,3 +408,5 @@
 "new.practice.one" = "Poćwicz teraz %d nowe słowo";
 "new.practice.few" = "Poćwicz teraz %d nowe słowa";
 "round.new.note" = "To ćwiczenie nie liczy się do planu. Nowe słowa wrócą w twojej rundzie.";
+"undo.deleted" = "Usunięto „%@”";
+"undo.action" = "Cofnij";

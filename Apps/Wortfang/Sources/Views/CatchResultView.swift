@@ -379,6 +379,8 @@ struct CatchResultView: View {
 struct CaughtEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CaughtWord
+    /// Rückfrage vor dem Löschen: Zurückholen ginge nur mit einem neuen Foto.
+    @State private var fragtNach = false
     /// Stand beim Öffnen: Daran erkennt die Korrektur, was der Nutzer geändert hat.
     private let vorher: CaughtWord
     let language: String
@@ -405,16 +407,22 @@ struct CaughtEditSheet: View {
                         .listRowInsets(EdgeInsets())
                 }
                 Section {
-                    Button(T("edit.delete"), role: .destructive) {
-                        onDelete()
-                        dismiss()
-                    }
+                    Button(T("edit.delete"), role: .destructive) { fragtNach = true }
                 }
             }
             .scrollContentBackground(.hidden)
             .wortGrund()
             .navigationTitle(T("edit.title"))
             .navigationBarTitleDisplayMode(.inline)
+            // Geänderte Angaben gehen nicht durch ein Wischen verloren; „Abbrechen“ verwirft sie.
+            .interactiveDismissDisabled(draft != vorher)
+            .confirmationDialog(T("word.delete.title", vorher.display.gesetzt), isPresented: $fragtNach, titleVisibility: .visible) {
+                Button(T("edit.delete"), role: .destructive) {
+                    onDelete()
+                    dismiss()
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }

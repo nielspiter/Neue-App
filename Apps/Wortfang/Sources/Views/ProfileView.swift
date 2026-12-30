@@ -485,6 +485,10 @@ struct ReiseSheet: View {
     @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
     @State private var ort = ""
     @State private var datum = CoreClock.now
+    /// Stand beim Öffnen, sobald die Felder gefüllt sind.
+    @State private var anfang: (ort: String, datum: Date)?
+
+    private var geaendert: Bool { anfang.map { $0.ort != ort || $0.datum != datum } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -493,6 +497,7 @@ struct ReiseSheet: View {
                     TextField(T("trip.place"), text: $ort)
                     DatePicker(T("trip.date"), selection: $datum, in: CoreClock.now..., displayedComponents: .date)
                         .environment(\.locale, AppSprache.locale)
+                        .environment(\.calendar, TextLanguage.calendar)
                 } header: {
                     Text(Reise.restText(datum, now: CoreClock.now)).textCase(nil)
                 } footer: {
@@ -512,6 +517,8 @@ struct ReiseSheet: View {
             .wortGrund()
             .navigationTitle(T("card.trip"))
             .navigationBarTitleDisplayMode(.inline)
+            // Geänderte Angaben gehen nicht durch ein Wischen verloren; „Abbrechen“ verwirft sie.
+            .interactiveDismissDisabled(geaendert)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }
@@ -529,8 +536,9 @@ struct ReiseSheet: View {
                 if reiseDatum > 0 {
                     datum = max(Date(timeIntervalSince1970: reiseDatum), CoreClock.now)
                 } else {
-                    datum = Calendar.current.date(byAdding: .month, value: 1, to: CoreClock.now) ?? CoreClock.now
+                    datum = TextLanguage.calendar.date(byAdding: .month, value: 1, to: CoreClock.now) ?? CoreClock.now
                 }
+                anfang = (ort, datum)
             }
         }
         .presentationDetents([.medium, .large])

@@ -3,6 +3,43 @@
 Stand: 14.12.2026 · Leitbild: Duolingo (`LEITBILD.md`), Abgleich Babbel · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 Arbeitsname „Wortfang“ (Markenprüfung = Hürde, siehe koordination/HUERDEN.md).
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Das eigene Foto zeigt, welche Wörter heute noch fehlen, und eine kurze Runde füllt die Lücken.
+Gefühl: neugierig und ruhig (die eigene Umgebung wird Stück für Stück lesbar).
+Signaturmoment (schon gebaut, unverändert): Das gewählte Wortschild fliegt in die leere rote Lücke am Gegenstand im eigenen Foto.
+
+### Hauptseiten: Zweck, Hauptaktion, nächster Schritt
+- Heute: was fehlt. Runde starten. Danach Abschluss, Fotos oder Kamera.
+- Runde: ein Wort üben. Antwort antippen. Rückmeldung, Weiter.
+- Foto-Ergebnis: Vorschläge prüfen. Sichern. Gleich üben.
+- Fotos und Wörter: finden und ändern. Foto oder Wort antippen. Üben oder bearbeiten.
+- Ich: Stand und Einstellungen. Stapel antippen. Wörter ansehen.
+
+### Verstöße und Abhilfe
+- ✓ Datum (Reise-Wähler, Abbuchungstag, Foto-Datum) konnte mit Region Saudi-Arabien islamisch erscheinen: jetzt immer gregorianisch.
+- ✓ Konnte das Foto nicht gesichert werden, kam keine Meldung: jetzt wird sie gezeigt.
+- ✓ R1 (A): Wegwischen eines Worts ohne Rückweg: jetzt „Rückgängig“, das Wort kommt an seinen alten Platz.
+- ✓ R1 (A): „Wort löschen“ im Bearbeiten-Blatt des Foto-Ergebnisses ohne Frage: jetzt mit Rückfrage.
+- ✓ Geänderte Eingaben (Wort, Reise) gingen durch Wegwischen verloren: Wischen schließt dann nicht mehr.
+- ✓ T3 (A): Verweis zum Foto im aufgeklappten Wort war 32 statt 44 Punkt hoch.
+- Offen, K6 (A): Wird die App auf der Ergebnis-Seite vom System beendet, ist die Auswertung weg. Braucht den Kern (Kamera-Ablauf).
+- Offen, R6: Die leere Wörter-Seite hat Text, aber keine eigene Taste (Kamera steht in der Leiste darunter).
+- Offen: Die Erinnerungszeit steht unter „Ich“ immer in 24-Stunden-Form.
+
+### Mögliche Probleme, Vorbeugung, Prüfung
+- KI falsch: Vorschlag bleibt „bitte prüfen“, nichts zählt ungeprüft. Prüfen mit unscharfem Foto.
+- KI oder Netz fällt aus: Kamera-Ablauf des Kerns meldet es; Startpaket und Runde gehen ohne Netz. Prüfen im Flugmodus.
+- Speicher voll: Meldung. Prüfen mit fast vollem Gerät.
+- Recht und Schutz: Zustimmung vor dem ersten Foto, Gratis-Umfang unverändert.
+- Apple-Prüfung: eigener Nutzen (Wörter am eigenen Foto), Wiederherstellen auf der Bezahlseite.
+
+### Am Gerät prüfen
+Wischen und „Rückgängig“ (auch mit VoiceOver und größter Schrift), Reise-Datum mit Region Saudi-Arabien, Flug des Schilds, Stimme und Nachsprechen.
+
+### Nur Niels
+Preise; Ja zum Einreichen.
+
 ## 1. Anspruch
 Wer eine Sprache für den echten Alltag lernen will (Urlaub, Umzug, Partner, Beruf), fotografiert Dinge, Schilder und Speisekarten um sich herum und bekommt
 daraus in Sekunden Wörter mit Beispielsatz und Aussprache, die Wortfang in kurzen täglichen Runden nach Plan wiederholt – ohne Strafpunkte, ohne Energie-Sperre.

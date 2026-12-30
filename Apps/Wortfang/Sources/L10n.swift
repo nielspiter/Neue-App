@@ -137,12 +137,15 @@ enum Lernsprache {
 
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `date.local(.dateTime.weekday(.wide))`.
-    func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+    func local(_ style: Date.FormatStyle, locale: Locale = AppSprache.locale) -> String {
+        var fest = style.locale(locale)
+        // Immer gregorianisch: Mit Region Saudi-Arabien stünden hier sonst islamische Daten.
+        fest.calendar = TextLanguage.calendar
+        return formatted(fest)
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        local(Date.FormatStyle(date: date, time: time))
     }
 }

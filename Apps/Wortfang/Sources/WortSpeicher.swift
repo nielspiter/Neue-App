@@ -246,6 +246,7 @@ final class WortSpeicher {
     func addScene(title: String, language: String, words: [WordCard], image: UIImage?, zeilen: [TextLine] = [],
                   frei: [[Double]]? = nil, now: Date = CoreClock.now) -> SceneEntry {
         var photoName: String?
+        var fotoFehlt = false
         if let image, let data = Self.jpeg(image) {
             try? FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
             let name = UUID().uuidString + ".jpg"
@@ -253,7 +254,7 @@ final class WortSpeicher {
                 try data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)
                 photoName = name
             } catch {
-                speicherfehler = true
+                fotoFehlt = true
             }
         }
         let scene = SceneEntry(title: title.trimmingCharacters(in: .whitespacesAndNewlines), language: language, date: now,
@@ -261,6 +262,8 @@ final class WortSpeicher {
                                zeilen: zeilen.isEmpty ? nil : zeilen, frei: frei)
         scenes.append(scene)
         save()
+        // Erst nach dem Sichern melden: Das geglückte Sichern der Wörter nähme die Meldung sonst gleich wieder weg.
+        if fotoFehlt { speicherfehler = true }
         return scene
     }
 
@@ -374,6 +377,28 @@ final class WortSpeicher {
         for s in scenes.indices {
             scenes[s].words.removeAll { weg.contains($0.id) }
         }
+        save()
+    }
+
+    /// Wort mit seinem Platz, damit „Rückgängig“ es genau dorthin zurücklegt.
+    struct GeloeschtesWort: Equatable {
+        let szene: UUID
+        let stelle: Int
+        let wort: WordCard
+    }
+
+    /// Ein Wort nur aus diesem Foto löschen (Wischen): ohne Rückfrage, dafür zurückzuholen.
+    func loescheMitRueckweg(_ id: UUID) -> GeloeschtesWort? {
+        guard let (s, w) = stelle(id) else { return nil }
+        let weg = GeloeschtesWort(szene: scenes[s].id, stelle: w, wort: scenes[s].words[w])
+        scenes[s].words.remove(at: w)
+        save()
+        return weg
+    }
+
+    func holeZurueck(_ weg: GeloeschtesWort) {
+        guard let s = scenes.firstIndex(where: { $0.id == weg.szene }), stelle(weg.wort.id) == nil else { return }
+        scenes[s].words.insert(weg.wort, at: min(weg.stelle, scenes[s].words.count))
         save()
     }
 

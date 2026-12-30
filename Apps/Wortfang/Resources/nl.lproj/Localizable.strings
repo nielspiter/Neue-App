@@ -408,3 +408,5 @@
 "new.practice.one" = "%d nieuw woord nu oefenen";
 "new.practice.few" = "%d nieuwe woorden nu oefenen";
 "round.new.note" = "Deze oefening telt niet mee voor je plan. De nieuwe woorden komen terug in je ronde.";
+"undo.deleted" = "„%@” verwijderd";
+"undo.action" = "Herstel";

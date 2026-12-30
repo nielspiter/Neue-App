@@ -408,3 +408,5 @@
 "new.practice.one" = "Praticar %d palavra nova";
 "new.practice.few" = "Praticar %d palavras novas";
 "round.new.note" = "Este treino não conta para o plano. As palavras novas voltam na tua ronda.";
+"undo.deleted" = "«%@» apagada";
+"undo.action" = "Anular";
