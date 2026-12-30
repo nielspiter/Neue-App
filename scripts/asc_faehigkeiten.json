@@ -7,6 +7,22 @@
     {
       "identifier": "com.nielspiter.haarbild.widget",
       "name": "Haarbild Widget"
+    },
+    {
+      "identifier": "com.nielspiter.bibelglaube.widget",
+      "name": "BibelGlaube Widget"
+    },
+    {
+      "identifier": "com.nielspiter.rezeptheft.share",
+      "name": "Rezeptheft Teilen"
+    },
+    {
+      "identifier": "com.nielspiter.wortlaut.widget",
+      "name": "Wortlaut Widget"
+    },
+    {
+      "identifier": "com.nielspiter.haltungscheck.widget",
+      "name": "Haltungscheck Widget"
     }
   ],
   "faehigkeiten": {
@@ -22,6 +38,24 @@
     ],
     "com.nielspiter.haarbild.widget": [
       "APP_GROUPS"
+    ],
+    "com.nielspiter.bibelglaube": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.bibelglaube.widget": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.rezeptheft": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.rezeptheft.share": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.zyklus": [
+      "HEALTHKIT"
+    ],
+    "com.nielspiter.pulsbuch": [
+      "HEALTHKIT"
     ]
   }
 }
