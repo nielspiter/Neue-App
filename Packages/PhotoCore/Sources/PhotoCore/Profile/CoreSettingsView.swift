@@ -146,7 +146,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                 }
             }
             if let until = core.purchases.passExpires {
-                Label(L("settings.passUntil", until.formatted(date: .long, time: .omitted)), systemImage: "calendar")
+                Label(L("settings.passUntil", until.inTextLanguage()), systemImage: "calendar")
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
             }
