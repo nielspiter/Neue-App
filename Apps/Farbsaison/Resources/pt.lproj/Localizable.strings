@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Tom claro com nuance rosada, o que indica um subtom frio.";
 "demo.cool.hair" = "Castanho-escuro com tom acinzentado.";
 "reading.used" = "As tuas respostas tidas em conta";
+"items.deleted" = "Peça apagada";
+"undo.action" = "Anular";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "A peça não foi guardada. Liberta espaço no iPhone e toca outra vez em Guardar.";
+"test.quit.title" = "Parar o teste?";
+"test.quit.confirm" = "Parar e descartar as escolhas";
+"test.quit.keep" = "Continuar";

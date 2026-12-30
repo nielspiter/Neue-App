@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Teint clair aux nuances rosées, ce qui indique un sous-ton froid.";
 "demo.cool.hair" = "Châtain foncé aux nuances cendrées.";
 "reading.used" = "Tes réponses prises en compte";
+"items.deleted" = "Article supprimé";
+"undo.action" = "Annuler";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "L’article n’a pas été enregistré. Libère de la place sur ton iPhone et touche à nouveau Enregistrer.";
+"test.quit.title" = "Arrêter le test ?";
+"test.quit.confirm" = "Arrêter et perdre les choix";
+"test.quit.keep" = "Continuer";

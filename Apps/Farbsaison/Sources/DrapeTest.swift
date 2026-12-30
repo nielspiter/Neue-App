@@ -39,6 +39,8 @@ struct DrapeTest: Equatable {
     var index: Int { answers.count }
     var isDone: Bool { answers.count >= Self.pairs.count }
     var current: ClothPair? { isDone ? nil : Self.pairs[answers.count] }
+    /// Angefangen und noch nicht fertig: Schließen verlöre die Auswahl.
+    var hasProgress: Bool { !answers.isEmpty && !isDone }
 
     mutating func answer(_ cloth: Int?) {
         guard !isDone else { return }

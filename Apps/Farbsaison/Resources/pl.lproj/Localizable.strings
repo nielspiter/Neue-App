@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Jasny ton z różową nutą wskazuje na chłodny odcień.";
 "demo.cool.hair" = "Ciemny brąz z popielatym tonem.";
 "reading.used" = "Twoje odpowiedzi wzięte pod uwagę";
+"items.deleted" = "Usunięto rzecz";
+"undo.action" = "Cofnij";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Rzecz nie została zapisana. Zwolnij miejsce w iPhonie i stuknij Zapisz jeszcze raz.";
+"test.quit.title" = "Przerwać test?";
+"test.quit.confirm" = "Przerwij i odrzuć wybory";
+"test.quit.keep" = "Kontynuuj";

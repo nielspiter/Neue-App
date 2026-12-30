@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Light tone with a rosy cast, which speaks for a cool undertone.";
 "demo.cool.hair" = "Dark brown with an ashy tone.";
 "reading.used" = "Your answers that were included";
+"items.deleted" = "Item deleted";
+"undo.action" = "Undo";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "The item was not saved. Free up some space on your iPhone and tap save again.";
+"test.quit.title" = "Stop the test?";
+"test.quit.confirm" = "Stop and discard choices";
+"test.quit.keep" = "Keep going";

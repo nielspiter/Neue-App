@@ -7,6 +7,7 @@ struct SeasonQuestions: View {
     static let indexKey = "farbsaison.question"
 
     @Environment(CoreServices.self) private var core
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SeasonQuestions.indexKey) private var saved = 0
     @State private var answers: OnboardingAnswers
     @State private var step: Int
@@ -31,13 +32,18 @@ struct SeasonQuestions: View {
     var body: some View {
         page
             .id(step)
-            .transition(.asymmetric(
-                insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
-                removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
-            ))
+            // „Bewegung reduzieren“: nur überblenden.
+            .transition(reduceMotion ? AnyTransition.opacity : slide)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .inkGround()
             .overlay(alignment: .top) { header.readableWidth() }
+    }
+
+    private var slide: AnyTransition {
+        .asymmetric(
+            insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+            removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
+        )
     }
 
     @ViewBuilder

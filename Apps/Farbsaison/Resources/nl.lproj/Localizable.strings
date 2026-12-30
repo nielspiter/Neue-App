@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Lichte tint met een roze zweem, dat wijst op een koele ondertoon.";
 "demo.cool.hair" = "Donkerbruin met een asachtige toon.";
 "reading.used" = "Jouw antwoorden die zijn meegenomen";
+"items.deleted" = "Kledingstuk verwijderd";
+"undo.action" = "Herstel";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Het kledingstuk is niet bewaard. Maak ruimte vrij op je iPhone en tik nog eens op Bewaar.";
+"test.quit.title" = "Test stoppen?";
+"test.quit.confirm" = "Stop en wis je keuzes";
+"test.quit.keep" = "Ga door";

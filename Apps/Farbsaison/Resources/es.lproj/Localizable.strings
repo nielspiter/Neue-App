@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Tono claro con matiz rosado, lo que indica un subtono frío.";
 "demo.cool.hair" = "Castaño oscuro con tono ceniza.";
 "reading.used" = "Tus respuestas que se han tenido en cuenta";
+"items.deleted" = "Prenda eliminada";
+"undo.action" = "Deshacer";
+"save.failed.title" = "No guardado";
+"save.failed.text" = "La prenda no se ha guardado. Libera espacio en el iPhone y vuelve a tocar Guardar.";
+"test.quit.title" = "¿Dejar la prueba?";
+"test.quit.confirm" = "Dejarla y descartar las respuestas";
+"test.quit.keep" = "Seguir";

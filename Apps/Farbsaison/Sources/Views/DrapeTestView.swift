@@ -20,6 +20,8 @@ struct DrapeTestView: View {
     @State private var face: FaceSpot?
     @State private var showPicker = false
     @State private var showCamera = false
+    /// Schließen mitten im Test: erst fragen.
+    @State private var asksToQuit = false
 
     var body: some View {
         Group {
@@ -34,10 +36,13 @@ struct DrapeTestView: View {
         .inkGround()
         .overlay(alignment: .topTrailing) {
             CloseButton(disc: Ink.second) {
-                onFinish(newPhoto)
-                dismiss()
+                if test.hasProgress { asksToQuit = true } else { finish() }
             }
             .padding(.trailing, 14)
+        }
+        .confirmationDialog(T("test.quit.title"), isPresented: $asksToQuit, titleVisibility: .visible) {
+            Button(T("test.quit.confirm"), role: .destructive) { finish() }
+            Button(T("test.quit.keep"), role: .cancel) {}
         }
         .photoSource(picker: $showPicker, camera: $showCamera, front: true) { use($0) }
         .task {

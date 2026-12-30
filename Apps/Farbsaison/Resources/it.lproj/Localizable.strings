@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Tono chiaro con sfumatura rosata: indica un sottotono freddo.";
 "demo.cool.hair" = "Castano scuro con tono cenere.";
 "reading.used" = "Le tue risposte considerate";
+"items.deleted" = "Capo eliminato";
+"undo.action" = "Annulla";
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Il capo non è stato salvato. Libera spazio sull’iPhone e tocca di nuovo Salva.";
+"test.quit.title" = "Interrompere il test?";
+"test.quit.confirm" = "Interrompi e scarta le scelte";
+"test.quit.keep" = "Continua";

@@ -5,6 +5,42 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: nicht nach Fassung 3.0
 > **Nachtrag 22.12.2026 (Umbau, Zweig `claude/pruefung-farbsaison`):** Aufbau, Menü, Farben und „Kleidung prüfen“ unten sind
 > überholt; es gilt `APP.md`. Neu am 24.12.2026: Tücher-Test mit neun Paaren (eigener Weg zum Typ ohne KI), Musterbuch als Motiv, eigene Schrift. Bewertung und Prüfung unten beziehen sich auf den Stand vor dem Umbau.
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Ein Farbtyp, der begründet ist und morgen noch derselbe, und die Farben direkt am eigenen Gesicht oder am Kleidungsstück.
+Gefühl: ruhig und sicher.
+Signaturmoment (schon gebaut, unverändert): Beim Prüfen fällt die eigene Farbe als Stoffstreifen mit der gemessenen aufs Foto des Kleidungsstücks.
+
+### Hauptseiten: Zweck, Hauptaktion, nächster Schritt
+- Typ: wer ich bin. Kleidung prüfen. Selfie bestätigen oder Farben ansehen.
+- Ergebnis: Vorschau mit Sicherheit. Zur Palette. Vergleichen oder berichtigen.
+- Farben: zwölf Farben. Farbe antippen. Im Laden danebenhalten.
+- Anprobe: Farbe am Gesicht. Festhalten und vergleichen. Tücher-Test.
+- Ich: Verlauf, Teile, Angaben, Abo. Antippen.
+
+### Verstöße und Abhilfe
+- ✓ Daten (Verlauf, Abbuchungstag, Tabelle) konnten mit Region Saudi-Arabien islamisch erscheinen: jetzt immer gregorianisch.
+- ✓ „Gemerkt“ erschien auch, wenn das Sichern misslang: jetzt Meldung, nichts wird vorgetäuscht.
+- ✓ R1 (A): Gemerktes Teil gelöscht ohne Rückweg: jetzt „Rückgängig“.
+- ✓ T5 (A): Verlauf ließ sich nur durch Wischen löschen: jetzt auch über „Bearbeiten“.
+- ✓ B6 (A): Fragebogen schob die Seiten auch bei „Bewegung reduzieren“: jetzt Überblendung.
+- ✓ Schließen mitten im Tücher-Test verwarf die Auswahl still: jetzt Rückfrage.
+- Offen: Andere Sicherungen (Selfie-Eintrag, Typwahl) melden einen Fehler beim Sichern nicht.
+- Offen: „Tücher-Foto löschen“ und „Das bin nicht ich“ haben keinen Rückweg (bewusst: ausdrücklicher Wunsch).
+
+### Mögliche Probleme, Vorbeugung, Prüfung
+- KI falsch: Sicherheit in Worten, Typ wechselt nie still, Berichtigen gratis. Prüfen mit verschiedenen Hauttönen (ungemessen).
+- KI oder Netz fällt aus: Meldung; Tücher-Test und Kleidungsprüfung gehen ohne Netz. Prüfen im Flugmodus.
+- Daten: Gesichtsfoto wird nur auf Wunsch behalten.
+- Recht und Schutz: Altersgrenze 16, Zustimmung vor dem Senden, „keine Messung“ bleibt stehen.
+- Apple-Prüfung: eigener Nutzen ohne KI (Tücher-Test, Farbmessung).
+
+### Am Gerät prüfen
+Löschen und „Rückgängig“, „Bearbeiten“ im Verlauf, Rückfrage im Tücher-Test, Datum mit Region Saudi-Arabien, VoiceOver.
+
+### Nur Niels
+Preise, Name und Anschrift, Ja zum Einreichen.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `1f41d02` (App-Code `2056924`, 19:42 UTC) · 15 Bildschirmfotos, 14 davon neuer als der Code (19:58 UTC), eines alt (Haar-Frage, 17:35 UTC, nicht gezählt)

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf unter „Ich“: alle Selfies mit Licht und Ergebnis. Wischen löscht (mit Rückfrage), Teilen als Tabelle.
+/// Verlauf unter „Ich“: alle Selfies mit Licht und Ergebnis. Wischen oder „Bearbeiten“ löscht (mit Rückfrage), Teilen als Tabelle.
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -24,6 +24,8 @@ struct HistoryView: View {
                                 Button(T("common.delete"), role: .destructive) { toDelete = reading }
                             }
                     }
+                    // Zweiter, sichtbarer Weg zum Wischen: „Bearbeiten“ in der Kopfzeile. Gefragt wird genauso.
+                    .onDelete { offsets in toDelete = offsets.first.map { readings[$0] } }
                 }
                 Section {
                     ForEach(badges.all) { badge in
@@ -47,6 +49,7 @@ struct HistoryView: View {
         .toolbar {
             if !readings.isEmpty {
                 Button(T("history.export"), systemImage: "square.and.arrow.up", action: export)
+                EditButton()
             }
         }
         .confirmationDialog(T("history.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),

@@ -111,12 +111,19 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Date {
+    /// Datum in der Sprache der App, immer gregorianisch: Mit Region Saudi-Arabien stünden sonst islamische Daten da.
+    func shown(_ style: Date.FormatStyle, locale: Locale = SeasonLanguage.locale) -> String {
+        var fixed = style.locale(locale)
+        fixed.calendar = TextLanguage.calendar
+        return formatted(fixed)
+    }
+
     /// „22. Dez.“ in der Sprache der App.
-    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(SeasonLanguage.locale)) }
+    var dayMonth: String { shown(.dateTime.day().month(.abbreviated)) }
     /// „22. Dez. 2026“
-    var dayMonthYear: String { formatted(.dateTime.day().month(.abbreviated).year().locale(SeasonLanguage.locale)) }
+    var dayMonthYear: String { shown(.dateTime.day().month(.abbreviated).year()) }
     /// „22. Dezember 2026“
-    var longDay: String { formatted(.dateTime.day().month(.wide).year().locale(SeasonLanguage.locale)) }
+    var longDay: String { shown(.dateTime.day().month(.wide).year()) }
 }
 
 /// Zeile „Sprache“ unter „Ich“.

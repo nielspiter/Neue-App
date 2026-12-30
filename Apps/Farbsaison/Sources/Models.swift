@@ -278,6 +278,40 @@ final class CheckedItem {
     var color: UInt32 { UInt32(clamping: hexValue) }
 }
 
+/// Alles, was ein gemerktes Teil ausmacht: für „Rückgängig“ nach dem Löschen.
+struct CheckedItemBackup: Equatable {
+    let date: Date
+    let hexValue: Int
+    let thumbnail: Data?
+
+    init(_ item: CheckedItem) {
+        date = item.date
+        hexValue = item.hexValue
+        thumbnail = item.thumbnail
+    }
+
+    /// Dasselbe Teil noch einmal. Die Liste ist nach Datum sortiert, so steht es wieder an seinem Platz.
+    func item() -> CheckedItem {
+        let copy = CheckedItem(color: UInt32(clamping: hexValue), thumbnail: thumbnail)
+        copy.date = date
+        return copy
+    }
+}
+
+extension ModelContext {
+    /// Sichern; geht es nicht, steht alles wieder wie davor: Nichts sieht gesichert aus, das es nicht ist.
+    @discardableResult
+    func keep(by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            if let write { try write(self) } else { try save() }
+            return true
+        } catch {
+            rollback()
+            return false
+        }
+    }
+}
+
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
 
 enum ColorInsights {
@@ -467,7 +501,7 @@ enum ColorInsights {
         for reading in readings {
             let certainty = reading.analysis.map { (Certainty(rawValue: $0.confidence) ?? .low).title } ?? T("palette.manual")
             lines.append([
-                reading.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(SeasonLanguage.locale)),
+                reading.date.shown(.dateTime.day(.twoDigits).month(.twoDigits).year()),
                 reading.isManual ? T("palette.manual") : reading.detected.title,
                 reading.type.title,
                 reading.isManual ? "" : T("lighting.\(reading.lighting)"),

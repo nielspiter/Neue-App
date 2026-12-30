@@ -582,3 +582,10 @@
 "demo.cool.skin" = "Heller Ton mit rosigem Einschlag, das spricht für einen kühlen Unterton.";
 "demo.cool.hair" = "Dunkelbraun mit aschigem Ton.";
 "reading.used" = "Deine Angaben, die mitgezählt haben";
+"items.deleted" = "Teil gelöscht";
+"undo.action" = "Rückgängig";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Das Teil wurde nicht gemerkt. Schaff auf dem iPhone etwas Speicherplatz und tipp noch einmal auf Merken.";
+"test.quit.title" = "Test abbrechen?";
+"test.quit.confirm" = "Abbrechen und Auswahl verwerfen";
+"test.quit.keep" = "Weitermachen";

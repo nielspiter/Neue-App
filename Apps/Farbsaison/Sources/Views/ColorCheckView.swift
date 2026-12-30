@@ -23,6 +23,8 @@ struct ColorCheckView: View {
     @State private var picksWhite = false
     @State private var whiteFailed = false
     @State private var saved = false
+    /// Das Merken ließ sich nicht sichern.
+    @State private var saveFailed = false
     @State private var shown: NamedColor?
 
     private var color: UInt32? {
@@ -42,6 +44,11 @@ struct ColorCheckView: View {
         .inkGround()
         .photoSource(picker: $showPicker, camera: $showCamera) { show($0) }
         .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.text"))
+        }
         .onAppear {
             if image == nil, let demo = ScreenshotSupport.checkPhoto { show(demo, at: ScreenshotSupport.checkSpot) }
         }
@@ -250,7 +257,10 @@ struct ColorCheckView: View {
         guard let cgImage = image.cgImage else { return }
         let point = CGPoint(x: spot.x * CGFloat(cgImage.width), y: spot.y * CGFloat(cgImage.height))
         context.insert(CheckedItem(color: color, thumbnail: ImageTools.thumbnail(cgImage, around: point)))
-        try? context.save()
+        guard context.keep() else {
+            saveFailed = true
+            return
+        }
         saved = true
         Haptics.success()
     }
@@ -307,6 +317,8 @@ struct CheckedItemsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
     let type: SeasonType
+    /// Gelöschte Teile, das letzte zuerst zurück. Die Leiste läuft nicht von selbst ab.
+    @State private var removed: [CheckedItemBackup] = []
 
     var body: some View {
         List {
@@ -315,12 +327,38 @@ struct CheckedItemsView: View {
             }
             ForEach(items) { CheckedRow(item: $0, type: type) }
                 .onDelete { offsets in
-                    offsets.map { items[$0] }.forEach { context.delete($0) }
-                    try? context.save()
+                    let gone = offsets.map { items[$0] }
+                    let backups = gone.map { CheckedItemBackup($0) }
+                    gone.forEach { context.delete($0) }
+                    guard context.keep() else { return }
+                    removed.append(contentsOf: backups)
+                    AccessibilityNotification.Announcement(T("items.deleted")).post()
                 }
         }
         .listStyle(.plain)
         .navigationTitle(T("items.title"))
         .toolbar { if !items.isEmpty { EditButton() } }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !removed.isEmpty { undoBar }
+        }
+    }
+
+    private var undoBar: some View {
+        BottomBar {
+            Text(T("items.deleted")).bodyText().frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 16) {
+                Button(T("undo.action"), action: undo).linkText()
+                Spacer(minLength: 0)
+                CloseButton { removed = [] }
+            }
+        }
+    }
+
+    private func undo() {
+        guard let last = removed.last else { return }
+        context.insert(last.item())
+        guard context.keep() else { return }
+        removed.removeLast()
+        Haptics.tick()
     }
 }
