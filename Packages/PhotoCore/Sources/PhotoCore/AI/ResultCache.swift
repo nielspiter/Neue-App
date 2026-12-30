@@ -3,6 +3,8 @@ import Foundation
 
 /// Speichert Ergebnisse je Foto auf dem iPhone. Gleiches Foto mit gleichen Angaben liefert so
 /// dasselbe Ergebnis, statt jedes Mal neu geschätzt zu werden. Nichts davon verlässt das Gerät.
+/// Antworten können Gesundheitsangaben enthalten: Nach `maxAge` werden sie gelöscht (beim Start der App und bei jedem Zugriff),
+/// ebenso alle zusammen, wenn die Zustimmung zur Auswertung zurückgenommen wird oder die App ihre Daten löscht.
 enum ResultCache {
     /// So viele Ergebnisse bleiben höchstens gespeichert.
     static let limit = 80
@@ -36,6 +38,7 @@ enum ResultCache {
     }
 
     static func load(_ key: String, now: Date = .now, in folder: URL? = directory) -> Data? {
+        removeExpired(now: now, in: folder)
         guard let url = folder?.appendingPathComponent(key + ".json") else { return nil }
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               let modified = attributes[.modificationDate] as? Date,
@@ -45,6 +48,7 @@ enum ResultCache {
 
     static func store(_ data: Data, for key: String, in folder: URL? = directory) {
         guard let folder else { return }
+        removeExpired(in: folder)
         let manager = FileManager.default
         try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
         excludeFromBackup(folder)
@@ -58,6 +62,18 @@ enum ResultCache {
         values.isExcludedFromBackup = true
         var url = folder
         try? url.setResourceValues(values)
+    }
+
+    /// Löscht abgelaufene Antworten wirklich, statt sie nur nicht mehr zu benutzen. Nimmt auch einen Ordner aus älteren Fassungen aus der Sicherung.
+    static func removeExpired(now: Date = .now, in folder: URL? = directory) {
+        let manager = FileManager.default
+        guard let folder, let files = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
+        excludeFromBackup(folder)
+        for url in files {
+            let modified = (try? manager.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+            if let modified, now.timeIntervalSince(modified) < maxAge { continue }
+            try? manager.removeItem(at: url)
+        }
     }
 
     static func clear(in folder: URL? = directory) {
