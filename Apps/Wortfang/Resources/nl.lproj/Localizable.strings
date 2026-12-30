@@ -403,3 +403,8 @@
 "catch.known.same" = "Ja, hetzelfde woord";
 "scene.known" = "%d van %d zitten goed";
 "scene.known.one" = "%d van %d zit goed";
+"plan.photo" = "Maak je eerste foto";
+"new.practice" = "%d nieuwe woorden nu oefenen";
+"new.practice.one" = "%d nieuw woord nu oefenen";
+"new.practice.few" = "%d nieuwe woorden nu oefenen";
+"round.new.note" = "Deze oefening telt niet mee voor je plan. De nieuwe woorden komen terug in je ronde.";

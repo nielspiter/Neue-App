@@ -56,6 +56,8 @@ struct RoundView: View {
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
     var einzelWort: WordCard? = nil
+    /// Gerade gesicherte Wörter: eine freiwillige Übung nur mit ihnen, ohne Einfluss auf Plan und Serie.
+    var neueWoerter: [UUID] = []
     /// „Noch eine Runde“, obwohl heute schon alles geschafft ist.
     var freiwillig = false
     let onClose: () -> Void
@@ -71,14 +73,15 @@ struct RoundView: View {
     /// Beginn der Runde: Sie zählt für diesen Tag, auch wenn sie nach Mitternacht endet.
     @State private var beginn = CoreClock.now
 
-    private var modus: RundenModus { einzelWort != nil ? .einzel : (extraModus ? .extra : .tag) }
+    private var nurUeben: Bool { einzelWort != nil || !neueWoerter.isEmpty }
+    private var modus: RundenModus { nurUeben ? .einzel : (extraModus ? .extra : .tag) }
 
     var body: some View {
         VStack(spacing: 0) {
             if fertig {
                 RundenAbschluss(
                     szene: abschlussSzene, neuSitzend: wertung.neuSitzend, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
-                    stand: store.stand(language: target, minuten: minuten), einzeln: einzelWort != nil,
+                    stand: store.stand(language: target, minuten: minuten), einzeln: nurUeben, neu: !neueWoerter.isEmpty,
                     fehler: extraGemacht ? 0 : wertung.fehler.count, extraGemacht: extraGemacht,
                     onExtra: extraStarten, onClose: onClose
                 )
@@ -174,6 +177,12 @@ struct RoundView: View {
             aufgaben = RundenPlan.einzel(einzelWort, vorrat: words, rng: &rng)
             return
         }
+        if !neueWoerter.isEmpty {
+            let gemeint = Set(neueWoerter)
+            let frisch = words.filter { gemeint.contains($0.id) }
+            aufgaben = RundenPlan.neu(frisch, vorrat: words, sprechen: Zuhoerer.moeglich(sprache: target), rng: &rng)
+            return
+        }
         let stand = store.stand(language: target, minuten: minuten, now: beginn)
         guard stand.genug else { return }
         var runde = stand.runde
@@ -262,7 +271,7 @@ struct RoundView: View {
         if extraModus {
             extraModus = false
             extraGemacht = true
-        } else if einzelWort == nil {
+        } else if !nurUeben {
             schliesseAb()
             core.notePositiveMoment()
         }
@@ -283,6 +292,7 @@ struct RundenAbschluss: View {
     let gesamt: Int
     let stand: Tagesstand
     let einzeln: Bool
+    var neu = false
     /// Wörter für den Extra-Block (0 = kein Angebot).
     let fehler: Int
     let extraGemacht: Bool
@@ -309,7 +319,7 @@ struct RundenAbschluss: View {
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         if einzeln {
-                            absatz(T("round.single.note"), .text, Stil.tinte)
+                            absatz(T(neu ? "round.new.note" : "round.single.note"), .text, Stil.tinte)
                         } else {
                             ergebnis
                         }

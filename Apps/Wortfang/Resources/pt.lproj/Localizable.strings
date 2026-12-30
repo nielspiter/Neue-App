@@ -403,3 +403,8 @@
 "catch.known.same" = "Sim, a mesma palavra";
 "scene.known" = "%d de %d sabidas";
 "scene.known.one" = "%d de %d sabida";
+"plan.photo" = "Tirar a tua primeira foto";
+"new.practice" = "Praticar %d palavras novas";
+"new.practice.one" = "Praticar %d palavra nova";
+"new.practice.few" = "Praticar %d palavras novas";
+"round.new.note" = "Este treino não conta para o plano. As palavras novas voltam na tua ronda.";

@@ -7,6 +7,7 @@ struct PlanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @Environment(CoreServices.self) private var core
 
     private var target: String {
         let code = answers["target"] ?? Lernsprache.standard
@@ -53,7 +54,15 @@ struct PlanView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Auch in der größten Schrift gleich zu sehen.
-            Button(T("plan.start"), action: onContinue).buttonStyle(WortTaste()).festerFuss()
+            VStack(spacing: 0) {
+                Button(T("plan.photo")) {
+                    core.wantsImmediateScan = true
+                    onContinue()
+                }
+                .buttonStyle(WortTaste())
+                Button(T("plan.start"), action: onContinue).buttonStyle(WortLinkTaste())
+            }
+            .festerFuss()
         }
         .wortGrund()
         .unterUhr()

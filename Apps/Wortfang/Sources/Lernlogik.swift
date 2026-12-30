@@ -608,6 +608,29 @@ enum RundenPlan {
         return aufgaben
     }
 
+    /// Höchstens so viele Wörter und Sätze hat die Runde gleich nach dem Sichern, damit sie kurz bleibt.
+    static let neuHoechstens = 8
+    static let neuSaetze = 3
+
+    /// Gleich nach dem Sichern mit genau den neuen Wörtern: erst jedes hören, dann jedes nachsprechen, dann bis zu drei
+    /// in ihrem kurzen Satz. Unsichere Vorschläge bleiben draußen.
+    static func neu<G: RandomNumberGenerator>(_ woerter: [WordCard], vorrat: [WordCard], sprechen: Bool, rng: inout G) -> [Uebung] {
+        let liste = Array(einmalig(woerter.filter(\.wiederholbar)).prefix(neuHoechstens))
+        var aufgaben: [Uebung] = []
+        for word in liste {
+            aufgaben.append(aufgabe(.hoeren, word, vorrat: vorrat, rng: &rng))
+        }
+        if sprechen {
+            for word in liste {
+                aufgaben.append(aufgabe(.sprechen, word, vorrat: vorrat, rng: &rng))
+            }
+        }
+        for word in liste.filter({ Satzkacheln.passt($0.example) }).prefix(neuSaetze) {
+            aufgaben.append(aufgabe(.satz, word, vorrat: vorrat, rng: &rng))
+        }
+        return aufgaben
+    }
+
     /// Reihenfolge der Aufgaben-Arten: Das Ding im Foto kommt am häufigsten.
     static let folge: [UebungsArt] = [.bedeutung, .hoeren, .bedeutung, .tippen, .satz, .bedeutung, .sprechen, .tippen]
 

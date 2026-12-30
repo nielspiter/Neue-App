@@ -16,6 +16,8 @@ struct RootView: View {
     @State private var showScan = false
     @State private var runde: RundenStart?
     @State private var openScene: SceneEntry?
+    /// Eben gesicherte Wörter, die man gleich üben kann.
+    @State private var frisch: [UUID] = []
     @MainActor private static var didPrepare = false
 
     private struct Platz: Identifiable {
@@ -28,6 +30,7 @@ struct RootView: View {
     private struct RundenStart: Identifiable {
         let id = UUID()
         let freiwillig: Bool
+        var neueWoerter: [UUID] = []
     }
 
     private var plaetze: [Platz] {
@@ -52,6 +55,7 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !frisch.isEmpty { jetztUeben }
             leiste
         }
         .wortGrund()
@@ -66,12 +70,15 @@ struct RootView: View {
             ) { scan in
                 CatchResultView(image: scan.image, result: scan.output, isDemo: scan.isDemo, onRetake: scan.retake) { saved in
                     scan.close()
-                    if saved != nil { tab = "scenes" }
+                    if let saved {
+                        tab = "scenes"
+                        frisch = saved.words.filter(\.wiederholbar).map(\.id)
+                    }
                 }
             }
         }
         .fullScreenCover(item: $runde) { start in
-            RoundView(freiwillig: start.freiwillig, onClose: { runde = nil })
+            RoundView(neueWoerter: start.neueWoerter, freiwillig: start.freiwillig, onClose: { runde = nil })
         }
         .sheet(item: $openScene) { scene in
             NavigationStack { SceneDetailView(sceneID: scene.id, onFertig: { openScene = nil }) }
@@ -84,7 +91,10 @@ struct RootView: View {
             showScan = true
         }
         .onAppear(perform: prepare)
-        .onChange(of: target) { _, code in startpaket(code) }
+        .onChange(of: target) { _, code in
+            frisch = []
+            startpaket(code)
+        }
         // Anderes Niveau oder eine Reise: Dazu gehören andere Szenen des Startpakets.
         .onChange(of: niveau) { _, _ in startpaket(target) }
         .onChange(of: reiseDatum) { _, _ in startpaket(target) }
@@ -107,6 +117,21 @@ struct RootView: View {
         } message: {
             Text(store.speicherfehler ? T("store.failed.body") : T("store.damaged.body"))
         }
+    }
+
+    /// Nach dem Sichern: ein Knopf für eine kurze Übung mit genau diesen Wörtern, wegtippbar.
+    private var jetztUeben: some View {
+        HStack(spacing: 10) {
+            Button(TN("new.practice", min(frisch.count, RundenPlan.neuHoechstens))) {
+                Haptics.tap()
+                runde = RundenStart(freiwillig: false, neueWoerter: frisch)
+                frisch = []
+            }
+            .buttonStyle(WortTaste())
+            RundKnopf(symbol: "xmark", ansage: T("common.close")) { frisch = [] }
+        }
+        .padding(.horizontal, Stil.rand)
+        .padding(.vertical, 8)
     }
 
     private func neuerStand() {

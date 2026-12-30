@@ -403,3 +403,8 @@
 "catch.known.same" = "Yes, same word";
 "scene.known" = "%d of %d known";
 "scene.known.one" = "%d of %d known";
+"plan.photo" = "Take your first photo";
+"new.practice" = "Practise %d new words now";
+"new.practice.one" = "Practise %d new word now";
+"new.practice.few" = "Practise %d new words now";
+"round.new.note" = "This practice does not count for your plan. The new words come back in your round.";
