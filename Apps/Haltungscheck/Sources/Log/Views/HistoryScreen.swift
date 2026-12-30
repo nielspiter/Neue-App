@@ -97,7 +97,7 @@ struct HistoryMonth: Identifiable {
     /// „Dezember“, in früheren Jahren „Dezember 2025“.
     func title(_ today: Date) -> String {
         let thisYear = Calendar.current.isDate(id, equalTo: today, toGranularity: .year)
-        let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLanguage.locale)
+        let style = Date.FormatStyle.appDateTime.month(.wide).locale(AppLanguage.locale)
         return id.formatted(thisYear ? style : style.year()).firstUppercased
     }
 
@@ -177,7 +177,7 @@ struct WeekRow: View {
     private func day(_ mark: LogMath.DayMark) -> some View {
         let isToday = marksToday && Calendar.current.isDate(mark.day, inSameDayAs: today)
         return VStack(spacing: 6) {
-            Text(mark.day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
+            Text(mark.day.formatted(.appDateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
                 .font(Brand.font(.subheadline, weight: isToday ? .medium : .regular))
                 .foregroundStyle(isToday ? Brand.ink : Brand.muted)
                 .lineLimit(1)
@@ -198,7 +198,7 @@ struct WeekRow: View {
     /// Vorgelesen: das Wochenziel und die Tage, an denen trainiert wurde.
     private var spoken: String {
         let names = days.filter(\.trained).map { mark -> String in
-            mark.day.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale)) + " " + T("streak.day.yes")
+            mark.day.formatted(.appDateTime.weekday(.wide).locale(AppLanguage.locale)) + " " + T("streak.day.yes")
         }
         let start = goal > 0 ? [T("me.goal.a11y", done, goal)] : [T("me.goal")]
         return (start + names).joined(separator: ", ")
@@ -305,7 +305,7 @@ struct TimelineRow: View {
     }
 
     private var date: String {
-        (workout.start.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)) + " " + workout.start.dayMonthShort)
+        (workout.start.formatted(.appDateTime.weekday(.abbreviated).locale(AppLanguage.locale)) + " " + workout.start.dayMonthShort)
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 

@@ -37,6 +37,7 @@ struct HaltungscheckApp: App {
         WindowGroup {
             SetfolioRoot()
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(planStore)
             .environment(badges)
             .environment(session)

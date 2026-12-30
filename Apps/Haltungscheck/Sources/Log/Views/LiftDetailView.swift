@@ -262,7 +262,7 @@ struct LiftDetailView: View {
                     if let plot = chart.plotFrame.map({ space[$0] }) {
                         ForEach(marked, id: \.self) { day in
                             if let x = chart.position(forX: day) {
-                                Text(day.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
+                                Text(day.formatted(.appDateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
                                     .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                                     .fixedSize()
                                     .position(x: plot.minX + x, y: plot.maxY + dateRoom / 2)

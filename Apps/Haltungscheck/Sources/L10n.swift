@@ -118,19 +118,19 @@ extension Double {
 extension Date {
     /// Datum in der App-Sprache (`formatted(date:time:)` nähme immer die des iPhones).
     func text(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        let text = formatted(Date.FormatStyle(date: date, time: time, locale: AppLanguage.locale))
+        let text = formatted(Date.FormatStyle(date: date, time: time, locale: AppLanguage.locale).inAppCalendar)
         // Kurzes Datum ohne Umbruch („19. Dez. 2026“).
         return time == .omitted && date == .abbreviated ? text.replacingOccurrences(of: " ", with: "\u{00A0}") : text
     }
 
     /// Tag und Monat mit festen Leerzeichen, damit das Datum nie umbricht: „19. Dezember“.
     var dayMonth: String {
-        formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        formatted(.appDateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Kurz mit festen Leerzeichen: „19. Dez.“
     var dayMonthShort: String {
-        formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        formatted(.appDateTime.day().month(.abbreviated).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Abstand zu heute in Worten („gestern“, „letzte Woche“, „vor 3 Tagen“) in der App-Sprache, nicht der des iPhones.

@@ -34,7 +34,7 @@ struct ProgressScreen: View {
                         .buttonStyle(.plain)
                     }
                     if let plan = planStore.plan {
-                        SectionHeader(T("progress.plan"), trailing: T("progress.plan.until", plan.blockEnd.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
+                        SectionHeader(T("progress.plan"), trailing: T("progress.plan.until", plan.blockEnd.formatted(.appDateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
                         RoadmapView(steps: roadmapSteps(plan))
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
@@ -117,7 +117,7 @@ struct FaultBars: View {
             AxisMarks(values: checks.indices.map { String($0) }) { value in
                 AxisValueLabel {
                     if let index = value.as(String.self).flatMap(Int.init), checks.indices.contains(index) {
-                        Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
+                        Text(checks[index].date.formatted(.appDateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
                     }
                 }
             }

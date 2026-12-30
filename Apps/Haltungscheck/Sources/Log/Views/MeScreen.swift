@@ -274,7 +274,7 @@ struct MeScreen: View {
         measures.first(where: { $0.measureKind == .weight }).map { WeightUnit.current.format($0.weightKg) } ?? ""
     }
 
-    private var monthText: String { today.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased }
+    private var monthText: String { today.formatted(.appDateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased }
 
     private var goalChoices: some View {
         Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
@@ -571,7 +571,7 @@ struct CalendarScreen: View {
                     Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                         .accessibilityLabel(T("calendar.prev"))
                     Spacer()
-                    Text(month.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)).firstUppercased)
+                    Text(month.formatted(.appDateTime.month(.wide).year().locale(AppLanguage.locale)).firstUppercased)
                         .font(Brand.heading(.title3))
                         .foregroundStyle(Brand.ink)
                     Spacer()
