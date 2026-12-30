@@ -239,3 +239,8 @@ public final class AccessGate {
         }
     }
 }
+
+public extension Product {
+    /// Preis von Apple in der Schreibweise der Texte. Immer statt `displayPrice` zeigen.
+    var textPrice: String { Money.store(price, style: priceFormatStyle, apple: displayPrice) }
+}
