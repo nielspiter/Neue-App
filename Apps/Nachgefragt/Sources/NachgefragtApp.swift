@@ -150,7 +150,7 @@ enum ScreenshotSupport {
     }
 
     /// Fünf Beispiele: zwei von heute, drei von gestern.
-    static func samples(now: Date, calendar: Calendar = .current) -> [Zettel] {
+    static func samples(now: Date, calendar: Calendar = TextLanguage.calendar) -> [Zettel] {
         func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
             let day = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: now)) ?? now
             return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day

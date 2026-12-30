@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Art der Frage: normale Frage oder Betrugs-Check. Wert geht als `mode` an das Rezept `askhelper`.
 enum AskMode: String, Codable, Sendable {
@@ -284,7 +285,7 @@ struct ZettelDay: Identifiable, Equatable {
 
 extension Array where Element == Zettel {
     /// Nach Tagen gruppiert, neuester Tag zuerst; innerhalb eines Tages neueste zuerst.
-    func groupedByDay(calendar: Calendar = .current) -> [ZettelDay] {
+    func groupedByDay(calendar: Calendar = TextLanguage.calendar) -> [ZettelDay] {
         var days: [ZettelDay] = []
         for zettel in sorted(by: { $0.date > $1.date }) {
             let day = calendar.startOfDay(for: zettel.date)
