@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Reiter „Verlauf“: oben die laufende Woche mit ihren sieben Tagen, darunter die Trainings, neueste zuerst. Jede Zeile zeigt
-/// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs, eine davon groß mit ihrem Bild. „Nachtragen“ legt ein vergessenes Training an.
+/// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs in Spalten, das führende Gewicht groß. „Nachtragen“ legt ein vergessenes Training an.
 struct HistoryScreen: View {
     @Environment(\.today) private var today
     @Environment(WorkoutSession.self) private var session
@@ -205,13 +205,13 @@ struct WeekRow: View {
     }
 }
 
-/// Zeile im Verlauf: links Name, Tag und die führende Übung, rechts groß ihr Gewicht mit dem Zuwachs, direkt daneben die Beladung.
-/// Darunter die zweite der ersten zwei Übungen und die Namen der übrigen. Führend ist das neue Bestgewicht, sonst die erste Übung;
-/// immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen.
+/// Zeile im Verlauf: Name und Tag mit dem Bild der Beladung, darunter die ersten zwei Übungen in Spalten, dann die Namen der übrigen.
+/// Führend ist das neue Bestgewicht, sonst die erste Übung; ihr Gewicht steht groß. Immer dieselbe Auswahl, damit zwei gleiche
+/// Trainingstage gleich aussehen. Jedes Bild ist gleich groß, damit kein leichteres Gewicht schwerer aussieht.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
-    @ScaledMetric(relativeTo: .body) private var valueWidth: CGFloat = 60
+    @ScaledMetric(relativeTo: .body) private var valueWidth: CGFloat = 86
     @ScaledMetric(relativeTo: .body) private var plusWidth: CGFloat = 44
     let workout: Workout
     let lifted: [LiftLoad.Lifted]
@@ -251,64 +251,44 @@ struct TimelineRow: View {
         let record = Self.pictured(lifted)
         let lead = record ?? lifted.first
         VStack(alignment: .leading, spacing: 0) {
-            if isLarge {
-                heading
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Self.picked(lifted)) { item in
-                        stacked(item, entries: entries, isRecord: item.id == record?.id)
-                    }
-                }
-                .padding(.top, 7)
-            } else if let lead {
+            if !isLarge, let lead {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
                         title.fixedSize(horizontal: false, vertical: true)
                         day
-                        Text(lift(lead).name.softHyphens)
-                            .font(Brand.font(.body, weight: .medium))
-                            .foregroundStyle(Brand.ink)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 3)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    hero(lead, entries: entries)
-                }
-                ForEach(Self.picked(lifted).filter { $0.id != lead.id }) { item in
-                    line(item, entries: entries)
-                        .padding(.top, 8)
+                    // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
+                    LiftImage(lift: lift(lead), kg: lead.kg, previous: lead.before, place: .row)
+                        .frame(width: 56, height: 56)
                 }
             } else {
                 heading
             }
+            VStack(alignment: .leading, spacing: isLarge ? 8 : 0) {
+                ForEach(Self.picked(lifted)) { item in
+                    if isLarge {
+                        stacked(item, entries: entries, isRecord: item.id == record?.id)
+                    } else {
+                        line(item, entries: entries, isRecord: item.id == record?.id, isLead: item.id == lead?.id)
+                    }
+                }
+            }
+            .padding(.top, isLarge ? 7 : 2)
             also(Self.others(entries, lifted: lifted))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 16)
-        .padding(.bottom, 16)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Das Motiv der Zeile: die Scheiben (neue orange wie überall) direkt neben ihrem Gewicht, darunter der Zuwachs.
-    private func hero(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
-        let value = WorkoutLifts.value(item, entries: entries, measure: lift(item).measure)
+    /// Das führende Gewicht: große Zahl mit kleiner Einheit.
+    private func big(_ value: String) -> some View {
         let gap = value.lastIndex(of: "\u{00A0}")
         let number = gap.map { String(value[..<$0]) } ?? value
         let unit = gap.map { String(value[value.index(after: $0)...]) } ?? ""
-        return HStack(spacing: 8) {
-            LiftImage(lift: lift(item), kg: item.kg, previous: item.before, place: .row)
-                .frame(width: 56, height: 56)
-            VStack(alignment: .trailing, spacing: 0) {
-                NumberUnit(value: number, unit: unit, size: 34, cap: 40)
-                if let plus = WorkoutLifts.plus(item) {
-                    Text(plus)
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.accent)
-                }
-            }
-            .fixedSize()
-        }
+        return NumberUnit(value: number, unit: unit, size: 30, cap: 36)
     }
 
     /// Die übrigen Übungen in einer Zeile, sonst umbrochen. Jede heißt überall gleich, nie einmal „Rudern“ und einmal „Rudern vorgebeugt“.
@@ -360,25 +340,31 @@ struct TimelineRow: View {
 
     private func lift(_ item: LiftLoad.Lifted) -> Lift { LiftLibrary.lift(item.liftID, custom: custom) }
 
-    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool, isLead: Bool) -> some View {
+        let value = WorkoutLifts.value(item, entries: entries, measure: lift(item).measure)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
             // Der ganze Name, ein langer bricht um.
             Text(lift(item).name.softHyphens)
                 .foregroundStyle(Brand.ink)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
-                .foregroundStyle(Brand.ink)
-                .fixedSize()
-                .frame(minWidth: valueWidth, alignment: .trailing)
+            Group {
+                if isLead {
+                    big(value)
+                } else {
+                    Text(value).foregroundStyle(Brand.ink)
+                }
+            }
+            .fixedSize()
+            .frame(minWidth: valueWidth, alignment: .trailing)
             Text(WorkoutLifts.plus(item) ?? "")
-                .font(Brand.font(.subheadline, weight: .medium))
+                .font(Brand.font(.body, weight: .medium))
                 .foregroundStyle(Brand.accent)
                 .fixedSize()
                 .frame(minWidth: plusWidth, alignment: .leading)
         }
-        .font(Brand.font(.subheadline))
+        .font(Brand.font(.body, weight: isRecord ? .medium : .regular))
     }
 
     private func stacked(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool) -> some View {

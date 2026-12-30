@@ -308,9 +308,9 @@ struct MeScreen: View {
                 Hairline()
                 Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hintsText) }
             } else {
-                // Drei leise Zeilen mit kleinem Bild: die Trainingstage des Monats, der Körper, die Haltung. Groß bleibt nur die Statistik.
+                // Drei leise Zeilen mit kleinem Bild: die Trainingstage der Woche, der Körper, die Haltung. Groß bleibt nur die Statistik.
                 NavigationLink { CalendarScreen() } label: {
-                    PictureRow(title: T("me.calendar"), value: monthText) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
+                    PictureRow(title: T("me.calendar"), value: monthText) { WeekDots(days: LogMath.weekDays(workouts, now: today)) }
                 }
                 Hairline()
                 NavigationLink { MeasuresScreen() } label: {
@@ -482,7 +482,7 @@ struct PictureRow<Picture: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             picture()
-                .frame(width: 44, height: 44)
+                .frame(width: 64, height: 56)
                 .accessibilityHidden(true)
             AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
                 Text(title.softHyphens)
@@ -508,33 +508,14 @@ struct PictureRow<Picture: View>: View {
     }
 }
 
-/// Der laufende Monat als Punkte, eine Woche je Reihe; voll sind die Tage mit Training.
-struct MonthDots: View {
-    let trained: Set<Date>
-    var month: Date = .now
-
-    /// Ein Eintrag je Tag: Spalte, Reihe und ob an ihm trainiert wurde.
-    static func days(_ month: Date, trained: Set<Date>, calendar: Calendar = TextLanguage.calendar) -> [(column: Int, row: Int, trained: Bool)] {
-        guard let start = calendar.dateInterval(of: .month, for: month)?.start,
-              let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
-        let leading = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
-        let active = Set(trained.filter { calendar.isDate($0, equalTo: month, toGranularity: .month) }.map { calendar.component(.day, from: $0) })
-        return (1...count).map { day in
-            let cell = leading + day - 1
-            return (column: cell % 7, row: cell / 7, trained: active.contains(day))
-        }
-    }
+/// Die laufende Woche als sieben Punkte; voll sind die Tage mit Training.
+struct WeekDots: View {
+    let days: [LogMath.DayMark]
 
     var body: some View {
-        let days = Self.days(month, trained: trained)
-        Canvas { context, size in
-            let step = min(size.width / 7, size.height / 6)
-            let left = (size.width - 7 * step) / 2
-            let rows = CGFloat((days.last?.row ?? 0) + 1)
-            let top = (size.height - rows * step) / 2
-            for day in days {
-                let dot = CGRect(x: left + (CGFloat(day.column) + 0.14) * step, y: top + (CGFloat(day.row) + 0.14) * step, width: 0.72 * step, height: 0.72 * step)
-                context.fill(Path(ellipseIn: dot), with: .color(day.trained ? Brand.ink : Brand.surface2))
+        HStack(spacing: 2) {
+            ForEach(days) { mark in
+                Circle().fill(mark.trained ? Brand.ink : Brand.surface2)
             }
         }
     }

@@ -209,9 +209,10 @@ struct TechniqueStage: View {
             for dash in TargetLimb.dashes(from: start, to: far, dash: 6, gap: 7) {
                 line.addLines([dash.from, dash.to])
             }
-            // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
-            stroke(line, Brand.page.opacity(0.9), 7)
-            stroke(line, Brand.ink, 3.5)
+            // Jeder Strich hat seinen eigenen weißen Saum, damit die Linie auf Haut, dunkler Hose und Grund zu sehen ist.
+            // Feste Farben: Das Bild darunter wird im dunklen Modus nicht dunkel.
+            stroke(line, .white, 9)
+            stroke(line, Color(white: 0.08), 3.5)
         }
     }
 

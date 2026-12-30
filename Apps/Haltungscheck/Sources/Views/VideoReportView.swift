@@ -362,7 +362,7 @@ struct VideoReportView: View {
         // Nur der eine Winkel, um den es im Urteil geht, steht groß.
         let main = AngleVerdict.mostImportant(results).flatMap { ($0.status ?? .ok) != .ok ? $0.joint : nil }
         return VStack(alignment: .leading, spacing: 12) {
-            ForEach(parts.open) { AngleSpanScale(result: $0, isProminent: $0.joint == main) }
+            ForEach(parts.open) { AngleSpanScale(result: $0, isProminent: $0.joint == main, isValueDark: !isBold) }
             if !parts.fine.isEmpty {
                 Text(T("angle.fine", parts.fine.map(\.joint.title).joined(separator: ", ")))
                     .font(Brand.font(.subheadline))
