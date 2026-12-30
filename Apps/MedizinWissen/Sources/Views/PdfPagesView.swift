@@ -10,7 +10,8 @@ struct PdfScript: Identifiable {
 /// Bis zu vier Seiten eines PDFs antippen. Danach folgen Zustimmung, Überdecken und Auswertung wie nach einem Foto.
 struct PdfPagesView: View {
     let pages: PdfPages
-    let onDone: ([UIImage]) -> Void
+    /// Bilder und dazu die Seitennummern im PDF (ab 1).
+    let onDone: ([UIImage], [Int]) -> Void
     let onCancel: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selection = PdfSelection()
@@ -78,7 +79,7 @@ struct PdfPagesView: View {
                 // Zwischen dem letzten Bild und hier kann noch „Abbrechen“ gekommen sein.
                 try Task.checkCancellation()
                 isRendering = false
-                onDone(images)
+                onDone(images, wanted.map { $0 + 1 })
             } catch is CancellationError {
                 isRendering = false
             } catch {

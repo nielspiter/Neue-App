@@ -342,3 +342,7 @@
 "pdf.error.open" = "Ce PDF est illisible.";
 "pdf.error.locked" = "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe et réessayez.";
 "start.standing" = "Sûr à la dernière réponse";
+"learn.source.pdf" = "PDF page %d · %@";
+"learn.source.pdf.photo" = "Voir la page %d de ton PDF";
+"result.unplaced" = "%d propositions sans passage dans ton cours ne sont pas retenues. Tu peux les reprendre plus bas.";
+"result.unplaced.one" = "%d proposition sans passage dans ton cours n’est pas retenue. Tu peux la reprendre plus bas.";

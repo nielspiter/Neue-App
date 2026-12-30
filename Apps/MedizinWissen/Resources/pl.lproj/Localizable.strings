@@ -342,3 +342,7 @@
 "pdf.error.open" = "Nie można odczytać tego pliku PDF.";
 "pdf.error.locked" = "Ten plik PDF jest chroniony hasłem. Zapisz go bez hasła i spróbuj ponownie.";
 "start.standing" = "Ostatnio na pewno";
+"learn.source.pdf" = "PDF strona %d · %@";
+"learn.source.pdf.photo" = "Zobacz stronę %d z twojego PDF";
+"result.unplaced" = "Propozycje bez miejsca w twoich notatkach: %d. Nie są wybrane, niżej możesz je przywrócić.";
+"result.unplaced.one" = "Propozycje bez miejsca w twoich notatkach: %d. Nie jest wybrana, niżej możesz ją przywrócić.";

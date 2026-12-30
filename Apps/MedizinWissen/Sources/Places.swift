@@ -259,6 +259,18 @@ extension StudyAnalysis.QuestionDraft {
 }
 
 extension StudyAnalysis {
+    /// Vorschläge ohne Stelle im Skript (Kennungen wie auf der Ergebnisseite): Sie werden nach der Suche abgewählt und lassen sich
+    /// zurückholen. Wurde gar keine Stelle gefunden (zum Beispiel Handschrift), bleibt alles gewählt, sonst bliebe nichts übrig.
+    func idsWithoutPlace() -> Set<String> {
+        let cardsFound = cards.contains { $0.place != nil }
+        let questionsFound = questions.contains { $0.isValid && $0.place != nil }
+        guard cardsFound || questionsFound else { return [] }
+        var ids: Set<String> = []
+        for i in cards.indices where cards[i].place == nil { ids.insert("c\(i)") }
+        for i in questions.indices where questions[i].isValid && questions[i].place == nil { ids.insert("q\(i)") }
+        return ids
+    }
+
     /// Stellen auf den Fotos suchen; `pages` sind die erkannten Zeilen je Foto.
     func located(in pages: [[SourceFinder.Line]]) -> StudyAnalysis {
         var copy = self

@@ -342,3 +342,7 @@
 "pdf.error.open" = "Deze pdf kan niet worden gelezen.";
 "pdf.error.locked" = "Deze pdf is beveiligd met een wachtwoord. Bewaar hem zonder wachtwoord en probeer het opnieuw.";
 "start.standing" = "Laatst zeker geweten";
+"learn.source.pdf" = "PDF pagina %d · %@";
+"learn.source.pdf.photo" = "Pagina %d van je pdf bekijken";
+"result.unplaced" = "%d voorstellen zonder plek in je aantekeningen zijn niet gekozen. Onderaan kun je ze terughalen.";
+"result.unplaced.one" = "%d voorstel zonder plek in je aantekeningen is niet gekozen. Onderaan kun je het terughalen.";

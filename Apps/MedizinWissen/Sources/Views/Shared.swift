@@ -9,6 +9,14 @@ struct SourceNote: View {
 
     private var hasPhoto: Bool { card.page != nil }
 
+    /// Aus einem PDF steht die Seitennummer des PDFs da, sonst die Nummer des Fotos.
+    private var title: String {
+        if card.pdfPage > 0 {
+            return card.place == nil ? T("learn.source.pdf.photo", card.pdfPage) : T("learn.source.pdf", card.pdfPage, card.sourceHint)
+        }
+        return card.place == nil ? T("learn.source.photo", card.sourcePhoto) : T("learn.source", card.sourcePhoto, card.sourceHint)
+    }
+
     var body: some View {
         if !card.isOwn {
             VStack(alignment: .leading, spacing: 6) {
@@ -21,7 +29,7 @@ struct SourceNote: View {
                 }
                 if hasPhoto {
                     Button(action: onOpen) {
-                        Text(card.place == nil ? T("learn.source.photo", card.sourcePhoto) : T("learn.source", card.sourcePhoto, card.sourceHint))
+                        Text(title)
                             .font(.subheadline)
                             .foregroundStyle(Palette.muted)
                             .underline()

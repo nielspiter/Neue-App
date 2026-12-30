@@ -59,6 +59,8 @@ struct RunningExam: Codable, Equatable {
 struct PendingResult: Codable, Equatable {
     var analysis: StudyAnalysis
     var dropped: Set<String> = []
+    /// Seitennummern, wenn die Fotos aus einem PDF stammen; fehlt bei älteren Ständen.
+    var pdfPages: [Int]?
 
     private static let file = "result.json"
     private static func photo(_ i: Int) -> String { "photo-\(i).jpg" }

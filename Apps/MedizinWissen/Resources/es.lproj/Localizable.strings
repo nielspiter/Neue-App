@@ -342,3 +342,7 @@
 "pdf.error.open" = "Este PDF no se puede leer.";
 "pdf.error.locked" = "Este PDF está protegido con contraseña. Guárdalo sin contraseña e inténtalo de nuevo.";
 "start.standing" = "Seguro en la última respuesta";
+"learn.source.pdf" = "PDF página %d · %@";
+"learn.source.pdf.photo" = "Ver la página %d de tu PDF";
+"result.unplaced" = "%d propuestas sin lugar en tus apuntes no están marcadas. Abajo puedes recuperarlas.";
+"result.unplaced.one" = "%d propuesta sin lugar en tus apuntes no está marcada. Abajo puedes recuperarla.";

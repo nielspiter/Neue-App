@@ -309,3 +309,54 @@ final class SubjectStandingTests: XCTestCase {
         XCTAssertEqual(Repetition.focusSubject(cards)?.subject, "pharmacology")
     }
 }
+
+/// Vorschläge ohne Stelle werden abgewählt, und aus einem PDF bleibt die Seitennummer an der Karte.
+final class SourcePageTests: XCTestCase {
+    private func card(place: Place?, photo: Int = 1) -> StudyAnalysis.CardDraft {
+        var card = StudyAnalysis.CardDraft(front: "F", back: "A", sourcePhoto: photo, sourceHint: "", sourceQuote: "",
+                                           fromMaterial: true, certainty: "sure")
+        card.place = place
+        return card
+    }
+
+    private func analysis(_ cards: [StudyAnalysis.CardDraft]) -> StudyAnalysis {
+        StudyAnalysis(isStudyMaterial: true, refusal: "none", subject: "other", topic: "T", sourceTitle: "", cards: cards,
+                      questions: [], keyTerms: [], note: "")
+    }
+
+    func testOnlyEntriesWithoutPlaceAreLeftOut() {
+        let box = CGRect(x: 0, y: 0, width: 1, height: 0.1)
+        let found = Place(line: box, answer: [box])
+        XCTAssertEqual(analysis([card(place: found), card(place: nil), card(place: nil)]).idsWithoutPlace(), ["c1", "c2"])
+        XCTAssertEqual(analysis([card(place: found)]).idsWithoutPlace(), [])
+        // Nichts gefunden: Es bleibt alles gewählt.
+        XCTAssertEqual(analysis([card(place: nil), card(place: nil)]).idsWithoutPlace(), [])
+        XCTAssertEqual(analysis([]).idsWithoutPlace(), [])
+    }
+
+    @MainActor
+    func testPdfPageNumberStaysWithTheCard() throws {
+        let container = try ModelContainer(for: Deck.self, StudyCard.self, Review.self, ExamRecord.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let deck = analysis([card(place: nil, photo: 2), card(place: nil, photo: 9)]).makeDeck(photos: [Data([1]), Data([2])], pdfPages: [7, 12])
+        container.mainContext.insert(deck)
+        XCTAssertEqual(deck.cards.map(\.pdfPage).sorted(), [0, 12])
+        analysis([card(place: nil)]).append(to: deck, photos: [Data([3])])
+        XCTAssertEqual(deck.cards.map(\.pdfPage).sorted(), [0, 0, 12])
+    }
+
+    func testPageNumbersOnlyForThePdfImages() {
+        let page = CGSize(width: 1448, height: 2048), photo = CGSize(width: 3024, height: 4032)
+        XCTAssertEqual(ScriptScanView.pageNumbers([3, 4], presets: [page, page], shown: [page, page]), [3, 4])
+        XCTAssertEqual(ScriptScanView.pageNumbers([3], presets: [page], shown: [photo]), [])
+        XCTAssertEqual(ScriptScanView.pageNumbers([3], presets: [page], shown: [page, photo]), [])
+        XCTAssertEqual(ScriptScanView.pageNumbers([], presets: [], shown: [photo]), [])
+    }
+
+    func testOlderPendingResultWithoutPagesStillLoads() throws {
+        let old = try JSONEncoder().encode(PendingResult(analysis: analysis([]), dropped: ["c0"]))
+        let loaded = try JSONDecoder().decode(PendingResult.self, from: old)
+        XCTAssertEqual(loaded.dropped, ["c0"])
+        XCTAssertNil(loaded.pdfPages)
+    }
+}

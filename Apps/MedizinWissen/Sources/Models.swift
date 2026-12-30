@@ -126,6 +126,8 @@ final class StudyCard {
     var correctIndex: Int = 0
     var wrongExplanations: [String] = []
     var sourcePhoto: Int = 1
+    /// Seitennummer im PDF, aus dem das Foto stammt; 0 = Kamerafoto oder ältere Karte.
+    var pdfPage: Int = 0
     var sourceHint: String = ""
     var sourceQuote: String = ""
     var fromMaterial: Bool = true
@@ -203,14 +205,15 @@ final class ExamRecord {
 
 extension StudyAnalysis {
     /// Neues Skript mit allen Karten und Fragen anlegen (noch nicht gespeichert).
-    func makeDeck(photos: [Data], now: Date = .now) -> Deck {
+    func makeDeck(photos: [Data], pdfPages: [Int] = [], now: Date = .now) -> Deck {
         let deck = Deck(title: sourceTitle.isEmpty ? topic : sourceTitle, subject: subject, note: note)
-        append(to: deck, photos: photos, now: now)
+        append(to: deck, photos: photos, pdfPages: pdfPages, now: now)
         return deck
     }
 
     /// Karten, Fragen, Fachbegriffe und Fotos an ein Skript anhängen. Die Fotonummern zählen dort weiter.
-    func append(to deck: Deck, photos: [Data], now: Date = .now) {
+    /// `pdfPages` = Seitennummer im PDF je Foto dieses Durchgangs, leer bei Kamerafotos.
+    func append(to deck: Deck, photos: [Data], pdfPages: [Int] = [], now: Date = .now) {
         let offset = deck.photos.count
         deck.photos.append(contentsOf: photos)
         // Der Hinweis der KI gilt auch für Karten, die in ein vorhandenes Skript kommen.
@@ -222,6 +225,7 @@ extension StudyAnalysis {
         for draft in cards {
             let card = StudyCard(front: draft.front, back: draft.back)
             card.sourcePhoto = Self.photoNumber(draft.sourcePhoto, of: photos.count, after: offset)
+            card.pdfPage = Self.pdfPage(draft.sourcePhoto, in: pdfPages)
             card.sourceHint = draft.sourceHint
             card.sourceQuote = draft.sourceQuote
             card.fromMaterial = draft.fromMaterial
@@ -237,6 +241,7 @@ extension StudyAnalysis {
             card.correctIndex = draft.correctIndex
             card.wrongExplanations = draft.wrongExplanations
             card.sourcePhoto = Self.photoNumber(draft.sourcePhoto, of: photos.count, after: offset)
+            card.pdfPage = Self.pdfPage(draft.sourcePhoto, in: pdfPages)
             card.sourceHint = draft.sourceHint
             card.sourceQuote = draft.sourceQuote ?? ""
             card.fromMaterial = draft.fromMaterial
@@ -245,6 +250,10 @@ extension StudyAnalysis {
             card.due = now
             deck.add(card)
         }
+    }
+
+    private static func pdfPage(_ number: Int, in pages: [Int]) -> Int {
+        pages.indices.contains(number - 1) ? pages[number - 1] : 0
     }
 
     /// Fotonummer im Skript. Nennt die KI ein Foto, das es nicht gibt, bleibt 0: Sonst zeigte die Karte später auf ein fremdes Foto.

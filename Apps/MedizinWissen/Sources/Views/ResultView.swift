@@ -8,6 +8,8 @@ struct ResultView: View {
     let images: [UIImage]
     let analysis: StudyAnalysis
     let isDemo: Bool
+    /// Seitennummer im PDF je Foto, leer bei Kamerafotos.
+    let pdfPages: [Int]
     let onRetake: () -> Void
     let onDone: (Bool) -> Void
 
@@ -32,13 +34,14 @@ struct ResultView: View {
     private let restoredPhotos: [Data]?
 
     /// `restored` = Ergebnis, das beim Beenden der App noch nicht gespeichert war: verworfene Karten und die verkleinerten Fotos.
-    init(images: [UIImage], analysis: StudyAnalysis, isDemo: Bool, restored: (dropped: Set<String>, photos: [Data])? = nil,
+    init(images: [UIImage], analysis: StudyAnalysis, isDemo: Bool, pdfPages: [Int] = [], restored: (dropped: Set<String>, photos: [Data])? = nil,
          onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
         restoredPhotos = restored?.photos
         _dropped = State(initialValue: restored?.dropped ?? [])
         self.images = images
         self.analysis = analysis
         self.isDemo = isDemo
+        self.pdfPages = pdfPages
         self.onRetake = onRetake
         self.onDone = onDone
         _draft = State(initialValue: analysis.shufflingOptions())
@@ -106,7 +109,7 @@ struct ResultView: View {
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .bottomArea { saveBar }
         .task { await search() }
-        .onChange(of: PendingResult(analysis: draft, dropped: dropped)) { _, pending in keep(pending) }
+        .onChange(of: pending) { _, pending in keep(pending) }
         .sheet(item: $sheet) { target in content(target) }
         .confirmationDialog(T("result.leave"), isPresented: Binding(
             get: { confirmLeave != nil }, set: { if !$0 { confirmLeave = nil } }
@@ -145,8 +148,15 @@ struct ResultView: View {
             if isDemo { Text(T("result.demo")).font(.subheadline).foregroundStyle(Palette.muted) }
             Text(hint).foregroundStyle(Palette.muted)
             if checkCount > 0 { Text(TN("result.check", checkCount)).foregroundStyle(Palette.redText) }
+            if unplacedCount > 0 { Text(TN("result.unplaced", unplacedCount)).foregroundStyle(Palette.ink) }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Abgewählte Vorschläge ohne Stelle; 0, solange gesucht wird oder gar keine Stelle gefunden wurde.
+    private var unplacedCount: Int {
+        guard !isSearching, entries.contains(where: { $0.place != nil }) else { return 0 }
+        return entries.filter { $0.place == nil && dropped.contains($0.id) }.count
     }
 
     private var hint: String {
@@ -205,15 +215,19 @@ struct ResultView: View {
             photos = small
             // Die Auswertung ist gezählt: Beendet iOS die App vor dem Speichern, steht das Ergebnis beim nächsten Start wieder da.
             PendingResult.savePhotos(small)
-            keep(PendingResult(analysis: draft, dropped: dropped))
+            keep(pending)
             lines = await Task.detached(priority: .userInitiated) { small.map { SourceFinder.lines(in: $0) } }.value
         }
         guard !Task.isCancelled else { return }
         withAnimation(.easeOut(duration: 0.25)) {
             draft = draft.located(in: lines)
+            // Ohne Stelle im Skript wird nichts von selbst übernommen. Ein wiederhergestellter Vorschlag behält seine Wahl.
+            if restoredPhotos == nil, !isDemo { dropped.formUnion(draft.idsWithoutPlace()) }
             isSearching = false
         }
     }
+
+    private var pending: PendingResult { PendingResult(analysis: draft, dropped: dropped, pdfPages: pdfPages) }
 
     private func keep(_ pending: PendingResult) {
         if !isDemo, !saved, !isLeaving, !photos.isEmpty { pending.save() }
@@ -311,7 +325,10 @@ struct ResultView: View {
         let hint = entry.isQuestion ? draft.questions[entry.index].sourceHint : draft.cards[entry.index].sourceHint
         guard fromMaterial else { return T("learn.source.general") }
         // Vor der Suche und ohne Treffer wird keine Fundstelle behauptet.
-        if entry.place != nil { return T("learn.source", entry.photo, hint) }
+        if entry.place != nil {
+            if pdfPages.indices.contains(entry.photo - 1) { return T("learn.source.pdf", pdfPages[entry.photo - 1], hint) }
+            return T("learn.source", entry.photo, hint)
+        }
         return isSearching ? "" : T("source.missing")
     }
 
@@ -395,9 +412,9 @@ struct ResultView: View {
         kept.cards = draft.cards.indices.filter { !dropped.contains("c\($0)") }.map { draft.cards[$0] }
         kept.questions = draft.questions.indices.filter { !dropped.contains("q\($0)") }.map { draft.questions[$0] }
         if let deck = decks.first(where: { $0.id == targetID }) {
-            kept.append(to: deck, photos: photos)
+            kept.append(to: deck, photos: photos, pdfPages: pdfPages)
         } else {
-            context.insert(kept.makeDeck(photos: photos))
+            context.insert(kept.makeDeck(photos: photos, pdfPages: pdfPages))
         }
         do {
             try context.save()

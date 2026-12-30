@@ -15,6 +15,7 @@ struct RootView: View {
     @State private var showFiles = false
     @State private var pdf: PdfScript?
     @State private var pdfImages: [UIImage] = []
+    @State private var pdfNumbers: [Int] = []
     @State private var pdfError: String?
     /// Nach einem Neustart: Prüfung und Ergebnis, die noch offen waren.
     @State private var resumed: Resumed?
@@ -68,8 +69,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in if phase != .active { syncReminder() } }
         .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf]) { open($0) }
         .sheet(item: $pdf, onDismiss: { if !pdfImages.isEmpty { showScan = true } }) { script in
-            PdfPagesView(pages: script.pages, onDone: { images in
+            PdfPagesView(pages: script.pages, onDone: { images, numbers in
                 pdfImages = images
+                pdfNumbers = numbers
                 pdf = nil
             }, onCancel: { pdf = nil })
         }
@@ -78,12 +80,13 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             pdfImages = []
+            pdfNumbers = []
             if wantsPDF {
                 wantsPDF = false
                 showFiles = true
             }
-        }) { [pdfImages] in
-            ScriptScanView(pdfImages: pdfImages, onPDF: {
+        }) { [pdfImages, pdfNumbers] in
+            ScriptScanView(pdfImages: pdfImages, pdfNumbers: pdfNumbers, onPDF: {
                 wantsPDF = true
                 showScan = false
             }, onSaved: {
@@ -136,7 +139,7 @@ struct RootView: View {
             ExamView(cards: cards, subject: exam.subject, resumed: exam, onClose: { resumed = nil })
         case .result(let pending, let photos):
             ResultView(
-                images: [], analysis: pending.analysis, isDemo: false, restored: (pending.dropped, photos),
+                images: [], analysis: pending.analysis, isDemo: false, pdfPages: pending.pdfPages ?? [], restored: (pending.dropped, photos),
                 onRetake: {
                     resumed = nil
                     afterDismissal { showScan = true }
@@ -158,6 +161,7 @@ struct RootView: View {
 /// Foto-Ablauf, mit der Kamera oder mit fertigen PDF-Seiten.
 struct ScriptScanView: View {
     let pdfImages: [UIImage]
+    let pdfNumbers: [Int]
     let onPDF: () -> Void
     let onSaved: () -> Void
     let onClose: () -> Void
@@ -167,6 +171,18 @@ struct ScriptScanView: View {
 
     /// Nur die PDF-Seiten selbst überspringen die Prüfung auf Unschärfe und Dunkelheit, Kamerafotos nie.
     nonisolated static func isPDF(_ pdfImages: [UIImage], pagesTaken: Bool) -> Bool { !pdfImages.isEmpty && !pagesTaken }
+
+    /// Seitennummern nur, wenn die ausgewerteten Bilder wirklich die PDF-Seiten sind (gleiche Zahl, gleiche Größe). Nach einem
+    /// neuen Kamerafoto bleibt es bei „Foto“.
+    nonisolated static func pageNumbers(_ numbers: [Int], presets: [CGSize], shown: [CGSize]) -> [Int] {
+        guard numbers.count == presets.count, presets.count == shown.count else { return [] }
+        let same = zip(presets, shown).allSatisfy { abs($0.width - $1.width) <= 1 && abs($0.height - $1.height) <= 1 }
+        return same ? numbers : []
+    }
+
+    nonisolated private static func pixels(_ image: UIImage) -> CGSize {
+        CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+    }
 
     /// Der Kern übernimmt vorgegebene Bilder, sobald Zustimmung und Zugang da sind.
     private var takesPages: Bool { !pdfImages.isEmpty && core.hasAIConsent && core.gate.canScan }
@@ -183,6 +199,7 @@ struct ScriptScanView: View {
         ) { scan in
             AnyView(ResultView(
                 images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                pdfPages: Self.pageNumbers(pdfNumbers, presets: pdfImages.map(Self.pixels), shown: scan.images.map(Self.pixels)),
                 onRetake: scan.retake,
                 onDone: { saved in
                     if saved { onSaved() }
