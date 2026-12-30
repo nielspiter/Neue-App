@@ -19,6 +19,7 @@ struct RootView: View {
     /// Solange der Wecker und der neue Morgen vorgehen.
     @State private var holdsBack = false
     @Environment(UndoCenter.self) private var undo
+    @AppStorage(LookVariant.key) private var look = ""
     /// Gerade eingetragene Nacht: Ihre Linie wächst im Tagebuch einmal.
     @State private var fresh: UUID?
     /// Neuer Wert baut das Menü neu auf und schließt damit alles, was darüber offen ist.
@@ -111,7 +112,7 @@ struct RootView: View {
     private var menu: some View {
         NachtShell(selection: $tab, tabs: [
             ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
-        ]) { id in
+        ], skyTabs: LookVariant.make(look) == .bold ? ["night", "trend"] : []) { id in
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" }, onDiary: { tab = "diary" })
@@ -149,6 +150,11 @@ struct RootView: View {
     /// Ohne Hereinfahren: Der Nachtbildschirm liegt auf der Startseite und wird dort dunkel.
     private func showNight(_ night: Night) {
         Haptics.tap()
+        // Vom Himmel der neuen Startseite aus fährt der Nachtbildschirm herein: Sein heller Anfang zeigt die bisherige Seite.
+        guard LookVariant.current == .classic else {
+            evening = NightEntry(night: night, isNew: true)
+            return
+        }
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) { evening = NightEntry(night: night, isNew: true) }
@@ -344,6 +350,8 @@ struct RootView: View {
 struct NachtShell<Content: View>: View {
     @Binding var selection: String
     let tabs: [(String, String)]
+    /// Reiter, deren Bild bis unter die Statusleiste und bis an die Leiste reicht.
+    var skyTabs: Set<String> = []
     @ViewBuilder let content: (String) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -355,9 +363,9 @@ struct NachtShell<Content: View>: View {
         VStack(spacing: 0) {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .coversStatusBar()
+                .coversStatusBar(skyTabs.contains(selection) ? .clear : Palette.ground)
             UndoBar()
-            Hairline()
+            Hairline().opacity(skyTabs.contains(selection) ? 0 : 1)
             Group {
                 if isBig {
                     ViewThatFits(in: .horizontal) {

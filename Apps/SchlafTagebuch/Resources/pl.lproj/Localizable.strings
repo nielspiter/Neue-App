@@ -114,6 +114,9 @@
 "latency.under15" = "poniżej 15";
 "latency.unknown" = "nie wiem";
 "latency.value" = "%@ min";
+"look.bold" = "Nowy";
+"look.classic" = "Obecny";
+"look.title" = "Wygląd do testów";
 "morning.add" = "Dodaj";
 "morning.asleep" = "Zasypianie";
 "morning.decline" = "Nie zapisuj";
@@ -218,6 +221,7 @@
 "plus.fine.monthly" = "Odnawia się co miesiąc, rezygnacja do 24 godzin przed końcem.";
 "plus.fine.yearly" = "Odnawia się co rok, rezygnacja do 24 godzin przed końcem.";
 "plus.free" = "Budzik i dziennik pozostają bezpłatne.";
+"plus.more" = "W Tintono Plus także: historia z 30 dni i wszystkich miesięcy, zapis snu jako PDF.";
 "plus.permonth" = "to %@ miesięcznie";
 "plus.price.month" = "%@ miesięcznie";
 "plus.title" = "Porównanie twoich wieczorów";

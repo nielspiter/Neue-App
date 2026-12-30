@@ -114,6 +114,9 @@
 "latency.under15" = "menos de 15";
 "latency.unknown" = "no lo sé";
 "latency.value" = "%@ min";
+"look.bold" = "Nuevo";
+"look.classic" = "Actual";
+"look.title" = "Diseño de prueba";
 "morning.add" = "Añadir";
 "morning.asleep" = "Conciliar el sueño";
 "morning.decline" = "No anotar";
@@ -218,6 +221,7 @@
 "plus.fine.monthly" = "Se renueva cada mes, cancela hasta 24 horas antes del final.";
 "plus.fine.yearly" = "Se renueva cada año, cancela hasta 24 horas antes del final.";
 "plus.free" = "La alarma y el diario siguen gratis.";
+"plus.more" = "También con Tintono Plus: historial de 30 días y de todos los meses, registro de sueño en PDF.";
 "plus.permonth" = "equivale a %@ al mes";
 "plus.price.month" = "%@ al mes";
 "plus.title" = "Tus noches comparadas";

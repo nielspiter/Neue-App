@@ -33,6 +33,7 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 0
     @AppStorage(AlarmSettings.autoDarkKey) private var autoDark = true
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(LookVariant.key) private var look = ""
     @State private var path: [Page] = []
     @State private var showAlarm = false
     @State private var didSetAlarm = false
@@ -261,7 +262,26 @@ struct ProfileScreen: View {
             darkToggle
             row(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) { path.append(.language) }
             row(T("profile.section.privacy")) { path.append(.data) }
+            if LookVariant.isSwitchable { lookRow }
         }
+    }
+
+    /// Nur in Testversionen.
+    private var lookRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("look.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                ForEach(LookVariant.allCases) { item in
+                    let on = LookVariant.make(look) == item
+                    Button { look = item.rawValue } label: { ChipLabel(text: item.title, on: on, wide: true) }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .padding(.vertical, 14)
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private var languagePage: some View {

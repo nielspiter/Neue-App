@@ -86,6 +86,18 @@ light
 08-plus-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-tagebuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung zum Vergleichen (`LookVariant.bold`).
+02-nacht-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold
+04-gestellt-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold
+07-verlauf-neu -shotStage 2 -seedDemo YES -startTab trend -lookVariant bold
+08-plus-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold
+02-nacht-unten-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotScroll bottom -lookVariant bold
+02-nacht-ohne-erlaubnis-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotSafety none -lookVariant bold
+07-verlauf-30-tage-neu -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -lookVariant bold
+08-plus-polnisch-neu -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+11-ich-einstellungen-neu -shotStage 2 -seedDemo YES -startTab me -shotPage settings -lookVariant bold
+02-nacht-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-gestellt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 01-einstieg-dunkel -shotStage 0
 02-nacht-dunkel -shotStage 2 -seedDemo YES -shotEvening YES
@@ -100,3 +112,7 @@ dark
 08-plus-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 10-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary
 11-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+02-nacht-dunkel-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold
+04-gestellt-dunkel-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold
+07-verlauf-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -lookVariant bold
+08-plus-dunkel-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold

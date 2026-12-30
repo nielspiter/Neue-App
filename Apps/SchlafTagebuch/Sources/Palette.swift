@@ -38,6 +38,14 @@ enum Palette {
     static let muted = dynamic(0x5F6672, 0xA2A9B4)
     /// Nebentext auf dem Himmel des Einstiegs
     static let onSky = dynamic(0x5F6672, 0xE6E9EF)
+    /// Neue Gestaltung: oberster Rand des Himmels, Schatten hinter heller Schrift, Schein der Sonnen, runder Knopf auf dem Himmel.
+    static let skyTop = dynamic(0xF5F4F9, 0x1E2E4C)
+    static let skyShade = Color(hex: 0x141B2E)
+    static let sunGlow = Color(hex: 0xFFAA32)
+    static let skyButton = dynamic(0xFFFFFF, 0x1D2436)
+    /// Wörter im Bild des Verlaufs: weit oben auf dem dunklen Himmel hell, nah am Horizont auf dem Morgenrot dunkel.
+    static let skyWordHigh = dynamic(0x5F6672, 0xFFFFFF)
+    static let skyWordLow = dynamic(0x5F6672, 0x191C23)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
     static let pick = dynamic(0x191C23, 0xF3F4F6)
     static let onPick = dynamic(0xFFFFFF, 0x111418)
@@ -149,6 +157,8 @@ struct MainButtonStyle: ButtonStyle {
     var size: CGFloat = 17
     var fill: Color = Palette.pick
     var ink: Color = Palette.onPick
+    /// Rand für den ruhigen Knopf auf hellem Grund.
+    var border: Color?
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -161,6 +171,7 @@ struct MainButtonStyle: ButtonStyle {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(isEnabled ? fill : Palette.card, in: Capsule())
+            .overlay { if let border { Capsule().strokeBorder(border, lineWidth: 1.5) } }
             .opacity(configuration.isPressed ? 0.8 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -191,6 +202,7 @@ struct QuietButtonStyle: ButtonStyle {
 /// Runder Knopf im Kopf einer Seite (Schließen, Zurück): 44 Punkt.
 struct RoundHeadButton: View {
     var symbol = "xmark"
+    var fill: Color = Palette.card
     let label: String
     let action: () -> Void
 
@@ -198,7 +210,7 @@ struct RoundHeadButton: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
-                .background(Palette.card, in: Circle())
+                .background(fill, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

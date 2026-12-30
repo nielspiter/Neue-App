@@ -28,7 +28,7 @@ struct NightFlowView: View {
 
     var body: some View {
         NightScreen(alarmTime: alarmTime, snooze: snooze, isNew: isNew,
-                    startsLight: isNew && colorScheme == .light && !reduceMotion,
+                    startsLight: isNew && colorScheme == .light && !reduceMotion && LookVariant.current == .classic,
                     onChange: { isChanging = true }, onBack: night == nil ? nil : { back() }, onStop: { finish() }, onCancel: cancel)
             .fullScreenCover(isPresented: $isChanging) {
                 AlarmPage(running: engine.currentAlarm) { draft in

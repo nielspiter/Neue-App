@@ -114,6 +114,9 @@
 "latency.under15" = "moins de 15";
 "latency.unknown" = "je ne sais pas";
 "latency.value" = "%@ min";
+"look.bold" = "Nouvelle";
+"look.classic" = "Actuelle";
+"look.title" = "Présentation à tester";
 "morning.add" = "Ajouter";
 "morning.asleep" = "Endormissement";
 "morning.decline" = "Ne pas noter";
@@ -218,6 +221,7 @@
 "plus.fine.monthly" = "Renouvellement mensuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.fine.yearly" = "Renouvellement annuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.free" = "Réveil et journal restent gratuits.";
+"plus.more" = "Aussi avec Tintono Plus : historique sur 30 jours et tous les mois, relevé du sommeil en PDF.";
 "plus.permonth" = "soit %@ par mois";
 "plus.price.month" = "%@ par mois";
 "plus.title" = "Vos soirées comparées";

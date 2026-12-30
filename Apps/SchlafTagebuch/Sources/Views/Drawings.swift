@@ -416,12 +416,12 @@ struct WeekSuns: View {
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var columns: Int { isBig ? 4 : 7 }
-    /// So nah an den Bildschirmrand reicht die Reihe.
-    static let edge: CGFloat = 6
+    /// Die Reihe bleibt im Seitenrand; Licht und Horizont reichen bis zum Bildschirmrand.
+    static let edge: CGFloat = Metrics.side
     /// So groß, wie sieben nebeneinander erlauben.
     private var radius: CGFloat { isBig ? 32 : min(30, (UIScreen.main.bounds.width - 2 * Self.edge) / 14 - 1) }
     /// Himmel über den Sonnen.
-    private var sky: CGFloat { isBig ? 8 : 92 }
+    private var sky: CGFloat { isBig ? 8 : 20 }
     /// Mit Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
     private var slot: CGFloat { radius * 2.36 }
 

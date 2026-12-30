@@ -114,6 +114,9 @@
 "latency.under15" = "under 15";
 "latency.unknown" = "not sure";
 "latency.value" = "%@ min";
+"look.bold" = "New";
+"look.classic" = "Current";
+"look.title" = "Design to test";
 "morning.add" = "Add";
 "morning.asleep" = "Falling asleep";
 "morning.decline" = "Don’t add it";
@@ -218,6 +221,7 @@
 "plus.fine.monthly" = "Renews monthly, cancel up to 24 hours before it ends.";
 "plus.fine.yearly" = "Renews yearly, cancel up to 24 hours before it ends.";
 "plus.free" = "Alarm and diary stay free.";
+"plus.more" = "Also with Tintono Plus: history over 30 days and all months, sleep log as PDF.";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
 "plus.title" = "Your evenings compared";

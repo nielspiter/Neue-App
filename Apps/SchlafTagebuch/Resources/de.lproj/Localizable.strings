@@ -114,6 +114,9 @@
 "latency.under15" = "unter 15";
 "latency.unknown" = "weiß nicht";
 "latency.value" = "%@ Min";
+"look.bold" = "Neu";
+"look.classic" = "Bisher";
+"look.title" = "Gestaltung zum Testen";
 "morning.add" = "Hinzufügen";
 "morning.asleep" = "Einschlafen";
 "morning.decline" = "Nicht eintragen";
@@ -218,6 +221,7 @@
 "plus.fine.monthly" = "Verlängert sich monatlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.fine.yearly" = "Verlängert sich jährlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.free" = "Wecker und Tagebuch bleiben gratis.";
+"plus.more" = "Mit Tintono Plus dazu: Verlauf über 30 Tage und alle Monate, Schlafprotokoll als PDF.";
 "plus.permonth" = "entspricht %@ im Monat";
 "plus.price.month" = "%@ im Monat";
 "plus.title" = "Ihre Abende im Vergleich";

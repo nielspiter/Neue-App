@@ -542,6 +542,7 @@ für den Wecker, die Sicherungs-Mitteilungen und den Prüfweg). Ein Testkonto is
 
 ## Offen vor dem Einreichen (nicht in diesem Text lösbar)
 
+- Testschalter „Gestaltung zum Testen“ abschalten: `LookVariant.isOffered` auf `false` (Apples Prüfer sähen ihn sonst).
 - Marken-, App-Store- und Domainprüfung des Namens „Tintono“ (Inhaber, siehe `SOLL.md` Abschnitt 13).
 - Preise in App Store Connect anlegen; stimmen sie nicht mit 35,99 € und 8,99 € überein, Texte anpassen.
 - Datenschutz- und Hilfeseite unter den Links oben veröffentlichen.
