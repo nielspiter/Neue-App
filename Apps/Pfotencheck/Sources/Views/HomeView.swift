@@ -478,10 +478,8 @@ struct HomeView: View {
     }
 
     private func markVet(_ check: HealthCheck) {
-        check.vetVisited = true
-        try? context.save()
+        guard CheckActions.finish(check, closes: false, context: context) else { return }
         Haptics.success()
-        CareReminders.refresh(context)
         Achievements.evaluate(context: context, badges: badges)
     }
 }
@@ -516,12 +514,16 @@ private struct CheckupDialog: ViewModifier {
     let pet: Pet
     @Binding var isPresented: Bool
     @State private var entersDate = false
+    @State private var notSaved = false
 
     func body(content: Content) -> some View {
         content.confirmationDialog(T("checkup.ask", pet.displayName), isPresented: $isPresented, titleVisibility: .visible) {
             Button(T("checkup.done")) {
                 pet.lastCheckup = .now
-                try? context.save()
+                guard context.keep(tells: false) else {
+                    notSaved = true
+                    return
+                }
                 Haptics.success()
                 core.notePositiveMoment()
                 CareReminders.refresh(context)
@@ -532,6 +534,7 @@ private struct CheckupDialog: ViewModifier {
             Button(T("common.cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $entersDate) { CheckupDateSheet(pet: pet) }
+        .saveAlert($notSaved)
     }
 }
 

@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "O que disse o veterinário?";
 "detail.close" = "Marcar como resolvido";
 "detail.delete" = "Eliminar a verificação";
-"detail.delete.confirm" = "Eliminar esta verificação com a fotografia e a nota?";
 "report.title" = "Ficha de saúde: %1$@ (%2$@)";
 "report.body" = "Forma física: %d em 9";
 "report.note" = "Nota: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Lamentamos. A ficha e as fotografias ficam, os lembretes param.";
 "passed.confirm.yes" = "Parar os lembretes";
 "passed.undo" = "Anular";
+"undo.vet" = "Ida ao veterinário registada";
+"undo.closed" = "Marcado como resolvido";
+"undo.check" = "Verificação eliminada";
+"undo.care" = "Registo eliminado";
+"undo.failed" = "Não resultou. Tente de novo.";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "O armazenamento do seu iPhone pode estar cheio. Liberte espaço e tente de novo.";
+"draft.title" = "Descartar o que introduziu?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";
 "passed.date" = "Data da morte";
 "passed.on" = "Falecimento: %@";
 "passed.kept" = "Guardado";

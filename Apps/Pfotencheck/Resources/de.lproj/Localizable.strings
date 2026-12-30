@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "Was hat die Praxis gesagt?";
 "detail.close" = "Als erledigt markieren";
 "detail.delete" = "Check löschen";
-"detail.delete.confirm" = "Diesen Check mit Foto und Notiz löschen?";
 "report.title" = "Gesundheits-Akte: %1$@ (%2$@)";
 "report.body" = "Figur: %d von 9";
 "report.note" = "Notiz: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Das tut uns leid. Akte und Fotos bleiben, Erinnerungen hören auf.";
 "passed.confirm.yes" = "Erinnerungen beenden";
 "passed.undo" = "Rückgängig machen";
+"undo.vet" = "Tierarztbesuch eingetragen";
+"undo.closed" = "Als erledigt markiert";
+"undo.check" = "Check gelöscht";
+"undo.care" = "Eintrag gelöscht";
+"undo.failed" = "Das ging gerade nicht. Versuch es noch einmal.";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Vielleicht ist der Speicher deines iPhones voll. Mach etwas Platz und versuch es noch einmal.";
+"draft.title" = "Deine Eingaben verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
 "passed.date" = "Gestorben am";
 "passed.on" = "Gestorben am %@";
 "passed.kept" = "Aufbewahrt";

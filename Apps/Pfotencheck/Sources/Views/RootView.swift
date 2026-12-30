@@ -22,11 +22,13 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(onCheck: { setup = $0 })
+            HomeView(onCheck: begin)
+                .offersUndo()
                 .quietTabBar()
                 .tabItem { Label(T("tab.home"), systemImage: "pawprint") }
                 .tag("home")
-            HistoryView(onCheck: { setup = $0 })
+            HistoryView(onCheck: begin)
+                .offersUndo()
                 .quietTabBar()
                 .tabItem { Label(T("tab.history"), systemImage: "folder") }
                 .tag("history")
@@ -39,6 +41,7 @@ struct RootView: View {
                 .tabItem { Label(T("tab.profile"), systemImage: "person") }
                 .tag("profile")
         }
+        .tellsWhenNotSaved()
         .onAppear {
             if let start = ScreenshotSupport.prepare(context: context, badges: badges) { tab = start }
             if !ScreenshotSupport.isRunning { CareReminders.refresh(context) }
@@ -82,6 +85,12 @@ struct RootView: View {
                 setup = SetupRequest()
             }
         }
+    }
+
+    /// Wer einen neuen Check beginnt, hat sich entschieden: „Rückgängig machen“ hat ausgedient.
+    private func begin(_ request: SetupRequest) {
+        UndoCenter.shared.clear()
+        setup = request
     }
 
     private var scanFlow: some View {

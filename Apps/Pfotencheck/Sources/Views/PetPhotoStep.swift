@@ -155,15 +155,20 @@ struct PetPhotoSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let pet: Pet
+    @State private var notSaved = false
 
     var body: some View {
         PetPhotoStep(name: pet.displayName, species: pet.species) { made in
             if let made {
                 pet.apply(made)
-                try? context.save()
+                guard context.keep(tells: false) else {
+                    notSaved = true
+                    return
+                }
             }
             dismiss()
         }
+        .saveAlert($notSaved)
         .overlay(alignment: .topLeading) {
             CloseButton { dismiss() }.padding(.leading, 24).padding(.top, 12)
         }

@@ -190,9 +190,12 @@ final class Pet {
 
     func photoPoint(_ check: HealthCheck) -> PhotoPoint? { photoPoint(area: check.area, side: check.side, spot: check.photoSpot) }
 
+    /// Wer jede Woche wiegt, behält damit über zehn Jahre. Früher waren es 36 Einträge, danach fielen alte Gewichte still weg.
+    static let checkInLimit = 600
+
     var checkIns: [CheckIn] {
         get { checkInsData.flatMap { try? JSONDecoder().decode([CheckIn].self, from: $0) } ?? [] }
-        set { checkInsData = try? JSONEncoder().encode(Array(newValue.suffix(36))) }
+        set { checkInsData = try? JSONEncoder().encode(Array(newValue.suffix(Self.checkInLimit))) }
     }
 }
 
@@ -314,8 +317,9 @@ enum MonthlyCheck {
     }
 
     /// Neue Antwort anhängen. Nur am selben Tag ersetzt sie die letzte (eine Korrektur); ein dort gewogenes Gewicht bleibt dabei erhalten.
-    static func adding(_ entry: CheckIn, to checkIns: [CheckIn]) -> [CheckIn] {
-        guard let last = checkIns.last, entry.date.timeIntervalSince(last.date) < 20 * 3600 else { return checkIns + [entry] }
+    /// Es zählt der Kalendertag: Abends um elf und am nächsten Morgen sind zwei Antworten.
+    static func adding(_ entry: CheckIn, to checkIns: [CheckIn], calendar: Calendar = TextLanguage.calendar) -> [CheckIn] {
+        guard let last = checkIns.last, calendar.isDate(entry.date, inSameDayAs: last.date) else { return checkIns + [entry] }
         var new = entry
         if new.weightKg == 0 { new.weightKg = last.weightKg }
         return Array(checkIns.dropLast()) + [new]
@@ -378,6 +382,36 @@ final class HealthCheck {
         self.photo = photo
     }
 
+    /// Ein gelöschter Check kommt mit allen Angaben und derselben Kennung zurück.
+    init(_ saved: CheckBackup) {
+        id = saved.id
+        date = saved.date
+        petID = saved.petID
+        petName = saved.petName
+        areaRaw = saved.areaRaw
+        urgencyRaw = saved.urgencyRaw
+        headline = saved.headline
+        bodyScore = saved.bodyScore
+        followUpDate = saved.followUpDate
+        followUpDone = saved.followUpDone
+        vetVisited = saved.vetVisited
+        note = saved.note
+        analysisData = saved.analysisData
+        photo = saved.photo
+        sinceRaw = saved.sinceRaw
+        generalRaw = saved.generalRaw
+        flagsRaw = saved.flagsRaw
+        sideRaw = saved.sideRaw
+        spotX = saved.spotX
+        spotY = saved.spotY
+        photoSpotJSON = saved.photoSpotJSON
+        followUpOfID = saved.followUpOfID
+        superseded = saved.superseded
+        wantsReminder = saved.wantsReminder
+        ownNote = saved.ownNote
+        isResting = saved.isResting
+    }
+
     var area: BodyArea { BodyArea(raw: areaRaw) }
     var urgency: Urgency { Urgency(raw: urgencyRaw) }
     var analysis: PetCheckAnalysis? {
@@ -413,6 +447,65 @@ final class HealthCheck {
         if superseded || isResting { return false }
         if urgency >= .soon && !vetVisited { return true }
         return followUpDate != nil && !followUpDone
+    }
+}
+
+/// Alles, was einen Check ausmacht, für „Rückgängig machen“. Ein neues Feld in `HealthCheck` gehört auch hierher.
+struct CheckBackup: Equatable {
+    let id: UUID
+    let date: Date
+    let petID: UUID?
+    let petName: String
+    let areaRaw: String
+    let urgencyRaw: String
+    let headline: String
+    let bodyScore: Int
+    let followUpDate: Date?
+    let followUpDone: Bool
+    let vetVisited: Bool
+    let note: String
+    let analysisData: Data?
+    let photo: Data?
+    let sinceRaw: String
+    let generalRaw: String
+    let flagsRaw: String
+    let sideRaw: String
+    let spotX: Double
+    let spotY: Double
+    let photoSpotJSON: String
+    let followUpOfID: UUID?
+    let superseded: Bool
+    let wantsReminder: Bool
+    let ownNote: String
+    let isResting: Bool
+
+    init(_ check: HealthCheck) {
+        id = check.id
+        date = check.date
+        petID = check.petID
+        petName = check.petName
+        areaRaw = check.areaRaw
+        urgencyRaw = check.urgencyRaw
+        headline = check.headline
+        bodyScore = check.bodyScore
+        followUpDate = check.followUpDate
+        followUpDone = check.followUpDone
+        vetVisited = check.vetVisited
+        note = check.note
+        analysisData = check.analysisData
+        photo = check.photo
+        sinceRaw = check.sinceRaw
+        generalRaw = check.generalRaw
+        flagsRaw = check.flagsRaw
+        sideRaw = check.sideRaw
+        spotX = check.spotX
+        spotY = check.spotY
+        photoSpotJSON = check.photoSpotJSON
+        followUpOfID = check.followUpOfID
+        superseded = check.superseded
+        wantsReminder = check.wantsReminder
+        ownNote = check.ownNote
+        isResting = check.isResting
     }
 }
 

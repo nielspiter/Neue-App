@@ -23,6 +23,7 @@ struct CheckSetupView: View {
     @State private var newName = ""
     @State private var newSpecies: Species = .dog
     @State private var didLoad = false
+    @State private var asksDiscard = false
     /// Der Kopf ist auf dem ganzen Tier klein; antippen vergrößert ihn erst.
     @State private var isZoomed = false
     @State private var showPhoto = false
@@ -75,6 +76,7 @@ struct CheckSetupView: View {
         .bottomAction(edge: step == .flags ? 52 : 18) { bottomButton }
         .sheet(isPresented: $showPhoto) { if let pet = selectedPet { PetPhotoSheet(pet: pet) } }
         .sheet(isPresented: $showWords) { wordsSheet }
+        .asksToDiscard($asksDiscard, discard: onCancel)
         .onAppear(perform: load)
     }
 
@@ -84,7 +86,7 @@ struct CheckSetupView: View {
     private var topBar: some View {
         HStack {
             if step == .what || (step == .flags && isFollowUp) {
-                RoundButton(symbol: "xmark", label: T("common.cancel"), action: onCancel)
+                RoundButton(symbol: "xmark", label: T("common.cancel"), action: leave)
             } else {
                 RoundButton(symbol: "chevron.left", label: T("common.back"), action: back)
             }
@@ -145,7 +147,7 @@ struct CheckSetupView: View {
 
     private func back() {
         switch step {
-        case .what: onCancel()
+        case .what: leave()
         case .flags: go(.what)
         case .general: go(.flags)
         case .ask: go(.general)
@@ -154,6 +156,11 @@ struct CheckSetupView: View {
             fromNote = []
             go(beforeEmergency)
         }
+    }
+
+    /// Eine geschriebene Notiz geht nicht mit einem Tipp verloren.
+    private func leave() {
+        if session.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { onCancel() } else { asksDiscard = true }
     }
 
     private func showEmergency() {
@@ -715,7 +722,8 @@ struct CheckSetupView: View {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         let pet = Pet(name: name.isEmpty ? T("species.\(newSpecies.rawValue)") : name, species: newSpecies, ageGroup: .adult)
         context.insert(pet)
-        try? context.save()
+        // Klappt es nicht, geht der Weg zum Rat trotzdem weiter; das Ergebnis sagt dann, dass nichts gesichert ist.
+        guard context.keep(tells: false) else { return }
         selectedRaw = pet.id.uuidString
         session.petID = pet.id
         Achievements.evaluate(context: context, badges: badges)

@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "Che cosa ha detto il veterinario?";
 "detail.close" = "Segna come concluso";
 "detail.delete" = "Elimina il controllo";
-"detail.delete.confirm" = "Eliminare questo controllo con foto e nota?";
 "report.title" = "Scheda sanitaria: %1$@ (%2$@)";
 "report.body" = "Forma fisica: %d su 9";
 "report.note" = "Nota: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Ci dispiace. La scheda e le foto restano, i promemoria si fermano.";
 "passed.confirm.yes" = "Ferma i promemoria";
 "passed.undo" = "Annulla la modifica";
+"undo.vet" = "Visita veterinaria annotata";
+"undo.closed" = "Segnato come concluso";
+"undo.check" = "Controllo eliminato";
+"undo.care" = "Voce eliminata";
+"undo.failed" = "Non ha funzionato. Riprova.";
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Forse lo spazio del tuo iPhone è pieno. Libera un po’ di spazio e riprova.";
+"draft.title" = "Eliminare quello che hai inserito?";
+"draft.discard" = "Elimina";
+"draft.keep" = "Continua a modificare";
 "passed.date" = "Data del decesso";
 "passed.on" = "Decesso: %@";
 "passed.kept" = "Conservato";

@@ -17,9 +17,17 @@ struct MonthlyCheckView: View {
     @State private var energy = "normal"
     @State private var weight = ""
     @State private var saved: [String]?
+    @State private var notSaved = false
+    @State private var asksDiscard = false
 
     /// Leer ist erlaubt; ein unmögliches Gewicht wird gesagt statt still verworfen.
     private var weightIsUsable: Bool { weight.trimmingCharacters(in: .whitespaces).isEmpty || Weight.parse(weight) != nil }
+
+    /// Schon etwas angetippt oder gewogen, aber noch nicht gesichert.
+    private var hasDraft: Bool {
+        guard saved == nil else { return false }
+        return [appetite, drinking, energy].contains { $0 != "normal" } || !weight.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
@@ -39,7 +47,12 @@ struct MonthlyCheckView: View {
                     Button(T("common.close")) { dismiss() }.buttonStyle(.primary)
                 }
             }
-            .closeBar(saved == nil ? T("common.cancel") : T("common.close")) { dismiss() }
+            .closeBar(saved == nil ? T("common.cancel") : T("common.close")) {
+                if hasDraft { asksDiscard = true } else { dismiss() }
+            }
+            .interactiveDismissDisabled(hasDraft)
+            .asksToDiscard($asksDiscard) { dismiss() }
+            .saveAlert($notSaved)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -134,7 +147,10 @@ struct MonthlyCheckView: View {
         let all = MonthlyCheck.adding(entry, to: pet.checkIns)
         pet.checkIns = all
         if kilos > 0 { pet.weightKg = kilos }
-        try? context.save()
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         CareReminders.refresh(context)
         Haptics.success()
         withAnimation(.easeOut(duration: 0.2)) { saved = pet.findings(all) }

@@ -258,6 +258,8 @@ private struct HistorySheetPage<Content: View>: View {
             .padding(24)
         }
         .background(Palette.page.ignoresSafeArea())
+        // Ein in diesem Blatt gelöschter Eintrag lässt sich hier zurückholen.
+        .offersUndo()
         .presentationDetents([.medium, .large])
     }
 }
@@ -589,12 +591,12 @@ struct BodyTrend: View {
 struct CheckDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @Bindable var check: HealthCheck
     let onCheck: (SetupRequest) -> Void
-    @State private var confirmDelete = false
     @State private var isGone = false
     @State private var showPhoto = false
     @State private var showSpot = false
@@ -622,15 +624,12 @@ struct CheckDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
+                Button(role: .destructive, action: delete) label: { Image(systemName: "trash") }
                     .accessibilityLabel(T("detail.delete"))
             }
         }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("detail.delete"), role: .destructive, action: delete)
-            Button(T("common.cancel"), role: .cancel) {}
-        }
-        .onDisappear { if !isGone { try? context.save() } }
+        // Die Notiz: Klappt das Sichern nicht, bleibt der Text stehen und wird wieder versucht.
+        .onDisappear { if !isGone { context.keep(reverts: false) } }
         .fullScreenCover(isPresented: $showPhoto) {
             if !isGone, let image = PictureCache.photo(check) { WholePhoto(image: image) { showPhoto = false } }
         }
@@ -642,6 +641,8 @@ struct CheckDetailView: View {
             if let image = PictureCache.photo(check) {
                 Button { showPhoto = true } label: {
                     SpotPhoto(image: image, color: check.isOpen ? check.urgency.color : Palette.done, diameter: 176, width: 6).contentShape(Circle())
+                        // Nach dem Tierarzt kommt der Ring sichtbar zur Ruhe.
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.9), value: check.isOpen)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("result.photo"))
@@ -755,34 +756,26 @@ struct CheckDetailView: View {
     }
 
     private func markVet() {
-        check.vetVisited = true
-        saved()
+        guard CheckActions.finish(check, closes: false, context: context) else { return }
+        Haptics.success()
         Achievements.evaluate(context: context, badges: badges)
     }
 
     private func close() {
-        check.vetVisited = true
-        check.followUpDone = true
-        saved()
-    }
-
-    private func saved() {
-        try? context.save()
+        guard CheckActions.finish(check, closes: true, context: context) else { return }
         Haptics.success()
-        CareReminders.refresh(context)
     }
 
+    /// Ohne Nachfrage: „Rückgängig machen“ holt den Check mit Foto und Notiz zurück.
     private func delete() {
+        guard !isGone else { return }
         isGone = true
         dismiss()
         let doomed = check
         let modelContext = context
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            RecordRules.reopen(afterDeleting: doomed, in: (try? modelContext.fetch(FetchDescriptor<HealthCheck>())) ?? [])
-            modelContext.delete(doomed)
-            try? modelContext.save()
-            CareReminders.refresh(modelContext)
+            CheckActions.delete(doomed, context: modelContext)
         }
     }
 }
@@ -794,6 +787,7 @@ private struct SpotPicker: View {
     let pet: Pet
     let check: HealthCheck
     @State private var point: PhotoPoint?
+    @State private var notSaved = false
 
     var body: some View {
         GeometryReader { geo in
@@ -821,11 +815,11 @@ private struct SpotPicker: View {
         .bottomAction {
             Button(T("common.save")) {
                 if let point { check.photoSpot = pet.spot(at: point) }
-                try? context.save()
-                dismiss()
+                if context.keep(tells: false) { dismiss() } else { notSaved = true }
             }
             .buttonStyle(.primary)
             .disabled(point == nil)
         }
+        .saveAlert($notSaved)
     }
 }

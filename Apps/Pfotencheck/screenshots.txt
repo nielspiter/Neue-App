@@ -39,6 +39,7 @@ fr-warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language fr
 nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de
 impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de
 verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de
+rueckgaengig-akte -shotStage 2 -seedDemo YES -startTab history -shotUndo YES -app.language de
 verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -app.language de
 
 dark
@@ -90,6 +91,7 @@ gross-ergebnis-notiz-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult
 gross-nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-rueckgaengig-akte -shotStage 2 -seedDemo YES -startTab history -shotUndo YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-check -shotStage 2 -seedDemo YES -startTab history -shotDetail YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

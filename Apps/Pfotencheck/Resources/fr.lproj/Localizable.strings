@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "Qu’a dit le vétérinaire ?";
 "detail.close" = "Marquer comme terminé";
 "detail.delete" = "Supprimer cette analyse";
-"detail.delete.confirm" = "Supprimer cette analyse avec sa photo et sa note ?";
 "report.title" = "Dossier de santé : %1$@ (%2$@)";
 "report.body" = "Silhouette : %d sur 9";
 "report.note" = "Note : %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Nous sommes désolés. Le dossier et les photos restent, les rappels s’arrêtent.";
 "passed.confirm.yes" = "Arrêter les rappels";
 "passed.undo" = "Annuler ce changement";
+"undo.vet" = "Visite vétérinaire enregistrée";
+"undo.closed" = "Marqué comme terminé";
+"undo.check" = "Analyse supprimée";
+"undo.care" = "Entrée supprimée";
+"undo.failed" = "Cela n’a pas marché. Réessayez.";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Le stockage de votre iPhone est peut-être plein. Libérez un peu d’espace et réessayez.";
+"draft.title" = "Abandonner votre saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer la saisie";
 "passed.date" = "Décédé le";
 "passed.on" = "Décès le %@";
 "passed.kept" = "Conservé";

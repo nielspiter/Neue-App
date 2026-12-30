@@ -24,6 +24,9 @@ struct CheckResultView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @State private var saved: HealthCheck?
+    /// Das Sichern hat nicht geklappt: Es steht im Ergebnis, nichts springt vor den Rat.
+    @State private var isUnsaved = false
+    @State private var notSaved = false
     @State private var isGrown = false
     @State private var showPhoto = false
 
@@ -46,6 +49,7 @@ struct CheckResultView: View {
             CloseButton { onDone(false) }.padding(.leading, 24).padding(.top, 8)
         }
         .fullScreenCover(isPresented: $showPhoto) { WholePhoto(image: images[0]) { showPhoto = false } }
+        .saveAlert($notSaved)
         // Ein unklares Foto landet nur auf Wunsch in der Akte, sonst sofort, damit nichts verloren geht.
         .onAppear { if !isPoor { save() } }
     }
@@ -83,7 +87,7 @@ struct CheckResultView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             steps
                             // Das Kontrollfoto direkt unter dem, was jetzt zu tun ist.
-                            if let saved { FollowUpLine(check: saved) }
+                            if let saved { FollowUpLine(check: saved) } else if isUnsaved { unsavedNote }
                             VStack(spacing: 0) {
                                 why
                                 if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
@@ -163,8 +167,7 @@ struct CheckResultView: View {
         if isPoor {
             Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
             Button(T("result.poor.keep")) {
-                save()
-                onDone(true)
+                keepAndLeave()
             }
             .buttonStyle(QuietButtonStyle())
         } else if level == .noted {
@@ -194,7 +197,22 @@ struct CheckResultView: View {
         if isLarge { Text(T("result.call")) } else { Label(T("result.call"), systemImage: "phone") }
     }
 
-    private var recordButton: some View { Button(T("result.done")) { onDone(true) } }
+    private var recordButton: some View { Button(T("result.done"), action: keepAndLeave) }
+
+    /// In die Akte geht es erst, wenn der Check wirklich darin steht. Das Kreuz schließt immer.
+    private func keepAndLeave() {
+        if save() { onDone(true) } else { notSaved = true }
+    }
+
+    private var unsavedNote: some View {
+        TextSection(title: T("save.failed.title"), tint: Palette.alarm) {
+            Text(T("save.failed.text")).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            Button(CoreText.current("common.retry")) {
+                if !save() { notSaved = true }
+            }
+            .buttonStyle(QuietButtonStyle())
+        }
+    }
 
     // MARK: Teile
 
@@ -404,8 +422,11 @@ struct CheckResultView: View {
 
     // MARK: Speichern
 
-    private func save() {
-        guard saved == nil, analysis.isUsable else { return }
+    /// `false`: nicht gesichert.
+    @discardableResult
+    private func save() -> Bool {
+        guard saved == nil else { return true }
+        guard analysis.isUsable else { return false }
         let check = HealthCheck(pet: pet, area: area, urgency: level, analysis: analysis, photo: ImagePrep.thumbnailJPEG(images[0]))
         check.place(session)
         check.sinceRaw = session.since
@@ -413,18 +434,25 @@ struct CheckResultView: View {
         check.ownNote = NoteCheck.limited(session.note.trimmingCharacters(in: .whitespacesAndNewlines))
         check.flagsRaw = session.flags.sorted().joined(separator: ",")
         context.insert(check)
+        var looksBetter = false
         if let original = session.followUpOf {
             let query = FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.id == original })
             if let earlier = (try? context.fetch(query))?.first {
                 earlier.followUpDone = true
                 if Triage.supersedes(earlier: earlier.urgency, vetVisited: earlier.vetVisited) { earlier.superseded = true }
-                if level < .today { core.notePositiveMoment() }
+                looksBetter = level < .today
             }
         }
-        try? context.save()
+        guard context.keep(tells: false) else {
+            isUnsaved = true
+            return false
+        }
+        isUnsaved = false
         saved = check
+        if looksBetter { core.notePositiveMoment() }
         if !ScreenshotSupport.isRunning { CareReminders.refresh(context) }
         Achievements.evaluate(context: context, badges: badges)
+        return true
     }
 }
 
@@ -598,6 +626,7 @@ struct FollowUpLine: View {
     @Environment(\.openURL) private var openURL
     @Bindable var check: HealthCheck
     @State private var refused = false
+    @State private var notSaved = false
 
     var body: some View {
         if let date = check.followUpDate, !check.followUpDone, !check.superseded {
@@ -626,12 +655,16 @@ struct FollowUpLine: View {
                     }
                 }
             }
+            .saveAlert($notSaved)
         }
     }
 
     private func set(_ on: Bool) {
         check.wantsReminder = on
-        try? context.save()
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         CareReminders.refresh(context)
     }
 }

@@ -925,7 +925,8 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testAnsweringTwiceIsNotTwoMonths() {
-        let now = Date()
+        // Mitten am Tag: Es zählt der Kalendertag, auch wenn der Test kurz vor Mitternacht läuft.
+        let now = TextLanguage.calendar.startOfDay(for: Date()).addingTimeInterval(10 * 3600)
         let first = CheckIn(date: now, appetite: "less", drinking: "normal", energy: "normal", weightKg: 10)
         let again = CheckIn(date: now.addingTimeInterval(3600), appetite: "less", drinking: "normal", energy: "normal", weightKg: 0)
         let sameDay = MonthlyCheck.adding(again, to: [first])

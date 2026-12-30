@@ -23,6 +23,8 @@ enum ScreenshotSupport {
         if defaults.bool(forKey: "seedDemo"), ((try? context.fetchCount(FetchDescriptor<Pet>())) ?? 0) == 0 {
             seed(context: context, badges: badges, withPhotos: !defaults.bool(forKey: "seedNoPhoto"))
         }
+        // `-shotUndo YES`: die Zeile nach dem Löschen eines Checks.
+        if isRunning, defaults.bool(forKey: "shotUndo") { UndoCenter.shared.propose(T("undo.check")) {} }
         return defaults.string(forKey: "startTab")
     }
 

@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "Co powiedział weterynarz?";
 "detail.close" = "Oznacz jako zakończone";
 "detail.delete" = "Usuń ocenę";
-"detail.delete.confirm" = "Usunąć tę ocenę razem ze zdjęciem i notatką?";
 "report.title" = "Karta zdrowia: %1$@ (%2$@)";
 "report.body" = "Sylwetka: %d z 9";
 "report.note" = "Notatka: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Przykro nam. Karta i zdjęcia zostają, przypomnienia się kończą.";
 "passed.confirm.yes" = "Zakończ przypomnienia";
 "passed.undo" = "Cofnij";
+"undo.vet" = "Wizyta u weterynarza zapisana";
+"undo.closed" = "Oznaczono jako zakończone";
+"undo.check" = "Ocena usunięta";
+"undo.care" = "Wpis usunięty";
+"undo.failed" = "Nie udało się. Spróbuj jeszcze raz.";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Być może pamięć iPhone’a jest pełna. Zwolnij trochę miejsca i spróbuj jeszcze raz.";
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
 "passed.date" = "Data śmierci";
 "passed.on" = "Data śmierci: %@";
 "passed.kept" = "Zachowane";

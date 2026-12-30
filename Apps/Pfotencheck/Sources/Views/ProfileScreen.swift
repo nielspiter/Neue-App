@@ -228,6 +228,7 @@ struct CheckupDateSheet: View {
     @Environment(\.modelContext) private var context
     let pet: Pet
     @State private var date = Date.now
+    @State private var notSaved = false
 
     var body: some View {
         ScrollView {
@@ -247,7 +248,10 @@ struct CheckupDateSheet: View {
         .bottomAction {
             Button(T("common.save")) {
                 pet.lastCheckup = date
-                try? context.save()
+                guard context.keep(tells: false) else {
+                    notSaved = true
+                    return
+                }
                 CareReminders.refresh(context)
                 dismiss()
             }
@@ -256,6 +260,7 @@ struct CheckupDateSheet: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear { if let last = pet.lastCheckup { date = last } }
+        .saveAlert($notSaved)
     }
 }
 

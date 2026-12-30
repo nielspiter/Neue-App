@@ -248,6 +248,7 @@ struct VetContactEditor: View {
     @AppStorage(Contact.nameKey) private var vetName = ""
     @State private var name = ""
     @State private var phone = ""
+    @State private var didLoad = false
 
     /// Leer ist erlaubt (Nummer entfernen), eine unbrauchbare Nummer nicht: Sie fällt sonst erst im Notfall auf.
     private var isUsable: Bool { phone.trimmingCharacters(in: .whitespaces).isEmpty || Contact.phoneURL(phone) != nil }
@@ -268,7 +269,6 @@ struct VetContactEditor: View {
             .navigationTitle(T("vet.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         vetName = name.trimmingCharacters(in: .whitespaces)
@@ -278,7 +278,10 @@ struct VetContactEditor: View {
                     .disabled(!isUsable)
                 }
             }
+            .keepsDraft(didLoad && (name != vetName || phone != vetPhone))
             .onAppear {
+                guard !didLoad else { return }
+                didLoad = true
                 name = vetName
                 phone = vetPhone
             }

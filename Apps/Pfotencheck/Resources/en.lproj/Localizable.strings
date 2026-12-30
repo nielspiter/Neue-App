@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "What did the vet say?";
 "detail.close" = "Mark as done";
 "detail.delete" = "Delete check";
-"detail.delete.confirm" = "Delete this check with its photo and note?";
 "report.title" = "Health record: %1$@ (%2$@)";
 "report.body" = "Body shape: %d out of 9";
 "report.note" = "Note: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "We are sorry. The record and photos stay, reminders stop.";
 "passed.confirm.yes" = "Stop reminders";
 "passed.undo" = "Undo";
+"undo.vet" = "Vet visit recorded";
+"undo.closed" = "Marked as done";
+"undo.check" = "Check deleted";
+"undo.care" = "Entry deleted";
+"undo.failed" = "That didn’t work just now. Please try again.";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Your iPhone storage may be full. Free up some space and try again.";
+"draft.title" = "Discard what you entered?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
 "passed.date" = "Died on";
 "passed.on" = "Died on %@";
 "passed.kept" = "Kept";

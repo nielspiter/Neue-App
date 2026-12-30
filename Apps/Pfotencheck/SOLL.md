@@ -2,6 +2,59 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 71 von 100 (genau 70,7)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Etwas am Tier fotografieren und sofort wissen, ob und wie schnell es zum Tierarzt muss.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Start | das eigene Tier und die eine Sache, die jetzt zählt | der eine Knopf (Foto, Kontrollfoto oder Anruf) | Kurz-Abfrage oder Praxis |
+| Kurz-Abfrage | Stelle, vier Fragen, eigene Worte | weiter zum Foto | Warnzeichen führen sofort zum Notfall |
+| Ergebnis | wie dringend, was jetzt zu tun ist | anrufen oder in die Akte | Erinnerung ans Kontrollfoto |
+| Akte | alle Stellen am Tier, offen und erledigt | Stelle antippen | Kontrollfoto, „War beim Tierarzt“, Bericht |
+| Notfall | Hilfe ohne Foto, ohne Netz, immer frei | Praxis anrufen | Notdienst in der Nähe |
+| Profil | Tiere, Praxis, Erinnerungen | Zeile antippen | je eine kurze Seite |
+
+**Signaturmoment:** Nach „War beim Tierarzt“ gibt der farbige Ring um die eigene Stelle seine Farbe ab und wird ruhig grau.
+✓ gebaut in der Akte (knapp 1 Sekunde, sperrt nichts, ohne Wechsel bei „Bewegung reduzieren“). Bleibt ein Kontrollfoto offen, bleibt die Farbe.
+**Gefühl:** ruhig und sicher, auch wenn es ernst ist.
+
+**Gefunden und behoben**
+- ✓ Sichern konnte still scheitern (etwa bei vollem Speicher), an rund 20 Stellen. Jetzt sagt die App es dort, wo es geschieht; Getipptes bleibt stehen (R3, K6).
+  Im Ergebnis steht es unter dem Rat, damit nichts vor dem Notfall liegt. „In die Akte“ geht erst, wenn der Check wirklich darin steht (K7).
+- ✓ „War beim Tierarzt“ und „Als erledigt markieren“ ließen sich nach einem Fehltipp nicht zurücknehmen: Dringlichkeit und Erinnerung waren weg.
+  Jetzt steht „Rückgängig machen“ da, ohne Zeitgrenze (R1, F4).
+- ✓ Impfung oder Termin löschen ging ohne Frage und ohne Zurück. Check löschen fragte vorher. Beides jetzt sofort, mit „Rückgängig machen“;
+  zurück kommen Foto, Notiz und die Verbindung zum Kontrollfoto (R1).
+- ✓ Angefangenes in Tier, Termin, Monatsblick und Praxis war beim Wegwischen weg, eine Notiz vor dem Foto beim Kreuz. Jetzt fragt die App einmal nach (K6).
+- ✓ Nach 36 Wägungen fielen die ältesten still weg. Jetzt bleiben 600, bei einer Wägung je Woche über elf Jahre.
+- ✓ Abends gewogen und am nächsten Morgen wieder: Der Abendwert wurde überschrieben. Jetzt zählt der Kalendertag.
+- ✓ Zweimal schnell auf „Sichern“ konnte ein neues Tier doppelt anlegen.
+
+**A-Regeln, die offen sind**
+- K1 (erst Vorschau, dann sichern; Werte änderbar): Ein Check kommt sofort in die Akte, die Dringlichkeit lässt sich nicht senken. Das ist Absicht
+  zum Schutz des Tieres; er lässt sich löschen. Entscheidung bei Niels.
+- K6 zum Teil: Wird die App während Kamera oder Auswertung beendet, sind Foto und Notiz weg. Das liegt im gemeinsamen Kern.
+- F1, D3, D4, D18: am Text geprüft, erst am Gerät belegbar.
+
+**Bleibt mit Nachfrage** (nicht zurückzuholen): Tier mit allen Checks löschen, alle Daten löschen, Eingaben verwerfen.
+
+**Mögliche Probleme und Vorsorge**
+
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Ernstes klingt harmlos | Regeln heben nur an, Notfall ohne KI | vorhandene Tests, echte Fallen-Fotos |
+| KI fällt aus | Notfall, Gift-Liste, Akte gehen ohne Netz | Flugmodus am Gerät |
+| Apple sieht ein Medizinprodukt | „Einschätzung, keine Diagnose“, keine Medikamente | Texte in 8 Sprachen |
+| Neues Feld fehlt beim Zurückholen | Test zählt die Felder | `SpitzenplanTests` |
+| Gelöschtes Tier kehrt zurück | Tier löschen beendet das Angebot | `SpitzenplanTests` |
+
+**Am echten iPhone prüfen:** Ring wird ruhig; Rückgängig-Zeile auf dem SE mit größter Schrift und VoiceOver; Zurückholen eines Checks mit Foto;
+voller Speicher; Nachfrage beim Wegwischen.
+
+**Nur Niels:** Tierärztin über Warnzeichen und Gift-Liste schauen lassen; Name und Marke; App-Symbol; Anschrift auf Datenschutz- und Hilfeseite;
+Abos anlegen; K1 so lassen?
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`

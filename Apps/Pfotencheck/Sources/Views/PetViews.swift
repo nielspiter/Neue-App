@@ -14,6 +14,7 @@ struct PetSetupView: View {
     @State private var name = ""
     /// Das eben angelegte Tier; danach kommt sein Foto.
     @State private var created: Pet?
+    @State private var notSaved = false
     @FocusState private var nameFocused: Bool
 
     private var species: Species { Species(raw: answers["species"]) }
@@ -26,12 +27,16 @@ struct PetSetupView: View {
             PetPhotoStep(name: created.displayName, species: created.species, skipTitle: T("pet.photo.skip")) { made in
                 if let made {
                     created.apply(made)
-                    try? context.save()
+                    guard context.keep(tells: false) else {
+                        notSaved = true
+                        return
+                    }
                 }
                 onContinue()
             }
+            .saveAlert($notSaved)
         } else {
-            form
+            form.saveAlert($notSaved)
         }
     }
 
@@ -87,7 +92,10 @@ struct PetSetupView: View {
             let pet = Pet(name: trimmed.isEmpty ? T("species.\(species.rawValue)") : trimmed, species: species, ageGroup: age,
                           lastCheckup: Triage.estimatedLastCheckup(answer: answers["checkup"]))
             context.insert(pet)
-            try? context.save()
+            guard context.keep(tells: false) else {
+                notSaved = true
+                return
+            }
             UserDefaults.standard.set(pet.id.uuidString, forKey: "pfote.selectedPet")
             Achievements.evaluate(context: context, badges: badges)
             nameFocused = false
@@ -125,6 +133,26 @@ struct PetEditor: View {
     @State private var conditions = ""
     @State private var confirmDelete = false
     @State private var confirmPassed = false
+    @State private var notSaved = false
+    /// Gesichert: Ein zweiter Tipp, während das Blatt zugeht, legt kein zweites Tier an.
+    @State private var isDone = false
+    /// Der Stand beim Öffnen; `nil`, bis er geladen ist.
+    @State private var loaded: Draft?
+
+    /// Alles, was sich hier eintippen oder wählen lässt.
+    private struct Draft: Equatable {
+        var name: String
+        var species: Species
+        var age: AgeGroup
+        var weight: String
+        var conditions: String
+        var checkup: Date?
+    }
+
+    private var draft: Draft {
+        Draft(name: name, species: species, age: age, weight: weight, conditions: conditions, checkup: knowsCheckup ? lastCheckup : nil)
+    }
+    private var hasChanges: Bool { !isDone && (portrait != nil || (loaded.map { $0 != draft } ?? false)) }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var weightIsUsable: Bool { weight.trimmingCharacters(in: .whitespaces).isEmpty || Weight.parse(weight) != nil }
@@ -195,11 +223,12 @@ struct PetEditor: View {
             .navigationTitle(pet == nil ? T("pet.add") : T("pet.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save"), action: save).disabled(trimmed.isEmpty || !weightIsUsable)
                 }
             }
+            .keepsDraft(hasChanges)
+            .saveAlert($notSaved)
             .confirmationDialog(T("pet.delete.confirm", pet?.displayName ?? ""), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("pet.delete"), role: .destructive) {
                     guard let pet else { return }
@@ -233,8 +262,7 @@ struct PetEditor: View {
     }
 
     private func setPassed(_ date: Date?, _ pet: Pet) {
-        PetStore.setPassed(date, pet: pet, context: context)
-        dismiss()
+        if PetStore.setPassed(date, pet: pet, context: context) { dismiss() } else { notSaved = true }
     }
 
     private var hasPhoto: Bool { portrait != nil || pet?.portrait != nil }
@@ -253,6 +281,9 @@ struct PetEditor: View {
     }
 
     private func load() {
+        // Auch nach dem Foto-Blatt wieder gerufen: Getipptes bleibt dann stehen.
+        guard loaded == nil else { return }
+        defer { loaded = draft }
         guard let pet else { return }
         name = pet.name
         species = pet.species
@@ -267,13 +298,13 @@ struct PetEditor: View {
     }
 
     private func save() {
+        guard !isDone else { return }
         let target: Pet
         if let pet {
             target = pet
         } else {
             target = Pet(name: trimmed, species: species, ageGroup: age)
             context.insert(target)
-            UserDefaults.standard.set(target.id.uuidString, forKey: "pfote.selectedPet")
         }
         target.name = trimmed
         target.speciesRaw = species.rawValue
@@ -283,7 +314,13 @@ struct PetEditor: View {
         // Nur ein geändertes Gewicht wird geschrieben: Das Feld zeigt 12,34 kg gerundet, und Sichern darf daraus nicht 12,3 machen.
         target.weightKg = Weight.edited(weight, loaded: loadedWeight, stored: target.weightKg)
         target.conditions = conditions.trimmingCharacters(in: .whitespacesAndNewlines)
-        try? context.save()
+        let newID = target.id.uuidString
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
+        isDone = true
+        if pet == nil { UserDefaults.standard.set(newID, forKey: "pfote.selectedPet") }
         CareReminders.refresh(context)
         Achievements.evaluate(context: context, badges: badges)
         dismiss()
@@ -293,11 +330,14 @@ struct PetEditor: View {
 @MainActor
 enum PetStore {
     /// „Ist gestorben“ und zurück: Nichts wird gelöscht, alle Mitteilungen zu diesem Tier hören sofort auf.
-    static func setPassed(_ date: Date?, pet: Pet, context: ModelContext) {
+    /// `false`: nicht gesichert, nichts ist geändert.
+    @discardableResult
+    static func setPassed(_ date: Date?, pet: Pet, context: ModelContext) -> Bool {
         RecordRules.setPassed(date, pet: pet, checks: (try? context.fetch(FetchDescriptor<HealthCheck>())) ?? [])
-        try? context.save()
+        guard context.keep(tells: false) else { return false }
         if date != nil { CareReminders.removeDelivered(for: pet, context: context) }
         CareReminders.refresh(context)
+        return true
     }
 
     /// Geteilte Berichte und Antworten des Dienstes aus früheren Fassungen: Beides könnte noch Angaben des gelöschten Tiers enthalten.
@@ -316,7 +356,8 @@ enum PetStore {
         let related = (try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id }))) ?? []
         related.forEach { context.delete($0) }
         context.delete(pet)
-        try? context.save()
+        guard context.keep() else { return }
+        UndoCenter.shared.clear()
         removeTraces()
         CareReminders.refresh(context)
     }
@@ -326,7 +367,9 @@ enum PetStore {
         // Einzeln statt als Stapel: Nur so verschwinden auch die ausgelagerten Fotos und offene Listen zeichnen sich neu.
         ((try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<Pet>())) ?? []).forEach { context.delete($0) }
-        try? context.save()
+        // Ließ sich nichts löschen, bleibt alles stehen, und die App sagt es.
+        guard context.keep() else { return }
+        UndoCenter.shared.clear()
         removeTraces()
         badges.reset()
         CareReminders.removeAll()

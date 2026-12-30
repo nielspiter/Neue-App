@@ -43,9 +43,13 @@ struct CareDateEditor: View {
     @State private var last: Date
     @State private var next: Date
     @State private var refused = false
+    @State private var notSaved = false
+    /// Womit das Blatt begonnen hat; erst danach zählt etwas als geändert.
+    private let original: CareDate
 
     init(pet: Pet, entry: CareDate) {
         self.pet = pet
+        original = entry
         _entry = State(initialValue: entry)
         _hasLast = State(initialValue: entry.last != nil)
         _hasNext = State(initialValue: entry.next != nil)
@@ -98,25 +102,33 @@ struct CareDateEditor: View {
                 }
                 if exists {
                     Section {
-                        Button(T("care.delete"), role: .destructive) { store(nil) }
+                        Button(T("care.delete"), role: .destructive, action: delete)
                     }
                 }
             }
             .navigationTitle(T("care.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) { store(result) }.disabled(!result.isUsable)
                 }
             }
+            .keepsDraft(result != original)
+            .saveAlert($notSaved)
         }
     }
 
-    private func store(_ new: CareDate?) {
-        let others = pet.careDates.filter { $0.id != entry.id }
-        pet.careDates = others + (new.map { [$0] } ?? [])
-        try? context.save()
+    /// Ohne Nachfrage: Im Blatt dahinter steht danach „Rückgängig machen“. Zurück kommt der gesicherte Stand, nicht das gerade Getippte.
+    private func delete() {
+        if CheckActions.delete(original, of: pet, context: context) { dismiss() } else { notSaved = true }
+    }
+
+    private func store(_ new: CareDate) {
+        pet.careDates = pet.careDates.filter { $0.id != entry.id } + [new]
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         CareReminders.refresh(context)
         dismiss()
     }

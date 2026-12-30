@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "¿Qué ha dicho el veterinario?";
 "detail.close" = "Marcar como resuelto";
 "detail.delete" = "Eliminar la revisión";
-"detail.delete.confirm" = "¿Eliminar esta revisión con su foto y su nota?";
 "report.title" = "Historial de salud: %1$@ (%2$@)";
 "report.body" = "Figura: %d de 9";
 "report.note" = "Nota: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Lo sentimos. El historial y las fotos se quedan, los recordatorios terminan.";
 "passed.confirm.yes" = "Terminar los recordatorios";
 "passed.undo" = "Deshacer";
+"undo.vet" = "Visita al veterinario anotada";
+"undo.closed" = "Marcado como resuelto";
+"undo.check" = "Revisión eliminada";
+"undo.care" = "Entrada eliminada";
+"undo.failed" = "No ha funcionado. Inténtalo de nuevo.";
+"save.failed.title" = "Sin guardar";
+"save.failed.text" = "Puede que el almacenamiento de tu iPhone esté lleno. Libera espacio e inténtalo de nuevo.";
+"draft.title" = "¿Descartar lo que has escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir editando";
 "passed.date" = "Fallecimiento";
 "passed.on" = "Fallecimiento: %@";
 "passed.kept" = "Guardado";

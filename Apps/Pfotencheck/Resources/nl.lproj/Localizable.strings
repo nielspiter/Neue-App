@@ -260,7 +260,6 @@
 "detail.note.placeholder" = "Wat zei de dierenarts?";
 "detail.close" = "Als afgerond markeren";
 "detail.delete" = "Check verwijderen";
-"detail.delete.confirm" = "Deze check met foto en notitie verwijderen?";
 "report.title" = "Gezondheidsdossier: %1$@ (%2$@)";
 "report.body" = "Lichaamsvorm: %d van 9";
 "report.note" = "Notitie: %@";
@@ -617,6 +616,16 @@
 "passed.confirm.body" = "Het spijt ons. Het dossier en de foto’s blijven, herinneringen stoppen.";
 "passed.confirm.yes" = "Herinneringen stoppen";
 "passed.undo" = "Ongedaan maken";
+"undo.vet" = "Dierenartsbezoek genoteerd";
+"undo.closed" = "Als afgerond gemarkeerd";
+"undo.check" = "Check verwijderd";
+"undo.care" = "Invoer verwijderd";
+"undo.failed" = "Dat lukte net niet. Probeer het nog eens.";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het nog eens.";
+"draft.title" = "Wat je hebt ingevuld weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
 "passed.date" = "Overleden op";
 "passed.on" = "Overleden op %@";
 "passed.kept" = "Bewaard";
