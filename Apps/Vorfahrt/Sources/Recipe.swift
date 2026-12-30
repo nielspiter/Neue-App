@@ -60,7 +60,9 @@ enum AppRecipe {
                 terms: LegalLinks.appleStandardTerms,
                 support: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/support.html")
             ),
-            texts: KernTexts.all()
+            texts: KernTexts.all(),
+            // Rat zu Sicherheit nie aus einer alten Antwort: Jede Auswertung fragt neu.
+            reusesAnswers: false
         )
     }
 

@@ -48,7 +48,7 @@ struct PaywallPage: View {
     @State private var notice: Notice?
 
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var price: String? { FullVersion.samplePrice ?? core.purchases.lifetime?.displayPrice }
+    private var price: String? { FullVersion.samplePrice ?? core.purchases.lifetime?.textPrice }
 
     var body: some View {
         VStack(spacing: 0) {

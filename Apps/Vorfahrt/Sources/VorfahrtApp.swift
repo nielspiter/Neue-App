@@ -13,6 +13,8 @@ struct VorfahrtApp: App {
     @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
 
     @MainActor init() {
+        // Preise und Zahlen des Kerns in der Schreibweise der gewählten Sprache.
+        TextLanguage.chosen = AppLang.current
         _core = State(initialValue: AppRecipe.services())
         let s = LearningStore(bank: QuestionBank.load(language: ContentLang.current))
         s.practiceLimit = FreeLimits.legQuestions
@@ -53,6 +55,7 @@ struct VorfahrtApp: App {
             .environment(\.locale, AppLang.locale)
             .id(language)
             .onChange(of: language) { _, new in
+                TextLanguage.chosen = AppLang.current
                 // Auch Fenster von iOS (Kauf, Kamera-Frage) folgen ab dem nächsten Start der gewählten Sprache.
                 if new.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
                 else { UserDefaults.standard.set([new], forKey: "AppleLanguages") }

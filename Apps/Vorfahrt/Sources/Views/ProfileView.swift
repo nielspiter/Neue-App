@@ -228,7 +228,7 @@ struct ProfileView: View {
             .padding(.vertical, 8).frame(minHeight: Self.rowHeight)
             StopLine()
         } else {
-            row(T("buy.title"), FullVersion.samplePrice ?? core.purchases.lifetime?.displayPrice ?? "") { nav.paywall = true }
+            row(T("buy.title"), FullVersion.samplePrice ?? core.purchases.lifetime?.textPrice ?? "") { nav.paywall = true }
         }
         row(T("buy.restore")) {
             Task {
