@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Ein Tal von der Nacht bis zum Morgen, nur hinter der Weckersonne: Einstieg, Nachtbildschirm und Wecken. Startseite, Tagebuch und
-// Verlauf bleiben ohne Bild. Die vier Fotos sind deckungsgleich, deshalb blenden sie ineinander, ohne dass sich ein Hügel bewegt.
+// Ein Tal von der Nacht bis zum Morgen, nur hinter der Weckersonne: Einstieg, Nachtbildschirm und Wecken. Die übrigen Seiten
+// bleiben ohne Bild, dort liegt höchstens etwas Licht über dem Horizont (`HorizonGlow`). Die vier Fotos sind deckungsgleich, deshalb blenden sie ineinander, ohne dass sich ein Hügel bewegt.
 
 /// Ein Foto des Tals.
 enum SkyPhoto: String, CaseIterable {
@@ -51,6 +51,8 @@ struct LightScene: View {
     var warmth = 1.0
     var top: Color?
     var line: Color = .clear
+    /// Morgenlicht der hellen Startseite, 0…1; nur am Anfang des Übergangs in die Nacht.
+    var day = 0.0
     /// Höhe des Bildes mit Sonne und Ringen über dem Horizont.
     let height: CGFloat
     /// Platz unter dem Horizont.
@@ -68,7 +70,8 @@ struct LightScene: View {
 
     /// Sichtbarer Anteil, wenn die Sonne `drop` tiefer abgeschnitten wird, ihre Mitte aber bleibt, wo sie ist.
     static func lifted(_ visible: Double, drop: CGFloat, radius: CGFloat) -> Double {
-        guard drop > 0, radius > 0 else { return visible }
+        // Ganz untergegangen bleibt untergegangen: kein Splitter über dem Kamm.
+        guard drop > 0, radius > 0, visible > 0 else { return visible }
         return min(0.99, visible + Double(drop / (2 * radius)))
     }
 
@@ -80,6 +83,9 @@ struct LightScene: View {
             let above = proxy.size.height - room
             let scale = Self.scale(width: proxy.size.width, above: above)
             ZStack(alignment: .topLeading) {
+                HorizonGlow().frame(width: proxy.size.width, height: NightHomeView.glowHeight)
+                    .opacity(day)
+                    .offset(y: above - NightHomeView.glowHeight)
                 valley(scale: scale, size: proxy.size, above: above)
                 halo(width: proxy.size.width, above: above)
                 sun(scale: scale, width: proxy.size.width, above: above)

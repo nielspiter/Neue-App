@@ -285,7 +285,7 @@
 "safety.none" = "De wekker gaat alleen als Tintono open is.";
 "safety.open" = "De wekker gaat alleen als Tintono open is.";
 "safety.short.missing" = "geen reserve";
-"safety.sure" = "Gaat zeker af, ook als Tintono is afgesloten: dan om %@.";
+"safety.sure" = "Stopt hij toch, dan gaat de wekker zeker af, om %@.";
 "settings.ring.length" = "Hij gaat hooguit %d minuten af.";
 "settings.snooze.footer" = "Na het sluimeren begint het geluid twee minuten eerder zacht.";
 "settings.snooze.rule" = "Sluimeren eindigt nooit vóór je wektijd.";

@@ -276,6 +276,15 @@ struct AlarmFactsSheet: View {
         }
     }
 
+    /// Zeichen vor der Überschrift: Die drei Gruppen unterscheiden sich in Bild und Form, nicht nur in Worten.
+    static func symbol(_ effect: Effect) -> String {
+        switch effect {
+        case .rings: return "bell.fill"
+        case .faint: return "speaker.wave.1.fill"
+        case .never: return "bell.slash.fill"
+        }
+    }
+
     /// Mitteilungen sind erlaubt, der Ersatzwecker aber abgelehnt: Der Weg in die Einstellungen steht dann zusätzlich da.
     static func offersSettings(level: SafetyLevel?, system: SystemWake.Permission) -> Bool { level == .notification && system == .denied }
 
@@ -295,7 +304,7 @@ struct AlarmFactsSheet: View {
                 PageTitle(T("facts.title"), size: 28).padding(.top, 14)
                 picture.padding(.top, 28)
                 ForEach(Effect.allCases, id: \.self) { effect in
-                    list(Self.title(effect), Self.facts(effect, level: level, backup: backup), note: Self.note(effect, level: level)).padding(.top, 24)
+                    list(effect, Self.facts(effect, level: level, backup: backup), note: Self.note(effect, level: level)).padding(.top, 30)
                 }
                 Text(T("facts.once")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -317,6 +326,7 @@ struct AlarmFactsSheet: View {
     /// Der Horizont reicht von Rand zu Rand.
     private var picture: some View {
         LoudSteps(alarm: alarm, window: window)
+            .background(alignment: .top) { HorizonGlow().frame(height: LoudSteps.height).padding(.horizontal, -Metrics.side) }
             .overlay(alignment: .top) {
                 Rectangle().fill(Palette.skyline).frame(height: 2)
                     .padding(.horizontal, -Metrics.side)
@@ -328,9 +338,13 @@ struct AlarmFactsSheet: View {
     // MARK: Listen
 
     /// Je Fall eine Zeile, rechts das Nötigste dazu.
-    private func list(_ title: String, _ facts: [Fact], note: String?) -> some View {
+    private func list(_ effect: Effect, _ facts: [Fact], note: String?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title, size: 21).padding(.bottom, 2)
+            HStack(spacing: 12) {
+                EffectSign(effect: effect)
+                PageTitle(Self.title(effect), size: 21)
+            }
+            .padding(.bottom, 6)
             ForEach(facts) { fact in
                 ListRow(title: fact.title, height: 44, arrow: false, line: fact.id != facts.first?.id) {
                     if let detail = fact.detail { Text(detail).font(Typo.text(15)).monospacedDigit() }
@@ -375,5 +389,26 @@ struct AlarmFactsSheet: View {
 
     private func openSettings() {
         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
+}
+
+/// Zeichen einer Gruppe auf „So klingelt der Wecker“: voll gefüllt klingelt, blasse Fläche kaum zu hören, nur ein Ring klingelt nicht.
+struct EffectSign: View {
+    let effect: AlarmFactsSheet.Effect
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let size: CGFloat = typeSize.isAccessibilitySize ? 44 : 34
+        ZStack {
+            switch effect {
+            case .rings: Circle().fill(Palette.pick)
+            case .faint: Circle().fill(Palette.card)
+            case .never: Circle().strokeBorder(Palette.horizon, lineWidth: 1.7)
+            }
+            Image(systemName: AlarmFactsSheet.symbol(effect)).font(.system(size: size * 0.44, weight: .semibold))
+                .foregroundStyle(effect == .rings ? Palette.onPick : Palette.ink)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }

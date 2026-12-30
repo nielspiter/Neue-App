@@ -52,5 +52,6 @@ final class LichtTests: XCTestCase {
         let lifted = LightScene.lifted(0.61, drop: 8, radius: 74)
         XCTAssertEqual(2 * 74 * lifted - 74 - 8, 2 * 74 * 0.61 - 74, accuracy: 0.01)
         XCTAssertEqual(LightScene.lifted(0.88, drop: 0, radius: 100), 0.88)
+        XCTAssertEqual(LightScene.lifted(0, drop: 8, radius: 74), 0, "Untergegangen: kein Splitter über dem Kamm")
     }
 }

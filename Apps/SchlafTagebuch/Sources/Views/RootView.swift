@@ -303,6 +303,8 @@ struct NachtShell<Content: View>: View {
     let tabs: [(String, String)]
     @ViewBuilder let content: (String) -> Content
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var marks
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
 
@@ -325,6 +327,7 @@ struct NachtShell<Content: View>: View {
                     HStack(spacing: 0) { items }
                 }
             }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
                 .padding(.horizontal, 12)
                 .padding(.top, 5)
                 .background(Palette.ground.ignoresSafeArea(edges: .bottom))
@@ -349,6 +352,15 @@ struct NachtShell<Content: View>: View {
         }
     }
 
+    /// Der Strich gleitet zum neuen Reiter. Bei sehr großer Schrift stehen mehrere Fassungen der Leiste zur Wahl, dort springt er.
+    @ViewBuilder private var mark: some View {
+        if isBig {
+            Capsule().fill(Palette.ink)
+        } else {
+            Capsule().fill(Palette.ink).matchedGeometryEffect(id: "strich", in: marks)
+        }
+    }
+
     private func item(_ index: Int, size: CGFloat) -> some View {
         let id = tabs[index].0
         let on = id == selection
@@ -359,7 +371,7 @@ struct NachtShell<Content: View>: View {
                     .foregroundStyle(on ? Palette.ink : Palette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Capsule().fill(on ? Palette.ink : .clear).frame(width: 24, height: 3)
+                Color.clear.frame(width: 24, height: 3).overlay { if on { mark } }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())

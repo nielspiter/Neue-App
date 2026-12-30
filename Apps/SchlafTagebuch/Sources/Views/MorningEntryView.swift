@@ -466,6 +466,8 @@ struct MorningEntryView: View {
                     }
                 }
             }
+            // Erst mit der Wahl wird es Morgen.
+            .background { HorizonGlow().opacity(isChosen ? 1 : 0) }
             .padding(.horizontal, -Metrics.side)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -547,7 +549,7 @@ struct MorningEntryView: View {
     private var rows: some View {
         VStack(spacing: 0) {
             // Zeit im Bett, nicht Schlaf.
-            Button { withAnimation(.easeInOut(duration: 0.2)) { editTimes.toggle() } } label: {
+            Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { editTimes.toggle() } } label: {
                 ListRow(title: T("morning.inbed", SleepMath.durationText(max(0, draft.wake.timeIntervalSince(draft.bed)))), line: false) {
                     RowText(text: clock(draft.bed, draft.bedZone) + "–" + clock(draft.wake, draft.wakeZone))
                 }

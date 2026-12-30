@@ -285,7 +285,7 @@
 "safety.none" = "Suona solo finché Tintono è aperto.";
 "safety.open" = "Suona solo finché Tintono è aperto.";
 "safety.short.missing" = "senza riserva";
-"safety.sure" = "Suona di sicuro, anche se Tintono è chiusa: in quel caso alle %@.";
+"safety.sure" = "Se si chiude comunque, la sveglia suona di sicuro, in quel caso alle %@.";
 "settings.ring.length" = "Suona al massimo %d minuti.";
 "settings.snooze.footer" = "Dopo il posticipo, il suono parte piano due minuti prima.";
 "settings.snooze.rule" = "Il posticipo non finisce mai prima dell’ora della sveglia.";

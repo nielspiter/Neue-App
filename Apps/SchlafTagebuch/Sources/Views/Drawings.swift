@@ -72,6 +72,22 @@ struct SunDisc: View {
     }
 }
 
+/// Morgenlicht über einem Horizont der hellen Seiten: der Schein der Sonne, unten am wärmsten, nach oben verschwunden. So blass, dass jede
+/// Schrift darauf lesbar bleibt. Füllt die angebotene Fläche; ihr unterer Rand liegt auf der Linie.
+struct HorizonGlow: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let full = colorScheme == .dark ? 0.17 : 0.34
+        LinearGradient(stops: [.init(color: Palette.sunLight.opacity(0), location: 0),
+                               .init(color: Palette.sunLight.opacity(full * 0.3), location: 0.55),
+                               .init(color: Palette.sunLight.opacity(full), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Noch nichts gewählt: der blasse Umriss einer Sonne über dem Horizont. Ihre Höhe kommt bei keinem Gefühl vor.
 struct SunOutline: View {
     static let visible = 0.66
@@ -390,7 +406,7 @@ struct SunRows: View {
     }
 }
 
-/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt der Titel darüber für die angetippte.
+/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt das große Bild darüber für die angetippte.
 /// Sonnen und Marke bleiben im Seitenrand, nur der Horizont läuft von Rand zu Rand.
 struct WeekSuns: View {
     let items: [SunItem]
@@ -474,6 +490,10 @@ struct ExampleNights: View {
         let lines = self.lines
         let axis = NightLine.axis(lines.map(\.span))
         VStack(alignment: .leading, spacing: 0) {
+            // Zuerst, dass es ein Beispiel ist, dann das Beispiel.
+            Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 10)
             ForEach(lines) { line in
                 HStack(spacing: 14) {
                     Text(line.span.label).frame(width: 40, alignment: .leading)
@@ -488,9 +508,6 @@ struct ExampleNights: View {
                 .accessibilityHidden(true)
             }
             Hairline()
-            Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
         }
     }
 }
@@ -787,6 +804,13 @@ struct PlanLine<Note: View>: View {
             Capsule().fill(Palette.ink).frame(height: 2).padding(.bottom, 6)
             Circle().fill(Palette.ink).frame(width: 14, height: 14)
         }
+        // Licht und Horizont reichen von Rand zu Rand, die Nacht darauf bleibt im Seitenrand.
+        .background(alignment: .bottom) {
+            HorizonGlow()
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 2) }
+                .padding(.horizontal, -Metrics.side)
+                .padding(.bottom, 6)
+        }
         .environment(\.layoutDirection, .leftToRight)
     }
 }
@@ -797,36 +821,43 @@ struct NeedLine: View {
     /// Schlafbedarf und Weckzeit in Minuten.
     let need: Int
     let wake: Int
-    static let sun: CGFloat = 56
-    /// Platz für die Tonringe um die Sonne; bleibt im Seitenrand.
-    private static let ringRoom: CGFloat = 19
+    static let sun: CGFloat = 50
+    /// Platz für die Tonringe um die Sonne.
+    private static let ringRoom: CGFloat = 17
+    /// Halbe Breite der Sonne mit ihren Ringen: So weit steht ihre Mitte vom Seitenrand weg, nichts ragt darüber hinaus.
+    static let reach: CGFloat = sun + ringRoom
     /// Bei der längsten Nacht steht der Punkt ganz links.
     static let longest = IntroView.needs.max() ?? 540
 
     /// Mitte des Punkts; `width` = Breite ohne Seitenränder.
     static func dotX(need: Int, width: CGFloat) -> CGFloat {
-        let sunX = width - sun
+        let sunX = width - reach
         return sunX - (sunX - 7) * CGFloat(need) / CGFloat(longest)
     }
 
     var body: some View {
         GeometryReader { proxy in
             let x = Self.dotX(need: need, width: proxy.size.width)
+            let sunX = proxy.size.width - Self.reach
             ZStack(alignment: .topLeading) {
+                HorizonGlow().frame(width: proxy.size.width + Metrics.side * 2, height: Self.reach)
+                    .offset(x: -Metrics.side, y: -Self.ringRoom)
                 Rectangle().fill(Palette.line).frame(width: proxy.size.width + Metrics.side * 2, height: 2)
                     .offset(x: -Metrics.side, y: Self.sun - 1)
                 ToneRings(count: 3, radius: Self.sun, lift: 0, scale: 0.22)
-                    .frame(width: (Self.sun + Self.ringRoom) * 2, height: Self.sun + Self.ringRoom)
+                    .frame(width: Self.reach * 2, height: Self.reach)
                     .clipped()
-                    .offset(x: proxy.size.width - Self.sun * 2 - Self.ringRoom, y: -Self.ringRoom)
-                SunDisc(visible: 0.5, radius: Self.sun).offset(x: proxy.size.width - Self.sun * 2, y: -Self.sun)
-                Capsule().fill(Palette.ink).frame(width: proxy.size.width - x, height: 3).offset(x: x, y: Self.sun - 1.5)
+                    .offset(x: sunX - Self.reach, y: -Self.ringRoom)
+                SunDisc(visible: 0.5, radius: Self.sun).offset(x: sunX - Self.sun, y: -Self.sun)
+                // Die Nacht endet mit dem Aufstehen, genau unter der Sonne.
+                Capsule().fill(Palette.ink).frame(width: max(0, sunX - x), height: 3).offset(x: x, y: Self.sun - 1.5)
                 Circle().fill(Palette.ink).frame(width: 14, height: 14).offset(x: x - 7, y: Self.sun - 7)
                 time(SleepPlan.bedtime(wakeMinutes: wake, needMinutes: need), PlanOverview.bedTitle, .leading)
                     .offset(x: x - 7, y: Self.sun + 10)
-                time(wake, T("plan.short.wake"), .trailing)
-                    .frame(width: proxy.size.width, alignment: .trailing)
-                    .offset(y: Self.sun + 10)
+                // Mittig unter der Sonne: Sie gehört zu dieser Uhrzeit.
+                time(wake, T("plan.short.wake"), .center)
+                    .frame(width: Self.reach * 2)
+                    .offset(x: sunX - Self.reach, y: Self.sun + 10)
             }
         }
         .frame(height: Self.sun + 92)

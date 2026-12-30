@@ -3,7 +3,7 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf. 7 Tage: zuerst die Woche als Sonnen, darüber die angetippte Nacht in Worten, dann der Satz aus den eigenen Einträgen mit einer
+/// Verlauf. 7 Tage: zuerst die angetippte Nacht groß mit Wort und Sonne, darunter die Woche als Sonnen zum Wählen, dann der Satz aus den eigenen Einträgen mit einer
 /// Zeile als Beleg. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
 /// Dann, mit eigener Überschrift, der Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
@@ -14,6 +14,8 @@ struct TrendView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var marks
     /// Bezugstag der Zeiträume; rückt über Mitternacht und beim Zurückkehren in die App weiter.
     @State private var today = Date.now
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
@@ -133,6 +135,7 @@ struct TrendView: View {
                     .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: range)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
@@ -144,7 +147,12 @@ struct TrendView: View {
         .foregroundStyle(on ? Palette.onPick : Palette.ink)
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, minHeight: 44)
-        .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background {
+            // Die Auswahl gleitet zum neuen Zeitraum.
+            if on {
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.pick).matchedGeometryEffect(id: "zeitraum", in: marks)
+            }
+        }
         .contentShape(Rectangle())
     }
 
@@ -156,8 +164,9 @@ struct TrendView: View {
             if let lead { leading(lead).padding(.bottom, 34) }
             if range == .week {
                 week(facts)
-                PageTitle(Self.broken(statement.text), size: 21).padding(.top, 32)
-                if let proof = Self.proof(facts) { Text(proof).font(Typo.text(17)).foregroundStyle(Palette.ink).padding(.top, 8) }
+                PageTitle(Self.broken(statement.text), size: 21).padding(.top, 36)
+                // Beleg und Vorbehalt gehören zusammen: eine ruhige Stufe unter dem Satz.
+                if let proof = Self.proof(facts) { footnote(proof).padding(.top, 8) }
             } else {
                 // Unter einem ersten Vergleich nennt der Titel nur noch, worum es geht; das Ergebnis steht an den Sonnen.
                 PageTitle(lead != nil && statement.compared != nil ? T("trend.midnight") : Self.broken(statement.text), size: lead == nil ? 28 : 21)
@@ -165,8 +174,8 @@ struct TrendView: View {
                 if range == .all { footnote(T("diary.legend")).padding(.top, 6) }
                 suns(facts).padding(.top, range == .all ? 20 : 14)
             }
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : (range == .week ? 6 : 12)) }
-            values(facts).padding(.top, 30)
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : (range == .week ? 2 : 12)) }
+            values(facts).padding(.top, 36)
             leftRow
             comparison(without: lead?.note)
         }
@@ -213,21 +222,40 @@ struct TrendView: View {
         return zip(pair.sides, pair.words).map { $0.caption + ": " + $1 }.joined(separator: " · ")
     }
 
-    /// Gefühl und Zubettgehzeit der gewählten Nacht als Titel, darunter jede der sieben Nächte als Sonne mit Tag.
+    private static let heroSun: CGFloat = 52
+
+    /// Die gewählte Nacht groß: Tag, Gefühl und Zubettgehzeit, daneben ihre Sonne im Morgenlicht. Darunter jede der sieben Nächte als Sonne mit Tag.
     @ViewBuilder private func week(_ facts: [NightFacts]) -> some View {
         let items = SunGroup.items(facts)
         if let shown = WeekSuns.shown(items, selected: selectedNight) {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 2) {
-                    PageTitle(Feeling.title(Int(shown.feeling.rounded())) + ", " + T("plan.short.bed") + " " + shown.detail, size: 24)
-                        .monospacedDigit()
-                    Text(T("trend.night", shown.label)).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                hero(shown)
+                WeekSuns(items: items, selected: shown.id) { id in
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { selectedNight = id }
                 }
-                // Jede Sonne liest beides schon vor.
-                .accessibilityHidden(true)
-                WeekSuns(items: items, selected: shown.id) { selectedNight = $0 }.padding(.top, 18)
+                .padding(.top, 22)
             }
         }
+    }
+
+    private func hero(_ shown: SunItem) -> some View {
+        HStack(alignment: .bottom, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("trend.night", shown.label)).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                PageTitle(Feeling.title(Int(shown.feeling.rounded())), size: 34)
+                Text(T("plan.short.bed") + " " + shown.detail).font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.ink)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 14)
+            Spacer(minLength: 0)
+            SunDisc(visible: SunShape.visible(shown.feeling), radius: Self.heroSun)
+        }
+        // Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
+        .frame(minHeight: Self.heroSun * 2.36, alignment: .bottom)
+        .background { HorizonGlow().padding(.horizontal, -Metrics.side) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
+        // Jede Sonne der Woche liest beides schon vor.
+        .accessibilityHidden(true)
     }
 
     /// Vier ganze Wochen.
@@ -342,10 +370,13 @@ struct TrendView: View {
             PageTitle(T("trend.empty"), size: 28)
             footnote(T("trend.empty.sub")).padding(.top, 6)
             leftRow.padding(.top, 14)
+            // Vor den Sonnen, sonst liest man „Gut“ und „Okay“ zuerst als eigene Nächte.
+            Text(T("preview.example")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 32)
             SunRows(items: example)
                 .accessibilityHidden(true)
-                .padding(.top, 20)
-            footnote(T("preview.example")).padding(.top, 16)
+                .padding(.top, 14)
             InlineAction { nightButton.padding(.top, 24) }
         }
     }
@@ -394,9 +425,9 @@ struct TrendView: View {
         let preview = PlusPreview.make(usable, days: 30, now: today)
         if let item = preview.comparison {
             VStack(alignment: .leading, spacing: 10) {
+                if preview.isExample { footnote(T("preview.example")) }
                 Text(item.note.title).font(Typo.text(17, bold: true))
                 CompareSuns(item: item, locked: true)
-                if preview.isExample { footnote(T("preview.example")) }
             }
             .padding(.vertical, 6)
             .accessibilityHidden(true)

@@ -32,6 +32,9 @@ struct NightHomeView: View {
     static let sunVisible = 0.88
     /// Gestellt: halb, wie auf der Weckzeit-Seite.
     static let setVisible = 0.5
+    /// Höhe des Morgenlichts über dem Horizont. Solange nichts gestellt ist, bleibt es blass (`idleGlow`).
+    static let glowHeight: CGFloat = 180
+    static let idleGlow = 0.45
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isSet: Bool { engine.isSet }
@@ -230,6 +233,8 @@ struct NightHomeView: View {
                 }
                 .frame(minHeight: 44)
                 BigClock(text: clock, size: isBig ? 113 : 136, color: isSet ? Palette.ink : Palette.horizon).padding(.top, isBig ? 16 : 6)
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: clock)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -250,15 +255,9 @@ struct NightHomeView: View {
                     StateCircle(on: true, size: isBig ? 40 : 32)
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
-                // Reihenfolge: Er steht und wann er klingelt, dann, worauf es ankommt: App offen lassen, nur sperren.
+                // Darunter nur noch eine Stufe: wann er klingelt, dann in einem Absatz, was Sie tun und was gilt, falls die App doch ausgeht.
                 times.padding(.top, 4)
-                keepText.padding(.top, isBig ? 8 : 10)
-                // Mit System-Wecker: er klingelt sicher. Nur Mitteilungen: Diese Grenze steht schon hier, nicht erst auf dem Nachtbildschirm.
-                if let backup = backupText {
-                    Text(backup).font(Typo.scaled(16, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                }
+                keepText.padding(.top, 8)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -272,9 +271,13 @@ struct NightHomeView: View {
         }
     }
 
-    /// Davon hängt das Wecken ab: ein Satz, kräftig, aber eine Stufe unter „Wecker gestellt“.
+    /// Erst die Bitte, dann die Sicherung: Mit System-Wecker klingelt es auch bei beendeter App, nur eine Minute später und ohne leisen Anfang.
+    /// Steht er nicht bereit, hängt das Wecken an der offenen App; dann ist die Bitte kräftig.
     private var keepText: some View {
-        Text(T("night.keep")).font(NightScreen.keepFont).foregroundStyle(Palette.ink)
+        let isAlone = engine.safety.checked && engine.safety.system == nil
+        let keep = Text(T("night.keep")).font(Typo.scaled(17, weight: isAlone ? .semibold : .regular, limit: 25))
+        let rest = Text(backupText.map { " " + $0 } ?? "").font(Typo.scaled(17, weight: .regular, limit: 25))
+        return (keep + rest).monospacedDigit().foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -287,7 +290,7 @@ struct NightHomeView: View {
                 Text(line).lineLimit(1).fixedSize()
                 Text(line.replacingOccurrences(of: ", ", with: ",\n")).fixedSize(horizontal: false, vertical: true)
             }
-            .font(Typo.scaled(17, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
+            .font(Typo.scaled(17, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.ink)
         }
     }
 
@@ -325,7 +328,7 @@ struct NightHomeView: View {
             if !isBig { rings(button: button, radius: radius, lift: shown - radius) }
             Button { onAlarm(nil) } label: {
                 SunDisc(visible: visible, radius: radius)
-                    .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown).opacity(isSet ? 0 : 1) }
+                    .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown).opacity(hidesSunText ? 0 : 1) }
                     .contentShape(SunShape(visible: visible))
                     .frame(height: shown, alignment: .bottom)
             }
@@ -339,7 +342,13 @@ struct NightHomeView: View {
             Rectangle().fill(Palette.skyline).frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
+        // Das Licht liegt hinter allem, auch hinter der Schrift darüber.
+        .background(alignment: .bottom) { HorizonGlow().frame(height: Self.glowHeight).opacity(isSet ? 1 : Self.idleGlow) }
+        .zIndex(-1)
     }
+
+    /// Unter dem Blatt der Abend-Notizen ohne Wort: Sonst ragten halbe Buchstaben über seine Kante.
+    private var hidesSunText: Bool { isSet || showEvening }
 
     /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
     /// Gestellt ist das Bild niedriger; der freie Platz darüber gehört dem Text.

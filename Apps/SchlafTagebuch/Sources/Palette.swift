@@ -150,6 +150,7 @@ struct MainButtonStyle: ButtonStyle {
     var fill: Color = Palette.pick
     var ink: Color = Palette.onPick
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -161,6 +162,8 @@ struct MainButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: height)
             .background(isEnabled ? fill : Palette.card, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -168,6 +171,7 @@ struct MainButtonStyle: ButtonStyle {
 struct QuietButtonStyle: ButtonStyle {
     var fill: Color = Palette.card
     var ink: Color = Palette.ink
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -179,6 +183,8 @@ struct QuietButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

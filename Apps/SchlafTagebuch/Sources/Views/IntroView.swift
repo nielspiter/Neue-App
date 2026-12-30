@@ -81,7 +81,7 @@ struct IntroView: View {
     private var topBar: some View {
         HStack {
             RoundHeadButton(symbol: "chevron.left", label: T("intro.back")) {
-                withAnimation(.easeInOut(duration: 0.2)) { page -= 1 }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { page -= 1 }
             }
             Spacer()
             Text("\(page) / \(Self.pages - 1)").font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
@@ -203,7 +203,7 @@ struct IntroView: View {
 
     private func next() {
         if page + 1 < Self.pages {
-            withAnimation(.easeInOut(duration: 0.2)) { page += 1 }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { page += 1 }
         } else {
             SleepPlan.apply(hour: hour, minute: minute, window: window, need: need)
             onDone()

@@ -135,6 +135,7 @@ struct NoteChips: View {
     @AppStorage(AlarmSettings.ownNotesKey) private var own = ""
     @State private var isAdding = false
     @State private var name = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -180,13 +181,17 @@ struct NoteChips: View {
 
     /// Neu angelegt gilt gleich für diesen Abend.
     private func add() {
-        guard let note = OwnNotes.add(name, to: &own) else { return }
-        selection.insert(note)
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+            guard let note = OwnNotes.add(name, to: &own) else { return }
+            selection.insert(note)
+        }
     }
 
     private func remove(_ note: EveningNote) {
-        OwnNotes.remove(note, from: &own)
-        selection.remove(note)
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+            OwnNotes.remove(note, from: &own)
+            _ = selection.remove(note)
+        }
     }
 }
 
@@ -404,7 +409,7 @@ struct NightScreen: View {
             LightScene(layers: nightLayers, visible: isSunk ? 0.055 : NightHomeView.setVisible, radius: isSunk ? large : small,
                      rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.setRingScale(radius: home),
                      glow: isSunk ? 0.42 : 0, warmth: 0.35,
-                     top: isSunk ? Color(hex: 0xFFC766) : nil, line: line,
+                     top: isSunk ? Color(hex: 0xFFC766) : nil, line: line, day: isDark ? 0 : 1,
                      height: max(large * 1.9, Metrics.homeSceneHeight(radius: home)))
         } actions: {
             offButton(now).padding(.top, 32)
@@ -414,7 +419,7 @@ struct NightScreen: View {
     private func details(alarm: Date) -> some View {
         let backup = Self.backup(engine.safety)
         return VStack(alignment: .leading, spacing: 0) {
-            // Zuerst, was Sie tun müssen, damit er klingelt, auf demselben Platz wie auf der Startseite; darunter die Uhrzeiten.
+            // Zuerst, was Sie tun müssen, damit er klingelt; darunter die Uhrzeiten.
             Text(T("night.keep")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 4)
             Text(T("night.charge")).font(Self.keepFont).foregroundStyle(ink).padding(.top, 2)
             Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
@@ -483,6 +488,9 @@ struct NightScreen: View {
 
     // MARK: Ohne Wecker
 
+    /// Deckkraft der blauen Stunde in einer Nacht ohne Wecker.
+    static let afterglow = 0.4
+
     private func freePage(now: Date) -> some View {
         page {
             VStack(alignment: .leading, spacing: 0) {
@@ -500,8 +508,11 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } light: { size in
             let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
-            LightScene(layers: nightLayers, visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, warmth: isSunk ? 0 : 0.35,
-                       line: line, height: radius * 1.9)
+            // Ohne Wecker steht keine Sonne bereit: Sie ist ganz untergegangen. Es bleiben ihr Nachglühen und ein Rest Blau, in dem man
+            // das Tal sieht; nach 20 Sekunden ist auch das aus (`dimmedPage`).
+            LightScene(layers: nightLayers + [LightScene.Layer(photo: .blue, opacity: isDark ? Self.afterglow : 0)],
+                       visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, glow: isSunk ? 0.42 : 0, warmth: 0.35,
+                       line: line, day: isDark ? 0 : NightHomeView.idleGlow, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)
         }

@@ -285,7 +285,7 @@
 "safety.none" = "Es klingelt nur, solange Tintono offen ist.";
 "safety.open" = "Es klingelt nur, solange Tintono offen ist.";
 "safety.short.missing" = "ohne Sicherung";
-"safety.sure" = "Klingelt sicher, auch wenn Tintono beendet ist: dann um %@.";
+"safety.sure" = "Falls sie doch ausgeht, klingelt es trotzdem sicher, dann um %@.";
 "settings.ring.length" = "Er klingelt höchstens %d Minuten.";
 "settings.snooze.footer" = "Nach dem Schlummern beginnt der Ton zwei Minuten früher leise.";
 "settings.snooze.rule" = "Schlummern endet nie vor Ihrer Weckzeit.";

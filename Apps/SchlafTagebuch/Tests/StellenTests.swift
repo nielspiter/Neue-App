@@ -566,6 +566,8 @@ final class StellenTests: XCTestCase {
         let dots = IntroView.needs.map { NeedLine.dotX(need: $0, width: 353) }
         XCTAssertEqual(dots, dots.sorted(by: >), "Mehr Schlaf: Der Punkt rückt nach links")
         XCTAssertEqual(try XCTUnwrap(dots.last), 7, accuracy: 0.01, "Die längste Nacht beginnt am Rand")
+        let outer = NeedLine.sun + (71.5 + 3.5) * 0.22
+        XCTAssertLessThanOrEqual(outer, NeedLine.reach, "Die Ringe bleiben im Seitenrand")
     }
 
     func testPlusLeadsWithAClearComparison() {

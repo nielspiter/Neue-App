@@ -285,7 +285,7 @@
 "safety.none" = "Só toca enquanto o Tintono estiver aberto.";
 "safety.open" = "Só toca enquanto o Tintono estiver aberto.";
 "safety.short.missing" = "sem reserva";
-"safety.sure" = "Toca de certeza, mesmo com a Tintono fechada: nesse caso às %@.";
+"safety.sure" = "Se mesmo assim parar, o alarme toca de certeza, nesse caso às %@.";
 "settings.ring.length" = "Toca no máximo %d minutos.";
 "settings.snooze.footer" = "Depois de adiar, o som começa baixo dois minutos antes.";
 "settings.snooze.rule" = "O adiamento nunca termina antes da hora de acordar.";

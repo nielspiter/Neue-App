@@ -285,7 +285,7 @@
 "safety.none" = "Zadzwoni tylko, gdy Tintono jest otwarte.";
 "safety.open" = "Zadzwoni tylko, gdy Tintono jest otwarte.";
 "safety.short.missing" = "bez zabezpieczenia";
-"safety.sure" = "Na pewno zadzwoni, nawet gdy Tintono jest wyłączona: wtedy o %@.";
+"safety.sure" = "Jeśli mimo to się wyłączy, budzik na pewno zadzwoni, wtedy o %@.";
 "settings.ring.length" = "Dzwoni najwyżej %d minut.";
 "settings.snooze.footer" = "Po drzemce dźwięk zaczyna się cicho dwie minuty wcześniej.";
 "settings.snooze.rule" = "Drzemka nigdy nie kończy się przed porą pobudki.";

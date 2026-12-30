@@ -285,7 +285,7 @@
 "safety.none" = "Il ne sonne que si Tintono reste ouvert.";
 "safety.open" = "Il ne sonne que si Tintono reste ouvert.";
 "safety.short.missing" = "sans secours";
-"safety.sure" = "Sonne à coup sûr, même si Tintono est fermée : alors à %@.";
+"safety.sure" = "Si elle s’arrête quand même, le réveil sonne à coup sûr, alors à %@.";
 "settings.ring.length" = "Il sonne %d minutes au plus.";
 "settings.snooze.footer" = "Après la répétition, le son démarre doucement deux minutes plus tôt.";
 "settings.snooze.rule" = "La répétition ne se termine jamais avant l’heure du réveil.";
