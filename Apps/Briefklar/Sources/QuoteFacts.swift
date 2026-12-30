@@ -107,6 +107,6 @@ struct ClockTime: Equatable {
     /// „10:30 Uhr“
     var text: String {
         guard let date = on(.now) else { return "" }
-        return T("time.clock", date.formatted(Date.FormatStyle(locale: AppLang.locale).hour().minute()))
+        return T("time.clock", date.formatted(Date.FormatStyle(locale: AppLang.locale, calendar: TextLanguage.calendar).hour().minute()))
     }
 }
