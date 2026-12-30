@@ -7,10 +7,14 @@ import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe
  */
 export const ALLERGENS = ["gluten", "lactose", "nuts", "eggs", "fish"];
 
+/** Weitere Kennzeichnungs-Allergene, zusätzlich zu den Gruppen oben gemeldet (App: `AllergyCheck.wordOnly`).
+ * Ältere App-Fassungen lassen unbekannte Werte fallen bzw. ordnen sie der Gruppe zu. */
+export const EXTRA_ALLERGENS = ["peanuts", "soy", "sesame", "crustaceans", "molluscs", "celery", "mustard"];
+
 /** Reste-Koch: Kühlschrank oder Zutaten fotografieren, passende Rezepte bekommen. */
 export const recipe: AnalysisRecipe = {
   id: "fridge",
-  version: "2",
+  version: "3",
   schemaName: "fridge_recipes",
   schema: obj({
     is_food_scene: bool,
@@ -35,7 +39,7 @@ export const recipe: AnalysisRecipe = {
         steps: arr(str),
         kcal_per_serving: int,
         animal_products: arr(str),
-        allergens: arr(oneOf(...ALLERGENS)),
+        allergens: arr(oneOf(...ALLERGENS, ...EXTRA_ALLERGENS)),
       }),
     ),
     tip: str,
@@ -52,7 +56,7 @@ Rules:
 - Diet "vegan": no animal products at all, also not as a small extra or topping: no meat, poultry, fish, seafood, eggs, milk, yoghurt, quark, cheese, butter, cream, crème fraîche, ghee, honey, gelatine. Use plant alternatives instead (plant yoghurt or drink, tofu, oil instead of butter). If a visible ingredient is an animal product, simply do not use it in any recipe.
 - Diet "vegetarian": no meat, poultry, fish, seafood, gelatine, meat/fish stock, fish sauce or shrimp paste (also inside Thai curry paste); eggs and dairy are fine.
 - animal_products: for every recipe list each animal product it contains anywhere (uses, missing, steps), e.g. "Milch", "Joghurt", "Ei", "Butter", "Honig". With diet "vegan" this list MUST be empty; with "vegetarian" it may only contain eggs, dairy and honey. Fill this list honestly first, then fix the recipe until the list fits the diet.
-- allergens: for every recipe list each of these it contains anywhere (uses, missing, steps), also hidden in sauces, stock, bread, pasta, pastry, batter, beer or pesto: "gluten" (wheat, rye, barley, spelt, oats and everything made from oats such as oat flakes, oat milk and oat cream, semolina, couscous, bread, pasta, beer, soy sauce with wheat), "lactose" (milk and anything made from it: butter, cream, cheese, yoghurt, quark, also in hollandaise, mashed potatoes, gratin, tzatziki, tiramisu, brioche, croissants), "nuts" (tree nuts, peanuts, pine nuts, marzipan, nougat, pesto, amaretti), "eggs" (also mayonnaise, aioli, hollandaise, egg pasta, meringue), "fish" (fish and seafood, also fish sauce, shrimp paste, anchovies, Worcestershire sauce, dashi, and Thai curry paste (red, green, yellow), which usually contains shrimp paste). Fill it honestly for every recipe, even when the user has no allergy; when unsure, include it. A plant alternative only does not count for what it replaces: vegan butter is not "lactose", rice noodles are not "gluten", oat milk is not "lactose" but it is "gluten" (oats).
+- allergens: for every recipe list each of these it contains anywhere (uses, missing, steps), also hidden in sauces, stock, bread, pasta, pastry, batter, beer or pesto: "gluten" (wheat, rye, barley, spelt, oats and everything made from oats such as oat flakes, oat milk and oat cream, semolina, couscous, bread, pasta, beer, soy sauce with wheat), "lactose" (milk and anything made from it: butter, cream, cheese, yoghurt, quark, also in hollandaise, mashed potatoes, gratin, tzatziki, tiramisu, brioche, croissants), "nuts" (tree nuts, peanuts, pine nuts, marzipan, nougat, pesto, amaretti), "eggs" (also mayonnaise, aioli, hollandaise, egg pasta, meringue), "fish" (fish and seafood, also fish sauce, shrimp paste, anchovies, Worcestershire sauce, dashi, and Thai curry paste (red, green, yellow), which usually contains shrimp paste), "peanuts" (peanuts, peanut butter, satay sauce; list "nuts" as well), "soy" (soya, tofu, tempeh, edamame, miso, soy sauce, soy drink), "sesame" (sesame seeds and oil, tahini, hummus, za'atar), "crustaceans" (shrimp, prawns, crab, lobster, shrimp paste; list "fish" as well), "molluscs" (mussels, clams, oysters, squid, octopus, snails, oyster sauce; list "fish" as well), "celery" (celery, celeriac, most stock cubes, soup vegetables and spice mixes with celery), "mustard" (mustard, mustard seeds, most vinaigrettes, mayonnaise, many curry powders). Fill it honestly for every recipe, even when the user has no allergy; when unsure, include it. A plant alternative only does not count for what it replaces: vegan butter is not "lactose", rice noodles are not "gluten", oat milk is not "lactose" but it is "gluten" (oats).
 - Before answering, check every recipe against the diet and allergies once more and replace any recipe that breaks them. Visible animal products in the fridge are NOT a reason to use them when the diet forbids them.
 - Steps: 4 to 8 short, clear steps.
 - A shopping receipt counts as a food scene: list the food items printed on it (skip non-food lines like bags, deposit, detergent), translate store abbreviations into plain names, take amount and est_value from the receipt line if readable, use_within_days from the typical shelf life of a freshly bought item, confidence "high" only if the line is clearly readable.

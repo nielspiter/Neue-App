@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ALLERGENS, recipe } from "../src/recipes/fridge.ts";
+import { ALLERGENS, EXTRA_ALLERGENS, recipe } from "../src/recipes/fridge.ts";
 import { recipes } from "../src/recipes/registry.generated.ts";
 
 test("fridge: im Verzeichnis, Rezepte melden tierische Zutaten", () => {
@@ -20,7 +20,7 @@ test("fridge: allergens ist Pflichtfeld je Rezept, nur Werte aus der Liste", () 
   const schema = recipeSchema();
   assert.ok(schema.required.includes("allergens"));
   assert.equal(schema.additionalProperties, false);
-  assert.deepEqual(schema.properties.allergens.items, { type: "string", enum: ALLERGENS });
+  assert.deepEqual(schema.properties.allergens.items, { type: "string", enum: [...ALLERGENS, ...EXTRA_ALLERGENS] });
 });
 
 // Abgleich mit AllergyCheck.selectable der App: nur auf dem App-Zweig claude/pruefung-restlos
@@ -30,7 +30,7 @@ test("fridge: Anweisung verlangt ehrliches Ausfüllen von allergens", () => {
   const text = recipe.system("de");
   assert.match(text, /allergens: for every recipe list each of these/);
   assert.match(text, /Fill it honestly for every recipe, even when the user has no allergy/);
-  for (const value of ALLERGENS) assert.match(text, new RegExp(`"${value}"`));
+  for (const value of [...ALLERGENS, ...EXTRA_ALLERGENS]) assert.match(text, new RegExp(`"${value}"`));
 });
 
 test("fridge: Freitext „Noch etwas da?“ kommt im Nutzertext an", () => {
