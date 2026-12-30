@@ -96,7 +96,9 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
         // Höfliche Form, „Plus“ und die eigenen Datenschutz-Sätze; `CoreTexts.apply` hält sie beim Sprachwechsel aktuell.
-        texts: CoreTexts.texts(for: LanguageSettings.shared.effectiveCode)
+        texts: CoreTexts.texts(for: LanguageSettings.shared.effectiveCode),
+        // Rat zu Sicherheit nie aus einer alten Antwort: Jede Auswertung fragt neu.
+        reusesAnswers: false
     )
 
     /// Inhalt für den Kern; gezeigt wird die eigene Seite `MetrivaPaywall`. Immer frisch gelesen, damit die Bezahlseite nach einem Sprachwechsel die neue Sprache zeigt.
