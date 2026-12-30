@@ -147,7 +147,9 @@ final class NachpruefungTests: XCTestCase {
             ("it", try gefangen("uovo", "l'", mehrzahl: "le uova", geschlecht: "m")), ("it", try gefangen("dito", "il", mehrzahl: "le dita", geschlecht: "m")),
             ("nl", try gefangen("huis", "het", mehrzahl: "de huizen", geschlecht: "n")), ("en", try gefangen("cup", "the", mehrzahl: "cups")),
             ("fr", try gefangen("eau", "l'", mehrzahl: "les eaux", geschlecht: "f")), ("pl", try gefangen("kubek", "", mehrzahl: "kubki", geschlecht: "m")),
-            ("es", try gefangen("abierto", "", bedeutung: "geöffnet")), ("de", try gefangen("geöffnet", "")), ("de", try gefangen("Guten Morgen", ""))
+            ("es", try gefangen("abierto", "", bedeutung: "geöffnet")), ("de", try gefangen("geöffnet", "")), ("de", try gefangen("Guten Morgen", "")),
+            ("de", try gefangen("See", "die", mehrzahl: "die Seen", geschlecht: "f")), ("de", try gefangen("Laptop", "das", geschlecht: "n")),
+            ("nl", try gefangen("jacht", "de"))
         ]
         for (sprache, wort) in richtig { XCTAssertFalse(wort.brauchtPruefung(sprache: sprache), "\(sprache) \(wort.display)") }
     }

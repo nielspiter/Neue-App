@@ -29,7 +29,7 @@ Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Ru
   Pictolex liest zwar auch Schilder und Speisekarten, aber nur gedruckten Text von heute und immer mit dem Ziel, daraus Lernwörter zu machen.
 - **MedizinWissen** macht aus Skriptfotos Prüfungskarten bis zu einem Prüfungstermin. Gemeinsam ist nur das Prinzip der wachsenden Abstände.
   Pictolex hat keine Karten und keinen Prüfungstermin: Wörter hängen als Schild am Gegenstand im eigenen Foto, geübt wird mit Hören, Nachsprechen,
-  Sätze legen und Paaren; dazu 12 Startszenen, Artikel-Prüfung, Reise-Modus und acht Lernsprachen.
+  Sätze legen und Paaren; dazu 20 Startszenen, Artikel-Prüfung, Reise-Modus und acht Lernsprachen.
 - Was Pictolex deshalb nicht bekommt: Karteikarten zum Umdrehen, Prüfungsdatum, Dokumentenmappe, Abschrift ganzer Seiten.
 
 ## Regeln des Plans

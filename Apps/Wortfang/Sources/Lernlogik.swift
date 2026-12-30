@@ -373,10 +373,13 @@ enum Spickzettel {
         return geschlecht(artikel: artikel, sprache: sprache)
     }
 
-    /// „m.“ oder „f.“ hinter dem Wort, nur wo der Artikel das Geschlecht verschweigt (l'uovo) oder täuscht (el agua).
+    /// „m.“ oder „f.“ hinter dem Wort, nur wo der Artikel das Geschlecht verschweigt (l'uovo, les pâtes) oder täuscht (el agua).
     static func kurz(artikel: String, lemma: String, mehrzahl: String, sprache: String, angabe: String?) -> String? {
         let voll = geschlecht(artikel: artikel, lemma: lemma, mehrzahl: mehrzahl, sprache: sprache, angabe: angabe)
-        guard let voll, verschweigt(artikel) || (sprache == "es" && artikel.lowercased() == "el" && voll == "gender.f") else { return nil }
+        // „les pâtes“: Auch die französische Mehrzahl verrät das Geschlecht nicht.
+        let elTaeuscht = sprache == "es" && artikel.lowercased() == "el" && voll == "gender.f"
+        let mehrzahlFranzoesisch = sprache == "fr" && artikel.lowercased() == "les"
+        guard let voll, verschweigt(artikel) || elTaeuscht || mehrzahlFranzoesisch else { return nil }
         switch voll {
         case "gender.m": return T("gender.short.m")
         case "gender.f": return T("gender.short.f")

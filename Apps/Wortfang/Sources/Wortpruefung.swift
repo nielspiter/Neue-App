@@ -72,6 +72,9 @@ enum Wortwissen {
     /// Wörter mit zwei Artikeln und zwei Bedeutungen: a caixa (Schachtel), o caixa (Kassierer). Ohne Akzente geschrieben.
     static let zweiArtikel: [String: Set<String>] = ["pt": ["caixa"]]
 
+    /// Wörter aus dem Startpaket, bei denen auch ein zweiter Artikel richtig ist: die See (Meer), das Laptop, de jacht (Jagd).
+    static let weitereArtikel: [String: [String: Set<String>]] = ["de": ["see": ["die"], "laptop": ["das"]], "nl": ["jacht": ["de"]]]
+
     /// Artikel der geprüften Wörter aus dem Startpaket: Sprache → Wort → Artikel.
     static let startpaket: [String: [String: Set<String>]] = {
         var liste: [String: [String: Set<String>]] = [:]
@@ -99,7 +102,8 @@ extension Artikelpruefung {
         let artikel = rohArtikel.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "’", with: "'")
         let wort = lemma.trimmingCharacters(in: .whitespaces)
         let zweiArtikel = Wortwissen.zweiArtikel[sprache]?.contains(Wortwissen.ohneAkzente(wort)) == true
-        if !artikel.isEmpty, !zweiArtikel, let bekannt = Wortwissen.startpaket[sprache]?[wort], !bekannt.contains(artikel) { return false }
+        let weiterer = Wortwissen.weitereArtikel[sprache]?[Wortwissen.ohneAkzente(wort)]?.contains(artikel) == true
+        if !artikel.isEmpty, !zweiArtikel, !weiterer, let bekannt = Wortwissen.startpaket[sprache]?[wort], !bekannt.contains(artikel) { return false }
         let angabe = ["m", "f", "n"].contains(rohGeschlecht) ? rohGeschlecht : nil
         let mehr = mehrzahl.trimmingCharacters(in: .whitespaces)
         if artikel.isEmpty {

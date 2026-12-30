@@ -11,7 +11,7 @@ Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` · Entscheidungsweg
 - **Merktreppe statt Punkten:** Wörter steigen über fünf Stufen (1 – 3 – 7 – 14 – 30 Tage); oben sitzt das Wort.
 - **Ohne Strafe:** keine Energie, keine Herzen, keine Sperre, keine Werbung, kein Konto. Ein Fehler heißt nur: das Wort kommt früher wieder.
   Serie mit einem freien Tag pro Woche.
-- **Startpaket:** 12 Alltagsszenen je Lernsprache (Café, Bahnhof, Arzt …) – die App trägt vom ersten Tag an, auch ohne Kamera.
+- **Startpaket:** 20 Alltagsszenen je Lernsprache (Café, Bahnhof, Arzt …) – die App trägt vom ersten Tag an, auch ohne Kamera.
 - **Reise-Modus:** Reisedatum eintragen → bis 60 Tage vorher kommen Wörter aus Reise-Szenen zuerst; der Start zählt die Tage.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) als Oberfläche und als Lernsprache, Sprachwahl in der App.
 - **Datenschutz:** nur das aufgenommene Foto (verkleinert) geht zur Auswertung an den KI-Dienst, mit Zustimmung vorher; alles andere bleibt auf dem iPhone.

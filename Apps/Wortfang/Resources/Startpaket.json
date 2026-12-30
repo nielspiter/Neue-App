@@ -799,15 +799,15 @@
       ],
       "es": [
        "el",
-       "tejado",
-       "los tejados",
-       "Esperamos bajo el tejado."
+       "techo",
+       "los techos",
+       "Esperamos bajo el techo."
       ],
       "pt": [
-       "o",
-       "telhado",
-       "os telhados",
-       "Esperamos debaixo do telhado."
+       "a",
+       "cobertura",
+       "as coberturas",
+       "Esperamos debaixo da cobertura."
       ],
       "nl": [
        "het",
@@ -2532,7 +2532,8 @@
        "les",
        "pâtes",
        "",
-       "Les pâtes sont très bonnes."
+       "Les pâtes sont très bonnes.",
+       "f"
       ],
       "es": [
        "la",
@@ -4253,7 +4254,7 @@
        "the",
        "mirror",
        "the mirrors",
-       "Where is there a mirror here?"
+       "Is there a mirror here?"
       ],
       "it": [
        "lo",
@@ -6454,7 +6455,8 @@
        "les",
        "légumes",
        "",
-       "Les légumes viennent de la région."
+       "Les légumes viennent de la région.",
+       "m"
       ],
       "es": [
        "la",
@@ -7492,10 +7494,10 @@
        "The path leads to the farm."
       ],
       "it": [
-       "il",
-       "sentiero",
-       "i sentieri",
-       "Il sentiero porta alla fattoria."
+       "la",
+       "strada sterrata",
+       "le strade sterrate",
+       "La strada sterrata porta alla fattoria."
       ],
       "fr": [
        "le",
@@ -8098,10 +8100,10 @@
        "The drinks are in the cool box."
       ],
       "it": [
-       "la",
-       "borsa frigo",
-       "le borse frigo",
-       "Le bibite sono nella borsa frigo."
+       "il",
+       "frigo portatile",
+       "i frigo portatili",
+       "Le bibite sono nel frigo portatile."
       ],
       "fr": [
        "la",
@@ -8271,13 +8273,14 @@
        "les",
        "vacances",
        "",
-       "Nous passons les vacances à la mer."
+       "Nous passons les vacances à la mer.",
+       "f"
       ],
       "es": [
        "las",
        "vacaciones",
        "",
-       "Pasamos las vacaciones en el mar."
+       "Pasamos las vacaciones en la playa."
       ],
       "pt": [
        "as",
