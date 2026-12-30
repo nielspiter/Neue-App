@@ -17,6 +17,7 @@ struct ReaderView: View {
     @AppStorage(Prefs.fontSizeKey) private var fontSize = 19.0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
@@ -140,22 +141,26 @@ struct ReaderView: View {
                     // Erst zeichnen lassen, dann springen: weit unten liegende Verse gibt es vorher noch nicht.
                     Task {
                         try? await Task.sleep(nanoseconds: 60_000_000)
-                        withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) }
+                        withAnimation(scrolling) { proxy.scrollTo("v\(verse)", anchor: .center) }
                     }
                 }
                 .onChange(of: selected) { old, now in
                     guard !now.isEmpty, now.max() != old.max() else { return }
-                    // Erst zeichnen lassen; dann so weit rollen, dass Versende und Werkzeuge ganz zu sehen sind.
+                    // Erst zeichnen lassen; dann so weit rollen, dass Versende und Werkzeuge ganz zu sehen sind. Bei großer Schrift
+                    // beginnt das Bild mit dem Kasten: Er nennt den ganzen Vers, darunter folgen die Werkzeuge.
                     Task {
                         try? await Task.sleep(nanoseconds: 260_000_000)
-                        withAnimation { proxy.scrollTo("tools", anchor: stacksTools ? UnitPoint.bottom : nil) }
+                        withAnimation(scrolling) { proxy.scrollTo("tools", anchor: stacksTools ? UnitPoint.top : nil) }
                     }
                 }
                 .onChange(of: audio.verse) { _, verse in
-                    if let verse { withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) } }
+                    if let verse { withAnimation(scrolling) { proxy.scrollTo("v\(verse)", anchor: .center) } }
                 }
         }
     }
+
+    /// „Bewegung reduzieren“: springen statt rollen.
+    private var scrolling: Animation? { reduceMotion ? nil : .default }
 
     private var chapterText: some View {
         LazyVStack(alignment: .leading, spacing: 6) {
@@ -761,19 +766,22 @@ struct ReaderView: View {
         .padding(.bottom, 14)
     }
 
-    /// Bei großer Schrift kann der Versanfang oben aus dem Bild sein: Hier steht, zu welchem Vers die Werkzeuge gehören.
+    /// Bei großer Schrift ist der Vers oben oft aus dem Bild: Hier steht er noch einmal ganz, darunter die Werkzeuge.
     private var toolsTitle: some View {
         let first = selectedRefs.first
         let label = selected.count == 1
             ? T("audio.verse", first.map { Numbering.shortLabel($0, in: translation) } ?? "")
             : T("reader.verses", selected.count)
         let start = first.flatMap { Bible.text(translation)?.text($0) } ?? ""
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.headline).foregroundStyle(Palette.accent)
-            Text(start).font(AppFont.scripture(17)).foregroundStyle(Palette.muted).lineLimit(1)
+            Text(Bible.lines(start, book: ref.book, in: translation))
+                .font(AppFont.scripture(17))
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .titleSize()
-        .padding(.bottom, 6)
+        .padding(.bottom, 12)
         .accessibilityElement(children: .combine)
     }
 

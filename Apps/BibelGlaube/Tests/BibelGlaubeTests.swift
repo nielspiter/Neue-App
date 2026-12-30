@@ -1853,7 +1853,76 @@ final class StorageTests: XCTestCase {
         let dates = ReadingLog.lastRead(chapters: try c.fetch(FetchDescriptor<ReadChapter>()), enrollments: plans)
         XCTAssertEqual(Shelf.recent(dates, read: read).map(\.code), ["PSA", "JHN"])
         XCTAssertEqual(d.string(forKey: Prefs.lastBookKey), "PSA")
-        XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>())), 5)
+        let days = try c.fetch(FetchDescriptor<ReadingDay>())
+        XCTAssertEqual(ReadingStats.streak(days), 5)
+        // Lesetage passen zum Gelesenen: 16 Tage Markus, 11 und 4 Tage frei gelesen, 5 Tage Psalmen.
+        XCTAssertEqual(days.count, 36)
+        XCTAssertEqual(ReadingStats.best(days), 27)
+    }
+
+    /// „Lesetage“: fünf volle Wochen, die laufende zuletzt, lückenlos.
+    func testReadingWeeks() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.firstWeekday = 2
+        let sunday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27)))
+        let weeks = ReadingStats.weeks(5, until: sunday, calendar: cal)
+        XCTAssertEqual(weeks.map(\.count), [7, 7, 7, 7, 7])
+        XCTAssertEqual(weeks.last?.last, sunday)
+        XCTAssertEqual(weeks.first?.first, cal.date(from: DateComponents(year: 2026, month: 11, day: 23)))
+        XCTAssertEqual(ReadingStats.best([]), 0)
+    }
+
+    /// Abzeichen: Erreichte zuerst, offene mit ihrem Stand; was einmal erreicht ist, bleibt es.
+    func testMilestones() throws {
+        let c = try open()
+        let plan = PlanEnrollment(planID: "trost7", startDate: .now)
+        plan.completedDays = [0, 1]
+        c.insert(plan)
+        let list = Milestone.make(Achievements.badges, unlocked: ["notes_10"], readingDays: 3, streak: 2, enrollments: [plan], notes: 4)
+        XCTAssertEqual(list.map(\.id), ["first_day", "notes_10", "streak_7", "first_plan"])
+        XCTAssertEqual(list.map(\.isReached), [true, true, false, false])
+        XCTAssertEqual(list[2].done, 2)
+        XCTAssertEqual(list[3].done, 2)
+        XCTAssertEqual(list[3].goal, 7)
+        let new = Milestone.make(Achievements.badges, unlocked: [], readingDays: 0, streak: 0, enrollments: [], notes: 0)
+        XCTAssertFalse(new.contains(where: \.isReached))
+        XCTAssertNil(new.first?.detail)
+    }
+
+    /// „Alle 66 Bücher“: Die Gruppen enthalten jedes Buch genau einmal, in der Reihenfolge der Bibel.
+    func testShelfGroups() {
+        XCTAssertEqual(Shelf.oldGroups.flatMap(\.books).map(\.code), Bible.oldTestament.map(\.code))
+        XCTAssertEqual(Shelf.newGroups.flatMap(\.books).map(\.code), Bible.newTestament.map(\.code))
+        XCTAssertEqual(Shelf.oldGroups.map { $0.books.first?.code }, ["GEN", "JOS", "JOB", "ISA"])
+        XCTAssertEqual(Shelf.newGroups.map { $0.books.first?.code }, ["MAT", "ROM"])
+    }
+
+    /// „Rückgängig“ bringt einen gelöschten Eintrag mit allen Angaben zurück und legt keinen zweiten an.
+    func testUndoMark() throws {
+        let c = try open()
+        let mark = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 16))
+        mark.colorIndex = 2
+        mark.note = "Merken"
+        c.insert(mark)
+        try c.save()
+        let copy = MarkCopy(mark)
+        mark.note = ""
+        MarkCopy.restore([copy], in: c)
+        XCTAssertEqual(try c.fetch(FetchDescriptor<VerseMark>()).map(\.note), ["Merken"])
+        c.delete(mark)
+        try c.save()
+        MarkCopy.restore([copy], in: c)
+        let back = try c.fetch(FetchDescriptor<VerseMark>())
+        XCTAssertEqual(back.map(\.note), ["Merken"])
+        XCTAssertEqual(back.first?.colorIndex, 2)
+        XCTAssertEqual(back.first?.changedAt, copy.changedAt)
+    }
+
+    /// Bezahlseite: Die Dauer steht ungetrennt in einer eigenen Zeile.
+    func testPlanColumnName() {
+        XCTAssertEqual(PlusText.columnName("Pocieszenie w 7 dni"), "Pocieszenie\nw\u{00A0}7\u{00A0}dni")
+        XCTAssertEqual(PlusText.columnName("Das Neue Testament in 90 Tagen"), "Das Neue Testament\nin\u{00A0}90\u{00A0}Tagen")
+        XCTAssertEqual(PlusText.columnName("Die Bibel in einem Jahr"), "Die Bibel in einem\u{00A0}Jahr")
     }
 
     /// Beispieldaten: normal ohne Rückstand (Tag 5), mit `-shotBacklog` sind Tag 5 und 6 offen und heute ist Tag 7.

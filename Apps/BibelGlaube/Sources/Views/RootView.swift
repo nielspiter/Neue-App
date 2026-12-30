@@ -249,17 +249,23 @@ enum DemoData {
         // Ein fertiger Plan, damit „Abgeschlossen“ auf den Bildern zu sehen ist.
         let mark = PlanEnrollment(planID: "markus16", startDate: daysAgo(40))
         mark.completedDays = Array(0..<16)
-        mark.finishedAt = daysAgo(24)
+        mark.finishedAt = daysAgo(25)
         context.insert(psalms)
         context.insert(mark)
 
-        for (book, chapters) in [("GEN", 1...9), ("RUT", 1...4), ("JON", 1...4), ("LUK", 1...3), ("JHN", 1...4), ("ROM", 7...8)] {
-            // Johannes zuletzt, damit unter „Zuletzt gelesen“ immer dieselben Bücher stehen.
-            let date = daysAgo(book == "JHN" ? 6 : 20)
-            for chapter in chapters { context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: date)) }
+        // Lesetage passen zum Gelesenen: 16 Tage Markus, danach jeden Tag ein Kapitel je Buch, zuletzt der laufende Plan (fünf Tage).
+        var readOn: Set<Int> = Set(25...40).union(0...4)
+        // Buch, Kapitel und vor wie vielen Tagen das erste davon. Johannes zuletzt, damit unter „Zuletzt gelesen“ immer dieselben Bücher
+        // stehen.
+        let free: [(String, ClosedRange<Int>, Int)] = [("RUT", 1...4, 24), ("GEN", 1...9, 22), ("ROM", 7...8, 22), ("JON", 1...4, 20),
+                                                       ("LUK", 1...3, 17), ("JHN", 1...4, 9)]
+        for (book, chapters, first) in free {
+            for (step, chapter) in chapters.enumerated() {
+                context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: daysAgo(first - step)))
+                readOn.insert(first - step)
+            }
         }
-        // Seit dem Beginn des Plans jeden Tag gelesen.
-        for n in 0..<5 { context.insert(ReadingDay(day: daysAgo(n))) }
+        for n in readOn { context.insert(ReadingDay(day: daysAgo(n))) }
 
         let shepherd = VerseMark(ref: VerseRef(book: "PSA", chapter: 23, verse: 1))
         shepherd.colorIndex = 1

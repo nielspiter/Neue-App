@@ -48,6 +48,16 @@ enum PlusText {
         var passage: String { plan.days[safe: day]?.label ?? "" }
     }
 
+    /// Name eines Plans für eine schmale Spalte: die Dauer („in 7 Tagen“) steht ungetrennt in einer eigenen Zeile. Ohne Zahl („Die Bibel
+    /// in einem Jahr“) bleiben nur die letzten zwei Wörter zusammen.
+    static func columnName(_ title: String) -> String {
+        let words = title.split(separator: " ").map(String.init)
+        guard let number = words.firstIndex(where: { Int($0) != nil }), number >= 2 else { return AppRecipe.keepLastWordsTogether(title) }
+        let name = words[..<(number - 1)].joined(separator: " ")
+        let duration = words[(number - 1)...].joined(separator: "\u{00A0}")
+        return name + "\n" + duration
+    }
+
     /// Drei Pläne für das Bild der Bezahlseite: zuerst die eigenen laufenden, dann Beispiele.
     static func lines(own: [PlanLine]) -> (lines: [PlanLine], isExample: Bool) {
         let samples: [PlanLine] = [("psalmen30", 4), ("trost7", 2), ("johannes21", 4), ("markus16", 3)].compactMap { id, day in
@@ -213,12 +223,16 @@ struct PlusPage: View {
         })
     }
 
-    /// Abstände vor den drei Namen: So steht jeder mittig unter dem Ende seines Bändchens (71, 177 und 268 von 393 pt im Bild).
-    private static let nameGaps: [CGFloat] = [27, 18, 3]
+    /// Drei gleich breite Spalten mit gleichem Abstand unter den Enden der Bändchen (71, 177 und 268 von 393 pt im Bild): Das erste und
+    /// letzte Bändchen treffen die Mitte ihrer Spalte, das mittlere steht 7 pt daneben.
+    private static let nameWidth: CGFloat = 84
+    private static let nameGap: CGFloat = 14.5
+    private static let nameStart: CGFloat = 29
 
-    /// So groß, dass auch das längste Wort („Pocieszenie“) ungetrennt unter sein Bändchen passt und Abstand zum Nachbarn behält.
+    /// So groß, dass auch das längste Wort („Pocieszenie“) und die Dauer („in 30 Tagen“) ungetrennt in die Spalte passen.
     private var nameSize: CGFloat {
-        planLines.lines.map { WordFit.size($0.plan.title, wanted: 16, weight: .semibold, room: 78 * UIScreen.main.bounds.width / 393) }.min() ?? 16
+        let room = (Self.nameWidth - 2) * UIScreen.main.bounds.width / 393
+        return planLines.lines.map { WordFit.size(PlusText.columnName($0.plan.title), wanted: 16, weight: .semibold, room: room) }.min() ?? 16
     }
 
     /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.
@@ -226,20 +240,19 @@ struct PlusPage: View {
         let scale = UIScreen.main.bounds.width / 393
         return VStack(spacing: 2) {
             BookScene(name: "buch-plus")
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(planLines.lines.enumerated()), id: \.element) { index, line in
-                    // „in 7 Tagen“ bleibt zusammen, nicht „Trost in 7 / Tagen“.
-                    Text(AppRecipe.keepLastWordsTogether(line.plan.title))
+            HStack(alignment: .top, spacing: Self.nameGap * scale) {
+                ForEach(planLines.lines, id: \.self) { line in
+                    Text(PlusText.columnName(line.plan.title))
                         .font(.system(size: nameSize, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.8)
-                        .frame(width: 88 * scale)
-                        .padding(.leading, Self.nameGaps[min(index, 2)] * scale)
+                        .lineLimit(4)
+                        .frame(width: Self.nameWidth * scale)
+                        .accessibilityLabel(line.plan.title)
                 }
                 Spacer(minLength: 0)
             }
+            .padding(.leading, Self.nameStart * scale)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .fixedSize(horizontal: false, vertical: true)
         }

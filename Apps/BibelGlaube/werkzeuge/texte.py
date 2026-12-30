@@ -367,6 +367,17 @@ X = [
  ("plan.startDay", "Beginnt am", "Starts on"),
  ("plan.startsOn", "Beginnt am %@", "Starts on %@"),
  ("reader.holdHint", "Halte einen Vers lange gedrückt, um ihn zu markieren oder eine Notiz zu schreiben.", "Touch and hold a verse to highlight it or add a note."),
+ # Lesetage als Blätter, gegliederte Bücher, Rückgängig (30.12.2026)
+ ("days.weeks", "Die letzten fünf Wochen", "The last five weeks"),
+ ("days.best", "Längste Serie in Tagen: %d", "Longest streak in days: %d"),
+ ("group.law", "Fünf Bücher Mose", "Books of Moses"),
+ ("group.history", "Geschichtsbücher", "Books of history"),
+ ("group.wisdom", "Lieder und Weisheit", "Poetry and wisdom"),
+ ("group.prophets", "Propheten", "Prophets"),
+ ("group.gospels", "Evangelien und Apostelgeschichte", "Gospels and Acts"),
+ ("group.letters", "Briefe und Offenbarung", "Letters and Revelation"),
+ ("common.deleted", "Gelöscht", "Deleted"),
+ ("common.undo", "Rückgängig", "Undo"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

@@ -2,14 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farbpunkt an einem Buch der Übersicht „Ich“: In diesem Buch gibt es eine Markierung, Notiz oder ein Lesezeichen.
+/// Farbe einer Markierung in einem Buch. In „Alle 66 Bücher“ trägt das Buch dann einen Stift: Hier gibt es
+/// eine Markierung, Notiz oder ein Lesezeichen.
 struct BookTab: Hashable {
     /// Platz in `Bible.books`.
     let book: Int
     /// Index in `MarkColor.all`, -1 = Notiz oder Lesezeichen ohne Farbe.
     let color: Int
 
-    /// Je Buch und Farbe ein Punkt, in Bibel-Reihenfolge.
+    /// Je Buch und Farbe ein Eintrag, in Bibel-Reihenfolge.
     static func make(_ marks: [VerseMark]) -> [BookTab] {
         var seen: Set<BookTab> = []
         for mark in marks where !mark.isEmpty {

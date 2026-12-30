@@ -429,5 +429,15 @@
  "note.resumeYes": "Continuar",
  "plan.startDay": "Começa em",
  "plan.startsOn": "Começa em %@",
- "reader.holdHint": "Mantém o dedo num versículo para o marcar ou escrever uma nota."
+ "reader.holdHint": "Mantém o dedo num versículo para o marcar ou escrever uma nota.",
+ "days.weeks": "As últimas cinco semanas",
+ "days.best": "Maior série em dias: %d",
+ "group.law": "Pentateuco",
+ "group.history": "Livros históricos",
+ "group.wisdom": "Poesia e sabedoria",
+ "group.prophets": "Profetas",
+ "group.gospels": "Evangelhos e Atos",
+ "group.letters": "Cartas e Apocalipse",
+ "common.deleted": "Apagado",
+ "common.undo": "Desfazer"
 }

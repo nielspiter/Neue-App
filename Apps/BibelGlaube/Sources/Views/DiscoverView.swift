@@ -318,6 +318,7 @@ struct PrayersPage: View {
     @Query(sort: \Prayer.created, order: .reverse) private var prayers: [Prayer]
     @State private var draft = ""
     @State private var showPlus = false
+    @State private var undo: UndoOffer?
     @FocusState private var focused: Bool
 
     private var isEmptyDraft: Bool { draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -351,6 +352,7 @@ struct PrayersPage: View {
             .padding(.bottom, 28)
         }
         .scrollDismissesKeyboard(.interactively)
+        .undoBar($undo)
         .subPage(T("discover.prayers"))
         .plusPage($showPlus)
         // Zurück ohne „Plus“-Knopf: Das angefangene Gebet steht beim nächsten Mal noch da.
@@ -452,8 +454,16 @@ struct PrayersPage: View {
 
     private func deleteButton(_ prayer: Prayer) -> some View {
         Button(role: .destructive) {
-            context.delete(prayer)
+            let text = prayer.text, created = prayer.created, answeredAt = prayer.answeredAt
+            withAnimation { context.delete(prayer) }
             try? context.save()
+            undo = UndoOffer {
+                let back = Prayer(text: text)
+                back.created = created
+                back.answeredAt = answeredAt
+                withAnimation { context.insert(back) }
+                try? context.save()
+            }
         } label: {
             Label(T("common.delete"), systemImage: "trash")
         }
@@ -475,7 +485,9 @@ struct PrayersPage: View {
     private func add() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !needsPlus else { return }
-        context.insert(Prayer(text: text))
+        // Ein neues Anliegen belegt den freien Platz: Das gelöschte kommt dann nicht mehr dazu.
+        undo = nil
+        withAnimation { context.insert(Prayer(text: text)) }
         try? context.save()
         draft = ""
         focused = false

@@ -1825,6 +1825,56 @@
   "en": "Touch and hold a verse to highlight it or add a note."
  },
  {
+  "key": "days.weeks",
+  "de": "Die letzten fünf Wochen",
+  "en": "The last five weeks"
+ },
+ {
+  "key": "days.best",
+  "de": "Längste Serie in Tagen: %d",
+  "en": "Longest streak in days: %d"
+ },
+ {
+  "key": "group.law",
+  "de": "Fünf Bücher Mose",
+  "en": "Books of Moses"
+ },
+ {
+  "key": "group.history",
+  "de": "Geschichtsbücher",
+  "en": "Books of history"
+ },
+ {
+  "key": "group.wisdom",
+  "de": "Lieder und Weisheit",
+  "en": "Poetry and wisdom"
+ },
+ {
+  "key": "group.prophets",
+  "de": "Propheten",
+  "en": "Prophets"
+ },
+ {
+  "key": "group.gospels",
+  "de": "Evangelien und Apostelgeschichte",
+  "en": "Gospels and Acts"
+ },
+ {
+  "key": "group.letters",
+  "de": "Briefe und Offenbarung",
+  "en": "Letters and Revelation"
+ },
+ {
+  "key": "common.deleted",
+  "de": "Gelöscht",
+  "en": "Deleted"
+ },
+ {
+  "key": "common.undo",
+  "de": "Rückgängig",
+  "en": "Undo"
+ },
+ {
   "key": "book.GEN",
   "de": "1. Mose",
   "en": "Genesis"

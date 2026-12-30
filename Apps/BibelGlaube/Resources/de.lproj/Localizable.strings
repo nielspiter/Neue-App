@@ -363,6 +363,16 @@
 "plan.startDay" = "Beginnt am";
 "plan.startsOn" = "Beginnt am %@";
 "reader.holdHint" = "Halte einen Vers lange gedrückt, um ihn zu markieren oder eine Notiz zu schreiben.";
+"days.weeks" = "Die letzten fünf Wochen";
+"days.best" = "Längste Serie in Tagen: %d";
+"group.law" = "Fünf Bücher Mose";
+"group.history" = "Geschichtsbücher";
+"group.wisdom" = "Lieder und Weisheit";
+"group.prophets" = "Propheten";
+"group.gospels" = "Evangelien und Apostelgeschichte";
+"group.letters" = "Briefe und Offenbarung";
+"common.deleted" = "Gelöscht";
+"common.undo" = "Rückgängig";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

@@ -267,6 +267,19 @@ enum OpenDays {
 
 /// Stand über alle 66 Bücher der Bibel (Übersicht „Ich“). Reine Rechnung, getestet.
 enum Shelf {
+    /// Übliche Gruppen der Bücher, in der Reihenfolge der Bibel.
+    struct Group: Identifiable {
+        /// Schlüssel des Namens.
+        let id: String
+        /// Plätze in `Bible.books`.
+        let places: Range<Int>
+        var books: [BookInfo] { Array(Bible.books[places]) }
+    }
+
+    static let oldGroups = [Group(id: "group.law", places: 0..<5), Group(id: "group.history", places: 5..<17),
+                            Group(id: "group.wisdom", places: 17..<22), Group(id: "group.prophets", places: 22..<39)]
+    static let newGroups = [Group(id: "group.gospels", places: 39..<44), Group(id: "group.letters", places: 44..<66)]
+
     /// Bücher, in denen mindestens ein Kapitel gelesen ist.
     static func started(read: Set<ChapterRef>) -> Int { Set(read.map(\.book)).count }
 

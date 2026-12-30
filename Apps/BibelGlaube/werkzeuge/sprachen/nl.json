@@ -429,5 +429,15 @@
  "note.resumeYes": "Doorgaan",
  "plan.startDay": "Begint op",
  "plan.startsOn": "Begint op %@",
- "reader.holdHint": "Houd een vers ingedrukt om het te markeren of een notitie te schrijven."
+ "reader.holdHint": "Houd een vers ingedrukt om het te markeren of een notitie te schrijven.",
+ "days.weeks": "De laatste vijf weken",
+ "days.best": "Langste reeks in dagen: %d",
+ "group.law": "Vijf boeken van Mozes",
+ "group.history": "Historische boeken",
+ "group.wisdom": "Poëzie en wijsheid",
+ "group.prophets": "Profeten",
+ "group.gospels": "Evangeliën en Handelingen",
+ "group.letters": "Brieven en Openbaring",
+ "common.deleted": "Verwijderd",
+ "common.undo": "Ongedaan maken"
 }

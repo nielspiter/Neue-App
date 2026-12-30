@@ -570,6 +570,7 @@ struct InkButtonStyle: ButtonStyle {
 private struct InkButtonBody: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var size: CGFloat = 18
 
     var body: some View {
@@ -581,6 +582,8 @@ private struct InkButtonBody: View {
             .frame(minHeight: 44)
             // Eine Zeile ergibt eine Pille, zwei Zeilen bei sehr großer Schrift eine Fläche mit gleich runden Ecken.
             .background(fill, in: RoundedRectangle(cornerRadius: 44))
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -607,6 +610,57 @@ struct InkTitle: View {
                 .frame(maxWidth: .infinity, minHeight: 56)
         }
     }
+}
+
+/// Gerade gelöscht: Einige Sekunden lang holt „Rückgängig“ den Eintrag zurück.
+struct UndoOffer: Identifiable {
+    let id = UUID()
+    let restore: () -> Void
+}
+
+private struct UndoBar: ViewModifier {
+    @Binding var offer: UndoOffer?
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let current = offer { bar(current).transition(.opacity) }
+            }
+            .animation(.easeOut(duration: 0.2), value: offer?.id)
+            .task(id: offer?.id) {
+                guard offer != nil else { return }
+                let isSpoken = UIAccessibility.isVoiceOverRunning
+                if isSpoken { UIAccessibility.post(notification: .announcement, argument: "\(T("common.deleted")). \(T("common.undo"))") }
+                try? await Task.sleep(nanoseconds: isSpoken ? 15_000_000_000 : 5_000_000_000)
+                // Inzwischen etwas anderes gelöscht: Dessen eigene Zeit läuft.
+                if !Task.isCancelled { offer = nil }
+            }
+    }
+
+    private func bar(_ current: UndoOffer) -> some View {
+        HStack(spacing: 12) {
+            Text(T("common.deleted"))
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Haptics.tick()
+                current.restore()
+                offer = nil
+            } label: { LinkLabel(T("common.undo")) }
+                .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .frame(minHeight: 52)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .background(Palette.paper)
+    }
+}
+
+extension View {
+    func undoBar(_ offer: Binding<UndoOffer?>) -> some View { modifier(UndoBar(offer: offer)) }
 }
 
 /// Neben dem Hauptknopf: gleiche Form, aber nur Umriss in Indigo. So bleibt je Seite genau ein gefüllter Knopf.
@@ -665,5 +719,20 @@ enum ReadingStats {
     static func streak(_ days: [ReadingDay], now: Date = CoreClock.now, zone: TimeZone = .current) -> Int {
         guard let today = DayKey.date(DayKey.string(now, zone: zone)) else { return 0 }
         return Streaks.compute(dates: days.compactMap { DayKey.date($0.dayKey) }, now: today, calendar: DayKey.calendar).current
+    }
+
+    /// Längste Serie überhaupt.
+    static func best(_ days: [ReadingDay]) -> Int {
+        Streaks.compute(dates: days.compactMap { DayKey.date($0.dayKey) }, calendar: DayKey.calendar).best
+    }
+
+    /// Volle Kalenderwochen bis zu der von `today`, die älteste zuerst. Beginn der Woche wie auf dem iPhone eingestellt.
+    static func weeks(_ count: Int, until today: Date, calendar: Calendar = .current) -> [[Date]] {
+        guard let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
+        return (0..<count).map { (row: Int) -> [Date] in
+            (0..<7).compactMap { (column: Int) -> Date? in
+                calendar.date(byAdding: .day, value: (row - count + 1) * 7 + column, to: start)
+            }
+        }
     }
 }

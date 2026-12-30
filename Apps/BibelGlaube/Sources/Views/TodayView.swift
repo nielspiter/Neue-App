@@ -13,6 +13,7 @@ struct TodayView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
@@ -225,6 +226,8 @@ struct TodayView: View {
             Text(state(step))
                 .font(.system(size: WordFit.size(state(step), wanted: min(lineSize, 28))))
                 .foregroundStyle(Palette.muted)
+                .contentTransition(.numericText())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: state(step))
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

@@ -20,6 +20,8 @@ struct BookPickerView: View {
     /// Mehrere Bücher können gemeint sein (italienisch „Gn“), oder das Kürzel kommt aus einer anderen Sprache: zur Wahl statt geraten.
     @State private var typedChoices: [VerseRef] = []
     @State private var showSearch = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var tabLine
 
     init(current: ChapterRef, onPick: @escaping (ChapterRef, Int?) -> Void) {
         self.current = current
@@ -80,6 +82,7 @@ struct BookPickerView: View {
                 testamentTab(T("picker.nt"), on: newTestament) { switchTestament(true) }
                 Spacer()
             }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: newTestament)
             .padding(.horizontal, 24)
             .hairlineBelow()
 
@@ -191,7 +194,8 @@ struct BookPickerView: View {
                 .padding(.vertical, 8)
                 .frame(minHeight: 44)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(on ? Palette.accent : Color.clear).frame(height: 3)
+                    // Eine Linie für beide Reiter: Sie gleitet hinüber.
+                    if on { Rectangle().fill(Palette.accent).frame(height: 3).matchedGeometryEffect(id: "line", in: tabLine) }
                 }
                 .contentShape(Rectangle())
         }

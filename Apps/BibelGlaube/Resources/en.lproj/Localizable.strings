@@ -363,6 +363,16 @@
 "plan.startDay" = "Starts on";
 "plan.startsOn" = "Starts on %@";
 "reader.holdHint" = "Touch and hold a verse to highlight it or add a note.";
+"days.weeks" = "The last five weeks";
+"days.best" = "Longest streak in days: %d";
+"group.law" = "Books of Moses";
+"group.history" = "Books of history";
+"group.wisdom" = "Poetry and wisdom";
+"group.prophets" = "Prophets";
+"group.gospels" = "Gospels and Acts";
+"group.letters" = "Letters and Revelation";
+"common.deleted" = "Deleted";
+"common.undo" = "Undo";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

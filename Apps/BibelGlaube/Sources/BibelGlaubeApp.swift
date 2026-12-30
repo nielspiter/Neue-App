@@ -90,7 +90,7 @@ enum Achievements {
         let plans = (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []
         let marks = (try? context.fetch(FetchDescriptor<VerseMark>())) ?? []
         badges.evaluate("first_day", when: !days.isEmpty)
-        badges.evaluate("streak_7", when: ReadingStats.streak(days) >= 7)
+        badges.evaluate("streak_7", when: ReadingStats.best(days) >= 7)
         badges.evaluate("first_plan", when: plans.contains { $0.finishedAt != nil })
         badges.evaluate("notes_10", when: marks.filter(\.hasNote).count >= 10)
         // Bildschirmfotos (`-seedDemo YES`): Abzeichen still freischalten, ohne Banner über der Tageszahl.

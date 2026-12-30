@@ -429,5 +429,15 @@
  "note.resumeYes": "Continua",
  "plan.startDay": "Inizia il",
  "plan.startsOn": "Inizia il %@",
- "reader.holdHint": "Tieni premuto un versetto per evidenziarlo o scrivere una nota."
+ "reader.holdHint": "Tieni premuto un versetto per evidenziarlo o scrivere una nota.",
+ "days.weeks": "Le ultime cinque settimane",
+ "days.best": "Serie più lunga in giorni: %d",
+ "group.law": "Pentateuco",
+ "group.history": "Libri storici",
+ "group.wisdom": "Poesia e sapienza",
+ "group.prophets": "Profeti",
+ "group.gospels": "Vangeli e Atti",
+ "group.letters": "Lettere e Apocalisse",
+ "common.deleted": "Eliminato",
+ "common.undo": "Annulla"
 }

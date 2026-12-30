@@ -429,5 +429,15 @@
  "note.resumeYes": "Dokończ",
  "plan.startDay": "Początek",
  "plan.startsOn": "Początek: %@",
- "reader.holdHint": "Przytrzymaj werset, aby go zaznaczyć lub zapisać notatkę."
+ "reader.holdHint": "Przytrzymaj werset, aby go zaznaczyć lub zapisać notatkę.",
+ "days.weeks": "Ostatnie pięć tygodni",
+ "days.best": "Najdłuższa seria w dniach: %d",
+ "group.law": "Pięcioksiąg",
+ "group.history": "Księgi historyczne",
+ "group.wisdom": "Poezja i mądrość",
+ "group.prophets": "Prorocy",
+ "group.gospels": "Ewangelie i Dzieje Apostolskie",
+ "group.letters": "Listy i Apokalipsa",
+ "common.deleted": "Usunięto",
+ "common.undo": "Cofnij"
 }

@@ -24,7 +24,8 @@ enum AppRecipe {
             headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,
-                onboardingProgress: .segments,
+                // Zähler in der Mitte: Der Balken des Kerns beginnt erst rechts neben dem Platz für „Zurück“ und stünde schief zur Überschrift.
+                onboardingProgress: .counter,
                 onboardingOptions: .rows,
                 entry: .planThenMain,
                 paywall: .calm,

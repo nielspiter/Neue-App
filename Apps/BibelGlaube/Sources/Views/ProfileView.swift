@@ -220,7 +220,8 @@ private struct WeekLeaf: View {
     }
 }
 
-/// „Alle 66 Bücher“: jedes Buch der Bibel mit vollem Namen (golden = gelesener Anteil, Punkte = eigene Markierungen). Tipp öffnet das Buch.
+/// „Alle 66 Bücher“, gegliedert nach Testament und Gruppe: je Buch der volle Name, der Stand in Zahlen und sein Schnitt, golden an den
+/// gelesenen Stellen. Der Stift zeigt eigene Markierungen oder Notizen. Tipp öffnet das Buch.
 private struct ShelfPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var marks: [VerseMark]
@@ -229,32 +230,39 @@ private struct ShelfPage: View {
 
     var body: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        let shares = Shelf.fractions(read: read)
-        let tabs = Dictionary(grouping: BookTab.make(marks), by: \.book).mapValues { $0.map(\.color) }
+        let done = Dictionary(grouping: read, by: \.book).mapValues { Set($0.map { $0.chapter - 1 }) }
+        let marked = Set(BookTab.make(marks).map(\.book))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                legend(tabs).padding(.top, 8)
-                shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs).padding(.top, 14)
-                shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, 20)
+                if !read.isEmpty {
+                    Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
+                        .font(.body)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 10)
+                }
+                legend(hasMarks: !marked.isEmpty)
+                testament(T("picker.ot"), Shelf.oldGroups, done: done, marked: marked).padding(.top, 28)
+                testament(T("picker.nt"), Shelf.newGroups, done: done, marked: marked).padding(.top, 36)
             }
             .scrollEdges()
             .padding(.horizontal, 24)
+            .padding(.top, 8)
             .padding(.bottom, 28)
         }
         .subPage(T("me.allBooks"))
     }
 
-    /// Was Gold und Punkte heißen. Die Punkte zeigen Farben, die es im Raster wirklich gibt.
-    private func legend(_ tabs: [Int: [Int]]) -> some View {
-        let used = Array(Set(tabs.values.flatMap { $0 })).sorted()
-        return AdaptiveStack(spacing: 14) {
+    /// Was Gold und Stift heißen.
+    private func legend(hasMarks: Bool) -> some View {
+        AdaptiveStack(spacing: 16) {
             HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Palette.gold).frame(width: 12, height: 12)
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous).fill(Palette.gold).frame(width: 18, height: 6)
                 Text(T("week.read"))
             }
-            if !used.isEmpty {
+            if hasMarks {
                 HStack(spacing: 6) {
-                    ForEach(Array(used), id: \.self) { ColorTab(index: $0, size: 6) }
+                    Image(systemName: "pencil")
                     Text(T("legend.marked"))
                 }
             }
@@ -265,76 +273,72 @@ private struct ShelfPage: View {
         .accessibilityHidden(true)
     }
 
-    private func shelf(_ title: String, _ list: [BookInfo], shares: [Double], tabs: [Int: [Int]]) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: isLarge ? 1 : 3)
-        return VStack(alignment: .leading, spacing: 7) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, spacing: 5) {
-                ForEach(list, id: \.code) { info in
-                    let index = Bible.order[info.code] ?? 0
-                    let share = shares[safe: index] ?? 0
-                    let colors = tabs[index] ?? []
-                    NavigationLink(value: MeRoute.book(info.code)) {
-                        BookCell(name: info.name, share: share, colors: colors, height: isLarge ? 60 : 40)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(info.name)
-                    .accessibilityValue(value(share: share, isMarked: !colors.isEmpty))
+    private func testament(_ title: String, _ groups: [Shelf.Group], done: [String: Set<Int>], marked: Set<Int>) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            SectionTitle(title)
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionLabel(T(group.id))
+                    grid(group.books, done: done, marked: marked)
                 }
             }
         }
     }
 
-    private func value(share: Double, isMarked: Bool) -> String {
+    private func grid(_ books: [BookInfo], done: [String: Set<Int>], marked: Set<Int>) -> some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 20), count: typeSize.isAccessibilitySize ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: 4) {
+            ForEach(books, id: \.code) { info in
+                let read: Set<Int> = done[info.code] ?? []
+                let isMarked = marked.contains(Bible.order[info.code] ?? -1)
+                NavigationLink(value: MeRoute.book(info.code)) {
+                    BookCell(info: info, read: read, isMarked: isMarked)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(info.name)
+                .accessibilityValue(value(info, read: read.count, isMarked: isMarked))
+            }
+        }
+    }
+
+    private func value(_ info: BookInfo, read: Int, isMarked: Bool) -> String {
         var parts: [String] = []
-        if share > 0 { parts.append("\(Int((share * 100).rounded())) % \(T("week.read"))") }
+        if read > 0 { parts.append("\(T("me.of", read, info.chapters)) \(T("week.read"))") }
         if isMarked { parts.append(T("legend.marked")) }
         return parts.joined(separator: ", ")
     }
 }
 
-/// Ein Buch im Raster: voller Name, am unteren Rand der gelesene Anteil in Gold (ganz gelesen: das ganze Feld), rechts Punkte für eigene Markierungen.
+/// Ein Buch der Übersicht: Name, daneben der Stand („9/50“, ganz gelesen ein Haken), darunter sein Schnitt.
 private struct BookCell: View {
-    let name: String
-    let share: Double
-    let colors: [Int]
-    let height: CGFloat
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 14
-
-    /// Ein einzelnes Kapitel von 150 wäre sonst unsichtbar.
-    private var goldShare: CGFloat { share > 0 ? CGFloat(max(0.04, min(1, share))) : 0 }
+    let info: BookInfo
+    /// Gelesene Kapitel, 0-basiert.
+    let read: Set<Int>
+    let isMarked: Bool
 
     var body: some View {
-        let isDone = share >= 1
-        HStack(spacing: 4) {
-            Text(name)
-                .font(.system(size: size, weight: share > 0 ? .semibold : .regular))
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
-                .foregroundStyle(isDone ? Palette.onGold : (share > 0 ? Palette.ink : Palette.muted))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 2) {
-                ForEach(colors.suffix(3), id: \.self) { ColorTab(index: $0, size: 6) }
-            }
-        }
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            // Angefangen: goldene Leiste am unteren Rand, nie unter der Schrift. Ganz gelesen: das ganze Feld.
-            .background(alignment: .bottomLeading) {
-                GeometryReader { geo in
-                    VStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        Palette.gold.frame(width: geo.size.width * goldShare, height: isDone ? height : 5)
-                    }
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(info.name)
+                    .font(.body.weight(read.isEmpty ? .regular : .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isMarked { Image(systemName: "pencil").font(.footnote.weight(.semibold)) }
+                if read.count >= info.chapters {
+                    Image(systemName: "checkmark").font(.footnote.weight(.bold))
+                } else if !read.isEmpty {
+                    Text("\(read.count)/\(info.chapters)").font(.footnote).monospacedDigit().lineLimit(1).fixedSize()
                 }
             }
-            .background(Palette.leaf)
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .contentShape(Rectangle())
+            .foregroundStyle(Palette.muted)
+            LeafStrip(count: info.chapters, filled: read, current: nil, height: 5, isSolid: true)
+                .frame(height: 9, alignment: .top)
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
     }
 }
 
@@ -529,15 +533,21 @@ private struct MarksPage: View {
     }
 }
 
-/// „Lesetage und Abzeichen“: das heutige Datum, die Serie, alle Lesetage und die Abzeichen.
+/// „Lesetage und Abzeichen“: das heutige Datum, die Serie, alle Lesetage, die letzten fünf Wochen als Blätter und die Abzeichen als
+/// Lesebändchen.
 private struct DaysPage: View {
     @Environment(AppNav.self) private var nav
     @Environment(BadgeStore.self) private var badges
     @Query private var readingDays: [ReadingDay]
+    @Query private var enrollments: [PlanEnrollment]
+    @Query private var marks: [VerseMark]
 
     var body: some View {
         let streak = ReadingStats.streak(readingDays, now: CoreClock.now)
-        let total = Set(readingDays.map(\.dayKey)).count
+        let best = ReadingStats.best(readingDays)
+        let known = Set(readingDays.map(\.dayKey))
+        let milestones = Milestone.make(badges.all, unlocked: Set(badges.unlocked.keys), readingDays: known.count, streak: streak,
+                                        enrollments: enrollments, notes: marks.filter(\.hasNote).count)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(nav.today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
@@ -548,11 +558,17 @@ private struct DaysPage: View {
                     .foregroundStyle(Palette.ink)
                     .titleSize()
                     .padding(.top, 4)
-                if total > 0 {
-                    Text(T("days.total", total)).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
+                if !known.isEmpty {
+                    Text(T("days.total", known.count)).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
                 }
-                SectionTitle(T("me.badges")).padding(.top, 28)
-                BadgeGrid(store: badges).padding(.top, 14)
+                // Nur, wenn die laufende Serie nicht selbst die längste ist.
+                if best > streak {
+                    Text(T("days.best", best)).font(.body).foregroundStyle(Palette.muted).padding(.top, 2)
+                }
+                SectionLabel(T("days.weeks")).padding(.top, 28)
+                ReadingWeeks(known: known, today: nav.today).padding(.top, 10)
+                SectionTitle(T("me.badges")).padding(.top, 36).padding(.bottom, 12)
+                ForEach(milestones) { MilestoneRow(milestone: $0) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -562,6 +578,126 @@ private struct DaysPage: View {
             .padding(.bottom, 28)
         }
         .subPage(T("me.days"))
+    }
+}
+
+/// Die letzten fünf Wochen, ein Blatt je Tag: golden = gelesen, blau umrandet = heute noch offen. Kommende Tage bleiben frei.
+private struct ReadingWeeks: View {
+    let known: Set<String>
+    let today: Date
+
+    var body: some View {
+        let weeks = ReadingStats.weeks(5, until: today)
+        let past = weeks.flatMap { $0 }.filter { $0 <= today }
+        let read = past.filter { known.contains(DayKey.string($0)) }.count
+        VStack(spacing: 5) {
+            HStack(spacing: 5) {
+                ForEach(weeks.first ?? [], id: \.self) { day in
+                    Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
+                        .font(.footnote)
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(weeks, id: \.self) { week in
+                HStack(spacing: 5) { ForEach(week, id: \.self) { cell($0) } }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("days.weeks"))
+        .accessibilityValue("\(T("me.of", read, past.count)) \(T("week.read"))")
+    }
+
+    @ViewBuilder
+    private func cell(_ day: Date) -> some View {
+        if day > today {
+            Color.clear.frame(maxWidth: .infinity).frame(height: 40)
+        } else {
+            LeafCell(text: "\(Calendar.current.component(.day, from: day))", isDone: known.contains(DayKey.string(day)), isCurrent: false,
+                     isOverdue: day == today, height: 40, size: 16)
+        }
+    }
+}
+
+/// Ein Abzeichen mit seinem Stand aus den Daten des Nutzers.
+struct Milestone: Identifiable, Equatable {
+    let id: String
+    let title: String
+    /// Was dafür nötig ist oder war.
+    let detail: String?
+    let isReached: Bool
+    let done: Int
+    /// 0 = es gibt noch nichts zu zählen (kein laufender Plan).
+    let goal: Int
+
+    /// Erreichte zuerst, sonst in der festen Reihenfolge der App.
+    static func make(_ badges: [Badge], unlocked: Set<String>, readingDays: Int, streak: Int, enrollments: [PlanEnrollment],
+                     notes: Int) -> [Milestone] {
+        let all: [Milestone] = badges.map { (badge: Badge) -> Milestone in
+            let count = standing(badge.id, readingDays: readingDays, streak: streak, enrollments: enrollments, notes: notes)
+            let isReached = unlocked.contains(badge.id) || (count.goal > 0 && count.done >= count.goal)
+            // „Du hast zum ersten Mal gelesen“ stimmt erst danach.
+            let detail: String? = isReached || badge.id != "first_day" ? badge.detail : nil
+            return Milestone(id: badge.id, title: badge.title, detail: detail, isReached: isReached, done: count.done, goal: count.goal)
+        }
+        return all.filter(\.isReached) + all.filter { !$0.isReached }
+    }
+
+    private static func standing(_ id: String, readingDays: Int, streak: Int, enrollments: [PlanEnrollment], notes: Int) -> (done: Int, goal: Int) {
+        switch id {
+        case "first_day": return (readingDays, 1)
+        case "streak_7": return (streak, 7)
+        case "notes_10": return (notes, 10)
+        case "first_plan":
+            // Der laufende Plan, dem am wenigsten Tage fehlen.
+            let running: [(done: Int, goal: Int)] = enrollments.compactMap { e in
+                guard e.finishedAt == nil, let plan = e.plan else { return nil }
+                return (done: e.progress.doneCount, goal: plan.length)
+            }
+            return running.min { ($0.goal - $0.done) < ($1.goal - $1.done) } ?? (done: 0, goal: 0)
+        default: return (0, 0)
+        }
+    }
+}
+
+/// Ein Abzeichen als Lesebändchen, das aus der Linie hängt: blau = erreicht, nur umrandet = noch offen, daneben der Stand.
+private struct MilestoneRow: View {
+    let milestone: Milestone
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 18) {
+            ribbon.frame(width: 16, height: 38).padding(.leading, 2)
+            AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(milestone.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    if let detail = milestone.detail { Text(detail).font(.subheadline).foregroundStyle(Palette.muted) }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if showsStand {
+                    Text(T("me.of", milestone.done, milestone.goal)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.ink)
+                }
+            }
+            .padding(.vertical, 14)
+        }
+        .frame(minHeight: 64, alignment: .top)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(milestone.isReached ? CoreText.current("badge.unlocked") : "")
+    }
+
+    private var showsStand: Bool { !milestone.isReached && milestone.goal > 1 }
+
+    @ViewBuilder
+    private var ribbon: some View {
+        if milestone.isReached {
+            Ribbon().fill(Palette.accent)
+        } else {
+            Ribbon().stroke(Palette.ring, lineWidth: 1.5)
+        }
     }
 }
 
@@ -623,6 +759,45 @@ struct MarkEntryRow: View {
     }
 }
 
+/// Stand eines Eintrags vor dem Löschen, für „Rückgängig“.
+struct MarkCopy {
+    let ref: VerseRef
+    let colorIndex: Int
+    let note: String
+    let bookmarked: Bool
+    let created: Date
+    let changedAt: Date
+
+    init(_ mark: VerseMark) {
+        ref = mark.ref
+        colorIndex = mark.colorIndex
+        note = mark.note
+        bookmarked = mark.bookmarked
+        created = mark.created
+        changedAt = mark.changedAt
+    }
+
+    /// Bringt die Einträge zurück; gibt es den Vers noch (nur eine seiner Angaben war gelöscht), bekommt er seinen alten Stand.
+    static func restore(_ copies: [MarkCopy], in context: ModelContext) {
+        let known = (try? context.fetch(FetchDescriptor<VerseMark>())) ?? []
+        for copy in copies {
+            let mark: VerseMark
+            if let existing = known.first(where: { $0.ref == copy.ref }) {
+                mark = existing
+            } else {
+                mark = VerseMark(ref: copy.ref)
+                context.insert(mark)
+            }
+            mark.colorIndex = copy.colorIndex
+            mark.note = copy.note
+            mark.bookmarked = copy.bookmarked
+            mark.created = copy.created
+            mark.changedAt = copy.changedAt
+        }
+        try? context.save()
+    }
+}
+
 /// Ein Buch mit gelesenen Kapiteln, dem nächsten Kapitel und allen Einträgen, oder alle Einträge einer Farbe. In Bibel-Reihenfolge;
 /// Wischen löscht einen Eintrag.
 struct MarkEntries: View {
@@ -637,6 +812,7 @@ struct MarkEntries: View {
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
     @Query private var marks: [VerseMark]
+    @State private var undo: UndoOffer?
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
 
@@ -711,12 +887,15 @@ struct MarkEntries: View {
             }
             .onDelete { idx in
                 let list = items
+                let gone = idx.map { MarkCopy(list[$0]) }
                 for i in idx { context.delete(list[i]) }
                 try? context.save()
+                undo = UndoOffer { MarkCopy.restore(gone, in: context) }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .undoBar($undo)
         .subPage(title)
     }
 }
@@ -730,6 +909,7 @@ struct MarkList: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @Query private var marks: [VerseMark]
     @State private var query = ""
+    @State private var undo: UndoOffer?
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
 
@@ -785,6 +965,7 @@ struct MarkList: View {
             }
             .onDelete { idx in
                 let list = items
+                let before = idx.map { MarkCopy(list[$0]) }
                 for i in idx {
                     let m = list[i]
                     switch kind {
@@ -795,10 +976,12 @@ struct MarkList: View {
                     if m.isEmpty { context.delete(m) }
                 }
                 try? context.save()
+                undo = UndoOffer { MarkCopy.restore(before, in: context) }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .undoBar($undo)
         .subPage(title)
     }
 }
