@@ -261,4 +261,31 @@ final class DiaryPlanningTests: XCTestCase {
         XCTAssertFalse(defaults.bool(forKey: HealthOfferCard.dismissedKey))
         defaults.removePersistentDomain(forName: "gain.test.tips")
     }
+
+    // MARK: Tag „nichts gegessen“
+
+    /// Kommt doch ein Eintrag auf den Tag (eingefügt oder geplant und gegessen), gilt „nichts gegessen“ nicht mehr.
+    func testNewEntryEndsNothingEaten() throws {
+        let day = at(-3, 0)
+        let before = DayCompleteness.mark(for: day)
+        defer { DayCompleteness.set(day, before) }
+
+        let pasted = try context()
+        DayStatusRules.apply(.nothingEaten, day: day, dayMeals: [], context: pasted)
+        let clipboard = DiaryClipboard()
+        clipboard.copy([estimate(at: at(-1, 13))], label: "x")
+        DiaryCopy.paste(clipboard.items, onto: [day], mode: .keep, start: .now, in: pasted)
+        let first = try pasted.fetch(FetchDescriptor<Meal>()).on(day)
+        XCTAssertEqual(first.map(\.kcal), [700])
+        XCTAssertEqual(DayStatusRules.status(dayMeals: first, mark: DayCompleteness.mark(for: day)), .partial)
+
+        let eaten = try context()
+        DayStatusRules.apply(.nothingEaten, day: day, dayMeals: [], context: eaten)
+        let item = PlannedMeal(values: MealValues(estimate(at: at(-3, 13))), date: at(-3, 13))
+        eaten.insert(item)
+        XCTAssertNotNil(DiaryPlanning.confirm(item, day: day, in: eaten))
+        let second = try eaten.fetch(FetchDescriptor<Meal>()).on(day)
+        XCTAssertEqual(second.map(\.kcal), [700])
+        XCTAssertEqual(DayStatusRules.status(dayMeals: second, mark: DayCompleteness.mark(for: day)), .partial)
+    }
 }

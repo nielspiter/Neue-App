@@ -78,7 +78,11 @@ final class WatchLink: NSObject {
         var handled = defaults.stringArray(forKey: handledKey) ?? []
         let favorites = (try? context.fetch(FetchDescriptor<FavoriteMeal>())) ?? []
         let calendar = Calendar.app
-        let start = calendar.startOfDay(for: .now)
+        // Die Uhr kann vor Mitternacht senden und das iPhone erst am nächsten Tag geöffnet werden: darum ab dem Vortag des
+        // ältesten wartenden Eintrags suchen, nicht nur unter den Mahlzeiten von heute. Die Kennung bestimmt die Mahlzeit.
+        let earliest: Date = min(pending.map(\.date).min() ?? .now, .now)
+        let earliestDay: Date = calendar.startOfDay(for: earliest)
+        let start: Date = calendar.date(byAdding: .day, value: -1, to: earliestDay) ?? earliestDay
         let todayMeals = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start }))) ?? []
         var saved = 0
         for entry in pending where !handled.contains(entry.id) {

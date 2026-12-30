@@ -202,4 +202,25 @@ final class DeviceSyncTests: XCTestCase {
         XCTAssertEqual(try ctx.fetch(FetchDescriptor<Meal>()).count, 1)
         defaults.removePersistentDomain(forName: suite)
     }
+
+    /// „Nochmal“ abends auf der Uhr, das iPhone erst am nächsten Tag geöffnet: Der Eintrag steht trotzdem am Vortag.
+    @MainActor
+    func testRepeatFromYesterdayIsKeptAfterMidnight() throws {
+        let suite = "test.gainplate.watchmidnight.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let ctx = try context()
+        let calendar = Calendar.app
+        let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: .now)))
+        let noon = try XCTUnwrap(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: yesterday))
+        let evening = try XCTUnwrap(calendar.date(bySettingHour: 21, minute: 0, second: 0, of: yesterday))
+        let source = Meal(date: noon, name: "Nudeln", kcal: 600, protein: 20)
+        ctx.insert(source)
+        try ctx.save()
+        WatchLink.shared.enqueue(WatchEntry(kind: .repeatMeal, refID: source.id.uuidString, date: evening), defaults: defaults)
+        XCTAssertEqual(WatchLink.drain(into: ctx, defaults: defaults), 1)
+        let meals = try ctx.fetch(FetchDescriptor<Meal>())
+        XCTAssertEqual(meals.count, 2)
+        XCTAssertEqual(meals.first { $0.id != source.id }?.date, evening)
+    }
 }

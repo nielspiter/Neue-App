@@ -322,6 +322,16 @@ enum DayStatusRules {
         return dayMeals.isEmpty ? .notRecorded : .partial
     }
 
+    /// Auf einen Tag „nichts gegessen“ kommt doch ein Eintrag (eingefügt oder geplant und gegessen): Markierung und Angabe
+    /// zurücknehmen, wie `Booking.commit`. Speichert nicht; ohne Markierung passiert nichts.
+    static func clearNothing(on day: Date, context: ModelContext, defaults: UserDefaults = .standard, calendar: Calendar = .app) {
+        let all: [Meal] = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
+        let markers: [Meal] = all.on(day, calendar: calendar).filter { isNothingMarker($0) }
+        guard !markers.isEmpty else { return }
+        for marker in markers { context.delete(marker) }
+        DayCompleteness.set(day, nil, defaults: defaults, calendar: calendar)
+    }
+
     enum NothingCheck: Equatable { case allowed, hasEntries, notPast, protected }
 
     /// „Nichts gegessen“ gibt es nur rückblickend, nie für heute oder die Zukunft und nicht an Tagen mit Einträgen.

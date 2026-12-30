@@ -230,6 +230,7 @@ enum DiaryPlanning {
         let meal = planned.values.scaled(by: factor).makeMeal(at: confirmedDate(planned: planTime, now: now))
         meal.slotID = planned.slotID
         BookingAmount.fill(meal)
+        DayStatusRules.clearNothing(on: meal.date, context: context, calendar: calendar)
         context.insert(meal)
         markDone(planned, day: occurrence, mealID: meal.id, calendar: calendar)
         try? context.save()
@@ -312,6 +313,7 @@ enum DiaryCopy {
         var outcome = Outcome()
         let sorted = items.sorted { $0.date < $1.date }
         for day in days {
+            if !sorted.isEmpty { DayStatusRules.clearNothing(on: day, context: context, calendar: calendar) }
             let dates = targets(for: sorted.map(\.date), onto: day, mode: mode, start: start, calendar: calendar)
             for (item, date) in zip(sorted, dates) {
                 if DiaryPlanning.isFutureDay(date, now: now, calendar: calendar) {
