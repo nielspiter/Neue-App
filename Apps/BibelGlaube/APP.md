@@ -35,6 +35,9 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Haken zurücknehmen löscht nur, was dieser Haken eingetragen hat (`ReadChapter.onlyTicked`, `ReadingLog.untick`): Frei Gelesenes, in einem anderen Plan Abgehaktes und Kapitel eines beendeten Plans bleiben. Nochmals gelesen erneuert das Datum.
 - Stelle eintippen: Kurzformen je Sprache in `BookAbbreviations` (die eigene Sprache zuerst, dann Deutsch/Englisch, dann die übrigen). Ist eine Form wirklich mehrdeutig (italienisch „Gn“: Jona oder Genesis), rät die App nicht, sondern bietet alle Stellen an, die es gibt; ebenso fragt sie nach, wenn das Kürzel nur in einer anderen Sprache üblich ist (ganze deutsche und englische Namen öffnen direkt).
   Bereiche („Joh 3,16-18“, „3,16f“, „3,16.18“) führen zum ersten Vers, bei Büchern mit einem Kapitel ist die Zahl der Vers („Jud 5“). „Diese Stelle gibt es nicht“ steht nur, wenn das Buch erkannt ist, sonst „Das habe ich nicht verstanden“.
+- Sichern läuft immer über `ModelContext.keep` (`Saving.swift`): Geht es nicht, steht alles wieder wie davor und die App sagt „Nicht gesichert“. Blätter bleiben mit dem Getippten offen.
+- Signaturmoment (`GiltRise`): Das Gold steigt vom Buch her am Blatt hinauf (0,6 s), auf „Heute“ beim Abhaken und auf „Tag geschafft“ am zuletzt gelesenen Kapitel. Bewegung reduzieren und Bildschirmfotos: sofort golden. Der Tag mit fünf Psalmen hat sein eigenes fertiges Bild.
+- Löschen geht in Listen und bei Gebeten auch sichtbar über „…“ (`RowMenu`), immer mit „Rückgängig“.
 - Notiz: nur bei genau einem gewählten Vers. Geänderten Text verwirft das Kreuz nur nach Rückfrage; jede Änderung wird als Entwurf gemerkt (`NoteDraft`). Beendet iOS die App, fragt sie beim nächsten Start „Angefangene Notiz zu … fortsetzen?“. Das gilt auch für den Gedanken auf „Tag geschafft“ (kommt zur Notiz dazu). Ein angefangenes Gebet steht wieder im Feld.
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
   Noch keine Zeile in `docs/VARIANTEN.md` (bitte beim Kern-Strang eintragen lassen).
@@ -65,7 +68,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 ## Startargumente nur für Bildschirmfotos (mit `-seedDemo YES`)
 `-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo subscription`, `-shotReminderBlocked YES`,
 `-shotMorePlans YES` (zwei weitere laufende Pläne), `-shotBacklog YES` (zwei Tage Rückstand), `-showDayDone`, `-showMyBook`, `-showShelf`, `-showMarks`, `-showDays`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>` (`new` = Neuer Plan),
-`-shotDeleted YES` (alles gelöscht); mit `-shotDeleted YES -startTab plans`: `-showPlanFinder YES` (Fragen), `-showFirstPlan YES` (Vorschlag); `-showShareImage YES` (Vers als Bild).
+`-shotDeleted YES` (alles gelöscht); mit `-shotDeleted YES -startTab plans`: `-showPlanFinder YES` (Fragen), `-showFirstPlan YES` (Vorschlag); `-showShareImage YES` (Vers als Bild), `-shotSaveFailed YES` (Hinweis „Nicht gesichert“).
 Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezember 2026 (`DemoData.freezeClock`).
 
 ## Wünsche an den Kern

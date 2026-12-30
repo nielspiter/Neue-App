@@ -349,7 +349,7 @@ struct SettingsPage: View {
     }
 
     private func deleteAll() {
-        AppReset.deleteEverything(in: context)
+        guard AppReset.deleteEverything(in: context) else { return }
         badges.reset()
         nav.forgetPlace()
         Task { await ReminderPlanner.refresh() }

@@ -258,8 +258,7 @@ struct PlansView: View {
             .confirmationDialog(T("plans.continueToday"), isPresented: $showCatchUp, titleVisibility: .visible) {
                 Button(T("plans.continueToday")) {
                     e.catchUp(now: nav.today)
-                    try? context.save()
-                    Haptics.tap()
+                    if context.keep() { Haptics.tap() }
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
@@ -332,7 +331,7 @@ struct PlanWeek: View {
                     .font(.footnote.weight(isToday ? .semibold : .regular))
                     .foregroundStyle(isToday ? Palette.ink : Palette.muted)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.85)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 48)
             }
@@ -474,8 +473,7 @@ private struct PlanCatalogList: View {
             PlanStartRow(day: $startDay).padding(.top, 12)
             Button {
                 context.insert(PlanEnrollment(planID: plan.id, startDate: startDay ?? CoreClock.now))
-                try? context.save()
-                Haptics.success()
+                if context.keep() { Haptics.success() }
             } label: { InkTitle(text: T("plan.start")) }
                 .buttonStyle(.ink)
                 .padding(.top, 8)
@@ -701,10 +699,9 @@ struct PlanDetailView: View {
             ReadingLog.untick(day.chapters, in: context)
         } else {
             e.complete(day: day.index)
-            ReadingLog.read(day.chapters, ticked: true, in: context)
+            guard ReadingLog.read(day.chapters, ticked: true, in: context) else { return }
             Achievements.evaluate(context: context, badges: badges)
         }
-        try? context.save()
     }
 
     private func start() {
@@ -713,8 +710,7 @@ struct PlanDetailView: View {
             return
         }
         context.insert(PlanEnrollment(planID: plan.id, startDate: startDay ?? CoreClock.now))
-        try? context.save()
-        Haptics.success()
+        if context.keep() { Haptics.success() }
     }
 
     private func open(_ day: Int) {
@@ -728,6 +724,8 @@ struct PlanDetailView: View {
 struct DayDoneView: View {
     let planID: String
     let day: Int
+    /// Kapitel, mit dem der Tag fertig wurde: Sein Blatt wird hier vor den Augen golden.
+    var last: ChapterRef?
     let onClose: () -> Void
     @Query private var enrollments: [PlanEnrollment]
     @AppStorage(Prefs.reminderBlockedKey) private var reminderBlocked = false
@@ -740,6 +738,9 @@ struct DayDoneView: View {
     @State private var showThought = false
     @FocusState private var thoughtFocused: Bool
     @State private var showPlus = false
+    @State private var notSaved = false
+    @State private var isGilded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 44
     @ScaledMetric(relativeTo: .title3) private var verseSize: CGFloat = 20
     @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
@@ -749,8 +750,9 @@ struct DayDoneView: View {
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
     private var plan: ReadingPlan? { PlanCatalog.plan(planID) }
-    /// Der jüngste Durchgang dieses Plans (ein fertiger Plan hat `finishedAt`, zählt hier aber mit).
-    private var enrollment: PlanEnrollment? { enrollments.filter { $0.planID == planID }.max { $0.startDate < $1.startDate } }
+    /// Der laufende Durchgang, sonst der zuletzt beendete. Nicht der mit dem spätesten Starttag: Wer einen Plan mit Beginn am 1. Januar schon
+    /// vorher fertig liest und neu beginnt, bekäme sonst „Plan geschafft“ statt „Tag geschafft“.
+    private var enrollment: PlanEnrollment? { PlanEnrollment.shown(planID, in: enrollments) }
 
     /// Vers zum Mitnehmen: eigene Markierung, sonst ein bekannter Vers aus den Kapiteln des Tages.
     private var takeaway: VerseRef? {
@@ -789,7 +791,24 @@ struct DayDoneView: View {
         .bottomAction(isFixed: !isLarge) { doneButton }
         .paperBackground()
         .plusPage($showPlus)
+        .saveAlert($notSaved)
+        .task {
+            // Erst steht die Seite, dann wird das letzte Blatt golden. „Fertig“ geht jederzeit.
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            isGilded = true
+        }
     }
+
+    /// Auf Bildschirmfotos und mit „Bewegung reduzieren“ gleich golden.
+    private var isStill: Bool { reduceMotion || UserDefaults.standard.bool(forKey: "seedDemo") }
+
+    /// Die Blätter des Tages: alle golden, nur das zuletzt gelesene ist bis zum großen Moment noch blau.
+    nonisolated static func leaves(_ chapters: [ChapterRef], last: ChapterRef?, isGilded: Bool) -> [BookLeaf] {
+        let waiting: ChapterRef? = isGilded ? nil : last
+        return BookLeaf.day(chapters, now: waiting) { $0 != waiting }
+    }
+
+    private var dayLeaves: [BookLeaf] { Self.leaves(chapters, last: last, isGilded: isGilded || isStill) }
 
     private var chapters: [ChapterRef] { plan?.days[safe: day]?.chapters ?? [] }
 
@@ -798,7 +817,7 @@ struct DayDoneView: View {
     @ViewBuilder
     private func book(width: CGFloat, room: CGFloat) -> some View {
         if isLarge {
-            BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true }, showsLabels: false)
+            BookPicture(leaves: dayLeaves, showsLabels: false)
                 .frame(height: 210)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
@@ -808,7 +827,7 @@ struct DayDoneView: View {
                 // Unten läuft das Bild weiß aus; dort ist Platz, oben fehlte sonst die Spitze des mittleren Blatts.
                 .padding(.bottom, -24)
         } else {
-            BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true })
+            BookPicture(leaves: dayLeaves)
                 .frame(maxHeight: max(240, min(room, 380)))
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, -24)
@@ -928,7 +947,11 @@ struct DayDoneView: View {
         let m = existing ?? { let n = VerseMark(ref: ref); context.insert(n); return n }()
         m.note = m.hasNote ? m.note + "\n" + note : note
         m.changedAt = .now
-        try? context.save()
+        // Lässt sich der Gedanke nicht sichern, bleibt die Seite mit dem Text offen.
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         NoteDraft.keepThought(nil, for: ref)
         onClose()
     }
@@ -1024,6 +1047,7 @@ struct FirstPlanView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Gerade begonnen: Die Seite bleibt bis zum Wechsel, wie sie war.
     @State private var started = false
+    @State private var notSaved = false
 
     /// „Einführung noch einmal“ bei laufendem Plan: Die Seite zeigt diesen Plan und beginnt keinen zweiten.
     private var running: PlanEnrollment? {
@@ -1068,6 +1092,7 @@ struct FirstPlanView: View {
         .statusBarCover()
         .bottomAction(isFixed: !isLarge) { actions(current) }
         .paperBackground()
+        .saveAlert($notSaved)
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -1086,7 +1111,11 @@ struct FirstPlanView: View {
                 if current == nil {
                     started = true
                     context.insert(PlanEnrollment(planID: plan.id))
-                    try? context.save()
+                    guard context.keep(tells: false) else {
+                        started = false
+                        notSaved = true
+                        return
+                    }
                 }
                 onStart()
                 Task { await ReminderPlanner.refresh() }

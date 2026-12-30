@@ -161,7 +161,11 @@ struct PlanProgress: Sendable {
 
     /// Ist der nächste offene Tag wirklich morgen dran? (Wer vorausgelesen hat oder nachholt, bekommt kein falsches „Morgen“.)
     func isNextTomorrow(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
-        currentDay == scheduledDay(now: now, calendar: calendar) + 1
+        guard let day = currentDay else { return false }
+        // Ohne die Grenzen von `scheduledDay`: Beginnt der Plan erst nächste Woche, ist Tag 2 nicht morgen dran.
+        let start = calendar.startOfDay(for: startDate)
+        let passed = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0
+        return day == passed + 1
     }
 
     /// Neues Startdatum für „Aufholen“: Der nächste offene Tag wird der heutige Tag.

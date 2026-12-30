@@ -38,7 +38,7 @@
  "picker.recent": "Lu récemment",
  "search.title": "Recherche",
  "search.placeholder": "Chercher un mot ou une phrase",
- "search.none": "Aucun résultat",
+ "search.none": "Aucun résultat. Essaie un autre mot ou seulement le début.",
  "search.count": "%d résultats",
  "plans.finished": "Terminés",
  "plan.dayOf": "Jour %1$d sur %2$d",
@@ -321,7 +321,7 @@
  "discover.today": "Thème du jour",
  "discover.allVerses": "Tous les versets",
  "prayer.markAnswered": "Marquer comme exaucée",
- "prayer.privateShort": "Uniquement sur cet iPhone. Appuie longuement pour supprimer.",
+ "prayer.privateShort": "Uniquement sur cet iPhone.",
  "prayer.more": "Autre intention",
  "prayer.freeNote": "La version gratuite comprend une intention de prière. Avec Plus, tu en ajoutes autant que tu veux.",
  "settings.reading": "Lecture",
@@ -439,5 +439,8 @@
  "group.gospels": "Évangiles et Actes",
  "group.letters": "Épîtres et Apocalypse",
  "common.deleted": "Supprimé",
- "common.undo": "Annuler"
+ "common.undo": "Annuler",
+ "save.failed.title": "Non enregistré",
+ "save.failed.text": "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.",
+ "common.more": "Plus d’options"
 }

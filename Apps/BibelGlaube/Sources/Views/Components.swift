@@ -639,10 +639,31 @@ struct InkTitle: View {
     }
 }
 
+/// „…“ an einer Zeile: der sichtbare Weg zum Löschen, neben Wischen und langem Drücken. Gefragt wird nicht, „Rückgängig“ holt es zurück.
+struct RowMenu: View {
+    /// Wovon die Zeile handelt, für VoiceOver.
+    let name: String
+    let onDelete: () -> Void
+
+    var body: some View {
+        Menu {
+            Button(role: .destructive, action: onDelete) { Label(T("common.delete"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Palette.muted)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(T("common.more")), \(name)")
+    }
+}
+
 /// Gerade gelöscht: Einige Sekunden lang holt „Rückgängig“ den Eintrag zurück.
 struct UndoOffer: Identifiable {
     let id = UUID()
-    let restore: () -> Void
+    /// `false`: Es ließ sich nicht sichern; dann bleibt „Rückgängig“ stehen.
+    let restore: () -> Bool
 }
 
 private struct UndoBar: ViewModifier {
@@ -672,8 +693,7 @@ private struct UndoBar: ViewModifier {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 Haptics.tick()
-                current.restore()
-                offer = nil
+                if current.restore() { offer = nil }
             } label: { LinkLabel(T("common.undo")) }
                 .buttonStyle(.plain)
         }

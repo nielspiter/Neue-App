@@ -189,7 +189,7 @@ struct BookPickerView: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(on ? Palette.ink : Palette.muted)
                 .lineLimit(2)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 8)
                 .frame(minHeight: 44)

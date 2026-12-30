@@ -3,6 +3,45 @@
 Stand 14.12.2026 · Verfahren: Leitbild (`LEITBILD.md`, YouVersion) · Code-Stand: Zweig `claude/bibel-leitbild` · Punktzahl: keine
 (Zugang 2 bewertet nicht selbst) · Vermerk: Vorsprung ungeprüft.
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Jeden Tag ein Stück Bibel lesen und sehen, wie das Gelesene golden wird, still und nur auf dem iPhone.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | Tagesvers und Kapitel des Tages | „Psalm 23 lesen“ | Lesen |
+| Lesen | lesen, hören, markieren | „Gelesen, weiter mit …“ | nächstes Kapitel, am Ende „Tag geschafft“ |
+| Tag geschafft | der Moment nach dem Lesen | „Fertig“ | „Morgen“ oder „Als Nächstes“ steht da |
+| Pläne | Stand und Rückstand | nächstes Kapitel lesen | Lesen, „Alle Tage“ |
+| Entdecken | Vers zu einem Thema | Vers antippen | Lesen an der Stelle |
+| Ich | was schon gelesen und notiert ist | keine auffällige | Bücher, Markierungen, Gebete |
+
+**Signaturmoment:** Gelesenes wird golden. Das Gold steigt vom Buch her am Blatt hinauf (0,6 s), beim Abhaken auf „Heute“ und auf
+„Tag geschafft“ am zuletzt gelesenen Kapitel. „Fertig“ geht sofort. „Bewegung reduzieren“: gleich golden. ✓
+
+**Verstöße und Abhilfe**
+- ✓ Plan mit späterem Starttag, vorher fertig gelesen und neu begonnen: Es stand „Plan geschafft“ statt „Tag geschafft“. Jetzt zählt der laufende Durchgang.
+- ✓ Bei einem Plan, der erst später beginnt, stand „Morgen“ statt „Als Nächstes“.
+- ✓ Ließ sich etwas nicht sichern, schwieg die App. Jetzt steht „Nicht gesichert“ mit dem, was zu tun ist, und nichts sieht gesichert aus, das es nicht ist.
+- ✓ Notiz, Gedanke und Gebet: Bei vollem Speicher ging das Blatt zu oder das Feld wurde leer. Jetzt bleibt der Text stehen.
+- ✓ „Alle Daten löschen“ setzte die Einstellungen auch dann zurück, wenn das Löschen scheiterte. Jetzt bleibt dann alles.
+- ✓ Löschen ging nur über Wischen (Markierungen, Notizen, Lesezeichen) oder langen Druck (Gebete): jetzt auch sichtbar über „…“.
+- ✓ Wochentage, Menüleiste und Werkzeuge am Vers konnten kleiner als 11 Punkt werden: jetzt nicht mehr.
+- ✓ „Nichts gefunden“ sagt jetzt, was man versuchen kann.
+- Bleibt: Die Werkzeuge am Vers öffnen sich nur durch langes Drücken. Ein kurzer Tipp störte beim Rollen; der Hinweis steht im Text, bis man es einmal getan hat.
+
+**Mögliche Probleme**
+- Technik: voller Speicher. Vorbeugung: ein Weg zu sichern (`keep`). Prüfung: `testFailedSavingIsSaidAndUndone`, Bild `20-nicht-gesichert`.
+- Bedienung: Rückstand entmutigt. Vorbeugung: „Plan ab heute fortsetzen“, Gelesenes bleibt golden.
+- Recht: nur gemeinfreie Texte. Vorbeugung: `LIZENZ.md`, Prüfsummen im Test. Keine Lehraussagen, kein „geprüft“.
+- Apple-Prüfung: Abo ohne Netz. Vorbeugung: „Käufe wiederherstellen“, Bibel immer gratis. Widget braucht die App-Gruppe bei Apple.
+- KI-Ausfall: betrifft die App nicht, sie nutzt keine KI.
+- Daten: nur auf dem iPhone, kein Konto. Folge: Beim Löschen der App ist alles weg, außer in der iPhone-Sicherung.
+
+**Am Gerät prüfen:** Gold am Blatt (hell und dunkel, ruckelfrei), „…“ neben langen Versen in größter Schrift, Vorlesen mit Anruf,
+Erinnerung, Widget nach Mitternacht.
+
+**Nur Niels:** „Lucevia“ endgültig (Marke, App Store)? App-Gruppe für das Widget bei Apple freischalten.
+
 ## 1. Anspruch
 Für Christen und Suchende im deutschsprachigen Raum: täglich in der Bibel lesen, einem Leseplan folgen, Verse markieren und
 Gedanken notieren, still und privat, ohne Konto. Besser als das Leitbild, wenn: Tagesvers und heutiger Plan-Tag ohne Tippen

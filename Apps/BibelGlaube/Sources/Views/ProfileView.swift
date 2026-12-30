@@ -599,7 +599,7 @@ private struct ReadingWeeks: View {
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.85)
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .frame(maxWidth: .infinity)
                 }
@@ -780,7 +780,9 @@ struct MarkCopy {
     }
 
     /// Bringt die Einträge zurück; gibt es den Vers noch (nur eine seiner Angaben war gelöscht), bekommt er seinen alten Stand.
-    static func restore(_ copies: [MarkCopy], in context: ModelContext) {
+    @MainActor
+    @discardableResult
+    static func restore(_ copies: [MarkCopy], in context: ModelContext) -> Bool {
         let known = (try? context.fetch(FetchDescriptor<VerseMark>())) ?? []
         for copy in copies {
             let mark: VerseMark
@@ -796,12 +798,12 @@ struct MarkCopy {
             mark.created = copy.created
             mark.changedAt = copy.changedAt
         }
-        try? context.save()
+        return context.keep()
     }
 }
 
 /// Ein Buch mit gelesenen Kapiteln, dem nächsten Kapitel und allen Einträgen, oder alle Einträge einer Farbe. In Bibel-Reihenfolge;
-/// Wischen löscht einen Eintrag.
+/// Wischen oder „…“ löscht einen Eintrag.
 struct MarkEntries: View {
     enum Filter: Hashable {
         case book(String)
@@ -876,10 +878,14 @@ struct MarkEntries: View {
                     .listRowBackground(Palette.paper)
             }
             ForEach(items) { m in
-                Button {
-                    nav.open(ChapterRef(book: m.book, chapter: m.chapter), verse: m.verse)
-                } label: {
-                    MarkEntryRow(mark: m, translation: translation)
+                HStack(alignment: .top, spacing: 4) {
+                    Button {
+                        nav.open(ChapterRef(book: m.book, chapter: m.chapter), verse: m.verse)
+                    } label: {
+                        MarkEntryRow(mark: m, translation: translation).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    RowMenu(name: m.ref.label) { remove([m]) }.padding(.top, -12).padding(.trailing, -12)
                 }
                 // Endet an der rechten Textkante, nicht ein Stück dahinter.
                 .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
@@ -889,16 +895,20 @@ struct MarkEntries: View {
             }
             .onDelete { idx in
                 let list = items
-                let gone = idx.map { MarkCopy(list[$0]) }
-                for i in idx { context.delete(list[i]) }
-                try? context.save()
-                undo = UndoOffer { MarkCopy.restore(gone, in: context) }
+                remove(idx.map { list[$0] })
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .undoBar($undo)
         .subPage(title)
+    }
+
+    private func remove(_ gone: [VerseMark]) {
+        let before = gone.map { MarkCopy($0) }
+        for mark in gone { context.delete(mark) }
+        guard context.keep() else { return }
+        undo = UndoOffer { MarkCopy.restore(before, in: context) }
     }
 }
 
@@ -956,10 +966,14 @@ struct MarkList: View {
                     .listRowBackground(Palette.paper)
             }
             ForEach(items) { m in
-                Button {
-                    nav.open(ChapterRef(book: m.book, chapter: m.chapter), verse: m.verse)
-                } label: {
-                    MarkEntryRow(mark: m, translation: translation).padding(.vertical, 6)
+                HStack(alignment: .top, spacing: 4) {
+                    Button {
+                        nav.open(ChapterRef(book: m.book, chapter: m.chapter), verse: m.verse)
+                    } label: {
+                        MarkEntryRow(mark: m, translation: translation).padding(.vertical, 6).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    RowMenu(name: m.ref.label) { remove([m]) }.padding(.top, -6).padding(.trailing, -12)
                 }
                 .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 .listRowBackground(Palette.paper)
@@ -967,24 +981,28 @@ struct MarkList: View {
             }
             .onDelete { idx in
                 let list = items
-                let before = idx.map { MarkCopy(list[$0]) }
-                for i in idx {
-                    let m = list[i]
-                    switch kind {
-                    case .highlights: m.colorIndex = -1
-                    case .notes: m.note = ""
-                    case .bookmarks: m.bookmarked = false
-                    }
-                    if m.isEmpty { context.delete(m) }
-                }
-                try? context.save()
-                undo = UndoOffer { MarkCopy.restore(before, in: context) }
+                remove(idx.map { list[$0] })
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .undoBar($undo)
         .subPage(title)
+    }
+
+    /// Nimmt nur weg, was diese Liste zeigt; Notiz oder Lesezeichen am selben Vers bleiben.
+    private func remove(_ gone: [VerseMark]) {
+        let before = gone.map { MarkCopy($0) }
+        for mark in gone {
+            switch kind {
+            case .highlights: mark.colorIndex = -1
+            case .notes: mark.note = ""
+            case .bookmarks: mark.bookmarked = false
+            }
+            if mark.isEmpty { context.delete(mark) }
+        }
+        guard context.keep() else { return }
+        undo = UndoOffer { MarkCopy.restore(before, in: context) }
     }
 }
 

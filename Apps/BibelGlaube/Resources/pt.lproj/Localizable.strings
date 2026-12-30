@@ -37,7 +37,7 @@
 "picker.recent" = "Lidos recentemente";
 "search.title" = "Pesquisar";
 "search.placeholder" = "Pesquisar uma palavra ou frase";
-"search.none" = "Nada encontrado";
+"search.none" = "Nada encontrado. Tenta outra palavra ou só o início.";
 "search.count" = "%d resultados";
 "plans.finished" = "Concluídos";
 "plan.dayOf" = "Dia %1$d de %2$d";
@@ -252,7 +252,7 @@
 "discover.today" = "Tema do dia";
 "discover.allVerses" = "Todos os versículos";
 "prayer.markAnswered" = "Marcar como atendida";
-"prayer.privateShort" = "Só neste iPhone. Mantém premido para apagar.";
+"prayer.privateShort" = "Só neste iPhone.";
 "prayer.more" = "Outro pedido";
 "prayer.freeNote" = "Grátis, tens um pedido de oração. Com o Plus, tens quantos quiseres.";
 "settings.reading" = "Leitura";
@@ -373,6 +373,9 @@
 "group.letters" = "Cartas e Apocalipse";
 "common.deleted" = "Apagado";
 "common.undo" = "Desfazer";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";
+"common.more" = "Mais";
 "book.GEN" = "Génesis";
 "book.EXO" = "Êxodo";
 "book.LEV" = "Levítico";

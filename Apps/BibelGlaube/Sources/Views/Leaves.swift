@@ -126,6 +126,7 @@ struct LeafCell: View {
     var showsCheck = false
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
+    private var pointSize: CGFloat { min(size * scale, size * 1.5) }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 5, style: .continuous) }
 
     private var ground: Color {
@@ -141,7 +142,7 @@ struct LeafCell: View {
 
     var body: some View {
         label
-            .font(.system(size: min(size * scale, size * 1.5), weight: isCurrent ? .bold : .medium))
+            .font(.system(size: pointSize, weight: isCurrent ? .bold : .medium))
             .monospacedDigit()
             .lineLimit(1)
             .foregroundStyle(ink)
@@ -163,10 +164,10 @@ struct LeafCell: View {
                     Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
                 }
                 .fixedSize()
-                Text(text).minimumScaleFactor(0.55)
+                Text(text).minimumScaleFactor(min(1, 11 / pointSize))
             }
         } else {
-            Text(text).minimumScaleFactor(0.55)
+            Text(text).minimumScaleFactor(min(1, 11 / pointSize))
         }
     }
 }

@@ -208,6 +208,7 @@ struct BookPicture: View {
     /// Auswahl beim Tippen auf ein Blatt (lesen, abhaken).
     var menu: ((BookLeaf) -> AnyView)?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Color.clear
@@ -235,7 +236,7 @@ struct BookPicture: View {
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.5), value: leaves)
+        .animation(reduceMotion ? nil : .easeInOut(duration: GiltRise.time), value: leaves)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         // Mit Auswahl spricht jedes Blatt für sich.
@@ -246,7 +247,18 @@ struct BookPicture: View {
         let state = leaves[slot].state
         return layer(BookImage.leaf(slot, of: leaves.count, state))
             .id("\(slot)-\(state.rawValue)")
-            .transition(.opacity)
+            .transition(change(to: state))
+            // Von rechts nach links gezeichnet; Gold liegt über dem Blau, das es ablöst.
+            .zIndex(Double(leaves.count - slot) * 2 + (state == .read ? 1 : 0))
+    }
+
+    /// Der eine große Moment der App: Gelesenes wird golden. Das Gold steigt vom Buch her am Blatt hinauf, das Blau bleibt so lange darunter.
+    private func change(to state: BookLeaf.State) -> AnyTransition {
+        guard !reduceMotion else { return .identity }
+        if state == .read {
+            return .asymmetric(insertion: .modifier(active: GiltRise(share: 0), identity: GiltRise(share: 1)), removal: .opacity)
+        }
+        return .asymmetric(insertion: .opacity, removal: .opacity.animation(.linear(duration: 0.05).delay(GiltRise.time)))
     }
 
     private var spoken: String {
@@ -272,11 +284,12 @@ struct BookPicture: View {
         let isNow = leaf.state == .now
         let spot = BookTips.label(slot, of: leaves.count, isNow: isNow)
         let color: Color = isNow ? Palette.accent : (leaf.state == .read ? Palette.ink : Palette.muted)
+        let size: CGFloat = isLarge ? 30 : (isNow ? 24 : 18)
         return Text(leaf.label)
-            .font(.system(size: isLarge ? 30 : (isNow ? 24 : 18), weight: isNow ? .bold : .medium))
+            .font(.system(size: size, weight: isNow ? .bold : .medium))
             .foregroundStyle(color)
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(11 / size)
             .frame(width: BookTips.labelWidth(slot, of: leaves.count) * scale)
             .position(x: spot.x * scale, y: spot.y * scale)
     }
@@ -294,6 +307,32 @@ struct BookPicture: View {
             .accessibilityLabel(leaf.ref.label)
             .accessibilityValue(leaf.state == .read ? T("week.read") : "")
             .position(x: spot.x * scale, y: spot.y * scale + 20)
+        }
+    }
+}
+
+/// Gold steigt am Blatt hinauf: Von unten ist das Bild schon zu sehen, mit weicher Kante. `share`: 0 = noch nichts, 1 = ganz.
+struct GiltRise: ViewModifier, Animatable {
+    /// Dauer in Sekunden.
+    nonisolated static let time: Double = 0.6
+    var share: Double
+
+    var animatableData: Double {
+        get { share }
+        set { share = newValue }
+    }
+
+    /// Ober- und Unterkante des weichen Rands als Anteil der Bildhöhe. Die Blätter stehen zwischen 0,14 und 0,8.
+    nonisolated static func edge(_ share: Double) -> (top: Double, bottom: Double) {
+        let bottom: Double = 0.82 - 0.92 * share
+        return (top: min(1, max(0, bottom - 0.1)), bottom: min(1, max(0, bottom)))
+    }
+
+    func body(content: Content) -> some View {
+        let edge = Self.edge(share)
+        content.mask {
+            LinearGradient(stops: [.init(color: .clear, location: edge.top), .init(color: .black, location: edge.bottom)],
+                           startPoint: .top, endPoint: .bottom)
         }
     }
 }

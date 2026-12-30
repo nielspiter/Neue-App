@@ -196,8 +196,8 @@
  },
  {
   "key": "search.none",
-  "de": "Nichts gefunden",
-  "en": "Nothing found"
+  "de": "Nichts gefunden. Versuche ein anderes Wort oder nur den Anfang.",
+  "en": "Nothing found. Try another word or just its beginning."
  },
  {
   "key": "search.count",
@@ -1271,8 +1271,8 @@
  },
  {
   "key": "prayer.privateShort",
-  "de": "Nur auf diesem iPhone. Zum Löschen lange drücken.",
-  "en": "Only on this iPhone. Touch and hold to delete."
+  "de": "Nur auf diesem iPhone.",
+  "en": "Only on this iPhone."
  },
  {
   "key": "prayer.more",
@@ -1873,6 +1873,21 @@
   "key": "common.undo",
   "de": "Rückgängig",
   "en": "Undo"
+ },
+ {
+  "key": "save.failed.title",
+  "de": "Nicht gesichert",
+  "en": "Not saved"
+ },
+ {
+  "key": "save.failed.text",
+  "de": "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.",
+  "en": "Nothing was changed. Your iPhone may be out of space. Free up some space and try again."
+ },
+ {
+  "key": "common.more",
+  "de": "Mehr",
+  "en": "More"
  },
  {
   "key": "book.GEN",

@@ -419,6 +419,22 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(p.scheduledDay(now: start, calendar: cal), 0)
     }
 
+    /// Beginnt der Plan erst nächste Woche, ist nach dem vorgelesenen ersten Tag nicht „Morgen“ Tag 2 dran.
+    func testNextDayOfAnUpcomingPlanIsNotTomorrow() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 10)))
+        func isTomorrow(startIn days: Int, done: Set<Int>) throws -> Bool {
+            let start = try XCTUnwrap(cal.date(byAdding: .day, value: days, to: now))
+            return PlanProgress(length: 5, startDate: start, completed: done).isNextTomorrow(now: now, calendar: cal)
+        }
+        XCTAssertFalse(try isTomorrow(startIn: 7, done: [0]))
+        XCTAssertTrue(try isTomorrow(startIn: 1, done: []))
+        XCTAssertTrue(try isTomorrow(startIn: 0, done: [0]))
+        XCTAssertFalse(try isTomorrow(startIn: 0, done: []))
+        XCTAssertTrue(try isTomorrow(startIn: -1, done: [0, 1]))
+        XCTAssertFalse(try isTomorrow(startIn: -9, done: [0, 1]), "Rückstand ist nie morgen")
+    }
+
     /// Der Stand über dem Balken nennt Tag, Länge und Buch.
     func testPlanStand() throws {
         let plan = try XCTUnwrap(PlanCatalog.plan("psalmen30"))
@@ -839,6 +855,19 @@ final class BibelGlaubeTests: XCTestCase {
     }
 
     /// Thema des Tages: jeden Tag eines, reihum alle; jedes hat Verse aus mehreren Büchern und einen kurzen Vers zum Zeigen.
+    func testLastLeafTurnsGolden() {
+        let day = [21, 22, 23].map { ChapterRef(book: "PSA", chapter: $0) }
+        XCTAssertEqual(DayDoneView.leaves(day, last: day[1], isGilded: false).map(\.state), [.read, .now, .read])
+        XCTAssertEqual(DayDoneView.leaves(day, last: day[1], isGilded: true).map(\.state), [.read, .read, .read])
+        XCTAssertEqual(DayDoneView.leaves(day, last: nil, isGilded: false).map(\.state), [.read, .read, .read])
+        // Am Anfang ist vom Gold nichts zu sehen, am Ende alles; dazwischen steigt es nur.
+        XCTAssertGreaterThan(GiltRise.edge(0).top, 0.7)
+        XCTAssertEqual(GiltRise.edge(1).bottom, 0, accuracy: 0.001)
+        let way = stride(from: 0.0, through: 1.0, by: 0.1).map { GiltRise.edge($0).bottom }
+        XCTAssertEqual(way, way.sorted(by: >))
+        XCTAssertLessThanOrEqual(GiltRise.time, 1)
+    }
+
     func testDailyTopic() throws {
         let cal = Calendar(identifier: .gregorian)
         let day = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27)))
@@ -1604,6 +1633,53 @@ final class StorageTests: XCTestCase {
         c.insert(again)
         XCTAssertTrue(PlanEnrollment.shown("anfang5", in: [plan, again]) === again)
         XCTAssertNil(PlanEnrollment.shown("trost7", in: [plan, again]))
+    }
+
+    /// Ein Plan mit Beginn am 10. Januar ist schon im Dezember fertig gelesen und läuft neu: „Tag geschafft“ gehört zum neuen Durchgang,
+    /// obwohl der fertige den späteren Starttag hat.
+    func testDayDoneBelongsToTheRunningPlan() throws {
+        let c = try open()
+        let now = CoreClock.now
+        let later = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 11, to: now))
+        let early = PlanEnrollment(planID: "anfang5", startDate: later)
+        c.insert(early)
+        for d in 0..<5 { early.complete(day: d) }
+        let again = PlanEnrollment(planID: "anfang5", startDate: now)
+        c.insert(again)
+        again.complete(day: 0)
+        let shown = try XCTUnwrap(PlanEnrollment.shown("anfang5", in: [early, again]))
+        XCTAssertTrue(shown === again)
+        XCTAssertFalse(shown.progress.isFinished, "Tag geschafft, nicht Plan geschafft")
+        XCTAssertTrue(shown.progress.isNextTomorrow(now: now))
+        // Auch der zweite Durchgang ist fertig: Dann stimmt „Plan geschafft“.
+        for d in 1..<5 { again.complete(day: d) }
+        XCTAssertEqual(PlanEnrollment.shown("anfang5", in: [early, again])?.progress.isFinished, true)
+    }
+
+    /// Voller Speicher: Nichts sieht gesichert aus, das es nicht ist, und die App sagt es.
+    func testFailedSavingIsSaidAndUndone() throws {
+        struct Full: Error {}
+        let notice = SaveNotice.shared
+        notice.isShown = false
+        defer { notice.isShown = false }
+        let c = try open()
+        let plan = PlanEnrollment(planID: "anfang5")
+        c.insert(plan)
+        XCTAssertTrue(c.keep())
+        XCTAssertFalse(notice.isShown)
+
+        c.insert(Prayer(text: "Für Mama"))
+        plan.complete(day: 0)
+        XCTAssertFalse(c.keep(tells: false) { _ in throw Full() })
+        XCTAssertFalse(notice.isShown, "Blätter sagen es selbst")
+        XCTAssertEqual(try c.fetchCount(FetchDescriptor<Prayer>()), 0)
+        XCTAssertEqual(try c.fetch(FetchDescriptor<PlanEnrollment>()).map(\.completedDays), [[]], "Der Haken ist wieder weg")
+
+        c.insert(Prayer(text: "Für Mama"))
+        XCTAssertFalse(c.keep { _ in throw Full() })
+        XCTAssertTrue(notice.isShown)
+        XCTAssertTrue(c.keep(), "Danach geht Sichern wieder")
+        XCTAssertEqual(try open().fetchCount(FetchDescriptor<Prayer>()), 0)
     }
 
     /// Lesen ohne Plan zählt als Lesetag; die Serie läuft über Tage und Neustart weiter und reißt nach einem Tag Pause.

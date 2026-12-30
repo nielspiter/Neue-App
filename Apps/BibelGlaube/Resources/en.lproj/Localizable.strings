@@ -37,7 +37,7 @@
 "picker.recent" = "Recently read";
 "search.title" = "Search";
 "search.placeholder" = "Search a word or phrase";
-"search.none" = "Nothing found";
+"search.none" = "Nothing found. Try another word or just its beginning.";
 "search.count" = "%d results";
 "plans.finished" = "Finished";
 "plan.dayOf" = "Day %1$d of %2$d";
@@ -252,7 +252,7 @@
 "discover.today" = "Topic of the day";
 "discover.allVerses" = "All verses";
 "prayer.markAnswered" = "Mark as answered";
-"prayer.privateShort" = "Only on this iPhone. Touch and hold to delete.";
+"prayer.privateShort" = "Only on this iPhone.";
 "prayer.more" = "Another request";
 "prayer.freeNote" = "Free includes one prayer request. With Plus you can add as many as you like.";
 "settings.reading" = "Reading";
@@ -373,6 +373,9 @@
 "group.letters" = "Letters and Revelation";
 "common.deleted" = "Deleted";
 "common.undo" = "Undo";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
+"common.more" = "More";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";

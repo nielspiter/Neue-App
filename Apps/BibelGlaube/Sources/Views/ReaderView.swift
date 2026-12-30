@@ -19,6 +19,7 @@ struct ReaderView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+    @ScaledMetric(relativeTo: .caption) private var captionSize: CGFloat = 12
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
@@ -43,6 +44,8 @@ struct ReaderView: View {
     struct FinishedDay: Identifiable {
         let planID: String
         let day: Int
+        /// Kapitel, mit dem der Tag fertig wurde.
+        var last: ChapterRef?
         var id: String { "\(planID)-\(day)" }
     }
 
@@ -61,7 +64,7 @@ struct ReaderView: View {
             .plusPage($showPlus)
             .sheet(item: $compareTarget) { target in CompareView(ref: target) }
             .fullScreenCover(item: $finished) { done in
-                DayDoneView(planID: done.planID, day: done.day) { finished = nil }.fullTypeSize()
+                DayDoneView(planID: done.planID, day: done.day, last: done.last) { finished = nil }.fullTypeSize()
             }
             .onAppear {
                 audio.onChapterEnd = { heard($0) }
@@ -250,11 +253,12 @@ struct ReaderView: View {
                     }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.ink)
+                    .minimumScaleFactor(0.65)
                     // Die Übersetzung steht hier statt über dem Text; gewechselt wird sie unter „Aa“.
                     Text(translation.title).font(.caption).foregroundStyle(Palette.muted)
+                        .minimumScaleFactor(0.92)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -383,8 +387,8 @@ struct ReaderView: View {
                     .buttonStyle(.ink)
             } else {
                 Button {
-                    markPart(step.context)
-                    if let next = step.next { nav.open(next, plan: step.context) }
+                    guard markPart(step.context), let next = step.next else { return }
+                    nav.open(next, plan: step.context)
                 } label: {
                     endLabel(step.next.map { T("reader.finishNext", $0.label) } ?? T("reader.finishDay", step.context.day + 1))
                 }
@@ -398,8 +402,8 @@ struct ReaderView: View {
         } else {
             let next = neighbour(1)
             Button {
+                guard markRead() else { return }
                 Haptics.success()
-                markRead()
                 if let next { nav.open(next) }
             } label: {
                 endLabel(next.map { T("reader.finishNext", $0.label) } ?? T("part.tick"))
@@ -423,16 +427,19 @@ struct ReaderView: View {
     }
 
     /// Hakt genau dieses Kapitel ab. Erst wenn alle Kapitel des Tages gelesen sind, ist der Tag geschafft.
-    private func markPart(_ ctx: AppNav.PlanContext) {
-        guard let enrollment = activeEnrollment(ctx) else { return }
+    /// `false`: Es ließ sich nicht sichern, das Kapitel bleibt offen.
+    @discardableResult
+    private func markPart(_ ctx: AppNav.PlanContext) -> Bool {
+        guard let enrollment = activeEnrollment(ctx) else { return true }
         let dayDone = enrollment.markPart(day: ctx.day, ref)
-        ReadingLog.read([ref], ticked: true, in: context)
+        guard ReadingLog.read([ref], ticked: true, in: context) else { return false }
         Achievements.evaluate(context: context, badges: badges)
-        guard dayDone else { return }
+        guard dayDone else { return true }
         Haptics.success()
         core.notePositiveMoment()
         nav.planContext = nil
-        finished = FinishedDay(planID: ctx.planID, day: ctx.day)
+        finished = FinishedDay(planID: ctx.planID, day: ctx.day, last: ref)
+        return true
     }
 
     // MARK: Gelesen ohne Plan
@@ -448,9 +455,11 @@ struct ReaderView: View {
         audio != .playing && endSeen == ref && stayedIn == ref
     }
 
-    private func markRead() {
-        ReadingLog.read([ref], in: context)
+    @discardableResult
+    private func markRead() -> Bool {
+        guard ReadingLog.read([ref], in: context) else { return false }
         Achievements.evaluate(context: context, badges: badges)
+        return true
     }
 
     // MARK: Vorlesen
@@ -869,8 +878,10 @@ struct ReaderView: View {
             sign()
             Text(title)
                 .font(stacksTools ? .body : .caption)
-                .lineLimit(1)
-                .minimumScaleFactor(stacksTools ? 0.6 : 0.75)
+                // „Notiz · Plus“ darf umbrechen, ein einzelnes Wort nie; kleiner als 11 Punkt wird nichts.
+                .lineLimit(!stacksTools && title.contains(" ") ? 2 : 1)
+                .multilineTextAlignment(stacksTools ? .leading : .center)
+                .minimumScaleFactor(stacksTools ? 0.65 : min(1, 11 / captionSize))
         }
         .foregroundStyle(Palette.ink)
         .titleSize()
@@ -910,7 +921,8 @@ struct ReaderView: View {
         }
         // Wer markiert, liest gerade: Der Tag zählt für die Serie.
         ReadingDay.markToday(in: context)
-        try? context.save()
+        // Ging es nicht, bleiben die Verse gewählt.
+        guard context.keep() else { return }
         selected = []
     }
 
@@ -921,7 +933,8 @@ struct ReaderView: View {
             m.bookmarked = newValue
             cleanUp(m)
         }
-        try? context.save()
+        // Ging es nicht, bleiben die Verse gewählt.
+        guard context.keep() else { return }
         selected = []
     }
 
@@ -1095,6 +1108,7 @@ struct NoteEditor: View {
     @Query private var marks: [VerseMark]
     @State private var draft = ""
     @State private var askBeforeClosing = false
+    @State private var notSaved = false
     @FocusState private var focused: Bool
 
     private var existing: VerseMark? { marks.first { $0.ref == ref } }
@@ -1142,6 +1156,7 @@ struct NoteEditor: View {
             Button(T("note.discard"), role: .destructive) { dismiss() }
             Button(T("common.cancel"), role: .cancel) {}
         }
+        .saveAlert($notSaved)
     }
 
     private var isChanged: Bool { NoteEditor.isChanged(draft, from: existing?.note) }
@@ -1159,7 +1174,11 @@ struct NoteEditor: View {
         mark.note = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         mark.changedAt = .now
         if mark.isEmpty { context.delete(mark) }
-        try? context.save()
+        // Lässt sich die Notiz nicht sichern, bleibt das Blatt mit dem Text offen; der Entwurf bleibt gemerkt.
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         NoteDraft.forget(ref)
         Achievements.evaluate(context: context, badges: badges)
         dismiss()

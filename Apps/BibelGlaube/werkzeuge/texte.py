@@ -27,7 +27,7 @@ X = [
  ("picker.title", "Stelle wählen", "Choose passage"), ("picker.ot", "Altes Testament", "Old Testament"),
  ("picker.nt", "Neues Testament", "New Testament"), ("picker.recent", "Zuletzt gelesen", "Recently read"),
  ("search.title", "Suche", "Search"), ("search.placeholder", "Wort oder Satz suchen", "Search a word or phrase"),
- ("search.none", "Nichts gefunden", "Nothing found"), ("search.count", "%d Treffer", "%d results"),
+ ("search.none", "Nichts gefunden. Versuche ein anderes Wort oder nur den Anfang.", "Nothing found. Try another word or just its beginning."), ("search.count", "%d Treffer", "%d results"),
  # Pläne
  ("plans.finished", "Abgeschlossen", "Finished"),
  ("plan.dayOf", "Tag %1$d von %2$d", "Day %1$d of %2$d"),
@@ -249,7 +249,7 @@ X = [
 
  ("discover.allVerses", "Alle Verse", "All verses"),
  ("prayer.markAnswered", "Als erhört markieren", "Mark as answered"),
- ("prayer.privateShort", "Nur auf diesem iPhone. Zum Löschen lange drücken.", "Only on this iPhone. Touch and hold to delete."),
+ ("prayer.privateShort", "Nur auf diesem iPhone.", "Only on this iPhone."),
  ("prayer.more", "Weiteres Anliegen", "Another request"),
  ("prayer.freeNote", "Gratis ist ein Gebetsanliegen. Mit Plus sind es beliebig viele.", "Free includes one prayer request. With Plus you can add as many as you like."),
  ("settings.reading", "Lesen", "Reading"),
@@ -378,6 +378,10 @@ X = [
  ("group.letters", "Briefe und Offenbarung", "Letters and Revelation"),
  ("common.deleted", "Gelöscht", "Deleted"),
  ("common.undo", "Rückgängig", "Undo"),
+ # Spitzenplan (30.12.2026)
+ ("save.failed.title", "Nicht gesichert", "Not saved"),
+ ("save.failed.text", "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.", "Nothing was changed. Your iPhone may be out of space. Free up some space and try again."),
+ ("common.more", "Mehr", "More"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>

@@ -249,7 +249,9 @@ final class ReadChapter {
 enum ReadingLog {
     /// Kapitel gelesen: zählt für das Regal und macht den Tag zum Lesetag. Nochmals gelesen erneuert das Datum.
     /// `ticked`: nur im Plan abgehakt. Das lässt sich mit `untick` zurücknehmen, ohne frei Gelesenes zu verlieren.
-    static func read(_ refs: [ChapterRef], ticked: Bool = false, in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) {
+    /// `false`: Es ließ sich nicht sichern, auch der Haken im Plan ist dann zurückgenommen.
+    @discardableResult
+    static func read(_ refs: [ChapterRef], ticked: Bool = false, in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) -> Bool {
         let known = Dictionary(((try? context.fetch(FetchDescriptor<ReadChapter>())) ?? []).map { ($0.ref, $0) }, uniquingKeysWith: { a, _ in a })
         for ref in refs {
             guard let item = known[ref] else {
@@ -265,12 +267,13 @@ enum ReadingLog {
             item.readAt = now
         }
         ReadingDay.markToday(in: context, now: now, zone: zone)
-        try? context.save()
+        return context.keep()
     }
 
     /// Haken im Plan zurückgenommen (der Plan selbst weiß es schon): Das Kapitel gilt wieder als ungelesen, außer es wurde auch
     /// unabhängig davon gelesen oder ist in einem anderen Durchgang abgehakt. Der Lesetag bleibt.
-    static func untick(_ refs: [ChapterRef], in context: ModelContext) {
+    @discardableResult
+    static func untick(_ refs: [ChapterRef], in context: ModelContext) -> Bool {
         let elsewhere = ((try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []).reduce(into: Set<ChapterRef>()) { $0.formUnion($1.readChapters) }
         let gone = Set(refs).subtracting(elsewhere)
         for item in (try? context.fetch(FetchDescriptor<ReadChapter>())) ?? [] where gone.contains(item.ref) {
@@ -281,7 +284,7 @@ enum ReadingLog {
                 item.readBeforeTick = nil
             }
         }
-        try? context.save()
+        return context.keep()
     }
 
     /// Plan beendet: Sein Fortschritt geht, die gelesenen Kapitel bleiben gelesen und hängen an keinem Haken mehr.
@@ -292,7 +295,7 @@ enum ReadingLog {
             item.onlyTicked = false
             item.readBeforeTick = nil
         }
-        try? context.save()
+        context.keep()
     }
 
     /// Gelesene Kapitel aus dem Verlauf und aus allen Plänen.
@@ -345,6 +348,7 @@ enum Upgrade {
         guard !old.isEmpty || !plans.isEmpty else { return }
         for day in old { day.key = day.dayKey }
         for plan in plans { plan.startKey = DayKey.string(plan.startDate) }
+        // Geht das nicht, ist nichts verloren: Beim nächsten Start läuft es noch einmal, bis dahin rechnet die App mit den alten Angaben.
         try? context.save()
     }
 
@@ -378,7 +382,9 @@ enum Upgrade {
 /// „Alle Daten löschen“: jeder Eintrag und jede Einstellung der App. Es bleiben nur Sprache der App und das Abo (bei Apple).
 @MainActor
 enum AppReset {
-    static func deleteEverything(in context: ModelContext, defaults: UserDefaults = .standard) {
+    /// `false`: Es ließ sich nicht löschen, dann bleibt alles, auch die Einstellungen.
+    @discardableResult
+    static func deleteEverything(in context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
         func wipe<T: PersistentModel>(_ type: T.Type) {
             for item in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(item) }
         }
@@ -387,11 +393,12 @@ enum AppReset {
         wipe(PlanEnrollment.self)
         wipe(ReadingDay.self)
         wipe(ReadChapter.self)
-        try? context.save()
+        guard context.keep() else { return false }
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("bibel.") {
             defaults.removeObject(forKey: key)
         }
         defaults.set(Upgrade.numbering, forKey: Upgrade.numberingKey)
+        return true
     }
 }
 

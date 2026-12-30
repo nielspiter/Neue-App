@@ -54,6 +54,7 @@ struct RootView: View {
                 bar
             }
         }
+        .tellsWhenNotSaved()
         .environment(nav)
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
@@ -117,7 +118,7 @@ struct RootView: View {
                             .font(.caption.weight(on ? .semibold : .medium))
                             .foregroundStyle(on ? Palette.accent : Palette.muted)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.92)
                             .padding(.horizontal, 3)
                     }
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .top)
@@ -163,6 +164,8 @@ struct RootView: View {
         }
         // `-showShareImage YES`: das Bild, das „Als Bild teilen“ erzeugt.
         showShareImage = ShotArgs.once("showShareImage")
+        // `-shotSaveFailed YES`: der Hinweis bei vollem Speicher.
+        if ShotArgs.once("shotSaveFailed") { SaveNotice.shared.isShown = true }
         // `-showPaywall` kommt von den gemeinsamen Foto-Listen: auch dort die eigene Bezahlseite.
         if ShotArgs.once("showPlus") || ShotArgs.once("showPaywall") { showPlus = true }
     }

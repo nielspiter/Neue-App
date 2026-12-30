@@ -386,7 +386,7 @@ struct PlusPage: View {
                     .accessibilityHidden(true)
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.65)
                             // Sonst wird der Name bei großer Schrift kleiner als nötig, wenn darunter noch eine Zeile steht.
                             .fixedSize(horizontal: false, vertical: true)
                         if let perMonth = offer.perMonth {

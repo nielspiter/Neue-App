@@ -37,7 +37,7 @@
 "picker.recent" = "Zuletzt gelesen";
 "search.title" = "Suche";
 "search.placeholder" = "Wort oder Satz suchen";
-"search.none" = "Nichts gefunden";
+"search.none" = "Nichts gefunden. Versuche ein anderes Wort oder nur den Anfang.";
 "search.count" = "%d Treffer";
 "plans.finished" = "Abgeschlossen";
 "plan.dayOf" = "Tag %1$d von %2$d";
@@ -252,7 +252,7 @@
 "discover.today" = "Thema des Tages";
 "discover.allVerses" = "Alle Verse";
 "prayer.markAnswered" = "Als erhört markieren";
-"prayer.privateShort" = "Nur auf diesem iPhone. Zum Löschen lange drücken.";
+"prayer.privateShort" = "Nur auf diesem iPhone.";
 "prayer.more" = "Weiteres Anliegen";
 "prayer.freeNote" = "Gratis ist ein Gebetsanliegen. Mit Plus sind es beliebig viele.";
 "settings.reading" = "Lesen";
@@ -373,6 +373,9 @@
 "group.letters" = "Briefe und Offenbarung";
 "common.deleted" = "Gelöscht";
 "common.undo" = "Rückgängig";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
+"common.more" = "Mehr";
 "book.GEN" = "1. Mose";
 "book.EXO" = "2. Mose";
 "book.LEV" = "3. Mose";

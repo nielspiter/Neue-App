@@ -67,7 +67,7 @@ struct TodayView: View {
         .bottomAction(isFixed: !isLarge, gap: 20) { mainButton }
         .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
         .fullScreenCover(item: $finished) { done in
-            DayDoneView(planID: done.planID, day: done.day) { finished = nil }.fullTypeSize()
+            DayDoneView(planID: done.planID, day: done.day, last: done.last) { finished = nil }.fullTypeSize()
         }
         .onAppear {
             // Bildschirmfotos: `-showDayDone YES` (Tag 5 des Psalmen-Plans aus den Beispieldaten).
@@ -109,7 +109,7 @@ struct TodayView: View {
         Text(T("today.verse"))
             .foregroundStyle(Palette.muted)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(min(1, 11 / smallSize))
             // Steht schon in der Ansage des Verses.
             .accessibilityHidden(true)
     }
@@ -123,7 +123,7 @@ struct TodayView: View {
                 .font(.system(size: size, weight: .semibold))
                 .foregroundStyle(Palette.accent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(min(1, 11 / size))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -184,12 +184,13 @@ struct TodayView: View {
         let day = step.day.index
         let wasDone = step.enrollment.isPartDone(day: day, chapter)
         let dayDone = step.enrollment.togglePart(day: day, chapter)
-        if wasDone { ReadingLog.untick([chapter], in: context) } else { ReadingLog.read([chapter], ticked: true, in: context) }
+        let isSaved: Bool = wasDone ? ReadingLog.untick([chapter], in: context) : ReadingLog.read([chapter], ticked: true, in: context)
+        guard isSaved else { return }
         Achievements.evaluate(context: context, badges: badges)
         guard dayDone else { return }
         Haptics.success()
         core.notePositiveMoment()
-        finished = ReaderView.FinishedDay(planID: step.plan.id, day: day)
+        finished = ReaderView.FinishedDay(planID: step.plan.id, day: day, last: chapter)
     }
 
     // MARK: Plan über dem Buch

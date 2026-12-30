@@ -38,7 +38,7 @@
  "picker.recent": "Ostatnio czytane",
  "search.title": "Szukaj",
  "search.placeholder": "Szukaj słowa lub zdania",
- "search.none": "Nic nie znaleziono",
+ "search.none": "Nic nie znaleziono. Spróbuj innego słowa albo samego początku.",
  "search.count": "Wyniki: %d",
  "plans.finished": "Ukończone",
  "plan.dayOf": "Dzień %1$d z %2$d",
@@ -321,7 +321,7 @@
  "discover.today": "Temat dnia",
  "discover.allVerses": "Wszystkie wersety",
  "prayer.markAnswered": "Oznacz jako wysłuchaną",
- "prayer.privateShort": "Tylko na tym iPhonie. Przytrzymaj, aby usunąć.",
+ "prayer.privateShort": "Tylko na tym iPhonie.",
  "prayer.more": "Kolejna intencja",
  "prayer.freeNote": "Za darmo masz jedną intencję modlitewną. Z Plus dodasz ich, ile chcesz.",
  "settings.reading": "Czytanie",
@@ -439,5 +439,8 @@
  "group.gospels": "Ewangelie i Dzieje Apostolskie",
  "group.letters": "Listy i Apokalipsa",
  "common.deleted": "Usunięto",
- "common.undo": "Cofnij"
+ "common.undo": "Cofnij",
+ "save.failed.title": "Nie zapisano",
+ "save.failed.text": "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.",
+ "common.more": "Więcej"
 }

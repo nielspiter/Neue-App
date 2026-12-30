@@ -27,6 +27,7 @@ ich-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab me
 14-mein-buch -shotStage 2 -seedDemo YES -startTab me -showMyBook YES
 15-markierungen -shotStage 2 -seedDemo YES -startTab me -showMarks YES
 16-lesetage -shotStage 2 -seedDemo YES -startTab me -showDays YES
+20-nicht-gesichert -shotStage 2 -seedDemo YES -startTab plans -shotSaveFailed YES
 17-gebete -shotStage 2 -seedDemo YES -startTab me -showPrayers YES
 18-einstellungen -shotStage 2 -seedDemo YES -startTab me -showSettings YES
 19-stelle-waehlen -shotStage 2 -seedDemo YES -startTab bible -showPicker YES

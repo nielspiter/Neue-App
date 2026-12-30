@@ -311,7 +311,7 @@ struct TopicDetail: View {
     }
 }
 
-/// Gebete (unter „Ich“): eigene Anliegen groß und ruhig, erhörte darunter kleiner mit Datum. Löschen per langem Drücken.
+/// Gebete (unter „Ich“): eigene Anliegen groß und ruhig, erhörte darunter kleiner mit Datum. Löschen über „…“ oder langes Drücken.
 struct PrayersPage: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -412,12 +412,16 @@ struct PrayersPage: View {
 
     private func openRow(_ prayer: Prayer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(prayer.text)
-                .font(.title)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .titleSize()
-                .padding(.top, 10)
+            HStack(alignment: .top, spacing: 4) {
+                Text(prayer.text)
+                    .font(.title)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .titleSize()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 10)
+                RowMenu(name: prayer.text) { delete(prayer) }.padding(.trailing, -12)
+            }
             AdaptiveStack(spacing: 12) {
                 Text(T("prayer.since", Self.day(prayer.created)))
                     .font(.subheadline).foregroundStyle(Palette.muted)
@@ -434,11 +438,15 @@ struct PrayersPage: View {
 
     private func answeredRow(_ prayer: Prayer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(prayer.text)
-                .font(.body)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
+            HStack(alignment: .top, spacing: 4) {
+                Text(prayer.text)
+                    .font(.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 10)
+                RowMenu(name: prayer.text) { delete(prayer) }.padding(.trailing, -12)
+            }
             AdaptiveStack(spacing: 12) {
                 Text(T("prayer.answeredOn", Self.day(prayer.answeredAt ?? prayer.created)))
                     .font(.subheadline).foregroundStyle(Palette.muted)
@@ -453,19 +461,19 @@ struct PrayersPage: View {
     }
 
     private func deleteButton(_ prayer: Prayer) -> some View {
-        Button(role: .destructive) {
-            let text = prayer.text, created = prayer.created, answeredAt = prayer.answeredAt
-            withAnimation { context.delete(prayer) }
-            try? context.save()
-            undo = UndoOffer {
-                let back = Prayer(text: text)
-                back.created = created
-                back.answeredAt = answeredAt
-                withAnimation { context.insert(back) }
-                try? context.save()
-            }
-        } label: {
-            Label(T("common.delete"), systemImage: "trash")
+        Button(role: .destructive) { delete(prayer) } label: { Label(T("common.delete"), systemImage: "trash") }
+    }
+
+    private func delete(_ prayer: Prayer) {
+        let text = prayer.text, created = prayer.created, answeredAt = prayer.answeredAt
+        withAnimation { context.delete(prayer) }
+        guard context.keep() else { return }
+        undo = UndoOffer {
+            let back = Prayer(text: text)
+            back.created = created
+            back.answeredAt = answeredAt
+            withAnimation { context.insert(back) }
+            return context.keep()
         }
     }
 
@@ -479,8 +487,7 @@ struct PrayersPage: View {
 
     private func setAnswered(_ prayer: Prayer, _ isAnswered: Bool) {
         withAnimation { prayer.answeredAt = isAnswered ? CoreClock.now : nil }
-        try? context.save()
-        Haptics.tick()
+        if context.keep() { Haptics.tick() }
     }
 
     private func add() {
@@ -489,7 +496,8 @@ struct PrayersPage: View {
         // Ein neues Anliegen belegt den freien Platz: Das gelöschte kommt dann nicht mehr dazu.
         undo = nil
         withAnimation { context.insert(Prayer(text: text)) }
-        try? context.save()
+        // Ging es nicht, bleibt der Text im Feld.
+        guard context.keep() else { return }
         draft = ""
         focused = false
     }

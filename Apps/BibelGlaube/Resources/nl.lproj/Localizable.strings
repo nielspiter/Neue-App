@@ -37,7 +37,7 @@
 "picker.recent" = "Laatst gelezen";
 "search.title" = "Zoeken";
 "search.placeholder" = "Zoek een woord of zin";
-"search.none" = "Niets gevonden";
+"search.none" = "Niets gevonden. Probeer een ander woord of alleen het begin.";
 "search.count" = "%d resultaten";
 "plans.finished" = "Afgerond";
 "plan.dayOf" = "Dag %1$d van %2$d";
@@ -252,7 +252,7 @@
 "discover.today" = "Thema van de dag";
 "discover.allVerses" = "Alle verzen";
 "prayer.markAnswered" = "Als verhoord markeren";
-"prayer.privateShort" = "Alleen op deze iPhone. Houd ingedrukt om te verwijderen.";
+"prayer.privateShort" = "Alleen op deze iPhone.";
 "prayer.more" = "Nog een gebedspunt";
 "prayer.freeNote" = "Gratis heb je één gebedspunt. Met Plus zoveel als je wilt.";
 "settings.reading" = "Lezen";
@@ -373,6 +373,9 @@
 "group.letters" = "Brieven en Openbaring";
 "common.deleted" = "Verwijderd";
 "common.undo" = "Ongedaan maken";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
+"common.more" = "Meer";
 "book.GEN" = "Genesis";
 "book.EXO" = "Exodus";
 "book.LEV" = "Leviticus";
