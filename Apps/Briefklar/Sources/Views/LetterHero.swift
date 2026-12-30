@@ -13,17 +13,29 @@ struct LetterHero: View {
     /// „Bis 24. Dezember“, geschätzt kurz: „Bis 24. Dez.“
     let dateText: String
     let isEstimated: Bool
+    /// Auf kleinen iPhones begrenzt, damit Frist, Handlung und Knopf ohne Rollen zu sehen sind.
+    var maxPhotoHeight: CGFloat = .infinity
     let onOpenPages: () -> Void
 
     private var size: CGFloat { min(dateSize, 44) }
-    private var photo: CGRect { Self.photoFrame(width: width, ratio: cutout.ratio, isCard: isCard) }
+    private var photo: CGRect { Self.photoFrame(width: width, ratio: cutout.ratio, isCard: isCard, maxHeight: maxPhotoHeight) }
 
     /// Rechts endet der Ausschnitt am Seitenrand, damit Beträge nicht darüber hinausstehen. Links gleicht der Vorsprung den
     /// weißen Papierrand aus: Die Briefzeilen beginnen dort, wo auch der übrige Text beginnt.
-    static func photoFrame(width: CGFloat, ratio: CGFloat, isCard: Bool) -> CGRect {
+    static func photoFrame(width: CGFloat, ratio: CGFloat, isCard: Bool, maxHeight: CGFloat = .infinity) -> CGRect {
         let left: CGFloat = isCard ? Post.margin : 13
-        let wide: CGFloat = max(width - left - Post.margin, 1)
+        let full: CGFloat = max(width - left - Post.margin, 1)
+        // Zu hoch: Der Ausschnitt wird als Ganzes kleiner, es wird nichts vom Satz abgeschnitten.
+        let wide: CGFloat = ratio > 0 ? min(full, maxHeight / ratio) : full
         return CGRect(x: left, y: 0, width: wide, height: wide * ratio)
+    }
+
+    /// So hoch darf das Foto sein, damit darunter Datum, Handlung, Stand und Knopf Platz haben (zusammen rund 350 Punkt).
+    /// `page` ist die Höhe der Seite, `bar` die der Kopfzeile. Vor der ersten Messung gilt keine Grenze.
+    static func photoLimit(page: CGFloat, bar: CGFloat) -> CGFloat {
+        guard page > 0, bar > 0 else { return .infinity }
+        let room: CGFloat = page - bar - 14
+        return max(room - 350, 130)
     }
 
     /// Wo der Marker zu sehen ist: links nur auf dem Papier, damit er nicht über dessen runde Ecken ragt. Rechts läuft er aus dem

@@ -123,7 +123,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @ViewBuilder
     private var hero: some View {
         if !isLarge, linksSentence, let cutout {
-            LetterHero(cutout: cutout, dateText: dateText, isEstimated: isEstimated) { showPages = true }
+            LetterHero(cutout: cutout, dateText: dateText, isEstimated: isEstimated,
+                       maxPhotoHeight: LetterHero.photoLimit(page: pageHeight, bar: barHeight)) { showPages = true }
         } else if !isLarge, linksSentence, isSearching {
             // Platz für den Ausschnitt, damit nichts springt.
             Color.clear.frame(height: 252)

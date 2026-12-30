@@ -362,6 +362,24 @@ final class UmbauTests: XCTestCase {
         }
     }
 
+    /// Kleines iPhone, langer Fristsatz: Das Foto wird kleiner, damit der Knopf ohne Rollen zu sehen bleibt.
+    func testTallCutoutShrinksOnSmallPhones() {
+        let small = LetterHero.photoLimit(page: 647, bar: 60)
+        XCTAssertEqual(small, 223, accuracy: 0.01)
+        let frame = LetterHero.photoFrame(width: 375, ratio: 0.8, isCard: false, maxHeight: small)
+        XCTAssertEqual(frame.height, small, accuracy: 0.01)
+        XCTAssertEqual(frame.width, small / 0.8, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(frame.maxX, 375 - Post.margin)
+        // Kurzer Satz oder großes iPhone: wie bisher bis zum Seitenrand.
+        let short = LetterHero.photoFrame(width: 375, ratio: 0.4, isCard: false, maxHeight: small)
+        XCTAssertEqual(short.maxX, 375 - Post.margin, accuracy: 0.01)
+        let large = LetterHero.photoFrame(width: 440, ratio: 0.8, isCard: false, maxHeight: LetterHero.photoLimit(page: 860, bar: 60))
+        XCTAssertEqual(large.maxX, 440 - Post.margin, accuracy: 0.01)
+        // Sehr wenig Platz: Das Foto bleibt erkennbar. Ohne Messung gilt keine Grenze.
+        XCTAssertEqual(LetterHero.photoLimit(page: 400, bar: 60), 130, accuracy: 0.01)
+        XCTAssertEqual(LetterHero.photoLimit(page: 0, bar: 0), .infinity)
+    }
+
     /// Im Rahmen ragt der Marker links nicht über die runden Ecken, rechts und unten läuft er frei weiter.
     func testMarkerStaysInsideRoundedCorner() {
         let photo = CGRect(x: 20, y: 0, width: 350, height: 140)
