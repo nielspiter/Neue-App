@@ -1,3 +1,4 @@
+import PhotoCore
 import UIKit
 
 /// Beispielinhalt für den leeren Zustand und für Bildschirmfotos:
