@@ -466,6 +466,18 @@ final class SicherheitTests: XCTestCase {
         XCTAssertTrue(try all(context).isEmpty)
     }
 
+    /// Nach dem Löschen zeichnet sich die schließende Seite noch einmal. Die Rückfrage liest die gelöschte Messung dann nicht mehr.
+    @MainActor
+    func testDeleteQuestionLeavesADeletedReadingAlone() throws {
+        let container = try freshContainer()
+        let context = container.mainContext
+        let reading = try ReadingStore.save(ReadingDraft(systolic: 132, diastolic: 84), over: nil, person: "", in: context, now: date(14, 8))
+        XCTAssertTrue(EntryView.deleteQuestion(reading).contains("132/84"))
+        try ReadingStore.delete([reading], in: context)
+        XCTAssertEqual(EntryView.deleteQuestion(reading), T("entry.delete"))
+        XCTAssertEqual(EntryView.deleteQuestion(nil), T("entry.delete"))
+    }
+
     private struct FullDisk: Error {}
 
     /// Klappt das Schreiben nicht, bleibt alles, wie es war, und der Aufrufer erfährt es.

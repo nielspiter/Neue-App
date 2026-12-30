@@ -204,10 +204,13 @@ struct EntryView: View {
     }
 
     /// „Messung 132/84 von Mi. 24. Dez., 7:42 löschen?“
-    private var deleteQuestion: String {
-        guard let existing else { return T("entry.delete") }
-        let when = existing.wallDate
-        return T("entry.delete.confirm", existing.value.pressure, "\(when.weekdayDay), \(when.shown(date: .omitted, time: .shortened))")
+    private var deleteQuestion: String { Self.deleteQuestion(existing) }
+
+    /// Beim Schließen wird die Seite noch einmal gezeichnet. Ist die Messung dann schon gelöscht, dürfen ihre Werte nicht mehr gelesen werden.
+    static func deleteQuestion(_ reading: Reading?) -> String {
+        guard let reading, ![reading].alive.isEmpty else { return T("entry.delete") }
+        let when = reading.wallDate
+        return T("entry.delete.confirm", reading.value.pressure, "\(when.weekdayDay), \(when.shown(date: .omitted, time: .shortened))")
     }
 
     private var isVeryHigh: Bool { Self.showsVeryHigh(systolic: systolic, diastolic: diastolic) }
