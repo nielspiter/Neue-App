@@ -4,7 +4,8 @@ import XCTest
 /// Die eine Empfehlung oben im Ergebnis.
 final class EmpfehlungKopfTests: XCTestCase {
     private func demo() throws -> AntiqueAnalysis {
-        try AppRecipe.demoResult(AntiqueAnalysis.self)
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFind", withExtension: "json"))
+        return try JSONDecoder().decode(AntiqueAnalysis.self, from: Data(contentsOf: url))
     }
 
     /// Ein schlichtes, sicher bestimmtes Stück ohne Gutachter-Grund.
