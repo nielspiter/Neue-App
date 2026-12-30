@@ -689,6 +689,53 @@ enum ProceedingCatalog {
     }
 }
 
+/// „Was betrifft Sie?“: drei kurze Fragen (Bereich, Unternehmen, nur jetzt anmeldbar). Gefiltert werden nur mit dem Register
+/// verglichene Klagen mit eigenem Registerlink und Prüfdatum. Die Antworten bleiben im Arbeitsspeicher.
+struct ProceedingMatch: Equatable {
+    var areas: Set<Proceeding.Kind> = []
+    /// Beklagte Unternehmen (`Proceeding.defendant`).
+    var companies: Set<String> = []
+    var onlyOpen = false
+
+    var isActive: Bool { !areas.isEmpty || !companies.isEmpty || onlyOpen }
+
+    static func isChecked(_ p: Proceeding) -> Bool {
+        p.verified && p.register != nil && p.asOf.flatMap(ProceedingCatalog.day) != nil
+    }
+
+    /// Antwortmöglichkeiten zur ersten Frage, in fester Reihenfolge.
+    static func areaChoices(_ list: [Proceeding]) -> [Proceeding.Kind] {
+        ProceedingCatalog.grouped(list.filter(isChecked)).map { $0.0 }
+    }
+
+    /// Antwortmöglichkeiten zur zweiten Frage: je Unternehmen eine Klage, nur aus den gewählten Bereichen.
+    func companyChoices(_ list: [Proceeding]) -> [Proceeding] {
+        var seen = Set<String>()
+        return list.filter { Self.isChecked($0) && (areas.isEmpty || areas.contains($0.kind)) && seen.insert($0.defendant).inserted }
+    }
+
+    mutating func toggle(area: Proceeding.Kind, in list: [Proceeding]) {
+        if areas.remove(area) == nil { areas.insert(area) }
+        // Unternehmen, die nicht mehr zur Auswahl stehen, fallen mit weg.
+        companies.formIntersection(companyChoices(list).map(\.defendant))
+    }
+
+    mutating func toggle(company: String) {
+        if companies.remove(company) == nil { companies.insert(company) }
+    }
+
+    /// Ohne Antwort bleibt die Liste, wie sie ist.
+    func apply(_ list: [Proceeding], now: Date = .now) -> [Proceeding] {
+        guard isActive else { return list }
+        return list.filter { p in
+            Self.isChecked(p)
+                && (areas.isEmpty || areas.contains(p.kind))
+                && (companies.isEmpty || companies.contains(p.defendant))
+                && (!onlyOpen || p.state(now: now) == .open)
+        }
+    }
+}
+
 /// Hält die Liste der Verfahren: mitgeliefert, zuletzt geladen (Zwischenspeicher auf dem iPhone) oder frisch aus dem Netz –
 /// es gilt der neueste Stand. Ohne Netz bleibt die mitgelieferte bzw. zuletzt geladene Liste.
 @MainActor

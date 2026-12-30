@@ -675,3 +675,17 @@
 "ds.receipts" = "Justificatifs";
 "ds.receipts.where" = "Uniquement sur cet iPhone, photos sans lieu de prise de vue. Vous les partagez vous-même avec la lettre ou les incluez dans la sauvegarde.";
 "privacy.line" = "Pas de compte, pas de numéro de téléphone, pas de publicité. Vos données restent sur cet iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "Qu’est-ce qui vous concerne ?";
+"match.three" = "3 questions";
+"match.on" = "filtré";
+"match.note" = "Seules les actions vérifiées dans le registre et correspondant à vos réponses sont affichées. Ouvrez une action pour lire si elle vous concerne vraiment.";
+"match.none" = "Aucune action vérifiée ne correspond à vos réponses. Consultez aussi la liste complète ou le registre.";
+"match.reset" = "Afficher toutes les actions";
+"match.show" = "Afficher les actions adaptées";
+"match.q.area" = "De quoi s’agit-il pour vous ?";
+"match.q.company" = "De quelle entreprise étiez-vous ou êtes-vous client ?";
+"match.q.open" = "Voulez-vous voir seulement les actions auxquelles vous pouvez vous inscrire maintenant ?";
+"match.open.yes" = "Oui, seulement celles-là";
+"match.open.all" = "Non, toutes";

@@ -13,6 +13,8 @@ struct ProceedingsView: View {
     @State private var store = CatalogStore.shared
     @State private var selected: Proceeding?
     @State private var country: String?
+    @State private var match = ProceedingMatch()
+    @State private var isAsking = false
     /// Akte, für die gerade der Tag der Anmeldung gewählt wird (neu angelegt wird sie erst beim Sichern).
     @State private var registering: CaseFile?
     @Environment(\.today) private var today
@@ -26,9 +28,10 @@ struct ProceedingsView: View {
 
     var body: some View {
         let list = store.proceedings
-        let top = Self.featured(list, cases: cases, now: today)
+        let matching = match.apply(list, now: today)
+        let top = Self.featured(matching, cases: cases, now: today)
         let begun = list.filter { joined.contains($0.id) }.count
-        let shown = ProceedingCatalog.filtered(list.filter { !joined.contains($0.id) && $0.id != top?.id }, country: country, now: today)
+        let shown = ProceedingCatalog.filtered(matching.filter { !joined.contains($0.id) && $0.id != top?.id }, country: country, now: today)
         // Endet eine Anmeldung bald, steht sie in ihrer Gruppe zuerst.
         let ending = ProceedingCatalog.endingSoon(shown, now: today)
         let others = ending + shown.filter { p in !ending.contains { $0.id == p.id } }
@@ -45,6 +48,7 @@ struct ProceedingsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                matchBlock(isEmpty: shown.isEmpty && top == nil)
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
                 ForEach(groups.indices, id: \.self) { i in
                     let state = groups[i].0
@@ -74,6 +78,7 @@ struct ProceedingsView: View {
         .background(Palette.paper)
         .statusBarShield(Palette.paper)
         .sheet(item: $selected) { p in NavigationStack { ProceedingDetail(proceeding: p) } }
+        .sheet(isPresented: $isAsking) { MatchSheet(match: $match, list: store.proceedings) }
         .sheet(item: $registering) { c in
             StepDateSheet(file: c, action: .markRegistered) {
                 if !cases.contains(where: { $0.uuid == c.uuid }) { context.insert(c) }
@@ -119,6 +124,26 @@ struct ProceedingsView: View {
     /// Eine angemeldete Klage belegt den Gratis-Platz nicht (`Ledger.occupied`), darum gibt es hier keine Bezahlseite.
     private func alreadyRegistered(_ p: Proceeding) {
         registering = ProceedingDetail.newCase(p)
+    }
+
+    // MARK: Was betrifft Sie?
+
+    private func matchBlock(isEmpty: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            Button { isAsking = true } label: { LinkRow(title: T("match.title"), value: T(match.isActive ? "match.on" : "match.three")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("matchQuestions")
+            Hairline()
+            if match.isActive {
+                Text(T(isEmpty ? "match.none" : "match.note")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("matchNote")
+                TextLink(title: T("match.reset")) { match = ProceedingMatch() }
+                    .accessibilityIdentifier("matchReset")
+            }
+        }
     }
 
     // MARK: Liste
@@ -194,6 +219,77 @@ struct ProceedingsView: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Drei kurze Fragen; jede Antwort gilt sofort und lässt sich wieder abwählen.
+struct MatchSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var match: ProceedingMatch
+    let list: [Proceeding]
+
+    private var showButton: some View {
+        MainButton(title: T("match.show")) { dismiss() }.accessibilityIdentifier("matchShow")
+    }
+
+    var body: some View {
+        let areas = ProceedingMatch.areaChoices(list)
+        let companies = match.companyChoices(list)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle(T("match.q.area"))
+                    RowStack(items: areas) { area in
+                        choice(T("proc.kind.\(area.rawValue)"), isOn: match.areas.contains(area)) { match.toggle(area: area, in: list) }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle(T("match.q.company"))
+                    RowStack(items: companies) { p in
+                        let name = String(p.defendant.prefix { $0 != "," })
+                        choice(name, detail: p.localTitle(), isOn: match.companies.contains(p.defendant)) { match.toggle(company: p.defendant) }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionTitle(T("match.q.open"))
+                    choice(T("match.open.yes"), isOn: match.onlyOpen) { match.onlyOpen = true }
+                    Hairline()
+                    choice(T("match.open.all"), isOn: !match.onlyOpen) { match.onlyOpen = false }
+                }
+                if typeSize.isAccessibilitySize { showButton }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+        .background(Palette.paper)
+        .fixedFooter(shown: !typeSize.isAccessibilitySize) { showButton }
+        .fixedHeader { SheetHeader(title: T("match.title"), font: Typo.lead(.semibold), lines: 2) { dismiss() } }
+        .presentationBackground(Palette.paper)
+    }
+
+    private func choice(_ title: String, detail: String = "", isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Typo.text(17, isOn ? .semibold : .regular)).foregroundStyle(Palette.ink)
+                    if !detail.isEmpty {
+                        Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "checkmark").font(Typo.fixed(16, .semibold, max: 28)).foregroundStyle(Palette.accent)
+                    .opacity(isOn ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 10)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 

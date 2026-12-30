@@ -675,3 +675,17 @@
 "ds.receipts" = "Belege";
 "ds.receipts.where" = "Nur auf diesem iPhone, Fotos ohne Aufnahmeort. Sie teilen sie selbst mit dem Brief oder nehmen sie in die Sicherung auf.";
 "privacy.line" = "Kein Konto, keine Telefonnummer, keine Werbung. Ihre Angaben bleiben auf diesem iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "Was betrifft Sie?";
+"match.three" = "3 Fragen";
+"match.on" = "gefiltert";
+"match.note" = "Gezeigt werden nur mit dem Register geprüfte Klagen, die zu Ihren Antworten passen. Ob eine Klage wirklich für Sie gilt, lesen Sie bei der Klage.";
+"match.none" = "Keine geprüfte Klage passt zu Ihren Antworten. Sehen Sie auch die ganze Liste oder das Register an.";
+"match.reset" = "Alle Klagen zeigen";
+"match.show" = "Passende Klagen zeigen";
+"match.q.area" = "Worum geht es bei Ihnen?";
+"match.q.company" = "Bei wem waren oder sind Sie Kunde?";
+"match.q.open" = "Wollen Sie nur Klagen sehen, bei denen Sie sich jetzt anmelden können?";
+"match.open.yes" = "Ja, nur diese";
+"match.open.all" = "Nein, alle";

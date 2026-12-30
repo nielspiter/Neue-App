@@ -675,3 +675,17 @@
 "ds.receipts" = "Comprovativos";
 "ds.receipts.where" = "Apenas neste iPhone, fotos sem o local. É você que os partilha com a carta ou os inclui na cópia.";
 "privacy.line" = "Sem conta, sem número de telefone, sem publicidade. Os seus dados ficam neste iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "O que lhe diz respeito?";
+"match.three" = "3 perguntas";
+"match.on" = "filtrado";
+"match.note" = "Só aparecem ações verificadas no registo que correspondem às suas respostas. Abra uma ação para ler se se aplica mesmo a si.";
+"match.none" = "Nenhuma ação verificada corresponde às suas respostas. Veja também a lista completa ou o registo.";
+"match.reset" = "Mostrar todas as ações";
+"match.show" = "Mostrar as ações que servem";
+"match.q.area" = "Do que se trata no seu caso?";
+"match.q.company" = "De que empresa foi ou é cliente?";
+"match.q.open" = "Quer ver só as ações em que se pode inscrever agora?";
+"match.open.yes" = "Sim, só essas";
+"match.open.all" = "Não, todas";

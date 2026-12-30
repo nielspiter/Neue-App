@@ -709,7 +709,7 @@ final class RestituTests: XCTestCase {
 
     func testChargeLineNamesDayAndPrice() {
         let trial = PlusPlan(id: "y", isYearly: true, price: "19,99 €", trialDays: 7)
-        let line = trial.chargeLine(now: date(2026, 12, 25), calendar: cal)
+        let line = trial.chargeLine(now: date(2026, 12, 27), calendar: cal) // weit genug nach Neujahr, damit die Zeitzone des Rechners nichts ändert
         XCTAssertTrue(line.contains("2027"), line)
         XCTAssertTrue(line.contains("19,99 €"), line)
         let monthly = PlusPlan(id: "m", isYearly: false, price: "2,99 €")

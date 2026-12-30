@@ -675,3 +675,17 @@
 "ds.receipts" = "Receipts";
 "ds.receipts.where" = "Only on this iPhone, photos without their location. You share them with the letter yourself or include them in the backup.";
 "privacy.line" = "No account, no phone number, no ads. Your details stay on this iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "What concerns you?";
+"match.three" = "3 questions";
+"match.on" = "filtered";
+"match.note" = "Only claims checked against the register that match your answers are shown. Open a claim to read whether it really applies to you.";
+"match.none" = "No checked claim matches your answers. Also look at the full list or the register.";
+"match.reset" = "Show all claims";
+"match.show" = "Show matching claims";
+"match.q.area" = "What is it about for you?";
+"match.q.company" = "Which company were or are you a customer of?";
+"match.q.open" = "Do you only want claims you can sign up for now?";
+"match.open.yes" = "Yes, only these";
+"match.open.all" = "No, all";

@@ -675,3 +675,17 @@
 "ds.receipts" = "Załączniki";
 "ds.receipts.where" = "Tylko na tym iPhonie, zdjęcia bez lokalizacji. O udostępnieniu z pismem lub włączeniu do kopii decyduje użytkownik.";
 "privacy.line" = "Bez konta, bez numeru telefonu, bez reklam. Dane zostają na tym iPhonie.";
+
+// Was betrifft Sie?
+"match.title" = "Co Pana/Pani dotyczy?";
+"match.three" = "3 pytania";
+"match.on" = "filtr włączony";
+"match.note" = "Widać tylko pozwy sprawdzone w rejestrze, które pasują do odpowiedzi. Po otwarciu pozwu można przeczytać, czy naprawdę dotyczy Pana/Pani.";
+"match.none" = "Żaden sprawdzony pozew nie pasuje do odpowiedzi. Warto też zajrzeć do pełnej listy lub rejestru.";
+"match.reset" = "Pokaż wszystkie pozwy";
+"match.show" = "Pokaż pasujące pozwy";
+"match.q.area" = "O co chodzi w Pana/Pani przypadku?";
+"match.q.company" = "Której firmy klientem był(a) lub jest Pan/Pani?";
+"match.q.open" = "Czy pokazać tylko pozwy, do których można się teraz zgłosić?";
+"match.open.yes" = "Tak, tylko te";
+"match.open.all" = "Nie, wszystkie";

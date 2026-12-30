@@ -675,3 +675,17 @@
 "ds.receipts" = "Justificantes";
 "ds.receipts.where" = "Solo en este iPhone, las fotos sin ubicación. Usted mismo los comparte con la carta o los incluye en la copia.";
 "privacy.line" = "Sin cuenta, sin número de teléfono, sin publicidad. Sus datos se quedan en este iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "¿Qué le afecta?";
+"match.three" = "3 preguntas";
+"match.on" = "filtrado";
+"match.note" = "Solo se muestran demandas comprobadas en el registro que coinciden con sus respuestas. Abra una demanda para leer si de verdad le afecta.";
+"match.none" = "Ninguna demanda comprobada coincide con sus respuestas. Mire también la lista completa o el registro.";
+"match.reset" = "Mostrar todas las demandas";
+"match.show" = "Mostrar las que coinciden";
+"match.q.area" = "¿De qué se trata en su caso?";
+"match.q.company" = "¿De qué empresa fue o es cliente?";
+"match.q.open" = "¿Quiere ver solo las demandas en las que puede inscribirse ahora?";
+"match.open.yes" = "Sí, solo esas";
+"match.open.all" = "No, todas";

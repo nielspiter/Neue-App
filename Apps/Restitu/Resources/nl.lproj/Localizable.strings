@@ -675,3 +675,17 @@
 "ds.receipts" = "Bewijsstukken";
 "ds.receipts.where" = "Alleen op deze iPhone, foto’s zonder locatie. U deelt ze zelf met de brief of neemt ze op in de back-up.";
 "privacy.line" = "Geen account, geen telefoonnummer, geen reclame. Uw gegevens blijven op deze iPhone.";
+
+// Was betrifft Sie?
+"match.title" = "Wat gaat u aan?";
+"match.three" = "3 vragen";
+"match.on" = "gefilterd";
+"match.note" = "U ziet alleen met het register gecontroleerde zaken die bij uw antwoorden passen. Open een zaak om te lezen of die echt voor u geldt.";
+"match.none" = "Geen gecontroleerde zaak past bij uw antwoorden. Kijk ook naar de hele lijst of het register.";
+"match.reset" = "Alle zaken tonen";
+"match.show" = "Passende zaken tonen";
+"match.q.area" = "Waar gaat het bij u om?";
+"match.q.company" = "Van welk bedrijf was of bent u klant?";
+"match.q.open" = "Wilt u alleen zaken zien waarvoor u zich nu kunt aanmelden?";
+"match.open.yes" = "Ja, alleen deze";
+"match.open.all" = "Nee, alle";
