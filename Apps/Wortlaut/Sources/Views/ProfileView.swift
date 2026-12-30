@@ -355,7 +355,7 @@ struct TalkBars: View {
     }
 
     /// Welche Gespräche den Tag mit einem anderen teilen: Dort steht die Uhrzeit dabei.
-    nonisolated static func sharesDay(_ dates: [Date], calendar: Calendar = .current) -> [Bool] {
+    nonisolated static func sharesDay(_ dates: [Date], calendar: Calendar = TextLanguage.calendar) -> [Bool] {
         dates.map { date in dates.filter { calendar.isDate($0, inSameDayAs: date) }.count > 1 }
     }
 

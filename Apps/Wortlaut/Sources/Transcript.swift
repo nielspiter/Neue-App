@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ein erkanntes Wort mit Zeit (Sekunden ab Beginn der Aufnahme).
 struct Word: Equatable, Sendable {
@@ -245,15 +246,15 @@ enum TranscriptSearch {
 enum Allowance {
     static let freePerWeek = 3
 
-    static func usedThisWeek(_ dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func usedThisWeek(_ dates: [Date], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         dates.filter { calendar.isDate($0, equalTo: now, toGranularity: .weekOfYear) }.count
     }
 
-    static func canRecord(dates: [Date], hasAccess: Bool, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func canRecord(dates: [Date], hasAccess: Bool, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         hasAccess || dates.isEmpty || usedThisWeek(dates, now: now, calendar: calendar) < freePerWeek
     }
 
-    static func leftThisWeek(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func leftThisWeek(dates: [Date], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         max(0, freePerWeek - usedThisWeek(dates, now: now, calendar: calendar))
     }
 }

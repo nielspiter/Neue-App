@@ -1,6 +1,7 @@
 import AppIntents
 import Observation
 import UIKit
+import PhotoCore
 
 /// Wunsch von außen, eine Aufnahme zu starten (Aktionstaste, Siri, Kurzbefehle, Widget). `RootView` erfüllt ihn auf demselben Weg wie
 /// der Knopf „Aufnehmen“. Steht nur im Arbeitsspeicher.
@@ -29,7 +30,7 @@ final class RecordRequest {
 enum RecordPath: Equatable {
     case plus, consent, record
 
-    static func next(counted: [Date], hasAccess: Bool, asksConsent: Bool, now: Date = .now, calendar: Calendar = .current) -> RecordPath {
+    static func next(counted: [Date], hasAccess: Bool, asksConsent: Bool, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> RecordPath {
         guard Allowance.canRecord(dates: counted, hasAccess: hasAccess, now: now, calendar: calendar) else { return .plus }
         return asksConsent ? .consent : .record
     }
