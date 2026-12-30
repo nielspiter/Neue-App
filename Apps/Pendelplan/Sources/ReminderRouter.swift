@@ -1,5 +1,6 @@
 import SwiftUI
 import UserNotifications
+import PhotoCore
 
 /// Antippen einer Erinnerung öffnet den Tag, um den es geht, mit Übergabe und Terminen.
 @MainActor
@@ -10,7 +11,7 @@ final class ReminderRouter {
     var day: CivilDay?
 
     /// Die Erinnerung kommt am Abend davor, gemeint ist also der Tag nach ihrem Zeitpunkt. Andere Mitteilungen ergeben nil.
-    nonisolated static func target(id: String, trigger: DateComponents?, calendar: Calendar = .current) -> CivilDay? {
+    nonisolated static func target(id: String, trigger: DateComponents?, calendar: Calendar = TextLanguage.calendar) -> CivilDay? {
         guard id.hasPrefix("pendelplan.handover.") || id.hasPrefix("pendelplan.event."),
               let trigger, let fired = calendar.date(from: trigger) else { return nil }
         return CivilDay(fired).adding(days: 1)
