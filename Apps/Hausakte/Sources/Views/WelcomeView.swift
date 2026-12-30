@@ -220,7 +220,7 @@ struct WelcomeView: View {
 @MainActor
 enum PriceLine {
     static func text(_ purchases: Purchases) -> String? {
-        text(yearly: purchases.yearly?.displayPrice, lifetime: purchases.lifetime?.displayPrice)
+        text(yearly: purchases.yearly?.textPrice, lifetime: purchases.lifetime?.textPrice)
     }
 
     nonisolated static func text(yearly: String?, lifetime: String?) -> String? {

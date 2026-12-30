@@ -25,9 +25,9 @@ struct AccessOffer: Identifiable {
         var out: [AccessOffer] = []
         // „Pro Jahr“ steht nur da, wenn das Abo bei Apple wirklich ein Jahr läuft.
         if let p = purchases.yearly, let period = p.subscription?.subscriptionPeriod, period.unit == .year, period.value == 1 {
-            out.append(AccessOffer(kind: .yearly, price: p.displayPrice, trialDays: purchases.trialDays(for: p), product: p))
+            out.append(AccessOffer(kind: .yearly, price: p.textPrice, trialDays: purchases.trialDays(for: p), product: p))
         }
-        if let p = purchases.lifetime { out.append(AccessOffer(kind: .lifetime, price: p.displayPrice, product: p)) }
+        if let p = purchases.lifetime { out.append(AccessOffer(kind: .lifetime, price: p.textPrice, product: p)) }
         return out
     }
 
