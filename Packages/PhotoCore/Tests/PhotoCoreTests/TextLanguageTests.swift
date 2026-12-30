@@ -105,4 +105,16 @@ final class TextLanguageTests: XCTestCase {
         TextLanguage.chosen = "sv"
         XCTAssertEqual(TextLanguage.code, system)
     }
+
+    func testDatesCountInTheGregorianCalendar() {
+        var device = Calendar(identifier: .islamicUmmAlQura)
+        device.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        device.firstWeekday = 1
+        let shown = TextLanguage.calendar(device: device)
+        XCTAssertEqual(shown.identifier, .gregorian)
+        XCTAssertEqual(shown.timeZone, device.timeZone)
+        XCTAssertEqual(shown.firstWeekday, 1)
+        let own = Calendar(identifier: .gregorian)
+        XCTAssertEqual(TextLanguage.calendar(device: own), own)
+    }
 }
