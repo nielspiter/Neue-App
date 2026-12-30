@@ -26,14 +26,8 @@ struct ConsentSheet: View {
                     point(T("consent.what.title"), T("consent.what.text"))
                     point(T("consent.who.title", service.name), T("consent.who.text", service.name))
                     point(T("consent.stays.title"), T("consent.stays.text"))
-                    Button(T("consent.privacy.app")) { openURL(core.config.legal.privacy) }
-                        .font(Look.bodyStrong)
-                        .foregroundStyle(Look.accentText)
-                        .frame(minHeight: 44)
-                    Button(T("consent.privacy.service", service.name)) { openURL(service.privacy) }
-                        .font(Look.bodyStrong)
-                        .foregroundStyle(Look.accentText)
-                        .frame(minHeight: 44)
+                    link(T("consent.privacy.app"), url: core.config.legal.privacy)
+                    link(T("consent.privacy.service", service.name), url: service.privacy)
                 }
                 .padding(Look.gutter)
             }
@@ -48,6 +42,18 @@ struct ConsentSheet: View {
             .padding(.vertical, 12)
         }
         .background(Look.paper.ignoresSafeArea())
+    }
+
+    private func link(_ title: String, url: URL) -> some View {
+        Button { openURL(url) } label: {
+            Text(title)
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.accentText)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
     }
 
     private func point(_ title: String, _ text: String) -> some View {

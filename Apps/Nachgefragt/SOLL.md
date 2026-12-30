@@ -1,5 +1,41 @@
 # Soll-Konzept: Nachgefragt (Projekt „kichat“)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Frage sprechen oder Foto zeigen und eine kurze, große, vorgelesene Antwort bekommen; Betrug erkennen.
+**Gewolltes Gefühl:** sicher und ohne Eile.
+**Signaturmoment:** Die verschlungene Schnur der Frage zieht sich gerade und wird zur Antwort (bei Betrug hängt sie am Haken).
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Fragen | fragen | Sprechen | Antwort lesen und hören |
+| Betrug? | Nachricht prüfen | Bildschirmfoto zeigen | Urteil, Rat, Vertrauensperson |
+| Antworten | wiederfinden | Antwort öffnen | vorlesen, schicken, löschen |
+
+**Behoben**
+- ✓ R1 (A): Eine Antwort löschen fragte nach und war dann endgültig. Jetzt sofort weg und „Rückgängig“ über dem Menü.
+- ✓ T3 (A): „Entfernen“ unter einem Foto und die zwei Datenschutz-Links der Zustimmung waren nur auf dem Wort antippbar.
+- ✓ Fehler: Mit Region Saudi-Arabien standen islamische Daten in Liste, Antwort und Bezahlseite.
+- ✓ Fehler: „Einfügen“ bei „Betrug?“ überschrieb schon Getipptes.
+- ✓ Fehler: Die Suche fand Überschriften nicht, die die App selbst in die Liste schreibt.
+
+**Bewusst offen**
+- K6 (A), teilweise: Text bleibt erhalten, gezeigte Fotos gehen verloren, wenn die App beendet wird. So gewollt, weil die App verspricht, keine Fotos zu speichern.
+- Signaturmoment: Auf der Antwort selbst läuft die Schnur noch nicht sichtbar gerade (nur auf der ersten Seite und beim Warten). Erst als Variante vergleichen.
+- Fotos: Die Texterkennung am Gerät nennt Niederländisch und Polnisch nicht ausdrücklich. Am Gerät mit Bildschirmfotos prüfen.
+
+**Mögliche Probleme und Vorbeugung**
+| Problem | Vorbeugung | So prüfen |
+|---|---|---|
+| Betrug wird übersehen | festes Netz und KI, nie „sicher“ | Beispielnachrichten in Tests/nachrichten.json |
+| KI fällt aus | Meldung mit festem Rat und Notruf, Text bleibt | Flugmodus |
+| Falsche KI-Antwort | „kann sich irren“, Fachleute nennen, Melden | Stichproben |
+| Apple 4.3 (noch ein Chat) | Betrugs-Check, Schnur, Vorlesen | Prüfhinweise |
+| Speichern scheitert | Hinweis in Liste und Antwort | Speicher voll |
+
+**Am Gerät prüfen:** Sprechen und Vorlesen, „Rückgängig“ bei größter Schrift und mit VoiceOver, Region Saudi-Arabien, Kauf und Wiederherstellen.
+**Nur Niels:** Sollen gezeigte Fotos bis zum Absenden auf dem iPhone zwischengespeichert werden? Support-Adresse eintragen.
+
 Stand 14.12.2026 (Konto 2). Grundlage: LEITBILD.md (Branchenführer ChatGPT), koordination/SOLL.md Nachträge 14.12.
 
 ## 1. Anspruch

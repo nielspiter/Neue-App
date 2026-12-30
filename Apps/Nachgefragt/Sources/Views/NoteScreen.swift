@@ -23,7 +23,6 @@ struct NoteScreen: View {
     /// Platz unter „Darum“ bis zur festen Zeile: Abstand, erste Textzeile und der weiche Auslauf (30 pt).
     @ScaledMetric(relativeTo: .title3) private var reasonsLine: CGFloat = 66
     @State private var showsMore = false
-    @State private var confirmsDelete = false
     @State private var showsReport = false
     @State private var showsAftermath = false
 
@@ -66,10 +65,6 @@ struct NoteScreen: View {
             if phase == .background { reader.pause() }
         }
         .onDisappear { reader.stop() }
-        .confirmationDialog(T("notes.delete.confirm"), isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(T("notes.delete"), role: .destructive) { deleteNote() }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
     }
 
     /// Platz für „Zurück“, das beim Rollen stehen bleibt.
@@ -511,7 +506,7 @@ struct NoteScreen: View {
                 reader.pause()
                 showsReport = true
             }
-            ActionRow(symbol: "trash", title: T("notes.delete"), showsLine: false) { confirmsDelete = true }
+            ActionRow(symbol: "trash", title: T("notes.delete"), showsLine: false) { deleteNote() }
                 .disabled(asker.isWorking)
         }
         if zettel.note.isLocal != true {

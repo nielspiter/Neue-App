@@ -202,7 +202,7 @@
 "note.simpler" = "Più semplice";
 "note.youAsked" = "La sua domanda: %@";
 "notes.delete" = "Eliminare la risposta";
-"notes.delete.confirm" = "Eliminare questa risposta?";
+"notes.deleted" = "Risposta eliminata";
 "notes.empty.button" = "Fare una domanda";
 "notes.empty.text" = "Ogni risposta viene conservata qui, così la ritrova.";
 "notes.empty.title" = "Ancora nessuna risposta";
@@ -219,6 +219,7 @@
 "notes.search.speak" = "Dire la parola da cercare";
 "notes.title" = "Risposte";
 "notes.today" = "Oggi";
+"notes.undo" = "Annulla";
 "notes.yesterday" = "Ieri";
 "paywall.b.questions" = "Per domande, controlli truffe e nuove versioni";
 "paywall.free" = "Senza abbonamento sono %d (perle chiare), sempre con controllo truffe e lettura ad alta voce.";

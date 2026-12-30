@@ -93,6 +93,9 @@ enum ScreenshotSupport {
     /// `-shotConsentAsk YES`: Zustimmungs-Seite zeigen.
     static var showsConsent: Bool { UserDefaults.standard.bool(forKey: "shotConsentAsk") }
 
+    /// `-shotDeleted YES`: die neueste Antwort löschen, damit „Rückgängig“ zu sehen ist.
+    static var showsDeleted: Bool { UserDefaults.standard.bool(forKey: "shotDeleted") }
+
     /// `-shotReport YES`, `-shotAftermath YES`, `-shotCrisis YES`: diese Seiten öffnen bzw. zeigen.
     static var showsReport: Bool { UserDefaults.standard.bool(forKey: "shotReport") }
     static var showsAftermath: Bool { UserDefaults.standard.bool(forKey: "shotAftermath") }

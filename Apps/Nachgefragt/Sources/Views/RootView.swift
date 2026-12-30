@@ -41,6 +41,10 @@ struct RootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 // Sprache sofort umschalten: Inhalt neu zeichnen, Menü und geöffnete Seiten bleiben.
                 .id(language)
+                // Gerade gelöscht: „Rückgängig“ bleibt stehen, bis es genutzt, geschlossen oder anderswo weitergemacht wird.
+                if store.lastDeleted != nil, !asker.hidesMenu {
+                    UndoBar()
+                }
                 if !asker.hidesMenu {
                     BottomMenu(selection: $tab)
                         .id(language)
@@ -68,11 +72,14 @@ struct RootView: View {
             core.paywall = AppRecipe.makePaywall()
         }
         .onChange(of: asker.path) { _, path in
-            if path.isEmpty { reader.stop() }
+            if path.isEmpty { reader.stop() } else { store.dropUndo() }
             asker.clearNotices()
         }
         // Eine Fehlermeldung gehört zu der Seite, auf der sie entstanden ist.
-        .onChange(of: tab) { _, _ in asker.clearNotices() }
+        .onChange(of: tab) { _, _ in
+            asker.clearNotices()
+            store.dropUndo()
+        }
         .reviewPrompt(core: core, isBusy: isBusy)
         .onChange(of: asker.openTab) { _, wanted in
             guard let wanted else { return }
@@ -92,6 +99,12 @@ struct RootView: View {
             }
             if ScreenshotSupport.opensProfile { asker.path = [.profile] }
             if ScreenshotSupport.showsConsent { asker.showsConsent = true }
+        }
+        .task {
+            // Bildschirmfoto „gelöscht“: erst löschen, wenn der Reiter schon gewechselt ist.
+            guard ScreenshotSupport.showsDeleted else { return }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if let first = store.notes.first { store.delete(id: first.id) }
         }
     }
 
@@ -140,6 +153,72 @@ struct BottomMenu: View {
         .buttonStyle(.plain)
         .accessibilityShowsLargeContentViewer { Text(tab.title) }
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+    }
+}
+
+/// Über dem Menü: „Antwort gelöscht“ und „Rückgängig“. Läuft nicht von selbst ab; das Kreuz nimmt die Zeile weg.
+struct UndoBar: View {
+    @Environment(NoteStore.self) private var store
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                label.lineLimit(1)
+                Spacer(minLength: 0)
+                undoButton
+                close
+            }
+            // Große Schrift, lange Sprache: Der Satz bekommt seine eigene Zeile.
+            VStack(alignment: .leading, spacing: 0) {
+                label.padding(.top, 8)
+                HStack(spacing: 12) {
+                    undoButton
+                    Spacer(minLength: 0)
+                    close
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.leading, Look.gutter)
+        .padding(.trailing, 8)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Look.card)
+        .onAppear { AccessibilityNotification.Announcement(T("notes.deleted") + ". " + T("notes.undo")).post() }
+    }
+
+    private var label: some View {
+        Text(T("notes.deleted"))
+            .font(Look.body)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var undoButton: some View {
+        Button {
+            Haptics.tick()
+            store.undoDelete()
+        } label: {
+            Text(T("notes.undo"))
+                .font(Look.button)
+                .foregroundStyle(Look.accentText)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var close: some View {
+        Button { store.dropUndo() } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Look.mute)
+                .frame(width: 44, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
     }
 }
 

@@ -6,6 +6,8 @@ import Observation
 @Observable
 final class NoteStore {
     private(set) var notes: [Zettel] = []
+    /// Die zuletzt einzeln gelöschte Antwort, solange „Rückgängig“ angeboten wird. Nur im Arbeitsspeicher.
+    private(set) var lastDeleted: Zettel? = nil
     /// Der letzte Stand ließ sich nicht sichern (z. B. Speicher voll). Die Ansicht sagt es, statt still zu verlieren.
     private(set) var saveFailed = false
     /// Die Datei ist da, war beim Start aber nicht lesbar (iPhone noch gesperrt). Bis sie gelesen ist, wird nichts überschrieben.
@@ -53,6 +55,11 @@ final class NoteStore {
         return result
     }
 
+    /// Suche in „Antworten“: gesucht wird in dem, was die Liste zeigt (mit den festen Regeln), nicht im Original der KI.
+    func matching(_ search: String, onlyChecks: Bool) -> [Zettel] {
+        notes.map { shown($0) }.matching(search, onlyChecks: onlyChecks)
+    }
+
     func note(id: UUID) -> Zettel? {
         notes.first { $0.id == id }
     }
@@ -79,14 +86,30 @@ final class NoteStore {
         save()
     }
 
+    /// Löschen ohne Nachfrage; `undoDelete` holt die Antwort an ihren alten Platz zurück.
     func delete(id: UUID) {
+        guard let zettel = note(id: id) else { return }
+        lastDeleted = zettel
         notes.removeAll { $0.id == id }
         save()
+    }
+
+    /// „Rückgängig“: dieselbe Antwort mit Datum und früherer Fassung; die Liste ist nach Datum sortiert.
+    func undoDelete() {
+        guard let zettel = lastDeleted else { return }
+        lastDeleted = nil
+        add(zettel)
+    }
+
+    /// An anderer Stelle weitergemacht: Das Angebot hat ausgedient.
+    func dropUndo() {
+        lastDeleted = nil
     }
 
     func deleteAll() {
         notes.removeAll()
         checked.removeAll()
+        lastDeleted = nil
         isUnread = false
         saveFailed = false
         for url in [fileURL, damagedURL] { try? FileManager.default.removeItem(at: url) }

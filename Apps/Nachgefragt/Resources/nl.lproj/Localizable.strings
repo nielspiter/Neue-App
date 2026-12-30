@@ -202,7 +202,7 @@
 "note.simpler" = "Nog eenvoudiger";
 "note.youAsked" = "Uw vraag: %@";
 "notes.delete" = "Antwoord verwijderen";
-"notes.delete.confirm" = "Dit antwoord verwijderen?";
+"notes.deleted" = "Antwoord verwijderd";
 "notes.empty.button" = "Eerste vraag stellen";
 "notes.empty.text" = "Elk antwoord wordt hier bewaard, zodat u het terugvindt.";
 "notes.empty.title" = "Nog geen antwoorden";
@@ -219,6 +219,7 @@
 "notes.search.speak" = "Zoekwoord inspreken";
 "notes.title" = "Antwoorden";
 "notes.today" = "Vandaag";
+"notes.undo" = "Ongedaan maken";
 "notes.yesterday" = "Gisteren";
 "paywall.b.questions" = "Voor vragen, controles en nieuwe versies";
 "paywall.free" = "Zonder abonnement zijn het er %d (lichte kralen), ook dan met oplichtingscheck en voorlezen.";

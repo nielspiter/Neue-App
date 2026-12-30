@@ -47,7 +47,7 @@ struct NotesView: View {
 
     @ViewBuilder
     private var results: some View {
-        let shown = store.notes.matching(search, onlyChecks: onlyChecks)
+        let shown = store.matching(search, onlyChecks: onlyChecks)
         if shown.isEmpty {
             Text(T("notes.noMatch"))
                 .font(Look.lead)
@@ -60,7 +60,7 @@ struct NotesView: View {
                 ForEach(groups) { group in
                     dayHeader(group.day, isFirst: group.id == groups.first?.id)
                     ForEach(group.notes) { zettel in
-                        NoteRow(zettel: store.shown(zettel)) { asker.path = [.note(zettel.id)] }
+                        NoteRow(zettel: zettel) { asker.path = [.note(zettel.id)] }
                     }
                 }
                 Text(T("notes.local"))
@@ -186,7 +186,7 @@ struct NotesView: View {
         let calendar = Calendar.current
         if calendar.isDateInToday(day) { return T("notes.today") }
         if calendar.isDateInYesterday(day) { return T("notes.yesterday") }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale))
+        return day.formatted(Date.shownStyle().weekday(.wide).day().month(.wide))
     }
 }
 
@@ -251,7 +251,7 @@ struct NoteRow: View {
     private var subline: AttributedString {
         let when = showsDay
             ? zettel.date.noteStamp
-            : zettel.date.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
+            : zettel.date.formatted(Date.shownStyle().hour().minute())
         guard zettel.mode == .scam else {
             return AttributedString((zettel.photoCount > 0 ? T("notes.kind.photo") : T("notes.kind.question")) + ", " + when)
         }

@@ -137,12 +137,15 @@ struct PhotoStrip: View {
                 .clipped()
                 .cardFrame(radius: Look.smallRadius)
                 .accessibilityLabel(T("photo.number", index + 1))
-            Button(T("photo.remove")) {
+            Button {
                 if images.indices.contains(index) { images.remove(at: index) }
+            } label: {
+                Text(T("photo.remove"))
+                    .smallText()
+                    .foregroundStyle(Look.ink)
+                    .frame(minWidth: 104, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .smallText()
-            .foregroundStyle(Look.ink)
-            .frame(minHeight: 44)
         }
     }
 

@@ -603,6 +603,57 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(asker.isWorking)
     }
 
+    // MARK: Spitzenplan 30.12.2026
+
+    func testShownDatesStayGregorianInSaudiRegion() {
+        let style = Date.shownStyle(locale: Locale(identifier: "de_SA"))
+        XCTAssertEqual(style.calendar.identifier, .gregorian)
+        let text = date(2026, 12, 14, 12).formatted(style.day().month(.wide).year())
+        XCTAssertTrue(text.contains("2026"), text)
+        XCTAssertTrue(text.contains("Dez"), text)
+    }
+
+    func testSearchFindsTheTitleTheListShows() throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NoteStore(directory: folder)
+        // Ohne Fund ersetzt die App den Titel der KI durch ihren eigenen; danach muss die Suche finden.
+        let note = HelperNote(mode: "scam", title: "Termin beim Friseur", shortAnswer: "Nur ein Termin.",
+                              scam: HelperNote.ScamPart(verdict: "likely_harmless"))
+        store.add(Zettel(date: date(2026, 12, 14, 10), mode: .scam, question: "Ihr Termin ist am Freitag.", photoCount: 0, note: note))
+        let title = try XCTUnwrap(store.notes.first.map { store.shown($0).note.title })
+        XCTAssertNotEqual(title, "Termin beim Friseur")
+        XCTAssertEqual(store.matching(title, onlyChecks: false).count, 1)
+    }
+
+    func testPastingKeepsWhatWasTyped() {
+        XCTAssertEqual(ScamView.pasted("Bitte zahlen", into: "Gestern kam:"), "Gestern kam: Bitte zahlen")
+        XCTAssertEqual(ScamView.pasted("Bitte zahlen", into: "  "), "Bitte zahlen")
+    }
+
+    func testDeletedAnswerComesBackToItsPlace() throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NoteStore(directory: folder)
+        for day in 12...14 {
+            store.add(Zettel(date: date(2026, 12, day, 10), mode: .question, question: "Frage \(day)", photoCount: 0,
+                             note: HelperNote(title: "Titel \(day)", shortAnswer: "Antwort")))
+        }
+        let before = store.notes
+        store.delete(id: before[1].id)
+        XCTAssertEqual(store.lastDeleted, before[1])
+        XCTAssertEqual(NoteStore(directory: folder).notes.count, 2)
+        store.undoDelete()
+        XCTAssertEqual(store.notes, before)
+        XCTAssertNil(store.lastDeleted)
+        XCTAssertEqual(NoteStore(directory: folder).notes, before)
+
+        store.delete(id: before[0].id)
+        store.deleteAll()
+        store.undoDelete()
+        XCTAssertTrue(store.notes.isEmpty, "Nach „Alles löschen“ kommt nichts zurück")
+    }
+
     // MARK: Die Schnur
 
     func testCordCrossesItselfAndAlternates() {

@@ -236,13 +236,18 @@ struct ScamView: View {
                 guard let text = strings.first else { return }
                 Task { @MainActor in
                     isCall = false
-                    draft = text
+                    draft = ScamView.pasted(text, into: draft)
                 }
             }
             .labelStyle(.titleOnly)
             .tint(Look.accent)
             .frame(minHeight: 50)
         }
+    }
+
+    /// Eingefügtes kommt zu dem dazu, was schon da steht: Getipptes geht nie still verloren.
+    nonisolated static func pasted(_ text: String, into draft: String) -> String {
+        TranscriptCollector.joined(draft, text)
     }
 
     // MARK: Zuletzt geprüft

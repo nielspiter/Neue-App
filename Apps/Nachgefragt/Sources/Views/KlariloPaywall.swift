@@ -27,7 +27,7 @@ struct KlariloPaywall: View {
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return T(isYearly ? "pw.now.year" : "pw.now.month", price) }
             let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-            let day = charge.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguageChoice.locale))
+            let day = charge.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguageChoice.locale, calendar: TextLanguage.calendar))
             return T(isYearly ? "pw.charge.year" : "pw.charge.month", day, price)
         }
     }

@@ -249,16 +249,8 @@ T = {
     ],
     "notes.open": ["Antwort öffnen", "Open answer", "Ouvrir la réponse", "Abrir la respuesta", "Aprire la risposta", "Abrir a resposta", "Antwoord openen", "Otwórz odpowiedź"],
     "notes.delete": ["Antwort löschen", "Delete answer", "Supprimer la réponse", "Borrar la respuesta", "Eliminare la risposta", "Apagar a resposta", "Antwoord verwijderen", "Usuń odpowiedź"],
-    "notes.delete.confirm": [
-        "Diese Antwort löschen?",
-        "Delete this answer?",
-        "Supprimer cette réponse ?",
-        "¿Borrar esta respuesta?",
-        "Eliminare questa risposta?",
-        "Apagar esta resposta?",
-        "Dit antwoord verwijderen?",
-        "Usunąć tę odpowiedź?",
-    ],
+    "notes.deleted": ["Antwort gelöscht", "Answer deleted", "Réponse supprimée", "Respuesta borrada", "Risposta eliminata", "Resposta apagada", "Antwoord verwijderd", "Odpowiedź usunięta"],
+    "notes.undo": ["Rückgängig", "Undo", "Annuler", "Deshacer", "Annulla", "Anular", "Ongedaan maken", "Cofnij"],
 
     # Zettel
     "note.gone": [

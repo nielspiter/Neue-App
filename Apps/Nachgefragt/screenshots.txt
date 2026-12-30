@@ -22,6 +22,7 @@ light
 06c-bezahlseite-nach-frage -shotStage 2 -seedDemo YES -startTab ask -showPaywall YES -shotPaywallAfter question
 05-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
 05b-suche -shotStage 2 -seedDemo YES -startTab notes -shotSearch YES
+05c-geloescht -shotStage 2 -seedDemo YES -startTab notes -shotDeleted YES
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 07-fragen-groesste-schrift -shotStage 2 -seedDemo YES -startTab ask -prefs.textSize largest
 09-betrug -shotStage 2 -seedDemo YES -startTab scam

@@ -111,9 +111,15 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Date {
+    /// Grundform jeder Datumsanzeige: gewählte Sprache, immer gregorianisch. Ohne Kalenderangabe stünde auf einem iPhone mit
+    /// Region Saudi-Arabien das islamische Datum da.
+    static func shownStyle(locale: Locale = AppLanguageChoice.locale) -> Date.FormatStyle {
+        Date.FormatStyle(locale: locale, calendar: TextLanguage.calendar)
+    }
+
     /// „Mo., 14. Dez., 18:30“ in der gewählten Sprache.
     var noteStamp: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguageChoice.locale))
+        formatted(Date.shownStyle().weekday(.abbreviated).day().month(.abbreviated).hour().minute())
     }
 
     /// „2026-12-14“ für die KI.
