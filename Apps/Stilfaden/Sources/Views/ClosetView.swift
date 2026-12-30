@@ -367,7 +367,7 @@ struct GarmentDetailView: View {
             }
             Button { showLibrary = true } label: { Label(T("detail.photo.library"), systemImage: "photo") }
             if garment.photo != nil {
-                Button(role: .destructive, action: removePhoto) label: { Label(T("detail.photo.remove"), systemImage: "trash") }
+                Button(role: .destructive, action: removePhoto) { Label(T("detail.photo.remove"), systemImage: "trash") }
             }
         } label: {
             knob()
