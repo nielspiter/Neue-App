@@ -20,7 +20,7 @@ enum Explanation {
         }
         var result: [String] = []
         for piece in pieces {
-            if let last = result.last, endsWithAbbreviation(last) {
+            if let last = result.last, endsWithAbbreviation(last) || endsWithOrdinal(last) {
                 result[result.count - 1] = last + " " + piece
             } else {
                 result.append(piece)
@@ -49,6 +49,15 @@ enum Explanation {
         }
         if !current.isEmpty { result.append(current.joined(separator: " ")) }
         return result
+    }
+
+    /// Endet auf eine Ordnungszahl („Am 3.“). Nur nach diesen Wörtern, sonst klebte „8 und 5 sind 13.“ am nächsten Satz.
+    private static func endsWithOrdinal(_ text: String) -> Bool {
+        let words: [String] = text.split(separator: " ").map(String.init)
+        guard words.count >= 2, let last = words.last, last.hasSuffix(".") else { return false }
+        let digits = last.dropLast()
+        guard (1...2).contains(digits.count), digits.allSatisfy(\.isNumber) else { return false }
+        return ["am", "der", "den", "dem", "des", "die", "das", "zum", "zur", "im", "vom", "ab", "bis"].contains(words[words.count - 2].lowercased())
     }
 
     /// Endet auf einen einzelnen Buchstaben mit Punkt („z.“, „B.“, „z.B.“).
