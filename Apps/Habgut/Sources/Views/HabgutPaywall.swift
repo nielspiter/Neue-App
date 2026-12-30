@@ -68,11 +68,11 @@ struct HabgutPaywall: View {
         }
         var list: [Offer] = []
         if let year = purchases.yearly {
-            list.append(Offer(id: year.id, yearly: true, price: year.displayPrice,
-                              perMonth: (year.price / 12).formatted(year.priceFormatStyle), trialDays: purchases.trialDays(for: year)))
+            list.append(Offer(id: year.id, yearly: true, price: year.textPrice,
+                              perMonth: Money.store(year.price / 12, style: year.priceFormatStyle), trialDays: purchases.trialDays(for: year)))
         }
         if let month = purchases.monthly {
-            list.append(Offer(id: month.id, yearly: false, price: month.displayPrice, perMonth: nil, trialDays: purchases.trialDays(for: month)))
+            list.append(Offer(id: month.id, yearly: false, price: month.textPrice, perMonth: nil, trialDays: purchases.trialDays(for: month)))
         }
         return list
     }
