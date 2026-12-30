@@ -9,6 +9,8 @@ struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Bei sehr großer Schrift bleibt unten nur der Knopf fest: Sonst hätte das Beispiel keinen Platz für einen ganzen Satz.
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Kleines iPhone: Überschrift und Beispiel rücken zusammen, damit die Antwort im Bild bleibt.
+    private var isShortScreen: Bool { UIScreen.main.bounds.height < 700 }
 
     private typealias P = AppRecipe.Palette
 
@@ -18,16 +20,11 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     welcome
                     if isLarge { notes.padding(.top, 28) }
-                    if !core.purchases.hasPlus {
-                        Text(priceHint).font(.footnote).foregroundStyle(P.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                            .padding(.top, 28)
-                    }
+                    if isLarge { price.padding(.top, 28) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppRecipe.margin)
-                .padding(.top, isLarge ? 20 : 48)
+                .padding(.top, isLarge || isShortScreen ? 20 : 48)
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -44,8 +41,8 @@ struct WelcomeView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Zwei kurze Sätze, je einer am Zeilenanfang.
-            PageTitle(text: T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n")).padding(.top, 8)
-            ExampleThread(size: isLarge ? 26 : 30, isShort: isLarge).padding(.top, isLarge ? 28 : 34)
+            PageTitle(text: T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n"), size: isShortScreen ? 34 : 38).padding(.top, 8)
+            ExampleThread(size: 26, isShort: isLarge, lane: isLarge || isShortScreen ? 14 : 22).padding(.top, isLarge ? 28 : isShortScreen ? 32 : 48)
             if !isLarge { answer.padding(.top, 28) }
         }
     }
@@ -68,6 +65,15 @@ struct WelcomeView: View {
 
     // MARK: Fuß
 
+    /// Gratis-Umfang und Preis. Steht am Knopf, bei großer Schrift unter dem Beispiel.
+    @ViewBuilder private var price: some View {
+        if !core.purchases.hasPlus {
+            Text(priceHint).font(.footnote).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
     /// Dass die Namen nicht von selbst kommen und wo alles bleibt. Bei großer Schrift steht es gleich unter dem Beispiel.
     private var notes: some View {
         Text(T("q.welcome.names") + "\n" + T("q.welcome.local")).font(.subheadline).foregroundStyle(P.muted)
@@ -77,13 +83,16 @@ struct WelcomeView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isLarge { notes.padding(.vertical, 8) }
+            if !isLarge {
+                notes.padding(.vertical, 8)
+                price.padding(.top, 8)
+            }
             // Kam die App über eine geteilte Tondatei auf, geht es mit ihr weiter statt mit einer Aufnahme.
             Button(ImportInbox.shared.files.isEmpty ? T("q.finish") : T("q.next")) { Haptics.tap(); onFinish() }
                 .buttonStyle(PillButtonStyle())
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityIdentifier("welcome.next")
-                .padding(.top, 8)
+                .padding(.top, isLarge ? 8 : 16)
                 .padding(.bottom, ScreenEdge.gap(46))
         }
         .padding(.horizontal, AppRecipe.margin)

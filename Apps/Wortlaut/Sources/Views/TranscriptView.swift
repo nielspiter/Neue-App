@@ -728,6 +728,11 @@ struct TranscriptView: View {
             ForEach(Array(others.enumerated()), id: \.offset) { _, text in
                 taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty || !leadHasPlace ? 0 : ThreadPath.indent)
             }
+            // Gleich bei den Aufgaben: Am Ende der Seite läge der Hinweis angeschnitten über dem Abspieler.
+            Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .pageText()
+                .padding(.top, 14)
             if !rest.isEmpty {
                 // Steht schon der erste Punkt am Faden, trägt er die Überschrift.
                 if !tasks.isEmpty { summaryHeading(T("summary.talked")).padding(.top, 30).padding(.bottom, 4) }
@@ -742,10 +747,6 @@ struct TranscriptView: View {
                     .pageText()
                     .padding(.top, 14)
             }
-            Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .pageText()
-                .padding(.top, 14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

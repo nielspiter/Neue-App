@@ -169,12 +169,10 @@ struct PlusView: View {
                 .padding(.top, 4)
                 // Passt nicht alles, lässt sich der obere Teil blättern.
                 ViewThatFits(in: .vertical) {
-                    page(showsSample: true, size: 28, gap: 13)
-                    page(showsSample: true, size: 26)
                     page(showsSample: true)
                     page(showsSample: true, isTight: true)
                     page(showsSample: true, isTight: true, isSmall: true)
-                    page(showsSample: true, isTight: true, isSmall: true, gap: 6)
+                    page(showsSample: true, isTight: true, isSmall: true, gap: 4)
                     // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
                     page(showsSample: false)
                     ScrollView { page(showsSample: true) }
@@ -206,10 +204,10 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `size` macht den Satz auf großen Geräten größer, `isTight` stellt alles enger, `isSmall`
+    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. Sein Satz bleibt kleiner als die Preise, `isTight` stellt alles enger, `isSmall`
     /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
-    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 24,
-                      gap: CGFloat = 11) -> some View {
+    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, size: CGFloat = 22,
+                      gap: CGFloat = 8) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample {
                 example(size: isSmall ? 20 : size, lane: 10)
@@ -487,9 +485,7 @@ struct PlusView: View {
                     FitText(text: plan.priceLine, weight: .semibold, isStyleSize: true, inset: 40).monospacedDigit().foregroundStyle(P.ink)
                     FitText(text: planNote(plan), style: .subheadline, isStyleSize: true, inset: 40).monospacedDigit().foregroundStyle(P.muted)
                 } else {
-                    Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
-                        .lineLimit(isWide ? nil : 1)
-                        .minimumScaleFactor(isWide ? 1 : 0.9)
+                    price(plan, isWide: isWide)
                     Text(planNote(plan)).font(isWide ? .subheadline : .footnote).monospacedDigit().foregroundStyle(P.muted)
                 }
             }
@@ -503,6 +499,23 @@ struct PlusView: View {
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Der Betrag groß, „pro Jahr“ daneben (breite Karte) oder darunter.
+    private func price(_ plan: PlusPlan, isWide: Bool) -> some View {
+        let layout = isWide ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        return layout {
+            Text(plan.price).typo(24, .semibold, relativeTo: .title2).foregroundStyle(P.ink)
+            Text(Self.period(of: plan)).font(.body).foregroundStyle(P.ink)
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+
+    /// „pro Jahr“: die Preiszeile ohne den Betrag (er steht in allen Sprachen vorn).
+    static func period(of plan: PlusPlan) -> String {
+        plan.priceLine.replacingOccurrences(of: plan.price, with: "").trimmingCharacters(in: .whitespaces)
     }
 
     private func planNote(_ plan: PlusPlan) -> String { plan.perMonth.map { T("plus.equals", $0) } ?? trialText(plan) }
@@ -522,8 +535,9 @@ struct PlusView: View {
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
-                chargeLine.padding(.bottom, 20)
-                planList.padding(.bottom, 20)
+                planList.padding(.bottom, 16)
+                // Unter den Tarifen: Er gilt für den gewählten.
+                chargeLine.padding(.bottom, 16)
             }
             Button { Haptics.tap(); Task { await buy() } } label: {
                 if isBuying {

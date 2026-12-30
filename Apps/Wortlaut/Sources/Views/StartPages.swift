@@ -4,10 +4,11 @@ import PhotoCore
 /// Große Überschrift auf Einstieg und Bezahlseite (34/42).
 struct PageTitle: View {
     let text: String
+    var size: CGFloat = 34
 
     var body: some View {
         Text(text)
-            .typo(34, .semibold, relativeTo: .largeTitle)
+            .typo(size, .semibold, relativeTo: .largeTitle)
             .foregroundStyle(AppRecipe.Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             // Schon in der Grundgröße groß: So bleibt auch „automaticamente“ in einer Zeile, und der Titel ist größer als der Text.

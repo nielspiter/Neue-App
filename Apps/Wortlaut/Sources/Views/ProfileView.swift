@@ -4,9 +4,9 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Profil: groß die Dauer aller Gespräche, darunter ihr Bild: je Gespräch ein Balken mit seinem Tag, vom gewählten führt der
-/// Faden zu seinem Namen (`TalkBars`). Dann eine
-/// kurze Liste: Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
+/// Profil: groß die Dauer aller Gespräche, darunter leiser ihr Bild: je Gespräch ein Balken mit seinem Tag, kräftig nur der gewählte,
+/// von ihm führt der Faden zu seinem Namen (`TalkBars`). Dann eine
+/// kurze Liste: Speicher und Datenblatt, Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
@@ -32,7 +32,8 @@ struct ProfileView: View {
         ScrollViewReader { proxy in
             List {
                 Text(T("me.title")).paperTitle().plainRow(top: 12, bottom: 12)
-                overview.plainRow(bottom: 10)
+                overview.plainRow(bottom: conversations.isEmpty ? 10 : 32)
+                storage
                 settings
                 Color.clear.frame(height: 14).accessibilityHidden(true).plainRow()
                 legal
@@ -82,7 +83,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !conversations.isEmpty {
                 let total = conversations.reduce(0) { $0 + $1.duration }
-                DurationLabel(seconds: total, size: 52, style: .largeTitle)
+                DurationLabel(seconds: total, size: 64, style: .largeTitle)
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -92,32 +93,18 @@ struct ProfileView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !talks.isEmpty { TalkBars(talks: talks) { path.append($0) }.padding(.top, 20) }
-            Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, conversations.isEmpty ? 4 : 18)
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            layout {
-                Text(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
-                    .foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Button { path.append(Route.dataSheet) } label: {
-                    HStack(spacing: 6) {
-                        Text(T("me.datasheet.open"))
-                        // Dasselbe Feld wie in den Zeilen darunter, damit alle Pfeile übereinander stehen.
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
-                            .frame(width: 16)
-                            .accessibilityHidden(true)
-                    }
-                    .fontWeight(.semibold).foregroundStyle(P.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .font(.subheadline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Belegter Speicher und Datenblatt als erste Zeile der Liste, darunter, was die iPhone-Sicherung mitnimmt.
+    @ViewBuilder private var storage: some View {
+        row(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)), value: T("me.datasheet.open")) {
+            path.append(Route.dataSheet)
+        }
+        Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .plainRow(top: 8, bottom: 8)
     }
 
     /// Die letzten Gespräche, ältestes links.
@@ -331,7 +318,7 @@ struct TalkBars: View {
     @State private var chosen: UUID?
     /// Mehr passten nur mit Tagen kleiner als 11 Punkt nebeneinander.
     static let most = 6
-    private static let height: CGFloat = 116
+    private static let height: CGFloat = 80
     private static let gap: CGFloat = 8
     /// Höhe des Bogens zwischen den Tagen und dem Namen.
     private static let bend: CGFloat = 20
@@ -343,7 +330,7 @@ struct TalkBars: View {
         let shares = talks.map { TalkShare(BandCache.band(for: $0), id: $0.id) }
         let index = talks.firstIndex { $0.id == chosen } ?? talks.count - 1
         return VStack(alignment: .leading, spacing: 0) {
-            Canvas { context, size in Self.draw(shares, in: context, size: size) }
+            Canvas { context, size in Self.draw(shares, chosen: index, in: context, size: size) }
                 .frame(height: Self.height)
                 .accessibilityHidden(true)
             days(index).padding(.top, 6)
@@ -457,7 +444,7 @@ struct TalkBars: View {
         }
     }
 
-    private static func draw(_ talks: [TalkShare], in context: GraphicsContext, size: CGSize) {
+    private static func draw(_ talks: [TalkShare], chosen: Int, in context: GraphicsContext, size: CGSize) {
         // Ohne Namen zählt je zur Hälfte nach oben und unten.
         let above = talks.map { $0.others + $0.unknown / 2 }.max() ?? 0, below = talks.map { $0.me + $0.unknown / 2 }.max() ?? 0
         guard above + below > 0 else { return }
@@ -469,7 +456,9 @@ struct TalkBars: View {
             let x = CGFloat(index) * (width + gap)
             func bar(_ y: CGFloat, _ height: CGFloat, _ voice: Band.Voice) {
                 let rect = CGRect(x: x, y: y, width: width, height: height)
-                context.fill(Path(roundedRect: rect, cornerRadius: min(4, height / 2)), with: .color(ConversationBand.color(voice)))
+                // Nur das gewählte Gespräch kräftig: Sonst sähe man zuerst die Balken der anderen.
+                let color = ConversationBand.color(voice).opacity(index == chosen ? 1 : 0.3)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(4, height / 2)), with: .color(color))
             }
             let half = CGFloat(talk.unknown / 2) * scale
             if talk.unknown > 0 { bar(line - max(1.5, half), max(3, half * 2), .unknown) }
