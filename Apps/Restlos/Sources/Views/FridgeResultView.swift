@@ -177,7 +177,7 @@ struct FridgeResultView: View {
 
     init(scan: ScanResult<FridgeAnalysis>, onDone: @escaping (String?) -> Void) {
         self.init(analysis: scan.output, image: scan.image, isDemo: scan.isDemo, canReanalyze: scan.canReanalyze,
-                  reanalyze: scan.reanalyze, retake: scan.retake, note: scan.userDescription, onDone: onDone)
+                  reanalyze: scan.reanalyze, retake: scan.retake, note: scan.userDescription ?? "", onDone: onDone)
     }
 
     /// Auch für Tests: dieselbe Seite ohne Kamera-Ablauf.
