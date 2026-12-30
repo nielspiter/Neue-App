@@ -188,7 +188,7 @@ enum Backup {
     }
 
     /// Zehn Tage nach dem Inserieren, 18 Uhr, wie `Reminders.scheduleOnce(afterDays:)`; `nil`, wenn nichts mehr zu erinnern ist.
-    static func erinnerung(_ piece: Piece, now: Date = .now, calendar: Calendar = .current) -> Erinnerung? {
+    static func erinnerung(_ piece: Piece, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Erinnerung? {
         guard piece.decision == .sell, !piece.beispiel, let listed = piece.listedAt,
               let day = calendar.date(byAdding: .day, value: 10, to: listed),
               let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
