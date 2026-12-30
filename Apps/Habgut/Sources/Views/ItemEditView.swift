@@ -588,7 +588,7 @@ struct ItemEditView: View {
     // MARK: Ablauf
 
     /// Tag ohne Uhrzeit: Mittag, damit ein Wechsel der Zeitzone den Tag nicht verschiebt.
-    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func noon(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 

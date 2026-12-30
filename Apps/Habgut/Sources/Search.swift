@@ -50,14 +50,14 @@ enum WarrantyReminder {
     }
 
     /// 30 Tage vor Ende, 18 Uhr; nil, wenn das schon vorbei ist.
-    static func remindDate(until: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func remindDate(until: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: until)),
               let at = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), at > now else { return nil }
         return at
     }
 
     /// Garantien, die in den nächsten `days` Tagen enden, früheste zuerst.
-    static func endingSoon(_ items: [Item], within days: Int = 60, now: Date = .now, calendar: Calendar = .current) -> [Item] {
+    static func endingSoon(_ items: [Item], within days: Int = 60, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Item] {
         let start = calendar.startOfDay(for: now)
         guard let end = calendar.date(byAdding: .day, value: days, to: start) else { return [] }
         return items
@@ -77,7 +77,7 @@ enum WarrantyReminder {
     }
 
     /// Welche Erinnerungen vorgemerkt gehören: nur künftige, die nächsten zuerst.
-    static func plans(_ items: [Item], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
+    static func plans(_ items: [Item], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Plan] {
         let all = items.compactMap { item -> Plan? in
             guard !item.warrantyReminderOff, let until = item.warrantyUntil, let at = remindDate(until: until, now: now, calendar: calendar) else { return nil }
             return Plan(id: id(item.id), name: item.displayName, until: until, at: at)
