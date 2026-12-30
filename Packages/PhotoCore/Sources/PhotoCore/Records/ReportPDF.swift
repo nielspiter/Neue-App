@@ -65,7 +65,7 @@ public struct ReportPDF {
     }
 
     /// Anhang „Änderungsprotokoll": Prüfergebnis der Kette und jede Korrektur mit Zeitpunkt und Grund.
-    public static func changeLog(for chain: SealedChain, dateStyle: Date.FormatStyle = .dateTime.locale(TextLanguage.dates)) -> [ReportBlock] {
+    public static func changeLog(for chain: SealedChain, dateStyle: Date.FormatStyle = Date.FormatStyle(locale: TextLanguage.dates, calendar: TextLanguage.calendar)) -> [ReportBlock] {
         var result: [ReportBlock] = [.heading(L("report.changelog"))]
         switch chain.verify() {
         case nil:
