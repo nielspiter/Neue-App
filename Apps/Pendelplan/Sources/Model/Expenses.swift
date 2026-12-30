@@ -53,6 +53,10 @@ struct Expense: Codable, Hashable, Identifiable, Sendable {
     /// Dateiname des Belegfotos im App-Ordner (nur auf diesem iPhone), sonst nil.
     var receiptFile: String?
     var note: String = ""
+    /// Wann angelegt; nil = vor dieser Fassung eingetragen. Optional wie das Folgende, damit ältere Daten lesbar bleiben.
+    var createdAt: Date?
+    /// Spätere Änderungen; nil = keine.
+    var history: [EntryChange]?
 
     /// Was der andere Elternteil mir schuldet (positiv) oder ich ihm (negativ), solange die Ausgabe offen ist.
     var balanceCents: Int {

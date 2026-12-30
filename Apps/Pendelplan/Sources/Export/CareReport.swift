@@ -37,7 +37,8 @@ struct CareReport {
             Line(text: T("report.title"), style: .title),
             Line(text: T("report.period", Fmt.day(range.start), Fmt.day(range.end)), style: .body),
             Line(text: T("report.created", Fmt.dateTime(created)), style: .small),
-            Line(text: T("report.neutral"), style: .small)
+            Line(text: T("report.neutral"), style: .small),
+            Line(text: T("report.record.note"), style: .small)
         ]
         if !data.children.isEmpty {
             out.append(Line(text: T("report.children", data.children.map(\.name).joined(separator: ", ")), style: .body))
@@ -101,15 +102,18 @@ struct CareReport {
         if changes.isEmpty && others.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for change in changes {
             var text = T("report.handover", Fmt.day(change.day), Fmt.time(change.minutes), names(change.from), names(change.to))
-            if let note = notes.last(where: { $0.day == change.day }) {
+            let note = notes.last(where: { $0.day == change.day })
+            if let note {
                 text += " · " + Fmt.outcome(note)
                 if !note.text.isEmpty { text += " · " + note.text }
             }
             out.append(Line(text: text, style: .body))
+            if let note { out += recordLines(created: note.createdAt, history: note.history) }
         }
         for note in others {
             let parts = [T("report.note", Fmt.day(note.day)), Fmt.outcome(note), note.text].filter { !$0.isEmpty }
             out.append(Line(text: parts.joined(separator: " · "), style: .body))
+            out += recordLines(created: note.createdAt, history: note.history)
         }
         return out
     }
@@ -122,6 +126,7 @@ struct CareReport {
             out.append(Line(text: T("report.expense", Fmt.day(expense.day), data.title(of: expense), Money2.format(expense.amountCents),
                                     names(expense.paidBy), names(.me), "\(expense.myShare)", names(.other), "\(100 - expense.myShare)",
                                     T("status.\(expense.status.rawValue)")), style: .body))
+            out += recordLines(created: expense.createdAt, history: expense.history)
         }
         let balance = ExpenseBalance(list)
         out.append(Line(text: Fmt.balance(balance, names: names), style: .body))
@@ -140,8 +145,45 @@ struct CareReport {
             if let answered = swap.respondedOn { text += " · " + T("report.answered", Fmt.day(answered)) }
             if includesSwapNotes, !swap.note.isEmpty { text += " · " + swap.note }
             out.append(Line(text: text, style: .body))
+            // Frühere Notizen gehen nur hinaus, wenn auch die heutige mitgeht.
+            out += recordLines(created: swap.createdAt, history: swap.history, hidesNotes: !includesSwapNotes)
         }
         return out
+    }
+
+    // MARK: Wann eingetragen
+
+    /// „Angelegt am …“ und je Änderung eine Zeile mit altem und neuem Wert.
+    private func recordLines(created: Date?, history: [EntryChange]?, hidesNotes: Bool = false) -> [Line] {
+        let made: String = created.map { T("report.record.created", Fmt.dateTime($0)) } ?? T("report.record.unknown")
+        var out = [Line(text: made, style: .small)]
+        for change in history ?? [] where !(hidesNotes && change.field == .note) {
+            let text = T("report.record.changed", Fmt.dateTime(change.at), T("report.field.\(change.field.rawValue)"),
+                         value(change.old, of: change.field), value(change.new, of: change.field))
+            out.append(Line(text: text, style: .small))
+        }
+        return out
+    }
+
+    private func value(_ raw: String, of field: EntryChange.Field) -> String {
+        if raw.isEmpty { return T("report.record.empty") }
+        switch field {
+        case .title, .note: return raw
+        case .amount: return Int(raw).map { Money2.format($0) } ?? raw
+        case .day: return CivilDay(iso: raw).map { Fmt.day($0) } ?? raw
+        case .days, .returnDays:
+            let days = raw.split(separator: "/").compactMap { CivilDay(iso: String($0)) }
+            return days.count == 2 ? Fmt.days(DayRange(days[0], days[1])) : raw
+        case .category: return T("category.\(raw)")
+        case .share: return names(.me) + " " + raw + "\u{00A0}%"
+        case .paidBy, .caretaker: return ParentRole(rawValue: raw).map { names($0) } ?? raw
+        case .status: return T("status.\(raw)")
+        case .response: return T("swap.\(raw)")
+        case .outcome:
+            let parts = raw.split(separator: ":").map(String.init)
+            guard parts.count == 2, let outcome = HandoverOutcome(rawValue: parts[0]) else { return raw }
+            return Fmt.outcome(HandoverNote(day: range.start, outcome: outcome, minutesLate: Int(parts[1]) ?? 0))
+        }
     }
 
     // MARK: Seiten

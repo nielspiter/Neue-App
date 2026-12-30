@@ -105,14 +105,20 @@ final class DataStore {
         return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
     }
 
-    /// Ändern und sofort speichern.
+    /// Ändern und sofort speichern. Dabei wird festgehalten, wann Einträge angelegt und geändert wurden.
     func update(_ change: (inout AppData) -> Void) {
+        apply(change, recordsTimes: true)
+    }
+
+    private func apply(_ change: (inout AppData) -> Void, recordsTimes: Bool) {
         loadIfWaiting()
         guard loadState == .ready else {
             saveFailed = true
             return
         }
+        let before = data
         change(&data)
+        if recordsTimes { data.recordTimes(since: before, at: isFrozen ? now : Date()) }
         Money2.currency = data.currency ?? "EUR"
         save()
     }
@@ -126,14 +132,15 @@ final class DataStore {
     /// Alles ersetzen (Datensicherung einlesen). Belegfotos sind nicht in der Sicherung: Verweise ohne Foto fallen weg,
     /// Fotos ohne Ausgabe werden gelöscht.
     func replace(with newData: AppData) {
-        update { data in
+        // Die Sicherung bringt ihre eigenen Zeiten mit: Nichts davon gilt als heute angelegt oder geändert.
+        apply({ data in
             data = newData
             for index in data.expenses.indices {
                 guard let name = data.expenses[index].receiptFile else { continue }
                 let file = receiptFolder.appendingPathComponent(name).path
                 if !FileManager.default.fileExists(atPath: file) { data.expenses[index].receiptFile = nil }
             }
-        }
+        }, recordsTimes: false)
         removeOrphanReceipts()
     }
 

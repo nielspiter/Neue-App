@@ -16,6 +16,8 @@ struct HandoverNote: Codable, Hashable, Identifiable, Sendable {
     var minutesLate: Int = 0
     var text: String = ""
     var createdAt = Date()
+    /// Spätere Änderungen; nil = keine. Optional, damit ältere Daten lesbar bleiben.
+    var history: [EntryChange]?
 }
 
 /// Termin der Kinder (z. B. aus einem Elternbrief): Elternabend, schulfrei, Ausflug.

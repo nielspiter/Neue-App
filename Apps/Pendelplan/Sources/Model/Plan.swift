@@ -188,6 +188,8 @@ struct SwapRequest: Codable, Hashable, Identifiable, Sendable {
     var nights: Int?
     /// Letzter Tag, der zurückkommt; bis dahin wechseln genau `nights` Nächte. nil = `returnDay` und gleich viele Tage wie `range`.
     var returnEnd: CivilDay?
+    /// Spätere Änderungen; nil = keine. Optional, damit ältere Daten lesbar bleiben.
+    var history: [EntryChange]?
 
     var isEffective: Bool { response == .accepted }
     var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
