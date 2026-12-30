@@ -28,6 +28,7 @@ struct PfotencheckApp: App {
                 )
             }
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.paywallPage, { close in AnyView(PaywallPage(onClose: close)) })
