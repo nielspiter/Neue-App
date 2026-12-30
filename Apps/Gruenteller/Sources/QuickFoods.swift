@@ -136,7 +136,7 @@ extension PlateExtra {
 enum Meal: String, CaseIterable, Sendable {
     case breakfast, lunch, dinner
 
-    static func of(_ date: Date, calendar: Calendar = .current) -> Meal {
+    static func of(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Meal {
         let hour = calendar.component(.hour, from: date)
         return hour < 11 ? .breakfast : hour < 16 ? .lunch : .dinner
     }
@@ -144,7 +144,7 @@ enum Meal: String, CaseIterable, Sendable {
     var title: String { T("meal.\(rawValue)") }
 
     /// Erste Mahlzeit des Tages, zu der noch nichts eingetragen ist.
-    static func firstMissing(in dates: [Date], calendar: Calendar = .current) -> Meal? {
+    static func firstMissing(in dates: [Date], calendar: Calendar = TextLanguage.calendar) -> Meal? {
         let logged = Set(dates.map { of($0, calendar: calendar) })
         return allCases.first { !logged.contains($0) }
     }
@@ -176,14 +176,14 @@ enum MealReminder {
     }
 
     /// Nächste Erinnerung. Mahlzeiten von gestern zählen nicht für heute.
-    nonisolated static func plan(dates: [Date], now: Date, calendar: Calendar = .current) -> Plan? {
+    nonisolated static func plan(dates: [Date], now: Date, calendar: Calendar = TextLanguage.calendar) -> Plan? {
         guard let today = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) else { return nil }
         let todayDates = dates.filter { calendar.isDate($0, inSameDayAs: now) }
         if today > now, let missing = Meal.firstMissing(in: todayDates, calendar: calendar) { return Plan(date: today, missing: missing) }
         return calendar.date(byAdding: .day, value: 1, to: today).map { Plan(date: $0, missing: nil) }
     }
 
-    static func refresh(todayDates: [Date], now: Date = AppClock.now, calendar: Calendar = .current) async {
+    static func refresh(todayDates: [Date], now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) async {
         Reminders.cancel([id])
         guard UserDefaults.standard.bool(forKey: settingKey), let plan = plan(dates: todayDates, now: now, calendar: calendar) else { return }
         let body = plan.missing.map { T("rem.meal", $0.title) } ?? T("rem.meal.any")
@@ -205,7 +205,7 @@ enum ShoppingReminder {
 
     /// Größte Lücke der laufenden Woche; ist noch nichts eingetragen, die der Vorwoche.
     static func gap(entries: [WeekStatus.Entry], supplements: [WeekStatus.SupplementTaken], targets: NutrientTargets,
-                    now: Date = AppClock.now, calendar: Calendar = .current) -> Nutrient? {
+                    now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> Nutrient? {
         let current = WeekStatus.compute(entries: entries, supplements: supplements, targets: targets, weekOf: now, calendar: calendar, now: now)
         if current.plateCount > 0 { return current.gaps.first?.nutrient }
         guard let before = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }

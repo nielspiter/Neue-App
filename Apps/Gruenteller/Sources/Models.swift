@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Ein fotografierter Teller. Liegt nur auf dem iPhone.
 @Model
@@ -223,7 +224,7 @@ struct Swap: Codable, Equatable, Hashable, Identifiable {
 }
 
 extension Array where Element == Plate {
-    func on(_ day: Date, calendar: Calendar = .current) -> [Plate] {
+    func on(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> [Plate] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 

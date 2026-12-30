@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ein Feld auf dem Teller: wie voll es ist und woher der größte Beitrag stammt.
 struct PlateField: Equatable, Sendable {
@@ -42,7 +43,7 @@ enum PlateFill {
     }
 
     /// Zeigt das Feld ein Foto, ist es dessen Mahlzeit, sonst die mit dem größten Beitrag. Ohne jeden Beitrag `nil`.
-    static func share(of nutrient: Nutrient, field: PlateField, week: WeekStatus, meals: [Meal], calendar: Calendar = .current) -> Share? {
+    static func share(of nutrient: Nutrient, field: PlateField, week: WeekStatus, meals: [Meal], calendar: Calendar = TextLanguage.calendar) -> Share? {
         let eaten = counted(meals, in: week, calendar: calendar)
         let pool = dishes(eaten)
         var pick = pool.max { $0.amounts[nutrient] < $1.amounts[nutrient] }
@@ -68,7 +69,7 @@ enum PlateFill {
 
     /// Felder einer Woche: Stand aus dem Wochenschnitt, Bild aus der Mahlzeit mit dem größten Beitrag. Liegt eine noch nicht
     /// gezeigte Mahlzeit höchstens 20 % darunter, kommt sie dran, damit nicht ein Foto alle Felder füllt.
-    static func week(_ week: WeekStatus, meals: [Meal], covered: Set<Nutrient> = [], calendar: Calendar = .current) -> [Nutrient: PlateField] {
+    static func week(_ week: WeekStatus, meals: [Meal], covered: Set<Nutrient> = [], calendar: Calendar = TextLanguage.calendar) -> [Nutrient: PlateField] {
         let pool = dishes(counted(meals, in: week, calendar: calendar))
         var used: Set<UUID> = []
         var fields = PlateField.allEmpty

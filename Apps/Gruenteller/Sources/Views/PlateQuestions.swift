@@ -355,7 +355,7 @@ struct PlateQuestions: View {
     }
 
     private func birthWheel(_ question: OnboardingQuestion) -> some View {
-        let year = Calendar.current.component(.year, from: AppClock.now)
+        let year = TextLanguage.calendar.component(.year, from: AppClock.now)
         let selection = Binding<Int?>(
             get: { answers.int(question.id) },
             set: { answers[question.id] = $0.map { String($0) } }

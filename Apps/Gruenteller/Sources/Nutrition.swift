@@ -143,7 +143,7 @@ enum SupplementCover {
     /// `weekly`: Art der Dosis, die beim Abhaken galt. Ohne Angabe gilt die Einstellung; gespeicherte Haken
     /// nennen sie immer (`SupplementLog.taken`).
     static func covers(dose: Date, supplement: Supplement, weekly: Bool? = nil, day: Date, targets: NutrientTargets,
-                       calendar: Calendar = .current) -> Bool {
+                       calendar: Calendar = TextLanguage.calendar) -> Bool {
         let isWeekly = supplement == .b12 && (weekly ?? targets.b12Weekly)
         let from = calendar.startOfDay(for: dose)
         let to = calendar.startOfDay(for: day)
@@ -151,19 +151,19 @@ enum SupplementCover {
         return days >= 0 && days < (isWeekly ? weeklyDays : 1)
     }
 
-    static func covers(_ taken: WeekStatus.SupplementTaken, day: Date, targets: NutrientTargets, calendar: Calendar = .current) -> Bool {
+    static func covers(_ taken: WeekStatus.SupplementTaken, day: Date, targets: NutrientTargets, calendar: Calendar = TextLanguage.calendar) -> Bool {
         covers(dose: taken.date, supplement: taken.supplement, weekly: taken.weekly, day: day, targets: targets, calendar: calendar)
     }
 
     /// „Sonntag, 22. November“, in derselben Zeitzone geschrieben, in der die Tage gezählt sind.
-    static func dayText(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayText(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         style.timeZone = calendar.timeZone
         return date.formatted(style)
     }
 
     /// Letzter Tag, an dem eine Wochendosis noch gilt.
-    static func lastDay(of dose: Date, calendar: Calendar = .current) -> Date {
+    static func lastDay(of dose: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: weeklyDays - 1, to: calendar.startOfDay(for: dose)) ?? dose
     }
 }
@@ -185,7 +185,7 @@ struct SupplementRowState: Equatable, Sendable {
     var tap: Tap
 
     static func of(_ supplement: Supplement, taken: [WeekStatus.SupplementTaken], targets: NutrientTargets, now: Date,
-                   calendar: Calendar = .current) -> SupplementRowState {
+                   calendar: Calendar = TextLanguage.calendar) -> SupplementRowState {
         let asksWeekly = SupplementCover.isWeekly(supplement, targets: targets)
         func isWeekly(_ index: Int) -> Bool { supplement == .b12 && (taken[index].weekly ?? targets.b12Weekly) }
         let active = taken.indices.filter {
@@ -208,14 +208,14 @@ enum DoseStory: Equatable, Sendable {
     case weekly(taken: Date, until: Date)
 
     /// `doses`: nur Einnahmen, die in der gezeigten Woche gelten.
-    static func of(_ doses: [WeekStatus.SupplementTaken], targets: NutrientTargets, calendar: Calendar = .current) -> DoseStory? {
+    static func of(_ doses: [WeekStatus.SupplementTaken], targets: NutrientTargets, calendar: Calendar = TextLanguage.calendar) -> DoseStory? {
         guard let last = doses.max(by: { $0.date < $1.date }) else { return nil }
         func isWeekly(_ dose: WeekStatus.SupplementTaken) -> Bool { dose.supplement == .b12 && (dose.weekly ?? targets.b12Weekly) }
         if isWeekly(last) { return .weekly(taken: last.date, until: SupplementCover.lastDay(of: last.date, calendar: calendar)) }
         return .ticked(times: doses.filter { !isWeekly($0) }.count)
     }
 
-    func text(calendar: Calendar = .current) -> String {
+    func text(calendar: Calendar = TextLanguage.calendar) -> String {
         switch self {
         case .ticked(let times): return T(times == 1 ? "field.ticked.once" : "field.ticked", times)
         case .weekly(let taken, let until):
@@ -227,7 +227,7 @@ enum DoseStory: Equatable, Sendable {
 /// Tage, für die sich ein vergessener Haken nachtragen lässt.
 enum CatchUp {
     /// Gestern zuerst, sechs Tage zurück.
-    static func days(before now: Date, calendar: Calendar = .current) -> [Date] {
+    static func days(before now: Date, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         (1...6).compactMap { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now)) }
     }
 
@@ -238,7 +238,7 @@ enum CatchUp {
     }
 
     /// Mittags eingetragen bleibt der Tag auch nach einem Wechsel der Zeitzone meist derselbe.
-    static func noon(of day: Date, calendar: Calendar = .current) -> Date {
+    static func noon(of day: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
     }
 }
@@ -273,7 +273,7 @@ struct DayCover: Equatable, Sendable {
 
     /// `entries`: die Mahlzeiten ohne den Teller, um den es geht.
     static func on(_ day: Date, entries: [WeekStatus.Entry], supplements: [WeekStatus.SupplementTaken], targets: NutrientTargets,
-                   calendar: Calendar = .current) -> DayCover {
+                   calendar: Calendar = TextLanguage.calendar) -> DayCover {
         let active = supplements.filter { SupplementCover.covers($0, day: day, targets: targets, calendar: calendar) }
         let covered = Set(active.map(\.supplement.covers))
         let meals = entries.filter { calendar.isDate($0.date, inSameDayAs: day) }
@@ -509,7 +509,7 @@ struct WeekStatus: Equatable, Sendable {
 
     static func compute(
         entries: [Entry], supplements: [SupplementTaken], targets: NutrientTargets,
-        weekOf day: Date = AppClock.now, calendar: Calendar = .current, now: Date = AppClock.now
+        weekOf day: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar, now: Date = AppClock.now
     ) -> WeekStatus {
         let interval = calendar.dateInterval(of: .weekOfYear, for: day)
             ?? DateInterval(start: calendar.startOfDay(for: day), duration: 7 * 86_400)
