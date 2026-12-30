@@ -2,9 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“: groß die Zahl der gelesenen Kapitel, darunter die ganze Bibel als geschlossenes Buch, dessen Schnitt an den gelesenen
-/// Stellen golden ist, der Stand in Büchern und die
-/// zuletzt gelesenen Bücher, jedes mit seinem eigenen Schnitt. Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der
+/// Profil „Ich“: groß die Zahl der gelesenen Kapitel mit dem Stand in Büchern, darunter die ganze Bibel als geschlossenes Buch, dessen
+/// Schnitt an den gelesenen Stellen golden ist, und die zuletzt gelesenen Bücher, jedes mit seinem eigenen Schnitt. Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der
 /// letzten Woche als Blätter. Der Stand führt zu allen 66 Büchern; die Herkunft der Texte steht in den Einstellungen.
 /// Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
@@ -78,49 +77,62 @@ struct ProfileView: View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
         let recent = Shelf.recent(ReadingLog.lastRead(chapters: readChapters, enrollments: enrollments), read: read, most: 3)
         return VStack(alignment: .leading, spacing: 0) {
-            // Zuerst die eigene Zahl, dann das Buch dazu.
+            // Zuerst die eigene Zahl mit dem ganzen Stand, dann das Buch dazu. Alles zusammen führt zu den 66 Büchern.
+            Button { nav.mePath.append(.shelf) } label: { standing(read).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("book.chapters", read.count, Bible.totalChapters) + ", " + begun(read))
+                .accessibilityHint(T("me.allBooks"))
+                .accessibilityAddTraits([.isButton, .isHeader])
+                .accessibilityAction { nav.mePath.append(.shelf) }
+            Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .padding(.horizontal, -24)
+                // Das Bild hat oben 13 und unter dem Schatten 18 pt leeren Rand: So bleibt die jüngste Markierung im ersten Bild.
+                .padding(.top, -13)
+                .padding(.bottom, -18)
+                // Unter den Texten, damit sein leerer Rand ihnen keinen Tipp nimmt.
+                .zIndex(-1)
+                // Dasselbe tut der Stand darüber.
+                .accessibilityHidden(true)
+            if !recent.isEmpty {
+                SectionLabel(T("picker.recent")).padding(.top, 6)
+                ForEach(recent, id: \.code) { bookRow($0, read: read) }
+            }
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 8 : 14)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func begun(_ read: Set<ChapterRef>) -> String { T("shelf.begun", Shelf.started(read: read), Bible.books.count) }
+
+    /// „64“, „von 1.189 Kapiteln gelesen“, „8 von 66 Büchern begonnen“.
+    private func standing(_ read: Set<ChapterRef>) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(read.count)")
                     .font(.system(size: countSize, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink)
+                    // Über und unter den Ziffern ist in der Zeile reichlich Luft.
+                    .padding(.vertical, -countSize * 0.07)
                 Text(T("me.chaptersOf", Bible.totalChapters))
                     .font(.body)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .titleSize()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("book.chapters", read.count, Bible.totalChapters))
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 8)
-            Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .padding(.horizontal, -24)
-                // Dasselbe tut die Zeile mit dem Stand darunter.
-                .accessibilityHidden(true)
-            Button { nav.mePath.append(.shelf) } label: {
-                HStack(spacing: 12) {
-                    // Neben dem Text stehen Abstand (12) und Pfeil (höchstens 28).
-                    Text(WordFit.lines(T("shelf.begun", Shelf.started(read: read), Bible.books.count), typeSize: typeSize, beside: 40))
-                        .font(.body)
-                        .foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    RowArrow()
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            HStack(spacing: 8) {
+                // Neben dem Text stehen Abstand und Pfeil (zusammen höchstens 40).
+                Text(WordFit.lines(begun(read), typeSize: typeSize, beside: 40))
+                    .font(.body)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                RowArrow()
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("me.allBooks"))
-            if !recent.isEmpty {
-                SectionLabel(T("picker.recent")).padding(.top, 32)
-                ForEach(recent, id: \.code) { bookRow($0, read: read) }
-            }
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 8 : 14)
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Ein angefangenes Buch: voller Name und Stand, darunter über die ganze Breite sein Schnitt, golden an den gelesenen Stellen. Der

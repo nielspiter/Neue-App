@@ -2498,16 +2498,32 @@ final class CoreTextTests: XCTestCase {
         for height in [812, 844, 852, 874, 932, 956] as [CGFloat] { XCTAssertFalse(PlusPage.isLow(screen: height)) }
     }
 
-    /// Unter jedem Bändchen steht sein Name, auch beim größeren Buch ganz im Bild.
-    func testPlanNamesStayUnderTheirRibbons() {
+    /// Die drei Namen stehen gleich weit auseinander, und von jedem Bändchen führt ein Strich genau zu seinem Namen.
+    func testPlanNamesStandInEqualColumnsJoinedToTheirRibbons() {
         XCTAssertTrue(PlusPage.isRoomy(screen: 912))
         XCTAssertFalse(PlusPage.isRoomy(screen: 812))
         for height in [812, 912] as [CGFloat] {
             let zoom = PlusPage.bookZoom(screen: height)
-            let middles = (0..<3).map { PlusPage.ribbonMiddle($0, zoom: zoom) }
-            XCTAssertGreaterThan(middles[0] - PlusPage.nameWidth / 2, 0)
-            XCTAssertLessThan(middles[2] + PlusPage.nameWidth / 2, 393)
-            XCTAssertGreaterThan(middles[2] - middles[1], PlusPage.nameWidth)
+            for place in 0..<3 {
+                let thread = PlusPage.thread(place, zoom: zoom, scale: 1).boundingRect
+                let from = PlusPage.ribbonMiddle(place, zoom: zoom), to = PlusPage.columnMiddle(place)
+                XCTAssertEqual(thread.minX, min(from, to), accuracy: 0.5)
+                XCTAssertEqual(thread.maxX, max(from, to), accuracy: 0.5)
+                XCTAssertLessThan(thread.width, PlusPage.columnWidth / 2, "Der Strich endet in der eigenen Spalte")
+            }
+        }
+        let middles = (0..<3).map { PlusPage.columnMiddle($0) }
+        XCTAssertEqual(middles[1] - middles[0], middles[2] - middles[1], accuracy: 0.01)
+        XCTAssertGreaterThan(middles[1] - middles[0], PlusPage.nameWidth)
+        XCTAssertGreaterThanOrEqual(middles[0] - PlusPage.nameWidth / 2, 24)
+        XCTAssertLessThanOrEqual(middles[2] + PlusPage.nameWidth / 2, 393 - 24)
+    }
+
+    /// Die Tage der Woche sind Quadrate: Sieben und ihre Lücken füllen genau die Breite zwischen den Rändern.
+    func testDaysOfTheWeekAreSquare() {
+        XCTAssertEqual(PlanWeek.leafSide(screen: 420), 48, accuracy: 0.01)
+        for width in [375, 393, 420, 440] as [CGFloat] {
+            XCTAssertEqual(PlanWeek.leafSide(screen: width) * 7 + 6 * 6, width - 48, accuracy: 0.01)
         }
     }
 

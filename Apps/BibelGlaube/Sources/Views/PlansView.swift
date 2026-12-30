@@ -188,12 +188,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasMore ? (isLow ? 230 : 300) : 320)
+                        .frame(maxWidth: hasMore ? (isLow ? 230 : 288) : 320)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasMore ? (isLow ? 264 : 352) : 520)
+                        .frame(maxWidth: hasMore ? (isLow ? 264 : 336) : 520)
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -305,7 +305,13 @@ struct PlanWeek: View {
     let today: Date
     let onDay: (Int) -> Void
 
-    static let most = 7
+    nonisolated static let most = 7
+    nonisolated private static let gap: CGFloat = 6
+
+    /// Höhe eines Blatts: so hoch wie breit, wenn sieben nebeneinander zwischen die Seitenränder passen.
+    nonisolated static func leafSide(screen width: CGFloat) -> CGFloat {
+        (width - 2 * 24 - CGFloat(most - 1) * gap) / CGFloat(most)
+    }
 
     /// Die sieben Tage um `day` (0-basiert), am Ende des Plans die letzten sieben: Die Reihe bleibt voll.
     static func days(length: Int, around day: Int) -> Range<Int> {
@@ -322,7 +328,7 @@ struct PlanWeek: View {
 
     var body: some View {
         let shown = Self.days(length: plan.length, around: progress.currentDay ?? max(0, plan.length - 1))
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: Self.gap) {
             ForEach(plan.days[shown], id: \.index) { cell($0) }
         }
     }
@@ -340,7 +346,8 @@ struct PlanWeek: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 40)
+                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen,
+                         height: Self.leafSide(screen: UIScreen.main.bounds.width))
             }
             .contentShape(Rectangle())
         }

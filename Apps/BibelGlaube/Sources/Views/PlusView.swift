@@ -146,7 +146,7 @@ struct PlusPage: View {
         let isLow = Self.isLow(screen: UIScreen.main.bounds.height)
         let isRoomy = Self.isRoomy(screen: UIScreen.main.bounds.height)
         headline.padding(.top, 3)
-        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isRoomy ? 24 : 10) }
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isRoomy ? 18 : 10) }
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
@@ -157,7 +157,7 @@ struct PlusPage: View {
         .padding(.top, 16)
         offerRows.padding(.top, 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, isLow ? 78 : (isRoomy ? 28 : 62))
+        facts.padding(.top, isLow ? 78 : (isRoomy ? 28 : 56))
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -225,29 +225,49 @@ struct PlusPage: View {
         })
     }
 
-    /// Enden der drei Bändchen im Bild (von 393 pt Breite) und die Spalte für den Namen mittig darunter.
-    nonisolated private static let ribbonEnds: [CGFloat] = [71, 177, 268]
-    nonisolated static let nameWidth: CGFloat = 90
+    /// Enden der drei Bändchen im Bild (von 393 x 204 pt). Sie liegen fest und ungleich weit auseinander, darum führt von jedem ein
+    /// feiner Strich zur Spalte seines Plans.
+    nonisolated private static let ribbonEnds: [CGPoint] = [CGPoint(x: 67, y: 173), CGPoint(x: 176, y: 180), CGPoint(x: 268, y: 185)]
+    nonisolated private static let bookHeight: CGFloat = 204
+    /// Drei gleiche Spalten zwischen den Seitenrändern, der Name mittig darin.
+    nonisolated static let columnWidth: CGFloat = 115
+    nonisolated static let nameWidth: CGFloat = 107
+    /// Abstand vom Bild bis zu den Namen; bis kurz davor reichen die Striche.
+    nonisolated private static let nameGap: CGFloat = 8
+
+    /// Mitte der Spalte `place`, in den Maßen von 393 pt Breite.
+    nonisolated static func columnMiddle(_ place: Int) -> CGFloat { 24 + columnWidth * (CGFloat(place) + 0.5) }
 
     /// Hoher Bildschirm: Das Buch ragt etwas über den Rand hinaus und wird größer.
     nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }
     nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { isRoomy(screen: height) ? 1.08 : 1 }
 
     /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst um seine Mitte.
-    nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place] * zoom - (zoom - 1) * 196.5 }
+    nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place].x * zoom - (zoom - 1) * 196.5 }
 
     /// So groß, dass auch das längste Wort („Pocieszenie“) und die Dauer („in 30 Tagen“) ungetrennt in die Spalte passen.
     private var nameSize: CGFloat {
         let room = (Self.nameWidth - 2) * UIScreen.main.bounds.width / 393
-        return planLines.lines.map { WordFit.size(PlusText.columnName($0.plan.title), wanted: 15, weight: .semibold, room: room) }.min() ?? 15
+        return planLines.lines.map { WordFit.size(PlusText.columnName($0.plan.title), wanted: 16, weight: .semibold, room: room) }.min() ?? 16
     }
 
-    /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.
+    /// Vom Ende des Bändchens in weichem Bogen senkrecht hinunter zum Namen; Maße in Punkt des Bildschirms, von der Oberkante des Buchs.
+    nonisolated static func thread(_ place: Int, zoom: CGFloat, scale: CGFloat) -> Path {
+        let start = CGPoint(x: ribbonMiddle(place, zoom: zoom) * scale, y: (ribbonEnds[place].y * zoom + 2) * scale)
+        let end = CGPoint(x: columnMiddle(place) * scale, y: bookHeight * zoom * scale + nameGap - 2)
+        let middle = (start.y + end.y) / 2
+        var path = Path()
+        path.move(to: start)
+        path.addCurve(to: end, control1: CGPoint(x: start.x, y: middle), control2: CGPoint(x: end.x, y: middle))
+        return path
+    }
+
+    /// Bild über die volle Breite, darunter in drei gleichen Spalten die Namen der Pläne, jeder mit seinem Bändchen verbunden.
     private var planBook: some View {
         let width = UIScreen.main.bounds.width
         let scale = width / 393
         let zoom = Self.bookZoom(screen: UIScreen.main.bounds.height)
-        return VStack(spacing: 2) {
+        return VStack(spacing: Self.nameGap) {
             BookScene(name: "buch-plus")
                 .frame(width: width * zoom)
                 .frame(width: width)
@@ -260,12 +280,20 @@ struct PlusPage: View {
                         .lineLimit(4)
                         .frame(width: Self.nameWidth * scale)
                         .accessibilityLabel(line.plan.title)
-                        .padding(.leading, (Self.ribbonMiddle(place, zoom: zoom) - Self.nameWidth / 2) * scale)
+                        .padding(.leading, (Self.columnMiddle(place) - Self.nameWidth / 2) * scale)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .fixedSize(horizontal: false, vertical: true)
+        }
+        .overlay(alignment: .topLeading) {
+            ForEach(0..<min(planLines.lines.count, Self.ribbonEnds.count), id: \.self) { place in
+                Self.thread(place, zoom: zoom, scale: scale)
+                    .stroke(Self.ribbons[place], style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 
