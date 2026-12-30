@@ -61,20 +61,20 @@ struct BodyPlan: Codable, Equatable {
     var rhythmChoices: [Int] { pausesAssessment ? [2, 4] : [1, 2, 4] }
 
     /// Alter heute (nach Kalenderjahr), nicht das vom Tag des Fragebogens.
-    func currentAge(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func currentAge(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let thisYear = calendar.component(.year, from: now)
         if let birthYear { return max(18, thisYear - birthYear) }
         return age + max(0, thisYear - calendar.component(.year, from: startDate))
     }
 
     /// War jemand auf einem Foto von diesem Tag vielleicht noch nicht 18? Gerechnet wie beim Alterstor, im Zweifel strenger.
-    func mayBeMinor(on date: Date, calendar: Calendar = .current) -> Bool {
+    func mayBeMinor(on date: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let born = birthYear ?? calendar.component(.year, from: startDate) - age
         return calendar.component(.year, from: date) - born < Self.minimumYears
     }
 
     /// Zu einem Foto können mehrere Tage gehören: das Datum aus der Datei und das genannte. Einer unter der Grenze genügt.
-    func mayBeMinor(onAnyOf dates: [Date], calendar: Calendar = .current) -> Bool {
+    func mayBeMinor(onAnyOf dates: [Date], calendar: Calendar = TextLanguage.calendar) -> Bool {
         dates.contains { mayBeMinor(on: $0, calendar: calendar) }
     }
 
@@ -127,7 +127,7 @@ struct BodyPlan: Codable, Equatable {
     }
 
     /// Welche Termine schon einen Check-in haben (höchstens 3 Tage davor, sonst bis zum nächsten Termin).
-    func doneDates(checkIns: [Date], calendar: Calendar = .current) -> [Bool] {
+    func doneDates(checkIns: [Date], calendar: Calendar = TextLanguage.calendar) -> [Bool] {
         let dates = checkInDates
         return dates.indices.map { index in
             let from = calendar.date(byAdding: .day, value: -3, to: dates[index]) ?? dates[index]
@@ -137,24 +137,24 @@ struct BodyPlan: Codable, Equatable {
     }
 
     /// Laufende Woche des Blocks, ab 1.
-    func week(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func week(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: now)).day ?? 0
         return max(days, 0) / 7 + 1
     }
 
     /// Die 12 Wochen sind vorbei.
-    func isOver(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isOver(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         calendar.startOfDay(for: now) >= calendar.startOfDay(for: blockEnd)
     }
 
     /// Anteil der 12 Wochen, der hinter uns liegt (0 bis 1).
-    func share(now: Date = .now, calendar: Calendar = .current) -> Double {
+    func share(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Double {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: now)).day ?? 0
         return min(max(Double(days) / Double(Self.blockWeeks * 7), 0), 1)
     }
 
     /// Neuer 12-Wochen-Block ab heute, mit denselben Angaben.
-    func nextBlock(now: Date = .now, calendar: Calendar = .current) -> BodyPlan {
+    func nextBlock(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> BodyPlan {
         var plan = self
         plan.age = currentAge(now: now, calendar: calendar)
         plan.startDate = now
@@ -177,7 +177,7 @@ struct BodyPlan: Codable, Equatable {
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> BodyPlan {
         let goal = Goal(rawValue: answers["goal"] ?? "") ?? .recomp
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
-        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
+        let year = answers.int("birthYear") ?? TextLanguage.calendar.component(.year, from: now) - 25
         let feel = answers["bodyFeel"] ?? "good"
         let rhythm = answers.int("rhythm") ?? defaultRhythmWeeks
         var plan = BodyPlan(
@@ -372,7 +372,7 @@ enum CheckInReminder {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
 
     /// Termin der Mitteilung: Tag des nächsten Check-ins, 9 Uhr; ist der vorbei, das nächste Mal 9 Uhr.
-    static func date(plan: BodyPlan, last: Date?, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func date(plan: BodyPlan, last: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         func nine(_ day: Date) -> Date { calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day }
         let planned = nine(plan.nextCheckIn(after: last))
         if planned > now { return planned }
@@ -390,7 +390,7 @@ enum CheckInReminder {
 
     /// Je Termin genau eine Mitteilung: Ein neuer Start der App verschiebt sie nicht, und nach der Zustellung kommt keine zweite.
     /// `nil` = für diesen Termin wurde schon erinnert.
-    static func next(plan: BodyPlan, last: Date?, planned: Planned?, now: Date = .now, calendar: Calendar = .current) -> Planned? {
+    static func next(plan: BodyPlan, last: Date?, planned: Planned?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Planned? {
         let due = calendar.startOfDay(for: plan.nextCheckIn(after: last))
         if let planned, planned.due == due { return planned.at > now ? planned : nil }
         return Planned(due: due, at: date(plan: plan, last: last, now: now, calendar: calendar))
@@ -483,7 +483,7 @@ enum CheckInMath {
     }
 
     /// Tage bis zum nächsten Check-in (negativ = überfällig).
-    static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
     }
 

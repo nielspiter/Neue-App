@@ -450,7 +450,7 @@ extension LineStory {
 }
 
 extension Array where Element == Workout {
-    func inWeek(of day: Date, calendar: Calendar = .current) -> [Workout] {
+    func inWeek(of day: Date, calendar: Calendar = TextLanguage.calendar) -> [Workout] {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return [] }
         return filter { week.contains($0.date) }
     }

@@ -116,7 +116,7 @@ enum ScreenshotSupport {
 
     /// Angaben der Beispielperson.
     static func plan(startingAt start: Date = .now) -> BodyPlan {
-        let year = Calendar.current.component(.year, from: .now) - 29
+        let year = TextLanguage.calendar.component(.year, from: .now) - 29
         return BodyPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "recomp", "sex": "male", "birthYear": String(year), "height": "181", "weight": "84.2",

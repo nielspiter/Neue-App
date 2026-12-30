@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PhotoCore
 
 /// Der Spalt: die Fläche zwischen der ersten und der neuesten Körperlinie. Breiter ist blau, schmaler schraffiert. Gerechnet wird nur dort, wo gemessen
 /// wurde: außen an der Schulter und an der Seite des Rumpfs. Anders gehaltene Unterarme oder Hände zählen nie als Veränderung.
@@ -232,7 +233,7 @@ struct HistoryAxis {
     /// - Parameters:
     ///   - entries: Daten der Einträge, ältester zuerst.
     ///   - checkIns: Daten aller Fotos (für ausgelassene Termine). Leer = nur die Einträge zeigen.
-    init(entries: [Date], checkIns: [Date] = [], plan: BodyPlan? = nil, now: Date = .now, calendar: Calendar = .current) {
+    init(entries: [Date], checkIns: [Date] = [], plan: BodyPlan? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         var all = entries.enumerated().map { Stop(date: $1, kind: .entry($0)) }
         if let plan, let last = checkIns.max(), let first = checkIns.min() {
             for (date, done) in zip(plan.checkInDates, plan.doneDates(checkIns: checkIns, calendar: calendar)) where !done && date > first && date < last {
