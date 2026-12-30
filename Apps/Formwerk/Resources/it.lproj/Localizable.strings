@@ -507,3 +507,8 @@
 "backup.unreadable" = "Questo file non è un backup di Formwerk o è danneggiato.";
 "backup.newer" = "Questo backup viene da una versione più recente. Aggiorna prima l’app.";
 "backup.restoreFailed" = "La lettura non è riuscita. I tuoi dati attuali sono invariati.";
+"camera.leave.title" = "Scartare le foto?";
+"camera.leave.d" = "Non sono ancora salvate.";
+"measure.delete" = "Elimina voce";
+"measure.deleted" = "Voce eliminata";
+"common.undo" = "Annulla eliminazione";

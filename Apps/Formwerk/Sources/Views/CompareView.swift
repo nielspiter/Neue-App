@@ -852,7 +852,7 @@ struct CheckInDetailView: View {
 
     private func dress(_ outfit: String) {
         checkIn.setOutfit(outfit)
-        try? context.save()
+        context.keep()
     }
 
     private func move(to day: Date) {
@@ -861,7 +861,7 @@ struct CheckInDetailView: View {
         dateRefused = planStore.plan?.mayBeMinor(on: day) != false
         guard !dateRefused else { return }
         checkIn.date = day
-        try? context.save()
+        guard context.keep() else { return }
         Task { await CheckInReminder.reschedule(plan: planStore.plan, last: all.map(\.date).max(), asks: false) }
     }
 

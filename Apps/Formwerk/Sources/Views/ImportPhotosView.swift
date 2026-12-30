@@ -86,6 +86,8 @@ struct ImportPhotosView: View {
             }
         }
         .tint(Ink.text)
+        // Ausgewählte Fotos und eingestellte Tage gehen nicht durch ein Wischen verloren; „Abbrechen“ schließt weiter.
+        .interactiveDismissDisabled(!items.isEmpty)
         .onChange(of: picked) { _, new in
             guard !new.isEmpty else { return }
             picked = []
@@ -239,6 +241,17 @@ struct MeasureSheet: View {
     @State private var date = Date.now
     @State private var weightText = ""
     @State private var waistText = ""
+    /// Zuletzt gelöschter Eintrag, für „Rückgängig“.
+    @State private var removed: Removed?
+    @State private var saveFailed = false
+
+    private struct Removed {
+        let date: Date
+        let weightKg: Double
+        let waistCm: Double
+    }
+
+    private var hasDraft: Bool { !NumberInput.isEmpty(weightText) || !NumberInput.isEmpty(waistText) }
 
     private var weight: Double? { NumberInput.value(weightText, in: NumberInput.weight) }
     private var waist: Double? { NumberInput.value(waistText, in: NumberInput.waist) }
@@ -262,14 +275,28 @@ struct MeasureSheet: View {
                 } footer: {
                     Text(T("measure.footer"))
                 }
-                if !measures.isEmpty {
+                if !measures.isEmpty || removed != nil {
                     Section(T("measure.entries")) {
                         ForEach(measures) { entry in
-                            LabeledContent(entry.date.shortDay, value: text(entry))
+                            HStack {
+                                LabeledContent(entry.date.shortDay, value: text(entry))
+                                Button { remove(entry) } label: {
+                                    Image(systemName: "xmark").foregroundStyle(Ink.sub).frame(width: 44, height: 44)
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(T("measure.delete"))
+                            }
                         }
                         .onDelete { offsets in
-                            for index in offsets { context.delete(measures[index]) }
-                            try? context.save()
+                            for entry in offsets.map({ measures[$0] }) { remove(entry) }
+                        }
+                        // Bleibt stehen, bis das Blatt schließt: kein Hinweis, der von selbst verschwindet.
+                        if removed != nil {
+                            HStack {
+                                Text(T("measure.deleted"))
+                                Spacer(minLength: 8)
+                                Button(T("common.undo"), action: undo).buttonStyle(.borderless).frame(minHeight: 44)
+                            }
                         }
                     }
                 }
@@ -284,7 +311,21 @@ struct MeasureSheet: View {
             }
         }
         .tint(Ink.text)
+        .interactiveDismissDisabled(hasDraft)
+        .saveAlert($saveFailed)
         .privacyShield()
+    }
+
+    private func remove(_ entry: BodyMeasure) {
+        let old = Removed(date: entry.date, weightKg: entry.weightKg, waistCm: entry.waistCm)
+        context.delete(entry)
+        if context.keep(tells: false) { removed = old } else { saveFailed = true }
+    }
+
+    private func undo() {
+        guard let removed else { return }
+        context.insert(BodyMeasure(date: removed.date, weightKg: removed.weightKg, waistCm: removed.waistCm))
+        if context.keep(tells: false) { self.removed = nil } else { saveFailed = true }
     }
 
     private func text(_ entry: BodyMeasure) -> String {
@@ -298,7 +339,10 @@ struct MeasureSheet: View {
         guard canSave else { return }
         let kilos = weight ?? 0
         context.insert(BodyMeasure(date: date, weightKg: kilos, waistCm: waist ?? 0))
-        try? context.save()
+        guard context.keep(tells: false) else {
+            saveFailed = true
+            return
+        }
         if kilos > 0, Calendar.current.isDateInToday(date) { planStore.plan?.weightKg = kilos }
         Haptics.success()
         dismiss()

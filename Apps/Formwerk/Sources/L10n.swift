@@ -85,16 +85,19 @@ extension Double {
 }
 
 extension Date {
+    /// Grundlage aller Datumsanzeigen: gewählte Sprache, immer gregorianisch (ohne Angabe stünde in Saudi-Arabien ein islamisches Datum da).
+    static var dayStyle: Date.FormatStyle { Date.FormatStyle(locale: FormLanguage.locale, calendar: TextLanguage.calendar) }
+
     /// „8. Jan.“ in der gewählten Sprache.
-    var shortDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.abbreviated)) }
+    var shortDay: String { formatted(Date.dayStyle.day().month(.abbreviated)) }
     /// „8. Januar“
-    var longDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide)) }
+    var longDay: String { formatted(Date.dayStyle.day().month(.wide)) }
     /// „8. Januar“; liegt der Tag fast ein Jahr zurück, steht das Jahr dabei.
     func dayWithYearIfOld(now: Date = .now) -> String { now.timeIntervalSince(self) > 300 * 86_400 ? fullDay : longDay }
     /// „Freitag, 8. Januar“
-    var weekdayDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).weekday(.wide).day().month(.wide)) }
+    var weekdayDay: String { formatted(Date.dayStyle.weekday(.wide).day().month(.wide)) }
     /// „8. Januar 2027“
-    var fullDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide).year()) }
+    var fullDay: String { formatted(Date.dayStyle.day().month(.wide).year()) }
 }
 
 /// Zeile „Sprache“ im Profil.

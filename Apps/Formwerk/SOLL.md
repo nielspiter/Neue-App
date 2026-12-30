@@ -1,5 +1,45 @@
 # Soll-Konzept: Formwerk
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Mit Fotos in gleicher Haltung sehen, ob sich der Körper durch Training verändert, ohne Note für den Körper.
+**Gefühl:** ruhig und ehrlich.
+**Signaturmoment:** Der blaue (oder schraffierte) Spalt wächst einmal aus der eigenen Körperlinie und rastet mit leisem Tick ein.
+
+| Hauptseite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Start | Tage bis zum nächsten Foto, Veränderung | Foto aufnehmen oder Training abhaken | Vergleich (Tipp auf die Figur) |
+| Vergleich | zwei Zeitpunkte nebeneinander | Zeitleiste ziehen | Teilen |
+| Verlauf | alle Fotos, Werte, Plan | Gewicht oder Taille eintragen | Foto öffnen |
+| Ich | Schutz, Rhythmus, Erinnerung | Schalter | Mehr (Sicherung, Löschen) |
+
+**Behoben**
+- ✓ Kamera schließen warf aufgenommene Fotos ohne Nachfrage weg (A: K6). Jetzt: speichern ohne KI, verwerfen oder abbrechen.
+- ✓ Speichern und Löschen konnten still scheitern; ein Löschen ohne Sichern nahm trotzdem die Fotos mit (A: R3).
+- ✓ Umzug alter Fotos konnte bei vollem Speicher Seite und Rücken verlieren.
+- ✓ Maße ließen sich nur durch Wischen und ohne Rückweg löschen (A: T5, R1). Jetzt Taste und „Rückgängig“.
+- ✓ Wischen schloss die Blätter „Von Hand eintragen“ und „Fotos einlesen“ samt Eingaben.
+- ✓ Doppeltipp auf „Abhaken“ zählte zwei Einheiten.
+- ✓ Datumsanzeigen und Datumswahl zeigten in Saudi-Arabien islamische Daten.
+
+**Verletzte A-Regeln, noch offen**
+- K1 (teilweise): Körperfett und Stufen lassen sich nicht von Hand ändern, nur mit einer Ergänzung neu auswerten. Bewusst so: ein selbst getippter Wert wäre keine Schätzung. Entscheidung Niels.
+- K6 (teilweise): Beendet iOS die App mitten in der Aufnahme, sind die noch nicht gespeicherten Fotos weg. Zwischenspeichern von Körperfotos braucht eine Datenschutz-Entscheidung.
+- D3, D4, D18: nur im Quelltext gesehen, am Gerät nicht geprüft.
+- F2 (nicht A): Überschriften sind Sätze zum Inhalt, in Ordnung. F9 (nicht A): Nach einem Neustart steht der erste Reiter.
+
+**Mögliche Probleme, Vorbeugung, Prüfung**
+- Technik: voller Speicher. Meldung und alter Stand bleiben. Prüfen: Gerät fast füllen, löschen, eintragen.
+- Bedienung: Nachfrage beim Schließen der Kamera. Prüfen: Foto machen, X tippen, alle drei Wege.
+- Recht und Schutz: Schutzhinweise und „Taille nie als Überschrift“ unverändert. Speichern ohne KI wird bei möglichem Alter unter 18 nicht angeboten.
+- Apple-Prüfung: Altersfreigabe 18+ und Angaben zu Körperfotos vor dem Einreichen.
+- KI-Ausfall: zurück zu den Fotos, „Ohne KI speichern“ bleibt.
+- Daten: Sicherung einlesen nach Neuinstallation am Gerät prüfen.
+
+**Am Gerät prüfen:** Tick am Ende des Spalts (stark genug, nicht doppelt mit dem Erfolg beim Speichern), Nachfrage in der Kamera, Datumswahl mit Region Saudi-Arabien, größte Schrift im Blatt „Von Hand eintragen“, VoiceOver.
+
+**Nur Niels:** Werte von Hand änderbar (ja oder nein); angefangene Aufnahme verschlüsselt zwischenspeichern (ja oder nein).
+
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **85 von 100** nach Code (vorher 61,5); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt; Rechtsprüfung für Körperfotos steht aus, nichts einreichen
 
 > **Stand 2026-12-22:** Umgebaut (Körperlinie, eigene Kamera, Fotos ohne KI, Import, Fotoschutz, 8 Sprachen, neues Aussehen).

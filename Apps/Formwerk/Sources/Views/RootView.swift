@@ -85,6 +85,7 @@ struct RootView: View {
         }
         .background(Ink.ground.ignoresSafeArea())
         .badgeCelebration(store: badges)
+        .tellsWhenNotSaved()
         .confirmationDialog(T("early.title"), isPresented: $confirmEarly, titleVisibility: .visible) {
             Button(T("early.go")) { showScan = true }
             Button(T("common.cancel"), role: .cancel) {}

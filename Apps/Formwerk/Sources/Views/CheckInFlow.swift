@@ -17,6 +17,8 @@ struct CheckInFlow: View {
     @State private var isAnalyzing = ScreenshotSupport.opensAnalysis
     @State private var isSaving = false
     @State private var saveFailed = false
+    /// Schließen mit Fotos, die noch nirgends liegen: erst fragen.
+    @State private var asksLeave = false
     /// Neigung, Bildwinkel und Tag des Fotos von vorn.
     @State private var shot = ScreenshotSupport.showsReview
         ? FrontShot(pitch: ScreenshotSupport.capture.pitch, taken: .now) : FrontShot()
@@ -81,9 +83,19 @@ struct CheckInFlow: View {
                     isSaving: isSaving || isCovering,
                     onAnalyze: { Task { await analyze(Array(PhotoSide.allCases.prefix(images.count))) } },
                     onSaveOnly: { Task { await saveOnly() } },
-                    onClose: onClose
+                    onClose: { if images.isEmpty { onClose() } else { asksLeave = true } }
                 )
             }
+        }
+        // Aufnahmen der App liegen nicht in der Mediathek: Ohne Nachfrage wären sie still weg.
+        .confirmationDialog(T("camera.leave.title"), isPresented: $asksLeave, titleVisibility: .visible) {
+            if shot.taken != nil, !isMinorPhoto {
+                Button(T("camera.saveOnly")) { Task { await saveOnly() } }
+            }
+            Button(T("result.discard"), role: .destructive, action: onClose)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("camera.leave.d"))
         }
         .task(id: images.first.map { ObjectIdentifier($0) }) {
             line = nil

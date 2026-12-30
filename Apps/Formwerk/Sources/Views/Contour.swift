@@ -297,6 +297,8 @@ struct GrowingGap<Content: View>: View {
     /// Kennung des neuesten Fotos; je Kennung läuft die Bewegung einmal.
     let id: String
     let storageKey: String
+    /// Ist ein Spalt da, rastet er am Ende mit einem leisen Tick ein.
+    var ticks = false
     @ViewBuilder let content: (CGFloat) -> Content
     @State private var part: CGFloat = 0
 
@@ -310,7 +312,9 @@ struct GrowingGap<Content: View>: View {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: 0.9)) { part = 1 }
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard !Task.isCancelled else { return }
+                if ticks { Haptics.tick() }
                 UserDefaults.standard.set(id, forKey: storageKey)
             }
     }

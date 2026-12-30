@@ -507,3 +507,8 @@
 "backup.unreadable" = "Dit bestand is geen reservebestand van Formwerk of het is beschadigd.";
 "backup.newer" = "Dit reservebestand komt uit een nieuwere versie. Werk eerst de app bij.";
 "backup.restoreFailed" = "Het inlezen is niet gelukt. Je bestaande gegevens zijn niet veranderd.";
+"camera.leave.title" = "Foto’s weggooien?";
+"camera.leave.d" = "Ze zijn nog niet bewaard.";
+"measure.delete" = "Invoer verwijderen";
+"measure.deleted" = "Invoer verwijderd";
+"common.undo" = "Ongedaan maken";

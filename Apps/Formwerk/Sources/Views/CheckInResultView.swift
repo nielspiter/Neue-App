@@ -260,7 +260,7 @@ struct CheckInResultView: View {
     private func shoulder(_ story: LineStory?) -> some View {
         let place = FigurePlace(height: 2480, axisX: -14, crownY: -330)
         if let story {
-            GrowingGap(id: "\(date.timeIntervalSince1970)", storageKey: "formwerk.shown.result") { part in
+            GrowingGap(id: "\(date.timeIntervalSince1970)", storageKey: "formwerk.shown.result", ticks: story.showsGap) { part in
                 GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: 3.4, oldWidth: 1.6, part: part)
             }
         } else if outlineReady {

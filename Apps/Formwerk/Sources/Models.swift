@@ -300,7 +300,7 @@ enum CheckInStore {
         if let known = option.outfit { return known }
         let id = OutfitOption.newID()
         checkIns.last { $0.date == option.date }?.setOutfit(id)
-        try? context.save()
+        context.keep(tells: false)
         return id
     }
 
@@ -330,10 +330,11 @@ enum CheckInStore {
     }
 
     /// Löscht Eintrag, Fotodateien und die zwischengespeicherten KI-Antworten.
-    static func delete(_ checkIn: CheckIn, in context: ModelContext) {
+    /// Lässt sich das Löschen nicht sichern, bleibt alles stehen: Ein Eintrag ohne seine Fotos wäre schlimmer.
+    static func delete(_ checkIn: CheckIn, in context: ModelContext, saving write: ((ModelContext) throws -> Void)? = nil) {
         let names = checkIn.allFileNames
         context.delete(checkIn)
-        try? context.save()
+        guard context.keep(by: write) else { return }
         PhotoVault.remove(names)
         PhotoVault.clearCaches()
         PhotoCache.shared.clear()
@@ -352,17 +353,30 @@ enum CheckInStore {
         OutlineCache.shared.clear()
     }
 
+    /// Alle Fotos eines Check-ins als Dateien ablegen, ganz oder gar nicht: Gelingt eines nicht (voller Speicher), bleiben sie in der
+    /// Datenbank und ziehen beim nächsten Start um.
+    static func moveOut(_ photos: [Data], save: (Data) throws -> String, remove: ([String]) -> Void) -> [String]? {
+        var names: [String] = []
+        do {
+            for photo in photos { names.append(try save(photo)) }
+        } catch {
+            remove(names)
+            return nil
+        }
+        return names.isEmpty ? nil : names
+    }
+
     /// Fotos aus früheren Fassungen in den geschützten Ordner umziehen und fehlende Körperlinien nachziehen.
     static func bringUpToDate(in context: ModelContext) async {
         let all = (try? context.fetch(FetchDescriptor<CheckIn>())) ?? []
         for checkIn in all where checkIn.photoFile.isEmpty {
-            guard let old = checkIn.photo, let name = try? PhotoVault.save(old) else { continue }
-            let extras = checkIn.extraPhotoData.compactMap { try? PhotoVault.save($0) }
-            checkIn.photoFile = name
-            checkIn.extraFiles = extras.joined(separator: ",")
+            guard let old = checkIn.photo, let names = moveOut([old] + checkIn.extraPhotoData, save: { try PhotoVault.save($0) },
+                                                               remove: { PhotoVault.remove($0) }) else { continue }
+            checkIn.photoFile = names[0]
+            checkIn.extraFiles = names.dropFirst().joined(separator: ",")
             checkIn.photo = nil
             checkIn.extraPhotos = nil
-            try? context.save()
+            context.keep(tells: false)
         }
         for checkIn in all where !checkIn.outlineChecked {
             guard let image = checkIn.photoData.flatMap({ UIImage(data: $0) }) else { continue }
@@ -436,6 +450,13 @@ final class Workout {
     init(date: Date = .now, focus: [String] = []) {
         self.date = date
         self.focus = focus.joined(separator: ",")
+    }
+
+    /// Ein zweiter Tipp innerhalb weniger Sekunden meint dieselbe Einheit.
+    static func isDoubleTap(last: Date?, now: Date) -> Bool {
+        guard let last else { return false }
+        let gap = now.timeIntervalSince(last)
+        return gap >= 0 && gap < 3
     }
 }
 

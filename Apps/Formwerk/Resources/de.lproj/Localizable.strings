@@ -507,3 +507,8 @@
 "backup.unreadable" = "Diese Datei ist keine Sicherung von Formwerk oder sie ist beschädigt.";
 "backup.newer" = "Diese Sicherung stammt aus einer neueren Version. Bitte aktualisiere zuerst die App.";
 "backup.restoreFailed" = "Das Einlesen hat nicht geklappt. Deine vorhandenen Daten sind unverändert.";
+"camera.leave.title" = "Fotos verwerfen?";
+"camera.leave.d" = "Sie sind noch nicht gespeichert.";
+"measure.delete" = "Eintrag löschen";
+"measure.deleted" = "Eintrag gelöscht";
+"common.undo" = "Rückgängig";

@@ -79,6 +79,8 @@ struct FormwerkApp: App {
         .environment(badges)
         .environment(\.theme, AppRecipe.theme)
         .environment(\.locale, FormLanguage.locale)
+        // Datumswahl gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen Kalender führt.
+        .environment(\.calendar, TextLanguage.calendar)
         .environment(\.onboardingHero, AnyView(SetupSketch()))
         .environment(\.paywallPage, { close in AnyView(FormPaywall(onClose: close)) })
         .privacyShield()

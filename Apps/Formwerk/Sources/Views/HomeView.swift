@@ -159,7 +159,7 @@ struct HomeView: View {
     @ViewBuilder
     private func figure(_ story: LineStory?, place: FigurePlace, lineWidth: CGFloat) -> some View {
         if let story {
-            GrowingGap(id: latest?.id.uuidString ?? "", storageKey: "formwerk.shown.home") { part in
+            GrowingGap(id: latest?.id.uuidString ?? "", storageKey: "formwerk.shown.home", ticks: story.showsGap) { part in
                 ZStack {
                     GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: lineWidth, part: part)
                     // Im Oberkörper ist Platz: rechts vom Arm, über dem Wert der Taille.
@@ -439,21 +439,24 @@ struct HomeView: View {
     }
 
     private func logWorkout() {
+        // Zweimal schnell getippt ist ein Training, nicht zwei.
+        guard !Workout.isDoubleTap(last: workouts.first?.date, now: .now) else { return }
         let reachesGoal = week.count + 1 == weekGoal
-        withAnimation {
+        let isKept: Bool = withAnimation {
             context.insert(Workout(focus: focus.map(\.region)))
-            try? context.save()
+            return context.keep()
         }
+        guard isKept else { return }
         Haptics.success()
         if reachesGoal { core.notePositiveMoment() }
         Achievements.evaluate(context: context, badges: badges, plan: plan)
     }
 
     private func undo(_ workout: Workout) {
-        withAnimation {
+        let isKept: Bool = withAnimation {
             context.delete(workout)
-            try? context.save()
+            return context.keep()
         }
-        Haptics.tick()
+        if isKept { Haptics.tick() }
     }
 }

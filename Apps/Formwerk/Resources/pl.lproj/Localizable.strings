@@ -507,3 +507,8 @@
 "backup.unreadable" = "Ten plik nie jest kopią Formwerk albo jest uszkodzony.";
 "backup.newer" = "Ta kopia pochodzi z nowszej wersji. Najpierw zaktualizuj aplikację.";
 "backup.restoreFailed" = "Nie udało się wczytać kopii. Twoje dane pozostały bez zmian.";
+"camera.leave.title" = "Odrzucić zdjęcia?";
+"camera.leave.d" = "Nie są jeszcze zapisane.";
+"measure.delete" = "Usuń wpis";
+"measure.deleted" = "Wpis usunięty";
+"common.undo" = "Cofnij";
