@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Gift-Einstufung je Gruppe (Mensch/Kind, Hund, Katze). Format im Proxy unter recipes/pflanzen.ts.
 enum ToxicLevel: String, Codable, CaseIterable {
@@ -470,7 +471,7 @@ final class DoctorCase {
     }
 
     /// Kontrollfoto ablegen; die nächste Nachkontrolle rückt um denselben Abstand weiter.
-    func addFollowUp(photo: Data, note: String? = nil, at date: Date = .now, calendar: Calendar = .current) {
+    func addFollowUp(photo: Data, note: String? = nil, at date: Date = .now, calendar: Calendar = TextLanguage.calendar) {
         followUps.append(FollowUp(date: date, photo: photo, note: note))
         recheckAt = calendar.date(byAdding: .day, value: diagnosis?.recheckDays ?? 7, to: date)
     }
@@ -485,7 +486,7 @@ final class DoctorCase {
     }
 
     /// Ist die Nachkontrolle heute oder schon länger fällig?
-    func isRecheckDue(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isRecheckDue(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard isOpen, let recheckAt else { return false }
         return calendar.startOfDay(for: recheckAt) <= calendar.startOfDay(for: now)
     }

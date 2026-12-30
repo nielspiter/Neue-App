@@ -5,14 +5,14 @@ import SwiftData
 /// Gieß-Plan und Haushalt (Kinder, Hund, Katze): reine Rechenlogik, getestet in BlattkundeTests.
 enum Watering {
     /// Nächster Gießtag (Tagesbeginn). Ohne Gießabstand oder ohne letztes Gießen: nil.
-    static func nextDue(lastWatered: Date?, everyDays: Int, calendar: Calendar = .current) -> Date? {
+    static func nextDue(lastWatered: Date?, everyDays: Int, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard everyDays > 0, let lastWatered else { return nil }
         let start = calendar.startOfDay(for: lastWatered)
         return calendar.date(byAdding: .day, value: everyDays, to: start)
     }
 
     /// Tage bis zum nächsten Gießen (0 = heute, negativ = überfällig).
-    static func daysUntilDue(lastWatered: Date?, everyDays: Int, now: Date = .now, calendar: Calendar = .current) -> Int? {
+    static func daysUntilDue(lastWatered: Date?, everyDays: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int? {
         daysUntil(nextDue(lastWatered: lastWatered, everyDays: everyDays, calendar: calendar), now: now, calendar: calendar)
     }
 
@@ -26,7 +26,7 @@ enum Watering {
     /// und Illinois Extension); einen festen Abstand nennt keine dieser Stellen, alle raten zur Fingerprobe. Darum nur ein vorsichtiger
     /// Aufschlag von der Hälfte, als Anhaltspunkt gekennzeichnet: aus 7 Tagen werden 11.
     static func interval(everyDays: Int, seasonal: Bool, now: Date = .now, region: String = AppLanguage.region,
-                         calendar: Calendar = .current) -> Int {
+                         calendar: Calendar = TextLanguage.calendar) -> Int {
         guard everyDays > 0 else { return 0 }
         return seasonal && stretchesWatering(now, region: region, calendar: calendar) ? (3 * everyDays + 1) / 2 : everyDays
     }
@@ -41,23 +41,23 @@ enum Watering {
     ]
 
     /// Gilt an diesem Tag der längere Winterabstand?
-    static func stretchesWatering(_ date: Date, region: String = AppLanguage.region, calendar: Calendar = .current) -> Bool {
+    static func stretchesWatering(_ date: Date, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Bool {
         coldWinterRegions.contains(region) && isWinter(date, region: region, calendar: calendar)
     }
 
     /// Der ehrliche Satz neben jedem Gießabstand: Anhaltspunkt, erst die Erde prüfen; im Winter, warum der Abstand länger ist.
-    static func checkText(seasonal: Bool, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> String {
+    static func checkText(seasonal: Bool, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> String {
         T(seasonal && stretchesWatering(now, region: region, calendar: calendar) ? "water.check.winter" : "water.check")
     }
 
-    static func interval(for specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> Int {
+    static func interval(for specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Int {
         interval(everyDays: specimen.waterEveryDays, seasonal: specimen.watersLessInWinter, now: now, region: region, calendar: calendar)
     }
 
     /// Nächster Gießtag mit Jahreszeit. Jeder Wintertag zählt nur zwei Drittel eines Sommertags. So verschiebt sich der Termin über den
     /// 1. November und den 1. März hinweg Tag für Tag, statt an diesem Tag auf „seit … fällig“ zu springen.
     static func wateringDue(anchor: Date?, everyDays: Int, seasonal: Bool, region: String = AppLanguage.region,
-                            calendar: Calendar = .current) -> Date? {
+                            calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard seasonal else { return nextDue(lastWatered: anchor, everyDays: everyDays, calendar: calendar) }
         guard everyDays > 0, let anchor else { return nil }
         let start = calendar.startOfDay(for: anchor)
@@ -71,7 +71,7 @@ enum Watering {
         return calendar.date(byAdding: .day, value: offset, to: start)
     }
 
-    static func nextDue(for specimen: Specimen, region: String = AppLanguage.region, calendar: Calendar = .current) -> Date? {
+    static func nextDue(for specimen: Specimen, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Date? {
         wateringDue(anchor: specimen.waterAnchor, everyDays: specimen.waterEveryDays, seasonal: specimen.watersLessInWinter,
                     region: region, calendar: calendar)
     }
@@ -102,7 +102,7 @@ enum Watering {
     /// Düngebedarf und nicht in der Winterpause.
     static func weekMarks(waterAnchor: Date?, everyDays: Int, seasonal: Bool = false, wateredDates: [Date] = [],
                           fertilizeAnchor: Date?, fertilizeEveryDays: Int, winterPause: Bool = false,
-                          now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> [DayMark] {
+                          now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> [DayMark] {
         let days = weekDays(now: now, calendar: calendar)
         let today = calendar.startOfDay(for: now)
         let watered = Set(wateredDates.map { calendar.startOfDay(for: $0) })
@@ -136,11 +136,11 @@ enum Watering {
         return min(1, 0.3 + 0.1 * Double(daysLeft))
     }
 
-    static func waterLevel(for specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Double? {
+    static func waterLevel(for specimen: Specimen, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Double? {
         waterLevel(daysLeft: daysUntilDue(specimen, now: now), wateredToday: wateredToday(specimen, now: now, calendar: calendar))
     }
 
-    static func wateredToday(_ specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func wateredToday(_ specimen: Specimen, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         specimen.lastWatered.map { calendar.isDate($0, inSameDayAs: now) } ?? false
     }
 
@@ -154,21 +154,21 @@ enum Watering {
     }
 
     /// „Zuletzt vor 7 Tagen gegossen“; `nil`, solange noch nie oder erst heute gegossen wurde.
-    static func lastWateredText(for specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> String? {
+    static func lastWateredText(for specimen: Specimen, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String? {
         guard let last = specimen.lastWatered else { return nil }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: now)).day ?? 0
         return days > 0 ? TN("water.last", days, days) : nil
     }
 
     /// Düngen steht nur beim Foto, wenn es heute (oder schon länger) an der Reihe ist; die Winterpause gilt auch hier.
-    static func needsFeeding(_ specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func needsFeeding(_ specimen: Specimen, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard specimen.inGarden, let due = fertilizeDue(anchor: specimen.fertilizeAnchor, everyDays: specimen.fertilizeEveryDays,
                                                         winterPause: specimen.pausesFeedingInWinter, now: now, calendar: calendar) else { return false }
         return calendar.startOfDay(for: due) <= calendar.startOfDay(for: now)
     }
 
     /// Der nächste Gießtag nach heute mit allen Pflanzen, die dann dran sind.
-    static func nextUp(_ plants: [Specimen], now: Date = .now, calendar: Calendar = .current) -> (day: Date, plants: [Specimen])? {
+    static func nextUp(_ plants: [Specimen], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (day: Date, plants: [Specimen])? {
         let upcoming = plants.compactMap { plant in daysUntilDue(plant, now: now).map { (plant, $0) } }.filter { $0.1 > 0 }
         guard let first = upcoming.map({ $0.1 }).min(),
               let day = calendar.date(byAdding: .day, value: first, to: calendar.startOfDay(for: now)) else { return nil }
@@ -180,7 +180,7 @@ enum Watering {
 
     /// Ruhezeit der meisten Pflanzen: November bis Februar, auf der Südhalbkugel Mai bis August. Dann schlägt die App kein Düngen vor
     /// (RHS: düngen von März bis Oktober, im Winter höchstens einmal im Monat).
-    static func isWinter(_ date: Date, region: String = AppLanguage.region, calendar: Calendar = .current) -> Bool {
+    static func isWinter(_ date: Date, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let month = calendar.component(.month, from: date)
         return southernRegions.contains(region) ? (5...8).contains(month) : (month >= 11 || month <= 2)
     }
@@ -188,7 +188,7 @@ enum Watering {
     /// Nächster Düngetag. Fällt er (oder heute) in die Winterpause, ist es der erste Tag danach. Lag er davor und der Winter ist
     /// vorbei, zählt der erste Frühlingstag (nicht „seit 140 Tagen fällig“).
     static func fertilizeDue(anchor: Date, everyDays: Int, winterPause: Bool, now: Date = .now,
-                             region: String = AppLanguage.region, calendar: Calendar = .current) -> Date? {
+                             region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let due = nextDue(lastWatered: anchor, everyDays: everyDays, calendar: calendar) else { return nil }
         guard winterPause else { return due }
         func winter(_ date: Date) -> Bool { isWinter(date, region: region, calendar: calendar) }
@@ -225,12 +225,12 @@ enum Watering {
         nextDue(for: specimen).map { dayLabel($0, now: now) } ?? T("water.noplan")
     }
 
-    static func daysUntilDue(_ specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> Int? {
+    static func daysUntilDue(_ specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = TextLanguage.calendar) -> Int? {
         daysUntil(nextDue(for: specimen, region: region, calendar: calendar), now: now, calendar: calendar)
     }
 
     /// Montag bis Sonntag der laufenden Woche (Tagesbeginn).
-    static func weekDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func weekDays(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         var cal = calendar
         cal.firstWeekday = 2
         let today = cal.startOfDay(for: now)
@@ -260,7 +260,7 @@ enum Watering {
     /// Zeitpunkte der Gieß-Erinnerung (Blattkunde-P4): am Fälligkeitstag zur gewählten Stunde; ist das schon vorbei
     /// (überfällig oder heute zu spät), zum nächsten möglichen Termin. Danach bis zu zwei tägliche Nachfragen, bis „gegossen“.
     static func reminderDates(lastWatered: Date?, everyDays: Int, hour: Int, now: Date = .now, followUps: Int = 2,
-                              calendar: Calendar = .current, due fixedDue: Date? = nil) -> [Date] {
+                              calendar: Calendar = TextLanguage.calendar, due fixedDue: Date? = nil) -> [Date] {
         guard let due = fixedDue ?? nextDue(lastWatered: lastWatered, everyDays: everyDays, calendar: calendar),
               var first = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: due) else { return [] }
         if first <= now {
@@ -336,7 +336,7 @@ enum Watering {
     /// Höchstens EINE Mitteilung am Tag für den ganzen Garten (Blattkunde-P4): Gießen am Fälligkeitstag, danach bis zu zwei tägliche
     /// Nachfragen; Düngen einmal am Düngetag. So klingelt es bei zehn Pflanzen nicht zehnmal.
     static func plannedReminders(_ plants: [ReminderPlant], hour: Int, now: Date = .now, region: String = AppLanguage.region,
-                                 calendar: Calendar = .current) -> [PlannedReminder] {
+                                 calendar: Calendar = TextLanguage.calendar) -> [PlannedReminder] {
         var water: [Date: [String]] = [:]
         var again: [Date: [String]] = [:]
         var feed: [Date: [String]] = [:]
@@ -423,7 +423,7 @@ enum Watering {
     }
 
     /// Mitteilung zur Nachkontrolle: 18 Uhr am Kontrolltag; Fall geschlossen oder Termin schon vorbei: keine.
-    static func plannedRecheck(for item: DoctorCase, now: Date = .now, calendar: Calendar = .current) -> PlannedReminder? {
+    static func plannedRecheck(for item: DoctorCase, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> PlannedReminder? {
         guard item.isOpen, let day = item.recheckAt,
               let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
         return PlannedReminder(id: DoctorCase.reminderID(item.number), date: date,

@@ -171,7 +171,7 @@ struct StartView: View {
         return T("start.next", Self.dayName(next.day, now: today), Watering.shortList(next.plants.map(\.displayName)))
     }
 
-    static func dayName(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func dayName(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: day).day ?? 0
         if days == 1 { return T("water.tomorrow").sentenceStart }
         let style: Date.FormatStyle = days < 7 ? .dateTime.weekday(.wide) : .dateTime.day().month(.wide)
