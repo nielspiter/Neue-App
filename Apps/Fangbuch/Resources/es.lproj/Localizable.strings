@@ -422,6 +422,7 @@
 "demo.feature.3" = "Aleta adiposa con borde rojo anaranjado";
 "demo.basis" = "Imagen de ejemplo: la cinta empieza en la boca y se lee al final de la cola.";
 "demo.handling" = "Tócala con las manos mojadas y desanzuélala en el agua. Para soltarla, sujeta la trucha hasta que se vaya nadando sola.";
+"demo.handling.fish" = "Tócalo con las manos mojadas y desanzuélalo en el agua. Para soltarlo, sujeta el pez en el agua hasta que se vaya nadando solo.";
 "demo.tip" = "Pon la cinta métrica justo al lado del pez y la estimación será más precisa.";
 "area.he.carp" = "El reglamento de Hesse solo nombra la forma salvaje de la carpa. Pregunta a tu club o a la autoridad de pesca si la tuya cuenta.";
 

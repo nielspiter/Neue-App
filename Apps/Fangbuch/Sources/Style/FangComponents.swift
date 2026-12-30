@@ -85,6 +85,7 @@ struct FangFact: View {
 struct FangPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -100,6 +101,8 @@ struct FangPrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 56)
             .background(Capsule().fill(isEnabled ? FangStyle.chartreuse : FangStyle.shade))
             .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }

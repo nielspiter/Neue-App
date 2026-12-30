@@ -422,6 +422,7 @@
 "demo.feature.3" = "Pinna adiposa con bordo rosso arancio";
 "demo.basis" = "Immagine di esempio: il metro parte dalla bocca e si legge alla fine della coda.";
 "demo.handling" = "Toccala con le mani bagnate e slamala in acqua. Per rilasciarla, sostieni la trota finché non riparte da sola.";
+"demo.handling.fish" = "Toccalo con le mani bagnate e slamalo in acqua. Per rilasciarlo, sostieni il pesce in acqua finché non riparte da solo.";
 "demo.tip" = "Metti il metro proprio accanto al pesce: la stima sarà più precisa.";
 "area.he.carp" = "Il regolamento dell'Assia cita solo la forma selvatica della carpa. Chiedi al club o all'autorità di pesca se la tua ne fa parte.";
 

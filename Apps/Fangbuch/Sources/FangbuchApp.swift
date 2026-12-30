@@ -37,6 +37,8 @@ struct FangbuchApp: App {
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.paywallPage, { close in AnyView(FangPaywall(onClose: close)) })
             .environment(\.locale, FangLanguage.locale)
+            // Auch die Datumsräder zeigen den gregorianischen Kalender.
+            .environment(\.calendar, FangLanguage.calendar(device: .autoupdatingCurrent))
             #if DEBUG
             .task { FangScreen.shrinkIfRequested() }
             #endif

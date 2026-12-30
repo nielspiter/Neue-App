@@ -22,8 +22,9 @@ struct CatchDetailView: View {
     /// Minus und Plus stehen erst nach „Nachmessen“ da: Die Zahl steht schon groß oben.
     @State private var remeasures = false
     @State private var pickingSpecies = false
-    /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
+    /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt. Die Frage steht an der Stelle der Eingabe und verdeckt nichts.
     @State private var pendingLength: Double?
+    @AccessibilityFocusState private var asksMeasured: Bool
     /// Gewässer beim Teilen mitschicken: nur auf ausdrücklichen Wunsch.
     @State private var sharing = false
     @State private var shareWater = false
@@ -95,7 +96,11 @@ struct CatchDetailView: View {
         .onChange(of: item.water) { _, _ in item.refreshVerdict() }
         .onAppear {
             // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
-            if ScreenshotSupport.shotOpen == "confirm", !item.measured { pendingLength = max(item.lengthCm, 24) + 1 }
+            if ScreenshotSupport.shotOpen == "confirm", !item.measured {
+                typedLength = max(item.lengthCm, 24) + 1
+                pendingLength = typedLength
+                remeasures = true
+            }
         }
         .sheet(isPresented: $sharing) { shareSheet }
         .sheet(isPresented: $showsRule) {
@@ -112,18 +117,6 @@ struct CatchDetailView: View {
         .onDisappear {
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)
-        }
-        .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
-                            titleVisibility: .visible, presenting: pendingLength) { value in
-            Button(T("detail.measure.confirm.yes", CatchInsights.cm(value))) {
-                item.confirmMeasured(value)
-                typedLength = 0
-                withAnimation { remeasures = false }
-                pendingLength = nil
-            }
-            Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
-        } message: { _ in
-            Text(T("detail.measure.confirm.body"))
         }
         .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
                presenting: deletion.item) { asked in
@@ -234,7 +227,7 @@ struct CatchDetailView: View {
 
     private var remeasureAction: (() -> Void)? {
         guard !remeasures else { return nil }
-        return { withAnimation { remeasures = true } }
+        return { withAnimation(FangMotion.quick) { remeasures = true } }
     }
 
     private func headline(_ isRecord: Bool) -> some View {
@@ -272,7 +265,7 @@ struct CatchDetailView: View {
                     }
                     if !remeasures {
                         FangLink(title: T("result.measure.action")) {
-                            withAnimation { remeasures = true }
+                            withAnimation(FangMotion.quick) { remeasures = true }
                         }
                         .fixedSize()
                     }
@@ -280,13 +273,15 @@ struct CatchDetailView: View {
                 }
                 .frame(minHeight: 44)
             }
-            if remeasures {
+            if remeasures, let pendingLength {
+                measuredQuestion(pendingLength)
+            } else if remeasures {
                 if item.lengthMeasured {
                     LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
                 } else {
                     LengthEntry(value: $typedLength)
                     Button(typedLength > 0 ? T("measure.apply", CatchInsights.cm(typedLength).glued) : T("measure.apply.empty")) {
-                        pendingLength = typedLength
+                        withAnimation(FangMotion.quick) { pendingLength = typedLength }
                     }
                     .buttonStyle(FangOutlineButtonStyle())
                     .disabled(typedLength <= 0)
@@ -300,6 +295,35 @@ struct CatchDetailView: View {
         .foregroundStyle(FangStyle.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FangStyle.gutter)
+    }
+
+    /// „Selbst gemessen?“: Erst das Ja macht aus der Zahl einen Messwert.
+    private func measuredQuestion(_ value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("detail.measure.confirm"))
+                .font(FangStyle.font(22, .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($asksMeasured)
+            Text(T("detail.measure.confirm.body"))
+                .font(FangStyle.font(15))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("detail.measure.confirm.yes", CatchInsights.cm(value).glued)) {
+                Haptics.success()
+                withAnimation(FangMotion.quick) {
+                    item.confirmMeasured(value)
+                    typedLength = 0
+                    remeasures = false
+                    pendingLength = nil
+                }
+            }
+            .buttonStyle(FangPrimaryButtonStyle())
+            .padding(.top, 12)
+            Button(T("common.cancel")) { withAnimation(FangMotion.quick) { pendingLength = nil } }
+                .buttonStyle(FangTextButtonStyle())
+        }
+        .onAppear { asksMeasured = true }
     }
 
     private var entryBlock: some View {

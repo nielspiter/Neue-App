@@ -422,6 +422,7 @@
 "demo.feature.3" = "Adipose fin with an orange-red edge";
 "demo.basis" = "Example picture: The tape starts at the mouth and is read at the end of the tail.";
 "demo.handling" = "Handle it with wet hands and unhook it in the water. To release it, support the trout until it swims off by itself.";
+"demo.handling.fish" = "Handle it with wet hands and unhook it in the water. To release it, support the fish in the water until it swims off by itself.";
 "demo.tip" = "Lay the tape right next to the fish and the estimate gets closer.";
 "area.he.carp" = "The Hessian regulation only names the wild form of carp. Ask your club or the fishing authority whether your carp counts.";
 

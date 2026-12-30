@@ -93,12 +93,26 @@ struct FangSearchField: View {
     }
 }
 
-/// Köder-Auswahl als waagerechte Reihe von Pillen, 48 pt hoch für nasse Hände.
+/// Köder-Auswahl als waagerechte Reihe von Pillen, 48 pt hoch für nasse Hände. Beim Öffnen steht der gewählte Köder ganz im Bild; am rechten
+/// Ende läuft die Reihe weich aus: Man sieht, dass sie weitergeht.
 struct BaitPicker: View {
     @Binding var selection: Bait
     let baits: [Bait]
+    private static let fade: CGFloat = 28
 
     var body: some View {
+        ScrollViewReader { proxy in
+            row.onAppear { proxy.scrollTo(selection, anchor: .center) }
+        }
+        .mask {
+            HStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.fade)
+            }
+        }
+    }
+
+    private var row: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(baits) { bait in
@@ -118,9 +132,12 @@ struct BaitPicker: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
+                    .id(bait)
                 }
             }
             .padding(.vertical, 2)
+            // Der letzte Köder rollt ganz aus dem Auslauf heraus.
+            .padding(.trailing, Self.fade)
         }
     }
 }

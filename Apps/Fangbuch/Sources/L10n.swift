@@ -27,6 +27,17 @@ enum FangLanguage {
         choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
     }
 
+    /// Tag, Monat und Jahr stehen und zählen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen
+    /// führt: Schonzeiten und Fangmeldung rechnen damit. Zeitzone und erster Wochentag bleiben die des iPhones (reine Logik, getestet).
+    static func calendar(device: Calendar = .current) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+
     /// Merker: Die Systemsprache dieser App haben wir gesetzt (und dürfen sie wieder entfernen).
     static let systemKey = "app.language.system"
 

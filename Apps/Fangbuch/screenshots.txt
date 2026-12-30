@@ -29,7 +29,7 @@ light
 31-sicherung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen backup
 32-laenge-bestaetigen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen confirm
 33-grenze-erreicht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotCapReached YES
-34-ohne-netz -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES
+34-ohne-netz -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg
 35-frage-zwei -shotStage 0 -shotQuestion 1
 36-zustimmung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotConsent YES
 37-ergebnis-hecht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-hecht.jpg
@@ -51,6 +51,9 @@ light
 50-fr-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -app.language fr -AppleLanguages (fr)
 51-es-ergebnis-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -app.language es -AppleLanguages (es)
 52-en-beisszeit -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -app.language en -AppleLanguages (en)
+# Fremder Kalender: Region Saudi-Arabien, alle Tage bleiben gregorianisch
+66-kalender-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -AppleLocale de_SA@calendar=islamic-umalqura
+67-kalender-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -AppleLocale de_SA@calendar=islamic-umalqura
 # Größte Schrift der Bedienungshilfen
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-fangkarte-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -60,6 +63,8 @@ light
 54-ergebnis-geschaetzt-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 55-fang-detail-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 56-fangbuch-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+64-klein-einstieg-groesste-schrift -shotStage 0 -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+65-klein-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 57-fr-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr) -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13

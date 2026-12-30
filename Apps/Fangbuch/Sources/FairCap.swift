@@ -132,7 +132,8 @@ struct AnalysisQuota {
     static let standard = AnalysisQuota(defaults: .standard)
 
     let defaults: UserDefaults
-    var calendar: Calendar = .current
+    /// Der Monat beginnt am 1. im gregorianischen Kalender, wie es der Satz zur Grenze sagt.
+    var calendar: Calendar = FangLanguage.calendar()
 
     private func dayStart(_ now: Date) -> Double {
         calendar.startOfDay(for: now).timeIntervalSince1970

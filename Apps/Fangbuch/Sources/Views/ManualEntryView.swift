@@ -233,7 +233,7 @@ struct ManualEntryView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 6)
         }
-        Button { withAnimation(.easeInOut(duration: 0.2)) { showsExtras.toggle() } } label: {
+        Button { withAnimation(FangMotion.quick) { showsExtras.toggle() } } label: {
             FangRow(title: CatchTable.whenText(date, calendar: clock), minHeight: 48, ruled: false) {
                 HStack(spacing: 6) {
                     FangChange(word: T("manual.more"))

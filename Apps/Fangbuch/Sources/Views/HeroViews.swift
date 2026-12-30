@@ -31,7 +31,7 @@ struct WelcomeHero: View {
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 if !showsAll {
-                    FangLink(title: T("hero.more")) { withAnimation { showsAll = true } }
+                    FangLink(title: T("hero.more")) { withAnimation(FangMotion.quick) { showsAll = true } }
                 }
             }
         }

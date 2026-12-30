@@ -131,7 +131,7 @@ struct CatchResultView: View {
                     secondTitle: analysis.lengthInfo.best == nil ? T("measure.none") : T("measure.asEstimate"),
                     onApply: { value in
                         Haptics.success()
-                        withAnimation {
+                        withAnimation(FangMotion.quick) {
                             measure.typed = value
                             measure.isOn = true
                             measuring = false
@@ -141,7 +141,7 @@ struct CatchResultView: View {
                         measure.isOn = false
                         save()
                     },
-                    onBack: { withAnimation { measuring = false } })
+                    onBack: { withAnimation(FangMotion.quick) { measuring = false } })
     }
 
     /// Der Moment nach dem Speichern: nur der Fang, beim Rekord mit dem bisherigen darunter.
@@ -425,7 +425,7 @@ struct CatchResultView: View {
     /// Nur bei einem Foto aus der Mediathek oder einem später ausgewerteten: Tag und Uhrzeit des Fangs, änderbar, und woher sie stammen.
     private var whenRow: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { editsWhen.toggle() } } label: {
+            Button { withAnimation(FangMotion.quick) { editsWhen.toggle() } } label: {
                 FangRow(title: CatchTable.whenText(now, calendar: clock), minHeight: 44, ruled: false) {
                     if large { FangChange(word: T("water.at.change")) } else { FangChevron(symbol: editsWhen ? "chevron.up" : "chevron.down") }
                 }
@@ -615,7 +615,7 @@ struct CatchResultView: View {
         // „Art stimmt“ gilt auch für Arten außerhalb unserer Liste (z. B. Dorsch): Der Name bleibt, eine Regel gibt es dann nicht.
         guard !saved, new != .other || analysis.fishSpecies == .other else { return }
         Haptics.tick()
-        withAnimation { chosenSpecies = new }
+        withAnimation(FangMotion.quick) { chosenSpecies = new }
     }
 
     private func save() { save(withWeather: true) }
@@ -652,7 +652,7 @@ struct CatchResultView: View {
         // Beim Rekord kommt das Signal am Ende der Bewegung (`SavedMoment`).
         if !record { Haptics.success() }
         shareCard = renderShareCard(item)
-        withAnimation(.easeInOut(duration: 0.35)) {
+        withAnimation(FangMotion.quick) {
             saved = true
             newRecord = record
         }

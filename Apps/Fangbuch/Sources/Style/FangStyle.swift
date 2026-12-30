@@ -136,6 +136,12 @@ enum FangStyle {
     }
 }
 
+/// Bewegungen der App: kurz, und ohne Bewegung, wenn „Bewegung reduzieren“ an ist.
+@MainActor
+enum FangMotion {
+    static var quick: Animation? { UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.25) }
+}
+
 /// Nebeneinander, bei den Bedienungshilfen-Schriftgrößen untereinander, damit kein Wort mitten durchbricht.
 struct FangStack<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize

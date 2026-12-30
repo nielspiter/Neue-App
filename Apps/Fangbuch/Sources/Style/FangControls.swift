@@ -260,6 +260,7 @@ struct FangValue: View {
 struct FateSwitch: View {
     @Binding var released: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Namespace private var space
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
@@ -268,6 +269,8 @@ struct FateSwitch: View {
             field(T("result.log.released"), on: released, large: large) { released = true }
             field(T("result.log.kept"), on: !released, large: large) { released = false }
         }
+        // Das helle Feld gleitet zur anderen Seite, es springt nicht.
+        .animation(FangMotion.quick, value: released)
         .padding(3)
         .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: large ? 24 : 25, style: .continuous))
         .accessibilityElement(children: .contain)
@@ -291,6 +294,7 @@ struct FateSwitch: View {
                         RoundedRectangle(cornerRadius: large ? 21 : 22, style: .continuous)
                             .fill(FangStyle.dynamic(light: 0xFFFFFF, dark: 0x2A2D33))
                             .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
+                            .matchedGeometryEffect(id: "fate", in: space)
                     }
                 }
                 .contentShape(Rectangle())
@@ -310,9 +314,10 @@ enum PageFit {
         page > 0 && content > 0 && content + actions + gap > page + 0.5
     }
 
-    /// Bei großer Schrift rollen die Knöpfe sonst mit. Bleiben sie unten stehen, dürfen sie höchstens ein Fünftel der Seite nehmen.
-    static func holds(actions: CGFloat, page: CGFloat) -> Bool {
-        actions > 0 && page > 0 && actions + gap <= page * 0.2
+    /// Bleiben die Knöpfe unten stehen, obwohl der Inhalt nicht darüber passt, dürfen sie höchstens diesen Teil der Seite nehmen: bei großer
+    /// Schrift ein Fünftel, sonst ein Viertel.
+    static func holds(actions: CGFloat, page: CGFloat, most: CGFloat = 0.2) -> Bool {
+        actions > 0 && page > 0 && actions + gap <= page * most
     }
 
     /// `true`: Die Seite ist gerollt und reicht noch unter die Knöpfe. Oben angekommen und am Ende nicht.
@@ -358,7 +363,7 @@ extension View {
 /// Verweis (`moreTitle`) führt hin.
 struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Der Hauptknopf bleibt auch bei großer Schrift im ersten Bild stehen.
+    /// Der Hauptknopf bleibt auch bei großer Schrift und auf dem kleinsten iPhone im ersten Bild stehen, der Inhalt rollt darüber.
     var holds = false
     /// Verweis auf den Teil darunter; `nil` = es gibt keinen.
     var moreTitle: String? = nil
@@ -376,9 +381,9 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     private static var space: String { FangFold.space }
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize
-            ? !(holds && PageFit.holds(actions: actionsHeight, page: pageHeight))
-            : PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight)
+        let large = typeSize.isAccessibilitySize
+        let stays = holds && PageFit.holds(actions: actionsHeight, page: pageHeight, most: large ? 0.2 : 0.25)
+        let rolls = !stays && (large || PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight))
         let room = rolls ? 0 : max(pageHeight - actionsHeight - PageFit.gap, 0)
         ScrollViewReader { proxy in
             ScrollView {
@@ -386,7 +391,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                     VStack(spacing: 0) {
                         content
                         if let moreTitle, !typeSize.isAccessibilitySize {
-                            cue(moreTitle) { withAnimation { proxy.scrollTo("more", anchor: .top) } }
+                            cue(moreTitle) { withAnimation(FangMotion.quick) { proxy.scrollTo("more", anchor: .top) } }
                         }
                     }
                     .padding(.bottom, 8)
@@ -423,7 +428,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                         buttons.padding(.top, PageFit.gap - 1)
                     }
                     .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
-                    .fadesAbove(typeSize.isAccessibilitySize && cuts, height: FangFold.fade)
+                    .fadesAbove(cuts && (large || holds), height: FangFold.fade)
                 }
             }
         }

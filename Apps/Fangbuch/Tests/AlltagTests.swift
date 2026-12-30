@@ -145,4 +145,102 @@ final class AlltagTests: XCTestCase {
         XCTAssertEqual(FangStyle.capped(40, 42), 42)
         XCTAssertEqual(FangStyle.capped(40, 36), 36)
     }
+
+    // MARK: Geräte mit anderem Kalender
+
+    private func islamic() throws -> Calendar {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        calendar.firstWeekday = 7
+        return calendar
+    }
+
+    func testCalendarIsGregorianAndKeepsDevice() throws {
+        let device = try islamic(), own = FangLanguage.calendar(device: device)
+        XCTAssertEqual(own.identifier, .gregorian)
+        XCTAssertEqual(own.timeZone, device.timeZone)
+        XCTAssertEqual(own.firstWeekday, 7)
+        XCTAssertEqual(FangLanguage.calendar(device: RuleCheck.calendar), RuleCheck.calendar, "Wo der Kalender stimmt, ändert sich nichts")
+    }
+
+    /// Alle Tage laufen über `local`: gregorianisch, auch wenn Region oder iPhone islamisch rechnen.
+    func testDatesAreGregorianInEveryRegion() throws {
+        let device = try islamic()
+        for (code, month) in [("de_SA", "Juni"), ("en_SA", "June"), ("fr_SA", "juin"), ("de_SA@calendar=islamic-umalqura", "Juni")] {
+            let style = Date.FormatStyle.dateTime.day().month(.wide).year().locale(Locale(identifier: code))
+            for calendar in [device, RuleCheck.calendar] {
+                let text = day(13, 6, 2026).formatted(style.local(calendar))
+                XCTAssertTrue(text.contains("13") && text.contains(month) && text.contains("2026"), "\(code): \(text)")
+            }
+        }
+    }
+
+    /// Erste Abbuchung, Dateiname der Sicherung und Monatsgrenze rechnen gregorianisch.
+    func testChargeFileAndMonthCapInIslamicCalendar() throws {
+        let device = try islamic(), today = day(13, 6, 2026)
+        let plan = FangPlan.samples(AppRecipe.config.subscriptions)[0]
+        let charge = plan.chargeText(today: today, calendar: device)
+        XCTAssertTrue(charge.contains("20") && charge.contains("2026"), charge)
+        XCTAssertEqual(CatchBackup.fileName("Test", now: today, calendar: device), "Finmetra-Test-2026-06-13")
+        let suite = "AlltagTests.calendar"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(AnalysisQuota(defaults: defaults).calendar.identifier, .gregorian)
+        let quota = AnalysisQuota(defaults: defaults, calendar: FangLanguage.calendar(device: device))
+        // Der islamische Monat wechselt mitten im Juni 2026, der Zähler nicht.
+        quota.record(inTrial: false, now: day(2, 6, 2026))
+        XCTAssertEqual(quota.usage(now: day(29, 6, 2026)).thisMonth, 1)
+        XCTAssertEqual(quota.usage(now: day(2, 7, 2026)).thisMonth, 0)
+    }
+
+    // MARK: Beispielfotos
+
+    /// Foto und Text passen immer zusammen: Jedes Fischfoto hat seine Art, seine Länge und seine Striche.
+    @MainActor
+    func testDemoResultMatchesItsPhoto() throws {
+        XCTAssertEqual(Set(DemoPhoto.fishes.map(\.name)), Set(DemoPhoto.ends.keys))
+        for fish in DemoPhoto.fishes {
+            let data = try XCTUnwrap(AppRecipe.demoResult(photo: fish.name + ".jpg"))
+            let demo = try JSONDecoder().decode(CatchAnalysis.self, from: data)
+            XCTAssertEqual(demo.fishSpecies, fish.species, fish.name)
+            XCTAssertEqual(demo.lengthCm, fish.cm, fish.name)
+            XCTAssertEqual(demo.ends, DemoPhoto.ends[fish.name], fish.name)
+            XCTAssertEqual(demo.features.isEmpty, fish.species != .brown_trout, fish.name)
+            XCTAssertTrue(fish.low < fish.cm && fish.cm < fish.high, fish.name)
+        }
+        XCTAssertEqual(DemoPhoto.fish("demo-hecht").species, .pike)
+        XCTAssertEqual(DemoPhoto.fish("").name, "demo-forelle")
+        // Die gestellten Fänge sind so lang wie der Fisch auf ihrem Foto.
+        #if DEBUG
+        for sample in ScreenshotSupport.samples() where sample.daysBack == 0 || sample.showsFish {
+            let name = try XCTUnwrap(ScreenshotSupport.demoName(for: sample.species))
+            XCTAssertEqual(sample.cm, DemoPhoto.fish(name).cm, name)
+        }
+        #endif
+    }
+
+    // MARK: Enge Seiten
+
+    /// Flaches Bild der Bezahlseite: Neben jedem Fisch bleibt Platz für Art und Länge, das Lineal endet im Seitenrand.
+    func testLyingCardLeavesRoomForWords() {
+        for width in [375, 393, 440] as [CGFloat] {
+            for figure in FishFigure.allCases {
+                for tallest in [64, 96] as [CGFloat] {
+                    let layout = LyingCardLayout(width: width, info: ExampleCatch.info, ratio: figure.ratio, tallest: tallest)
+                    XCTAssertLessThanOrEqual(layout.fish * figure.ratio, tallest + 0.01, figure.rawValue)
+                    XCTAssertGreaterThan(width - FangStyle.gutter - layout.words, 125, figure.rawValue)
+                    XCTAssertLessThanOrEqual(FangStyle.gutter + CGFloat(layout.top) * layout.scale, width - FangStyle.gutter + 0.01, figure.rawValue)
+                    XCTAssertGreaterThan(layout.top, 38, figure.rawValue)
+                }
+            }
+        }
+    }
+
+    /// Kleinstes iPhone: „Ins Fangbuch“ bleibt stehen, auch mit dem leisen zweiten Weg darunter.
+    func testCardButtonStaysOnTheSmallestPhone() {
+        XCTAssertTrue(PageFit.holds(actions: 60, page: 540, most: 0.25))
+        XCTAssertTrue(PageFit.holds(actions: 106, page: 540, most: 0.25))
+        XCTAssertFalse(PageFit.holds(actions: 60, page: 280, most: 0.25), "mit Tastatur rollen die Knöpfe mit")
+    }
 }

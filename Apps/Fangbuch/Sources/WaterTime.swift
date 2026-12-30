@@ -43,9 +43,10 @@ enum WaterTime {
 }
 
 extension Date.FormatStyle {
-    /// Schreibt Tag und Uhrzeit in der Ortszeit des Gewässers.
+    /// Schreibt Tag und Uhrzeit in der Ortszeit des Gewässers, immer gregorianisch: Ohne eigenen Kalender nähme iOS den des iPhones.
     func local(_ calendar: Calendar) -> Date.FormatStyle {
         var style = self
+        style.calendar = FangLanguage.calendar(device: calendar)
         style.timeZone = calendar.timeZone
         return style
     }

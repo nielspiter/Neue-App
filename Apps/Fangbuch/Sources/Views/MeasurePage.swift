@@ -59,7 +59,7 @@ struct MeasureStage: View {
                 }
                 typed = new
             }
-            .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { heldTop = nil } }
+            .onEnded { _ in withAnimation(FangMotion.quick) { heldTop = nil } }
     }
 }
 

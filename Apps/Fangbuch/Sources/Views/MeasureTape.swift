@@ -732,7 +732,7 @@ struct LyingStage: View {
             .onEnded { _ in
                 origin = nil
                 isSideways = nil
-                withAnimation(.easeOut(duration: 0.2)) { heldTop = nil }
+                withAnimation(FangMotion.quick) { heldTop = nil }
             }
     }
 }

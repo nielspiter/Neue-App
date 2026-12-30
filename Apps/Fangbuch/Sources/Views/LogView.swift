@@ -139,6 +139,8 @@ struct LogView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 1)
+            // Neue und gelöschte Zeilen gleiten an ihren Platz.
+            .animation(FangMotion.quick, value: catches.count)
             .onAppear {
                 if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
             }

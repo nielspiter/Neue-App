@@ -37,8 +37,8 @@ struct FangPlan: Identifiable {
     var charge: String { chargeText(today: FangClock.now) }
 
     /// Mit dem Tag der ersten Abbuchung: nach der Probezeit, sonst heute (reine Logik, getestet).
-    func chargeText(today: Date) -> String {
-        let first = T("pay.charge.first", Self.dayText(chargeDay(today: today)))
+    func chargeText(today: Date, calendar: Calendar = .current) -> String {
+        let first = T("pay.charge.first", Self.dayText(chargeDay(today: today, calendar: calendar), calendar: calendar))
         if trialDays > 0 {
             let after = isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued)
             return T("pay.trial.short", trialDays) + ". " + after + " " + first
@@ -47,12 +47,12 @@ struct FangPlan: Identifiable {
         return now + " " + first
     }
 
-    func chargeDay(today: Date) -> Date {
-        Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
+    func chargeDay(today: Date, calendar: Calendar = .current) -> Date {
+        FangLanguage.calendar(device: calendar).date(byAdding: .day, value: trialDays, to: today) ?? today
     }
 
-    static func dayText(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).year().locale(FangLanguage.locale))
+    static func dayText(_ date: Date, calendar: Calendar = .current) -> String {
+        date.formatted(.dateTime.day().month(.wide).year().locale(FangLanguage.locale).local(calendar))
     }
 
     /// Wo gekündigt wird, mit der Frist, falls es eine Probezeit gibt.

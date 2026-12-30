@@ -148,7 +148,7 @@ struct ClubRuleEditor: View {
         guard !loaded else { return }
         loaded = true
         guard let rule = ClubRules.rule(for: species) else { return }
-        let calendar = Calendar.current
+        let calendar = FangLanguage.calendar()
         let year = calendar.component(.year, from: .now)
         if let min = rule.minSize { hasMin = true; minSize = min }
         if rule.season != nil {
@@ -159,7 +159,7 @@ struct ClubRuleEditor: View {
     }
 
     private func save() {
-        let calendar = Calendar.current
+        let calendar = FangLanguage.calendar()
         var rule = ClubRule()
         if hasMin { rule.minSizeCm = minSize }
         if hasSeason {

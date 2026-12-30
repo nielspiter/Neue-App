@@ -256,6 +256,31 @@ enum DemoPhoto {
         "demo-hecht": FishEnds(mouthX: 0.0573, mouthY: 0.5029, tailX: 0.9551, tailY: 0.5029),
         "demo-zander": FishEnds(mouthX: 0.0853, mouthY: 0.5322, tailX: 0.9238, tailY: 0.5322)
     ]
+
+    /// Der Fisch auf einem Beispielfoto: Art und Länge wie auf seinem Maßband.
+    struct Fish {
+        let name: String
+        let species: FishSpecies
+        let latin: String
+        let cm: Double
+        let low: Double
+        let high: Double
+    }
+
+    static let trout = Fish(name: "demo-forelle", species: .brown_trout, latin: "Salmo trutta fario", cm: 52, low: 49, high: 55)
+    static let fishes: [Fish] = [
+        trout,
+        Fish(name: "demo-forelle-klein", species: .brown_trout, latin: "Salmo trutta fario", cm: 23, low: 22, high: 24),
+        Fish(name: "demo-barsch", species: .perch, latin: "Perca fluviatilis", cm: 34, low: 33, high: 35),
+        Fish(name: "demo-hecht", species: .pike, latin: "Esox lucius", cm: 74, low: 71, high: 77),
+        Fish(name: "demo-zander", species: .zander, latin: "Sander lucioperca", cm: 58, low: 55, high: 61)
+    ]
+
+    /// Fisch zum Foto (`-qaPhoto demo-hecht.jpg`, mit oder ohne Endung); ohne bekannten Namen die große Forelle.
+    static func fish(_ photo: String) -> Fish {
+        let name = (photo as NSString).deletingPathExtension
+        return fishes.first { $0.name == name } ?? trout
+    }
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab log`).

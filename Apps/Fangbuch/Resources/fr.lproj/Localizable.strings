@@ -422,6 +422,7 @@
 "demo.feature.3" = "Nageoire adipeuse bordée de rouge orangé";
 "demo.basis" = "Image d’exemple : le mètre ruban part de la bouche, la lecture se fait au bout de la queue.";
 "demo.handling" = "Prends-la avec les mains mouillées et décroche-la dans l'eau. Pour la relâcher, tiens la truite jusqu'à ce qu'elle reparte seule.";
+"demo.handling.fish" = "Prends-le avec les mains mouillées et décroche-le dans l'eau. Pour le relâcher, tiens le poisson dans l'eau jusqu'à ce qu'il reparte seul.";
 "demo.tip" = "Pose le mètre ruban juste à côté du poisson : l'estimation sera plus précise.";
 "area.he.carp" = "Le règlement de Hesse ne mentionne que la forme sauvage de la carpe. Demande à ton club ou à l'autorité de pêche si ta carpe en fait partie.";
 

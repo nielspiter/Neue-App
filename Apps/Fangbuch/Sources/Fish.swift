@@ -46,8 +46,9 @@ struct MonthDay: Equatable, Comparable {
         components.year = 2001
         components.month = month
         components.day = day
-        let date = Calendar(identifier: .gregorian).date(from: components) ?? .now
-        return date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale))
+        let calendar = FangLanguage.calendar()
+        let date = calendar.date(from: components) ?? .now
+        return date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale).local(calendar))
     }
 
     /// Nächstes Datum mit diesem Tag (heute eingeschlossen), um 8 Uhr.

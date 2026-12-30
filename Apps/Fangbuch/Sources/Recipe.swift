@@ -88,22 +88,21 @@ enum AppRecipe {
     static func demoResult(isShot: Bool) -> Data? { isShot ? demoResult() : nil }
 
     /// Beispiel-Ergebnis (nur Testbau und Bildschirmfotos) mit Texten in der gewählten Sprache.
-    static func demoResult() -> Data? {
+    /// `photo` = Name des Beispielfotos, `nil` = das aus dem Startargument.
+    static func demoResult(photo: String? = nil) -> Data? {
         guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
               var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
         // Art und Länge passen zum Foto (`-qaPhoto …`), ohne Angabe ist es die große Forelle.
-        let photo = UserDefaults.standard.string(forKey: "qaPhoto") ?? ""
-        let perch = photo == "demo-barsch.jpg", small = photo == "demo-forelle-klein.jpg"
-        let species: FishSpecies = perch ? .perch : .brown_trout
-        demo.species = SpeciesInfo(speciesID: species.rawValue, commonName: species.title,
-                                   latinName: perch ? "Perca fluviatilis" : "Salmo trutta fario", confidence: "high")
-        demo.lengthCm = perch ? 34 : (small ? 23 : 52)
-        demo.lengthLowCm = perch ? 33 : (small ? 22 : 49)
-        demo.lengthHighCm = perch ? 35 : (small ? 24 : 55)
-        demo.ends = DemoPhoto.ends[perch ? "demo-barsch" : (small ? "demo-forelle-klein" : "demo-forelle")]
-        demo.features = perch ? [] : [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
+        let fish = DemoPhoto.fish(photo ?? UserDefaults.standard.string(forKey: "qaPhoto") ?? "")
+        let isTrout = fish.species == .brown_trout
+        demo.species = SpeciesInfo(speciesID: fish.species.rawValue, commonName: fish.species.title, latinName: fish.latin, confidence: "high")
+        demo.lengthCm = fish.cm
+        demo.lengthLowCm = fish.low
+        demo.lengthHighCm = fish.high
+        demo.ends = DemoPhoto.ends[fish.name]
+        demo.features = isTrout ? [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")] : []
         demo.sizeBasis = T("demo.basis")
-        demo.handling = T("demo.handling")
+        demo.handling = T(isTrout ? "demo.handling" : "demo.handling.fish")
         demo.funFact = ""
         demo.tip = T("demo.tip")
         return (try? JSONEncoder().encode(demo)) ?? data
