@@ -252,6 +252,8 @@ struct FindingRow: View {
             Text(finding.title).font(.body.weight(.semibold))
             if !finding.subline.isEmpty { Text(finding.subline).font(.subheadline).foregroundStyle(Lupe.mute) }
             if showsAmount { Text(finding.amountText).font(.body.weight(.semibold).monospacedDigit()) }
+            // Unsicheres ist schon in der Liste zu erkennen, nicht erst nach dem Antippen.
+            if let doubt = finding.listDoubt { Text(doubt).font(.subheadline).foregroundStyle(Lupe.mute) }
         }
         .foregroundStyle(Lupe.fg)
         .multilineTextAlignment(.leading)
@@ -278,6 +280,9 @@ extension Finding {
         if kind == "tire" { return [T("tread.check"), work].compactMap { $0 }.joined(separator: " ") }
         return work ?? reason
     }
+
+    /// „Unsicher“ für die Zeile in der Liste; sonst `nil`. Ein verworfener Fund braucht den Zusatz nicht.
+    var listDoubt: String? { confidence == .low && !dismissed ? confidence.title : nil }
 
     /// „Station 2 · recht sicher“. Der Ort steht im Titel; der Name der Station nennt manchmal ein anderes Bauteil.
     var placeText: String {

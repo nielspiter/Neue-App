@@ -127,6 +127,16 @@ final class AutolupeTests: XCTestCase {
                 reason: "", question: "", discountLow: low, discountHigh: high)
     }
 
+    func testOnlyUnsureFindingsAreMarkedInTheList() {
+        XCTAssertEqual(finding(.front, .major, "low", 100, 200).listDoubt, Confidence.low.title)
+        XCTAssertEqual(finding(.front, .major, "etwas anderes", 100, 200).listDoubt, Confidence.low.title)
+        XCTAssertNil(finding(.front, .major, "medium", 100, 200).listDoubt)
+        XCTAssertNil(finding(.front, .major, "high", 100, 200).listDoubt)
+        var rejected = finding(.front, .major, "low", 100, 200)
+        rejected.dismissed = true
+        XCTAssertNil(rejected.listDoubt)
+    }
+
     func testNegotiationSumsAndRounds() {
         let r = Rules.negotiation([finding(210, 290), finding(.tires, .major, "medium", 180, 330)], askingPrice: nil)
         XCTAssertEqual(r.low, 350)   // 390 → abgerundet auf 50
