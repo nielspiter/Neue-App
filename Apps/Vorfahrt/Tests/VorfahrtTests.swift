@@ -1475,4 +1475,46 @@ final class VorfahrtTests: XCTestCase {
             XCTAssertEqual(item["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
         }
     }
+
+    @MainActor func testNumberInputReadsOtherDigits() {
+        XCTAssertEqual(QuestionBody.parse("\u{0665}\u{0660}"), 50)
+        XCTAssertEqual(QuestionBody.parse("\u{06F2}\u{066B}\u{06F5}"), 2.5)
+        XCTAssertNil(QuestionBody.parse("abc"))
+    }
+
+    func testDatesStayGregorian() throws {
+        XCTAssertEqual(Date.FormatStyle.app.calendar.identifier, .gregorian)
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = Calendar.current.timeZone
+        let june = try XCTUnwrap(gregorian.date(from: DateComponents(year: 2027, month: 6, day: 30, hour: 12)))
+        let july = try XCTUnwrap(gregorian.date(from: DateComponents(year: 2027, month: 7, day: 2, hour: 12)))
+        for id in [Calendar.Identifier.islamicUmmAlQura, .buddhist] {
+            var device = Calendar(identifier: id)
+            device.timeZone = gregorian.timeZone
+            XCTAssertFalse(ExamRules.mayChange(by: june, calendar: device))
+            XCTAssertTrue(ExamRules.mayChange(by: july, calendar: device))
+        }
+    }
+
+    @MainActor func testExamDateSheetKeepsTodaysDate() throws {
+        let morning = try XCTUnwrap(Calendar.current.date(bySettingHour: 7, minute: 0, second: 0, of: noon))
+        XCTAssertEqual(ExamDateSheet.initialDraft(exam: morning, now: noon), morning)
+        XCTAssertEqual(ExamDateSheet.initialDraft(exam: day(-1), now: noon), day(28))
+        XCTAssertEqual(ExamDateSheet.initialDraft(exam: nil, now: noon), day(28))
+    }
+
+    func testOnlyTheShownPhotoCounts() {
+        var run = PhotoRun()
+        let first = run.begin()
+        XCTAssertTrue(run.isCurrent(first))
+        run.cancel()
+        XCTAssertFalse(run.isCurrent(first))
+        let second = run.begin()
+        XCTAssertTrue(run.isCurrent(second))
+        XCTAssertFalse(run.isCurrent(first))
+    }
+
+    @MainActor func testSignatureMomentIsShort() {
+        XCTAssertLessThanOrEqual(LegDoneView.driveDelay + LegDoneView.driveTime, 1)
+    }
 }

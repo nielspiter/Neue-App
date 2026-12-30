@@ -26,6 +26,14 @@ struct SignResult: Codable, Equatable {
     var countsAsScan: Bool { found != "none" && !signs.isEmpty }
 }
 
+/// Nur die Antwort zum gerade gezeigten Foto zählt: Schließen oder ein neues Foto macht die laufende Auswertung ungültig.
+struct PhotoRun: Equatable {
+    private var current = 0
+    mutating func begin() -> Int { current += 1; return current }
+    mutating func cancel() { current += 1 }
+    func isCurrent(_ run: Int) -> Bool { run == current }
+}
+
 /// Schilder: oben die Schild-Kamera, darunter die wichtigsten Zeichen nach Gruppen; Antippen zeigt das Zeichen groß mit Bedeutung.
 /// Nach dem Foto füllt das Ergebnis die ganze Seite: eigenes Foto randlos, Name, Bedeutung, passende Fragen.
 struct SignsView: View {
@@ -41,6 +49,7 @@ struct SignsView: View {
     @State private var photo: UIImage?
     @State private var result: SignResult?
     @State private var busy = false
+    @State private var photoRun = PhotoRun()
     @State private var error: String?
     @State private var wrongSign = false
     @State private var group: SignInfo.Group?
@@ -281,7 +290,7 @@ struct SignsView: View {
 
     private func level(_ c: String) -> Int { c == "high" ? 3 : c == "medium" ? 2 : 1 }
 
-    private func reset() { photo = nil; result = nil; error = nil; wrongSign = false }
+    private func reset() { photoRun.cancel(); busy = false; photo = nil; result = nil; error = nil; wrongSign = false }
 
     /// Nur für automatische Bildschirmfotos: `-shotGroup priority` = Gruppe gewählt,
     /// `-shotSign YES` = Ergebnis „Vorfahrt gewähren“ mit gerechnetem Beispielfoto, ohne Kamera und ohne Netz,
@@ -328,16 +337,20 @@ struct SignsView: View {
 
     private func analyze(_ img: UIImage) {
         photo = img; result = nil; error = nil; wrongSign = false; busy = true
+        let run = photoRun.begin()
         Task {
-            defer { busy = false }
+            defer { if photoRun.isCurrent(run) { busy = false } }
             guard let jpeg = img.downscaled(maxSide: 1280).jpegData(compressionQuality: 0.75) else { error = T("signs.error"); return }
             do {
                 // Der Kern meldet dem Dienst die iPhone-Sprache; die in der App gewählte Sprache geht darum extra mit.
                 let answer = try await core.analysis.analyzeDetailed(SignResult.self, imagesJPEG: [jpeg],
                                                                      context: ["answer_language": AppLang.current])
+                // Inzwischen geschlossen oder neu fotografiert: Diese Antwort gehört nicht mehr hierher und kostet kein Gratis-Foto.
+                guard photoRun.isCurrent(run) else { return }
                 result = answer.output
                 if answer.output.countsAsScan, !answer.fromCache { core.gate.recordSuccessfulScan() }
             } catch {
+                guard photoRun.isCurrent(run) else { return }
                 self.error = (error as? LocalizedError)?.errorDescription ?? T("signs.error")
             }
         }

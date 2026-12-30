@@ -103,8 +103,15 @@ struct QuestionBody: View {
         }
     }
 
+    /// Die Zifferntastatur schreibt in manchen Regionen andere Ziffern (٥٠) und ein eigenes Komma; beides zählt wie 50.
     static func parse(_ s: String) -> Double? {
-        Double(s.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+        var plain = ""
+        for c in s.trimmingCharacters(in: .whitespaces) {
+            if let digit = c.wholeNumberValue, (0...9).contains(digit) { plain += String(digit) }
+            else if c == "," || c == "\u{066B}" { plain += "." }
+            else { plain.append(c) }
+        }
+        return Double(plain)
     }
 }
 

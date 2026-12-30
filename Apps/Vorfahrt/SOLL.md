@@ -3,6 +3,42 @@
 Stand 14.12.2026 · Verfahren: Leitbild (`LEITBILD.md`, theorie24 „Führerschein 2026“; Vergleich Zutobi) · Zweig `claude/fuehrerschein-leitbild`
 · Punktzahl: keine (Konto 2 bewertet nicht selbst) · Vermerk: Vorsprung ungeprüft.
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Jeden Tag eine kurze Etappe Fragen, bis die Theorieprüfung sitzt.
+**Gewolltes Gefühl:** ruhig und vorankommend, wie freie Fahrt.
+**Signaturmoment:** Nach der letzten Frage der Etappe rollt das gelbe Auto in unter einer Sekunde über das Karoband ins Ziel, dazu ein Erfolgs-Klopfen. ✓
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Heute | Stand der Etappe | Etappe fahren / weiterfahren | Schlussseite |
+| Themen | gezielt üben, nachlesen | Unsichere üben | Fragerunde |
+| Prüfung | Stand und Übungsprüfung | Prüfung starten / fortsetzen | Ergebnis, Fehler üben |
+| Schilder | Zeichen erkennen | Schild fotografieren | passende Fragen |
+| Ich | Termin, Einstellungen, Kauf | Termin ändern | zurück zu Heute |
+
+**Gefunden und behoben (Maßstab-Regel in Klammern)**
+- ✓ Zahlenfragen: Ziffern anderer Schreibweisen (٥٠) galten als leer, „Prüfen“ blieb gesperrt; in der Prüfung ging die Antwort beim Zurückblättern verloren. (F4, K6, A)
+- ✓ Region Saudi-Arabien: Daten im islamischen Kalender, Hinweis auf neue Prüfungsregeln falsch. (Belastungsprüfung 8)
+- ✓ Schild-Kamera: Antwort zu einem geschlossenen Foto konnte unter dem nächsten Foto stehen und kostete ein Gratis-Foto. (K6, A)
+- ✓ Termin heute: Das Termin-Blatt zeigte „in vier Wochen“, „Speichern“ verschob den Termin still. (K7, A)
+- ✓ Fahrt auf der Schlussseite dauerte fast 2 Sekunden. (B1)
+
+**Offen, bewusst nicht geändert**
+- Vorlesefunktion nennt bei Schildfragen den Namen des Zeichens (D18): ohne Namen ist die Frage blind nicht lösbar, mit Namen oft schon beantwortet.
+- Uhrzeit der Erinnerung sehr schnell nacheinander ändern oder gleich ausschalten: theoretisch kann eine alte Mitteilung bleiben. Nicht nachgestellt.
+
+**Mögliche Probleme, Vorbeugung, Prüfung**
+- Technik: Lernstand nicht speicherbar (iPhone voll): App meldet es. Prüfen: Speicher füllen.
+- Bedienung: größte Schrift auf iPhone SE. Prüfen: Fotos 17 bis 21.
+- Recht: Reform ab 1.7.2027: Regeln, Texte und Ziellinie dann anpassen. Prüfen: Verkündung beobachten.
+- Apple-Prüfung: eigene Fragen nie „amtlich“ nennen; Einmalkauf wiederherstellbar.
+- KI-Ausfall: Fehler am Foto mit „Erneut versuchen“, Übersicht geht ohne Netz.
+- Daten: nur auf dem iPhone; defekte Datei wird aufgehoben. Wird die App während der Auswertung beendet, ist das Foto weg (es wird nichts gespeichert).
+
+**Am Gerät prüfen:** Fahrt und Klopfen nach der Etappe (auch „Bewegung reduzieren“), Region Saudi-Arabien (Heute, Ich, Prüfung, Termin-Blatt), Zahlenfrage mit arabischer Tastatur.
+**Nur Niels:** Vorlesen bei Schildfragen: Name sagen (heute) oder nur beschreiben (Farbe und Form)?
+
 ## 1. Anspruch
 Für Fahrschüler in Deutschland und Österreich (Klasse B, 16–25 Jahre, oft nebenbei im Bus oder abends): die Theorieprüfung beim ersten Mal
 bestehen, mit kurzen Tagesetappen statt endlosem Fragenklicken. Besser als das Leitbild, wenn: die Tagesetappe ohne Suchen in 1 Tipp startet,

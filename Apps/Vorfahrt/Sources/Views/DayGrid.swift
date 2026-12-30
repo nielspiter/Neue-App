@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// Alle Tage bis zur Prüfung: eine Spalte je Woche ab Montag, ein Strich je Tag. Geschaffte Etappen sind gelb, heute ist dunkel,
 /// am Prüfungstag liegt die Ziellinie. Darunter „Heute“ an seiner Spalte, die Monate und was Gelb und Schachbrett heißen.
@@ -16,7 +17,7 @@ struct DayGrid: View {
     static let pitch: CGFloat = 12
 
     /// Vom ersten Lerntag bis zur Prüfung (ohne Termin vier Wochen). Passt das nicht in acht Wochen, beginnt das Bild in dieser Woche.
-    static func weeks(done: [Date], today: Date, exam: Date?, calendar base: Calendar = .current) -> [Week] {
+    static func weeks(done: [Date], today: Date, exam: Date?, calendar base: Calendar = TextLanguage.calendar) -> [Week] {
         var cal = base
         cal.firstWeekday = 2
         let now = cal.startOfDay(for: today)
@@ -81,7 +82,7 @@ struct DayGrid: View {
     /// „Heute“ unter der Spalte von heute, darunter die Monate; stehen zwei zu dicht beieinander, alle kurz („Dez.“, „Jan.“).
     private func labels(_ weeks: [Week]) -> some View {
         let list = Self.monthColumns(weeks)
-        let style: Date.FormatStyle = .dateTime.month(Self.needsShortMonths(list.map { $0.column }) ? .abbreviated : .wide).locale(AppLang.locale)
+        let style: Date.FormatStyle = Date.FormatStyle.app.month(Self.needsShortMonths(list.map { $0.column }) ? .abbreviated : .wide)
         let row = min(line, 23)
         return GeometryReader { geo in
             let column = geo.size.width / CGFloat(Self.maxWeeks)
@@ -120,7 +121,7 @@ struct DayGrid: View {
     }
 
     /// Spalte der Woche, in der heute liegt.
-    static func todayColumn(_ weeks: [Week], now: Date, calendar: Calendar = .current) -> Int? {
+    static func todayColumn(_ weeks: [Week], now: Date, calendar: Calendar = TextLanguage.calendar) -> Int? {
         weeks.firstIndex { w in
             let days = calendar.dateComponents([.day], from: w.monday, to: calendar.startOfDay(for: now)).day ?? -1
             return (0..<7).contains(days)
@@ -129,7 +130,7 @@ struct DayGrid: View {
 
     /// Erste Spalte: Monat des ersten Tages; danach jede Spalte, deren Montag in einem neuen Monat liegt. So steht „Jan“ nie unter
     /// einer Woche, die im Dezember beginnt. Endet das Bild vorher, bekommt der neue Monat die letzte Spalte. Leere Plätze zählen nicht.
-    static func monthColumns(_ weeks: [Week], calendar: Calendar = .current) -> [(column: Int, date: Date)] {
+    static func monthColumns(_ weeks: [Week], calendar: Calendar = TextLanguage.calendar) -> [(column: Int, date: Date)] {
         var out: [(column: Int, date: Date)] = []
         for (i, w) in weeks.enumerated() {
             let place = i == 0 ? w.days.firstIndex(where: { $0 != nil })

@@ -304,10 +304,21 @@ struct LegDoneView: View {
         .onAppear {
             // Auch Bildschirmfotos zeigen sofort das Ende der Fahrt.
             if reduceMotion || UserDefaults.standard.string(forKey: "shotOpen") == "legdone" { position = 1 } else {
-                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = 1 }
+                withAnimation(.easeOut(duration: Self.driveTime).delay(Self.driveDelay)) { position = 1 }
             }
         }
+        // Der Klick kommt, wenn das Auto über dem Karoband ist. Wer vorher schließt, bricht ihn ab.
+        .task {
+            guard legDone else { return }
+            if !reduceMotion { try? await Task.sleep(nanoseconds: Self.arrival) }
+            if !Task.isCancelled { Haptic.result(true) }
+        }
     }
+
+    /// Signaturmoment: Zusammen höchstens eine Sekunde, der Knopf „Fertig“ bleibt dabei bedienbar.
+    static let driveDelay = 0.1
+    static let driveTime = 0.8
+    private static let arrival: UInt64 = 450_000_000
 
     private var streak: Int { store.streak(now: session.started) }
 

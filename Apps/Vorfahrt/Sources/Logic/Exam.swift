@@ -25,7 +25,10 @@ struct ExamRules: Equatable, Sendable {
 
     /// Ab diesem Tag sind neue Bewertungsregeln geplant (BR-Drs. 365/26).
     static func mayChange(by examDate: Date?, calendar: Calendar = .current) -> Bool {
-        guard let examDate, let start = calendar.date(from: DateComponents(year: 2027, month: 7, day: 1)) else { return false }
+        // Das Stichdatum ist gregorianisch, auch wenn das iPhone anders zählt (z. B. islamisch oder buddhistisch).
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        guard let examDate, let start = gregorian.date(from: DateComponents(year: 2027, month: 7, day: 1)) else { return false }
         return examDate >= start
     }
 

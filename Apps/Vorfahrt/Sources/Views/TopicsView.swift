@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// Themen: ein Balken mit den vier Stufen des Lernkastens, ein Knopf für das Unsichere, darunter die Themenbereiche und zwei
 /// gezielte Übungsarten. Die Suche steckt hinter der Lupe. Jede Zeile und jede Zahl startet eine Runde.
@@ -344,7 +345,8 @@ struct ExamDateSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("me.yourExam")).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 DatePicker("", selection: $draft, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
-                    .datePickerStyle(.graphical).labelsHidden().tint(Palette.ink).environment(\.locale, AppLang.locale)
+                    .datePickerStyle(.graphical).labelsHidden().tint(Palette.ink)
+                    .environment(\.locale, AppLang.locale).environment(\.calendar, TextLanguage.calendar)
                 LaneButton(title: T("common.save"), systemImage: "checkmark") { store.setExamDate(draft); dismiss() }
                 UnderlineButton(title: T("me.noDateYet")) { store.setExamDate(nil); dismiss() }
             }
@@ -353,6 +355,12 @@ struct ExamDateSheet: View {
         .asphalt()
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .onAppear { if let d = store.data.examDate, d > .now { draft = d } }
+        .onAppear { draft = Self.initialDraft(exam: store.data.examDate) }
+    }
+
+    /// Ein Termin ab heute steht wieder da, auch der von heute früh: Sonst schöbe „Speichern“ ihn still um vier Wochen.
+    static func initialDraft(exam: Date?, now: Date = .now, calendar: Calendar = .current) -> Date {
+        if let exam, exam >= calendar.startOfDay(for: now) { return exam }
+        return calendar.date(byAdding: .day, value: 28, to: now) ?? now
     }
 }

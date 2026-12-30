@@ -146,7 +146,7 @@ struct ProfileView: View {
     }
 
     private var examDate: String {
-        store.data.examDate.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? T("me.noDateYet")
+        store.data.examDate.map { $0.formatted(Date.FormatStyle.app.day().month(.wide)) } ?? T("me.noDateYet")
     }
 
     private var changeDate: some View { UnderlineButton(title: T("me.change")) { editDate = true } }
@@ -166,7 +166,7 @@ struct ProfileView: View {
                     if !big { Spacer(minLength: 0) }
                     if let minutes = store.data.reminderMinutes, isReminderOn {
                         Button { withAnimation(.easeOut(duration: 0.2)) { showTime.toggle() } } label: {
-                            Text(Self.time(minutes).formatted(.dateTime.hour().minute().locale(AppLang.locale)))
+                            Text(Self.time(minutes).formatted(Date.FormatStyle.app.hour().minute()))
                                 .font(AppFont.body).foregroundStyle(Palette.muted).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).accessibilityHint(T("remind.time"))

@@ -57,7 +57,7 @@ struct ExamLanes: View {
 
         /// Für Vorlesehilfen und Tests.
         var spoken: String {
-            let day = date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+            let day = date.formatted(Date.FormatStyle.app.day().month(.wide))
             return day + ": " + (passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", points, limit) + (fives ? ", " + T("exam.fivesLine") : "")
         }
     }
@@ -123,7 +123,7 @@ struct ExamLanes: View {
             Text(verbatim: "\(l.points)")
                 .font(l.passed ? AppFont.head(40) : AppFont.number(40)).tracking(-1.2).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6).frame(height: 46)
-            Text(l.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
+            Text(l.date.formatted(Date.FormatStyle.app.day().month(.abbreviated)))
                 .font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(.horizontal, 2)

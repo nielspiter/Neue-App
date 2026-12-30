@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -87,6 +88,11 @@ enum KernTexts {
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return [:] }
         return plist as? [String: String] ?? [:]
     }
+}
+
+extension Date.FormatStyle {
+    /// Datum und Uhrzeit in der gewählten Sprache, immer gregorianisch: Mit der Region Saudi-Arabien stünde sonst ein anderer Monat da.
+    static var app: Date.FormatStyle { Date.FormatStyle(locale: AppLang.locale, calendar: TextLanguage.calendar) }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.

@@ -241,7 +241,7 @@ struct ExamHomeView: View {
                         .frame(minWidth: 64, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(RoadText.glued(e.date.formatted(.dateTime.day().month(big ? .abbreviated : .wide).locale(AppLang.locale))))
+                    Text(RoadText.glued(e.date.formatted(Date.FormatStyle.app.day().month(big ? .abbreviated : .wide))))
                         .font(AppFont.text(17)).foregroundStyle(Palette.ink)
                     Text(big ? (e.passed ? T("exam.passedShort") : T("exam.failedShort")) : (e.passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", e.errorPoints, e.rules.maxPoints))
                         .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
@@ -501,7 +501,7 @@ struct ExamResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T("result.kicker", RoadText.glued(record.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))))
+                        Text(T("result.kicker", RoadText.glued(record.date.formatted(Date.FormatStyle.app.day().month(.wide)))))
                             .font(AppFont.body).foregroundStyle(Palette.muted)
                         Text(record.passed ? T("result.passed") : T("result.failed"))
                             .font(AppFont.number(40)).tracking(-1.2).foregroundStyle(Palette.ink)
