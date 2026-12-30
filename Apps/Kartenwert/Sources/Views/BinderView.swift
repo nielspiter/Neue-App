@@ -840,12 +840,19 @@ struct FilledPocket: View {
 struct CoinCell: View {
     let coin: CollectedCoin
 
+    /// „3 × 5 €“ bei mehreren gleichen Münzen, wie unter den Karten im Ordner; ohne Preis nur die Stückzahl davor.
+    static func amount(_ coin: CollectedCoin) -> String {
+        let price = Valuation.priceText(coin.priceBasis, currency: coin.currencyCode)
+        guard coin.pieces > 1 else { return price }
+        return coin.priceBasis.isProven ? "\(coin.pieces)\u{00A0}×\u{00A0}" + price : TN("count.pieces", coin.pieces) + ", " + price
+    }
+
     var body: some View {
         let basis = coin.priceBasis
         VStack(spacing: 0) {
             CoinPicture(data: coin.photo, size: 96).padding(.bottom, 8)
             Text(coin.name).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).lineLimit(2)
-            Text(Valuation.priceText(basis, currency: coin.currencyCode))
+            Text(Self.amount(coin))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit()
                 .foregroundStyle(basis.isProven ? KWStyle.fg : KWStyle.mute)
             if case .own = basis {

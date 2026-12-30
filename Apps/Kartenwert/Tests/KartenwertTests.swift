@@ -583,4 +583,31 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(AppData.settingKeys.allSatisfy { left[$0] == nil })
         if let url { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path)) }
     }
+
+    /// Zählt Anfragen, ohne dass eine das Gerät verlässt.
+    private final class Counter: URLProtocol {
+        static var count = 0
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func startLoading() {
+            Self.count += 1
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+        }
+        override func stopLoading() {}
+    }
+
+    /// Eine Karte, die während „Preise auffrischen“ gelöscht wird, wird weder gelesen noch abgefragt.
+    func testRefreshSkipsDeletedCards() async throws {
+        URLProtocol.registerClass(Counter.self)
+        defer { URLProtocol.unregisterClass(Counter.self) }
+        Counter.count = 0
+        let context = container.mainContext
+        let card = try make()
+        try context.save()
+        XCTAssertTrue(Valuation.canAskMarket(card))
+        context.delete(card)
+        let result = await PriceRefresher.refreshAll([card], context: context)
+        XCTAssertEqual(Counter.count, 0)
+        XCTAssertEqual(result.updated, 0)
+    }
 }

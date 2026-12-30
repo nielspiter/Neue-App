@@ -157,6 +157,8 @@ enum PriceRefresher {
         var silent: Set<CardGame> = []
         for card in cards {
             if Task.isCancelled { break }
+            // Während der langen Runde gelöscht: nicht mehr lesen und nicht mehr abfragen.
+            guard !card.isDeleted, card.modelContext != nil else { continue }
             guard !silent.contains(card.gameKind) else { continue }
             switch await refresh(card, context: context) {
             case .found: updated += 1
@@ -202,8 +204,13 @@ struct PieceRow: View {
         photo = coin.photo
         isCoin = true
         title = coin.name
-        detail = coin.analysis?.coin.issueLine ?? coin.country
-        price = Self.price(basis, currency: coin.currencyCode)
+        // Wie bei Karten: Mehrere gleiche Münzen nennen Stückzahl, Preis je Stück und die Summe.
+        let count = coin.pieces > 1 ? TN("count.pieces", coin.pieces) : ""
+        detail = [coin.analysis?.coin.issueLine ?? coin.country, count].filter { !$0.isEmpty }.joined(separator: ", ")
+        let amount = Self.price(basis, currency: coin.currencyCode)
+        let isEach = coin.pieces > 1 && basis.isProven
+        price = isEach ? T("price.each", amount) : amount
+        sum = isEach ? T("price.sum", Valuation.priceText(basis, currency: coin.currencyCode, quantity: coin.pieces)) : nil
         hasPrice = basis.isProven
     }
 

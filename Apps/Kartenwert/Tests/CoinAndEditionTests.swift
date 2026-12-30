@@ -174,4 +174,21 @@ final class CoinAndEditionTests: XCTestCase {
         XCTAssertTrue(EditionQuestion.features(of: " ").isEmpty)
         XCTAssertNotEqual(EditionQuestion.other("PP").text(coin: true), EditionQuestion.other("PP").text(coin: false))
     }
+
+    /// Drei gleiche Münzen zählen dreifach in der Summe; Liste und Tablett sagen das auch.
+    func testSeveralCoinsShowTheirCount() throws {
+        let container = try ModelContainer(for: CollectedCoin.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let piece = CollectedCoin(analysis: try coin(), photo: nil)
+        container.mainContext.insert(piece)
+        piece.setOwnPrice(6)
+        XCTAssertEqual(PieceRow(coin: piece).price, valueText(6))
+        XCTAssertNil(PieceRow(coin: piece).sum)
+        XCTAssertEqual(CoinCell.amount(piece), valueText(6))
+        piece.quantity = 3
+        let row = PieceRow(coin: piece)
+        XCTAssertEqual(row.price, T("price.each", valueText(6)))
+        XCTAssertEqual(row.sum, T("price.sum", valueText(18)))
+        XCTAssertTrue(row.detail.hasSuffix(TN("count.pieces", 3)))
+        XCTAssertEqual(CoinCell.amount(piece), "3\u{00A0}×\u{00A0}" + valueText(6))
+    }
 }
