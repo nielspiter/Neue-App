@@ -120,7 +120,7 @@ struct OfferView: View {
     }
 
     /// Wird es eng, wird zuerst das Bild flacher, dann werden seine Ziffern kleiner. Reicht auch das nicht (kleines iPhone), stehen
-    /// die Preise vor dem Nutzen und nur der obere Teil rollt: Bedingungen mit Preis, Dauer, Verlängerung und Kündigung stehen dann fest direkt über dem Knopf.
+    /// beide Preise und die Bedingungen mit Dauer, Verlängerung und Kündigung fest über dem Knopf; nur Bild und Nutzen rollen.
     @ViewBuilder
     private var page: some View {
         if isLarge {
@@ -145,18 +145,20 @@ struct OfferView: View {
                 fixed(1.1, digits: 34)
                 fixed(1.1, digits: 30, isTight: true)
                 pinned {
-                    // Beide Preise zusammen mit dem Bild im ersten Ausschnitt, der Nutzen darunter.
                     VStack(alignment: .leading, spacing: 12) {
-                        picture(1.1); plans
+                        picture(1.1, digits: 30)
                         benefits().id("end")
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 16)
                 } foot: {
+                    // Beide Preise stehen fest über den Bedingungen: So ist auf jedem iPhone und in jeder Sprache auch der Monat ganz zu sehen.
                     VStack(spacing: 4) {
-                        terms.frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, Praxis.gutter)
-                            .padding(.top, 8)
+                        VStack(alignment: .leading, spacing: 6) {
+                            plans
+                            terms.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .padding(.horizontal, Praxis.gutter)
                         footer
                     }
                 }
