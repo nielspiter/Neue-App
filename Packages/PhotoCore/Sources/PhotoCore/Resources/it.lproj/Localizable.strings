@@ -41,15 +41,26 @@
 
 /* Hilfe */
 "help.title" = "Aiuto per i disturbi alimentari";
-"help.intro" = "Se il cibo, il peso o l'immagine del tuo corpo ti sembrano spesso una lotta, non sei solo/a. Questi servizi aiutano in modo gratuito e riservato.";
-"help.bzga.detail" = "Consulenza telefonica sui disturbi alimentari, anche per i familiari.";
+"help.intro" = "Se il cibo, il peso o l'immagine del tuo corpo ti sembrano spesso una lotta, non sei solo/a. Questi servizi ti ascoltano in modo riservato. Non tutti sono raggiungibili 24 ore su 24.";
+"help.bzga.detail" = "Consulenza telefonica sui disturbi alimentari, anche per i familiari. Da lunedì a giovedì ore 10–22, da venerdì a domenica ore 10–18.";
 "help.anad.detail" = "Consulenza e aiuto per i disturbi alimentari, online e di persona.";
-"help.ts.detail" = "Raggiungibile 24 ore su 24, anonimo e gratuito.";
-"help.beat.detail" = "Linea di assistenza britannica per i disturbi alimentari.";
-"help.anadus.detail" = "Aiuto gratuito per i disturbi alimentari negli Stati Uniti.";
-"help.988.detail" = "Linea di crisi negli Stati Uniti, 24 ore su 24.";
+"help.ts.detail" = "Linea di ascolto generale, non solo per i disturbi alimentari. 24 ore su 24, anonima e gratuita.";
+"help.beat.detail" = "Linea di aiuto per i disturbi alimentari nel Regno Unito. Orari fissi, vedi il sito.";
+"help.anadus.detail" = "Aiuto gratuito per i disturbi alimentari negli USA. Orari fissi, vedi il sito.";
+"help.988.detail" = "Linea di crisi generale negli USA, non solo per i disturbi alimentari. 24 ore su 24.";
+"help.at.detail" = "Consulenza gratuita e anonima sui disturbi alimentari in Austria. Da lunedì a giovedì ore 12–17.";
+"help.aes.detail" = "Associazione specializzata nei disturbi alimentari in Svizzera, anche per i familiari.";
+"help.143.detail" = "Linea di ascolto generale, non solo per i disturbi alimentari. 24 ore su 24, anonima. La chiamata è a pagamento.";
+"help.fr.detail" = "Consulenza telefonica sui disturbi alimentari in Francia, in francese. Lunedì, martedì, giovedì e venerdì ore 16–18.";
+"help.it.detail" = "Consulenza gratuita e anonima sui disturbi alimentari in Italia, in italiano.";
+"help.pl.detail" = "Linea di crisi generale per adulti in Polonia, in polacco, non solo per i disturbi alimentari. Anonima e gratuita.";
+"help.pt.detail" = "Consulenza psicologica generale in Portogallo, in portoghese, non solo per i disturbi alimentari. Tasto 4 dopo l'annuncio.";
+"help.ie.detail" = "Linea di aiuto per i disturbi alimentari in Irlanda, anche per i familiari. Orari fissi, vedi il sito.";
+"help.directory.detail" = "Elenco di linee di ascolto gratuite, ordinate per Paese.";
 "help.website" = "Sito web";
-"help.emergency" = "In caso di emergenza chiama subito il 112.";
+"help.emergency" = "In caso di emergenza chiama subito il numero di emergenza del Paese in cui ti trovi.";
+"help.emergency.one" = "In caso di emergenza chiama subito il %@.";
+"help.emergency.two" = "In caso di emergenza chiama subito il %1$@ o il %2$@.";
 "disclaimer.medical" = "Tutti i valori sono stime e non costituiscono un parere medico. Per questioni di salute rivolgiti a un medico.";
 
 /* Bezahlseite */
