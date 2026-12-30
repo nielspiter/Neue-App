@@ -55,6 +55,7 @@ struct WeekView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
+                UndoBar()
                 actions
             }
             .background(Gruen.page.ignoresSafeArea())
@@ -171,8 +172,7 @@ struct WeekView: View {
 
     private func add(_ food: GapFoods.Food) {
         context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
-        try? context.save()
-        Haptics.success()
+        if context.keep() { Haptics.success() }
     }
 
     // MARK: Ergänzungen
@@ -223,14 +223,16 @@ struct WeekView: View {
 
     private func toggle(_ supplement: Supplement) {
         let known = taken(supplement)
+        var isNew = false
         switch SupplementRowState.of(supplement, taken: known.compactMap(\.taken), targets: targets, now: clock.now).tap {
         case .add:
             context.insert(SupplementLog(date: AppClock.now, supplement: supplement, targets: targets))
-            Haptics.success()
+            isNew = true
         case .remove(let places):
             places.forEach { context.delete(known[$0]) }
         }
-        try? context.save()
+        guard context.keep() else { return }
+        if isNew { Haptics.success() }
         Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 
@@ -269,8 +271,7 @@ struct WeekView: View {
                     .modifier(line)
                     .contextMenu {
                         Button(role: .destructive) {
-                            context.delete(plate)
-                            try? context.save()
+                            context.remove(plate)
                         } label: {
                             Label(T("common.delete"), systemImage: "trash")
                         }
@@ -366,6 +367,7 @@ struct NutrientDetailSheet: View {
     @Query private var shopping: [ShoppingItem]
     @Query private var logs: [SupplementLog]
     @State private var pageHeight: CGFloat = 0
+    @State private var saveFailed = false
     let nutrient: Nutrient
     let coverage: Coverage?
     let plate: WeekPlate
@@ -390,6 +392,7 @@ struct NutrientDetailSheet: View {
         .background(Gruen.page.ignoresSafeArea())
         .presentationDetents([.custom(UnderTitle.self), .large])
         .presentationBackground(Gruen.page)
+        .saveAlert($saveFailed)
     }
 
     private var page: some View {
@@ -456,10 +459,10 @@ struct NutrientDetailSheet: View {
         if let supplement {
             PartTitle(T(CatchUp.titleKey(supplement, targets: targetsStore.current))).padding(.top, 26)
             ForEach(CatchUp.days(before: clock.now), id: \.self) { day in
-                let done = logs.contains { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
+                let done = logs.contains { $0.supplement == supplement && TextLanguage.calendar.isDate($0.date, inSameDayAs: day) }
                 Button { toggle(supplement, on: day) } label: {
                     HStack(spacing: 12) {
-                        RowText(title: day.formatted(.dateTime.weekday(.wide).day().month(.wide)), detail: "")
+                        RowText(title: day.formatted(Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide).gregorian), detail: "")
                         Spacer(minLength: 8)
                         CheckDot(on: done)
                     }
@@ -474,14 +477,14 @@ struct NutrientDetailSheet: View {
     }
 
     private func toggle(_ supplement: Supplement, on day: Date) {
-        let existing = logs.filter { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
+        let existing = logs.filter { $0.supplement == supplement && TextLanguage.calendar.isDate($0.date, inSameDayAs: day) }
         if existing.isEmpty {
             context.insert(SupplementLog(date: CatchUp.noon(of: day), supplement: supplement, targets: targetsStore.current))
-            Haptics.success()
         } else {
             existing.forEach { context.delete($0) }
         }
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
+        if existing.isEmpty { Haptics.success() }
         Achievements.evaluate(context: context, badges: badges, targets: targetsStore.current)
     }
 
@@ -523,7 +526,7 @@ struct NutrientDetailSheet: View {
 
     private func add(_ food: GapFoods.Food) {
         context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
         Haptics.success()
     }
 }

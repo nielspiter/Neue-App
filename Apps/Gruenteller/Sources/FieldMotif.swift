@@ -262,7 +262,7 @@ struct FieldMotifView: View {
             image(picture).clipShape(PlateWedge(index: index, reach: reach, gap: gap))
         case .name(let name) where showsNames:
             Text(name)
-                .font(.system(size: min(max(radius * 0.122, 10), 18), weight: .semibold))
+                .font(.system(size: min(max(radius * 0.122, 11), 18), weight: .semibold))
                 .foregroundStyle(Gruen.ink)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)

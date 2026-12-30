@@ -34,6 +34,8 @@ struct GruentellerApp: App {
                 )
             }
             .shotWidth()
+            // Auch die Datumswahl zeigt gregorianische Daten.
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(core)
             .environment(targetsStore)
             .environment(badges)

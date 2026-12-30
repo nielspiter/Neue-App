@@ -39,7 +39,7 @@ struct ShoppingView: View {
                 }
                 ownRow
                 if !done.isEmpty {
-                    Button(T("shop.clearDone")) { done.forEach(delete) }
+                    Button(T("shop.clearDone")) { context.remove(done) }
                         .buttonStyle(PillButtonStyle())
                         .padding(.vertical, 10)
                         .listRowSeparator(.hidden)
@@ -59,6 +59,7 @@ struct ShoppingView: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(Gruen.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
     }
 
     private var header: some View {
@@ -100,7 +101,7 @@ struct ShoppingView: View {
                 item.done.toggle()
                 item.doneAt = item.done ? AppClock.now : nil
             }
-            try? context.save()
+            guard context.keep() else { return }
             if item.done { Haptics.success() }
             Achievements.evaluate(context: context, badges: badges, targets: targets)
         } label: {
@@ -216,20 +217,18 @@ struct ShoppingView: View {
 
     private func add(_ food: GapFoods.Food) {
         context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
-        try? context.save()
-        Haptics.tap()
+        if context.keep() { Haptics.tap() }
     }
 
     private func addOwn() {
         let text = newItem.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return }
         context.insert(ShoppingItem(title: text, nutrient: nil, source: "own"))
-        try? context.save()
-        newItem = ""
+        // Nur ein gesicherter Eintrag leert das Feld: Sonst wäre das Getippte weg.
+        if context.keep() { newItem = "" }
     }
 
     private func delete(_ item: ShoppingItem) {
-        context.delete(item)
-        try? context.save()
+        context.remove([item])
     }
 }

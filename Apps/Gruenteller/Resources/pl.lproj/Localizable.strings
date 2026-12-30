@@ -534,3 +534,16 @@
 "result.goals" = "Twoje cele na dzień: %@.";
 "result.goals.stage" = "Z dodatkiem na ciążę lub karmienie piersią.";
 "extra.owned" = "używasz";
+"undo.action" = "Cofnij";
+"undo.plate" = "Usunięto „%@”";
+"undo.item" = "Usunięto z listy „%@”";
+"undo.items" = "Usunięto odhaczone pozycje";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Zwolnij miejsce na iPhonie i spróbuj ponownie.";
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"result.discard.title" = "Zamknąć bez zapisania tego talerza?";
+"result.discard.yes" = "Odrzuć wynik";
+"me.rem.denied" = "Powiadomienia są wyłączone, więc przypomnienie nie przyjdzie. Możesz je włączyć w ustawieniach iPhone’a.";
+"me.rem.settings" = "Otwórz Ustawienia";

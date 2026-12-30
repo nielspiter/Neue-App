@@ -534,3 +534,16 @@
 "result.goals" = "Os teus objetivos por dia: %@.";
 "result.goals.stage" = "Com o acréscimo para gravidez ou amamentação.";
 "extra.owned" = "usas isto";
+"undo.action" = "Anular";
+"undo.plate" = "«%@» apagado";
+"undo.item" = "«%@» retirado da lista";
+"undo.items" = "Itens marcados removidos";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Liberta espaço no iPhone e tenta outra vez.";
+"draft.title" = "Descartar o que escreveste?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";
+"result.discard.title" = "Fechar sem guardar este prato?";
+"result.discard.yes" = "Descartar resultado";
+"me.rem.denied" = "As notificações estão desligadas, por isso não chega nenhum lembrete. Podes permiti-las nas definições do iPhone.";
+"me.rem.settings" = "Abrir Definições";

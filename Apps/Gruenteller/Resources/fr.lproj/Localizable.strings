@@ -534,3 +534,16 @@
 "result.goals" = "Tes objectifs par jour : %@.";
 "result.goals.stage" = "Avec le supplément pour la grossesse ou l’allaitement.";
 "extra.owned" = "tu l’utilises";
+"undo.action" = "Annuler";
+"undo.plate" = "« %@ » supprimé";
+"undo.item" = "« %@ » retiré de la liste";
+"undo.items" = "Articles cochés retirés";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Libère de l’espace sur ton iPhone et réessaie.";
+"draft.title" = "Abandonner la saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer";
+"result.discard.title" = "Fermer sans enregistrer cette assiette ?";
+"result.discard.yes" = "Abandonner le résultat";
+"me.rem.denied" = "Les notifications sont désactivées, aucun rappel n’arrivera. Tu peux les autoriser dans les réglages de l’iPhone.";
+"me.rem.settings" = "Ouvrir les réglages";

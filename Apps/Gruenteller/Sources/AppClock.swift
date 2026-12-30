@@ -15,10 +15,10 @@ enum AppClock {
 
     /// Donnerstag, 14. Januar 2027, 19:05 Uhr.
     static var demo: Date {
-        Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 14, hour: 19, minute: 5)) ?? CoreClock.now
+        TextLanguage.calendar.date(from: DateComponents(year: 2027, month: 1, day: 14, hour: 19, minute: 5)) ?? CoreClock.now
     }
 
-    static func isToday(_ date: Date) -> Bool { Calendar.current.isDate(date, inSameDayAs: now) }
+    static func isToday(_ date: Date) -> Bool { TextLanguage.calendar.isDate(date, inSameDayAs: now) }
 }
 
 /// Der laufende Tag für die Oberfläche. Um Mitternacht, beim Zurückholen der App und nach einem Wechsel der Zeitzone rechnet sie neu;

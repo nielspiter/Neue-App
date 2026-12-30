@@ -23,7 +23,7 @@ struct JourneyView: View {
     /// Die letzten vier Kalenderwochen, älteste zuerst.
     private var weekPlates: [WeekPlate] {
         (0..<4).reversed().compactMap { back in
-            Calendar.current.date(byAdding: .weekOfYear, value: -back, to: clock.now).map {
+            TextLanguage.calendar.date(byAdding: .weekOfYear, value: -back, to: clock.now).map {
                 WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: $0)
             }
         }
@@ -36,7 +36,7 @@ struct JourneyView: View {
     }
 
     private var days: [DayGroup] {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let grouped = Dictionary(grouping: plates) { calendar.startOfDay(for: $0.date) }
         return grouped.keys.sorted(by: >).prefix(14).map { DayGroup(day: $0, plates: grouped[$0] ?? []) }
     }
@@ -81,6 +81,7 @@ struct JourneyView: View {
                 }
             }
             .background(Gruen.page.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -142,6 +143,7 @@ struct JourneyView: View {
             .padding(.bottom, 28)
         }
         .background(Gruen.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -149,7 +151,7 @@ struct JourneyView: View {
     private func dayList(_ shown: ArraySlice<DayGroup>, limit: Int = .max) -> some View {
         ForEach(shown) { entry in
             let rows = Array(entry.plates.prefix(limit))
-            PartTitle(AppClock.isToday(entry.day) ? T("week.today") : entry.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            PartTitle(AppClock.isToday(entry.day) ? T("week.today") : entry.day.formatted(Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide).gregorian))
                 .padding(.top, limit == .max ? 24 : 18)
                 .id(entry.id == days.first?.id ? "plates" : entry.day.formatted(.iso8601))
             ForEach(rows) { plate in
@@ -264,7 +266,7 @@ struct JourneyView: View {
     }
 
     private func roadmapSteps(_ weeks: [WeekStatus]) -> [RoadmapStep] {
-        let loggedDays = Set(plates.map { Calendar.current.startOfDay(for: $0.date) }).count
+        let loggedDays = Set(plates.map { TextLanguage.calendar.startOfDay(for: $0.date) }).count
         let bestGreen = weeks.filter { $0.loggedDays >= 3 }.map(\.greenCount).max() ?? 0
         let b12Safe = targets.supplements.contains(.b12) || logs.contains { $0.supplement == .b12 }
         let closedGap = shopping.contains(where: \.done)
@@ -302,7 +304,7 @@ struct JourneyView: View {
     // MARK: Teilen
 
     private var exportRows: [HistoryExport.Row] {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let meals = Dictionary(grouping: plates) { calendar.startOfDay(for: $0.date) }
         // Nur die Jod-Tablette ändert eine Stufe im Export, und sie gilt an genau einem Tag.
         let tablets = Dictionary(grouping: logs.taken.filter { $0.supplement == .iodine }) { calendar.startOfDay(for: $0.date) }
@@ -320,7 +322,7 @@ struct JourneyView: View {
         var lines = [T("journey.export.title")]
         for week in weeks where week.loggedDays > 0 {
             let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
-            lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
+            lines.append(T("journey.export.week", week.weekStart.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).gregorian), parts))
             if week.uncertainCount > 0 { lines.append(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
         lines.append("")

@@ -47,6 +47,14 @@ struct AddFoodView: View {
     }
 }
 
+/// Gibt es etwas, das beim Schließen verloren ginge?
+enum QuickDraft {
+    static func hasContent(sentence: String, prefill: String = "", picked: Int) -> Bool {
+        let text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
+        return picked > 0 || (!text.isEmpty && sentence != prefill)
+    }
+}
+
 /// Mahlzeit ohne Foto eintragen: in einem Satz beschreiben oder in der Tabelle suchen.
 /// Rechnet nur mit der Tabelle auf dem Gerät, schickt nichts weg und kostet keine Auswertung.
 struct QuickEntryView: View {
@@ -65,6 +73,10 @@ struct QuickEntryView: View {
     /// Antwort auf „War das vegan?“; ohne Antwort wird der Teller als „bitte prüfen“ gesichert.
     @State private var isVegan = false
     @State private var when = AppClock.now
+    @State private var saveFailed = false
+    @State private var askDiscard = false
+    /// Ein zweiter Tipp während des Schließens darf nichts doppelt eintragen.
+    @State private var isKept = false
     @Query(sort: \Plate.date, order: .reverse) private var history: [Plate]
     @Query private var logs: [SupplementLog]
 
@@ -81,6 +93,7 @@ struct QuickEntryView: View {
     var prefill: String = ""
 
     private var targets: NutrientTargets { targetsStore.current }
+    private var hasDraft: Bool { QuickDraft.hasContent(sentence: sentence, prefill: prefill, picked: order.count) }
     private var picked: [(QuickFood, Double)] {
         order.compactMap { id in QuickFoods.food(id).map { ($0, picks[id] ?? 1) } }
     }
@@ -123,8 +136,16 @@ struct QuickEntryView: View {
             .onAppear {
                 if !prefill.isEmpty && sentence.isEmpty { sentence = prefill }
             }
-            .closingHeader(T("quick.title"), top: 20) { dismiss() }
+            .closingHeader(T("quick.title"), top: 20) {
+                if hasDraft { askDiscard = true } else { dismiss() }
+            }
         }
+        .interactiveDismissDisabled(hasDraft)
+        .confirmationDialog(T("draft.title"), isPresented: $askDiscard, titleVisibility: .visible) {
+            Button(T("draft.discard"), role: .destructive) { dismiss() }
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+        .saveAlert($saveFailed)
     }
 
     // MARK: Abschnitte
@@ -296,21 +317,25 @@ struct QuickEntryView: View {
 
     /// Gleichen Teller noch einmal, ohne neue Auswertung (zum gewählten Zeitpunkt).
     private func again(_ plate: Plate) {
+        guard !isKept else { return }
         context.insert(plate.copy(date: when))
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
+        isKept = true
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, targets: targets)
         dismiss()
     }
 
     private func save() {
+        guard !isKept else { return }
         let trimmed = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = trimmed.isEmpty ? picked.map { $0.0.title }.formatted(.list(type: .and)) : trimmed
         context.insert(Plate(
             date: when, name: name, amounts: total, confidence: "medium", veganStatus: reading.animals.isEmpty || isVegan ? "own" : "unsure",
             plantNames: picked.filter { $0.0.isPlant }.map { $0.0.title }, source: "table", b12Confirmed: total.b12 > 0, seaweed: seaweed
         ))
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
+        isKept = true
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, targets: targets)
         dismiss()

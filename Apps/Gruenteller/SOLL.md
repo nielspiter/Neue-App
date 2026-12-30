@@ -1,5 +1,50 @@
 # Soll-Konzept: Grünteller
 
+## Spitzenplan (30.12.2026)
+
+Die Hauptsache in einem Satz: Grünteller zeigt am Foto deines Tellers, welche von sechs wichtigen Nährstoffen die Woche schon hat und womit du den leeren Platz füllst.
+Signaturmoment: Das eigene Tellerfoto teilt sich in sechs Felder, das Starke bleibt groß, der leere Platz wird grau, dazu ein leiser Klick.
+Gewolltes Gefühl: ruhig und bestärkt. Ein leerer Platz ist eine Einladung, nie ein "Mangel".
+
+### Die Hauptseiten
+| Seite | Wofür | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Woche | Stand der sechs Plätze diese Woche | Teller fotografieren | Feld antippen, Vorschlag auf die Einkaufsliste |
+| Verlauf | Was habe ich gegessen, wie wurden die Wochen | Teller ansehen | Zeit oder Menge berichtigen, noch einmal essen |
+| Einkauf | Was füllt die Lücken | Abhaken | Nach dem Einkauf wieder fotografieren |
+| Ich | Richtwerte, Erinnerungen, Daten | Angabe ändern | Zurück zur Woche |
+
+### Verletzte A-Regeln (Maßstab), Stand heute (im Programm, noch nicht gebaut und nicht auf dem Gerät gesehen)
+- ✓ R1 Löschen ohne Zurückholen (PlateResultView.swift:675, WeekView.swift:274, ShoppingView.swift:232 und 42): jetzt "Rückgängig" unten.
+- ✓ K6 Getippte Mahlzeit ging beim Schließen verloren (QuickEntryView.swift:140 bis 144): jetzt Nachfrage, kein Wegwischen.
+- ✓ K6 Ungesichertes Ergebnis ging mit dem Kreuz verloren (PlateResultView.swift:224): jetzt Nachfrage.
+- ✓ S2 Bei "Mitteilungen nein" sprang nur der Schalter zurück (ProfileScreen.swift:335): jetzt Satz und Weg in die Einstellungen.
+- ✓ R3 Scheitern beim Sichern war unsichtbar (WeekView, ShoppingView, QuickEntryView, PlateResultView): jetzt Meldung, Eingabe bleibt.
+- ✓ D2 Feldname konnte 10 pt groß sein (FieldMotif.swift:265): jetzt mindestens 11 pt. Offen: er darf noch kleiner skaliert werden.
+- ✓ Daten auf iPhones mit Region Saudi-Arabien in islamischen Jahren: jetzt überall gregorianisch.
+- Offen, nur am Gerät zu prüfen: D3 große Schrift (alter Befund: Kaufknopf im Bild nicht zu sehen), D4 Kontrast (alter Befund: 101 Verstöße), D18 VoiceOver (alter Befund: 3 Knöpfe ohne Text), F4 ohne Netz.
+
+### Was schiefgehen kann
+| Problem | Vorbeugung | So testen |
+| --- | --- | --- |
+| Technik: Speicher voll | Meldung, nichts wird als gesichert gezeigt | UndoTests, voller Speicher am Gerät |
+| Bedienung: versehentlich gelöscht oder weggewischt | Rückgängig, Nachfrage | Jede Löschstelle und jedes Kreuz drücken |
+| Recht und Schutz: "Sieht vegan aus" ist falsch (Ei, Sahne) | Vorsicht in Worten, unsicher bleibt unsicher | Freigabe-Lauf mit verdeckten Zutaten |
+| Recht und Schutz: B12 oder Jod als Gewissheit gelesen | Keine Zahl aus Fotos, nur Abgehaktes zählt sicher | Alle Texte lesen, Fachprüfung |
+| Apple-Prüfung: Gesundheitsaussagen, Preisangaben | Richtwerte mit Quelle, Bezahlseite ehrlich | Prüfliste vor dem Einreichen |
+| KI-Ausfall oder kein Netz | Eintragen ohne Foto rechnet auf dem Gerät | Flugmodus |
+| Daten: iPhone verloren oder App gelöscht | Export als Text und Tabelle; keine Cloud | Export öffnen |
+
+### Am Gerät prüfen
+Rückgängig-Leiste bei größter Schrift und im Dunklen; Nachfragen beim Schließen; Mitteilungen ablehnen; Klick im Ergebnis; Datumswahl mit Region Saudi-Arabien.
+
+### Entscheidungen nur für Niels
+1. Monatspreis 5,99 € oder 4,99 € (APP.md nennt beides).
+2. Name "Grünteller" auf Markenrecht prüfen lassen.
+3. Nährwert-Tabelle und Richtwerte von einer Fachperson prüfen lassen.
+4. Freigabe-Lauf mit echten Fotos (kostet Guthaben) und Ja zum Einreichen.
+
+
 Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **74,5** (Fassung 3.0, Stand f1fcfef, siehe „Geprüft“; vorher 67,3). Danach behoben: Begrüßung ohne „in Sekunden“, Tagesziele als „Richtwerte (keine Messung)“, Platz unter dem Profil für den Foto-Knopf. Offen: Freigabe-Lauf, Rundgang für A1. Nicht bereit zum Einreichen.
 
 ## Geprüft (unabhängige Gegenprüfung)

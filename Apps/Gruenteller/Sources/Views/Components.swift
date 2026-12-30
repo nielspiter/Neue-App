@@ -139,7 +139,7 @@ struct WeekPlate {
 
     /// Einnahmen, die in dieser Woche gelten: auch eine Wochendosis vom Ende der Vorwoche.
     private static func doses(in week: WeekStatus, logs: [SupplementLog], targets: NutrientTargets) -> [WeekStatus.SupplementTaken] {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
         return logs.taken.filter { dose in
             days.contains { SupplementCover.covers(dose, day: $0, targets: targets, calendar: calendar) }
@@ -213,13 +213,14 @@ struct FieldStoryRow: View {
 /// Zeitraum einer Woche, z. B. „11.–17. Januar“.
 enum WeekLabel {
     static func range(from start: Date, wide: Bool = false) -> String {
-        let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
+        let end = TextLanguage.calendar.date(byAdding: .day, value: 6, to: start) ?? start
         // Über Silvester schriebe das System beide Jahre dazu; in der App reichen Tag und Monat.
-        if !Calendar.current.isDate(start, equalTo: end, toGranularity: .year) {
-            let day = Date.FormatStyle().day().month(wide ? .wide : .abbreviated)
+        if !TextLanguage.calendar.isDate(start, equalTo: end, toGranularity: .year) {
+            let day = Date.FormatStyle().day().month(wide ? .wide : .abbreviated).gregorian
             return start.formatted(day) + " – " + end.formatted(day)
         }
-        let style = Date.IntervalFormatStyle().day().month(wide ? .wide : .abbreviated)
+        var style = Date.IntervalFormatStyle().day().month(wide ? .wide : .abbreviated)
+        style.calendar = TextLanguage.calendar
         return (start..<max(end, start.addingTimeInterval(1))).formatted(style)
     }
 }
@@ -281,7 +282,7 @@ struct PlateRow: View {
     let day: DayCover
 
     private var detail: String {
-        let time = plate.date.formatted(date: .omitted, time: .shortened)
+        let time = plate.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).gregorian)
         let parts = [time, PlateStory.strongest(plate.amounts, seaweed: plate.seaweed, day: day, targets: targetsStore.current),
                      plate.confidence == "low" ? T("row.uncertain") : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")

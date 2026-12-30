@@ -22,6 +22,8 @@ struct ProfileScreen: View {
     @AppStorage("gruen.shopDay") private var shopDay = 0
     @State private var path: [Page] = []
     @State private var pageEnd: CGFloat = 0
+    @State private var notificationsOff = false
+    @Environment(\.openURL) private var openURL
 
     private var shopWeekday: Int { shopDay > 0 ? shopDay : (OnboardingStore.load().int("shopDay") ?? 0) }
     private var targets: NutrientTargets { targetsStore.current }
@@ -131,7 +133,7 @@ struct ProfileScreen: View {
             Picker(T("profile.shopDay"), selection: Binding(get: { shopWeekday }, set: { setShopDay($0) })) {
                 Text(T("profile.shopDay.none")).tag(0)
                 ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                    Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                    Text(TextLanguage.calendar.weekdaySymbols[day - 1]).tag(day)
                 }
             }
         } label: {
@@ -139,7 +141,7 @@ struct ProfileScreen: View {
                 Text(T("profile.shopDay")).foregroundStyle(Gruen.ink)
             } trailing: {
                 HStack(spacing: 8) {
-                    Text(shopWeekday > 0 ? Calendar.current.weekdaySymbols[shopWeekday - 1] : T("profile.shopDay.none"))
+                    Text(shopWeekday > 0 ? TextLanguage.calendar.weekdaySymbols[shopWeekday - 1] : T("profile.shopDay.none"))
                         .foregroundStyle(Gruen.mute)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
                 }
@@ -203,6 +205,17 @@ struct ProfileScreen: View {
                 Text(T(shopWeekday > 0 ? "profile.reminders.footer" : "me.rem.shopHint")).foregroundStyle(Gruen.mute)
             }
             .listRowBackground(Gruen.row)
+            if notificationsOff {
+                Section {
+                    Text(T("me.rem.denied")).foregroundStyle(Gruen.ink)
+                    Button(T("me.rem.settings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .foregroundStyle(Gruen.ink)
+                    .underline()
+                }
+                .listRowBackground(Gruen.row)
+            }
         }
         .modifier(SubPage(title: T("profile.reminders")))
     }
@@ -318,10 +331,17 @@ struct ProfileScreen: View {
 
     // MARK: Erinnerungen
 
+    /// Fragt erst beim Einschalten. Bei Nein sagt die Seite, was fehlt und wo man es ändert, statt den Schalter nur zurückzustellen.
+    private func allowed() async -> Bool {
+        let ok = await Reminders.requestPermission()
+        notificationsOff = !ok
+        return ok
+    }
+
     private func updateSupplementReminder(_ on: Bool) async {
         Reminders.cancel(["gruen.supplement"])
         guard on else { return }
-        guard await Reminders.requestPermission() else { supplementReminder = false; return }
+        guard await allowed() else { supplementReminder = false; return }
         if targetsStore.current.b12Weekly {
             await Reminders.scheduleWeekly(id: "gruen.supplement", weekday: 1, hour: 9, title: "Grünteller", body: T("rem.supplement.weekly"))
         } else {
@@ -333,24 +353,26 @@ struct ProfileScreen: View {
     private func updateShoppingReminder(_ on: Bool) async {
         Reminders.cancel([ShoppingReminder.id])
         guard on, shopWeekday > 0 else { return }
-        guard await Reminders.requestPermission() else { shoppingReminder = false; return }
+        guard await allowed() else { shoppingReminder = false; return }
         let gap = ShoppingReminder.gap(entries: plates.entries, supplements: logs.taken, targets: targets)
         await ShoppingReminder.refresh(gap: gap, owned: targets.ownedFoods)
     }
 
     private func updateMealReminder(_ on: Bool) async {
-        if on, !(await Reminders.requestPermission()) { mealReminder = false }
+        if on, !(await allowed()) { mealReminder = false }
         await MealReminder.refresh(todayDates: plates.on(AppClock.now).map(\.date))
     }
 
     private func updateBloodReminder(_ on: Bool) async {
         Reminders.cancel(["gruen.blood"])
         guard on else { return }
-        guard await Reminders.requestPermission() else { bloodReminder = false; return }
+        guard await allowed() else { bloodReminder = false; return }
         await Reminders.scheduleOnce(id: "gruen.blood", afterDays: 180, hour: 10, title: "Grünteller", body: T("rem.blood"))
     }
 
     private func deleteAll() {
+        // Sonst holte „Rückgängig“ gelöschte Daten zurück.
+        UndoCenter.shared.clear()
         try? context.deleteEach(Plate.self)
         try? context.deleteEach(SupplementLog.self)
         try? context.deleteEach(ShoppingItem.self)

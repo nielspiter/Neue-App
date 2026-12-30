@@ -101,6 +101,9 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
+        .tellsWhenNotSaved()
+        // An anderer Stelle weitergemacht: „Rückgängig“ hat ausgedient.
+        .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
         .fullScreenCover(isPresented: $showScan, onDismiss: scanEnded) {
             scan
         }

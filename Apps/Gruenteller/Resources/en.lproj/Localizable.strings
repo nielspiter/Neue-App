@@ -535,3 +535,16 @@
 "result.goals" = "Your goals per day: %@.";
 "result.goals.stage" = "Includes the extra for pregnancy or breastfeeding.";
 "extra.owned" = "you use this";
+"undo.action" = "Undo";
+"undo.plate" = "Deleted “%@”";
+"undo.item" = "Removed “%@” from the list";
+"undo.items" = "Removed ticked items";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Free up some space on your iPhone and try again.";
+"draft.title" = "Discard what you entered?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"result.discard.title" = "Close without saving this plate?";
+"result.discard.yes" = "Discard result";
+"me.rem.denied" = "Notifications are off, so no reminder will arrive. You can allow them in your iPhone settings.";
+"me.rem.settings" = "Open Settings";

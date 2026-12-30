@@ -46,6 +46,8 @@ struct PlateResultView: View {
     @State private var showNumbers = false
     /// Der Nutzer hat B12 auf der Packung gesehen. Vorher zählt B12 aus dem Foto nicht.
     @State private var b12Confirmed = false
+    @State private var saveFailed = false
+    @State private var askDiscard = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
@@ -73,6 +75,11 @@ struct PlateResultView: View {
         }
         .background(Gruen.page.ignoresSafeArea())
         .onAppear(perform: start)
+        .saveAlert($saveFailed)
+        .confirmationDialog(T("result.discard.title"), isPresented: $askDiscard, titleVisibility: .visible) {
+            Button(T("result.discard.yes"), role: .destructive, action: onDone)
+            Button(T("draft.keep"), role: .cancel) {}
+        }
         .sheet(isPresented: $showAdd) {
             AddFoodView(added: added, extras: extras) { food in add(food) }
         }
@@ -95,7 +102,12 @@ struct PlateResultView: View {
         if reduceMotion || UserDefaults.standard.bool(forKey: "shotScan") {
             cut = 1
         } else {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.45)) { cut = 1 }
+            withAnimation(.spring(response: 0.6, dampingFraction: 1).delay(0.3)) { cut = 1 }
+            // Ein leiser Klick, wenn die Felder an ihrem Platz sind.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                Haptics.tick()
+            }
         }
     }
 
@@ -207,7 +219,10 @@ struct PlateResultView: View {
     }
 
     private var closeButton: some View {
-        Button(action: onDone) { RoundSymbol(systemImage: "xmark") }
+        Button {
+            // Ein ungesichertes Ergebnis ginge samt Auswertung verloren: erst nachfragen.
+            if analysis.isFood && !saved && !isDemo { askDiscard = true } else { onDone() }
+        } label: { RoundSymbol(systemImage: "xmark") }
             .buttonStyle(.plain)
             .accessibilityLabel(T("common.close"))
     }
@@ -524,7 +539,7 @@ struct PlateResultView: View {
 
     private func addSwap(_ swap: Swap) {
         context.insert(ShoppingItem(title: swap.to, detail: swap.gain, nutrient: swap.nutrientValue, source: "swap"))
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
         Haptics.success()
         addedSwaps.insert(swap.id)
         Achievements.evaluate(context: context, badges: badges, targets: targets)
@@ -543,9 +558,10 @@ struct PlateResultView: View {
             b12Confirmed: amounts.b12 > 0,
             seaweed: seaweed
         )
-        savedID = plate.id
         context.insert(plate)
-        try? context.save()
+        // Scheitert das Sichern, bleibt das Ergebnis mit allen Änderungen offen.
+        guard context.keep(tells: false) else { saveFailed = true; return }
+        savedID = plate.id
         Haptics.success()
         withAnimation(reduceMotion ? nil : .spring) { saved = true }
         Achievements.evaluate(context: context, badges: badges, targets: targets)
@@ -591,14 +607,14 @@ struct PlateDetailView: View {
     /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
     private func eatAgain() {
         context.insert(plate.copy())
-        try? context.save()
+        guard context.keep() else { return }
         Haptics.success()
         again = true
         Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 
     private var note: String {
-        var parts = [plate.date.formatted(date: .complete, time: .shortened)]
+        var parts = [plate.date.formatted(Date.FormatStyle(date: .complete, time: .shortened).gregorian)]
         parts.append(T(plate.source == "table" ? "export.source.table" : "export.source.photo"))
         if plate.confidence == "low" { parts.append(T("row.uncertain")) }
         if VeganStatus.label(plate.veganStatus, source: plate.source) == T("vegan.own") { parts.append(T("vegan.own")) }
@@ -656,8 +672,7 @@ struct PlateDetailView: View {
                     }
                 }
                 Button(role: .destructive) {
-                    context.delete(plate)
-                    try? context.save()
+                    guard context.remove(plate) else { return }
                     dismiss()
                 } label: {
                     Text(T("common.delete"))
@@ -689,7 +704,7 @@ struct PlateDetailView: View {
     }
 
     private func keep() {
-        try? context.save()
+        guard context.keep() else { return }
         Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 

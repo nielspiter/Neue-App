@@ -534,3 +534,16 @@
 "result.goals" = "Je doelen per dag: %@.";
 "result.goals.stage" = "Met de toeslag voor zwangerschap of borstvoeding.";
 "extra.owned" = "gebruik je";
+"undo.action" = "Herstel";
+"undo.plate" = "‘%@’ verwijderd";
+"undo.item" = "‘%@’ van de lijst gehaald";
+"undo.items" = "Afgevinkte items verwijderd";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Maak ruimte vrij op je iPhone en probeer het opnieuw.";
+"draft.title" = "Invoer weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"result.discard.title" = "Sluiten zonder dit bord te bewaren?";
+"result.discard.yes" = "Resultaat weggooien";
+"me.rem.denied" = "Meldingen staan uit, dus er komt geen herinnering. Je kunt ze toestaan in de instellingen van je iPhone.";
+"me.rem.settings" = "Open Instellingen";

@@ -159,6 +159,7 @@ enum SupplementCover {
     static func dayText(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         style.timeZone = calendar.timeZone
+        style.calendar = calendar
         return date.formatted(style)
     }
 

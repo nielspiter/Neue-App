@@ -30,7 +30,7 @@ enum HistoryExport {
             "\($0.title) \($0.shown(row.amounts[$0], source: row.source, confidence: row.confidence))"
         }
         let parts = values + [sourceLabel(row), certaintyLabel(row), veganLabel(row)]
-        return "\(row.date.formatted(date: .abbreviated, time: .shortened)) · \(row.name): \(parts.joined(separator: ", "))"
+        return "\(row.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).gregorian)) · \(row.name): \(parts.joined(separator: ", "))"
     }
 
     /// Herkunft der Zahlen (Nr. 38): aus einem Foto geschätzt oder aus der Tabelle gerechnet.
