@@ -6,10 +6,12 @@ enum CalendarExport {
     /// - Parameters:
     ///   - names: Anzeigename je Elternteil (z. B. „ich“, „Jana“).
     ///   - placeOn: Ort je Tag, wenn sich der Plan im Zeitraum ändert; sonst gilt `place`.
-    ///   - events: Termine; eine Reihe steht als einzelne Tage darin. Nur Titel, Tag und Uhrzeit, nie Notiz oder Mitgabe.
+    ///   - events: Termine; eine Reihe steht als einzelne Tage darin. Nur Titel, Tag, Uhrzeit, Kinder und wer sich kümmert,
+    ///     nie Notiz oder Mitgabe.
+    ///   - children: Kinder; ihre Vornamen stehen im Titel der Einträge.
     ///   - durationMinutes: Länge des Termins.
     static func ics(changeovers: [Changeover], names: ParentNames, place: String,
-                    placeOn: ((CivilDay) -> String)? = nil, events: [FamilyEvent] = [], stamp: Date = Date(), durationMinutes: Int = 30) -> String {
+                    placeOn: ((CivilDay) -> String)? = nil, events: [FamilyEvent] = [], children: [Child] = [], stamp: Date = Date(), durationMinutes: Int = 30) -> String {
         var lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
@@ -26,20 +28,39 @@ enum CalendarExport {
             lines.append("DTSTAMP:\(stampText)")
             lines.append("DTSTART:\(change.day.compact)T\(clock(change.minutes))00")
             lines.append("DTEND:\(endDay.compact)T\(clock(end % (24 * 60)))00")
-            let summary = T("ics.summary", names(change.from), names(change.to))
+            let handover = T("ics.summary", names(change.from), names(change.to))
+            let summary = title(handover, children: children, ids: nil, parents: [])
             lines.append("SUMMARY:\(escape(summary))")
             let location = placeOn?(change.day) ?? place
             if !location.isEmpty { lines.append("LOCATION:\(escape(location))") }
             lines.append("END:VEVENT")
         }
-        for event in events { lines += entry(event, stamp: stampText) }
+        for event in events {
+            let parents: [String] = event.attending.map { names($0) }
+            let summary = title(event.title, children: children, ids: event.childIDs, parents: parents)
+            lines += entry(event, summary: summary, stamp: stampText)
+        }
         lines.append("END:VCALENDAR")
         return lines.map(fold).joined(separator: "\r\n") + "\r\n"
     }
 
+    /// „Elternabend · Mia · Jana“: Titel, Kinder (ohne Auswahl alle) und wer sich kümmert. Namen, die schon im Titel stehen,
+    /// kommen nicht noch einmal.
+    static func title(_ title: String, children: [Child], ids: [UUID]?, parents: [String]) -> String {
+        let wanted = Set(ids ?? [])
+        let kids: [String] = children.filter { wanted.isEmpty || wanted.contains($0.id) }
+            .map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var parts = [title]
+        for group in [kids, parents] {
+            let missing = group.filter { !$0.isEmpty && !title.localizedCaseInsensitiveContains($0) }
+            if !missing.isEmpty { parts.append(Fmt.list(missing)) }
+        }
+        return parts.joined(separator: " · ")
+    }
+
     /// Ein Termin: ganztägig als Datum (das Ende ist der Tag danach), sonst mit Uhrzeit. Ohne Ende gilt eine Stunde, bei mehreren
     /// Tagen das Ende des letzten Tages.
-    private static func entry(_ event: FamilyEvent, stamp: String) -> [String] {
+    private static func entry(_ event: FamilyEvent, summary: String, stamp: String) -> [String] {
         var lines = ["BEGIN:VEVENT", "UID:\(event.id.uuidString)-\(event.day.compact)@pendelplan", "DTSTAMP:\(stamp)"]
         let last = event.range.end
         if let start = event.startMinutes {
@@ -51,7 +72,7 @@ enum CalendarExport {
             lines.append("DTSTART;VALUE=DATE:\(event.day.compact)")
             lines.append("DTEND;VALUE=DATE:\(last.adding(days: 1).compact)")
         }
-        lines.append("SUMMARY:\(escape(event.title))")
+        lines.append("SUMMARY:\(escape(summary))")
         lines.append("END:VEVENT")
         return lines
     }

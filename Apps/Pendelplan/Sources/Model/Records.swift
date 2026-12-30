@@ -258,6 +258,23 @@ struct AppData: Codable, Sendable {
         }
     }
 
+    /// Ändert bei einer Reihe nur den geöffneten Tag: Er fällt aus der Reihe und steht als eigener Termin da.
+    mutating func saveSingleEvent(_ edited: FamilyEvent, opened: CivilDay) {
+        guard let index = events.firstIndex(where: { $0.id == edited.id }), events[index].isSeries else {
+            saveEvent(edited, opened: opened)
+            return
+        }
+        let before = events[index].moved(to: opened)
+        if before == edited { return }
+        var single = edited
+        single.id = UUID()
+        single.repeatWeeks = nil
+        single.repeatEnd = nil
+        single.skipped = nil
+        removeEvent(before)
+        events.append(single)
+    }
+
     /// Löscht einen Termin; bei einer Reihe nur diesen einen Tag.
     mutating func removeEvent(_ event: FamilyEvent) {
         guard let index = events.firstIndex(where: { $0.id == event.id }) else { return }

@@ -34,7 +34,7 @@ Regeln der Seiten:
 - Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.
 - Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
   Notizen zu Übergaben und Absprachen kommen nur nach Auswahl im Bericht vor (jedes Mal neu aus), nie in die Kalenderdatei. Die Kalenderdatei
-  aus dem Plan nennt auch Termine (nur Titel, Tag, Uhrzeit), die aus dem Bericht nur Übergaben. Die große
+  aus dem Plan nennt auch Termine (nur Titel, Tag, Uhrzeit, Kinder, wer sich kümmert), die aus dem Bericht nur Übergaben. Die große
   Vorschau zeigt Wort für Wort, was hinausgeht. „Offen“ im Bericht zählt nur den Zeitraum und sagt das.
 - Foto: Ohne Adresse des Vermittlungs-Dienstes sagt die App, dass die Auswertung nicht möglich ist; kein Beispiel, nichts gilt als verbraucht.
   Der Beispielbrief kommt nur im Testbau mit `-shotScan YES`. Beleg ohne Datum: erst nach Wahl des Tages zu sichern. Fremde Währung: Betrag leer.

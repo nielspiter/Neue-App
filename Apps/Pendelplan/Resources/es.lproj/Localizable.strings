@@ -662,6 +662,15 @@
 "event.repeat.none" = "nunca";
 "event.repeat.weekly" = "cada semana";
 "event.repeat.biweekly" = "cada dos semanas";
-"event.repeat.hint" = "Los cambios valen a partir de este día. Las citas anteriores de la serie quedan como estaban.";
+"event.repeat.hint" = "Al guardar eliges: solo este día, o este y todos los siguientes. Las citas anteriores de la serie no cambian.";
 "event.delete.one" = "Eliminar solo este día";
 "event.delete.following" = "Eliminar esta y las siguientes";
+"expenses.send" = "Enviar el saldo como mensaje";
+"expenses.send.sub" = "Se lee sin la app: cada gasto pendiente y quién debe cuánto a quién.";
+"expenses.msg.head" = "Gastos pendientes a %@:";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, pagado por %4$@. De esto, %5$@ corresponde a %6$@.";
+"plan.msg" = "Enviar las entregas como mensaje";
+"plan.msg.head" = "Nuestras entregas de las próximas 4 semanas:";
+"event.save.title" = "¿Qué quieres cambiar?";
+"event.save.one" = "Cambiar solo este día";
+"event.save.following" = "Cambiar este y los siguientes";

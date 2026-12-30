@@ -8,6 +8,12 @@ struct RootView: View {
     @SceneStorage("pendelplan.tab") private var tab = "today"
     @State private var showScan = false
     @State private var showPlus = false
+    @State private var reminded: RemindedDay?
+
+    private struct RemindedDay: Identifiable {
+        let day: CivilDay
+        var id: String { day.iso }
+    }
 
     private static let tabIDs: Set<String> = ["today", "plan", "expenses", "children", "me"]
 
@@ -56,6 +62,13 @@ struct RootView: View {
             .environment(store)
         }
         .plusPage(isPresented: $showPlus)
+        .sheet(item: $reminded) { DaySheet(day: $0.day) }
+        .onChange(of: ReminderRouter.shared.day, initial: true) { _, day in
+            guard let day else { return }
+            ReminderRouter.shared.day = nil
+            tab = "plan"
+            reminded = RemindedDay(day: day)
+        }
         .reviewPrompt(core: core, isBusy: showScan || showPlus)
         // Pflicht: öffnet die Kamera, wenn der Kern es wünscht (Bildschirmfotos mit `-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

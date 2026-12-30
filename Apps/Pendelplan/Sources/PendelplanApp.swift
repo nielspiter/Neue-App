@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotoCore
+import UserNotifications
 
 @main
 struct PendelplanApp: App {
@@ -14,6 +15,7 @@ struct PendelplanApp: App {
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall,
                                                  demoResult: ScreenshotSupport.sampleLetter))
         AppRecipe.applyLanguage()
+        UNUserNotificationCenter.current().delegate = ReminderTap.shared
         Exports.clear()
         let store = DataStore()
         ScreenshotSupport.seedIfRequested(store)

@@ -338,7 +338,7 @@ struct ReportSheet: View {
     private func shareICS() {
         guard let calculator = store.calculator else { return }
         let text = CalendarExport.ics(changeovers: handovers, names: store.publicNames, place: calculator.plan.handoverPlace,
-                                      placeOn: { calculator.plan(on: $0).handoverPlace })
+                                      placeOn: { calculator.plan(on: $0).handoverPlace }, children: store.data.children)
         if let url = CalendarExport.writeFile(text) { shareItems = ShareItems(items: [url]) }
     }
 }

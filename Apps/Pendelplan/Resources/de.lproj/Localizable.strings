@@ -662,6 +662,15 @@
 "event.repeat.none" = "nie";
 "event.repeat.weekly" = "jede Woche";
 "event.repeat.biweekly" = "alle zwei Wochen";
-"event.repeat.hint" = "Änderungen gelten ab diesem Tag. Frühere Termine der Reihe bleiben, wie sie waren.";
+"event.repeat.hint" = "Beim Sichern wählst du: nur diesen Tag oder diesen und alle folgenden. Frühere Termine der Reihe bleiben, wie sie waren.";
 "event.delete.one" = "Nur diesen Tag löschen";
 "event.delete.following" = "Diesen und alle folgenden löschen";
+"expenses.send" = "Stand als Nachricht senden";
+"expenses.send.sub" = "Lesbar ohne App: jede offene Ausgabe und wer wem wie viel schuldet.";
+"expenses.msg.head" = "Offene Ausgaben, Stand %@:";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, bezahlt von %4$@. Davon %5$@ von %6$@.";
+"plan.msg" = "Übergaben als Nachricht senden";
+"plan.msg.head" = "Unsere Übergaben in den nächsten 4 Wochen:";
+"event.save.title" = "Was soll geändert werden?";
+"event.save.one" = "Nur diesen Tag ändern";
+"event.save.following" = "Diesen und alle folgenden ändern";

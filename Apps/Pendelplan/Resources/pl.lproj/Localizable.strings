@@ -662,6 +662,15 @@
 "event.repeat.none" = "nigdy";
 "event.repeat.weekly" = "co tydzień";
 "event.repeat.biweekly" = "co dwa tygodnie";
-"event.repeat.hint" = "Zmiany obowiązują od tego dnia. Wcześniejsze terminy z serii pozostają bez zmian.";
+"event.repeat.hint" = "Przy zapisie wybierasz: tylko ten dzień albo ten i wszystkie następne. Wcześniejsze terminy z serii zostają bez zmian.";
 "event.delete.one" = "Usuń tylko ten dzień";
 "event.delete.following" = "Usuń ten i wszystkie następne";
+"expenses.send" = "Wyślij saldo jako wiadomość";
+"expenses.send.sub" = "Czytelne bez aplikacji: każdy otwarty wydatek i kto komu ile jest winien.";
+"expenses.msg.head" = "Otwarte wydatki, stan na %@:";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, płaci %4$@. Z tego %5$@ przypada na: %6$@.";
+"plan.msg" = "Wyślij przekazania jako wiadomość";
+"plan.msg.head" = "Nasze przekazania w najbliższych 4 tygodniach:";
+"event.save.title" = "Co chcesz zmienić?";
+"event.save.one" = "Zmień tylko ten dzień";
+"event.save.following" = "Zmień ten i wszystkie następne";

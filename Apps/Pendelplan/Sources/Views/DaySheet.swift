@@ -167,6 +167,8 @@ struct EventEditor: View {
     @State private var weeks: Int
     /// Tag, an dem der Termin geöffnet wurde: Ab hier gelten Änderungen an einer Reihe.
     private let opened: CivilDay
+    /// Geänderter Termin einer Reihe, für den noch gefragt wird: nur dieser Tag oder auch die folgenden.
+    @State private var pending: FamilyEvent?
 
     /// Wer hingeht oder sich kümmert.
     enum Who: Hashable, CaseIterable { case open, me, other, both }
@@ -261,6 +263,18 @@ struct EventEditor: View {
                     Button(T("common.save"), action: save).disabled(title.isEmpty)
                 }
             }
+            .confirmationDialog(T("event.save.title"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+                                titleVisibility: .visible, presenting: pending) { saved in
+                Button(T("event.save.one")) {
+                    store.update { $0.saveSingleEvent(saved, opened: opened) }
+                    dismiss()
+                }
+                Button(T("event.save.following")) {
+                    store.update { $0.saveEvent(saved, opened: opened) }
+                    dismiss()
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
         }
     }
 
@@ -300,6 +314,12 @@ struct EventEditor: View {
         case .open, .both: saved.responsible = nil
         }
         saved.repeatWeeks = canRepeat && weeks > 0 ? weeks : nil
+        // Eine geänderte Reihe: erst fragen. Wer die Wiederholung selbst ändert, meint die ganze Reihe ab hier.
+        if !isNew, event.isSeries, saved.repeatWeeks == event.repeatWeeks,
+           let series = store.data.events.first(where: { $0.id == saved.id }), series.moved(to: opened) != saved {
+            pending = saved
+            return
+        }
         store.update { $0.saveEvent(saved, opened: opened) }
         dismiss()
     }

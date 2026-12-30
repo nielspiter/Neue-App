@@ -662,6 +662,15 @@
 "event.repeat.none" = "never";
 "event.repeat.weekly" = "every week";
 "event.repeat.biweekly" = "every two weeks";
-"event.repeat.hint" = "Changes apply from this day on. Earlier dates in the series stay as they were.";
+"event.repeat.hint" = "When saving you choose: only this day, or this and all following. Earlier events in the series stay as they were.";
 "event.delete.one" = "Delete only this day";
 "event.delete.following" = "Delete this and all following";
+"expenses.send" = "Send balance as a message";
+"expenses.send.sub" = "Readable without the app: every open expense and who owes whom how much.";
+"expenses.msg.head" = "Open expenses as of %@:";
+"expenses.msg.line" = "%1$@, %2$@: %3$@, paid by %4$@. Of this %5$@ from %6$@.";
+"plan.msg" = "Send handovers as a message";
+"plan.msg.head" = "Our handovers in the next 4 weeks:";
+"event.save.title" = "What should change?";
+"event.save.one" = "Change only this day";
+"event.save.following" = "Change this and all following";

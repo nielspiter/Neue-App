@@ -20,7 +20,10 @@ struct AppRoot: View {
                 WelcomeView { withAnimation(.easeInOut) { stage = 1 } }
                     .transition(.opacity)
             case 1:
-                PlanWizard(isOnboarding: true) { withAnimation(.easeInOut) { stage = 2 } }
+                PlanWizard(isOnboarding: true) {
+                    withAnimation(.easeInOut) { stage = 2 }
+                    offerAfterPlan()
+                }
                     .transition(.opacity)
             default:
                 RootView()
@@ -34,6 +37,26 @@ struct AppRoot: View {
             PlusView { core.isPaywallPresented = false }
                 .environment(core)
                 .environment(store)
+        }
+    }
+
+    /// Schlüssel wie im Kern: Von selbst kommt das Angebot nur ein einziges Mal.
+    private static let offeredKey = "core.firstOfferShown"
+
+    /// Angebot erst, wenn ein eigener Plan steht; wer „Später“ wählt oder schon Plus hat, bekommt keins.
+    static func offersPlus(hasPlan: Bool, hasAccess: Bool, alreadyOffered: Bool) -> Bool {
+        hasPlan && !hasAccess && !alreadyOffered
+    }
+
+    private func offerAfterPlan() {
+        let offered = UserDefaults.standard.bool(forKey: Self.offeredKey)
+        guard Self.offersPlus(hasPlan: store.data.plan != nil, hasAccess: core.purchases.hasAccess, alreadyOffered: offered) else { return }
+        UserDefaults.standard.set(true, forKey: Self.offeredKey)
+        let services = core
+        Task { @MainActor in
+            // Erst der eigene Plan auf „Heute“, dann das Angebot darüber.
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            if !services.purchases.hasAccess { services.isPaywallPresented = true }
         }
     }
 }

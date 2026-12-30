@@ -10,6 +10,7 @@ struct PlanScreen: View {
     /// Erster Tag des gezeigten Monats; nil = der laufende.
     @State private var picked: CivilDay?
     @State private var sheet: PlanSheet?
+    @State private var message: ShareItems?
 
     private var month: CivilDay { picked ?? store.today.firstOfMonth }
 
@@ -20,6 +21,7 @@ struct PlanScreen: View {
         .pageBackground()
         .statusBarCover()
         .sheet(item: $sheet) { PlanSheetContent(sheet: $0, year: month.year) }
+        .sheet(item: $message) { ShareSheet(items: $0.items) }
         .onAppear(perform: openForScreenshot)
     }
 
@@ -118,6 +120,8 @@ struct PlanScreen: View {
                     .rowRule()
                 ArrowRow(text: T("plan.year", "\(month.year)")) { sheet = .year }.rowRule()
                 ArrowRow(text: T("plan.ics"), detail: T("plan.ics.note") + " " + T("ics.update.note")) { shareCalendar(calculator) }
+                    .rowRule()
+                ArrowRow(text: T("plan.msg")) { message = ShareItems(items: [ShareText.handovers(calculator, today: store.today, names: store.publicNames)]) }
             }
             .padding(.horizontal, Style.gutter)
         }
@@ -140,7 +144,7 @@ struct PlanScreen: View {
         let changes = calculator.changeovers(in: span)
         let text = CalendarExport.ics(changeovers: changes, names: store.publicNames, place: calculator.plan.handoverPlace,
                                       placeOn: { calculator.plan(on: $0).handoverPlace },
-                                      events: store.data.events.flatMap { $0.occurrences(in: span) })
+                                      events: store.data.events.flatMap { $0.occurrences(in: span) }, children: store.data.children)
         if let url = CalendarExport.writeFile(text, name: T("ics.filename.plan")) { sheet = .share(SharedFile(url: url)) }
     }
 

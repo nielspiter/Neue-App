@@ -15,6 +15,7 @@ struct ExpensesScreen: View {
     @State private var showSplit = false
     @State private var showPlus = false
     @State private var confirmSettle = false
+    @State private var message: ShareItems?
     @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 58
 
     private var hasAccess: Bool { core.purchases.hasAccess }
@@ -38,6 +39,11 @@ struct ExpensesScreen: View {
                     ArrowRow(text: T("expenses.split.title"), detail: T("expenses.split.sub")) { showSplit = true }
                         .padding(.top, 18)
                 }
+                if !showsSample, !open.isEmpty {
+                    ArrowRow(text: T("expenses.send"), detail: T("expenses.send.sub")) {
+                        message = ShareItems(items: [ShareText.balance(store.data, today: store.today, names: store.publicNames)])
+                    }
+                }
                 note
             }
             .padding(.horizontal, Style.gutter)
@@ -51,6 +57,7 @@ struct ExpensesScreen: View {
             ExpenseEditor(expense: expense, isNew: !store.data.expenses.contains { $0.id == expense.id })
         }
         .sheet(isPresented: $showSplit) { CategorySplitSheet() }
+        .sheet(item: $message) { ShareSheet(items: $0.items) }
         .plusPage(isPresented: $showPlus)
         .confirmationDialog(T("expenses.settle.title"), isPresented: $confirmSettle, titleVisibility: .visible) {
             Button(T("expenses.settle"), action: settle)
