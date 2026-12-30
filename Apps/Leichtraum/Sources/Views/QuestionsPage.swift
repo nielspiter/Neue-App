@@ -129,7 +129,7 @@ struct QuestionsPage: View {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             let period = product.id == core.purchases.config.yearlyID ? "period.year" : "period.month"
-            return price(free, product.displayPrice, CoreText.current(period), core.purchases.trialDays(for: product))
+            return price(free, product.textPrice, CoreText.current(period), core.purchases.trialDays(for: product))
         }
         #if DEBUG
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann steht der geplante da.

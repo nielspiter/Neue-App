@@ -60,7 +60,9 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
         // Falls der Ablauf doch einmal ohne Adresse läuft: derselbe ehrliche Satz.
-        texts: ["error.notConfigured": T("service.none.body")]
+        texts: ["error.notConfigured": T("service.none.body")],
+        // Rat zu Sicherheit nie aus einer alten Antwort: Jede Auswertung fragt neu.
+        reusesAnswers: false
     )
 
     /// Inhalt für den Kern; gezeigt wird die eigene Seite `LeichtPaywall`.
