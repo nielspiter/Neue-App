@@ -2,6 +2,8 @@
 
 Auftrag des Inhabers, 28.12.2026, dauerhaft. Gilt für jede neue und jede bestehende App, für Web-Projekte und sonstige Software, gleich ob Zugang 1, Zugang 2 oder ein anderer Chat arbeitet. Geht älteren Design-Regeln vor. Das jeweils neueste Wort des Inhabers geht dieser Datei vor.
 
+**Vorrang und Maßstab (Inhaber, 30.12.2026, dauerhaft, auch für künftige Apps):** Messlatte sind preisgekrönte Apps in allen Gesichtspunkten. Vor dem Bau steht je App ein Sollplan, der auch mögliche Fehler und Probleme samt Vermeidung und Prüfung nennt. Vollständig: `koordination/WUENSCHE_INHABER.md`, erster Abschnitt.
+
 ## 0. Was am meisten zählt: der Markt
 
 Der Inhaber, 28.12.2026: Was bei den erfolgreichsten Apps nachweislich eine Rolle spielt, wiegt **höher** als seine eigenen, eher spontanen Beobachtungen in Abschnitt 1. „Am Ende entscheidet der Markt.“ Rangfolge bei Widerspruch:

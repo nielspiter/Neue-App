@@ -3,6 +3,16 @@
 Jeder Chat (beide Konten, alle Repos) liest diese Datei zu Beginn. Hier steht in Kurzform alles, was der Inhaber festgelegt hat, damit er nichts zweimal sagen muss.
 Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFAHREN.md (Dauerregel). Neue Wünsche: sofort hier als Zeile ergänzen (Datum, Kurzform, Verweis).
 
+## VORRANG VOR ALLEM ANDEREN: Niveau preisgekrönter Apps (30.12.2026, dauerhaft, bindend, beide Zugänge, auch alle künftigen Apps)
+- **Vorrang (Inhaber, 30.12.2026):** „Das ist die vorrangige Aufgabe.“ Kommen weitere Aufgaben dazu, etwa die Installation auf dem Handy, wird diese Arbeit dafür nicht unterbrochen.
+- **Ziel:** „Wir haben hohe Ziele, wir wollen die besten Apps bauen.“ Mindestens 9 von 10, orientiert an preisgekrönten Apps. Gilt für alle Gesichtspunkte: Strategie, Gestaltung bis in die Feinheiten, Benutzerführung, Bedienbarkeit, Nutzererfahrung, Funktion.
+- **Grundlage:** Videos des Inhabers und öffentliche Analysen preisgekrönter Apps auswerten, dazu eigenes Urteil. Jeden Ratschlag streng einordnen: gleich umsetzen, erst testen, verwerfen. Umgesetzt wird, was wahrscheinlich gut ist und das Niveau hebt.
+- **Sollplan je App:** Das Ergebnis kommt zuerst in den Sollplan jeder einzelnen App, dann wird gebaut. Kein Zeitverlust durch ewiges Nacharbeiten: vorher richtig planen.
+- **Fehler vorher vermeiden (Inhaber, 30.12.2026):** „Auch auf mögliche Fehler und Probleme muss eingegangen werden und Probleme sämtlicher Art sollen vermieden werden.“ Jeder Sollplan nennt mögliche Fehler und Probleme, wie sie vermieden werden und womit das geprüft wird. Mindestumfang: Belastungsprüfung in `DESIGN_STANDARD.md`.
+- **Durcharbeiten:** alle Apps im Hintergrund ohne Unterbrechung bis zur Marktreife. Veröffentlicht wird weiterhin erst mit dem ausdrücklichen Ja des Inhabers (Regel vom 28.12.).
+- **Bestehendes Design:** Die Regel vom 28.12. (neue Gestaltungen als Variante daneben, eindeutige Mängel sofort beheben) hat der Inhaber nicht aufgehoben.
+- **Genauer Maßstab:** in Arbeit bei Zugang 1 (Thread „Ratschläge aus Drive-Videos auswerten“), der Link kommt hierher. Bis dahin gelten `docs/design/DESIGN_ARBEITSANWEISUNG.md` und die Prüflisten in `DESIGN_STANDARD.md`. Umsetzung: Zugang 1, Thread „Alle Apps auf 9 von 10 bringen“.
+
 ## Gemeinsames Projektwissen (27.12.2026, gilt für beide Zugänge und alle Projekte)
 - Zentraler, privater Ort: Google Drive, Ordner „Claude Google/Zentrale“, Datei „00 START HIER“. Wer Drive hat, liest sie zu Beginn und legt jede Entscheidung, Aufgabe, Rückmeldung und jeden neuen Stand noch in derselben Runde dort ab.
 - Wer kein Drive hat (Unter-Helfer): hier in koordination/ ablegen; der leitende Chat überträgt es.
