@@ -27,7 +27,7 @@ final class CertaintyTests: XCTestCase {
 
     func testArtificialPlantNeverGetsHealthy() {
         let fake = Diagnosis(isPlant: true, plantName: "Kunstpflanze", problem: "Alles in Ordnung", quickFix: "", causes: [],
-                             steps: [], severity: "healthy", recheckDays: 0, tip: "")
+                             steps: [], recheckDays: 0, severity: "healthy", tip: "")
         XCTAssertFalse(fake.isUsable)
         XCTAssertEqual(fake.rejection?.title, T("reject.fake.title"))
     }
