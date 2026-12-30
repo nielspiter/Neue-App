@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ansitz: der Zeitplan für heute. Oben das Ende des Büchsenlichts, darunter je Sitz eine Zeile über derselben Tagesachse. Die Karte sagt, wo es jetzt
-/// passt; hier steht, wann. Weiter unten Sonne, Mond und Strecke je Sitz.
+/// Ansitz: der Zeitplan für heute. Oben in einer Zeile das Büchsenlicht, darunter groß der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
+/// Sitze als schmale Zeilen über derselben Achse. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
@@ -21,6 +21,9 @@ struct SitView: View {
     @State private var pickDay = false
     @State private var showAbout = false
     @State private var editingSitting: Sitting?
+    /// Die Tabelle „Morgens, mittags, abends“ ist zu, bis man sie öffnet: Sie nennt dieselben Sitze noch einmal.
+    @State private var showDayParts = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
@@ -176,40 +179,38 @@ struct SitView: View {
         return seats.filter { $0.id == best?.id } + seats.filter { $0.id != best?.id }
     }
 
-    /// Mit Vorhersage die Tagesachse und je Sitz ein Balken, sonst nur das Urteil für jetzt.
+    /// Zuerst der beste Sitz groß, mit Tagesachse, Balken und Knopf; darunter die übrigen. Ohne Vorhersage nur das Urteil für jetzt.
     private func plan(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
         let open = seats.filter { !isLocked($0) }
         let start = startSeat(seats, timeline), best = SeatRanking.best(open, timeline: timeline, near: location.last)
+        let lead = seats.first { $0.id == best?.id }
+        let others = seats.filter { $0.id != lead?.id }
         return VStack(alignment: .leading, spacing: 0) {
             if timeline.now == nil {
                 missingWind
             } else {
                 if !open.isEmpty, !open.contains(where: { timeline.outlook(good: $0.goodWinds).fit == .good }) { nothingFits(open, timeline) }
-                if timeline.hasForecast {
-                    Button { showWind = true } label: { PlanAxis(timeline: timeline) }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(windText(timeline))
-                        .accessibilityHint(T("wind.choose"))
-                        .accessibilityAddTraits(.isButton)
-                        .padding(.bottom, 8)
-                } else {
+                if !timeline.hasForecast {
                     windLine(timeline)
+                } else if lead == nil {
+                    axisButton(timeline)
                 }
             }
-            ForEach(seats) { f in
-                SeatPlanRow(name: f.name, good: winds(f), timeline: timeline, isBest: f.id == best?.id, isLocked: isLocked(f)) {
-                    // Mit dem gewählten Tag: Die Sitzseite zeigt denselben Wind wie diese Zeile.
-                    focus.open(f.id, on: isToday ? nil : date)
+            if let lead {
+                SeatPlanRow(name: lead.name, good: winds(lead), timeline: timeline, isBest: true, isLocked: false, action: { show(lead) }) {
+                    if timeline.now != nil, timeline.hasForecast { axisButton(timeline) }
                 }
+                // Die Tat steht gleich bei der Empfehlung; der Name im Knopf sagt, welcher Sitz gemeint ist.
+                if let start { beginButton(start).padding(.top, 8) }
+                if !others.isEmpty { Color.clear.frame(height: 24).accessibilityHidden(true) }
+                if !timeline.hasForecast { JKLine() }
+            }
+            ForEach(others) { f in
+                SeatPlanRow(name: f.name, good: winds(f), timeline: timeline, isLocked: isLocked(f), action: { show(f) }) { EmptyView() }
                 if !timeline.hasForecast { JKLine() }
             }
             if timeline.hasForecast {
                 PlanLegend(fits: Set(open.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
-            }
-            // Erst der ganze Vergleich, dann die Tat.
-            if let start { beginButton(start).padding(.top, 14) }
-            if timeline.hasForecast {
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
                 if let source = timeline.now.flatMap({ SeatText.source($0) }) {
                     Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
@@ -220,34 +221,55 @@ struct SitView: View {
         }
     }
 
+    /// Mit dem gewählten Tag: Die Sitzseite zeigt denselben Wind wie diese Zeile.
+    private func show(_ seat: Facility) { focus.open(seat.id, on: isToday ? nil : date) }
+
+    private func axisButton(_ timeline: WindTimeline) -> some View {
+        Button { showWind = true } label: { PlanAxis(timeline: timeline) }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(windText(timeline))
+            .accessibilityHint(T("wind.choose"))
+            .accessibilityAddTraits(.isButton)
+    }
+
     // MARK: Morgens, mittags, abends
 
-    /// Für den gewählten Tag je Sitz drei Urteile aus der stündlichen Vorhersage, mit deren Alter.
+    /// Für den gewählten Tag je Sitz drei Urteile aus der stündlichen Vorhersage, mit deren Alter. Hinter einer eigenen Zeile.
     @ViewBuilder private func dayParts(_ seats: [Facility]) -> some View {
         let hours = place.map { DayPlan.hours(on: date, place: $0) } ?? []
         if !seats.isEmpty, !hours.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                // Über der Tabelle sagen schon die Spalten, worum es geht.
-                if wind.hourly.isEmpty || big {
+            if wind.hourly.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
                     Text(T("day.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
-                }
-                if wind.hourly.isEmpty {
                     Text(T(wind.forecastEnabled ? "day.noForecast" : "day.needWeather")).jk(15).foregroundStyle(AppRecipe.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("wind.choose")) { showWind = true }.buttonStyle(JKQuietStyle(minHeight: 46))
-                } else {
-                    if !big { DayPlanHead(hours: hours) }
-                    ForEach(seats) { f in
-                        let good = winds(f)
-                        DayPlanRow(name: f.name, fields: fields(hours, good: good), isLocked: isLocked(f))
+                }
+                .padding(.vertical, 16)
+            } else {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showDayParts.toggle() }
+                } label: {
+                    JKRow(title: T("day.title"), symbol: showDayParts ? "chevron.up" : "chevron.down")
+                }
+                .buttonStyle(.plain)
+                if showDayParts {
+                    VStack(alignment: .leading, spacing: 14) {
+                        if !big { DayPlanHead(hours: hours) }
+                        ForEach(seats) { f in
+                            let good = winds(f)
+                            DayPlanRow(name: f.name, fields: fields(hours, good: good), isLocked: isLocked(f))
+                        }
+                        if let loaded = wind.forecastLoaded {
+                            Text(SeatText.loaded("wind.forecast.asOf", loaded, now: now)).jk(13).foregroundStyle(AppRecipe.muted)
+                        }
+                        WeatherCredit()
                     }
-                    if let loaded = wind.forecastLoaded {
-                        Text(SeatText.loaded("wind.forecast.asOf", loaded, now: now)).jk(13).foregroundStyle(AppRecipe.muted)
-                    }
-                    WeatherCredit()
+                    .padding(.top, 4)
+                    .padding(.bottom, 16)
                 }
             }
-            .padding(.vertical, 16)
             JKLine()
         }
     }
@@ -349,22 +371,21 @@ struct SitView: View {
         return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)
     }
 
+    /// „Büchsenlicht bis 16:59, noch 7 Std. 18 Min., Richtwert“ in einer Zeile unter dem Titel.
+    private func lightLine(_ time: Date) -> Text {
+        // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
+        let rest = [remaining, T("sit.guide")].compactMap { $0 }.joined(separator: ", ")
+        let head = Text(lightTitle + "\u{00A0}").foregroundColor(AppRecipe.muted)
+        let clock = Text(time.clock).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
+        let tail = Text(", " + rest).foregroundColor(AppRecipe.muted)
+        return head + clock + tail
+    }
+
     @ViewBuilder private func lightPart(hasPlan: Bool) -> some View {
         if let day {
             VStack(alignment: .leading, spacing: 0) {
                 if let lightTime {
-                    Text(lightTitle).jk(15).foregroundStyle(AppRecipe.muted)
-                    let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 12))
-                    layout {
-                        Text(lightTime.clock).jk(44, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
-                        if !big { Spacer(minLength: 0) }
-                        // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
-                        VStack(alignment: big ? .leading : .trailing, spacing: 1) {
-                            if let remaining { Text(remaining) }
-                            Text(T("sit.guide"))
-                        }
-                        .jk(15).foregroundStyle(AppRecipe.muted)
-                    }
+                    lightLine(lightTime).jk(15).monospacedDigit()
                     // Der Plan darunter hat dieselbe Achse; zwei Bänder übereinander wären doppelt.
                     if !big, !hasPlan { DaylightBand(day: day, now: isToday ? date : nil).padding(.top, 4) }
                 } else {
@@ -372,8 +393,8 @@ struct SitView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 14)
-            .padding(.bottom, 12)
+            .padding(.top, 2)
+            .padding(.bottom, 14)
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("sit.noPlace.title")).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
@@ -566,18 +587,56 @@ private struct PlanAxis: View {
 }
 
 /// Ein Sitz im Plan: Name, derselbe Satz wie auf der Karte („Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“) und darunter der Tag ohne weitere
-/// Wörter. Nur der beste Sitz trägt den vollen Balken, die übrigen eine dünne Linie. Der feine Strich ist die Stunde, in der der Wind dreht.
-private struct SeatPlanRow: View {
+/// Wörter. Der beste Sitz steht groß, mit der Tagesachse zwischen Satz und vollem Balken; die übrigen mit dünner Linie. Der feine Strich ist die Stunde,
+/// in der der Wind dreht.
+private struct SeatPlanRow<Axis: View>: View {
     let name: String
     let good: [WindDir]
     let timeline: WindTimeline
     var isBest = false
     var isLocked = false
     let action: () -> Void
+    @ViewBuilder let axis: () -> Axis
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let big = typeSize.isAccessibilitySize, outlook = timeline.outlook(good: good)
+        if isBest {
+            lead(outlook, big)
+        } else {
+            row(outlook, big)
+        }
+    }
+
+    private func lead(_ outlook: SeatOutlook, _ big: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: action) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
+                    verdict(outlook, big)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken(outlook))
+            .accessibilityAddTraits(.isButton)
+            axis()
+            if !timeline.spans(good: good).isEmpty {
+                Button(action: action) {
+                    bar.frame(maxWidth: .infinity, minHeight: 28).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func row(_ outlook: SeatOutlook, _ big: Bool) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 5) {
                 Group {
@@ -599,8 +658,8 @@ private struct SeatPlanRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 bar
             }
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -615,7 +674,7 @@ private struct SeatPlanRow: View {
         if isLocked {
             Text(T("share.lockedShort")).jk(15).foregroundStyle(AppRecipe.muted)
         } else if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {
-            FitLabel(fit: outlook.fit, text: line, size: big ? 17 : 15)
+            FitLabel(fit: outlook.fit, text: line, size: big || isBest ? 17 : 15)
         } else {
             Text(SeatText.note(outlook, good: good)).jk(15).foregroundStyle(AppRecipe.muted)
         }

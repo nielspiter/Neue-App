@@ -34,16 +34,16 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
-- **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
-  letzten Licht, unter dem ganzen Vergleich „Ansitz beginnen“ mit dem Namen des besten Sitzes im Knopf (nur er mit vollem Balken, die übrigen mit dünner Linie; je Sitz ein Satz wie auf der Karte, keine Wörter im Balken; Strich = Wind dreht; darunter eine Zeile, was die Farben heißen). Morgens, mittags, abends als ruhige Tabelle ohne Kästen, die Stunden einmal oben. Ohne lückenlose Vorhersage nur das Urteil für jetzt.
+- **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: oben eine Zeile zum Büchsenlicht, je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
+  letzten Licht, der beste Sitz zuerst und groß mit „Ansitz beginnen“ und seinem Namen im Knopf (nur er mit vollem Balken, die übrigen mit dünner Linie; je Sitz ein Satz wie auf der Karte, keine Wörter im Balken; Strich = Wind dreht; darunter eine Zeile, was die Farben heißen). Morgens, mittags, abends hinter einer eigenen Zeile als ruhige Tabelle ohne Kästen, die Stunden einmal oben. Ohne lückenlose Vorhersage nur das Urteil für jetzt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
 - **Sitz-Karte:** Windrose mit „Wind jetzt“, „Wind 16 Uhr“ an den Zeigern und „Dein Geruch“ an der Fahne (passt der Sitz, ist beides grau, denn Grün heißt an der Rose „guter Wind“), Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter „Du sitzt seit“ und die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
   Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.
   Aus dem Ansitz für einen anderen Tag geöffnet (`MapFocus.seatDay`), zeigt die Seite dessen Wind und nennt den Tag; statt „Ansitz beginnen“ steht dort „Heute zeigen“.
-- **Ich:** unter dem Namen des Reviers Größe und Zahl der Einrichtungen (`Revier.summary`; nach dem Neuzeichnen meldet die Karte die neue Größe), dann ein großer Windkranz um einen Sitz (ohne Karte), mit guten Winden und der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
-  mit Sitz und Wind, alle Jahre), darunter ein Ergebnissatz. Tippen oder die Pfeile zeigen den nächsten Sitz, der Satz öffnet die Strecke. Ohne Einträge
+- **Ich:** unter dem Namen des Reviers Größe und Zahl der Einrichtungen (`Revier.summary`; nach dem Neuzeichnen meldet die Karte die neue Größe), dann ein Sitz mit Ergebnissatz und darunter sein Windkranz (ohne Karte), mit guten Winden, der Zahl der Erfolgstage je Wind (`Tally.wins`: Tage aus eigenen Einträgen
+  mit Sitz und Wind, alle Jahre) und in der Mitte allen Erfolgstagen (`Tally.winDays`). Tippen oder die Pfeile zeigen den nächsten Sitz, der Satz öffnet die Strecke. Ohne Einträge
   steht dort, dass noch nichts da ist; Einträge ohne Wind werden gezählt genannt.
 - **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
   als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.

@@ -190,9 +190,9 @@ struct PremiumView: View {
                 } else {
                     // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
-                        page { content(300) }
-                        page { content(268) }
-                        page { content(236) }
+                        page { content(290) }
+                        page { content(260) }
+                        page { content(230) }
                         page { content(200) }
                         page { content(164) }
                         scrolling { compactContent }
@@ -249,7 +249,7 @@ struct PremiumView: View {
             // Ohne Bild steht das Kreuz neben der Überschrift.
             .padding(.trailing, hasPicture ? 0 : 56)
             .accessibilityAddTraits(.isHeader)
-        planList.padding(.top, 8)
+        planList().padding(.top, 8)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         guestLine.padding(.top, 6)
@@ -259,14 +259,14 @@ struct PremiumView: View {
 
     @ViewBuilder private func content(_ height: CGFloat) -> some View {
         picture(height).padding(.horizontal, -20)
-        Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 12).accessibilityAddTraits(.isHeader)
+        Text(T("paywall.headline")).jk(34, .semibold).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 16).accessibilityAddTraits(.isHeader)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         guestLine.padding(.top, 6)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-        planList.padding(.top, 10)
+        planList(68).padding(.top, 20)
     }
 
     /// Nur für Eingeladene: Das Abo bringt ihnen auch das Windurteil für die Sitze des Mitjägers.
@@ -347,7 +347,7 @@ struct PremiumView: View {
     @ViewBuilder private var largeContent: some View {
         Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-        planList.padding(.top, 12)
+        planList().padding(.top, 12)
         VStack(alignment: .leading, spacing: 8) {
             Text(T("paywall.b.unlimited"))
             Text(T("paywall.b.wind"))
@@ -384,7 +384,7 @@ struct PremiumView: View {
 
     // MARK: Teile
 
-    @ViewBuilder private var planList: some View {
+    @ViewBuilder private func planList(_ rowHeight: CGFloat = 60) -> some View {
         if plans.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 if purchases.isLoading {
@@ -403,13 +403,13 @@ struct PremiumView: View {
             VStack(spacing: big ? 10 : 0) {
                 ForEach(plans) { plan in
                     if !big, plan.id != plans.first?.id { JKLine().padding(.leading, 38) }
-                    planRow(plan)
+                    planRow(plan, rowHeight)
                 }
             }
         }
     }
 
-    private func planRow(_ plan: PremiumPlan) -> some View {
+    private func planRow(_ plan: PremiumPlan, _ rowHeight: CGFloat) -> some View {
         let isSelected = plan.id == selected?.id
         return Button { Haptics.tick(); selectedID = plan.id } label: {
             Group {
@@ -419,7 +419,7 @@ struct PremiumView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, big ? 16 : 0)
             .padding(.vertical, big ? 10 : 6)
-            .frame(maxWidth: .infinity, minHeight: big ? 72 : 60, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: big ? 72 : rowHeight, alignment: .leading)
             .overlay {
                 if big {
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -555,6 +555,9 @@ struct PremiumView: View {
 private struct TrialLine: View {
     let points: [PremiumPlan.TrialPoint]
 
+    /// Die Erinnerung steht bei 60 % statt maßstäblich: Sonst kleben ihr Tag und der Tag der Abbuchung aneinander. Die Tage selbst stehen dabei.
+    private static func place(_ share: Double) -> Double { share > 0 && share < 1 ? 0.6 : share }
+
     var body: some View {
         VStack(spacing: 7) {
             Canvas { ctx, size in
@@ -562,19 +565,16 @@ private struct TrialLine: View {
                 ctx.stroke(Path { $0.move(to: CGPoint(x: from, y: y)); $0.addLine(to: CGPoint(x: from + whole, y: y)) }, with: .color(AppRecipe.ink), lineWidth: 2)
                 for p in points {
                     let isLast = p.share == 1, r: CGFloat = isLast ? 5 : 4
-                    let dot = Path(ellipseIn: CGRect(x: from + whole * p.share - r, y: y - r, width: 2 * r, height: 2 * r))
+                    let dot = Path(ellipseIn: CGRect(x: from + whole * Self.place(p.share) - r, y: y - r, width: 2 * r, height: 2 * r))
                     ctx.fill(dot, with: .color(isLast ? AppRecipe.ink : AppRecipe.page))
                     ctx.stroke(dot, with: .color(AppRecipe.ink), lineWidth: 2)
                 }
             }
             .frame(height: 12)
             .accessibilityHidden(true)
-            HStack(alignment: .top, spacing: 12) {
-                if let first = points.first { label(first, .leading) }
-                Spacer(minLength: 0)
-                ForEach(points.dropFirst(), id: \.share) { p in
-                    // Der letzte Text ist mindestens so breit, dass der mittlere unter seinem Punkt endet.
-                    label(p, .trailing).frame(minWidth: p.share == 1 ? 59 : nil, alignment: .trailing)
+            TrialLabels(shares: points.map { Self.place($0.share) }) {
+                ForEach(points, id: \.share) { p in
+                    label(p, p.share == 0 ? .leading : p.share == 1 ? .trailing : .center)
                 }
             }
         }
@@ -587,6 +587,36 @@ private struct TrialLine: View {
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Setzt jede Beschriftung mittig unter ihren Punkt, die erste und letzte bündig an den Rand, ohne dass sich zwei berühren.
+/// Ist zu wenig Platz für alle nebeneinander, meldet sie ihre volle Breite, und die Tabelle übernimmt.
+private struct TrialLabels: Layout {
+    let shares: [Double]
+    private static let gap: CGFloat = 12
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let needed = sizes.map(\.width).reduce(0, +) + Self.gap * CGFloat(max(sizes.count - 1, 0))
+        let height = sizes.map(\.height).max() ?? 0
+        let offered = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? needed
+        return CGSize(width: max(offered, needed), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        var left = bounds.minX
+        for (index, view) in subviews.enumerated() {
+            let width = widths[index]
+            let share = shares.indices.contains(index) ? shares[index] : 0
+            // Rechts bleibt Platz für alle, die noch kommen.
+            let after = widths.dropFirst(index + 1).reduce(0, +) + Self.gap * CGFloat(widths.count - index - 1)
+            let wanted = share >= 1 ? bounds.maxX - width : bounds.minX + 6 + (bounds.width - 12) * CGFloat(share) - width / 2
+            let x = share <= 0 ? bounds.minX : max(min(wanted, bounds.maxX - after - width), left)
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .unspecified)
+            left = x + width + Self.gap
+        }
     }
 }
 
@@ -681,7 +711,8 @@ private struct TwoGrounds: View {
             let nextWide = Double(next.width) * scale, gap = wide * 0.1
             let whole = wide + gap + nextWide
             let top = TwoGrounds.above + 8, room = max(size.height - top - TwoGrounds.below, 40)
-            let perMeter = min(Double(size.width - 40) / whole, Double(room) / tall)
+            // Vier Fünftel des Platzes: Die Signalfarben der Reviere sollen die Überschrift darunter nicht übertönen.
+            let perMeter = min(Double(size.width - 40) / whole, Double(room) / tall) * 0.8
             let left = (Double(size.width) - whole * perMeter) / 2
             let x = left + wide / 2 * perMeter
             ownX = CGFloat(x)

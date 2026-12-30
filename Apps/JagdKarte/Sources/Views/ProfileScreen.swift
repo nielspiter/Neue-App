@@ -4,7 +4,7 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“: je Revier ein großer Windkranz, der zeigt, bei welchem Wind es an einem Sitz Erfolg gab; Tippen zeigt den nächsten Sitz.
+/// Profil „Ich“: je Revier ein Sitz mit seinem Ergebnissatz und darunter sein Windkranz, der zeigt, bei welchem Wind es dort Erfolg gab; Tippen zeigt den nächsten Sitz.
 /// Darunter drei Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
@@ -138,7 +138,7 @@ struct ProfileScreen: View {
                 MapCredit().padding(.top, 8)
                 emptyWins.padding(.top, 12)
             } else {
-                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins) { openLog(r) }
+                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, days: seats.map { Tally.winDays(entries, at: $0.id) }) { openLog(r) }
                 if wins.allSatisfy(\.isEmpty) { emptyWins.padding(.top, 12) }
             }
             let withoutWind = here.filter { $0.wind == nil }.count
@@ -215,18 +215,21 @@ struct ProfileScreen: View {
     }
 }
 
-/// Ein Sitz in einem großen Windkranz: grüner Bogen = guter Wind, schwarze Zahl = Tage mit Erfolg bei Wind aus dieser Richtung, darunter ein Satz dazu.
+/// Ein Sitz: Name, ein Satz zum Ergebnis, darunter sein Windkranz: grüner Bogen = guter Wind, schwarze Zahl = Tage mit Erfolg bei Wind aus dieser Richtung,
+/// in der Mitte alle Tage mit Erfolg.
 /// Tippen auf den Kranz oder die Pfeile zeigt den nächsten Sitz, Tippen auf den Satz die Strecke.
 struct SeatWins: View {
     let seats: [SeatMark]
     /// In der Reihenfolge von `seats`.
     let wins: [[WindWin]]
+    /// Tage mit Erfolg je Sitz, in derselben Reihenfolge.
+    let days: [Int]
     let onLog: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
     @State private var picked: Int?
 
-    private static let ring: CGFloat = 112
+    private static let ring: CGFloat = 90
     private var big: Bool { typeSize.isAccessibilitySize }
     private var index: Int { picked.map { min($0, seats.count - 1) } ?? Self.first(wins) }
 
@@ -247,10 +250,9 @@ struct SeatWins: View {
     }
 
     var body: some View {
-        if seats.indices.contains(index), wins.count == seats.count {
+        if seats.indices.contains(index), wins.count == seats.count, days.count == seats.count {
             let seat = seats[index], won = wins[index]
             VStack(spacing: 0) {
-                ringButton(seat, won)
                 HStack(spacing: 0) {
                     arrow("chevron.left", -1)
                     Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
@@ -261,7 +263,7 @@ struct SeatWins: View {
                 .accessibilityHidden(true)
                 if wins.contains(where: { !$0.isEmpty }) {
                     Button(action: onLog) {
-                        Text(Self.sentence(won)).jk(17).foregroundStyle(AppRecipe.ink)
+                        Text(Self.sentence(won)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -270,17 +272,31 @@ struct SeatWins: View {
                     .buttonStyle(.plain)
                     .accessibilityHint(T("tab.log"))
                 }
+                ringButton(seat, won, days[index]).padding(.top, 8)
                 legend
             }
         }
     }
 
-    private func ringButton(_ seat: SeatMark, _ won: [WindWin]) -> some View {
+    private func ringButton(_ seat: SeatMark, _ won: [WindWin], _ total: Int) -> some View {
         Button { step(1) } label: {
             ZStack {
                 // Ohne Kartenstück: Es sagte hier nichts, und Apples Flussnamen brachen darin ab („dder“).
-                Circle().fill(AppRecipe.soft).frame(width: 2 * Self.ring - 24, height: 2 * Self.ring - 24)
-                SeatPin(fit: .unknown, radius: 30)
+                Circle()
+                    .fill(RadialGradient(colors: [AppRecipe.page, AppRecipe.soft], center: .topLeading, startRadius: 0, endRadius: 2 * Self.ring))
+                    .frame(width: 2 * Self.ring - 24, height: 2 * Self.ring - 24)
+                    .shadow(color: Color.black.opacity(0.12), radius: 14, y: 8)
+                if total > 0 {
+                    VStack(spacing: 0) {
+                        Text("\(total)").jk(44, .semibold).monospacedDigit().foregroundStyle(AppRecipe.ink)
+                        Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
+                    }
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 2 * Self.ring - 56, height: 2 * Self.ring - 56)
+                } else {
+                    SeatPin(fit: .unknown, radius: 30)
+                }
                 WindRing(good: seat.goodWinds, wind: nil, radius: Self.ring, width: 12, labelSize: 15)
                 ForEach(won, id: \.wind) { win in
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: Self.ring, bearing: win.wind.degrees)
@@ -319,10 +335,8 @@ struct SeatWins: View {
 
     private var legend: some View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 18))
+        // Die schwarzen Zahlen erklärt die Mitte des Kranzes („Tage mit Erfolg“).
         return layout {
-            if wins.contains(where: { !$0.isEmpty }) {
-                item(T("me.wins.days")) { Circle().fill(AppRecipe.ink).frame(width: 11, height: 11) }
-            }
             item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
         }
         .frame(maxWidth: .infinity)

@@ -1351,6 +1351,10 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(Tally.wins(entries, at: oak), [WindWin(wind: .w, days: 2), WindWin(wind: .s, days: 1)])
         XCTAssertEqual(Tally.wins(entries, at: other), [WindWin(wind: .n, days: 1)])
         XCTAssertTrue(Tally.wins([], at: oak).isEmpty)
+        // Die Zahl in der Kranzmitte: Tage, auch wenn an einem Tag zwei Winde standen; ohne Windangabe zählt nicht.
+        XCTAssertEqual(Tally.winDays(entries, at: oak), 3)
+        XCTAssertEqual(Tally.winDays(entries + [(seat: oak, wind: .n, date: at(2026, 5, 12, 20, 0))], at: oak), 3)
+        XCTAssertEqual(Tally.winDays([], at: oak), 0)
     }
 
     /// Ein Satz je Sitz: „am häufigsten“ nur, wenn ein Wind vorn liegt. Der Kranz beginnt beim erfolgreichsten Sitz und blättert im Kreis.
