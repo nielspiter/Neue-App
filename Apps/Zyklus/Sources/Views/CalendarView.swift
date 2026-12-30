@@ -71,6 +71,10 @@ struct CalendarView: View {
         } message: {
             Text(T("cal.edit.all.why"))
         }
+        // Während des Bearbeitens anderswo eingetragen (Heute, Apple Health, Einlesen): mitnehmen, sonst löschte „Speichern“ es.
+        .onChange(of: periodDays) { old, new in
+            if editing { editDays = Diary.rebased(editDays, from: old, to: new) }
+        }
         // Neuer Tag oder neue Zeitzone: wieder heute zeigen, außer es wird gerade bearbeitet.
         .onChange(of: store.today) { _, now in
             guard !editing else { return }
@@ -132,7 +136,7 @@ struct CalendarView: View {
     }
 
     private var monthText: Text {
-        Text(month.formatted(.dateTime.month(.wide).locale(AppLanguageChoice.locale)))
+        Text(month.appText(Date.FormatStyle().month(.wide)))
             .font(.system(size: titleSize, weight: .semibold))
             .foregroundColor(Palette.ink)
     }
@@ -468,8 +472,10 @@ struct CalendarView: View {
         }
     }
 
+    private var periodDays: Set<Date> { Set(logs.filter(\.isPeriod).map(\.day)) }
+
     private func startEdit() {
-        editDays = Set(logs.filter(\.isPeriod).map(\.day))
+        editDays = periodDays
         editing = true
     }
 
@@ -567,7 +573,7 @@ private struct WeekBands: View {
         Canvas { context, size in
             let height = DayCell.circle(isLarge), column = size.width / 7
             for run in period { bar(run, context, column, height / 2, height: height, inset: 3, color: Palette.band) }
-            for run in fertile { bar(run, context, column, height / 2, height: height, inset: 3, color: Palette.fertileBand) }
+            for run in fertile { bar(run, context, column, height / 2, height: height, inset: 3, color: Palette.fertileBand, isDashed: true) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -575,7 +581,7 @@ private struct WeekBands: View {
 
     /// Runde Enden, wo die Tage beginnen und aufhören; gerade, wo es in der nächsten Woche weitergeht.
     private func bar(_ run: WeekRun, _ c: GraphicsContext, _ column: CGFloat, _ y: CGFloat, height: CGFloat, inset: CGFloat,
-                     color: Color) {
+                     color: Color, isDashed: Bool = false) {
         let left = CGFloat(run.first) * column + (run.continuesBefore ? 0 : inset)
         let right = CGFloat(run.last + 1) * column - (run.continuesAfter ? 0 : inset)
         let rect = CGRect(x: left, y: y - height / 2, width: right - left, height: height)
@@ -583,6 +589,12 @@ private struct WeekBands: View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: before, bottomLeadingRadius: before, bottomTrailingRadius: after,
                                            topTrailingRadius: after)
         c.fill(shape.path(in: rect), with: .color(color))
+        guard isDashed else { return }
+        // Fruchtbar auch ohne Farbe erkennbar: gestrichelter Rand. Geht es in der nächsten Woche weiter, bleibt die Seite offen.
+        var edge = rect.insetBy(dx: 0.75, dy: 0.75)
+        if run.continuesBefore { edge = CGRect(x: edge.minX - 20, y: edge.minY, width: edge.width + 20, height: edge.height) }
+        if run.continuesAfter { edge.size.width += 20 }
+        c.stroke(shape.path(in: edge), with: .color(Palette.fertile), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
     }
 }
 

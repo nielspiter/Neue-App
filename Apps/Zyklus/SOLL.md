@@ -3,6 +3,36 @@
 Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild Flo, DE-Abgleich Clue) · Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3
 (Funktionen und Menüführung wie Leitbild, eigenes Aussehen). Anzeigename vorläufig **Zyklusbuch** (tauschbar).
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Calendula sagt ehrlich, wann die nächste Periode ungefähr kommt, und alles bleibt auf dem iPhone.
+**Gewolltes Gefühl:** ruhig.
+**Signaturmoment:** Am ersten Tag der Periode öffnet sich die Blüte, mit kurzem Erfolgs-Tick (schon gebaut, bleibt).
+
+| Seite | Zweck | Haupthandlung | Danach |
+|---|---|---|---|
+| Heute | in wie vielen Tagen | Eintragen oder „Periode hat heute begonnen“ | Antwort auf den Eintrag |
+| Eintragen | den Tag festhalten | Speichern | zurück, ein Satz aus eigenen Daten |
+| Kalender | Tage sehen und ändern | Eintragen, „Periodentage ändern“ | gewählter Tag |
+| Verlauf | wie lang die Zyklen sind | Bericht teilen | Muster, Tabelle |
+| Ich | Einstellungen und Daten | keine | Unterseiten |
+
+**Verletzte A-Regeln und echte Fehler (alle behoben ✓, noch nicht am Gerät gesehen):**
+- ✓ Datenverlust: War „Periodentage ändern“ offen und wurde währenddessen auf „Heute“ eingetragen, löschte „Speichern“ den neuen Tag.
+- ✓ Falsche Anzeige: Mit anderem Kalender im iPhone standen fremde Monate über dem Raster; Geburtsjahr und Tageswahl auch.
+- ✓ D5 (Farbe nie allein): Periode und fruchtbare Tage waren in Graustufen gleich. Fruchtbar hat jetzt einen gestrichelten Rand.
+- ✓ R1: „Rückgängig“ nach „Periode beendet“ war nach einem Neustart weg; bleibt jetzt den ganzen Tag.
+- ✓ K7/R3: Ließ sich die Datei zum Teilen nicht erstellen, passierte nichts. Jetzt steht dort ein Satz.
+- Offen (K6): Ein halb ausgefülltes Eintragen-Blatt ist weg, wenn iOS die App im Hintergrund beendet.
+
+**Mögliche Probleme und Prüfung:** Zeitzonenwechsel (Test vorhanden), voller Speicher (Test vorhanden, am Gerät selten),
+Mitteilungen abgelehnt (Zeile in „Erinnerungen“), Apple 1.4.1 (Quellen unter „Ich“), Gesundheit: überall „geschätzt, nicht zur Verhütung“.
+
+**Am Gerät prüfen:** gestrichelter Rand hell und dunkel und bei größter Schrift; Kalender bei Region Saudi-Arabien oder Thailand;
+„Rückgängig“ nach Neustart; VoiceOver auf Heute und Kalender.
+
+**Entscheiden muss Niels:** nichts Neues (die Frage zu den fruchtbaren Tagen aus Abschnitt 12 bleibt).
+
 ## 1. Anspruch
 Periode, Symptome und Stimmung in wenigen Tipps eintragen, sehen, wann die nächste Periode und die fruchtbaren Tage
 ungefähr kommen, und der Frauenärztin einen sauberen Bericht mitgeben – **ohne Konto, ohne Cloud, ohne Gemeinschaft:

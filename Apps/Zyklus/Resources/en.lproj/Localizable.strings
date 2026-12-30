@@ -487,3 +487,4 @@
 "echo.tooFew" = "Comparing needs at least %1$d cycles. Cycles with entries so far: %2$d.";
 "echo.noDay" = "Once the start of a period is logged, the app compares your cycle days.";
 "report.span" = "%1$@ to %2$@";
+"file.failed" = "The file could not be created. Storage may be full. Free up some space and try again.";

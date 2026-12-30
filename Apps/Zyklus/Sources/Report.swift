@@ -113,7 +113,7 @@ enum CycleReport {
     }
 
     static func fullDate(_ d: Date) -> String {
-        FrenchDate.first(d.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguageChoice.locale)))
+        FrenchDate.first(d.appText(Date.FormatStyle().day().month(.abbreviated).year()))
     }
 
     /// Alles, was im Bericht steht. Vorschau und PDF zeigen genau das, nichts darüber hinaus.

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachen der App (SOLL-Nachtrag 04:40): „Wie das iPhone“ und acht Sprachen, sofort umschaltbar unter Ich → Sprache.
 enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
@@ -88,14 +89,22 @@ extension Double {
 }
 
 extension Date {
+    /// Datum in der gewählten Sprache, immer gregorianisch wie das Raster: Sonst hieße der 30. Dezember auf einem iPhone mit
+    /// anderem Kalender „10. Radschab“. `device` nur für Tests.
+    func appText(_ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        var style = style.locale(AppLanguageChoice.locale)
+        style.calendar = TextLanguage.calendar(device: device)
+        return formatted(style)
+    }
+
     /// "Sa, 19. Dez." in der gewählten Sprache.
-    var shortDay: String { FrenchDate.first(formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale))) }
+    var shortDay: String { FrenchDate.first(appText(Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated))) }
     /// "19. Dez."
-    var dayMonth: String { FrenchDate.first(formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale))) }
+    var dayMonth: String { FrenchDate.first(appText(Date.FormatStyle().day().month(.abbreviated))) }
     /// "19. Dezember"
-    var dayMonthLong: String { FrenchDate.first(formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))) }
+    var dayMonthLong: String { FrenchDate.first(appText(Date.FormatStyle().day().month(.wide))) }
     /// "19.12." für die Beschriftung unter den Stielen.
-    var dayMonthNumbers: String { formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguageChoice.locale)) }
+    var dayMonthNumbers: String { appText(Date.FormatStyle().day().month(.defaultDigits)) }
     /// "4. Jul", "29. Sep", "25. Nov": Monat immer gleich gekürzt, für Spalten untereinander (Verlauf). Blindtest v13: Die
     /// übliche Kurzform mischt „Okt.“/„Sept.“ mit „Juli“; die Einzelform des Monats (`LLL`, deutsch „Jul“, „Sep“, „Okt“)
     /// ist einheitlich drei Buchstaben ohne Punkt. Reihenfolge und Trennzeichen kommen aus der Sprache (Vorlage „dMMM“).
@@ -110,9 +119,9 @@ extension Date {
         return FrenchDate.first(f.string(from: self))
     }
     /// "Montag, 14. Dezember"
-    var longDay: String { FrenchDate.first(formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale))) }
+    var longDay: String { FrenchDate.first(appText(Date.FormatStyle().weekday(.wide).day().month(.wide))) }
     /// "Dezember 2026"
-    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguageChoice.locale)) }
+    var monthYear: String { appText(Date.FormatStyle().month(.wide).year()) }
 }
 
 /// Französisch schreibt den Monatsersten als „1er janvier“; das System liefert „1 janvier“. Andere Sprachen bleiben, wie sie

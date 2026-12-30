@@ -140,7 +140,7 @@ struct StartFlow: View {
         Haptics.tap()
         if let following = Page(rawValue: page.rawValue + 1) {
             show(following)
-        } else if let birthYear, AgeGate.isOldEnough(birthYear: birthYear, minimumAge: Self.minimumAge) {
+        } else if let birthYear, AgeGate.age(birthYear: birthYear, calendar: TextLanguage.calendar) >= Self.minimumAge {
             onFinish(answers)
         } else {
             withAnimation(Motion.selectAnimation) { isTooYoung = true }
@@ -210,7 +210,7 @@ struct StartFlow: View {
 
     /// Geburtsjahr ohne Vorwahl: Niemand übernimmt aus Versehen ein vorgeschlagenes Jahr.
     private var birth: some View {
-        let year = Calendar.current.component(.year, from: .now)
+        let year = TextLanguage.calendar.component(.year, from: .now)
         return VStack(alignment: .leading, spacing: 20) {
             heading(T("q.birth.title"), T("q.birth.sub"))
             Picker(T("q.birth.title"), selection: Binding(get: { birthYear ?? 0 }, set: { answers["birthYear"] = $0 == 0 ? nil : "\($0)" })) {

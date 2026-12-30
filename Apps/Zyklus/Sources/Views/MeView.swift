@@ -334,6 +334,7 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 shared = SharedFile.make(Data(CycleReport.csv(logs: logs.map(\.value), facts: store.facts).utf8), name: T("report.file.csv"))
+                importNote = shared == nil ? T("file.failed") : nil
             } label: {
                 RowLabel(title: T("me.backup"), value: "CSV")
             }

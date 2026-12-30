@@ -412,6 +412,7 @@ struct EntryView: View {
                            in: CycleMath.add(-3650, to: today)...Date.now, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .tint(Palette.action)
+                    .environment(\.calendar, TextLanguage.calendar)
                     .padding()
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } } }

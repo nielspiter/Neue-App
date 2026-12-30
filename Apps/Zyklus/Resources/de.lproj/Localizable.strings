@@ -487,3 +487,4 @@
 "echo.tooFew" = "Für einen Vergleich braucht es mindestens %1$d Zyklen. Bisher mit Eintrag: %2$d.";
 "echo.noDay" = "Sobald der Beginn einer Periode eingetragen ist, vergleicht die App deine Zyklustage.";
 "report.span" = "%1$@ bis %2$@";
+"file.failed" = "Die Datei ließ sich nicht erstellen, vielleicht ist der Speicher voll. Schaffe Platz und versuche es noch einmal.";

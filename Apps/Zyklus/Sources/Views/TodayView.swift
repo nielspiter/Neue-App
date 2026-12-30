@@ -20,12 +20,12 @@ struct TodayView: View {
     @State private var chosenDay: Int?
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
     @State private var opens = false
-    /// Gerade beendete Periode, solange sich das zurücknehmen lässt.
-    @State private var ended: Diary.EndUndo?
     let onAdd: (Date) -> Void
 
     private var today: Date { store.today }
     private var settings: CycleSettings { store.settings }
+    /// Heute beendete Periode, solange sich das zurücknehmen lässt.
+    private var ended: Diary.EndUndo? { Diary.rememberedEnd(today: today) }
 
     var body: some View {
         let spans = store.spans(logs)
@@ -48,10 +48,7 @@ struct TodayView: View {
         }
         .clearsTabBar()
         .coversStatusBar()
-        .onChange(of: store.today) { _, _ in
-            chosenDay = nil
-            ended = nil
-        }
+        .onChange(of: store.today) { _, _ in chosenDay = nil }
         .onAppear {
             #if DEBUG
             // Bildschirmfotos: die Erklärung hinter dem Info-Zeichen.
@@ -397,7 +394,7 @@ struct TodayView: View {
         guard store.noteChange() else { return }
         Diary.remember(undo)
         chosenDay = nil
-        ended = nil
+        Diary.rememberEnd(nil, today: today)
         // Der schönste Moment: Die Blüte öffnet sich.
         opens = true
         Haptics.success()
@@ -416,7 +413,7 @@ struct TodayView: View {
         let undo = Diary.finishPeriod(span, lastDay: day, in: context)
         guard store.noteChange() else { return }
         Diary.remember(nil)
-        ended = undo
+        Diary.rememberEnd(undo, today: today)
         Haptics.success()
     }
 
@@ -426,7 +423,7 @@ struct TodayView: View {
         if let ended {
             undoLine(T("today.end.done")) {
                 Diary.undoFinish(ended, in: context)
-                if store.noteChange() { self.ended = nil }
+                if store.noteChange() { Diary.rememberEnd(nil, today: today) }
             }
         } else if let step = Diary.rememberedUndo(today: today, logs: logs) {
             undoLine(T("today.start.done")) {

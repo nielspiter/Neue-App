@@ -487,3 +487,4 @@
 "echo.tooFew" = "Vergelijken kan vanaf %1$d cycli. Cycli met invoer tot nu toe: %2$d.";
 "echo.noDay" = "Zodra het begin van een menstruatie is ingevuld, vergelijkt de app je cyclusdagen.";
 "report.span" = "%1$@ tot %2$@";
+"file.failed" = "Het bestand kon niet worden gemaakt, misschien is de opslag vol. Maak ruimte vrij en probeer het opnieuw.";

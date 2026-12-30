@@ -764,6 +764,7 @@ struct ReportSheet: View {
     @State private var all = false
     @State private var csv = false
     @State private var shared: SharedFile?
+    @State private var shareFailed = false
     @State private var showsPaywall = false
 
     /// Gratis: drei abgeschlossene Zyklen und der laufende.
@@ -788,6 +789,7 @@ struct ReportSheet: View {
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.top, 20)
             } foot: {
+                if shareFailed { NoteText(T("file.failed"), font: Typo.note) }
                 shareButton
             }
             .coversTitleBar()
@@ -899,6 +901,7 @@ struct ReportSheet: View {
             } else {
                 shared = SharedFile.make(CycleReport.pdf(content), name: T("report.file.pdf"))
             }
+            shareFailed = shared == nil
         } label: {
             Text(csv ? T("report.share.csv") : T("report.share.pdf"))
         }

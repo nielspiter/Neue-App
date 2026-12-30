@@ -487,3 +487,4 @@
 "echo.tooFew" = "Per un confronto servono almeno %1$d cicli. Cicli con registrazioni finora: %2$d.";
 "echo.noDay" = "Quando annoti l’inizio di un ciclo, l’app confronta i giorni del ciclo.";
 "report.span" = "dal %1$@ al %2$@";
+"file.failed" = "Non è stato possibile creare il file, forse la memoria è piena. Libera spazio e riprova.";

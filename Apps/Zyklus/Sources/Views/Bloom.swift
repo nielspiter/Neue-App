@@ -191,7 +191,10 @@ struct FertileSign: View {
     var scale: CGFloat = 1
 
     var body: some View {
-        Capsule().fill(Palette.fertileBand).frame(width: 28 * scale, height: 18 * scale).accessibilityHidden(true)
+        Capsule().fill(Palette.fertileBand)
+            .overlay { Capsule().strokeBorder(Palette.fertile, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])) }
+            .frame(width: 28 * scale, height: 18 * scale)
+            .accessibilityHidden(true)
     }
 }
 

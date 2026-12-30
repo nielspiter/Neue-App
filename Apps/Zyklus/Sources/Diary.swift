@@ -238,7 +238,7 @@ enum Diary {
     }
 
     /// Was „Periode beendet“ weggenommen hat: Tage und ihre Stärke.
-    struct EndUndo: Equatable {
+    struct EndUndo: Equatable, Codable {
         var start: Date
         var removed: [Date: String]
     }
@@ -251,6 +251,28 @@ enum Diary {
             log.flowRaw = flowRaw
         }
         if commit(context) { reopenPeriod(startedOn: undo.start) }
+    }
+
+    private struct StoredEnd: Codable {
+        var day: Date
+        var undo: EndUndo
+    }
+
+    /// „Rückgängig“ nach „Periode beendet“ bleibt wie beim Beginn den ganzen Tag, auch über einen Neustart der App.
+    static func rememberEnd(_ undo: EndUndo?, today: Date) {
+        if let undo, let data = try? JSONEncoder().encode(StoredEnd(day: CycleMath.day(today), undo: undo)) {
+            UserDefaults.standard.set(data, forKey: endUndoKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: endUndoKey)
+        }
+    }
+
+    /// Nur am selben Tag und solange die Periode noch als beendet gilt.
+    static func rememberedEnd(today: Date) -> EndUndo? {
+        guard let data = UserDefaults.standard.data(forKey: endUndoKey),
+              let stored = try? JSONDecoder().decode(StoredEnd.self, from: data), stored.day == CycleMath.day(today),
+              endedFlag(stored.undo.start) else { return nil }
+        return stored.undo
     }
 
     /// Die Periode ist vorbei. `isLengthKnown`: Die Person hat ihren letzten Tag genannt.
@@ -301,6 +323,7 @@ enum Diary {
     private static let sureKey = "knownEndPeriods"
     private static let askKey = "askEndPeriods"
     private static let undoKey = "startUndo"
+    private static let endUndoKey = "endUndo"
 
     /// Ist ein Tag nach dem Speichern ein Periodentag? Blutung (außer Schmierblutung) ja; „keine Blutung“,
     /// Schmierblutung oder eine wieder abgewählte Stärke nein; ohne Angabe bleibt es, wie es war.
@@ -419,6 +442,12 @@ enum Diary {
 
     private static func overlaps(_ a: PeriodSpan, _ b: PeriodSpan) -> Bool { a.start <= b.end && a.end >= b.start }
 
+    /// Die Auswahl beim Bearbeiten, nachdem sich die eingetragenen Tage von `old` zu `new` geändert haben: Neues kommt dazu,
+    /// Weggenommenes geht, die eigene Auswahl bleibt.
+    static func rebased(_ edit: Set<Date>, from old: Set<Date>, to new: Set<Date>) -> Set<Date> {
+        edit.union(new.subtracting(old)).subtracting(old.subtracting(new))
+    }
+
     /// „Periodentage ändern“ speichern. Beendet werden nur Perioden, die dabei geändert wurden. `areAllDays`: Die Person hat
     /// bestätigt, dass alle Tage eingetragen sind; erst dann ist das Ende bekannt.
     static func saveCalendar(_ days: Set<Date>, areAllDays: Bool, today: Date, in context: ModelContext) {
@@ -503,6 +532,7 @@ enum Diary {
         guard commit(context) else { return }
         for name in [endedKey, unknownKey, sureKey, askKey] { UserDefaults.standard.removeObject(forKey: name) }
         remember(nil)
+        UserDefaults.standard.removeObject(forKey: endUndoKey)
     }
 }
 
