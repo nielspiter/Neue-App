@@ -33,7 +33,7 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 | Zugang | Link | Wird erneuert |
 |---|---|---|
 | Zugang 2 | https://claude.ai/artifact/CNRWXAwLdTypesp1qvvz1d (slug `5c123fa5-7830-4233-91da-3632744fb740`) | täglich morgens von selbst |
-| Zugang 1 | noch anlegen (Start-Schritt 6), Link hier eintragen | danach täglich von selbst |
+| Zugang 1 | Leitstand https://claude.ai/artifact/FcatFeVL9tLEhHzgtVDExB, Konkurrenzvergleich aus diesen Dateien https://claude.ai/artifact/XCsyJa6YLj4T1YUTx6JPGD (30.12.2026, nur mit Anmeldung von Zugang 1) | Leitstand täglich von selbst |
 
 Er zeigt Stand, Zeitplan und zu jeder App alle Bildschirme mit Datum. Quelle und Anleitung: `koordination/leitstand/README.md`. Die weiteren Softwareprojekte stehen in Drive „Zentrale/05 Weitere Softwareprojekte“.
 
