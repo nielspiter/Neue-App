@@ -62,6 +62,27 @@ enum AppLang {
         if let region = Locale.current.region?.identifier { return Locale(identifier: "\(code)_\(region)") }
         return Locale(identifier: code)
     }
+
+    /// Tag, Monat und Jahr stehen immer im gregorianischen Kalender, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen führt.
+    /// Zeitzone und erster Wochentag bleiben die des iPhones. Ein gregorianisches iPhone behält seinen Kalender unverändert.
+    static func calendar(device: Calendar = .current) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+}
+
+extension Date {
+    /// Jedes Datum, das die App nennt, läuft hierüber: in der gewählten Sprache und im gregorianischen Kalender. Bricht nie in der Mitte um.
+    func text(_ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        var own = style
+        own.locale = AppLang.locale
+        own.calendar = AppLang.calendar(device: device)
+        return formatted(own).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
@@ -132,16 +153,13 @@ func rangeEnds(_ range: ClosedRange<Double>, currency: String = "EUR") -> (low: 
 }
 
 /// Datum in der Sprache der App, z. B. „24.12.2026“.
-func dateText(_ date: Date) -> String {
-    // Geschützte Leerzeichen: Ein Datum bricht nie in der Mitte um.
-    let format = Date.FormatStyle().day(.twoDigits).month(.twoDigits).year().locale(AppLang.locale)
-    return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
+func dateText(_ date: Date, device: Calendar = .current) -> String {
+    date.text(Date.FormatStyle().day(.twoDigits).month(.twoDigits).year(), device: device)
 }
 
 /// Ausgeschriebenes Datum, z. B. „8. Juli 2027“, für den Tag einer Abbuchung.
-func longDateText(_ date: Date) -> String {
-    let format = Date.FormatStyle().day().month(.wide).year().locale(AppLang.locale)
-    return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
+func longDateText(_ date: Date, device: Calendar = .current) -> String {
+    date.text(Date.FormatStyle().day().month(.wide).year(), device: device)
 }
 
 /// Hält die letzten Wörter eines Satzes zusammen, damit in der letzten Zeile nie ein kurzes Wort allein steht. Wörter aus einem

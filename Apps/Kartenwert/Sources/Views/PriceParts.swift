@@ -33,7 +33,7 @@ struct PriceBlock: View {
             } else if let unit = basis.unit {
                 if case .market(_, let quote) = basis {
                     meaning
-                    amount(unit)
+                    amount(unit, isTight: true)
                     // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
                     source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
                     if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: true).padding(.bottom, 6) }
@@ -58,10 +58,14 @@ struct PriceBlock: View {
         }
     }
 
-    /// Zahl und Skala nebeneinander; passt das nicht, steht die Skala darunter.
+    /// Leerraum über und unter den Ziffern, der zur Schrift gehört und bei der großen Zahl wie eine Lücke wirkt; er entfällt zum Teil.
+    static func trim(_ size: CGFloat) -> (top: CGFloat, bottom: CGFloat) { (size * 0.08, size * 0.18) }
+
+    /// Zahl und Skala nebeneinander; passt das nicht, steht die Skala darunter. `isTight`: Darüber steht, was die Zahl heißt, darunter die Quelle.
     @ViewBuilder
-    private func amount(_ unit: Double) -> some View {
+    private func amount(_ unit: Double, isTight: Bool = false) -> some View {
         let isLarge = typeSize.isAccessibilitySize
+        let trim: (top: CGFloat, bottom: CGFloat) = isTight && !isLarge ? Self.trim(size) : (top: 0, bottom: 0)
         let number = BigNumber(text: PriceWords.short(basis, currency: currency), size: isLarge ? 56 : size)
         if case .market(_, let quote) = basis, let range = quote.range {
             let scale = PriceScale(value: unit, range: range, currency: currency)
@@ -75,15 +79,17 @@ struct PriceBlock: View {
                         Spacer(minLength: 0)
                         scale.frame(width: 142)
                     }
+                    .padding(.bottom, -trim.bottom)
                     VStack(alignment: .leading, spacing: 6) {
                         number
                         scale.frame(maxWidth: 260)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(.top, -trim.top)
             }
         } else {
-            number
+            number.padding(.top, -trim.top).padding(.bottom, -trim.bottom)
         }
     }
 
@@ -638,7 +644,7 @@ struct ValueHistoryChart: View {
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
             parts
-            HistoryLine(points: points, isLarge: isLarge)
+            HistoryLine(points: points, isLarge: isLarge, showsEnd: rest == nil)
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
             movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
@@ -671,12 +677,17 @@ struct ValueHistoryChart: View {
         return count > 0 && value > 0 ? (count, value) : nil
     }
 
+    /// `nil`: Alles steckt in der Linie, oder die Summe steht in einer anderen Währung.
+    private var rest: (count: Int, value: Double)? {
+        summary.currency == "EUR" ? Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) : nil
+    }
+
     /// Woraus die Summe besteht, bevor die Linie kommt: „● 6 Stück mit Verlauf  165 €“ und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
-    /// derselbe wie am Ende der Linie. Steckt alles in der Linie, stimmen Summe und letzter Wert überein und hier steht nichts.
+    /// derselbe wie am Ende der Linie; dort steht der Betrag darum nicht noch einmal. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
         let last = points.last?.value ?? 0
-        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: last) {
+        if let rest {
             VStack(spacing: 4) {
                 part(TN("history.with", included), shownAmount(last), isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
@@ -759,9 +770,8 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         let size = ValueSize.width(move.now, isCoin: false, highest: highest, largest: largest)
         let layout = isLarge ? AnyLayout(HStackLayout(alignment: .center, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
-        // Trägt das kleine Bild kein Schild mit der Anzahl, steht sie vor dem Namen.
-        let hasMark = ValueSize.behind(move.card.pieces, isCoin: false, width: size) > 0
-        let name = isLarge || !hasMark ? Self.names([move.card]) : move.card.name, room = KWStyle.narrowest - Self.largeWidth - 18
+        // Die Anzahl steht immer vor dem Namen, bei jeder Bildgröße gleich.
+        let name = Self.names([move.card]), room = KWStyle.narrowest - Self.largeWidth - 18
         return layout {
             CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
                 .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
@@ -796,8 +806,8 @@ struct ValueHistoryChart: View {
         return [first, last]
     }
 
-    static func monthShort(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ".", with: "")
+    static func monthShort(_ date: Date, device: Calendar = .current) -> String {
+        date.text(Date.FormatStyle().month(.abbreviated), device: device).replacingOccurrences(of: ".", with: "")
     }
 
     /// Kleine Schwankungen sollen nicht groß aussehen: Die Achse umfasst mindestens ein Fünftel des höchsten Werts.
@@ -809,18 +819,20 @@ struct ValueHistoryChart: View {
     }
 
     /// „Juli“; liegt der Anfang in einem anderen Jahr, mit Jahreszahl.
-    static func monthLabel(_ date: Date, now: Date = .now) -> String {
-        let isThisYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: now)
+    static func monthLabel(_ date: Date, now: Date = .now, device: Calendar = .current) -> String {
+        let calendar = AppLang.calendar(device: device)
+        let isThisYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
         let format = Date.FormatStyle().month(.wide)
-        return date.formatted((isThisYear ? format : format.year()).locale(AppLang.locale))
+        return date.text(isThisYear ? format : format.year(), device: device)
     }
 }
 
 /// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, die gepunktete Linie hält die Höhe des
-/// Anfangs. An Anfang und Ende steht der Betrag. Sie füllt die Höhe, die auf der Seite übrig ist.
+/// Anfangs. An Anfang und Ende steht der Betrag, am Ende nur, wenn er nicht schon in der Aufstellung darüber steht. Sie füllt die Höhe, die auf der Seite übrig ist.
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
+    var showsEnd = true
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
@@ -868,10 +880,12 @@ struct HistoryLine: View {
                 .font(.system(size: size)).monospacedDigit().foregroundStyle(KWStyle.mute)
                 .frame(width: width, alignment: .leading)
                 .position(x: width / 2, y: first.y + (below.first ? gap : -gap))
-            Text(amount(points.last))
-                .font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundStyle(KWStyle.fg)
-                .frame(width: width, alignment: .trailing)
-                .position(x: width / 2, y: last.y + (below.last ? gap : -gap))
+            if showsEnd {
+                Text(amount(points.last))
+                    .font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundStyle(KWStyle.fg)
+                    .frame(width: width, alignment: .trailing)
+                    .position(x: width / 2, y: last.y + (below.last ? gap : -gap))
+            }
         }
     }
 

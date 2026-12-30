@@ -14,21 +14,17 @@ struct WelcomePage: View {
         NavigationStack {
             Group {
                 if typeSize.isAccessibilitySize {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            photo.frame(height: 300)
-                            texts.multilineTextAlignment(.leading).padding(.top, 24)
-                            button.padding(.top, 24)
-                            price.multilineTextAlignment(.leading).padding(.top, 14).padding(.bottom, 32)
-                        }
-                    }
+                    rolling
                 } else {
-                    VStack(spacing: 0) {
-                        // Das Foto nimmt, was Text und Knopf übrig lassen.
-                        photo.frame(minHeight: 160, maxHeight: .infinity)
-                        texts.multilineTextAlignment(.center).padding(.top, 30)
-                        button.padding(.top, 34)
-                        price.multilineTextAlignment(.center).padding(.top, 12).padding(.bottom, 12)
+                    ViewThatFits(in: .vertical) {
+                        VStack(spacing: 0) {
+                            // Das Foto nimmt, was Text und Knopf übrig lassen.
+                            photo.frame(minHeight: 160, maxHeight: .infinity)
+                            texts.multilineTextAlignment(.center).padding(.top, 30)
+                            button.padding(.horizontal, KWStyle.side).padding(.top, 34)
+                            price.multilineTextAlignment(.center).padding(.top, 12).padding(.bottom, 12)
+                        }
+                        rolling
                     }
                 }
             }
@@ -41,6 +37,19 @@ struct WelcomePage: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    /// Große Schrift, vor allem auf dem kleinsten iPhone: Der Text rollt, der Knopf steht fest. Das Foto lässt der Überschrift genug Platz.
+    private var rolling: some View {
+        let alignment: TextAlignment = typeSize.isAccessibilitySize ? .leading : .center
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                photo.containerRelativeFrame(.vertical) { length, _ in min(300, length * 0.42) }
+                texts.multilineTextAlignment(alignment).padding(.top, 24)
+                price.multilineTextAlignment(alignment).padding(.top, 14).padding(.bottom, 32)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { button.kwBottomBar() }
     }
 
     private var photo: some View {
@@ -92,7 +101,6 @@ struct WelcomePage: View {
     private var button: some View {
         Button(T("welcome.go"), action: onNext)
             .buttonStyle(.kwFilled)
-            .padding(.horizontal, KWStyle.side)
     }
 
     /// Was gratis ist und was danach kostet, bevor das erste Foto kommt.

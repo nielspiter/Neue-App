@@ -198,7 +198,7 @@ struct CardResultView: View {
                    unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
                    soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
-            .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 8 : 12)
+            .padding(.top, typeSize.isAccessibilitySize ? 24 : analysis.authenticity.concerns ? 22 : basis.isProven ? 18 : 12)
         KWHairline().padding(.top, 8).padding(.bottom, 10)
         conditionRow
     }

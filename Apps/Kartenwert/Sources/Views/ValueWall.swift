@@ -93,7 +93,7 @@ enum ValueSize {
     static let step: CGFloat = 5
 }
 
-/// Start: die eigenen Stücke als Bilder, das wertvollste zuerst. Darunter Name und Betrag; Mehrfache tragen ihre Anzahl.
+/// Start: die eigenen Stücke als Bilder, das wertvollste zuerst. Darunter Name und Betrag; bei Mehrfachen steht die Anzahl vor dem Namen.
 struct ValueWall<Destination: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Absteigend nach Betrag.
@@ -159,7 +159,7 @@ struct ValueWall<Destination: View>: View {
                 NavigationLink { destination(piece.id) } label: {
                     VStack(alignment: .leading, spacing: 9) {
                         picture(piece, sizes[index]).frame(height: height, alignment: .bottomLeading)
-                        caption(piece, isStack: ValueSize.behind(piece.count, isCoin: piece.isCoin, width: sizes[index]) > 0)
+                        caption(piece)
                     }
                     .frame(width: max(sizes[index], ValueSize.column), alignment: .leading)
                     .contentShape(Rectangle())
@@ -173,10 +173,10 @@ struct ValueWall<Destination: View>: View {
         }
     }
 
-    /// Name und Betrag. Trägt das Bild keine Anzahl (Münze, sehr kleine Karte), steht sie vor dem Namen.
-    private func caption(_ piece: ValuePiece, isStack: Bool) -> some View {
+    /// Name und Betrag. Die Anzahl steht immer hier vor dem Namen, nie auf dem Bild: Dort verdeckte sie den Namen der Karte.
+    private func caption(_ piece: ValuePiece) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Self.title(piece, isStack: isStack))
+            Text(Self.title(piece))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .minimumScaleFactor(0.8)
             Text(valueText(shownAmount(piece.value), currency: currency)).font(KWStyle.price(17, relativeTo: .headline))
@@ -185,8 +185,8 @@ struct ValueWall<Destination: View>: View {
         .lineLimit(1)
     }
 
-    static func title(_ piece: ValuePiece, isStack: Bool) -> String {
-        piece.count > 1 && !isStack ? "\(piece.count)\u{00A0}×\u{00A0}" + piece.name : piece.name
+    static func title(_ piece: ValuePiece) -> String {
+        piece.count > 1 ? "\(piece.count)\u{00A0}×\u{00A0}" + piece.name : piece.name
     }
 
     /// „2 × 21 €“ bei Mehrfachen; „Dein Preis“ bei einem selbst eingetragenen Preis. Nur für VoiceOver und in sehr großer Schrift.
@@ -303,7 +303,7 @@ struct ValueWall<Destination: View>: View {
     }
 }
 
-/// Eine Karte in Wertgröße (Start und Wertseite); Mehrfache liegen als Stapel und tragen ihre Anzahl. Die Karten dahinter ragen nach oben
+/// Eine Karte in Wertgröße (Start und Wertseite); Mehrfache liegen als Stapel, die Anzahl steht im Text darunter. Die Karten dahinter ragen nach oben
 /// und rechts über den Rahmen hinaus.
 struct CardStack: View {
     let photo: Data?
@@ -324,25 +324,6 @@ struct CardStack: View {
                         .offset(x: ValueSize.step * CGFloat(place), y: -ValueSize.step * CGFloat(place))
                 }
             }
-            .overlay(alignment: .topTrailing) {
-                if behind > 0 { TimesMark(count: count).offset(x: 7, y: -7) }
-            }
-    }
-}
-
-/// Anzahl auf dem Kartenbild. Liegt auf einem Foto und bleibt darum auch im dunklen Modus weiß.
-struct TimesMark: View {
-    let count: Int
-
-    var body: some View {
-        Text(verbatim: "\(count)×")
-            .font(.system(size: 13, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
-            .padding(.horizontal, 8)
-            .frame(height: 22)
-            .background(.white, in: Capsule())
-            .shadow(color: .black.opacity(0.28), radius: 2.5, y: 1)
-            .accessibilityHidden(true)
     }
 }
 

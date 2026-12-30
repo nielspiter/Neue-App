@@ -170,7 +170,7 @@ struct CardDetailView: View {
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
                    soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
                    isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
-            .padding(.top, card.priceBasis.isProven && !card.hasDoubt ? 8 : 12)
+            .padding(.top, card.hasDoubt ? 22 : card.priceBasis.isProven ? 18 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }

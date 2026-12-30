@@ -31,10 +31,10 @@ struct CardPaywall: View {
         var period: String { T(isYearly ? "paywall.inYear" : "paywall.inMonth") }
 
         /// Erster Abbuchungstag, Betrag und Zeitraum. Ohne Gratis-Tage gilt der Betrag ab sofort.
-        func terms(now: Date) -> String {
+        func terms(now: Date, device: Calendar = .current) -> String {
             guard trialDays > 0 else { return T(isYearly ? "paywall.plain.year" : "paywall.plain.month", price) }
-            let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-            return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", longDateText(charge), price)
+            let charge = device.date(byAdding: .day, value: trialDays, to: now) ?? now
+            return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", longDateText(charge, device: device), price)
         }
     }
 

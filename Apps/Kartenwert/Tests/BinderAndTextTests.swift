@@ -289,6 +289,62 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertTrue(direct.terms(now: now).contains("29,99 €"))
     }
 
+    // MARK: Geräte mit anderem Kalender
+
+    /// Region Saudi-Arabien: islamischer Kalender, die Woche beginnt am Sonntag.
+    private func islamic() throws -> Calendar {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        calendar.firstWeekday = 1
+        return calendar
+    }
+
+    /// 17. Dezember 2026, 12 Uhr in Greenwich: überall derselbe Tag.
+    private let noon = Date(timeIntervalSince1970: 1_797_508_800)
+
+    func testCalendarIsGregorianAndKeepsDevice() throws {
+        for device in [try islamic(), Calendar(identifier: .buddhist), Calendar(identifier: .persian)] {
+            let own = AppLang.calendar(device: device)
+            XCTAssertEqual(own.identifier, .gregorian)
+            XCTAssertEqual(own.timeZone, device.timeZone)
+            XCTAssertEqual(own.firstWeekday, device.firstWeekday)
+        }
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        berlin.firstWeekday = 2
+        XCTAssertEqual(AppLang.calendar(device: berlin), berlin, "Wo der Kalender stimmt, ändert sich nichts")
+    }
+
+    func testDatesAreGregorianInEveryLanguage() throws {
+        let old = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(old, forKey: AppLang.key) }
+        let device = try islamic()
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            for text in [dateText(noon, device: device), longDateText(noon, device: device)] {
+                XCTAssertTrue(text.contains("17") && text.contains("2026"), code + " " + text)
+            }
+        }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertEqual(longDateText(noon, device: device), "17.\u{00A0}Dezember\u{00A0}2026")
+        XCTAssertEqual(ValueHistoryChart.monthShort(noon, device: device), "Dez")
+        // 17. Juni 2026: dasselbe Jahr, aber ein anderes islamisches.
+        let june = noon.addingTimeInterval(-183 * 86_400)
+        XCTAssertEqual(ValueHistoryChart.monthLabel(june, now: noon, device: device), "Juni")
+        XCTAssertTrue(ValueHistoryChart.monthLabel(june.addingTimeInterval(-365 * 86_400), now: noon, device: device).contains("2025"))
+        let offer = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        XCTAssertTrue(offer.terms(now: noon, device: device).contains("24.\u{00A0}Dezember\u{00A0}2026"))
+    }
+
+    /// Der Leerraum der großen Zahl schrumpft nur zum Teil: Ziffern und Text berühren sich nie.
+    func testPriceKeepsSomeAir() {
+        for size in [44, 64, 84] as [CGFloat] {
+            let trim = PriceBlock.trim(size), font = UIFont.systemFont(ofSize: size, weight: .light)
+            XCTAssertLessThan(trim.top, font.ascender - font.capHeight)
+            XCTAssertLessThan(trim.bottom, -font.descender)
+        }
+    }
+
     /// Mit Gratis-Tagen sagt die Bezahlseite in jeder Sprache, dass sich das Abo danach von selbst verlängert; ohne sie steht es genau
     /// einmal, in der Zeile über dem Knopf.
     func testPaywallSaysThatItRenews() throws {

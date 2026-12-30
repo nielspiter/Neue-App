@@ -208,12 +208,11 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(SumSheet.notes(summary, showsSizes: true).count, 5, "Alles Weitere steht im Blatt")
     }
 
-    /// Trägt das Bild keine Anzahl, steht sie vor dem Namen.
+    /// Die Anzahl steht bei jeder Bildgröße gleich vor dem Namen.
     func testCountIsAlwaysVisible() {
         func piece(_ count: Int) -> ValuePiece { ValuePiece(id: UUID(), name: "Lepus", photo: nil, isCoin: false, count: count, unit: 1, isOwnPrice: false) }
-        XCTAssertEqual(ValueWall<EmptyView>.title(piece(1), isStack: false), "Lepus")
-        XCTAssertEqual(ValueWall<EmptyView>.title(piece(3), isStack: true), "Lepus")
-        XCTAssertTrue(ValueWall<EmptyView>.title(piece(3), isStack: false).hasPrefix("3"))
+        XCTAssertEqual(ValueWall<EmptyView>.title(piece(1)), "Lepus")
+        XCTAssertEqual(ValueWall<EmptyView>.title(piece(3)), "3\u{00A0}×\u{00A0}Lepus")
     }
 
     /// Beim Lesen steht das eigene Foto scharf und hell da.
@@ -241,7 +240,7 @@ final class InspectionTests: XCTestCase {
     func testSeveralCopiesLookLikeAStack() {
         XCTAssertEqual([1, 2, 3, 40].map { ValueSize.behind($0, isCoin: false, width: 120) }, [0, 1, 2, 2])
         XCTAssertEqual(ValueSize.behind(3, isCoin: true, width: 120), 0)
-        XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50), 0, "Zu klein für einen Stapel, dann steht die Anzahl im Text")
+        XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50), 0, "Zu klein für einen Stapel; die Anzahl steht immer im Text")
     }
 
     /// Die Karten unter der Linie sind genau die, deren Preis sich bewegt hat, die größte Veränderung zuerst.

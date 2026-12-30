@@ -58,7 +58,7 @@ enum ScreenshotSupport {
     static var samplePayment: Date? {
         #if DEBUG
         guard isOn("seedDemo"), isOn("core.devUnlock") else { return nil }
-        return Calendar.current.nextDate(after: .now, matching: DateComponents(month: 7, day: 8), matchingPolicy: .nextTime)
+        return AppLang.calendar().nextDate(after: .now, matching: DateComponents(month: 7, day: 8), matchingPolicy: .nextTime)
         #else
         return nil
         #endif
@@ -224,7 +224,7 @@ enum ScreenshotSupport {
             for (offset, share) in monthlyShares.suffix(months).enumerated() {
                 let monthsAgo = months - 1 - offset
                 let date = monthsAgo == 0 ? Date(timeIntervalSinceNow: -60)
-                    : Calendar.current.date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now
+                    : AppLang.calendar().date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now
                 card.apply(quote(sample.market * share, at: date))
             }
         }

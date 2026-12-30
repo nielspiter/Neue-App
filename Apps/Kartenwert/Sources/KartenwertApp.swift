@@ -50,6 +50,8 @@ struct KartenwertApp: App {
                 }
             }
             .environment(\.locale, AppLang.locale)
+            // Auch die Datumsauswahl zeigt den gregorianischen Kalender.
+            .environment(\.calendar, AppLang.calendar(device: .autoupdatingCurrent))
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
