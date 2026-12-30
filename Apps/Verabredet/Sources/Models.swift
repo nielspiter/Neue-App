@@ -251,7 +251,7 @@ struct Verification: Codable, Equatable {
         numbers.isEmpty ? nil : T("verified.uncompared", numbers.map(String.init).joined(separator: ", "))
     }
 
-    static func until(from now: Date, calendar: Calendar = .current) -> Date {
+    static func until(from now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .month, value: 6, to: now) ?? now.addingTimeInterval(182 * 86_400)
     }
 
@@ -296,7 +296,7 @@ struct MyProfile: Codable, Equatable {
     static let maxPhotos = 6
 
     /// Was noch fehlt, damit der Steckbrief vollständig ist (Schlüssel der Hinweise).
-    func missing(now: Date = .now, calendar: Calendar = .current) -> [String] {
+    func missing(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [String] {
         var out: [String] = []
         if photoFiles.count < Self.minPhotos { out.append("profile.missing.photos") }
         if firstName.trimmingCharacters(in: .whitespaces).isEmpty { out.append("profile.missing.name") }
@@ -311,13 +311,13 @@ struct MyProfile: Codable, Equatable {
     }
 
     /// Vorname und Volljährigkeit: ohne beides keine Foto-Prüfung, keine Zusage und kein Gespräch.
-    func isReady(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isReady(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let birthDate, AgeRule.isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return false }
         return !firstName.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// Für einen Plan oder eine Anfrage muss auch gewählt sein, was man sucht: Andere lesen es im Steckbrief.
-    func canMeet(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func canMeet(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         isReady(now: now, calendar: calendar) && intent != nil
     }
 
@@ -362,7 +362,7 @@ struct MyProfile: Codable, Equatable {
 
     func isVerified(at now: Date = .now) -> Bool { verification?.isValid(at: now, photoFiles: photoFiles) ?? false }
 
-    func age(now: Date = .now, calendar: Calendar = .current) -> Int? {
+    func age(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int? {
         birthDate.map { AgeRule.age(birthDate: $0, now: now, calendar: calendar) }
     }
 }

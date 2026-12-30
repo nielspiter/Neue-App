@@ -81,7 +81,7 @@ enum MeetingText {
     }
 
     /// „gestern 18:24“, älter „Mo., 11. Jan., 18:24“
-    static func stamp(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func stamp(_ date: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(date, inSameDayAs: now) || calendar.isDate(date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
             ? date.at(calendar).relativeDay(to: now) + " " + date.at(calendar).timeText : date.at(calendar).shortDayTime
     }

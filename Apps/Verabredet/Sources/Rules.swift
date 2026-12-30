@@ -85,7 +85,7 @@ enum ChatRule {
 enum AgeRule {
     static let minimum = 18
 
-    static func age(birthDate: Date, now: Date, calendar: Calendar = .current) -> Int {
+    static func age(birthDate: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         // Tag für Tag verglichen, nie nur nach dem Jahr. Wer am 29. Februar geboren ist, wird in Jahren ohne diesen Tag am 1. März
         // älter: `dateComponents([.year], from:to:)` zählt dort schon am 28. Februar ein Jahr dazu.
         let birth = calendar.dateComponents([.year, .month, .day], from: birthDate)
@@ -97,7 +97,7 @@ enum AgeRule {
 
     /// Ein Geburtstag ist ein Tag, kein Zeitpunkt. Gespeichert wird 12 Uhr mittags: So bleibt es derselbe Tag, wenn das iPhone
     /// später in einer anderen Zeitzone ist.
-    static func fixedDay(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func fixedDay(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
@@ -111,20 +111,20 @@ enum AgeRule {
         case locked
     }
 
-    static func door(toldYear: Int?, birthDate: Date?, now: Date, calendar: Calendar = .current) -> Door {
+    static func door(toldYear: Int?, birthDate: Date?, now: Date, calendar: Calendar = TextLanguage.calendar) -> Door {
         if let birthDate { return isAdult(birthDate: birthDate, now: now, calendar: calendar) ? .open : .locked }
         guard let toldYear else { return .open }
         return toldYear >= calendar.component(.year, from: now) - minimum ? .askDate : .open
     }
 
-    static func isAdult(birthDate: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func isAdult(birthDate: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         age(birthDate: birthDate, now: now, calendar: calendar) >= minimum
     }
 
     /// Startwert der Auswahl nach dem Tipp auf „Geburtsdatum wählen“: Mitte des im Fragebogen genannten Jahres. Im Jahr, in
     /// dem man gerade erst 18 wird, dessen letzter Tag: Die App schlägt dort nie von sich aus ein erwachsenes Datum vor.
     /// Ohne genanntes Jahr ein Jahr weit weg von der Grenze. Ein Startwert allein gilt nie (`check`, `untouched`).
-    static func suggestedBirthDate(year: Int?, now: Date, calendar: Calendar = .current) -> Date {
+    static func suggestedBirthDate(year: Int?, now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let border = calendar.component(.year, from: now) - minimum
         let year = year ?? border - 17
         let day = year == border ? DateComponents(year: year, month: 12, day: 31) : DateComponents(year: year, month: 7, day: 1)
@@ -145,7 +145,7 @@ enum AgeRule {
     /// - Parameters:
     ///   - untouched: Das Datum ist noch der Startwert der App.
     ///   - toldYear: Geburtsjahr aus dem Fragebogen.
-    static func check(birthDate: Date, untouched: Bool, toldYear: Int?, now: Date, calendar: Calendar = .current) -> BirthCheck {
+    static func check(birthDate: Date, untouched: Bool, toldYear: Int?, now: Date, calendar: Calendar = TextLanguage.calendar) -> BirthCheck {
         guard isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return .minor }
         let year = calendar.component(.year, from: birthDate)
         if let toldYear, toldYear != year { return .confirmYear(told: toldYear, now: year) }
@@ -472,7 +472,7 @@ enum OnboardingSync {
         let birthYear: Int?
     }
 
-    static func values(me: MyProfile, filter: PlanFilter, calendar: Calendar = .current) -> Values {
+    static func values(me: MyProfile, filter: PlanFilter, calendar: Calendar = TextLanguage.calendar) -> Values {
         Values(city: me.cityID, seeking: filter.seeking.rawValue,
                birthYear: me.birthDate.map { calendar.component(.year, from: $0) })
     }
