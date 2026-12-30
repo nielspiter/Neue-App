@@ -104,7 +104,7 @@ struct ItemPhotosCard: View {
     private func update(_ list: [Data]) {
         Haptics.tick()
         WWMotion.change { item.scanPhotos = list }
-        try? context.save()
+        context.keep()
     }
 }
 

@@ -230,7 +230,7 @@ struct BoerseBoardSheet: View {
 
     private func publish() {
         BoerseBoard.prepare(queue, items: chosenItems, showPrice: showPrice, now: .now)
-        try? context.save()
+        context.keep()
         let open = queue.filter { cell in chosenItems.contains { $0.id == cell.itemID && Video12Offer.isOpen($0.listing(on: cell.boerse)?.status) } }
         if MissingFlow.count(open, items: chosenItems, showPrice: showPrice) > 0 { completing = MissingRun(cells: open) } else { openPublish() }
     }

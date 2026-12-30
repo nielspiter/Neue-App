@@ -11,7 +11,7 @@ struct ListingBuildUpModel: Equatable {
     var condition: String?
     var price: String?
 
-    init(_ partial: PartialAnalysis, locale: Locale = .current) {
+    init(_ partial: PartialAnalysis, locale: Locale = TextLanguage.numbers) {
         let kind = [partial.string("item.brand"), partial.string("item.category")].compactMap { $0 }
         kindLine = kind.isEmpty ? nil : kind.joined(separator: " · ")
         title = partial.string("listing.title")
@@ -31,14 +31,15 @@ struct ListingBuildUp: View {
 
     var body: some View {
         let model = ListingBuildUpModel(partial)
+        let style = SurfaceStyle.current
         VStack(alignment: .leading, spacing: 12) {
             Text(T("buildup.heading"))
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(style.secondaryText.color)
             if let kind = model.kindLine {
                 Text(kind)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(style.secondaryText.color)
                     .transition(.opacity)
             }
             if let title = model.title {
@@ -50,7 +51,7 @@ struct ListingBuildUp: View {
             if let description = model.description {
                 Text(description)
                     .font(.callout)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
@@ -65,11 +66,11 @@ struct ListingBuildUp: View {
                     .transition(.opacity)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(style.primaryText.color)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .environment(\.colorScheme, .dark)
+        // Die Warteseite des Kerns ist hell oder dunkel wie die App: Karte und Schrift gehen mit.
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         // Je Feld eingeblendet; bei „Bewegung reduzieren“ ohne Animation.
         .animation(WWMotion.animation(reduceMotion: reduceMotion, surfaceOn: true), value: partial.count)
         .accessibilityElement(children: .combine)

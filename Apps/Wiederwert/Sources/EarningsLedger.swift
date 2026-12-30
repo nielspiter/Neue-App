@@ -38,7 +38,7 @@ struct EarningsLedger: Equatable {
         let reportedByBoerse: Bool
     }
 
-    static func make(_ entries: [Entry], calendar: Calendar = .current) -> EarningsLedger {
+    static func make(_ entries: [Entry], calendar: Calendar = .app) -> EarningsLedger {
         var ledger = EarningsLedger()
         var byBoerse: [String: PerBoerse] = [:]
         var amounts: [Double] = []
@@ -74,7 +74,7 @@ struct EarningsLedger: Equatable {
     }
 
     /// „Seit n Tagen online“ nur mit `listedAt`; sonst `nil` (keine Zahl).
-    static func daysOnline(listedAt: Date?, now: Date, calendar: Calendar = .current) -> Int? {
+    static func daysOnline(listedAt: Date?, now: Date, calendar: Calendar = .app) -> Int? {
         guard let listedAt, now >= listedAt else { return nil }
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: listedAt), to: calendar.startOfDay(for: now)).day
     }

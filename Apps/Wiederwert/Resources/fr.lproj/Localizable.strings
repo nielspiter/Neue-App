@@ -1523,7 +1523,8 @@
 /* In-app language choice */
 "language.title" = "Langue";
 "language.system" = "Comme l'iPhone";
-"language.footer" = "S'applique immédiatement aux textes de Etikami. Certains écrans généraux restent pour l'instant dans la langue de l'iPhone.";
+"language.footer" = "S'applique immédiatement à tous les textes d'Etikami. Les nouvelles annonces seront rédigées dans cette langue au prochain démarrage de l'app.";
+"save.failed" = "Non enregistré. Le stockage de ton iPhone est peut-être plein. Libère de la place, puis touche le bouton.";
 "ww277.archive.bargainTab" = "Onglet « Vérifier une offre »";
 "ww277.archive.bargainTab.note" = "L'onglet « Vérifier une offre » dans la barre du bas.";
 /* WW-0083: Fenster der Börse in der App */

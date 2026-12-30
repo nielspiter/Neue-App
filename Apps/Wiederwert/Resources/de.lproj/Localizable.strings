@@ -1523,7 +1523,8 @@
 /* Sprachauswahl in der App (SOLL.md Nachtrag 14.12.2026 04:40) */
 "language.title" = "Sprache";
 "language.system" = "Wie das iPhone";
-"language.footer" = "Gilt sofort für die Texte von Etikami. Einige allgemeine Bildschirme bleiben vorerst in der Sprache des iPhones.";
+"language.footer" = "Gilt sofort für alle Texte von Etikami. Neue Inserate schreibt Etikami in dieser Sprache, sobald du die App das nächste Mal startest.";
+"save.failed" = "Nicht gesichert. Vielleicht ist der Speicher deines iPhones voll. Schaffe Platz und tippe dann auf den Knopf.";
 "ww277.archive.bargainTab" = "Reiter „Angebot prüfen“";
 "ww277.archive.bargainTab.note" = "Der Reiter „Angebot prüfen“ in der Leiste unten.";
 /* WW-0083: Fenster der Börse in der App */

@@ -58,7 +58,7 @@ enum BoerseSafety {
     /// Reihenfolge: Notschalter, Ausschalter, Zustimmung, doppelt, Tagesgrenze. `listed`: Häkchen „eingestellt“ am Teil (WW-0071).
     /// `again`: Der Nutzer hat die Warnung vor einer doppelten Anzeige gelesen und will das Fenster trotzdem öffnen.
     static func check(_ id: Boerse.ID, itemID: UUID, listed: Bool, now: Date, again: Bool = false,
-                      calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Decision {
+                      calendar: Calendar = .app, defaults: UserDefaults = .standard) -> Decision {
         if isAllOff(defaults: defaults) { return .allSwitchedOff }
         if !isEnabled(id, defaults: defaults) { return .switchedOff }
         if consentDate(id, defaults: defaults) == nil { return .needsConsent }
@@ -95,7 +95,7 @@ enum BoerseSafety {
 
     /// Nach einer Weitergabe merken: Zeitpunkt (für die Tagesgrenze) und Teil (gegen doppelte Anzeigen).
     /// `counts: false`: Fenster geschlossen, ohne abzuschicken; es gibt also keine neue Anzeige.
-    static func record(_ id: Boerse.ID, itemID: UUID, now: Date, counts: Bool = true, calendar: Calendar = .current,
+    static func record(_ id: Boerse.ID, itemID: UUID, now: Date, counts: Bool = true, calendar: Calendar = .app,
                        defaults: UserDefaults = .standard) {
         // Nur Zeitpunkte von heute behalten: Die Liste bleibt klein.
         let today = log(id, defaults: defaults).filter { calendar.isDate($0, inSameDayAs: now) } + (counts ? [now] : [])
@@ -106,11 +106,11 @@ enum BoerseSafety {
     }
 
     /// Wie viele Weitergaben es an diesem Kalendertag (Zeitzone des Kalenders) bei dieser Börse gab.
-    static func count(_ id: Boerse.ID, on day: Date, calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Int {
+    static func count(_ id: Boerse.ID, on day: Date, calendar: Calendar = .app, defaults: UserDefaults = .standard) -> Int {
         log(id, defaults: defaults).filter { calendar.isDate($0, inSameDayAs: day) }.count
     }
 
-    static func remaining(_ id: Boerse.ID, on day: Date, calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Int {
+    static func remaining(_ id: Boerse.ID, on day: Date, calendar: Calendar = .app, defaults: UserDefaults = .standard) -> Int {
         max(dailyLimit - count(id, on: day, calendar: calendar, defaults: defaults), 0)
     }
 

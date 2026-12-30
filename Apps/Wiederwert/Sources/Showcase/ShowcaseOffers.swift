@@ -233,7 +233,7 @@ struct MissingSheet: View {
                 MissingPage(question: question, item: item, left: questions.count, namesItem: Set(run.cells.map(\.itemID)).count > 1,
                             onClose: { dismiss() }, onSkip: { asked.insert(question.id) }, onAnswer: { answer in
                                 MissingFlow.save(answer, for: question, item: item, showPrice: showPrice)
-                                try? context.save()
+                                context.keep()
                                 asked.insert(question.id)
                             })
                     .id(question.id)

@@ -1523,7 +1523,8 @@
 /* In-app language choice */
 "language.title" = "Język";
 "language.system" = "Jak na iPhonie";
-"language.footer" = "Obowiązuje od razu dla tekstów Etikami. Niektóre ogólne ekrany na razie pozostają w języku iPhone’a.";
+"language.footer" = "Obowiązuje od razu dla wszystkich tekstów Etikami. Nowe ogłoszenia Etikami napisze w tym języku po następnym uruchomieniu aplikacji.";
+"save.failed" = "Nie zapisano. Być może pamięć Twojego iPhone’a jest pełna. Zwolnij miejsce, a potem dotknij przycisku.";
 "ww277.archive.bargainTab" = "Zakładka „Sprawdź ofertę”";
 "ww277.archive.bargainTab.note" = "Zakładka „Sprawdź ofertę” w dolnym pasku.";
 /* WW-0083: Fenster der Börse in der App */

@@ -103,7 +103,7 @@ enum EarningsOne {
     }
 
     /// Nur Verkäufe mit beiden Zeitpunkten (und „verkauft“ nicht vor „online“); ohne solche `nil` (keine Zeile).
-    static func entryGap(_ pairs: [(listedAt: Date?, soldAt: Date?)], calendar: Calendar = .current) -> EntryGap? {
+    static func entryGap(_ pairs: [(listedAt: Date?, soldAt: Date?)], calendar: Calendar = .app) -> EntryGap? {
         var days: [Int] = []
         for pair in pairs {
             guard let listed = pair.listedAt, let sold = pair.soldAt, sold >= listed,
@@ -116,7 +116,7 @@ enum EarningsOne {
         return EntryGap(meanDays: Int(mean.rounded()), count: days.count)
     }
 
-    static func entryGap(of items: [ClosetItem], calendar: Calendar = .current) -> EntryGap? {
+    static func entryGap(of items: [ClosetItem], calendar: Calendar = .app) -> EntryGap? {
         entryGap(items.filter { $0.stage.isSold }.map { (listedAt: $0.listedAt, soldAt: $0.soldAt) }, calendar: calendar)
     }
 

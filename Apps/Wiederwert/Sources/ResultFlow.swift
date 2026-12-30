@@ -26,7 +26,7 @@ enum ResultSave {
         // WW-0077: alle Aufnahme-Fotos am Teil (nur neue Oberfläche, der Aufrufer gibt sonst eine leere Liste).
         item.scanPhotos = scanPhotos
         context.insert(item)
-        try? context.save()
+        context.keep()
         return item
     }
 }

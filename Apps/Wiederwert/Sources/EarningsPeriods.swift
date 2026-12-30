@@ -10,7 +10,7 @@ enum EarningsPeriod: String, CaseIterable, Identifiable {
 
     /// Beginn des Zeitraums, in dem `now` liegt (laufende Woche, laufender Monat, laufendes Jahr); `nil` bei „alles“.
     /// Die Woche beginnt, wie der Kalender es vorgibt (in Deutschland Montag).
-    func start(now: Date, calendar: Calendar = .current) -> Date? {
+    func start(now: Date, calendar: Calendar = .app) -> Date? {
         switch self {
         case .week: return calendar.dateInterval(of: .weekOfYear, for: now)?.start
         case .month: return calendar.dateInterval(of: .month, for: now)?.start
@@ -20,7 +20,7 @@ enum EarningsPeriod: String, CaseIterable, Identifiable {
     }
 
     /// Ende (ausgeschlossen); `nil` bei „alles“.
-    func end(now: Date, calendar: Calendar = .current) -> Date? {
+    func end(now: Date, calendar: Calendar = .app) -> Date? {
         switch self {
         case .week: return calendar.dateInterval(of: .weekOfYear, for: now)?.end
         case .month: return calendar.dateInterval(of: .month, for: now)?.end
@@ -51,7 +51,7 @@ extension Selling {
     /// Ein Eintrag: verkauft, Zeitpunkt (kann fehlen), Verkaufs- und Einkaufspreis.
     typealias SaleEntry = (isSold: Bool, soldAt: Date?, soldPrice: Double, purchasePrice: Double)
 
-    static func periodEarnings(entries: [SaleEntry], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .current) -> PeriodEarnings {
+    static func periodEarnings(entries: [SaleEntry], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .app) -> PeriodEarnings {
         let start = period.start(now: now, calendar: calendar)
         let end = period.end(now: now, calendar: calendar)
         var result = PeriodEarnings()
@@ -71,7 +71,7 @@ extension Selling {
         return result
     }
 
-    static func periodEarnings(_ items: [ClosetItem], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .current) -> PeriodEarnings {
+    static func periodEarnings(_ items: [ClosetItem], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .app) -> PeriodEarnings {
         periodEarnings(entries: items.map { ($0.stage.isSold, $0.soldAt, $0.soldPrice, $0.purchasePrice) },
                        period: period, now: now, calendar: calendar)
     }
@@ -82,12 +82,12 @@ extension Selling {
 /// Zeitraum-Karte (`Selling.periodEarnings`, Zeitraum `.month`), keine zweite Wahrheit. Alte Oberfläche: alles wie bisher.
 enum MonthEarnings {
     /// Eingenommen im laufenden Kalendermonat.
-    static func earned(entries: [Selling.SaleEntry], now: Date, calendar: Calendar = .current) -> Double {
+    static func earned(entries: [Selling.SaleEntry], now: Date, calendar: Calendar = .app) -> Double {
         Selling.periodEarnings(entries: entries, period: .month, now: now, calendar: calendar).revenue
     }
 
     /// Dasselbe direkt aus den Teilen (der Einkaufspreis bleibt in dieser Datei, DAZ20011-Regel).
-    static func earned(items: [ClosetItem], now: Date, calendar: Calendar = .current) -> Double {
+    static func earned(items: [ClosetItem], now: Date, calendar: Calendar = .app) -> Double {
         Selling.periodEarnings(items, period: .month, now: now, calendar: calendar).revenue
     }
 

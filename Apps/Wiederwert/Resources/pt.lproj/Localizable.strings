@@ -1523,7 +1523,8 @@
 /* In-app language choice */
 "language.title" = "Idioma";
 "language.system" = "Igual ao iPhone";
-"language.footer" = "Aplica-se logo aos textos do Etikami. Alguns ecrãs gerais ficam, por agora, no idioma do iPhone.";
+"language.footer" = "Aplica-se logo a todos os textos do Etikami. Os novos anúncios serão escritos neste idioma da próxima vez que iniciares a app.";
+"save.failed" = "Não foi guardado. O armazenamento do teu iPhone pode estar cheio. Liberta espaço e toca no botão.";
 "ww277.archive.bargainTab" = "Separador «Verificar oferta»";
 "ww277.archive.bargainTab.note" = "O separador «Verificar oferta» na barra em baixo.";
 /* WW-0083: Fenster der Börse in der App */

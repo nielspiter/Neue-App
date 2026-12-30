@@ -14,6 +14,7 @@ struct WiederwertApp: App {
         QAReset.runIfRequested()
         // WW-0177: Abzeichen erst nach dem Zurücksetzen laden (vorher las die Eigenschaft sie schon vor `init`).
         _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
+        AppLanguage.applyToSystem()
         // Nur für die Bildfolgen echter Aufgaben (`-seedDemo YES -taskShot …`); sonst ohne Wirkung.
         TaskShots.prepareStart()
         // Grundstil „Preisauszeichner“ (14.12.2026): Titel der Navigationsleiste in der eigenen Titelschrift, nur neue Oberfläche.
@@ -24,6 +25,8 @@ struct WiederwertApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // Vor dem Zeichnen und nach jedem Wechsel: Auch Kamera, Zustimmung und Fragebogen sprechen die gewählte Sprache.
+            let _ = AppRecipe.speak(languageRaw)
             Group {
                 if NewSurface.isOn {
                     // Eigene Wurzel, damit überall die eigene Bezahlseite erscheint.
@@ -42,6 +45,11 @@ struct WiederwertApp: App {
                 }
             }
             .environment(\.locale, AppLanguage.locale)
+            .environment(\.calendar, .app)
+            .onChange(of: languageRaw) {
+                AppLanguage.applyToSystem()
+                core.paywall = AppRecipe.paywall
+            }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.activeTheme)

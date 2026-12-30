@@ -22,7 +22,7 @@ struct ShowcaseRoot<Main: View>: View {
         @Bindable var core = core
         Group {
             if stage == 0 {
-                OnboardingFlow(questions: questions, minimumAge: core.config.minimumAge, initial: answers, finishTitle: finishTitle) { result in
+                OnboardingFlow(questions: questions, minimumAge: core.config.minimumAge, initial: OnboardingStore.load(), finishTitle: finishTitle) { result in
                     answers = result
                     OnboardingStore.save(result)
                     onAnswers(result)
@@ -66,11 +66,11 @@ struct PayPlan: Identifiable {
         var list: [PayPlan] = []
         if let year = purchases.yearly {
             let cheaper = purchases.monthly.map { year.price / 12 < $0.price } ?? false
-            list.append(PayPlan(id: year.id, yearly: true, price: year.displayPrice, trialDays: purchases.trialDays(for: year),
-                                perMonth: cheaper ? (year.price / 12).formatted(year.priceFormatStyle) : nil, product: year))
+            list.append(PayPlan(id: year.id, yearly: true, price: year.textPrice, trialDays: purchases.trialDays(for: year),
+                                perMonth: cheaper ? Money.store(year.price / 12, style: year.priceFormatStyle) : nil, product: year))
         }
         if let month = purchases.monthly {
-            list.append(PayPlan(id: month.id, yearly: false, price: month.displayPrice, trialDays: purchases.trialDays(for: month), product: month))
+            list.append(PayPlan(id: month.id, yearly: false, price: month.textPrice, trialDays: purchases.trialDays(for: month), product: month))
         }
         return list
     }
@@ -97,7 +97,7 @@ struct PayPlan: Identifiable {
     }
 
     /// Tag der ersten Abbuchung.
-    func firstCharge(from today: Date) -> Date { Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today }
+    func firstCharge(from today: Date) -> Date { Calendar.app.date(byAdding: .day, value: trialDays, to: today) ?? today }
 
     /// Tag des Tests, an dem die Erinnerung kommt; `nil`, wenn es nichts zu erinnern gibt.
     var reminderDay: Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
@@ -111,7 +111,7 @@ struct PayPlan: Identifiable {
     func terms(today: Date) -> String {
         let first: String
         if trialDays > 0 {
-            let day = firstCharge(from: today).formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))
+            let day = firstCharge(from: today).local(.dateTime.day().month(.abbreviated))
             first = T("pay.line.trial", day, price)
         } else {
             first = T(yearly ? "pay.line.nowYear" : "pay.line.now", price)
@@ -399,7 +399,7 @@ struct Bezahlseite: View {
         do {
             switch try await core.purchases.purchase(product) {
             case .active:
-                if let day = plan.reminderDay, let date = Calendar.current.date(byAdding: .day, value: day, to: Date()), await Reminders.requestPermission() {
+                if let day = plan.reminderDay, let date = Calendar.app.date(byAdding: .day, value: day, to: Date()), await Reminders.requestPermission() {
                     await Reminders.scheduleOnce(id: "core.trial", at: date, title: core.config.displayName, body: T("core.trial.notification"))
                 }
                 onClose()
@@ -416,8 +416,15 @@ struct Bezahlseite: View {
     private func restore() async {
         restoring = true
         defer { restoring = false }
-        if await !core.purchases.restore() {
-            message = Message(title: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        if let note = Self.restoreNote(await core.purchases.restorePurchases()) { message = Message(title: note.title, text: note.text) }
+    }
+
+    /// Hinweis nach „Käufe wiederherstellen“. Nur wenn Apple geantwortet hat, heißt es „kein Abo gefunden“; ohne Verbindung ist es offen.
+    static func restoreNote(_ outcome: Purchases.RestoreOutcome) -> (title: String, text: String)? {
+        switch outcome {
+        case .restored, .cancelled: return nil
+        case .notFound: return (T("pay.restore.none.title"), T("pay.restore.none.message"))
+        case .unreachable: return (T("pay.restore"), CoreText.current("paywall.restore.unreachable"))
         }
     }
 }

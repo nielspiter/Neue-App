@@ -70,18 +70,18 @@ struct MonthComparison: Equatable {
     }
 
     /// Ein Tag im letzten Monat: eine Sekunde vor Beginn des laufenden.
-    static func dayInLastMonth(now: Date, calendar: Calendar = .current) -> Date? {
+    static func dayInLastMonth(now: Date, calendar: Calendar = .app) -> Date? {
         EarningsPeriod.month.start(now: now, calendar: calendar).map { $0.addingTimeInterval(-1) }
     }
 
-    static func make(entries: [Selling.SaleEntry], now: Date, calendar: Calendar = .current) -> MonthComparison {
+    static func make(entries: [Selling.SaleEntry], now: Date, calendar: Calendar = .app) -> MonthComparison {
         let this = Selling.periodEarnings(entries: entries, period: .month, now: now, calendar: calendar).revenue
         let last = dayInLastMonth(now: now, calendar: calendar)
             .map { Selling.periodEarnings(entries: entries, period: .month, now: $0, calendar: calendar).revenue } ?? 0
         return MonthComparison(thisMonth: this, lastMonth: last)
     }
 
-    static func make(items: [ClosetItem], now: Date, calendar: Calendar = .current) -> MonthComparison {
+    static func make(items: [ClosetItem], now: Date, calendar: Calendar = .app) -> MonthComparison {
         let this = Selling.periodEarnings(items, period: .month, now: now, calendar: calendar).revenue
         let last = dayInLastMonth(now: now, calendar: calendar)
             .map { Selling.periodEarnings(items, period: .month, now: $0, calendar: calendar).revenue } ?? 0

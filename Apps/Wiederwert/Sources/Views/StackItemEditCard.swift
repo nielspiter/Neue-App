@@ -190,7 +190,7 @@ struct StackItemEditCard: View {
         save()
     }
 
-    private func save() { try? context.save() }
+    private func save() { context.keep() }
 }
 
 /// Feld mit kleinem Namen darüber, 52 pt hoch, ruhige Fläche.

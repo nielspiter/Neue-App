@@ -1523,7 +1523,8 @@
 /* In-app language choice */
 "language.title" = "Taal";
 "language.system" = "Zelfde als iPhone";
-"language.footer" = "Geldt direct voor de teksten van Etikami. Sommige algemene schermen blijven voorlopig in de taal van de iPhone.";
+"language.footer" = "Geldt direct voor alle teksten van Etikami. Nieuwe advertenties schrijft Etikami in deze taal zodra je de app de volgende keer start.";
+"save.failed" = "Niet opgeslagen. Misschien is de opslag van je iPhone vol. Maak ruimte vrij en tik dan op de knop.";
 "ww277.archive.bargainTab" = "Tabblad “Aanbod checken”";
 "ww277.archive.bargainTab.note" = "Het tabblad “Aanbod checken” in de balk onderaan.";
 /* WW-0083: Fenster der Börse in der App */

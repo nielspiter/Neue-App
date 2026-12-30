@@ -97,5 +97,5 @@ struct PurchasePriceRow: View {
         }
     }
 
-    private func save() { try? context.save() }
+    private func save() { context.keep() }
 }

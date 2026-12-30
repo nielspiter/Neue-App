@@ -1,5 +1,45 @@
 # Soll-Konzept: Wiederwert
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Ein Foto von der Sache wird zur Anzeige mit Preis, die du nur noch prüfst und abschickst.
+**Gefühl:** leicht und ein bisschen stolz: weg damit, und es hat Geld gebracht.
+**Signaturmoment (vorhanden, bleibt):** Beim Eintragen des Verkaufs löst sich das Preisschild aus der Ecke des Fotos, kippt und rastet als
+Erlös wieder ein, die Summe des Monats zählt hoch (`Showcase/ShowcaseSale.swift`).
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Start | alle Teile und was als Nächstes dran ist | Teil fotografieren | Foto |
+| Warten | die Anzeige entsteht vor deinen Augen | keine, Schließen geht immer | Ergebnis |
+| Ergebnis | Entwurf mit Preis und Spanne prüfen | Anzeige übernehmen | Börse |
+| Teil | Stand bis verkauft | je Stand genau ein Knopf | verschicken |
+| Prüfen | fremdes Angebot einschätzen | Angebot fotografieren | Urteil lesen |
+| Einnahmen | was der Monat gebracht hat | „Verkauf eintragen“ | Teil wählen |
+
+**Verstöße gegen A-Regeln und Abhilfe**
+- K6 ✓ Ließ sich nichts mehr sichern (Speicher voll), merkte es niemand, an rund 55 Stellen. Jetzt steht es oben, mit Knopf zum Wiederholen.
+- K7 ✓ „Käufe wiederherstellen“ sagte ohne Verbindung „Kein aktives Abo gefunden“. Jetzt steht dort, dass Apple nicht erreichbar ist.
+- K7 ✓ Nach „Alle Daten löschen“ standen im Fragebogen wieder die alten Antworten.
+- K7 ✓ Nach dem Sprachwechsel blieben Kamera, Zustimmung und Bezahlseite in der alten Sprache.
+- ✓ Die KI schrieb die Anzeige in der Sprache des iPhones statt in der gewählten. Jetzt stimmt es ab dem nächsten Start der App.
+- D4 ✓ Mit dem neuen Kern wäre die weiße Schrift beim Warten auf hellem Grund kaum lesbar gewesen. Sie geht jetzt mit hell und dunkel.
+- ✓ Monate, Fristen und Datum zählen immer gregorianisch, auch mit Region Saudi-Arabien.
+- ✓ Preise auf der Bezahlseite stehen in der Schreibweise der gewählten Sprache.
+- R1 bleibt: Teil löschen fragt vorher, weil die Fotos endgültig weg sind. Ablegen, Preise ändern und Verkauf lassen sich zurücknehmen.
+
+**Mögliche Probleme und Vorbeugung**
+- KI irrt sich: Der Entwurf ist änderbar, unbelegte Angaben heißen „bitte wählen“, der Preis steht mit Spanne (`FactPickTests`).
+- Antwort bricht ab oder kein Netz: Fehlerseite mit „Noch einmal“, kein Gratis-Teil verbraucht, „Selbst ausfüllen“ geht immer.
+- Börse ändert ihr Formular: Die App nennt, was noch fehlt, und überschreibt nichts (`MarketWindowFormTests`). Echte Seiten sind ungeprüft.
+- Doppelte Anzeige: Zweiter Tipp fragt nach, Tagesgrenze 10 je Börse (`WW0084BoerseSafetyTests`).
+- App beendet, während das Ergebnis offen ist: Es wird beim Verlassen gesichert (`ResultFlowTests`).
+
+**Am Gerät prüfen:** Warteseite hell und dunkel, Hinweis „nicht gesichert“ auf dem SE mit größter Schrift, Wechsel auf Französisch samt Kamera
+und Bezahlseite, Neustart und eine neue Auswertung auf Französisch, Region Saudi-Arabien, eine echte Anzeige je Börse.
+**Offen (A):** K6: Lässt sich der Stapel wartender Fotos nicht sichern, sagt es noch niemand (die Fotos bleiben in der Mediathek).
+F1, D3, D4 und D18 sind nur im Quelltext geprüft, nicht am Gerät.
+**Nur Niels:** Abo-Preis (39,99 € oder 62,99 € im Jahr), Freigabe der neuen Oberfläche für den App Store, eBay-Entwicklerkonto,
+stärkeres KI-Modell, Tagesgrenze 10, Länder im Store, Datenschutz und Impressum.
+
 Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `bc677e77`
 · Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 9.12.2026, 11:07 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-09-1107.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 

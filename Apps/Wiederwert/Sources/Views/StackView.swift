@@ -372,7 +372,7 @@ struct StackView: View {
                     showBoard = true
                 }
                 // WW-0247: einmal beim Laden Altdaten reparieren (vorbereitet ohne Anzeige je Börse); nichts wird gelöscht.
-                if items.reduce(0, { $0 + $1.repairMissingDrafts() }) > 0 { try? context.save() }
+                if items.reduce(0, { $0 + $1.repairMissingDrafts() }) > 0 { context.keep() }
             }
             .onAppear {
                 // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen;
@@ -394,7 +394,7 @@ struct StackView: View {
                         ResultDrafts.forget(item: item.id)
                         Selling.cancelStaleReminder(for: item.id)  // WW-0256
                         context.delete(item)
-                        try? context.save()
+                        context.keep()
                     }
                     deleteCandidate = nil
                 }
@@ -1250,7 +1250,7 @@ struct StackItemView: View {
         .onChange(of: confirmed) { _, now in
             guard item.confirmedFacts != now else { return }
             item.confirmedFacts = now
-            try? context.save()
+            context.keep()
         }
         // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
         .onChange(of: platform) { _, _ in
@@ -1328,7 +1328,7 @@ struct StackItemView: View {
             asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
             onSize: { size in
                 if let size { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) } else { confirmed.insert("size.none") }
-                try? context.save()
+                context.keep()
             },
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
@@ -1367,7 +1367,7 @@ struct StackItemView: View {
                 ResultDrafts.forget(item: item.id)
                 Selling.cancelStaleReminder(for: item.id)
                 context.delete(item)
-                try? context.save()
+                context.keep()
                 dismiss()
             }
         }
@@ -1513,7 +1513,7 @@ struct StackItemView: View {
         Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
         let cells = Video12Offer.create(on: item, boersen: boersen, now: .now)
         also = []
-        try? context.save()
+        context.keep()
         Announce.say(T("ww277.offer.created", cells.count))
         // Fehlt noch etwas, gleich zur ersten Frage, ohne Zwischenhalt.
         if MissingFlow.count(cells, items: [item], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells, first: first) }
@@ -1553,7 +1553,7 @@ struct StackItemView: View {
         item.photo = ImagePrep.thumbnailJPEG(image)
         item.croppedPhoto = nil
         item.useStudioPhoto = false
-        try? context.save()
+        context.keep()
     }
 
     @ViewBuilder
@@ -1571,7 +1571,7 @@ struct StackItemView: View {
                 FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
                                   pickCondition: { grade in
                                       item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
-                                      try? context.save()
+                                      context.keep()
                                   }, platform: platform)
                 StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
             }
@@ -1600,10 +1600,10 @@ struct StackItemView: View {
             onTake: { value, origin, kind in
                 setPrice(value, origin: origin)
                 item.priceKind = kind
-                try? context.save()
+                context.keep()
             },
-            onNoPrice: { PriceStep.apply(PriceStep.withoutPrice(), to: item); try? context.save() },
-            onGiveaway: { PriceStep.apply(PriceStep.giveaway(), to: item); try? context.save() })
+            onNoPrice: { PriceStep.apply(PriceStep.withoutPrice(), to: item); context.keep() },
+            onGiveaway: { PriceStep.apply(PriceStep.giveaway(), to: item); context.keep() })
     }
 
     // MARK: Preis: eine bewusste Wahl (Astra 4, E5)
@@ -1693,7 +1693,7 @@ struct StackItemView: View {
         editingPrice = false
         priceFocused = false
         priceText = ""
-        try? context.save()
+        context.keep()
     }
 
     // MARK: Übergabe je Plattform am Teil (Astra 4, E1)
@@ -1717,7 +1717,7 @@ struct StackItemView: View {
             if item.studioPhoto != nil {
                 Picker(T("photo.choice"), selection: Binding(get: { item.useStudioPhoto }, set: { value in
                     item.useStudioPhoto = value
-                    try? context.save()
+                    context.keep()
                 })) {
                     Text(T("photo.choice.original")).tag(false)
                     Text(T("photo.choice.studio")).tag(true)
@@ -1736,7 +1736,7 @@ struct StackItemView: View {
                     if item.croppedPhoto != nil {
                         Button {
                             item.croppedPhoto = nil
-                            try? context.save()
+                            context.keep()
                         } label: {
                             Label(T("crop.reset"), systemImage: "arrow.uturn.backward").font(theme.font(.footnote))
                                 .frame(minHeight: PremiumMetrics.tapTarget)
@@ -1750,7 +1750,7 @@ struct StackItemView: View {
                     .sheet(isPresented: $showCrop) {
                         PhotoCropView(image: original) { result in
                             item.croppedPhoto = ImagePrep.thumbnailJPEG(result)
-                            try? context.save()
+                            context.keep()
                         }
                     }
             }
@@ -1841,7 +1841,7 @@ struct StackItemView: View {
         // Ohne eigenen Preis übergeben ist eine bewusste Wahl. Bei ausgeschalteter Preisanzeige bleibt der Preis unberührt.
         if showPrice { Selling.handOverWithoutPrice(item) }
         if item.listingReadyAt == nil { item.listingReadyAt = .now }
-        try? context.save()
+        context.keep()
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil; nichts wird wiederverwendet.
         guard let handover = payload(confirmed: all) else { return }
         HandoverClipboard.copy(handover.shareText, owner: handover.owner)
@@ -1856,7 +1856,7 @@ struct StackItemView: View {
         let outcome = ShareFailure.afterShare(completed: completed, wasHandedOver: true)
         guard let failure = outcome.failure else { return }
         item.listingReadyAt = ShareFailure.readyAt(previous: readyBeforeShare, current: item.listingReadyAt, completed: completed)
-        try? context.save()
+        context.keep()
         shareItems = nil
         shareNotice = failure.notice(platformName: platform.name)
     }
@@ -1864,7 +1864,7 @@ struct StackItemView: View {
     private func markReady() {
         guard item.listingReadyAt == nil else { return }
         item.listingReadyAt = .now
-        try? context.save()
+        context.keep()
     }
 }
 
@@ -2077,7 +2077,7 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         item.stage = .listed
         item.listedAt = .now
     }
-    try? context.save()
+    context.keep()
     if PreviewFlag.after.isOn { scheduleStaleReminder(item); return }  // WW-0257 (N-1): ab dem Tag „online“
     guard Selling.staleReminderWanted() else { return }
     let title = Selling.safeTitle(of: item)

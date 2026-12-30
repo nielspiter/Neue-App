@@ -41,15 +41,26 @@
 
 /* Ajuda */
 "help.title" = "Ajuda em caso de perturbações alimentares";
-"help.intro" = "Se a comida, o peso ou a imagem do seu corpo parecem muitas vezes uma luta, não está sozinho(a). Estes serviços ajudam de forma gratuita e confidencial.";
-"help.bzga.detail" = "Aconselhamento telefónico sobre perturbações alimentares, também para familiares.";
+"help.intro" = "Se a comida, o peso ou a imagem do seu corpo parecem muitas vezes uma luta, não está sozinho(a). Estes serviços ouvem de forma confidencial. Nem todos atendem 24 horas por dia.";
+"help.bzga.detail" = "Aconselhamento telefónico sobre perturbações alimentares, também para familiares. De segunda a quinta das 10h às 22h, de sexta a domingo das 10h às 18h.";
 "help.anad.detail" = "Aconselhamento e ajuda em caso de perturbações alimentares, online e presencialmente.";
-"help.ts.detail" = "Disponível 24 horas por dia, anónimo e gratuito.";
-"help.beat.detail" = "Linha de apoio do Reino Unido para perturbações alimentares.";
-"help.anadus.detail" = "Ajuda gratuita para perturbações alimentares nos EUA.";
-"help.988.detail" = "Linha de crise nos EUA, 24 horas por dia.";
+"help.ts.detail" = "Linha de crise geral, não só para perturbações alimentares. 24 horas por dia, anónima e gratuita.";
+"help.beat.detail" = "Linha de apoio para perturbações alimentares no Reino Unido. Horário fixo, ver o site.";
+"help.anadus.detail" = "Apoio gratuito para perturbações alimentares nos EUA. Horário fixo, ver o site.";
+"help.988.detail" = "Linha de crise geral nos EUA, não só para perturbações alimentares. 24 horas por dia.";
+"help.at.detail" = "Aconselhamento gratuito e anónimo sobre perturbações alimentares na Áustria. De segunda a quinta das 12h às 17h.";
+"help.aes.detail" = "Organização especializada em perturbações alimentares na Suíça, também para familiares.";
+"help.143.detail" = "Linha de crise geral, não só para perturbações alimentares. 24 horas por dia, anónima. A chamada é paga.";
+"help.fr.detail" = "Aconselhamento telefónico sobre perturbações alimentares em França, em francês. Segunda, terça, quinta e sexta das 16h às 18h.";
+"help.it.detail" = "Aconselhamento gratuito e anónimo sobre perturbações alimentares em Itália, em italiano.";
+"help.pl.detail" = "Linha de crise geral para adultos na Polónia, em polaco, não só para perturbações alimentares. Anónima e gratuita.";
+"help.pt.detail" = "Aconselhamento psicológico geral em Portugal, não só para perturbações alimentares. Depois da mensagem, escolha a opção 4.";
+"help.ie.detail" = "Linha de apoio para perturbações alimentares na Irlanda, também para familiares. Horário fixo, ver o site.";
+"help.directory.detail" = "Diretório de linhas de apoio gratuitas, ordenadas por país.";
 "help.website" = "Website";
-"help.emergency" = "Em caso de emergência, ligue de imediato para o 112.";
+"help.emergency" = "Em caso de emergência, ligue de imediato para o número de emergência do país onde está.";
+"help.emergency.one" = "Em caso de emergência, ligue de imediato para o %@.";
+"help.emergency.two" = "Em caso de emergência, ligue de imediato para o %1$@ ou o %2$@.";
 "disclaimer.medical" = "Todos os valores são estimativas e não constituem aconselhamento médico. Em caso de questões de saúde, consulte um médico.";
 
 /* Página de pagamento */
@@ -290,3 +301,4 @@
 "report.chain.ok" = "Cadeia de somas de verificação verificada: inalterada. Soma de verificação inicial %@";
 "report.chain.broken" = "Cadeia de somas de verificação verificada: alterada ou danificada a partir da linha %d.";
 "due.many" = "%d prazos";
+"paywall.restore.unreachable" = "Não é possível aceder à App Store neste momento, por isso ainda não sabemos se existe uma compra. Tente mais tarde.";

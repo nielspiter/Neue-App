@@ -719,7 +719,7 @@ extension Selling {
              stackTitle(of: item),
              stackPrice(of: item).map { String(format: "%.2f", $0.price) } ?? "",
              item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
-             item.createdAt.formatted(date: .numeric, time: .omitted),
+             item.createdAt.local(date: .numeric),
              analysis?.condition.title ?? "",
              flawsText(analysis)]
         }
@@ -758,21 +758,21 @@ extension Selling {
     /// an dem die Sache online ging (`listedAt`), um 18 Uhr; nicht 14 Tage nach dem letzten Tippen. So stimmt ihr Text auch,
     /// wenn eine zweite Börse dazukommt oder ein Verkauf zurückgenommen wird. Liegt der Zeitpunkt schon hinter uns: `nil`
     /// (keine Mitteilung; der Hinweis in der App nennt dann die echten Tage).
-    static func staleReminderDate(listedAt: Date?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func staleReminderDate(listedAt: Date?, now: Date = .now, calendar: Calendar = .app) -> Date? {
         guard let listedAt, let day = calendar.date(byAdding: .day, value: staleDays, to: listedAt),
               let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
         return date
     }
 
     /// WW-0257 (N-1): Ganze Tage seit „online“ für den Ladenhüter-Hinweis in der App (Kalendertage wie in den Einnahmen).
-    static func staleDaysOnline(listedAt: Date?, now: Date = .now, calendar: Calendar = .current) -> Int? {
+    static func staleDaysOnline(listedAt: Date?, now: Date = .now, calendar: Calendar = .app) -> Int? {
         EarningsLedger.daysOnline(listedAt: listedAt, now: now, calendar: calendar)
     }
 
     /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.
     static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, quickPrice: Double, now: Date = .now) -> Double? {
         guard stage == .listed, let listedAt, askingPrice > 0,
-              let days = Calendar.current.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
+              let days = Calendar.app.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
         let lower = max(Money.roundedToFriendly(askingPrice * 0.85), Money.roundedToFriendly(quickPrice))
         return lower < askingPrice ? lower : nil
     }
@@ -920,7 +920,7 @@ struct MonthEarning: Identifiable, Equatable {
 
 extension Selling {
     /// Einnahmen je Monat, die letzten `months` Monate inklusive des laufenden, älteste zuerst.
-    static func monthly(sales: [(date: Date, price: Double)], months: Int = 6, now: Date = .now, calendar: Calendar = .current) -> [MonthEarning] {
+    static func monthly(sales: [(date: Date, price: Double)], months: Int = 6, now: Date = .now, calendar: Calendar = .app) -> [MonthEarning] {
         guard let current = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) else { return [] }
         return (0..<months).reversed().compactMap { back -> MonthEarning? in
             guard let start = calendar.date(byAdding: .month, value: -back, to: current),
@@ -1097,7 +1097,7 @@ extension Selling {
     }
 
     /// Die Saison, zu der gerade die meisten noch nicht verkauften Teile passen. `nil`, wenn nichts passt.
-    static func seasonHint(_ items: [ClosetItem], on date: Date = .now, calendar: Calendar = .current) -> SeasonHint? {
+    static func seasonHint(_ items: [ClosetItem], on date: Date = .now, calendar: Calendar = .app) -> SeasonHint? {
         let month = calendar.component(.month, from: date)
         let open = items.filter { !$0.stage.isSold }.map { item -> (item: ClosetItem, text: String, giftable: Bool) in
             let analysis = item.analysis

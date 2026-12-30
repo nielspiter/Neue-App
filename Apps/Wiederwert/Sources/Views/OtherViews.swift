@@ -219,7 +219,7 @@ struct EarningsView: View {
                                         }
                                         Spacer(minLength: 0)
                                         if let date = item.soldAt {
-                                            Text(date.formatted(.dateTime.day().month(.abbreviated)))
+                                            Text(date.local(.dateTime.day().month(.abbreviated)))
                                                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         }
                                     }
@@ -265,7 +265,7 @@ struct EarningsView: View {
                                     VStack(alignment: .leading, spacing: 8) {
                                         ForEach(months) { month in
                                             VStack(alignment: .leading, spacing: 2) {
-                                                Text(month.month.formatted(.dateTime.month(.wide)))
+                                                Text(month.month.local(.dateTime.month(.wide)))
                                                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                                 Text(month.earned > 0 ? EarningsOne.money(month.earned, currency: pageCurrency) : T("months.none"))
                                                     .font(theme.font(.body)).monospacedDigit()
@@ -284,13 +284,13 @@ struct EarningsView: View {
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                                 .fill(month.earned > 0 ? theme.accent : Color.secondary.opacity(0.15))
                                                 .frame(height: max(6, 90 * month.earned / top))
-                                            Text(month.month.formatted(.dateTime.month(.abbreviated)))
+                                            Text(month.month.local(.dateTime.month(.abbreviated)))
                                                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         }
                                         .frame(maxWidth: .infinity)
                                         // Leitfaden 20: Ein Monat ohne Verkauf ist eine Lücke mit Monatsnamen, auch für VoiceOver.
                                         .accessibilityElement(children: .ignore)
-                                        .accessibilityLabel(month.month.formatted(.dateTime.month(.wide)))
+                                        .accessibilityLabel(month.month.local(.dateTime.month(.wide)))
                                         .accessibilityValue(month.earned > 0 ? EarningsOne.money(month.earned, currency: pageCurrency) : T("months.none"))
                                     }
                                 }
@@ -505,7 +505,7 @@ struct ProfileScreen: View {
         // WW-0265 (ab Werk): alle geplanten und zugestellten Mitteilungen der App gehören zu den eigenen Daten.
         DataReset.clearNotifications()
         try? context.delete(model: ClosetItem.self)
-        try? context.save()
+        context.keep()
         badges.reset()
         goalStored = 0
         // WW-0070: PLZ und Börsen-Wahl gehören zu den eigenen Daten.

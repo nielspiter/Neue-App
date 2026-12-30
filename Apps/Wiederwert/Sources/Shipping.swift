@@ -244,7 +244,7 @@ extension Selling {
         parts.append(T(rate.tracked ? "ship.note.tracked" : "ship.note.untracked"))
         parts.append(T("ship.note.source", Postage.source, Postage.asOf))
         if let next = plan.upcoming {
-            parts.append(T("ship.note.next", next.from.formatted(date: .numeric, time: .omitted), exactMoney(next.price, currency: currency)))
+            parts.append(T("ship.note.next", next.from.local(date: .numeric), exactMoney(next.price, currency: currency)))
         }
         return parts.joined(separator: " ")
     }

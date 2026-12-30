@@ -625,7 +625,7 @@ struct ItemResultView: View {
         .onChange(of: confirmed) { _, new in
             guard let savedItem, savedItem.confirmedFacts != new else { return }
             savedItem.confirmedFacts = new
-            try? context.save()
+            context.keep()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background, handedOver { leftAfterHandover = true }
@@ -906,7 +906,7 @@ struct ItemResultView: View {
         guard let savedItem else { return }
         let cells = Video12Offer.create(on: savedItem, boersen: boersen, now: .now)
         also = []
-        try? context.save()
+        context.keep()
         Announce.say(T("ww277.offer.created", cells.count))
         // „Alle der Reihe nach auswerten“: gleich zur nächsten Sache.
         if first == nil, let onPutAway { return onPutAway() }
@@ -1158,7 +1158,7 @@ struct ItemResultView: View {
         conditionGrade = grade
         if let savedItem {
             savedItem.analysisData = try? JSONEncoder().encode(FactPick.withCondition(PriceStep.withSize(analysis, size: typedSize), grade: grade))
-            try? context.save()
+            context.keep()
         }
     }
 
@@ -1491,14 +1491,14 @@ struct ItemResultView: View {
         guard let savedItem, let decision else { return }
         // WW-0102: Ein nur vorgewählter Preis bleibt am Teil ungeprüft, bis der Verkäufer selbst etwas tut.
         PriceStep.apply(ResultPreselect.stored(decision, preselected: pricePreselected), to: savedItem)
-        try? context.save()
+        context.keep()
     }
 
     /// Versand-Angaben am gespeicherten Teil merken.
     private func applyShipping() {
         guard let savedItem, savedItem.shippingSelection != shipping else { return }
         savedItem.shippingSelection = shipping
-        try? context.save()
+        context.keep()
     }
 
     /// Freigestelltes Bild und die Wahl am gespeicherten Teil merken. Das Originalfoto wird dabei nie überschrieben (W-A9).
@@ -1506,7 +1506,7 @@ struct ItemResultView: View {
         guard let savedItem else { return }
         savedItem.studioPhoto = studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }
         savedItem.useStudioPhoto = useStudio && studioImage != nil
-        try? context.save()
+        context.keep()
     }
 
     /// Getippte Größe übernehmen: lokal, ohne neue Auswertung. Ein schon abgelegtes Teil bekommt sie mit.
@@ -1519,7 +1519,7 @@ struct ItemResultView: View {
         if let savedItem {
             // Die gewählte Zustandsstufe bleibt dabei erhalten.
             savedItem.analysisData = try? JSONEncoder().encode(FactPick.withCondition(PriceStep.withSize(analysis, size: value), grade: conditionGrade))
-            try? context.save()
+            context.keep()
         }
     }
 
@@ -1601,7 +1601,7 @@ struct ItemResultView: View {
             savedItem.marketplace = platform.rawValue
             // Was der Verkäufer bestätigt hat, gilt auch für Stapel, Fahrplan und Tabelle.
             savedItem.confirmedFacts = confirmed
-            try? context.save()
+            context.keep()
             applyDecision()
         }
         // W-14: Ohne abgelegtes Teil (unbrauchbare Auswertung) gibt es keine Übergabe.
@@ -1660,7 +1660,7 @@ struct ItemResultView: View {
         ResultDrafts.forget(item: item.id)
         savedItem = nil
         context.delete(item)
-        try? context.save()
+        context.keep()
         handedOver = false
         leftAfterHandover = false
         askOnline = false
@@ -1715,7 +1715,7 @@ struct ItemResultView: View {
         guard let stale = all.first(where: { $0.id == id }),
               ResultDrafts.replaceable(stage: stale.stage, listingReadyAt: stale.listingReadyAt) else { return }
         context.delete(stale)
-        try? context.save()
+        context.keep()
     }
 
     private var header: some View {
@@ -2131,7 +2131,7 @@ struct ItemResultView: View {
         saveOnly()
         if let savedItem, savedItem.listingReadyAt == nil {
             savedItem.listingReadyAt = .now
-            try? context.save()
+            context.keep()
         }
     }
 

@@ -74,7 +74,12 @@ enum AppRecipe {
         showsMedicalDisclaimer: false,
         // Eigene Wortlaute für Kern-Texte (Astra 4, Nr. 8 und 9): Wiederwert zählt Teile, nicht „Analysen“, und trennt
         // die drei Gratis-Teile ohne Abo klar von den Testtagen mit Abo. Platzhalter wie im Kern.
-        texts: [
+        texts: coreTexts
+    )
+
+    /// Eigene Wortlaute für Kern-Texte, immer in der gewählten Sprache (darum gerechnet, nicht gemerkt).
+    static var coreTexts: [String: String] {
+        [
             "settings.freeLeft": T("core.settings.freeLeft"),
             "settings.freeLeft.banner": T("core.settings.freeLeft.banner"),
             "capture.freeLeft": T("core.capture.freeLeft"),
@@ -111,9 +116,14 @@ enum AppRecipe {
             "failure.notCounted": T("core.failure.notCounted"),
             "common.retry": T("core.common.retry")
         ]
-    )
+    }
 
-    static let paywall = PaywallContent(
+    /// Kern in der gewählten Sprache: Texte, Datum und Zahlen. Vor dem Zeichnen und nach jedem Wechsel aufrufen.
+    static func speak(_ code: String) {
+        CoreText.apply(language: AppLanguage.codes.contains(code) ? code : nil, overrides: coreTexts)
+    }
+
+    static var paywall: PaywallContent { PaywallContent(
         // WW-0053: Auf der neuen Oberfläche „Entwurf“ statt „Fertiger Inseratstext“; Zahlen nur aus `FairCap` und dem Gratis-Zähler der Konfiguration.
         headline: NewSurface.isOn ? T("paywall.headline.new") : T("paywall.headline"),
         // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Teile am Tag, nicht „beliebig viele“.
@@ -129,7 +139,7 @@ enum AppRecipe {
         ],
         symbol: "tag.fill",
         freeNote: NewSurface.isOn ? T("paywall.free.new", config.freeScans) : T("paywall.free")
-    )
+    ) }
 
     static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(

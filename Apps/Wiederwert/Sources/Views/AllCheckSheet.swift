@@ -63,7 +63,7 @@ struct AllCheckSheet: View {
                             .buttonStyle(SurfaceSecondaryButtonStyle())
                         Button(T("allcheck.confirm")) {
                             AllCheck.confirm(chosen, on: item)
-                            try? context.save()
+                            context.keep()
                             checked += 1
                             next()
                         }

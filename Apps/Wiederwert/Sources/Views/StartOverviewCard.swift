@@ -227,7 +227,7 @@ struct AssignmentSheet: View {
                     Button {
                         if !nothingNew {
                             let created = plan.confirm(on: items, now: .now)
-                            try? context.save()
+                            context.keep()
                             Announce.sayAfterTransition(T("assign.done", created))  // WW-0254: „geschafft“ hörbar
                         }
                         dismiss()

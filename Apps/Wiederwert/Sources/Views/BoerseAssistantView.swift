@@ -163,7 +163,7 @@ struct BoerseAssistantView: View {
         var snapshot = BoerseChanges.snapshot(item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps)
         snapshot[BoerseChanges.photosKey] = item.photoFingerprint
         item.recordHandedOver(boerse.id, now: .now, values: snapshot)
-        try? context.save()
+        context.keep()
         remember(nil)
         Announce.say(T("assist.updated.done", boerse.name))
     }
@@ -173,7 +173,7 @@ struct BoerseAssistantView: View {
         var snapshot = BoerseChanges.snapshot(item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice).steps)
         snapshot[BoerseChanges.photosKey] = item.photoFingerprint
         item.recordHandedOver(boerse.id, now: .now, values: snapshot)
-        try? context.save()
+        context.keep()
         Announce.say(T("assist.photosSwapped.done"))
     }
 
@@ -416,7 +416,7 @@ struct BoerseAssistantView: View {
             // WW-0194: Stand „An <Börse> übergeben“, nur wenn App oder Webseite der Börse wirklich aufging.
             if result != .failed {
                 item.recordHandedOver(boerse.id, now: .now, values: snapshot)
-                try? context.save()
+                context.keep()
             }
             // WW-0153/0164 (A19): eine verbundene Ansage aus Foto-Hinweis und Öffnen-Ergebnis. Ging die Webseite außerhalb
             // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
@@ -463,7 +463,7 @@ struct BoerseAssistantView: View {
             // Erstes „eingestellt“: das Teil gilt als online (wie „Ist das Inserat online?“), sonst nur speichern.
             markOnline(item, context: context)
         } else {
-            try? context.save()
+            context.keep()
         }
     }
 

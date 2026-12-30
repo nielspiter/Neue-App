@@ -46,7 +46,7 @@ struct BoerseSafetyView: View {
                                               set: { BoerseSafety.setEnabled(boerse.id, $0); tick += 1 }))
                 .disabled(BoerseSafety.isAllOff())
             if let date = BoerseSafety.consentDate(boerse.id) {
-                Text(T("safety.consent.given", date.formatted(date: .abbreviated, time: .omitted)))
+                Text(T("safety.consent.given", date.local(date: .abbreviated)))
                     .textRole(.note).foregroundStyle(Color.quietText)
                 Text(T("safety.remaining", BoerseSafety.remaining(boerse.id, on: now), BoerseSafety.dailyLimit))
                     .textRole(.note).foregroundStyle(Color.quietText)

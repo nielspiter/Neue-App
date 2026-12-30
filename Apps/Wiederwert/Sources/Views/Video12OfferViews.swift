@@ -91,7 +91,7 @@ struct OfferCreateCard: View {
         Haptics.tick()
         checkedRaw = Video12Offer.raw(checked)
         let cells = Video12Offer.create(on: target, boersen: checked, now: .now)
-        try? context.save()
+        context.keep()
         created = cells.count
         Announce.say(T("ww277.offer.created", cells.count))
         onNext?()
@@ -281,7 +281,7 @@ struct OfferListSection: View {
         if item.stage < .listed {
             markOnline(item, context: context)
         } else {
-            try? context.save()
+            context.keep()
         }
     }
 }
@@ -881,7 +881,7 @@ struct OfferPublishSheet: View {
         Haptics.tick()
         opened = nil
         Video12Offer.notYet(item, on: boerse.id)
-        try? context.save()
+        context.keep()
         if MarketWindow.available, MarketWindow.supports(boerse.id) {
             openWindow(item, boerse: boerse, steps: steps)
         } else {
@@ -936,7 +936,7 @@ struct OfferPublishSheet: View {
     private func windowFilled(_ request: MarketWindowRequest) {
         guard let item = items.first(where: { $0.id == request.itemID }) else { return }
         Video12Offer.windowFilled(item, boerse: request.boerse.id, steps: request.steps, now: .now)
-        try? context.save()
+        context.keep()
     }
 
     /// Fenster geschlossen: Der Nutzer hat gesagt, ob das Teil dort online ist.
@@ -944,7 +944,7 @@ struct OfferPublishSheet: View {
     private func finishWindow(_ request: MarketWindowRequest, sent: Bool) {
         guard let item = items.first(where: { $0.id == request.itemID }) else { return }
         Video12Offer.finishWindow(item, boerse: request.boerse.id, sent: sent, steps: request.steps, now: .now, doubt: request.doubt)
-        guard sent else { try? context.save(); return }
+        guard sent else { context.keep(); return }
         markOnline(item, context: context)
         // Eingestellt: weiter zur nächsten Börse, sobald das Fenster zu ist.
         guard position + 1 < queue.count else { return }
@@ -969,7 +969,7 @@ struct OfferPublishSheet: View {
         if result != .failed {
             // Wie „Inserat weitergeben“ (`markReady`/`handOver` im Teil): ab jetzt „Begonnen“, der Filter dazu zählt es.
             Video12Offer.handedToApp(item, boerse: boerse.id, steps: steps, now: .now)
-            try? context.save()
+            context.keep()
         } else {
             Announce.say(openedText(result, boerse: boerse))
         }

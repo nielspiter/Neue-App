@@ -13,7 +13,7 @@ struct SaleTotal: Equatable {
     let month: Date
 
     /// `items`: alle Teile, `item` schon als verkauft eingetragen. Ein Verkauf ohne Betrag (verschenkt) ändert die Summe nicht.
-    static func of(_ items: [ClosetItem], sold item: ClosetItem, now: Date = .now, calendar: Calendar = .current) -> SaleTotal {
+    static func of(_ items: [ClosetItem], sold item: ClosetItem, now: Date = .now, calendar: Calendar = .app) -> SaleTotal {
         let month = item.soldAt ?? now
         let all = items.contains { $0.id == item.id } ? items : items + [item]
         let after = Selling.periodEarnings(all, period: .month, now: month, calendar: calendar).revenue

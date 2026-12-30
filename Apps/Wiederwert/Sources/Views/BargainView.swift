@@ -82,7 +82,7 @@ struct BargainView: View {
                                                 .foregroundStyle(check.comparison == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                                                 .fixedSize(horizontal: false, vertical: true)
                                             Spacer(minLength: 8)
-                                            Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
+                                            Text(check.date.local(.dateTime.day().month(.abbreviated)))
                                                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                                 .fixedSize(horizontal: true, vertical: false)
                                         }
@@ -137,7 +137,7 @@ struct BargainCheckDetail: View {
                     }
                 }
                 BargainCard(asking: check.asking, comparison: check.comparison, currency: check.estimate.currency)
-                Text(check.date.formatted(date: .long, time: .omitted))
+                Text(check.date.local(date: .long))
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             }
             .padding(.horizontal, look.sideMargin)

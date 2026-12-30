@@ -8,58 +8,36 @@ struct DiscoveryView: View {
     let image: UIImage
     let steps: [String]
     /// Was die Auswertung schon fertig gemeldet hat; mit `partialContent` erscheint es statt der Sätze.
-    let partial: PartialAnalysis?
-    let partialContent: ((PartialAnalysis) -> AnyView)?
+    var partial: PartialAnalysis? = nil
+    var partialContent: ((PartialAnalysis) -> AnyView)? = nil
     let onCancel: () -> Void
 
     @State private var stepIndex = 0
     @State private var animating = false
     @State private var appeared = false
-    @State private var showCancel = false
 
     var body: some View {
         ZStack {
-            // Das Hintergrundbild liegt als Auflage auf einer Fläche in Bildschirmgröße. So kann ein
-            // breites Foto die Ansicht nicht breiter als den Bildschirm machen (sonst wird Text links abgeschnitten).
-            Color.black
-                .overlay {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .blur(radius: 30)
-                        .opacity(0.45)
-                }
-                .clipped()
-                .ignoresSafeArea()
+            // Grund der App, hell oder dunkel wie überall. Das Foto steht scharf darauf, nicht verwischt dahinter.
+            ScreenBackdrop().ignoresSafeArea()
 
-            VStack(spacing: 30) {
-                Spacer()
-                if let partial, !partial.isEmpty, let partialContent {
-                    building(partialContent(partial))
-                        .transition(.opacity)
-                } else {
-                    switch theme.layout.discovery {
-                    case .beam:
-                        beamFrame
-                        stepText
-                    case .rings:
-                        ringFrame
-                        stepText
-                    case .checklist:
-                        checklist
-                    case .calm:
-                        calm
-                    }
+            VStack(spacing: 12) {
+                // Passt der Inhalt nicht (große Schrift, kleines iPhone), scrollt nur er. Abbrechen bleibt darunter stehen.
+                ViewThatFits(in: .vertical) {
+                    moment
+                    ScrollView { moment.padding(.vertical, 20) }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Button(L("discovery.cancel"), action: onCancel)
                     .font(theme.font(.subheadline, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .opacity(showCancel ? 1 : 0)
-                    .animation(.easeInOut, value: showCancel)
+                    .frame(minHeight: 44)
+                    .background(Color.primary.opacity(0.07), in: Capsule())
+                    .contentShape(Capsule())
+                    .layoutPriority(1)
                     .padding(.bottom, 12)
             }
             .padding(.horizontal, 28)
@@ -79,30 +57,51 @@ struct DiscoveryView: View {
                 Haptics.tick()
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.select)) { stepIndex = index }
             }
-            // Abbrechen erst anbieten, wenn es spürbar länger dauert.
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
-            if !Task.isCancelled { showCancel = true }
         }
+    }
+
+    private var moment: some View {
+        VStack(spacing: 30) {
+            if let partial, !partial.isEmpty, let partialContent {
+                building(partialContent(partial))
+                    .transition(.opacity)
+            } else {
+                switch theme.layout.discovery {
+                case .beam:
+                    beamFrame
+                    stepText
+                case .rings:
+                    ringFrame
+                    stepText
+                case .checklist:
+                    checklist
+                case .calm:
+                    calm
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var stepText: some View {
         VStack(spacing: 14) {
             Text(steps.isEmpty ? "" : steps[min(stepIndex, steps.count - 1)])
                 .font(theme.font(.title3, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .id(stepIndex)
                 .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             HStack(spacing: 8) {
                 ForEach(steps.indices, id: \.self) { index in
                     Capsule()
-                        .fill(index <= stepIndex ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.white.opacity(0.25)))
+                        .fill(index <= stepIndex ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.primary.opacity(0.15)))
                         .frame(width: index == stepIndex ? 26 : 8, height: 8)
                 }
             }
             .animation(.spring, value: stepIndex)
         }
-        .frame(height: 90)
+        .frame(minHeight: 90)
     }
 
     // MARK: Aufbau aus Teil-Ergebnissen
@@ -140,21 +139,20 @@ struct DiscoveryView: View {
                 .scaledToFill()
                 .frame(width: 232, height: 290)
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
-                .scaleEffect(appeared ? 1 : 0.94)
-                .opacity(appeared ? 1 : 0)
+                // Von Anfang an sichtbar: Das eigene Foto ist das Einzige, was man hier ansehen kann.
+                .scaleEffect(appeared ? 1 : 0.97)
             VStack(spacing: 14) {
                 Text(steps.isEmpty ? "" : steps[min(stepIndex, steps.count - 1)])
                     .font(theme.font(.headline, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .id(stepIndex)
                     .transition(.opacity)
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.2))
-                        Capsule().fill(.white).frame(width: proxy.size.width * progress)
+                        Capsule().fill(Color.primary.opacity(0.12))
+                        Capsule().fill(theme.accent).frame(width: proxy.size.width * progress)
                     }
                 }
                 .frame(width: 180, height: 4)
@@ -199,7 +197,7 @@ struct DiscoveryView: View {
         let side: CGFloat = 220
         return ZStack {
             Circle()
-                .stroke(Color.white.opacity(0.12), lineWidth: 6)
+                .stroke(Color.primary.opacity(0.1), lineWidth: 6)
                 .frame(width: side + 44, height: side + 44)
             SpinningArc(color: theme.accent, secondary: theme.accentSecondary, reduceMotion: reduceMotion)
                 .frame(width: side + 44, height: side + 44)
@@ -227,10 +225,10 @@ struct DiscoveryView: View {
                 .frame(width: 150, height: 190)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.6), lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
                 }
                 .rotationEffect(.degrees(appeared ? -3 : 0))
-                .shadow(color: .black.opacity(0.4), radius: 18, y: 10)
+                .shadow(color: .black.opacity(0.15), radius: 14, y: 6)
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     HStack(spacing: 12) {
@@ -241,26 +239,25 @@ struct DiscoveryView: View {
                                     .foregroundStyle(theme.accent)
                                     .transition(.opacity)
                             } else if index == stepIndex {
-                                ProgressView().tint(.white)
+                                ProgressView()
                             } else {
                                 Image(systemName: "circle")
                                     .font(.title3)
-                                    .foregroundStyle(.white.opacity(0.3))
+                                    .foregroundStyle(.tertiary)
                             }
                         }
                         .frame(width: 26, height: 26)
                         Text(step)
                             // Gleiche Stärke in jeder Zeile: Ein Wechsel auf fett würde den Umbruch ändern und die Liste springen lassen.
                             .font(theme.font(.body))
-                            .foregroundStyle(.white.opacity(index <= stepIndex ? 1 : 0.45))
+                            .foregroundStyle(index <= stepIndex ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                 }
             }
             .padding(20)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .environment(\.colorScheme, .dark)
+            .cardSurface()
         }
         .scaleEffect(appeared ? 1 : 0.9)
         .opacity(appeared ? 1 : 0)

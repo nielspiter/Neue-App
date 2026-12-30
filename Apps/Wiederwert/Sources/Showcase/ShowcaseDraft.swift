@@ -651,7 +651,7 @@ func markNotOnline(_ item: ClosetItem, on id: Boerse.ID, context: ModelContext, 
         item.listedAt = nil
         Selling.cancelStaleReminder(for: item.id)
     }
-    try? context.save()
+    context.keep()
     Announce.say(Boerse.find(id).name + ": " + T("show.offer.notonline"))
 }
 
@@ -661,7 +661,7 @@ func markListed(_ item: ClosetItem, on id: Boerse.ID, context: ModelContext, now
     Haptics.tick()
     item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: true)
     item.recordListed(id, listed: true, now: now)
-    if item.stage < .listed { markOnline(item, context: context) } else { try? context.save() }
+    if item.stage < .listed { markOnline(item, context: context) } else { context.keep() }
 }
 
 /// Unterseite mit Titel und Karten (Angaben, Versand, Fotos, Hinweise).
@@ -753,7 +753,7 @@ struct DimensionsCard: View {
         }
         .onChange(of: text.wrappedValue) { _, _ in
             ItemDimensions.apply(length: length, width: width, height: height, to: item)
-            try? context.save()
+            context.keep()
         }
     }
 }

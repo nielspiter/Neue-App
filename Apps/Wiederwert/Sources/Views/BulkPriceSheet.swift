@@ -99,7 +99,7 @@ struct BulkPriceSheet: View {
     private func undo() {
         guard let before else { return }
         BulkPrice.undo(before, in: items)
-        try? context.save()
+        context.keep()
         Haptics.tick()
         self.before = nil
         doneNote = T("bulkPrice.undone")
@@ -110,7 +110,7 @@ struct BulkPriceSheet: View {
         before = BulkPrice.snapshot(items, selected: selected)
         let online = BulkPrice.apply(to: items, selected: selected, percent: percent, suggestions: suggestions,
                                      useSuggestions: useSuggestions)
-        try? context.save()
+        context.keep()
         Haptics.tap()
         doneNote = online > 0 ? T("bulkPrice.done.online", online) : T("bulkPrice.done")
         // WW-0104: „Preise übernommen“ auch für VoiceOver.

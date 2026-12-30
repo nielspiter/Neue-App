@@ -26,7 +26,7 @@ enum BuyerReplies {
     /// - price: gewählter Preis des Verkäufers (`Selling.inseratPrice`); `nil` oder 0 = kein Preis gesetzt.
     /// - kind: Preisart (`Selling.inseratPriceKind`); `.giveaway` = zu verschenken, dann steht kein Betrag im Text.
     static func templates(price: Double?, kind: PriceKind?, shipping: ShippingSelection, platform: ListingPlatform,
-                          currency: String = "EUR", locale: Locale = .current) -> [ReplyTemplate] {
+                          currency: String = "EUR", locale: Locale = TextLanguage.numbers) -> [ReplyTemplate] {
         var list: [ReplyTemplate] = [
             ReplyTemplate(reply: .available, title: T("reply.available.title"),
                           text: availableText(kind: kind)),
@@ -56,7 +56,7 @@ enum BuyerReplies {
         return kind == .giveaway ? T("reply.price.title.giveaway") : T("reply.price.title")
     }
 
-    static func priceText(price: Double?, kind: PriceKind?, currency: String, locale: Locale = .current) -> String {
+    static func priceText(price: Double?, kind: PriceKind?, currency: String, locale: Locale = TextLanguage.numbers) -> String {
         if kind == .giveaway { return T("reply.price.giveaway") }
         guard let price, price > 0 else { return T("reply.price.none") }
         let amount = Money.format(price, currency: currency, locale: locale)

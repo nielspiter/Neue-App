@@ -84,8 +84,8 @@ enum PriceStep {
     /// WW-0156: Tabellen-Preise heißen „aus einer festen Preistabelle“, nicht „von der KI“; beide nennen den Stand der
     /// Richtwerte und getrennt das Datum der Auswertung (vorher widersprachen sich zwei „Stand“-Angaben).
     static func sourceLine(date: Date, ownSales: Int, fromTable: Bool = false,
-                           locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        let style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: timeZone)
+                           locale: Locale = AppLanguage.locale, timeZone: TimeZone = .current) -> String {
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: .app, timeZone: timeZone)
         let estimate = T(fromTable ? "price.source.table" : "price.source.estimate", date.formatted(style))
         return ownSales > 0 ? estimate + " " + T("price.source.own", ownSales) : estimate
     }

@@ -250,7 +250,7 @@ struct AdReviewView: View {
             Section {
                 Button {
                     item.setDraft(BoerseDrafts.checking(draft, steps: shown, now: .now), on: id, now: .now)
-                    try? context.save()
+                    context.keep()
                     Announce.say(T("ads.checked"))
                     tick += 1
                     onConfirmed?()
@@ -316,7 +316,7 @@ struct AdReviewView: View {
                                                                           proposal: proposal(target))
                                     item.setDraft(changed, on: target, now: .now)
                                 }
-                                try? context.save()
+                                context.keep()
                                 editing = nil
                                 tick += 1
                             }
@@ -455,7 +455,7 @@ struct AfterEditCard: View {
                                 item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, row.boerse)
                             }
                             item.recordRemoved(row.boerse, now: .now)
-                            try? context.save()
+                            context.keep()
                             Announce.say(T("after.sold.deleted.done", row.name))
                         }
                     } else if !item.stage.isSold {

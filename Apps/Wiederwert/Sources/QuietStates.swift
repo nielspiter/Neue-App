@@ -58,7 +58,7 @@ struct QuietNotice: Equatable {
     /// Paket WW-0042: faire Grenze erreicht (`FairCap`). Zahlen und Zeitpunkt nur aus `FairCap`; der Weg ist der Stapel.
     /// `nil`, wenn nichts gesperrt ist.
     static func capReached(_ start: AnalysisStart, inTrial: Bool, now: Date = .now,
-                           calendar: Calendar = .current, locale: Locale = .current) -> QuietNotice? {
+                           calendar: Calendar = .app, locale: Locale = AppLanguage.locale) -> QuietNotice? {
         guard start != .allowed else { return nil }
         return QuietNotice(title: T("cap.title"),
                            body: FairCap.noticeText(start, inTrial: inTrial, now: now, calendar: calendar, locale: locale),

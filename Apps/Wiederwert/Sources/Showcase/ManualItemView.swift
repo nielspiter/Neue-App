@@ -239,7 +239,7 @@ struct ManualItemView: View {
         guard let item = draft.makeItem() else { return }
         Haptics.success()
         context.insert(item)
-        try? context.save()
+        context.keep()
         dismiss()
         onDone(item)
     }

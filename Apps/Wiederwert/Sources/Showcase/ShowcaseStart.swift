@@ -84,7 +84,7 @@ struct WareLine: Equatable {
 
     private static func soldParts(_ item: ClosetItem, month: Date.FormatStyle.Symbol.Month) -> [String] {
         let place = Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name }
-        let day = item.soldAt?.formatted(.dateTime.day().month(month).locale(AppLanguage.locale))
+        let day = item.soldAt?.local(.dateTime.day().month(month))
         return [place, day].compactMap { $0 }
     }
 
@@ -471,7 +471,7 @@ struct SoldHeader: View {
     static func caption(_ period: EarningsPeriod, now: Date = .now) -> String {
         switch period {
         case .week: return T("show.sold.week")
-        case .month: return T("show.sold.month", now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)))
+        case .month: return T("show.sold.month", now.local(.dateTime.month(.wide)))
         case .year: return T("show.sold.year")
         case .all: return T("show.sold.all")
         }

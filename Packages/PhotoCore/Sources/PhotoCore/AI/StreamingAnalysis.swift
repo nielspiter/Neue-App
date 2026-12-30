@@ -80,15 +80,13 @@ public extension AnalysisClient {
             return try await analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context, recipeID: recipeID)
         }
         let images = Array(imagesJPEG.prefix(4))
-        let cacheKey = ResultCache.key(
-            appID: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context, images: images
-        )
-        if ResultCache.load(cacheKey) != nil {
+        let locale = AppLanguage.current, region = AppLanguage.region
+        if reusesAnswers, ResultCache.load(cacheKey(appID: appID, images: images, context: context, locale: locale, region: region)) != nil {
             return try await analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context, recipeID: recipeID)
         }
         if let consentService, !AIConsent.isGiven(for: consentService) { throw AnalysisError.consentMissing }
 
-        let request = try makeRequest(baseURL: baseURL, appID: appID, images: images, context: context, stream: true)
+        let request = try makeRequest(baseURL: baseURL, appID: appID, images: images, context: context, locale: locale, region: region, stream: true)
         let fallback: () async throws -> (output: Output, fromCache: Bool) = {
             try await self.analyzeDetailed(type, imagesJPEG: imagesJPEG, context: context, recipeID: recipeID)
         }
@@ -107,7 +105,7 @@ public extension AnalysisClient {
                         await onPartial(snapshot)
                     case .result(let data):
                         let envelope = try JSONDecoder().decode(Envelope<Output>.self, from: data)
-                        ResultCache.store(data, for: cacheKey)
+                        remember(data, appID: appID, images: images, context: context, locale: locale, region: region)
                         return (envelope.result, false)
                     case .error(let status, let retryable):
                         if let error = Self.finalError(status: status, retryable: retryable) { throw error }
@@ -124,7 +122,7 @@ public extension AnalysisClient {
             for try await byte in bytes { data.append(byte) }
             if status == 200 {
                 let envelope = try JSONDecoder().decode(Envelope<Output>.self, from: data)
-                ResultCache.store(data, for: cacheKey)
+                remember(data, appID: appID, images: images, context: context, locale: locale, region: region)
                 return (envelope.result, false)
             }
             if let error = Self.finalError(status: status, retryable: status >= 500) { throw error }

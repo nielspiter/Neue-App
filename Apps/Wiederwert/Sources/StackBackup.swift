@@ -135,7 +135,7 @@ enum StackBackup {
     }
 
     /// Dateiname mit Datum, z. B. „Wiederwert-Sicherung-2026-12-08.json“.
-    static func fileName(now: Date, calendar: Calendar = .current) -> String {
+    static func fileName(now: Date, calendar: Calendar = .app) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: now)
         return String(format: "Etikami-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }

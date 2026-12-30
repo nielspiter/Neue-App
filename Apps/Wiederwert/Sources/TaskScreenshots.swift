@@ -161,7 +161,7 @@ enum TaskShots {
         let sold: [ClosetItem] = all.filter { $0.stage.isSold }.sorted { ($0.soldAt ?? .distantPast) < ($1.soldAt ?? .distantPast) }
         for (index, item) in sold.enumerated() {
             let back: Int = index == 0 ? -4 : -2
-            item.soldAt = Calendar.current.date(byAdding: .month, value: back, to: .now) ?? .now
+            item.soldAt = Calendar.app.date(byAdding: .month, value: back, to: .now) ?? .now
         }
         if let listed = all.first(where: { $0.stage == .listed }) {
             listed.soldPrice = TaskScene.soldPrice
@@ -180,7 +180,7 @@ enum TaskShots {
         guard let pattern = all.first(where: { $0.stage.isSold }), let analysis = pattern.analysis else { return }
         for (back, price) in [(4, 35.0), (2, 48), (2, 22), (1, 64), (1, 18)] {
             let item = ClosetItem(analysis: analysis, photo: pattern.photo, strategy: .fair)
-            item.soldAt = Calendar.current.date(byAdding: .month, value: -back, to: .now)
+            item.soldAt = Calendar.app.date(byAdding: .month, value: -back, to: .now)
             item.createdAt = item.soldAt ?? .now
             item.soldPrice = price
             item.soldPlatformRaw = Boerse.ID.vinted.rawValue
@@ -338,7 +338,7 @@ enum TaskShots {
         let cents = UserDefaults.standard.bool(forKey: "shotCents") ? 0.5 : 0
         for (item, amount, place, back) in [(sneaker, 28.0 + cents, Boerse.ID.kleinanzeigen, 4), (boots, 55.0, Boerse.ID.vinted, 6)] {
             item.soldPrice = amount
-            item.soldAt = Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now
+            item.soldAt = Calendar.app.date(byAdding: .day, value: -back, to: .now) ?? .now
             item.soldPlatformRaw = place.rawValue
         }
         switch stock {
@@ -355,7 +355,7 @@ enum TaskShots {
                 analysis.item.category = sample.0
                 analysis.price = estimate(around: sample.2)
                 let item = ClosetItem(analysis: analysis, photo: samplePhoto(sample.1), strategy: .fair)
-                item.createdAt = Calendar.current.date(byAdding: .day, value: -20 - index, to: .now) ?? .now
+                item.createdAt = Calendar.app.date(byAdding: .day, value: -20 - index, to: .now) ?? .now
                 price(item, sample.2)
                 item.confirmedFacts = ["size", "condition"]
                 if index % 3 == 0 {

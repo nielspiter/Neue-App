@@ -20,7 +20,7 @@ struct ShowcaseEarnings: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Verkäufe des Zeitraums, neueste zuerst (dieselbe Regel wie `Selling.periodEarnings`).
-    static func sales(_ items: [ClosetItem], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .current) -> [ClosetItem] {
+    static func sales(_ items: [ClosetItem], period: EarningsPeriod, now: Date = .now, calendar: Calendar = .app) -> [ClosetItem] {
         let start = period.start(now: now, calendar: calendar), end = period.end(now: now, calendar: calendar)
         return items.filter { item in
             guard item.stage.isSold else { return false }
@@ -183,7 +183,7 @@ struct MonthChart: View {
 
     private func amount(_ month: MonthEarning) -> String { month.earned > 0 ? Money.exact(month.earned, currency: currency) : T("months.none") }
     private func name(_ month: MonthEarning, _ width: Date.FormatStyle.Symbol.Month) -> String {
-        month.month.formatted(.dateTime.month(width).locale(AppLanguage.locale))
+        month.month.local(.dateTime.month(width))
     }
 
     var body: some View {
@@ -318,7 +318,7 @@ private struct BargainRow: View {
             if !large { Spacer(minLength: 8) }
             VStack(alignment: large ? .leading : .trailing, spacing: 3) {
                 Text(Money.exact(check.asking, currency: check.estimate.currency)).font(.title3).foregroundStyle(style.primaryText.color)
-                Text(check.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
+                Text(check.date.local(.dateTime.day().month(.abbreviated)))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
         }

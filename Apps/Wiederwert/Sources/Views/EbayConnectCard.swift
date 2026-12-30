@@ -32,7 +32,7 @@ struct EbayConnectCard: View {
                     Text(T("ebay.connect.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
                     switch state {
                     case .connected(let until):
-                        Text(T("ebay.connect.until", until.formatted(date: .abbreviated, time: .omitted)))
+                        Text(T("ebay.connect.until", until.local(date: .abbreviated)))
                             .textRole(.note).foregroundStyle(Color.quietText)
                         if let item {
                             if case .published(_, let url)? = outcome {
@@ -102,7 +102,7 @@ struct EbayConnectCard: View {
         let result = await EbayPublisher.publish(facts: facts, itemID: item.id, photos: item.boersePhotos(), quantity: item.quantity,
                                                  token: token, uploader: line, line: line)
         EbayPublisher.record(result, on: item, now: .now)
-        try? context.save()
+        context.keep()
         outcome = result
         tick += 1
         // WW-0133: Ergebnis auch für VoiceOver.

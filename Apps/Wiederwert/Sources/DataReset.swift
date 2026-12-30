@@ -46,6 +46,7 @@ enum DataReset {
     static func isErased(_ key: String) -> Bool { alsoErased.contains(key) || (key.hasPrefix(prefix) && !key.hasPrefix(keptPrefix)) }
 
     static func clearStored(_ defaults: UserDefaults = .standard) {
+        AppLanguage.forgetSystem(defaults)
         for key in defaults.dictionaryRepresentation().keys where isErased(key) { defaults.removeObject(forKey: key) }
     }
 }

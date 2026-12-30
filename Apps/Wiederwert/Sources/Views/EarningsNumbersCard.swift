@@ -18,7 +18,7 @@ struct EarningsNumbersCard: View {
                 Text(T("earn3.byMonth")).textRole(.note).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(months) { month in
-                    Text(T("earn3.line", month.month.formatted(.dateTime.month(.wide).year()), month.sold,
+                    Text(T("earn3.line", month.month.local(.dateTime.month(.wide).year()), month.sold,
                            EarningsOne.money(month.earned, currency: currency)))
                         .fixedSize(horizontal: false, vertical: true)
                 }

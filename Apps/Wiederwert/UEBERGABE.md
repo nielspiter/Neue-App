@@ -125,8 +125,8 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
   Test `Tests/AppLanguageTests.swift`. `project.yml`: `CFBundleLocalizations` mit 8 Sprachen.
 - Texte FR, ES, IT, PT, NL, PL vollständig (je 1.418), von einem zweiten Modell gegengelesen (32 Korrekturen). Die neuen Sprachen schreiben den
   Bereichsnamen aus („pile“, „pila“, „pilha“, „stapel“, „stos“) statt `{area…}`-Platzhaltern: bei einer Umbenennung dort mit ändern.
-- Grenzen: Kern-Bildschirme (Bezahlseite, Fragebogen, Teile des Profils) folgen der Wahl erst mit der Kern-Aufgabe; Texte, die beim Start
-  einmal gebaut werden (`AppRecipe.config`, Fragebogen), wechseln erst nach Neustart. App-Store-Texte je Sprache erst nach dem Namen.
+- Seit 30.12.2026 folgt auch der Kern der Wahl sofort (`AppRecipe.speak`, `CoreText.apply`). Die Sprache, in der die KI schreibt, und die
+  Rückfragen von iOS wechseln ab dem nächsten Start (`AppLanguage.applyToSystem`). App-Store-Texte je Sprache erst nach dem Namen.
 - Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Lauf grün (Neustart nach fehlendem Mac-Rechner); TestFlight-Lauf 49302497365 hat Build **147** hochgeladen (14.12.2026 14:10 UTC).
 
 ## Funktion optimiert (28.12.2026, FM1 bis FM3)

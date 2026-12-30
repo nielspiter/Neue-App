@@ -117,6 +117,7 @@ struct RootView: View {
             scanTitle: NewSurface.isOn ? T("scan.button.new") : T("scan.button"),
             onScan: { openScan() }
         )
+        .tellsWhenNotSaved()
         .badgeCelebration(store: badges)
         .onAppear {
             // WW-0193: entfernte Abend-Runde zurücknehmen (geplante Erinnerung).
@@ -182,6 +183,7 @@ struct RootView: View {
                     onPutAway: sequenceEntry != nil ? { scan.close() } : nil
                 )
             }
+            .tellsWhenNotSaved()
             .shotFrame()
         }
         .fullScreenCover(isPresented: $showBargain) {
@@ -648,7 +650,7 @@ enum ScreenshotSupport {
             let photo = Bundle.main.url(forResource: "sample-\(index + 1)", withExtension: "jpg")
                 .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).flatMap { ImagePrep.thumbnailJPEG($0) }
             let item = ClosetItem(analysis: analysis, photo: photo, strategy: .fair)
-            item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
+            item.createdAt = Calendar.app.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
             // Beispiel für Nr. 37: die Schnürschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
@@ -665,7 +667,7 @@ enum ScreenshotSupport {
             }
             context.insert(item)
         }
-        try? context.save()
+        context.keep()
         // Beispiel-Sparziel 150 €, damit Ring (Prozent) und Betrag nicht wie dieselbe Zahl aussehen (Design-Prüfung Punkt 18).
         if defaults.object(forKey: Achievements.goalKey) == nil { defaults.set(150.0, forKey: Achievements.goalKey) }
         if Selling.loadBargains().isEmpty {
@@ -680,7 +682,7 @@ enum ScreenshotSupport {
                     title: check.0, asking: check.1, estimate: check.2,
                     verdict: Selling.bargainVerdict(asking: check.1, comparison: check.3),
                     offer: Selling.counterOffer(asking: check.1, comparison: check.3),
-                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now,
+                    date: Calendar.app.date(byAdding: .day, value: -offset, to: .now) ?? .now,
                     comparison: check.3
                 ))
             }

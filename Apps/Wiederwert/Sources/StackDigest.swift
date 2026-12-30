@@ -203,7 +203,7 @@ struct StackDigest {
     }
 
     /// Wie `Selling.seasonHint`.
-    func season(on date: Date = .now, calendar: Calendar = .current) -> SeasonHint? {
+    func season(on date: Date = .now, calendar: Calendar = .app) -> SeasonHint? {
         let month = calendar.component(.month, from: date)
         let open = rows.filter { !$0.item.stage.isSold }
         var best: SeasonHint?
@@ -326,7 +326,7 @@ final class StackDerivedCache {
 
     /// Saison-Hinweis: nur neu gerechnet, wenn sich am Stapel oder der Monat ändert.
     func season(on date: Date = .now) -> SeasonHint? {
-        let month = Calendar.current.component(.month, from: date)
+        let month = Calendar.app.component(.month, from: date)
         if seasonKey?.signature != current.signature || seasonKey?.month != month {
             seasonValue = current.season(on: date)
             seasonKey = (current.signature, month)

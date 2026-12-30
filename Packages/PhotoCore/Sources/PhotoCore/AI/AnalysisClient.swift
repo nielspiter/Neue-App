@@ -34,9 +34,14 @@ public struct AnalysisClient: Sendable {
     /// KI-Dienst, dem der Nutzer zugestimmt haben muss. Ohne Zustimmung verlässt kein Foto das iPhone,
     /// egal von wo die App die Auswertung startet. `nil` = keine Prüfung (nur für Tests).
     public let consentService: AIService?
+    /// `false`: Jede Auswertung fragt den Dienst neu, nichts wird gespeichert. Für Rat zu Gesundheit und Sicherheit, der nie überholt sein darf.
+    public let reusesAnswers: Bool
+    /// Fassung der App, mit der gespeicherte Antworten gelten.
+    var build = ResultCache.appBuild
     let session: URLSession
 
-    public init(appID: String, proxy: ProxyConfig, demoResult: Data? = nil, consentService: AIService? = nil, session: URLSession = .shared) {
+    public init(appID: String, proxy: ProxyConfig, demoResult: Data? = nil, consentService: AIService? = nil, reusesAnswers: Bool = true, session: URLSession = .shared) {
+        self.reusesAnswers = reusesAnswers
         self.consentService = consentService
         self.appID = appID
         self.proxy = proxy
@@ -117,10 +122,8 @@ public struct AnalysisClient: Sendable {
         }
 
         let images = Array(imagesJPEG.prefix(4))
-        let cacheKey = ResultCache.key(
-            appID: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context, images: images
-        )
-        if let saved = ResultCache.load(cacheKey),
+        let locale = AppLanguage.current, region = AppLanguage.region
+        if reusesAnswers, let saved = ResultCache.load(cacheKey(appID: appID, images: images, context: context, locale: locale, region: region)),
            let envelope = try? JSONDecoder().decode(Envelope<Output>.self, from: saved) {
             return (envelope.result, true)
         }
@@ -128,7 +131,9 @@ public struct AnalysisClient: Sendable {
         // Letzte Schranke vor dem Versand: ohne Zustimmung geht nichts raus.
         if let consentService, !AIConsent.isGiven(for: consentService) { throw AnalysisError.consentMissing }
 
-        let request = try makeRequest(baseURL: baseURL, appID: appID, images: images, context: context, stream: false)
+        let request = try makeRequest(
+            baseURL: baseURL, appID: appID, images: images, context: context, locale: locale, region: region, stream: false
+        )
 
         var lastError: AnalysisError = .server(retryable: true)
         for attempt in 0..<2 {
@@ -138,7 +143,7 @@ public struct AnalysisClient: Sendable {
                 switch status {
                 case 200:
                     let envelope = try JSONDecoder().decode(Envelope<Output>.self, from: data)
-                    ResultCache.store(data, for: cacheKey)
+                    remember(data, appID: appID, images: images, context: context, locale: locale, region: region)
                     return (envelope.result, false)
                 case 429:
                     throw AnalysisError.rateLimited
@@ -170,9 +175,23 @@ public struct AnalysisClient: Sendable {
         throw lastError
     }
 
+    /// Schlüssel der gespeicherten Antwort nach der zuletzt bekannten Fassung des Rezepts.
+    func cacheKey(appID: String, images: [Data], context: [String: String], locale: String, region: String) -> String {
+        ResultCache.key(appID: appID, build: build, recipe: ResultCache.recipe(for: appID), locale: locale, region: region, context: context, images: images)
+    }
+
+    /// Antwort für dieselbe Anfrage merken (am Stück und als Strom gleich).
+    func remember(_ data: Data, appID: String, images: [Data], context: [String: String], locale: String, region: String) {
+        // Zustimmung während der Auswertung zurückgenommen: Dann bleibt auch diese Antwort nicht liegen.
+        guard reusesAnswers, consentService.map({ AIConsent.isGiven(for: $0) }) ?? true else { return }
+        // Neue Fassung des Rezepts: Antworten nach der alten kommen nicht mehr vor.
+        ResultCache.noteRecipe((try? JSONDecoder().decode(Origin.self, from: data))?.meta.recipe, for: appID)
+        ResultCache.store(data, for: cacheKey(appID: appID, images: images, context: context, locale: locale, region: region))
+    }
+
     /// Die Anfrage an den Vermittler. `stream: true` bittet um Teil-Ergebnisse während des Wartens; sonst ist der
     /// Inhalt genau wie bisher (das Feld `stream` fehlt dann ganz). Übertragen wird in beiden Fällen dasselbe.
-    func makeRequest(baseURL: URL, appID: String, images: [Data], context: [String: String], stream: Bool) throws -> URLRequest {
+    func makeRequest(baseURL: URL, appID: String, images: [Data], context: [String: String], locale: String, region: String, stream: Bool) throws -> URLRequest {
         var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
         request.httpMethod = "POST"
         request.timeoutInterval = 75
@@ -180,7 +199,7 @@ public struct AnalysisClient: Sendable {
         request.setValue(proxy.sharedSecret, forHTTPHeaderField: "X-App-Secret")
         request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
         let body = RequestBody(
-            app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
+            app: appID, locale: locale, region: region, context: context,
             images: images.map { $0.base64EncodedString() },
             services: consentService.map { [$0.id] },
             stream: stream ? true : nil
@@ -207,6 +226,11 @@ public struct AnalysisClient: Sendable {
         let services: [String]?
         /// Nur gesetzt, wenn Teil-Ergebnisse gewünscht sind; `nil` wird nicht mitgeschickt.
         let stream: Bool?
+    }
+
+    private struct Origin: Decodable {
+        struct Meta: Decodable { let recipe: String }
+        let meta: Meta
     }
 
     struct Envelope<T: Decodable>: Decodable {

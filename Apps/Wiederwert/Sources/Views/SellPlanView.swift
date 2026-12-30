@@ -120,7 +120,7 @@ struct SellPlanView: View {
             Button(T("plan.delete"), role: .destructive) {
                 Selling.cancelStaleReminder(for: item.id)  // WW-0256
                 context.delete(item)
-                try? context.save()
+                context.keep()
                 dismiss()
             }
         }
@@ -330,7 +330,7 @@ struct SellPlanView: View {
         Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: Selling.estimate(for: analysis, marketplace: item.marketplace).low)
     }
 
-    private func daysOnline() -> Int { item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0 }
+    private func daysOnline() -> Int { item.listedAt.map { Calendar.app.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0 }
     private func expectedDays(_ analysis: ResaleAnalysis) -> Int { analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14 }
 
     private func showsDrop(_ analysis: ResaleAnalysis) -> Bool {
@@ -714,7 +714,7 @@ struct SellPlanView: View {
     // MARK: Schritt 3: Warten auf den Verkauf
 
     private func waitingStep(_ analysis: ResaleAnalysis) -> some View {
-        let days = item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
+        let days = item.listedAt.map { Calendar.app.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
         // WW-0274 (Nr. 38, ab Werk): Die Tageszahl ist eine Schätzung der Auswertung, keine Marktzahl; die Texte sagen das.
         let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
@@ -1213,7 +1213,7 @@ struct SellPlanView: View {
     }
 
     private func save() {
-        try? context.save()
+        context.keep()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
     }
