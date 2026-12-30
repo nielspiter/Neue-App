@@ -21,9 +21,23 @@ public struct HelpResource: Identifiable, Sendable {
     public let url: URL?
 }
 
+/// Nummern gelten nur im eigenen Land. Maßgeblich ist die Region des iPhones, nicht die Sprache.
+/// Quellen, alle nur aus Suchauszügen vom 28.12.2026 (die Seiten selbst waren gesperrt), vor dem Hochladen nachsehen:
+/// - DE: 0221 892031 bundesgesundheitsministerium.de; 0800 1110111 familienportal.de, hannover.de
+/// - AT: 0800 20 11 20 sozialministerium.gv.at, wien.gv.at; 142 gesundheit.gv.at (Notrufnummern)
+/// - CH: 143 zh.ch (Dargebotene Hand); Arbeitsgemeinschaft Ess-Störungen aes.ch, dort keine aktuelle Nummer belegt
+/// - FR: 09 69 325 900 helloasso.com (FFAB), findahelpline.com; IT: 800 180 969 ilfattoalimentare.it, findahelpline.com
+/// - BE: 106 und 107 brussels.be, findahelpline.com (allgemeine Gesprächstelefone, kein eigenes Telefon für Essstörungen belegt)
+/// - PL: 116 123 gov.pl (Erwachsene in seelischer Krise); PT: 808 24 24 24, Taste 4 portugal.gov.pt, rtp.pt
+/// - GB: 0808 801 0677 nhs.uk; IE: 01 210 7906 bodywhys.ie; US: 1 888 375 7767 anad.org, womenshealth.gov; 988 samhsa.gov
+/// - ES, NL: keine landesweite Nummer sicher belegt, deshalb wie alle übrigen Länder nur findahelpline.com, bewusst ohne Nummer
+/// - Kostenlos und rund um die Uhr: 142 dsp.at, vaticannews.va; 0800 1110111 betanet.de; 106/107 brussels.be; 116 123 gov.pl.
+///   143 kostet laut ch.ch 20 bis 70 Rappen je Anruf. Bei FR, IE, PT ist „kostenlos“ nicht belegt und steht deshalb nicht da.
+/// - Zeiten: 0221 892031 bundesgesundheitsministerium.de; 0800 20 11 20 saferinternet.at; 09 69 325 900 cespharm.fr, findahelpline.com.
+///   Bodywhys, Beat und ANAD: Quellen nennen verschiedene Uhrzeiten, deshalb nur der Verweis auf die Website.
 public enum HelpResources {
     public static func eatingDisorder(regionCode: String? = Locale.current.region?.identifier) -> [HelpResource] {
-        switch regionCode {
+        switch regionCode?.uppercased() {
         case "DE":
             return [
                 HelpResource(id: "bzga", name: "BIÖG (früher BZgA): Infotelefon Essstörungen", detail: L("help.bzga.detail"),
@@ -35,31 +49,48 @@ public enum HelpResources {
             ]
         case "AT":
             return [
-                eating("wig", "Hotline für Essstörungen", nil, "https://www.wig.or.at/selbsthilfe-beratung/hotline-fuer-essstoerungen"),
-                talk("ts-at", "Telefonseelsorge", "142", "https://www.telefonseelsorge.at")
+                HelpResource(id: "at-ed", name: "Hotline für Essstörungen", detail: L("help.at.detail"), phone: "0800 201120", url: nil),
+                HelpResource(id: "at-142", name: "Telefonseelsorge", detail: L("help.ts.detail"),
+                             phone: "142", url: URL(string: "https://www.telefonseelsorge.at"))
             ]
         case "CH":
-            return [talk("143", "Die Dargebotene Hand", "143", "https://www.143.ch")]
+            return [
+                HelpResource(id: "ch-aes", name: "Arbeitsgemeinschaft Ess-Störungen (AES)", detail: L("help.aes.detail"),
+                             phone: nil, url: URL(string: "https://www.aes.ch")),
+                HelpResource(id: "ch-143", name: "Die Dargebotene Hand, La Main Tendue, Telefono Amico", detail: L("help.143.detail"),
+                             phone: "143", url: URL(string: "https://www.143.ch"))
+            ]
         case "FR":
             return [
-                eating("ffab", "Anorexie Boulimie, Info Écoute", "09 69 325 900", "https://www.ffab.fr"),
-                talk("suicide-ecoute", "Suicide Écoute", "01 45 39 40 00", "https://www.suicide-ecoute.fr")
-            ]
-        case "ES":
-            return [
-                eating("acab", "ACAB", "93 454 91 09", "https://www.acab.org"),
-                talk("esperanza", "Teléfono de la Esperanza", "717 003 717", "https://telefonodelaesperanza.org")
+                HelpResource(id: "fr-ffab", name: "Anorexie Boulimie Info Écoute", detail: L("help.fr.detail"),
+                             phone: "09 69 325 900", url: URL(string: "https://www.ffab.fr"))
             ]
         case "IT":
-            return [eating("sos-dca", "SOS Disturbi Alimentari", "800 180 969", "https://www.sosdisturbialimentari.it")]
-        case "PT":
-            return [talk("voz-amiga", "SOS Voz Amiga", "213 544 545", "https://www.sosvozamiga.org")]
-        case "NL":
-            return [talk("mind", "MIND Hulplijn", "0900 1450", "https://mindhulplijn.nl")]
+            return [
+                HelpResource(id: "it-sos", name: "SOS Disturbi Alimentari", detail: L("help.it.detail"),
+                             phone: "800 180 969", url: URL(string: "https://www.disturbialimentarionline.it"))
+            ]
+        case "BE":
+            return [
+                HelpResource(id: "be-106", name: "Tele-Onthaal (Nederlands)", detail: L("help.ts.detail"),
+                             phone: "106", url: URL(string: "https://www.tele-onthaal.be")),
+                HelpResource(id: "be-107", name: "Télé-Accueil (français)", detail: L("help.ts.detail"),
+                             phone: "107", url: URL(string: "https://www.tele-accueil-bruxelles.be"))
+            ]
         case "PL":
             return [
-                talk("116123", "Telefon zaufania 116 123", "116 123", "https://116sos.pl"),
-                talk("wsparcie", "Centrum Wsparcia", "800 70 2222", "https://centrumwsparcia.pl")
+                HelpResource(id: "pl-116123", name: "116 123, 116sos.pl", detail: L("help.pl.detail"),
+                             phone: "116 123", url: URL(string: "https://116sos.pl"))
+            ]
+        case "PT":
+            return [
+                HelpResource(id: "pt-sns24", name: "SNS 24, Aconselhamento Psicológico", detail: L("help.pt.detail"),
+                             phone: "808 24 24 24", url: URL(string: "https://www.sns24.gov.pt"))
+            ]
+        case "IE":
+            return [
+                HelpResource(id: "ie-bodywhys", name: "Bodywhys", detail: L("help.ie.detail"),
+                             phone: "01 210 7906", url: URL(string: "https://www.bodywhys.ie"))
             ]
         case "GB":
             return [
@@ -74,19 +105,46 @@ public enum HelpResources {
                              phone: "988", url: URL(string: "https://988lifeline.org"))
             ]
         default:
-            // Keine Nummer aus einem fremden Land nennen: Das Verzeichnis führt nach Ländern zu passenden Stellen.
-            return [talk("findahelpline", "Find A Helpline", nil, "https://findahelpline.com")]
+            // Kein belegter Eintrag für dieses Land: nur das Verzeichnis, nie die Nummer eines anderen Landes.
+            return [
+                HelpResource(id: "directory", name: "Find A Helpline", detail: L("help.directory.detail"),
+                             phone: nil, url: URL(string: "https://findahelpline.com"))
+            ]
+        }
+    }
+}
+
+/// Notrufnummer nach der Region des iPhones, nicht nach der Sprache der App.
+/// Quellen, nur Suchauszüge vom 28.12.2026: europa.eu und eena.org (112 in der EU, Island, Norwegen, Liechtenstein, Schweiz),
+/// ch.ch und bs.ch (144), gov.uk (999 und 112), 112.ie (112 und 999), fcc.gov und alberta.ca (911 in den USA und Kanada).
+public enum EmergencyNumbers {
+    private static let only112: Set<String> = [
+        "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IT", "LT", "LU", "LV", "MT", "NL",
+        "PL", "PT", "RO", "SE", "SI", "SK", "IS", "LI"
+    ]
+
+    /// Leer, wenn für das Land nichts belegt ist: Dann nennt der Satz keine Nummer.
+    public static func numbers(regionCode: String? = Locale.current.region?.identifier) -> [String] {
+        switch regionCode?.uppercased() {
+        case "US", "CA": return ["911"]
+        case "GB": return ["999", "112"]
+        case "IE": return ["112", "999"]
+        case "CH": return ["144", "112"]
+        // 112 ist dort die Polizei, der Rettungsdienst hat 113.
+        case "NO": return ["113", "112"]
+        case let region?: return only112.contains(region) ? ["112"] : []
+        case nil: return []
         }
     }
 
-    /// Stelle mit Schwerpunkt Essstörungen.
-    private static func eating(_ id: String, _ name: String, _ phone: String?, _ url: String) -> HelpResource {
-        HelpResource(id: id, name: name, detail: L("help.eating.detail"), phone: phone, url: URL(string: url))
-    }
-
-    /// Allgemeines Hilfetelefon für seelische Not.
-    private static func talk(_ id: String, _ name: String, _ phone: String?, _ url: String) -> HelpResource {
-        HelpResource(id: id, name: name, detail: L("help.talk.detail"), phone: phone, url: URL(string: url))
+    /// Fertiger Satz in der Sprache der App.
+    public static func sentence(regionCode: String? = Locale.current.region?.identifier) -> String {
+        let numbers = Self.numbers(regionCode: regionCode)
+        switch numbers.count {
+        case 0: return L("help.emergency")
+        case 1: return L("help.emergency.one", numbers[0])
+        default: return L("help.emergency.two", numbers[0], numbers[1])
+        }
     }
 }
 
@@ -133,7 +191,7 @@ public struct HelpResourcesView: View {
                 }
             }
             Section {
-                Text(L("help.emergency")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(EmergencyNumbers.sentence()).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
         }
         .navigationTitle(L("help.title"))

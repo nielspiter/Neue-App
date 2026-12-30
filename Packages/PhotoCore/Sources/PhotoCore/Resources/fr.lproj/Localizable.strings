@@ -41,17 +41,26 @@
 
 /* Hilfe */
 "help.title" = "Aide en cas de troubles alimentaires";
-"help.intro" = "Si l'alimentation, le poids ou l'image de votre corps ressemblent souvent à un combat, vous n'êtes pas seul(e). Ces services vous aident en toute confidentialité.";
-"help.bzga.detail" = "Conseils par téléphone sur les troubles alimentaires, y compris pour les proches.";
+"help.intro" = "Si l'alimentation, le poids ou l'image de votre corps ressemblent souvent à un combat, vous n'êtes pas seul(e). Ces services vous écoutent en toute confidentialité. Tous ne sont pas joignables 24 h/24.";
+"help.bzga.detail" = "Conseil par téléphone sur les troubles alimentaires, aussi pour les proches. Du lundi au jeudi de 10 h à 22 h, du vendredi au dimanche de 10 h à 18 h.";
 "help.anad.detail" = "Conseils et aide en cas de troubles alimentaires, en ligne et sur place.";
-"help.ts.detail" = "Joignable 24 h/24, anonyme et gratuit.";
-"help.beat.detail" = "Ligne d'aide britannique pour les troubles alimentaires.";
-"help.anadus.detail" = "Aide gratuite en cas de troubles alimentaires aux États-Unis.";
-"help.988.detail" = "Ligne d'écoute en cas de crise aux États-Unis, 24 h/24.";
-"help.eating.detail" = "Conseils sur les troubles alimentaires. Horaires actuels sur le site.";
-"help.talk.detail" = "Un échange confidentiel quand vous n'allez pas bien. Horaires actuels sur le site.";
+"help.ts.detail" = "Ligne d'écoute générale, pas seulement pour les troubles alimentaires. 24 h/24, anonyme et gratuite.";
+"help.beat.detail" = "Ligne d'aide pour les troubles alimentaires au Royaume-Uni. Horaires fixes, voir le site.";
+"help.anadus.detail" = "Aide gratuite pour les troubles alimentaires aux États-Unis. Horaires fixes, voir le site.";
+"help.988.detail" = "Ligne de crise générale aux États-Unis, pas seulement pour les troubles alimentaires. 24 h/24.";
+"help.at.detail" = "Conseil gratuit et anonyme sur les troubles alimentaires en Autriche. Du lundi au jeudi de 12 h à 17 h.";
+"help.aes.detail" = "Association spécialisée dans les troubles alimentaires en Suisse, y compris pour les proches.";
+"help.143.detail" = "Ligne d'écoute générale, pas seulement pour les troubles alimentaires. 24 h/24, anonyme. L'appel est payant.";
+"help.fr.detail" = "Conseil par téléphone sur les troubles alimentaires en France. Lundi, mardi, jeudi et vendredi de 16 h à 18 h.";
+"help.it.detail" = "Conseils gratuits et anonymes sur les troubles alimentaires en Italie, en italien.";
+"help.pl.detail" = "Ligne de crise générale pour adultes en Pologne, en polonais, pas seulement pour les troubles alimentaires. Anonyme et gratuite.";
+"help.pt.detail" = "Conseil psychologique général au Portugal, en portugais, pas seulement pour les troubles alimentaires. Touche 4 après l'annonce.";
+"help.ie.detail" = "Ligne d'aide pour les troubles alimentaires en Irlande, aussi pour les proches. Horaires fixes, voir le site.";
+"help.directory.detail" = "Annuaire de lignes d'aide gratuites, classées par pays.";
 "help.website" = "Site web";
-"help.emergency" = "En cas d'urgence, appelez immédiatement le 112.";
+"help.emergency" = "En cas d'urgence, appelez immédiatement le numéro d'urgence du pays où vous êtes.";
+"help.emergency.one" = "En cas d'urgence, appelez immédiatement le %@.";
+"help.emergency.two" = "En cas d'urgence, appelez immédiatement le %1$@ ou le %2$@.";
 "disclaimer.medical" = "Toutes les valeurs sont des estimations et ne constituent pas un avis médical. Pour toute question de santé, adressez-vous à un médecin.";
 
 /* Bezahlseite */

@@ -41,17 +41,26 @@
 
 /* Hulp */
 "help.title" = "Hulp bij eetstoornissen";
-"help.intro" = "Als eten, gewicht of je lichaamsbeeld vaak als een strijd voelt, ben je niet alleen. Deze organisaties helpen je vertrouwelijk.";
-"help.bzga.detail" = "Telefonisch advies over eetstoornissen, ook voor naasten.";
+"help.intro" = "Als eten, gewicht of je lichaamsbeeld vaak als een strijd voelt, ben je niet alleen. Deze organisaties luisteren vertrouwelijk. Niet allemaal zijn ze dag en nacht bereikbaar.";
+"help.bzga.detail" = "Telefonisch advies over eetstoornissen, ook voor naasten. Maandag tot en met donderdag 10–22 uur, vrijdag tot en met zondag 10–18 uur.";
 "help.anad.detail" = "Advies en hulp bij eetstoornissen, online en op locatie.";
-"help.ts.detail" = "Dag en nacht bereikbaar, anoniem en gratis.";
-"help.beat.detail" = "Britse hulplijn voor eetstoornissen.";
-"help.anadus.detail" = "Gratis hulp bij eetstoornissen in de VS.";
-"help.988.detail" = "Crisislijn in de VS, dag en nacht bereikbaar.";
-"help.eating.detail" = "Advies over eetstoornissen. Actuele tijden staan op de website.";
-"help.talk.detail" = "Een vertrouwelijk gesprek als het niet goed met je gaat. Actuele tijden staan op de website.";
+"help.ts.detail" = "Algemene crisislijn, niet alleen voor eetstoornissen. Dag en nacht, anoniem en gratis.";
+"help.beat.detail" = "Hulplijn voor eetstoornissen in het Verenigd Koninkrijk. Vaste tijden, zie de website.";
+"help.anadus.detail" = "Gratis hulp bij eetstoornissen in de VS. Vaste tijden, zie de website.";
+"help.988.detail" = "Algemene crisislijn in de VS, niet alleen voor eetstoornissen. Dag en nacht.";
+"help.at.detail" = "Gratis en anoniem advies over eetstoornissen in Oostenrijk. Maandag tot en met donderdag 12–17 uur.";
+"help.aes.detail" = "Gespecialiseerde organisatie voor eetstoornissen in Zwitserland, ook voor naasten.";
+"help.143.detail" = "Algemene crisislijn, niet alleen voor eetstoornissen. Dag en nacht, anoniem. Bellen kost geld.";
+"help.fr.detail" = "Telefonisch advies over eetstoornissen in Frankrijk, in het Frans. Maandag, dinsdag, donderdag en vrijdag 16–18 uur.";
+"help.it.detail" = "Gratis, anoniem advies over eetstoornissen in Italië, in het Italiaans.";
+"help.pl.detail" = "Algemene crisislijn voor volwassenen in Polen, in het Pools, niet alleen voor eetstoornissen. Anoniem en gratis.";
+"help.pt.detail" = "Algemene psychologische hulp in Portugal, in het Portugees, niet alleen voor eetstoornissen. Kies 4 na de melding.";
+"help.ie.detail" = "Hulplijn voor eetstoornissen in Ierland, ook voor naasten. Vaste tijden, zie de website.";
+"help.directory.detail" = "Overzicht van gratis hulplijnen, geordend per land.";
 "help.website" = "Website";
-"help.emergency" = "Bel in een noodgeval meteen 112.";
+"help.emergency" = "Bel in een noodgeval meteen het alarmnummer van het land waar je bent.";
+"help.emergency.one" = "Bel in een noodgeval meteen %@.";
+"help.emergency.two" = "Bel in een noodgeval meteen %1$@ of %2$@.";
 "disclaimer.medical" = "Alle waarden zijn schattingen en geen medisch advies. Heb je vragen over je gezondheid, neem dan contact op met een arts.";
 
 /* Betaalscherm */

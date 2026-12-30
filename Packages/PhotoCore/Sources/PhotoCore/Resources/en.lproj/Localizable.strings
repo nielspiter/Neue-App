@@ -41,17 +41,26 @@
 
 /* Help */
 "help.title" = "Eating disorder support";
-"help.intro" = "If food, weight or your body image often feel like a struggle, you are not alone. These services help you in confidence.";
-"help.bzga.detail" = "Phone advice on eating disorders, also for relatives.";
+"help.intro" = "If food, weight or your body image often feel like a struggle, you are not alone. These services listen in confidence. Not all of them are open around the clock.";
+"help.bzga.detail" = "Phone advice on eating disorders, also for relatives. Monday to Thursday 10:00–22:00, Friday to Sunday 10:00–18:00.";
 "help.anad.detail" = "Advice and help with eating disorders, online and in person.";
-"help.ts.detail" = "Available around the clock, anonymous and free.";
-"help.beat.detail" = "UK eating disorder helpline.";
-"help.anadus.detail" = "Free eating disorder support in the US.";
-"help.988.detail" = "US crisis line, 24/7.";
-"help.eating.detail" = "Advice on eating disorders. Current hours are on the website.";
-"help.talk.detail" = "A confidential conversation when you are struggling. Current hours are on the website.";
+"help.ts.detail" = "General crisis line, not only for eating disorders. Around the clock, anonymous and free.";
+"help.beat.detail" = "UK eating disorder helpline. Fixed opening hours, see the website.";
+"help.anadus.detail" = "Free eating disorder support in the US. Fixed opening hours, see the website.";
+"help.988.detail" = "General US crisis line, not only for eating disorders. Around the clock.";
+"help.at.detail" = "Free, anonymous advice on eating disorders in Austria. Monday to Thursday 12:00–17:00.";
+"help.aes.detail" = "Specialist organisation for eating disorders in Switzerland, also for relatives.";
+"help.143.detail" = "General crisis line, not only for eating disorders. Around the clock, anonymous. Calls are charged.";
+"help.fr.detail" = "Phone advice on eating disorders in France, in French. Monday, Tuesday, Thursday and Friday 16:00–18:00.";
+"help.it.detail" = "Free, anonymous advice on eating disorders in Italy, in Italian.";
+"help.pl.detail" = "General crisis line for adults in Poland, in Polish, not only for eating disorders. Anonymous and free.";
+"help.pt.detail" = "General psychological counselling in Portugal, in Portuguese, not only for eating disorders. Press 4 after the announcement.";
+"help.ie.detail" = "Eating disorder helpline in Ireland, also for families. Fixed opening hours, see the website.";
+"help.directory.detail" = "Directory of free helplines, sorted by country.";
 "help.website" = "Website";
-"help.emergency" = "In an emergency, call your local emergency number right away.";
+"help.emergency" = "In an emergency, call the emergency number of the country you are in right away.";
+"help.emergency.one" = "In an emergency, call %@ right away.";
+"help.emergency.two" = "In an emergency, call %1$@ or %2$@ right away.";
 "disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";
 
 /* Paywall */
