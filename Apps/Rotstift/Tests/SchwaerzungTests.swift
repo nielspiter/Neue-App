@@ -63,11 +63,14 @@ final class SchwaerzungTests: XCTestCase {
         }
     }
 
-    /// Ebenso bekannt: die erste kurze Lösung unter einem leeren Feld und die Hausadresse unter „Anschrift“.
+    /// Seit Kern-Paket 1 überdeckt der Kern unter einem leeren Feld auch die nächste kurze Zeile (dort kann der Name stehen).
+    /// Die Hausadresse unter „Anschrift“ ist damit geschützt. Bekannte Lücke: Eine kurze Lösung direkt unter „Name:“ wird
+    /// mit überdeckt; der Balken lässt sich antippen, und die App fragt nach (`VerdeckteAufgabenTests`).
     func testKnownGapsBelowEmptyFields() {
+        XCTAssertEqual(covered(["Anschrift", "Lindenweg 12"]), ["Anschrift", "Lindenweg 12"])
+        XCTAssertEqual(covered(["Name:", "Mia Muster"]), ["Name:", "Mia Muster"])
         for solution in ["83", "Hund", "Diktat Nr. 4"] {
-            XCTAssertEqual(covered(["Name:", solution]), ["Name:"], solution)
+            XCTExpectFailure("Kern: kurze Lösung unter leerem Feld") { XCTAssertEqual(covered(["Name:", solution]), ["Name:"], solution) }
         }
-        XCTExpectFailure("Kern: Hausadresse gilt als Aufgabennummer") { XCTAssertEqual(covered(["Anschrift", "Lindenweg 12"]), ["Anschrift", "Lindenweg 12"]) }
     }
 }
