@@ -21,7 +21,7 @@ struct PremiumPlan: Identifiable {
     }
 
     /// Steht direkt über dem Kaufknopf: wann abgebucht wird und wie viel.
-    func charge(now: Date = .now, calendar: Calendar = .current) -> String {
+    func charge(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         guard trialDays > 0 else { return T("pay.charge.today", price) }
         let day = (calendar.date(byAdding: .day, value: trialDays, to: now) ?? now).longDay
         return T("pay.charge.first", day, price)

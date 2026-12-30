@@ -377,7 +377,7 @@ extension Correction {
 
 extension Date {
     /// „heute“, „gestern“, sonst „12. November“, in der Sprache der App.
-    func dayWord(now: Date = .now, calendar: Calendar = .current) -> String {
+    func dayWord(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: now)).day ?? 0
         guard days == 0 || days == 1 else { return longDay }
         let formatter = RelativeDateTimeFormatter()

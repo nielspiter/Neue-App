@@ -263,7 +263,7 @@ enum FollowUp {
 
     /// Anfang des siebten Tags nach der Korrektur: Die Erinnerung kommt an diesem Tag um 17 Uhr, dann muss der Schritt
     /// schon offen sein (vorher erst zur Uhrzeit der Korrektur, abends also zu spät).
-    static func repeatDate(for correction: Correction, calendar: Calendar = .current) -> Date {
+    static func repeatDate(for correction: Correction, calendar: Calendar = TextLanguage.calendar) -> Date {
         let day = calendar.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
         return calendar.startOfDay(for: day)
     }
