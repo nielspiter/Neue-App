@@ -450,7 +450,6 @@
 // Tagesskala: Aufmaß, Geld auf einen Blick, eigene Bezahlseite
 "common.search" = "Search";
 "customer.add" = "+ Client";
-"customer.delete.confirm" = "Delete this client?";
 "job.allPaid" = "All paid";
 "job.openOf" = "still open of %@";
 "measure.title" = "Measurements";
@@ -682,3 +681,15 @@
 "undo.action" = "Undo";
 "pdf.zoomIn" = "Zoom in";
 "pdf.zoomOut" = "Whole page";
+"discard.title" = "Discard your entries?";
+"discard.message" = "What you entered here has not been saved yet.";
+"discard.confirm" = "Discard";
+"discard.keep" = "Keep editing";
+"photo.discard.title" = "Discard these suggestions?";
+"photo.discard.message" = "The suggestions from this photo have not been added yet. New suggestions need another analysis.";
+"pay.remove" = "Delete payment of %@";
+"attach.photo.confirm" = "Remove this photo?";
+"attach.signature.confirm" = "Remove the signature?";
+"attach.remove.final" = "This cannot be undone.";
+"attach.failed" = "One picture could not be loaded. Check your internet connection and free storage, then select it again.";
+"attach.signature.failed" = "The signature could not be saved. Check your free storage and have it signed again.";

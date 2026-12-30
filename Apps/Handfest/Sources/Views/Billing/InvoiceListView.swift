@@ -208,7 +208,7 @@ struct InvoiceListView: View {
     }
 
     private var monthTrailing: String {
-        let month = store.today.formatted(.dateTime.month(.wide).locale(LanguageSettings.shared.locale))
+        let month = store.today.formatted(.inApp.month(.wide).locale(LanguageSettings.shared.locale))
         return month + " " + store.paidThisMonth().euro.unbroken
     }
 
@@ -330,7 +330,7 @@ struct InvoiceListView: View {
 
     private var firstTerm: some View {
         let days = store.company.paymentDays
-        let due = Calendar.current.date(byAdding: .day, value: days, to: store.today)
+        let due = Calendar.inApp.date(byAdding: .day, value: days, to: store.today)
         let model = TapeModel([TapeModel.Entry(id: Self.firstID, due: due, cents: 1, isPlanned: true)], today: store.today, longest: 30)
         return TapeList(model: model, today: store.today, row: { _ in
             TapeText(title: days > 1 ? T("paid.due") : TapeModel.dueText(days)).accessibilityElement(children: .combine)

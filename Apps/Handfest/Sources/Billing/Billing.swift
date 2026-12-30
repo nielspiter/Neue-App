@@ -55,14 +55,14 @@ struct Skonto: Codable, Hashable, Sendable {
     func cents(of due: Int) -> Int { Money.roundDiv(due * basisPoints, 10_000) }
     /// Vorschlag beim Einschalten: 2 % bei zehn Tagen, aber nie länger als das Zahlungsziel.
     static func suggested(for doc: BillingDocument) -> Skonto {
-        let calendar = Calendar.current
+        let calendar = Calendar.inApp
         let term = doc.dueDate.flatMap {
             calendar.dateComponents([.day], from: calendar.startOfDay(for: doc.issueDate), to: calendar.startOfDay(for: $0)).day
         } ?? 10
         return Skonto(basisPoints: 200, days: max(1, min(10, term)))
     }
 
-    func lastDay(from issueDate: Date) -> Date { Calendar.current.date(byAdding: .day, value: days, to: issueDate) ?? issueDate }
+    func lastDay(from issueDate: Date) -> Date { Calendar.inApp.date(byAdding: .day, value: days, to: issueDate) ?? issueDate }
 }
 
 /// Einheiten mit den Kennungen der UN/ECE-Empfehlung 20 (für die E-Rechnung).
@@ -305,7 +305,7 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
 
     /// Der Leistungszeitraum, wenn es mehr als ein Tag ist.
     var servicePeriod: (start: Date, end: Date)? {
-        guard let serviceDate, let serviceEnd, !Calendar.current.isDate(serviceDate, inSameDayAs: serviceEnd) else { return nil }
+        guard let serviceDate, let serviceEnd, !Calendar.inApp.isDate(serviceDate, inSameDayAs: serviceEnd) else { return nil }
         return (serviceDate, serviceEnd)
     }
 
@@ -360,12 +360,12 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
 
     /// Ein Entwurf (oder ein nie gesendetes Angebot), der ein früheres Datum trägt als der Tag, an dem er hinausgeht.
     func hasOldDate(today: Date) -> Bool {
-        sentAt == nil && !isLocked && issueDate < Calendar.current.startOfDay(for: today)
+        sentAt == nil && !isLocked && issueDate < Calendar.inApp.startOfDay(for: today)
     }
 
     /// Setzt das Datum auf `day`; die Frist (Zahlungsziel oder Gültigkeit) bleibt gleich lang. Nummer und Leistungsdatum bleiben.
     mutating func moveDate(to day: Date, paymentDays: Int) {
-        let calendar = Calendar.current, day = Day.noon(day)
+        let calendar = Calendar.inApp, day = Day.noon(day)
         if let dueDate {
             let term = calendar.dateComponents([.day], from: calendar.startOfDay(for: issueDate), to: calendar.startOfDay(for: dueDate)).day ?? paymentDays
             self.dueDate = calendar.date(byAdding: .day, value: term < 0 ? paymentDays : term, to: day)
@@ -548,7 +548,7 @@ enum DocumentStatus: String, Sendable {
         // Ein Entwurf bleibt Entwurf, auch wenn Abschläge schon alles decken.
         if totals.grossCents > 0, totals.dueCents <= 0, doc.sentAt != nil || !doc.payments.isEmpty { return .paid }
         guard doc.sentAt != nil else { return .draft }
-        if let due = doc.dueDate, due < Calendar.current.startOfDay(for: today) { return .overdue }
+        if let due = doc.dueDate, due < Calendar.inApp.startOfDay(for: today) { return .overdue }
         return doc.payments.isEmpty ? .sent : .partlyPaid
     }
 }
@@ -681,7 +681,7 @@ enum Conversion {
         invoice.number = number
         invoice.issueDate = date
         invoice.serviceDate = offer.serviceDate ?? date
-        invoice.dueDate = Calendar.current.date(byAdding: .day, value: paymentDays, to: date)
+        invoice.dueDate = Calendar.inApp.date(byAdding: .day, value: paymentDays, to: date)
         invoice.items = offer.items.filter { !$0.isSuggestion }
         invoice.sentAt = nil
         invoice.payments = []
@@ -727,7 +727,7 @@ enum Checklist {
         let reverse = !company.isSmallBusiness && doc.items.contains { !$0.isSuggestion && $0.tax.category == .reverseCharge }
         let buyerVatOK = filled(b.vatID) ? FieldFormat.isVatID(b.vatID) : !reverse
         // Ein Abschlag vor der Arbeit sagt „noch nicht erbracht“; ein Zeitraum darf nicht rückwärts laufen.
-        let calendar = Calendar.current
+        let calendar = Calendar.inApp
         let periodOK = doc.serviceDate.map { start in doc.serviceEnd.map { calendar.startOfDay(for: $0) >= calendar.startOfDay(for: start) } ?? true }
         let list = [
             ChecklistItem(key: .sellerName, ok: filled(s.name), eInvoiceOnly: false),
@@ -759,7 +759,7 @@ enum Checklist {
     private static func skontoOK(_ skonto: Skonto, in doc: BillingDocument) -> Bool {
         guard skonto.isValid else { return false }
         guard let due = doc.dueDate else { return true }
-        let calendar = Calendar.current
+        let calendar = Calendar.inApp
         return calendar.startOfDay(for: skonto.lastDay(from: doc.issueDate)) <= calendar.startOfDay(for: due)
     }
 

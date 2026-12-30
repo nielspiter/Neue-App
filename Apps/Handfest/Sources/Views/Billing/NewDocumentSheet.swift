@@ -4,11 +4,14 @@ import PhotoCore
 /// Gratis-Grenze für neue Dokumente: ohne Abo drei Angebote oder Rechnungen, dann die Bezahlseite.
 @MainActor
 enum NewDocument {
-    static let freeDocuments = 3
+    nonisolated static let freeDocuments = 3
 
     static func mayCreate(store: BillingStore, core: CoreServices) -> Bool {
-        allow(core.purchases.hasAccess || store.documentCount < freeDocuments, core)
+        allow(isAllowed(count: store.documentCount, hasAccess: core.purchases.hasAccess), core)
     }
+
+    /// Die Grenze selbst; jeder Weg zu einem neuen Dokument fragt hier.
+    nonisolated static func isAllowed(count: Int, hasAccess: Bool) -> Bool { hasAccess || count < freeDocuments }
 
     /// Auch eine Kopie ist ein neues Dokument; nur der Ersatz für eine stornierte Rechnung geht immer.
     static func mayDuplicate(_ id: UUID, store: BillingStore, core: CoreServices) -> Bool {

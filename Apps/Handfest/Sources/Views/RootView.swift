@@ -27,6 +27,7 @@ struct RootView: View {
                 .environment(navigator)
                 .environment(store)
                 .environment(\.locale, LanguageSettings.shared.locale)
+                .environment(\.calendar, .inApp)
         }
         // Sind die Daten gerade nicht lesbar, wird nichts eingegeben und nichts überschrieben.
         .overlay { if store.loadProblem == .unavailable { StorageUnavailableView() } }
@@ -90,6 +91,12 @@ struct RootView: View {
                             if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
                         },
                         onAdd: { items in
+                            // Schon beim Öffnen geprüft; hier noch einmal, damit nie ein Dokument über der Gratis-Grenze entsteht.
+                            guard mayStartWithPhoto else {
+                                scan.close()
+                                core.offerPaywallSoon()
+                                return
+                            }
                             var doc = store.draft(.invoice)
                             doc.items = items.map { item in
                                 var item = item
@@ -110,8 +117,14 @@ struct RootView: View {
             // dann „Aus Foto“ öffnen. Sonst sind die Rechnungen der Einstieg.
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            // Vor dem Foto prüfen, nicht danach: Sonst wäre die Auswertung umsonst.
+            if mayStartWithPhoto { showScan = true } else { core.isPaywallPresented = true }
         }
+    }
+
+    /// „Aus Foto“ legt hier eine neue Rechnung an und zählt darum wie jedes neue Dokument. Bildschirmfotos dürfen immer.
+    private var mayStartWithPhoto: Bool {
+        NewDocument.isAllowed(count: store.documentCount, hasAccess: core.purchases.hasAccess) || UserDefaults.standard.bool(forKey: "shotScan")
     }
 
     private func create(_ kind: DocumentKind, measuring: Bool = false) {
@@ -217,11 +230,12 @@ enum ScreenshotSupport {
     /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid („… hat bezahlt.“), send (E-Rechnung vollständig),
     /// sendMissing (E-Mail des Kunden fehlt), locked (gesendet), final (Schlussrechnung mit Abschlag), storno, offer (gesendet),
     /// offerAccepted, converted (Rechnung aus dem Angebot), customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno,
-    /// damaged (gespeicherte Datei unlesbar), skonto (Rückfrage beim Zahlungseingang nach der Skontofrist), overview (Übersicht).
+    /// damaged (gespeicherte Datei unlesbar), skonto (Rückfrage beim Zahlungseingang nach der Skontofrist), overview (Übersicht),
+    /// item (Position mit „Löschen“), payments (Zahlungen einer Rechnung), attachments (Fotos und Unterschrift).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
-        case "editor", "send", "pdf", "measure": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
+        case "editor", "send", "pdf", "measure", "item": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
         case "sendMissing":
             if var doc = store.invoices.first(where: { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }) {
                 doc.customer.email = ""
@@ -245,6 +259,8 @@ enum ScreenshotSupport {
                 store.replaceAll(with: data)
                 navigator.open(data.documents[index])
             }
+        case "payments": invoice { !$0.payments.isEmpty && $0.kind == .invoice }
+        case "attachments": if let doc = store.offers.first(where: { !$0.photoFileNames.isEmpty }) { navigator.open(doc) }
         case "locked": invoice { DocumentStatus.of($0) == .overdue }
         case "final", "pdfFinal": invoice { $0.kind == .finalInvoice }
         case "storno", "pdfStorno", "sendStorno": invoice { $0.cancelsNumber != nil }
@@ -347,14 +363,14 @@ enum SampleData {
     private struct Maker {
         let today: Date
 
-        func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: today) ?? today }
+        func day(_ offset: Int) -> Date { Calendar.inApp.date(byAdding: .day, value: offset, to: today) ?? today }
 
         /// Der letzte Werktag bis zu diesem Tag: Am Wochenende und an festen Feiertagen arbeitet der Betrieb nicht.
         func workday(_ offset: Int) -> Date {
             let holidays = [[1, 1], [1, 5], [3, 10], [24, 12], [25, 12], [26, 12], [31, 12]]
             var offset = offset
             while true {
-                let parts = Calendar.current.dateComponents([.day, .month, .weekday], from: day(offset))
+                let parts = Calendar.inApp.dateComponents([.day, .month, .weekday], from: day(offset))
                 let isFree = parts.weekday == 1 || parts.weekday == 7 || holidays.contains([parts.day ?? 0, parts.month ?? 0])
                 if !isFree { return day(offset) }
                 offset -= 1
@@ -362,7 +378,7 @@ enum SampleData {
         }
 
         func number(_ prefix: String, _ value: Int) -> String {
-            prefix + "-\(Calendar.current.component(.year, from: today))-" + String(format: "%03d", value)
+            prefix + "-\(Calendar.inApp.component(.year, from: today))-" + String(format: "%03d", value)
         }
 
         func offer(_ number: Int, _ customer: Party, _ items: [LineItem], issued: Int, note: String = "", decision: OfferDecision? = nil) -> BillingDocument {

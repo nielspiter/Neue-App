@@ -51,6 +51,7 @@ struct MetrivaRoot: View {
                 .environment(core)
                 .environment(store)
                 .environment(\.locale, LanguageSettings.shared.locale)
+                .environment(\.calendar, .inApp)
         }
     }
 }

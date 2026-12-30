@@ -82,7 +82,7 @@ extension BillingDocument {
 /// Daten eines Dokuments sind Tage, keine Zeitpunkte: Mittags gespeichert, bleibt es derselbe Tag, auch wenn das iPhone
 /// kurz in eine andere Zeitzone reist.
 enum Day {
-    static func noon(_ date: Date) -> Date { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date }
+    static func noon(_ date: Date) -> Date { Calendar.inApp.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date }
 }
 
 /// Speicher für Angebote, Rechnungen, Kunden, Artikel und Firmendaten.
@@ -108,13 +108,13 @@ final class BillingStore {
 
     /// Beim Zurückkehren in die App und um Mitternacht aufrufen.
     func refreshDay(_ now: Date = .now) {
-        if !Calendar.current.isDate(now, inSameDayAs: today) { today = now }
+        if !Calendar.inApp.isDate(now, inSameDayAs: today) { today = now }
     }
 
     /// Gesendetes Angebot ohne Antwort, dessen „gültig bis“ vorbei ist.
     func isExpired(_ offer: BillingDocument) -> Bool {
         guard offer.kind == .offer, offer.sentAt != nil, offer.decision == nil, let end = offer.dueDate else { return false }
-        return end < Calendar.current.startOfDay(for: today)
+        return end < Calendar.inApp.startOfDay(for: today)
     }
 
     func status(of doc: BillingDocument) -> DocumentStatus { DocumentStatus.of(doc, today: today) }
@@ -291,7 +291,7 @@ final class BillingStore {
 
     func nextNumber(for kind: DocumentKind, date: Date = .now) -> String {
         let prefix = BillingStore.prefix(for: kind)
-        let year = Calendar.current.component(.year, from: date)
+        let year = Calendar.inApp.component(.year, from: date)
         // Wer zuletzt ein eigenes Format eingetragen hat („2026/17“), bekommt es weitergezählt.
         if let own = ownFormat(prefix), let next = nextNumber(own, year: year, yearGroup: own.yearGroups.first) { return next }
         return Numbering.next(prefix: prefix, year: year, existing: takenNumbers)
@@ -309,7 +309,7 @@ final class BillingStore {
 
     /// Das eigene Nummernformat, wenn das jüngste Dokument dieser Art eines hat.
     private func ownFormat(_ prefix: String) -> OwnFormat? {
-        let calendar = Calendar.current
+        let calendar = Calendar.inApp
         let own = data.documents.filter { BillingStore.prefix(for: $0.kind) == prefix }
             .map { (number: $0.number, year: calendar.component(.year, from: $0.issueDate)) }
         guard let last = own.last, !Numbering.isStandard(last.number, prefix: prefix) else { return nil }
@@ -337,7 +337,7 @@ final class BillingStore {
     }
 
     func numberQuestion(date: Date = .now) -> NumberQuestion? {
-        let year = Calendar.current.component(.year, from: date)
+        let year = Calendar.inApp.component(.year, from: date)
         for prefix in [BillingStore.prefix(for: .invoice), BillingStore.prefix(for: .offer)] {
             guard let own = ownFormat(prefix), own.yearGroups.count > 1 else { continue }
             let options = own.yearGroups.compactMap { group in
@@ -361,10 +361,10 @@ final class BillingStore {
         var doc = BillingDocument(kind: kind, number: nextNumber(for: kind, date: date), issueDate: date)
         if kind.isInvoice {
             doc.serviceDate = date
-            doc.dueDate = Calendar.current.date(byAdding: .day, value: company.paymentDays, to: date)
+            doc.dueDate = Calendar.inApp.date(byAdding: .day, value: company.paymentDays, to: date)
         } else {
             // Angebote gelten üblicherweise 30 Tage.
-            doc.dueDate = Calendar.current.date(byAdding: .day, value: 30, to: date)
+            doc.dueDate = Calendar.inApp.date(byAdding: .day, value: 30, to: date)
         }
         if company.isSmallBusiness { doc.note = T("note.smallBusiness") }
         if kind.isInvoice, company.prefersEInvoice { doc.wantsEInvoice = true }
@@ -732,6 +732,13 @@ final class BillingStore {
         persist()
     }
 
+    /// „Rückgängig“ nach dem Löschen.
+    func restoreCustomer(_ customer: Customer) {
+        guard !data.customers.contains(where: { $0.id == customer.id }) else { return }
+        data.customers.append(customer)
+        persist()
+    }
+
     /// Trägt einen neuen Kunden ins Verzeichnis ein oder ergänzt dort Leeres. Was im Verzeichnis steht, ändert nur der Nutzer
     /// selbst dort. Gleicher Name mit anderer Anschrift ist ein anderer Kunde.
     private func rememberCustomer(_ party: Party) {
@@ -845,7 +852,7 @@ final class BillingStore {
 
     /// Bezahlte Beträge im laufenden Monat (Start › „Zuletzt bezahlt“).
     func paidThisMonth(today: Date? = nil) -> Int {
-        let cal = Calendar.current
+        let cal = Calendar.inApp
         return data.documents.filter(\.kind.isInvoice).flatMap(\.payments)
             .filter { cal.isDate($0.date, equalTo: today ?? self.today, toGranularity: .month) }
             .reduce(0) { $0 + $1.amountCents }
@@ -853,9 +860,9 @@ final class BillingStore {
 
     /// Bezahlte Beträge im laufenden Jahr (Mehr › Übersicht).
     func paidThisYear(today: Date? = nil) -> Int {
-        let year = Calendar.current.component(.year, from: today ?? self.today)
+        let year = Calendar.inApp.component(.year, from: today ?? self.today)
         return data.documents.filter(\.kind.isInvoice).flatMap(\.payments)
-            .filter { Calendar.current.component(.year, from: $0.date) == year }
+            .filter { Calendar.inApp.component(.year, from: $0.date) == year }
             .reduce(0) { $0 + $1.amountCents }
     }
 }
@@ -868,7 +875,7 @@ extension Conversion {
         invoice.serviceDate = offer.serviceDate
         invoice.serviceEnd = offer.serviceEnd
         invoice.servicePending = offer.serviceDate == nil ? true : nil
-        invoice.dueDate = Calendar.current.date(byAdding: .day, value: paymentDays, to: date)
+        invoice.dueDate = Calendar.inApp.date(byAdding: .day, value: paymentDays, to: date)
         invoice.customer = offer.customer
         invoice.buyerReference = offer.buyerReference
         invoice.note = offer.note

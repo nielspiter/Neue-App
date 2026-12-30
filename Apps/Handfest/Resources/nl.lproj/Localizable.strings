@@ -450,7 +450,6 @@
 // Tagesskala: Aufmaß, Geld auf einen Blick, eigene Bezahlseite
 "common.search" = "Zoeken";
 "customer.add" = "+ Klant";
-"customer.delete.confirm" = "Deze klant verwijderen?";
 "job.allPaid" = "Alles betaald";
 "job.openOf" = "nog open van %@";
 "measure.title" = "Opmeten";
@@ -682,3 +681,15 @@
 "undo.action" = "Ongedaan maken";
 "pdf.zoomIn" = "Vergroten";
 "pdf.zoomOut" = "Hele pagina";
+"discard.title" = "Invoer weggooien?";
+"discard.message" = "Wat u hier hebt ingevuld, is nog niet opgeslagen.";
+"discard.confirm" = "Weggooien";
+"discard.keep" = "Verder bewerken";
+"photo.discard.title" = "Voorstellen weggooien?";
+"photo.discard.message" = "De voorstellen uit deze foto zijn nog niet overgenomen. Voor nieuwe voorstellen is een nieuwe analyse nodig.";
+"pay.remove" = "Betaling van %@ verwijderen";
+"attach.photo.confirm" = "Deze foto verwijderen?";
+"attach.signature.confirm" = "Handtekening verwijderen?";
+"attach.remove.final" = "Dit kan niet ongedaan worden gemaakt.";
+"attach.failed" = "Een afbeelding kon niet worden geladen. Controleer de internetverbinding en de vrije opslag en kies de afbeelding opnieuw.";
+"attach.signature.failed" = "De handtekening kon niet worden opgeslagen. Controleer de vrije opslag en laat opnieuw tekenen.";

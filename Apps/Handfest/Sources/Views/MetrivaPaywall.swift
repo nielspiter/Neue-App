@@ -414,8 +414,8 @@ struct MetrivaPaywall: View {
     /// Erster Abbuchungstag, Betrag, Verlängerung und Kündigung, genau einmal.
     private func terms(_ offer: Offer) -> String {
         guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", offer.price.unbroken, offer.period) }
-        let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(LanguageSettings.shared.locale))
+        let charge = Calendar.inApp.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
+        let day = charge.formatted(.inApp.day().month(.wide).year().locale(LanguageSettings.shared.locale))
         // Große Schrift: Das Datum darf umbrechen, sonst stünde „am“ allein in seiner Zeile.
         var text = T("paywall.terms", isLarge ? day : day.unbroken, offer.price.unbroken, offer.period)
         let reminderDay = Reminders.trialReminderDay(trialDays: offer.trialDays)

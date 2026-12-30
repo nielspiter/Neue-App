@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PhotoCore
 
 /// Sprachen der App (Inhaber 14.12.2026: Sprachauswahl in jeder App, 8 Sprachen, „Wie das iPhone“ als Standard).
 enum AppLanguageChoice: String, CaseIterable, Identifiable {
@@ -106,6 +107,17 @@ func allTexts(_ key: String) -> [String] {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: LanguageSettings.shared.locale, arguments: args)
+}
+
+extension Calendar {
+    /// Rechnungen zählen immer gregorianisch, auch wenn das iPhone einen anderen Kalender führt: Sonst hieße die erste Rechnung in
+    /// Bangkok „RE-2569-001“. Zeitzone und Wochenbeginn bleiben die des iPhones.
+    static var inApp: Calendar { TextLanguage.calendar }
+}
+
+extension FormatStyle where Self == Date.FormatStyle {
+    /// Datum in Worten und Ziffern mit dem Kalender der App; die Sprache setzt weiter `.locale(…)`.
+    static var inApp: Date.FormatStyle { Date.FormatStyle(calendar: .inApp) }
 }
 
 extension Double {

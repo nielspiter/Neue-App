@@ -80,7 +80,7 @@ extension BillingDocument {
 extension Date {
     /// Ganze Tage von hier bis zu einem anderen Tag (negativ = davor).
     func days(to other: Date) -> Int {
-        let cal = Calendar.current
+        let cal = Calendar.inApp
         return cal.dateComponents([.day], from: cal.startOfDay(for: self), to: cal.startOfDay(for: other)).day ?? 0
     }
 }

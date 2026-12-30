@@ -33,11 +33,14 @@ struct SiteMeasurement: Codable, Hashable, Sendable {
 
     /// Maße in Millimetern (Tausendstel Meter); `nil`, solange etwas fehlt oder keine Zahl ist.
     func size(of part: Part) -> (length: Int, height: Int)? {
-        guard let length = Input.milli(part.length), length > 0 else { return nil }
+        guard let length = Self.milli(part.length), length > 0 else { return nil }
         if mode == .length { return (length, 1000) }
-        guard let height = Input.milli(part.height), height > 0 else { return nil }
+        guard let height = Self.milli(part.height), height > 0 else { return nil }
         return (length, height)
     }
+
+    /// Bei Maßen ist der Punkt immer das Komma: Eine Wand von „4.805“ ist knapp fünf Meter lang, nicht fünf Kilometer.
+    private static func milli(_ text: String) -> Int? { Input.milli(text, decimalSeparator: ".") }
 
     /// Noch nichts eingetragen; solche Zeilen zählen nicht.
     func isBlank(_ part: Part) -> Bool {

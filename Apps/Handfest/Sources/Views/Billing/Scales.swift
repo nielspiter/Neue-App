@@ -12,7 +12,7 @@ enum ScalePen {
 
     /// „30.11.“ in der Schreibweise der Sprache.
     static func shortDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.defaultDigits).locale(LanguageSettings.shared.locale))
+        date.formatted(.inApp.day().month(.defaultDigits).locale(LanguageSettings.shared.locale))
     }
 
     static func width(_ text: String, size: CGFloat, weight: UIFont.Weight = .regular) -> CGFloat {

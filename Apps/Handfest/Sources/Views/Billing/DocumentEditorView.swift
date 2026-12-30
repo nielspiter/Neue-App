@@ -63,6 +63,9 @@ struct DocumentEditorView: View {
             case "pdf", "pdfFinal", "pdfStorno": panel = .preview
             case "measure": panel = .measure
             case "skonto": payingID = documentID
+            case "item": editingItem = doc?.items.first
+            case "payments": panel = .payments
+            case "attachments": panel = .attachments
             default: break
             }
         }
@@ -127,7 +130,8 @@ struct DocumentEditorView: View {
             Text(T("cancel.blocked.message", final.number))
         }
         .sheet(item: $editingItem) { item in
-            LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness) { updated, remember in
+            LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness,
+                           onDelete: deletion(of: item.id, from: doc)) { updated, remember in
                 withMotion {
                     if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == updated.id }) {
                         doc.wrappedValue.items[index] = updated
@@ -216,6 +220,20 @@ struct DocumentEditorView: View {
         }
     }
 
+    private func removeItem(_ id: UUID, from doc: Binding<BillingDocument>) {
+        guard let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) else { return }
+        withMotion {
+            removed = RemovedItem(item: doc.wrappedValue.items[index], index: index)
+            doc.wrappedValue.items.remove(at: index)
+        }
+    }
+
+    /// Der Weg zum Löschen im Blatt der Position; eine neue Position gibt es noch nicht.
+    private func deletion(of id: UUID, from doc: Binding<BillingDocument>) -> (() -> Void)? {
+        guard doc.wrappedValue.items.contains(where: { $0.id == id }) else { return nil }
+        return { removeItem(id, from: doc) }
+    }
+
     private func restore(_ removed: RemovedItem, to doc: Binding<BillingDocument>) {
         withMotion {
             doc.wrappedValue.restoreItem(removed.item, at: removed.index)
@@ -235,13 +253,7 @@ struct DocumentEditorView: View {
                 }
             },
             acceptAll: { for i in doc.wrappedValue.items.indices where doc.wrappedValue.items[i].isSuggestion { doc.wrappedValue.items[i].accept() } },
-            deleteItem: { id in
-                guard let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) else { return }
-                withMotion {
-                    removed = RemovedItem(item: doc.wrappedValue.items[index], index: index)
-                    doc.wrappedValue.items.remove(at: index)
-                }
-            },
+            deleteItem: { id in removeItem(id, from: doc) },
             newItem: {
                 editingItem = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
             },
@@ -421,7 +433,7 @@ struct DocumentEditorView: View {
             if let final = store.finalInvoiceBlockingCancel(of: value.id) { return T("cancel.blocked.message", final.number) }
             return T("lock.paid")
         }
-        let date = (value.sentAt ?? value.issueDate).formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))
+        let date = (value.sentAt ?? value.issueDate).formatted(.inApp.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))
         return T("lock.sent", date)
     }
 
@@ -475,7 +487,7 @@ struct DocumentEditorView: View {
     /// Bezahlt: nur noch die gute Nachricht, ohne Knopf.
     private func settledLine(_ value: BillingDocument) -> some View {
         let date = value.payments.map(\.date).max() ?? value.issueDate
-        let day = date.formatted(.dateTime.day().month(.wide).locale(LanguageSettings.shared.locale)).unbroken
+        let day = date.formatted(.inApp.day().month(.wide).locale(LanguageSettings.shared.locale)).unbroken
         return SideBySide(alignment: .firstTextBaseline) {
             Text(value.isPaidWithSkonto ? T("pay.receivedSkonto", day) : T("pay.received", day)).font(.app(.body)).foregroundStyle(Palette.muted)
         } trailing: {
@@ -613,6 +625,7 @@ struct NoteSheet: View {
 
 /// Belegdaten als Blatt: Nummer, Datum, Leistung, Ziel, Leitweg-ID/Bestellnummer, Rabatt.
 struct DocumentDetailsSheet: View {
+    @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Binding var doc: BillingDocument
     /// Aus der Prüfliste: dieses Feld ist gemeint und gleich aktiv.
@@ -632,7 +645,7 @@ struct DocumentDetailsSheet: View {
                             .autocorrectionDisabled()
                             .focused($focused, equals: .number)
                     }
-                    DatePicker(T("editor.date"), selection: $doc.issueDate, displayedComponents: .date)
+                    DatePicker(T("editor.date"), selection: issueDate, displayedComponents: .date)
                     if isInvoice { serviceRows }
                     DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(\.dueDate), displayedComponents: .date)
                     if let due = doc.dueDate, doc.issueDate.days(to: due) > 1 { term(to: due) }
@@ -654,7 +667,7 @@ struct DocumentDetailsSheet: View {
                 // Die Felder zeigen immer ein Datum; fehlt es im Dokument, wird das gezeigte auch wirklich eingetragen.
                 // Ein Abschlag vor der Arbeit hat keines, und das ist keine Lücke.
                 if isInvoice, doc.serviceDate == nil, !doc.isServicePending { doc.serviceDate = doc.issueDate }
-                if focus == .dueDate, doc.dueDate == nil { doc.dueDate = Calendar.current.date(byAdding: .day, value: 14, to: doc.issueDate) }
+                if focus == .dueDate, doc.dueDate == nil { doc.dueDate = Calendar.inApp.date(byAdding: .day, value: 14, to: doc.issueDate) }
                 focused = focus
             }
             .formGround()
@@ -703,6 +716,13 @@ struct DocumentDetailsSheet: View {
         doc.serviceEnd = nil
     }
 
+    /// Mit dem Rechnungsdatum rückt die Frist gleich lang mit: „14 Tage“ bleiben 14 Tage.
+    private var issueDate: Binding<Date> {
+        Binding(get: { doc.issueDate }, set: { day in
+            doc.moveDate(to: day, paymentDays: doc.kind == .offer ? 30 : store.company.paymentDays)
+        })
+    }
+
     /// Rückt der Beginn hinter das Ende, geht das Ende mit.
     private var serviceStart: Binding<Date> {
         Binding(get: { doc.serviceDate ?? .now }, set: { start in
@@ -739,6 +759,24 @@ struct DocumentDetailsSheet: View {
 struct PaymentsView: View {
     @Binding var doc: BillingDocument
     @State private var showPayment = false
+    /// Eben gelöscht: Solange sich danach nichts geändert hat, holt „Rückgängig“ den Stand davor zurück.
+    @State private var removed: RemovedPayment?
+
+    private struct RemovedPayment: Identifiable {
+        let id = UUID()
+        let title: String
+        let before: [Payment]
+        let after: [Payment]
+    }
+
+    private func remove(_ ids: Set<UUID>) {
+        let before = doc.payments
+        guard let first = before.first(where: { ids.contains($0.id) }) else { return }
+        withMotion {
+            doc.removePayments(ids)
+            removed = RemovedPayment(title: first.amountCents.euro, before: before, after: doc.payments)
+        }
+    }
 
     /// Der Zahltag lässt sich auch später noch ändern.
     private func day(of payment: Payment) -> Binding<Date> {
@@ -752,20 +790,9 @@ struct PaymentsView: View {
         Form {
             Section {
                 ForEach(doc.payments) { payment in
-                    HStack {
-                        DatePicker(T("pay.date"), selection: day(of: payment), displayedComponents: .date).labelsHidden()
-                        if !payment.note.isEmpty { Text(payment.note).foregroundStyle(Palette.muted) }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(payment.amountCents.euro).monospacedDigit()
-                            if let skonto = payment.skontoCents, skonto > 0 {
-                                Text(T("editor.skonto") + ": " + skonto.euro)
-                                    .font(.app(.footnote)).monospacedDigit().foregroundStyle(Palette.muted)
-                            }
-                        }
-                    }
+                    paymentRow(payment)
                 }
-                .onDelete { offsets in doc.removePayments(Set(offsets.map { doc.payments[$0].id })) }
+                .onDelete { offsets in remove(Set(offsets.map { doc.payments[$0].id })) }
                 if let rest = doc.skontoRest {
                     Button(T("pay.skonto.acceptRest", rest.euro), systemImage: "percent") { doc.acceptRestAsSkonto() }
                 }
@@ -788,6 +815,52 @@ struct PaymentsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPayment) {
             PaymentSheet(doc: doc) { doc.payments = $0 }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let removed, doc.payments == removed.after {
+                UndoBar(title: removed.title) {
+                    withMotion {
+                        doc.payments = removed.before
+                        self.removed = nil
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Palette.canvas)
+                .transition(.opacity)
+            }
+        }
+        .task(id: removed?.id) {
+            guard removed != nil else { return }
+            try? await Task.sleep(nanoseconds: UndoBar.seconds * 1_000_000_000)
+            if !Task.isCancelled { withMotion { removed = nil } }
+        }
+    }
+
+    private func paymentRow(_ payment: Payment) -> some View {
+        SideBySide {
+            HStack {
+                DatePicker(T("pay.date"), selection: day(of: payment), displayedComponents: .date).labelsHidden()
+                if !payment.note.isEmpty { Text(payment.note).foregroundStyle(Palette.muted) }
+            }
+        } trailing: {
+            HStack(spacing: 4) {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(payment.amountCents.euro).monospacedDigit()
+                    if let skonto = payment.skontoCents, skonto > 0 {
+                        Text(T("editor.skonto") + ": " + skonto.euro)
+                            .font(.app(.footnote)).monospacedDigit().foregroundStyle(Palette.muted)
+                    }
+                }
+                Button { remove([payment.id]) } label: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(Palette.muted)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(T("pay.remove", payment.amountCents.euro))
+            }
         }
     }
 }
@@ -880,7 +953,12 @@ struct LineItemRow: View {
 struct LineItemEditor: View {
     @Environment(\.dismiss) private var dismiss
     let isSmallBusiness: Bool
+    /// Nur bei einem Eintrag, den es schon gibt.
+    let onDelete: (() -> Void)?
     let onSave: (LineItem, Bool) -> Void
+    /// So wurde das Blatt geöffnet: Nur bei Änderungen fragt es vor dem Schließen nach.
+    private let original: LineItem
+    @State private var asksDiscard = false
     @State private var item: LineItem
     @State private var quantity: String
     @State private var price: String
@@ -888,12 +966,20 @@ struct LineItemEditor: View {
 
     private var net: Int? { Input.lineNet(quantity: quantity, price: price) }
 
-    init(item: LineItem, isSmallBusiness: Bool, onSave: @escaping (LineItem, Bool) -> Void) {
+    init(item: LineItem, isSmallBusiness: Bool, onDelete: (() -> Void)? = nil, onSave: @escaping (LineItem, Bool) -> Void) {
         self.isSmallBusiness = isSmallBusiness
+        self.onDelete = onDelete
         self.onSave = onSave
+        original = item
         _item = State(initialValue: item)
         _quantity = State(initialValue: Input.text(milli: item.quantityMilli))
-        _price = State(initialValue: item.unitPriceCents == 0 ? "" : Input.text(cents: item.unitPriceCents))
+        _price = State(initialValue: Self.priceText(item))
+    }
+
+    private static func priceText(_ item: LineItem) -> String { item.unitPriceCents == 0 ? "" : Input.text(cents: item.unitPriceCents) }
+
+    private var hasInput: Bool {
+        item != original || quantity != Input.text(milli: original.quantityMilli) || price != Self.priceText(original)
     }
 
     static let rates: [TaxRate] = [.full, .reduced, .zero, .reverseCharge]
@@ -957,13 +1043,22 @@ struct LineItemEditor: View {
                     Toggle(T("item.remember"), isOn: $remember)
                         .toggleStyle(InkSwitchStyle())
                 }
+                if let onDelete {
+                    Section {
+                        Button(T("editor.delete"), role: .destructive) {
+                            dismiss()
+                            onDelete()
+                        }
+                    }
+                }
             }
             .formGround()
             .navigationTitle(item.title.isEmpty ? T("item.new") : item.title)
             .navigationBarTitleDisplayMode(.inline)
+            .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button(T("common.cancel")) { if hasInput { asksDiscard = true } else { dismiss() } }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(item.isSuggestion ? T("item.accept") : T("common.done")) {
@@ -995,12 +1090,17 @@ struct CustomerPicker: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let onPick: (Party) -> Void
+    private let original: Party
     @State private var current: Party
     @State private var search = ""
     @State private var newParty = Party()
+    @State private var asksDiscard = false
+
+    private var hasInput: Bool { current != original || newParty != Party() }
 
     init(current: Party = Party(), onPick: @escaping (Party) -> Void) {
         self.onPick = onPick
+        original = current
         _current = State(initialValue: current)
     }
 
@@ -1051,9 +1151,10 @@ struct CustomerPicker: View {
             .searchable(text: $search, prompt: T("customer.search"))
             .navigationTitle(T("editor.customer"))
             .navigationBarTitleDisplayMode(.inline)
+            .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button(T("common.cancel")) { if hasInput { asksDiscard = true } else { dismiss() } }
                 }
             }
         }
@@ -1114,7 +1215,10 @@ struct PaymentSheet: View {
     @State private var note = ""
     /// Zahlung, bei der ein kleiner Rest fehlt.
     @State private var short: Payment?
+    @State private var asksDiscard = false
     @FocusState private var typesAmount: Bool
+
+    private var hasInput: Bool { hasPickedDate || !amount.isEmpty || !note.isEmpty }
 
     enum Choice: Hashable { case full, skonto, other }
 
@@ -1317,7 +1421,8 @@ struct PaymentSheet: View {
                 .disabled(!canSave)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("pay.add"), subtitle: doc.number) { dismiss() } }
+        .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("pay.add"), subtitle: doc.number) { if hasInput { asksDiscard = true } else { dismiss() } } }
+        .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
         .onChange(of: choice) { _, new in
             if !hasPickedDate { date = new == .skonto ? doc.suggestedSkontoDay(today: .now) : .now }
         }

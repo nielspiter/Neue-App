@@ -41,6 +41,7 @@ struct HandfestApp: App {
             .environment(\.theme, AppRecipe.theme)
             .font(.app(.body))
             .environment(\.locale, LanguageSettings.shared.locale)
+            .environment(\.calendar, .inApp)
         }
     }
 }

@@ -450,7 +450,6 @@
 // Tagesskala: Aufmaß, Geld auf einen Blick, eigene Bezahlseite
 "common.search" = "Szukaj";
 "customer.add" = "+ Klient";
-"customer.delete.confirm" = "Usunąć tego klienta?";
 "job.allPaid" = "Wszystko opłacone";
 "job.openOf" = "do zapłaty z %@";
 "measure.title" = "Obmiar";
@@ -682,3 +681,15 @@
 "undo.action" = "Cofnij";
 "pdf.zoomIn" = "Powiększ";
 "pdf.zoomOut" = "Cała strona";
+"discard.title" = "Odrzucić wprowadzone dane?";
+"discard.message" = "Wprowadzone tu dane nie są jeszcze zapisane.";
+"discard.confirm" = "Odrzuć";
+"discard.keep" = "Kontynuuj edycję";
+"photo.discard.title" = "Odrzucić te propozycje?";
+"photo.discard.message" = "Propozycje z tego zdjęcia nie zostały jeszcze dodane. Nowe propozycje wymagają kolejnej analizy.";
+"pay.remove" = "Usuń płatność %@";
+"attach.photo.confirm" = "Usunąć to zdjęcie?";
+"attach.signature.confirm" = "Usunąć podpis?";
+"attach.remove.final" = "Tej czynności nie można cofnąć.";
+"attach.failed" = "Nie udało się wczytać jednego obrazu. Proszę sprawdzić połączenie z internetem i wolne miejsce, a potem wybrać go ponownie.";
+"attach.signature.failed" = "Nie udało się zapisać podpisu. Proszę sprawdzić wolne miejsce i poprosić o ponowny podpis.";

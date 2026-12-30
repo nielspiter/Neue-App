@@ -70,6 +70,18 @@ struct PhotoSuggestionView: View {
     let onAdd: ([LineItem]) -> Void
     /// Einmal gebildet: Jeder Vorschlag behält beim Neuzeichnen seine Kennung.
     @State private var items: [PhotoItems.Suggestion]
+    /// Die Vorschläge haben eine Auswertung gekostet: Kreuz und „Neues Foto“ fragen vorher nach.
+    @State private var asksDiscard = false
+    @State private var retakes = false
+
+    private func leave(retaking: Bool) {
+        retakes = retaking
+        if items.isEmpty || isDemo { finishLeaving() } else { asksDiscard = true }
+    }
+
+    private func finishLeaving() {
+        if retakes { onRetake() } else { onClose() }
+    }
 
     init(image: UIImage, analysis: RepairAnalysis, isDemo: Bool, onClose: @escaping () -> Void, onRetake: @escaping () -> Void,
          onAdd: @escaping ([LineItem]) -> Void) {
@@ -94,13 +106,19 @@ struct PhotoSuggestionView: View {
             bottomBar
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            SheetHeader(title: T("photo.title"), onClose: onClose) {
+            SheetHeader(title: T("photo.title"), onClose: { leave(retaking: false) }) {
                 if !items.isEmpty {
-                    Button(action: onRetake) { RoundIcon(symbol: "camera") }
+                    Button { leave(retaking: true) } label: { RoundIcon(symbol: "camera") }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("photo.retake"))
                 }
             }
+        }
+        .alert(T("photo.discard.title"), isPresented: $asksDiscard) {
+            Button(T("discard.confirm"), role: .destructive) { finishLeaving() }
+            Button(T("discard.keep"), role: .cancel) {}
+        } message: {
+            Text(T("photo.discard.message"))
         }
     }
 

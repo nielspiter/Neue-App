@@ -91,7 +91,7 @@ struct TapeList<Row: View, Now: View>: View {
         .overlay(alignment: .topLeading) { mark(stop) }
     }
 
-    private func date(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day, to: today) ?? today }
+    private func date(_ day: Int) -> Date { Calendar.inApp.date(byAdding: .day, value: day, to: today) ?? today }
 
     /// Platz für die Kapsel, dann, was heute gilt.
     @ViewBuilder
@@ -340,7 +340,7 @@ private struct TapeBand: View {
             context.fill(Path(strip), with: .color(Palette.alert))
         }
         if !isLarge {
-            let start = Calendar.current.date(byAdding: .day, value: stop.day, to: today) ?? today
+            let start = Calendar.inApp.date(byAdding: .day, value: stop.day, to: today) ?? today
             let own = TapeModel.pace(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut, above: above)
             for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: own, isCut: isCut, above: above) {
                 let isMonday = TapePen.isMonday(start, plus: tick.day)
@@ -357,7 +357,7 @@ private struct TapeBand: View {
         let hole = CGRect(x: 0, y: middle - TapeModel.hole, width: size.width, height: 2 * TapeModel.hole)
         context.fill(Path(hole), with: .color(Palette.canvas))
         guard !isLarge else { return }
-        let end = Calendar.current.date(byAdding: .day, value: day + days, to: today) ?? today
+        let end = Calendar.inApp.date(byAdding: .day, value: day + days, to: today) ?? today
         let lines = TapeModel.gapLines(days, until: end)
         // Beide Zeilen gleich groß und bis zur Kante des Bands; unter 11 Punkt wird es nicht kleiner.
         let widest = lines.map { ScalePen.width($0, size: 13, weight: .medium) }.max() ?? 1
@@ -378,8 +378,8 @@ enum TapePen {
     }
 
     static func isMonday(_ start: Date, plus days: Int) -> Bool {
-        let date = Calendar.current.date(byAdding: .day, value: days, to: start) ?? start
-        return Calendar.current.component(.weekday, from: date) == 2
+        let date = Calendar.inApp.date(byAdding: .day, value: days, to: start) ?? start
+        return Calendar.inApp.component(.weekday, from: date) == 2
     }
 }
 

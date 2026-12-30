@@ -31,7 +31,7 @@ extension BillingDocument {
     /// Was an diesem Tag mit Skonto noch zu zahlen ist. Frühere Teilzahlungen zählen mit, wenn auch sie rechtzeitig kamen.
     func skontoOffer(on day: Date) -> (payCents: Int, skontoCents: Int)? {
         guard let agreed = agreedSkonto, totals.dueCents > agreed.off else { return nil }
-        let calendar = Calendar.current
+        let calendar = Calendar.inApp
         let last = ([day] + payments.map(\.date)).max() ?? day
         guard calendar.startOfDay(for: last) <= calendar.startOfDay(for: agreed.terms.lastDay(from: issueDate)) else { return nil }
         return (totals.dueCents - agreed.off, agreed.off)
@@ -64,7 +64,7 @@ extension BillingDocument {
     /// Vorschlag für den Zahltag mit Skonto: heute, nach der Frist ihr letzter Tag. Der Nutzer kann ihn ändern.
     func suggestedSkontoDay(today: Date) -> Date {
         guard let agreed = agreedSkonto else { return today }
-        let last = agreed.terms.lastDay(from: issueDate), calendar = Calendar.current
+        let last = agreed.terms.lastDay(from: issueDate), calendar = Calendar.inApp
         return calendar.startOfDay(for: today) <= calendar.startOfDay(for: last) ? today : last
     }
 
@@ -125,7 +125,7 @@ extension BillingDocument {
 extension BillingStore {
     /// Gewährter Skonto des Jahres je Steuersatz, nach dem Tag der Zahlung (Mehr › Übersicht).
     func skontoThisYear(today: Date? = nil) -> [Deduction.Part] {
-        let calendar = Calendar.current, year = calendar.component(.year, from: today ?? self.today)
+        let calendar = Calendar.inApp, year = calendar.component(.year, from: today ?? self.today)
         var sums: [Deduction.Part] = []
         for doc in data.documents where doc.payments.contains(where: {
             ($0.skontoCents ?? 0) > 0 && calendar.component(.year, from: $0.date) == year

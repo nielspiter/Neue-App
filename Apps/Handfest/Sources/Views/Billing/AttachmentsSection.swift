@@ -10,6 +10,11 @@ struct AttachmentsSection: View {
     @State private var picked: [PhotosPickerItem] = []
     @State private var showSignature = false
     @State private var signatureVersion = 0
+    /// Was gleich entfernt wird; ein Bild lässt sich danach nicht zurückholen, darum erst fragen.
+    @State private var removing: Removal?
+    @State private var problem: String?
+
+    private enum Removal: Equatable { case photo(String), signature }
 
     private static let maxPhotos = 6
 
@@ -20,11 +25,8 @@ struct AttachmentsSection: View {
                     HStack(spacing: 8) {
                         ForEach(doc.photoFileNames, id: \.self) { name in
                             Thumbnail(name: name)
-                                .contextMenu {
-                                    Button(T("attach.photo.remove"), systemImage: "trash", role: .destructive) { remove(name) }
-                                }
                                 .accessibilityLabel(T("attach.photo.a11y"))
-                                .accessibilityAction(named: T("attach.photo.remove")) { remove(name) }
+                                .overlay(alignment: .topTrailing) { removeButton(name) }
                         }
                     }
                     .padding(.vertical, 4)
@@ -44,10 +46,7 @@ struct AttachmentsSection: View {
                         .accessibilityLabel(T("attach.signature.done"))
                         .id(signatureVersion)
                     Spacer()
-                    Button(T("attach.signature.remove"), role: .destructive) {
-                        ImageStore.delete(ImageStore.signatureName(for: doc.id))
-                        doc.hasSignature = false
-                    }
+                    Button(T("attach.signature.remove"), role: .destructive) { removing = .signature }
                     .buttonStyle(.borderless)
                 }
             } else {
@@ -56,6 +55,9 @@ struct AttachmentsSection: View {
                 } label: {
                     Label(T("attach.signature.add"), systemImage: "signature")
                 }
+            }
+            if let problem {
+                Text(problem).font(.app(.subheadline)).foregroundStyle(Palette.alert)
             }
         } header: {
             Text(T("attach.title"))
@@ -66,11 +68,21 @@ struct AttachmentsSection: View {
             guard !items.isEmpty else { return }
             Task { await load(items) }
         }
+        .alert(removing == .signature ? T("attach.signature.confirm") : T("attach.photo.confirm"),
+               isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { target in
+            Button(T("attach.signature.remove"), role: .destructive) { remove(target) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(T("attach.remove.final"))
+        }
         .sheet(isPresented: $showSignature) {
             SignatureSheet { image in
                 if ImageStore.saveSignature(image, for: doc.id) {
                     doc.hasSignature = true
                     signatureVersion += 1
+                    problem = nil
+                } else {
+                    problem = T("attach.signature.failed")
                 }
             }
         }
@@ -87,7 +99,33 @@ struct AttachmentsSection: View {
         await MainActor.run {
             doc.photoFileNames.append(contentsOf: names)
             picked = []
+            problem = names.count < items.count ? T("attach.failed") : nil
         }
+    }
+
+    private func remove(_ target: Removal) {
+        switch target {
+        case .photo(let name): remove(name)
+        case .signature:
+            ImageStore.delete(ImageStore.signatureName(for: doc.id))
+            doc.hasSignature = false
+        }
+    }
+
+    /// Kleines Kreuz in der Ecke, 44 Punkt Tippfläche.
+    private func removeButton(_ name: String) -> some View {
+        Button { removing = .photo(name) } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(width: 24, height: 24)
+                .background(Color.black.opacity(0.65), in: Circle())
+                .padding(4)
+                .frame(width: 44, height: 44, alignment: .topTrailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(T("attach.photo.remove"))
     }
 
     private func remove(_ name: String) {
@@ -119,6 +157,7 @@ struct SignatureSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var canvas = PKCanvasView()
     @State private var isEmpty = true
+    @State private var asksDiscard = false
 
     var body: some View {
         NavigationStack {
@@ -145,7 +184,7 @@ struct SignatureSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button(T("common.cancel")) { if isEmpty { dismiss() } else { asksDiscard = true } }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("attach.signature.save")) {
@@ -162,6 +201,7 @@ struct SignatureSheet: View {
                 }
             }
         }
+        .guardsInput(!isEmpty, asking: $asksDiscard) { dismiss() }
         .presentationDetents([.medium, .large])
         .presentationBackground(Palette.canvas)
     }

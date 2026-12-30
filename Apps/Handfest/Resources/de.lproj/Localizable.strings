@@ -450,7 +450,6 @@
 // Tagesskala: Aufmaß, Geld auf einen Blick, eigene Bezahlseite
 "common.search" = "Suchen";
 "customer.add" = "+ Kunde";
-"customer.delete.confirm" = "Diesen Kunden löschen?";
 "job.allPaid" = "Alles bezahlt";
 "job.openOf" = "von %@ noch offen";
 "measure.title" = "Aufmaß";
@@ -682,3 +681,15 @@
 "undo.action" = "Rückgängig";
 "pdf.zoomIn" = "Vergrößern";
 "pdf.zoomOut" = "Ganze Seite";
+"discard.title" = "Eingaben verwerfen?";
+"discard.message" = "Was Sie hier eingetragen haben, ist noch nicht gespeichert.";
+"discard.confirm" = "Verwerfen";
+"discard.keep" = "Weiter bearbeiten";
+"photo.discard.title" = "Vorschläge verwerfen?";
+"photo.discard.message" = "Die Vorschläge aus diesem Foto sind noch nicht übernommen. Für neue Vorschläge ist eine weitere Auswertung nötig.";
+"pay.remove" = "Zahlung %@ löschen";
+"attach.photo.confirm" = "Dieses Foto entfernen?";
+"attach.signature.confirm" = "Unterschrift entfernen?";
+"attach.remove.final" = "Das lässt sich nicht rückgängig machen.";
+"attach.failed" = "Ein Bild ließ sich nicht laden. Prüfen Sie Internet und freien Speicher und wählen Sie es noch einmal aus.";
+"attach.signature.failed" = "Die Unterschrift ließ sich nicht speichern. Prüfen Sie den freien Speicher und lassen Sie noch einmal unterschreiben.";

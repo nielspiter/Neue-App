@@ -50,7 +50,7 @@ struct BusinessBackup: Sendable {
     }
 
     static func fileName(_ date: Date) -> String {
-        let day = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let day = Calendar.inApp.dateComponents([.year, .month, .day], from: date)
         return String(format: "Metriva-Sicherung-%04d-%02d-%02d.", day.year ?? 0, day.month ?? 0, day.day ?? 0) + fileExtension
     }
 

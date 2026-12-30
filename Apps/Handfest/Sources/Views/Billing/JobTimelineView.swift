@@ -242,8 +242,8 @@ private struct JobScaleSegment: View {
             } else {
                 y = markY + (end - markY) * CGFloat(day) / CGFloat(days)
             }
-            let date = Calendar.current.date(byAdding: .day, value: day, to: start) ?? start
-            let isMonday = Calendar.current.component(.weekday, from: date) == 2
+            let date = Calendar.inApp.date(byAdding: .day, value: day, to: start) ?? start
+            let isMonday = Calendar.inApp.component(.weekday, from: date) == 2
             let width: CGFloat = isMonday ? 18 : 12
             context.fill(Path(CGRect(x: 11 - width / 2, y: y - 0.5, width: width, height: 1)), with: .color(color))
         }

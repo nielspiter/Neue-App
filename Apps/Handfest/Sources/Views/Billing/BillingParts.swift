@@ -33,6 +33,8 @@ final class Navigator {
     var customerPath: [CustomerRoute] = []
     /// Gerade bezahlte Rechnung: Die Seite „… hat bezahlt.“ liegt über allem.
     var paid: PaidMoment?
+    /// Eben gelöschter Kunde; das Verzeichnis bietet einige Sekunden „Rückgängig“ an.
+    var removedCustomer: Customer?
     /// Neues Dokument, das gleich mit dem Aufmaß beginnen soll.
     var measureFor: UUID?
     /// Bei „26/26“ lässt sich nicht erkennen, welche Zahl das Jahr ist: einmal fragen, bevor die nächste Nummer entsteht.
@@ -52,7 +54,18 @@ final class Navigator {
         }
     }
 
+    func removeCustomer(_ customer: Customer, from store: BillingStore) {
+        store.deleteCustomer(customer.id)
+        removedCustomer = customer
+    }
+
+    func restoreCustomer(in store: BillingStore) {
+        if let customer = removedCustomer { store.restoreCustomer(customer) }
+        removedCustomer = nil
+    }
+
     func closeAll() {
+        removedCustomer = nil
         invoicePath = []
         offerPath = []
         customerPath = []
@@ -161,7 +174,7 @@ struct DocumentRow: View {
             return number
         case .overdue:
             if let due = doc.dueDate {
-                let cal = Calendar.current
+                let cal = Calendar.inApp
                 let days = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: due), to: cal.startOfDay(for: today)).day ?? 1)
                 return number + " · " + (days == 1 ? T("start.overdueOne") : T("start.overdueDays", days))
             }

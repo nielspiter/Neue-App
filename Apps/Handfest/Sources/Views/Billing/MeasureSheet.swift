@@ -23,7 +23,12 @@ struct MeasureSheet: View {
     @State private var title = ""
     @State private var price = ""
     @State private var remember = true
+    @State private var asksDiscard = false
     @FocusState private var focused: FieldID?
+
+    private var hasInput: Bool {
+        measurement.parts.contains { !measurement.isBlank($0) } || !title.isEmpty || !price.isEmpty
+    }
 
     /// `kind` und `customer`: wohin das Aufmaß kommt, steht oben und auf dem Knopf.
     init(start: SiteMeasurement = SiteMeasurement(), kind: DocumentKind, customer: String, onAdd: @escaping (LineItem, Bool) -> Void) {
@@ -86,7 +91,8 @@ struct MeasureSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("measure.title"), subtitle: target) { dismiss() } }
+            .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("measure.title"), subtitle: target) { if hasInput { asksDiscard = true } else { dismiss() } } }
+            .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -156,7 +162,7 @@ struct MeasureSheet: View {
                 .foregroundStyle(isOn ? Palette.ink : Palette.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 38)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background {
                     if isOn { Capsule().fill(Palette.raised).shadow(color: .black.opacity(0.10), radius: 3, y: 1) }
                 }

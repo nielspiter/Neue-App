@@ -59,7 +59,7 @@ struct JobTimeline: Equatable, Sendable {
     private var isAccepted: Bool { events.contains { $0.kind == .accepted } }
 
     static func build(offer: BillingDocument, invoices: [BillingDocument], today: Date = .now) -> JobTimeline {
-        let cal = Calendar.current
+        let cal = Calendar.inApp
         var events: [Event] = []
         if let sent = offer.sentAt {
             events.append(Event(id: "offer", date: sent, kind: .offerSent(number: offer.number), marker: .done, cents: offer.totals.grossCents))

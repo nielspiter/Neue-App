@@ -80,6 +80,34 @@ struct UndoBar: View {
     }
 }
 
+/// Angefangene Eingaben gehen nie still verloren: Mit Eingaben lässt sich das Blatt nicht wegwischen, und „Abbrechen“ oder das Kreuz
+/// fragen einmal nach (`asking`). Ohne Eingaben schließt es sofort.
+private struct InputGuard: ViewModifier {
+    let hasInput: Bool
+    @Binding var asking: Bool
+    let title: String
+    let message: String
+    let discard: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(hasInput)
+            .alert(title, isPresented: $asking) {
+                Button(T("discard.confirm"), role: .destructive, action: discard)
+                Button(T("discard.keep"), role: .cancel) {}
+            } message: {
+                Text(message)
+            }
+    }
+}
+
+extension View {
+    /// Für Blätter, deren Eingaben erst mit „Speichern“ oder „Fertig“ gelten.
+    func guardsInput(_ hasInput: Bool, asking: Binding<Bool>, discard: @escaping () -> Void) -> some View {
+        modifier(InputGuard(hasInput: hasInput, asking: asking, title: T("discard.title"), message: T("discard.message"), discard: discard))
+    }
+}
+
 /// Zwei Teile nebeneinander (links Text, rechts Betrag); bei sehr großer Schrift untereinander, damit kein Wort und
 /// keine Zahl mitten umbricht.
 struct SideBySide<Leading: View, Trailing: View>: View {

@@ -10,7 +10,6 @@ struct CustomersView: View {
     @State private var search = ""
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var newCustomer: Customer?
-    @State private var deleting: Customer?
 
     private var list: [Customer] {
         store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search)
@@ -48,13 +47,23 @@ struct CustomersView: View {
                     CustomerForm(customer: customer, isNew: true)
                 }
             }
-            .alert(T("customer.delete.confirm"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                   presenting: deleting) { customer in
-                Button(T("editor.delete"), role: .destructive) { store.deleteCustomer(customer.id) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { customer in
-                Text(customer.party.name)
+            .safeAreaInset(edge: .bottom, spacing: 0) { undoBar }
+            .task(id: navigator.removedCustomer?.id) {
+                guard navigator.removedCustomer != nil else { return }
+                try? await Task.sleep(nanoseconds: UndoBar.seconds * 1_000_000_000)
+                if !Task.isCancelled { withMotion { navigator.removedCustomer = nil } }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var undoBar: some View {
+        if let customer = navigator.removedCustomer {
+            UndoBar(title: customer.party.name) { withMotion { navigator.restoreCustomer(in: store) } }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Palette.canvas)
+                .transition(.opacity)
         }
     }
 
@@ -95,7 +104,7 @@ struct CustomersView: View {
             )
             .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
+                Button(T("editor.delete")) { withMotion { navigator.removeCustomer(customer, from: store) } }.tint(Palette.alert)
             }
     }
 
@@ -270,6 +279,7 @@ struct CustomerDetailView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
     let customerID: UUID
     @State private var editing = false
     @State private var remindID: UUID?
@@ -380,6 +390,15 @@ struct CustomerDetailView: View {
             Button(T("customer.newInvoice"), systemImage: "doc.text") { start(.invoice, for: customer) }
             Button(T("customer.newOffer"), systemImage: "checkmark.rectangle.portrait") { start(.offer, for: customer) }
             Button(T("common.edit"), systemImage: "pencil") { editing = true }
+            Button(T("editor.delete"), systemImage: "trash", role: .destructive) {
+                // Seine Angebote und Rechnungen bleiben; „Rückgängig“ steht danach im Verzeichnis.
+                // Erst zurück ins Verzeichnis, dann weg: Sonst stünde hier kurz eine leere Seite.
+                dismiss()
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    withMotion { navigator.removeCustomer(customer, from: store) }
+                }
+            }
         } label: {
             RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))
         }
@@ -536,6 +555,11 @@ struct CustomerForm: View {
     @Environment(\.dismiss) private var dismiss
     @State var customer: Customer
     let isNew: Bool
+    /// Wie das Blatt aufging: Nur bei Änderungen fragt es vor dem Schließen nach.
+    @State private var original: Party?
+    @State private var asksDiscard = false
+
+    private var hasInput: Bool { original.map { $0 != customer.party } ?? false }
 
     var body: some View {
         Form {
@@ -555,11 +579,13 @@ struct CustomerForm: View {
                 Text(T("customer.form.footer"))
             }
         }
+        .onAppear { if original == nil { original = customer.party } }
+        .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
         .navigationTitle(isNew ? T("customer.new") : customer.party.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(T("common.cancel")) { dismiss() }
+                Button(T("common.cancel")) { if hasInput { asksDiscard = true } else { dismiss() } }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(T("common.save")) {

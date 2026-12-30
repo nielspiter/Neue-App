@@ -1,5 +1,51 @@
 # Soll-Konzept: Handfest
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** In wenigen Minuten vom Maß zur gesendeten Rechnung, und auf einen Blick sehen, wann das Geld kommt.
+Maßstab: Gewinner der Apple Design Awards, zehn Punkte. ✓ = im Quelltext umgesetzt, am Gerät noch zu prüfen.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Rechnungen | Wer schuldet was, bis wann | Kunden erinnern (älteste überfällige) | Zahlung erfassen, dann „… hat bezahlt.“ |
+| Angebote | Was wartet auf Antwort | Antwort eintragen | Rechnung schreiben |
+| Neu (Aktion, kein Ort) | Angebot, Rechnung oder Aufmaß | eine der drei Zeilen | Schreiben |
+| Schreiben | Kunde, Positionen, Frist | Weiter | Senden |
+| Senden | Blatt prüfen, Lücken schließen | Senden | Fälligkeit am Maßband |
+| Kunden | Nachschlagen, wer wo steht | Kunde öffnen | nächster Schritt des Auftrags |
+| Mehr | Briefkopf, Preise, Vorgaben | Firmendaten | zurück an die Arbeit |
+
+**Signaturmoment:** „… hat bezahlt.“ Der rote Rückstand läuft in Limette um und öffnet sich zum Block mit dem Betrag.
+✓ Von 1,35 auf 1 Sekunde gestrafft, leises Ticken am Anfang, Bestätigung am Ende. Alle Tasten gehen dabei, „Bewegung reduzieren“ blendet nur ein.
+
+**Verstöße und Abhilfe**
+- ✓ Fremder Gerätekalender kam in Nummer, Übersicht und Datum (RE-2569): überall gregorianisch, auch in der Datumsauswahl.
+- ✓ Menge „1.500“ galt als 1,5: jetzt eintausendfünfhundert. Ausnahmen: Maße in Metern und iPhones, deren Tastatur nur den Punkt hat.
+- ✓ Neues Rechnungsdatum ließ die Frist stehen: Sie rückt gleich lang mit, „sofort“ bleibt „sofort“.
+- ✓ „Aus Foto“ als neue Rechnung umging die Gratis-Grenze: geprüft wird vor dem Foto, damit keine Auswertung verloren geht.
+- ✓ Position, Kunde, Aufmaß, Zahlung und Unterschrift gingen durch Wischen oder „Abbrechen“ verloren: Mit Eingaben fragt das Blatt.
+- ✓ Vorschläge aus dem Foto verschwanden mit einem Tipp auf das Kreuz: Rückfrage, weil sie eine Auswertung gekostet haben.
+- ✓ Löschen ging nur mit Wischen oder langem Druck (Position, Artikel, Kunde, Zahlung, Foto): jetzt je eine sichtbare Taste.
+- ✓ Gelöschte Kunden und Zahlungen lassen sich einige Sekunden zurückholen; die Rückfrage beim Kunden entfällt.
+- ✓ Foto und Unterschrift werden erst nach einer Rückfrage entfernt, denn die Datei ist danach weg.
+- ✓ Ließ sich ein Bild, Logo oder eine Unterschrift nicht laden oder speichern, blieb die App still: Der Hinweis steht jetzt dort.
+- ✓ Ließ sich PDF oder XRechnung nicht schreiben, drehte sich endlos ein Rad oder die XRechnung fehlte still: Hinweis und „Erneut versuchen“.
+- ✓ Umschalter Wand, Boden, Strecke war 38 Punkt hoch: 44.
+
+**Mögliche Probleme und Vorbeugung**
+- Technik: voller Speicher (Hinweis oben auf jeder Seite, nichts geht halb hinaus); beschädigte Datei (Kopie bleibt liegen). Test: Speicher füllen.
+- Daten: Ausgestellte Rechnungen bleiben gesperrt, Nummern werden nie doppelt vergeben. Test: `SperrfehlerTests`, `SpitzenplanTests`.
+- Bedienung: „1.500“ falsch verstanden. Unter Menge und Preis steht der Betrag sofort zum Prüfen.
+- Recht: keine Zusage „rechtssicher“ oder „GoBD“. Prüfliste vor dem Senden, Hinweis auf den Steuerberater. Hinweise bei Strom, Gas, Statik und Asbest bleiben.
+- Bestand: Schon gesendete Rechnungen mit fremdem Jahr ändert die App nicht. Wer das hatte, storniert und schreibt neu.
+- Apple-Prüfung: Preis, Testzeit und Kündigung stehen auf der Bezahlseite; Schließen geht immer; Berechtigungen erst beim Auslöser.
+- KI-Ausfall: Foto und Beschreibung bleiben, jede Rechnung geht auch ohne KI. Test: Flugmodus während der Auswertung.
+
+**Am Gerät prüfen:** Region Thailand und Japan (neue Rechnung, Datumsauswahl, PDF); Menge „1.500“ mit deutscher und englischer Tastatur;
+Blätter mit Eingaben nach unten wischen; Unterschrift zeichnen, ohne dass das Blatt mitrutscht; Bilder 29 bis 32; Gefühl des Signaturmoments.
+
+**Nur Niels kann entscheiden:** erlaubte Aussagen zur E-Rechnung (Frage vom 14.12.); Preise 134,99 € und 12,99 €; Anschrift und Support-Adresse.
+
 ## 0. Umbau „Angebote & E-Rechnung“ (gilt ab 14.12.2026, ersetzt die Abschnitte unten, wo sie widersprechen)
 
 Auftrag: Leitbild-Verfahren Tabelle Nr. 9 (Steuerung Konto 2, 14.12.2026). Leitbild und Quellen: `LEITBILD.md`.

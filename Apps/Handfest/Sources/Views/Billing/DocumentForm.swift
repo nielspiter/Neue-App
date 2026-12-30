@@ -278,7 +278,7 @@ private struct DocumentFacts: View {
     }
 
     private static func text(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)).unbroken
+        date.formatted(.inApp.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)).unbroken
     }
 
     private func column(_ fact: Fact, _ alignment: HorizontalAlignment) -> some View {

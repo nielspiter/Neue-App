@@ -1,0 +1,126 @@
+import PhotoCore
+import XCTest
+@testable import Handfest
+
+/// Spitzenplan 30.12.2026 (SOLL.md): Kalender, Mengen, Fristen, Gratis-Grenze, Rückgängig und vollständige Dateien.
+@MainActor
+final class SpitzenplanTests: XCTestCase {
+    private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        var c = DateComponents(); c.year = y; c.month = m; c.day = d; c.hour = 12
+        return Calendar(identifier: .gregorian).date(from: c)!
+    }
+
+    // MARK: Kalender
+
+    func testForeignCalendarsCountGregorian() {
+        for identifier in [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura] {
+            let calendar = TextLanguage.calendar(device: Calendar(identifier: identifier))
+            XCTAssertEqual(calendar.component(.year, from: date(2026, 12, 30)), 2026)
+        }
+        XCTAssertEqual(Calendar.inApp.identifier, .gregorian)
+        XCTAssertEqual(Date.FormatStyle.inApp.calendar.identifier, .gregorian)
+        XCTAssertEqual(BillingStore(fileURL: nil).nextNumber(for: .invoice, date: date(2026, 12, 30)), "RE-2026-001")
+    }
+
+    /// Nummer, Frist und Anzeige dürfen nirgends den Kalender des Geräts nehmen.
+    func testSourcesNeverUseTheDeviceCalendar() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources")
+        guard let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else {
+            throw XCTSkip("Quelltext nicht erreichbar")
+        }
+        var checked = 0
+        for case let url as URL in files where url.pathExtension == "swift" {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            XCTAssertFalse(text.contains("Calendar" + ".current"), url.lastPathComponent)
+            XCTAssertFalse(text.contains(".date" + "Time"), url.lastPathComponent)
+            checked += 1
+        }
+        if checked == 0 { throw XCTSkip("Quelltext nicht erreichbar") }
+    }
+
+    /// Auch wer schon eine Nummer mit fremdem Jahr hat, bekommt jetzt das richtige Jahr.
+    func testNumberAfterForeignYear() {
+        let store = BillingStore(fileURL: nil)
+        var old = store.draft(.invoice, date: date(2026, 12, 1))
+        old.number = "RE-2569-001"
+        store.save(old)
+        XCTAssertEqual(store.nextNumber(for: .invoice, date: date(2026, 12, 30)), "RE-2026-001")
+    }
+
+    // MARK: Mengen
+
+    func testDotWithThreeDigitsSeparatesThousands() {
+        XCTAssertEqual(Input.milli("1.500", decimalSeparator: ","), 1_500_000)
+        XCTAssertEqual(Input.milli("12.500", decimalSeparator: ","), 12_500_000)
+        XCTAssertEqual(Input.milli("1.500,5", decimalSeparator: ","), 1_500_500)
+        XCTAssertEqual(Input.milli("1 500", decimalSeparator: ","), 1_500_000)
+        XCTAssertEqual(Input.lineNet(quantity: "1.500", price: "2,00", decimalSeparator: ","), 300_000)
+    }
+
+    func testDotStaysDecimalWhereItCannotBeThousands() {
+        XCTAssertEqual(Input.milli("0.125", decimalSeparator: ","), 125)
+        XCTAssertEqual(Input.milli("2.5", decimalSeparator: ","), 2_500)
+        XCTAssertEqual(Input.milli("1.25", decimalSeparator: ","), 1_250)
+        XCTAssertEqual(Input.milli("1,500", decimalSeparator: ","), 1_500, "das Komma trennt immer die Nachkommastellen")
+        XCTAssertEqual(Input.milli("1.500", decimalSeparator: "."), 1_500, "englisches iPhone: Die Tastatur hat nur den Punkt")
+        XCTAssertEqual(Input.milli("1.500.000", decimalSeparator: "."), nil, "zu groß")
+        XCTAssertEqual(Input.cents("1.234.500"), 123_450_000)
+    }
+
+    /// Eine Wand wird nie kilometerlang.
+    func testMeasuresReadTheDotAsComma() {
+        let wall = SiteMeasurement(parts: [SiteMeasurement.Part(length: "4.805", height: "2.500")])
+        XCTAssertEqual(wall.size(of: wall.parts[0])?.length, 4_805)
+        XCTAssertEqual(wall.quantityMilli, 12_010)
+    }
+
+    // MARK: Rechnungsdatum und Frist
+
+    func testDueDateFollowsTheInvoiceDate() throws {
+        let store = BillingStore(fileURL: nil)
+        var doc = store.draft(.invoice, date: date(2026, 12, 20))
+        XCTAssertEqual(doc.issueDate.days(to: try XCTUnwrap(doc.dueDate)), 14)
+        doc.moveDate(to: date(2027, 1, 4), paymentDays: 14)
+        XCTAssertEqual(doc.issueDate.days(to: try XCTUnwrap(doc.dueDate)), 14)
+        XCTAssertEqual(doc.dueDate.map(DocumentPDF.date), DocumentPDF.date(date(2027, 1, 18)))
+        doc.dueDate = doc.issueDate
+        doc.moveDate(to: date(2027, 1, 10), paymentDays: 14)
+        XCTAssertEqual(doc.issueDate.days(to: try XCTUnwrap(doc.dueDate)), 0, "sofort zahlbar bleibt sofort zahlbar")
+        doc.dueDate = nil
+        doc.moveDate(to: date(2027, 1, 12), paymentDays: 14)
+        XCTAssertNil(doc.dueDate)
+    }
+
+    // MARK: Gratis-Grenze
+
+    func testEveryNewDocumentAsksTheSameLimit() {
+        XCTAssertTrue(NewDocument.isAllowed(count: 2, hasAccess: false))
+        XCTAssertFalse(NewDocument.isAllowed(count: 3, hasAccess: false))
+        XCTAssertTrue(NewDocument.isAllowed(count: 30, hasAccess: true))
+    }
+
+    // MARK: Rückgängig
+
+    func testDeletedCustomerComesBackOnce() {
+        let store = BillingStore(fileURL: nil), navigator = Navigator()
+        let customer = Customer(party: Party(name: "Familie Weber"))
+        store.saveCustomer(customer)
+        navigator.removeCustomer(customer, from: store)
+        XCTAssertTrue(store.customers.isEmpty)
+        XCTAssertEqual(navigator.removedCustomer, customer)
+        navigator.restoreCustomer(in: store)
+        store.restoreCustomer(customer)
+        XCTAssertEqual(store.customers, [customer])
+        XCTAssertNil(navigator.removedCustomer)
+    }
+
+    // MARK: Senden
+
+    func testNothingLeavesHalfFinished() {
+        let pdf = URL(fileURLWithPath: "/tmp/RE.pdf"), xml = URL(fileURLWithPath: "/tmp/RE.xml")
+        XCTAssertTrue(SendFiles.isComplete([pdf], includeXML: false))
+        XCTAssertTrue(SendFiles.isComplete([pdf, xml], includeXML: true))
+        XCTAssertFalse(SendFiles.isComplete([pdf], includeXML: true))
+        XCTAssertFalse(SendFiles.isComplete([], includeXML: false))
+    }
+}

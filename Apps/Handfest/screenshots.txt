@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Maßband, zweite Fassung, 26 Fotos, seit 28.12. dazu die Skonto-Rückfrage und die Übersicht.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Maßband, zweite Fassung, 26 Fotos, seit 28.12. dazu die Skonto-Rückfrage und die Übersicht, seit 30.12. Position, Zahlungen und Anhänge (29 bis 32).
 # Die Nummern 01 bis 15 heißen wie die Entwurfsbilder. Leer-Zustände zuerst, jedes Foto legt seine Beispieldaten neu an.
 light
 14-leer -shotStage 2 -seedDemo YES -seedSet empty -startTab invoices
@@ -26,6 +26,10 @@ light
 24-fr-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -AppleLanguages (fr) -AppleLocale fr_FR
 27-skonto-frage -shotStage 2 -seedDemo YES -startTab invoices -shotOpen skonto
 28-uebersicht -shotStage 2 -seedDemo YES -startTab more -shotOpen overview
+29-position-bearbeiten -shotStage 2 -seedDemo YES -startTab invoices -shotOpen item
+30-zahlungen -shotStage 2 -seedDemo YES -startTab invoices -shotOpen payments
+31-fotos-unterschrift -shotStage 2 -seedDemo YES -startTab offers -shotOpen attachments
+32-zahlungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen payments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 25-pl-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices

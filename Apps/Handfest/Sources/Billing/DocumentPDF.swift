@@ -132,7 +132,7 @@ enum DocumentPDF {
 
     static func date(_ date: Date) -> String {
         guard !isGerman else { return XRechnungCII.germanDate(date) }
-        return date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(LanguageSettings.shared.locale))
+        return date.formatted(.inApp.day(.twoDigits).month(.twoDigits).year().locale(LanguageSettings.shared.locale))
     }
 
     static func unitText(_ unit: BillingUnit) -> String { T("unit.\(unit.rawValue)") }

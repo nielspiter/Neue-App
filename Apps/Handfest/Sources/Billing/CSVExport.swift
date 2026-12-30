@@ -7,7 +7,7 @@ enum CSVExport {
     /// Nur was gilt: gesendete Rechnungen, Stornos und Rechnungen, auf die schon Geld eingegangen ist. Entwürfe nie.
     static func belongs(_ doc: BillingDocument) -> Bool { doc.kind.isInvoice && doc.isLocked }
 
-    static func invoices(_ documents: [BillingDocument], year: Int, calendar: Calendar = .current) -> String {
+    static func invoices(_ documents: [BillingDocument], year: Int, calendar: Calendar = .inApp) -> String {
         let rows = documents
             .filter { belongs($0) && calendar.component(.year, from: $0.issueDate) == year }
             .sorted { ($0.issueDate, $0.number) < ($1.issueDate, $1.number) }
@@ -60,7 +60,7 @@ enum CSVExport {
     }
 
     /// Jahre, in denen es Rechnungen gibt (neueste zuerst).
-    static func years(_ documents: [BillingDocument], calendar: Calendar = .current) -> [Int] {
+    static func years(_ documents: [BillingDocument], calendar: Calendar = .inApp) -> [Int] {
         Array(Set(documents.filter(belongs).map { calendar.component(.year, from: $0.issueDate) })).sorted(by: >)
     }
 }

@@ -365,12 +365,18 @@ private struct PaidBlock: View {
             Haptics.success()
             return
         }
-        try? await Task.sleep(for: .seconds(0.35))
-        withAnimation(.easeInOut(duration: 0.5)) { turned = 1 }
-        try? await Task.sleep(for: .seconds(0.5))
-        withAnimation(.easeOut(duration: 0.25)) { isOpen = true }
-        try? await Task.sleep(for: .seconds(0.25))
-        withAnimation(.snappy(duration: 0.25)) { isChecked = true }
+        // Zusammen eine Sekunde: Das Rot läuft in Limette um (leises Ticken am Anfang), der Block öffnet sich, der Haken sitzt.
+        // „Fertig“ und „Rückgängig“ gehen die ganze Zeit.
+        try? await Task.sleep(for: .seconds(0.2))
+        guard !Task.isCancelled else { return }
+        Haptics.tick()
+        withAnimation(.easeInOut(duration: 0.4)) { turned = 1 }
+        try? await Task.sleep(for: .seconds(0.4))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.2)) { isOpen = true }
+        try? await Task.sleep(for: .seconds(0.2))
+        guard !Task.isCancelled else { return }
+        withAnimation(.snappy(duration: 0.2)) { isChecked = true }
         Haptics.success()
     }
 }

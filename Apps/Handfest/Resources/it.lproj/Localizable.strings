@@ -450,7 +450,6 @@
 // Tagesskala: Aufmaß, Geld auf einen Blick, eigene Bezahlseite
 "common.search" = "Cerca";
 "customer.add" = "+ Cliente";
-"customer.delete.confirm" = "Eliminare questo cliente?";
 "job.allPaid" = "Tutto pagato";
 "job.openOf" = "da incassare su %@";
 "measure.title" = "Misure";
@@ -682,3 +681,15 @@
 "undo.action" = "Annulla";
 "pdf.zoomIn" = "Ingrandisci";
 "pdf.zoomOut" = "Pagina intera";
+"discard.title" = "Eliminare i dati inseriti?";
+"discard.message" = "Quello che ha inserito qui non è ancora salvato.";
+"discard.confirm" = "Elimina";
+"discard.keep" = "Continua a modificare";
+"photo.discard.title" = "Eliminare questi suggerimenti?";
+"photo.discard.message" = "I suggerimenti di questa foto non sono ancora stati aggiunti. Per averne di nuovi serve un’altra analisi.";
+"pay.remove" = "Elimina il pagamento di %@";
+"attach.photo.confirm" = "Rimuovere questa foto?";
+"attach.signature.confirm" = "Rimuovere la firma?";
+"attach.remove.final" = "L’operazione non si può annullare.";
+"attach.failed" = "Impossibile caricare un’immagine. Controlli la connessione a internet e lo spazio libero e la selezioni di nuovo.";
+"attach.signature.failed" = "Impossibile salvare la firma. Controlli lo spazio libero e faccia firmare di nuovo.";

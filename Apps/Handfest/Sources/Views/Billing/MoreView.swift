@@ -48,7 +48,7 @@ struct MoreView: View {
             MoreRow(title: T("more.defaults"), value: T("more.grid.days", store.company.paymentDays).unbroken, termDays: store.company.paymentDays)
         }
         .buttonStyle(.plain)
-        link(T("overview.andTax"), value: String(Calendar.current.component(.year, from: store.today)), isLast: true) { OverviewView() }
+        link(T("overview.andTax"), value: String(Calendar.inApp.component(.year, from: store.today)), isLast: true) { OverviewView() }
     }
 
     @ViewBuilder
@@ -196,7 +196,7 @@ struct InvoiceDefaultsView: View {
 
     /// Dieselbe Frist als Maßband ab heute, ein Strich je Tag, wie sie auf der nächsten Rechnung steht.
     private var termTape: some View {
-        let end = Calendar.current.date(byAdding: .day, value: store.company.paymentDays, to: store.today) ?? store.today
+        let end = Calendar.inApp.date(byAdding: .day, value: store.company.paymentDays, to: store.today) ?? store.today
         return TermRuler(start: store.today, end: end)
     }
 
@@ -309,9 +309,7 @@ struct ArticlesView: View {
                 }
             }
             .onDelete { offsets in
-                let ids = offsets.map { store.articles[$0].id }
-                if let index = offsets.first { removed = RemovedArticle(article: store.articles[index], index: index) }
-                ids.forEach(store.deleteArticle)
+                offsets.map { store.articles[$0].id }.forEach(remove)
             }
         }
         .scrollContentBackground(.hidden)
@@ -341,13 +339,27 @@ struct ArticlesView: View {
             }
         }
         .sheet(item: $editing) { item in
-            LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness) { updated, _ in
+            LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness, onDelete: deletion(of: item.id)) { updated, _ in
                 if let existing = store.articles.first(where: { $0.item.id == updated.id }) {
                     store.saveArticle(Article(id: existing.id, item: updated))
                 } else {
                     store.saveArticle(Article(item: updated))
                 }
             }
+        }
+    }
+
+    /// Löschen im Blatt des Artikels; ein neuer Artikel ist noch nicht gespeichert.
+    private func deletion(of itemID: UUID) -> (() -> Void)? {
+        guard let article = store.articles.first(where: { $0.item.id == itemID }) else { return nil }
+        return { remove(article.id) }
+    }
+
+    private func remove(_ id: UUID) {
+        guard let index = store.articles.firstIndex(where: { $0.id == id }) else { return }
+        withMotion {
+            removed = RemovedArticle(article: store.articles[index], index: index)
+            store.deleteArticle(id)
         }
     }
 }
@@ -501,6 +513,7 @@ struct LogoSection: View {
     @Environment(BillingStore.self) private var store
     @Binding var company: Company
     @State private var picked: PhotosPickerItem?
+    @State private var hasFailed = false
 
     var body: some View {
         Section {
@@ -519,6 +532,9 @@ struct LogoSection: View {
             PhotosPicker(selection: $picked, matching: .images) {
                 Text(company.logoFileName.isEmpty ? T("logo.add") : T("logo.change"))
             }
+            if hasFailed {
+                Text(T("attach.failed")).font(.app(.subheadline)).foregroundStyle(Palette.alert)
+            }
         } header: {
             Text(T("logo.title"))
         } footer: {
@@ -533,6 +549,12 @@ struct LogoSection: View {
                         store.discardLogo(company.logoFileName)
                         company.logoFileName = name
                         picked = nil
+                        hasFailed = false
+                    }
+                } else {
+                    await MainActor.run {
+                        picked = nil
+                        hasFailed = true
                     }
                 }
             }
@@ -591,7 +613,7 @@ private struct CSVKey: Equatable {
 /// Rechnungen eines Jahres als CSV-Datei für den Steuerberater teilen.
 struct CSVExportSection: View {
     @Environment(BillingStore.self) private var store
-    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var year = Calendar.inApp.component(.year, from: .now)
     @State private var file: URL?
 
     var body: some View {

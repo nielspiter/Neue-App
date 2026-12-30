@@ -27,6 +27,8 @@ struct SendView: View {
 
     @State private var files: [URL] = []
     @State private var pdfOnly: [URL] = []
+    /// PDF oder XRechnung ließ sich nicht schreiben (voller Speicher): Dann geht nichts Halbes hinaus.
+    @State private var hasFailed = false
     /// Erste Seite genau der PDF-Datei, die verschickt wird.
     @State private var sheetImage: UIImage?
     @State private var showPreview = false
@@ -76,8 +78,7 @@ struct SendView: View {
         }
         .modifier(SendHeader(title: now.step == .remind ? T("job.sendReminder") : sendTitle(doc), isSheet: isSheet, close: { dismiss() }, menu: menu(doc, now)))
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
-            files = SendFiles.write(doc: doc, company: company, includeXML: now.shareXML)
-            pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
+            makeFiles(doc, xml: now.shareXML)
             if let pdf = pdfOnly.first { sheetImage = Self.firstPage(pdf) }
         }
         .sheet(isPresented: $showPreview) {
@@ -126,6 +127,14 @@ struct SendView: View {
         .onAppear {
             if ScreenshotSupport.shotOpen == "sendMissing" { showAllChecks = true }
         }
+    }
+
+    /// Schreibt die Dateien. Fehlt eine davon, gilt keine: Sonst ginge die Rechnung still ohne XRechnung hinaus.
+    private func makeFiles(_ doc: BillingDocument, xml: Bool) {
+        let made = SendFiles.write(doc: doc, company: store.issuer(for: doc), includeXML: xml)
+        hasFailed = !SendFiles.isComplete(made, includeXML: xml)
+        files = hasFailed ? [] : made
+        pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
     }
 
     private func menu(_ doc: BillingDocument, _ now: SendSituation) -> some View {
@@ -445,7 +454,7 @@ struct SendView: View {
             recipient(doc).padding(.bottom, 4)
             mainButton(doc, company: company, now)
             if let sent = doc.sentAt {
-                Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
+                Text(T("send.sentOn", sent.formatted(.inApp.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
                     .font(.app(.subheadline))
                     .foregroundStyle(Palette.muted)
                     .frame(minHeight: 44)
@@ -470,7 +479,7 @@ struct SendView: View {
     }
 
     private func longDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).year().locale(LanguageSettings.shared.locale)).unbroken
+        date.formatted(.inApp.day().month(.wide).year().locale(LanguageSettings.shared.locale)).unbroken
     }
 
     // MARK: Altes Datum
@@ -486,8 +495,8 @@ struct SendView: View {
         guard let doc = store.document(documentID) else { return }
         if movesToToday {
             // Genau das neue Blatt geht hinaus, nicht das mit dem alten Datum.
-            files = SendFiles.write(doc: doc, company: store.issuer(for: doc), includeXML: files.contains { $0.pathExtension.lowercased() == "xml" })
-            pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
+            makeFiles(doc, xml: files.contains { $0.pathExtension.lowercased() == "xml" })
+            if hasFailed { return }
         }
         Task { @MainActor in
             // Die Frage muss erst zu sein, bevor Mail oder Teilen aufgeht.
@@ -653,7 +662,12 @@ struct SendView: View {
 
     @ViewBuilder
     private func mainButton(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
-        if files.isEmpty {
+        if hasFailed {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("archive.failed")).font(.app(.subheadline)).foregroundStyle(Palette.alert).fixedSize(horizontal: false, vertical: true)
+                Button(T("storage.retry")) { makeFiles(doc, xml: now.shareXML) }.buttonStyle(InkPillStyle())
+            }
+        } else if files.isEmpty {
             ProgressView().frame(maxWidth: .infinity, minHeight: 54)
         } else if case .fix(let key) = now.step {
             // Die gewählte E-Rechnung bleibt gewählt; der Hauptknopf führt zur fehlenden Angabe.
@@ -734,7 +748,7 @@ struct SendView: View {
 
     /// Freundliche Zahlungserinnerung mit Nummer, Datum, offenem Betrag und Firmenname.
     private func reminderText(_ doc: BillingDocument, company: Company) -> String {
-        let date = doc.issueDate.formatted(.dateTime.day().month().year().locale(LanguageSettings.shared.locale))
+        let date = doc.issueDate.formatted(.inApp.day().month().year().locale(LanguageSettings.shared.locale))
         return T("reminder.text", doc.number, date, doc.totals.dueCents.euro, company.party.name)
     }
 
@@ -868,6 +882,12 @@ private final class SharedFileItem: NSObject, UIActivityItemSource {
 /// Schreibt PDF und XRechnung in den Ordner zum Teilen; frühere Fassungen dieses Dokuments werden ersetzt.
 /// Eine gesendete Rechnung kommt immer aus der Ablage, also genau so, wie sie verschickt wurde.
 enum SendFiles {
+    /// Sind alle verlangten Dateien wirklich da?
+    static func isComplete(_ files: [URL], includeXML: Bool) -> Bool {
+        let types = Set(files.map { $0.pathExtension.lowercased() })
+        return types.contains("pdf") && (!includeXML || types.contains("xml"))
+    }
+
     static func write(doc: BillingDocument, company: Company, includeXML: Bool) -> [URL] {
         let folder = doc.id.uuidString
         try? FileManager.default.removeItem(at: SharedFiles.root.appendingPathComponent(folder, isDirectory: true))
