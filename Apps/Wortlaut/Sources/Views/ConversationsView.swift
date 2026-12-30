@@ -16,7 +16,7 @@ struct ConversationsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
     @State private var toDelete: Conversation?
     @State private var deleteFailed = false
@@ -45,11 +45,14 @@ struct ConversationsView: View {
     private var list: some View {
         List {
             HStack(alignment: .center, spacing: 12) {
-                homeTitle.frame(maxWidth: .infinity, alignment: .leading)
-                Button(action: onImport) { HeadIcon(symbol: "square.and.arrow.down") }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("home.import"))
-                    .accessibilityIdentifier("home.import")
+                homeTitle.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // Auf der leeren Seite steht es ausgeschrieben als Zeile.
+                if !conversations.isEmpty {
+                    Button(action: onImport) { HeadIcon(symbol: "square.and.arrow.down") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("home.import"))
+                        .accessibilityIdentifier("home.import")
+                }
             }
             .plainRow(top: 12, bottom: 6)
             if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
@@ -208,45 +211,58 @@ struct ConversationsView: View {
         }
     }
 
-    /// Leerer Start: Das Foto zeigt den ersten Handgriff (iPhone in die Mitte), darunter, wo es losgeht und was gratis ist,
-    /// dann drei Handgriffe für eine gute Abschrift.
+    /// Leerer Start: was zu tun ist, darunter an einem Beispiel, was daraus wird. Dann als Zeilen, was man sonst noch tun kann, und zuletzt
+    /// drei Handgriffe für eine gute Abschrift. Linien und Pfeile haben nur die Zeilen zum Tippen.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Unten bündig und nur oben beschnitten: Das iPhone auf dem Tisch muss zu sehen sein.
-            Color.clear.aspectRatio(353 / 200, contentMode: .fit)
-                .overlay(alignment: .bottom) { Image("Gespraech").resizable().scaledToFill() }
-                // Im Dunkeln blendet das helle Zimmer sonst; das schwarze iPhone muss erkennbar bleiben.
-                .overlay { Color.black.opacity(scheme == .dark ? 0.12 : 0) }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .accessibilityHidden(true)
             Text(T("home.empty.title"))
                 .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                 .bigTitle()
-                .padding(.top, 14)
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
-            Button(action: onImport) {
-                Text(T("home.import"))
-                    .font(.body.weight(.semibold)).foregroundStyle(P.ink)
-                    .underline()
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+            // In einer Karte, damit es niemand für ein eigenes Gespräch hält.
+            ExampleThread(size: 20, isShort: true, lane: ConversationBand.quietLane, inset: 32)
+                .paperCard(padding: 16)
+                .padding(.top, 18)
+            VStack(spacing: 0) {
+                emptyRow(T("home.import"), action: onImport).accessibilityIdentifier("home.import")
+                if showsAllowance {
+                    Rectangle().fill(P.line).frame(height: 1)
+                    emptyRow(allowanceText, action: openPlus)
+                }
             }
-            .buttonStyle(.plain)
-            if showsAllowance { allowanceLine }
+            .overlay(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1) }
+            .padding(.top, 8)
             Text(T("home.tips")).typo(19, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                 .keepsWordsWhole()
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, showsAllowance ? 8 : 20)
+                .padding(.top, 22).padding(.bottom, 4)
             tip("mic", T("home.tip.1"))
-            tipLine
             tip("iphone.slash", T("home.tip.2"))
-            tipLine
             tip("flag", T("home.tip.3"))
         }
+    }
+
+    /// Zeile zum Tippen wie im Profil: links das Wort, rechts der Pfeil.
+    private func emptyRow(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title).font(.body).foregroundStyle(P.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted).iconSize()
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        // Zwei Knöpfe in einer Listenzeile: Ohne eigenen Stil löste jeder Tipp beide aus.
+        .buttonStyle(.plain)
     }
 
     private func tip(_ symbol: String, _ text: String) -> some View {
@@ -263,21 +279,23 @@ struct ConversationsView: View {
             Text(text).font(.body).foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    private var tipLine: some View { Rectangle().fill(P.line).frame(height: 1).padding(.leading, 40) }
 
     /// In den vollen Beispieldaten hätte der Nutzer Plus, dort fehlt die Zeile. `-demoCount 2` zeigt sie.
     private var showsAllowance: Bool {
         !core.purchases.hasPlus && !DemoData.showsPlus
     }
 
-    private var allowanceLine: some View {
+    private var allowanceText: String {
         let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.countedAt), logged: Allowance.logged()), now: now)
-        return Button(action: openPlus) {
-            Text(left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left))
+        return left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left)
+    }
+
+    private var allowanceLine: some View {
+        Button(action: openPlus) {
+            Text(allowanceText)
                 .font(.subheadline).foregroundStyle(P.muted)
                 .underline()
                 .multilineTextAlignment(.leading)
@@ -292,7 +310,8 @@ struct ConversationsView: View {
         NotificationCenter.default.post(name: Removal.willDelete, object: nil)
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(300))
-            deleteFailed = !Removal.delete([item], context: context)
+            // Die Zeilen darunter rücken nach, statt zu springen.
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { deleteFailed = !Removal.delete([item], context: context) }
         }
     }
 }

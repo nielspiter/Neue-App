@@ -541,7 +541,7 @@ struct RoundKey: View {
             .contentShape(Rectangle())
             .opacity(isEnabled || isBusy ? 1 : 0.45)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityLabel(title)
     }
 

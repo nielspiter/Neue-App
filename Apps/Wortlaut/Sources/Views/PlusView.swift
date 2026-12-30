@@ -131,6 +131,7 @@ struct PlusView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// `-shotPlan monthly` nur für Bildschirmfotos.
     @State private var selectedID: String? = UserDefaults.standard.string(forKey: "shotPlan")
     @State private var isBuying = false
@@ -223,18 +224,18 @@ struct PlusView: View {
         .padding(.bottom, isTight ? 4 : 14)
     }
 
-    /// Bei großer Schrift: erst, was man bekommt, dann die Preise. Betrag und Tag stehen trotzdem immer unten am Knopf.
+    /// Bei großer Schrift: gleich unter der Überschrift beide Tarife, damit die Wahl ohne Blättern zu sehen ist, dann, was man bekommt.
+    /// Betrag und Tag stehen immer unten am Knopf.
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Die Überschrift bricht hier selbst um.
             FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
-            benefits(spacing: 22).padding(.top, 22)
+            // Bis hier wachsen die Karten: So steht jeder Preis in einer Zeile, und beide Tarife passen über den Knopf.
+            planList.dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 16)
+            benefits(spacing: 22).padding(.top, 36)
             example(size: 25).padding(.top, 40)
-            FitText(text: T("plus.choose"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 48).padding(.bottom, 14)
-            planList
             if let selected { dayRows(selected).padding(.top, 32) }
             finePrint.padding(.top, 28)
             links.padding(.top, 24)
@@ -354,7 +355,7 @@ struct PlusView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             if !canSummarize {
-                FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.muted)
+                FitText(text: noSummaryText, style: .footnote, isStyleSize: true).foregroundStyle(P.ink)
                     .padding(.top, 2)
             }
         }
@@ -465,7 +466,7 @@ struct PlusView: View {
                 if !typeSize.isAccessibilitySize {
                     HStack(spacing: 10) { ForEach(plans) { planCard($0, isWide: false) } }.fixedSize(horizontal: false, vertical: true)
                 }
-                VStack(spacing: 14) { ForEach(plans) { planCard($0, isWide: true) } }
+                VStack(spacing: 12) { ForEach(plans) { planCard($0, isWide: true) } }
             }
         }
     }
@@ -493,13 +494,13 @@ struct PlusView: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, isLarge ? 18 : 14).padding(.vertical, isLarge ? 18 : 13)
+            .padding(.horizontal, isLarge ? 18 : 14).padding(.vertical, isLarge ? 14 : 13)
             .frame(maxWidth: .infinity, maxHeight: isWide ? nil : .infinity, alignment: .topLeading)
             .background(P.card, in: shape)
             .overlay { shape.strokeBorder(isSelected ? P.ink : P.voice3, lineWidth: isSelected ? (isLarge ? 3 : 2) : 1) }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
@@ -509,7 +510,7 @@ struct PlusView: View {
     private func trialText(_ plan: PlusPlan) -> String { plan.trialDays > 0 ? T("plus.trialDays", plan.trialDays) : T("plus.noTrial") }
 
     private var mark: some View {
-        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : 24
+        let side: CGFloat = typeSize.isAccessibilitySize ? 32 : 24
         return ZStack {
             Circle().fill(P.ink)
             Image(systemName: "checkmark").font(.system(size: side / 2, weight: .bold)).foregroundStyle(P.paper)
@@ -524,7 +525,7 @@ struct PlusView: View {
                 chargeLine.padding(.bottom, 20)
                 planList.padding(.bottom, 20)
             }
-            Button { Task { await buy() } } label: {
+            Button { Haptics.tap(); Task { await buy() } } label: {
                 if isBuying {
                     ProgressView().tint(P.paper)
                 } else {
@@ -559,6 +560,9 @@ struct PlusView: View {
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
             Text(text).font(.subheadline.weight(scrollsAll ? .medium : .semibold)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
+                // Wer den Tarif wechselt, sieht den Betrag zum neuen laufen.
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: selected.id)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 // Vorgelesen immer mit Tag und Betrag.

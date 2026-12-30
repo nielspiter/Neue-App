@@ -18,8 +18,13 @@ struct FoldersView: View {
     @State private var renameText = ""
     @State private var editMode: EditMode = .inactive
     @State private var now = AppClock.now
+    /// Der gerade gelöschte Ordner, solange er sich zurückholen lässt.
+    @State private var deleted: DeletedFolder?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
     private typealias P = AppRecipe.Palette
+    private var motion: Animation? { reduceMotion ? nil : .easeOut(duration: 0.25) }
 
     /// So viele Ordner sind gratis.
     static let freeFolders = FreePlan.folders
@@ -39,6 +44,7 @@ struct FoldersView: View {
         let folders = self.folders
         List {
             header.plainRow(top: 12, bottom: 14)
+            if folders.isEmpty { emptyState.plainRow(top: 6, bottom: 8) }
 
             ForEach(folders) { folder in
                 Button { path.append(folder) } label: { FolderRow(folder: folder, now: now) }
@@ -68,13 +74,25 @@ struct FoldersView: View {
         .coversStatusBar()
         .environment(\.editMode, $editMode)
         .keepsToday($now)
+        .overlay(alignment: .bottom) { if let deleted { undoBar(deleted) } }
+        .task(id: deleted?.id) {
+            guard deleted != nil else { return }
+            // Mit VoiceOver länger: Der Knopf muss erst gefunden werden.
+            try? await Task.sleep(for: .seconds(isSpoken ? 20 : 6))
+            if !Task.isCancelled { withAnimation(motion) { deleted = nil } }
+        }
+        // „Alles löschen“ holt nichts mehr zurück.
+        .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in deleted = nil }
         .alert(T("folders.new"), isPresented: $naming) {
             TextField(T("folders.name"), text: $newName)
             Button(T("common.add")) {
                 let name = newName.trimmingCharacters(in: .whitespaces)
                 guard !name.isEmpty else { return }
-                context.insert(Folder(name: name, colorIndex: stored.count))
-                try? context.save()
+                withAnimation(motion) {
+                    deleted = nil
+                    context.insert(Folder(name: name, colorIndex: stored.count))
+                    try? context.save()
+                }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
@@ -99,7 +117,7 @@ struct FoldersView: View {
                 Text(T("folders.title")).paperTitle()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if editMode.isEditing {
-                    Button { withAnimation { editMode = .inactive } } label: {
+                    Button { withAnimation(motion) { editMode = .inactive } } label: {
                         Text(T("folders.done"))
                             .typo(17, .semibold, relativeTo: .headline)
                             .foregroundStyle(P.ink)
@@ -117,12 +135,54 @@ struct FoldersView: View {
         }
     }
 
+    /// Noch kein Ordner: wozu sie gut sind und der Knopf für den ersten.
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("folders.start.body")).font(.body).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("folders.start.go")) { Haptics.tap(); newFolder() }
+                .buttonStyle(PillButtonStyle())
+                .accessibilityIdentifier("folders.start")
+                .padding(.top, 20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Einige Sekunden über der Menüleiste: „Ordner gelöscht“ und der Weg zurück.
+    private func undoBar(_ item: DeletedFolder) -> some View {
+        HStack(spacing: 12) {
+            Text(T("folders.deleted")).font(.body).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Haptics.tap()
+                withAnimation(motion) {
+                    item.restore(into: context, conversations: conversations)
+                    deleted = nil
+                }
+            } label: {
+                Text(T("common.undo")).font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("folders.undo")
+        }
+        .quietText()
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(P.voice3, lineWidth: 1) }
+        .padding(.horizontal, AppRecipe.margin)
+        .padding(.bottom, 12)
+        .transition(.opacity)
+    }
+
     private var loose: Int { conversations.filter { $0.folder == nil }.count }
 
     private var moreMenu: some View {
         Menu {
             if !stored.isEmpty {
-                Button(T("folders.edit"), systemImage: "pencil") { withAnimation { editMode = .active } }
+                Button(T("folders.edit"), systemImage: "pencil") { withAnimation(motion) { editMode = .active } }
             }
             if loose > 0 {
                 Button(T("folders.loose", loose), systemImage: "tray") { path.append(FolderFilter.none) }
@@ -147,7 +207,41 @@ struct FoldersView: View {
     }
 
     private func delete(_ folder: Folder) {
-        context.delete(folder)
+        let copy = DeletedFolder(folder)
+        let isLast = stored.count <= 1
+        withAnimation(motion) {
+            context.delete(folder)
+            guard (try? context.save()) != nil else { context.rollback(); return }
+            deleted = copy
+            if isLast { editMode = .inactive }
+        }
+        if deleted?.id == copy.id { UIAccessibility.post(notification: .announcement, argument: T("folders.deleted")) }
+    }
+}
+
+/// Was von einem gelöschten Ordner bleibt, um ihn zurückzuholen: seine Angaben und welche Gespräche darin lagen.
+struct DeletedFolder: Equatable {
+    let id: UUID
+    let name: String
+    let colorIndex: Int
+    let createdAt: Date
+    let conversations: Set<UUID>
+
+    init(_ folder: Folder) {
+        id = folder.id
+        name = folder.name
+        colorIndex = folder.colorIndex
+        createdAt = folder.createdAt
+        conversations = Set(folder.conversations.map(\.id))
+    }
+
+    /// Legt den Ordner wieder an. Ein Gespräch, das inzwischen in einem anderen liegt, bleibt dort.
+    @MainActor
+    func restore(into context: ModelContext, conversations all: [Conversation]) {
+        let folder = Folder(name: name, colorIndex: colorIndex, createdAt: createdAt)
+        folder.id = id
+        context.insert(folder)
+        for conversation in all where conversations.contains(conversation.id) && conversation.folder == nil { conversation.folder = folder }
         try? context.save()
     }
 }

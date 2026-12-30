@@ -32,7 +32,7 @@ struct ConsentSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             VStack(spacing: 6) {
-                Button(T("consent.go"), action: onConfirm)
+                Button(T("consent.go")) { Haptics.tap(); onConfirm() }
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("consent.go")
                 Button(action: onCancel) {

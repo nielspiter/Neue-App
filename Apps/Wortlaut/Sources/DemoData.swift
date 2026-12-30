@@ -114,6 +114,18 @@ enum DemoData {
         return (speaker, String(first.text[greeting.upperBound...]))
     }
 
+    /// Eine kurze ganze Frage aus demselben Gespräch (dritter Absatz, letzter Satz): für große Schrift und kleine Karten, wo der erste
+    /// Satz abgeschnitten würde.
+    static var openingQuestion: (speaker: String, text: String)? {
+        let written = lines("demo.1")
+        guard written.count > 2, let speaker = written[2].speaker else { return nil }
+        let text = written[2].text
+        guard let before = text.range(of: ". ", options: .backwards) else { return (speaker, text) }
+        return (speaker, String(text[before.upperBound...]))
+    }
+    /// Mitte dieses Absatzes im Beispielstreifen (`ConversationBand.sample`).
+    static let openingQuestionTime: Double = 27
+
     /// Ein vollständig geschriebenes Gespräch: Jeder Absatz dauert so lange, wie sein Anteil am Text ist. In jeder Sprache gleich
     /// lang (`length`), sonst stünden für dasselbe Gespräch einmal 3 und einmal 2 Minuten da.
     private static func spoken(_ written: [(speaker: String?, text: String)], marked: Int, length: Double) -> [Segment] {

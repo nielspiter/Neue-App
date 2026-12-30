@@ -330,7 +330,6 @@
 "plus.f.noSummary" = "Zusammenfassung: zurzeit nicht auf diesem iPhone. Sie braucht Apple Intelligence, ab iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.choose" = "Preis wählen";
 "plus.line.charge" = "Abbuchung";
 "plus.due.trial" = "Heute gratis, ab %1$@ %2$@";
 "plus.due.trial.short" = "ab %1$@\n%2$@";
@@ -395,3 +394,7 @@
 "import.resume.title" = "Übernahme unterbrochen";
 "import.resume.body" = "Noch nicht übernommen: %@. Fonotinta wurde vorher beendet. Möchten Sie die Tonaufnahme jetzt übernehmen? Ihre Datei bleibt in jedem Fall unverändert.";
 "import.resume.go" = "Jetzt übernehmen";
+"folders.start.body" = "Mit Ordnern halten Sie Gespräche zusammen, zum Beispiel alle Arzttermine.";
+"folders.start.go" = "Ordner anlegen";
+"folders.deleted" = "Ordner gelöscht";
+"common.undo" = "Rückgängig";

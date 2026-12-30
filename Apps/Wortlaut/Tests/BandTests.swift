@@ -537,6 +537,10 @@ final class PlacesTests: XCTestCase {
             for line in lines { XCTAssertNotNil(SummaryLine.time(of: line.text, in: segments), "\(code): \(line.text)") }
             XCTAssertEqual(lines.filter(\.isTask).map { SummaryLine.time(of: $0.text, in: segments) }, [366, 126], code)
             XCTAssertFalse(DemoData.openingLine?.text.isEmpty ?? true, code)
+            // Große Schrift: eine kurze ganze Frage, an der Stelle im Streifen, an der die anderen sprechen.
+            let question = DemoData.openingQuestion?.text ?? ""
+            XCTAssertTrue(question.hasSuffix("?") && question.count < 60 && !question.contains(". "), "\(code): \(question)")
+            XCTAssertEqual(ConversationBand.sample.voice(at: DemoData.openingQuestionTime), Band.Voice.first, code)
         }
     }
 }

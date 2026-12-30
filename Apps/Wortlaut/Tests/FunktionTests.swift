@@ -24,6 +24,31 @@ final class FunktionTests: XCTestCase {
         RecordRequest.shared.take()
     }
 
+    /// „Rückgängig“ nach dem Löschen eines Ordners: derselbe Ordner mit seinen Gesprächen; inzwischen woanders Abgelegtes bleibt dort.
+    func testDeletedFolderComesBackWithItsConversations() throws {
+        let context = container.mainContext
+        let folder = Folder(name: "Gesundheit", colorIndex: 1, createdAt: Date(timeIntervalSince1970: 1_000)), other = Folder(name: "Arbeit", colorIndex: 0)
+        let first = Conversation(title: "a", segments: []), second = Conversation(title: "b", segments: []), loose = Conversation(title: "c", segments: [])
+        for item in [folder, other] { context.insert(item) }
+        for item in [first, second, loose] { context.insert(item) }
+        first.folder = folder
+        second.folder = folder
+        try context.save()
+        let id = folder.id
+        let copy = DeletedFolder(folder)
+        context.delete(folder)
+        try context.save()
+        XCTAssertNil(first.folder)
+        second.folder = other
+        copy.restore(into: context, conversations: [first, second, loose])
+        let back = try XCTUnwrap(context.fetch(FetchDescriptor<Folder>()).first { $0.name == "Gesundheit" })
+        XCTAssertEqual(back.id, id)
+        XCTAssertEqual(back.createdAt, Date(timeIntervalSince1970: 1_000))
+        XCTAssertEqual(first.folder?.id, id)
+        XCTAssertEqual(second.folder?.name, "Arbeit")
+        XCTAssertNil(loose.folder)
+    }
+
     private func soundFile(_ name: String = "Neue Aufnahme 7.wav", seconds: Double = 12) throws -> URL {
         let url = root.appendingPathComponent(name)
         let settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48_000.0, AVNumberOfChannelsKey: 2,

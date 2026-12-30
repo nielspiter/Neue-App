@@ -179,8 +179,8 @@ struct ThreadSentence: View {
     }
 }
 
-/// Aufgabe mit Kästchen, in dem der Faden endet. Das Kästchen sitzt auf der Mitte der ersten Zeile; bei sehr großer Schrift steht
-/// es darüber, damit der Satz die ganze Breite hat.
+/// Aufgabe mit Kästchen, in dem der Faden endet. Das Kästchen sitzt in jeder Schriftgröße links neben dem Satz, auf der Mitte
+/// seiner ersten Zeile.
 struct TaskAtThread<Box: View, Detail: View>: View {
     let text: String
     let size: CGFloat
@@ -190,24 +190,25 @@ struct TaskAtThread<Box: View, Detail: View>: View {
     @ScaledMetric(relativeTo: .title) private var hundred: CGFloat = 100
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 10) {
-                box.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
-                words
-            }
-        } else {
-            HStack(alignment: .top, spacing: 14) {
-                box.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
-                    // Zeilenhöhe rund 1,25 der Schriftgröße.
-                    .padding(.top, max(0, (size * 0.0125 * hundred - TaskBox.side) / 2))
-                words
-            }
+        HStack(alignment: .top, spacing: TaskBox.gap) {
+            box.anchorPreference(key: ThreadEnd.self, value: .leading) { $0 }
+                .padding(.top, max(0, (firstLine - TaskBox.side(typeSize)) / 2))
+            words
         }
+    }
+
+    /// Einzug des Satzes neben dem Kästchen.
+    private var inset: CGFloat { TaskBox.side(typeSize) + TaskBox.gap }
+
+    /// Höhe der ersten Zeile, rund 1,25 der Schriftgröße. Bei sehr großer Schrift macht `FitText` den Satz oft kleiner als gewünscht.
+    private var firstLine: CGFloat {
+        guard typeSize.isAccessibilitySize else { return size * 0.0125 * hundred }
+        return TaskBox.lineHeight(of: text, size: size, style: .title, isStyleSize: false, typeSize: typeSize, inset: ThreadPath.indent + inset)
     }
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 3) {
-            ThreadSentence(text: text, size: size, inset: typeSize.isAccessibilitySize ? 0 : TaskBox.side + 14)
+            ThreadSentence(text: text, size: size, inset: inset)
             detail
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -217,12 +218,22 @@ struct TaskAtThread<Box: View, Detail: View>: View {
 /// Das Kästchen einer Aufgabe.
 struct TaskBox: View {
     var isDone = false
-    static let side: CGFloat = 28
+    /// Abstand zum Satz daneben.
+    static let gap: CGFloat = 14
+    static func side(_ typeSize: DynamicTypeSize) -> CGFloat { typeSize.isAccessibilitySize ? 36 : 28 }
+
+    /// Zeilenhöhe eines Satzes, wie `FitText` ihn bei sehr großer Schrift setzt.
+    @MainActor
+    static func lineHeight(of text: String, size: CGFloat = 17, style: Font.TextStyle, isStyleSize: Bool, typeSize: DynamicTypeSize, inset: CGFloat) -> CGFloat {
+        let width: CGFloat = UIScreen.main.bounds.width - AppRecipe.margin * 2 - inset
+        let fitted: CGFloat = WordFit.size(of: text, size: size, weight: .regular, style: style, isStyleSize: isStyleSize, typeSize: typeSize, width: width)
+        return fitted * 1.2
+    }
     @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : Self.side
+        let side: CGFloat = Self.side(typeSize)
         let shape = RoundedRectangle(cornerRadius: side * 0.28, style: .continuous)
         ZStack {
             shape.fill(isDone ? P.ink : P.card)

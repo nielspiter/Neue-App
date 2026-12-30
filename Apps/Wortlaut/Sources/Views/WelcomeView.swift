@@ -6,6 +6,9 @@ import PhotoCore
 struct WelcomeView: View {
     let onFinish: () -> Void
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Bei sehr großer Schrift bleibt unten nur der Knopf fest: Sonst hätte das Beispiel keinen Platz für einen ganzen Satz.
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     private typealias P = AppRecipe.Palette
 
@@ -14,8 +17,9 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     welcome
+                    if isLarge { notes.padding(.top, 28) }
                     if !core.purchases.hasPlus {
-                        Text(priceHint).font(.footnote).foregroundStyle(P.muted)
+                        Text(priceHint).font(.footnote).foregroundStyle(P.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .padding(.top, 28)
@@ -23,7 +27,7 @@ struct WelcomeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppRecipe.margin)
-                .padding(.top, 48)
+                .padding(.top, isLarge ? 20 : 48)
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -41,21 +45,8 @@ struct WelcomeView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Zwei kurze Sätze, je einer am Zeilenanfang.
             PageTitle(text: T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n")).padding(.top, 8)
-            if let opening = DemoData.openingLine {
-                Text(T("home.sample")).font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .quietText()
-                    .padding(.top, 34)
-                SoundThread(band: ConversationBand.sample, ring: 6, showsFlags: false) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ThreadCaption(name: Speaker.display(opening.speaker))
-                        ThreadSentence(text: opening.text, size: 30)
-                    }
-                }
-                .padding(.top, 14)
-                .accessibilityElement(children: .combine)
-            }
-            answer.padding(.top, 28)
+            ExampleThread(size: isLarge ? 26 : 30, isShort: isLarge).padding(.top, isLarge ? 28 : 34)
+            if !isLarge { answer.padding(.top, 28) }
         }
     }
 
@@ -77,14 +68,18 @@ struct WelcomeView: View {
 
     // MARK: Fuß
 
+    /// Dass die Namen nicht von selbst kommen und wo alles bleibt. Bei großer Schrift steht es gleich unter dem Beispiel.
+    private var notes: some View {
+        Text(T("q.welcome.names") + "\n" + T("q.welcome.local")).font(.subheadline).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .quietText()
+    }
+
     private var footer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("q.welcome.names") + "\n" + T("q.welcome.local")).font(.subheadline).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .quietText()
-                .padding(.vertical, 8)
+            if !isLarge { notes.padding(.vertical, 8) }
             // Kam die App über eine geteilte Tondatei auf, geht es mit ihr weiter statt mit einer Aufnahme.
-            Button(ImportInbox.shared.files.isEmpty ? T("q.finish") : T("q.next"), action: onFinish)
+            Button(ImportInbox.shared.files.isEmpty ? T("q.finish") : T("q.next")) { Haptics.tap(); onFinish() }
                 .buttonStyle(PillButtonStyle())
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityIdentifier("welcome.next")
@@ -92,6 +87,9 @@ struct WelcomeView: View {
                 .padding(.bottom, ScreenEdge.gap(46))
         }
         .padding(.horizontal, AppRecipe.margin)
+        .padding(.top, isLarge ? 4 : 0)
+        // Bei großer Schrift läuft der Text darunter durch; die Linie trennt ihn vom Knopf.
+        .overlay(alignment: .top) { if isLarge { Rectangle().fill(P.line).frame(height: 1) } }
     }
 
     private var priceHint: String {
@@ -111,5 +109,35 @@ struct WelcomeView: View {
 
     static func priceHint(free: Int, price: String, trial: Int) -> String {
         trial > 0 ? T("q.price.trial", free, trial, price) : T("q.price", free, price)
+    }
+}
+
+/// Der Gedanke der App an einem Beispiel, als Beispiel beschriftet: der Streifen mit dem Punkt und der Satz, der dort gesagt wurde.
+/// Auf dem Einstieg groß, auf der leeren Startseite klein in einer Karte.
+struct ExampleThread: View {
+    let size: CGFloat
+    /// Die kurze Frage statt des ersten Satzes: Sie passt auch bei großer Schrift ganz ins Bild.
+    var isShort = false
+    var lane: CGFloat = 14
+    /// So viel schmaler als die Seite ist der Platz (Karte).
+    var inset: CGFloat = 0
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        if let line = isShort ? DemoData.openingQuestion : DemoData.openingLine {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("home.sample")).font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .quietText()
+                SoundThread(band: ConversationBand.sample, ring: isShort ? DemoData.openingQuestionTime : 6, lane: lane, showsFlags: false) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ThreadCaption(name: Speaker.display(line.speaker))
+                        ThreadSentence(text: line.text, size: size, inset: inset)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
     }
 }

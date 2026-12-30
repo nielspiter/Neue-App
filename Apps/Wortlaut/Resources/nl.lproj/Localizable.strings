@@ -330,7 +330,6 @@
 "plus.f.noSummary" = "Samenvatting: nu niet op deze iPhone. Vereist Apple Intelligence, vanaf iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.choose" = "Kies een prijs";
 "plus.line.charge" = "Afschrijving";
 "plus.due.trial" = "Vandaag gratis, vanaf %1$@ %2$@";
 "plus.due.trial.short" = "vanaf %1$@\n%2$@";
@@ -395,3 +394,7 @@
 "import.resume.title" = "Overnemen onderbroken";
 "import.resume.body" = "Nog niet overgenomen: %@. Fonotinta werd eerder afgesloten. Wilt u de opname nu overnemen? Uw bestand blijft in elk geval ongewijzigd.";
 "import.resume.go" = "Nu overnemen";
+"folders.start.body" = "Met mappen houdt u gesprekken bij elkaar, bijvoorbeeld alle artsbezoeken.";
+"folders.start.go" = "Map maken";
+"folders.deleted" = "Map verwijderd";
+"common.undo" = "Herstel";

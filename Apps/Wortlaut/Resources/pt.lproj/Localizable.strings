@@ -330,7 +330,6 @@
 "plus.f.noSummary" = "Resumo: de momento não neste iPhone. Requer Apple Intelligence, a partir do iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.choose" = "Escolher o preço";
 "plus.line.charge" = "Cobrança";
 "plus.due.trial" = "Hoje grátis, a partir de %1$@ %2$@";
 "plus.due.trial.short" = "a partir de %1$@\n%2$@";
@@ -395,3 +394,7 @@
 "import.resume.title" = "Importação interrompida";
 "import.resume.body" = "Ainda por importar: %@. O Fonotinta foi fechado antes de terminar. Quer importar a gravação agora? O seu ficheiro fica inalterado em qualquer caso.";
 "import.resume.go" = "Importar agora";
+"folders.start.body" = "As pastas juntam as suas conversas, por exemplo todas as consultas médicas.";
+"folders.start.go" = "Criar pasta";
+"folders.deleted" = "Pasta apagada";
+"common.undo" = "Anular";

@@ -432,6 +432,20 @@ struct TranscriptView: View {
             HStack(spacing: 14) { tabButtons }
             tabMenu
         }
+        // Ein Strich für alle: Er gleitet zum gewählten Wort, statt zu springen.
+        .overlayPreferenceValue(TabMark.self) { place in
+            GeometryReader { geo in
+                if let place {
+                    let rect: CGRect = geo[place]
+                    Rectangle().fill(P.ink)
+                        .frame(width: rect.width, height: 2)
+                        .offset(x: rect.minX, y: rect.maxY - 2)
+                        .animation(motion, value: tab)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
         // Die Leiste steht fest über dem Text und darf ihn nicht verdrängen.
@@ -482,9 +496,7 @@ struct TranscriptView: View {
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.vertical, 12)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(selected ? P.ink : Color.clear).frame(height: 2)
-                }
+                .anchorPreference(key: TabMark.self, value: .bounds) { selected ? $0 : nil }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -717,7 +729,7 @@ struct TranscriptView: View {
                 }
             }
             if gaps.contains(where: \.isLoss) {
-                Text(T("summary.gaps")).font(.footnote).foregroundStyle(P.muted)
+                Text(T("summary.gaps")).font(.subheadline).foregroundStyle(P.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .pageText()
                     .padding(.top, 14)
@@ -804,8 +816,11 @@ struct TranscriptView: View {
     private func checkbox(_ text: String, isDone: Bool) -> some View {
         Button {
             Haptics.tick()
-            conversation.doneTasks = isDone ? conversation.doneTasks.filter { $0 != text } : conversation.doneTasks + [text]
-            persist()
+            // Erledigtes rückt sichtbar zu den übrigen Aufgaben.
+            withAnimation(motion) {
+                conversation.doneTasks = isDone ? conversation.doneTasks.filter { $0 != text } : conversation.doneTasks + [text]
+                persist()
+            }
         } label: {
             TaskBox(isDone: isDone).largerTapArea()
         }
@@ -816,12 +831,15 @@ struct TranscriptView: View {
 
     private func taskRow(_ text: String, isDone: Bool) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-        return layout {
-            // Drei Punkt höher als der Text: Die Mitte des Kästchens liegt auf der ersten Zeile.
-            checkbox(text, isDone: isDone).padding(.top, isLarge ? 0 : -3)
+        let side: CGFloat = TaskBox.side(typeSize)
+        let inset: CGFloat = ThreadPath.indent + side + TaskBox.gap
+        // Drei Punkt höher als der Text: Die Mitte des Kästchens liegt auf der ersten Zeile.
+        let lift: CGFloat = isLarge
+            ? max(0, (TaskBox.lineHeight(of: text, style: .body, isStyleSize: true, typeSize: typeSize, inset: inset) - side) / 2) : -3
+        return HStack(alignment: .top, spacing: TaskBox.gap) {
+            checkbox(text, isDone: isDone).padding(.top, lift)
             VStack(alignment: .leading, spacing: 0) {
-                FitText(text: text, isStyleSize: true, inset: ThreadPath.indent)
+                FitText(text: text, isStyleSize: true, inset: inset)
                     .strikethrough(isDone)
                     .foregroundStyle(isDone ? P.muted : P.ink)
                     // Das Kästchen sagt denselben Satz.
@@ -1085,6 +1103,12 @@ struct TranscriptView: View {
             if !Removal.delete([target], context: context) { NotificationCenter.default.post(name: Removal.didFail, object: nil) }
         }
     }
+}
+
+/// Der gewählte Reiter meldet hier seine Lage: Dort steht der Strich.
+private struct TabMark: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
 }
 
 struct ShareFile: Identifiable {

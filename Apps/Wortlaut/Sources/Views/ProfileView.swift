@@ -162,7 +162,10 @@ struct ProfileView: View {
         .frame(minHeight: 66)
         .overlay(alignment: .bottom) { line }
         .plainRow()
-        smallPrint(T("me.consent.footer"))
+        // Eine Rechtsfolge gehört nicht ins Kleingedruckte.
+        Text(T("me.consent.footer")).font(.subheadline).foregroundStyle(P.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .plainRow(top: 12, bottom: 12)
     }
 
     /// Ohne Abo: je Gratis-Gespräch dieser Woche ein Stück, dunkel = schon aufgenommen.
@@ -185,7 +188,7 @@ struct ProfileView: View {
                 }
                 .accessibilityHidden(true)
                 Text(left > 1 ? T("home.left", left) : left == 1 ? T("home.left.one") : T("home.left.none"))
-                    .font(.footnote).foregroundStyle(P.muted)
+                    .font(.subheadline).foregroundStyle(P.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -141,6 +141,7 @@ private struct ScaledFont: ViewModifier {
 struct PillButtonStyle: ButtonStyle {
     var isOutline = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private typealias P = AppRecipe.Palette
 
     func makeBody(configuration: Configuration) -> some View {
@@ -154,6 +155,20 @@ struct PillButtonStyle: ButtonStyle {
             .overlay { if isOutline { Capsule().stroke(P.line, lineWidth: 1.5) } }
             .contentShape(Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// Karten und runde Knöpfe geben unter dem Finger genauso nach wie der Hauptknopf.
+struct PressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

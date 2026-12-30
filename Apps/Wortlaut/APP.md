@@ -40,7 +40,10 @@ Ton und Text werden von der App nie übertragen.
   beim neuesten Gespräch, bei „Markiert“, der Zusammenfassung und der Suche. Jede Listenzeile hat ihren eigenen Streifen (`smallLane`) unter dem markierten
   Satz (`SentenceLine`). Weit springt man mit dem Schieber am Abspieler (`SeekPlace`). Kurze Gespräche zeigen immer den ganzen Streifen.
 - Ist ein Stück zu schmal für den Punkt, steht er in seiner Farbe darüber (`ConversationBand.tip`), außer dort steht ein Fähnchen.
-- Leere Startseite: ein Foto (KI-erzeugt, `LIZENZEN.md`), das den ersten Handgriff zeigt; sonst hat die App keine Fotos.
+- Leere Startseite: das Beispiel vom Einstieg klein in einer Karte (`ExampleThread`, beschriftet als Beispiel), darunter Zeilen zum Tippen, dann drei Tipps. Die App hat keine Fotos.
+- Größte Schrift: Der Einstieg zeigt statt des ersten Satzes eine kurze ganze Frage (`DemoData.openingQuestion`), fest bleibt nur der Knopf. Die Bezahlseite zeigt beide Tarife gleich unter der Überschrift, erst darunter die Vorteile;
+  Überschrift und Tarifkarten wachsen dort bis Stufe 1 und 2 der Bedienungshilfen. Aufgaben stehen immer neben ihrem Kästchen.
+- Ordner löschen fragt nicht nach, sondern bietet einige Sekunden „Rückgängig“ (`DeletedFolder`); Gespräche löschen fragt weiter nach, der Ton ist sonst verloren.
 - Sprung im Text: `JumpAim` misst nach, bis der Absatz ruhig unter dem Kopf steht, auch wenn das iPhone langsam ist.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit
