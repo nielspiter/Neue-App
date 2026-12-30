@@ -840,7 +840,7 @@ struct WeekReport: Equatable {
 
     /// - Parameter quiz: Antworten je Tag (`QuizLog.load()`), damit wirklich die Woche zählt und nicht der Fund.
     static func make(finds: [Find], quiz: [String: QuizLog.Day]? = nil, missions: Set<String> = [], now: Date = .now,
-                     band: AgeBand = .current, calendar: Calendar = .current) -> WeekReport {
+                     band: AgeBand = .current, calendar: Calendar = TextLanguage.calendar) -> WeekReport {
         let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
         let week = finds.filter { $0.date >= start && $0.date <= now }
         let cats = FindCategory.allCases.filter { cat in week.contains { $0.category == cat } }

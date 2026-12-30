@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 // Alles, was ein Kind tun soll, steht hier fest in der App und ist geprüft: nach Alter und nach Art des Funds.
 // Die KI schreibt keine Aufgaben, und was sie dazu schickt, zeigt die App nicht.
@@ -68,7 +69,7 @@ struct Mission: Identifiable, Hashable {
     }
 
     /// Jeden Tag eine andere Aufgabe, je Altersstufe vorhersehbar (kein Zufall, kein Druck).
-    static func ofTheDay(_ date: Date = .now, band: AgeBand = .current, calendar: Calendar = .current) -> Mission {
+    static func ofTheDay(_ date: Date = .now, band: AgeBand = .current, calendar: Calendar = TextLanguage.calendar) -> Mission {
         let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
         let choice = list(for: band)
         return choice[day % choice.count]
@@ -83,7 +84,7 @@ struct Mission: Identifiable, Hashable {
     var spoken: [String] { [title, T("task.adult")] }
 
     /// Wurde die Aufgabe heute schon erfüllt?
-    static func isDone(_ mission: Mission, finds: [Find], on date: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func isDone(_ mission: Mission, finds: [Find], on date: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         finds.contains { calendar.isDate($0.date, inSameDayAs: date) && mission.isMet(by: $0) }
     }
 }
@@ -167,13 +168,13 @@ struct MonthChallenge: Identifiable, Equatable {
         return allowed.compactMap { id in all.first { $0.id == id } }
     }
 
-    static func ofTheMonth(_ date: Date = .now, band: AgeBand = .current, calendar: Calendar = .current) -> MonthChallenge {
+    static func ofTheMonth(_ date: Date = .now, band: AgeBand = .current, calendar: Calendar = TextLanguage.calendar) -> MonthChallenge {
         let c = calendar.dateComponents([.year, .month], from: date)
         let choice = list(for: band)
         return choice[((c.year ?? 0) * 12 + (c.month ?? 0)) % choice.count]
     }
 
-    func progress(finds: [Find], now: Date = .now, calendar: Calendar = .current) -> Int {
+    func progress(finds: [Find], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let month = finds.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
         if let category { return min(target, month.filter { $0.category == category }.count) }
         return min(target, Set(month.map(\.category)).count)

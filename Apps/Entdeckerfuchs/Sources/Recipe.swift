@@ -136,7 +136,7 @@ enum DailyAllowance {
     private static let dayKey = "kids.allowance.day"
     private static let countKey = "kids.allowance.count"
 
-    static func dayStamp(_ date: Date = .now, calendar: Calendar = .current) -> String {
+    static func dayStamp(_ date: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
     }
