@@ -624,7 +624,7 @@ struct CheckDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(role: .destructive, action: delete) label: { Image(systemName: "trash") }
+                Button(role: .destructive, action: delete) { Image(systemName: "trash") }
                     .accessibilityLabel(T("detail.delete"))
             }
         }
