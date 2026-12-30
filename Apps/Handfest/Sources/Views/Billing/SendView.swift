@@ -170,13 +170,12 @@ struct SendView: View {
                 largeSheetRow(doc, isReminder: isReminder).padding(.top, 10)
             } else {
                 dueLine(doc, isReminder: isReminder)
-                sheet(doc, content).padding(.top, 10)
+                sheet(doc, content).padding(.top, 8)
             }
-            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 10) }
+            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 6) }
             if !isReminder { serviceLine(issued) }
-            positions(content, received: received).padding(.top, 14)
+            positions(content, received: received).padding(.top, 6)
         }
-        .padding(.top, 4)
     }
 
     /// Die Anschrift lesbar unter dem Namen: Im Auszug des Blatts ist sie zum Prüfen zu klein.
@@ -275,9 +274,9 @@ struct SendView: View {
 
     /// So hoch, dass Positionen und Summe einer kurzen Rechnung im Bild sind und in jeder Sprache der Schalter für die XRechnung ganz
     /// über dem festen Knopf steht.
-    private static let sheetHeight: CGFloat = 277
+    private static let sheetHeight: CGFloat = 271
     /// So viel vom leeren oberen Rand des Papiers bleibt weg.
-    private static let sheetLift: CGFloat = 20
+    private static let sheetLift: CGFloat = 26
 
     private static func firstPage(_ url: URL) -> UIImage? {
         guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox) else { return nil }
