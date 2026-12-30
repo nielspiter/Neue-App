@@ -760,6 +760,13 @@ final class BillingStore {
         persist()
     }
 
+    /// „Rückgängig“ nach dem Löschen: zurück an seinen Platz.
+    func restoreArticle(_ article: Article, at index: Int) {
+        guard !data.articles.contains(where: { $0.id == article.id }) else { return }
+        data.articles.insert(article, at: min(max(0, index), data.articles.count))
+        persist()
+    }
+
     func deleteArticle(_ id: UUID) {
         data.articles.removeAll { $0.id == id }
         persist()

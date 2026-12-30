@@ -49,6 +49,52 @@ final class FeinschliffTests: XCTestCase {
         XCTAssertEqual(PhotoItems.cents(1e30), 100_000_000)
     }
 
+    // MARK: Rückgängig, Maßstab, Datum im Satz
+
+    func testDeletedItemReturnsToItsPlace() {
+        let items = ["A", "B", "C"].map { LineItem(title: $0, unitPriceCents: 100) }
+        var doc = BillingStore(fileURL: nil).draft(.offer)
+        doc.items = [items[0], items[2]]
+        doc.restoreItem(items[1], at: 1)
+        XCTAssertEqual(doc.items.map(\.title), ["A", "B", "C"])
+        doc.restoreItem(items[1], at: 0)
+        XCTAssertEqual(doc.items.count, 3, "nie doppelt")
+        doc.items = []
+        doc.restoreItem(items[2], at: 2)
+        XCTAssertEqual(doc.items.map(\.title), ["C"], "inzwischen kürzere Liste")
+    }
+
+    func testDeletedArticleReturnsToItsPlace() throws {
+        let store = BillingStore(fileURL: nil)
+        store.articles.map(\.id).forEach(store.deleteArticle)
+        for title in ["A", "B", "C"] { store.saveArticle(Article(item: LineItem(title: title, unitPriceCents: 100))) }
+        let middle = try XCTUnwrap(store.articles.first { $0.item.title == "B" })
+        store.deleteArticle(middle.id)
+        store.restoreArticle(middle, at: 1)
+        store.restoreArticle(middle, at: 1)
+        XCTAssertEqual(store.articles.map(\.item.title), ["A", "B", "C"])
+    }
+
+    func testShareStaysWithinTheScale() {
+        let much = JobShare(paid: 1.4, open: 0.5, isOverdue: false)
+        XCTAssertEqual(much.paid, 1)
+        XCTAssertEqual(much.open, 0)
+        XCTAssertEqual(JobShare(paid: 0, open: 0.25, isOverdue: true).open, 0.25)
+    }
+
+    /// „bis 27.12.. Bitte prüfen“: Das kurze Datum endet im Deutschen schon auf Punkt.
+    func testDateAtTheEndOfASentenceHasOneFullStop() {
+        defer { LanguageSettings.shared.select(.de) }
+        for language in AppLanguageChoice.allCases where language != .system {
+            LanguageSettings.shared.select(language)
+            let day = DocumentPDF.date(date(2026, 12, 27))
+            for text in [T("pay.how.terms", "2", day), T("pay.skonto.ask.message", 920.euro, "2", day)] {
+                XCTAssertTrue(text.contains(day), text)
+                XCTAssertFalse(text.contains(".."), text)
+            }
+        }
+    }
+
     // MARK: Tage
 
     /// Die App bleibt über Nacht offen: Am nächsten Morgen ist die Rechnung überfällig, ohne dass jemand etwas antippt.

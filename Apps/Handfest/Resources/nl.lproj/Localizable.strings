@@ -653,8 +653,8 @@
 "overview.skonto.net" = "Waarvan netto (%@)";
 "overview.skonto.tax" = "Waarvan btw (%@)";
 "pay.how" = "Hoeveel is er betaald?";
-"pay.how.full" = "Volledig bedrag: %@";
-"pay.how.skonto" = "Met korting: %@";
+"pay.how.full" = "Volledig bedrag";
+"pay.how.skonto" = "Met korting";
 "pay.how.other" = "Ander bedrag";
 "pay.how.terms" = "Afgesproken: %1$@ %% korting bij betaling tot en met %2$@. Controleer de betaaldatum.";
 "number.ask" = "Hoe gaan uw nummers verder?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Anders dan in de back-up, de versie op deze iPhone blijft: %@";
 "backup.result.skipped" = "Niet toegevoegd omdat het factuurnummer hier al in gebruik is of een bijbehorend document hier afwijkt: %@";
 "backup.result.renumbered" = "Concepten met een nieuw nummer omdat het oude al in gebruik is: %@";
+"undo.removed" = "‘%@’ verwijderd";
+"undo.action" = "Ongedaan maken";
+"pdf.zoomIn" = "Vergroten";
+"pdf.zoomOut" = "Hele pagina";

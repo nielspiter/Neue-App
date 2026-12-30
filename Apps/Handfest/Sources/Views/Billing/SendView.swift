@@ -133,7 +133,7 @@ struct SendView: View {
             Button(T("editor.preview"), systemImage: "eye") { showPreview = true }
             if now.isInvoice, !showAllChecks, now.checks.allSatisfy(\.ok) {
                 Button(T("send.checks.line", now.checks.count, now.checks.count), systemImage: "checklist") {
-                    withAnimation(.snappy) { showAllChecks = true }
+                    withMotion { showAllChecks = true }
                 }
             }
             if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
@@ -162,6 +162,7 @@ struct SendView: View {
             Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : T("send.to", doc.customer.name))
                 .font(.app(.body))
                 .foregroundStyle(Palette.ink)
+            address(issued, isReminder: isReminder)
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
@@ -172,9 +173,39 @@ struct SendView: View {
                 sheet(doc, content).padding(.top, 10)
             }
             if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 10) }
+            if !isReminder { serviceLine(issued) }
             positions(content, received: received).padding(.top, 14)
         }
         .padding(.top, 4)
+    }
+
+    /// Die Anschrift lesbar unter dem Namen: Im Auszug des Blatts ist sie zum Prüfen zu klein.
+    @ViewBuilder
+    private func address(_ doc: BillingDocument, isReminder: Bool) -> some View {
+        let lines = DocumentPDF.lines(doc.customer).components(separatedBy: "\n").filter { !$0.isEmpty }
+        if !isReminder, lines.count > 1 {
+            Text(lines.dropFirst().joined(separator: ", "))
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Der Leistungstag, wie er auf dem Blatt steht; Rechnungsdatum und Frist nennt das Maßband darüber.
+    @ViewBuilder
+    private func serviceLine(_ doc: BillingDocument) -> some View {
+        let value: String? = doc.isServicePending ? T("pdf.servicePending") : doc.serviceText(DocumentPDF.date)
+        if doc.kind.isInvoice, let value {
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(doc.isServicePending ? T("pdf.service") : (doc.servicePeriod == nil ? T("pdf.serviceDate") : T("pdf.servicePeriod")))
+                    .foregroundStyle(Palette.muted)
+            } trailing: {
+                Text(value).monospacedDigit().foregroundStyle(Palette.ink)
+            }
+            .font(.app(.subheadline))
+            .padding(.top, 8)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     /// Die Positionen stehen im Blatt; nur bei sehr großer Schrift, wo es fehlt, in einer Zeile zum Aufklappen. Ist die große Zahl nicht
@@ -208,7 +239,7 @@ struct SendView: View {
 
     private func positionsButton(_ summary: String) -> some View {
         Button {
-            withAnimation(.snappy) { showItems.toggle() }
+            withMotion { showItems.toggle() }
         } label: {
             HStack(spacing: 12) {
                 Text(summary)
@@ -244,9 +275,9 @@ struct SendView: View {
 
     /// So hoch, dass Positionen und Summe einer kurzen Rechnung im Bild sind und in jeder Sprache der Schalter für die XRechnung ganz
     /// über dem festen Knopf steht.
-    private static let sheetHeight: CGFloat = 285
+    private static let sheetHeight: CGFloat = 277
     /// So viel vom leeren oberen Rand des Papiers bleibt weg.
-    private static let sheetLift: CGFloat = 12
+    private static let sheetLift: CGFloat = 20
 
     private static func firstPage(_ url: URL) -> UIImage? {
         guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox) else { return nil }
@@ -283,6 +314,7 @@ struct SendView: View {
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom).frame(height: 8)
                 }
+                .overlay(alignment: .bottomLeading) { magnifier }
                 .clipShape(paper)
                 .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }
                 .contentShape(Rectangle())
@@ -294,6 +326,17 @@ struct SendView: View {
         .accessibilityValue(content.summary)
         .accessibilityHint(T("send.preview.hint"))
         .accessibilityAction { showPreview = true }
+    }
+
+    /// Zeigt, dass ein Tipp das Blatt groß öffnet. Links unten, denn rechts stehen die Beträge; das Papier ist immer weiß.
+    private var magnifier: some View {
+        Image(systemName: "plus.magnifyingglass")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(Palette.onLime)
+            .frame(width: 36, height: 36)
+            .background(Color.white, in: Circle())
+            .overlay { Circle().strokeBorder(Color.black.opacity(0.25), lineWidth: 1) }
+            .padding(8)
     }
 
     /// Bei der Erinnerung der Verzug; sonst die Frist in Worten, wenn es keine Strecke gibt.
@@ -480,7 +523,7 @@ struct SendView: View {
         let done = now.checks.count - missing.count
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.snappy) { showAllChecks.toggle() }
+                withMotion { showAllChecks.toggle() }
             } label: {
                 // Haken und erste Zeile auf einer Höhe, auch wenn der Satz in großer Schrift umbricht.
                 HStack(alignment: .firstTextBaseline, spacing: 12) {

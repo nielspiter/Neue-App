@@ -653,8 +653,8 @@
 "overview.skonto.net" = "W tym netto (%@)";
 "overview.skonto.tax" = "W tym VAT (%@)";
 "pay.how" = "Ile zapłacono?";
-"pay.how.full" = "Pełna kwota: %@";
-"pay.how.skonto" = "Z rabatem: %@";
+"pay.how.full" = "Pełna kwota";
+"pay.how.skonto" = "Z rabatem";
 "pay.how.other" = "Inna kwota";
 "pay.how.terms" = "Uzgodniono: %1$@ %% rabatu przy płatności do %2$@. Proszę sprawdzić datę płatności.";
 "number.ask" = "Jaka ma być kolejna numeracja?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Inne niż w kopii, pozostaje wersja z tego iPhone’a: %@";
 "backup.result.skipped" = "Nie dodano, ponieważ numer faktury jest tu już zajęty lub powiązany dokument się różni: %@";
 "backup.result.renumbered" = "Szkice z nowym numerem, ponieważ stary jest już zajęty: %@";
+"undo.removed" = "Usunięto „%@”";
+"undo.action" = "Cofnij";
+"pdf.zoomIn" = "Powiększ";
+"pdf.zoomOut" = "Cała strona";

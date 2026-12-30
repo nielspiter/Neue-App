@@ -653,8 +653,8 @@
 "overview.skonto.net" = "Of which net (%@)";
 "overview.skonto.tax" = "Of which VAT (%@)";
 "pay.how" = "How much was paid?";
-"pay.how.full" = "Full amount: %@";
-"pay.how.skonto" = "With discount: %@";
+"pay.how.full" = "Full amount";
+"pay.how.skonto" = "With discount";
 "pay.how.other" = "Different amount";
 "pay.how.terms" = "Agreed: %1$@ %% discount if paid by %2$@. Please check the payment date.";
 "number.ask" = "How do your numbers continue?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Different from the backup, the version on this iPhone stays: %@";
 "backup.result.skipped" = "Not added because the invoice number is already used here or a related document differs here: %@";
 "backup.result.renumbered" = "Drafts with a new number because the old one is already used: %@";
+"undo.removed" = "“%@” deleted";
+"undo.action" = "Undo";
+"pdf.zoomIn" = "Zoom in";
+"pdf.zoomOut" = "Whole page";

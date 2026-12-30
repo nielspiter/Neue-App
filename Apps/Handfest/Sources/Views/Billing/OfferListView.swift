@@ -186,7 +186,7 @@ struct OfferListView: View {
 
     private func answer(_ decision: OfferDecision, _ doc: BillingDocument) {
         Haptics.tap()
-        withAnimation(.snappy) { store.setDecision(decision, for: doc.id) }
+        withMotion { store.setDecision(decision, for: doc.id) }
     }
 
     private func waitingDetails(_ doc: BillingDocument) -> [TapeText.Detail] {

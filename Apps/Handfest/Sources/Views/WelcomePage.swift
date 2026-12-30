@@ -19,7 +19,7 @@ struct WelcomePage: View {
         }
         .overlay(alignment: .top) { if !isLarge { bar } }
         .coversStatusBar()
-        .safeAreaInset(edge: .bottom, spacing: 0) { if !isLarge { button.padding(.vertical, 16).background(Palette.canvas) } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .background(Palette.canvas.ignoresSafeArea())
     }
 
@@ -44,7 +44,6 @@ struct WelcomePage: View {
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
-                if isLarge { button.padding(.vertical, 28) }
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 20)
@@ -53,13 +52,23 @@ struct WelcomePage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// „Weiter“ steht immer fest unten, auch bei der größten Schrift; der Text endet darüber und läuft nicht unter den Home-Balken.
+    private var footer: some View {
+        button
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.vertical, isLarge ? 10 : 16)
+            .frame(maxWidth: .infinity)
+            .background(Palette.canvas)
+            .overlay(alignment: .top) { if isLarge { Hairline() } }
+    }
+
     private var button: some View {
         Button {
             Haptics.tap()
             onContinue()
         } label: { Text(coreText("common.continue")) }
             .buttonStyle(InkPillStyle())
-            .padding(.horizontal, isLarge ? 0 : 20)
+            .padding(.horizontal, 20)
     }
 
     /// Steht genau dort, wo ihn der Fragebogen danach zeigt.

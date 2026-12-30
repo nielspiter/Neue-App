@@ -183,24 +183,6 @@ struct DocumentRow: View {
     }
 }
 
-/// Form-Zeile mit Beschriftung links und Wert rechts, die Summen in Formularen zeigt.
-struct SumRow: View {
-    let title: String
-    let cents: Int
-    var bold = false
-    var negative = false
-
-    var body: some View {
-        SideBySide(alignment: .firstTextBaseline) {
-            Text(title)
-        } trailing: {
-            Text((negative ? -cents : cents).euro)
-                .monospacedDigit()
-        }
-        .font(.app(.body, bold ? .bold : .regular))
-    }
-}
-
 /// Felder einer Anschrift (Kunde oder eigene Firma).
 struct PartyFields: View {
     @Binding var party: Party

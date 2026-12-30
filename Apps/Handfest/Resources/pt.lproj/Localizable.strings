@@ -653,8 +653,8 @@
 "overview.skonto.net" = "Dos quais, líquido (%@)";
 "overview.skonto.tax" = "Dos quais, IVA (%@)";
 "pay.how" = "Quanto foi pago?";
-"pay.how.full" = "Valor total: %@";
-"pay.how.skonto" = "Com desconto: %@";
+"pay.how.full" = "Valor total";
+"pay.how.skonto" = "Com desconto";
 "pay.how.other" = "Outro valor";
 "pay.how.terms" = "Acordado: %1$@ %% de desconto para pagamento até %2$@. Verifique a data de pagamento.";
 "number.ask" = "Como continuam os seus números?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Diferentes da cópia, mantém-se a versão deste iPhone: %@";
 "backup.result.skipped" = "Não acrescentados porque o número de fatura já está atribuído aqui ou um documento relacionado é diferente: %@";
 "backup.result.renumbered" = "Rascunhos com novo número porque o antigo já está atribuído: %@";
+"undo.removed" = "«%@» eliminado";
+"undo.action" = "Anular";
+"pdf.zoomIn" = "Ampliar";
+"pdf.zoomOut" = "Página inteira";

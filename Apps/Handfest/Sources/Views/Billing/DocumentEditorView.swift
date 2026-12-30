@@ -10,7 +10,6 @@ struct DocumentEditorView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let documentID: UUID
 
     private enum Panel: String, Identifiable {
@@ -33,6 +32,14 @@ struct DocumentEditorView: View {
     @State private var paymentsBefore: Int?
     /// „Als bezahlt markieren“ bei vereinbartem Skonto: erst fragen, wie viel kam und wann.
     @State private var payingID: UUID?
+    /// Eben gelöschte Position; einige Sekunden lang lässt sie sich zurückholen.
+    @State private var removed: RemovedItem?
+
+    private struct RemovedItem: Identifiable {
+        let id = UUID()
+        let item: LineItem
+        let index: Int
+    }
 
     var body: some View {
         Group {
@@ -121,7 +128,7 @@ struct DocumentEditorView: View {
         }
         .sheet(item: $editingItem) { item in
             LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness) { updated, remember in
-                withAnimation(reduceMotion ? nil : .snappy) {
+                withMotion {
                     if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == updated.id }) {
                         doc.wrappedValue.items[index] = updated
                     } else {
@@ -189,12 +196,30 @@ struct DocumentEditorView: View {
             .padding(.horizontal, 20)
             .padding(.top, 4)
         } footer: {
-            bottomBar(value)
+            VStack(spacing: 10) {
+                if let removed, store.rights(for: value).edit {
+                    UndoBar(title: removed.item.title.isEmpty ? T("item.untitled") : removed.item.title) { restore(removed, to: doc) }
+                        .transition(.opacity)
+                }
+                bottomBar(value)
+            }
+        }
+        .task(id: removed?.id) {
+            guard removed != nil else { return }
+            try? await Task.sleep(nanoseconds: UndoBar.seconds * 1_000_000_000)
+            if !Task.isCancelled { withMotion { removed = nil } }
         }
         .alert(T("offer.kept.title"), isPresented: $showKept) {
             Button(T("common.close"), role: .cancel) {}
         } message: {
             Text(T("offer.kept.message", store.sentPartials(of: value).map(\.number).joined(separator: ", ")))
+        }
+    }
+
+    private func restore(_ removed: RemovedItem, to doc: Binding<BillingDocument>) {
+        withMotion {
+            doc.wrappedValue.restoreItem(removed.item, at: removed.index)
+            self.removed = nil
         }
     }
 
@@ -210,7 +235,13 @@ struct DocumentEditorView: View {
                 }
             },
             acceptAll: { for i in doc.wrappedValue.items.indices where doc.wrappedValue.items[i].isSuggestion { doc.wrappedValue.items[i].accept() } },
-            deleteItem: { id in withAnimation { doc.wrappedValue.items.removeAll { $0.id == id } } },
+            deleteItem: { id in
+                guard let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) else { return }
+                withMotion {
+                    removed = RemovedItem(item: doc.wrappedValue.items[index], index: index)
+                    doc.wrappedValue.items.remove(at: index)
+                }
+            },
             newItem: {
                 editingItem = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
             },
@@ -256,7 +287,7 @@ struct DocumentEditorView: View {
             }
         case .measure:
             MeasureSheet(start: ScreenshotSupport.measurement, kind: doc.wrappedValue.kind, customer: doc.wrappedValue.customer.name) { item, remember in
-                withAnimation(reduceMotion ? nil : .snappy) { doc.wrappedValue.items.append(item) }
+                withMotion { doc.wrappedValue.items.append(item) }
                 if remember {
                     var saved = item
                     saved.id = UUID()
@@ -530,6 +561,7 @@ struct PanelSheet<Content: View>: View {
     var body: some View {
         NavigationStack {
             content()
+                .formGround()
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .modifier(DoneButton())
@@ -603,6 +635,7 @@ struct DocumentDetailsSheet: View {
                     DatePicker(T("editor.date"), selection: $doc.issueDate, displayedComponents: .date)
                     if isInvoice { serviceRows }
                     DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(\.dueDate), displayedComponents: .date)
+                    if let due = doc.dueDate, doc.issueDate.days(to: due) > 1 { term(to: due) }
                     TextField(T("editor.reference"), text: $doc.buyerReference)
                         .autocorrectionDisabled()
                         .focused($focused, equals: .buyerReference)
@@ -624,6 +657,7 @@ struct DocumentDetailsSheet: View {
                 if focus == .dueDate, doc.dueDate == nil { doc.dueDate = Calendar.current.date(byAdding: .day, value: 14, to: doc.issueDate) }
                 focused = focus
             }
+            .formGround()
             .navigationTitle(T("editor.details"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -632,6 +666,15 @@ struct DocumentDetailsSheet: View {
                 }
             }
         }
+    }
+
+    /// Die Frist als Maßband, wie auf der Rechnung: Es wächst mit dem gewählten Tag.
+    private func term(to due: Date) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(TermRuler.text(doc.issueDate.days(to: due))).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+            TermRuler(start: doc.issueDate, end: due)
+        }
+        .padding(.vertical, 4)
     }
 
     // MARK: Leistung und Skonto
@@ -740,6 +783,7 @@ struct PaymentsView: View {
                 }
             }
         }
+        .formGround()
         .navigationTitle(T("pay.title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPayment) {
@@ -914,6 +958,7 @@ struct LineItemEditor: View {
                         .toggleStyle(InkSwitchStyle())
                 }
             }
+            .formGround()
             .navigationTitle(item.title.isEmpty ? T("item.new") : item.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1002,6 +1047,7 @@ struct CustomerPicker: View {
                     .disabled(newParty.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .formGround()
             .searchable(text: $search, prompt: T("customer.search"))
             .navigationTitle(T("editor.customer"))
             .navigationBarTitleDisplayMode(.inline)
@@ -1037,6 +1083,7 @@ struct ArticlePicker: View {
                     }
                 }
             }
+            .formGround()
             .navigationTitle(T("articles.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1051,8 +1098,11 @@ struct ArticlePicker: View {
 /// Zahlung erfassen (auch Teilzahlung). War Skonto vereinbart, fragt das Blatt zuerst: voller Betrag, mit Skonto oder ein anderer
 /// Betrag, jeweils mit dem Zahltag. Nichts ist vorausgewählt. Fehlt bei einem anderen Betrag nur ein kleiner Rest, fragt es, ob er
 /// Skonto ist oder offen bleibt.
+///
+/// Eigenes, deckendes Blatt: Auf dem durchscheinenden von iOS schien der schwarze Knopf der Seite darunter als dunkler Fleck durch.
 struct PaymentSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let doc: BillingDocument
     /// Bekommt alle Zahlungen der Rechnung, wie sie danach sind.
     let onSave: ([Payment]) -> Void
@@ -1064,6 +1114,7 @@ struct PaymentSheet: View {
     @State private var note = ""
     /// Zahlung, bei der ein kleiner Rest fehlt.
     @State private var short: Payment?
+    @FocusState private var typesAmount: Bool
 
     enum Choice: Hashable { case full, skonto, other }
 
@@ -1110,98 +1161,210 @@ struct PaymentSheet: View {
         dismiss()
     }
 
-    private func question(_ skonto: Int) -> some View {
-        Section {
-            Picker(T("pay.how"), selection: $choice) {
-                Text(T("pay.how.full", dueCents.euro)).tag(Choice?.some(.full))
-                Text(skonto == dueCents ? T("pay.skonto.acceptRest", skonto.euro) : T("pay.how.skonto", (dueCents - skonto).euro)).tag(Choice?.some(.skonto))
-                Text(T("pay.how.other")).tag(Choice?.some(.other))
+    /// So viel ist nach dieser Zahlung eingegangen; solange nichts gewählt oder eingetippt ist, das bisherige Geld.
+    private var receivedCents: Int {
+        let added: Int
+        if doc.openSkonto != nil, choice != .other {
+            switch choice {
+            case .full: added = dueCents
+            case .skonto: added = dueCents - (doc.openSkonto ?? 0)
+            default: added = 0
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } header: {
-            Text(T("pay.how"))
-        } footer: {
-            if let terms = doc.skonto {
-                Text(T("pay.how.terms", terms.percentText, ScalePen.shortDate(terms.lastDay(from: doc.issueDate))))
+        } else {
+            added = amount.isEmpty ? 0 : (typedCents ?? 0)
+        }
+        return doc.paidCents + added
+    }
+
+    /// Die ganze Länge ist der Betrag der Rechnung, Limette das eingegangene Geld samt dieser Zahlung.
+    private var share: JobShare {
+        let whole = Double(max(1, doc.paidCents + dueCents))
+        return JobShare(paid: Double(receivedCents) / whole, open: 0, isOverdue: false)
+    }
+
+    @ViewBuilder
+    private func question(_ skonto: Int) -> some View {
+        Text(T("pay.how"))
+            .font(.app(.title3, .semibold))
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 24)
+        if let terms = doc.skonto {
+            // Das Datum mit Jahr: „27.12.“ am Satzende ergäbe zwei Punkte.
+            Text(T("pay.how.terms", terms.percentText, DocumentPDF.date(terms.lastDay(from: doc.issueDate))))
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+        VStack(spacing: 0) {
+            choiceRow(.full, title: T("pay.how.full"), amount: dueCents.euro)
+            if skonto == dueCents {
+                choiceRow(.skonto, title: T("pay.skonto.acceptRest", skonto.euro), amount: "")
+            } else {
+                choiceRow(.skonto, title: T("pay.how.skonto"), amount: (dueCents - skonto).euro)
+            }
+            choiceRow(.other, title: T("pay.how.other"), amount: "")
+        }
+        .padding(.top, 8)
+    }
+
+    private func choiceRow(_ value: Choice, title: String, amount: String) -> some View {
+        let isOn = choice == value
+        return Button {
+            Haptics.tick()
+            withMotion(.snappy(duration: 0.2)) { choice = value }
+        } label: {
+            VStack(spacing: 0) {
+                HStack(spacing: 14) {
+                    Circle()
+                        .strokeBorder(isOn ? Palette.button : Palette.faint, lineWidth: isOn ? 7 : 1.5)
+                        .frame(width: 22, height: 22)
+                        .accessibilityHidden(true)
+                    SideBySide(alignment: .firstTextBaseline) {
+                        Text(title).multilineTextAlignment(.leading)
+                    } trailing: {
+                        if !amount.isEmpty { Text(amount).monospacedDigit() }
+                    }
+                }
+                .font(.app(.body, isOn ? .semibold : .regular))
+                .foregroundStyle(Palette.ink)
+                .padding(.vertical, 10)
+                .frame(minHeight: 55)
+                Hairline()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var amountRow: some View {
+        let isWhole = doc.openSkonto == nil
+        return VStack(spacing: 0) {
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(T("pay.amount"))
+            } trailing: {
+                HStack(spacing: 4) {
+                    // Leer heißt ohne Rückfrage „alles“; der Betrag steht dann schon da.
+                    TextField("", text: $amount, prompt: Text(verbatim: isWhole ? Input.text(cents: dueCents) : Input.text(cents: 0)).foregroundColor(Palette.muted))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                        .monospacedDigit()
+                        .focused($typesAmount)
+                        .accessibilityLabel(T("pay.amount"))
+                    Text(verbatim: "€").accessibilityHidden(true)
+                }
+                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 180)
+            }
+            .padding(.vertical, 10)
+            .frame(minHeight: 55)
+            Hairline()
+        }
+        .onAppear { if choice == .other { typesAmount = true } }
+    }
+
+    private var dateRow: some View {
+        VStack(spacing: 0) {
+            SideBySide {
+                Text(T("pay.date")).accessibilityHidden(true)
+            } trailing: {
+                DatePicker(T("pay.date"), selection: Binding(get: { date }, set: { date = $0; hasPickedDate = true }), displayedComponents: .date)
+                    .labelsHidden()
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 55)
+            Hairline()
+        }
+    }
+
+    private var noteRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("pay.note")).font(.app(.subheadline)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            TextField("", text: $note)
+                .frame(minHeight: 32)
+                .accessibilityLabel(T("pay.note"))
+            Rectangle().fill(Palette.tick).frame(height: 1).accessibilityHidden(true)
+        }
+        .padding(.top, 14)
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BigAmount(text: dueCents.euro)
+            Text(T("sum.due")).font(.app(.body)).foregroundStyle(Palette.muted)
+            JobShareScale(share: share).padding(.top, 12)
+            if let skonto = doc.openSkonto { question(skonto) }
+            if doc.openSkonto == nil || choice == .other { amountRow.transition(.opacity) }
+            if !isOnlyAccepting {
+                dateRow
+                noteRow
             }
         }
+        .font(.app(.body))
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if let skonto = doc.openSkonto { question(skonto) }
-                if doc.openSkonto == nil || choice == .other {
-                    HStack {
-                        Text(T("pay.amount"))
-                        Spacer()
-                        TextField(doc.openSkonto == nil ? Input.text(cents: dueCents) : Input.text(cents: 0), text: $amount)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                        Text("€")
-                    }
-                }
-                if !isOnlyAccepting {
-                    DatePicker(T("pay.date"), selection: Binding(get: { date }, set: { date = $0; hasPickedDate = true }), displayedComponents: .date)
-                    TextField(T("pay.note"), text: $note)
-                }
+        FooterPage(keepsFooter: true) {
+            form
+        } footer: {
+            Button(T("common.save")) { save() }
+                .buttonStyle(InkPillStyle())
+                .disabled(!canSave)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("pay.add"), subtitle: doc.number) { dismiss() } }
+        .onChange(of: choice) { _, new in
+            if !hasPickedDate { date = new == .skonto ? doc.suggestedSkontoDay(today: .now) : .now }
+        }
+        .alert(T("pay.skonto.ask"), isPresented: Binding(get: { short != nil }, set: { if !$0 { short = nil } }), presenting: short) { payment in
+            Button(T("pay.skonto.accept")) {
+                var accepted = payment
+                accepted.skontoCents = dueCents - payment.amountCents
+                finish(accepted)
             }
-            .onChange(of: choice) { _, new in
-                if !hasPickedDate { date = new == .skonto ? doc.suggestedSkontoDay(today: .now) : .now }
-            }
-            .navigationTitle(T("pay.add"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                    .disabled(!canSave)
-                }
-            }
-            .alert(T("pay.skonto.ask"), isPresented: Binding(get: { short != nil }, set: { if !$0 { short = nil } }), presenting: short) { payment in
-                Button(T("pay.skonto.accept")) {
-                    var accepted = payment
-                    accepted.skontoCents = dueCents - payment.amountCents
-                    finish(accepted)
-                }
-                Button(T("pay.skonto.keep")) { finish(payment) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { payment in
-                if let skonto = doc.skonto {
-                    Text(T("pay.skonto.ask.message", (dueCents - payment.amountCents).euro, skonto.percentText, ScalePen.shortDate(skonto.lastDay(from: doc.issueDate))))
-                }
+            Button(T("pay.skonto.keep")) { finish(payment) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { payment in
+            if let skonto = doc.skonto {
+                Text(T("pay.skonto.ask.message", (dueCents - payment.amountCents).euro, skonto.percentText, DocumentPDF.date(skonto.lastDay(from: doc.issueDate))))
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(doc.openSkonto == nil && !typeSize.isAccessibilitySize ? [.fraction(0.75), .large] : [.large])
+        .presentationBackground(Palette.canvas)
     }
 }
 
-/// PDF-Vorschau.
+/// PDF-Vorschau mit demselben Kopf wie die übrigen Seiten; die Lupe vergrößert Anschrift, Tage und Spalten zum Prüfen.
 struct PDFPreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     let doc: BillingDocument
     let company: Company
+    @State private var isZoomed = false
 
     var body: some View {
-        NavigationStack {
-            PDFKitView(data: SendFiles.pdf(doc: doc, company: company).data)
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle(DocumentPDF.title(doc) + " " + doc.number)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.done")) { dismiss() }
-                    }
+        PDFKitView(data: SendFiles.pdf(doc: doc, company: company).data, isZoomed: isZoomed)
+            .ignoresSafeArea(edges: .bottom)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                SheetHeader(title: DocumentPDF.title(doc) + " " + doc.number, onClose: { dismiss() }) {
+                    HeaderButton(symbol: isZoomed ? "minus.magnifyingglass" : "plus.magnifyingglass",
+                                 label: isZoomed ? T("pdf.zoomOut") : T("pdf.zoomIn")) { isZoomed.toggle() }
                 }
-        }
+            }
     }
 }
 
 struct PDFKitView: UIViewRepresentable {
     let data: Data
+    var isZoomed = false
+
+    final class Coordinator { var isZoomed = false }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
@@ -1211,5 +1374,21 @@ struct PDFKitView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: PDFView, context: Context) {}
+    /// Vergrößert auf das Doppelte der Seitenbreite und beginnt links oben bei der Anschrift; zurück zeigt wieder die ganze Breite.
+    func updateUIView(_ view: PDFView, context: Context) {
+        guard context.coordinator.isZoomed != isZoomed else { return }
+        context.coordinator.isZoomed = isZoomed
+        guard isZoomed else {
+            view.autoScales = true
+            return
+        }
+        let fit = view.scaleFactorForSizeToFit
+        guard fit > 0 else { return }
+        view.autoScales = false
+        view.maxScaleFactor = max(view.maxScaleFactor, fit * 4)
+        view.scaleFactor = fit * 2
+        if let page = view.currentPage {
+            view.go(to: PDFDestination(page: page, at: CGPoint(x: 0, y: page.bounds(for: .mediaBox).maxY)))
+        }
+    }
 }

@@ -155,7 +155,7 @@ struct SearchToggle: View {
 
     var body: some View {
         Button {
-            withAnimation(.snappy(duration: 0.2)) { isSearching.toggle() }
+            withMotion(.snappy(duration: 0.2)) { isSearching.toggle() }
             if !isSearching { text = "" }
         } label: {
             RoundIcon(symbol: isSearching ? "xmark" : "magnifyingglass")

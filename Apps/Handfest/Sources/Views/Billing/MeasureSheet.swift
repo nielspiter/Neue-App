@@ -71,7 +71,7 @@ struct MeasureSheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     WallSketch(measurement, showsMeasures: true)
                         .frame(height: isLarge ? 226 : 238)
-                        .animation(.easeOut(duration: 0.2), value: measurement)
+                        .animation(UIAccessibility.isReduceMotionEnabled ? nil : .easeOut(duration: 0.2), value: measurement)
                     VStack(alignment: .leading, spacing: 0) {
                         modePicker.padding(.top, 18).padding(.bottom, 8)
                         ForEach(measurement.walls + measurement.deductions) { partRow($0).padding(.top, isStacked ? 16 : 8) }
@@ -149,7 +149,7 @@ struct MeasureSheet: View {
         let isOn = measurement.mode == mode
         return Button {
             Haptics.tick()
-            withAnimation(.snappy(duration: 0.2)) { measurement.mode = mode }
+            withMotion(.snappy(duration: 0.2)) { measurement.mode = mode }
         } label: {
             Text(Self.title(mode))
                 .font(.app(.subheadline, isOn ? .semibold : .regular))
@@ -180,12 +180,12 @@ struct MeasureSheet: View {
     private func remove(_ part: SiteMeasurement.Part) {
         guard canRemove(part) else { return }
         focused = nil
-        withAnimation { measurement.parts.removeAll { $0.id == part.id } }
+        withMotion { measurement.parts.removeAll { $0.id == part.id } }
     }
 
     private func removeBlanks(except kept: UUID?) {
         for part in measurement.parts where part.id != kept && measurement.isBlank(part) && canRemove(part) {
-            withAnimation { measurement.parts.removeAll { $0.id == part.id } }
+            withMotion { measurement.parts.removeAll { $0.id == part.id } }
         }
     }
 
@@ -350,7 +350,7 @@ struct MeasureSheet: View {
     private func addButton(isDeduction: Bool) -> some View {
         Button(isDeduction ? T("measure.addDeduction") : addTitle) {
             let part = SiteMeasurement.Part(isDeduction: isDeduction)
-            withAnimation { measurement.parts.append(part) }
+            withMotion { measurement.parts.append(part) }
             focused = FieldID(part: part.id, isHeight: false)
         }
         .buttonStyle(OutlinePillStyle())

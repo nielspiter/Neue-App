@@ -144,6 +144,13 @@ struct JobShare: Equatable {
     let open: Double
     let isOverdue: Bool
 
+    /// Anteile, die schon gerechnet sind; auf 0 bis 1 begrenzt, zusammen höchstens das Ganze.
+    init(paid: Double, open: Double, isOverdue: Bool) {
+        self.paid = min(1, max(0, paid))
+        self.open = min(1 - self.paid, max(0, open))
+        self.isOverdue = isOverdue
+    }
+
     /// `nil`, solange nichts bezahlt und nichts in Rechnung gestellt ist.
     init?(_ line: JobTimeline) {
         let paidCents = max(0, line.paidCents), openCents = max(0, line.openCents)

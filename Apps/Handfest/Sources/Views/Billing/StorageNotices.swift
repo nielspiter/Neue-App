@@ -9,7 +9,7 @@ struct StorageNotice: View {
             notice(title: T("storage.damaged.title"), message: T("storage.damaged.message")) {
                 ShareLink(item: backup) { Text(T("storage.damaged.share")) }
                     .buttonStyle(OutlinePillStyle())
-                Button(T("storage.damaged.ok")) { withAnimation { store.acknowledgeLoadProblem() } }
+                Button(T("storage.damaged.ok")) { withMotion { store.acknowledgeLoadProblem() } }
                     .buttonStyle(OutlinePillStyle())
             }
         } else if store.saveFailed, store.loadProblem == nil {

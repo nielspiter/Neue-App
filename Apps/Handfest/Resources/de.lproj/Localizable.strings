@@ -653,8 +653,8 @@
 "overview.skonto.net" = "Davon netto (%@)";
 "overview.skonto.tax" = "Davon Umsatzsteuer (%@)";
 "pay.how" = "Wie viel wurde bezahlt?";
-"pay.how.full" = "Voller Betrag: %@";
-"pay.how.skonto" = "Mit Skonto: %@";
+"pay.how.full" = "Voller Betrag";
+"pay.how.skonto" = "Mit Skonto";
 "pay.how.other" = "Anderer Betrag";
 "pay.how.terms" = "Vereinbart: %1$@ %% Skonto bei Zahlung bis %2$@. Bitte prüfen Sie den Zahltag.";
 "number.ask" = "Wie geht es mit den Nummern weiter?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Hier anders als in der Sicherung, der Stand auf diesem iPhone bleibt: %@";
 "backup.result.skipped" = "Nicht übernommen, weil die Rechnungsnummer hier schon vergeben ist oder ein zugehöriges Dokument hier anders aussieht: %@";
 "backup.result.renumbered" = "Entwürfe mit neuer Nummer, weil die alte schon vergeben ist: %@";
+"undo.removed" = "„%@“ gelöscht";
+"undo.action" = "Rückgängig";
+"pdf.zoomIn" = "Vergrößern";
+"pdf.zoomOut" = "Ganze Seite";

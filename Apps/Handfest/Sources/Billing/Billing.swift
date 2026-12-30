@@ -309,6 +309,12 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
         return (serviceDate, serviceEnd)
     }
 
+    /// „Rückgängig“ nach dem Löschen einer Position: zurück an ihren Platz.
+    mutating func restoreItem(_ item: LineItem, at index: Int) {
+        guard !items.contains(where: { $0.id == item.id }) else { return }
+        items.insert(item, at: min(max(0, index), items.count))
+    }
+
     /// Leistungstag oder Zeitraum als Text; `date` schreibt den Tag.
     func serviceText(_ date: (Date) -> String) -> String? {
         if let period = servicePeriod { return date(period.start) + " – " + date(period.end) }

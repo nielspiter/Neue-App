@@ -653,8 +653,8 @@
 "overview.skonto.net" = "Dont HT (%@)";
 "overview.skonto.tax" = "Dont TVA (%@)";
 "pay.how" = "Combien a été payé ?";
-"pay.how.full" = "Montant total : %@";
-"pay.how.skonto" = "Avec escompte : %@";
+"pay.how.full" = "Montant total";
+"pay.how.skonto" = "Avec escompte";
 "pay.how.other" = "Autre montant";
 "pay.how.terms" = "Convenu : %1$@ %% d’escompte pour un paiement jusqu’au %2$@. Vérifiez la date de paiement.";
 "number.ask" = "Comment continuent vos numéros ?";
@@ -678,3 +678,7 @@
 "backup.result.kept" = "Différents de la sauvegarde, la version de cet iPhone est conservée : %@";
 "backup.result.skipped" = "Non ajoutés, car le numéro de facture est déjà utilisé ici ou un document lié diffère : %@";
 "backup.result.renumbered" = "Brouillons avec un nouveau numéro, l’ancien étant déjà utilisé : %@";
+"undo.removed" = "« %@ » supprimé";
+"undo.action" = "Annuler";
+"pdf.zoomIn" = "Agrandir";
+"pdf.zoomOut" = "Page entière";

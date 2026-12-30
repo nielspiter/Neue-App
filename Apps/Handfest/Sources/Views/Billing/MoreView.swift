@@ -171,8 +171,11 @@ struct InvoiceDefaultsView: View {
     var body: some View {
         Form {
             Section {
-                Stepper(value: binding(\.paymentDays), in: 0...90, step: 7) {
-                    Text(T("more.paymentDays", store.company.paymentDays))
+                VStack(alignment: .leading, spacing: 10) {
+                    Stepper(value: binding(\.paymentDays), in: 0...90, step: 7) {
+                        Text(T("more.paymentDays", store.company.paymentDays))
+                    }
+                    if store.company.paymentDays > 0 { termTape }
                 }
                 DepositStepper()
                 Toggle(T("more.prefersEInvoice"), isOn: binding(\.prefersEInvoice)).toggleStyle(InkSwitchStyle())
@@ -189,6 +192,12 @@ struct InvoiceDefaultsView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
         .subpage(T("more.defaults"))
+    }
+
+    /// Dieselbe Frist als Maßband ab heute, ein Strich je Tag, wie sie auf der nächsten Rechnung steht.
+    private var termTape: some View {
+        let end = Calendar.current.date(byAdding: .day, value: store.company.paymentDays, to: store.today) ?? store.today
+        return TermRuler(start: store.today, end: end)
     }
 
     private func binding<Value>(_ path: WritableKeyPath<Company, Value>) -> Binding<Value> {
@@ -280,6 +289,14 @@ struct BankFields: View {
 struct ArticlesView: View {
     @Environment(BillingStore.self) private var store
     @State private var editing: LineItem?
+    /// Eben gelöschter Artikel; einige Sekunden lang lässt er sich zurückholen.
+    @State private var removed: RemovedArticle?
+
+    private struct RemovedArticle: Identifiable {
+        let id = UUID()
+        let article: Article
+        let index: Int
+    }
 
     var body: some View {
         List {
@@ -293,11 +310,31 @@ struct ArticlesView: View {
             }
             .onDelete { offsets in
                 let ids = offsets.map { store.articles[$0].id }
+                if let index = offsets.first { removed = RemovedArticle(article: store.articles[index], index: index) }
                 ids.forEach(store.deleteArticle)
             }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.soft.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let removed {
+                UndoBar(title: removed.article.item.title.isEmpty ? T("item.untitled") : removed.article.item.title) {
+                    withMotion {
+                        store.restoreArticle(removed.article, at: removed.index)
+                        self.removed = nil
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Palette.canvas)
+                .transition(.opacity)
+            }
+        }
+        .task(id: removed?.id) {
+            guard removed != nil else { return }
+            try? await Task.sleep(nanoseconds: UndoBar.seconds * 1_000_000_000)
+            if !Task.isCancelled { withMotion { removed = nil } }
+        }
         .subpage(T("articles.title")) {
             HeaderButton(symbol: "plus", label: T("item.add")) {
                 editing = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
@@ -315,44 +352,116 @@ struct ArticlesView: View {
     }
 }
 
-/// Übersicht: offen, überfällig, im Jahr eingenommen, Angebote angenommen.
+/// Übersicht: groß, was noch offen ist, darunter als Maßband der überfällige Teil davon (ein Strich sind 5 %). Dann das Jahr: das
+/// eingegangene Geld als Zeile, der gewährte Skonto leise darunter. Zuletzt die Zahlen und die Dateien für den Steuerberater.
 struct OverviewView: View {
     @Environment(BillingStore.self) private var store
 
     var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                lead
+                year
+                counts
+                CSVExportSection()
+                InvoiceArchiveSection(isInForm: false)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 32)
+        }
+        .background(Palette.canvas.ignoresSafeArea())
+        .subpage(T("overview.title"))
+    }
+
+    @ViewBuilder
+    private var lead: some View {
         let summary = store.openSummary()
+        BigAmount(text: summary.open.euro)
+        Text(T("overview.open")).font(.app(.body)).foregroundStyle(Palette.muted)
+        if summary.open > 0 {
+            let late = Double(summary.overdue) / Double(summary.open)
+            JobShareScale(share: JobShare(paid: 0, open: late, isOverdue: true)).padding(.top, 14)
+        }
+        if summary.overdue > 0 {
+            line(T("overview.overdue"), summary.overdue.euro)
+                .font(.app(.body, .medium))
+                .foregroundStyle(Palette.alert)
+                .padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var year: some View {
         let skonto = store.skontoThisYear()
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            line(T("overview.paidYear"), store.paidThisYear().euro)
+                .font(.app(.body, .medium))
+                .foregroundStyle(Palette.ink)
+                .padding(.vertical, 14)
+            if !skonto.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    line(T("overview.skonto"), skonto.reduce(0) { $0 + $1.netCents + $1.taxCents }.euro)
+                    ForEach(skonto, id: \.rate) { part in
+                        line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
+                        if part.taxCents != 0 { line(T("overview.skonto.tax", part.rate.shortText), part.taxCents.euro) }
+                    }
+                }
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.muted)
+                .padding(.bottom, 14)
+            }
+            Hairline()
+            Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
+        }
+        .padding(.top, 24)
+    }
+
+    @ViewBuilder
+    private var counts: some View {
         let offers = store.offers
         let accepted = offers.filter { $0.decision == .accepted }.count
         let decided = offers.filter { $0.decision != nil }.count
-        List {
-            Section {
-                SumRow(title: T("overview.open"), cents: summary.open)
-                SumRow(title: T("overview.overdue"), cents: summary.overdue)
-                SumRow(title: T("overview.paidYear"), cents: store.paidThisYear(), bold: true)
-                if !skonto.isEmpty {
-                    SumRow(title: T("overview.skonto"), cents: skonto.reduce(0) { $0 + $1.netCents + $1.taxCents })
-                    ForEach(skonto, id: \.rate) { part in
-                        SumRow(title: T("overview.skonto.net", part.rate.shortText), cents: part.netCents)
-                        if part.taxCents != 0 { SumRow(title: T("overview.skonto.tax", part.rate.shortText), cents: part.taxCents) }
-                    }
-                }
-            } footer: {
-                Text(T("overview.footer"))
-            }
-            Section {
-                LabeledContent(T("overview.invoices"), value: "\(store.invoices.count)")
-                LabeledContent(T("overview.offers"), value: "\(offers.count)")
-                if decided > 0 {
-                    LabeledContent(T("overview.acceptRate"), value: "\(accepted * 100 / decided) %")
-                }
-            }
-            CSVExportSection()
-            InvoiceArchiveSection()
+        VStack(alignment: .leading, spacing: 10) {
+            line(T("overview.invoices"), "\(store.invoices.count)")
+            line(T("overview.offers"), "\(offers.count)")
+            if decided > 0 { line(T("overview.acceptRate"), "\(accepted * 100 / decided) %") }
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.soft.ignoresSafeArea())
-        .subpage(T("overview.title"))
+        .font(.app(.body))
+        .foregroundStyle(Palette.ink)
+        .padding(.top, 24)
+    }
+
+    /// Name links, Wert rechts, in der Schrift und Farbe der Gruppe.
+    private func line(_ title: String, _ value: String) -> some View {
+        SideBySide(alignment: .firstTextBaseline) {
+            Text(title).fixedSize(horizontal: false, vertical: true)
+        } trailing: {
+            Text(value).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Zeile, die eine Datei zum Teilen erzeugt: Text links, Zeichen rechts, Linie darunter.
+private struct ShareRow: View {
+    let title: String
+    var isWorking = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if isWorking { ProgressView() } else { RowArrow(symbol: "square.and.arrow.up") }
+            }
+            .padding(.vertical, 11)
+            .frame(minHeight: 55)
+            Hairline()
+        }
+        .contentShape(Rectangle())
     }
 }
 
@@ -487,21 +596,26 @@ struct CSVExportSection: View {
 
     var body: some View {
         let years = CSVExport.years(store.data.documents)
-        Section {
+        VStack(alignment: .leading, spacing: 0) {
+            GroupTitle(title: T("csv.title")).padding(.top, 12)
             if years.count > 1 {
-                Picker(T("csv.year"), selection: $year) {
-                    ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+                SideBySide {
+                    Text(T("csv.year")).font(.app(.body)).foregroundStyle(Palette.ink).accessibilityHidden(true)
+                } trailing: {
+                    Picker(T("csv.year"), selection: $year) {
+                        ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
                 }
+                .frame(minHeight: 53)
+                Hairline()
             }
             if let file {
-                ShareLink(item: file) {
-                    Text(T("csv.share", String(year)))
-                }
+                ShareLink(item: file) { ShareRow(title: T("csv.share", String(year))) }
+                    .buttonStyle(.plain)
             }
-        } header: {
-            Text(T("csv.title"))
-        } footer: {
-            Text(T("csv.footer"))
+            Text(T("csv.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
         }
         .task(id: CSVKey(year: year, documents: store.data.documents)) {
             if let first = years.first, !years.contains(year) { year = first }
@@ -513,6 +627,8 @@ struct CSVExportSection: View {
 /// Alle vergebenen Rechnungen auf einmal sichern (PDF und XRechnung als ZIP), vor dem Löschen oder für die Aufbewahrung.
 struct InvoiceArchiveSection: View {
     @Environment(BillingStore.self) private var store
+    /// Im Formular des Kerns als Abschnitt, auf der weißen Übersicht als Zeile mit Linie.
+    var isInForm = true
     @State private var isWorking = false
     @State private var hasFailed = false
     @State private var file: ArchiveFile?
@@ -525,24 +641,38 @@ struct InvoiceArchiveSection: View {
     var body: some View {
         let count = InvoiceArchive.documents(in: store).count
         if count > 0 {
-            Section {
-                Button(action: collect) {
-                    HStack {
-                        Text(T("archive.share", count))
-                        Spacer(minLength: 8)
-                        if isWorking { ProgressView() }
+            if isInForm {
+                Section {
+                    button {
+                        HStack {
+                            Text(T("archive.share", count))
+                            Spacer(minLength: 8)
+                            if isWorking { ProgressView() }
+                        }
                     }
+                } footer: {
+                    note
                 }
-                .disabled(isWorking)
-                .sheet(item: $file) { item in
-                    ShareSheet(items: [item.url], subject: item.url.lastPathComponent, message: nil) { _ in file = nil }
-                        .ignoresSafeArea()
-                        .presentationDetents([.medium, .large])
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    button { ShareRow(title: T("archive.share", count), isWorking: isWorking) }.buttonStyle(.plain)
+                    note.font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
                 }
-            } footer: {
-                Text(hasFailed ? T("archive.failed") : T("archive.footer"))
+                .padding(.top, 16)
             }
         }
+    }
+
+    private var note: Text { Text(hasFailed ? T("archive.failed") : T("archive.footer")) }
+
+    private func button<Label: View>(@ViewBuilder label: () -> Label) -> some View {
+        Button(action: collect, label: label)
+            .disabled(isWorking)
+            .sheet(item: $file) { item in
+                ShareSheet(items: [item.url], subject: item.url.lastPathComponent, message: nil) { _ in file = nil }
+                    .ignoresSafeArea()
+                    .presentationDetents([.medium, .large])
+            }
     }
 
     private func collect() {

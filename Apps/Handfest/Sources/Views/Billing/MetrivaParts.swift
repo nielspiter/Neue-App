@@ -17,10 +17,66 @@ struct BigAmount: View {
             .tracking(-1.6)
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
+            .rollsNumber(text)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .padding(.leading, -3)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Bewegung nur, wenn „Bewegung reduzieren“ aus ist; sonst steht das Ergebnis gleich da.
+@MainActor
+func withMotion(_ animation: Animation = .snappy(duration: 0.25), _ change: () -> Void) {
+    withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : animation, change)
+}
+
+/// Eine Zahl, die der Nutzer gerade ändert, läuft zum neuen Wert; beim ersten Anzeigen steht sie gleich da.
+private struct RollingNumber: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let text: String
+
+    func body(content: Content) -> some View {
+        content
+            .contentTransition(reduceMotion ? .identity : .numericText())
+            .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: text)
+    }
+}
+
+extension View {
+    func rollsNumber(_ text: String) -> some View { modifier(RollingNumber(text: text)) }
+
+    /// Grund der Formulare in Blättern: derselbe helle Ton wie auf den Unterseiten statt des Graus von iOS.
+    func formGround() -> some View {
+        scrollContentBackground(.hidden).background(Palette.soft.ignoresSafeArea())
+    }
+}
+
+/// Nach dem Löschen eines Eintrags: was weg ist und der Weg zurück.
+struct UndoBar: View {
+    /// So lange bleibt der Weg zurück stehen, mit VoiceOver länger, weil das Vorlesen dauert.
+    @MainActor static var seconds: UInt64 { UIAccessibility.isVoiceOverRunning ? 20 : 6 }
+
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(T("undo.removed", title))
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+            Button(T("undo.action")) {
+                Haptics.tap()
+                action()
+            }
+            .buttonStyle(OutlinePillStyle())
+        }
+        .padding(.leading, 18)
+        .padding([.vertical, .trailing], 6)
+        // Außen 28 = innen 22 plus 6 Abstand.
+        .background(Palette.soft, in: RoundedRectangle(cornerRadius: 28))
     }
 }
 
@@ -210,6 +266,7 @@ struct SolidPillStyle: ButtonStyle {
 struct InkPillStyle: ButtonStyle {
     var minHeight: CGFloat = 56
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -224,6 +281,8 @@ struct InkPillStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(isEnabled ? Palette.button : Palette.line, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -245,7 +304,7 @@ struct InkSwitchStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button {
             Haptics.tick()
-            withAnimation(.snappy(duration: 0.2)) { configuration.isOn.toggle() }
+            withMotion(.snappy(duration: 0.2)) { configuration.isOn.toggle() }
         } label: {
             HStack(spacing: 14) {
                 configuration.label.multilineTextAlignment(.leading)
@@ -277,6 +336,19 @@ extension View {
                 .opacity(isSoft ? 1 : 0)
                 .background(alignment: .top) { Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top) }
                 .allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    /// Rollt der Inhalt bis an den unteren Rand, deckt die Seitenfarbe ihn unter dem Home-Balken ab, damit dort keine halbe Zeile steht.
+    func coversHomeBar(_ isOn: Bool = true) -> some View {
+        overlay(alignment: .bottom) {
+            Color.clear
+                .frame(height: 1)
+                .background(isOn ? Palette.canvas : Color.clear, ignoresSafeAreaEdges: .bottom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -481,6 +553,7 @@ struct FooterPage<Content: View, Footer: View>: View {
             .endsAboveFooter($edge)
             .padding(.bottom, 24)
         }
+        .coversHomeBar(rollsFooter)
         .background(Palette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rollsFooter, showsFooter { fixedFooter.dynamicTypeSize(...(keepsFooter ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility5)) }
@@ -524,6 +597,7 @@ struct SumAndButton<Label: View>: View {
                 .tracking(-0.6)
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
+                .rollsNumber(amount)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(title).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)

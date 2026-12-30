@@ -163,6 +163,7 @@ struct SignatureSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Palette.canvas)
     }
 }
 
