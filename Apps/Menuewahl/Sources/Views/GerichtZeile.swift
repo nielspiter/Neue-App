@@ -173,6 +173,8 @@ private struct Vorschlag: View {
     let dish: TopDish
     let currency: String
     let einwand: String?
+    /// „Enthält“, „möglich“ oder „unklar“ zur Allergie; `nil` ohne Allergie.
+    let allergie: String?
 
     @State private var showsMore = false
 
@@ -181,6 +183,7 @@ private struct Vorschlag: View {
             Speisezeile(name: dish.printedName, wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
             if dish.showsOriginal { Text(dish.dish).foregroundStyle(Farbe.neben) }
             if let einwand { Warnzeile(text: einwand) }
+            if let allergie { Allergiezeile(text: allergie) }
             if !dish.watchOut.isEmpty { Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))) }
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
                 HStack(spacing: 6) {
@@ -197,6 +200,15 @@ private struct Vorschlag: View {
     }
 }
 
+/// Kurze Zeile zur Allergie unter einem Gericht.
+private struct Allergiezeile: View {
+    let text: String
+
+    var body: some View {
+        Text(text).font(.subheadline).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Alle gelesenen Gerichte nach Passung, „Lieber nicht“ mit Grund und das Foto. So sieht man, ob richtig gelesen wurde.
 struct AllDishesView: View {
     let analysis: MenuAnalysis
@@ -209,6 +221,8 @@ struct AllDishesView: View {
     @State private var showsPhoto = false
     /// Einmal berechnet: Die Wortliste läuft über alle Gerichte der Karte.
     @State private var clashing: Set<String>
+    /// Allergie-Zeile je Name der Liste, auch nur einmal berechnet.
+    @State private var allergien: [String: String]
 
     init(analysis: MenuAnalysis, profile: DinerProfile, photos: [UIImage], onRetake: (() -> Void)?) {
         self.analysis = analysis
@@ -216,6 +230,11 @@ struct AllDishesView: View {
         self.photos = photos
         self.onRetake = onRetake
         _clashing = State(initialValue: analysis.clashingNames(profile))
+        var zeilen: [String: String] = [:]
+        for name in analysis.dishesRead + analysis.dishFits.map(\.name) where zeilen[name] == nil {
+            zeilen[name] = MenuAnalysis.allergiezeile(analysis.allergiehinweise(name: name, profile: profile), profile: profile)
+        }
+        _allergien = State(initialValue: zeilen)
     }
 
     var body: some View {
@@ -239,7 +258,10 @@ struct AllDishesView: View {
                 if !analysis.top.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(DishFit.Group.top.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                        ForEach(analysis.top) { Vorschlag(dish: $0, currency: analysis.currency, einwand: analysis.objection(to: $0, profile: profile)) }
+                        ForEach(analysis.top) { dish in
+                            Vorschlag(dish: dish, currency: analysis.currency, einwand: analysis.objection(to: dish, profile: profile),
+                                      allergie: allergiezeile(dish))
+                        }
                     }
                 }
                 if analysis.dishFits.isEmpty {
@@ -266,6 +288,7 @@ struct AllDishesView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.dish).fontWeight(.semibold)
                                 Text(item.reason).foregroundStyle(Farbe.neben)
+                                if let zeile = allergiezeile(item) { Allergiezeile(text: zeile) }
                             }
                             .accessibilityElement(children: .combine)
                         }
@@ -309,9 +332,24 @@ struct AllDishesView: View {
         return analysis.dishesRead.filter { !namen.contains($0.lowercased()) }
     }
 
+    private func allergiezeile(_ dish: TopDish) -> String? {
+        let name = dish.originalName.isEmpty ? dish.dish : dish.originalName
+        return MenuAnalysis.allergiezeile(analysis.allergiehinweise(name: name, dish: dish, profile: profile), profile: profile)
+    }
+
+    private func allergiezeile(_ item: AvoidDish) -> String? {
+        MenuAnalysis.allergiezeile(analysis.allergiehinweise(name: item.karte ?? item.dish, profile: profile), profile: profile)
+    }
+
     private func lines(_ names: [String], leise: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(names, id: \.self) { Text(analysis.listenzeile($0, profile: profile)).foregroundStyle(leise ? Farbe.neben : Farbe.tinte) }
+            ForEach(names, id: \.self) { name in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(analysis.listenzeile(name, profile: profile)).foregroundStyle(leise ? Farbe.neben : Farbe.tinte)
+                    if let zeile = allergien[name] { Allergiezeile(text: zeile) }
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 }

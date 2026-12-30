@@ -374,3 +374,10 @@
 "waiter.allergy.fallback.version" = "Tengo alergia a: %@. ¿Esta versión lo contiene?";
 "waiter.pregnancy.version" = "En nuestra mesa hay una persona embarazada. ¿Esta versión lleva pescado crudo, carne cruda, leche cruda, huevo crudo o alcohol?";
 "waiter.note.version" = "Nota del cliente, tal cual: «%@». ¿Esta versión es adecuada?";
+
+// Allergie je Gericht
+"allergy.contains" = "Contiene: %@";
+"allergy.maybe" = "Posible: %@";
+"allergy.unclear" = "No está claro: pregunta al personal";
+"allergy.rest" = "Lo demás no está claro: pregunta al personal";
+"allergy.word" = "%1$@ («%2$@»)";

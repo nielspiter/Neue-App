@@ -374,3 +374,10 @@
 "waiter.allergy.fallback.version" = "Ich habe eine Allergie: %@. Enthält diese Fassung etwas davon?";
 "waiter.pregnancy.version" = "An unserem Tisch ist jemand schwanger. Enthält diese Fassung rohen Fisch, rohes Fleisch, Rohmilch, rohe Eier oder Alkohol?";
 "waiter.note.version" = "Notiz des Gastes im Wortlaut: „%@“. Passt diese Fassung dazu?";
+
+// Allergie je Gericht
+"allergy.contains" = "Enthält: %@";
+"allergy.maybe" = "Möglich: %@";
+"allergy.unclear" = "Unklar: Personal fragen";
+"allergy.rest" = "Sonst unklar: Personal fragen";
+"allergy.word" = "%1$@ („%2$@“)";

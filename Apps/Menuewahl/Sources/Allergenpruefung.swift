@@ -198,6 +198,38 @@ enum Allergenpruefung {
         }
     }
 
+    // MARK: Grund zum Zeigen
+
+    /// Nennt dieser eine Text die Allergie? `nurOffen`: nur die Zutat selbst, nicht Gerichte, in denen sie üblich ist.
+    static func nennt(_ einschraenkung: Restriction, in text: String, nurOffen: Bool) -> Bool {
+        var texte = suchtext(name: [], beschreibung: [text])
+        if einschraenkung == .lactose { texte = texte.filter { !$0.laktosefrei } }
+        return einschraenkung.forbiddenContents.contains { trifft($0, in: texte, nurOffen: nurOffen) }
+    }
+
+    private static let spuren: Set<String> = ["spur", "spuren", "trace", "traces", "traza", "trazas", "tracce", "traccia", "vestigios", "tracos", "sporen", "sladowe", "sladowych"]
+
+    /// „Kann Spuren enthalten“: dann heißt es „möglich“.
+    static func nurSpuren(_ text: String) -> Bool { !spuren.isDisjoint(with: woerter(text)) }
+
+    /// Das Wort (oder die wenigen Wörter) der Karte, an dem die Prüfung anschlägt; `nil` = keines einzeln erkennbar.
+    static func fundwort(in text: String, trifft passt: (String) -> Bool) -> String? {
+        let worte = text.split { !($0.isLetter || $0.isNumber) }.map(String.init)
+        for laenge in 1...4 {
+            guard laenge <= worte.count else { break }
+            for start in 0...(worte.count - laenge) {
+                // „Ohne Nüsse“ ist kein Grund.
+                if start > 0, ohne.contains(woerter(worte[start - 1]).first ?? "") { continue }
+                let ende = start + laenge
+                let stueck = worte[start..<ende].joined(separator: " ")
+                // Mit den Nachbarwörtern: „noix de coco“ ist keine Nuss.
+                let umfeld = worte[max(0, start - 2)..<min(worte.count, ende + 2)].joined(separator: " ")
+                if passt(stueck), passt(umfeld) { return stueck }
+            }
+        }
+        return nil
+    }
+
     // MARK: „Vegan“ und „vegetarisch“ auf der Karte
 
     fileprivate static let totesTier = ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"]

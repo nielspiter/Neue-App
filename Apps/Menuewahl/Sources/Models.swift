@@ -100,7 +100,8 @@ struct MenuAnalysis: Codable, Equatable {
                 kept.append(dish)
                 continue
             }
-            copy.avoid.insert(AvoidDish(dish: dish.dish, reason: reason), at: 0)
+            let hinweise = allergiehinweise(name: dish.originalName.isEmpty ? dish.dish : dish.originalName, dish: dish, profile: profile)
+            copy.avoid.insert(AvoidDish(dish: dish.dish, reason: reason, karte: dish.originalName, hinweise: hinweise.isEmpty ? nil : hinweise), at: 0)
             removedNames.formUnion([dish.dish.lowercased(), dish.originalName.lowercased()])
         }
         copy.top = kept.enumerated().map { index, dish in
@@ -545,6 +546,9 @@ enum Heaviness: String {
 struct AvoidDish: Codable, Equatable, Hashable {
     var dish: String
     var reason: String
+    /// Nur bei hier aussortierten Vorschlägen: Name, wie er auf der Karte steht, und die Allergie-Gründe. Fehlt bei älteren.
+    var karte: String?
+    var hinweise: [Allergiehinweis]?
 }
 
 // MARK: - Profil aus dem Fragebogen
