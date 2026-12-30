@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Fahrgastrechte, berechnet auf dem iPhone (SOLL.md 14 A-K2-1). Nur feste Gesetzessätze, keine KI-Schätzung.
 /// Ergebnis ist nie „Ihnen stehen … zu“, sondern immer „kommt in Frage, wenn …“ mit Spanne, Sicherheit und Quelle.
@@ -484,7 +485,7 @@ func roundCents(_ v: Double) -> Double {
 
 /// Ein Tag ohne Uhrzeit und Zeitzone („2027-01-01“): bleibt derselbe Tag, egal wo das iPhone gerade ist.
 enum DayKey {
-    static func string(_ date: Date, calendar: Calendar = .current) -> String {
+    static func string(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         let c = greg.dateComponents([.year, .month, .day], from: date)
@@ -492,7 +493,7 @@ enum DayKey {
     }
 
     /// Mittag dieses Tages in der Zeitzone des Kalenders.
-    static func date(_ day: String, calendar: Calendar = .current) -> Date? {
+    static func date(_ day: String, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         var greg = Calendar(identifier: .gregorian)
@@ -516,40 +517,40 @@ enum Deadlines {
         case registered
     }
 
-    static func firstDeadline(sent: Date, calendar: Calendar = .current) -> Date {
+    static func firstDeadline(sent: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: firstDays, to: calendar.startOfDay(for: sent)) ?? sent
     }
 
-    static func secondDeadline(reminded: Date, calendar: Calendar = .current) -> Date {
+    static func secondDeadline(reminded: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: secondDays, to: calendar.startOfDay(for: reminded)) ?? reminded
     }
 
     /// Regelverjährung in Deutschland: 3 Jahre ab Ende des Jahres der Reise (§§ 195, 199 BGB).
-    static func limitation(travel: Date, calendar: Calendar = .current) -> Date {
+    static func limitation(travel: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let year = calendar.component(.year, from: travel)
         return calendar.date(from: DateComponents(year: year + 3, month: 12, day: 31)) ?? travel
     }
 
     /// Bahn und Fernbus: Beschwerde beim Unternehmen binnen 3 Monaten (VO 2021/782 Art. 28 Abs. 2, VO 181/2011 Art. 27).
     /// Die Deutsche Bahn nennt für Entschädigungen 12 Monate; gezeigt wird die kürzere, sichere Frist.
-    static func groundLimit(travel: Date, calendar: Calendar = .current) -> Date {
+    static func groundLimit(travel: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .month, value: 3, to: calendar.startOfDay(for: travel)) ?? travel
     }
 
     /// Neues Fluggastrecht: 9 Monate ab dem Abflug (laut Fachpresse, neuer Art. 7 Abs. 9 VO 2026/2202). Nicht am Verordnungstext
     /// geprüft; die App nennt den Tag deshalb nur als vorsichtigen Rat.
-    static func newFlightLimit(travel: Date, calendar: Calendar = .current) -> Date {
+    static func newFlightLimit(travel: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .month, value: 9, to: calendar.startOfDay(for: travel)) ?? travel
     }
 
     /// Schlichtung ohne Antwort erst nach mehr als zwei Monaten (§ 57b Abs. 2 LuftVG): Brief 24.12.2026 → ab 25.2.2027.
-    static func conciliationEarliest(sent: Date, calendar: Calendar = .current) -> Date {
+    static func conciliationEarliest(sent: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let months = calendar.date(byAdding: .month, value: 2, to: calendar.startOfDay(for: sent)) ?? sent
         return calendar.date(byAdding: .day, value: 1, to: months) ?? months
     }
 
     /// Ganze Tage bis zur Frist (heute = 0, gestern abgelaufen = -1).
-    static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: deadline)).day ?? 0
     }
 }

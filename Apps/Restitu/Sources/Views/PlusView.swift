@@ -20,7 +20,7 @@ struct PlusPlan: Identifiable {
     var button: String { trialDays > 0 ? T("plus.try", trialDays) : T("plus.start") }
 
     /// Die Zeile unter dem Knopf: Betrag und Zeitraum, erster Tag der Abbuchung, automatische Verlängerung, kündbar.
-    func chargeLine(now: Date = .now, calendar: Calendar = .current) -> String {
+    func chargeLine(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.charge.yearly" : "plus.charge.monthly", price) }
         let day = calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
         return T(isYearly ? "plus.charge.trial.yearly" : "plus.charge.trial.monthly", day.longDay, price)

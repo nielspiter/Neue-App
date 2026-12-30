@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Art einer Akte: eigener Anspruch (Flug, Bahn, Fernbus) oder Anmeldung zu einem Verbandsverfahren.
 enum CaseKind: String, Codable, CaseIterable {
@@ -178,7 +179,7 @@ final class CaseFile {
         let remindAt: Date
     }
 
-    func limit(calendar: Calendar = .current) -> Limit? {
+    func limit(calendar: Calendar = TextLanguage.calendar) -> Limit? {
         guard kind != .proceeding, let travel = DayKey.date(travelDay, calendar: calendar) ?? travelDate else { return nil }
         func before(_ date: Date, _ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: date) ?? date }
         if kind != .flight {
@@ -391,7 +392,7 @@ enum Ledger {
     }
 
     /// Im Kalenderjahr zurückgeholt (ausgezahlte Akten).
-    static func recovered(_ cases: [CaseFile], year: Int, calendar: Calendar = .current) -> Double {
+    static func recovered(_ cases: [CaseFile], year: Int, calendar: Calendar = TextLanguage.calendar) -> Double {
         cases.filter { c in
             guard c.stage == .paid, let d = c.paidAt else { return false }
             return calendar.component(.year, from: d) == year
@@ -399,7 +400,7 @@ enum Ledger {
     }
 
     /// Jahre mit Auszahlungen und das laufende Jahr, neuestes zuerst.
-    static func years(_ cases: [CaseFile], now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func years(_ cases: [CaseFile], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         let paid = cases.filter { $0.stage == .paid }.compactMap(\.paidAt).map { calendar.component(.year, from: $0) }
         return Array(Set(paid + [calendar.component(.year, from: now)])).sorted(by: >)
     }

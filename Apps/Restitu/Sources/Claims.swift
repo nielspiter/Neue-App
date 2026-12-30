@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PhotoCore
 
 // MARK: - Bordkarte lesen (auf dem iPhone, ohne Server)
 
@@ -23,7 +24,7 @@ struct BoardingPass: Equatable {
 
     /// Mögliche Reisetage: Die Bordkarte nennt nur den Tag im Jahr, nie das Jahr. Nächstes, dieses und die drei
     /// Jahre davor (so lange lässt sich nach deutschem Recht fordern), der nächstliegende zuerst. Tag 366 gibt es nur in Schaltjahren.
-    func dates(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    func dates(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let year = calendar.component(.year, from: now)
         return (-3...1).map { year + $0 }.compactMap { y -> Date? in
             guard let jan1 = calendar.date(from: DateComponents(year: y, month: 1, day: 1)),
@@ -34,10 +35,10 @@ struct BoardingPass: Equatable {
     }
 
     /// Der nächstliegende Tag, auch wenn er noch kommt.
-    func date(now: Date = .now, calendar: Calendar = .current) -> Date? { dates(now: now, calendar: calendar).first }
+    func date(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? { dates(now: now, calendar: calendar).first }
 
     /// Muss das Jahr bestätigt werden? Ja, wenn der nächstliegende Tag in einem anderen Jahr liegt oder mehr als 60 Tage entfernt ist.
-    func yearIsOpen(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func yearIsOpen(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let d = date(now: now, calendar: calendar) else { return false }
         return calendar.component(.year, from: d) != calendar.component(.year, from: now) || abs(d.timeIntervalSince(now)) > 60 * 86_400
     }
@@ -229,24 +230,24 @@ struct CheckInput: Equatable, Codable {
     }
 
     /// Liegt der Reisetag noch vor uns? Eintragen lässt sich das nur bei einem Ausfall, der schon angekündigt ist.
-    func isAhead(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isAhead(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         DayKey.string(date, calendar: calendar) > DayKey.string(now, calendar: calendar)
     }
 
     /// Spätester wählbarer Reisetag: heute, bei einem angekündigten Ausfall bis zu 13 Monate voraus.
-    func latestDay(now: Date = .now, calendar: Calendar = .current) -> Date {
+    func latestDay(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         guard disruption == .cancellation else { return now }
         return calendar.date(byAdding: .month, value: 13, to: now) ?? now
     }
 
     /// Welche Antworten auf „Wann erfahren?“ noch möglich sind: Wer es heute schon weiß, hat es nicht erst später erfahren.
-    func noticeChoices(now: Date = .now, calendar: Calendar = .current) -> [Notice] {
+    func noticeChoices(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Notice] {
         let days = isAhead(now: now, calendar: calendar) ? Deadlines.daysLeft(until: date, now: now, calendar: calendar) : 0
         return days >= 14 ? [.days14] : days >= 7 ? [.days7to13, .days14, .unknown] : Notice.allCases
     }
 
     /// Die Antwort, soweit sie zum Reisetag passt; bei mindestens 14 Tagen bis zum Flug steht sie schon fest.
-    func knownNotice(now: Date = .now, calendar: Calendar = .current) -> Notice? {
+    func knownNotice(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Notice? {
         let choices = noticeChoices(now: now, calendar: calendar)
         if choices.count == 1 { return choices[0] }
         return notice.flatMap { choices.contains($0) ? $0 : nil }
@@ -280,7 +281,7 @@ struct CheckInput: Equatable, Codable {
     /// Ersatzflug fragen: bei Ausfall mit weniger als 14 Tagen (oder unbekannt) und bei Nichtbeförderung.
     var asksReroute: Bool { asksReroute() }
 
-    func asksReroute(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func asksReroute(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let notice = knownNotice(now: now, calendar: calendar)
         return mode == .flight && (disruption == .deniedBoarding || (disruption == .cancellation && notice != nil && notice != .days14))
     }
@@ -288,7 +289,7 @@ struct CheckInput: Equatable, Codable {
     /// Zählt eine Verspätung für die Rechnung?
     var asksDelay: Bool { asksDelay() }
 
-    func asksDelay(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func asksDelay(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         switch mode {
         case .flight: return disruption == .delay
         // Vor der Reise steht noch nicht fest, wann man ankommt.
@@ -307,7 +308,7 @@ struct CheckInput: Equatable, Codable {
 
     var missing: [Need] { missing() }
 
-    func missing(now: Date = .now, calendar: Calendar = .current) -> [Need] {
+    func missing(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Need] {
         var out: [Need] = []
         let asksDelay = asksDelay(now: now, calendar: calendar), asksReroute = asksReroute(now: now, calendar: calendar)
         if mode != .flight {
@@ -356,7 +357,7 @@ struct CheckInput: Equatable, Codable {
         }
     }
 
-    func assess(now: Date = .now, calendar: Calendar = .current) -> Assessment? {
+    func assess(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Assessment? {
         guard missing(now: now, calendar: calendar).isEmpty else { return nil }
         func open(_ key: String, _ source: String) -> Assessment {
             Assessment(verdict: .uncertain, certainty: .low, low: 0, high: 0, sourceKey: source, reasonKeys: [key], distanceKm: nil)

@@ -338,7 +338,7 @@ enum CaseTimeline {
         let state: State
     }
 
-    static func steps(_ c: CaseFile, now: Date = .now, calendar: Calendar = .current) -> [Step] {
+    static func steps(_ c: CaseFile, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Step] {
         // Verbandsklagen haben keinen Brief und keine Zahlfrist.
         guard c.kind != .proceeding else { return [] }
         if c.stage == .draft {

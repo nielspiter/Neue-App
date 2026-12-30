@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotoCore
 
 /// „Akten“: oben groß, was dieses Jahr zurückkam; darunter jede Akte mit ihrem Band, alle im selben Maßstab (`BandRule`).
 /// Offene zuerst, die dringendste oben; erledigte mit schmalem Pfeil danach.
@@ -14,7 +15,7 @@ struct FilesView: View {
     /// Gewähltes Jahr; nil = laufendes Jahr.
     @State private var chosenYear: Int?
 
-    private var currentYear: Int { Calendar.current.component(.year, from: today) }
+    private var currentYear: Int { TextLanguage.calendar.component(.year, from: today) }
     private var year: Int { chosenYear ?? currentYear }
 
     var body: some View {

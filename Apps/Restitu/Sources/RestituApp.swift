@@ -130,7 +130,7 @@ enum ReminderPlanner {
     }
 
     /// Geplanter Tag der Erinnerung zur laufenden Frist, wenn er noch kommt.
-    static func dueDay(_ file: CaseFile, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func dueDay(_ file: CaseFile, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         plans(cases: [file], calendar: calendar).first { $0.id == prefix + "due." + file.uuid.uuidString }.map(\.date).flatMap { $0 > now ? $0 : nil }
     }
 
@@ -185,7 +185,7 @@ enum ReminderPlanner {
 
     /// Vorgemerkte Klagen (freiwillig): am Morgen, nachdem die Liste die Anmeldung als offen nannte. Bis dahin vier Wochen nach dem
     /// letzten Abruf der Hinweis, „Sammelklagen“ zu öffnen, denn von allein lädt die App nichts. Wer schon angemeldet ist, braucht beides nicht.
-    static func watchPlans(_ list: [Proceeding], memory: ClaimMemory, cases: [CaseFile], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
+    static func watchPlans(_ list: [Proceeding], memory: ClaimMemory, cases: [CaseFile], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Plan] {
         list.compactMap { p -> Plan? in
             guard let watch = memory.watched[p.id], !cases.contains(where: { $0.proceedingID == p.id && $0.stage != .draft }) else { return nil }
             switch p.state(now: now) {
@@ -201,7 +201,7 @@ enum ReminderPlanner {
 
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar): am Morgen nach Fristende, sobald die Schlichtung offen steht,
     /// vor der Verjährung und 7 Tage und 1 Tag vor dem letzten Anmeldetag einer vorbereiteten Klage-Akte.
-    static func plans(cases: [CaseFile], calendar: Calendar = .current, deadlines: [String: String] = [:]) -> [Plan] {
+    static func plans(cases: [CaseFile], calendar: Calendar = TextLanguage.calendar, deadlines: [String: String] = [:]) -> [Plan] {
         func at(_ day: Date, hour: Int, offset: Int = 0) -> Date { time(day, hour: hour, offset: offset, calendar) }
         var out: [Plan] = []
         // Nach einer Absage läuft die Verjährung beim Flug weiter: Diese Erinnerung bleibt, bis die Akte erledigt oder gelöscht ist.

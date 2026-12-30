@@ -391,7 +391,7 @@ struct PaidSheet: View {
 
     /// Im Jahr der Auszahlung zurückgeholt, diese Akte eingerechnet.
     private var yearTotal: Double {
-        let year = Calendar.current.component(.year, from: day)
+        let year = TextLanguage.calendar.component(.year, from: day)
         return Ledger.recovered(cases.filter { $0.uuid != file.uuid }, year: year) + amount
     }
 
@@ -541,7 +541,7 @@ struct PaidDoneView: View {
                         .padding(.top, 14)
                 }
                 Hairline().padding(.top, 32)
-                LinkRow(title: T("deadlines.recovered", String(Calendar.current.component(.year, from: day))), value: yearTotal.money(), isStrong: true, opens: false)
+                LinkRow(title: T("deadlines.recovered", String(TextLanguage.calendar.component(.year, from: day))), value: yearTotal.money(), isStrong: true, opens: false)
                 if big { done.padding(.top, 24) }
             }
             .padding(.horizontal, BandMetrics.edge)
