@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Taarten en gerechten, vaak met alcohol";
 "lex.boozy.d" = "Schwarzwalder kirschtaart, kaasfondue en dergelijke bevatten vaak alcohol, en ook na bakken of koken blijft er iets over. Zonder alcohol is het prima.";
 "lexq.boozy" = "Weet je zeker dat er geen alcohol in zit?";
+"answer.unsure" = "Weet ik niet";
+"todo.answer" = "Beantwoord de vraag. Weet je het niet, eet het dan niet.";
+"todo.ask" = "Nu: niet eten. Vraag het eerst aan je verloskundige, arts of de keuken.";
+"todo.avoid" = "Nu: niet eten.";
+"todo.little" = "Nu: hooguit een beetje. Bij twijfel niet.";
+"todo.caffeine" = "Nu: tel de cafeïne mee en blijf onder je daggrens.";
+"todo.ok" = "Dit geldt alleen als je antwoorden kloppen. Bij twijfel niet eten.";

@@ -15,6 +15,8 @@ struct MainTabs: View {
     @State private var showScan = false
     @State private var opened: FoodCheck?
     @State private var showsShotSheet = false
+    /// Ein echtes Ergebnis war zu sehen: Danach kommt einmal das Angebot.
+    @State private var sawResult = false
 
     var body: some View {
         TabShell(
@@ -57,7 +59,7 @@ struct MainTabs: View {
             default: NavigationStack { UrgentView() }
             }
         }
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: offerAfterFirstResult) {
             ScanFlowView<FoodCheckAnalysis, FoodResultView>(
                 config: AppRecipe.scanConfig(caffeineToday: Caffeine.total(caffeine, on: day.now)),
                 countsAsScan: { $0.countsAsCheck },
@@ -71,7 +73,8 @@ struct MainTabs: View {
                         scan.close()
                     },
                     reanalyze: (scan.canReanalyze && !scan.isDemo) ? Optional(scan.reanalyze) : nil,
-                    corrected: !scan.corrections.isEmpty
+                    corrected: !scan.corrections.isEmpty,
+                    onShown: { if !scan.isDemo && scan.output.countsAsCheck { sawResult = true } }
                 )
             }
         }
@@ -82,5 +85,27 @@ struct MainTabs: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+    }
+
+    /// Nach dem ersten eigenen Ergebnis einmal das Angebot, sobald der Foto-Ablauf zu ist. Schließbar; Warnungen bleiben frei.
+    private func offerAfterFirstResult() {
+        guard FirstOffer.take(hasResult: sawResult, hasAccess: core.purchases.hasAccess) else { return }
+        let services = core
+        Task { @MainActor in
+            // Kurz warten, bis der Foto-Ablauf ganz geschlossen ist.
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            if !services.purchases.hasAccess { services.isPaywallPresented = true }
+        }
+    }
+}
+
+/// Das Angebot nach der ersten eigenen Prüfung kommt genau einmal.
+enum FirstOffer {
+    static let key = "bauch.firstOfferShown"
+
+    static func take(hasResult: Bool, hasAccess: Bool, defaults: UserDefaults = .standard) -> Bool {
+        guard hasResult, !hasAccess, !ScreenshotSupport.isActive, !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
     }
 }

@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Kuchen und Gerichte, oft mit Alkohol";
 "lex.boozy.d" = "Schwarzwälder Kirschtorte, Herrencreme, Käsefondue und Ähnliches enthalten oft Alkohol, auch gebacken oder gekocht bleibt etwas übrig. Ohne Alkohol gemacht passt es.";
 "lexq.boozy" = "Ist sicher kein Alkohol darin?";
+"answer.unsure" = "Weiß ich nicht";
+"todo.answer" = "Beantworte die Frage. Weißt du es nicht, iss es nicht.";
+"todo.ask" = "Jetzt: nicht essen. Frag erst deine Hebamme, Ärztin oder die Küche.";
+"todo.avoid" = "Jetzt: nicht essen.";
+"todo.little" = "Jetzt: höchstens wenig davon. Im Zweifel weglassen.";
+"todo.caffeine" = "Jetzt: Koffein mitzählen und unter deiner Tagesgrenze bleiben.";
+"todo.ok" = "Das gilt nur, wenn deine Antworten stimmen. Im Zweifel nicht essen.";

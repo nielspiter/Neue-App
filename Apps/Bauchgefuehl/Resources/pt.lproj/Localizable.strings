@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Bolos e pratos, muitas vezes com álcool";
 "lex.boozy.d" = "Floresta negra, fondue e pratos semelhantes levam muitas vezes álcool, e fica sempre algum mesmo depois de cozinhar. Sem álcool, serve.";
 "lexq.boozy" = "Tens a certeza de que não leva álcool?";
+"answer.unsure" = "Não sei";
+"todo.answer" = "Responda à pergunta. Se não souber, não coma.";
+"todo.ask" = "Agora: não coma. Pergunte primeiro à parteira, ao médico ou na cozinha.";
+"todo.avoid" = "Agora: não coma.";
+"todo.little" = "Agora: no máximo um pouco. Na dúvida, não coma.";
+"todo.caffeine" = "Agora: conte a cafeína e fique abaixo do seu limite diário.";
+"todo.ok" = "Só vale se as suas respostas estiverem certas. Na dúvida, não coma.";

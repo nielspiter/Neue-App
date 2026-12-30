@@ -20,6 +20,8 @@ struct FoodResultView: View {
     var reanalyze: (([String: String]) -> Void)?
     /// Schon berichtigt: Zutaten gelten als bestätigt.
     var corrected = false
+    /// Das Ergebnis ist auf dem Bildschirm.
+    var onShown: () -> Void = {}
 
     @State private var addCaffeine = true
     @State private var answers: SafetyRules.Answers = [:]
@@ -69,6 +71,7 @@ struct FoodResultView: View {
             .safeAreaInset(edge: .bottom) { if !isLarge { actions.background(Pass.background).overlay(alignment: .top) { softEdge } } }
         }
         .background(Pass.background.ignoresSafeArea())
+        .onAppear(perform: onShown)
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)
@@ -228,6 +231,8 @@ struct CheckDetailContent: View {
     var topInset: CGFloat = 16
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
+    /// Die offene Frage, die die Nutzerin nicht beantworten kann: Dann heißt es „nicht essen, nachfragen“.
+    @State private var unknownKey: String?
 
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
@@ -278,8 +283,15 @@ struct CheckDetailContent: View {
     @ViewBuilder
     private var advice: some View {
         let safer: String = focus?.saferOption ?? ""
-        if !safer.isEmpty || !analysis.checkYourself.isEmpty {
+        // Nach „Weiß ich nicht“ steht der Satz schon oben bei der Frage.
+        let todo: String? = editable && doesNotKnow ? nil
+            : ResultHeadline.todo(analysis, verdict: verdict, answers: answers, doesNotKnow: doesNotKnow)
+        if todo != nil || !safer.isEmpty || !analysis.checkYourself.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
+                if let todo {
+                    Text(T(todo)).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !safer.isEmpty {
                     Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -291,6 +303,9 @@ struct CheckDetailContent: View {
             }
         }
     }
+
+    /// Im Verlauf lässt sich nichts mehr beantworten: Eine offene Frage gilt dort wie „Weiß ich nicht“.
+    private var doesNotKnow: Bool { open.map { !editable || $0.key == unknownKey } ?? false }
 
     /// Texte einzeln zusammengesetzt: Verschachtelt in der Ansicht braucht der Übersetzer dafür zu lange.
     private var goodLines: [String] {
@@ -344,7 +359,19 @@ struct CheckDetailContent: View {
                 // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
                 .font(typeSize.isAccessibilitySize ? Pass.head(26, relativeTo: .title2) : Pass.body(17)).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if editable { mainAnswers(open) }
+            if editable {
+                mainAnswers(open)
+                if doesNotKnow {
+                    Text(T("todo.ask")).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Button(T("answer.unsure")) {
+                        Haptics.tick()
+                        unknownKey = open.key
+                    }
+                    .buttonStyle(PassLinkStyle())
+                }
+            }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 if verdict == .ok {

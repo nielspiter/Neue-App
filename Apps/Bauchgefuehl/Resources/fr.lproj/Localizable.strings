@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Gâteaux et plats, souvent avec de l'alcool";
 "lex.boozy.d" = "Forêt-noire, bourguignon, fondue et plats similaires contiennent souvent de l'alcool, et il en reste même après cuisson. Sans alcool, ça convient.";
 "lexq.boozy" = "Es-tu sûre qu'il n'y a pas d'alcool dedans ?";
+"answer.unsure" = "Je ne sais pas";
+"todo.answer" = "Répondez à la question. Si vous ne savez pas, ne le mangez pas.";
+"todo.ask" = "Maintenant : ne pas manger. Demandez d’abord à votre sage-femme, médecin ou à la cuisine.";
+"todo.avoid" = "Maintenant : ne pas manger.";
+"todo.little" = "Maintenant : très peu au maximum. En cas de doute, évitez.";
+"todo.caffeine" = "Maintenant : comptez la caféine et restez sous votre limite du jour.";
+"todo.ok" = "Cela ne vaut que si vos réponses sont justes. En cas de doute, ne le mangez pas.";

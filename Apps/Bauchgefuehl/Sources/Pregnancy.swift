@@ -650,6 +650,27 @@ enum ResultHeadline {
         return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "wait")"
     }
 
+    /// Ein Satz, was jetzt zu tun ist. Im Zweifel immer die strengere Antwort: nicht essen und nachfragen.
+    /// `doesNotKnow`: Die offene Frage kann die Nutzerin nicht beantworten. Speisekarten haben je Gericht ihren eigenen Satz.
+    static func todo(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:],
+                     doesNotKnow: Bool = false) -> String? {
+        guard analysis.isUsable, analysis.photoKind != "menu" else { return nil }
+        switch verdict {
+        case .avoid: return "todo.avoid"
+        case .unclear: return "todo.ask"
+        case .ok:
+            // Ohne Antwort steht der vorsichtige Satz schon beim Urteil.
+            return answers.isEmpty ? nil : "todo.ok"
+        case .caution:
+            if SafetyRules.openQuestion(analysis, answers: answers) != nil { return doesNotKnow ? "todo.ask" : "todo.answer" }
+            switch key(analysis, verdict: verdict, answers: answers) {
+            case "act.little": return "todo.little"
+            case "act.caffeine": return "todo.caffeine"
+            default: return "todo.ask"
+            }
+        }
+    }
+
     static func yellowItem(_ analysis: FoodCheckAnalysis, answers: SafetyRules.Answers) -> FoodItem? {
         SafetyRules.sortedItems(analysis, answers: answers).first { SafetyRules.itemVerdict($0, answers: answers) == .caution }
     }

@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Tartas y platos, a menudo con alcohol";
 "lex.boozy.d" = "La selva negra, la fondue y platos parecidos suelen llevar alcohol, y queda algo incluso después de hornear o cocinar. Sin alcohol va bien.";
 "lexq.boozy" = "¿Es seguro que no lleva alcohol?";
+"answer.unsure" = "No lo sé";
+"todo.answer" = "Responde a la pregunta. Si no lo sabes, no lo comas.";
+"todo.ask" = "Ahora: no lo comas. Pregunta antes a tu matrona, médica o en la cocina.";
+"todo.avoid" = "Ahora: no lo comas.";
+"todo.little" = "Ahora: como mucho un poco. En caso de duda, déjalo.";
+"todo.caffeine" = "Ahora: cuenta la cafeína y no pases tu límite del día.";
+"todo.ok" = "Solo vale si tus respuestas son correctas. En caso de duda, no lo comas.";

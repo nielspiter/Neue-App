@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Ciasta i dania, często z alkoholem";
 "lex.boozy.d" = "Tort szwarcwaldzki, fondue serowe i podobne często zawierają alkohol, a część zostaje nawet po pieczeniu lub gotowaniu. Bez alkoholu jest w porządku.";
 "lexq.boozy" = "Czy na pewno nie ma w tym alkoholu?";
+"answer.unsure" = "Nie wiem";
+"todo.answer" = "Odpowiedz na pytanie. Jeśli nie wiesz, nie jedz tego.";
+"todo.ask" = "Teraz: nie jedz. Najpierw zapytaj położną, lekarza lub w kuchni.";
+"todo.avoid" = "Teraz: nie jedz.";
+"todo.little" = "Teraz: najwyżej odrobinę. W razie wątpliwości zrezygnuj.";
+"todo.caffeine" = "Teraz: licz kofeinę i nie przekraczaj dziennego limitu.";
+"todo.ok" = "To działa tylko, gdy odpowiedzi są prawdziwe. W razie wątpliwości nie jedz.";

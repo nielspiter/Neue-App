@@ -1031,3 +1031,10 @@
 "lex.boozy" = "Dolci e piatti, spesso con alcol";
 "lex.boozy.d" = "Foresta nera, zuppa inglese, fonduta e simili contengono spesso alcol, e un po' resta anche dopo la cottura. Senza alcol va bene.";
 "lexq.boozy" = "Sei sicura che non ci sia alcol?";
+"answer.unsure" = "Non lo so";
+"todo.answer" = "Rispondi alla domanda. Se non lo sai, non mangiarlo.";
+"todo.ask" = "Ora: non mangiarlo. Chiedi prima a ostetrica, medico o in cucina.";
+"todo.avoid" = "Ora: non mangiarlo.";
+"todo.little" = "Ora: al massimo un poco. Nel dubbio, evita.";
+"todo.caffeine" = "Ora: conta la caffeina e resta sotto il tuo limite di oggi.";
+"todo.ok" = "Vale solo se le tue risposte sono giuste. Nel dubbio, non mangiarlo.";
