@@ -78,12 +78,12 @@ struct PlusScreen: View {
         if showsSamples { return PlusOffer.samples(purchases.config) }
         var result: [PlusOffer] = []
         if let yearly = purchases.yearly {
-            result.append(PlusOffer(id: yearly.id, titleKey: "plan.yearly", price: T("profile.sub.price", yearly.displayPrice),
-                                    perMonth: PlusOffer.monthly(yearly.price).formatted(yearly.priceFormatStyle),
+            result.append(PlusOffer(id: yearly.id, titleKey: "plan.yearly", price: T("profile.sub.price", yearly.textPrice),
+                                    perMonth: Money.store(PlusOffer.monthly(yearly.price), style: yearly.priceFormatStyle),
                                     trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PlusOffer(id: monthly.id, titleKey: "plan.monthly", price: T("plus.price.month", monthly.displayPrice),
+            result.append(PlusOffer(id: monthly.id, titleKey: "plan.monthly", price: T("plus.price.month", monthly.textPrice),
                                     trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result

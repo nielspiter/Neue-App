@@ -12,6 +12,11 @@ struct NachtbuchApp: App {
     /// Stand des Einstiegs, gemeinsam mit dem Kern: 0 = Begrüßung und Fragen, 1 = Plan, 2 = App.
     @AppStorage("core.stage") private var stage = 0
 
+    init() {
+        // Preise und Zahlen des Kerns in der Schreibweise der gewählten Sprache.
+        TextLanguage.chosen = AppSprache.code
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -31,6 +36,7 @@ struct NachtbuchApp: App {
             .task { await core.purchases.loadProducts() }
             .onChange(of: language) { _, code in
                 AppSprache.applyToSystem(code)
+                TextLanguage.chosen = AppSprache.code
                 // Bezahlseite sofort in der neuen Sprache.
                 core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
                 Task { await BedtimeReminder.refresh() }

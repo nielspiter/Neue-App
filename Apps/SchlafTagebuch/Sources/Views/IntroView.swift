@@ -198,7 +198,7 @@ struct IntroView: View {
     private var priceLine: String {
         guard let yearly = core.purchases.yearly else { return T("intro.price.unknown") }
         let trial = core.purchases.trialDays(for: yearly)
-        return trial > 0 ? T("intro.price.trial", trial, yearly.displayPrice) : T("intro.price", yearly.displayPrice)
+        return trial > 0 ? T("intro.price.trial", trial, yearly.textPrice) : T("intro.price", yearly.textPrice)
     }
 
     private func next() {

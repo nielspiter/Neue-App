@@ -246,7 +246,7 @@ struct ProfileScreen: View {
                 .overlay(alignment: .top) { Hairline() }
                 .task { await loadSubscriptionLine() }
             } else {
-                row(T("profile.sub.get"), core.purchases.yearly.map { T("profile.sub.price", $0.displayPrice) }) { core.isPaywallPresented = true }
+                row(T("profile.sub.get"), core.purchases.yearly.map { T("profile.sub.price", $0.textPrice) }) { core.isPaywallPresented = true }
             }
             row(T("profile.sub.manage")) { showManage = true }
             row(T("profile.restore"), action: restore)
