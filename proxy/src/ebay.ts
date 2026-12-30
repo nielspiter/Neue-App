@@ -9,6 +9,8 @@
  *
  * Fehlen die eBay-Einstellungen, antworten beide Wege ehrlich „nicht eingerichtet“; die App zeigt dann nichts an.
  */
+import { checkRate, checkSecret, type GuardEnv } from "./guard.ts";
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -16,7 +18,7 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-export interface EbayEnv {
+export interface EbayEnv extends GuardEnv {
   /** App-ID (Client ID) aus dem eBay-Entwicklerkonto. Keine Geheimsache. */
   EBAY_CLIENT_ID?: string;
   /** Cert-ID (Client Secret). Geheimnis: nur per `wrangler secret put EBAY_CERT_ID`. */
@@ -25,8 +27,6 @@ export interface EbayEnv {
   EBAY_RUNAME?: string;
   /** "sandbox" für die eBay-Testumgebung, sonst echte Umgebung. */
   EBAY_ENV?: string;
-  APP_SHARED_SECRET?: string;
-  PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
 /** Rechte wie in der App (`EbayConnect.scopes`); beim Erneuern verlangt eBay sie erneut. */
@@ -73,14 +73,11 @@ type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
 /** `fetcher` ersetzt in Tests den Aufruf bei eBay. */
 export async function handleEbayToken(request: Request, env: EbayEnv, fetcher: Fetch = fetch): Promise<Response> {
-  if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
-    return json(401, { error: "unauthorized" });
-  }
+  const refused = checkSecret(request, env);
+  if (refused) return json(refused.status, { error: refused.error, retryable: false });
   if (!ebayConfigured(env)) return json(503, { error: "ebay_not_configured", retryable: false });
-  if (env.PER_DEVICE) {
-    const { success } = await env.PER_DEVICE.limit({ key: `ebay:${request.headers.get("x-device-id") ?? "unknown"}` });
-    if (!success) return json(429, { error: "rate_limited" });
-  }
+  const limited = await checkRate(request, env, "ebay:");
+  if (limited) return json(limited.status, { error: limited.error, retryable: false });
 
   let body: TokenBody;
   try {

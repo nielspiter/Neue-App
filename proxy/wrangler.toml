@@ -28,6 +28,9 @@ GOOGLE_MODEL = ""
 RANDOMNESS = ""
 # Not-Schalter: App-Kennungen, deren Auswertung pausiert ist, mit Komma getrennt ("*" = alle). Leer = alles läuft.
 DISABLED_APPS = ""
+# Kostenbremse: höchstens so viele Auswertungen je App und Tag (Weltzeit), z. B. '{"*":3000,"gainplate":5000}'.
+# Leer = 3000 für jede App. Danach meldet die App eine Pause.
+DAILY_LIMITS = ""
 # Wiederwert, eBay-Anmeldung (WW-0098): App-ID und RuName aus dem eBay-Entwicklerkonto. Leer = eBay ausgeschaltet.
 # Die Cert-ID ist ein Geheimnis: nur per `wrangler secret put EBAY_CERT_ID`. "sandbox" = eBay-Testumgebung.
 EBAY_CLIENT_ID = ""
@@ -40,6 +43,21 @@ name = "PER_DEVICE"
 namespace_id = "1001"
 simple = { limit = 30, period = 60 }
 
+# Je Netzadresse: höchstens 60 Analysen pro Minute. Höher als je Gerät, weil sich im Mobilfunk viele eine Adresse teilen.
+[[ratelimits]]
+name = "PER_IP"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+
+# Tagesgrenze je App (DAILY_LIMITS): ein kleiner Zähler je App, speichert nur Tag und Zahl.
+[[durable_objects.bindings]]
+name = "DAILY"
+class_name = "DailyCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyCounter"]
+
 # Geheimnisse (nie hier eintragen, sondern per `wrangler secret put`):
-#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), GOOGLE_API_KEY (optional), APP_SHARED_SECRET,
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), GOOGLE_API_KEY (optional), APP_SHARED_SECRET (Pflicht: fehlt es, lehnt der Proxy alles ab),
 #   EBAY_CERT_ID (optional, nur für die eBay-Anmeldung von Wiederwert)
