@@ -1,5 +1,44 @@
 # Soll-Konzept: Entdeckerfuchs
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Ein Kind fotografiert mit einem Erwachsenen ein Ding, der Fuchs sagt, was es ist, und trägt es in den Bau.
+**Gefühl:** neugierig und behütet.
+**Signaturmoment:** Der eigene ausgeschnittene Fund fällt durch den Gang in die Kammer des Baus und landet mit leisem Stoß (vorhanden, unverändert).
+
+| Hauptseite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Start | Aufgabe des Tages | Entdecken | Ergebnis |
+| Ergebnis | wie sicher, Name, Schutzsatz | In den Bau | Fund im Bau |
+| Bau | alle Funde nach Kammern und Tagen | Fund öffnen | Vorlesen, Rätsel |
+| Quiz | Fragen aus dem eigenen Bau | Antwort tippen | nächste Frage |
+| Eltern | Woche, Einstellungen, Daten | hinter der Sperre | Unterseiten |
+
+**Behoben**
+- ✓ „In den Bau“ konnte still scheitern und sah trotzdem gesichert aus (A: R3).
+- ✓ „Später anschauen“ schloss auch dann, wenn das Foto nicht abgelegt werden konnte (A: K6).
+- ✓ Löschen, Umbenennen und „Bilder entfernen“ konnten still scheitern.
+- ✓ Auf „Fund löschen?“ war Löschen der auffällige Knopf (A: T2). Jetzt ist es Abbrechen.
+- ✓ Ein getippter Name ging durch Wischen verloren.
+- ✓ Quiz-Leiste schob sich trotz „Bewegung reduzieren“ herein (A: B6).
+- ✓ Daten zeigten in Saudi-Arabien den islamischen Kalender.
+
+**Verletzte A-Regeln, noch offen**
+- K6 (teilweise): Beendet iOS die App während des Hinschauens, ist das Foto weg. Ein Kinderfoto vorsorglich zu speichern braucht eine Entscheidung.
+- D3, D4, D18: nur im Quelltext gesehen, am Gerät nicht geprüft.
+
+**Mögliche Probleme, Vorbeugung, Prüfung**
+- Technik: voller Speicher. Meldung, alter Stand bleibt. Prüfen: Gerät fast füllen, speichern, löschen.
+- Bedienung: Kinder tippen zweimal. „In den Bau“ und die Quiz-Antworten sind dagegen gesperrt.
+- Recht und Schutz: Schutzsätze, Schilder, Menschen-Sperre und Elternsperre unverändert. Rechtsfrage Kinderfotos bleibt offen.
+- Apple-Prüfung: außerhalb der Kinder-Kategorie nirgends „für Kinder“ werben.
+- KI-Ausfall: „Noch einmal“, „Später“ oder neues Foto.
+- Daten: „Alle Daten löschen“ und Neuinstallation am Gerät prüfen.
+
+**Am Gerät prüfen:** Erscheint auf Start der Knopf für wartende Fotos sofort nach „Später“? Meldung bei vollem Speicher nach dem Löschen eines Fundes. Datum mit Region Saudi-Arabien. VoiceOver im Quiz.
+
+**Nur Niels:** Rechtsfrage Kinderfotos (siehe unten); Foto während der Auswertung zwischenspeichern (ja oder nein).
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **80 (vorläufig, nur nach Code; nicht bereit: Sperrpunkte A3, A12, A19, A20 offen oder teilweise)**
 
 ## Geprüft (unabhängige Gegenprüfung)

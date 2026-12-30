@@ -100,9 +100,14 @@ enum CoreTexts {
 }
 
 extension Date {
+    /// Grundlage aller Datumsanzeigen: Sprache der App, immer gregorianisch (ohne Angabe stünde in Saudi-Arabien ein islamisches Datum da).
+    static func dayStyle(_ style: Date.FormatStyle.DateStyle = .omitted) -> Date.FormatStyle {
+        Date.FormatStyle(date: style, time: .omitted, locale: AppLang.locale, calendar: TextLanguage.calendar)
+    }
+
     /// Datum in der gewählten Sprache der App.
     func shown(_ style: Date.FormatStyle.DateStyle) -> String {
-        formatted(Date.FormatStyle(date: style, time: .omitted, locale: AppLang.locale))
+        formatted(Date.dayStyle(style))
     }
 }
 

@@ -432,3 +432,5 @@
 "facts.thing.3" = "Mit guten Fragen fängt jede Entdeckung an.";
 "facts.thing.4" = "Entdecken lässt sich überall etwas, drinnen und draußen.";
 "facts.thing.tip" = "Was glaubt ihr, wofür es da ist?";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Vielleicht ist der Speicher voll. Ein Erwachsener kann Platz schaffen, dann noch einmal versuchen.";

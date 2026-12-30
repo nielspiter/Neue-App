@@ -432,3 +432,5 @@
 "facts.thing.3" = "Elke ontdekking begint met een goede vraag.";
 "facts.thing.4" = "Overal is iets te ontdekken, binnen en buiten.";
 "facts.thing.tip" = "Waar is het voor, denken jullie?";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Misschien is de opslag vol. Een volwassene kan ruimte maken, probeer het dan opnieuw.";

@@ -52,6 +52,7 @@ struct DiscoverFlow: View {
     @State private var reasks = 0
     @State private var openWaiting: URL?
     @State private var showSettingsGate = false
+    @State private var keepFailed = false
     @AppStorage(Prefs.seenIntro) private var seenIntro = false
 
     private var isScreenshot: Bool { ShotArgs.flag("shotScan") }
@@ -60,6 +61,7 @@ struct DiscoverFlow: View {
     var body: some View {
         content
             .foxBackground()
+            .saveAlert($keepFailed)
             .onAppear(perform: begin)
             .onDisappear { task?.cancel() }
             .onChange(of: pickerItem) { _, item in
@@ -310,10 +312,12 @@ struct DiscoverFlow: View {
         }
         if openWaiting != nil { return { onClose(false) } }
         guard PendingPhotos.all().count < PendingPhotos.limit else { return nil }
-        return {
-            PendingPhotos.add(image)
-            onClose(false)
-        }
+        return { Self.keepForLater(image, kept: { onClose(false) }, failed: { keepFailed = true }) }
+    }
+
+    /// Erst schließen, wenn das Foto wirklich liegt: Ein Kamerafoto gibt es sonst nirgends mehr.
+    static func keepForLater(_ image: UIImage, add: (UIImage) -> Bool = { PendingPhotos.add($0) }, kept: () -> Void, failed: () -> Void) {
+        if add(image) { kept() } else { failed() }
     }
 }
 

@@ -102,7 +102,7 @@ struct AlbumView: View {
         if Calendar.current.isDate(day, inSameDayAs: today) { return T("album.today") }
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
         if Calendar.current.isDate(day, inSameDayAs: yesterday) { return T("album.yesterday") }
-        return day.formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide).day().month(.wide))
+        return day.formatted(Date.FormatStyle(locale: AppLang.locale, calendar: TextLanguage.calendar).weekday(.wide).day().month(.wide))
     }
 
     private func row(_ find: Find) -> some View {

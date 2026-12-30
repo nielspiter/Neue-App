@@ -22,6 +22,7 @@ struct ParentsView: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var confirmPhotos = false
+    @State private var saveFailed = false
     @State private var restored: Purchases.RestoreOutcome?
     @State private var versionTaps = 0
     @State private var path: [Page] = ShotArgs.string("shotParents").flatMap(Page.init).map { [$0] } ?? []
@@ -81,14 +82,18 @@ struct ParentsView: View {
         .confirmationDialog(T("parents.photos.remove"), isPresented: $confirmPhotos, titleVisibility: .visible) {
             Button(T("parents.photos.confirm"), role: .destructive) {
                 for find in finds { find.photo = nil }
+                guard context.keep(tells: false) else {
+                    saveFailed = true
+                    return
+                }
                 PendingPhotos.clear()
                 StickerCache.clear()
-                try? context.save()
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(T("parents.photos.message"))
         }
+        .saveAlert($saveFailed)
         .alert(restoreText,
                isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } })) {
             Button(T("common.ok")) { restored = nil }
@@ -500,7 +505,11 @@ struct ParentsView: View {
     /// Löscht alles, was die Bestätigung nennt.
     private func deleteAll() {
         for find in finds { context.delete(find) }
-        try? context.save()
+        // Ließ sich der Bau nicht leeren, wird nichts als gelöscht ausgegeben.
+        guard context.keep(tells: false) else {
+            saveFailed = true
+            return
+        }
         badges.reset()
         PendingPhotos.clear()
         QuizLog.clear()

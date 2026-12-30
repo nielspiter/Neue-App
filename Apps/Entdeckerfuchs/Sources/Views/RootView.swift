@@ -56,6 +56,7 @@ struct RootView: View {
         }
         .foxBackground()
         .badgeCelebration(store: badges)
+        .tellsWhenNotSaved()
         .onAppear {
             if let start = ShotArgs.string("startTab").flatMap(Tab.init) { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)

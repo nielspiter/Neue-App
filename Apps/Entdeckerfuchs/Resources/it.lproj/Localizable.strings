@@ -432,3 +432,5 @@
 "facts.thing.3" = "Ogni scoperta comincia con una buona domanda.";
 "facts.thing.4" = "C'è qualcosa da scoprire dappertutto, dentro e fuori.";
 "facts.thing.tip" = "Secondo voi, a che cosa serve?";
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Forse lo spazio è esaurito. Un adulto può liberarne, poi riprova.";

@@ -25,6 +25,7 @@ struct FindResultView: View {
     @State private var showWrong = false
     @State private var sticker: StickerMaker.Result?
     @State private var saving = false
+    @State private var saveFailed = false
     @State private var savedFind: Find?
     @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 40
     @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 19
@@ -86,6 +87,7 @@ struct FindResultView: View {
             }
         }
         .background { SkyAndEarth() }
+        .saveAlert($saveFailed)
         .onAppear {
             ShotArgs.markResult()
             if profile.autoRead { reader.speak(readParts) }
@@ -332,17 +334,24 @@ struct FindResultView: View {
             if keepPhoto {
                 if let sticker { picture = sticker.image } else { picture = await cutout().image }
             }
-            let find = Self.stick(final, picture: picture?.pngData(), context: context)
+            var failed = false
+            let find = Self.stick(final, picture: picture?.pngData(), context: context, failed: { failed = true })
+            saving = false
+            // Nicht gesichert: Das Ergebnis bleibt stehen, „In den Bau“ geht noch einmal.
+            guard !failed else {
+                saveFailed = true
+                return
+            }
             Achievements.evaluate(context: context, badges: badges)
             Haptics.success()
-            saving = false
             withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { savedFind = find }
         }
     }
 
     /// Gleiches Ding = gleicher Eintrag im Bau: Er zählt mit, wie oft es gefunden wurde, und behält den ersten Tag.
     @MainActor
-    static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now) -> Find {
+    static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now,
+                      saving write: ((ModelContext) throws -> Void)? = nil, failed: () -> Void = {}) -> Find {
         let name = analysis.name
         let known: [Find] = analysis.isSameThingByName ? (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.name == name }))) ?? [] : []
         // Bei „Ball“ oder „Stuhl“ muss mehr passen als der Name: dieselbe Kammer und keine andere Farbe.
@@ -365,8 +374,12 @@ struct FindResultView: View {
             context.insert(find)
         }
         // Wird das Ding später wiedergefunden, bekommt es ein neues Datum. Die geschaffte Aufgabe von heute bleibt gemerkt.
-        if Mission.ofTheDay(now).isMet(by: find) { MissionLog.record(now: now) }
-        try? context.save()
+        let solvesMission = Mission.ofTheDay(now).isMet(by: find)
+        guard context.keep(tells: false, by: write) else {
+            failed()
+            return find
+        }
+        if solvesMission { MissionLog.record(now: now) }
         return find
     }
 
@@ -450,6 +463,8 @@ struct WrongNameSheet: View {
             .padding(24)
         }
         .foxBackground()
+        // Ein getippter Name geht nicht durch ein Wischen verloren; das Kreuz schließt weiter.
+        .interactiveDismissDisabled(!clean.isEmpty)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showGate, onDismiss: {

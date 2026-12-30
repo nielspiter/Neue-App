@@ -7,6 +7,7 @@ import PhotoCore
 struct QuizView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     @State private var reader = ReadAloud()
     @State private var round = 0
@@ -179,7 +180,7 @@ struct QuizView: View {
             Button(T(index + 1 < items.count ? "quiz.next" : "quiz.finish"), action: next)
                 .buttonStyle(FoxButtonStyle(height: 60))
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
     /// Kleine Punkte: wie viele Fragen noch kommen.

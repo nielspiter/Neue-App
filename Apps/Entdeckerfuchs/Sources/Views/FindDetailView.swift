@@ -14,6 +14,7 @@ struct FindDetailView: View {
     @State private var stuck = false
     @State private var showDeleteGate = false
     @State private var showWrong = false
+    @State private var saveFailed = false
     let find: Find
     var isNew = false
     var onDone: (() -> Void)?
@@ -50,12 +51,13 @@ struct FindDetailView: View {
             }
         }
         .onDisappear { reader.stop() }
+        .saveAlert($saveFailed)
         .sheet(isPresented: $showWrong) {
             if let analysis = find.analysis {
                 WrongNameSheet(analysis: analysis, canReask: false, renameNote: "result.wrong.noteDen", onRename: { name in
                     reader.stop()
                     find.rename(to: name)
-                    try? context.save()
+                    if !context.keep(tells: false) { saveFailed = true }
                 })
             }
         }
@@ -280,7 +282,7 @@ struct FindDetailView: View {
             dismiss()
             try? await Task.sleep(nanoseconds: 600_000_000)
             context.delete(doomed)
-            try? context.save()
+            context.keep()
         }
     }
 }
@@ -293,8 +295,9 @@ private struct DeleteFindView: View {
 
     var body: some View {
         MessagePage(title: T("detail.delete.title", name), message: T("detail.delete.body"), top: { EmptyView() }, extra: { EmptyView() }, buttons: {
-            Button(T("detail.delete.confirm"), action: onDelete).buttonStyle(FoxButtonStyle())
-            Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle(onScene: true))
+            // Behalten ist der auffällige Knopf, Löschen nie.
+            Button(T("common.cancel"), action: onCancel).buttonStyle(FoxButtonStyle())
+            Button(T("detail.delete.confirm"), role: .destructive, action: onDelete).buttonStyle(SkyButtonStyle(onEarth: true))
         })
     }
 }

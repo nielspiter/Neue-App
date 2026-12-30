@@ -432,3 +432,5 @@
 "facts.thing.3" = "Every discovery starts with a good question.";
 "facts.thing.4" = "There is something to discover everywhere, indoors and outdoors.";
 "facts.thing.tip" = "What do you think it is for?";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "The storage may be full. A grown-up can free up space, then try again.";

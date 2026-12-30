@@ -432,3 +432,5 @@
 "facts.thing.3" = "Każde odkrycie zaczyna się od dobrego pytania.";
 "facts.thing.4" = "Wszędzie jest coś do odkrycia, w domu i na dworze.";
 "facts.thing.tip" = "Jak myślicie, do czego to służy?";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Może brakuje miejsca. Dorosły może je zwolnić, potem spróbuj ponownie.";
