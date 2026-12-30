@@ -37,7 +37,7 @@ struct PlusPlan: Identifiable {
     }
 
     static func shortDay(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated))
+        date.text(Date.FormatStyle().day().month(.abbreviated))
     }
 
     /// Zeitpunkt der Mitteilung. Dieselbe Rechnung wie in der Zeile am Knopf und bei der Abbuchung (`chargeDay`).
@@ -68,12 +68,12 @@ struct PlusPlan: Identifiable {
         }
     }
 
-    static func chargeDay(after days: Int, from today: Date = AppClock.now, calendar: Calendar = .current) -> Date {
+    static func chargeDay(after days: Int, from today: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: days, to: today) ?? today
     }
 
     /// Ohne Gratis-Tage bucht Apple heute ab und dann wieder an diesem Tag.
-    static func renewalDay(isYearly: Bool, from today: Date = AppClock.now, calendar: Calendar = .current) -> Date {
+    static func renewalDay(isYearly: Bool, from today: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: isYearly ? .year : .month, value: 1, to: today) ?? today
     }
 
@@ -81,12 +81,12 @@ struct PlusPlan: Identifiable {
     static func nextDay(isYearly: Bool, from today: Date = AppClock.now) -> String {
         let day = renewalDay(isYearly: isYearly, from: today)
         guard isYearly else { return shortDay(day) }
-        return day.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated).year())
+        return day.text(Date.FormatStyle().day().month(.abbreviated).year())
     }
 
     /// „24. Dezember“, nie umbrochen.
     private static func longDay(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        date.text(Date.FormatStyle().day().month(.wide)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Wann wie viel abgebucht wird, in einem Satz. So liest VoiceOver die Zeile am Kaufknopf vor. Ganz in der Sprache der App.

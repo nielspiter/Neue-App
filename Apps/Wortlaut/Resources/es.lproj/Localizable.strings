@@ -93,7 +93,7 @@
 "search.places" = "%d pasajes en %d conversaciones";
 "search.places.one" = "1 pasaje en 1 conversación";
 "search.places.oneTalk" = "%d pasajes en 1 conversación";
-"search.none" = "No se encontró nada.";
+"search.none" = "No se encontró nada. Pruebe solo con el principio de la palabra.";
 "search.hint" = "Busca en todas las transcripciones de este iPhone.";
 "me.title" = "Perfil";
 "me.appLanguage" = "Idioma de la app";
@@ -398,3 +398,7 @@
 "folders.start.go" = "Crear carpeta";
 "folders.deleted" = "Carpeta eliminada";
 "common.undo" = "Deshacer";
+/* Spitzenplan (30.12.2026) */
+"transcript.paragraph.deleted" = "Párrafo eliminado";
+"transcript.edit.discard.title" = "¿Descartar los cambios?";
+"transcript.edit.discard" = "Descartar los cambios";

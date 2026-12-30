@@ -187,7 +187,7 @@ enum Exporter {
 
     /// Schreibt die Datei in die Zwischenablage und gibt die Adresse für das Teilen-Fenster zurück.
     static func file(_ format: ExportFormat, conversation: Conversation, options: ExportOptions, base: URL = Exporter.shareFolder) -> URL? {
-        let date = conversation.createdAt.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguageChoice.locale))
+        let date = conversation.createdAt.text(Date.FormatStyle(date: .long, time: .shortened))
         let safe = fileName(conversation.title)
         let folder = folder(for: conversation.id, in: base)
         guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return nil }

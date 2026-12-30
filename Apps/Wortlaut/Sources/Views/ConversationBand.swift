@@ -31,7 +31,7 @@ struct BandRows: Equatable {
 /// grau in der Mitte liegt, wer noch keinen Namen hat. Er füllt immer die volle Breite: je Absatz ein Stück, genau so
 /// lang, wie gesprochen wurde. Fähnchen schweben über markierten Stellen. Das Stück, um das es geht, ist höher und
 /// trägt den Punkt genau an der Stelle (`Marker`); so verdeckt nichts einen Redebeitrag. Fundstellen stehen in voller Farbe, der Rest tritt zurück. Der Faden zum Satz kommt von `SoundThread`.
-struct ConversationBand: View {
+struct ConversationBand: View, Animatable {
     let band: Band
     /// Stelle des Punkts in Sekunden; `nil` = keiner.
     var ring: Double?
@@ -47,6 +47,17 @@ struct ConversationBand: View {
     /// In der Lupe steht in jedem Stück, wann der Absatz beginnt, dieselbe Zeit wie an ihm im Text. Hier: der Anfang des Ausschnitts in
     /// Sekunden; `nil` = keine Zeiten.
     var timesFrom: Double?
+    /// Der eine große Moment der App: Bekommt ein Stück einen Namen, gleitet es aus der grauen Mitte in seine Reihe und wird zu Tinte.
+    /// `before`: die Stücke davor; leer = nichts bewegt sich. `settle`: 0 = noch wie davor, 1 = angekommen.
+    var before: [Band.Span] = []
+    var settle: Double = 1
+    /// Die neuen Namen waren schon als blasser Vorschlag zu sehen: Dann bleibt alles an seinem Platz, und nur die Tinte läuft hinein.
+    var fillsInPlace = false
+
+    var animatableData: Double {
+        get { settle }
+        set { settle = newValue }
+    }
 
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
@@ -91,8 +102,25 @@ struct ConversationBand: View {
         let aimed = focus.flatMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) }
         let rects = Self.rects(of: pieces, rows: rows, top: top, width: size.width, least: least)
         let marker = shownRing.flatMap { Self.marker(at: $0, in: band, layout: layout, pieces: pieces, rects: rects, width: size.width, grows: rows.growsMarker) }
+        let moving = settle < 1 ? InkFlow.moving(pieces, layout: layout, before: before) : [:]
+        let places: [Double] = moving.keys.sorted().map { pieces[$0].from }
         for (index, piece) in pieces.enumerated() where index != marker?.index {
-            draw(piece.voice, in: rects[index], isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
+            let isLit: Bool? = index == aimed ? true : lit.map { $0.contains(index) }
+            if let old = moving[index] {
+                let share: Double = InkFlow.share(settle, at: piece.from, first: places.first ?? 0, last: places.last ?? 0)
+                let way: CGFloat = fillsInPlace ? 0 : (rows.top(of: old) - rows.top(of: piece.voice)) * CGFloat(1 - share)
+                let rect: CGRect = rects[index].offsetBy(dx: 0, dy: way)
+                if fillsInPlace {
+                    draw(piece.voice, in: rect, isLit: false, context: context)
+                } else {
+                    draw(old, in: rect, isLit: isLit, context: context)
+                }
+                var ink = context
+                ink.opacity = share
+                draw(piece.voice, in: rect, isLit: isLit, context: ink)
+                continue
+            }
+            draw(piece.voice, in: rects[index], isLit: isLit, context: context)
             drawTime(of: piece, in: rects[index], layout: layout, context: context)
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
@@ -283,6 +311,33 @@ struct ConversationBand: View {
         case .third: return P.voiceThird
         case .unknown: return P.voice3
         }
+    }
+}
+
+/// Wie die Tinte in den Streifen läuft (reine Rechnung). Ein Stück bewegt sich für sich; bekommen viele auf einmal einen Namen, läuft es wie
+/// beim Schreiben von links nach rechts durch.
+enum InkFlow {
+    /// Die Dauer der ganzen Bewegung in Sekunden: ein Stück, viele Stücke.
+    static let one: Double = 0.3
+    static let many: Double = 0.8
+
+    /// Welche Stücke vorher eine andere Stimme hatten, und welche.
+    static func moving(_ pieces: [BandLayout.Piece], layout: BandLayout, before: [Band.Span]) -> [Int: Band.Voice] {
+        guard !before.isEmpty else { return [:] }
+        var result: [Int: Band.Voice] = [:]
+        for (index, piece) in pieces.enumerated() {
+            let time: Double = layout.time(at: (piece.from + piece.to) / 2)
+            guard let old = before.last(where: { $0.start <= time && time <= $0.end })?.voice, old != piece.voice else { continue }
+            result[index] = old
+        }
+        return result
+    }
+
+    /// Wie weit ein Stück an der Stelle `place` schon ist, 0…1. Das letzte beginnt nach der Hälfte der Zeit.
+    static func share(_ settle: Double, at place: Double, first: Double, last: Double) -> Double {
+        guard last > first else { return min(1, max(0, settle)) }
+        let delay: Double = (place - first) / (last - first) * 0.5
+        return min(1, max(0, (settle - delay) / 0.5))
     }
 }
 

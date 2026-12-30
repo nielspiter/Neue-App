@@ -93,7 +93,7 @@
 "search.places" = "%d Stellen in %d Gesprächen";
 "search.places.one" = "1 Stelle in 1 Gespräch";
 "search.places.oneTalk" = "%d Stellen in 1 Gespräch";
-"search.none" = "Nichts gefunden.";
+"search.none" = "Nichts gefunden. Versuchen Sie nur den Anfang des Wortes.";
 "search.hint" = "Durchsucht alle Abschriften auf diesem iPhone.";
 "me.title" = "Profil";
 "me.appLanguage" = "Sprache der App";
@@ -398,3 +398,7 @@
 "folders.start.go" = "Ordner anlegen";
 "folders.deleted" = "Ordner gelöscht";
 "common.undo" = "Rückgängig";
+/* Spitzenplan (30.12.2026) */
+"transcript.paragraph.deleted" = "Absatz gelöscht";
+"transcript.edit.discard.title" = "Änderungen verwerfen?";
+"transcript.edit.discard" = "Änderungen verwerfen";

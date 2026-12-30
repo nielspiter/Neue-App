@@ -44,6 +44,19 @@ enum Edits {
         return result.count == segments.count ? nil : result
     }
 
+    /// Setzt einen gelöschten Absatz wieder an seine Stelle. `nil`: Er steht schon da.
+    static func restore(_ segment: Segment, in segments: [Segment]) -> [Segment]? {
+        guard !segments.contains(where: { $0.id == segment.id }) else { return nil }
+        var result = segments
+        result.insert(segment, at: segments.firstIndex { $0.start > segment.start } ?? segments.count)
+        return result
+    }
+
+    /// Hat das Blatt „Text korrigieren“ etwas, das verloren gehen könnte?
+    static func hasUnsaved(_ text: String, original: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines) != original.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Der Stand für ein offenes Blatt, wenn sich die Abschrift dahinter geändert hat: Nachgeholte Absätze kommen dazu. `nil`: Die Absätze
     /// des Blatts gibt es nicht mehr, es muss schließen.
     static func refreshed(_ shown: [Segment], with latest: [Segment]) -> [Segment]? {
@@ -74,6 +87,13 @@ extension Conversation {
         guard let changed = Edits.remove(id, from: segments) else { return false }
         segments = changed
         isHandEdited = true
+        return true
+    }
+
+    /// „Rückgängig“ nach dem Löschen eines Absatzes.
+    func restoreParagraph(_ segment: Segment) -> Bool {
+        guard let changed = Edits.restore(segment, in: segments) else { return false }
+        segments = changed
         return true
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App-Oberfläche (Inhaber 14.12.2026: Sprachauswahl in jeder App, sofort wirksam).
 /// Leer = „Wie das iPhone“ (Standard). Die Wahl bleibt nur auf diesem Gerät (UserDefaults).
@@ -67,6 +68,19 @@ func T(_ key: String) -> String {
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: NSLocalizedString(key, bundle: AppLanguageChoice.bundle, comment: ""),
            locale: AppLanguageChoice.locale, arguments: args)
+}
+
+extension Date {
+    /// Jeder Tag, den die App nennt: in der Schreibweise der App-Sprache und immer gregorianisch. Sonst hieße der 30. Dezember auf einem
+    /// iPhone mit Region Saudi-Arabien „10. Radschab“, auch bei der Abbuchung.
+    func text(_ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        let calendar = TextLanguage.calendar(device: device)
+        var own = style
+        own.locale = AppLanguageChoice.locale
+        own.calendar = calendar
+        own.timeZone = calendar.timeZone
+        return formatted(own)
+    }
 }
 
 extension Double {

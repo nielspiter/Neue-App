@@ -42,6 +42,9 @@ speicher-voll -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -sh
 04-abschrift-markiert -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab marked
 04-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo
 04-abschrift-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet delete
+04-absatz-korrigieren -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet edit
+04-absatz-geloescht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet undo
+ordner-offen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders -openFolder YES
 wer-spricht-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -shotSheet speaker
 luecke-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES -shotTime 34
 05-zusammenfassung-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -shotSheet summaryError

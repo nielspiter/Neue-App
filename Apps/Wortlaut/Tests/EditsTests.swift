@@ -43,6 +43,27 @@ final class EditsTests: XCTestCase {
         })
     }
 
+    // MARK: Spitzenplan (30.12.2026)
+
+    func testDeletedParagraphComesBackToItsPlace() throws {
+        let conversation = try visit()
+        let all = conversation.segments
+        for removed in all {
+            XCTAssertTrue(conversation.removeParagraph(removed.id))
+            XCTAssertEqual(conversation.segments.count, all.count - 1)
+            XCTAssertTrue(conversation.restoreParagraph(removed))
+            XCTAssertEqual(conversation.segments, all, "Derselbe Absatz an derselben Stelle, mit Namen und Markierung")
+            XCTAssertFalse(conversation.restoreParagraph(removed), "Zwei schnelle Tipps verdoppeln nichts")
+        }
+    }
+
+    func testOnlyRealChangesAreAskedAbout() {
+        XCTAssertFalse(Edits.hasUnsaved("Guten Morgen.", original: "Guten Morgen."))
+        XCTAssertFalse(Edits.hasUnsaved("Guten Morgen. \n", original: "Guten Morgen."), "Nur Leerraum: nichts zu verlieren")
+        XCTAssertTrue(Edits.hasUnsaved("Guten Abend.", original: "Guten Morgen."))
+        XCTAssertTrue(Edits.hasUnsaved("", original: "Guten Morgen."))
+    }
+
     // MARK: N1 – „Wer spricht?“
 
     func testNamesDoNotEraseARecoveredGap() async throws {

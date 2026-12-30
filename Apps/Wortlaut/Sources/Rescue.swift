@@ -218,7 +218,8 @@ enum Rescue {
         if case .blocked = restored { return false }
         if case .ready(let length, let gaps) = restored {
             if abs(conversation.duration - length) > 1 { conversation.duration = length }
-            if !gaps.isEmpty { conversation.gaps = (conversation.gaps + gaps).sorted { $0.start < $1.start } }
+            let shown = Self.gaps(conversation.gaps, length: length, found: gaps, hasText: !conversation.segments.isEmpty)
+            if shown != conversation.gaps { conversation.gaps = shown }
         }
         // Immer speichern, auch ohne Änderung: Das Gespräch kann bisher nur im Arbeitsspeicher liegen.
         guard (try? save(context)) != nil else { return false }
@@ -309,12 +310,26 @@ enum Rescue {
         if draft.isFinished != true { gaps.append(Gap(kind: .crash, start: length, missing: 10)) }
         return gaps.sorted { $0.start < $1.start }
     }
+
+    /// Dieselben Lücken, wenn der Ton erst später zusammengesetzt wurde. Bis dahin galt der letzte Zwischenstand als Ende; der Ton reicht
+    /// meist einige Sekunden weiter. Der Hinweis auf den Abbruch rückt ans wirkliche Ende, und was dazwischen nur zu hören ist, lässt sich
+    /// nachholen.
+    static func gaps(_ known: [Gap], length: Double, found: [Gap], hasText: Bool) -> [Gap] {
+        var gaps = known + found
+        if let index = gaps.lastIndex(where: { $0.kind == .crash }) {
+            let before = gaps[index].start
+            gaps[index].start = length
+            gaps[index].end = length
+            if hasText, length - before > 2 { Gap.add(Gap(kind: .text, start: before, end: length), to: &gaps) }
+        }
+        return gaps.sorted { $0.start < $1.start }
+    }
 }
 
 extension Conversation {
     /// Gespräch aus einer fertigen oder geretteten Aufnahme.
     static func make(from draft: RecordingDraft, duration: Double, hasAudio: Bool = true) -> Conversation {
-        let stamp = draft.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguageChoice.locale))
+        let stamp = draft.startedAt.text(Date.FormatStyle(date: .abbreviated, time: .shortened))
         let segments = Marks.apply(draft.marks, to: draft.segments)
         // Eine übernommene Datei bringt einen Namen mit; er ist besser als „Gespräch vom …“.
         let name = draft.importName ?? ""

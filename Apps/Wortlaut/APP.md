@@ -30,7 +30,7 @@ Ton und Text werden von der App nie übertragen.
   Streifen. Eine Legende hat nur die Zusammenfassung, wenn sie in eine Zeile passt; in der Abschrift steht der Name an jedem Absatz. Lücken ohne Ton tragen im Streifen Grund und Uhrzeit (`CutLabels`).
 - „Markiert“ zeigt jede Stelle groß, dazu leise den Satz davor und danach (`MarkedPassage`); im Streifen bleiben nur die Stellen gefärbt.
 - Ohne Legende gibt es nur zwei Farben: alle anderen und „Ich“ (`Band.meAndOthers`). Profil: `TalkBars`, je Gespräch ein Balken
-  mit Tag (die letzten acht), antippbar; mehrere an einem Tag tragen dazu die Uhrzeit.
+  mit Tag (die letzten sechs), antippbar; mehrere an einem Tag tragen dazu die Uhrzeit.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
 - „Wer spricht?“: Textliste (Uhrzeit und Satz). Der gefragte Satz steht groß und dunkel, davor und danach blass; unten den Namen wählen, die Liste rückt
@@ -43,7 +43,11 @@ Ton und Text werden von der App nie übertragen.
 - Leere Startseite: das Beispiel vom Einstieg klein in einer Karte (`ExampleThread`, beschriftet als Beispiel), darunter Zeilen zum Tippen, dann drei Tipps. Die App hat keine Fotos.
 - Größte Schrift: Der Einstieg zeigt statt des ersten Satzes eine kurze ganze Frage (`DemoData.openingQuestion`), fest bleibt nur der Knopf. Die Bezahlseite zeigt beide Tarife gleich unter der Überschrift, erst darunter die Vorteile;
   Überschrift und Tarifkarten wachsen dort bis Stufe 1 und 2 der Bedienungshilfen. Aufgaben stehen immer neben ihrem Kästchen.
-- Ordner löschen fragt nicht nach, sondern bietet einige Sekunden „Rückgängig“ (`DeletedFolder`); Gespräche löschen fragt weiter nach, der Ton ist sonst verloren.
+- Ordner und Absätze löschen fragt nicht nach, sondern bietet einige Sekunden „Rückgängig“ (`UndoBar`, `DeletedFolder`); Gespräche löschen fragt weiter nach, der Ton ist sonst verloren.
+- Signaturmoment (`InkFlow`): Bekommt ein Stück bei „Wer spricht?“ einen Namen, gleitet es aus der grauen Mitte in seine Reihe und wird zu Tinte;
+  bei vielen auf einmal läuft es von links nach rechts. Beim letzten Namen eine deutlichere Vibration. Sonst bewegt sich im Streifen nichts.
+- „Text korrigieren“ schließt mit Änderungen nicht durch Wischen; „Abbrechen“ fragt, und bei vollem Speicher bleibt das Blatt offen.
+- Daten laufen über `Date.text` (`L10n.swift`): immer gregorianisch, auch mit Region Saudi-Arabien.
 - Sprung im Text: `JumpAim` misst nach, bis der Absatz ruhig unter dem Kopf steht, auch wenn das iPhone langsam ist.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit

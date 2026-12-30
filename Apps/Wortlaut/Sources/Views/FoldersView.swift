@@ -21,7 +21,8 @@ struct FoldersView: View {
     /// Der gerade gelöschte Ordner, solange er sich zurückholen lässt.
     @State private var deleted: DeletedFolder?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
+    /// Eine Änderung ließ sich nicht sichern; sie ist dann auch nicht zu sehen.
+    @State private var saveFailed = false
 
     private typealias P = AppRecipe.Palette
     private var motion: Animation? { reduceMotion ? nil : .easeOut(duration: 0.25) }
@@ -75,12 +76,6 @@ struct FoldersView: View {
         .environment(\.editMode, $editMode)
         .keepsToday($now)
         .overlay(alignment: .bottom) { if let deleted { undoBar(deleted) } }
-        .task(id: deleted?.id) {
-            guard deleted != nil else { return }
-            // Mit VoiceOver länger: Der Knopf muss erst gefunden werden.
-            try? await Task.sleep(for: .seconds(isSpoken ? 20 : 6))
-            if !Task.isCancelled { withAnimation(motion) { deleted = nil } }
-        }
         // „Alles löschen“ holt nichts mehr zurück.
         .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in deleted = nil }
         .alert(T("folders.new"), isPresented: $naming) {
@@ -91,7 +86,7 @@ struct FoldersView: View {
                 withAnimation(motion) {
                     deleted = nil
                     context.insert(Folder(name: name, colorIndex: stored.count))
-                    try? context.save()
+                    persist()
                 }
             }
             Button(T("common.cancel"), role: .cancel) {}
@@ -102,12 +97,25 @@ struct FoldersView: View {
                 let name = renameText.trimmingCharacters(in: .whitespaces)
                 if let folder = renamingFolder, !name.isEmpty {
                     folder.name = name
-                    try? context.save()
+                    persist()
                 }
                 renamingFolder = nil
             }
             Button(T("common.cancel"), role: .cancel) { renamingFolder = nil }
         }
+        .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
+        // Nur für Bildschirmfotos: `-openFolder YES` zeigt die Seite des ersten Ordners.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "openFolder"), path.isEmpty else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            if let folder = self.folders.first { path.append(folder) }
+        }
+    }
+
+    private func persist() {
+        guard (try? context.save()) == nil else { return }
+        context.rollback()
+        saveFailed = true
     }
 
     /// „Ordner“ groß, rechts „…“ und „+“; beim Bearbeiten steht dort „Fertig“.
@@ -150,31 +158,15 @@ struct FoldersView: View {
 
     /// Einige Sekunden über der Menüleiste: „Ordner gelöscht“ und der Weg zurück.
     private func undoBar(_ item: DeletedFolder) -> some View {
-        HStack(spacing: 12) {
-            Text(T("folders.deleted")).font(.body).foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                Haptics.tap()
-                withAnimation(motion) {
-                    item.restore(into: context, conversations: conversations)
-                    deleted = nil
-                }
-            } label: {
-                Text(T("common.undo")).font(.body.weight(.semibold)).foregroundStyle(P.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+        UndoBar(text: T("folders.deleted"), id: "folders.undo") {
+            withAnimation(motion) {
+                if item.restore(into: context, conversations: conversations) { deleted = nil } else { saveFailed = true }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("folders.undo")
+        } onExpire: {
+            withAnimation(motion) { deleted = nil }
         }
-        .quietText()
-        .padding(.horizontal, 16).padding(.vertical, 6)
-        .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(P.voice3, lineWidth: 1) }
-        .padding(.horizontal, AppRecipe.margin)
+        .id(item.id)
         .padding(.bottom, 12)
-        .transition(.opacity)
     }
 
     private var loose: Int { conversations.filter { $0.folder == nil }.count }
@@ -211,7 +203,7 @@ struct FoldersView: View {
         let isLast = stored.count <= 1
         withAnimation(motion) {
             context.delete(folder)
-            guard (try? context.save()) != nil else { context.rollback(); return }
+            guard (try? context.save()) != nil else { context.rollback(); saveFailed = true; return }
             deleted = copy
             if isLast { editMode = .inactive }
         }
@@ -235,14 +227,52 @@ struct DeletedFolder: Equatable {
         conversations = Set(folder.conversations.map(\.id))
     }
 
-    /// Legt den Ordner wieder an. Ein Gespräch, das inzwischen in einem anderen liegt, bleibt dort.
+    /// Legt den Ordner wieder an. Ein Gespräch, das inzwischen in einem anderen liegt, bleibt dort. `false`: Das ließ sich nicht sichern.
     @MainActor
-    func restore(into context: ModelContext, conversations all: [Conversation]) {
+    @discardableResult
+    func restore(into context: ModelContext, conversations all: [Conversation]) -> Bool {
         let folder = Folder(name: name, colorIndex: colorIndex, createdAt: createdAt)
         folder.id = id
         context.insert(folder)
         for conversation in all where conversations.contains(conversation.id) && conversation.folder == nil { conversation.folder = folder }
-        try? context.save()
+        guard (try? context.save()) != nil else { context.rollback(); return false }
+        return true
+    }
+}
+
+/// Einige Sekunden unten im Bild: was gelöscht wurde und „Rückgängig“. Mit VoiceOver länger: Der Knopf muss erst gefunden werden.
+struct UndoBar: View {
+    let text: String
+    /// Kennung des Knopfs.
+    let id: String
+    let onUndo: () -> Void
+    let onExpire: () -> Void
+    @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(text).font(.body).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { Haptics.tap(); onUndo() } label: {
+                Text(T("common.undo")).font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(id)
+        }
+        .quietText()
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous).stroke(P.voice3, lineWidth: 1) }
+        .padding(.horizontal, AppRecipe.margin)
+        .transition(.opacity)
+        .task {
+            try? await Task.sleep(for: .seconds(isSpoken ? 20 : 6))
+            if !Task.isCancelled { onExpire() }
+        }
     }
 }
 
@@ -299,7 +329,13 @@ struct FolderRow: View {
 struct ConversationList: View {
     let title: String
     let items: [Conversation]
+    /// Ein eigener Ordner lässt sich hier umbenennen; „Ohne Ordner“ nicht.
+    var folder: Folder?
+    @Environment(\.modelContext) private var context
     @State private var now = AppClock.now
+    @State private var renaming = false
+    @State private var newName = ""
+    @State private var saveFailed = false
 
     var body: some View {
         List(items) { conversation in
@@ -327,5 +363,31 @@ struct ConversationList: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(AppRecipe.Palette.paper, for: .navigationBar)
+        .toolbar {
+            if let folder {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { newName = folder.name; renaming = true } label: {
+                        Image(systemName: "pencil").font(.body.weight(.medium)).foregroundStyle(AppRecipe.Palette.ink)
+                    }
+                    .accessibilityLabel(T("folders.rename"))
+                    .accessibilityIdentifier("folder.rename")
+                }
+            }
+        }
+        .alert(T("folders.rename"), isPresented: $renaming) {
+            TextField(T("folders.name"), text: $newName)
+            Button(T("common.save"), action: rename)
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
+    }
+
+    private func rename() {
+        let name = newName.trimmingCharacters(in: .whitespaces)
+        guard let folder, !name.isEmpty else { return }
+        folder.name = name
+        guard (try? context.save()) == nil else { return }
+        context.rollback()
+        saveFailed = true
     }
 }

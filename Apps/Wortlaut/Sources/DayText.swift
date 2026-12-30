@@ -8,7 +8,7 @@ enum AppClock {
         #if DEBUG
         if let text = UserDefaults.standard.string(forKey: "shotDay") {
             let parts = text.split(separator: "-").compactMap { Int($0) }
-            if parts.count == 3, let day = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 9, minute: 41)) {
+            if parts.count == 3, let day = TextLanguage.calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 9, minute: 41)) {
                 return day
             }
         }
@@ -21,26 +21,25 @@ enum AppClock {
 enum DayText {
     /// Uhrzeit in der Schreibweise des Nutzers.
     static func time(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale))
+        date.text(Date.FormatStyle(date: .omitted, time: .shortened))
     }
 
     /// In der Liste der Gespräche: „Heute“, „Gestern“, „Montag“, „10. Dezember“ oder „22. Dezember 2025“.
-    static func row(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func row(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         if let near = near(day, now: now, calendar: calendar) ?? weekday(day, now: now, calendar: calendar) { return near }
-        let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone).day().month(.wide)
-        return day.formatted(isThisYear(day, now, calendar) ? style : style.year())
+        let style = Date.FormatStyle().day().month(.wide)
+        return day.text(isThisYear(day, now, calendar) ? style : style.year(), device: calendar)
     }
 
     /// Kurz für schmale Stellen: „Heute“, „Gestern“, „3. Feb.“ oder „3. Feb. 2025“.
-    static func short(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func short(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         if let near = near(day, now: now, calendar: calendar) { return near }
-        let style = Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone)
-            .day().month(.abbreviated)
-        return day.formatted(isThisYear(day, now, calendar) ? style : style.year())
+        let style = Date.FormatStyle().day().month(.abbreviated)
+        return day.text(isThisYear(day, now, calendar) ? style : style.year(), device: calendar)
     }
 
     /// Mitten im Satz: „zuletzt gestern“, „zuletzt Montag“, „zuletzt 3. Feb.“.
-    static func inline(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func inline(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         if let near = near(day, now: now, calendar: calendar) { return near.lowercased(with: AppLanguageChoice.locale) }
         return weekday(day, now: now, calendar: calendar) ?? short(day, now: now, calendar: calendar)
     }
@@ -49,11 +48,11 @@ enum DayText {
     private static func weekday(_ day: Date, now: Date, calendar: Calendar) -> String? {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: day), to: calendar.startOfDay(for: now)).day ?? 0
         guard (2...6).contains(days) else { return nil }
-        return day.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))
+        return day.text(Date.FormatStyle().weekday(.wide), device: calendar)
     }
 
     /// „Heute“ oder „Gestern“, sonst nichts.
-    static func near(_ day: Date, now: Date, calendar: Calendar = .current) -> String? {
+    static func near(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String? {
         if calendar.isDate(day, inSameDayAs: now) { return T("day.today") }
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(day, inSameDayAs: yesterday) else { return nil }
         return T("day.yesterday")

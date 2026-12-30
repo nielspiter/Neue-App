@@ -86,7 +86,7 @@ struct RootView: View {
                     }
                 }
                 .navigationDestination(for: Folder.self) { folder in
-                    ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id }).pageText()
+                    ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id }, folder: folder).pageText()
                 }
                 .navigationDestination(for: FolderFilter.self) { _ in
                     ConversationList(title: T("folders.none"), items: conversations.filter { $0.folder == nil }).pageText()

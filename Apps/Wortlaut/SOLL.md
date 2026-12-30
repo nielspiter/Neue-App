@@ -4,6 +4,47 @@ Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild Otter, Abgleich Whisper No
 Art **N** (Kernleistung ist nicht „Foto rein“), Rang 4 der Rangliste ohne Kapital. Status: **Entwürfe zur Auswahl,
 noch nicht gebaut.**
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Ein Gespräch aufnehmen und danach jeden Satz mit seiner Stelle im Ton wiederfinden, alles nur auf dem iPhone.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Gespräche | alle Gespräche, das neueste groß | Aufnehmen | Gespräch öffnen |
+| Aufnahme | sehen, dass mitgeschrieben wird | Stopp | Abschrift |
+| Abschrift | lesen, hören, korrigieren | Abspielen | „Wer spricht?“, Zusammenfassung, Teilen |
+| Wer spricht? | Namen vergeben | Name antippen | nächster Absatz, am Ende „Fertig“ |
+| Ordner | ordnen | Ordner öffnen | Gespräch |
+| Suche | Stelle finden | tippen | springt an die Stelle |
+| Profil | Abo, Sprache, Datenblatt | keine auffällige | je Zeile |
+
+**Signaturmoment:** Grau wird zu Tinte. Beim Vergeben eines Namens gleitet das Stück im Streifen in die Reihe seiner Stimme (0,3 s); bei
+„Ab hier abwechselnd“ läuft es von links nach rechts durch (0,8 s). Jeder weitere Tipp unterbricht. „Bewegung reduzieren“: sofort fertig. ✓
+
+**Verstöße und Abhilfe**
+- ✓ „Text korrigieren“ ließ sich wegwischen, Getipptes war weg: schließt mit Änderungen nur noch über „Sichern“ oder nach Rückfrage.
+- ✓ Ließ sich eine Korrektur nicht speichern, schloss das Blatt trotzdem: Es bleibt jetzt offen, der bisherige Text bleibt stehen.
+- ✓ Später zusammengesetzter Ton: Der Abbruch-Hinweis stand am letzten Zwischenstand. Er rückt ans wirkliche Ende, davor steht „Diese Stelle abschreiben“.
+- ✓ Absatz löschen fragte nach: jetzt sofort, mit „Rückgängig“.
+- ✓ Ordner anlegen, umbenennen, löschen schwieg bei vollem Speicher: jetzt mit Hinweis, nichts bleibt halb.
+- ✓ Ordner umbenennen ging nur über Wischen und langen Druck: jetzt auch mit dem Stift auf der Ordnerseite.
+- ✓ Aufnahme startet nicht: „Erneut versuchen“ statt nur „Schließen“.
+- ✓ Zwei Tasten in der Abschrift waren 36 statt 44 Punkt hoch. Tage im Profil waren kleiner als 11 Punkt: jetzt sechs statt acht Balken.
+- ✓ Datum mit Region Saudi-Arabien war islamisch, auch der Tag der Abbuchung: jetzt gregorianisch.
+- ✓ „Nichts gefunden“ sagt jetzt, was man versuchen kann.
+
+**Mögliche Probleme**
+- Technik: Absturz, leerer Akku, voller Speicher. Vorbeugung: Teilstücke alle 10 s, Rettung beim Start. Prüfung: `SafetyTests`, `RecorderTests`; am Gerät App beim Aufnehmen beenden.
+- Bedienung: versehentlich gelöscht. Vorbeugung: Rückgängig, Rückfrage nur bei Ton. Prüfung: Bild `04-absatz-geloescht`.
+- Recht: heimliche Aufnahme (§ 201 StGB). Vorbeugung: Einverständnis vor jeder Aufnahme, Zeile während der Aufnahme. Prüfung: UI-Test.
+- Apple-Prüfung: Zusammenfassung nicht auf jedem iPhone. Vorbeugung: Bezahlseite sagt es vor dem Kauf. Prüfung: Bilder mit und ohne KI.
+- KI-Ausfall: Erkennung oder Sprachmodell fehlt. Vorbeugung: Ton läuft weiter, Lücke bleibt sichtbar und nachholbar.
+- Daten: Es wird nichts übertragen. Prüfung: Datenblatt, Netz am Gerät aus.
+
+**Am Gerät prüfen:** 60 Minuten echte Aufnahme, Anruf, Kopfhörer, Sperrbildschirm, Live-Anzeige, Siri und Aktionstaste, Flüssigkeit der Bewegung in
+„Wer spricht?“ bei langen Gesprächen, „Rückgängig“ über dem Abspieler bei größter Schrift.
+
+**Nur Niels:** Aufnahmen aus der iPhone-Sicherung ausnehmen (zurzeit sind sie drin)? Endgültiger Name und Preis.
+
 ## Versprechen (ein Satz)
 Gespräch mit einem Tipp aufnehmen, sofort mitlesen, später durchsuchen und als Dokument teilen – und weder Ton noch
 Text verlassen jemals das iPhone.

@@ -93,7 +93,7 @@
 "search.places" = "%d plekken in %d gesprekken";
 "search.places.one" = "1 plek in 1 gesprek";
 "search.places.oneTalk" = "%d plekken in 1 gesprek";
-"search.none" = "Niets gevonden.";
+"search.none" = "Niets gevonden. Probeer alleen het begin van het woord.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";
 "me.title" = "Profiel";
 "me.appLanguage" = "Taal van de app";
@@ -398,3 +398,7 @@
 "folders.start.go" = "Map maken";
 "folders.deleted" = "Map verwijderd";
 "common.undo" = "Herstel";
+/* Spitzenplan (30.12.2026) */
+"transcript.paragraph.deleted" = "Alinea verwijderd";
+"transcript.edit.discard.title" = "Wijzigingen verwerpen?";
+"transcript.edit.discard" = "Wijzigingen verwerpen";

@@ -329,7 +329,8 @@ struct TalkBars: View {
     let talks: [Conversation]
     let onOpen: (Conversation) -> Void
     @State private var chosen: UUID?
-    static let most = 8
+    /// Mehr passten nur mit Tagen kleiner als 11 Punkt nebeneinander.
+    static let most = 6
     private static let height: CGFloat = 116
     private static let gap: CGFloat = 8
     /// Höhe des Bogens zwischen den Tagen und dem Namen.
@@ -382,7 +383,7 @@ struct TalkBars: View {
                 }
                 .font(.footnote.weight(index == selected ? .semibold : .regular)).monospacedDigit()
                 .foregroundStyle(index == selected ? P.ink : P.muted)
-                .lineLimit(1).minimumScaleFactor(0.6)
+                .lineLimit(1).minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity)
             }
             // Dieselben Plätze wie die Balken.

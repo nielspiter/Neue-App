@@ -342,23 +342,35 @@ struct RecordView: View {
                 Button(T("rec.openSettings"), action: openSettings)
                     .buttonStyle(PillButtonStyle())
                     .accessibilityIdentifier("rec.openSettings")
-                Button { onFinish(nil) } label: {
-                    Text(T("rec.close"))
-                        .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("rec.close")
+                closeKey
             } else {
-                Button(T("rec.close")) { onFinish(nil) }
-                    .buttonStyle(PillButtonStyle(isOutline: true))
-                    .accessibilityIdentifier("rec.close")
+                Button(T("common.retry"), action: startAgain)
+                    .buttonStyle(PillButtonStyle())
+                    .accessibilityIdentifier("rec.retry")
+                closeKey
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.top, 8)
-        .padding(.bottom, ScreenEdge.gap(recorder.phase == .failed(.microphone) ? 38 : 46))
+        .padding(.bottom, ScreenEdge.gap(38))
+    }
+
+    private var closeKey: some View {
+        Button { onFinish(nil) } label: {
+            Text(T("rec.close"))
+                .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("rec.close")
+    }
+
+    /// Nach zu wenig Speicher oder einem gescheiterten Start: mit einer frischen Aufnahme noch einmal, ohne die Seite zu verlassen.
+    private func startAgain() {
+        let next = Recorder.forScreen()
+        recorder = next
+        Task { await next.start() }
     }
 
     /// Warum es gerade nicht wie erwartet läuft; hat Vorrang vor dem Mitlauftext.

@@ -384,6 +384,7 @@ final class BandTests: XCTestCase {
     func testThreadStartsUnderItsBar() {
         XCTAssertEqual(TalkBars.middle(of: 5, count: 6, in: 353), 353 - (353 - 40) / 12, accuracy: 0.01)
         XCTAssertLessThan(TalkBars.middle(of: 7, count: 8, in: 353), 353)
+        XCTAssertLessThanOrEqual(TalkBars.most, 6, "Mehr Balken lassen den Tagen darunter keine 11 Punkt")
         XCTAssertEqual(TalkBars.middle(of: 0, count: 1, in: 353), TalkBars.middle(of: 0, count: 6, in: 353), "Wenige Balken werden nicht breiter")
     }
 
@@ -513,6 +514,25 @@ final class PlacesTests: XCTestCase {
         XCTAssertTrue(text.contains(DayText.time(start.addingTimeInterval(720))), text)
         XCTAssertTrue(text.contains(DayText.time(start.addingTimeInterval(900))), text)
         XCTAssertNil(GapText.clock(Gap(kind: .text, start: 0, end: 30), among: gaps, startedAt: start), "Der Ton ist da")
+    }
+
+    /// Nur Stücke mit neuem Namen gleiten in ihre Reihe; bei vielen läuft es von links nach rechts, und am Ende sind alle da.
+    func testInkFlowsOnlyIntoNewlyNamedPieces() {
+        let grey = [Band.Span(start: 0, end: 10, voice: .unknown), Band.Span(start: 10, end: 20, voice: .me), Band.Span(start: 20, end: 30, voice: .unknown)]
+        let named = [Band.Span(start: 0, end: 10, voice: .first), Band.Span(start: 10, end: 20, voice: .me), Band.Span(start: 20, end: 30, voice: .first)]
+        let band = Band(spans: named, marks: [], duration: 30)
+        let layout = BandLayout(band)
+        let pieces = layout.pieces(of: band)
+        XCTAssertEqual(InkFlow.moving(pieces, layout: layout, before: grey), [0: .unknown, 2: .unknown])
+        XCTAssertEqual(InkFlow.moving(pieces, layout: layout, before: named), [:])
+        XCTAssertEqual(InkFlow.moving(pieces, layout: layout, before: []), [:])
+        XCTAssertEqual(InkFlow.share(0.4, at: 0.7, first: 0.7, last: 0.7), 0.4, accuracy: 0.001, "Ein Stück allein wartet nicht")
+        XCTAssertGreaterThan(InkFlow.share(0.5, at: 0, first: 0, last: 1), InkFlow.share(0.5, at: 1, first: 0, last: 1))
+        for place in [0, 0.3, 1.0] {
+            XCTAssertEqual(InkFlow.share(0, at: place, first: 0, last: 1), 0, accuracy: 0.001)
+            XCTAssertEqual(InkFlow.share(1, at: place, first: 0, last: 1), 1, accuracy: 0.001)
+        }
+        XCTAssertLessThanOrEqual(InkFlow.many, 1)
     }
 
     /// Das Beispielgespräch ist in jeder Sprache vollständig und in der richtigen Reihenfolge.

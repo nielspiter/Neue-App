@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftData
 
 /// Beispiel-Gespräche nur für automatische Bildschirmfotos (`-seedDemo YES`). Ohne Ton; Texte aus Localizable.strings.
@@ -21,7 +22,7 @@ enum DemoData {
         let study = Folder(name: T("folder.study"), colorIndex: 4)
         for folder in [health, school, work, study] { context.insert(folder) }
 
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         func day(_ ago: Int, _ hour: Int, _ minute: Int) -> Date {
             let day = calendar.date(byAdding: .day, value: -ago, to: now) ?? now
             return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day

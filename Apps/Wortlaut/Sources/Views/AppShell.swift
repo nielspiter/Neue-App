@@ -145,7 +145,7 @@ struct AppShell<Content: View>: View {
                 Text(tab.title)
                     .font(.system(size: typeSize.isAccessibilitySize ? 13 : 11, weight: isSelected ? .bold : .medium))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.85)
             }
             .foregroundStyle(isSelected ? P.ink : P.muted)
             .padding(.horizontal, 2)

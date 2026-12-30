@@ -94,6 +94,44 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(try conversations().count, 1)
     }
 
+    /// Nach einem Absturz ließ sich der Ton erst später zusammensetzen: Der Hinweis auf das fehlende Ende steht dann am wirklichen Ende, und
+    /// die Sekunden nach dem letzten Zwischenstand lassen sich nachholen.
+    func testLateJoiningMovesTheEndAndOffersTheMissingText() async throws {
+        let draft = await recorded(25)
+        // Der Zwischenstand endet bei Sekunde 18, die App ist danach abgestürzt.
+        var crashed = draft
+        crashed.isFinished = nil
+        crashed.elapsed = 18
+        crashed.gaps = nil
+        store.save(crashed)
+        await wait("Zwischenstand") { self.store.pending().first?.elapsed == 18 }
+        try Data("kaputt".utf8).write(to: store.audioURL(draft))
+        var full = store!
+        full.join = { _, _ in nil }
+        _ = await Rescue.run(store: full, context: container.mainContext)
+        let conversation = try XCTUnwrap(conversations().first)
+        XCTAssertEqual(conversation.gaps.last?.kind, .crash)
+        XCTAssertEqual(conversation.gaps.last?.start ?? 0, 18, accuracy: 0.1)
+
+        let done = await Rescue.retry(conversation, store: store, context: container.mainContext)
+        XCTAssertEqual(done, true)
+        XCTAssertEqual(conversation.duration, 25, accuracy: 0.6)
+        XCTAssertEqual(conversation.gaps.filter { $0.kind == .crash }.count, 1)
+        XCTAssertEqual(conversation.gaps.last?.kind, .crash)
+        XCTAssertEqual(conversation.gaps.last?.start ?? 0, conversation.duration, accuracy: 0.1)
+        let text = try XCTUnwrap(conversation.gaps.first { $0.kind == .text })
+        XCTAssertLessThanOrEqual(text.start, 18.1)
+        XCTAssertEqual(text.end, conversation.duration, accuracy: 0.1)
+    }
+
+    func testLateLengthChangesNothingWithoutACrash() {
+        let call = Gap(kind: .interruption, start: 5, missing: 60)
+        XCTAssertEqual(Rescue.gaps([call], length: 40, found: [], hasText: true), [call], "Ordentlich beendet: Am Ende fehlt nichts")
+        let crash = Gap(kind: .crash, start: 30, missing: 10)
+        XCTAssertEqual(Rescue.gaps([crash], length: 31, found: [], hasText: true).map(\.kind), [.crash], "Eine Sekunde ist keine Lücke")
+        XCTAssertEqual(Rescue.gaps([crash], length: 38, found: [], hasText: false).map(\.kind), [.crash], "Ganz ohne Text wird alles neu geschrieben")
+    }
+
     func testDamagedMainFileIsNeverTrusted() async throws {
         let draft = await recorded(25)
         let conversation = Conversation.make(from: draft, duration: 25)
@@ -545,6 +583,18 @@ final class LanguageAndPlusTests: XCTestCase {
         let long = ChargeLine.Moment(day: "22", text: String(repeating: "Erinnerung ", count: 4), start: ChargeLine.free * 5 / 7)
         XCTAssertTrue(ChargeLine.hasRoom(for: short, before: charge, width: 353))
         XCTAssertFalse(ChargeLine.hasRoom(for: long, before: charge, width: 353))
+    }
+
+    /// Region Saudi-Arabien: Der Tag der Abbuchung und jeder andere bleiben gregorianisch.
+    func testDatesStayGregorian() {
+        let before = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
+        UserDefaults.standard.set("de", forKey: AppLanguageChoice.storageKey)
+        defer { UserDefaults.standard.set(before, forKey: AppLanguageChoice.storageKey) }
+        var device = Calendar(identifier: .islamicUmmAlQura)
+        device.timeZone = TimeZone(secondsFromGMT: 0)!
+        let day = Date(timeIntervalSince1970: 1_797_681_600) // 19.12.2026
+        let text = day.text(Date.FormatStyle().day().month(.wide).year(), device: device)
+        XCTAssertTrue(text.contains("19. Dezember 2026"), text)
     }
 
     func testDatesUseTheHabitsOfTheLanguage() {

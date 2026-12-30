@@ -35,7 +35,8 @@ struct TranscriptView: View {
     /// Was erst zu lesen ist, wenn das offene Blatt zu ist (zwei Fenster gleichzeitig zeigt iOS nicht).
     @State private var problemAfterSheet: String?
     @State private var confirmRedo = false
-    @State private var paragraphToDelete: Segment?
+    /// Der gerade gelöschte Absatz, solange er sich zurückholen lässt.
+    @State private var removed: Segment?
     @State private var now = AppClock.now
     /// Abschreiben und Zusammenfassen laufen weiter, wenn man diese Seite verlässt.
     private let work = TranscriptWork.shared
@@ -93,7 +94,7 @@ struct TranscriptView: View {
             .background(FocusWatcher(player: player, segments: segments) { _ in
                 if isFollowing { show(player.currentTime, proxy) }
             })
-            .safeAreaInset(edge: .bottom, spacing: 0) { playerCard(proxy) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(proxy) }
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(P.paper, ignoresSafeAreaEdges: .top) }
             .onAppear {
@@ -152,13 +153,6 @@ struct TranscriptView: View {
             EditSegmentView(text: segment.text) { text in correct(segment, text: text) } onDelete: { remove(segment) }
         }
         .sheet(item: $shareItem) { item in ShareSheet(url: item.url) }
-        .alert(T("transcript.paragraph.title"), isPresented: Binding(get: { paragraphToDelete != nil }, set: { if !$0 { paragraphToDelete = nil } }),
-               presenting: paragraphToDelete) { segment in
-            Button(T("transcript.paragraph.delete"), role: .destructive) { remove(segment) }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: { _ in
-            Text(T("transcript.paragraph.body"))
-        }
         .alert(T("transcript.rename"), isPresented: $renaming) {
             TextField(T("transcript.rename.placeholder"), text: $newTitle)
             Button(T("common.save")) {
@@ -203,6 +197,20 @@ struct TranscriptView: View {
         var parts = [DayText.row(date, now: now), DayText.time(date), DurationText.full(conversation.duration)]
         if let folder = conversation.folder { parts.append(folder.name) }
         return parts.joined(separator: ", ")
+    }
+
+    /// Der Abspieler; nach dem Löschen eines Absatzes darüber einige Sekunden der Weg zurück.
+    private func bottomBar(_ proxy: ScrollViewProxy) -> some View {
+        VStack(spacing: 0) {
+            if let removed {
+                UndoBar(text: T("transcript.paragraph.deleted"), id: "transcript.undo") { restore(removed) } onExpire: {
+                    withAnimation(motion) { self.removed = nil }
+                }
+                .id(removed.id)
+                .padding(.bottom, 18)
+            }
+            playerCard(proxy)
+        }
     }
 
     /// Steht unten fest auf deckendem Grund: beide Zeiten und die Tasten.
@@ -587,7 +595,7 @@ struct TranscriptView: View {
                 Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
                 Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
                 Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
-                Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { paragraphToDelete = segment }
+                Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { remove(segment) }
             }
     }
 
@@ -636,7 +644,7 @@ struct TranscriptView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Button(isRestoring ? T("rec.state.finishing") : T("common.retry")) { restoreAudio() }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
                 .disabled(isRestoring)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -651,7 +659,7 @@ struct TranscriptView: View {
             ProgressView(value: share).tint(P.ink)
             Button(T("common.cancel")) { work.cancel() }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
         }
         .paperCard()
         .padding(.vertical, 10)
@@ -956,13 +964,35 @@ struct TranscriptView: View {
     private var isBusy: Bool { work.job.map { $0.id == conversation.id } ?? false }
     private var isRewriting: Bool { work.isRewriting(conversation.id) }
 
-    private func correct(_ segment: Segment, text: String) -> Bool {
+    /// Lässt sich die Korrektur nicht sichern, bleibt der bisherige Text stehen und das Blatt mit dem Getippten offen.
+    private func correct(_ segment: Segment, text: String) -> EditSegmentView.Outcome {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return clean == segment.text || change { $0.correct(segment.id, text: clean) }
+        guard clean != segment.text else { return .saved }
+        let before = (data: conversation.segmentsData, isHandEdited: conversation.isHandEdited, isOutdated: conversation.isSummaryOutdated)
+        guard conversation.correct(segment.id, text: clean) else { return .outdated }
+        guard (try? context.save()) != nil else {
+            conversation.segmentsData = before.data
+            conversation.isHandEdited = before.isHandEdited
+            conversation.isSummaryOutdated = before.isOutdated
+            return .notSaved
+        }
+        segments = conversation.segments
+        return .saved
     }
 
+    /// Löscht sofort und bietet einige Sekunden „Rückgängig“ an, statt vorher zu fragen: Der Ton bleibt ohnehin.
     private func remove(_ segment: Segment) {
-        if !change({ $0.removeParagraph(segment.id) }) { tell(T("transcript.outdated")) }
+        let copy = conversation.segments.first { $0.id == segment.id } ?? segment
+        guard withAnimation(motion, { change({ $0.removeParagraph(segment.id) }) }) else { tell(T("transcript.outdated")); return }
+        withAnimation(motion) { removed = copy }
+        AccessibilityNotification.Announcement(T("transcript.paragraph.deleted")).post()
+    }
+
+    private func restore(_ segment: Segment) {
+        withAnimation(motion) {
+            change { $0.restoreParagraph(segment) }
+            removed = nil
+        }
     }
 
     private func toggleMark(_ segment: Segment) {
@@ -1006,6 +1036,7 @@ struct TranscriptView: View {
 
     /// Setzt eine neue Fassung ein. Lässt sie sich nicht speichern, bleibt die bisherige.
     private func replace(with version: TranscriptVersion) {
+        removed = nil
         conversation.replaceTranscript(with: version)
         if (try? context.save()) == nil {
             context.rollback()
@@ -1039,6 +1070,8 @@ struct TranscriptView: View {
         case "redo": confirmRedo = true
         case "speaker": speakerFor = firstUnnamed
         case "delete": confirmDelete = true
+        case "edit": editing = segments.first
+        case "undo": if segments.count > 1 { remove(segments[1]) }
         case "summaryError": problem = OnDeviceSummary.message(for: OnDeviceSummary.Failure.failed)
         default: break
         }
@@ -1071,6 +1104,8 @@ struct TranscriptView: View {
         player.pause()
         guard work.job == nil else { problem = T("transcript.redo.other"); return }
         tab = .text
+        // Der gelöschte Absatz gehört zur bisherigen Fassung.
+        removed = nil
         work.rewrite(conversation, languageCode: language, context: context)
     }
 
@@ -1308,15 +1343,35 @@ struct GapRow: View {
 
 /// Text eines Absatzes korrigieren.
 struct EditSegmentView: View {
-    @State var text: String
-    /// `false`: Den Absatz gibt es nicht mehr (die Abschrift wurde inzwischen neu erstellt). Das Blatt bleibt dann mit dem Text offen.
-    let onSave: (String) -> Bool
+    enum Outcome {
+        case saved
+        /// Den Absatz gibt es nicht mehr (die Abschrift wurde inzwischen neu erstellt). Das Blatt bleibt mit dem Text offen.
+        case outdated
+        /// Der Speicher ist voll. Auch dann bleibt das Blatt offen.
+        case notSaved
+    }
+
+    let original: String
+    let onSave: (String) -> Outcome
     /// Alles gelöscht und gesichert: Der leere Absatz soll nicht stehen bleiben.
     let onDelete: () -> Void
+    @State private var text: String
     @State private var confirmDelete = false
+    @State private var confirmDiscard = false
     @State private var isOutdated = false
+    @State private var isNotSaved = false
     @Environment(\.dismiss) private var dismiss
     private typealias P = AppRecipe.Palette
+
+    init(text: String, onSave: @escaping (String) -> Outcome, onDelete: @escaping () -> Void) {
+        original = text
+        self.onSave = onSave
+        self.onDelete = onDelete
+        _text = State(initialValue: text)
+    }
+
+    /// Dann schließt das Blatt nicht durch Wischen, und „Abbrechen“ fragt erst: Das Getippte wäre sonst weg.
+    private var hasChanges: Bool { Edits.hasUnsaved(text, original: original) }
 
     var body: some View {
         NavigationStack {
@@ -1339,22 +1394,31 @@ struct EditSegmentView: View {
                 } message: {
                     Text(T("transcript.edit.outdated.body"))
                 }
+                .alert(T("save.failed"), isPresented: $isNotSaved) { Button(T("common.ok")) {} }
+                .confirmationDialog(T("transcript.edit.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                    Button(T("transcript.edit.discard"), role: .destructive) { dismiss() }
+                    Button(T("transcript.edit.outdated.back"), role: .cancel) {}
+                }
                 .navigationTitle(T("transcript.edit"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.save")) {
-                            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                confirmDelete = true
-                            } else if onSave(text) {
-                                dismiss()
-                            } else {
-                                isOutdated = true
-                            }
-                        }
-                    }
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: cancel).accessibilityIdentifier("edit.cancel") }
+                    ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save).accessibilityIdentifier("edit.save") }
                 }
+        }
+        .interactiveDismissDisabled(hasChanges)
+    }
+
+    private func cancel() {
+        if hasChanges { confirmDiscard = true } else { dismiss() }
+    }
+
+    private func save() {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { confirmDelete = true; return }
+        switch onSave(text) {
+        case .saved: dismiss()
+        case .outdated: isOutdated = true
+        case .notSaved: isNotSaved = true
         }
     }
 }

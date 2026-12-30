@@ -93,7 +93,7 @@
 "search.places" = "Miejsca: %d w rozmowach: %d";
 "search.places.one" = "1 miejsce w 1 rozmowie";
 "search.places.oneTalk" = "Miejsca: %d w jednej rozmowie";
-"search.none" = "Nic nie znaleziono.";
+"search.none" = "Nic nie znaleziono. Spróbuj wpisać sam początek słowa.";
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";
 "me.title" = "Profil";
 "me.appLanguage" = "Język aplikacji";
@@ -398,3 +398,7 @@
 "folders.start.go" = "Utwórz folder";
 "folders.deleted" = "Folder usunięty";
 "common.undo" = "Cofnij";
+/* Spitzenplan (30.12.2026) */
+"transcript.paragraph.deleted" = "Akapit usunięty";
+"transcript.edit.discard.title" = "Odrzucić zmiany?";
+"transcript.edit.discard" = "Odrzuć zmiany";

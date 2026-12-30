@@ -51,6 +51,10 @@ struct SpeakerPicker: View {
     @State private var asksEach = false
     @State private var asksName = false
     @State private var newName = ""
+    /// Die Stücke des Streifens vor dem letzten Namen und wie weit die neuen schon in ihre Reihe geglitten sind (`InkFlow`).
+    @State private var inkBefore: [Band.Span] = []
+    @State private var settle: Double = 1
+    @State private var fillsInPlace = false
 
     private struct Step {
         /// Alle Namen vor diesem Schritt. Der Text gehört nicht dazu: „Rückgängig“ nimmt nur Namen zurück.
@@ -554,7 +558,8 @@ struct SpeakerPicker: View {
         let hits = isMany ? segments.filter { selection.contains($0.id) }.map(\.start)
             : proposed.isEmpty ? [] : segments.filter { proposed[$0.id] == nil }.map(\.start)
         return GeometryReader { geo in
-            ConversationBand(band: band, hits: hits, focus: isMany ? nil : current?.start, lane: lane, showsFlags: false)
+            ConversationBand(band: band, hits: hits, focus: isMany ? nil : current?.start, lane: lane, showsFlags: false,
+                             before: inkBefore, settle: settle, fillsInPlace: fillsInPlace)
                 .contentShape(Rectangle().inset(by: -14))
                 .onTapGesture { place in touch(place.x, width: geo.size.width) }
         }
@@ -804,7 +809,8 @@ struct SpeakerPicker: View {
     private func nameMany(_ new: Edits.Names, isGuess: Bool = false) {
         offer = nil
         let changed = Edits.apply(new, to: segments)
-        guard apply(new) else { return }
+        // Einen Vorschlag zeigt der Streifen schon vorher blass, bei „Mehrere wählen“ nicht.
+        guard apply(new, wasShown: isGuess && !isMany) else { return }
         if isGuess { suggested.formUnion(new.keys) }
         bulk = true
         let next = nextUnnamed(after: index, in: changed)
@@ -846,14 +852,34 @@ struct SpeakerPicker: View {
     }
 
     /// Erst sichern, dann zeigen. `false`: Die Absätze gibt es nicht mehr, das Blatt schließt.
-    private func apply(_ names: Edits.Names) -> Bool {
+    private func apply(_ names: Edits.Names, wasShown: Bool = false) -> Bool {
         guard onSave(names) else { close(); return false }
         history.append(Step(names: Edits.names(of: segments), id: currentID, suggested: suggested))
         bulk = false
-        Haptics.tick()
         player.pause()
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = Edits.apply(names, to: segments) }
+        let old = segments
+        let new = Edits.apply(names, to: old)
+        // Der letzte Name ist vergeben: Das ist spürbar mehr als ein einzelner Schritt.
+        let isDone = old.contains { ($0.speaker ?? "").isEmpty } && !new.contains { ($0.speaker ?? "").isEmpty }
+        if isDone { Haptics.success() } else { Haptics.tick() }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = new }
+        flow(from: old, count: names.count, inPlace: wasShown)
         return true
+    }
+
+    /// Die neu benannten Stücke gleiten aus der grauen Mitte in ihre Reihe. Der nächste Name unterbricht das jederzeit.
+    private func flow(from old: [Segment], count: Int, inPlace: Bool) {
+        guard !reduceMotion else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            inkBefore = Band.spans(of: old)
+            fillsInPlace = inPlace
+            settle = 0
+        }
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: count > 1 ? InkFlow.many : InkFlow.one)) { settle = 1 }
+        }
     }
 
     /// Hinter dem Blatt hat sich die Abschrift geändert: Nachgeholte Absätze kommen dazu. Wurde sie neu erstellt, passt das Blatt nicht mehr.
