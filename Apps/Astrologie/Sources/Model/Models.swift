@@ -190,10 +190,11 @@ struct BirthClock: Equatable {
 @MainActor
 enum DiaryStore {
     @discardableResult
-    static func add(mood: Int, text: String, photo: UIImage?, reading: DiaryReading?, birth: BirthData?, date: Date = .now, zone: TimeZone = .current, context: ModelContext) throws -> DiaryEntry {
+    static func add(mood: Int, text: String, photo: UIImage?, reading: DiaryReading?, birth: BirthData?, date: Date = .now, zone: TimeZone = .current, fits: Bool? = nil, context: ModelContext) throws -> DiaryEntry {
         let entry = DiaryEntry(createdAt: date, zoneID: zone.identifier, mood: mood, text: text.trimmingCharacters(in: .whitespacesAndNewlines),
                                photo: photo.flatMap(jpeg), keywords: reading?.keywords ?? [], reflection: reading?.reflection ?? "",
                                transitKeys: birth.map { transitKeys(birth: $0, date: date, calendar: .gregorian(in: zone)) } ?? [])
+        entry.fits = fits
         context.insert(entry)
         do { try context.save() } catch {
             // Sonst stünde nach „Das hat nicht geklappt“ und einem zweiten Versuch der Tag doppelt da.
@@ -204,12 +205,13 @@ enum DiaryStore {
     }
 
     /// `date`: neuer Tag; nil = der Tag bleibt.
-    static func update(_ entry: DiaryEntry, mood: Int, text: String, date: Date? = nil, context: ModelContext) throws {
+    static func update(_ entry: DiaryEntry, mood: Int, text: String, date: Date? = nil, fits: Bool? = nil, context: ModelContext) throws {
         if let date {
             entry.createdAt = date
             entry.zoneID = TimeZone.current.identifier
         }
         entry.mood = mood
+        entry.fits = fits
         entry.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         try context.save()
     }
@@ -251,6 +253,27 @@ enum DiaryStore {
     }
 }
 
+/// Monatsrückblick „Traf es zu?“: an welchen Tagen der Satz als passend oder unpassend markiert wurde. Ohne Quote und ohne Deutung.
+struct FitReview: Equatable {
+    static let minimumEntries = 10
+
+    let month: Date
+    let yes: [Date]
+    let no: [Date]
+
+    /// Der neueste Monat mit einer Antwort; je Tag zählt die zuletzt geschriebene. nil vor `minimumEntries` Einträgen oder ohne Antwort.
+    static func make(_ entries: [(day: Date, written: Date, fits: Bool?)], calendar: Calendar = .current) -> FitReview? {
+        guard entries.count >= minimumEntries else { return nil }
+        var answers: [Date: Bool] = [:]
+        for entry in entries.sorted(by: { $0.written < $1.written }) {
+            if let fits = entry.fits { answers[calendar.startOfDay(for: entry.day)] = fits }
+        }
+        guard let newest = answers.keys.max(), let month = calendar.dateInterval(of: .month, for: newest) else { return nil }
+        let days: [Date] = answers.keys.filter { $0 >= month.start && $0 < month.end }.sorted()
+        return FitReview(month: month.start, yes: days.filter { answers[$0] == true }, no: days.filter { answers[$0] == false })
+    }
+}
+
 /// Zwischenspeicher der Foto-Auswertungen (Ordner des Kerns, `ResultCache`). Er enthält die KI-Stichworte und lässt sich keinem Eintrag
 /// zuordnen, deshalb wird er beim Löschen eines Eintrags ganz geleert.
 enum AnalysisCache {
@@ -279,6 +302,8 @@ final class DiaryEntry {
     /// Schlüssel wie "moon.square.sun" (Transit-Planet, Aspekt, Geburts-Planet), Stand beim Sichern. Gezeigt und ausgewertet wird die
     /// Neuberechnung (`DiaryStore.transitKeys(of:birth:)`).
     var transitKeys: [String]
+    /// Passte der Satz zu diesem Tag? Freiwillig angegeben; nil = nicht beantwortet.
+    var fits: Bool?
 
     init(createdAt: Date = .now, zoneID: String? = nil, mood: Int, text: String, photo: Data? = nil, keywords: [String] = [], reflection: String = "", transitKeys: [String]) {
         self.createdAt = createdAt

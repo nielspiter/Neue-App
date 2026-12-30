@@ -255,6 +255,12 @@
 "diary.discard.title" = "Abandonner cette entrée ?";
 "diary.edit" = "Modifier";
 "diary.empty" = "Note comment était ta journée : avec une photo ou juste une phrase. Après 14 jours, Aspekta vérifie si le ciel et ton humeur sont liés.";
+"diary.fit.no" = "Non";
+"diary.fit.nolist" = "Non (%d) : %@";
+"diary.fit.question" = "La phrase correspondait-elle à ta journée ?";
+"diary.fit.title" = "C’était juste ? %@";
+"diary.fit.yes" = "Oui";
+"diary.fit.yeslist" = "Oui (%d) : %@";
 "diary.guess.good" = "L’image semble plutôt lumineuse. C’est juste ? À toi de décider.";
 "diary.guess.low" = "L’image semble plutôt lourde. C’est juste ? À toi de décider.";
 "diary.header" = "Ton journal";

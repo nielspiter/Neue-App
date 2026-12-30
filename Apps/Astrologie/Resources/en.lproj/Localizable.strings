@@ -255,6 +255,12 @@
 "diary.discard.title" = "Discard this entry?";
 "diary.edit" = "Edit";
 "diary.empty" = "Note how your day was: with a photo or just a sentence. After 14 days Aspekta checks whether sky and mood are linked.";
+"diary.fit.no" = "It did not fit";
+"diary.fit.nolist" = "It did not fit (%d): %@";
+"diary.fit.question" = "Did the sentence fit your day?";
+"diary.fit.title" = "Did it fit? %@";
+"diary.fit.yes" = "It fit";
+"diary.fit.yeslist" = "It fit (%d): %@";
 "diary.guess.good" = "The picture looks rather bright. Is that right? You decide.";
 "diary.guess.low" = "The picture looks rather heavy. Is that right? You decide.";
 "diary.header" = "Your journal";

@@ -394,6 +394,12 @@
  "diary.mood.missing": "Toca un punto para guardar el día.",
  "diary.guess.low": "La imagen parece más bien pesada. ¿Es así? Tú decides.",
  "diary.guess.good": "La imagen parece más bien luminosa. ¿Es así? Tú decides.",
+ "diary.fit.question": "¿Encajó la frase con tu día?",
+ "diary.fit.yes": "Sí",
+ "diary.fit.no": "No",
+ "diary.fit.title": "¿Acertó? %@",
+ "diary.fit.yeslist": "Sí (%d): %@",
+ "diary.fit.nolist": "No (%d): %@",
  "diary.discard.title": "¿Descartar la entrada?",
  "diary.discard": "Descartar",
  "diary.keep": "Seguir escribiendo",
@@ -604,11 +610,11 @@
  "house.3": "La casa 3 trata de conversaciones, aprendizaje y tu entorno más cercano.",
  "house.4": "La casa 4 trata de tu hogar, tu familia y tus orígenes.",
  "house.5": "La casa 5 trata de la alegría, el juego y todo lo que te gusta crear.",
- "house.6": "La casa 6 trata de el día a día, el trabajo y las costumbres.",
+ "house.6": "La casa 6 trata del día a día, el trabajo y las costumbres.",
  "house.7": "La casa 7 trata de la pareja y la colaboración estrecha.",
  "house.8": "La casa 8 trata de la confianza, lo compartido y el cambio.",
  "house.9": "La casa 9 trata de los viajes, el saber y las nuevas miradas.",
  "house.10": "La casa 10 trata de la profesión, las metas y tu lugar en público.",
  "house.11": "La casa 11 trata de las amistades, los grupos y los planes de futuro.",
- "house.12": "La casa 12 trata de el recogimiento, la calma y tu mundo interior."
+ "house.12": "La casa 12 trata del recogimiento, la calma y tu mundo interior."
 }

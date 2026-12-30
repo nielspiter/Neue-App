@@ -255,6 +255,12 @@
 "diary.discard.title" = "¿Descartar la entrada?";
 "diary.edit" = "Editar";
 "diary.empty" = "Anota cómo fue tu día: con una foto o solo una frase. Tras 14 días, Aspekta comprueba si el cielo y tu ánimo están relacionados.";
+"diary.fit.no" = "No";
+"diary.fit.nolist" = "No (%d): %@";
+"diary.fit.question" = "¿Encajó la frase con tu día?";
+"diary.fit.title" = "¿Acertó? %@";
+"diary.fit.yes" = "Sí";
+"diary.fit.yeslist" = "Sí (%d): %@";
 "diary.guess.good" = "La imagen parece más bien luminosa. ¿Es así? Tú decides.";
 "diary.guess.low" = "La imagen parece más bien pesada. ¿Es así? Tú decides.";
 "diary.header" = "Tu diario";

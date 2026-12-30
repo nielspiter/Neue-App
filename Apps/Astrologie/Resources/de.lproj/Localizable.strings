@@ -255,6 +255,12 @@
 "diary.discard.title" = "Eintrag verwerfen?";
 "diary.edit" = "Ändern";
 "diary.empty" = "Halte fest, wie dein Tag war: mit einem Foto oder nur einem Satz. Nach 14 Tagen prüft Aspekta, ob Himmel und Stimmung zusammenhängen.";
+"diary.fit.no" = "Passte nicht";
+"diary.fit.nolist" = "Passte nicht (%d): %@";
+"diary.fit.question" = "Passte der Satz zu deinem Tag?";
+"diary.fit.title" = "Traf es zu? %@";
+"diary.fit.yes" = "Passte";
+"diary.fit.yeslist" = "Passte (%d): %@";
 "diary.guess.good" = "Das Bild wirkt eher hell. Stimmt das? Du entscheidest.";
 "diary.guess.low" = "Das Bild wirkt eher schwer. Stimmt das? Du entscheidest.";
 "diary.header" = "Dein Tagebuch";

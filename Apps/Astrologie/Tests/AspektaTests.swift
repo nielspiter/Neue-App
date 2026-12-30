@@ -76,3 +76,21 @@ final class AspektaTests: XCTestCase {
         XCTAssertEqual(HelpNote.url.scheme, "https")
     }
 }
+
+/// Monatsrückblick „Traf es zu?“.
+final class FitReviewTests: XCTestCase {
+    func testCountsDaysOfNewestMonthAfterTenEntries() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func day(_ month: Int, _ d: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: month, day: d, hour: 12))! }
+        var entries: [(day: Date, written: Date, fits: Bool?)] = (1...8).map { (day: day(12, $0), written: day(12, $0), fits: $0 <= 5) }
+        entries.append((day: day(11, 30), written: day(11, 30), fits: true))
+        XCTAssertNil(FitReview.make(entries, calendar: calendar), "erst ab 10 Einträgen")
+        // Zweiter Eintrag am selben Tag: die spätere Antwort zählt.
+        entries.append((day: day(12, 1), written: day(12, 9), fits: false))
+        let review = FitReview.make(entries, calendar: calendar)
+        XCTAssertEqual(review?.yes.count, 4)
+        XCTAssertEqual(review?.no.count, 4)
+        XCTAssertNil(FitReview.make(entries.map { (day: $0.day, written: $0.written, fits: nil) }, calendar: calendar))
+    }
+}

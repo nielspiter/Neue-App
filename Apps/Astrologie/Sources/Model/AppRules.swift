@@ -128,11 +128,11 @@ enum DiaryExport {
 
     static func text(_ entries: [DiaryEntry], birth: BirthData?) -> String {
         let formatter = ISO8601DateFormatter()
-        var lines = ["date;mood;text;keywords;photo_sentence;transits;photo"]
+        var lines = ["date;mood;text;keywords;photo_sentence;transits;photo;fits"]
         for e in entries {
             formatter.timeZone = e.zone
             lines.append([field(formatter.string(from: e.createdAt)), String(e.mood), field(e.text), field(e.keywords.joined(separator: ", ")),
-                          field(e.reflection), field(DiaryStore.transitKeys(of: e, birth: birth).joined(separator: " ")), e.photo == nil ? "0" : "1"].joined(separator: ";"))
+                          field(e.reflection), field(DiaryStore.transitKeys(of: e, birth: birth).joined(separator: " ")), e.photo == nil ? "0" : "1", e.fits.map { $0 ? "1" : "0" } ?? ""].joined(separator: ";"))
         }
         return lines.joined(separator: "\n") + "\n"
     }

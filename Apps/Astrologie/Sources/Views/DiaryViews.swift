@@ -21,6 +21,7 @@ struct DiaryEntrySheet: View {
     @State private var mood: Int?
     @State private var text: String
     @State private var date: Date
+    @State private var fits: Bool?
     @State private var saveFailed = false
     @State private var confirmDiscard = false
     @State private var isSaved = false
@@ -42,6 +43,7 @@ struct DiaryEntrySheet: View {
         self.onDone = onDone
         _mood = State(initialValue: preset?.mood ?? editing?.mood)
         _text = State(initialValue: preset?.text ?? editing?.text ?? "")
+        _fits = State(initialValue: editing?.fits)
         firstDate = editing?.day ?? DiaryDay.suggested(now: SkyClock.now)
         _date = State(initialValue: editing?.day ?? DiaryDay.suggested(now: SkyClock.now))
     }
@@ -51,7 +53,7 @@ struct DiaryEntrySheet: View {
     /// Gibt es etwas zu verlieren? Dann schließt das Blatt nicht ohne Rückfrage.
     private var hasChanges: Bool {
         !isSaved && (mood != editing?.mood || text != (editing?.text ?? "") || dayChanged
-                      || reading != nil || (editing == nil && image != nil))
+                      || fits != editing?.fits || reading != nil || (editing == nil && image != nil))
     }
 
     var body: some View {
@@ -111,6 +113,9 @@ struct DiaryEntrySheet: View {
                     InkLabel(text: T("diary.day"))
                 }
                 .padding(.top, 20)
+                // Ein anderer Tag hat einen anderen Satz.
+                .onChange(of: date) { _, _ in fits = dayChanged ? nil : editing?.fits }
+                if let birth { fitQuestion(birth).padding(.top, 20) }
                 // Bei großer Schrift rollt der Knopf mit, statt den halben Bildschirm zu verdecken.
                 if big { EntryBar.saveButton(isNew: editing == nil, canSave: mood != nil, onSave: save).padding(.top, 20) }
             }
@@ -161,6 +166,41 @@ struct DiaryEntrySheet: View {
         return today ? T("diary.today", DateText.dayMonth(date)) : (big ? DateText.dayMonth(date) : DateText.day(date))
     }
 
+    /// Freiwillig: Passte der Satz zum gewählten Tag? Nochmal antippen nimmt die Antwort zurück.
+    private func fitQuestion(_ birth: BirthData) -> some View {
+        let sentence = DailyReading(natal: NatalChart(birth: birth).reliable, date: date)
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 28))
+        return VStack(alignment: .leading, spacing: 4) {
+            InkLabel(text: T("diary.fit.question"))
+            Text(T(sentence.headlineKey)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            layout {
+                fitChoice(true, title: T("diary.fit.yes"))
+                fitChoice(false, title: T("diary.fit.no"))
+            }
+        }
+    }
+
+    private func fitChoice(_ value: Bool, title: String) -> some View {
+        let isOn = fits == value
+        return Button {
+            Haptics.tick()
+            fits = isOn ? nil : value
+        } label: {
+            HStack(spacing: 8) {
+                Circle().fill(isOn ? Ink.midnight : Color.clear)
+                    .overlay { Circle().stroke(isOn ? Ink.midnight : Ink.mute, lineWidth: 2) }
+                    .frame(width: 18, height: 18)
+                    .accessibilityHidden(true)
+                Text(title).font(InkFont.text(17, weight: isOn ? .semibold : .regular)).foregroundStyle(Ink.ink)
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
     /// Satz unter den Stichworten; nil, wenn nichts verschickt wurde.
     static func sentNote(wasSent: Bool) -> String? { wasSent ? T("diary.photo.sent") : nil }
 
@@ -180,9 +220,9 @@ struct DiaryEntrySheet: View {
         guard let mood, !isSaved else { return }
         do {
             if let editing {
-                try DiaryStore.update(editing, mood: mood, text: text, date: dayChanged ? date : nil, context: context)
+                try DiaryStore.update(editing, mood: mood, text: text, date: dayChanged ? date : nil, fits: fits, context: context)
             } else {
-                try DiaryStore.add(mood: mood, text: text, photo: image, reading: reading, birth: birth, date: date, context: context)
+                try DiaryStore.add(mood: mood, text: text, photo: image, reading: reading, birth: birth, date: date, fits: fits, context: context)
                 Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: companions.count, badges: badges)
             }
             isSaved = true
@@ -527,6 +567,7 @@ struct DiaryScreen: View {
                         VStack(alignment: .leading, spacing: 0) {
                             patternRow
                             Hairline()
+                            if let review = fitReview { fitSection(review) }
                             ForEach(months) { month in monthList(month) }
                         }
                         .padding(.horizontal, Ink.gutter)
@@ -608,6 +649,32 @@ struct DiaryScreen: View {
         report = result
         // Nur für Bildschirmfotos (`-shotPattern YES`).
         if UserDefaults.standard.bool(forKey: "shotPattern"), path.isEmpty, result.isReady, !isLocked { path = [.pattern] }
+    }
+
+    // MARK: Traf es zu?
+
+    private var fitReview: FitReview? {
+        FitReview.make(entries.map { (day: $0.day, written: $0.createdAt, fits: $0.fits) })
+    }
+
+    private func fitSection(_ review: FitReview) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("diary.fit.title", DateText.month(review.month))).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                .accessibilityAddTraits(.isHeader)
+            fitLine(T("diary.fit.yeslist", review.yes.count, fitDays(review.yes)))
+            fitLine(T("diary.fit.nolist", review.no.count, fitDays(review.no)))
+            Hairline().padding(.top, 8)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 12)
+    }
+
+    private func fitDays(_ days: [Date]) -> String {
+        days.isEmpty ? "–" : days.map { DateText.shortDay($0) }.joined(separator: ", ")
+    }
+
+    private func fitLine(_ text: String) -> some View {
+        Text(text).font(InkFont.text(15)).foregroundStyle(Ink.mute)
     }
 
     // MARK: Tage

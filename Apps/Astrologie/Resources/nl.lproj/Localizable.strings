@@ -255,6 +255,12 @@
 "diary.discard.title" = "Dit item weggooien?";
 "diary.edit" = "Wijzig";
 "diary.empty" = "Leg vast hoe je dag was: met een foto of alleen een zin. Na 14 dagen kijkt Aspekta of hemel en stemming samenhangen.";
+"diary.fit.no" = "Nee";
+"diary.fit.nolist" = "Nee (%d): %@";
+"diary.fit.question" = "Paste de zin bij je dag?";
+"diary.fit.title" = "Klopte het? %@";
+"diary.fit.yes" = "Ja";
+"diary.fit.yeslist" = "Ja (%d): %@";
 "diary.guess.good" = "De foto oogt vrolijk. Klopt dat? Jij beslist.";
 "diary.guess.low" = "De foto oogt wat zwaar. Klopt dat? Jij beslist.";
 "diary.header" = "Je dagboek";

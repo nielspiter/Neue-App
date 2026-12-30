@@ -255,6 +255,12 @@
 "diary.discard.title" = "Odrzucić ten wpis?";
 "diary.edit" = "Edytuj";
 "diary.empty" = "Zapisz, jaki był twój dzień: zdjęciem albo jednym zdaniem. Po 14 dniach Aspekta sprawdzi, czy niebo i nastrój mają związek.";
+"diary.fit.no" = "Nie";
+"diary.fit.nolist" = "Nie (%d): %@";
+"diary.fit.question" = "Czy to zdanie pasowało do twojego dnia?";
+"diary.fit.title" = "Czy się zgadzało? %@";
+"diary.fit.yes" = "Tak";
+"diary.fit.yeslist" = "Tak (%d): %@";
 "diary.guess.good" = "Zdjęcie wydaje się raczej pogodne. Zgadza się? Ty decydujesz.";
 "diary.guess.low" = "Zdjęcie wydaje się raczej ciężkie. Zgadza się? Ty decydujesz.";
 "diary.header" = "Twój dziennik";
