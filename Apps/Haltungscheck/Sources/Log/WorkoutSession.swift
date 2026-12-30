@@ -307,6 +307,21 @@ final class WorkoutSession {
         return existing
     }
 
+    /// Eingaben der Speichern-Seite im Entwurf festhalten: Wer noch einmal zurückgeht oder wessen Speichern scheitert, findet sie wieder.
+    func keepFinishing(note: String, feeling: Int) {
+        guard current != nil else { return }
+        if current?.note ?? "" != note { current?.note = note }
+        if current?.feeling ?? 0 != feeling { current?.feeling = feeling }
+    }
+
+    /// Wie `keepFinishing`, für den Namen; ein leeres Feld lässt den alten stehen.
+    func keepTitle(_ title: String) {
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard current != nil, !clean.isEmpty, current?.title != clean else { return }
+        current?.title = clean
+        syncLive()
+    }
+
     static func defaultTitle(now: Date = .now) -> String {
         let hour = Calendar.current.component(.hour, from: now)
         switch hour {

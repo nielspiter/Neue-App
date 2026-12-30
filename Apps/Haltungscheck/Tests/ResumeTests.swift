@@ -149,4 +149,42 @@ final class ResumeTests: XCTestCase {
         XCTAssertNil(draft.reopenedID)
         XCTAssertNil(draft.startedAt)
     }
+
+    /// Von der Speichern-Seite zurück zum Training: Name, Notiz und Gefühl sind beim nächsten Mal noch da, auch nach einem Neustart.
+    func testInputOfTheFinishPageSurvivesGoingBack() {
+        let session = WorkoutSession()
+        session.discard()
+        defer { session.discard() }
+        session.startEmpty()
+        session.keepFinishing(note: "Knie hat gezwickt", feeling: 2)
+        session.keepTitle(" Beine ")
+        session.keepTitle("  ")
+
+        let second = WorkoutSession()
+        XCTAssertEqual(second.current?.note, "Knie hat gezwickt")
+        XCTAssertEqual(second.current?.feeling, 2)
+        XCTAssertEqual(second.current?.title, "Beine")
+        // Nach dem Speichern gibt es keinen Entwurf mehr, in den etwas zurückfallen könnte.
+        session.discard()
+        session.keepFinishing(note: "x", feeling: 1)
+        XCTAssertNil(session.current)
+    }
+
+    /// Eine angefangene Routine schließt nicht ohne Rückfrage.
+    func testRoutineEditorKnowsWhenSomethingWouldBeLost() throws {
+        let store = try container()
+        let items = [RoutineItem(liftID: "squat")]
+        let fresh = RoutineDraft(routine: nil)
+        XCTAssertFalse(fresh.isChanged(name: "", folder: "", items: []))
+        XCTAssertTrue(fresh.isChanged(name: "", folder: "", items: items))
+
+        let routine = Routine(name: "A", folder: "", items: items)
+        store.mainContext.insert(routine)
+        let edit = RoutineDraft(routine: routine)
+        XCTAssertFalse(edit.isChanged(name: "A", folder: "", items: routine.items))
+        var more = routine.items
+        more[0].sets = 5
+        XCTAssertTrue(edit.isChanged(name: "A", folder: "", items: more))
+        XCTAssertTrue(edit.isChanged(name: "B", folder: "", items: routine.items))
+    }
 }

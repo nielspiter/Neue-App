@@ -67,6 +67,10 @@ struct FinishWorkoutSheet: View {
             if feeling == 0 { feeling = session.current?.feeling ?? 0 }
             if feeling == 0 { feeling = startFeeling }
         }
+        // Zurück zum Training, ein Neustart oder ein gescheitertes Speichern darf die Eingaben nicht löschen.
+        .onChange(of: note) { _, new in session.keepFinishing(note: new, feeling: feeling) }
+        .onChange(of: feeling) { _, new in session.keepFinishing(note: note, feeling: new) }
+        .onDisappear { session.keepTitle(title) }
     }
 
     private var saveButton: some View {

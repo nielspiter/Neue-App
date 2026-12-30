@@ -1340,6 +1340,8 @@ struct NoteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var note: String
     let onSave: (String) -> Void
+    /// Getipptes geht nicht durch Wischen nach unten verloren, nur über „Abbrechen“.
+    @State private var isEdited = false
 
     var body: some View {
         NavigationStack {
@@ -1349,6 +1351,8 @@ struct NoteSheet: View {
             }
             .navigationTitle(T("workout.note"))
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: note) { _, _ in isEdited = true }
+            .interactiveDismissDisabled(isEdited)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

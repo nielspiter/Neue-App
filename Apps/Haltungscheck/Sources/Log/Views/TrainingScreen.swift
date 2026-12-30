@@ -596,6 +596,12 @@ struct StarterPlanSheet: View {
 struct RoutineDraft: Identifiable {
     let id = UUID()
     let routine: Routine?
+
+    /// Ob im Bearbeiten etwas anders ist als gespeichert; dann fragt die Seite vor dem Schließen nach.
+    func isChanged(name: String, folder: String, items: [RoutineItem]) -> Bool {
+        guard let routine else { return !name.isEmpty || !folder.isEmpty || !items.isEmpty }
+        return name != routine.name || folder != routine.folder || items != routine.items
+    }
 }
 
 /// Routine anlegen oder ändern: Name, Ordner, Übungen mit Sätzen und Ziel-Wiederholungen.
@@ -614,8 +620,20 @@ struct RoutineEditor: View {
     /// Übung, die gerade getauscht wird.
     @State private var swapping: RoutineItem?
     @State private var loaded = false
+    @State private var confirmClose = false
+
+    private var isChanged: Bool { loaded && draft.isChanged(name: name, folder: folder, items: items) }
 
     var body: some View {
+        editor
+            .interactiveDismissDisabled(isChanged)
+            .confirmationDialog(T("edit.close.q"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("edit.close.drop"), role: .destructive) { dismiss() }
+                Button(T("edit.close.stay"), role: .cancel) {}
+            }
+    }
+
+    private var editor: some View {
         NavigationStack {
             Form {
                 Section {
@@ -672,7 +690,7 @@ struct RoutineEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button(T("common.cancel")) { if isChanged { confirmClose = true } else { dismiss() } }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) { save() }
