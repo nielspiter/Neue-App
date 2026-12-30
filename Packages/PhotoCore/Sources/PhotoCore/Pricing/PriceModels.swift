@@ -111,7 +111,7 @@ public struct MarketQuote: Codable, Equatable, Hashable, Sendable, Identifiable 
 /// Geld formatieren und runden.
 public enum Money {
     /// "24 €", "1.250 €" oder mit Cent, wenn `cents` gesetzt ist.
-    public static func format(_ value: Double, currency: String = "EUR", cents: Bool = false, locale: Locale = .current) -> String {
+    public static func format(_ value: Double, currency: String = "EUR", cents: Bool = false, locale: Locale = TextLanguage.numbers) -> String {
         value.formatted(
             .currency(code: currency)
                 .precision(.fractionLength(cents ? 2 : 0))
@@ -121,13 +121,24 @@ public enum Money {
 
     /// Spanne wie "18–30 €", "€18–30" oder "€ 18–30": Das Währungszeichen steht einmal, dort wo es die Sprache verlangt.
     /// Sind beide Beträge gerundet gleich, steht nur einer da.
-    public static func range(_ estimate: PriceEstimate, locale: Locale = .current) -> String {
+    public static func range(_ estimate: PriceEstimate, locale: Locale = TextLanguage.numbers) -> String {
         let value = estimate.normalized
         let low = format(value.low, currency: value.currency, locale: locale)
         let high = format(value.high, currency: value.currency, locale: locale)
         guard low != high, let end = low.lastIndex(where: \.isNumber), let start = high.firstIndex(where: \.isNumber) else { return high }
         // Was vor der Zahl steht, kommt vom kleinen Betrag, was dahinter steht, vom großen.
         return low[...end] + "–" + high[start...]
+    }
+
+    /// Preis aus dem App Store. Betrag und Währung sind immer die von Apple, nur die Schreibweise folgt der Sprache der Texte.
+    /// - Parameter apple: Apples fertiger Text (`displayPrice`); passt er schon zur Sprache, bleibt er, wie er ist.
+    public static func store(_ amount: Decimal, style: Decimal.FormatStyle.Currency, apple: String? = nil, locale: Locale = TextLanguage.numbers) -> String {
+        let language = locale.language.languageCode?.identifier ?? ""
+        if style.locale.language.languageCode?.identifier == language,
+           TextLanguage.speaks(language, in: style.locale.region?.identifier) { return apple ?? amount.formatted(style) }
+        // Schreibt Apple den Preis ohne Nachkommastellen (etwa in Taiwan), bleibt es dabei.
+        let isWhole = apple.map { $0.filter(\.isNumber) == "\(amount)" } ?? false
+        return amount.formatted(isWhole ? style.locale(locale).precision(.fractionLength(0)) : style.locale(locale))
     }
 
     /// Portugiesisch immer wie in Portugal ("150 €"): So sind die Texte geschrieben, und ohne Land nähme das System Brasilien ("€ 150").
