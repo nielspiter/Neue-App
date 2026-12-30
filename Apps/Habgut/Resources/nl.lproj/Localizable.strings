@@ -8,6 +8,13 @@
 "common.cancel" = "Annuleer";
 "common.delete" = "Verwijder";
 "common.ok" = "OK";
+"common.undo" = "Zet terug";
+"list.removed" = "%@ verwijderd";
+"photo.remove.title" = "Deze foto verwijderen?";
+"receipt.remove.title" = "Deze bon verwijderen?";
+"remove.final" = "Dit kan niet ongedaan worden gemaakt.";
+"save.failed" = "Niet opgeslagen. Misschien is er geen ruimte vrij. Probeer het opnieuw.";
+"series.unsaved" = "Deze foto is niet opgeslagen. Misschien is er geen ruimte vrij.";
 "common.yes" = "ja";
 "common.no" = "nee";
 "n.things" = "%d spullen";

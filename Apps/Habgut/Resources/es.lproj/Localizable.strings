@@ -8,6 +8,13 @@
 "common.cancel" = "Cancelar";
 "common.delete" = "Eliminar";
 "common.ok" = "OK";
+"common.undo" = "Deshacer";
+"list.removed" = "%@: eliminado";
+"photo.remove.title" = "¿Quitar esta foto?";
+"receipt.remove.title" = "¿Quitar este recibo?";
+"remove.final" = "No se puede deshacer.";
+"save.failed" = "No se ha guardado. Quizá no queda espacio. Inténtalo otra vez.";
+"series.unsaved" = "Esta foto no se ha guardado. Quizá no queda espacio.";
 "common.yes" = "sí";
 "common.no" = "no";
 "n.things" = "%d cosas";

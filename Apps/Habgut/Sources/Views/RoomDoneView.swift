@@ -100,6 +100,9 @@ struct RoomDoneView: View {
         .accessibilityHidden(true)
     }
 
+    /// Abstand zwischen zwei Möbeln in Sekunden: Auch ein voller Raum steht nach höchstens einer Sekunde.
+    nonisolated static func arrivalStep(count: Int) -> Double { min(0.18, 0.68 / Double(max(count - 1, 1))) }
+
     /// Stück für Stück, die wertvollsten zuerst; bei „Bewegung reduzieren“ blendet alles auf einmal ein.
     @MainActor private func arrive() async {
         let order = RoomPiece.list(room.items, in: room.kind).map(\.id)
@@ -107,9 +110,10 @@ struct RoomDoneView: View {
             withAnimation(.easeInOut(duration: 0.25)) { arrived = Set(order) }
             return
         }
+        let pause = UInt64(Self.arrivalStep(count: order.count) * 1_000_000_000)
         for id in order {
             withAnimation(.easeOut(duration: 0.32)) { _ = arrived.insert(id) }
-            try? await Task.sleep(nanoseconds: 180_000_000)
+            try? await Task.sleep(nanoseconds: pause)
         }
         arrived = Set(order)
     }

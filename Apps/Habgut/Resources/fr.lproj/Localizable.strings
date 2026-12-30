@@ -8,6 +8,13 @@
 "common.cancel" = "Annuler";
 "common.delete" = "Supprimer";
 "common.ok" = "OK";
+"common.undo" = "Annuler l’action";
+"list.removed" = "%@ supprimé";
+"photo.remove.title" = "Retirer cette photo ?";
+"receipt.remove.title" = "Retirer cette facture ?";
+"remove.final" = "C’est irréversible.";
+"save.failed" = "Non enregistré. Il n’y a peut-être plus de place. Réessayez.";
+"series.unsaved" = "Cette photo n’a pas été enregistrée. Il n’y a peut-être plus de place.";
 "common.yes" = "oui";
 "common.no" = "non";
 "n.things" = "%d objets";

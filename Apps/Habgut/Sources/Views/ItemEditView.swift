@@ -35,6 +35,8 @@ struct ItemEditView: View {
     @State private var loaded = false
     @State private var deleted = false
     @State private var confirmDelete = false
+    @State private var confirmReceiptRemove = false
+    @State private var removingPhoto: ItemPhoto?
     @State private var suggestion: ReceiptReader.Suggestion?
     @State private var nothingRead = false
     @State private var shared: SharedFile?
@@ -238,10 +240,7 @@ struct ItemEditView: View {
             HStack(spacing: 8) {
                 ForEach(item.extraPhotos.sorted { $0.createdAt < $1.createdAt }) { extra in
                     Menu {
-                        Button(T("edit.photos.remove"), role: .destructive) {
-                            context.delete(extra)
-                            try? context.save()
-                        }
+                        Button(T("edit.photos.remove"), role: .destructive) { removingPhoto = extra }
                     } label: {
                         ItemThumb(data: extra.data, piece: .other)
                     }
@@ -249,6 +248,15 @@ struct ItemEditView: View {
                 }
             }
             .padding(.vertical, 4)
+        }
+        .confirmationDialog(T("photo.remove.title"), isPresented: Binding(get: { removingPhoto != nil }, set: { if !$0 { removingPhoto = nil } }),
+                            titleVisibility: .visible, presenting: removingPhoto) { extra in
+            Button(T("edit.photos.remove"), role: .destructive) {
+                context.delete(extra)
+                try? context.save()
+            }
+        } message: { _ in
+            Text(T("remove.final"))
         }
     }
 
@@ -325,11 +333,16 @@ struct ItemEditView: View {
                 if item.receipt == nil {
                     Toggle(T("edit.receipt.gone"), isOn: $item.receiptUnavailable)
                 } else {
-                    Button(T("edit.receipt.remove"), role: .destructive) {
-                        item.setReceipt([])
-                        suggestion = nil
-                        nothingRead = false
-                    }
+                    Button(T("edit.receipt.remove"), role: .destructive) { confirmReceiptRemove = true }
+                        .confirmationDialog(T("receipt.remove.title"), isPresented: $confirmReceiptRemove, titleVisibility: .visible) {
+                            Button(T("edit.receipt.remove"), role: .destructive) {
+                                item.setReceipt([])
+                                suggestion = nil
+                                nothingRead = false
+                            }
+                        } message: {
+                            Text(T("remove.final"))
+                        }
                 }
                 euroField(T("edit.price"), text: $amounts.price, field: .price).accessibilityIdentifier("item.price")
                 if let total = item.receiptTotal, item.count > 1 {

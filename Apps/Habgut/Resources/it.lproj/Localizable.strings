@@ -8,6 +8,13 @@
 "common.cancel" = "Annulla";
 "common.delete" = "Elimina";
 "common.ok" = "OK";
+"common.undo" = "Annulla azione";
+"list.removed" = "%@: eliminato";
+"photo.remove.title" = "Rimuovere questa foto?";
+"receipt.remove.title" = "Rimuovere questo scontrino?";
+"remove.final" = "Non si può annullare.";
+"save.failed" = "Non salvato. Forse manca spazio. Riprova.";
+"series.unsaved" = "Questa foto non è stata salvata. Forse manca spazio.";
 "common.yes" = "sì";
 "common.no" = "no";
 "n.things" = "%d oggetti";

@@ -2,6 +2,48 @@
 
 Stand: 2026-11-28 · Punktzahl nach Fassung 1.2: 79,9 (nur Code, Runde 1, Stand 972dcb0) · **nicht nach Fassung 3.0 bewertet**, gibt nichts frei
 
+## Spitzenplan (30.12.2026)
+
+**Die Hauptsache:** Zimmer fotografieren und eine Liste mit Werten haben, die man nach einem Schaden der Versicherung geben kann.
+
+**Gewolltes Gefühl:** Ruhe, weil alles festgehalten ist.
+**Signaturmoment:** Die fotografierten Sachen stellen sich nacheinander als Möbel in den eigenen Raum (vorhanden, jetzt höchstens 1 Sekunde).
+
+### Je Hauptseite (Zweck, Hauptaktion, nächster Schritt)
+- Zuhause: Stand der Wohnung. Raum erfassen. Danach Raum prüfen oder sichern.
+- Ergebnis nach dem Foto: Vorschläge prüfen. Übernehmen. Danach der Raum.
+- Liste und Raum: Sachen finden. Sache antippen. Wert oder Beleg ergänzen.
+- Versicherung: Liste neben der Summe. Liste als PDF. Schadensakte oder Sicherung.
+- Schadensakte: Was fehlt. Sachen markieren. Liste weitergeben.
+
+### Verletzte Regeln und Abhilfe
+- ✓ R1, K6 (A): Wischen löschte eine Sache samt Fotos und Beleg sofort. Jetzt „Rückgängig“ im Raum (RoomsView.swift).
+- ✓ R1 (A): Raumfoto, Zusatzfoto und Beleg verschwanden ohne Frage. Jetzt fragt Habgut vorher.
+- ✓ R3 (A): Scheiterte das Speichern, meldete die App trotzdem „Raum erfasst“ (RoomResultView, SeriesCaptureView). Jetzt Meldung am Ort.
+- ✓ Kalender: Mit Region Saudi-Arabien standen islamische Daten in Liste, PDF, Kauftermin und Datumsfeldern; die vorgeschlagene Garantie war rund 22 Tage zu kurz.
+- ✓ E2 (A), B3: Bei vollen Räumen dauerte der Einzug der Möbel mehrere Sekunden.
+
+### Mögliche Probleme
+| Problem | Vorbeugen | So prüfen |
+| --- | --- | --- |
+| Speicher voll | Meldung statt stiller Verlust | iPhone füllen, Foto übernehmen |
+| Andere Stellen speichern ohne Meldung (Änderungen an einer Sache, Fotos aus der Mediathek) | später gleiche Meldung | Code mit `try? context.save` |
+| Rückgängig gilt nur, solange der Raum offen ist | bewusst klein gehalten | Raum verlassen |
+| KI erkennt Marken falsch oder übersieht Wertsachen | Mensch hakt ab, nichts ungeprüft | Lauf mit echten Raumfotos (offen) |
+| KI ausgefallen | Sachen von Hand oder als Serie erfassen | Flugmodus |
+| Verlust des iPhones | Sicherungsdatei außer Haus, Hinweis auf Zuhause | Sicherung auf zweitem iPhone einlesen |
+| Apple-Prüfung: Bezahlseite, Kamera-Frage | Liste, PDF, Schadensakte und Sicherung bleiben gratis | Kauf in der Testumgebung |
+| Recht: keine Aussage, ob die Summe reicht | Satz bleibt | Versicherungsseite ansehen |
+
+### Am Gerät prüfen
+- Sache im Raum wischen, „Rückgängig“, Fotos und Beleg sind wieder da.
+- Region Saudi-Arabien: Daten und Datumsfelder zeigen 2026.
+- Größte Schrift auf kleinem iPhone: Zeile „Rückgängig“ lesbar.
+
+### Nur Niels kann entscheiden
+- Echte Raumfotos für den Testlauf mit der KI.
+- Echte Beispielfotos statt der gezeichneten Fläche.
+
 ## Neuer Stand 25.12.2026 (gilt vor allem Folgenden, noch nicht unabhängig geprüft)
 
 - Leitbild **Der Grundriss** auf allen Seiten, vier Bereiche: Zuhause, Liste, Versicherung, Ich. Abzeichen, schwebender

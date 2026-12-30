@@ -57,6 +57,8 @@ struct HabgutApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.paywallPage, { close in AnyView(HabgutPaywall(onClose: close)) })
             .environment(\.locale, AppLang.locale)
+            // Datumsfelder gregorianisch, wie alle Daten der App.
+            .environment(\.calendar, TextLanguage.calendar)
             .tint(Tone.line)
             .id(language)
             .onChange(of: language) { _, new in

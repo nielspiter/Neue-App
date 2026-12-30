@@ -281,6 +281,17 @@ extension BackupFile.RoomRecord {
 }
 
 extension BackupFile.ItemRecord {
+    /// „Rückgängig“: Die gelöschte Sache kommt mit derselben Kennung, allen Fotos und Belegen zurück in ihren Raum.
+    @MainActor @discardableResult
+    func reinsert(into room: Room, context: ModelContext) -> Item {
+        let item = Item(name: name, category: .other)
+        item.id = id
+        context.insert(item)
+        apply(to: item)
+        item.room = room
+        return item
+    }
+
     init(_ item: Item) {
         self.init(
             id: item.id, name: item.name, category: item.categoryRaw, brandModel: item.brandModel,

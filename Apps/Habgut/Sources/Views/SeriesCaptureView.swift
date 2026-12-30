@@ -16,6 +16,7 @@ struct SeriesCaptureView: View {
     @State private var count = 0
     @State private var last: UIImage?
     @State private var flash = false
+    @State private var saveFailed = false
     /// nil, bis iOS geantwortet hat.
     @State private var allowed: Bool?
 
@@ -85,6 +86,7 @@ struct SeriesCaptureView: View {
             }
         }
         .statusBarHidden()
+        .alert(T("series.unsaved"), isPresented: $saveFailed) { Button(T("common.ok"), role: .cancel) {} }
         .task {
             guard hasCamera else { return }
             allowed = await AVCaptureDevice.requestAccess(for: .video)
@@ -103,7 +105,15 @@ struct SeriesCaptureView: View {
         item.photo = Photo.small(image, maxSide: 1_400)
         context.insert(item)
         item.room = room
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            // Sonst zählte die Kamera ein Foto mit, das es nach dem Schließen nicht gibt.
+            context.rollback()
+            Haptics.warning()
+            saveFailed = true
+            return
+        }
         count += 1
         last = image
         Haptics.tick()

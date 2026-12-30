@@ -8,6 +8,13 @@
 "common.cancel" = "Cancel";
 "common.delete" = "Delete";
 "common.ok" = "OK";
+"common.undo" = "Undo";
+"list.removed" = "%@ deleted";
+"photo.remove.title" = "Remove this photo?";
+"receipt.remove.title" = "Remove this receipt?";
+"remove.final" = "This can’t be undone.";
+"save.failed" = "Not saved. There may be no free space left. Please try again.";
+"series.unsaved" = "This photo wasn’t saved. There may be no free space left.";
 "common.yes" = "yes";
 "common.no" = "no";
 "n.things" = "%d items";

@@ -33,6 +33,13 @@ common.save | Sichern | Save | Enregistrer | Guardar | Salva | Guardar | Bewaar 
 common.cancel | Abbrechen | Cancel | Annuler | Cancelar | Annulla | Cancelar | Annuleer | Anuluj
 common.delete | Löschen | Delete | Supprimer | Eliminar | Elimina | Eliminar | Verwijder | Usuń
 common.ok | OK | OK | OK | OK | OK | OK | OK | OK
+common.undo | Rückgängig | Undo | Annuler l’action | Deshacer | Annulla azione | Anular | Zet terug | Cofnij
+list.removed | %@ gelöscht | %@ deleted | %@ supprimé | %@: eliminado | %@: eliminato | %@: eliminado | %@ verwijderd | Usunięto: %@
+photo.remove.title | Foto entfernen? | Remove this photo? | Retirer cette photo ? | ¿Quitar esta foto? | Rimuovere questa foto? | Remover esta foto? | Deze foto verwijderen? | Usunąć to zdjęcie?
+receipt.remove.title | Beleg entfernen? | Remove this receipt? | Retirer cette facture ? | ¿Quitar este recibo? | Rimuovere questo scontrino? | Remover este recibo? | Deze bon verwijderen? | Usunąć ten paragon?
+remove.final | Das lässt sich nicht zurücknehmen. | This can’t be undone. | C’est irréversible. | No se puede deshacer. | Non si può annullare. | Não é possível anular. | Dit kan niet ongedaan worden gemaakt. | Nie można tego cofnąć.
+save.failed | Nicht gespeichert. Vielleicht ist kein Platz mehr frei. Versuche es noch einmal. | Not saved. There may be no free space left. Please try again. | Non enregistré. Il n’y a peut-être plus de place. Réessayez. | No se ha guardado. Quizá no queda espacio. Inténtalo otra vez. | Non salvato. Forse manca spazio. Riprova. | Não foi guardado. Talvez não haja espaço livre. Tente outra vez. | Niet opgeslagen. Misschien is er geen ruimte vrij. Probeer het opnieuw. | Nie zapisano. Być może brakuje miejsca. Spróbuj jeszcze raz.
+series.unsaved | Dieses Foto wurde nicht gespeichert. Vielleicht ist kein Platz mehr frei. | This photo wasn’t saved. There may be no free space left. | Cette photo n’a pas été enregistrée. Il n’y a peut-être plus de place. | Esta foto no se ha guardado. Quizá no queda espacio. | Questa foto non è stata salvata. Forse manca spazio. | Esta foto não foi guardada. Talvez não haja espaço livre. | Deze foto is niet opgeslagen. Misschien is er geen ruimte vrij. | To zdjęcie nie zostało zapisane. Być może brakuje miejsca.
 common.yes | ja | yes | oui | sí | sì | sim | ja | tak
 common.no | nein | no | non | no | no | não | nee | nie
 

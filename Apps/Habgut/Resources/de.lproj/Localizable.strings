@@ -8,6 +8,13 @@
 "common.cancel" = "Abbrechen";
 "common.delete" = "Löschen";
 "common.ok" = "OK";
+"common.undo" = "Rückgängig";
+"list.removed" = "%@ gelöscht";
+"photo.remove.title" = "Foto entfernen?";
+"receipt.remove.title" = "Beleg entfernen?";
+"remove.final" = "Das lässt sich nicht zurücknehmen.";
+"save.failed" = "Nicht gespeichert. Vielleicht ist kein Platz mehr frei. Versuche es noch einmal.";
+"series.unsaved" = "Dieses Foto wurde nicht gespeichert. Vielleicht ist kein Platz mehr frei.";
 "common.yes" = "ja";
 "common.no" = "nein";
 "n.things" = "%d Sachen";

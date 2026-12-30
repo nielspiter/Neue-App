@@ -206,6 +206,8 @@ struct RoomDetailView: View {
     @State private var photo: RoomPhoto?
     /// Erst nach dem Schließen löschen: Eine Ansicht darf keine Felder eines gelöschten Raums mehr lesen.
     @State private var removing = false
+    /// Gelöschte Sachen, die „Rückgängig“ zurückholen kann; gilt, solange der Raum offen ist.
+    @State private var removed: [BackupFile.ItemRecord] = []
 
     var body: some View {
         if removing || room.isGone {
@@ -256,6 +258,7 @@ struct RoomDetailView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
+        .safeAreaInset(edge: .bottom, spacing: 0) { undoBar }
         .bottomAction(isShown: !big) { scanButton(items.isEmpty) }
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle("")
@@ -336,8 +339,38 @@ struct RoomDetailView: View {
         }
     }
 
+    @ViewBuilder private var undoBar: some View {
+        if let last = removed.last {
+            let name = last.name.isEmpty ? T("item.unnamed") : last.name
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                Text(T("list.removed", name)).font(.subheadline).foregroundStyle(Tone.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(T("common.undo"), action: undoRemove)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("room.undo")
+            }
+            .padding(.horizontal, PageGrid.side)
+            .padding(.vertical, 4)
+            .background(Tone.page)
+            .overlay(alignment: .top) { Rule() }
+        }
+    }
+
     private func remove(_ item: Item) {
+        let announcement = T("list.removed", item.displayName) + ". " + T("common.undo")
+        removed.append(BackupFile.ItemRecord(item))
         context.delete(item)
+        finishEdit()
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func undoRemove() {
+        guard let record = removed.popLast() else { return }
+        record.reinsert(into: room, context: context)
+        Haptics.tick()
         finishEdit()
     }
 
@@ -378,6 +411,7 @@ struct RoomPhotoSheet: View {
     @Environment(\.dismiss) private var dismiss
     let photo: RoomPhoto
     @State private var removing = false
+    @State private var confirmRemove = false
 
     var body: some View {
         NavigationStack {
@@ -397,15 +431,20 @@ struct RoomPhotoSheet: View {
                 }
             }
             .background(Tone.page.ignoresSafeArea())
+            .confirmationDialog(T("photo.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
+                Button(T("edit.photos.remove"), role: .destructive) {
+                    removing = true
+                    context.delete(photo)
+                    try? context.save()
+                    ChangeLog.note()
+                    dismiss()
+                }
+            } message: {
+                Text(T("remove.final"))
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("edit.photos.remove"), role: .destructive) {
-                        removing = true
-                        context.delete(photo)
-                        try? context.save()
-                        ChangeLog.note()
-                        dismiss()
-                    }
+                    Button(T("edit.photos.remove"), role: .destructive) { confirmRemove = true }
                 }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }

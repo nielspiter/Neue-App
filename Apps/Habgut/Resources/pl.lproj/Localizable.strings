@@ -8,6 +8,13 @@
 "common.cancel" = "Anuluj";
 "common.delete" = "Usuń";
 "common.ok" = "OK";
+"common.undo" = "Cofnij";
+"list.removed" = "Usunięto: %@";
+"photo.remove.title" = "Usunąć to zdjęcie?";
+"receipt.remove.title" = "Usunąć ten paragon?";
+"remove.final" = "Nie można tego cofnąć.";
+"save.failed" = "Nie zapisano. Być może brakuje miejsca. Spróbuj jeszcze raz.";
+"series.unsaved" = "To zdjęcie nie zostało zapisane. Być może brakuje miejsca.";
 "common.yes" = "tak";
 "common.no" = "nie";
 "n.things" = "%d rzeczy";

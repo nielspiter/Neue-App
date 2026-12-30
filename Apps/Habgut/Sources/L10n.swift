@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App: „wie das iPhone“ oder eine von acht Sprachen, sofort wirksam. Gespeichert nur auf dem iPhone.
 enum AppLang {
@@ -76,16 +77,23 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     return String(format: format, locale: AppLang.locale, arguments: args)
 }
 
+extension Date.FormatStyle {
+    /// Datum in der Sprache der App, immer gregorianisch: Auf Geräten mit Region Saudi-Arabien stünden sonst islamische Daten in Liste und PDF.
+    static func app(_ date: Date.FormatStyle.DateStyle? = nil, device: Calendar = .current) -> Date.FormatStyle {
+        Date.FormatStyle(date: date, time: .omitted, locale: AppLang.locale, calendar: TextLanguage.calendar(device: device))
+    }
+}
+
 extension Date {
     /// "24. Dezember 2026" in der Sprache der App.
-    var longText: String { formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)) }
+    var longText: String { formatted(Date.FormatStyle.app(.long)) }
     /// "24. Dez. 2026".
-    var shortText: String { formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)) }
+    var shortText: String { formatted(Date.FormatStyle.app(.abbreviated)) }
     /// "24. Dezember", das Jahr nur, wenn es nicht das laufende ist.
     var dayText: String {
-        guard Calendar.current.isDate(self, equalTo: .now, toGranularity: .year) else { return longText }
-        return formatted(Date.FormatStyle().locale(AppLang.locale).day().month(.wide))
+        guard TextLanguage.calendar.isDate(self, equalTo: .now, toGranularity: .year) else { return longText }
+        return formatted(Date.FormatStyle.app().day().month(.wide))
     }
     /// "24.12.2026".
-    var numericText: String { formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(AppLang.locale)) }
+    var numericText: String { formatted(Date.FormatStyle.app(.numeric)) }
 }

@@ -331,8 +331,8 @@ extension Item {
     }
 
     /// Zwei Jahre ab Kauf ist die gesetzliche Gewährleistung in der EU und die häufigste Frist; der Nutzer prüft sie.
-    static func suggestedWarranty(from date: Date) -> Date {
-        ItemEditView.noon(Calendar.current.date(byAdding: .year, value: 2, to: date) ?? date)
+    static func suggestedWarranty(from date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
+        ItemEditView.noon(calendar.date(byAdding: .year, value: 2, to: date) ?? date, calendar: calendar)
     }
 
     /// Alle Fotos, Hauptfoto zuerst.

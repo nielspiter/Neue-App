@@ -28,6 +28,7 @@ struct RoomResultView: View {
     /// Vom Nutzer berichtigte oder bestätigte Anzahl je Vorschlag.
     @State private var counts: [Int: Int] = [:]
     @State private var leaving: Leave?
+    @State private var saveFailed = false
 
     enum Leave { case close, retake }
 
@@ -64,6 +65,7 @@ struct RoomResultView: View {
         .background(Tone.page.ignoresSafeArea())
         .onAppear(perform: prepare)
         .onChange(of: choice) { _, _ in compare() }
+        .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok"), role: .cancel) {} }
         // Das Foto ist schon ausgewertet: Schließen ohne Übernehmen darf es nicht wortlos wegwerfen.
         .confirmationDialog(T("result.leave.title"), isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
                             titleVisibility: .visible, presenting: leaving) { way in
@@ -472,7 +474,15 @@ struct RoomResultView: View {
             overview.room = destination
         }
         destination.lastScanAt = .now
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            // Nichts halb Gespeichertes zurücklassen; das Ergebnis bleibt stehen und lässt sich noch einmal übernehmen.
+            context.rollback()
+            Haptics.warning()
+            saveFailed = true
+            return
+        }
         ChangeLog.note()
         Haptics.success()
         onDone(destination)
