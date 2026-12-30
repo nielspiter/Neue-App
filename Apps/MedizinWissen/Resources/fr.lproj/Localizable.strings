@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Voir la page %d de ton PDF";
 "result.unplaced" = "%d propositions sans passage dans ton cours ne sont pas retenues. Tu peux les reprendre plus bas.";
 "result.unplaced.one" = "%d proposition sans passage dans ton cours n’est pas retenue. Tu peux la reprendre plus bas.";
+"strike.mode" = "Exclure des réponses";
+"strike.mode.done" = "Terminer l’exclusion";
+"undo.card" = "Fiche supprimée";
+"undo.action" = "Annuler";

@@ -306,9 +306,100 @@ enum StudyStore {
         AnalysisCache.clear(in: cache)
     }
 
+    /// Von Hand Geschriebenes sofort sichern. `false`, wenn das iPhone nicht speichern konnte.
+    static func keep(_ context: ModelContext, saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        do {
+            try saving(context)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Eine Karte löschen; zurück kommt alles, was sie ausmachte, für „Rückgängig“.
+    static func remove(_ card: StudyCard, in context: ModelContext) -> CardBackup {
+        let backup = CardBackup(card)
+        context.delete(card)
+        try? context.save()
+        return backup
+    }
+
     /// Antwort eintragen: Karte weiterschieben und im Protokoll festhalten.
     static func record(_ answer: Repetition.Answer, for card: StudyCard, in context: ModelContext, now: Date = .now) {
         Repetition.apply(answer, to: card, now: now, exam: StudyPlan.exam())
         context.insert(Review(date: now, subject: card.deck?.subject ?? "other", answer: answer))
+    }
+}
+
+/// Eine gelöschte Karte samt Lernstand und Fundstelle, nur im Arbeitsspeicher.
+struct CardBackup {
+    let deck: Deck?
+    private let id: UUID
+    private let front, back, vignette, sourceHint, sourceQuote, dueZone: String
+    private let options, wrongExplanations: [String]
+    private let correctIndex, sourcePhoto, pdfPage, box, timesRight, timesWrong, lastAnswer: Int
+    private let fromMaterial, needsCheck, isOwn, placeSearched, evidenceChecked: Bool
+    private let placeNumbers: [Double]
+    private let due: Date
+    private let lastSeen: Date?
+
+    init(_ card: StudyCard) {
+        deck = card.deck
+        id = card.id
+        front = card.front
+        back = card.back
+        vignette = card.vignette
+        sourceHint = card.sourceHint
+        sourceQuote = card.sourceQuote
+        dueZone = card.dueZone
+        options = card.options
+        wrongExplanations = card.wrongExplanations
+        correctIndex = card.correctIndex
+        sourcePhoto = card.sourcePhoto
+        pdfPage = card.pdfPage
+        box = card.box
+        timesRight = card.timesRight
+        timesWrong = card.timesWrong
+        lastAnswer = card.lastAnswer
+        fromMaterial = card.fromMaterial
+        needsCheck = card.needsCheck
+        isOwn = card.isOwn
+        placeSearched = card.placeSearched
+        evidenceChecked = card.evidenceChecked
+        placeNumbers = card.placeNumbers
+        due = card.due
+        lastSeen = card.lastSeen
+    }
+
+    /// Dieselbe Karte zurück in ihr Skript. `false`, wenn es das Skript nicht mehr gibt oder nicht gespeichert werden konnte.
+    @discardableResult
+    func restore(in context: ModelContext) -> Bool {
+        guard let deck, !deck.isDeleted, deck.modelContext != nil else { return false }
+        let card = StudyCard(front: front, back: back)
+        card.id = id
+        card.vignette = vignette
+        card.sourceHint = sourceHint
+        card.sourceQuote = sourceQuote
+        card.dueZone = dueZone
+        card.options = options
+        card.wrongExplanations = wrongExplanations
+        card.correctIndex = correctIndex
+        card.sourcePhoto = sourcePhoto
+        card.pdfPage = pdfPage
+        card.box = box
+        card.timesRight = timesRight
+        card.timesWrong = timesWrong
+        card.lastAnswer = lastAnswer
+        card.fromMaterial = fromMaterial
+        card.needsCheck = needsCheck
+        card.isOwn = isOwn
+        card.placeSearched = placeSearched
+        card.evidenceChecked = evidenceChecked
+        card.placeNumbers = placeNumbers
+        card.due = due
+        card.lastSeen = lastSeen
+        context.insert(card)
+        deck.add(card)
+        return StudyStore.keep(context)
     }
 }

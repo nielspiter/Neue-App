@@ -15,6 +15,9 @@ struct DecksView: View {
     @State private var selected: StudyCard?
     @State private var creating = false
     @State private var path: [UUID] = []
+    /// Zuletzt gelöschte Karte aus der Suche, für „Rückgängig“.
+    @State private var removed: CardBackup?
+    @State private var saveFailed = false
 
     /// Ab so vielen Skripten stehen sie nach Fächern.
     private static let groupedFrom = 8
@@ -70,6 +73,17 @@ struct DecksView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let removed {
+                    CardUndoBar(onUndo: {
+                        if removed.restore(in: context) { self.removed = nil } else { saveFailed = true }
+                    }, onClose: { self.removed = nil })
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.vertical, 8)
+                    .background(Palette.paper)
+                }
+            }
+            .saveFailedAlert($saveFailed)
             .topCover()
             .bogenHintergrund()
             .toolbar(.hidden, for: .navigationBar)
@@ -83,7 +97,7 @@ struct DecksView: View {
                 DeckEditor(title: T("deck.new"), name: "", subject: "other") { name, subject in
                     let deck = Deck(title: name, subject: subject)
                     context.insert(deck)
-                    try? context.save()
+                    if !StudyStore.keep(context) { afterDismissal { saveFailed = true } }
                     path = [deck.id]
                 }
             }
@@ -127,10 +141,7 @@ struct DecksView: View {
 
     private func delete(_ card: StudyCard) {
         selected = nil
-        afterDismissal {
-            context.delete(card)
-            try? context.save()
-        }
+        afterDismissal { removed = StudyStore.remove(card, in: context) }
     }
 
     @ViewBuilder private var results: some View {
@@ -242,7 +253,19 @@ struct DeckEditor: View {
     @State var name: String
     @State var subject: String
     let onSave: (String, String) -> Void
+    private let original: (name: String, subject: String)
+    @State private var confirmClose = false
     @Environment(\.dismiss) private var dismiss
+
+    init(title: String, name: String, subject: String, onSave: @escaping (String, String) -> Void) {
+        self.title = title
+        _name = State(initialValue: name)
+        _subject = State(initialValue: subject)
+        original = (name, subject)
+        self.onSave = onSave
+    }
+
+    private var hasChanges: Bool { name != original.name || subject != original.subject }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -260,8 +283,16 @@ struct DeckEditor: View {
             .bogenHintergrund()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(hasChanges)
+            .confirmationDialog(T("edit.discard"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("edit.discard.confirm"), role: .destructive) { dismiss() }
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) {
+                        if hasChanges { confirmClose = true } else { dismiss() }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         onSave(trimmed, subject)
@@ -286,6 +317,8 @@ struct DeckDetailView: View {
     @State private var adding = false
     @State private var exportURL: URL?
     @State private var photoHeight: CGFloat = 0
+    @State private var removed: [CardBackup] = []
+    @State private var saveFailed = false
 
     private var sorted: [StudyCard] { deck.cards.sorted { ($0.due, $0.front) < ($1.due, $1.front) } }
 
@@ -345,8 +378,7 @@ struct DeckDetailView: View {
                 }
                 .onDelete { offsets in
                     let current = sorted
-                    for i in offsets where current.indices.contains(i) { context.delete(current[i]) }
-                    try? context.save()
+                    removed = offsets.filter { current.indices.contains($0) }.map { StudyStore.remove(current[$0], in: context) }
                     refreshExport()
                 }
                 Button { adding = true } label: { Label(T("card.new"), systemImage: "plus").foregroundStyle(Palette.ink) }
@@ -387,10 +419,14 @@ struct DeckDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button(T("result.edit")) { editingDeck = true } } }
         .bottomArea {
-            Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
-                .buttonStyle(.ink)
-                .disabled(deck.cards.isEmpty)
+            VStack(spacing: 8) {
+                if !removed.isEmpty { CardUndoBar(onUndo: restore, onClose: { removed = [] }) }
+                Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
+                    .buttonStyle(.ink)
+                    .disabled(deck.cards.isEmpty)
+            }
         }
+        .saveFailedAlert($saveFailed)
         .onAppear(perform: refreshExport)
         .task { await PlaceSearch.run(deck, in: context) }
         .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -408,7 +444,7 @@ struct DeckDetailView: View {
             DeckEditor(title: T("result.edit"), name: deck.title, subject: deck.subject) { name, subject in
                 deck.title = name
                 deck.subject = subject
-                try? context.save()
+                if !StudyStore.keep(context) { afterDismissal { saveFailed = true } }
                 refreshExport()
             }
         }
@@ -417,7 +453,7 @@ struct DeckDetailView: View {
                 let card = StudyCard(front: fields.front, back: fields.back)
                 card.isOwn = true
                 deck.add(card)
-                try? context.save()
+                if !StudyStore.keep(context) { afterDismissal { saveFailed = true } }
                 refreshExport()
             }
         }
@@ -425,8 +461,7 @@ struct DeckDetailView: View {
             CardDetailSheet(card: card) {
                 selected = nil
                 afterDismissal {
-                    context.delete(card)
-                    try? context.save()
+                    removed = [StudyStore.remove(card, in: context)]
                     refreshExport()
                 }
             }
@@ -434,6 +469,13 @@ struct DeckDetailView: View {
         .fullScreenCover(item: $session) { session in
             LearnView(cards: session.cards, onClose: { self.session = nil })
         }
+    }
+
+    private func restore() {
+        let open = removed.filter { !$0.restore(in: context) }
+        removed = open
+        if !open.isEmpty { saveFailed = true }
+        refreshExport()
     }
 
     private func cardRow(_ card: StudyCard) -> some View {

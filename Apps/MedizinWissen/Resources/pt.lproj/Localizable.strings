@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Ver a página %d do teu PDF";
 "result.unplaced" = "%d sugestões sem local nos teus apontamentos não estão escolhidas. Podes recuperá-las abaixo.";
 "result.unplaced.one" = "%d sugestão sem local nos teus apontamentos não está escolhida. Podes recuperá-la abaixo.";
+"strike.mode" = "Excluir respostas";
+"strike.mode.done" = "Concluir exclusão";
+"undo.card" = "Cartão excluído";
+"undo.action" = "Desfazer";

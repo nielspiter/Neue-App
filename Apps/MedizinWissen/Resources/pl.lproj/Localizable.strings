@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Zobacz stronę %d z twojego PDF";
 "result.unplaced" = "Propozycje bez miejsca w twoich notatkach: %d. Nie są wybrane, niżej możesz je przywrócić.";
 "result.unplaced.one" = "Propozycje bez miejsca w twoich notatkach: %d. Nie jest wybrana, niżej możesz ją przywrócić.";
+"strike.mode" = "Wykluczaj odpowiedzi";
+"strike.mode.done" = "Zakończ wykluczanie";
+"undo.card" = "Fiszka usunięta";
+"undo.action" = "Cofnij";

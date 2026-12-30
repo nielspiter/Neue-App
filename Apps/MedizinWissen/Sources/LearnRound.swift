@@ -1,5 +1,15 @@
 import Foundation
 
+/// Was ein Tipp auf eine Antwort tut. Ausschließen geht per Wisch oder, sichtbar, über „Antworten ausschließen“.
+enum AnswerTap {
+    case pick, strike, unstrike
+
+    static func of(isStruck: Bool, isStriking: Bool) -> AnswerTap {
+        if isStruck { return .unstrike }
+        return isStriking ? .strike : .pick
+    }
+}
+
 /// Eine Lernrunde: Karten der Reihe nach, danach alles, was mit „Nochmal“ beantwortet wurde.
 struct LearnRound {
     /// So oft steht eine Karte höchstens in der Runde.

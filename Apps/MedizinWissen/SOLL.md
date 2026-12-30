@@ -1,5 +1,46 @@
 # Soll-Konzept Medizin-Wissen (Arbeitsname „Lernvisite“)
 
+## Spitzenplan (30.12.2026)
+Hauptsache: Aus dem eigenen Skript abfragen: Antwort verdeckt, aufdecken, zur richtigen Zeit wiederholen.
+Gewolltes Gefühl: konzentriert und sicher, wie mit dem eigenen Heft, nichts geht verloren.
+Signaturmoment (schon gebaut, so lassen): Der grüne Klebestreifen wird vom eigenen Skript abgezogen und darunter bleibt der Textmarker (Haptik beim Aufdecken, „Bewegung reduzieren“ beachtet).
+Die Schutzhinweise (Lernhilfe, keine Diagnose, keine Patientendaten) sind unverändert.
+
+### Hauptseiten (Zweck / Hauptaktion / nächster Schritt)
+- Lernen: heute Fälliges / Lernen starten / Antwort bewerten.
+- Üben: frei wählen oder auf Zeit / starten / Auswertung.
+- Neue Seite: Vorschlag prüfen / speichern / lernen.
+- Skripte: wiederfinden / Skript öffnen / Karte ändern.
+- Ich: Prüfungstag und Einstellungen / Unterseite öffnen.
+
+### Verstöße und Abhilfe
+- ✓ R1 (A): Wischen löschte eine Karte sofort und endgültig. Jetzt „Rückgängig“ mit Lernstand und Fundstelle; auch beim Löschen aus der Kartenansicht (Nachfrage entfällt).
+- Bewusst: Ganzes Skript löschen fragt weiter nach (groß und endgültig).
+- ✓ T5 (A): Antworten ausschließen ging sichtbar nur per Wisch. Jetzt zusätzlich die Taste „Antworten ausschließen“ beim Lernen und in der Prüfung.
+- ✓ D2 (A): Namen unter den kleinen Seiten und Zusatzzeilen auf Bewertungsknöpfen konnten unter 11 Punkt schrumpfen.
+- ✓ Regel 4: Name und Fach eines Skripts gehen beim Wegwischen nicht mehr still verloren.
+- ✓ R3 (A): Ließ sich Getipptes (Karte, Skript, „geprüft“) nicht speichern, sagte die App nichts.
+- ✓ Kalender: Daten stehen auch bei fremdem Kalender gregorianisch, auch in der Auswahl des Prüfungstags.
+- Offen: Lernantworten, Prüfungsergebnis und das Löschen werden ohne Meldung gespeichert. Ob bei vollem Speicher etwas verloren geht, ist nicht geprüft.
+- Offen, D2: Skript ohne Foto zeigt in der Vorschau sehr kleine Fragen (7 Punkt) als Bildchen; der Name steht lesbar darunter.
+- Weitere Verstöße sind im Quelltext nicht aufgefallen; am Gerät ist nichts davon geprüft.
+
+### Mögliche Probleme, Vorbeugung, Prüfung
+- Technik: Karte löschen und zurückholen während das Skript offen ist: Liste, Seite und Anki-Datei ansehen.
+- Bedienung: Die neue Taste verlängert die Fallfrage um eine Zeile: auf dem kleinsten iPhone ansehen.
+- Recht/Schutz: keine Diagnose: Hinweise nie kürzen; Patientendaten: Schwärzen am echten Blatt prüfen.
+- Apple-Prüfung: Medizin-Nähe: Beschreibung als Lernhilfe führen.
+- KI-Ausfall: Flugmodus während der Auswertung; prüfen, ob Foto und Versuch bleiben.
+- Daten: App beim ungespeicherten Ergebnis und in der Prüfung beenden.
+
+### Am Gerät prüfen
+- Undo-Leiste in Skript und Suche, große Schrift, VoiceOver-Ansage.
+- Ausschließen per Taste und per Wisch, auch mit VoiceOver.
+- Prüfungstag-Auswahl mit Region Saudi-Arabien.
+
+### Nur Niels
+- Prüfung der Abgrenzung zum Medizinprodukt und Preise (wie bisher offen).
+
 Stand 14.12.2026 (Fassung 1, Konto 2). Leitbild: AMBOSS (LEITBILD.md). Grundlage: Branchenreport 4.12., Inhaber-Auftrag 14.12. 19:00, SOLL.md-Nachträge 14.12.
 
 ## 1. Eigener Nutzen (Apple 4.3) und Nische

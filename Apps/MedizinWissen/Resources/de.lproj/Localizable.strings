@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Seite %d aus deinem PDF ansehen";
 "result.unplaced" = "%d Vorschläge ohne Stelle in deinem Skript sind abgewählt. Unten kannst du sie zurückholen.";
 "result.unplaced.one" = "%d Vorschlag ohne Stelle in deinem Skript ist abgewählt. Unten kannst du ihn zurückholen.";
+"strike.mode" = "Antworten ausschließen";
+"strike.mode.done" = "Fertig mit Ausschließen";
+"undo.card" = "Karte gelöscht";
+"undo.action" = "Rückgängig";

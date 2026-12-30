@@ -185,6 +185,7 @@ struct ProfileScreen: View {
             Toggle(T("profile.exam.toggle"), isOn: $hasExam).tint(Palette.toggle)
             if hasExam {
                 DatePicker(T("profile.exam"), selection: $exam, in: examRange, displayedComponents: .date)
+                    .environment(\.calendar, Calendar(identifier: .gregorian))
             }
             Picker(T("profile.minutes"), selection: $minutes) {
                 ForEach([10, 20, 30, 40, 60], id: \.self) { Text(T("minutes.value", $0)).tag($0) }

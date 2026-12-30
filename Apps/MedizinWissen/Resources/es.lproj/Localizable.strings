@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Ver la página %d de tu PDF";
 "result.unplaced" = "%d propuestas sin lugar en tus apuntes no están marcadas. Abajo puedes recuperarlas.";
 "result.unplaced.one" = "%d propuesta sin lugar en tus apuntes no está marcada. Abajo puedes recuperarla.";
+"strike.mode" = "Descartar respuestas";
+"strike.mode.done" = "Terminar de descartar";
+"undo.card" = "Tarjeta eliminada";
+"undo.action" = "Deshacer";

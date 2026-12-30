@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Vedi la pagina %d del tuo PDF";
 "result.unplaced" = "%d proposte senza un punto nei tuoi appunti non sono selezionate. Puoi riprenderle qui sotto.";
 "result.unplaced.one" = "%d proposta senza un punto nei tuoi appunti non è selezionata. Puoi riprenderla qui sotto.";
+"strike.mode" = "Escludi risposte";
+"strike.mode.done" = "Fine esclusione";
+"undo.card" = "Carta eliminata";
+"undo.action" = "Annulla";

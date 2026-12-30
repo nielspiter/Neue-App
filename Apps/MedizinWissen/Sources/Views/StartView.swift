@@ -258,7 +258,7 @@ struct StartView: View {
                 Text(status)
                     .foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.92)
             }
             .font(.caption)
             .multilineTextAlignment(.leading)
@@ -330,7 +330,8 @@ enum TileTitle {
         let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard widest > 0, width > 0 else { return base }
         let fitting = base * (width - 1) / widest
-        return min(base, max(base * 0.75, fitting))
+        // Nichts unter 11 Punkt, auch wenn ein sehr langes Wort dann umbricht.
+        return min(base, max(11, base * 0.75, fitting))
     }
 }
 

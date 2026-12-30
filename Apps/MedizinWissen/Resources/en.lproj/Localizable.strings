@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "View page %d of your PDF";
 "result.unplaced" = "%d suggestions without a spot in your notes are not selected. You can restore them below.";
 "result.unplaced.one" = "%d suggestion without a spot in your notes is not selected. You can restore it below.";
+"strike.mode" = "Rule out answers";
+"strike.mode.done" = "Done ruling out";
+"undo.card" = "Card deleted";
+"undo.action" = "Undo";

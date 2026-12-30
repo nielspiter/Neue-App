@@ -14,6 +14,8 @@ struct ExamView: View {
     @State private var answers: [Int: Int]
     /// Ausgeschlossene Antworten je Frage; ohne Einfluss auf die Auswertung.
     @State private var struck: [Int: Set<Int>]
+    /// „Antworten ausschließen“ ist an: Ein Tipp streicht durch, statt zu wählen.
+    @State private var isStriking = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startedAt: Date
     @State private var isFinished = false
@@ -46,6 +48,7 @@ struct ExamView: View {
             if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
         }
         .bogenHintergrund()
+        .onChange(of: index) { _, _ in isStriking = false }
         .onChange(of: state, initial: true) { _, state in state.keep(isFinished: isFinished, isDiscarded: isDiscarded) }
         .task {
             if UserDefaults.standard.string(forKey: "shotExam") == "result" { answerForShot() }
@@ -110,6 +113,7 @@ struct ExamView: View {
             VStack(spacing: 2) {
                 ForEach(card.options.indices, id: \.self) { i in option(i, card) }
             }
+            StrikeButton(isOn: $isStriking)
             // Lösungen gibt es erst am Ende: Der Streifen bleibt liegen und lässt sich hier nicht abziehen.
             SolutionStrip(title: T("exam.covered"))
             // Nur bei der ersten Frage und bis zur ersten Antwort: wie man eine Antwort ausschließt.
@@ -139,13 +143,20 @@ struct ExamView: View {
         .frame(minHeight: 46)
         .contentShape(Rectangle())
         // Kein Button: Ein Wisch innerhalb der Zeile würde sonst beim Loslassen als Antwort zählen.
-        .onTapGesture { if isStruck { toggleStrike(i) } else { choose(i) } }
+        .onTapGesture { press(i, isStruck: isStruck) }
         .onSideSwipe { toggleStrike(i) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isStruck ? spoken + ". " + T("learn.struck") : spoken)
         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { if isStruck { toggleStrike(i) } else { choose(i) } }
+        .accessibilityAction { press(i, isStruck: isStruck) }
         .accessibilityAction(named: Text(isStruck ? T("learn.unstrike", name) : T("learn.strike", name))) { toggleStrike(i) }
+    }
+
+    private func press(_ i: Int, isStruck: Bool) {
+        switch AnswerTap.of(isStruck: isStruck, isStriking: isStriking) {
+        case .pick: choose(i)
+        case .strike, .unstrike: toggleStrike(i)
+        }
     }
 
     private func choose(_ i: Int) {

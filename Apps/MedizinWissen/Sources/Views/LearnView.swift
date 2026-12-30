@@ -25,6 +25,8 @@ struct LearnView: View {
     @State private var choice: Int?
     @State private var second: Int?
     @State private var struck: Set<Int> = []
+    /// „Antworten ausschließen“ ist an: Ein Tipp streicht durch, statt zu wählen.
+    @State private var isStriking = false
     @State private var run: LearnRound
     @State private var showSource = false
 
@@ -212,7 +214,10 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(shownOptions(card), id: \.self) { i in option(i, card) }
                 }
-                if !revealed { solution(card) }
+                if !revealed {
+                    StrikeButton(isOn: $isStriking)
+                    solution(card)
+                }
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold))
                         .foregroundStyle(solvedAtFirst(card) || choice == nil ? Palette.ink : Palette.redText)
@@ -322,7 +327,11 @@ struct LearnView: View {
 
     /// Tippen und Doppeltippen mit VoiceOver tun dasselbe: Eine ausgeschlossene Antwort kommt zuerst zurück.
     private func press(_ i: Int, _ card: StudyCard, isStruck: Bool) {
-        if isStruck { toggleStrike(i) } else { pick(i, card) }
+        switch AnswerTap.of(isStruck: isStruck, isStriking: isStriking) {
+        case .pick: pick(i, card)
+        case .strike: if !revealed, !isWrongPick(i, card) { toggleStrike(i) }
+        case .unstrike: toggleStrike(i)
+        }
     }
 
     // MARK: Knöpfe
@@ -369,7 +378,7 @@ struct LearnView: View {
             VStack(spacing: 1) {
                 Text(title).lineLimit(1).minimumScaleFactor(0.7)
                 Text(nextText(value, card)).font(.footnote).fontWeight(.regular).foregroundStyle(Palette.muted)
-                    .lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.7)
+                    .lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.85)
             }
             .frame(minHeight: 46, maxHeight: isLarge ? .infinity : nil)
         }
@@ -500,6 +509,7 @@ struct LearnView: View {
         choice = nil
         second = nil
         struck = []
+        isStriking = false
         run.advance(answer)
         if run.isFinished { Haptics.success() }
     }

@@ -346,3 +346,7 @@
 "learn.source.pdf.photo" = "Pagina %d van je pdf bekijken";
 "result.unplaced" = "%d voorstellen zonder plek in je aantekeningen zijn niet gekozen. Onderaan kun je ze terughalen.";
 "result.unplaced.one" = "%d voorstel zonder plek in je aantekeningen is niet gekozen. Onderaan kun je het terughalen.";
+"strike.mode" = "Antwoorden uitsluiten";
+"strike.mode.done" = "Klaar met uitsluiten";
+"undo.card" = "Kaart verwijderd";
+"undo.action" = "Ongedaan maken";

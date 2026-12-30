@@ -141,6 +141,86 @@ struct LetterDot: View {
     static func name(_ index: Int) -> String { ["A", "B", "C", "D", "E"][min(max(index, 0), 4)] }
 }
 
+/// Schaltet um, ob ein Tipp eine Antwort wählt oder durchstreicht. Der sichtbare Weg neben dem Wisch zur Seite.
+struct StrikeButton: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            isOn.toggle()
+        } label: {
+            Label(T(isOn ? "strike.mode.done" : "strike.mode"), systemImage: isOn ? "checkmark" : "strikethrough")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Nach dem Löschen einer Karte: „Rückgängig“ statt Nachfrage. Bleibt stehen, bis man es nutzt oder schließt.
+struct CardUndoBar: View {
+    let onUndo: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                label.lineLimit(1)
+                Spacer(minLength: 0)
+                undoButton
+                closeButton
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                label
+                HStack(spacing: 12) {
+                    undoButton
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+            }
+        }
+        .onAppear { AccessibilityNotification.Announcement("\(T("undo.card")). \(T("undo.action"))").post() }
+    }
+
+    private var label: some View { Text(T("undo.card")).foregroundStyle(Palette.ink) }
+
+    private var undoButton: some View {
+        Button {
+            Haptics.tick()
+            onUndo()
+        } label: {
+            Text(T("undo.action")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).underline()
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Palette.muted)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+    }
+}
+
+extension View {
+    /// Etwas Getipptes ließ sich nicht speichern: Das muss man wissen.
+    func saveFailedAlert(_ isPresented: Binding<Bool>) -> some View {
+        background {
+            Color.clear.alert(T("result.saveFailed"), isPresented: isPresented) {
+                Button(T("common.done"), role: .cancel) {}
+            }
+        }
+    }
+}
+
 /// Karte schreiben oder ändern: Karteikarte mit zwei Feldern, Fallfrage mit fünf Antworten.
 struct CardEditor: View {
     let title: String
@@ -223,7 +303,7 @@ struct CardDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     @State private var showSource = false
-    @State private var confirmDelete = false
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -235,8 +315,7 @@ struct CardDetailSheet: View {
                     if card.needsCheck {
                         Button(T("card.checked")) {
                             card.needsCheck = false
-                            try? context.save()
-                            Haptics.success()
+                            if StudyStore.keep(context) { Haptics.success() } else { saveFailed = true }
                         }
                         .buttonStyle(.ink)
                     }
@@ -245,7 +324,7 @@ struct CardDetailSheet: View {
                             .font(.footnote)
                             .foregroundStyle(Palette.muted)
                     }
-                    Button(T("card.delete"), role: .destructive) { confirmDelete = true }
+                    Button(T("card.delete"), role: .destructive, action: onDelete)
                         .foregroundStyle(Palette.redText)
                         .frame(minHeight: 44)
                 }
@@ -262,13 +341,11 @@ struct CardDetailSheet: View {
             .sheet(isPresented: $editing) {
                 CardEditor(title: T("result.edit"), fields: CardFields(card)) { fields in
                     fields.write(to: card)
-                    try? context.save()
+                    if !StudyStore.keep(context) { afterDismissal { saveFailed = true } }
                     if card.needsSearch, let deck = card.deck { Task { await PlaceSearch.run(deck, in: context) } }
                 }
             }
-            .confirmationDialog(T("card.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("card.delete"), role: .destructive, action: onDelete)
-            }
+            .saveFailedAlert($saveFailed)
         }
     }
 
