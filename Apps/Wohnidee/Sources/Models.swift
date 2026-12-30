@@ -144,6 +144,79 @@ extension InteriorProposal {
     }
 }
 
+/// „Das bleibt so“: vor dem Vorschlag angetippt. Schritte dieser Art kommen nie in Vorschlag und Einkaufsliste.
+enum Keep: String, CaseIterable, Identifiable {
+    case floor, wall, furniture
+    var id: String { rawValue }
+    var title: String { T("keep.\(rawValue)") }
+    /// Art der Schritte, die dadurch wegfallen (`Change.kind`).
+    var changeKind: String {
+        switch self {
+        case .floor: return "floor"
+        case .wall: return "paint"
+        case .furniture: return "furniture"
+        }
+    }
+    /// Geht als Teil des Wunsches an die Auswertung (dort wird Englisch verstanden).
+    private var wishWords: String {
+        switch self {
+        case .floor: return "floor"
+        case .wall: return "wall colour"
+        case .furniture: return "all furniture"
+        }
+    }
+
+    /// Was bei diesem Vorhaben zur Wahl steht; Fassade, Garten und „Ein Teil ändern“ kennen die Wahl nicht.
+    static func options(for tool: Tool) -> [Keep] {
+        switch tool {
+        case .room: return [.floor, .wall, .furniture]
+        case .color: return [.floor, .wall]
+        case .exterior, .garden, .swap: return []
+        }
+    }
+
+    /// Antippen wählt oder löst. Bei „Farbe und Boden“ bleibt höchstens eines von beiden, sonst gäbe es nichts vorzuschlagen.
+    static func toggle(_ item: Keep, in keeps: Set<Keep>, tool: Tool) -> Set<Keep> {
+        var next = keeps
+        if next.contains(item) {
+            next.remove(item)
+        } else {
+            if tool == .color { next.removeAll() }
+            next.insert(item)
+        }
+        return next
+    }
+
+    /// Wunsch samt dem, was bleibt; was bleibt steht vorn, damit es beim Kürzen nicht wegfällt.
+    static func wish(_ keeps: Set<Keep>, _ wish: String) -> String {
+        let words = allCases.filter { keeps.contains($0) }.map(\.wishWords)
+        guard !words.isEmpty else { return wish }
+        let line = "Do not change or replace: " + words.joined(separator: ", ") + "."
+        return wish.isEmpty ? line : line + " " + wish
+    }
+}
+
+extension InteriorProposal {
+    /// Der Vorschlag ohne Schritte für das, was bleiben soll; die Summe rechnet sich daraus neu. Bleibt kein Schritt übrig, ist er
+    /// unbrauchbar und zählt nicht als Vorschlag.
+    func keeping(_ kept: Set<Keep>) -> InteriorProposal {
+        guard !kept.isEmpty, isUsable else { return self }
+        var copy = self
+        let kinds = Set(kept.map(\.changeKind))
+        copy.changes = changes.filter { !kinds.contains($0.kind) }
+        for item in Keep.allCases where kept.contains(item) && !copy.keeps.contains(item.title) {
+            copy.keeps.append(item.title)
+        }
+        if copy.changes.isEmpty {
+            copy.photoProblem = Self.nothingLeft
+            copy.room.summary = T("keep.nothing.text")
+        }
+        return copy
+    }
+
+    static let nothingLeft = "keeps"
+}
+
 /// Beispiel-Vorschlag in der Sprache der App (`qa/demo_gen.py`), für Vorschau ohne Auswertung und Bildschirmfotos.
 enum DemoProposal {
     /// Antwort des Dienstes nur für automatische Bildschirmfotos (`-shotScan YES`). Sonst `nil`: Ohne erreichbaren Dienst sagt die App,

@@ -447,3 +447,9 @@
 "paint.range.more" = "plus";
 "paint.finding" = "Détection du mur";
 "need.done" = "Terminé";
+"keep.title" = "Ceci reste";
+"keep.floor" = "Sol";
+"keep.wall" = "Couleur des murs";
+"keep.furniture" = "Meubles";
+"keep.nothing.title" = "Rien à changer";
+"keep.nothing.text" = "Chaque idée aurait remplacé quelque chose à garder. Cet essai ne compte pas. Fermez l’appareil photo et gardez moins de choses.";

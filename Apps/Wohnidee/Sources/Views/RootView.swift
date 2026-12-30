@@ -15,6 +15,8 @@ struct ScanRequest: Identifiable {
     /// Raumart, wenn der Nutzer sie vorgibt; sonst erkennt sie die Auswertung.
     var kind: String?
     var wish = ""
+    /// Was so bleiben soll, wie es ist.
+    var keeps: Set<Keep> = []
     /// Schon vorhandenes Foto (anderer Stil für denselben Raum): keine neue Aufnahme nötig.
     var photo: UIImage?
     /// Stellprobe des vorhandenen Raums; gilt für den neuen Vorschlag weiter.
@@ -113,7 +115,10 @@ struct RootView: View {
                 config: AppRecipe.scanConfig(request),
                 presetImages: request.photo.map { [$0] } ?? [],
                 // Erst sichern, dann zählen: Ein Vorschlag, der nicht gesichert werden konnte, verbraucht nichts.
-                countsAsScan: { $0.isUsable && (Self.isScreenshotRun || entwurf.keep($0, request: request, in: context)) },
+                countsAsScan: {
+                    let proposal = $0.keeping(request.keeps)
+                    return proposal.isUsable && (Self.isScreenshotRun || entwurf.keep(proposal, request: request, in: context))
+                },
                 onClose: { scan = nil }
             ) { result in
                 AnyView(resultView(result, request).environment(\.theme, AppRecipe.theme))
@@ -145,14 +150,15 @@ struct RootView: View {
     }
 
     private func resultView(_ result: ScanResult<InteriorProposal>, _ request: ScanRequest) -> some View {
-        ProposalView(
-            photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: result.output, isDemo: result.isDemo && !Self.isScreenshotRun,
+        let proposal = result.output.keeping(request.keeps)
+        return ProposalView(
+            photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: proposal, isDemo: result.isDemo && !Self.isScreenshotRun,
             showsExampleGoal: result.isDemo,
             photoIsExample: Self.storePhoto(result.isDemo) != nil,
             request: request,
             onRetake: {
                 // Ein unbrauchbares neues Ergebnis nimmt dem Nutzer den Vorschlag davor nicht weg.
-                if result.output.isUsable { entwurf.discard(in: context) } else { entwurf.release() }
+                if proposal.isUsable { entwurf.discard(in: context) } else { entwurf.release() }
                 result.retake()
             },
             onClose: {
@@ -161,7 +167,7 @@ struct RootView: View {
             },
             onCorrect: result.canReanalyze && !result.isDemo ? result.reanalyze : nil,
             onSave: { paint, preview, adds in
-                if entwurf.room == nil { _ = entwurf.keep(result.output, request: request, in: context) }
+                if entwurf.room == nil { _ = entwurf.keep(proposal, request: request, in: context) }
                 entwurf.add(photo: result.image, in: context)
                 guard let room = entwurf.finish(paint: paint, preview: preview, adds: adds, in: context) else { return false }
                 result.close()
@@ -170,7 +176,7 @@ struct RootView: View {
             }
         )
         .onAppear {
-            if !result.isDemo && result.output.isUsable { sawOwnResult = true }
+            if !result.isDemo && proposal.isUsable { sawOwnResult = true }
             if !Self.isScreenshotRun { entwurf.add(photo: result.image, in: context) }
         }
     }

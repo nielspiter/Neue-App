@@ -447,3 +447,9 @@
 "paint.range.more" = "mehr";
 "paint.finding" = "Wand wird erkannt";
 "need.done" = "Fertig";
+"keep.title" = "Das bleibt so";
+"keep.floor" = "Boden";
+"keep.wall" = "Wandfarbe";
+"keep.furniture" = "Möbel";
+"keep.nothing.title" = "Nichts zu ändern";
+"keep.nothing.text" = "Alle Ideen hätten etwas ersetzt, das bleiben soll. Dieser Versuch zählt nicht. Schließen Sie die Kamera und lassen Sie weniger so, wie es ist.";

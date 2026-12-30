@@ -513,6 +513,48 @@ final class WohnideeTests: XCTestCase {
 
     // MARK: Übertragung, Sprache, Bilder
 
+    /// „Das bleibt so“: Schritte dieser Art erscheinen weder im Vorschlag noch auf der Einkaufsliste, egal wie oft.
+    func testKeptPartsNeverAppearInTheSteps() throws {
+        let proposal = try demo()
+        for keep in Keep.allCases {
+            var value = proposal
+            var extra = try XCTUnwrap(value.changes.first)
+            extra.kind = keep.changeKind
+            value.changes.append(extra)
+            let kept = value.keeping([keep])
+            XCTAssertFalse(kept.changes.contains { $0.kind == keep.changeKind }, keep.rawValue)
+            XCTAssertTrue(kept.keeps.contains(keep.title))
+            XCTAssertEqual(kept.totalMax, kept.changes.reduce(0) { $0 + $1.high })
+            XCTAssertEqual(kept.keeping([keep]), kept)
+        }
+        XCTAssertEqual(proposal.keeping([]), proposal)
+    }
+
+    func testNothingLeftDoesNotCount() throws {
+        var proposal = try demo()
+        proposal.changes = proposal.changes.map { change in
+            var copy = change
+            copy.kind = "floor"
+            return copy
+        }
+        let kept = proposal.keeping([.floor])
+        XCTAssertFalse(kept.isUsable)
+        XCTAssertEqual(kept.photoProblem, InteriorProposal.nothingLeft)
+    }
+
+    func testKeepChoicesAndWish() {
+        XCTAssertEqual(Keep.options(for: .room), [.floor, .wall, .furniture])
+        XCTAssertEqual(Keep.options(for: .swap), [])
+        XCTAssertEqual(Keep.toggle(.wall, in: [.floor], tool: .color), [.wall])
+        XCTAssertEqual(Keep.toggle(.wall, in: [.floor], tool: .room), [.floor, .wall])
+        XCTAssertEqual(Keep.toggle(.floor, in: [.floor], tool: .room), [])
+        XCTAssertEqual(Keep.wish([], "Pflanzen"), "Pflanzen")
+        XCTAssertEqual(Keep.wish([.wall, .floor], ""), "Do not change or replace: floor, wall colour.")
+        var request = ScanRequest(wish: " Pflanzen ")
+        request.keeps = [.furniture]
+        XCTAssertEqual(AppRecipe.scanContext(request, housing: nil)["wish"], "Do not change or replace: all furniture. Pflanzen")
+    }
+
     func testOnlyListedValuesAreSent() {
         var request = ScanRequest(tool: .swap, style: .loft, budget: 200, swapItem: " Sofa ", kind: "living", wish: String(repeating: "a", count: 400))
         let values = AppRecipe.scanContext(request, housing: "rent")

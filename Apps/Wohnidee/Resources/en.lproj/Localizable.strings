@@ -447,3 +447,9 @@
 "paint.range.more" = "more";
 "paint.finding" = "Finding the wall";
 "need.done" = "Done";
+"keep.title" = "This stays";
+"keep.floor" = "Floor";
+"keep.wall" = "Wall colour";
+"keep.furniture" = "Furniture";
+"keep.nothing.title" = "Nothing to change";
+"keep.nothing.text" = "Every idea would have replaced something you want to keep. This try does not count. Close the camera and keep fewer things.";

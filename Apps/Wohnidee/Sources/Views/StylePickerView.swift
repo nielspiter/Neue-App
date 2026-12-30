@@ -17,6 +17,7 @@ struct StylePickerView: View {
     @State private var wish = ""
     @State private var fromPhoto = false
     @State private var showsTask = false
+    @State private var keeps: Set<Keep> = []
     /// Stil, der beim Öffnen gewählt war; steht vorn in der Reihe.
     private let lead: Style
 
@@ -65,6 +66,11 @@ struct StylePickerView: View {
         }
         .festerFuss { footer }
         .grundrissScreen()
+        // Ein anderes Vorhaben bietet andere Teile an; was dort nicht zur Wahl steht, gilt nicht mehr.
+        .onChange(of: tool) { _, new in
+            let left = keeps.intersection(Keep.options(for: new))
+            keeps = new == .color && left.count > 1 ? [] : left
+        }
         .sheet(isPresented: $showsTask) {
             VorhabenBlatt(tool: $tool, kind: $kind, swapItem: $swapItem, wish: $wish)
         }
@@ -101,7 +107,8 @@ struct StylePickerView: View {
         // Für die Auswertung und den neuen Raum das Foto in voller gespeicherter Größe, nicht das kleine Vorschaubild.
         let full = (room?.currentPhoto ?? room?.photo).flatMap { ImagePrep.downsampled(data: $0, maxSide: 2048) }
         onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget.rawValue, swapItem: swapItem,
-                            styleFromPhoto: fromPhoto, kind: kind, wish: wish, photo: full, layoutData: room?.layoutData))
+                            styleFromPhoto: fromPhoto, kind: kind, wish: wish,
+                            keeps: keeps.intersection(Keep.options(for: tool)), photo: full, layoutData: room?.layoutData))
     }
 
     // MARK: Stil
@@ -285,8 +292,32 @@ struct StylePickerView: View {
                 // Ohne diese Angabe kann es nicht losgehen, darum steht sie hier.
                 Button { showsTask = true } label: { AngabeZeile(title: T("pick.swap"), value: missesItem ? "" : swapItem) }
             }
+            if !Keep.options(for: tool).isEmpty {
+                Hairline()
+                keepRow
+            }
         }
         .buttonStyle(.plain)
+    }
+
+    /// „Das bleibt so“: antippen, was der Vorschlag nicht ersetzen soll.
+    private var keepRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("keep.title")).font(Grundriss.body).foregroundStyle(Grundriss.ink)
+                .accessibilityAddTraits(.isHeader)
+            AdaptiveRow(alignment: .center, spacing: 18) {
+                ForEach(Keep.options(for: tool)) { item in
+                    let isOn = keeps.contains(item)
+                    shortcut(item.title, symbol: "circle", isOn: isOn) {
+                        Haptics.tick()
+                        keeps = Keep.toggle(item, in: keeps, tool: tool)
+                    }
+                    .accessibilityIdentifier("pick.keep." + item.rawValue)
+                }
+            }
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 2)
     }
 
     /// „Zimmer umgestalten“, mit Raum, wenn einer vorgegeben ist.

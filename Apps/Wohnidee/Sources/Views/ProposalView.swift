@@ -307,7 +307,8 @@ struct ProposalView: View {
     private var unusable: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                GrundrissTitle(title: T("result.unusable"), font: Grundriss.page)
+                GrundrissTitle(title: proposal.photoProblem == InteriorProposal.nothingLeft ? T("keep.nothing.title") : T("result.unusable"),
+                               font: Grundriss.page)
                 Text(proposal.room.summary.isEmpty ? T("result.unusable.d") : proposal.room.summary)
                     .font(Grundriss.body)
                     .fixedSize(horizontal: false, vertical: true)

@@ -447,3 +447,9 @@
 "paint.range.more" = "więcej";
 "paint.finding" = "Rozpoznawanie ściany";
 "need.done" = "Gotowe";
+"keep.title" = "To zostaje";
+"keep.floor" = "Podłoga";
+"keep.wall" = "Kolor ścian";
+"keep.furniture" = "Meble";
+"keep.nothing.title" = "Nic do zmiany";
+"keep.nothing.text" = "Każdy pomysł zastąpiłby coś, co ma zostać. Ta próba się nie liczy. Zamknij aparat i zostaw mniej rzeczy bez zmian.";

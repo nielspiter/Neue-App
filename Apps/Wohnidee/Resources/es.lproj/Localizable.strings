@@ -447,3 +447,9 @@
 "paint.range.more" = "más";
 "paint.finding" = "Reconociendo la pared";
 "need.done" = "Listo";
+"keep.title" = "Esto se queda";
+"keep.floor" = "Suelo";
+"keep.wall" = "Color de pared";
+"keep.furniture" = "Muebles";
+"keep.nothing.title" = "Nada que cambiar";
+"keep.nothing.text" = "Todas las ideas habrían sustituido algo que debe quedarse. Este intento no cuenta. Cierre la cámara y conserve menos cosas.";

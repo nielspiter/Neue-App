@@ -447,3 +447,9 @@
 "paint.range.more" = "più";
 "paint.finding" = "Riconoscimento della parete";
 "need.done" = "Fatto";
+"keep.title" = "Questo resta";
+"keep.floor" = "Pavimento";
+"keep.wall" = "Colore pareti";
+"keep.furniture" = "Mobili";
+"keep.nothing.title" = "Niente da cambiare";
+"keep.nothing.text" = "Ogni idea avrebbe sostituito qualcosa da tenere. Questo tentativo non conta. Chiuda la fotocamera e tenga meno cose.";

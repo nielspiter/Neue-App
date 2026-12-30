@@ -98,7 +98,8 @@ enum AppRecipe {
         let item = request.swapItem.trimmingCharacters(in: .whitespacesAndNewlines)
         if request.tool == .swap, !item.isEmpty { values["swap_item"] = String(item.prefix(80)) }
         if let kind = request.kind, request.tool.asksRoomKind { values["room"] = kind }
-        let wish = request.wish.trimmingCharacters(in: .whitespacesAndNewlines)
+        let typed = request.wish.trimmingCharacters(in: .whitespacesAndNewlines)
+        let wish = Keep.wish(request.keeps, typed)
         if !wish.isEmpty { values["wish"] = String(wish.prefix(200)) }
         if housing == "rent" { values["housing"] = "rent" }
         return values

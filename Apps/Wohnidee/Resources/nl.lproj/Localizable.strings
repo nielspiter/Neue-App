@@ -447,3 +447,9 @@
 "paint.range.more" = "meer";
 "paint.finding" = "Muur wordt herkend";
 "need.done" = "Klaar";
+"keep.title" = "Dit blijft zo";
+"keep.floor" = "Vloer";
+"keep.wall" = "Muurkleur";
+"keep.furniture" = "Meubels";
+"keep.nothing.title" = "Niets te veranderen";
+"keep.nothing.text" = "Elk idee zou iets vervangen dat moet blijven. Deze poging telt niet. Sluit de camera en laat minder zoals het is.";
