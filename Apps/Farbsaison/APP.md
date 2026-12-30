@@ -34,7 +34,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Ohne eingerichteten Dienst** sagt die App das; kein Beispiel wird als eigenes Ergebnis gezeigt, gespeichert oder gezählt.
 - **Berichtigen:** „Haar oder Augen stimmen nicht?“ wertet dasselbe Selfie neu aus, ohne ein Gratis-Selfie zu verbrauchen.
 - **Anprobe:** Das eigene Foto groß, das Tuch sitzt unter dem Kinn (Vision, nur auf dem iPhone). Eigene Farben,
-  Nachbartyp und Meide-Farben; zwei Farben nebeneinander; gemerkte Farben stehen vorn. Das Foto wird nie übertragen.
+  Nachbartyp und Meide-Farben; zwei Farben nebeneinander (Knopf oder Wisch über das Tuch, die Naht folgt dem Finger); gemerkte Farben stehen vorn. Das Foto wird nie übertragen.
 - **Tücher-Test:** neun Paare Tücher unter dem eigenen Gesicht, je Paar unterscheidet sich nur Wärme, Helligkeit oder
   Leuchtkraft. Der Mensch entscheidet, die App zählt (`DrapeTest.swift`). Ergibt einen oder zwei Farbtypen oder ehrlich
   „kein klares Ergebnis“. Ohne KI, ohne Netz: So kommt man auch zu einem Farbtyp, ohne ein Selfie zu senden.

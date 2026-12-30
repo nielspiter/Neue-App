@@ -103,6 +103,15 @@ struct DrapeView: View {
     @State private var selected: NamedColor?
     /// Festgehaltene Farbe für den Vergleich (linke Hälfte des Tuchs).
     @State private var pinned: NamedColor?
+    /// Naht im Vergleich, Anteil der Breite; `nil` = zwei Hälften ohne Naht (nur Bildschirmfotos).
+    @State private var split: CGFloat?
+    /// Naht beim Beginn des Wischens; `nil` = es wird nicht gezogen.
+    @State private var dragStart: CGFloat?
+    /// Der Finger wischt senkrecht: Dieser Zug gehört der Seite.
+    @State private var isScrolling = false
+    @State private var isSliding = false
+    /// Fällt auch dann zurück, wenn das Rollen den Zug abbricht.
+    @GestureState private var isTouched = false
     @State private var photo: UIImage?
     @State private var face: FaceSpot?
     @State private var searched = false
@@ -132,6 +141,7 @@ struct DrapeView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollDisabled(isSliding)
             // Das eigene Foto reicht bis unter die Uhr. Das Beispielbild ist kürzer und beginnt darunter, sonst läge die Stirn hinter der Uhr.
             .ignoresSafeArea(edges: photo == nil ? [] : .top)
         }
@@ -154,6 +164,7 @@ struct DrapeView: View {
             searched = false
             // Vergleichen und andere Farbreihen gibt es nur am eigenen Foto.
             pinned = nil
+            split = nil
             choice = .own
             selected = nil
             return
@@ -179,7 +190,8 @@ struct DrapeView: View {
     private func stage(size: CGSize, top: CGFloat) -> some View {
         DrapeStage(photo: photo, face: face, size: size, color: current.hex, other: pinned?.hex,
                    tagTop: top + 8,
-                   label: photo == nil ? "\(T("common.example")). \(T("drape.none", current.name))" : T("drape.a11y", current.name))
+                   split: pinned == nil ? nil : split,
+                   label: photo == nil ? "\(T("common.example")). \(T("drape.none", current.name))" : T("drape.a11y", spokenColors))
             .overlay(alignment: .top) {
                 // Schleier unter Uhr und Akku: Auf dunklem Haar wären sie sonst kaum zu lesen.
                 LinearGradient(stops: [.init(color: Ink.ground.opacity(0.85), location: 0), .init(color: Ink.ground.opacity(0.7), location: 0.6),
@@ -191,20 +203,83 @@ struct DrapeView: View {
             .overlay(alignment: .topTrailing) {
                 if photo != nil { photoMenu.padding(.top, 56) }
             }
-            .overlay(alignment: .bottom) { names }
+            .overlay(alignment: .bottom) { names(width: size.width) }
+            .overlay(alignment: .bottom) {
+                if photo != nil { swipeArea(size: size) }
+            }
+    }
+
+    private var spokenColors: String {
+        guard let pinned else { return current.name }
+        return "\(pinned.name), \(current.name)"
+    }
+
+    // MARK: Wischen
+
+    /// Nur der Stoff reagiert: Ein Wisch nach links oder rechts legt zwei Farben nebeneinander und verschiebt die Naht.
+    private func swipeArea(size: CGSize) -> some View {
+        let clothTop = DrapeLayout(image: photo?.size ?? .zero, view: size, face: face).clothTop
+        return Color.clear
+            .frame(height: max(0, size.height - clothTop))
+            .contentShape(Rectangle())
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 10, coordinateSpace: .local)
+                    .updating($isTouched) { _, touched, _ in touched = true }
+                    .onChanged { drag($0, width: size.width) }
+            )
+            .onChange(of: isTouched) { _, touched in
+                guard !touched else { return }
+                dragStart = nil
+                isScrolling = false
+                isSliding = false
+            }
+            .accessibilityHidden(true)
+    }
+
+    private func drag(_ value: DragGesture.Value, width: CGFloat) {
+        if dragStart == nil, !isScrolling {
+            guard ClothSplit.isAcross(value.translation) else {
+                isScrolling = true
+                return
+            }
+            if pinned == nil {
+                // Die Naht beginnt unter dem Finger.
+                startComparing()
+                dragStart = value.startLocation.x / max(width, 1)
+                Achievements.mark(Achievements.drapeKey, context: context, badges: badges)
+            } else {
+                dragStart = (split ?? ClothSplit.middle) - value.translation.width / max(width, 1)
+            }
+            isSliding = true
+        }
+        guard let start = dragStart else { return }
+        split = ClothSplit.dragged(from: start, by: value.translation.width, width: width)
+    }
+
+    /// Hält die Farbe links fest und legt rechts die nächste daneben.
+    private func startComparing() {
+        Haptics.tick()
+        let left = current
+        pinned = left
+        selected = ClothSplit.partner(of: left, in: colors)
+        split = ClothSplit.middle
     }
 
     /// Farbname groß auf dem Tuch; im Vergleich steht jeder Name auf seiner Hälfte.
-    private var names: some View {
+    private func names(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if photo != nil, searched, face == nil {
                 Text(T("drape.noface"))
                     .font(Face.font(14, relativeTo: .footnote))
                     .foregroundStyle(Ink.on(current.hex))
             }
-            HStack(alignment: .lastTextBaseline, spacing: 0) {
-                if let pinned { name(pinned).frame(maxWidth: .infinity, alignment: .leading) }
-                name(current).frame(maxWidth: .infinity, alignment: .leading)
+            if let pinned, let split {
+                seamNames(left: pinned, split: split, width: width)
+            } else {
+                HStack(alignment: .lastTextBaseline, spacing: 0) {
+                    if let pinned { name(pinned).frame(maxWidth: .infinity, alignment: .leading) }
+                    name(current).frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         // Der Pullover im Beispielbild reicht nicht bis zum Rand: Der Name steht weiter innen auf dem Stoff.
@@ -212,6 +287,23 @@ struct DrapeView: View {
         .padding(.trailing, photo == nil ? 38 : 12)
         .padding(.bottom, 14)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Jeder Name liegt fest auf seiner Seite; die Naht deckt ihn zu, wenn seine Farbe nicht mehr zu sehen ist.
+    private func seamNames(left: NamedColor, split: CGFloat, width: CGFloat) -> some View {
+        // So breit wie die Fläche ohne die Ränder der Namenszeile.
+        let inner = max(0, width - Ink.margin - 12)
+        let seam = min(max(width * split - Ink.margin, 0), inner)
+        return ZStack(alignment: .bottom) {
+            name(left)
+                .frame(width: inner / 2, alignment: .leading)
+                .frame(width: inner, alignment: .leading)
+                .mask(alignment: .leading) { Rectangle().frame(width: seam) }
+            name(current)
+                .frame(width: inner / 2, alignment: .trailing)
+                .frame(width: inner, alignment: .trailing)
+                .mask(alignment: .trailing) { Rectangle().frame(width: inner - seam) }
+        }
     }
 
     private func name(_ color: NamedColor) -> some View {
@@ -252,6 +344,7 @@ struct DrapeView: View {
                 choices
                 VStack(alignment: .leading, spacing: 0) {
                     Button(pinned == nil ? T("drape.pin") : T("drape.unpin"), action: togglePin).linkText()
+                    Text(T("drape.swipe")).quietText(13).padding(.bottom, 4)
                     Button(T("test.entry"), action: onTest).linkText()
                     if isUnsaved { Text(T("drape.session")).quietText(13).padding(.top, 4) }
                 }
@@ -298,14 +391,13 @@ struct DrapeView: View {
 
     /// Hält die Farbe links fest und legt rechts gleich eine andere daneben, damit man den Unterschied sieht.
     private func togglePin() {
-        Haptics.tick()
         withAnimation(.easeInOut(duration: 0.2)) {
             if pinned != nil {
+                Haptics.tick()
                 pinned = nil
+                split = nil
             } else {
-                let left = current
-                pinned = left
-                if let index = colors.firstIndex(of: left) { selected = colors[(index + 1) % colors.count] }
+                startComparing()
             }
         }
     }

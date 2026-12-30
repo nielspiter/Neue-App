@@ -162,6 +162,12 @@ enum ClothSplit {
     /// Fast nur die linke Farbe.
     static let most: CGFloat = 0.93
 
+    /// Die Farbe, die beim Vergleichen rechts daneben liegt: die nächste in der Reihe, nach der letzten wieder die erste.
+    static func partner(of color: NamedColor, in colors: [NamedColor]) -> NamedColor {
+        guard let index = colors.firstIndex(of: color) else { return colors.first ?? color }
+        return colors[(index + 1) % colors.count]
+    }
+
     /// Linke Kante der Farbe `index`.
     static func start(_ index: Int, of count: Int, split: CGFloat?, width: CGFloat) -> CGFloat {
         if let split, count == 2 { return index == 0 ? 0 : width * split }

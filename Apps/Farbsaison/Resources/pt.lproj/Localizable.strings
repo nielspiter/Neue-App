@@ -176,6 +176,7 @@
 "drape.menu" = "Mudar ou eliminar a fotografia";
 "drape.local" = "Esta fotografia fica no iPhone e não é enviada.";
 "drape.session" = "A sua última selfie. Não fica guardada e desaparece ao fechar a app.";
+"drape.swipe" = "Ou desliza sobre o tecido para comparar duas cores.";
 "drape.pin" = "Comparar";
 "drape.unpin" = "Terminar";
 "drape.empty.title" = "Tecidos sob o seu rosto";

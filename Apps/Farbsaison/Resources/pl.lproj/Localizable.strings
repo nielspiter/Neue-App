@@ -176,6 +176,7 @@
 "drape.menu" = "Zmień lub usuń zdjęcie";
 "drape.local" = "To zdjęcie zostaje na iPhonie i nie jest wysyłane.";
 "drape.session" = "Twoje ostatnie selfie. Nie jest zapisane i zniknie po zamknięciu aplikacji.";
+"drape.swipe" = "Możesz też przesunąć palcem po tkaninie, aby porównać dwa kolory.";
 "drape.pin" = "Porównaj";
 "drape.unpin" = "Zakończ";
 "drape.empty.title" = "Chusty pod Twoją twarzą";

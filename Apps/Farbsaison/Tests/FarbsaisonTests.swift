@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 import UIKit
 import PhotoCore
 @testable import Farbsaison
@@ -844,6 +845,54 @@ final class FarbsaisonTests: XCTestCase {
         // Ohne Gesicht liegt das Tuch fest im unteren Teil.
         XCTAssertEqual(DrapeLayout(image: CGSize(width: 1050, height: 1400), view: view, face: nil).clothTop, 480 * DrapeLayout.fallbackTop, accuracy: 0.5)
         XCTAssertEqual(DrapeLayout(image: .zero, view: view, face: nil).imageFrame.size, view)
+    }
+
+    /// Tücherprobe: Ein Farbwechsel im Tuch lässt jeden Bildpunkt im Gesicht gleich.
+    @MainActor
+    func testClothColorNeverChangesFacePixels() throws {
+        let view = CGSize(width: 390, height: 480)
+        let spot = FaceSpot(chin: CGPoint(x: 0.5, y: 0.55), height: 0.25)
+        let photo = picture(width: 600, height: 800) { context in
+            for row in 0..<80 {
+                UIColor(white: CGFloat(row) / 80, alpha: 1).setFill()
+                context.fill(CGRect(x: 0, y: row * 10, width: 600, height: 10))
+            }
+        }
+        let frame = DrapeLayout(image: photo.size, view: view, face: spot).imageFrame
+        let chin = CGPoint(x: frame.minX + spot.chin.x * frame.width, y: frame.minY + spot.chin.y * frame.height)
+        let height = spot.height * frame.height
+        let face = CGRect(x: chin.x - height * 0.3, y: chin.y - height, width: height * 0.6, height: height - 6).integral
+        let cloth = CGRect(x: 20, y: view.height - 30, width: 10, height: 10)
+
+        func pixels(_ color: UInt32, other: UInt32?, split: CGFloat?, in area: CGRect) throws -> [UInt8] {
+            let stage = DrapeStage(photo: photo, face: spot, size: view, color: color, other: other, split: split, label: "")
+            let renderer = ImageRenderer(content: stage)
+            renderer.scale = 1
+            let image = try XCTUnwrap(renderer.cgImage?.cropping(to: area))
+            var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+            let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+                guard let context = CGContext(data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                                              bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                return true
+            }
+            XCTAssertTrue(drawn)
+            return bytes
+        }
+
+        let red = try pixels(0x8B2E2E, other: nil, split: nil, in: face)
+        XCTAssertEqual(try pixels(0x2E5D8B, other: nil, split: nil, in: face), red)
+        XCTAssertEqual(try pixels(0x2E5D8B, other: 0xD9B44A, split: 0.3, in: face), red)
+        XCTAssertNotEqual(try pixels(0x8B2E2E, other: nil, split: nil, in: cloth), try pixels(0x2E5D8B, other: nil, split: nil, in: cloth))
+    }
+
+    func testSwipePutsNextColorBeside() {
+        let colors = SeasonType.softSummer.palette
+        XCTAssertEqual(ClothSplit.partner(of: colors[0], in: colors), colors[1])
+        XCTAssertEqual(ClothSplit.partner(of: colors[colors.count - 1], in: colors), colors[0])
+        XCTAssertEqual(ClothSplit.partner(of: NamedColor("fremd", 0x123456), in: colors), colors[0])
+        XCTAssertEqual(ClothSplit.partner(of: colors[0], in: [colors[0]]), colors[0])
     }
 
     func testNoFaceInPlainPicture() async {
