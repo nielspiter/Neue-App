@@ -513,7 +513,7 @@ struct CareRow: View {
 
 extension HairPlan {
     /// In welcher Zeit ein Check zu einem Termin zählt: ab einer Woche vorher bis eine Woche vor dem nächsten Termin.
-    static func window(of index: Int, in dates: [Date], calendar: Calendar = .current) -> (start: Date, end: Date) {
+    static func window(of index: Int, in dates: [Date], calendar: Calendar = TextLanguage.calendar) -> (start: Date, end: Date) {
         func weekBefore(_ date: Date) -> Date { calendar.date(byAdding: .day, value: -7, to: date) ?? date }
         return (weekBefore(dates[index]), index + 1 < dates.count ? weekBefore(dates[index + 1]) : Date.distantFuture)
     }

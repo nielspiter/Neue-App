@@ -610,7 +610,7 @@ struct HalfYear {
 
     var done: Int { checks.filter { $0 != nil }.count }
 
-    init(plan: HairPlan, checks all: [HairCheck], now: Date, calendar: Calendar = .current) {
+    init(plan: HairPlan, checks all: [HairCheck], now: Date, calendar: Calendar = TextLanguage.calendar) {
         let dates = plan.currentDates(now: now)
         let trend = all.filter(\.countsForTrend)
         let windows = dates.indices.map { HairPlan.window(of: $0, in: dates, calendar: calendar) }

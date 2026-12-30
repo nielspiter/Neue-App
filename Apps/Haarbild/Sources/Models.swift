@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Die drei Bereiche des Kopfes, die Haarbild beobachtet (Reihenfolge = Reihenfolge der Fotos).
 enum HairZone: String, CaseIterable, Codable, Identifiable {
@@ -452,29 +453,29 @@ final class CareLog {
     /// Kalendertag beim Abhaken („2026-12-28“). Eine Reise in eine andere Zeitzone verschiebt ihn nicht.
     var day: String = ""
 
-    init(date: Date = .now, itemID: String, calendar: Calendar = .current) {
+    init(date: Date = .now, itemID: String, calendar: Calendar = TextLanguage.calendar) {
         self.date = date
         self.itemID = itemID
         self.day = Self.key(date, calendar)
     }
 
-    static func key(_ date: Date, _ calendar: Calendar = .current) -> String {
+    static func key(_ date: Date, _ calendar: Calendar = TextLanguage.calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// Mittag des abgehakten Tages in der jetzigen Zeitzone, für Serie und Woche.
-    func localDay(_ calendar: Calendar = .current) -> Date {
+    func localDay(_ calendar: Calendar = TextLanguage.calendar) -> Date {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return date }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? date
     }
 
-    func isOn(_ moment: Date, _ calendar: Calendar = .current) -> Bool { calendar.isDate(localDay(calendar), inSameDayAs: moment) }
+    func isOn(_ moment: Date, _ calendar: Calendar = TextLanguage.calendar) -> Bool { calendar.isDate(localDay(calendar), inSameDayAs: moment) }
 }
 
 extension Array where Element == CareLog {
-    func inWeek(of day: Date, calendar: Calendar = .current) -> [CareLog] {
+    func inWeek(of day: Date, calendar: Calendar = TextLanguage.calendar) -> [CareLog] {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: day) else { return [] }
         return filter { week.contains($0.localDay(calendar)) }
     }
@@ -483,7 +484,7 @@ extension Array where Element == CareLog {
         inWeek(of: day).filter { $0.itemID == itemID }.count
     }
 
-    func doneToday(_ itemID: String, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func doneToday(_ itemID: String, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         contains { $0.itemID == itemID && $0.isOn(now, calendar) }
     }
 }

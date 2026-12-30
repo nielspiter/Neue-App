@@ -193,7 +193,7 @@ struct HairQuestions: View {
 
     /// Kein vorbelegtes Jahr: Erst ein gewähltes zählt als Antwort, sonst führte „Weiter“ an der Altersgrenze vorbei.
     private func yearPicker(_ question: OnboardingQuestion) -> some View {
-        let thisYear = Calendar.current.component(.year, from: .now)
+        let thisYear = TextLanguage.calendar.component(.year, from: .now)
         return Picker(question.title, selection: Binding<Int?>(
             get: { answers.int(question.id) },
             set: { answers[question.id] = $0.map(String.init) }

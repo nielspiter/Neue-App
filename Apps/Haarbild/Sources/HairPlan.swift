@@ -128,14 +128,14 @@ struct HairPlan: Codable, Equatable {
     }
 
     /// Nummer des Termins, zu dem ein Check an diesem Tag zählt (0 = Start): ab einer Woche vorher, wie `window(of:in:)`.
-    func place(of date: Date, calendar: Calendar = .current) -> Int {
+    func place(of date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: date)).day ?? 0
         return Int((Double(days + 7) / Double(max(rhythmWeeks, 1) * 7)).rounded(.down))
     }
 
     /// Der nächste Termin im festen Takt ab dem Startbild: Wer ein paar Tage zu spät ist, verschiebt die übrigen Termine nicht.
     /// Zwischen zwei Checks liegen immer mindestens zwei Wochen.
-    func nextCheck(after last: Date?, calendar: Calendar = .current) -> Date {
+    func nextCheck(after last: Date?, calendar: Calendar = TextLanguage.calendar) -> Date {
         guard let last else { return startDate }
         let step = max(rhythmWeeks, 1) * 7
         guard last >= calendar.startOfDay(for: startDate) else { return calendar.date(byAdding: .day, value: step, to: last) ?? last }
@@ -215,7 +215,7 @@ struct HairPlan: Codable, Equatable {
 
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> HairPlan {
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
-        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 30
+        let year = answers.int("birthYear") ?? TextLanguage.calendar.component(.year, from: now) - 30
         let washes = min(max(answers.int("washes") ?? 3, 1), 7)
         let rhythm = answers.int("rhythm") ?? 4
         let hairType = answers["hairType"] ?? ""
@@ -450,7 +450,7 @@ enum HairMath {
     }
 
     /// Ganze Wochen zwischen zwei Tagen, gerundet (40 Tage = 6 Wochen, nicht 5).
-    static func weeksBetween(_ start: Date, _ end: Date, calendar: Calendar = .current) -> Int {
+    static func weeksBetween(_ start: Date, _ end: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
         return max(Int((Double(days) / 7).rounded()), 0)
     }
@@ -488,13 +488,13 @@ enum HairMath {
         logs.filter { $0.date >= start && $0.date < end }.count
     }
 
-    static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
     }
 
     /// Ein Check nach weniger als zwei Wochen zeigt kaum etwas (Haar wächst etwa 1 cm im Monat).
     /// Gezählt werden Kalendertage: Die Erinnerung am 14. Tag kommt morgens, der Check davor war vielleicht abends.
-    static func isTooSoon(last: Date?, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func isTooSoon(last: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let last else { return false }
         return daysUntil(now, now: last, calendar: calendar) < 14
     }

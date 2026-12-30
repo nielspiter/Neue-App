@@ -49,7 +49,7 @@ enum CareReminder {
     }
 
     /// Ein Abend je Woche nach den ersten sieben Tagen. Jedes Öffnen der App stellt alles neu.
-    nonisolated static func later(now: Date = .now, calendar: Calendar = .current) -> [(Int, Date)] {
+    nonisolated static func later(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(Int, Date)] {
         (1...laterWeeks).compactMap { week in
             guard let day = calendar.date(byAdding: .day, value: days - 1 + week * 7, to: now),
                   let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { return nil }
@@ -58,7 +58,7 @@ enum CareReminder {
     }
 
     /// Die nächsten Abende um 21 Uhr Ortszeit, ohne heute, wenn schon etwas abgehakt ist.
-    nonisolated static func evenings(doneToday: Bool, now: Date = .now, calendar: Calendar = .current) -> [(Int, Date)] {
+    nonisolated static func evenings(doneToday: Bool, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(Int, Date)] {
         (0..<days).compactMap { offset in
             if offset == 0, doneToday { return nil }
             guard let day = calendar.date(byAdding: .day, value: offset, to: now),
@@ -81,7 +81,7 @@ enum CheckReminder {
     static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
 
     /// 10 Uhr am Tag des nächsten Checks. `nil` ohne ersten Check oder wenn der Termin schon vorbei ist.
-    nonisolated static func date(plan: HairPlan?, lastCheck: Date?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    nonisolated static func date(plan: HairPlan?, lastCheck: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let plan, let lastCheck else { return nil }
         let day = plan.nextCheck(after: lastCheck)
         guard let date = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day), date > now else { return nil }
@@ -89,7 +89,7 @@ enum CheckReminder {
     }
 
     /// Alle Erinnerungen zum nächsten Check, mit Kennung: am Tag selbst und die Wiederholungen. Vergangene fallen weg.
-    nonisolated static func dates(plan: HairPlan?, lastCheck: Date?, now: Date = .now, calendar: Calendar = .current) -> [(String, Date)] {
+    nonisolated static func dates(plan: HairPlan?, lastCheck: Date?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(String, Date)] {
         guard let plan, let lastCheck else { return [] }
         let due = plan.nextCheck(after: lastCheck, calendar: calendar)
         return zip(ids(), [0] + followUps).compactMap { id, offset in
