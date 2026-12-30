@@ -190,6 +190,22 @@ struct HistoryView: View {
         return sizes.min() ?? 40
     }
 
+    /// „Im Ziel: 20 von 28“
+    private static func countText(_ hits: (hits: Int, days: Int)) -> String {
+        T("week.inTarget") + " " + T("week.hits", hits.hits, hits.days)
+    }
+
+    /// Eine gemeinsame Größe für die Zählung unter beiden Mitteln: etwas kleiner, wenn dann beide in ihre Zeile passen, sonst volle Größe in zwei Zeilen.
+    private static func countSize(_ shown: [ReadingValue], target: TargetRange?) -> CGFloat {
+        let full = Praxis.size(15, relativeTo: .footnote)
+        guard let target else { return full }
+        let texts: [String] = [Daypart.morning, .evening].map { countText(Insights.daysInTarget(shown, $0, target: target)) }
+        let room = HistoryRow.room - 4
+        let small = Praxis.size(12.5, relativeTo: .footnote)
+        func fits(_ size: CGFloat) -> Bool { texts.allSatisfy { Praxis.width($0, size) <= room } }
+        return !fits(full) && fits(small) ? small : full
+    }
+
     /// Auf den Höhen der zwei Zeilen daneben: der Name neben „Morgens“, die Einheit neben den Zahlen.
     private var headName: some View {
         VStack(alignment: .leading, spacing: isLarge ? 4 : 14) {
@@ -207,9 +223,10 @@ struct HistoryView: View {
         let size: CGFloat = shared ?? (isLarge ? 64 : 40)
         let text = average?.shown(target).text ?? "–"
         let hits: (hits: Int, days: Int)? = average == nil ? nil : target.map { Insights.daysInTarget(shown, part, target: $0) }
-        let count = hits.map { T("week.inTarget") + " " + T("week.hits", $0.hits, $0.days) } ?? ""
+        let count = hits.map { Self.countText($0) } ?? ""
         let spoken = average.map { Spoken.mean($0, target: target) } ?? T("history.nothing")
         let lead = isLarge ? 0 : HistoryRow.mark
+        let countSize = Self.countSize(shown, target: target)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: isLarge ? 9 : 0) {
                 DotMark(color: part.color).frame(width: isLarge ? nil : HistoryRow.mark, alignment: .leading)
@@ -227,12 +244,8 @@ struct HistoryView: View {
             .frame(minHeight: 29, alignment: .bottomLeading)
             .padding(.leading, lead)
             if !count.isEmpty, !isLarge {
-                // Erst etwas kleiner, aber nie winzig; passt es dann nicht, bekommt der Satz zwei Zeilen.
-                ViewThatFits(in: .horizontal) {
-                    Text(count).font(Praxis.text(15, relativeTo: .footnote)).lineLimit(1)
-                    Text(count).font(Praxis.text(12.5, relativeTo: .footnote)).lineLimit(1)
-                    Text(count).font(Praxis.text(15, relativeTo: .footnote)).fixedSize(horizontal: false, vertical: true)
-                }
+                // Morgens und abends gleich groß; was auch kleiner nicht passt, bekommt zwei Zeilen.
+                Text(count).font(.system(size: countSize)).fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Praxis.ink)
                 .padding(.leading, lead)
                 .padding(.trailing, 4)
@@ -276,6 +289,8 @@ private struct HistoryRow: View {
     static let arrowWidth: CGFloat = 15
     /// Platz vor jeder Zahl: Hier steht der Punkt, wenn ein Mittel nicht im Ziel ist.
     static let mark: CGFloat = 18
+    /// Breite für eine Zahl in ihrer Spalte.
+    static var room: CGFloat { (UIScreen.main.bounds.width - 2 * Praxis.gutter - dayWidth - arrowWidth) / 2 - mark }
     let item: HistoryDay
     let target: TargetRange?
     /// Bei einem Filter heißt ein leerer Platz nicht „keine Messung“, er bleibt leer.
@@ -371,7 +386,8 @@ private struct HistoryRow: View {
                 Color.clear.frame(width: isLarge ? 34 : Self.mark, height: 1)
                     .overlay(alignment: .leading) { if isOver { DotMark(color: Praxis.over) } }
             }
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : 90), check: check)
+            // Auch „184/100“ passt in voller Größe: Alle Zahlen der Liste sind gleich groß.
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 46 : 25, width: isLarge ? 220 : min(Self.room, 104)), check: check)
         }
     }
 }

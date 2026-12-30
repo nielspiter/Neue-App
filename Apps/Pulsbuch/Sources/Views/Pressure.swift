@@ -725,10 +725,31 @@ struct LargeMeasure: View {
     /// 0 bis 1: Der Strich wächst von oben nach unten.
     var progress: CGFloat = 1
 
-    private struct Sizes {
-        let word = Praxis.size(17, max: 53)
+    /// So viel Höhe ist bis zum festen Knopf frei. Auf kurzen iPhones werden Zahlen und Namen kleiner, damit beide Werte ohne Rollen zu sehen sind.
+    var room: CGFloat = .infinity
+
+    struct Sizes {
+        let number: CGFloat
+        let word: CGFloat
+        let digit: CGFloat
         let goal = Praxis.size(15, relativeTo: .footnote, max: 34)
-        let digit = InkMetrics("0", size: LargeMeasure.number).height
+
+        init(number: CGFloat, word: CGFloat) {
+            self.number = number
+            self.word = Praxis.size(17, max: word)
+            digit = InkMetrics("0", size: number).height
+        }
+
+        /// Die größte Stufe, die in die Höhe passt, sonst die kleinste.
+        static func fitting(_ room: CGFloat) -> Sizes {
+            let steps: [(number: CGFloat, word: CGFloat)] = [(LargeMeasure.number, 53), (112, 46), (96, 42), (88, 40), (80, 38)]
+            for step in steps {
+                let plan = Sizes(number: step.number, word: step.word)
+                if plan.height <= room { return plan }
+            }
+            return Sizes(number: 72, word: 34)
+        }
+
         /// „mmHg“ an beiden Zahlen gleich groß.
         var unit: CGFloat { min(goal, 28) }
         var line: CGFloat { ceil(word * 1.17) }
@@ -737,7 +758,7 @@ struct LargeMeasure: View {
     }
 
     var body: some View {
-        let plan = Sizes()
+        let plan = Sizes.fitting(room)
         let shown = mean.shown(target)
         let texts = ["\(shown.systolic)", "\(shown.diastolic)"]
         let check = target?.check(mean) ?? TargetCheck()
@@ -745,7 +766,7 @@ struct LargeMeasure: View {
             let width = geo.size.width
             // Neben der breiteren Zahl bleibt Platz für „mmHg“ und Luft bis zum Strich.
             let room = width - ScaleStroke.largeWidth - Praxis.width("mmHg", plan.unit) - 24
-            let size = InkMetrics.fitting(texts, size: Self.number, width: room)
+            let size = InkMetrics.fitting(texts, size: plan.number, width: room)
             let digit = InkMetrics("0", size: size).height
             let unitX = (texts.map { InkMetrics($0, size: size).width }.max() ?? 0) + 12
             let first = plan.line + plan.digit

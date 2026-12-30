@@ -126,7 +126,7 @@ struct TodayView: View {
         let hero: CGFloat = urgent != nil ? 132 : (due == nil ? plan.hero : paused)
         return VStack(alignment: .leading, spacing: 0) {
             if let sitting {
-                result(sitting, now: now, height: hero, isResting: isResting)
+                result(sitting, now: now, height: hero, page: size.height, isResting: isResting)
             } else {
                 if !isLarge { Spacer(minLength: 0) }
                 start(size: size)
@@ -156,8 +156,8 @@ struct TodayView: View {
 
     /// Zuerst das Urteil für beide Werte, dann von wann sie sind, dann die zwei Zahlen groß neben ihrem Strich.
     @ViewBuilder
-    private func result(_ sitting: Insights.Sitting, now: Date, height: CGFloat, isResting: Bool) -> some View {
-        if isLarge { large(sitting, now: now, isResting: isResting) } else { normal(sitting, now: now, height: height, isResting: isResting) }
+    private func result(_ sitting: Insights.Sitting, now: Date, height: CGFloat, page: CGFloat, isResting: Bool) -> some View {
+        if isLarge { large(sitting, now: now, page: page, isResting: isResting) } else { normal(sitting, now: now, height: height, isResting: isResting) }
     }
 
     /// Urteil über das Mittel. Nicht nach einem sehr hohen Wert und nicht „Im Ziel“, wenn einer in dieser Tageszeit liegt:
@@ -191,13 +191,16 @@ struct TodayView: View {
     }
 
     /// Größte Schrift: dieselbe Reihenfolge, erst wann gemessen wurde, dann die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
-    private func large(_ sitting: Insights.Sitting, now: Date, isResting: Bool) -> some View {
+    private func large(_ sitting: Insights.Sitting, now: Date, page: CGFloat, isResting: Bool) -> some View {
         let details = Self.details(sitting)
         let excess = target.map { Excess(sitting.mean, target: $0).lines } ?? []
+        // Was über den Zahlen steht: Rand, Urteil und Tageszeit in je einer Zeile, mit ihren Abständen.
+        let line = Praxis.lineHeight(Praxis.size(17)) + 10
+        let judged = isResting || target == nil ? 0 : Praxis.lineHeight(Praxis.size(22, relativeTo: .title2, max: 53)) + 10
         return VStack(alignment: .leading, spacing: 10) {
             verdict(sitting, base: 22, isResting: isResting)
             when(sitting, now: now)
-            LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
+            LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown, room: page - 20 - line - judged)
                 .accessibilityIdentifier("today.value")
             if !excess.isEmpty {
                 // Steht schon im Satz, den VoiceOver zu den Zahlen sagt.

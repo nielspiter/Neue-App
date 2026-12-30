@@ -70,6 +70,8 @@ struct CompareFigure: View {
     var digits: CGFloat = 50
     /// Größte Schrift auf der Bezahlseite: beide Zeiträume klein nebeneinander, damit Bild und Preis ohne Rollen zu sehen sind.
     var isCompact = false
+    /// Luft zwischen dem Urteil und der Zeichnung.
+    var headGap: CGFloat = 12
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -104,7 +106,7 @@ struct CompareFigure: View {
     }
 
     private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat, showsGoal: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: headGap) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Praxis.text(17, .semibold, max: isCompact ? 22 : .infinity)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)

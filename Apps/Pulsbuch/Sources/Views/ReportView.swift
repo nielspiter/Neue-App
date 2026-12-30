@@ -33,7 +33,7 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [76] : [116, 84, 44]) { height in
+            FittingPage(sizes: isLarge ? [76] : [110, 80, 40]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
@@ -214,8 +214,7 @@ struct ReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
-            // Leiser als das Ergebnis darunter.
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 28, width: isLarge ? 260 : 128),
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
                       check: target?.check(mean) ?? TargetCheck())
         }
     }

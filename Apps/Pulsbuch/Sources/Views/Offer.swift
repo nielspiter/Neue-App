@@ -119,7 +119,7 @@ struct OfferView: View {
         } message: { Text(notice?.message ?? "") }
     }
 
-    /// Wird es eng, wird zuerst das Bild flacher, dann werden seine Ziffern kleiner. Reicht auch das nicht (kleines iPhone), stehen
+    /// Wird es eng, rücken zuerst die Abstände zusammen, dann wird der Nutzen etwas kleiner und erst danach das Bild. Reicht auch das nicht (kleines iPhone), stehen
     /// beide Preise und die Bedingungen mit Dauer, Verlängerung und Kündigung fest über dem Knopf; nur Bild und Nutzen rollen.
     @ViewBuilder
     private var page: some View {
@@ -140,51 +140,102 @@ struct OfferView: View {
         } else {
             ViewThatFits(in: .vertical) {
                 fixed(1.9)
-                fixed(1.5)
                 fixed(1.1)
-                fixed(1.1, digits: 40)
-                fixed(1.1, digits: 34)
-                fixed(1.1, digits: 30, isTight: true)
-                pinned {
-                    VStack(alignment: .leading, spacing: 12) {
-                        picture(1.1, digits: 30)
-                        benefits().id("end")
-                    }
-                    .padding(.top, 4)
-                    .padding(.bottom, 16)
-                } foot: {
-                    // Beide Preise stehen fest über den Bedingungen: So ist auf jedem iPhone und in jeder Sprache auch der Monat ganz zu sehen.
-                    VStack(spacing: 4) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            plans
-                            terms.frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(.horizontal, Praxis.gutter)
-                        footer
-                    }
-                }
+                fixed(1.1, isTight: true)
+                fixed(1.1, digits: 43, isTight: true)
+                fixed(1.1, digits: 40, isTight: true)
+                fixed(1.1, digits: 36, isTight: true)
+                fixed(1.1, digits: 32, isTight: true)
+                small
             }
         }
     }
 
-    /// Alles steht ohne Rollen da: Bild, Nutzen, Preise, Bedingungen. `isTight`: letzte Stufe vor dem Rollen, auch der Nutzen etwas kleiner.
+    /// Alles steht ohne Rollen da: Bild, Nutzen, Preise, Bedingungen. Was an Höhe frei bleibt, wird Luft über „Premium“ und über den Preisen,
+    /// erst danach über dem Knopf. `isTight`: auch der Nutzen etwas kleiner.
     private func fixed(_ unit: CGFloat, digits: CGFloat = 46, isTight: Bool = false) -> some View {
-        VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: Self.gap(unit)) {
-                picture(unit, digits: digits)
-                // Die untere Zahl endet dicht über dem Rand des Bildes: Der Text darunter braucht Luft.
-                benefits(isTight: isTight).padding(.top, unit > 1.4 ? 0 : 6)
-                // Mindestens 10 Punkte zwischen dem Gratis-Satz und der Linie über dem ersten Tarif.
-                plans.padding(.top, max(10 - Self.gap(unit), 0))
-                terms
-            }
-                .padding(.horizontal, Praxis.gutter)
-                .padding(.top, Self.gap(unit) - 4)
-                // Luft zwischen Bedingungen und Knopf.
-                .padding(.bottom, isTight ? 10 : 16)
-            Spacer(minLength: 0)
-            footer
+        let isWide = unit > 1.4
+        return VStack(alignment: .leading, spacing: 0) {
+            picture(unit, digits: digits)
+            air(isWide ? 28 : 16, upTo: 40)
+            benefits(isTight: isTight)
+            air(isWide ? 20 : 12, upTo: 30)
+            plans
+            terms.padding(.top, 8)
+            Spacer(minLength: isWide ? 16 : 6).layoutPriority(-1)
+            footer.padding(.horizontal, -Praxis.gutter)
         }
+        .padding(.horizontal, Praxis.gutter)
+        .padding(.top, isWide ? 12 : 2)
+    }
+
+    /// Abstand, der mitwächst, solange Platz ist.
+    private func air(_ least: CGFloat, upTo most: CGFloat) -> some View {
+        Color.clear.frame(minHeight: least, idealHeight: least, maxHeight: most).accessibilityHidden(true)
+    }
+
+    /// Kleines iPhone: Oben rollen Bild und Nutzen, darunter stehen beide Preise und die Bedingungen fest. Im ersten Ausschnitt steht nur,
+    /// was ganz hineinpasst; keine Zeile wird an der Kante angeschnitten.
+    private var small: some View {
+        VStack(spacing: 0) {
+            ViewThatFits(in: .vertical) {
+                peek(4)
+                peek(3)
+                peek(2)
+                peek(1)
+                peek(0)
+            }
+            VStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
+                    plans
+                    terms.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, Praxis.gutter)
+                footer
+            }
+            .modifier(FootEdge())
+        }
+    }
+
+    /// Bild und die ersten `count` Zeilen vom Nutzen füllen den Ausschnitt, der Rest steht darunter.
+    private func peek(_ count: Int) -> some View {
+        firstPart(count).hidden()
+            .accessibilityHidden(true)
+            .padding(.horizontal, Praxis.gutter)
+            .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+            .overlay {
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            firstPart(count).frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
+                            if count < Self.benefitCount {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    if count == 0 { premiumName }
+                                    ForEach(count..<Self.benefitCount, id: \.self) { benefit($0, size: 15) }
+                                }
+                                .padding(.bottom, 16)
+                            }
+                            Color.clear.frame(height: 1).id("end")
+                        }
+                        .padding(.horizontal, Praxis.gutter)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollIndicatorsFlash(onAppear: true)
+                }
+            }
+    }
+
+    private func firstPart(_ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            picture(1.1, digits: 28)
+            if count > 0 {
+                premiumName.padding(.top, 12)
+                ForEach(0..<count, id: \.self) { benefit($0, size: 15) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 2)
+        .padding(.bottom, 4)
     }
 
     /// Der Inhalt rollt, der Fuß bleibt fest, mit klarer Oberkante.
@@ -212,7 +263,7 @@ struct OfferView: View {
     private var title: some View {
         // Größte Schrift: Das feste Leerzeichen („90 Tagen“) kostete dort eine Zeile.
         Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : Self.bound(headline))
-            .font(Praxis.title(isLarge ? 24 : 32)).kerning(-0.5).foregroundStyle(Praxis.ink)
+            .font(Praxis.title(isLarge ? 24 : 30)).kerning(-0.5).foregroundStyle(Praxis.ink)
             // Zwei Zeilen: Auf schmalen iPhones wird die Schrift etwas kleiner, statt ein Wort allein in eine dritte zu setzen.
             .lineLimit(isLarge ? nil : 2).minimumScaleFactor(isLarge ? 1 : 0.7)
             .fixedSize(horizontal: false, vertical: true)
@@ -224,9 +275,6 @@ struct OfferView: View {
         guard let space = text.range(of: " ", options: .backwards) else { return text }
         return text.replacingCharacters(in: space, with: "\u{00A0}")
     }
-
-    /// Wird es eng, rücken zuerst die Abstände zusammen: Das Bild hat eine Mindesthöhe, und die Verweise unten sollen nicht rollen.
-    private static func gap(_ unit: CGFloat) -> CGFloat { unit > 1.8 ? 20 : unit > 1.4 ? 13 : 8 }
 
     private var headline: String { T("paywall.headline", period.days ?? 90) }
 
@@ -253,24 +301,39 @@ struct OfferView: View {
         let part = own?.part ?? .morning
         let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
         // Der Name des Bilds steht über beiden Seiten: Auch die rechte ist ein Beispiel.
-        return VStack(alignment: .leading, spacing: 8) {
+        let isTight = !isLarge && unit < 1.4
+        return VStack(alignment: .leading, spacing: isTight ? 6 : 8) {
             Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: digits, isCompact: isLarge)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: digits, isCompact: isLarge, headGap: isTight ? 6 : 12)
         }
     }
 
     private func benefits(isTight: Bool = false) -> some View {
         let size: CGFloat = isLarge || isTight ? 15 : 17
-        return VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
-            Text(T("premium.name")).font(Praxis.text(15, .semibold, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
-            ForEach(["paywall.b.compare", "paywall.b.long", "paywall.b.people"], id: \.self) { key in
-                Text(T(key)).font(Praxis.text(size, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
-            }
+        return VStack(alignment: .leading, spacing: isLarge ? 16 : (isTight ? 2 : 4)) {
+            premiumName
+            ForEach(0..<Self.benefitCount, id: \.self) { benefit($0, size: size) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var premiumName: some View {
+        Text(T("premium.name")).font(Praxis.text(15, .semibold, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+    }
+
+    private static let benefitKeys = ["paywall.b.compare", "paywall.b.long", "paywall.b.people"]
+    /// Die drei Vorteile und der Satz, was gratis bleibt.
+    private static let benefitCount = benefitKeys.count + 1
+
+    @ViewBuilder
+    private func benefit(_ index: Int, size: CGFloat) -> some View {
+        if index < Self.benefitKeys.count {
+            Text(T(Self.benefitKeys[index])).font(Praxis.text(size, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+        } else {
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
                 .padding(.top, isLarge ? 0 : 4)
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Preise
@@ -315,8 +378,8 @@ struct OfferView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 6)
-            .frame(minHeight: 53)
+            .padding(.vertical, 5)
+            .frame(minHeight: 48)
             .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -354,7 +417,8 @@ struct OfferView: View {
     // MARK: Kaufen
 
     private var footer: some View {
-        VStack(spacing: 8) {
+        // Die Verweise haben ihre Luft schon in der Tippfläche.
+        VStack(spacing: 2) {
             if let selected {
                 Button { buy(selected) } label: {
                     if isBuying {
@@ -371,7 +435,7 @@ struct OfferView: View {
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.top, isLarge ? 10 : 4)
-        .padding(.bottom, isLarge ? 12 : 4)
+        .padding(.bottom, isLarge ? 12 : 0)
     }
 
     @ViewBuilder

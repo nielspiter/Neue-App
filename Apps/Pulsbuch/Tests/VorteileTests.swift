@@ -109,4 +109,18 @@ final class VorteileTests: XCTestCase {
         XCTAssertGreaterThan(heights[0] - heights[1], 10)
         XCTAssertGreaterThan(heights[0] - heights[3], 35)
     }
+
+    // MARK: Größte Schrift auf „Heute“
+
+    /// Auf kurzen iPhones werden die Zahlen kleiner, bis beide Werte in den Ausschnitt passen; mit Platz bleiben sie groß.
+    @MainActor
+    func testLargeNumbersFitTheirRoom() {
+        XCTAssertEqual(LargeMeasure.Sizes.fitting(.infinity).number, LargeMeasure.number)
+        for room in stride(from: CGFloat(230), through: 400, by: 10) {
+            let plan = LargeMeasure.Sizes.fitting(room)
+            XCTAssertLessThanOrEqual(plan.height, room)
+            XCTAssertGreaterThanOrEqual(plan.number, 72)
+        }
+        XCTAssertEqual(LargeMeasure.Sizes.fitting(50).number, 72, "Nie kleiner")
+    }
 }

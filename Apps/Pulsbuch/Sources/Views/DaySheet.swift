@@ -239,7 +239,7 @@ struct DaySheet: View {
             .padding(.top, lead)
             .padding(.bottom, tail + 10)
             Text(time).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-            Text(pulse).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            Text(pulse).font(Praxis.text(13, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -256,7 +256,7 @@ struct DaySheet: View {
         .padding(.horizontal, 3)
     }
 
-    private var numberSize: CGFloat { isLarge ? 40 : 20 }
+    private var numberSize: CGFloat { isLarge ? 40 : 26 }
 
     /// Der obere Wert steht am oberen Ende des Strichs, der untere am unteren. Bei kurzen Strichen rücken sie auseinander. Keine Zahl sitzt
     /// auf einer Grenze: Was im Ziel ist, steht ganz darunter in seinem Bereich, was nicht, ganz darüber.
