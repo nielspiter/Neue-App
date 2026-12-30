@@ -212,8 +212,8 @@ struct QuestionsPage: View {
         if let product = purchases.yearly ?? purchases.monthly {
             let period = coreText(purchases.yearly == nil ? "period.month" : "period.year")
             let trial = purchases.trialDays(for: product)
-            if trial > 0 { return coreText("onboarding.price.trial", free, product.displayPrice, period, trial) }
-            return coreText("onboarding.price", free, product.displayPrice, period)
+            if trial > 0 { return coreText("onboarding.price.trial", free, product.textPrice, period, trial) }
+            return coreText("onboarding.price", free, product.textPrice, period)
         }
         #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil {

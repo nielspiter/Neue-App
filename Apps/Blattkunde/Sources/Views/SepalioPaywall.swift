@@ -62,7 +62,7 @@ struct SepalioPaywall: View {
             ]
         }
         return [(purchases.yearly, true), (purchases.monthly, false)].compactMap { product, isYearly in
-            product.map { Offer(id: $0.id, isYearly: isYearly, price: $0.displayPrice, trialDays: purchases.trialDays(for: $0)) }
+            product.map { Offer(id: $0.id, isYearly: isYearly, price: $0.textPrice, trialDays: purchases.trialDays(for: $0)) }
         }
     }
 

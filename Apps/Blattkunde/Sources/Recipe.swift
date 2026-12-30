@@ -77,7 +77,9 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: coreTexts
+        texts: coreTexts,
+        // Rat zu Sicherheit nie aus einer alten Antwort: Jede Auswertung fragt neu.
+        reusesAnswers: false
     ) }
 
     /// Eigene Wortlaute für Texte des Kerns, in der gewählten Sprache (Blattkunde-D13).
