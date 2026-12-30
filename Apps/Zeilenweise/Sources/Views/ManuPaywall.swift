@@ -81,13 +81,13 @@ struct ManuPaywall: View {
         }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            list.append(Offer(id: yearly.id, kind: .yearly, price: yearly.displayPrice, perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
+            list.append(Offer(id: yearly.id, kind: .yearly, price: yearly.textPrice, perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle),
                               trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(Offer(id: monthly.id, kind: .monthly, price: monthly.displayPrice, trialDays: purchases.trialDays(for: monthly)))
+            list.append(Offer(id: monthly.id, kind: .monthly, price: monthly.textPrice, trialDays: purchases.trialDays(for: monthly)))
         }
-        if let pack = purchases.pack { list.append(Offer(id: pack.id, kind: .pack, price: pack.displayPrice)) }
+        if let pack = purchases.pack { list.append(Offer(id: pack.id, kind: .pack, price: pack.textPrice)) }
         // Mit laufendem Abo gibt es nur noch das Paket zu kaufen.
         return purchases.hasAccess ? list.filter { $0.kind == .pack } : list
     }
