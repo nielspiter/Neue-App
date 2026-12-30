@@ -25,6 +25,13 @@ struct ActiveWorkout: Codable, Equatable {
     /// Notiz und Gefühl des wieder geöffneten Trainings, damit sie beim Speichern nicht verloren gehen.
     var note: String?
     var feeling: Int?
+    /// Lange Zeit ohne Satz, die in der Trainingszeit steckt (Sekunden), z. B. weil das Beenden vergessen und Stunden später
+    /// weitertrainiert wurde. Wird nie von selbst abgezogen, sondern beim Speichern gezeigt.
+    var idle: TimeInterval?
+    /// Die Person hat gesagt, dass `idle` nicht zählt; `start` ist dann um diese Zeit nach hinten gerückt.
+    var skipsIdle: Bool?
+    /// Beim Speichern selbst eingestellte Dauer in Minuten; gilt bis zum nächsten erledigten Satz.
+    var chosenMinutes: Int?
 
     var isPaused: Bool { pausedAt != nil }
 
@@ -49,9 +56,44 @@ struct ActiveWorkout: Codable, Equatable {
     /// Ab dieser Lücke nach dem letzten Satz gilt das Training als vergessen und endet mit dem letzten Satz.
     static let forgottenAfter: TimeInterval = 30 * 60
 
-    /// Ende fürs Speichern: jetzt. Wurde das Beenden vergessen, der Zeitpunkt des letzten Satzes.
+    /// Ende fürs Speichern: jetzt. Wurde das Beenden vergessen, der Zeitpunkt des letzten Satzes. Eine selbst eingestellte Dauer geht vor.
     func endForSaving(now: Date = .now) -> Date {
-        forgottenEnd(now: now) ?? pausedAt ?? now
+        if let chosenMinutes { return start.addingTimeInterval(TimeInterval(chosenMinutes * 60)) }
+        return forgottenEnd(now: now) ?? pausedAt ?? now
+    }
+
+    /// Dauer, mit der das Training gespeichert wird, in ganzen Minuten.
+    func minutesForSaving(now: Date = .now) -> Int {
+        max(Int(endForSaving(now: now).timeIntervalSince(start) / 60), 1)
+    }
+
+    /// Ein Satz wurde erledigt. Lag davor lange nichts, wird die Lücke gemerkt. `timed`: Sekunden, die der Satz selbst dauerte;
+    /// eine Stunde Radfahren ist keine Lücke.
+    mutating func noteDone(now: Date = .now, timed: TimeInterval = 0) {
+        let gap = now.timeIntervalSince(max(lastDoneAt ?? start, start)) - max(timed, 0)
+        if gap > Self.forgottenAfter {
+            // Eine neue Lücke wird neu gezeigt, auch wenn die vorige schon abgezogen ist.
+            countIdle(true)
+            idle = (idle ?? 0) + gap
+        }
+        lastDoneAt = now
+        chosenMinutes = nil
+    }
+
+    /// Lücke mitzählen oder abziehen. Wie beim Unterbrechen rückt nur der Beginn der Uhr; der wirkliche Beginn bleibt in `startedAt`.
+    mutating func countIdle(_ counts: Bool) {
+        guard let idle, (skipsIdle == true) == counts else { return }
+        if counts {
+            start = start.addingTimeInterval(-idle)
+            // Ohne Unterbrechung davor ist alles wieder wie am Anfang.
+            if let began = startedAt, abs(began.timeIntervalSince(start)) < 0.5 { startedAt = nil }
+            skipsIdle = nil
+        } else {
+            startedAt = startedAt ?? start
+            start = start.addingTimeInterval(idle)
+            skipsIdle = true
+        }
+        chosenMinutes = nil
     }
 
     /// Zeitpunkt des letzten Satzes, wenn das Beenden vergessen wurde, sonst `nil`.
@@ -99,6 +141,14 @@ final class WorkoutSession {
     var lastEntryID: UUID? { lastEntry }
     /// Namen eigener Übungen (Kennung → Name), damit sie auch auf dem Sperrbildschirm stimmen.
     @ObservationIgnored var customNames: [String: String] = [:]
+    /// Eigene Übungen, die nach Zeit zählen (Kennungen).
+    @ObservationIgnored var customTimed: Set<String> = []
+
+    /// Namen und Art der eigenen Übungen übernehmen.
+    func know(_ custom: [CustomLift]) {
+        customNames = Dictionary(custom.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
+        customTimed = Set(custom.filter { $0.lift.measure == .time }.map(\.liftID))
+    }
 
     /// Satz, dessen Gewicht gerade geändert wird, und die offenen Sätze, die dabei mitgehen. Einmal bestimmt, damit beim Hochzählen
     /// von 60 auf 72,5 kg kein Satz hängen bleibt, der schon vorher mit Absicht bei 70 kg stand.
@@ -478,6 +528,14 @@ final class WorkoutSession {
         syncLive()
     }
 
+    /// Sätze einer Übung auf einen früheren Stand setzen (Löschen zurücknehmen).
+    func restore(sets: [LoggedSet], in entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        weightCarry = nil
+        current?.entries[e].sets = sets
+        syncLive()
+    }
+
     func removeSet(_ set: UUID, from entry: UUID) {
         guard let e = index(of: entry) else { return }
         current?.entries[e].sets.removeAll { $0.id == set }
@@ -554,9 +612,31 @@ final class WorkoutSession {
         store(changed, in: entry)
         guard changed.done else { syncLive(); return }
         lastEntry = entry
-        current?.lastDoneAt = .now
+        let timed = timedSeconds(changed, in: entry)
+        current?.noteDone(timed: timed)
         let seconds = rest ? restSeconds(for: entry) : 0
         if seconds > 0 { startRest(seconds: seconds) } else { syncLive() }
+    }
+
+    /// So lange dauerte ein Satz nach Zeit (Halten, Laufen, Radfahren), sonst 0.
+    private func timedSeconds(_ set: LoggedSet, in entry: UUID) -> TimeInterval {
+        guard let e = index(of: entry), let liftID = current?.entries[e].liftID else { return 0 }
+        let isTimed = customTimed.contains(liftID) || LiftLibrary.lift(liftID).measure == .time
+        return isTimed ? TimeInterval(set.reps ?? 0) : 0
+    }
+
+    /// Dauer beim Speichern von Hand (Minuten).
+    func setMinutes(_ minutes: Int) {
+        current?.chosenMinutes = min(max(minutes, 1), Self.longest)
+    }
+
+    /// Längste Dauer, die sich einstellen lässt, wie beim Bearbeiten im Verlauf.
+    static let longest = 600
+
+    /// Lange Lücke mitzählen oder abziehen.
+    func countIdle(_ counts: Bool) {
+        current?.countIdle(counts)
+        syncLive()
     }
 
     private func index(of entry: UUID) -> Int? {

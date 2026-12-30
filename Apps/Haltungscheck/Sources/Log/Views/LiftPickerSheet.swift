@@ -45,6 +45,8 @@ struct LiftPickerSheet: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.immediately)
+            // Eine Auswahl aus mehreren Übungen geht nicht durch Wischen nach unten verloren.
+            .interactiveDismissDisabled(!selected.isEmpty)
             .screenBackground()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -144,6 +146,10 @@ struct CustomLiftEditor: View {
     @State private var muscle: MuscleGroup = .chest
     @State private var equipment: Equipment = .barbell
     @State private var measure: Measure = .weightReps
+    @State private var confirmClose = false
+    @State private var saveFailed = false
+
+    private var cleanName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
@@ -168,20 +174,30 @@ struct CustomLiftEditor: View {
             .navigationTitle(T("lift.custom.new"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { if cleanName.isEmpty { dismiss() } else { confirmClose = true } }
+                }
                 if canCreate {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.save")) {
-                            let lift = CustomLift(name: name.trimmingCharacters(in: .whitespaces), muscle: muscle, equipment: equipment, measure: measure)
-                            context.insert(lift)
-                            try? context.save()
-                            onCreated(lift.liftID)
-                            dismiss()
-                        }
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                        Button(T("common.save")) { save() }.disabled(cleanName.isEmpty)
                     }
                 }
             }
+            .interactiveDismissDisabled(!cleanName.isEmpty)
+            .closeQuestion($confirmClose) { dismiss() }
+            .saveFailedAlert($saveFailed)
         }
+    }
+
+    private func save() {
+        let lift = CustomLift(name: cleanName, muscle: muscle, equipment: equipment, measure: measure)
+        let id = lift.liftID
+        context.insert(lift)
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
+        onCreated(id)
+        dismiss()
     }
 }

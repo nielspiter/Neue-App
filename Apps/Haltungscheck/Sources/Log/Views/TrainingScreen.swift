@@ -360,6 +360,7 @@ struct RoutinesSheet: View {
     @State private var starter: StarterPlan?
     @State private var limitAlert = false
     @State private var deleting: Routine?
+    @State private var saveFailed = false
 
     private var folders: [String] {
         Array(Set(routines.map(\.folder))).sorted { a, b in
@@ -407,7 +408,7 @@ struct RoutinesSheet: View {
                     if let deleting {
                         ListMotion.run {
                             context.delete(deleting)
-                            try? context.save()
+                            saveFailed = !context.saveOrRestore()
                         }
                     }
                     deleting = nil
@@ -416,6 +417,7 @@ struct RoutinesSheet: View {
             } message: {
                 Text(T("routine.delete.msg"))
             }
+            .saveFailedAlert($saveFailed)
             .modifier(PainQuestion(pending: $afterPain, onStart: start))
             .sheet(item: $editing) { draft in
                 RoutineEditor(draft: draft)
@@ -428,7 +430,7 @@ struct RoutinesSheet: View {
                     starter = nil
                     if canAddRoutine {
                         context.insert(Routine(name: plan.title, items: plan.items))
-                        try? context.save()
+                        if context.saveOrRestore() { Haptics.success() } else { failAfterSheet() }
                     } else {
                         limitAlert = true
                     }
@@ -476,6 +478,14 @@ struct RoutinesSheet: View {
             Button { starter = plan } label: { RegisterRow(title: plan.title) }
                 .buttonStyle(.plain)
             Hairline()
+        }
+    }
+
+    /// Erst wenn das Blatt des Plans zu ist, sonst verschluckt iOS die Meldung.
+    private func failAfterSheet() {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            saveFailed = true
         }
     }
 
@@ -621,16 +631,16 @@ struct RoutineEditor: View {
     @State private var swapping: RoutineItem?
     @State private var loaded = false
     @State private var confirmClose = false
+    @State private var saveFailed = false
+    @State private var undo: UndoStep<[RoutineItem]>?
 
     private var isChanged: Bool { loaded && draft.isChanged(name: name, folder: folder, items: items) }
 
     var body: some View {
         editor
             .interactiveDismissDisabled(isChanged)
-            .confirmationDialog(T("edit.close.q"), isPresented: $confirmClose, titleVisibility: .visible) {
-                Button(T("edit.close.drop"), role: .destructive) { dismiss() }
-                Button(T("edit.close.stay"), role: .cancel) {}
-            }
+            .closeQuestion($confirmClose) { dismiss() }
+            .saveFailedAlert($saveFailed)
     }
 
     private var editor: some View {
@@ -649,7 +659,13 @@ struct RoutineEditor: View {
                     ForEach($items) { $item in
                         let lift = LiftLibrary.lift(item.liftID, custom: custom)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(lift.name).font(Brand.font(.body, weight: .medium))
+                            HStack(spacing: 8) {
+                                Text(lift.name)
+                                    .font(Brand.font(.body, weight: .medium))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
+                                orderMenu(item, name: lift.name)
+                            }
                             Stepper(T("routine.sets", item.sets), value: $item.sets, in: 1...10)
                             if lift.countsMinutes {
                                 Stepper(T("routine.minutes", item.reps / 60), value: $item.reps, in: 60...10_800, step: 60)
@@ -677,7 +693,7 @@ struct RoutineEditor: View {
                             .accessibilityLabel(T("workout.replace") + ", " + lift.name)
                         }
                     }
-                    .onDelete { items.remove(atOffsets: $0) }
+                    .onDelete { offsets in remove { items.remove(atOffsets: offsets) } }
                     .onMove { items.move(fromOffsets: $0, toOffset: $1) }
                     Button {
                         picking = true
@@ -686,6 +702,7 @@ struct RoutineEditor: View {
                     }
                 }
             }
+            .modifier(UndoOffer(step: $undo, current: items) { items = $0 })
             .navigationTitle(draft.routine == nil ? T("routine.new") : T("routine.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -722,6 +739,41 @@ struct RoutineEditor: View {
         }
     }
 
+    /// Reihenfolge und Entfernen mit Tasten; Ziehen und Wischen gehen weiterhin.
+    private func orderMenu(_ item: RoutineItem, name: String) -> some View {
+        let index = items.firstIndex { $0.id == item.id } ?? 0
+        return Menu {
+            if index > 0 {
+                Button { shift(item.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
+            }
+            if index < items.count - 1 {
+                Button { shift(item.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
+            }
+            Button(role: .destructive) {
+                remove { items.removeAll { $0.id == item.id } }
+            } label: { Label(T("workout.remove"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis")
+                .foregroundStyle(Brand.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(T("lifts.options", name))
+    }
+
+    private func shift(_ id: UUID, by offset: Int) {
+        guard let index = items.firstIndex(where: { $0.id == id }), items.indices.contains(index + offset) else { return }
+        ListMotion.run { items.swapAt(index, index + offset) }
+    }
+
+    /// Entfernen und einige Sekunden lang „Rückgängig“ anbieten.
+    private func remove(_ change: () -> Void) {
+        let before = items
+        ListMotion.run(change)
+        undo = UndoStep(text: T("undo.lift"), before: before, after: items)
+    }
+
     private func replaceItem(_ old: RoutineItem, with liftID: String) {
         guard let index = items.firstIndex(where: { $0.id == old.id }) else { return }
         let from = LiftLibrary.lift(old.liftID, custom: custom)
@@ -748,8 +800,8 @@ struct RoutineEditor: View {
         } else {
             context.insert(Routine(name: cleanName, folder: cleanFolder, items: items))
         }
-        try? context.save()
-        dismiss()
+        // Scheitert das Sichern, bleibt die Seite mit allen Eingaben offen.
+        if context.saveOrRestore() { dismiss() } else { saveFailed = true }
     }
 }
 

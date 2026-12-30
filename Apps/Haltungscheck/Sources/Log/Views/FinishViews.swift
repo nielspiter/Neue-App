@@ -85,8 +85,67 @@ struct FinishWorkoutSheet: View {
         VStack(spacing: 0) {
             field(T("finish.title"), placeholder: T("finish.title"), text: $title)
             Hairline()
+            if let current = session.current {
+                duration(current)
+                Hairline()
+            }
             field(T("workout.note"), placeholder: T("finish.optional"), text: $note)
         }
+    }
+
+    /// Dauer mit − und +. Darunter steht nur dann etwas, wenn sie vermutlich nicht stimmt: das Beenden wurde vergessen oder
+    /// mittendrin lag eine lange Lücke. Abgezogen wird nie von selbst.
+    private func duration(_ current: ActiveWorkout) -> some View {
+        let minutes = current.minutesForSaving()
+        let choice = Binding<Int>(get: { minutes }, set: { new in
+            // Auf volle fünf Minuten springen: 52 → 55 oder 50.
+            let next = StepMath.advance(Double(minutes), steps: new > minutes ? 1 : -1, step: 5, snap: true)
+            session.setMinutes(Int(next))
+            Haptics.tick()
+        })
+        return VStack(alignment: .leading, spacing: 10) {
+            Stepper(value: choice, in: 1...WorkoutSession.longest, step: 1) {
+                AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                    Text(T("detail.duration")).foregroundStyle(Brand.muted)
+                    Spacer(minLength: 8)
+                    Text(LogMath.duration(TimeInterval(minutes * 60)))
+                        .foregroundStyle(Brand.ink)
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            durationHint(current)
+        }
+        .font(Brand.font(.body))
+        .padding(.vertical, 12)
+        .frame(minHeight: 56)
+    }
+
+    @ViewBuilder
+    private func durationHint(_ current: ActiveWorkout) -> some View {
+        if current.chosenMinutes == nil, current.startedAt == nil, let last = current.forgottenEnd() {
+            hintText(T("finish.forgotten", last.text(date: .omitted, time: .shortened)))
+        }
+        if let idle = current.idle {
+            let skipped = current.skipsIdle == true
+            let long = LogMath.duration(idle)
+            VStack(alignment: .leading, spacing: 8) {
+                hintText(skipped ? T("finish.idle.skipped", long) : T("finish.idle", long))
+                Button(skipped ? T("finish.idle.keep") : T("finish.idle.skip")) {
+                    session.countIdle(skipped)
+                    Haptics.tick()
+                }
+                .buttonStyle(SoftButtonStyle())
+            }
+        }
+    }
+
+    private func hintText(_ text: String) -> some View {
+        Text(text)
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func field(_ name: String, placeholder: String, text: Binding<String>) -> some View {
@@ -115,7 +174,7 @@ struct FinishWorkoutSheet: View {
     }
 
     private func numbers(_ current: ActiveWorkout) -> some View {
-        let minutes = max(Int(current.endForSaving().timeIntervalSince(current.start) / 60), 1)
+        let minutes = current.minutesForSaving()
         let unit = WeightUnit.current
         let sets = current.doneSetCount
         return AdaptiveStack(spacing: 16, vertical: .top) {
@@ -143,9 +202,6 @@ struct FinishWorkoutSheet: View {
     private func hints(_ current: ActiveWorkout) -> some View {
         let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
         VStack(alignment: .leading, spacing: 8) {
-            if current.startedAt == nil, let last = current.forgottenEnd() {
-                Text(T("finish.forgotten", last.text(date: .omitted, time: .shortened)))
-            }
             if open > 0 {
                 Text(open == 1 ? T("finish.open.one") : T("finish.open", open))
             }
@@ -243,6 +299,7 @@ struct WorkoutSummaryView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var savedAsRoutine = false
     @State private var limitAlert = false
+    @State private var saveFailed = false
     let workoutID: UUID
     let onClose: () -> Void
     /// Das Training wurde wieder geöffnet: Seite schließen, dann das Training zeigen.
@@ -269,6 +326,7 @@ struct WorkoutSummaryView: View {
         } message: {
             Text(T("limit.routines.msg", FreeLimits.routines))
         }
+        .saveFailedAlert($saveFailed)
         .onAppear { Haptics.success() }
     }
 
@@ -571,7 +629,10 @@ extension WorkoutSummaryView {
             return
         }
         context.insert(Routine(name: workout.title, items: LogMath.routineItems(from: workout.entries)))
-        try? context.save()
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         Haptics.tap()
         savedAsRoutine = true
     }

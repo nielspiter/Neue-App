@@ -1,5 +1,57 @@
 # Soll-Konzept: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck; Name entschieden 15.12., vorher „Satzbuch“)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** In zwei Tipps den nächsten Satz eintragen und sehen, was mehr war als letztes Mal.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Training | zeigt die fällige Routine mit Gewicht | Training starten | erster Satz |
+| Satz | Gewicht und Wiederholungen von heute | Satz eintragen | Pause, dann nächster Satz |
+| Pause | wie lange noch, was kommt | überspringen oder warten | nächster Satz |
+| Speichern | wie schwer, Titel, Dauer, Notiz | Training speichern | Geschafft |
+| Geschafft | was heute mehr war | Fertig | Verlauf |
+| Verlauf | Woche und alle Trainings | Training antippen | ansehen, ändern, fortsetzen |
+| Übung | letztes Gewicht, Kurve, Anleitung | lesen | Technik prüfen |
+| Ich | Bestwerte, Woche, Statistik, Maße | antippen | Einstellungen |
+
+**Signaturmoment:** Die Scheibe, die dazukommt. Wer den Vorschlag annimmt, sieht sie auf die Stange gleiten. ✓ Neu: Ein kurzer, harter
+Klick in der Hand, wenn sie sitzt. Unter 1 Sekunde, sperrt nichts, entfällt mit „Bewegung reduzieren“.
+
+**Verstöße und Abhilfe**
+- ✓ Vergessenes Training Stunden später fortgesetzt: Die Lücke zählte still mit. Jetzt steht beim Speichern „In diesem Training liegen 3:00 h ohne
+  Satz“ mit „Nicht mitzählen“, umkehrbar. Abgezogen wird nie von selbst. Die Zeit eines Ausdauersatzes ist keine Lücke.
+- ✓ Die Dauer ließ sich erst später im Verlauf ändern. Jetzt mit − und + auf der Speichern-Seite, in Schritten von 5 Minuten.
+- ✓ Gelöschte Sätze und Übungen waren sofort weg. Jetzt 6 Sekunden „Rückgängig“ (mit VoiceOver 20) in Satz-Tabelle, Training bearbeiten, Routine.
+- ✓ Übung in der Routine und Körpermaß ließen sich nur durch Wischen löschen. Jetzt mit sichtbarer Taste; in der Routine auch die Reihenfolge.
+- ✓ Technik-Aufnahme: Löschen lag versteckt unter langem Drücken und fragte nicht. Jetzt drei Punkte und eine Frage, weil das Bild endgültig weg ist.
+- ✓ Schließen des Video-Berichts warf Ergebnis und Aufnahme still weg. Jetzt „Speichern, Verwerfen, Abbrechen“.
+- ✓ Notiz und eigene Übung: „Abbrechen“ fragt, wenn schon etwas getippt ist.
+- ✓ Scheiterte das Sichern (Speicher voll), schlossen Routine, eigene Übung, Körpermaß und Video-Bericht ohne Meldung. Jetzt bleibt die
+  Eingabe stehen, und es steht da, was zu tun ist.
+- ✓ Gesperrte Kamera zeigte nur Schwarz. Jetzt Grund, Weg in die Einstellungen und der Weg über Fotos.
+- ✓ Tippflächen unter 44 Punkt in Satz-Tabelle, Korrekturen, Selbstauslöser.
+- Bewusst so: Ganzes Training und ganze Routine löschen fragt weiter nach (große Löschung, Projektstandard). Die Satz-Nummer bleibt mit
+  RPE-Spalte 34 breit, sonst passt die Tabelle nicht auf das kleinste iPhone.
+
+**Mögliche Probleme**
+| Problem | Vorbeugung | Prüfung |
+| --- | --- | --- |
+| Alte Entwürfe nach dem Update | neue Felder sind freiwillig | `testOldDraftWithoutNewFieldsDecodes` |
+| Lücke doppelt abgezogen | Zustand je Training gemerkt | `testLongGapIsShownButNeverSubtractedByItself` |
+| Unterbrechung als Lücke gezählt | Uhr steht, Zeitpunkt rückt mit | `testPauseIsNoGap` |
+| Rückgängig verwirft neuere Eingaben | Angebot endet bei jeder anderen Änderung | `testUndoEndsWithTheNextChange` |
+| Speicher voll | erst melden, dann schließen | am Gerät |
+| Verletzung durch zu viel Gewicht | kein Vorschlag nach langer Pause, schweren Sätzen, Schmerzen | bestehende Tests |
+| Falsche Entwarnung im Video | kein grünes Urteil, Grenze steht immer da | `VideoHonestyTests`, Freigabetest 3a |
+| Apple-Prüfung | keine Daten erfasst, Abo klar, Datenschutztext passt zu 1.0 | vor dem Einreichen |
+| KI-Ausfall | 1.0 nutzt keine KI | entfällt |
+
+**Am Gerät prüfen:** Klick der Scheibe; Speichern-Seite auf dem kleinsten iPhone und in größter Schrift; gesperrte Kamera; Leiste
+„Rückgängig“ über der Tastatur; Training über Nacht liegen lassen und fortsetzen.
+
+**Nur Niels:** echte Videos für den Freigabetest 3a; Markenprüfung „Setfolio“; Zielwinkel von einer Trainerin gegenlesen lassen.
+
 Stand: 17.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 76,0, streng gleich (vorläufig, `FREIGABE.md`) ·
 Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
 Technik-Prüfung als Baustein.** Entwürfe und Rangliste: `entwuerfe/README.md`, Seite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea.

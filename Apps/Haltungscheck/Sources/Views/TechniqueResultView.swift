@@ -29,6 +29,7 @@ struct TechniqueResultView: View {
     @State private var detection: PoseDetector.Detection?
     @State private var detecting = true
     @State private var saved = false
+    @State private var saveFailed = false
     @State private var celebrate = false
     @State private var reminderSet = false
     @State private var draftQuestion = ""
@@ -58,6 +59,7 @@ struct TechniqueResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .saveFailedAlert($saveFailed)
         .task {
             if startsWithFigureOnly { showsPhoto = false }
             previousFaults = previousPhoto?.faultCount
@@ -485,7 +487,10 @@ struct TechniqueResultView: View {
                                    pose: detection?.pose, poseAspect: detection?.aspect ?? 0, hits: TechniqueMath.hits(results))
         let isNewBest = previousFaults.map { analysis.sortedFaults.count < $0 } ?? false
         context.insert(check)
-        try? context.save()
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         Achievements.evaluate(context: context, badges: badges)
         saved = true
         Haptics.success()

@@ -243,6 +243,11 @@ struct ArrivingImage: View {
                 DispatchQueue.main.async {
                     withAnimation(slide) { arrived = true }
                 }
+                // Der Klick kommt, wenn die neue Scheibe an der anderen sitzt, nicht beim Tippen.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(280))
+                    UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+                }
             }
     }
 }

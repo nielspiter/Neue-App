@@ -494,6 +494,7 @@ struct WorkoutDetailView: View {
     @State private var editing = false
     /// Nach dem Löschen nichts mehr aus dem gelöschten Training lesen, solange die Seite noch zufährt.
     @State private var removed = false
+    @State private var saveFailed = false
 
     var body: some View {
         if removed {
@@ -541,12 +542,17 @@ struct WorkoutDetailView: View {
         .confirmationDialog(T("detail.delete.q", deleteName), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 removed = true
-                dismiss()
                 context.delete(workout)
-                try? context.save()
+                if context.saveOrRestore() {
+                    dismiss()
+                } else {
+                    removed = false
+                    saveFailed = true
+                }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
+        .saveFailedAlert($saveFailed)
     }
 
     private var isReopened: Bool { session.current?.reopenedID == workout.id }

@@ -774,7 +774,7 @@
 "workout.remove.q" = "Usunąć: %@?";
 "workout.remove.msg" = "Ukończone serie, które przepadną: %d.";
 "workout.nosets" = "Jeszcze bez serii";
-"finish.forgotten" = "Ostatnia seria była o %@. Trening kończy się na tej serii, żeby czas się zgadzał. Możesz go później zmienić w historii.";
+"finish.forgotten" = "Ostatnia seria była o %@. Trening kończy się na tej serii. Jeśli czas się nie zgadza, zmień go tutaj.";
 "liftpage.chart.time" = "Najdłuższy czas na trening";
 "badge.fault_fixed.video" = "W zakresie docelowym";
 "badge.fault_fixed.video.d" = "Odchylenia nie widać już w nowym filmie";
@@ -939,3 +939,15 @@
 "pause.msg" = "Zegar stoi, dopóki nie wrócisz do treningu.";
 "measures.removed" = "Wpis usunięty";
 "measures.undo" = "Cofnij";
+"finish.idle" = "W tym treningu jest %@ bez serii. Ten czas jest teraz liczony.";
+"finish.idle.skip" = "Nie licz";
+"finish.idle.skipped" = "%@ bez serii nie jest liczone.";
+"finish.idle.keep" = "Jednak licz";
+"undo.set" = "Seria usunięta";
+"undo.lift" = "Ćwiczenie usunięte";
+"check.delete.q" = "Usunąć to nagranie?";
+"check.delete.msg" = "%@: obraz, kąty i notatka zostaną usunięte.";
+"video.close.q" = "Wynik nie jest jeszcze zapisany";
+"video.close.msg" = "Jeśli odrzucisz wynik, zniknie też analiza.";
+"timer.blocked" = "Setfolio nie ma dostępu do aparatu. Włącz go w ustawieniach iPhone’a albo stuknij „Anuluj” i wybierz film ze Zdjęć.";
+"timer.failed" = "Nagrywanie się nie zaczęło. Spróbuj ponownie albo stuknij „Anuluj” i wybierz film ze Zdjęć.";

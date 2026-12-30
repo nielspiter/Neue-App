@@ -151,7 +151,7 @@ struct ActiveWorkoutView: View {
             }
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
-                session.customNames = Dictionary(custom.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
+                session.know(custom)
                 session.refreshRest()
                 permission = await RestAlert.permission()
             }
@@ -1000,6 +1000,8 @@ struct SetTableSheet: View {
     let onChecked: () -> Void
     @FocusState private var focused: Bool
     @State private var withoutWeight: PendingSet?
+    /// Gerade gelöschter Satz.
+    @State private var undo: UndoStep<[LoggedSet]>?
 
     private var entry: LoggedExercise? { session.current?.entries.first { $0.id == entryID } }
 
@@ -1017,6 +1019,7 @@ struct SetTableSheet: View {
                 session.toggleDone(item.set, in: item.entry)
                 onChecked()
             })
+            .modifier(UndoOffer(step: $undo, current: entry?.sets ?? []) { session.restore(sets: $0, in: entryID) })
             .screenBackground()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -1046,16 +1049,22 @@ struct SetTableSheet: View {
         }
     }
 
+    private func remove(_ set: LoggedSet) {
+        let before = entry?.sets ?? []
+        ListMotion.run { session.removeSet(set.id, from: entryID) }
+        undo = UndoStep(text: T("undo.set"), before: before, after: entry?.sets ?? [])
+    }
+
     private func header(_ lift: Lift) -> some View {
         HStack(spacing: 6) {
-            Text(T("set.col.set")).frame(width: 34, alignment: .leading)
+            Text(T("set.col.set")).frame(width: SetRow.numberWidth(showsRPE: showsRPE), alignment: .leading)
             Text(T("set.col.prev")).frame(maxWidth: .infinity, alignment: .leading)
             if lift.measure != .time {
                 Text(WeightUnit.current.symbol).frame(width: 64)
             }
             Text(lift.amountTitle).frame(width: 56)
             if showsRPE { Text(T("rpe.short")).frame(width: 44) }
-            Color.clear.frame(width: 40, height: 1)
+            Color.clear.frame(width: 44, height: 1)
         }
         .font(Brand.font(.footnote))
         .foregroundStyle(Brand.muted)
@@ -1082,7 +1091,7 @@ struct SetTableSheet: View {
                           session.toggleDone(ready, in: entry.id)
                           onChecked()
                       },
-                      onDelete: { ListMotion.run { session.removeSet(set.id, from: entry.id) } },
+                      onDelete: { remove(set) },
                       showsRPE: showsRPE,
                       canToggle: set.done || (ready.reps ?? 0) > 0)
     }
@@ -1106,6 +1115,9 @@ struct SetRow: View {
     var showsRPE = false
     /// Ohne Wiederholungen gibt es nichts abzuhaken.
     var canToggle = true
+
+    /// Volle Tippfläche; nur mit der RPE-Spalte ist auf dem kleinsten iPhone dafür kein Platz.
+    static func numberWidth(showsRPE: Bool) -> CGFloat { showsRPE ? 34 : 44 }
 
     private var amountTitle: String {
         if inMinutes { return T("set.col.min") }
@@ -1135,7 +1147,8 @@ struct SetRow: View {
                 Text(set.kind.short ?? "\(number)")
                     .font(Brand.font(.subheadline, weight: .medium))
                     .foregroundStyle(Brand.ink)
-                    .frame(width: 34, height: 44, alignment: .leading)
+                    .frame(width: Self.numberWidth(showsRPE: showsRPE), height: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel(T("set.kind.label", number, set.kind.title))
 
@@ -1187,7 +1200,7 @@ struct SetRow: View {
                 Image(systemName: "checkmark")
                     .font(Brand.font(.body, weight: .medium))
                     .foregroundStyle(set.done ? Brand.onInk : Brand.muted)
-                    .frame(width: 40, height: 44)
+                    .frame(width: 44, height: 44)
                     .background(set.done ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(Brand.surface2),
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
@@ -1342,6 +1355,7 @@ struct NoteSheet: View {
     let onSave: (String) -> Void
     /// Getipptes geht nicht durch Wischen nach unten verloren, nur über „Abbrechen“.
     @State private var isEdited = false
+    @State private var confirmClose = false
 
     var body: some View {
         NavigationStack {
@@ -1354,7 +1368,9 @@ struct NoteSheet: View {
             .onChange(of: note) { _, _ in isEdited = true }
             .interactiveDismissDisabled(isEdited)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { if isEdited { confirmClose = true } else { dismiss() } }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         onSave(note)
@@ -1362,6 +1378,17 @@ struct NoteSheet: View {
                     }
                 }
             }
+            .closeQuestion($confirmClose) { dismiss() }
+        }
+    }
+}
+
+extension View {
+    /// „Änderungen verwerfen?“ vor dem Schließen einer Seite mit angefangenen Eingaben.
+    func closeQuestion(_ isShown: Binding<Bool>, onDrop: @escaping () -> Void) -> some View {
+        confirmationDialog(T("edit.close.q"), isPresented: isShown, titleVisibility: .visible) {
+            Button(T("edit.close.drop"), role: .destructive, action: onDrop)
+            Button(T("edit.close.stay"), role: .cancel) {}
         }
     }
 }

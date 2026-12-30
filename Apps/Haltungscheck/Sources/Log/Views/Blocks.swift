@@ -318,3 +318,67 @@ private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
         return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
     }
 }
+
+/// Leiste am unteren Rand nach dem Löschen: was weg ist und „Rückgängig“.
+struct UndoPanel: View {
+    let text: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(text)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(T("measures.undo"), action: action).buttonStyle(SoftButtonStyle())
+        }
+        .thumbPanel()
+        .transition(.opacity)
+        .onAppear { UIAccessibility.post(notification: .announcement, argument: text + ". " + T("measures.undo")) }
+    }
+
+    /// So lange bleibt die Leiste stehen; mit VoiceOver länger, weil man sie erst finden muss.
+    @MainActor static var seconds: Int { UIAccessibility.isVoiceOverRunning ? 20 : 6 }
+}
+
+/// Ein Löschschritt mit dem Stand davor und danach.
+struct UndoStep<Value: Equatable>: Equatable {
+    let id = UUID()
+    let text: String
+    let before: Value
+    let after: Value
+
+    /// Wurde seitdem etwas anderes geändert, gilt das Angebot nicht mehr; sonst ginge diese Änderung mit verloren.
+    func isValid(for current: Value) -> Bool { current == after }
+}
+
+/// Bietet den letzten Löschschritt einer Seite einige Sekunden lang zum Zurücknehmen an.
+struct UndoOffer<Value: Equatable>: ViewModifier {
+    @Binding var step: UndoStep<Value>?
+    let current: Value
+    let onUndo: (Value) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let step {
+                    UndoPanel(text: step.text) {
+                        ListMotion.run {
+                            onUndo(step.before)
+                            self.step = nil
+                        }
+                    }
+                }
+            }
+            .onChange(of: current) { _, now in
+                if let step, !step.isValid(for: now) { self.step = nil }
+            }
+            .task(id: step?.id) {
+                guard step != nil else { return }
+                try? await Task.sleep(for: .seconds(UndoPanel.seconds))
+                guard !Task.isCancelled else { return }
+                ListMotion.run { step = nil }
+            }
+    }
+}

@@ -12,6 +12,7 @@ struct FaultsView: View {
     let onCheck: (Exercise?) -> Void
 
     @State private var filter = "all"
+    @State private var saveFailed = false
 
     private var open: [FaultStatus] {
         ProgressMath.openFaults(checks).filter { filter == "all" || $0.exercise == filter }
@@ -130,6 +131,7 @@ struct FaultsView: View {
                 .padding(.bottom, 32)
             }
             .screenBackground()
+            .saveFailedAlert($saveFailed)
             .navigationTitle(T("tab.faults"))
         }
     }
@@ -154,7 +156,7 @@ struct FaultsView: View {
             Text(title)
                 .font(Brand.font(.subheadline, weight: .medium))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .foregroundStyle(active ? Brand.page : Brand.ink)
                 .background(active ? Brand.ink : Brand.surface2, in: Capsule())
         }
@@ -164,7 +166,10 @@ struct FaultsView: View {
 
     private func log(_ status: FaultStatus) {
         context.insert(DrillLog(exercise: status.exercise, faultCode: status.fault.code))
-        try? context.save()
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         Achievements.evaluate(context: context, badges: badges)
     }
 }

@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos. Leere Seiten zuerst.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 28 Fotos. Leere Seiten zuerst.
 light
 10-verlauf-leer -shotStage 2 -seedDemo YES -shotEmpty YES -startTab history
 19-start-leer -shotStage 2 -seedDemo YES -shotEmpty YES
@@ -8,6 +8,7 @@ light
 02-satz -shotStage 2 -seedDemo YES -shotWorkout YES
 03-pause -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
 04-speichern -shotStage 2 -seedDemo YES -shotScreen finish
+27-speichern-luecke -shotStage 2 -seedDemo YES -shotScreen finish -shotGap YES
 05-geschafft -shotStage 2 -seedDemo YES -shotToday YES -shotScreen summary
 06-uebung -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat
 07-technik-check -shotStage 2 -seedDemo YES -shotVideo deviation
@@ -22,6 +23,7 @@ light
 21-ich-groesste-schrift -shotStage 2 -seedDemo YES -shotToday YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 22-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
 23-satz-polnisch -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
+28-koerpermasse -shotStage 2 -seedDemo YES -shotScreen measures
 dark
 15-start-dunkel -shotStage 2 -seedDemo YES
 16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -shotLift lat_pulldown

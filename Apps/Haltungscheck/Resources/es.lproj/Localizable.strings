@@ -774,7 +774,7 @@
 "workout.remove.q" = "¿Quitar %@?";
 "workout.remove.msg" = "Series hechas que se perderán: %d.";
 "workout.nosets" = "Sin series todavía";
-"finish.forgotten" = "Tu última serie fue a las %@. El entrenamiento termina con esa serie para que la duración sea correcta. Puedes cambiarla después en el historial.";
+"finish.forgotten" = "Tu última serie fue a las %@. El entrenamiento termina con esa serie. Si la duración no es correcta, cámbiala aquí.";
 "liftpage.chart.time" = "Tiempo más largo por entrenamiento";
 "badge.fault_fixed.video" = "En el rango objetivo";
 "badge.fault_fixed.video.d" = "Una desviación ya no aparece en tu nuevo vídeo";
@@ -939,3 +939,15 @@
 "pause.msg" = "El reloj está parado hasta que sigas.";
 "measures.removed" = "Entrada eliminada";
 "measures.undo" = "Deshacer";
+"finish.idle" = "Este entrenamiento incluye %@ sin series. Ese tiempo cuenta por ahora.";
+"finish.idle.skip" = "No contarlo";
+"finish.idle.skipped" = "%@ sin series no cuenta.";
+"finish.idle.keep" = "Contarlo de todos modos";
+"undo.set" = "Serie eliminada";
+"undo.lift" = "Ejercicio quitado";
+"check.delete.q" = "¿Eliminar esta toma?";
+"check.delete.msg" = "%@: se perderán la imagen, los ángulos y la nota.";
+"video.close.q" = "Resultado aún sin guardar";
+"video.close.msg" = "Si lo descartas, también se pierde el análisis.";
+"timer.blocked" = "Setfolio no puede usar la cámara. Actívala en Ajustes del iPhone, o toca «Cancelar» y elige un vídeo de Fotos.";
+"timer.failed" = "La grabación no ha empezado. Inténtalo de nuevo, o toca «Cancelar» y elige un vídeo de Fotos.";

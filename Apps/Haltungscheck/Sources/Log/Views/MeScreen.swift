@@ -527,6 +527,7 @@ struct MeasuresScreen: View {
     @State private var day = Date.now
     /// Gerade gelöscht; ein paar Sekunden lang zurückzuholen.
     @State private var removed: Removed?
+    @State private var saveFailed = false
 
     private struct Removed: Equatable {
         struct Entry: Equatable {
@@ -569,23 +570,16 @@ struct MeasuresScreen: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if removed != nil {
-                HStack(spacing: 12) {
-                    Text(T("measures.removed"))
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.ink)
-                    Spacer(minLength: 0)
-                    Button(T("measures.undo")) { undo() }.buttonStyle(SoftButtonStyle())
-                }
-                .thumbPanel()
-                .transition(.opacity)
+                UndoPanel(text: T("measures.removed")) { undo() }
             }
         }
         .task(id: removed) {
             guard removed != nil else { return }
-            try? await Task.sleep(for: .seconds(6))
+            try? await Task.sleep(for: .seconds(UndoPanel.seconds))
             guard !Task.isCancelled else { return }
             ListMotion.run { removed = nil }
         }
+        .saveFailedAlert($saveFailed)
         .navigationTitle(T("me.measures"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -600,7 +594,11 @@ struct MeasuresScreen: View {
         // Eingabe in der gewählten Einheit, gespeichert in kg, % oder cm.
         guard let value = parsed else { return }
         context.insert(BodyMeasure(date: Self.stamp(day), kind: kind, value: value))
-        try? context.save()
+        // Der getippte Wert bleibt stehen, bis er wirklich gesichert ist.
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         input = ""
     }
 
@@ -608,7 +606,10 @@ struct MeasuresScreen: View {
         guard !gone.isEmpty else { return }
         let copy = Removed(entries: gone.map { Removed.Entry(date: $0.date, kind: kind, value: $0.weightKg) })
         for entry in gone { context.delete(entry) }
-        try? context.save()
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         ListMotion.run { removed = copy }
     }
 
@@ -618,8 +619,7 @@ struct MeasuresScreen: View {
             for entry in back.entries {
                 context.insert(BodyMeasure(date: entry.date, kind: entry.kind, value: entry.value))
             }
-            try? context.save()
-            removed = nil
+            if context.saveOrRestore() { removed = nil } else { saveFailed = true }
         }
     }
 
@@ -636,7 +636,19 @@ struct MeasuresScreen: View {
                 .accessibilityLabel(T("measures.chart.a11y", item.title))
             }
             ForEach(entries) { m in
-                LabeledContent(m.date.text(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
+                HStack(spacing: 4) {
+                    LabeledContent(m.date.text(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
+                        .accessibilityElement(children: .combine)
+                    // Wischen geht auch; die Taste zeigt, dass es geht.
+                    Button { remove([m], of: item) } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(Brand.muted)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(T("common.delete") + ", " + m.date.text(date: .abbreviated, time: .omitted))
+                }
             }
             .onDelete { offsets in
                 remove(offsets.filter { $0 < entries.count }.map { entries[$0] }, of: item)

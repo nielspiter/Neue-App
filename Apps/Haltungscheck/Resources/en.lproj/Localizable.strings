@@ -774,7 +774,7 @@
 "workout.remove.q" = "Remove %@?";
 "workout.remove.msg" = "Finished sets you will lose: %d.";
 "workout.nosets" = "No sets yet";
-"finish.forgotten" = "Your last set was at %@. The workout ends with that set so the duration is right. You can change it later in your history.";
+"finish.forgotten" = "Your last set was at %@. The workout ends with that set. If the duration is wrong, change it here.";
 "liftpage.chart.time" = "Longest time per workout";
 "badge.fault_fixed.video" = "In the target range";
 "badge.fault_fixed.video.d" = "A deviation no longer shows in your new video";
@@ -939,3 +939,15 @@
 "pause.msg" = "The clock stands still until you carry on.";
 "measures.removed" = "Entry deleted";
 "measures.undo" = "Undo";
+"finish.idle" = "This workout includes %@ without a set. That time is currently counted.";
+"finish.idle.skip" = "Don’t count it";
+"finish.idle.skipped" = "%@ without a set not counted.";
+"finish.idle.keep" = "Count it after all";
+"undo.set" = "Set deleted";
+"undo.lift" = "Exercise removed";
+"check.delete.q" = "Delete this check?";
+"check.delete.msg" = "%@: the picture, angles and note will be gone.";
+"video.close.q" = "Result not saved yet";
+"video.close.msg" = "If you discard it, the analysis is gone too.";
+"timer.blocked" = "Setfolio is not allowed to use the camera. Turn it on in iPhone Settings, or tap “Cancel” and choose a video from Photos.";
+"timer.failed" = "Recording did not start. Try again, or tap “Cancel” and choose a video from Photos.";

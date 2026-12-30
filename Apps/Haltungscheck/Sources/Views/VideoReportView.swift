@@ -29,6 +29,14 @@ struct VideoReportView: View {
 
     @State private var phase: Phase = .working
     @State private var saved = false
+    @State private var saveFailed = false
+    @State private var confirmClose = false
+
+    /// Fertiges Ergebnis, das noch nicht im Verlauf steht; mit dem Schließen wäre es samt Aufnahme weg.
+    private var isUnsaved: Bool {
+        if case .done = phase { return !saved }
+        return false
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,7 +50,7 @@ struct VideoReportView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
                 PageBar(title: exercise.title) {
-                    Button(action: close) { HeadIcon("xmark") }
+                    Button { if isUnsaved { confirmClose = true } else { close() } } label: { HeadIcon("xmark") }
                         .accessibilityLabel(T("common.close"))
                 } trailing: {
                     EmptyView()
@@ -51,6 +59,16 @@ struct VideoReportView: View {
             }
             .screenBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog(T("video.close.q"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("result.save")) {
+                    if case let .done(output) = phase, saveResult(output) { close() }
+                }
+                Button(T("edit.close.drop"), role: .destructive, action: close)
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("video.close.msg"))
+            }
+            .saveFailedAlert($saveFailed)
         }
         .task {
             if let preset {
@@ -319,6 +337,11 @@ struct VideoReportView: View {
         return T("video.finding.d", range.low, range.high, Int(check.target.lowerBound), Int(min(check.target.upperBound, 180)))
     }
 
+    private func saveResult(_ output: VideoAnalyzer.Output) -> Bool {
+        save(output, findings: output.part.findings, results: results(output))
+        return saved
+    }
+
     private func save(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) {
         guard !saved else { return }
         let analysis = TechniqueAnalysis(
@@ -338,7 +361,10 @@ struct VideoReportView: View {
                                    poseAspect: output.aspect, hits: TechniqueMath.hits(results))
         check.source = "video"
         context.insert(check)
-        try? context.save()
+        guard context.saveOrRestore() else {
+            saveFailed = true
+            return
+        }
         Achievements.evaluate(context: context, badges: badges)
         saved = true
         Haptics.success()

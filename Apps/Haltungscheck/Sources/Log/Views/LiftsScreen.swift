@@ -246,6 +246,7 @@ struct LiftRows: View {
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     let lifts: [Lift]
     @State private var deleting: CustomLift?
+    @State private var saveFailed = false
 
     var body: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) })
@@ -288,6 +289,7 @@ struct LiftRows: View {
         } message: {
             Text(T("lift.delete.msg"))
         }
+        .saveFailedAlert($saveFailed)
     }
 
     /// Kommt die Übung in einem Training oder einer Routine vor, wird sie nur ausgeblendet, damit ihr Name dort bleibt.
@@ -299,7 +301,7 @@ struct LiftRows: View {
         let inCurrent = (session.current?.entries ?? []).contains { $0.liftID == id }
         ListMotion.run {
             if inHistory || inRoutine || inCurrent { lift.hidden = true } else { context.delete(lift) }
-            try? context.save()
+            saveFailed = !context.saveOrRestore()
         }
     }
 }

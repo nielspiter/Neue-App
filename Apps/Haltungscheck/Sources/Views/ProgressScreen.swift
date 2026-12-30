@@ -183,6 +183,14 @@ struct ExerciseDetailView: View {
     let exercise: Exercise
     let onCheck: (Exercise?) -> Void
     @State private var editing: TechniqueCheck?
+    /// Aufnahme, nach deren Löschen gefragt wird. Der Tag steht als Text dabei: Nach dem Löschen wird nichts mehr aus ihr gelesen.
+    @State private var deleting: Doomed?
+
+    private struct Doomed {
+        let check: TechniqueCheck
+        let day: String
+    }
+    @State private var saveFailed = false
 
     private var checks: [TechniqueCheck] { allChecks.filter { $0.exercise == exercise.rawValue } }
 
@@ -260,6 +268,14 @@ struct ExerciseDetailView: View {
         .sheet(item: $editing) { check in
             DiaryEditor(check: check).presentationDetents([.medium])
         }
+        .confirmationDialog(T("check.delete.q"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                            titleVisibility: .visible, presenting: deleting) { item in
+            Button(T("common.delete"), role: .destructive) { remove(item.check) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { item in
+            Text(T("check.delete.msg", item.day))
+        }
+        .saveFailedAlert($saveFailed)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { onCheck(exercise) } label: { Image(systemName: Features.aiPhotoCheck ? "camera.fill" : "video.fill") }
@@ -287,12 +303,37 @@ struct ExerciseDetailView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Tipp auf die Zeile bearbeitet die Notiz; die drei Punkte bearbeiten oder löschen.
     private func historyRow(_ check: TechniqueCheck) -> some View {
+        HStack(spacing: 4) {
+            Button { editing = check } label: { historyLabel(check) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(T("diary.edit"))
+            Menu {
+                Button { editing = check } label: { Label(T("diary.edit"), systemImage: "square.and.pencil") }
+                Button(role: .destructive) {
+                    deleting = Doomed(check: check, day: check.date.text(date: .abbreviated, time: .omitted))
+                } label: { Label(T("common.delete"), systemImage: "trash") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .foregroundStyle(Brand.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(T("lifts.options", check.date.text(date: .abbreviated, time: .omitted)))
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
+    }
+
+    private func historyLabel(_ check: TechniqueCheck) -> some View {
         HStack(spacing: 12) {
             if let data = check.photo, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: 56, height: 72)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -312,26 +353,19 @@ struct ExerciseDetailView: View {
                         .font(Brand.font(.caption2)).foregroundStyle(Brand.ink).lineLimit(2)
                 }
             }
-            Spacer()
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
             FaultCountBadge(count: check.faultCount, size: 44)
         }
-        .padding(.vertical, 10)
-        .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .onTapGesture { editing = check }
-        .accessibilityAction(named: T("diary.edit")) { editing = check }
-        .contextMenu {
-            Button { editing = check } label: {
-                Label(T("diary.edit"), systemImage: "square.and.pencil")
-            }
-            Button(role: .destructive) {
-                ListMotion.run {
-                    context.delete(check)
-                    try? context.save()
-                }
-            } label: {
-                Label(T("common.delete"), systemImage: "trash")
-            }
+    }
+
+    /// Mit dem Bild ist die Aufnahme endgültig weg, deshalb wird hier gefragt.
+    private func remove(_ check: TechniqueCheck) {
+        ListMotion.run {
+            context.delete(check)
+            saveFailed = !context.saveOrRestore()
         }
     }
 }
@@ -341,6 +375,7 @@ struct DiaryEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var check: TechniqueCheck
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -359,13 +394,19 @@ struct DiaryEditor: View {
                     Text(T("diary.footer"))
                 }
             }
+            .saveFailedAlert($saveFailed)
             .navigationTitle(check.date.text(date: .abbreviated, time: .omitted))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) {
-                        try? context.save()
-                        dismiss()
+                        // Ohne `rollback`: Was getippt ist, bleibt im Feld und lässt sich noch einmal sichern.
+                        do {
+                            try context.save()
+                            dismiss()
+                        } catch {
+                            saveFailed = true
+                        }
                     }
                 }
             }

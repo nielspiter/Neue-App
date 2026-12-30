@@ -15,6 +15,7 @@ struct WorkoutEditor: View {
     @State private var picking = false
     @State private var failed = false
     @State private var confirmClose = false
+    @State private var undo: UndoStep<[LoggedExercise]>?
     @FocusState private var focused: Bool
     @AppStorage(RPE.storageKey) private var rpeOn = false
     private let initial: WorkoutDraft
@@ -40,6 +41,7 @@ struct WorkoutEditor: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .modifier(UndoOffer(step: $undo, current: draft.entries) { draft.entries = $0 })
             .navigationTitle(workout == nil ? T("edit.add.title") : T("edit.title"))
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(draft != initial)
@@ -60,15 +62,8 @@ struct WorkoutEditor: View {
             .sheet(isPresented: $picking) {
                 LiftPickerSheet { ids in draft.add(liftIDs: ids) }
             }
-            .confirmationDialog(T("edit.close.q"), isPresented: $confirmClose, titleVisibility: .visible) {
-                Button(T("edit.close.drop"), role: .destructive) { dismiss() }
-                Button(T("edit.close.stay"), role: .cancel) {}
-            }
-            .alert(T("save.failed.title"), isPresented: $failed) {
-                Button(T("common.close"), role: .cancel) {}
-            } message: {
-                Text(T("edit.failed.msg"))
-            }
+            .closeQuestion($confirmClose) { dismiss() }
+            .saveFailedAlert($failed)
         }
     }
 
@@ -99,7 +94,7 @@ struct WorkoutEditor: View {
                            changed.done.toggle()
                            draft.update(changed, in: entry.id)
                        },
-                       onDelete: { ListMotion.run { draft.removeSet(set.id, from: entry.id) } },
+                       onDelete: { remove(T("undo.set")) { draft.removeSet(set.id, from: entry.id) } },
                        showsRPE: rpeOn)
             }
             Button(T("workout.addset")) { ListMotion.run { draft.addSet(to: entry.id) } }
@@ -107,13 +102,20 @@ struct WorkoutEditor: View {
             HStack {
                 Text(lift.name)
                 Spacer()
-                Button(role: .destructive) { ListMotion.run { draft.remove(entry.id) } } label: {
-                    Image(systemName: "trash").frame(minWidth: 44, minHeight: 32)
+                Button(role: .destructive) { remove(T("undo.lift")) { draft.remove(entry.id) } } label: {
+                    Image(systemName: "trash").foregroundStyle(Brand.muted).frame(minWidth: 44, minHeight: 44)
                 }
-                .accessibilityLabel(T("workout.remove"))
+                .accessibilityLabel(T("workout.remove") + ", " + lift.name)
             }
             .textCase(nil)
         }
+    }
+
+    /// Löschen und einige Sekunden lang „Rückgängig“ anbieten.
+    private func remove(_ text: String, change: () -> Void) {
+        let before = draft.entries
+        ListMotion.run(change)
+        undo = UndoStep(text: text, before: before, after: draft.entries)
     }
 
     /// Nummer des Arbeitssatzes (Aufwärmsätze zählen nicht mit).
@@ -128,12 +130,10 @@ struct WorkoutEditor: View {
         } else {
             context.insert(draft.make())
         }
-        do {
-            try context.save()
+        if context.saveOrRestore() {
             Haptics.success()
             dismiss()
-        } catch {
-            context.rollback()
+        } else {
             failed = true
         }
     }

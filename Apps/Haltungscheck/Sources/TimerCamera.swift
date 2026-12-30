@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AudioToolbox
+import AVFoundation
 import UniformTypeIdentifiers
 
 /// Umriss der Position als durchsichtiges Bild: liegt in der Kamera über dem Bild, damit man richtig steht
@@ -55,11 +56,18 @@ struct TimerCamera: UIViewControllerRepresentable {
     enum Output {
         case photo(UIImage)
         case video(PickedMovie)
+        /// Aufgenommen, aber nicht zu lesen (Speicher voll).
+        case failed
     }
 
     let mode: Mode
     let exercise: Exercise
     let onFinish: (Output?) -> Void
+
+    /// Die Kamera ist in den iPhone-Einstellungen gesperrt; das Bild bliebe sonst ohne Erklärung schwarz.
+    static var isBlocked: Bool { blocks(AVCaptureDevice.authorizationStatus(for: .video)) }
+
+    static func blocks(_ status: AVAuthorizationStatus) -> Bool { status == .denied || status == .restricted }
 
     static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
     /// Sekunden bis zur Aufnahme.
@@ -120,14 +128,14 @@ struct TimerCamera: UIViewControllerRepresentable {
             if let image = info[.originalImage] as? UIImage {
                 return finish(.photo(image))
             }
-            guard let url = info[.mediaURL] as? URL else { return finish(nil) }
+            guard let url = info[.mediaURL] as? URL else { return finish(.failed) }
             // In einen eigenen Ordner kopieren, iOS räumt die Aufnahme sonst weg.
             let copy = FileManager.default.temporaryDirectory.appendingPathComponent("haltungscheck-\(UUID().uuidString).mov")
             do {
                 try FileManager.default.copyItem(at: url, to: copy)
                 finish(.video(PickedMovie(url: copy)))
             } catch {
-                finish(nil)
+                finish(.failed)
             }
         }
 
@@ -148,6 +156,9 @@ final class TimerCameraModel {
 
     let mode: TimerCamera.Mode
     var phase: Phase = .ready
+    /// Die Aufnahme ließ sich nicht starten.
+    var failed = false
+    var isBlocked = false
     @ObservationIgnored weak var picker: UIImagePickerController?
     @ObservationIgnored var onCancel: () -> Void = {}
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -158,6 +169,7 @@ final class TimerCameraModel {
 
     func start() {
         guard phase == .ready else { return }
+        failed = false
         task = Task { @MainActor [weak self] in
             guard let self else { return }
             for left in stride(from: TimerCamera.countdown, through: 1, by: -1) {
@@ -173,6 +185,8 @@ final class TimerCameraModel {
                 self.picker?.takePicture()
             case .video:
                 guard self.picker?.startVideoCapture() == true else {
+                    self.failed = true
+                    self.isBlocked = TimerCamera.isBlocked
                     self.phase = .ready
                     return
                 }
@@ -224,7 +238,7 @@ struct TimerOverlay: View {
                     Button(T("common.cancel")) { model.cancel() }
                         .font(.body.weight(.semibold))
                         .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
+                        .frame(minHeight: 44)
                         .background(.black.opacity(0.5), in: Capsule())
                     Spacer()
                 }
@@ -236,6 +250,34 @@ struct TimerOverlay: View {
             .padding(20)
         }
         .foregroundStyle(.white)
+        // Die Frage nach der Kamera steht noch über dem Bild; nach der Antwort zählt der neue Stand.
+        .task {
+            while !Task.isCancelled {
+                let now = TimerCamera.isBlocked
+                if model.isBlocked != now { model.isBlocked = now }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// Kamera gesperrt: was fehlt und wie es weitergeht, auch ohne Kamera.
+    private var blocked: some View {
+        VStack(spacing: 12) {
+            Text(T("timer.blocked"))
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .padding(12)
+                .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                Link(destination: url) {
+                    Text(T("rest.denied.open"))
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .background(.white, in: Capsule())
+                        .foregroundStyle(.black)
+                }
+            }
+        }
     }
 
     @ViewBuilder private var center: some View {
@@ -259,9 +301,11 @@ struct TimerOverlay: View {
 
     @ViewBuilder private var bottom: some View {
         switch model.phase {
+        case .ready where model.isBlocked:
+            blocked
         case .ready:
             VStack(spacing: 12) {
-                Text(T("timer.hint", TimerCamera.countdown))
+                Text(model.failed ? T("timer.failed") : T("timer.hint", TimerCamera.countdown))
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .padding(12)

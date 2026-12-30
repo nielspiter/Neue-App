@@ -774,7 +774,7 @@
 "workout.remove.q" = "%@ entfernen?";
 "workout.remove.msg" = "Erledigte Sätze, die dabei verloren gehen: %d.";
 "workout.nosets" = "Noch kein Satz";
-"finish.forgotten" = "Dein letzter Satz war um %@. Das Training endet mit diesem Satz, damit die Dauer stimmt. Ändern kannst du sie später im Verlauf.";
+"finish.forgotten" = "Dein letzter Satz war um %@. Das Training endet mit diesem Satz. Stimmt die Dauer nicht, ändere sie hier.";
 "liftpage.chart.time" = "Längste Zeit je Training";
 "badge.fault_fixed.video" = "Im Zielbereich";
 "badge.fault_fixed.video.d" = "Eine Abweichung ist im neuen Video nicht mehr zu sehen";
@@ -939,3 +939,15 @@
 "pause.msg" = "Die Uhr steht, bis du weitermachst.";
 "measures.removed" = "Eintrag gelöscht";
 "measures.undo" = "Rückgängig";
+"finish.idle" = "In diesem Training liegen %@ ohne Satz. Die Zeit zählt gerade mit.";
+"finish.idle.skip" = "Nicht mitzählen";
+"finish.idle.skipped" = "%@ ohne Satz zählen nicht mit.";
+"finish.idle.keep" = "Doch mitzählen";
+"undo.set" = "Satz gelöscht";
+"undo.lift" = "Übung entfernt";
+"check.delete.q" = "Aufnahme löschen?";
+"check.delete.msg" = "%@: Bild, Winkel und Notiz sind danach weg.";
+"video.close.q" = "Ergebnis noch nicht gespeichert";
+"video.close.msg" = "Beim Verwerfen ist auch die Auswertung weg.";
+"timer.blocked" = "Setfolio darf die Kamera nicht benutzen. Schalte sie in den iPhone-Einstellungen ein, oder geh auf „Abbrechen“ und wähle ein Video aus Fotos.";
+"timer.failed" = "Die Aufnahme ist nicht gestartet. Versuche es noch einmal oder geh auf „Abbrechen“ und wähle ein Video aus Fotos.";

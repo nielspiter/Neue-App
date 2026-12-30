@@ -774,7 +774,7 @@
 "workout.remove.q" = "Retirer %@ ?";
 "workout.remove.msg" = "Séries terminées qui seront perdues : %d.";
 "workout.nosets" = "Aucune série";
-"finish.forgotten" = "Ta dernière série date de %@. L’entraînement s’arrête à cette série pour que la durée soit juste. Tu pourras la modifier dans l’historique.";
+"finish.forgotten" = "Ta dernière série date de %@. L’entraînement s’arrête à cette série. Si la durée est fausse, change-la ici.";
 "liftpage.chart.time" = "Temps le plus long par entraînement";
 "badge.fault_fixed.video" = "Dans la zone cible";
 "badge.fault_fixed.video.d" = "Un écart n’apparaît plus sur ta nouvelle vidéo";
@@ -939,3 +939,15 @@
 "pause.msg" = "Le chrono est arrêté jusqu’à ce que tu continues.";
 "measures.removed" = "Entrée supprimée";
 "measures.undo" = "Annuler";
+"finish.idle" = "Cet entraînement comprend %@ sans série. Ce temps est compté pour l’instant.";
+"finish.idle.skip" = "Ne pas compter";
+"finish.idle.skipped" = "%@ sans série non compté.";
+"finish.idle.keep" = "Compter quand même";
+"undo.set" = "Série supprimée";
+"undo.lift" = "Exercice retiré";
+"check.delete.q" = "Supprimer cette prise ?";
+"check.delete.msg" = "%@ : l’image, les angles et la note seront supprimés.";
+"video.close.q" = "Résultat pas encore enregistré";
+"video.close.msg" = "Si tu l’abandonnes, l’analyse est perdue aussi.";
+"timer.blocked" = "Setfolio n’a pas accès à l’appareil photo. Active-le dans les réglages de l’iPhone, ou touche « Annuler » et choisis une vidéo dans Photos.";
+"timer.failed" = "L’enregistrement n’a pas démarré. Réessaie, ou touche « Annuler » et choisis une vidéo dans Photos.";

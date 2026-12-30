@@ -200,7 +200,7 @@ struct RootView: View {
         // Zurück aus dem Hintergrund: abgelaufene Pause aufräumen, auch wenn das Training verkleinert ist.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
-            session.customNames = Dictionary(customLifts.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
+            session.know(customLifts)
             session.refreshRest()
             dayWatch.refresh()
         }
@@ -234,7 +234,13 @@ struct RootView: View {
             if screen == "finish" {
                 // Speichern-Seite: alle zwölf Sätze erledigt, das Training läuft seit 52 Minuten, Fenster zu.
                 session.current?.start = Date.now.addingTimeInterval(-52 * 60 - 20)
+                session.current?.lastDoneAt = .now
                 completeShotSets(12, restAfterLast: false)
+                // `-shotGap YES`: dazwischen lagen zwei Stunden ohne Satz.
+                if defaults.bool(forKey: "shotGap") {
+                    session.current?.start = Date.now.addingTimeInterval(-172 * 60 - 20)
+                    session.current?.idle = 120 * 60
+                }
                 session.isPresented = false
             } else if ScreenshotSupport.shotRest {
                 // Pausen-Uhr: erster Satz abgehakt, die Pause läuft.
@@ -414,6 +420,12 @@ struct ExercisePickerSheet: View {
                     switch output {
                     case .photo(let image)?: onTimerPhoto(exercise, image)
                     case .video(let movie)?: onVideo(exercise, movie)
+                    case .failed?:
+                        // Erst wenn die Kamera zu ist, sonst verschluckt iOS die Meldung.
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 600_000_000)
+                            videoFailed = true
+                        }
                     case nil: break
                     }
                 }

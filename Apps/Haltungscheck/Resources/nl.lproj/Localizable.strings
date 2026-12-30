@@ -774,7 +774,7 @@
 "workout.remove.q" = "%@ verwijderen?";
 "workout.remove.msg" = "Afgeronde sets die je kwijtraakt: %d.";
 "workout.nosets" = "Nog geen sets";
-"finish.forgotten" = "Je laatste set was om %@. De training eindigt met die set, zodat de duur klopt. Je kunt die later in je geschiedenis aanpassen.";
+"finish.forgotten" = "Je laatste set was om %@. De training eindigt met die set. Klopt de duur niet, pas die dan hier aan.";
 "liftpage.chart.time" = "Langste tijd per training";
 "badge.fault_fixed.video" = "Binnen het doelbereik";
 "badge.fault_fixed.video.d" = "Een afwijking is niet meer te zien in je nieuwe video";
@@ -939,3 +939,15 @@
 "pause.msg" = "De klok staat stil tot je verder gaat.";
 "measures.removed" = "Invoer verwijderd";
 "measures.undo" = "Ongedaan maken";
+"finish.idle" = "Deze training bevat %@ zonder set. Die tijd telt nu mee.";
+"finish.idle.skip" = "Niet meetellen";
+"finish.idle.skipped" = "%@ zonder set telt niet mee.";
+"finish.idle.keep" = "Toch meetellen";
+"undo.set" = "Set verwijderd";
+"undo.lift" = "Oefening verwijderd";
+"check.delete.q" = "Deze opname verwijderen?";
+"check.delete.msg" = "%@: de foto, hoeken en notitie zijn daarna weg.";
+"video.close.q" = "Resultaat nog niet opgeslagen";
+"video.close.msg" = "Als je het weggooit, is ook de analyse weg.";
+"timer.blocked" = "Setfolio mag de camera niet gebruiken. Zet die aan in de iPhone-instellingen, of tik op ‘Annuleren’ en kies een video uit Foto’s.";
+"timer.failed" = "De opname is niet gestart. Probeer het opnieuw, of tik op ‘Annuleren’ en kies een video uit Foto’s.";
