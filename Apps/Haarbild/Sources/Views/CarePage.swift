@@ -63,8 +63,6 @@ private struct HairAnswers: View {
     let plan: HairPlan
     let onChange: ((inout HairPlan) -> Void) -> Void
 
-    private var hairType: String { AppRecipe.hairTypes.first { $0.id == plan.hairType }?.title ?? T("care.open") }
-
     private func washes(_ count: Int) -> String { "\(count) " + T("q.washes.unit") }
 
     var body: some View {
@@ -74,14 +72,14 @@ private struct HairAnswers: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
                 .padding(.bottom, 10)
-            Menu {
-                Picker(T("q.type.title"), selection: Binding(get: { plan.hairType }, set: { new in onChange { $0.hairType = new } })) {
-                    ForEach(AppRecipe.hairTypes) { Text($0.title).tag($0.id) }
-                }
-            } label: {
-                LinkRow(title: T("q.type.title"), value: hairType, symbol: "chevron.up.chevron.down")
-            }
-            .accessibilityIdentifier("care.hairType")
+            Hairline()
+            Text(T("q.type.title")).font(.body).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 14)
+            HairTypePhotos(chosen: plan.hairType) { id in onChange { $0.hairType = id } }
+            ExampleNote()
+                .padding(.horizontal, -Ink.margin)
+                .padding(.bottom, 14)
             Menu {
                 Picker(T("q.washes.title"), selection: Binding(get: { plan.washesAnswered ? plan.washesPerWeek : 0 }, set: { new in
                     onChange { plan in
@@ -116,6 +114,49 @@ private struct HairAnswers: View {
         Haptics.tick()
         let chosen = HairQuestions.toggled(option, in: AppRecipe.currentCare, chosen: plan.currentCare)
         onChange { $0.currentCare = OnboardingAnswers(values: ["care": chosen ?? ""]).list("care") }
+    }
+}
+
+/// Die Haarstruktur wählt man am Foto: Glatt, wellig, lockig und kraus nebeneinander, bei größerer Schrift zu zweit.
+private struct HairTypePhotos: View {
+    let chosen: String
+    let onPick: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let count = typeSize >= .xLarge ? 2 : 4
+        let columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 2, alignment: .top), count: count)
+        LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(AppRecipe.hairTypes) { option in tile(option) }
+        }
+    }
+
+    private func tile(_ option: OnboardingOption) -> some View {
+        let isOn = chosen == option.id
+        return Button {
+            Haptics.tick()
+            onPick(option.id)
+        } label: {
+            VStack(spacing: 6) {
+                Image(uiImage: DemoArt.hairType(option.id))
+                    .resizable()
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay { if isOn { Rectangle().strokeBorder(Ink.text, lineWidth: 3) } }
+                HStack(spacing: 4) {
+                    if isOn { Image(systemName: "checkmark").font(.footnote.weight(.bold)) }
+                    Text(option.title).font(.subheadline.weight(isOn ? .semibold : .regular))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Ink.text)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(option.title)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier("care.hairType.\(option.id)")
     }
 }
 

@@ -227,6 +227,9 @@ enum DemoArt {
         }
     }
 
+    /// Die vier Haarstrukturen zum Antippen auf der Pflege-Seite; `id` wie in `AppRecipe.hairTypes`.
+    static func hairType(_ id: String) -> UIImage { file("haartyp-\(id)") }
+
     private static func file(_ name: String) -> UIImage {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return ImagePrep.placeholder(color: .darkGray) }
         return PhotoCache.image("beispiel." + name) { try? Data(contentsOf: url) } ?? ImagePrep.placeholder(color: .darkGray)

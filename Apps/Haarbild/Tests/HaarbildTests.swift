@@ -4,6 +4,15 @@ import PhotoCore
 @testable import Haarbild
 
 final class HaarbildTests: XCTestCase {
+    /// Zu jeder Haarstruktur auf der Pflege-Seite liegt ein Foto im Paket.
+    @MainActor
+    func testEveryHairTypeHasAPhoto() {
+        XCTAssertEqual(AppRecipe.hairTypes.count, 4)
+        for type in AppRecipe.hairTypes {
+            XCTAssertNotNil(Bundle.main.url(forResource: "haartyp-\(type.id)", withExtension: "jpg"), type.id)
+        }
+    }
+
     private func demo() throws -> HairAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoHairCheck", withExtension: "json"))
         return try JSONDecoder().decode(HairAnalysis.self, from: Data(contentsOf: url))
