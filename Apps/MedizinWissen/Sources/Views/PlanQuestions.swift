@@ -202,10 +202,10 @@ struct PlanQuestions: View {
     private var priceHint: String {
         let purchases = core.purchases
         if let yearly = purchases.yearly {
-            return priceText(yearly.displayPrice, "period.year", trial: purchases.trialDays(for: yearly))
+            return priceText(yearly.textPrice, "period.year", trial: purchases.trialDays(for: yearly))
         }
         if let monthly = purchases.monthly {
-            return priceText(monthly.displayPrice, "period.month", trial: purchases.trialDays(for: monthly))
+            return priceText(monthly.textPrice, "period.month", trial: purchases.trialDays(for: monthly))
         }
         #if DEBUG
         // Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann steht der geplante da.
