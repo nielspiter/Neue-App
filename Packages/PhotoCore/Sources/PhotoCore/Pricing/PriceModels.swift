@@ -115,15 +115,24 @@ public enum Money {
         value.formatted(
             .currency(code: currency)
                 .precision(.fractionLength(cents ? 2 : 0))
-                .locale(locale)
+                .locale(spelling(locale))
         )
     }
 
-    /// Spanne wie "18–30 €".
+    /// Spanne wie "18–30 €", "€18–30" oder "€ 18–30": Das Währungszeichen steht einmal, dort wo es die Sprache verlangt.
+    /// Sind beide Beträge gerundet gleich, steht nur einer da.
     public static func range(_ estimate: PriceEstimate, locale: Locale = .current) -> String {
         let value = estimate.normalized
-        let low = value.low.formatted(.number.precision(.fractionLength(0)).locale(locale))
-        return "\(low)–\(format(value.high, currency: value.currency, locale: locale))"
+        let low = format(value.low, currency: value.currency, locale: locale)
+        let high = format(value.high, currency: value.currency, locale: locale)
+        guard low != high, let end = low.lastIndex(where: \.isNumber), let start = high.firstIndex(where: \.isNumber) else { return high }
+        // Was vor der Zahl steht, kommt vom kleinen Betrag, was dahinter steht, vom großen.
+        return low[...end] + "–" + high[start...]
+    }
+
+    /// Portugiesisch immer wie in Portugal ("150 €"): So sind die Texte geschrieben, und ohne Land nähme das System Brasilien ("€ 150").
+    private static func spelling(_ locale: Locale) -> Locale {
+        locale.language.languageCode?.identifier == "pt" ? Locale(identifier: "pt_PT") : locale
     }
 
     /// Rundet auf Beträge, die in Inseraten üblich sind: unter 20 auf ganze, bis 100 auf 5er, bis 500 auf 10er, darüber auf 50er.
