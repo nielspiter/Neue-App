@@ -67,7 +67,7 @@ enum Z2WeightHistory {
     /// `weights`: alle Wiegungen (leer im Schutzfall und zahlenarm). `goalKg`: Ziel des Plans.
     /// `showsGoal`: `ProtectionGate.showsNumbers(.forecast, gate)`.
     static func make(weights: [(date: Date, kg: Double)], range: Range, goalKg: Double?, showsGoal: Bool,
-                     now: Date = .now, calendar: Calendar = .current) -> Model {
+                     now: Date = .now, calendar: Calendar = .app) -> Model {
         let sorted = weights.filter { $0.kg > 0 && $0.kg.isFinite && $0.date <= now }.sorted { $0.date < $1.date }
         let since: Date? = range.days.flatMap { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now)) }
         func inRange(_ date: Date) -> Bool { since.map { date >= $0 } ?? true }

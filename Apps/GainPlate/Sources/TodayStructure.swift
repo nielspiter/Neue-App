@@ -20,7 +20,7 @@ enum WeighDay {
     /// Nie bei Essstörung (kein Anstoß zum Wiegen, `Protection.showsWeighHabit`), nicht wenn der Baustein „Waage“ im
     /// Abgleich aus ist, nicht wenn heute schon gewogen wurde.
     static func isDue(now: Date, weighIns: [Date], settings: WeeklyCheckSettings, plan: GainPlan?,
-                      calendar: Calendar = .current) -> Bool {
+                      calendar: Calendar = .app) -> Bool {
         guard Protection.showsWeighHabit(plan: plan), settings.showsScale else { return false }
         guard calendar.component(.weekday, from: now) == weekday(settings: settings) else { return false }
         let weighedToday = weighIns.contains { calendar.isDate($0, inSameDayAs: now) }
@@ -181,7 +181,7 @@ enum ProgressHeadline {
 
     /// Trendwert zuletzt gegen den ältesten Trendwert der letzten 28 Tage, auf sieben Tage umgerechnet.
     /// `nil`, solange weniger als sieben Tage dazwischen liegen (eine Zahl aus wenigen Tagen wäre nur Schwankung).
-    static func weeklyChange(trend: [(date: Date, kg: Double)], calendar: Calendar = .current) -> Double? {
+    static func weeklyChange(trend: [(date: Date, kg: Double)], calendar: Calendar = .app) -> Double? {
         guard let last = trend.last else { return nil }
         let earliest = calendar.date(byAdding: .day, value: -28, to: last.date) ?? last.date
         guard let reference = trend.first(where: { $0.date >= earliest }) else { return nil }
@@ -229,7 +229,7 @@ enum WeighInBasis {
 
     /// Neueste zuerst. `period`: Zeitraum des Abgleichs (Tage einschließlich), `nil` ohne Abgleich.
     static func rows(weights: [(date: Date, kg: Double)], basisSince: Date?, period: (start: Date, end: Date)?,
-                     calendar: Calendar = .current) -> [Row] {
+                     calendar: Calendar = .app) -> [Row] {
         let basisStart = basisSince.map { calendar.startOfDay(for: $0) }
         let periodStart = period.map { calendar.startOfDay(for: $0.start) }
         let periodEnd: Date? = period.flatMap { item in
@@ -252,7 +252,7 @@ enum WeighInBasis {
 
     /// Jeder Tag des Prüfzeitraums, neueste zuerst, mit „berücksichtigt“ oder Grund (F-A 4, Funktion 154).
     static func days(mealDates: [Date], incompleteDays: Set<String>, period: (start: Date, end: Date),
-                     calendar: Calendar = .current) -> [DayRow] {
+                     calendar: Calendar = .app) -> [DayRow] {
         let first: Date = calendar.startOfDay(for: period.start)
         let last: Date = calendar.startOfDay(for: period.end)
         guard first <= last else { return [] }
@@ -286,13 +286,13 @@ enum WeighInBasis {
             return T("prot4.basis.outside", periodText)
         case .laterCheck:
             guard let nextCheck else { return T("prot4.basis.laterNoDate") }
-            return T("prot4.basis.later", nextCheck.formatted(.dateTime.day().month(.abbreviated)))
+            return T("prot4.basis.later", nextCheck.shown(.dateTime.day().month(.abbreviated)))
         }
     }
 
     /// Prüfzeitraum für „Grundlage ansehen“: der des Abgleichs, sonst das Fenster, das der Abgleich betrachtet
     /// (`WeeklyCheck.window` Tage bis heute). So hat auch eine Wiegung vor dem ersten Abgleich einen Nachweis.
-    static func period(check: WeeklyCheck?, now: Date = .now, calendar: Calendar = .current) -> (start: Date, end: Date) {
+    static func period(check: WeeklyCheck?, now: Date = .now, calendar: Calendar = .app) -> (start: Date, end: Date) {
         if let check { return (start: check.periodStart, end: check.periodEnd) }
         let start: Date = calendar.date(byAdding: .day, value: -WeeklyCheck.window, to: now) ?? now
         return (start: start, end: now)
@@ -301,7 +301,7 @@ enum WeighInBasis {
     /// „21.11. bis 27.11.“
     static func periodText(_ period: (start: Date, end: Date)) -> String {
         let style = Date.FormatStyle.dateTime.day().month(.abbreviated)
-        return T("prot4.basis.period", period.start.formatted(style), period.end.formatted(style))
+        return T("prot4.basis.period", period.start.shown(style), period.end.shown(style))
     }
 }
 

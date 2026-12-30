@@ -99,8 +99,8 @@ struct WeeklyCheck: Equatable {
                          anticipates: Bool = ExpenditureSettings.load().anticipatesGoal,
                          rangeOn: Bool = Z2TargetRange.isOn(),
                          healthFlag: Bool = LoseHealthCheck.flagged(), protectionKg: Double? = nil,
-                         now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
-        let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
+                         now: Date = .now, calendar: Calendar = .app) -> WeeklyCheck? {
+        let start = Calendar.app.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
         guard let first = recent.first, let last = recent.last, recent.count >= 2 else { return nil }
         let span = last.date.timeIntervalSince(first.date) / 86_400
@@ -247,7 +247,7 @@ struct WeeklyCheck: Equatable {
     /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`, ohne die Tage in `excluding`
     /// (Schlüssel wie `DayCompleteness.dayKey`).
     static func loggedDays(_ mealDates: [Date], from start: Date, to end: Date, excluding: Set<String> = [],
-                           calendar: Calendar = .current) -> Int {
+                           calendar: Calendar = .app) -> Int {
         let days = Set(mealDates.filter { $0 >= start && $0 <= end }.map { calendar.startOfDay(for: $0) })
         guard !excluding.isEmpty else { return days.count }
         return days.filter { !excluding.contains(DayCompleteness.dayKey($0, calendar: calendar)) }.count
@@ -300,7 +300,7 @@ struct WeeklyFacts: Equatable {
 
     /// nil ohne Wiegung im Fenster.
     static func make(weights: [(date: Date, kg: Double)], mealDates: [Date], incompleteDays: Set<String> = [],
-                     now: Date = .now, calendar: Calendar = .current) -> WeeklyFacts? {
+                     now: Date = .now, calendar: Calendar = .app) -> WeeklyFacts? {
         let start = calendar.date(byAdding: .day, value: -WeeklyCheck.window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
         guard let first = recent.first, let last = recent.last else { return nil }

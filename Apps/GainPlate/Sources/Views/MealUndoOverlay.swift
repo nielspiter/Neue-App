@@ -37,7 +37,7 @@ struct MealUndoOverlay: View {
                             Haptics.tap()
                             DiaryFocus.shared.show(day: day, highlight: pending.savedIDs)
                             TabRouter.shared.requestedTab = TabRouter.diaryTab
-                            withAnimation(.snappy) { undo.pending = nil }
+                            Z2Motion.change(.snappy) { undo.pending = nil }
                         } label: {
                             Text(T("book4.undo.show")).font(.footnote.weight(.semibold))
                                 .frame(minHeight: 44)
@@ -46,7 +46,7 @@ struct MealUndoOverlay: View {
                     }
                     Button {
                         Haptics.tap()
-                        withAnimation(.snappy) { undo.undo(in: context) }
+                        Z2Motion.change(.snappy) { undo.undo(in: context) }
                     } label: {
                         Text(T("nextcard.undo")).font(GPText.section.font)
                             .frame(minHeight: 44)
@@ -65,10 +65,10 @@ struct MealUndoOverlay: View {
                     if ScreenshotSupport.holdsBars { return }
                     try? await Task.sleep(nanoseconds: UInt64(MealUndo.seconds * 1_000_000_000))
                     guard !Task.isCancelled, undo.pending?.token == pending.token else { return }
-                    withAnimation(.snappy) { undo.pending = nil }
+                    Z2Motion.change(.snappy) { undo.pending = nil }
                 }
             }
         }
-        .animation(.snappy, value: undo.pending)
+        .animation(UIAccessibility.isReduceMotionEnabled ? nil : Animation.snappy, value: undo.pending)
     }
 }

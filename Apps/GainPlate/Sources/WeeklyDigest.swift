@@ -41,7 +41,7 @@ enum WeeklyDigest {
 
     /// Nächster Termin nach `now` am Wochentag zur Stunde (Ruhezeit ausgeschlossen), nicht vor dem Ende einer Pause.
     static func nextFire(now: Date, weekday: Int, hour: Int, pausedUntil: Date? = nil,
-                         calendar: Calendar = .current) -> Date? {
+                         calendar: Calendar = .app) -> Date? {
         let parts = DateComponents(hour: clampedHour(hour), minute: 0, weekday: min(max(weekday, 1), 7))
         var search: Date = max(now, pausedUntil ?? now)
         // Höchstens ein paar Wochen weit suchen (eine Pause dauert höchstens eine Woche).
@@ -54,7 +54,7 @@ enum WeeklyDigest {
     }
 
     /// Die Woche, über die ein Bericht an `fire` spricht: die sieben Tage vor dem Tag des Termins.
-    static func reportRange(fire: Date, calendar: Calendar = .current) -> (from: Date, to: Date) {
+    static func reportRange(fire: Date, calendar: Calendar = .app) -> (from: Date, to: Date) {
         let end: Date = calendar.startOfDay(for: fire)
         let start: Date = calendar.date(byAdding: .day, value: -7, to: end) ?? end
         return (from: start, to: end)
@@ -95,7 +95,7 @@ enum WeeklyDigest {
                         incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
                         history: [Z2RangeHistory.Entry] = [], zone: Bool = false,
                         dayTargets: Z2DayTargets.Book? = nil, rangeOn: Bool = Z2TargetRange.isOn(),
-                        shownRounding: Bool = false, calendar: Calendar = .current) -> Summary {
+                        shownRounding: Bool = false, calendar: Calendar = .app) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
         let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
@@ -277,12 +277,12 @@ struct WeeklyDigestSection: View {
             if enabled {
                 Picker(T("p5.report.day"), selection: $weekday) {
                     ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                        Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                        Text(Calendar.app.weekdaySymbols[day - 1]).tag(day)
                     }
                 }
                 Picker(T("p5.report.hour"), selection: $hour) {
                     ForEach(Array(WeeklyDigest.allowedHours), id: \.self) { h in
-                        Text(ReminderTimes.date(fromMinutes: h * 60).formatted(date: .omitted, time: .shortened)).tag(h)
+                        Text(ReminderTimes.date(fromMinutes: h * 60).shown(date: .omitted, time: .shortened)).tag(h)
                     }
                 }
             }

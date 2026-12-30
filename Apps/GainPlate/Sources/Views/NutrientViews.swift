@@ -66,10 +66,10 @@ struct NutrientOverviewView: View {
 
     init(day: Date? = nil) {
         _scope = State(initialValue: day == nil ? .week : .day)
-        _day = State(initialValue: Calendar.current.startOfDay(for: day ?? .now))
+        _day = State(initialValue: Calendar.app.startOfDay(for: day ?? .now))
     }
 
-    private var calendar: Calendar { .current }
+    private var calendar: Calendar { .app }
     private var today: Date { calendar.startOfDay(for: .now) }
     private var showsTargets: Bool { Protection.showsNutrientTargets(plan: planStore.plan) }
     private var overrides: [String: NutrientTarget] { NutrientTargets.overrides(targetsRaw) }
@@ -167,7 +167,7 @@ struct NutrientOverviewView: View {
         let b = bounds
         switch scope {
         case .day:
-            return day.formatted(.dateTime.weekday(.wide).day().month())
+            return day.shown(.dateTime.weekday(.wide).day().month())
         case .week, .month:
             let last = calendar.date(byAdding: .day, value: -1, to: b.end) ?? b.end
             return InsightFormat.dates(b.start, last)
@@ -527,7 +527,7 @@ struct NutrientDetailView: View {
     var body: some View {
         let spec = NutrientCatalog.spec(key) ?? NutrientCatalog.alcohol
         let entries = meals.map { NutrientEntry($0) }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let now = Date.now
         let today = calendar.startOfDay(for: now)
         let axisEnd = calendar.date(byAdding: .day, value: 1, to: today) ?? now
@@ -583,7 +583,7 @@ struct NutrientDetailView: View {
     }
 
     private func header(_ spec: NutrientSpec, avg: (value: Double, days: Int), total: NutrientTotal, start: Date, today: Date) -> some View {
-        let last = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        let last = Calendar.app.date(byAdding: .day, value: -1, to: today) ?? today
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("nutrx.detail.average")).font(.caption).foregroundStyle(Color.surfaceSecondary)
             Text(avg.days > 0 ? NutrientCatalog.format(avg.value, spec.unit) : InsightFormat.dash())
@@ -671,7 +671,7 @@ struct NutrientDetailView: View {
                     .font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let last = history.first {
-                    Text(T("nutrx.target.since", last.date.formatted(date: .abbreviated, time: .omitted)))
+                    Text(T("nutrx.target.since", last.date.shown(date: .abbreviated, time: .omitted)))
                         .font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
                 // „Frühere Ziele“ → Zielverlauf, vorgefiltert auf diesen Nährstoff (93; D-41).
@@ -924,7 +924,7 @@ struct NutrientInsightCard: View {
     @AppStorage(NutrientPins.storageKey) private var pinsRaw = ""
 
     var body: some View {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         let start = calendar.date(byAdding: .day, value: -7, to: today) ?? today
         let entries = meals.filter { $0.date >= start && $0.date < today }.map { NutrientEntry($0) }

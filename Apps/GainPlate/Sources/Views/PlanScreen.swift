@@ -187,7 +187,7 @@ struct PlanScreen: View {
         let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
         let wordsKey: String = PlanPreviewRows.headWordsKey(state: gate, maintaining: plan.isMaintaining,
                                                             defining: plan.isDefining, losing: plan.isLosing)
-        let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
+        let date: String = plan.goalDate.shown(.dateTime.month(.wide).year())
         let recomp: Bool = RecompGoal.isActive(plan)
         return Section {
             VStack(alignment: .leading, spacing: 14) {
@@ -447,7 +447,7 @@ enum MealReminders {
     static let afterPauseWeightIDs: [String] = (0..<2).map { "gain.afterPause.weight.\($0)" }
 
     /// Mittag und Abend der ersten Tage nach dem Pausen-Ende (abwechselnd, in Tagesreihenfolge).
-    static func afterPauseDates(from end: Date, minutes: [Int], calendar: Calendar = .current) -> [Date] {
+    static func afterPauseDates(from end: Date, minutes: [Int], calendar: Calendar = .app) -> [Date] {
         let first: Date = calendar.startOfDay(for: end)
         var out: [Date] = []
         for day in 0..<afterPauseDays {
@@ -465,7 +465,7 @@ enum MealReminders {
     }
 
     /// Die nächsten zwei Wiege-Termine ab dem Pausen-Ende.
-    static func afterPauseWeighDates(from end: Date, calendar: Calendar = .current) -> [Date] {
+    static func afterPauseWeighDates(from end: Date, calendar: Calendar = .app) -> [Date] {
         var out: [Date] = []
         var search: Date = end
         let parts = DateComponents(hour: ReminderTimes.weighHour(), minute: 0, weekday: ReminderTimes.weighDay())
@@ -555,14 +555,14 @@ struct WeekdayPicker: View {
                     if on { selected.remove(day) } else { selected.insert(day) }
                     Haptics.tick()
                 } label: {
-                    Text(Calendar.current.veryShortWeekdaySymbols[day - 1])
+                    Text(Calendar.app.veryShortWeekdaySymbols[day - 1])
                         .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(on ? Color.primary : Color(uiColor: .tertiarySystemFill), in: Circle())
                         .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])
+                .accessibilityLabel(Calendar.app.weekdaySymbols[day - 1])
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

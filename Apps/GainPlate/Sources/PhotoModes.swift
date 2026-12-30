@@ -56,6 +56,9 @@ extension Recipe {
             tips: [T("dec5.mode.\(mode.rawValue).tip")],
             analyzingSteps: [T("dec5.mode.step.1"), T("dec5.mode.step.2")],
             descriptionPrompt: mode == .recipe ? T("dec5.mode.recipe.describe") : nil,
+            // GP-0388: Den Zugang prüft die App vor der Kamera (`PremiumGate.estimateStart`). Ohne diese Angabe zeigte der Kern
+            // im Ablauf seine eigene Bezahlseite.
+            isFreeOfCharge: true,
             // Speisekarte, Packungen und Rezeptseiten haben kleine Schrift.
             sendsFineDetail: true,
             context: { analysisContext(mode: mode) },

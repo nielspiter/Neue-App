@@ -17,7 +17,7 @@ enum Z2OftenNow {
     }
 
     static func pick(names: [String], dates: [Date], skip: [Bool] = [], now: Date = .now, limit: Int = Z2OftenNow.limit,
-                     calendar: Calendar = .current) -> Result {
+                     calendar: Calendar = .app) -> Result {
         guard names.count == dates.count else { return Result(indices: [], isOften: false) }
         let kind: TodayTimeGroups.Kind = TodayTimeGroups.kind(forHour: calendar.component(.hour, from: now))
         let first: Date = calendar.date(byAdding: .day, value: -days, to: now) ?? .distantPast

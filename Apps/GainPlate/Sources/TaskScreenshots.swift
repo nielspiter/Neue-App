@@ -43,7 +43,7 @@ enum TaskDays {
     static let saturday = 7
 
     /// Erster Samstag nach heute (1 bis 7 Tage voraus).
-    static func nextSaturday(after now: Date, calendar: Calendar = .current) -> Date {
+    static func nextSaturday(after now: Date, calendar: Calendar = .app) -> Date {
         let today: Date = calendar.startOfDay(for: now)
         for offset in 1...7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
@@ -53,7 +53,7 @@ enum TaskDays {
     }
 
     /// Letzter Samstag vor heute (1 bis 7 Tage zurück).
-    static func lastSaturday(before now: Date, calendar: Calendar = .current) -> Date {
+    static func lastSaturday(before now: Date, calendar: Calendar = .app) -> Date {
         let today: Date = calendar.startOfDay(for: now)
         for offset in 1...7 {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
@@ -65,18 +65,18 @@ enum TaskDays {
     /// Tag der Restaurant-Folge (Aufgabe d): EIN Tag für alle Bilder, vom Einplanen bis „Gegessen eintragen“
     /// (Prüfer 2.12.2026: vorher 5.12. und 28.11.). Das ist heute: Der Planungs-Editor erlaubt keinen früheren Tag, und
     /// an einem künftigen Tag lässt sich noch nichts als gegessen eintragen. Mittags einplanen, abends abhaken.
-    static func restaurantDay(now: Date, calendar: Calendar = .current) -> Date {
+    static func restaurantDay(now: Date, calendar: Calendar = .app) -> Date {
         calendar.startOfDay(for: now)
     }
 
     /// Tag der Planungs-Folge (G-44, Bilder 24c–24f): morgen, damit „+“ den Planungs-Editor öffnet.
-    static func planDay(now: Date, calendar: Calendar = .current) -> Date {
+    static func planDay(now: Date, calendar: Calendar = .app) -> Date {
         let today: Date = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: 1, to: today) ?? today
     }
 
     /// Wiegung außerhalb des Prüfzeitraums (Bild 24i): einige Tage vor dem Fenster des Abgleichs.
-    static func outsideWeighDay(now: Date, calendar: Calendar = .current) -> Date {
+    static func outsideWeighDay(now: Date, calendar: Calendar = .app) -> Date {
         let today: Date = calendar.startOfDay(for: now)
         let back: Int = WeeklyCheck.window + 5
         let day: Date = calendar.date(byAdding: .day, value: -back, to: today) ?? today
@@ -84,14 +84,14 @@ enum TaskDays {
     }
 
     /// Ganze Tage zwischen `date` und heute (0 = heute, 2 = vorgestern; künftige Tage negativ).
-    static func daysAgo(_ date: Date, now: Date, calendar: Calendar = .current) -> Int {
+    static func daysAgo(_ date: Date, now: Date, calendar: Calendar = .app) -> Int {
         let from: Date = calendar.startOfDay(for: date)
         let to: Date = calendar.startOfDay(for: now)
         return calendar.dateComponents([.day], from: from, to: to).day ?? 0
     }
 
     /// „heute“, „gestern“, „vorgestern“, sonst „vor 5 Tagen“ (Wochentag und Datum stehen daneben).
-    static func relativeWords(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func relativeWords(_ date: Date, now: Date = .now, calendar: Calendar = .app) -> String {
         let days: Int = daysAgo(date, now: now, calendar: calendar)
         switch days {
         case 0: return T("astra1.day.today")
@@ -102,8 +102,8 @@ enum TaskDays {
     }
 
     /// „Montag, 30. November · vorgestern“: Wochentag direkt am Datum.
-    static func chosenText(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
-        let day: String = date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+    static func chosenText(_ date: Date, now: Date = .now, calendar: Calendar = .app) -> String {
+        let day: String = date.shown(.dateTime.weekday(.wide).day().month(.wide))
         let words: String = relativeWords(date, now: now, calendar: calendar)
         return words.isEmpty ? day : T("astra1.day.chosen", day, words)
     }
@@ -158,16 +158,16 @@ enum TaskShots {
     nonisolated static let weighKg: Double = 67.9
 
     nonisolated static var weighDate: Date {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today: Date = calendar.startOfDay(for: .now)
         let day: Date = calendar.date(byAdding: .day, value: -2, to: today) ?? today
         return calendar.date(bySettingHour: 7, minute: 30, second: 0, of: day) ?? day
     }
 
-    nonisolated static var today: Date { Calendar.current.startOfDay(for: .now) }
+    nonisolated static var today: Date { Calendar.app.startOfDay(for: .now) }
 
     nonisolated static var lunchTime: Date {
-        Calendar.current.date(bySettingHour: 12, minute: 30, second: 0, of: today) ?? today
+        Calendar.app.date(bySettingHour: 12, minute: 30, second: 0, of: today) ?? today
     }
 
     private static func all(_ context: ModelContext) -> [Meal] {
@@ -176,11 +176,11 @@ enum TaskShots {
 
     nonisolated static func entryA(in meals: [Meal]) -> Meal? {
         let name: String = scanEntryName
-        return meals.first { Calendar.current.isDateInToday($0.date) && $0.name == name }
+        return meals.first { Calendar.app.isDateInToday($0.date) && $0.name == name }
     }
 
     nonisolated static func entryB(in meals: [Meal]) -> Meal? {
-        meals.first { Calendar.current.isDateInToday($0.date) && $0.name == photoName && $0.origin == .photo }
+        meals.first { Calendar.app.isDateInToday($0.date) && $0.name == photoName && $0.origin == .photo }
     }
 
     // Aufgabe d: „Restaurant“ am Samstagabend, einmal geplant, nur ein Name.
@@ -201,7 +201,7 @@ enum TaskShots {
     static func restaurant(on day: Date, in context: ModelContext) -> PlannedMeal? {
         let items: [PlannedMeal] = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
         let name: String = restaurantName
-        return items.first { !$0.repeatsWeekly && $0.name == name && Calendar.current.isDate($0.date, inSameDayAs: day) }
+        return items.first { !$0.repeatsWeekly && $0.name == name && Calendar.app.isDate($0.date, inSameDayAs: day) }
     }
 
     @discardableResult
@@ -254,7 +254,7 @@ enum TaskShots {
     /// Daten der Szene vorbereiten (nach dem Füllen mit Beispieldaten, vor der Anzeige).
     static func prepare(context: ModelContext, planStore: PlanStore) {
         guard let shot = ScreenshotSupport.taskShot else { return }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         switch shot {
         case "a-plus", "a-portion":
             // Vor dem Scan: noch kein Eintrag aus dieser Packung.
@@ -373,13 +373,13 @@ enum TaskShots {
 
     /// Tag mit einem bekannten früheren Eintrag (Aufgabe e, letzter Schritt).
     nonisolated static var historicalDay: Date {
-        Calendar.current.date(byAdding: .day, value: -5, to: today) ?? today
+        Calendar.app.date(byAdding: .day, value: -5, to: today) ?? today
     }
 
     /// Eine Sicherung mit drei Wochen Tagebuch (drei Mahlzeiten am Tag, heute das Frühstück), Wiegungen, eigenen
     /// Gerichten und dem Plan. Gleiche Daten in Vorschau (14j, 22b) und nach dem Einlesen (22c, 22d).
     nonisolated static func samplePayload(now: Date = .now) -> BackupPayload {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         var p = BackupPayload()
         p.created = now.addingTimeInterval(-600)
         let start: Date = calendar.startOfDay(for: now)
@@ -430,8 +430,8 @@ enum TaskShots {
 
     /// Plan und Fragebogen-Stand wie bei einem eingerichteten iPhone (Ablage `gain.plan`, `core.stage`).
     nonisolated private static func sampleSettings(now: Date) -> Data {
-        let year: Int = Calendar.current.component(.year, from: now) - 27
-        let start: Date = Calendar.current.date(byAdding: .day, value: -30, to: now) ?? now
+        let year: Int = Calendar.app.component(.year, from: now) - 27
+        let start: Date = Calendar.app.date(byAdding: .day, value: -30, to: now) ?? now
         let plan: GainPlan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",

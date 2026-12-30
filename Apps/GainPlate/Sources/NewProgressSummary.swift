@@ -105,7 +105,7 @@ struct NewProgressSummary: Equatable {
     }
 
     /// Punkte der Kurve im gewählten Zeitraum, älteste zuerst.
-    func rangePoints(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> [WeightPoint] {
+    func rangePoints(_ range: WeightRange, now: Date = .now, calendar: Calendar = .app) -> [WeightPoint] {
         guard let days = range.days,
               let since = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else { return weightPoints }
         return weightPoints.filter { $0.date >= since }
@@ -113,12 +113,12 @@ struct NewProgressSummary: Equatable {
 
     /// Veränderung im Zeitraum als Trend (`WeightTrend`, ganze Vorgeschichte geglättet, dann der Zeitraum),
     /// nicht aus zwei einzelnen Wiegungen; auf 0,1 kg gerundet. `nil` mit weniger als zwei Wiegungen im Zeitraum.
-    func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> Double? {
+    func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .app) -> Double? {
         change(days: range.days, now: now, calendar: calendar)
     }
 
     /// Dieselbe Rechnung für eine beliebige Zahl Tage (`nil` = gesamt).
-    func change(days: Int?, now: Date = .now, calendar: Calendar = .current) -> Double? {
+    func change(days: Int?, now: Date = .now, calendar: Calendar = .app) -> Double? {
         let since: Date? = days.flatMap {
             calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))
         }
@@ -163,7 +163,7 @@ struct NewProgressSummary: Equatable {
     /// D68: Veränderung der Mitte des gerechneten Verbrauchs (Waage und Tagebuch) gegenüber vor `days` Tagen, auf 10 kcal
     /// gerundet. `mid` liefert die Mitte zum Stand eines Zeitpunkts oder `nil`, wenn die Rechnung dort nicht möglich war.
     /// Nur Zeiträume, für die beide Stände gerechnet werden konnten; leer ohne heutigen Stand.
-    static func energyChanges(now: Date = .now, calendar: Calendar = .current,
+    static func energyChanges(now: Date = .now, calendar: Calendar = .app,
                               mid: (Date) -> Double?) -> [(days: Int, kcal: Double)] {
         guard let current = mid(now) else { return [] }
         return energyChangeDays.compactMap { days in
@@ -177,7 +177,7 @@ struct NewProgressSummary: Equatable {
 
     /// D72: ergänzt Tage 6 bis 40 vor heute, an denen nichts eingetragen ist, um feste Beispiel-Tagessummen.
     /// Nur im Speicher für die Rechnung, nie gespeichert; eingetragene Tage bleiben unverändert.
-    static func energySampleIntake(_ intake: [IntakeDay], now: Date = .now, calendar: Calendar = .current) -> [IntakeDay] {
+    static func energySampleIntake(_ intake: [IntakeDay], now: Date = .now, calendar: Calendar = .app) -> [IntakeDay] {
         let filled: Set<Date> = Set(intake.map { calendar.startOfDay(for: $0.day) })
         let extra: [IntakeDay] = (6...40).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
@@ -194,7 +194,7 @@ struct NewProgressSummary: Equatable {
     static let changeDays: [Int?] = [3, 7, 14, 30, 90, nil]
 
     /// Nur Zeiträume mit mindestens zwei Wiegungen; leer, wenn Gewichtszahlen nicht gezeigt werden.
-    func changes(now: Date = .now, calendar: Calendar = .current) -> [(days: Int?, kg: Double)] {
+    func changes(now: Date = .now, calendar: Calendar = .app) -> [(days: Int?, kg: Double)] {
         guard showsWeightNumbers else { return [] }
         return Self.changeDays.compactMap { d in change(days: d, now: now, calendar: calendar).map { (days: d, kg: $0) } }
     }
@@ -207,7 +207,7 @@ struct NewProgressSummary: Equatable {
                      weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
                      weeksBack: Int = 0, dayTargets: Z2DayTargets.Book? = nil,
                      healthFlag: Bool = LoseHealthCheck.flagged(),
-                     now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
+                     now: Date = .now, calendar: Calendar = .app) -> NewProgressSummary {
         let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
 

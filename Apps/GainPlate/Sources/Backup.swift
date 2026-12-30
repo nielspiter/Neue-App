@@ -824,6 +824,7 @@ enum BackupArchive {
     /// Dateiname mit Datum, z. B. „GainPlate-2026-11-30.gainplate-backup“.
     static func fileName(now: Date = .now) -> String {
         let f = DateFormatter()
+        f.calendar = Calendar.app
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         return "\(AppName.display)-\(f.string(from: now)).gainplate-backup"

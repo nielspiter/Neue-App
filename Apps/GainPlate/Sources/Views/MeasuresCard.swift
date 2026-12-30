@@ -22,7 +22,7 @@ struct MeasuresCard: View {
                 // Paket P9 (G-A13): im Schutzfall keine Aufforderung zum Messen, nur ein neutraler Satz.
                 BodyCardHeader(title: T("measure.title"), systemImage: "ruler",
                                purpose: Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.measure.purpose") : T("p9.measure.purpose"),
-                               trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))
+                               trailing: measures.last?.date.shown(date: .abbreviated, time: .omitted))
                 if measures.isEmpty {
                     Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("measure.empty") : T("p9.measure.empty"))
                         .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
@@ -143,7 +143,7 @@ struct MeasureDetailView: View {
                 }
                 Section {
                     ForEach(Array(points.reversed().enumerated()), id: \.offset) { _, p in
-                        LabeledContent(p.date.formatted(date: .abbreviated, time: .omitted), value: Units.lengthText(p.cm))
+                        LabeledContent(p.date.shown(date: .abbreviated, time: .omitted), value: Units.lengthText(p.cm))
                             .monospacedDigit()
                     }
                     .onDelete(perform: delete)
@@ -168,10 +168,10 @@ struct MeasureDetailView: View {
         let b = BodyMath.value(on: to, in: points)
         Section {
             Picker(T("bodyx.compare.from"), selection: Binding(get: { from }, set: { fromDay = $0 })) {
-                ForEach(days, id: \.self) { Text($0.formatted(date: .abbreviated, time: .omitted)).tag($0) }
+                ForEach(days, id: \.self) { Text($0.shown(date: .abbreviated, time: .omitted)).tag($0) }
             }
             Picker(T("bodyx.compare.to"), selection: Binding(get: { to }, set: { toDay = $0 })) {
-                ForEach(days, id: \.self) { Text($0.formatted(date: .abbreviated, time: .omitted)).tag($0) }
+                ForEach(days, id: \.self) { Text($0.shown(date: .abbreviated, time: .omitted)).tag($0) }
             }
             if let a, let b, let diff = MeasureChange.diff(first: a.cm, last: b.cm) {
                 LabeledContent(T("bodyx.compare.diff"), value: Units.lengthText(diff, signed: true))

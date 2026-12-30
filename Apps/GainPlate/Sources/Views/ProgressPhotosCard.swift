@@ -183,7 +183,7 @@ struct ProgressPhotosCard: View {
         VStack(alignment: .leading, spacing: 4) {
             thumbnail(photo, height: 200)
             Text(title).font(.caption.weight(.semibold)).foregroundStyle(ink)
-            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
+            Text(photo.date.shown(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
                 .font(.caption).foregroundStyle(Color.surfaceSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -239,7 +239,7 @@ struct ProgressPhotosCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("p6.photos.a11y", photo.photoAngle.title, photo.date.formatted(date: .long, time: .omitted)))
+        .accessibilityLabel(T("p6.photos.a11y", photo.photoAngle.title, photo.date.shown(date: .long, time: .omitted)))
     }
 
     private func add(_ item: PhotosPickerItem, angle: ProgressPhotoAngle) async {
@@ -298,7 +298,7 @@ private struct PhotoDetail: View {
                 Spacer(minLength: 0)
             }
             .padding(20)
-            .navigationTitle(photo.date.formatted(date: .abbreviated, time: .omitted))
+            .navigationTitle(photo.date.shown(date: .abbreviated, time: .omitted))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }

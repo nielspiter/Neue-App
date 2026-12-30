@@ -49,9 +49,9 @@ struct InsightContext {
         [intake.first?.day, weights.first?.date, plan?.startDate].compactMap { $0 }.min()
     }
 
-    var today: Date { Calendar.current.startOfDay(for: now) }
+    var today: Date { Calendar.app.startOfDay(for: now) }
     /// Ende der x-Achse: Ende von heute, damit der heutige Balken ganz zu sehen ist.
-    var axisEnd: Date { Calendar.current.date(byAdding: .day, value: 1, to: today) ?? now }
+    var axisEnd: Date { Calendar.app.date(byAdding: .day, value: 1, to: today) ?? now }
 
     func start(_ range: InsightRange) -> Date { range.start(now: now, earliest: earliest) }
 
@@ -100,7 +100,7 @@ enum InsightFormat {
     }
 
     static func dates(_ start: Date, _ end: Date) -> String {
-        T("insight.dates", start.formatted(.dateTime.day().month(.abbreviated)), end.formatted(.dateTime.day().month(.abbreviated)))
+        T("insight.dates", start.shown(.dateTime.day().month(.abbreviated)), end.shown(.dateTime.day().month(.abbreviated)))
     }
 
     static func missing(_ e: ExpenditureEstimate) -> String {

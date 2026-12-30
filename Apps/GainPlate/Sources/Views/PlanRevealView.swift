@@ -44,7 +44,7 @@ struct PlanRevealView: View {
             // Bildschirmfotos (`-shotStage`) ohne künstliche Wartezeit, sonst erwischt die Aufnahme den Lade-Moment.
             let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
             try? await Task.sleep(nanoseconds: isShot ? 200_000_000 : 2_400_000_000)
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { building = false }
+            Z2Motion.change { building = false }
             Haptics.success()
         }
     }
@@ -54,7 +54,7 @@ struct PlanRevealView: View {
         VStack(spacing: 22) {
             ZStack {
                 ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
-                    .animation(.easeInOut(duration: 2.2), value: appeared)
+                    .animation(UIAccessibility.isReduceMotionEnabled ? nil : Animation.easeInOut(duration: 2.2), value: appeared)
                 if NewSurface.isOn {
                     Text("\(percent) %")
                         .font(.system(.title3, design: .rounded).weight(.bold))
@@ -108,7 +108,7 @@ struct PlanRevealView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 // Halten: kein Zieldatum, das Ziel ist das jetzige Gewicht.
                 Text(plan.isMaintaining ? T("all1.plan.subtitle.hold", plan.targetWeight.oneDecimal)
-                     : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
+                     : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.shown(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(Color.surfaceSecondary)
                 // GP-0038 (D209, Stufe 2): ein kurzer Satz mit Ziel, Eiweiß und Richtung vor den Zahlen. Nur Text.

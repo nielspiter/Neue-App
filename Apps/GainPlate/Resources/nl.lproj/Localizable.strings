@@ -6086,3 +6086,11 @@
 
 /* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
 "gp414.protein.ask" = "Je eiwitdoel ligt boven onze voorzichtige waarde. Wil je de voorzichtige waarde gebruiken? Overleg met je huisarts of een diëtist welke hoeveelheid bij je past.";
+
+/* GP-0388: Zwischentitel der Zustimmungsseite */
+"gp388.consent.photo.h" = "Wat er wordt verstuurd: je foto";
+"gp388.consent.text.h" = "Wat er wordt verstuurd: je tekst";
+"gp388.consent.tech.h" = "Wat er wordt verstuurd: technische gegevens";
+"gp388.consent.service.h" = "Wat %@ ermee doet";
+"gp388.consent.diary.h" = "Je dagboek";
+"gp388.bodyFat.removed" = "Vetpercentage verwijderd";

@@ -241,7 +241,7 @@ struct MealResultView: View {
                         edits: gramEdits, excluded: excluded,
                         onAdd: scan.canReanalyze ? { addsAfterItems = true; showsItems = false } : nil,
                         onApply: { edits, out in
-                            withAnimation(.snappy) {
+                            Z2Motion.change(.snappy) {
                                 gramEdits = edits
                                 excluded = out
                             }
@@ -310,10 +310,10 @@ struct MealResultView: View {
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: portionFocus) { _, _ in
-            withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
+            Z2Motion.change(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
         .onChange(of: amountFocus) { _, _ in
-            withAnimation(.snappy) { proxy.scrollTo(Self.amountID, anchor: .top) }
+            Z2Motion.change(.snappy) { proxy.scrollTo(Self.amountID, anchor: .top) }
         }
         // GP-0209: nur im Fotolauf (`-shotScrollTo`), damit Belegfoto 3 das ganze Ergebnis bis zum Ende zeigt.
         .onAppear {
@@ -527,7 +527,7 @@ struct MealResultView: View {
         let summary: String = detailsSummary
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { showsExplanation.toggle() }
+            Z2Motion.change(.snappy) { showsExplanation.toggle() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1019,7 +1019,7 @@ struct MealResultView: View {
     private var amountYourselfButton: some View {
         Button {
             Haptics.tick()
-            withAnimation(.snappy) { eaten = .custom }
+            Z2Motion.change(.snappy) { eaten = .custom }
             portionFocus += 1
         } label: {
             Label(T("one.rough.amount"), systemImage: "slider.horizontal.3")
@@ -1034,7 +1034,7 @@ struct MealResultView: View {
         HiddenFat.allCases.map { (option: HiddenFat) -> Z2ChoiceRow.Item in
             Z2ChoiceRow.Item(id: option.rawValue, title: option.title, isOn: (fat ?? HiddenFat.none) == option, action: {
                 Haptics.tick()
-                withAnimation(.snappy) { fat = option }
+                Z2Motion.change(.snappy) { fat = option }
             })
         }
     }
@@ -1101,7 +1101,7 @@ struct MealResultView: View {
                         let on = abs(portion - detent) < 0.01
                         Button {
                             Haptics.tick()
-                            withAnimation(.snappy) { portion = detent }
+                            Z2Motion.change(.snappy) { portion = detent }
                         } label: {
                             Text(PortionScale.label(detent))
                                 .font(GPText.section.font.monospacedDigit())
@@ -1123,7 +1123,7 @@ struct MealResultView: View {
                 if abs(portion - 1) >= 0.01 {
                     Button {
                         Haptics.tick()
-                        withAnimation(.snappy) { portion = 1 }
+                        Z2Motion.change(.snappy) { portion = 1 }
                     } label: {
                         Label(T("result.portion.reset"), systemImage: "arrow.uturn.backward")
                             .frame(minHeight: 44)
@@ -1257,7 +1257,7 @@ struct MealResultView: View {
                                    selected: Z2ItemAmounts.selection(original: original.grams, edit: gramEdits[index]),
                                    enabled: on && original.grams > 0) { pick in
                             Haptics.tick()
-                            withAnimation(.snappy) {
+                            Z2Motion.change(.snappy) {
                                 gramEdits[index] = Z2ItemAmounts.edit(original: original.grams, step: pick)
                             }
                         }
@@ -1464,7 +1464,7 @@ struct MealResultView: View {
         let label: String = T("rob.small.plate", PortionScale.label(SmallPortionRow.smallPlatePortion))
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { portion = SmallPortionRow.toggledPortion(portion) }
+            Z2Motion.change(.snappy) { portion = SmallPortionRow.toggledPortion(portion) }
         } label: {
             Label(label, systemImage: on ? "checkmark.circle.fill" : "circle.circle")
                 .font(GPText.section.font)
@@ -1489,7 +1489,7 @@ struct MealResultView: View {
     }
 
     private func chooseEaten(_ share: EatenShare) {
-        withAnimation(.snappy) { eaten = share }
+        Z2Motion.change(.snappy) { eaten = share }
         if share == .custom { portionFocus += 1 }
     }
 
@@ -1539,7 +1539,7 @@ struct MealResultView: View {
             }
             if analysis.isFood && !saved && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) {
                 Button {
-                    withAnimation(.snappy) { showBoost = true }
+                    Z2Motion.change(.snappy) { showBoost = true }
                 } label: {
                     Label(T("boost.title"), systemImage: "plus.circle")
                 }
@@ -1602,7 +1602,7 @@ struct MealResultView: View {
     /// Vorgeschlagener Zeitpunkt: „Heute · Mittagessen, 12:40“.
     private var whenText: String {
         T("astra2.res.receipt.target", BookingDraft.dayText(draft.day),
-          MealSlots.title(forID: draft.slotID, in: MealSlots.load())) + ", " + draft.time.formatted(date: .omitted, time: .shortened)
+          MealSlots.title(forID: draft.slotID, in: MealSlots.load())) + ", " + draft.time.shown(date: .omitted, time: .shortened)
     }
 
     private func book(resolution: Booking.Resolution) {
@@ -1624,7 +1624,7 @@ struct MealResultView: View {
         ScanRescue.shared.draft.mealSaved()
         if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         firstMealBooked = isFirstMeal
-        withAnimation(.spring) { saved = true }
+        Z2Motion.change(.snappy) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
         if let target = planStore.plan?.kcalTarget(on: draft.day), Protection.allowsGoalCelebration(plan: planStore.plan),
@@ -1634,7 +1634,7 @@ struct MealResultView: View {
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         // In einem Schutzfall fragt GainPlate nicht von sich aus nach Erinnerungen (G-A18).
         if isFirstMeal && !remindersAsked && Protection.offersReminders(plan: planStore.plan) {
-            withAnimation(.snappy) { askReminder = true }
+            Z2Motion.change(.snappy) { askReminder = true }
             return
         }
         // Nur Bildschirmfotos (`-holdBars YES`): den Zustand „Eingetragen in …“ stehen lassen.

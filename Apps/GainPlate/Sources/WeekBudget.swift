@@ -92,7 +92,7 @@ enum WeekBudget {
     }
 
     /// Tagesziele einer Kalenderwoche (Montag bis Sonntag) mit Summe.
-    static func week(of date: Date, plan: GainPlan, calendar: Calendar = .current) -> (days: [(date: Date, kcal: Double)], total: Double) {
+    static func week(of date: Date, plan: GainPlan, calendar: Calendar = .app) -> (days: [(date: Date, kcal: Double)], total: Double) {
         var cal = calendar
         cal.firstWeekday = 2
         let start = cal.dateInterval(of: .weekOfYear, for: date)?.start ?? cal.startOfDay(for: date)
@@ -105,7 +105,7 @@ enum WeekBudget {
     }
 
     /// Grundziel je Wochentag ohne Verschiebung (für Grenzen und Anzeige), Index = Kalender-Wochentag − 1.
-    static func dayBase(plan: GainPlan, calendar: Calendar = .current, now: Date = .now) -> [Double] {
+    static func dayBase(plan: GainPlan, calendar: Calendar = .app, now: Date = .now) -> [Double] {
         var copy = plan
         copy.weekShift = nil
         return (1...7).map { weekday in
@@ -114,7 +114,7 @@ enum WeekBudget {
     }
 
     /// Nächster Tag (heute eingeschlossen) mit diesem Wochentag, mittags.
-    static func nextDate(weekday: Int, from now: Date, calendar: Calendar = .current) -> Date {
+    static func nextDate(weekday: Int, from now: Date, calendar: Calendar = .app) -> Date {
         let today = calendar.startOfDay(for: now)
         for offset in 0..<7 {
             if let day = calendar.date(byAdding: .day, value: offset, to: today),

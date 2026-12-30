@@ -11,8 +11,8 @@ struct Z2CopyToDaySheet: View {
     @State private var days: Set<DateComponents> = []
 
     private var chosenDays: [Date] {
-        days.compactMap { Calendar.current.date(from: $0) }
-            .map { Calendar.current.startOfDay(for: $0) }
+        days.compactMap { Calendar.app.date(from: $0) }
+            .map { Calendar.app.startOfDay(for: $0) }
             .sorted()
     }
 

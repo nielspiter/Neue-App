@@ -16,7 +16,7 @@ struct DayTargets: Equatable {
     static let fallbackKcal = 2500.0
     static let fallbackProtein = 120.0
 
-    static func make(plan: GainPlan?, on day: Date, calendar: Calendar = .current) -> DayTargets {
+    static func make(plan: GainPlan?, on day: Date, calendar: Calendar = .app) -> DayTargets {
         guard let plan else { return DayTargets(kcal: fallbackKcal, protein: fallbackProtein, carbs: nil, fat: nil) }
         // Ziele je Tag aus dem Programm (geführt, kooperativ oder manuell), Trainingstag schon eingerechnet.
         let t = plan.targets(on: day, calendar: calendar)
@@ -78,14 +78,14 @@ struct WeekBars: Equatable {
     let days: [Day]
 
     /// Montag der Woche, in der `date` liegt (unabhängig vom ersten Wochentag der Region).
-    static func monday(of date: Date, calendar: Calendar = .current) -> Date {
+    static func monday(of date: Date, calendar: Calendar = .app) -> Date {
         let start = calendar.startOfDay(for: date)
         let weekday = calendar.component(.weekday, from: start) // 1 = Sonntag … 7 = Samstag
         let sinceMonday = (weekday + 5) % 7
         return calendar.date(byAdding: .day, value: -sinceMonday, to: start) ?? start
     }
 
-    static func make(meals: [Meal], plan: GainPlan?, selected: Date, now: Date = .now, calendar: Calendar = .current) -> WeekBars {
+    static func make(meals: [Meal], plan: GainPlan?, selected: Date, now: Date = .now, calendar: Calendar = .app) -> WeekBars {
         let monday = monday(of: selected, calendar: calendar)
         let today = calendar.startOfDay(for: now)
         let days: [Day] = (0..<7).compactMap { offset in
@@ -106,7 +106,7 @@ enum HabitGrid {
     static let days = 30
 
     /// `days` Felder, ältester Tag zuerst, heute zuletzt: an welchem Tag gibt es mindestens einen Eintrag?
-    static func filled(dates: [Date], count: Int = days, now: Date = .now, calendar: Calendar = .current) -> [Bool] {
+    static func filled(dates: [Date], count: Int = days, now: Date = .now, calendar: Calendar = .app) -> [Bool] {
         let set = dayKeys(dates, calendar: calendar)
         let today = calendar.startOfDay(for: now)
         return (0..<count).reversed().map { back in
@@ -116,7 +116,7 @@ enum HabitGrid {
     }
 
     /// Tage dieser Woche (Montag bis heute) mit mindestens einem Eintrag, höchstens 7.
-    static func thisWeek(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func thisWeek(dates: [Date], now: Date = .now, calendar: Calendar = .app) -> Int {
         let set = dayKeys(dates, calendar: calendar)
         let monday = WeekBars.monday(of: now, calendar: calendar)
         let today = calendar.startOfDay(for: now)

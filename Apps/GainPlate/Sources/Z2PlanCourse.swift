@@ -57,7 +57,7 @@ enum Z2PlanCourse {
     /// Soll-Gewicht an einem Tag. Aufbau (und Abnehmen): Start plus geplantes Tempo, nie über das Ziel hinaus; vor dem
     /// Start der Startwert. GP-0210: Halten und Definieren knicken ab `phaseSince` mit dem Tempo, gegen das auch der
     /// Wochen-Abgleich misst (`checkedPacePerWeek`), damit Karte und Abgleich dasselbe sagen.
-    static func sollKg(plan: GainPlan, at date: Date, calendar: Calendar = .current) -> Double {
+    static func sollKg(plan: GainPlan, at date: Date, calendar: Calendar = .app) -> Double {
         guard plan.isMaintaining || plan.isDefining, let since = plan.phaseSince else {
             return planPathKg(plan: plan, at: date, calendar: calendar)
         }
@@ -71,7 +71,7 @@ enum Z2PlanCourse {
     }
 
     /// Der Weg des Plans ohne Phasen (bisherige Rechnung aus GP-0182).
-    static func planPathKg(plan: GainPlan, at date: Date, calendar: Calendar = .current) -> Double {
+    static func planPathKg(plan: GainPlan, at date: Date, calendar: Calendar = .app) -> Double {
         let from: Date = calendar.startOfDay(for: plan.startDate)
         let to: Date = calendar.startOfDay(for: date)
         guard to > from, plan.weeklyGainKg > 0, plan.totalGain > 0 else { return plan.startWeight }
@@ -82,7 +82,7 @@ enum Z2PlanCourse {
 
     /// Das Modell der Karte; nil ohne Plan, ohne Zahlen-Erlaubnis oder ohne mindestens zwei Ist-Werte seit dem Start.
     static func model(plan: GainPlan?, weights: [(date: Date, kg: Double)], showsNumbers: Bool, now: Date,
-                      calendar: Calendar = .current) -> Model? {
+                      calendar: Calendar = .app) -> Model? {
         guard showsNumbers, let plan, plan.startWeight > 0, plan.targetWeight > 0 else { return nil }
         let start: Date = calendar.startOfDay(for: plan.startDate)
         let trend = WeightTrend.smooth(weights).filter { calendar.startOfDay(for: $0.date) >= start }
@@ -119,7 +119,7 @@ enum Z2PlanCourse {
     }
 
     /// Beginn der laufenden Phase, wenn es Halten oder Definieren ist und er im gezeigten Zeitraum liegt.
-    static func phaseStartDay(plan: GainPlan, from start: Date, to end: Date, calendar: Calendar = .current) -> Date? {
+    static func phaseStartDay(plan: GainPlan, from start: Date, to end: Date, calendar: Calendar = .app) -> Date? {
         guard plan.isMaintaining || plan.isDefining, let since = plan.phaseSince else { return nil }
         let day: Date = calendar.startOfDay(for: since)
         return day > start && day < end ? day : nil
@@ -134,8 +134,8 @@ enum Z2PlanCourse {
 
     /// GP-0216: gesprochene Zusammenfassung der Karte für VoiceOver, ohne Hinweise auf Linien, die man nicht sieht:
     /// Abstand heute, Ziel mit Monat, und seit wann die laufende Phase (Halten, Definieren) gilt.
-    static func spokenSummary(_ model: Model, monthYear: (Date) -> String = { $0.formatted(.dateTime.month(.wide).year()) },
-                              day: (Date) -> String = { $0.formatted(.dateTime.day().month(.wide)) }) -> String {
+    static func spokenSummary(_ model: Model, monthYear: (Date) -> String = { $0.shown(.dateTime.month(.wide).year()) },
+                              day: (Date) -> String = { $0.shown(.dateTime.day().month(.wide)) }) -> String {
         var parts: [String] = []
         if let gap = gapLine(model.gapToday) { parts.append(gap) }
         parts.append(T("gp216.goal.spoken", Units.massText(model.goalKg), monthYear(model.goalDate)))

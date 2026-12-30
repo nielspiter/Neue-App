@@ -105,7 +105,7 @@ enum WidgetActionStore {
 
     /// Reine Regel: Wird der Auftrag angenommen? Gibt die neue Warteschlange zurück oder nil (abgelehnt).
     static func accepting(_ action: WidgetAction, into queue: [WidgetAction], storedGlassesToday: Int = 0,
-                          now: Date = Date(), calendar: Calendar = .current) -> [WidgetAction]? {
+                          now: Date = Date(), calendar: Calendar = .app) -> [WidgetAction]? {
         guard queue.count < maxQueue else { return nil }
         switch action.kind {
         case .repeatLast:
@@ -133,7 +133,7 @@ enum WidgetActionStore {
 
     /// „+1 Glas“ aus dem Widget ablegen. Nur, wenn Wasser eingeschaltet ist.
     @discardableResult
-    static func enqueueWater(defaults: UserDefaults?, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+    static func enqueueWater(defaults: UserDefaults?, now: Date = Date(), calendar: Calendar = .app) -> Bool {
         guard waterOn(defaults) else { return false }
         let action = WidgetAction(kind: .water, date: now)
         let stored: Int = storedGlasses(defaults, now: now, calendar: calendar)
@@ -176,7 +176,7 @@ enum WidgetActionStore {
     }
 
     /// Gläser laut App, nur wenn von heute.
-    static func storedGlasses(_ defaults: UserDefaults?, now: Date = Date(), calendar: Calendar = .current) -> Int {
+    static func storedGlasses(_ defaults: UserDefaults?, now: Date = Date(), calendar: Calendar = .app) -> Int {
         guard let day = defaults?.object(forKey: glassesDayKey) as? Date, calendar.isDate(day, inSameDayAs: now) else { return 0 }
         return max(defaults?.object(forKey: glassesKey) as? Int ?? 0, 0)
     }
@@ -184,7 +184,7 @@ enum WidgetActionStore {
     // MARK: Was das Widget zeigt
 
     /// Gläser heute: Stand der App plus wartende „+1 Glas“ von heute.
-    static func shownGlasses(stored: Int, pending: [WidgetAction], now: Date = Date(), calendar: Calendar = .current) -> Int {
+    static func shownGlasses(stored: Int, pending: [WidgetAction], now: Date = Date(), calendar: Calendar = .app) -> Int {
         let open: Int = pending.filter { $0.kind == .water && calendar.isDate($0.date, inSameDayAs: now) }.count
         return min(max(stored, 0) + open, maxGlasses)
     }
@@ -192,7 +192,7 @@ enum WidgetActionStore {
     /// Tageswerte mit den wartenden „Nochmal“ von heute, damit die Zahl im Widget gleich nach dem Tipp stimmt.
     /// Eine wiederholte Schätzung bleibt eine Schätzung (Spanne und „ca.“).
     static func valuesWithPending(_ values: GainWidgetValues, pending: [WidgetAction], now: Date = Date(),
-                                  calendar: Calendar = .current) -> GainWidgetValues {
+                                  calendar: Calendar = .app) -> GainWidgetValues {
         var out: GainWidgetValues = values
         for action in pending where action.kind == .repeatLast && calendar.isDate(action.date, inSameDayAs: now) {
             guard let meal = action.meal else { continue }

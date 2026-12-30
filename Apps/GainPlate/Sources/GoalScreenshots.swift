@@ -32,7 +32,7 @@ extension ScreenshotSupport {
 
     /// Zusätzliche Beispieldaten für diese Bilder; läuft am Ende von `seedIfRequested`.
     static func seedGoalExtras(context: ModelContext, planStore: PlanStore) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         if let preset = budgetPreset, var plan = planStore.plan {
             let limits = WeekBudget.limits(dayBase: WeekBudget.dayBase(plan: plan))
             let shift = WeekBudget.preset(preset, amount: 300, limits: limits)
@@ -67,7 +67,7 @@ extension ScreenshotSupport {
 
     /// Sieben Monate Beispiel-Tagebuch und -Wiegungen vor den sechs Beispieltagen, mit Lücken (nicht jeder Tag).
     private static func seedReviewMonths(context: ModelContext) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         guard let cutoff = calendar.date(byAdding: .day, value: -60, to: .now) else { return }
         let older = (try? context.fetchCount(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date < cutoff }))) ?? 0
         guard older == 0 else { return }

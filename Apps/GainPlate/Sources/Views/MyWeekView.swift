@@ -16,15 +16,15 @@ struct MyWeekView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     @State private var page: TodayLayout.Page
-    @State private var selected: Date = Calendar.current.startOfDay(for: .now)
+    @State private var selected: Date = Calendar.app.startOfDay(for: .now)
     init() {
         // Nur für Bildschirmfotos (`-myWeekPage balance`).
         _page = State(initialValue: ScreenshotSupport.myWeekPage ?? .week)
         // Nur für Bildschirmfotos (`-myWeekDaysBack 5`): ein früherer Tag gewählt, also auch die Woche davor.
         let back: Int = ScreenshotSupport.myWeekDaysBack
         if back > 0 {
-            let today: Date = Calendar.current.startOfDay(for: .now)
-            let day: Date = Calendar.current.date(byAdding: .day, value: -back, to: today) ?? today
+            let today: Date = Calendar.app.startOfDay(for: .now)
+            let day: Date = Calendar.app.date(byAdding: .day, value: -back, to: today) ?? today
             _selected = State(initialValue: day)
         }
     }
@@ -42,7 +42,7 @@ struct MyWeekView: View {
     private var remainingMode: Bool { allowsRemaining && showRemaining }
     private var dayMeals: [Meal] { meals.on(selected) }
     private var targets: DayTargets { DayTargets.make(plan: plan, on: selected) }
-    private var today: Date { Calendar.current.startOfDay(for: .now) }
+    private var today: Date { Calendar.app.startOfDay(for: .now) }
 
     var body: some View {
         ScrollView {
@@ -154,8 +154,8 @@ struct MyWeekView: View {
             }
             .accessibilityLabel(T("casc3.week.prev"))
             Spacer(minLength: 4)
-            Text(T("insight.dates", first.formatted(.dateTime.day().month(.abbreviated)),
-                   last.formatted(.dateTime.day().month(.abbreviated))))
+            Text(T("insight.dates", first.shown(.dateTime.day().month(.abbreviated)),
+                   last.shown(.dateTime.day().month(.abbreviated))))
                 .font(GPText.section.font)
                 .monospacedDigit()
             Spacer(minLength: 4)
@@ -169,7 +169,7 @@ struct MyWeekView: View {
     }
 
     private func shiftWeek(_ delta: Int) {
-        let cal = Calendar.current
+        let cal = Calendar.app
         guard let moved = cal.date(byAdding: .day, value: delta * 7, to: selected) else { return }
         let day = min(cal.startOfDay(for: moved), today)
         withAnimation(.snappy) { selected = day }
@@ -226,8 +226,8 @@ struct MyWeekView: View {
     }
 
     private func letter(_ date: Date) -> String {
-        let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
-        let index = Calendar.current.component(.weekday, from: date) - 1
+        let symbols = Calendar.app.veryShortStandaloneWeekdaySymbols
+        let index = Calendar.app.component(.weekday, from: date) - 1
         return symbols.indices.contains(index) ? symbols[index] : ""
     }
 
@@ -277,7 +277,7 @@ struct MyWeekView: View {
     }
 
     private func accessibilityText(_ d: WeekBars.Day) -> String {
-        let name = d.date.formatted(.dateTime.weekday(.wide))
+        let name = d.date.shown(.dateTime.weekday(.wide))
         if d.isFuture { return T("dash.week.ax.future", name) }
         guard d.hasEntries else { return T("dash.week.ax.empty", name) }
         return T("dash.week.ax", name, ApproxDisplay.kcalNumber(d.totals.kcal, estimate: d.hasEstimates), d.targets.kcal.whole)

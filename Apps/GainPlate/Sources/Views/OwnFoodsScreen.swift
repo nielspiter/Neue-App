@@ -67,7 +67,7 @@ struct OwnFoodsScreen: View {
                     HStack {
                         Text(T(pendingDish != nil ? "ns.own.dishRemoved" : "ns.own.foodRemoved"))
                         Spacer(minLength: 8)
-                        Button(T("ns.saved.undo")) { withAnimation { pendingFood = nil; pendingDish = nil } }
+                        Button(T("ns.saved.undo")) { Z2Motion.change { pendingFood = nil; pendingDish = nil } }
                             .font(.subheadline.weight(.semibold))
                             .buttonStyle(.borderless)
                     }
@@ -311,10 +311,10 @@ struct OwnFoodsScreen: View {
         commitPending()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
             return
         }
-        withAnimation { pendingFood = food }
+        Z2Motion.change { pendingFood = food }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingFood === food { commitPending() }
@@ -325,10 +325,10 @@ struct OwnFoodsScreen: View {
         guard NewSurface.isOn else { EntryService(context: context).removeAndSave(dish); return }
         commitPending()
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([dish], text: T("ns.own.dishRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([dish], text: T("ns.own.dishRemoved"), in: context) }
             return
         }
-        withAnimation { pendingDish = dish }
+        Z2Motion.change { pendingDish = dish }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingDish === dish { commitPending() }

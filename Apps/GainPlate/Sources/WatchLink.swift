@@ -77,7 +77,7 @@ final class WatchLink: NSObject {
         guard !pending.isEmpty else { return 0 }
         var handled = defaults.stringArray(forKey: handledKey) ?? []
         let favorites = (try? context.fetch(FetchDescriptor<FavoriteMeal>())) ?? []
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let start = calendar.startOfDay(for: .now)
         let todayMeals = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start }))) ?? []
         var saved = 0
@@ -216,7 +216,7 @@ extension WatchDaySnapshot {
     /// bei Essstörung ohne letzte Wiegung als Zahl. GP-0164: zahlenarm oder Schutzfall nur Kennung und Uhrzeit je
     /// Mahlzeit (`dataSparse()`).
     static func make(todayMeals: [Meal], favorites: [FavoriteMeal], weights: [WeightEntry], plan: GainPlan?,
-                     gate: GateState? = nil, now: Date = .now, calendar: Calendar = .current) -> WatchDaySnapshot {
+                     gate: GateState? = nil, now: Date = .now, calendar: Calendar = .app) -> WatchDaySnapshot {
         let protection = Protection(plan: plan)
         // Zentrale Schutzprüfung (F5): zahlenarm oder Schutzfall → die Uhr zeigt keine Zahlen, kein Gewicht.
         let gateState: GateState = gate ?? GateState.current(plan: plan)

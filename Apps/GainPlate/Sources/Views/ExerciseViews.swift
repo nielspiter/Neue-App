@@ -20,7 +20,7 @@ struct ExerciseDiarySection: View {
     static let seedShotKey = "p4SeedExercise"
 
     private var gate: GateState { GateState.current(plan: planStore.plan) }
-    private var isFuture: Bool { Calendar.current.startOfDay(for: day) > Calendar.current.startOfDay(for: .now) }
+    private var isFuture: Bool { Calendar.app.startOfDay(for: day) > Calendar.app.startOfDay(for: .now) }
 
     var body: some View {
         if ExerciseRules.showsSection(gate) && !isFuture {
@@ -66,7 +66,7 @@ struct ExerciseDiarySection: View {
     /// Nur Bildschirmfotos (`-p4SeedExercise YES`): heute zwei Beispiele, eines davon aus Apple Health.
     static func seedForScreenshot(context: ModelContext) {
         guard UserDefaults.standard.bool(forKey: seedShotKey) else { return }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         let existing = (try? context.fetch(FetchDescriptor<ExerciseEntry>())) ?? []
         guard ExerciseRules.entries(existing, on: today).isEmpty else { return }
@@ -188,7 +188,7 @@ struct ExerciseAddSheet: View {
     }
 
     private func save() {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let parts = calendar.dateComponents([.hour, .minute], from: time)
         let date = calendar.date(bySettingHour: parts.hour ?? 12, minute: parts.minute ?? 0, second: 0,
                                  of: calendar.startOfDay(for: day)) ?? day

@@ -158,7 +158,7 @@ struct ActionsProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ActionsEntry>) -> Void) {
         let now = Date()
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         // Nach Mitternacht beginnen die Gläser bei null; nach zwei Minuten verschwindet „Vorgemerkt“.
         let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now)
         let info = WidgetButtonsInfo.read(now: now)

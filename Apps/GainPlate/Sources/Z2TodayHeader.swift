@@ -16,7 +16,7 @@ enum Z2TodayHeader {
     /// übliche Form seiner Sprache („Donnerstag, 11. Dezember“ bzw. „Thursday, December 11“).
     static let dateTemplate = "EEEEdMMMM"
 
-    static func dateLine(_ date: Date, locale: Locale = .current, calendar: Calendar = .current) -> String {
+    static func dateLine(_ date: Date, locale: Locale = .current, calendar: Calendar = .app) -> String {
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
@@ -42,16 +42,16 @@ enum Z2TodayCalendar {
         var isOpen: Bool
     }
 
-    static func chosenDay(_ state: State, today: Date, calendar: Calendar = .current) -> Date {
+    static func chosenDay(_ state: State, today: Date, calendar: Calendar = .app) -> Date {
         calendar.startOfDay(for: state.selectedDay ?? today)
     }
 
-    static func monthStart(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func monthStart(_ date: Date, calendar: Calendar = .app) -> Date {
         calendar.dateInterval(of: .month, for: date)?.start ?? calendar.startOfDay(for: date)
     }
 
     /// Kalender-Symbol: zu → Monat des gewählten Tages auf; auf → zu.
-    static func toggled(_ state: State, today: Date, calendar: Calendar = .current) -> State {
+    static func toggled(_ state: State, today: Date, calendar: Calendar = .app) -> State {
         var next: State = state
         if state.isOpen {
             next.isOpen = false
@@ -63,7 +63,7 @@ enum Z2TodayCalendar {
     }
 
     /// Tag antippen: wählt ihn, wenn er nicht nach heute liegt. Der Monat bleibt offen.
-    static func picked(_ day: Date, in state: State, today: Date, calendar: Calendar = .current) -> State {
+    static func picked(_ day: Date, in state: State, today: Date, calendar: Calendar = .app) -> State {
         guard Z2CalendarZoom.isSelectable(day, today: today, calendar: calendar) else { return state }
         var next: State = state
         next.selectedDay = calendar.isDate(day, inSameDayAs: today) ? nil : calendar.startOfDay(for: day)
@@ -78,23 +78,23 @@ enum Z2TodayCalendar {
     }
 
     /// „Heute“: heutiger Tag, heutiger Monat, zugeklappt.
-    static func backToToday(_ state: State, today: Date, calendar: Calendar = .current) -> State {
+    static func backToToday(_ state: State, today: Date, calendar: Calendar = .app) -> State {
         State(selectedDay: nil, month: monthStart(today, calendar: calendar), isOpen: false)
     }
 
     /// Monat blättern (Pfeile oder Wischen); nie nach dem laufenden Monat.
-    static func paged(_ state: State, by months: Int, today: Date, calendar: Calendar = .current) -> State {
+    static func paged(_ state: State, by months: Int, today: Date, calendar: Calendar = .app) -> State {
         var next: State = state
         next.month = Z2CalendarZoom.shiftMonth(state.month, by: months, today: today, calendar: calendar)
         return next
     }
 
-    static func canPageForward(_ state: State, today: Date, calendar: Calendar = .current) -> Bool {
+    static func canPageForward(_ state: State, today: Date, calendar: Calendar = .app) -> Bool {
         Z2CalendarZoom.canGoForward(state.month, zoom: .month, today: today, calendar: calendar)
     }
 
     /// „Heute“ ist sichtbar, wenn ein anderer Tag gewählt ist oder der Monat offen ist.
-    static func showsTodayButton(_ state: State, today: Date, calendar: Calendar = .current) -> Bool {
+    static func showsTodayButton(_ state: State, today: Date, calendar: Calendar = .app) -> Bool {
         state.isOpen || !calendar.isDate(chosenDay(state, today: today, calendar: calendar), inSameDayAs: today)
     }
 

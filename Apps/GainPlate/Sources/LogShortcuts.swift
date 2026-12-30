@@ -91,7 +91,7 @@ extension Meal {
 /// Eintragen aus dem Tagebuch für einen früheren Tag (G-25): der Eintrag landet an diesem Tag, zur jetzigen Uhrzeit;
 /// heute oder ein späterer Tag ergibt „jetzt“ (Späteres wird im Tagebuch vorgeplant, nicht eingetragen).
 enum LogEntryDay {
-    static func date(on day: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func date(on day: Date, now: Date = .now, calendar: Calendar = .app) -> Date {
         let start = calendar.startOfDay(for: day)
         guard start < calendar.startOfDay(for: now) else { return now }
         let c = calendar.dateComponents([.hour, .minute], from: now)

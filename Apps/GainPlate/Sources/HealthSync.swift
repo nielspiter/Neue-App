@@ -45,7 +45,7 @@ enum HealthMerge {
     /// Welche gelesenen Werte als neue Einträge übernommen werden: je Tag der neueste Wert, nur im erlaubten Bereich,
     /// nicht an Tagen mit eigenem Eintrag (Vorrang eigene Eingabe, Zeile 170) und nicht doppelt.
     static func toImport(readings: [Reading], ownDays: [Date], importedDays: [Date], range: ClosedRange<Double>,
-                         calendar: Calendar = .current) -> [Reading] {
+                         calendar: Calendar = .app) -> [Reading] {
         let blocked = Set((ownDays + importedDays).map { calendar.startOfDay(for: $0) })
         var newestPerDay: [Date: Reading] = [:]
         for reading in readings where range.contains(reading.value) {
@@ -59,7 +59,7 @@ enum HealthMerge {
 
     /// Tagessummen zum Schreiben: Kennung „yyyy-MM-dd“ → Summen. Nur Tage mit Einträgen.
     static func dayTotals(meals: [(date: Date, kcal: Double, protein: Double, carbs: Double, fat: Double)],
-                          since: Date, calendar: Calendar = .current) -> [String: [Double]] {
+                          since: Date, calendar: Calendar = .app) -> [String: [Double]] {
         var out: [String: [Double]] = [:]
         for meal in meals where meal.date >= since {
             let key = dayKey(meal.date, calendar: calendar)
@@ -84,7 +84,7 @@ enum HealthMerge {
 
     static func encode(_ values: [Double]) -> String { values.map { String(Int($0.rounded())) }.joined(separator: "|") }
 
-    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayKey(_ date: Date, calendar: Calendar = .app) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
@@ -153,7 +153,7 @@ enum HealthBridge {
     }
 
     /// Schritte je Tag der letzten `days` Tage (Health rechnet doppelte Quellen wie iPhone und Uhr selbst heraus).
-    static func dailySteps(days: Int, calendar: Calendar = .current) async -> [HealthMerge.Reading] {
+    static func dailySteps(days: Int, calendar: Calendar = .app) async -> [HealthMerge.Reading] {
         guard isAvailable, let type = quantity(.stepCount) else { return [] }
         let today = calendar.startOfDay(for: Date())
         guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return [] }
@@ -175,12 +175,12 @@ enum HealthBridge {
     }
 
     /// GP-0116: Schritte eines Tages (Summe, Health rechnet doppelte Quellen selbst heraus); `nil` ohne Werte oder Erlaubnis.
-    static func daySteps(on day: Date, calendar: Calendar = .current) async -> Double? {
+    static func daySteps(on day: Date, calendar: Calendar = .app) async -> Double? {
         await daySum(.stepCount, unit: .count(), on: day, calendar: calendar)
     }
 
     /// GP-0116: aktive Energie eines Tages in kcal (Summe); `nil` ohne Werte oder Erlaubnis.
-    static func dayActiveEnergy(on day: Date, calendar: Calendar = .current) async -> Double? {
+    static func dayActiveEnergy(on day: Date, calendar: Calendar = .app) async -> Double? {
         await daySum(.activeEnergyBurned, unit: .kilocalorie(), on: day, calendar: calendar)
     }
 
@@ -228,7 +228,7 @@ enum HealthBridge {
     }
 
     /// Tagessummen der Ernährung schreiben und weggefallene Tage löschen.
-    static func writeNutrition(write: [String: [Double]], remove: [String], calendar: Calendar = .current) async {
+    static func writeNutrition(write: [String: [Double]], remove: [String], calendar: Calendar = .app) async {
         var objects: [HKObject] = []
         let units: [HKUnit] = [.kilocalorie(), .gram(), .gram(), .gram()]
         for (key, values) in write {
@@ -261,7 +261,7 @@ enum HealthBridge {
         }
     }
 
-    static func date(fromKey key: String, calendar: Calendar = .current) -> Date? {
+    static func date(fromKey key: String, calendar: Calendar = .app) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
@@ -280,7 +280,7 @@ enum HealthSync {
     static func run(context: ModelContext) async -> Result {
         var result = Result()
         guard HealthBridge.isAvailable, HealthSettings.anyOn else { return result }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let importStart = calendar.date(byAdding: .day, value: -HealthMerge.importDays, to: calendar.startOfDay(for: .now)) ?? .now
 
         let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []

@@ -73,8 +73,8 @@ struct WelcomeStartView: View {
                         brandRow
                         demo(side: nil)
                         titleTexts
-                        // Bei Bedienungshilfen-Größen rollen die Knöpfe mit; eine feste Leiste nähme dem Text den Platz.
-                        startButtons.padding(.horizontal, 20)
+                        // GP-0388: Bei Bedienungshilfen-Größen steht nur der Hauptknopf fest unten; der Rest rollt mit.
+                        startChoices.padding(.horizontal, 20)
                         details
                     }
                     .padding(.vertical, Self.edge)
@@ -97,7 +97,12 @@ struct WelcomeStartView: View {
         }
         .surfaceStatusBarCover()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !typeSize.isAccessibilitySize { startButtons.surfaceFooter(showsLine: !showsAll) }
+            if typeSize.isAccessibilitySize {
+                // Wächst mit, ohne auf kleinen iPhones den Text zu verdecken.
+                newStartButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).surfaceFooter()
+            } else {
+                startButtons.surfaceFooter(showsLine: !showsAll)
+            }
         }
         .screenBackground()
         .sheet(isPresented: $showRestore) {
@@ -179,8 +184,18 @@ struct WelcomeStartView: View {
     /// Hauptknopf, Sicherung und ein Satz zu dem, was kostet und was nicht.
     private var startButtons: some View {
         VStack(spacing: 6) {
-            Button(T("own4.start.new"), action: onNewStart)
-                .surfacePrimaryButton()
+            newStartButton
+            startChoices
+        }
+    }
+
+    private var newStartButton: some View {
+        Button(T("own4.start.new"), action: onNewStart)
+            .surfacePrimaryButton()
+    }
+
+    private var startChoices: some View {
+        VStack(spacing: 6) {
             Button {
                 showRestore = true
             } label: {
@@ -332,7 +347,7 @@ struct BackupImportFlow: View {
                 LabeledContent(line.title, value: line.value)
             }
         } header: {
-            Text(T("bk9.summary.title", preview.created.formatted(date: .abbreviated, time: .shortened)))
+            Text(T("bk9.summary.title", preview.created.shown(date: .abbreviated, time: .shortened)))
         } footer: {
             // Schutz vor der ersten Anzeige (V3 Nr. 4): nur Mengen; eingelesene Einstellungen werden gefiltert.
             if preview.protection {
@@ -493,7 +508,7 @@ struct BackupImportFlow: View {
             file = Data(BackupCrypto.magic)
             payload = BackupPayload.screenshotSample()
         case "done":
-            RestoreNotice.save(lastDay: Calendar.current.date(byAdding: .day, value: -1, to: .now))
+            RestoreNotice.save(lastDay: Calendar.app.date(byAdding: .day, value: -1, to: .now))
             done = true
         default:
             break

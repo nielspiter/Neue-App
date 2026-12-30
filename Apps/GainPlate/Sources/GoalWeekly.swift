@@ -18,7 +18,7 @@ struct GoalWeekPoint: Equatable {
 
 enum GoalWeekly {
     static func points(plan: GainPlan, trend: [(date: Date, kg: Double)], from start: Date, now: Date = .now,
-                       calendar: Calendar = .current) -> [GoalWeekPoint] {
+                       calendar: Calendar = .app) -> [GoalWeekPoint] {
         guard plan.totalGain > 0 else { return [] }
         let first: Date = max(calendar.startOfDay(for: start), calendar.startOfDay(for: plan.startDate))
         guard let firstWeek = calendar.dateInterval(of: .weekOfYear, for: first)?.start else { return [] }

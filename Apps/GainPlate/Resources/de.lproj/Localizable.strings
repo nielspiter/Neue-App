@@ -6086,3 +6086,11 @@
 
 /* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
 "gp414.protein.ask" = "Dein Eiweißziel liegt über unserem vorsichtigen Wert. Möchtest du den vorsichtigen Wert übernehmen? Welche Menge zu dir passt, klärst du am besten in deiner Arztpraxis oder mit einer Ernährungsberatung.";
+
+/* GP-0388: Zwischentitel der Zustimmungsseite */
+"gp388.consent.photo.h" = "Was hinausgeht: dein Foto";
+"gp388.consent.text.h" = "Was hinausgeht: dein Text";
+"gp388.consent.tech.h" = "Was hinausgeht: technische Angaben";
+"gp388.consent.service.h" = "Was %@ damit macht";
+"gp388.consent.diary.h" = "Dein Tagebuch";
+"gp388.bodyFat.removed" = "Körperfett-Wert gelöscht";

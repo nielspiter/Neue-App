@@ -74,7 +74,7 @@ enum GoalTimeline {
 enum ValidFrom {
     /// „Gilt ab heute, Mo., 30. Nov. Frühere Tage bleiben, wie sie waren.“ für Tagesziele und Nährstoffziele.
     static func today(now: Date = .now) -> String {
-        T("own4.validFrom", now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+        T("own4.validFrom", now.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
     }
 }
 

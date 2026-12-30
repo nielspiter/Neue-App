@@ -106,7 +106,7 @@ struct GainWidgetValues: Equatable {
     }
 
     /// `nil`, solange die App noch kein Ziel geschrieben hat. Werte von gestern gelten als neuer Tag.
-    static func read(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .current) -> GainWidgetValues? {
+    static func read(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .app) -> GainWidgetValues? {
         guard let target = store.double(GainWidget.Key.target), target > 0 else { return nil }
         let protein = store.double(GainWidget.Key.protein) ?? 0
         let values = GainWidgetValues(

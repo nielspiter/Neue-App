@@ -11,7 +11,7 @@ enum Z2PlanCourseWaiting {
 
     /// Wie viele Wiegungen seit dem Start noch fehlen; nil, wenn die Karte schon erscheint oder gar nicht dran ist.
     static func missing(plan: GainPlan?, weights: [(date: Date, kg: Double)], showsNumbers: Bool,
-                        calendar: Calendar = .current) -> Int? {
+                        calendar: Calendar = .app) -> Int? {
         guard showsNumbers, let plan, plan.startWeight > 0, plan.targetWeight > 0 else { return nil }
         let start: Date = calendar.startOfDay(for: plan.startDate)
         let since: Int = WeightTrend.smooth(weights).filter { calendar.startOfDay(for: $0.date) >= start }.count

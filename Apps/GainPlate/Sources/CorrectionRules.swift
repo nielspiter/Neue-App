@@ -13,7 +13,7 @@ enum DiaryMoveMany {
 
     /// Zielzeitpunkte für Einträge mit den Zeiten `sources` (gleiche Reihenfolge), höchstens `now`.
     static func targets(for sources: [Date], onto day: Date, mode: DiaryCopy.TimeMode, start: Date,
-                        now: Date = .now, calendar: Calendar = .current) -> [Date] {
+                        now: Date = .now, calendar: Calendar = .app) -> [Date] {
         let target = min(calendar.startOfDay(for: day), calendar.startOfDay(for: now))
         return DiaryCopy.targets(for: sources, onto: target, mode: mode, start: start, calendar: calendar)
             .map { min($0, now) }
@@ -22,7 +22,7 @@ enum DiaryMoveMany {
     /// Verschiebt die Einträge (Kennung, Werte, Herkunft bleiben) und gibt zurück, wie viele es waren.
     @discardableResult
     static func move(_ meals: [Meal], onto day: Date, mode: DiaryCopy.TimeMode, start: Date,
-                     now: Date = .now, calendar: Calendar = .current, in context: ModelContext? = nil) -> Int {
+                     now: Date = .now, calendar: Calendar = .app, in context: ModelContext? = nil) -> Int {
         let list = movable(meals)
         let dates = targets(for: list.map(\.date), onto: day, mode: mode, start: start, now: now, calendar: calendar)
         for (meal, date) in zip(list, dates) { meal.date = date }
@@ -34,7 +34,7 @@ enum DiaryMoveMany {
 /// Tag und Uhrzeit eines gegessenen Eintrags in der Einzelansicht: frei wählbar bis jetzt.
 enum MealTimeEdit {
     /// Neuer Tag, Uhrzeit bleibt; nie nach `now`.
-    static func setting(day: Date, keepingTimeOf date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func setting(day: Date, keepingTimeOf date: Date, now: Date = .now, calendar: Calendar = .app) -> Date {
         let c = calendar.dateComponents([.hour, .minute, .second], from: date)
         let start = calendar.startOfDay(for: day)
         let out = calendar.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: c.second ?? 0, of: start) ?? start
@@ -42,7 +42,7 @@ enum MealTimeEdit {
     }
 
     /// Neue Uhrzeit, Tag bleibt; nie nach `now`.
-    static func setting(time: Date, keepingDayOf date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func setting(time: Date, keepingDayOf date: Date, now: Date = .now, calendar: Calendar = .app) -> Date {
         let c = calendar.dateComponents([.hour, .minute], from: time)
         let start = calendar.startOfDay(for: date)
         let out = calendar.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: 0, of: start) ?? start

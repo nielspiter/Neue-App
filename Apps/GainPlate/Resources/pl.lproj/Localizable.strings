@@ -6086,3 +6086,11 @@
 
 /* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
 "gp414.protein.ask" = "Twój cel białka przekracza naszą ostrożną wartość. Chcesz przyjąć ostrożną wartość? Ustal z lekarzem lub dietetykiem, jaka ilość jest dla ciebie odpowiednia.";
+
+/* GP-0388: Zwischentitel der Zustimmungsseite */
+"gp388.consent.photo.h" = "Co wysyłamy: twoje zdjęcie";
+"gp388.consent.text.h" = "Co wysyłamy: twój tekst";
+"gp388.consent.tech.h" = "Co wysyłamy: dane techniczne";
+"gp388.consent.service.h" = "Co robi z tym %@";
+"gp388.consent.diary.h" = "Twój dziennik";
+"gp388.bodyFat.removed" = "Usunięto wartość tkanki tłuszczowej";

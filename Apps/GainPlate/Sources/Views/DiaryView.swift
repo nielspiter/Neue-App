@@ -27,9 +27,9 @@ struct DiaryView: View {
     @AppStorage(MealGoals.proteinSharesKey) private var mealGoalsProteinRaw = ""
     let onScan: () -> Void
 
-    @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State private var selectedDay = Calendar.app.startOfDay(for: .now)
     /// Der Tag, auf dem das Tagebuch zuletzt „heute“ war: ändert sich der Kalendertag (App blieb offen), springt es auf heute.
-    @State private var openedToday = Calendar.current.startOfDay(for: .now)
+    @State private var openedToday = Calendar.app.startOfDay(for: .now)
     @State private var showCalendar = false
     @State private var showSettings = false
     @State private var summaryDay: SheetDay?
@@ -188,7 +188,7 @@ struct DiaryView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                let today = Calendar.current.startOfDay(for: .now)
+                let today = Calendar.app.startOfDay(for: .now)
                 if DiaryDayRollover.shouldJump(openedToday: openedToday, now: .now) {
                     selectedDay = today
                 }
@@ -201,7 +201,7 @@ struct DiaryView: View {
             .onChange(of: DiaryFocus.shared.requestedDay, initial: true) { _, day in
                 guard let day else { return }
                 DiaryFocus.shared.requestedDay = nil
-                withAnimation(.snappy) { selectedDay = Calendar.current.startOfDay(for: day) }
+                withAnimation(.snappy) { selectedDay = Calendar.app.startOfDay(for: day) }
             }
             .onChange(of: DiaryFocus.shared.openEntryID, initial: true) { _, id in
                 guard let id else { return }
@@ -621,7 +621,7 @@ struct DiaryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(meal.name).fixedSize(horizontal: false, vertical: true)
                     if !meal.isDaySummary {
-                        let time = meal.date.formatted(date: .omitted, time: .shortened)
+                        let time = meal.date.shown(date: .omitted, time: .shortened)
                         Text(amount.isEmpty ? time : "\(time) · \(amount)").font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
                     if showOrigin { OriginLabel(meal: meal) }
@@ -695,7 +695,7 @@ struct DiaryView: View {
     /// Nächster Tag zum Einplanen: der gewählte, wenn er schon in der Zukunft liegt, sonst morgen.
     private var nextPlanDay: Date {
         if isFutureDay { return selectedDay }
-        return Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+        return Calendar.app.date(byAdding: .day, value: 1, to: Calendar.app.startOfDay(for: .now)) ?? selectedDay
     }
 
     // MARK: Auswahl, Kopieren, Einfügen
@@ -736,13 +736,13 @@ struct DiaryView: View {
     }
 
     private func copyHour(_ hour: Int) {
-        let label = DiaryTimeline.date(on: selectedDay, hour: hour).formatted(date: .omitted, time: .shortened)
+        let label = DiaryTimeline.date(on: selectedDay, hour: hour).shown(date: .omitted, time: .shortened)
         copy(DiaryCopy.hour(hour, on: selectedDay, in: meals),
-             label: T("plan3.clip.hour", selectedDay.formatted(.dateTime.weekday(.abbreviated).day().month()), label))
+             label: T("plan3.clip.hour", selectedDay.shown(.dateTime.weekday(.abbreviated).day().month()), label))
     }
 
     private func copyDay(_ day: Date) {
-        copy(DiaryCopy.day(day, in: meals), label: T("plan3.clip.day", day.formatted(.dateTime.weekday(.abbreviated).day().month())))
+        copy(DiaryCopy.day(day, in: meals), label: T("plan3.clip.day", day.shown(.dateTime.weekday(.abbreviated).day().month())))
     }
 
     private func moveToYesterday(_ meal: Meal) {
@@ -764,7 +764,7 @@ struct DiaryView: View {
         guard !screenshotApplied else { return }
         screenshotApplied = true
         if ScreenshotSupport.diaryShowsPlanned {
-            selectedDay = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+            selectedDay = Calendar.app.date(byAdding: .day, value: 1, to: Calendar.app.startOfDay(for: .now)) ?? selectedDay
         }
         if ScreenshotSupport.diarySelects {
             let today = DiaryCopy.day(.now, in: meals)
@@ -775,7 +775,7 @@ struct DiaryView: View {
         }
         if ScreenshotSupport.diaryPastes {
             DiaryClipboard.shared.copy(DiaryCopy.day(.now, in: meals),
-                                       label: T("plan3.clip.day", Date.now.formatted(.dateTime.weekday(.abbreviated).day().month())))
+                                       label: T("plan3.clip.day", Date.now.shown(.dateTime.weekday(.abbreviated).day().month())))
             showPaste = true
         }
         // `-openCalendar YES`: Kalender offen; seit Navigationskarte Fassung 3 nur noch im Tagebuch (D-24).
@@ -787,7 +787,7 @@ struct DiaryView: View {
 
     /// Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Tag, Blatt oder Eintrag wie nach dem Tipp.
     private func applyTaskScreenshot(_ shot: String) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today: Date = calendar.startOfDay(for: .now)
         // Aufgabe d: alle Bilder am selben Tag (Prüfer 2.12.2026).
         let restaurantDay: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
@@ -845,7 +845,7 @@ struct DiaryView: View {
     private func applyBookingScreenshot() {
         if let shot = ScreenshotSupport.taskShot { applyTaskScreenshot(shot) }
         guard let target = ScreenshotSupport.diaryShot else { return }
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+        let yesterday = Calendar.app.date(byAdding: .day, value: -1, to: Calendar.app.startOfDay(for: .now)) ?? selectedDay
         let tomorrow = nextPlanDay
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             switch target {
@@ -1011,8 +1011,8 @@ struct MealDetailView: View {
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                 } footer: {
                     // D86: bei Einträgen von einem anderen Tag gleich sehen, zu welchem Tag sie gehören.
-                    if !Calendar.current.isDateInToday(meal.date) {
-                        Text(T("ns.detail.dayLine", meal.date.formatted(date: .complete, time: .omitted)))
+                    if !Calendar.app.isDateInToday(meal.date) {
+                        Text(T("ns.detail.dayLine", meal.date.shown(date: .complete, time: .omitted)))
                     }
                 }
             }

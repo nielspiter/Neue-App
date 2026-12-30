@@ -26,7 +26,7 @@ enum Z2CardBook {
     /// gebucht wird (eine Karte bleibt bis zu 7 Tage und steht auf jedem gewählten Tag). Dann nur „Ansehen und eintragen“;
     /// dort steht das Ziel im Kopf und lässt sich ändern.
     static func offersDirect(started: Date, viewingToday: Bool, targetPending: Bool, now: Date = .now,
-                             calendar: Calendar = .current) -> Bool {
+                             calendar: Calendar = .app) -> Bool {
         viewingToday && !targetPending && calendar.isDate(started, inSameDayAs: now)
     }
 

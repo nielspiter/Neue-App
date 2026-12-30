@@ -49,7 +49,7 @@ enum Expenditure {
     static func estimate(intake: [IntakeDay], weights: [(date: Date, kg: Double)], plan: GainPlan?,
                          settings: ExpenditureSettings = ExpenditureSettings(),
                          averageSteps: Double? = StepsActivity.stored(),
-                         now: Date = .now, calendar: Calendar = .current) -> ExpenditureEstimate? {
+                         now: Date = .now, calendar: Calendar = .app) -> ExpenditureEstimate? {
         let input = settings.filter(intake: intake, weights: weights, calendar: calendar)
         let result = fromData(intake: input.intake, weights: input.weights, now: now, calendar: calendar)
         if let fixed = settings.fixedKcal, fixed > 0 {
@@ -91,7 +91,7 @@ enum Expenditure {
     }
 
     static func fromData(intake: [IntakeDay], weights: [(date: Date, kg: Double)], now: Date = .now,
-                         calendar: Calendar = .current) -> DataResult {
+                         calendar: Calendar = .app) -> DataResult {
         let today = calendar.startOfDay(for: now)
         let windowStart = calendar.date(byAdding: .day, value: -window, to: today) ?? today
         let valid = weights.filter { $0.date <= now && $0.kg > 0 }
@@ -135,7 +135,7 @@ enum Expenditure {
 
     /// Verlauf der Rechnung aus Waage und Tagebuch (je `step` Tage ein Punkt), nur Tage, an denen sie möglich war.
     static func history(intake: [IntakeDay], weights: [(date: Date, kg: Double)], from start: Date, now: Date = .now,
-                        step: Int = 1, calendar: Calendar = .current) -> [(date: Date, low: Double, high: Double)] {
+                        step: Int = 1, calendar: Calendar = .app) -> [(date: Date, low: Double, high: Double)] {
         var out: [(date: Date, low: Double, high: Double)] = []
         let today = calendar.startOfDay(for: now)
         var day = calendar.startOfDay(for: start)
@@ -199,13 +199,13 @@ struct ExpenditureSettings: Codable, Equatable {
     }
 
     /// Wiegungen ab der neuen Basis (alle, wenn keine gesetzt).
-    func weights(_ list: [(date: Date, kg: Double)], calendar: Calendar = .current) -> [(date: Date, kg: Double)] {
+    func weights(_ list: [(date: Date, kg: Double)], calendar: Calendar = .app) -> [(date: Date, kg: Double)] {
         guard let since = dataSince else { return list }
         let start = calendar.startOfDay(for: since)
         return list.filter { $0.date >= start }
     }
 
-    func filter(intake: [IntakeDay], weights list: [(date: Date, kg: Double)], calendar: Calendar = .current)
+    func filter(intake: [IntakeDay], weights list: [(date: Date, kg: Double)], calendar: Calendar = .app)
         -> (intake: [IntakeDay], weights: [(date: Date, kg: Double)]) {
         guard let since = dataSince else { return (intake, list) }
         let start = calendar.startOfDay(for: since)

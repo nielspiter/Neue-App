@@ -85,7 +85,7 @@ enum NewTodayIdeas {
 
     static func state(stage2: Bool, isToday: Bool, own: [TodayIdeas.Own], list: [FillUpFood], remainingKcal: Double,
                       withinBudget: Bool, paused: Bool, skippedDay: String, now: Date = .now, protection: Protection,
-                      calendar: Calendar = .current) -> State {
+                      calendar: Calendar = .app) -> State {
         // Schutz geht vor (G-14, `Protection.allowsFoodSuggestions`): dann gar keine Karte, auch keine Pause-Zeile.
         guard stage2, isToday, !protection.isActive else { return .hidden }
         if paused { return .paused }

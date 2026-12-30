@@ -45,7 +45,7 @@ struct EverydayLog {
     static let standard = EverydayLog(defaults: .standard)
 
     let defaults: UserDefaults
-    var calendar: Calendar = .current
+    var calendar: Calendar = .app
 
     private func key(_ date: Date) -> String { HealthMerge.dayKey(date, calendar: calendar) }
 

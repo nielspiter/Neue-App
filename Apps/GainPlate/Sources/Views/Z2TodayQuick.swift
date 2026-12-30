@@ -9,9 +9,9 @@ enum Z2TodayQuickRule {
     /// So viele der jüngsten Einträge zählen (die Liste ist nach Datum absteigend sortiert).
     static let window = 240
 
-    /// Stelle der einen Mahlzeit, die vorgeschlagen wird: oft um diese Zeit und heute noch nicht eingetragen.
+    /// Stelle der einen Mahlzeit, die vorgeschlagen wird: oft um diese Zeit und heute weder eingetragen noch geplant.
     static func pick(names: [String], dates: [Date], isSummary: [Bool], todayNames: [String], isToday: Bool,
-                     now: Date = .now, calendar: Calendar = .current) -> Int? {
+                     now: Date = .now, calendar: Calendar = .app) -> Int? {
         guard isToday else { return nil }
         let result: Z2OftenNow.Result = Z2OftenNow.pick(names: names, dates: dates, skip: isSummary, now: now, calendar: calendar)
         guard result.isOften else { return nil }
@@ -24,6 +24,8 @@ struct Z2TodayQuick: View {
     /// Alle Einträge, neueste zuerst.
     let meals: [Meal]
     let dayMeals: [Meal]
+    /// GP-0388: Was darüber als geplant steht, nicht darunter noch einmal vorschlagen.
+    var plannedNames: [String] = []
     let isToday: Bool
     let showsNumbers: Bool
     /// Im Schutzfall nie etwas zu essen vorschlagen (G-14): dann nur der Knopf.
@@ -41,7 +43,7 @@ struct Z2TodayQuick: View {
         guard allowsSuggestion else { return nil }
         let recent: [Meal] = Array(meals.prefix(Z2TodayQuickRule.window))
         let index: Int? = Z2TodayQuickRule.pick(names: recent.map(\.name), dates: recent.map(\.date),
-                                                isSummary: recent.map(\.isDaySummary), todayNames: dayMeals.map(\.name),
+                                                isSummary: recent.map(\.isDaySummary), todayNames: dayMeals.map(\.name) + plannedNames,
                                                 isToday: isToday)
         return index.map { recent[$0] }
     }

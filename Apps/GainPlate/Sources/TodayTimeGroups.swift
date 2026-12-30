@@ -40,12 +40,12 @@ enum TodayTimeGroups {
         return .snack
     }
 
-    static func kind(for date: Date, calendar: Calendar = .current) -> Kind {
+    static func kind(for date: Date, calendar: Calendar = .app) -> Kind {
         kind(forHour: calendar.component(.hour, from: date))
     }
 
     /// Gruppen in fester Reihenfolge (Frühstück, Mittag, Abend, Zwischendurch); leere Gruppen fehlen.
-    static func groups(of meals: [Meal], calendar: Calendar = .current) -> [Group] {
+    static func groups(of meals: [Meal], calendar: Calendar = .app) -> [Group] {
         Kind.allCases.compactMap { kind in
             let inKind = meals.filter { self.kind(for: $0.date, calendar: calendar) == kind }
             return inKind.isEmpty ? nil : Group(kind: kind, meals: inKind)

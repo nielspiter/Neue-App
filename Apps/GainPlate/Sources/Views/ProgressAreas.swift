@@ -46,7 +46,7 @@ struct WeightHeaderCard: View {
         return ExpenditureSettings.decode(expSettingsData).weights(list)
     }
 
-    private var recentStart: Date { Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now }
+    private var recentStart: Date { Calendar.app.date(byAdding: .day, value: -28, to: .now) ?? .now }
 
     /// Zentrale Schutzprüfung (F5): Schutzfall ohne Trend und ohne Ergebniszahl; zahlenarm die Richtung in Worten.
     private var gate: GateState {
@@ -217,7 +217,7 @@ struct WeightChartCard: View {
         return ExpenditureSettings.decode(expSettingsData).weights(list)
     }
     private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(basisWeights) }
-    private var recentStart: Date { Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now }
+    private var recentStart: Date { Calendar.app.date(byAdding: .day, value: -28, to: .now) ?? .now }
     private var recentWeights: [WeightEntry] { weights.filter { $0.date >= recentStart } }
     private var chartWeights: [WeightEntry] { showsPlan ? weights : recentWeights }
     private var chartTrend: [(date: Date, kg: Double)] { showsPlan ? trend : trend.filter { $0.date >= recentStart } }
@@ -438,7 +438,7 @@ struct WeighInBasisView: View {
                 .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.date.formatted(date: .abbreviated, time: .omitted))
+                Text(row.date.shown(date: .abbreviated, time: .omitted))
                     .fontWeight(marked ? .semibold : .regular)
                 Text(reason(row.status)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -462,7 +462,7 @@ struct WeighInBasisView: View {
                 .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                Text(row.day.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                 Text(dayReason(row.status)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -873,7 +873,7 @@ struct WeeklyCheckCard: View {
             Text(T(Stage2Wording.key("g29.weekly.locked"))).font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         case .paused:
-            Text(T("gx.weekly.paused", (checkSettings.pausedUntil ?? .now).formatted(.dateTime.day().month(.wide))))
+            Text(T("gx.weekly.paused", (checkSettings.pausedUntil ?? .now).shown(.dateTime.day().month(.wide))))
                 .font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         case .adjustmentOff:
@@ -974,7 +974,7 @@ struct WeeklyCheckCard: View {
     /// Wann der nächste Abgleich kommt (fester Wochentag oder sieben Tage nach dem letzten).
     @ViewBuilder private var weeklyNextLine: some View {
         if let next = checkSettings.nextDue(lastHandled: weeklyHandled) {
-            Text(T("gx.weekly.next", next.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))))
+            Text(T("gx.weekly.next", next.shown(.dateTime.weekday(.wide).day().month(.abbreviated))))
                 .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1022,8 +1022,8 @@ struct WeeklyCheckCard: View {
 
     /// Worauf der Vorschlag beruht: Zeitraum und dass nur die Waage zählt.
     private func weeklyBasis(_ check: WeeklyCheck) -> some View {
-        let from = check.periodStart.formatted(.dateTime.day().month(.abbreviated))
-        let to = check.periodEnd.formatted(.dateTime.day().month(.abbreviated))
+        let from = check.periodStart.shown(.dateTime.day().month(.abbreviated))
+        let to = check.periodEnd.shown(.dateTime.day().month(.abbreviated))
         return Text(T("weekly.basis", from, to, String(check.weighIns)))
             .font(GPText.caption.font)
             .foregroundStyle(Color.surfaceSecondary)
@@ -1106,7 +1106,7 @@ struct JourneySection: View {
 
     private var stats: some View {
         let streak = Streaks.compute(dates: meals.map(\.date))
-        let daysLogged = Set(meals.map { Calendar.current.startOfDay(for: $0.date) }).count
+        let daysLogged = Set(meals.map { Calendar.app.startOfDay(for: $0.date) }).count
         // Serien sind offen (153): nie sichtbar, auch wenn der Schalter früher an war.
         let showsStreak = ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan)
             && ProtectionGate.shows(.streaks, gate)
@@ -1125,7 +1125,7 @@ struct JourneySection: View {
         let milestones = planStore.milestones(currentWeight: currentWeight)
         var steps: [RoadmapStep] = [
             RoadmapStep(id: "start", title: T("road.start", plan.startWeight.oneDecimal),
-                        detail: T("road.start.d", plan.startDate.formatted(date: .abbreviated, time: .omitted)), state: .done)
+                        detail: T("road.start.d", plan.startDate.shown(date: .abbreviated, time: .omitted)), state: .done)
         ]
         var currentAssigned = false
         for (index, milestone) in milestones.enumerated() {
@@ -1140,16 +1140,16 @@ struct JourneySection: View {
                 state = .upcoming
             }
             let weeks = plan.weeklyGainKg > 0 ? Int((abs(milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up)) : 0
-            let eta = Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: plan.startDate) ?? plan.startDate
+            let eta = Calendar.app.date(byAdding: .weekOfYear, value: weeks, to: plan.startDate) ?? plan.startDate
             let toGo = plan.isLosing ? max(currentWeight - milestone.weight, 0) : max(milestone.weight - currentWeight, 0)
             let title = isGoal ? T("road.goal", milestone.weight.oneDecimal) : T("road.stage", index + 1, milestone.weight.oneDecimal)
             let detail: String
             if state == .done {
                 detail = T("road.reached")
             } else if state == .current {
-                detail = T("road.current.d", toGo.oneDecimal, eta.formatted(.dateTime.day().month(.wide)))
+                detail = T("road.current.d", toGo.oneDecimal, eta.shown(.dateTime.day().month(.wide)))
             } else {
-                detail = T("road.eta", eta.formatted(.dateTime.day().month(.wide)))
+                detail = T("road.eta", eta.shown(.dateTime.day().month(.wide)))
             }
             let actionTitle: String? = state == .current ? T("weight.add") : nil
             let action: (() -> Void)? = state == .current ? { showWeight = true } : nil

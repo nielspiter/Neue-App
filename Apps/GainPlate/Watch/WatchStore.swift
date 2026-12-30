@@ -65,7 +65,7 @@ final class WatchStore: NSObject, ObservableObject {
     }
 
     private static func todayOnly(_ entries: [WatchEntry], now: Date = Date()) -> [WatchEntry] {
-        Array(entries.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }.suffix(WatchDaySnapshot.maxGlasses))
+        Array(entries.filter { WatchDays.calendar.isDate($0.date, inSameDayAs: now) }.suffix(WatchDaySnapshot.maxGlasses))
     }
 
     func refreshWaiting() {

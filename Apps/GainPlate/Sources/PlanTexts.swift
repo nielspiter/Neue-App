@@ -5,7 +5,7 @@ import Foundation
 enum GoalText {
     /// „Gilt ab heute (Mo., 30. Nov.) …“ im Ziel-Editor (G-33). Mit Neustart beginnt dazu Woche 1 heute.
     static func validFrom(restart: Bool, now: Date = .now) -> String {
-        let day: String = now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let day: String = now.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         return restart ? T("plan3.fix.validFrom.restart", day) : T("plan3.fix.validFrom", day)
     }
 }
@@ -31,7 +31,7 @@ enum ReviewGoal {
 
     /// „Weg zum Zielgewicht seit Planstart am 31. Okt. (66,0 kg → 74,0 kg): ≈ 0 %“.
     static func text(_ line: Line, percent: String) -> String {
-        let since: String = line.since.formatted(.dateTime.day().month(.abbreviated))
+        let since: String = line.since.shown(.dateTime.day().month(.abbreviated))
         return T("plan3.fix.review.goal", since, Units.massText(line.startKg), Units.massText(line.targetKg), percent)
     }
 }

@@ -72,7 +72,7 @@ struct BackupPreview: Equatable {
         return try? JSONDecoder().decode(GainPlan.self, from: data)
     }
 
-    static func make(_ payload: BackupPayload, current: GateState, calendar: Calendar = .current) -> BackupPreview {
+    static func make(_ payload: BackupPayload, current: GateState, calendar: Calendar = .app) -> BackupPreview {
         let restoredPlan: GainPlan? = plan(in: payload.settings)
         let state: GateState = gate(current: current, restoredPlan: restoredPlan)
         let dates: [Date] = payload.meals.compactMap(\.date).sorted()
@@ -98,8 +98,8 @@ struct BackupPreview: Equatable {
     var lines: [(title: String, value: String)] {
         var out: [(title: String, value: String)] = []
         if let firstDay, let lastDay {
-            let from: String = firstDay.formatted(date: .abbreviated, time: .omitted)
-            let to: String = lastDay.formatted(date: .abbreviated, time: .omitted)
+            let from: String = firstDay.shown(date: .abbreviated, time: .omitted)
+            let to: String = lastDay.shown(date: .abbreviated, time: .omitted)
             out.append((T("own4.restore.p.period"), T("own4.restore.p.periodValue", from, to)))
         } else {
             out.append((T("own4.restore.p.period"), T("own4.restore.p.noEntries")))
@@ -139,7 +139,7 @@ enum RestoreNotice {
     static func text(done: Bool, lastDay: Double) -> String? {
         guard done else { return nil }
         guard lastDay > 0 else { return T("own4.restore.notice.empty") }
-        let day: String = Date(timeIntervalSince1970: lastDay).formatted(date: .abbreviated, time: .omitted)
+        let day: String = Date(timeIntervalSince1970: lastDay).shown(date: .abbreviated, time: .omitted)
         return T("own4.restore.notice", day)
     }
 }

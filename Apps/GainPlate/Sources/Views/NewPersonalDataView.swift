@@ -11,7 +11,7 @@ struct NewPersonalDataView: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
     @State private var sex: GainPlan.Sex = .other
-    @State private var birthYear: Int = Calendar.current.component(.year, from: .now) - 25
+    @State private var birthYear: Int = Calendar.app.component(.year, from: .now) - 25
     @State private var heightCm: Double = 175
     @State private var loaded = false
     @State private var message: String?

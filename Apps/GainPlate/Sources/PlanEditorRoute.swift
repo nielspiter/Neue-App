@@ -77,7 +77,7 @@ struct PlanEditorRoute: Identifiable, Equatable {
     }
 
     /// Neue Position aus „Feste Mahlzeiten“ oder dem Blatt „Eintragen“: ab morgen.
-    static func tomorrow(now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func tomorrow(now: Date = .now, calendar: Calendar = .app) -> Date {
         let today: Date = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: 1, to: today) ?? today
     }
@@ -87,7 +87,7 @@ struct PlanEditorRoute: Identifiable, Equatable {
     /// Tag und Platz, mit denen der Editor startet: vorhandene Position mit ihrem Platz, sonst der übergebene Platz
     /// (oder der zur Uhrzeit). Nie vor heute.
     static func start(day: Date, slotID: String?, existing: PlannedMeal?, slots: [MealSlotDef], now: Date = .now,
-                      calendar: Calendar = .current) -> (day: Date, slotID: String) {
+                      calendar: Calendar = .app) -> (day: Date, slotID: String) {
         let today: Date = calendar.startOfDay(for: now)
         let base: Date = existing?.date ?? day
         let startDay: Date = max(calendar.startOfDay(for: base), today)
@@ -104,7 +104,7 @@ struct PlanEditorRoute: Identifiable, Equatable {
     // MARK: Rückweg
 
     /// Wohin „Speichern“ führt, je Einstieg. `savedDay` und `savedSlotID` sind die gespeicherte Planposition.
-    func returnPath(savedDay: Date, savedSlotID: String, itemID: UUID, calendar: Calendar = .current) -> PlanEditorReturn {
+    func returnPath(savedDay: Date, savedSlotID: String, itemID: UUID, calendar: Calendar = .app) -> PlanEditorReturn {
         switch entry {
         case .diary: return .diary(day: calendar.startOfDay(for: savedDay), slotID: savedSlotID)
         case .fixedMeals: return .fixedMeals(itemID: itemID)
@@ -121,7 +121,7 @@ struct PlanEditorWrite {
 
     /// Legt die Planposition an oder ändert die vorhandene. `nil`, wenn schon gespeichert wurde oder nichts da ist.
     mutating func save(existing: PlannedMeal?, name: String, values: MealValues?, day: Date, slot: MealSlotDef,
-                       weekly: Bool, context: ModelContext, calendar: Calendar = .current) -> PlannedMeal? {
+                       weekly: Bool, context: ModelContext, calendar: Calendar = .app) -> PlannedMeal? {
         guard !saved else { return nil }
         let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty || values != nil else { return nil }

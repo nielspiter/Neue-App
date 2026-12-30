@@ -35,7 +35,7 @@ enum ReminderTimes {
     }
 
     /// D97: nächste Essens-Erinnerung (Mittag oder Abend, Minuten seit Mitternacht) nach `now`; sonst morgen Mittag.
-    static func nextMeal(lunch: Int, dinner: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func nextMeal(lunch: Int, dinner: Int, now: Date = .now, calendar: Calendar = .app) -> Date {
         let start: Date = calendar.startOfDay(for: now)
         let today: [Date] = [lunch, dinner].sorted().compactMap { calendar.date(byAdding: .minute, value: $0, to: start) }
         if let next = today.first(where: { $0 > now }) { return next }
@@ -44,7 +44,7 @@ enum ReminderTimes {
     }
 
     /// D51 (Leitbild Nr. 75): Tage bis zum nächsten Wiegetag (0 = heute).
-    static func daysUntilWeighDay(from date: Date, weekday: Int, calendar: Calendar = .current) -> Int {
+    static func daysUntilWeighDay(from date: Date, weekday: Int, calendar: Calendar = .app) -> Int {
         let today: Int = calendar.component(.weekday, from: date)
         return (weekday - today + 7) % 7
     }
@@ -63,12 +63,12 @@ enum ReminderTimes {
     static func parts(_ minutes: Int) -> (hour: Int, minute: Int) { (minutes / 60, minutes % 60) }
 
     /// Für den Zeit-Wähler: heutiges Datum mit dieser Uhrzeit, und zurück.
-    static func date(fromMinutes minutes: Int, calendar: Calendar = .current, now: Date = .now) -> Date {
+    static func date(fromMinutes minutes: Int, calendar: Calendar = .app, now: Date = .now) -> Date {
         let (hour, minute) = parts(minutes)
         return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) ?? now
     }
 
-    static func minutes(from date: Date, calendar: Calendar = .current) -> Int {
+    static func minutes(from date: Date, calendar: Calendar = .app) -> Int {
         let c = calendar.dateComponents([.hour, .minute], from: date)
         return (c.hour ?? 0) * 60 + (c.minute ?? 0)
     }
@@ -91,7 +91,7 @@ enum ReminderTimes {
     }
 
     /// Ende der Pause: „Bis morgen“ endet morgen früh um 5 Uhr, „Eine Woche“ in sieben Tagen um 5 Uhr.
-    static func pauseEnd(_ length: PauseLength, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func pauseEnd(_ length: PauseLength, now: Date = .now, calendar: Calendar = .app) -> Date {
         let days = length == .untilTomorrow ? 1 : 7
         let start = calendar.startOfDay(for: now)
         let day = calendar.date(byAdding: .day, value: days, to: start) ?? now

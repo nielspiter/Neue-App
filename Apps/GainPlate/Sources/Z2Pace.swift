@@ -55,7 +55,7 @@ enum Z2Pace {
     /// `GoalChange.preview` (ganze Wochen aufgerundet ab heute), nur Zunehmen: ein Ziel unter dem Gewicht zählt als
     /// erreicht, nie als Abnehmen.
     static func reach(currentKg: Double, targetKg: Double, paceKgPerWeek: Double,
-                      now: Date = .now, calendar: Calendar = .current) -> Reach {
+                      now: Date = .now, calendar: Calendar = .app) -> Reach {
         guard currentKg.isFinite, targetKg.isFinite, paceKgPerWeek.isFinite, currentKg > 0, targetKg > 0 else { return .none }
         let gain: Double = targetKg - currentKg
         if gain <= 0.0001 { return .reached }
@@ -68,7 +68,7 @@ enum Z2Pace {
 
     /// Datum im Kasten, z. B. „12. März 2027“.
     static func dateText(_ date: Date, locale: Locale = .current) -> String {
-        date.formatted(.dateTime.day().month(.wide).year().locale(locale))
+        date.shown(.dateTime.day().month(.wide).year().locale(locale))
     }
 
     /// Zahl des Tempos mit zwei Nachkommastellen, wie auf „Ziel und Tempo“ (z. B. „0,25“).

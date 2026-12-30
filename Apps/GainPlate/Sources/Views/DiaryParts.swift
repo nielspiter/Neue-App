@@ -58,7 +58,7 @@ struct DiaryDayStrip: View {
             }
             .accessibilityLabel(T("plan3.day.prev"))
             VStack(spacing: 2) {
-                Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                Text(selectedDay.shown(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(GPText.section.font)
                 if DiaryPlanning.isFutureDay(selectedDay) {
                     Text(T("plan3.futureDay"))
@@ -119,10 +119,10 @@ struct DiaryDayStrip: View {
             withAnimation(.snappy) { selectedDay = day }
         } label: {
             VStack(spacing: 3) {
-                Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                Text(day.shown(.dateTime.weekday(.abbreviated)))
                     .font(GPText.caption.font)
                     .foregroundStyle(Color.surfaceSecondary)
-                Text(day.formatted(.dateTime.day()))
+                Text(day.shown(.dateTime.day()))
                     .font(.subheadline.weight(isToday ? .bold : .semibold))
                     .monospacedDigit()
                 if isFuture {
@@ -150,7 +150,7 @@ struct DiaryDayStrip: View {
         .buttonStyle(.plain)
         .disabled(day > lastDay)
         .opacity(day > lastDay ? 0.4 : (isFuture ? 0.75 : 1))
-        .accessibilityLabel(isFuture ? T("plan3.chip.a11y", day.formatted(date: .complete, time: .omitted)) : chipLabel(day, eaten: eaten))
+        .accessibilityLabel(isFuture ? T("plan3.chip.a11y", day.shown(date: .complete, time: .omitted)) : chipLabel(day, eaten: eaten))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -174,7 +174,7 @@ struct DiaryDayStrip: View {
     }
 
     private func chipLabel(_ day: Date, eaten: [Meal]) -> String {
-        let date = day.formatted(date: .complete, time: .omitted)
+        let date = day.shown(date: .complete, time: .omitted)
         guard !eaten.isEmpty else { return T("diary.chip.empty", date) }
         return T("diary.chip.a11y", date, ApproxDisplay.kcalNumber(eaten.totals.kcal, estimate: eaten.hasEstimates))
     }
@@ -359,7 +359,7 @@ struct DiaryTimelineView: View {
     }
 
     private func hourRow(_ hour: Int, items: [Meal]) -> some View {
-        let label = DiaryTimeline.date(on: day, hour: hour).formatted(date: .omitted, time: .shortened)
+        let label = DiaryTimeline.date(on: day, hour: hour).shown(date: .omitted, time: .shortened)
         return HStack(spacing: 8) {
             // Zeit antippen: hier eintragen oder die Einträge dieser Stunde kopieren.
             Menu {
@@ -427,7 +427,7 @@ struct DiaryTimelineView: View {
                     .font(GPText.section.font)
                     .fixedSize(horizontal: false, vertical: true)
                 if showTimestamps && !meal.isDaySummary {
-                    Text(meal.date.formatted(date: .omitted, time: .shortened))
+                    Text(meal.date.shown(date: .omitted, time: .shortened))
                         .font(GPText.caption.font)
                         .foregroundStyle(Color.surfaceSecondary)
                 }
@@ -511,7 +511,7 @@ struct DiaryDayPickerSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("diary.today")) { choose(.now) }
-                        .disabled(Calendar.current.isDateInToday(day))
+                        .disabled(Calendar.app.isDateInToday(day))
                 }
             }
             .onChange(of: picked) { _, newValue in choose(newValue) }
@@ -519,7 +519,7 @@ struct DiaryDayPickerSheet: View {
     }
 
     private func choose(_ date: Date) {
-        day = Calendar.current.startOfDay(for: date)
+        day = Calendar.app.startOfDay(for: date)
         dismiss()
     }
 }
@@ -593,7 +593,7 @@ struct DiarySettingsSheet: View {
     }
 
     private func hourText(_ hour: Int) -> String {
-        DiaryTimeline.date(on: .now, hour: hour).formatted(date: .omitted, time: .shortened)
+        DiaryTimeline.date(on: .now, hour: hour).shown(date: .omitted, time: .shortened)
     }
 }
 

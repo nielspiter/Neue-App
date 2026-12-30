@@ -47,7 +47,7 @@ struct StepsCard: View {
                         Chart {
                             ForEach(Array(shown.enumerated()), id: \.offset) { _, d in
                                 BarMark(x: .value("Tag", d.date, unit: .day), y: .value("Schritte", d.value))
-                                    .foregroundStyle(Calendar.current.isDateInToday(d.date) ? theme.accent : Color.secondary.opacity(0.45))
+                                    .foregroundStyle(Calendar.app.isDateInToday(d.date) ? theme.accent : Color.secondary.opacity(0.45))
                                     .cornerRadius(3)
                             }
                         }
@@ -226,7 +226,7 @@ struct HealthSettingsView: View {
                 if let resultText {
                     Text(resultText).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 } else if lastSync > 0 {
-                    Text(T("bodyx.health.last", Date(timeIntervalSince1970: lastSync).formatted(date: .abbreviated, time: .shortened)))
+                    Text(T("bodyx.health.last", Date(timeIntervalSince1970: lastSync).shown(date: .abbreviated, time: .shortened)))
                         .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 }
             } footer: {

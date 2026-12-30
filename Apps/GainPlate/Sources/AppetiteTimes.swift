@@ -59,7 +59,7 @@ enum AppetiteTimes {
     /// Vorschläge je Zeitfenster: Mitte (Median) der leichten Mahlzeiten der letzten vier Wochen, auf 15 Minuten
     /// gerundet; nur mit genug Antworten und nur, wenn sie spürbar von der eingestellten Zeit abweicht.
     static func suggestions(_ entries: [AppetiteEntry], current: [Slot: Int], now: Date = .now,
-                            calendar: Calendar = .current) -> [Suggestion] {
+                            calendar: Calendar = .app) -> [Suggestion] {
         let since: Date = calendar.date(byAdding: .day, value: -windowDays, to: now) ?? now
         let easy: [Int] = entries.filter { $0.easy && $0.mealDate >= since && $0.mealDate <= now }
             .map { ReminderTimes.minutes(from: $0.mealDate, calendar: calendar) }

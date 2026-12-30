@@ -283,7 +283,7 @@ struct GoalEditorView: View {
                 if showsEta {
                     LabeledContent(T("gx.goal.eta"),
                                    value: T("gx.goal.eta.value", preview.weeks,
-                                            preview.goalDate.formatted(.dateTime.month(.wide).year())))
+                                            preview.goalDate.shown(.dateTime.month(.wide).year())))
                 }
                 if !Protection.goalChangeAdjustsKcal(plan: plan) {
                     Text(T("gx.goal.kcal.protected")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
@@ -455,7 +455,7 @@ struct GoalHistoryView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("own4.zv.nutrient.title", NutrientCatalog.title(spec))).font(GPText.section.font)
                     Spacer(minLength: 8)
-                    Text(change.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(change.date.shown(.dateTime.day().month(.abbreviated).year()))
                         .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
                 Text(detail)
@@ -477,7 +477,7 @@ struct GoalHistoryView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title(record.kind)).font(GPText.section.font)
                     Spacer(minLength: 8)
-                    Text(record.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                    Text(record.date.shown(.dateTime.day().month(.abbreviated).year()))
                         .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
                 Text(detail(record, calm: calm))

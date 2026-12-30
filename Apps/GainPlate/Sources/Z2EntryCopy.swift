@@ -20,7 +20,7 @@ enum Z2EntryCopy {
     }
 
     /// Letzter wählbarer Augenblick im Kopier-Kalender der neuen Oberfläche: Ende des heutigen Tages (keine künftigen Tage).
-    static func endOfToday(now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func endOfToday(now: Date = .now, calendar: Calendar = .app) -> Date {
         calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
     }
 
@@ -29,7 +29,7 @@ enum Z2EntryCopy {
     @discardableResult
     static func copy(_ meal: Meal, onto days: [Date], in context: ModelContext, defaults: UserDefaults = .standard,
                      fallback: Bool = SurfaceStyle.stage2Default, bar: UndoBar = .shared, now: Date = Date(),
-                     calendar: Calendar = .current) -> DiaryCopy.Outcome {
+                     calendar: Calendar = .app) -> DiaryCopy.Outcome {
         var outcome = DiaryCopy.Outcome()
         guard !DiaryCopy.copyable([meal]).isEmpty else { return outcome }
         let values = MealValues(meal)

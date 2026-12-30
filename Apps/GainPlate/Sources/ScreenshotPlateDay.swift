@@ -132,7 +132,7 @@ extension ScreenshotSupport {
         }
         Z2TargetRange.saveCustom(nil, for: .gain, defaults: defaults)
         defaults.set(true, forKey: plateDaySeededKey)
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let isFirst: Bool = kind == .first
         let span: Int = isFirst ? 0 : plateWeeks * 7
         let start: Date = calendar.date(byAdding: .day, value: -span, to: now) ?? now

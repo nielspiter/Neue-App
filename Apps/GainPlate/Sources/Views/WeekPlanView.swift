@@ -173,7 +173,7 @@ struct WeekPlanView: View {
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
+                        Text(day.date.shown(.dateTime.weekday(.wide).day().month()))
                             .font(theme.font(.headline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
                         if planStore.plan?.isTrainingDay(day.date) ?? false {
@@ -254,7 +254,7 @@ struct WeekPlanView: View {
         let portions: [Z2PlateDay.Portion] = zip(Self.ringIDs, day.dishes).map { id, dish in
             Z2PlateDay.Portion(id: id, name: dish.id, kcal: dish.kcal * day.factor, protein: dish.protein * day.factor)
         }
-        let showsRange: Bool = Z2TargetRange.isOn() && canLog && Calendar.current.isDateInToday(day.date)
+        let showsRange: Bool = Z2TargetRange.isOn() && canLog && Calendar.app.isDateInToday(day.date)
         let range: Z2TargetRange.Range? = showsRange
             ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: false) : nil
         return Z2PlateDay.make(portions: portions, shownEaten: day.kcal, goal: day.target, low: range?.low, high: range?.high)
@@ -312,7 +312,7 @@ struct WeekPlanView: View {
 
     /// Sieben Tage Mo bis So nebeneinander: heute mit Rahmen und Punkt, gewählter Tag gefüllt.
     private func daySelector(_ plan: WeekPlan, selected: Int, today: Int?) -> some View {
-        let startOfToday = Calendar.current.startOfDay(for: .now)
+        let startOfToday = Calendar.app.startOfDay(for: .now)
         return HStack(spacing: 6) {
             ForEach(Array(plan.days.enumerated()), id: \.offset) { index, day in
                 let isSelected = index == selected
@@ -327,9 +327,9 @@ struct WeekPlanView: View {
                 } label: {
                     // Auswahl in der einen Akzentfarbe (Kobalt, GP-0370; vorher dunkel).
                     VStack(spacing: 3) {
-                        Text(day.date.formatted(.dateTime.weekday(.short)))
+                        Text(day.date.shown(.dateTime.weekday(.short)))
                             .font(.caption2.weight(.semibold))
-                        Text(day.date.formatted(.dateTime.day()))
+                        Text(day.date.shown(.dateTime.day()))
                             .font(.callout.weight(.semibold).monospacedDigit())
                         Circle()
                             .fill(isToday ? (isSelected ? theme.onAccent : Color.primary) : Color.clear)
@@ -350,7 +350,7 @@ struct WeekPlanView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day().month()) + (isToday ? ", " + T("week.today") : ""))
+                .accessibilityLabel(day.date.shown(.dateTime.weekday(.wide).day().month()) + (isToday ? ", " + T("week.today") : ""))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }

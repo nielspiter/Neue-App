@@ -169,7 +169,7 @@ enum ExerciseRules {
     static func importsWorkouts(stored: Bool, protection: Bool) -> Bool { stored && !protection }
 
     /// Einträge eines Tages, nach Uhrzeit.
-    static func entries(_ all: [ExerciseEntry], on day: Date, calendar: Calendar = .current) -> [ExerciseEntry] {
+    static func entries(_ all: [ExerciseEntry], on day: Date, calendar: Calendar = .app) -> [ExerciseEntry] {
         all.filter { calendar.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
     }
 

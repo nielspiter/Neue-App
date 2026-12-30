@@ -48,13 +48,13 @@ struct WeeklyCheckSettings: Codable, Equatable {
         decode(defaults.data(forKey: storageKey) ?? Data())
     }
 
-    func isPaused(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isPaused(now: Date = .now, calendar: Calendar = .app) -> Bool {
         guard let until = pausedUntil else { return false }
         return calendar.startOfDay(for: now) <= calendar.startOfDay(for: until)
     }
 
     /// Tag des nächsten Abgleichs (Tagesbeginn); nil, wenn noch nie abgeglichen (dann sofort fällig).
-    func nextDue(lastHandled: Double, calendar: Calendar = .current) -> Date? {
+    func nextDue(lastHandled: Double, calendar: Calendar = .app) -> Date? {
         guard lastHandled > 0 else { return nil }
         let last = calendar.startOfDay(for: Date(timeIntervalSince1970: lastHandled))
         guard let weekday, (1...7).contains(weekday) else {
@@ -71,13 +71,13 @@ struct WeeklyCheckSettings: Codable, Equatable {
     /// Tagesbeginn des nächsten Abgleichstags. GP-0222: Ohne festen Wochentag galten vorher genau 7 × 24 Stunden ab der
     /// Uhrzeit der letzten Erledigung; dann stand „heute fällig“, die Karte kam aber erst abends (und mit der
     /// Zeitumstellung eine Stunde verschoben).
-    func isDue(lastHandled: Double, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isDue(lastHandled: Double, now: Date = .now, calendar: Calendar = .app) -> Bool {
         guard let next = nextDue(lastHandled: lastHandled, calendar: calendar) else { return true }
         return now >= next
     }
 
     /// Ganze Tage bis zum nächsten Abgleich (0 = heute fällig).
-    func daysUntilDue(lastHandled: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+    func daysUntilDue(lastHandled: Double, now: Date = .now, calendar: Calendar = .app) -> Int {
         guard let next = nextDue(lastHandled: lastHandled, calendar: calendar) else { return 0 }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: next).day ?? 0
         return max(days, 0)

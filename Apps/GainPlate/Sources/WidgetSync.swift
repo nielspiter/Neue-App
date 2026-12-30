@@ -20,7 +20,7 @@ struct GainWidgetPlan: Equatable {
     var protein: [Int: Double]
 
     /// `nil` ohne Plan: Das Widget bleibt bei „einrichten“.
-    init?(meals: [Meal], plan: GainPlan?, now: Date = .now, calendar: Calendar = .current) {
+    init?(meals: [Meal], plan: GainPlan?, now: Date = .now, calendar: Calendar = .app) {
         guard let plan else { return nil }
         today = GainWidgetValues(todayMeals: meals.on(now, calendar: calendar), kcalTarget: plan.kcalTarget(on: now, calendar: calendar),
                                  proteinTarget: plan.proteinTarget(on: now, calendar: calendar))
@@ -45,7 +45,7 @@ struct GainWidgetPlan: Equatable {
 extension GainWidgetDay {
     /// Die letzten sieben Tage bis `now` für das Wochen-Widget: gegessen mit Spanne (gleiche Rechnung wie im Tagebuch)
     /// und das Tagesziel. Ein Fastentag-Eintrag zählt als eingetragen (mit 0 kcal).
-    static func week(meals: [Meal], plan: GainPlan?, now: Date = .now, calendar: Calendar = .current) -> [GainWidgetDay] {
+    static func week(meals: [Meal], plan: GainPlan?, now: Date = .now, calendar: Calendar = .app) -> [GainWidgetDay] {
         let today = calendar.startOfDay(for: now)
         return (0..<7).reversed().compactMap { offset -> GainWidgetDay? in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }

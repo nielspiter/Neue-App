@@ -14,23 +14,23 @@ struct ExportRange: Equatable {
     let to: Date
 
     /// Reihenfolge egal: der frühere Tag wird Anfang. Beide auf Tagesbeginn.
-    static func make(_ a: Date, _ b: Date, calendar: Calendar = .current) -> ExportRange {
+    static func make(_ a: Date, _ b: Date, calendar: Calendar = .app) -> ExportRange {
         let first: Date = calendar.startOfDay(for: min(a, b))
         let last: Date = calendar.startOfDay(for: max(a, b))
         return ExportRange(from: first, to: last)
     }
 
     /// Ende des letzten Tages (ausschließlich).
-    func end(calendar: Calendar = .current) -> Date {
+    func end(calendar: Calendar = .app) -> Date {
         calendar.date(byAdding: .day, value: 1, to: to) ?? to
     }
 
-    func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+    func contains(_ date: Date, calendar: Calendar = .app) -> Bool {
         date >= from && date < end(calendar: calendar)
     }
 
     /// Anzahl Kalendertage im Zeitraum.
-    func dayCount(calendar: Calendar = .current) -> Int {
+    func dayCount(calendar: Calendar = .app) -> Int {
         (calendar.dateComponents([.day], from: from, to: to).day ?? 0) + 1
     }
 }
@@ -77,7 +77,7 @@ enum FullExport {
     /// Verlauf (Eiweiß kennt der Verlauf nicht, dann leer). Sonst gilt der heutige Plan mit seinen Zielen je Tag.
     /// Vor dem ersten Plan gibt es kein Ziel.
     static func targets(on day: Date, plan: GainPlan?, records: [GoalRecord],
-                        calendar: Calendar = .current) -> (kcal: Double?, protein: Double?) {
+                        calendar: Calendar = .app) -> (kcal: Double?, protein: Double?) {
         let start: Date = calendar.startOfDay(for: day)
         let end: Date = calendar.date(byAdding: .day, value: 1, to: start) ?? start
         let sorted: [GoalRecord] = records.sorted { $0.date < $1.date }
@@ -95,7 +95,7 @@ enum FullExport {
     }
 
     /// Trendwert am Ende eines Tages: letzter geglätteter Wert bis dahin (nil vor der ersten Wiegung).
-    static func trend(on day: Date, in trend: [(date: Date, kg: Double)], calendar: Calendar = .current) -> Double? {
+    static func trend(on day: Date, in trend: [(date: Date, kg: Double)], calendar: Calendar = .app) -> Double? {
         let end: Date = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) ?? day
         return trend.last(where: { $0.date < end })?.kg
     }
@@ -116,7 +116,7 @@ enum FullExport {
 
     /// Kopfzeile und Zeilen der kompletten Tabelle (Spalten mit „;“ getrennt, wie der bisherige Export).
     static func rows(_ input: FullExportInput, range: ExportRange, parts: Set<ExportPart>,
-                     now: Date = .now, calendar: Calendar = .current) -> [[String]] {
+                     now: Date = .now, calendar: Calendar = .app) -> [[String]] {
         let inRange: (Date) -> Bool = { range.contains($0, calendar: calendar) }
         let meals: [Meal] = input.meals.filter { inRange($0.date) }
         let weights = input.weights.filter { $0.kg > 0 && inRange($0.date) }
@@ -232,14 +232,14 @@ enum FullExport {
     }
 
     static func csv(_ input: FullExportInput, range: ExportRange, parts: Set<ExportPart>,
-                    now: Date = .now, calendar: Calendar = .current) -> String {
+                    now: Date = .now, calendar: Calendar = .app) -> String {
         rows(input, range: range, parts: parts, now: now, calendar: calendar)
             .map { $0.joined(separator: ";") }
             .joined(separator: "\n") + "\n"
     }
 
     /// Jede Mahlzeit und jede Wiegung im freien Zeitraum (wie „ausführlich“ im bisherigen Export).
-    static func detailed(meals: [Meal], weights: [WeightEntry], range: ExportRange, calendar: Calendar = .current) -> DiaryExport {
+    static func detailed(meals: [Meal], weights: [WeightEntry], range: ExportRange, calendar: Calendar = .app) -> DiaryExport {
         let m: [Meal] = meals.filter { range.contains($0.date, calendar: calendar) }
         let w: [WeightEntry] = weights.filter { range.contains($0.date, calendar: calendar) }
         var export: DiaryExport = DiaryExport.make(meals: m, weights: w)
@@ -249,7 +249,7 @@ enum FullExport {
 
     // MARK: Format
 
-    static func dayString(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayString(_ date: Date, calendar: Calendar = .app) -> String {
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
@@ -291,7 +291,7 @@ struct FullExportControls: View {
         var title: String { self == .daily ? T("p5.export.kind.daily") : T("p5.export.kind.detailed") }
     }
 
-    @State private var from: Date = Calendar.current.date(byAdding: .day, value: -29, to: Calendar.current.startOfDay(for: .now)) ?? .now
+    @State private var from: Date = Calendar.app.date(byAdding: .day, value: -29, to: Calendar.app.startOfDay(for: .now)) ?? .now
     @State private var to: Date = .now
     @State private var kind: Kind = .daily
     @State private var parts: Set<ExportPart> = Set(ExportPart.allCases)

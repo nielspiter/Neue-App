@@ -31,7 +31,7 @@ struct Z2PlanCourseCard: View {
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("gp182.goal", Units.massText(model.goalKg), model.goalDate.formatted(.dateTime.month(.wide).year())))
+            Text(T("gp182.goal", Units.massText(model.goalKg), model.goalDate.shown(.dateTime.month(.wide).year())))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)

@@ -66,7 +66,7 @@ struct PlannedEntryRow: View {
                     .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    Text(item.date.formatted(date: .omitted, time: .shortened))
+                    Text(item.date.shown(date: .omitted, time: .shortened))
                         .monospacedDigit()
                     Text(stateText(state))
                         .padding(.horizontal, 6)
@@ -212,15 +212,15 @@ struct DiaryPasteSheet: View {
 
     init(initialDay: Date) {
         self.initialDay = initialDay
-        let comps = Calendar.current.dateComponents([.calendar, .era, .year, .month, .day], from: initialDay)
+        let comps = Calendar.app.dateComponents([.calendar, .era, .year, .month, .day], from: initialDay)
         _days = State(initialValue: [comps])
         let first = DiaryClipboard.shared.items.map(\.date).min() ?? .now
         _start = State(initialValue: first)
     }
 
     private var chosenDays: [Date] {
-        days.compactMap { Calendar.current.date(from: $0) }
-            .map { Calendar.current.startOfDay(for: $0) }
+        days.compactMap { Calendar.app.date(from: $0) }
+            .map { Calendar.app.startOfDay(for: $0) }
             .sorted()
     }
 
@@ -297,7 +297,7 @@ struct RepeatTodaySheet: View {
                         MealThumb(data: meal.photo, size: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(meal.name).font(GPText.section.font)
-                            Text(T("plan3.repeat.last", meal.date.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute())))
+                            Text(T("plan3.repeat.last", meal.date.shown(.dateTime.weekday(.abbreviated).day().month().hour().minute())))
                                 .font(GPText.caption.font)
                                 .foregroundStyle(Color.surfaceSecondary)
                         }
@@ -332,7 +332,7 @@ struct RepeatTodaySheet: View {
                     if preview.isEstimate { Text(T("plan3.repeat.estimate")) }
                 }
                 Section {
-                    DatePicker(T("log.time"), selection: $time, in: Calendar.current.startOfDay(for: .now)...Date.now,
+                    DatePicker(T("log.time"), selection: $time, in: Calendar.app.startOfDay(for: .now)...Date.now,
                                displayedComponents: .hourAndMinute)
                 }
             }
@@ -373,7 +373,7 @@ struct DayNoteSheet: View {
                     TextField(T("plan3.note.placeholder"), text: $text, axis: .vertical)
                         .lineLimit(3...8)
                 } header: {
-                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    Text(day.shown(.dateTime.weekday(.wide).day().month(.wide)))
                 } footer: {
                     Text(T("plan3.note.purpose"))
                 }

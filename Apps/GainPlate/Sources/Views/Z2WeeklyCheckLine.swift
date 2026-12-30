@@ -39,6 +39,6 @@ struct Z2WeeklyCheckLine: View {
         if settings.isPaused(now: now) { return T("gp370.check.paused") }
         guard lastHandled > 0, let next = settings.nextDue(lastHandled: lastHandled) else { return T("gx.check.next.now") }
         if next <= now { return T("gx.check.next.today") }
-        return T("gp370.check.next", next.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
+        return T("gp370.check.next", next.shown(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
     }
 }

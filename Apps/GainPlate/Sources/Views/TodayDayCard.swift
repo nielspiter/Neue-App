@@ -67,7 +67,7 @@ struct TodayDayCard: View {
             // Keine Großbuchstaben als Schmuck (Leitfaden, Verbotsliste): Abschnitt und Datum als Zusatz.
             Text(T("today.today"))
                 .font(GPText.section.font)
-            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            Text(day.shown(.dateTime.weekday(.wide).day().month(.wide)))
                 .font(GPText.caption.font)
                 .foregroundStyle(Color.surfaceSecondary)
         }

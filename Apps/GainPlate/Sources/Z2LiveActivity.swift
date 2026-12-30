@@ -26,7 +26,7 @@ enum Z2LiveActivity {
     /// Starten, aktualisieren oder beenden. Läuft nur im Vordergrund (iOS startet Live-Aktivitäten nur von dort).
     @MainActor
     static func sync(eaten: Double, target: Double, protein: Double, wanted: Bool, now: Date = .now,
-                     calendar: Calendar = .current) {
+                     calendar: Calendar = .app) {
         let running = Activity<KcalActivityAttributes>.activities
         guard wanted, let values = KcalActivityValues.make(eaten: eaten, target: target, protein: protein) else {
             endAll()
@@ -64,7 +64,7 @@ struct Z2LiveActivitySync: ViewModifier {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     init() {
-        let start: Date = Calendar.current.startOfDay(for: .now)
+        let start: Date = Calendar.app.startOfDay(for: .now)
         _meals = Query(filter: #Predicate<Meal> { $0.date >= start }, sort: \Meal.date)
     }
 

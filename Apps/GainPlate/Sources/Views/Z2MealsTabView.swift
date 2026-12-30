@@ -13,6 +13,10 @@ struct Z2MealsTabView: View {
     @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var query = ""
+    /// GP-0388: Höhe der Seite bis zur Menüleiste (`z2RowClear`).
+    @State private var pageHeight: CGFloat = 0
+    private static let listSpace = "gp388.meals"
+    private static let fade: CGFloat = 48
     @State private var confirmation: String?
     @AppStorage(Z2PreviewFlags.mealsKey) private var previewMealsOld = false
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var previewMealsVariant = ""
@@ -210,11 +214,13 @@ struct Z2MealsTabView: View {
                 Z2BottomRoom()
             }
             .listStyle(.plain)
+            .coordinateSpace(name: Self.listSpace)
             // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
-            .z2BottomFade()
+            .z2BottomFade(height: Self.fade)
+            .z2OnHeight { pageHeight = $0 }
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle(T("gp294.tab"))
             .toolbar(.hidden, for: .navigationBar)
@@ -441,7 +447,7 @@ struct Z2MealsTabView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: style.spacing.s)
             Button {
-                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.current.startOfDay(for: .now),
+                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
                                                  slots: MealSlots.decode(slotsRaw))
             } label: {
                 Text(T("gp355b.meals.add"))
@@ -453,6 +459,7 @@ struct Z2MealsTabView: View {
             .buttonStyle(.borderless)
             .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(kind.titleKey)))
         }
+        .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Self.fade)
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
@@ -468,6 +475,7 @@ struct Z2MealsTabView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
+            .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Self.fade, inset: Z2FirstMealRow.nameInset)
             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
         }
     }
@@ -531,6 +539,7 @@ struct Z2MealsTabView: View {
             .font(.title3.weight(.semibold))
             .foregroundColor(style.primaryText.color)
             .accessibilityAddTraits(.isHeader)
+            .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Self.fade)
             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
@@ -575,6 +584,7 @@ struct Z2MealsTabView: View {
             .accessibilityLabel(T("gp294.logAgain.a11y", name))
         }
         .surfaceListSegment(isFirst: edge.first, isLast: edge.last)
+        .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Self.fade, inset: Z2FirstMealRow.nameInset)
         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? style.spacing.m : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 

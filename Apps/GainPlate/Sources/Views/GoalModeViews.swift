@@ -447,7 +447,7 @@ struct GoalModeView: View {
                 }
                 .tint(theme.accent)
                 if plan.isGoalLocked, let since = plan.goalLockedSince {
-                    Text(T("g29.lock.since", since.formatted(.dateTime.day().month(.wide).year())))
+                    Text(T("g29.lock.since", since.shown(.dateTime.day().month(.wide).year())))
                         .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 }
             }

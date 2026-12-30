@@ -98,7 +98,7 @@ struct DayProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: DayWidgetIntent, in context: Context) async -> Timeline<DayEntry> {
         let now = Date()
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let entry = makeEntry(configuration, now: now)
         var entries = [entry]
         // Um Mitternacht beginnt ein neuer Tag: Ziel bleibt, Gegessenes steht wieder bei null, die Woche rückt nach.
@@ -129,7 +129,7 @@ extension GainWidgetValues {
 
 extension GainWidgetDay {
     static var sampleWeek: [GainWidgetDay] {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         let kcal: [Double] = [2900, 3150, 2700, 3300, 3050, 2600, 2100]
         return kcal.enumerated().compactMap { index, value in

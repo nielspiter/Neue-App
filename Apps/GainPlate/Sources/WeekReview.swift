@@ -20,13 +20,13 @@ enum WeekReview {
     }
 
     /// Wochenende (Sonntag oder Montag): dann steht der Rückblick auf der letzten vollen Woche (Mo bis So) da.
-    static func shows(now: Date, calendar: Calendar = .current) -> Bool {
+    static func shows(now: Date, calendar: Calendar = .app) -> Bool {
         let weekday: Int = calendar.component(.weekday, from: now)
         return weekday == 1 || weekday == 2
     }
 
     /// Letzte sieben Tage vor heute (wie beim Wochenbericht).
-    static func range(now: Date, calendar: Calendar = .current) -> (from: Date, to: Date) {
+    static func range(now: Date, calendar: Calendar = .app) -> (from: Date, to: Date) {
         WeeklyDigest.reportRange(fire: now, calendar: calendar)
     }
 
@@ -48,7 +48,7 @@ enum WeekReview {
                         mode: Z2OneCount.Mode? = nil, targetRange: Z2TargetRange.Range? = nil,
                         history: [Z2RangeHistory.Entry] = [], dayTargets: Z2DayTargets.Book? = nil,
                         incompleteDays: Set<String> = [], protectionDays: Set<String> = [], now: Date,
-                        calendar: Calendar = .current) -> Content {
+                        calendar: Calendar = .app) -> Content {
         if state.numberFree {
             return Content(showsNumbers: false, loggedDays: 0, averageKcal: 0, hasEstimates: false,
                            weightChangeKg: nil, sentence: T("p5.report.neutral"))

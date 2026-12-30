@@ -27,7 +27,7 @@ enum Z2MonthDots {
 
     /// Tage des Monats (Tageszahlen 1…31), an denen mindestens ein Eintrag liegt. Mehrere Einträge am selben Tag
     /// zählen einmal; Einträge anderer Monate zählen nicht.
-    static func daysWithEntries(dates: [Date], month: Date, calendar: Calendar = .current) -> Set<Int> {
+    static func daysWithEntries(dates: [Date], month: Date, calendar: Calendar = .app) -> Set<Int> {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
         var out: Set<Int> = []
         for date in dates where date >= interval.start && date < interval.end {
@@ -37,7 +37,7 @@ enum Z2MonthDots {
     }
 
     /// Monatsraster: vorn leere Felder bis zum ersten Wochentag, dann alle Tage des Monats.
-    static func grid(month: Date, calendar: Calendar = .current) -> [Date?] {
+    static func grid(month: Date, calendar: Calendar = .app) -> [Date?] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
         let first = interval.start
         let weekday = calendar.component(.weekday, from: first)
@@ -51,7 +51,7 @@ enum Z2MonthDots {
     }
 
     /// Vorlesetext je Tag, z. B. „3. Dezember, Einträge vorhanden“. Nur Datum und Vorhandensein, nie ein Stand.
-    static func label(date: Date, hasEntry: Bool, locale: Locale = .current, calendar: Calendar = .current) -> String {
+    static func label(date: Date, hasEntry: Bool, locale: Locale = .current, calendar: Calendar = .app) -> String {
         var style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).locale(locale)
         style = style.day().month(.wide)
         let day = date.formatted(style)

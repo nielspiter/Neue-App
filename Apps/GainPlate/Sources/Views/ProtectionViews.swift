@@ -263,13 +263,13 @@ struct FoodDaysCalmCard: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     private var days: [Date] {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today: Date = calendar.startOfDay(for: .now)
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
     }
 
     var body: some View {
-        let logged: Set<Date> = Set(meals.map { Calendar.current.startOfDay(for: $0.date) })
+        let logged: Set<Date> = Set(meals.map { Calendar.app.startOfDay(for: $0.date) })
         let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load())
         VStack(alignment: .leading, spacing: 10) {
             GPSectionTitle(T("casc3.prog.food"))
@@ -279,7 +279,7 @@ struct FoodDaysCalmCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(days, id: \.self) { day in
                         HStack {
-                            Text(day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
+                            Text(day.shown(.dateTime.weekday(.wide).day().month(.abbreviated)))
                                 .font(.subheadline)
                             Spacer(minLength: 8)
                             Text(word(day, logged: logged, incomplete: incomplete))

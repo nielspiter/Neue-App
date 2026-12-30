@@ -4,7 +4,7 @@ import SwiftUI
 /// `nil` heißt „heute, jetzt“. Ein künftiger Tag ist kein Ziel (dort wird geplant, nicht eingetragen, `BookingDraft.allows`).
 enum Z2EntryDay {
     /// Zieltag für die Eintragen-Wege: nur ein vergangener Tag, sonst `nil`.
-    static func target(chosen: Date?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func target(chosen: Date?, now: Date = .now, calendar: Calendar = .app) -> Date? {
         guard let chosen else { return nil }
         let day: Date = calendar.startOfDay(for: chosen)
         return day < calendar.startOfDay(for: now) ? day : nil
@@ -12,7 +12,7 @@ enum Z2EntryDay {
 
     /// Entwurf für einen Weg ohne eigenen Kopf: Tag, Mahlzeitenplatz und Uhrzeit kommen aus einer Stelle.
     static func draft(day: Date?, slotID: String? = nil, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(),
-                      calendar: Calendar = .current) -> BookingDraft {
+                      calendar: Calendar = .app) -> BookingDraft {
         BookingDraft(day: target(chosen: day, now: now, calendar: calendar), slotID: slotID, now: now, slots: slots,
                      calendar: calendar)
     }
@@ -21,7 +21,7 @@ enum Z2EntryDay {
     /// nicht der des Öffnens; ohne Aufnahmezeit (Ergebnis direkt nach dem Foto) wie bisher jetzt. Nie in der Zukunft.
     /// `fromLibrary` (K13): Mediathek-Foto ohne gewählten Tag: Die Zeit ist unbekannt, die App fragt vor dem Eintragen.
     static func photoDraft(day: Date?, slotID: String?, fromLibrary: Bool = false, captured: Date?, now: Date = .now,
-                           slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> BookingDraft {
+                           slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .app) -> BookingDraft {
         guard let captured else {
             let fresh = BookingDraft(day: day, slotID: slotID, now: now, slots: slots, calendar: calendar)
             fresh.asksWhen = fromLibrary && day == nil
@@ -41,7 +41,7 @@ enum Z2EntryDay {
 
     /// Zeile auf der fertigen Karte: „Eintrag für: Gestern · Abendessen, 19:30“; bei einem Foto von eben keine.
     static func photoNote(day: Date?, slotID: String?, captured: Date?, now: Date = .now,
-                          slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> String? {
+                          slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .app) -> String? {
         let draft = photoDraft(day: day, slotID: slotID, captured: captured, now: now, slots: slots, calendar: calendar)
         guard draft.showsTime else { return nil }
         let target: String = T("astra2.res.receipt.target", BookingDraft.dayText(draft.day, now: now, calendar: calendar),
@@ -50,7 +50,7 @@ enum Z2EntryDay {
     }
 
     /// „Eintrag für: Gestern“; für heute kein Hinweis.
-    static func note(day: Date?, now: Date = .now, calendar: Calendar = .current) -> String? {
+    static func note(day: Date?, now: Date = .now, calendar: Calendar = .app) -> String? {
         guard let day = target(chosen: day, now: now, calendar: calendar) else { return nil }
         return T("gp371.entry.day", BookingDraft.dayText(day, now: now, calendar: calendar))
     }

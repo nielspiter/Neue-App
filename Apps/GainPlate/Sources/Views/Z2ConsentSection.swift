@@ -41,7 +41,7 @@ struct Z2PrivacyPage: View {
         List {
             Z2ConsentSection()
             Section {
-                ConsentDetails(sections: Z2ConsentGuide.sections(service: core.config.aiService.name))
+                ConsentDetails(sections: Z2ConsentGuide.pageSections(service: core.config.aiService.name))
                     .padding(.vertical, SurfaceStyle.current.spacing.s)
             } header: {
                 Text(T("gp375.consent.exact"))

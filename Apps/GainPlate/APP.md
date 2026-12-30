@@ -623,7 +623,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   mit dem Curry 890. Ergebnis und Kamera laufen mit `-shotSlot lunch`, damit dort „Mittag“ steht.
 - **Beispielbilder:** `demo-scan.jpg` (viel Tisch, Schale im Kreis der Kamera) nur für den Sucher, `demo-teller.jpg` (enger) sonst.
 
-## GP-0387 (26.12.2026): Eigene Bezahlseite, Wochenteller mit vier Bildern (gültiger Stand)
+## GP-0387 (26.12.2026): Eigene Bezahlseite, Wochenteller mit vier Bildern (ergänzt durch GP-0388)
 
 - **Bezahlseite:** `Z2PaywallPage` ersetzt die Seite des Kerns (`Z2PaywallDoor`, nur „Kreide und Kobalt“): Farben der App hell und dunkel,
   zwei große Preiskarten, der Test als Weg von oben nach unten, ein Absatz Pflichtangaben, voller Preis auf dem Knopf. Der Kern öffnet
@@ -635,6 +635,20 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Dunkel:** Die Kante herausgezogener Stücke ist blaugrau statt fast weiß. **Fotoknopf:** neun Punkt Luft zum Text darüber.
 - **Zustimmung:** dunkelblaue Schrift, gerollter Text läuft oben weich aus (`z2ConsentLook`).
 - **Beispielbilder:** `demo-scan.jpg` und `demo-teller.jpg` neu, mit sauberem Rand der Schale.
+
+## GP-0388 (30.12.2026): Feinschliff nach zwei Prüfern (gültiger Stand)
+
+- **Zustimmung, „Ganz genau“:** dieselben Sätze, aber zehn Zwischentitel mit je einem Gedanken (`Z2ConsentGuide.pageSections`).
+- **Bezahlseite:** oben nur, was gratis bleibt; Tagesgrenzen klein bei den Pflichtangaben; dritte Zeile nur auf der Jahreskarte.
+  Größte Schrift: beide Abos ganz über dem Knopf (Überschrift und Karten wachsen bis Bedienungshilfen Stufe 3).
+- **Nie die Seite des Kerns:** Alle Foto-Abläufe laufen mit `isFreeOfCharge`; den Zugang prüft nur `PremiumGate`. Verlangt der Kern
+  doch seine Seite, öffnet `Z2PaywallCover` die eigene.
+- **Listen:** Eine Zeile, deren Text in den Auslauf über der Menüleiste gerät, verschwindet ganz (`z2RowClear`); mehr Platz am Ende.
+  Geplantes wird unter „Heute“ nicht noch einmal vorgeschlagen.
+- **Willkommen:** Der Hauptknopf steht auch in größter Schrift fest unten.
+- **Kalender:** Tage, Wochen, Exporte und Datumstexte immer gregorianisch (`Calendar.app`, `Date.shown`, Uhr: `WatchDays`).
+- **Bewegung:** Ergebnis, Eintragen, Listen und Rückgängig-Leiste achten auf „Bewegung reduzieren“ (`Z2Motion.change`).
+  Körperfett-Werte löschen mit „Rückgängig“.
 
 ## Nachprüfung 28.12.2026: N1 bis N3, K1 bis K11
 

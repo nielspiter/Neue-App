@@ -91,7 +91,7 @@ enum GoalChange {
     /// `targetRange`: mit Sollbereich (GP-0343, H3) nur Tempi, deren Tagesziel im Bereich bleibt; `nil` = wie bisher.
     /// `protectionKg`: Gewicht, mit dem der Schutz danach prüft (`TargetPriority.weightKg`), sonst `currentKg`.
     static func preview(plan: GainPlan, targetWeight: Double, pace: Double, currentKg: Double,
-                        now: Date = .now, calendar: Calendar = .current,
+                        now: Date = .now, calendar: Calendar = .app,
                         targetRange: Z2TargetRange.Range? = nil, protectionKg: Double? = nil) -> Preview {
         // Paket P9 (G-A12): Bereich nach der zentralen Prüfung (nie unter BMI 18,5, im Schutzfall nie unter dem Gewicht).
         let targets = GoalLimits.guardedTargetRange(plan: plan, currentKg: currentKg)

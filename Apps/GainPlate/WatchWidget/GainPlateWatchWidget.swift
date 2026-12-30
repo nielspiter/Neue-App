@@ -32,7 +32,7 @@ struct WatchDayProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchDayEntry>) -> Void) {
         let now = Date()
-        let calendar = Calendar.current
+        let calendar = WatchDays.calendar
         let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now)
         var entries = [WatchDayEntry(date: now, day: load(now: now))]
         if let next = load(now: midnight) { entries.append(WatchDayEntry(date: midnight, day: next)) }

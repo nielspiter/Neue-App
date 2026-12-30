@@ -101,12 +101,12 @@ struct GainPlan: Codable, Equatable {
     var movedCarbs: TargetPriority.CarbsMove? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
-    func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
+    func kcalTarget(on date: Date, calendar: Calendar = .app) -> Double {
         targets(on: date, calendar: calendar).kcal
     }
 
     /// Trainingstag mit Zuschlag. Im manuellen Programm gibt es keinen Zuschlag: dort stehen die Ziele je Tag selbst fest.
-    func isTrainingDay(_ date: Date, calendar: Calendar = .current) -> Bool {
+    func isTrainingDay(_ date: Date, calendar: Calendar = .app) -> Bool {
         guard activeStyle(on: date, calendar: calendar) != .manual else { return false }
         guard let days = trainingWeekdays, !days.isEmpty, (trainingExtraKcal ?? 0) > 0 else { return false }
         if let since = trainingSince, date < calendar.startOfDay(for: since) { return false }
@@ -115,11 +115,11 @@ struct GainPlan: Codable, Equatable {
 
     /// Woche im Plan für ein Datum, gezählt ab dem Starttag (`startDate`): Starttag bis Tag 6 = Woche 1,
     /// nach 14 Tagen Woche 3. Tage vor dem Start haben keine Woche (`nil`).
-    func week(on date: Date, calendar: Calendar = .current) -> Int? {
+    func week(on date: Date, calendar: Calendar = .app) -> Int? {
         GainPlan.week(of: date, since: startDate, calendar: calendar)
     }
 
-    static func week(of date: Date, since start: Date, calendar: Calendar = .current) -> Int? {
+    static func week(of date: Date, since start: Date, calendar: Calendar = .app) -> Int? {
         let from = calendar.startOfDay(for: start)
         let to = calendar.startOfDay(for: date)
         guard to >= from else { return nil }
@@ -130,7 +130,7 @@ struct GainPlan: Codable, Equatable {
     /// Abstand vom Start zum Zielgewicht in Richtung der Phase (beim Abnehmen nach unten), nie negativ.
     var totalGain: Double { isLosing ? max(startWeight - targetWeight, 0) : max(targetWeight - startWeight, 0) }
     var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
-    var goalDate: Date { Calendar.current.date(byAdding: .weekOfYear, value: weeksToGoal, to: startDate) ?? startDate }
+    var goalDate: Date { Calendar.app.date(byAdding: .weekOfYear, value: weeksToGoal, to: startDate) ?? startDate }
     var startBMI: Double { GainPlan.bmi(weight: startWeight, heightCm: heightCm) }
 
     static func bmi(weight: Double, heightCm: Double) -> Double {
@@ -178,7 +178,7 @@ struct GainPlan: Codable, Equatable {
         let recomp: Bool = answers["goal"] == RecompGoal.raw
         let chosen = recomp ? Goal.maintain : Goal(rawValue: answers["goal"] ?? "") ?? .both
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
-        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
+        let year = answers.int("birthYear") ?? Calendar.app.component(.year, from: now) - 25
         let age = max(18, AgeGate.age(birthYear: year, now: now))
         let height = answers.double("height") ?? 175
         let weight = answers.double("weight") ?? 70

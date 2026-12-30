@@ -123,7 +123,7 @@ enum Protection: Equatable {
     }
 
     /// Text der Phasen-Pille für ein Datum; `nil` ohne Plan oder vor dem Starttag.
-    static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .current) -> String? {
+    static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .app) -> String? {
         guard let plan, let week = plan.week(on: date, calendar: calendar) else { return nil }
         switch phaseWording(plan: plan) {
         // Seit 3.12.2026 (alle Ziele): je Phase eigenes Wort, nie „Aufbau“ beim Halten oder Abnehmen.

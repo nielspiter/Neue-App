@@ -20,7 +20,7 @@ struct IntakeDay: Equatable {
     /// Vom Nutzer als „nicht alles eingetragen“ markiert (G-A3): zählt nicht für Verbrauch und Energiebilanz.
     var markedIncomplete: Bool = false
 
-    static func make(meals: [Meal], incompleteDays: Set<String> = [], calendar: Calendar = .current) -> [IntakeDay] {
+    static func make(meals: [Meal], incompleteDays: Set<String> = [], calendar: Calendar = .app) -> [IntakeDay] {
         let groups = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
         return groups.map { day, list -> IntakeDay in
             let totals = list.totals
@@ -61,7 +61,7 @@ enum InsightRange: String, CaseIterable, Identifiable {
     }
 
     /// Erster Tag des Zeitraums. Bei „Alle“ der früheste Tag mit Daten (oder heute).
-    func start(now: Date, earliest: Date?, calendar: Calendar = .current) -> Date {
+    func start(now: Date, earliest: Date?, calendar: Calendar = .app) -> Date {
         let today = calendar.startOfDay(for: now)
         if let days { return calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today }
         return min(earliest.map { calendar.startOfDay(for: $0) } ?? today, today)
@@ -86,7 +86,7 @@ enum InsightNutrient: String, CaseIterable {
     var unit: String { self == .kcal ? "kcal" : "g" }
 
     /// Tagesziel aus dem Programm für diesen Tag (je Wochentag, mit Trainingstag-Zuschlag).
-    func target(plan: GainPlan, on day: Date, calendar: Calendar = .current) -> Double {
+    func target(plan: GainPlan, on day: Date, calendar: Calendar = .app) -> Double {
         switch self {
         case .kcal: return plan.kcalTarget(on: day, calendar: calendar)
         case .protein: return plan.proteinTarget(on: day, calendar: calendar)
@@ -179,7 +179,7 @@ enum InsightMath {
     /// Schnitt eines Nährwerts vom Starttag bis gestern, nur über Tage mit Einträgen.
     /// Paket P9 (G-A11): Tage, die als „nicht alles eingetragen“ markiert sind, zählen nicht (nie als „wenig gegessen“).
     static func average(_ intake: [IntakeDay], nutrient: InsightNutrient, from start: Date, now: Date = .now,
-                        calendar: Calendar = .current) -> InsightAverage {
+                        calendar: Calendar = .app) -> InsightAverage {
         let today = calendar.startOfDay(for: now)
         let first = calendar.startOfDay(for: start)
         let days = intake.filter { !$0.markedIncomplete && $0.day >= first && $0.day < today }
@@ -193,7 +193,7 @@ enum InsightMath {
     /// eingetragenen Tage.
     /// Zeiträume ohne Eintrag bekommen keinen Balken (nicht 0).
     static func series(_ intake: [IntakeDay], nutrient: InsightNutrient, from start: Date, now: Date = .now,
-                       bucketDays: Int = 1, calendar: Calendar = .current) -> [InsightPoint] {
+                       bucketDays: Int = 1, calendar: Calendar = .app) -> [InsightPoint] {
         let size = max(bucketDays, 1)
         // Wochen-Balken beginnen am Wochenanfang des Kalenders, damit sie genau auf eine Kalenderwoche fallen.
         let rangeStart = calendar.startOfDay(for: start)
@@ -218,7 +218,7 @@ enum InsightMath {
     /// Bilanz-Tabelle: je Zeitraum die letzten `n` Tage bis gestern, nur brauchbare Tage (Eintrag, nicht als
     /// unvollständig markiert). `reference` gibt je Tag die Vergleichsspanne (Verbrauch) oder das Ziel (beide Enden gleich).
     static func balanceRows(_ intake: [IntakeDay], periods: [Int] = balancePeriods, now: Date = .now,
-                            calendar: Calendar = .current,
+                            calendar: Calendar = .app,
                             reference: (Date) -> (low: Double, high: Double)?) -> [BalanceRow] {
         let today = calendar.startOfDay(for: now)
         return periods.map { n in

@@ -53,14 +53,14 @@ enum TodayIdeas {
         return ideas[((index % ideas.count) + ideas.count) % ideas.count]
     }
 
-    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayKey(_ date: Date, calendar: Calendar = .app) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     /// Ob die Karte heute überhaupt eine Idee zeigt.
     static func shows(paused: Bool, skippedDay: String, now: Date = .now, protection: Protection,
-                      calendar: Calendar = .current) -> Bool {
+                      calendar: Calendar = .app) -> Bool {
         guard !protection.isActive, !paused else { return false }
         return skippedDay != dayKey(now, calendar: calendar)
     }

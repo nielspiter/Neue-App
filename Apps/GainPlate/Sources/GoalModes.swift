@@ -261,7 +261,7 @@ enum DefineRules {
     static func weeks(_ wanted: Int) -> Int { min(max(wanted, 1), maxWeeks) }
 
     /// Ende: Beginn plus Wochen (der Tag davor ist der letzte Tag).
-    static func endDate(start: Date, weeks: Int, calendar: Calendar = .current) -> Date {
+    static func endDate(start: Date, weeks: Int, calendar: Calendar = .app) -> Date {
         let day: Date = calendar.startOfDay(for: start)
         return calendar.date(byAdding: .day, value: 7 * DefineRules.weeks(weeks), to: day) ?? day
     }
@@ -274,7 +274,7 @@ enum DefineRules {
     }
 
     /// Volle Tage bis zum Ende (0 am letzten Tag oder danach).
-    static func daysLeft(_ plan: GainPlan, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func daysLeft(_ plan: GainPlan, now: Date = .now, calendar: Calendar = .app) -> Int {
         guard let until = plan.defineUntil else { return 0 }
         let days: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: until).day ?? 0
         return max(days, 0)
@@ -376,7 +376,7 @@ enum GoalModes {
     /// des Aufbaus bleibt gespeichert, damit „Zurück zum Aufbau“ genau dorthin führt.
     static func startDefining(_ plan: GainPlan, maintenanceKcal: Double, weeks: Int = DefineRules.defaultWeeks,
                               deficit: Double = DefineRules.defaultDeficit, currentKg: Double = 0,
-                              now: Date = .now, calendar: Calendar = .current,
+                              now: Date = .now, calendar: Calendar = .app,
                               released: Bool = LoseRules.offered) -> GainPlan {
         guard plan.currentPhase == .gain,
               Protection.allowsDefinePhase(plan: plan, currentKg: currentKg, released: released) else { return plan }
@@ -538,7 +538,7 @@ enum TrainingBudget {
 
     /// Wochenverteilung setzen (`nil` = aus). Der Trainingstag-Zuschlag bleibt, wie er ist.
     static func settingShift(_ shifts: [Double]?, on plan: GainPlan, now: Date = .now,
-                             calendar: Calendar = .current) -> GainPlan {
+                             calendar: Calendar = .app) -> GainPlan {
         var p = plan
         p.weekShift = shifts
         p.weekShiftSince = calendar.startOfDay(for: now)

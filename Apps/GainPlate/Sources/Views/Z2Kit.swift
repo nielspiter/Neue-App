@@ -217,7 +217,7 @@ struct Z2LevelLegend: View {
 
         /// Zählt gewertete Tage, die vorbei sind; der laufende Tag zählt noch nicht.
         static func make(_ days: [(date: Date, level: Z2PlateDay.Level?)], today: Date = .now,
-                         calendar: Calendar = .current) -> Counts {
+                         calendar: Calendar = .app) -> Counts {
             var out = Counts()
             let start: Date = calendar.startOfDay(for: today)
             for day in days where calendar.startOfDay(for: day.date) < start {
@@ -542,6 +542,34 @@ enum Z2FirstMealRow {
     static func drop(push: CGFloat) -> CGFloat { push > 0 ? 16 : 0 }
 }
 
+/// GP-0388: Eine Zeile, deren Text in den Auslauf über der Menüleiste gerät, verschwindet ganz, statt halb neben oder unter dem
+/// Fotoknopf stehen zu bleiben. Beim Rollen kommt sie auf wenigen Punkten Weg weich wieder.
+enum Z2RowClear {
+    /// So weit rollt eine Zeile zwischen ganz da und ganz weg.
+    static let range: CGFloat = 8
+    /// Höhere Zeilen (Karten, größte Schrift) laufen wie bisher im Auslauf aus: Sie auszublenden ließe eine große Lücke.
+    static let maxHeight: CGFloat = 120
+
+    /// `bottom`: Unterkante der Zeile, `inset`: Luft unter ihrem Text, `barTop`: Oberkante der Leiste, `fade`: Höhe des Auslaufs.
+    static func opacity(bottom: CGFloat, height: CGFloat, inset: CGFloat, barTop: CGFloat, fade: CGFloat) -> Double {
+        guard barTop > 0, height > 0, height <= maxHeight else { return 1 }
+        let over: CGFloat = bottom - inset - (barTop - fade)
+        guard over > 0 else { return 1 }
+        return Double(max(1 - over / range, 0))
+    }
+}
+
+extension View {
+    /// `space`: benannter Raum der Liste, `barTop`: ihre Höhe (`z2OnHeight`), `fade`: wie bei `z2BottomFade`.
+    func z2RowClear(space: String, barTop: CGFloat, fade: CGFloat, inset: CGFloat = 0) -> some View {
+        visualEffect { content, geo in
+            let frame: CGRect = geo.frame(in: .named(space))
+            let shown: Double = Z2RowClear.opacity(bottom: frame.maxY, height: frame.height, inset: inset, barTop: barTop, fade: fade)
+            return content.opacity(shown)
+        }
+    }
+}
+
 /// Lage zweier Zeilen von „Heute“. Bewusst ohne Beobachtung, damit das Rollen nichts neu zeichnet.
 final class Z2ListMarks {
     /// Kopfzeile; `nil`, wenn sie weggerollt ist.
@@ -558,9 +586,12 @@ final class Z2ListMarks {
 
 /// Leere letzte Zeile einer Liste: Am Ende der Seite steht das Letzte über dem Auslauf (`z2BottomFade`).
 struct Z2BottomRoom: View {
+    /// GP-0388: höher als der ganze Auslauf (48), damit auch die letzte Zeile frei steht.
+    static let height: CGFloat = 56
+
     var body: some View {
         Color.clear
-            .frame(height: SurfaceStyle.current.spacing.xl)
+            .frame(height: Self.height)
             .listRowInsets(EdgeInsets()).listRowSeparator(.hidden).listRowBackground(Color.clear)
             .accessibilityHidden(true)
     }

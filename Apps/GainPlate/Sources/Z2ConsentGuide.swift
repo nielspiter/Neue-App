@@ -32,6 +32,24 @@ enum Z2ConsentGuide {
         ]
     }
 
+    /// GP-0388: dieselben Sätze in derselben Reihenfolge, aber ein Gedanke je Zwischentitel: So steht auf der Seite keine
+    /// lange graue Fläche mehr. Wortlaut und Umfang kommen unverändert aus `sections`.
+    static func pageSections(service: String = serviceName) -> [ConsentGuide.Section] {
+        let all: [ConsentGuide.Section] = sections(service: service)
+        guard all.count == 6, all[0].items.count == 6, all[1].items.count == 2, all[2].items.count == 2 else { return all }
+        let sent: [String] = all[0].items
+        let head: [ConsentGuide.Section] = [
+            ConsentGuide.Section(title: T("gp388.consent.photo.h"), items: [sent[0]]),
+            ConsentGuide.Section(title: T("gp388.consent.text.h"), items: [sent[1], sent[2]]),
+            ConsentGuide.Section(title: T("gp388.consent.tech.h"), items: [sent[3], sent[4], sent[5]]),
+            ConsentGuide.Section(title: all[1].title, items: [all[1].items[0]]),
+            ConsentGuide.Section(title: T("gp388.consent.service.h", service), items: [all[1].items[1]]),
+            ConsentGuide.Section(title: all[2].title, items: [all[2].items[0]]),
+            ConsentGuide.Section(title: T("gp388.consent.diary.h"), items: [all[2].items[1]])
+        ]
+        return head + Array(all.dropFirst(3))
+    }
+
     /// Dieselben Abschnitte als ein Text (Kern-Text `consent.details.text`).
     static func plainText(service: String = serviceName) -> String {
         sections(service: service).map { ([$0.title] + $0.items).joined(separator: "\n") }.joined(separator: "\n\n")
@@ -42,7 +60,7 @@ enum Z2ConsentGuide {
         let picture: AnyView? = Z2PaywallHero.example.map { example in
             AnyView(Z2PlateRing(plate: example.plate, side: 104, photos: example.photos))
         }
-        return ConsentGuide(points: points(), sections: sections(), detailsTitle: T("gp375.consent.exact"), picture: picture)
+        return ConsentGuide(points: points(), sections: pageSections(), detailsTitle: T("gp375.consent.exact"), picture: picture)
     }
 }
 

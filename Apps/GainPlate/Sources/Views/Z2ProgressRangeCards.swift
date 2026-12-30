@@ -232,7 +232,7 @@ struct Z2MonthLevelsCard: View {
     var body: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.xs), count: 7)
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("gp300.progress.month", month.formatted(.dateTime.month(.wide))))
+            Text(T("gp300.progress.month", month.shown(.dateTime.month(.wide))))
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
@@ -303,7 +303,7 @@ struct Z2MonthLevelsCard: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.date.formatted(.dateTime.day().month(.wide)))
+        .accessibilityLabel(day.date.shown(.dateTime.day().month(.wide)))
         .accessibilityValue(day.eaten.map { Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position)) }
                             ?? T("gp300.progress.cell.none"))
         .accessibilityHidden(isFuture)

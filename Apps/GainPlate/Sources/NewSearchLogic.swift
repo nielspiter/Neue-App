@@ -17,11 +17,11 @@ enum NewSearchLogic {
 
     /// D21: so viele geladene Online-Treffer liegen noch hinter „N weitere Treffer zeigen“ (0 = kein Knopf).
     /// D87: „Zuletzt“-Zeile; ab gestern mit dem Tag davor („Gestern · 420 kcal · …“, sonst Wochentag und Datum).
-    static func recentDetail(values: String, date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func recentDetail(values: String, date: Date, now: Date = .now, calendar: Calendar = .app) -> String {
         if calendar.isDate(date, inSameDayAs: now) { return values }
         let day: String = calendar.isDate(date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
             ? T("ns.search.yesterday")
-            : date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            : date.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         return day + " · " + values
     }
 

@@ -18,7 +18,7 @@ struct SummaryReport: Equatable {
         var titleKey: String { "gp132.report.period." + rawValue }
 
         /// Anzahl Tage bis einschließlich heute. „Gesamte Zeit“: ab dem ersten Eintrag, höchstens `maxDays`.
-        func days(earliest: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
+        func days(earliest: Date?, now: Date = .now, calendar: Calendar = .app) -> Int {
             switch self {
             case .week: return 7
             case .month: return 30
@@ -63,7 +63,7 @@ struct SummaryReport: Equatable {
 
     static func make(meals: [Meal], weights: [WeightEntry], exercises: [(date: Date, minutes: Double)],
                      plan: GainPlan?, gate: GateState, period: Period, now: Date = .now,
-                     calendar: Calendar = .current) -> SummaryReport {
+                     calendar: Calendar = .app) -> SummaryReport {
         let earliest: Date? = (meals.map(\.date) + weights.map(\.date)).min()
         let days = period.days(earliest: earliest, now: now, calendar: calendar)
         let today = calendar.startOfDay(for: now)
@@ -111,7 +111,7 @@ struct SummaryReport: Equatable {
 
     /// Überschriften und Zeilen des Berichts (auch für Tests).
     var lines: [(heading: Bool, text: String)] {
-        let range = "\(start.formatted(date: .abbreviated, time: .omitted)) – \(end.formatted(date: .abbreviated, time: .omitted))"
+        let range = "\(start.shown(date: .abbreviated, time: .omitted)) – \(end.shown(date: .abbreviated, time: .omitted))"
         var out: [(heading: Bool, text: String)] = [(false, T("gp132.report.range", range, String(days)))]
         if !showsNumbers { out.append((false, T("gp132.report.noNumbers"))) }
 
@@ -146,7 +146,7 @@ struct SummaryReport: Equatable {
             out.append((false, T("gp132.report.meals.none")))
         }
         for day in dayRows {
-            let date = day.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
+            let date = day.date.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
             if let kcal = day.kcal, let protein = day.protein {
                 out.append((false, T("gp132.report.day.numbers", date, String(day.entries), Self.whole(kcal), Self.whole(protein))))
             } else {

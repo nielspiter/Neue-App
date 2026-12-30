@@ -9,9 +9,9 @@ struct CycleCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \CycleDay.day) private var days: [CycleDay]
-    @State private var month = Calendar.current.dateInterval(of: .month, for: .now)?.start ?? .now
+    @State private var month = Calendar.app.dateInterval(of: .month, for: .now)?.start ?? .now
 
-    private let calendar = Calendar.current
+    private let calendar = Calendar.app
 
     var body: some View {
         Card(padding: GPSpace.outer) {
@@ -28,7 +28,7 @@ struct CycleCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(Array(periods.prefix(4).enumerated()), id: \.offset) { index, period in
                             HStack {
-                                Text(period.start.formatted(.dateTime.day().month(.abbreviated)))
+                                Text(period.start.shown(.dateTime.day().month(.abbreviated)))
                                 Spacer()
                                 Text(period.days == 1 ? T("bodyx.cycle.oneDay") : T("bodyx.cycle.days", period.days))
                                     .foregroundStyle(Color.surfaceSecondary)
@@ -53,7 +53,7 @@ struct CycleCard: View {
             }
             .accessibilityLabel(T("bodyx.cycle.prev"))
             Spacer()
-            Text(month.formatted(.dateTime.month(.wide).year())).font(.subheadline.weight(.semibold))
+            Text(month.shown(.dateTime.month(.wide).year())).font(.subheadline.weight(.semibold))
             Spacer()
             Button { shift(1) } label: {
                 Image(systemName: "chevron.right").frame(width: 36, height: 36)
@@ -92,7 +92,7 @@ struct CycleCard: View {
         }
         .buttonStyle(.plain)
         .disabled(future)
-        .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+        .accessibilityLabel(date.shown(date: .complete, time: .omitted))
         .accessibilityAddTraits(logged ? .isSelected : [])
     }
 

@@ -22,7 +22,7 @@ enum Z2FirstCheck {
 
     /// Zustand des Zählers; nil = nicht zeigen (Schutz, schon abgeglichen, kein Plan oder Abgleich schon möglich).
     static func state(hasPlan: Bool, weighIns: [Date], alreadyHandled: Bool, numberFree: Bool, now: Date,
-                      calendar: Calendar = .current) -> State? {
+                      calendar: Calendar = .app) -> State? {
         guard hasPlan, !alreadyHandled, !numberFree else { return nil }
         guard let first = weighIns.filter({ $0 <= now }).min() else { return .needsFirstWeighIn }
         let passed: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: first),

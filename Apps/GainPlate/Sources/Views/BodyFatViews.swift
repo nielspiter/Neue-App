@@ -45,7 +45,7 @@ struct BodyFatCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 BodyCardHeader(title: T("bodyx.fat.title"), systemImage: "percent",
                                purpose: Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.fat.purpose") : T("p9.fat.purpose"),
-                               trailing: entries.last?.date.formatted(date: .abbreviated, time: .omitted))
+                               trailing: entries.last?.date.shown(date: .abbreviated, time: .omitted))
                 if let last = entries.last {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(T("bodyx.fat.value", last.percent.oneDecimal))
@@ -174,22 +174,34 @@ struct BodyFatHistoryView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \BodyFatEntry.date, order: .reverse) private var entries: [BodyFatEntry]
 
+    /// Gelöschtes verschwindet sofort und lässt sich noch zurückholen (`UndoBar`).
+    private var shown: [BodyFatEntry] { entries.filter { !UndoBar.shared.hides($0) } }
+
+    /// GP-0388: wie bei den Wiegungen mit „Rückgängig“ statt endgültig beim Wischen.
+    private func remove(_ removed: [BodyFatEntry]) {
+        if UndoBar.isActive() {
+            Z2Motion.change { UndoBar.deleteLater(removed, text: T("gp388.bodyFat.removed"), in: context) }
+        } else {
+            EntryService(context: context).removeAllAndSave(removed)
+        }
+    }
+
     var body: some View {
         List {
             Section {
-                ForEach(entries) { entry in
+                ForEach(shown) { entry in
                     LabeledContent {
                         Text(T("bodyx.fat.value", entry.percent.oneDecimal)).monospacedDigit()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                            Text(entry.date.shown(date: .abbreviated, time: .omitted))
                             Text(entry.source == "health" ? T("bodyx.fromHealth") : (BodyFatMethod(rawValue: entry.method) ?? .other).title)
                                 .font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }
                 .onDelete { offsets in
-                    EntryService(context: context).removeAllAndSave(offsets.map { entries[$0] })
+                    remove(offsets.map { shown[$0] })
                 }
             } footer: {
                 Text(T("bodyx.fat.history.footer"))
@@ -216,7 +228,7 @@ struct BodyDayView: View {
     /// Tage mit irgendeiner Messung, neueste zuerst (Sprungliste).
     private var measuredDays: [Date] {
         let all = weights.map(\.date) + fats.map(\.date) + measures.map(\.date)
-        return Array(Set(all.map { Calendar.current.startOfDay(for: $0) })).sorted(by: >)
+        return Array(Set(all.map { Calendar.app.startOfDay(for: $0) })).sorted(by: >)
     }
 
     private var snapshot: BodyDaySnapshot {
@@ -234,7 +246,7 @@ struct BodyDayView: View {
                 if !measuredDays.isEmpty {
                     Menu {
                         ForEach(measuredDays.prefix(20), id: \.self) { d in
-                            Button(d.formatted(date: .abbreviated, time: .omitted)) { day = d }
+                            Button(d.shown(date: .abbreviated, time: .omitted)) { day = d }
                         }
                     } label: {
                         Label(T("bodyx.day.jump"), systemImage: "calendar.badge.clock")

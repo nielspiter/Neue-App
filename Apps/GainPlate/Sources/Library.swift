@@ -456,7 +456,7 @@ enum TimeSuggestions {
     }
 
     static func pick(names: [String], dates: [Date], at time: Date, hidden: Set<String> = [], limit: Int = 5,
-                     calendar: Calendar = .current) -> [Int] {
+                     calendar: Calendar = .app) -> [Int] {
         let target = minuteOfDay(time, calendar: calendar)
         let start = time.addingTimeInterval(-Double(lookbackDays) * 86_400)
         let today = calendar.startOfDay(for: time)

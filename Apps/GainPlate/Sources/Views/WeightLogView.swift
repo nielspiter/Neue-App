@@ -25,7 +25,7 @@ struct WeightLogView: View {
                 HStack {
                     Text(T("ns.weight.removed"))
                     Spacer(minLength: 8)
-                    Button(T("ns.saved.undo")) { withAnimation { pendingRemoval = [] } }
+                    Button(T("ns.saved.undo")) { Z2Motion.change { pendingRemoval = [] } }
                         .font(.subheadline.weight(.semibold))
                         .buttonStyle(.borderless)
                 }
@@ -51,11 +51,11 @@ struct WeightLogView: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                                    Text(entry.date.shown(date: .abbreviated, time: .omitted))
                                         .foregroundStyle(.primary)
                                     // D88: Wochentag klein darunter (neue Oberfläche).
                                     if NewSurface.isOn {
-                                        Text(entry.date.formatted(.dateTime.weekday(.wide)))
+                                        Text(entry.date.shown(.dateTime.weekday(.wide)))
                                             .font(.caption)
                                             .foregroundStyle(Color.surfaceSecondary)
                                     }
@@ -122,10 +122,10 @@ struct WeightLogView: View {
         commitRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater(removed, text: T("ns.weight.removed"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater(removed, text: T("ns.weight.removed"), in: context) }
             return
         }
-        withAnimation { pendingRemoval = removed }
+        Z2Motion.change { pendingRemoval = removed }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if let first = removed.first, pendingRemoval.contains(where: { $0 === first }) { commitRemoval() }

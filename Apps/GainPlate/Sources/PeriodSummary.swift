@@ -31,7 +31,7 @@ struct PeriodSummary: Equatable {
     /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen nicht, weder im Schnitt
     /// noch bei „im Ziel“.
     static func make(meals: [Meal], plan: GainPlan?, days: Int, incompleteDays: Set<String> = [], now: Date = .now,
-                     calendar: Calendar = .current) -> PeriodSummary {
+                     calendar: Calendar = .app) -> PeriodSummary {
         let today = calendar.startOfDay(for: now)
         var logged = 0, reached = 0, likely = 0
         var kcal = 0.0, protein = 0.0, target = 0.0

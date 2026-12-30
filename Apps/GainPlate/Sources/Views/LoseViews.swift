@@ -12,7 +12,7 @@ extension LoseRules {
     /// Tagesziels, `DayCompleteness.askBelowShare`) ist vermutlich nur lückenhaft erfasst und zählt nur, wenn er als
     /// vollständig bestätigt ist. `target` gibt das Tagesziel; ohne Angabe gilt diese Prüfung nicht.
     static func underFloorDays(meals: [Meal], marks: [String: Bool], floorKcal: Double, now: Date = .now,
-                               calendar: Calendar = .current, target: ((Date) -> Double)? = nil) -> Int {
+                               calendar: Calendar = .app, target: ((Date) -> Double)? = nil) -> Int {
         let today: Date = calendar.startOfDay(for: now)
         guard let start = calendar.date(byAdding: .day, value: -7, to: today) else { return 0 }
         let byDay: [Date: [Meal]] = Dictionary(grouping: meals.filter { $0.date >= start && $0.date < today }) {

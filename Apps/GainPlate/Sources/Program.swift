@@ -134,7 +134,7 @@ extension GainPlan {
     }
 
     /// Stil, der an einem Tag gilt: vor dem Wechsel (`programSince`) die geführten Ziele.
-    func activeStyle(on date: Date, calendar: Calendar = .current) -> ProgramStyle {
+    func activeStyle(on date: Date, calendar: Calendar = .app) -> ProgramStyle {
         let chosen = style
         guard chosen != .guided else { return .guided }
         if let since = programSince, date < calendar.startOfDay(for: since) { return .guided }
@@ -143,7 +143,7 @@ extension GainPlan {
 
     /// Verschiebung im Wochenbudget an diesem Tag (mit Vorzeichen), sonst 0. Gilt nur, wenn GainPlate die kcal setzt
     /// (geführt, kooperativ), ab `weekShiftSince` und nie in einem Schutzfall (keine Tage mit weniger, kein Druck).
-    func budgetShift(on date: Date, calendar: Calendar = .current) -> Double {
+    func budgetShift(on date: Date, calendar: Calendar = .app) -> Double {
         guard let shifts = weekShift, shifts.count == 7 else { return 0 }
         guard activeStyle(on: date, calendar: calendar) != .manual, Protection.allowsBudgetShift(plan: self) else { return 0 }
         // Die Verteilung ist eine eigene Wahl und hängt nicht am Training (Entscheidung 30.11.2026, Punkt 4): ein
@@ -170,7 +170,7 @@ extension GainPlan {
     /// `rangeOn` (GP-0314, `gp.targetRangeOn`): mit Sollbereich kommen Trainingstag-Zuschlag, Wochenbudget und Übertrag
     /// nicht auf das Ziel (Niels: Bewegung wird nur zusätzlich erfasst und verschiebt Bedarf und Bereich nicht); das
     /// Tagesziel bleibt so im Bereich. Ohne Schalter unverändert.
-    func targets(on date: Date, calendar: Calendar = .current, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
+    func targets(on date: Date, calendar: Calendar = .app, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
         var day: DayMacros = baseTargets(on: date, calendar: calendar, rangeOn: rangeOn)
         let rollover: Double = rangeOn ? 0 : Rollover.extra(on: date, plan: self, calendar: calendar)
         guard rollover > 0 else { return day }
@@ -180,7 +180,7 @@ extension GainPlan {
     }
 
     /// Tagesziele ohne Übertrag vom Vortag (Grundlage für den Übertrag selbst, damit er nie weiterzählt).
-    func baseTargets(on date: Date, calendar: Calendar = .current, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
+    func baseTargets(on date: Date, calendar: Calendar = .app, rangeOn: Bool = Z2TargetRange.isOn()) -> DayMacros {
         switch activeStyle(on: date, calendar: calendar) {
         case .guided:
             // Eigene Wochenverteilung (Summe der Woche bleibt gleich) plus Trainingstag-Zuschlag oben drauf.
@@ -205,9 +205,9 @@ extension GainPlan {
         }
     }
 
-    func proteinTarget(on date: Date, calendar: Calendar = .current) -> Double { targets(on: date, calendar: calendar).protein }
-    func carbsTarget(on date: Date, calendar: Calendar = .current) -> Double { targets(on: date, calendar: calendar).carbs }
-    func fatTarget(on date: Date, calendar: Calendar = .current) -> Double { targets(on: date, calendar: calendar).fat }
+    func proteinTarget(on date: Date, calendar: Calendar = .app) -> Double { targets(on: date, calendar: calendar).protein }
+    func carbsTarget(on date: Date, calendar: Calendar = .app) -> Double { targets(on: date, calendar: calendar).carbs }
+    func fatTarget(on date: Date, calendar: Calendar = .app) -> Double { targets(on: date, calendar: calendar).fat }
 
     /// Gespeichertes Ziel eines Wochentags (1 = Sonntag … 7 = Samstag) oder der Vorschlag aus den geführten Zielen.
     func dayTarget(weekday: Int) -> DayTarget {

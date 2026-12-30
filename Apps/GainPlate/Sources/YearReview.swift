@@ -9,7 +9,7 @@ enum ReviewSpan: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// Zeitraum (Beginn bis Ende, Ende exklusiv). „Dieses Jahr“ und „Letzte 12 Monate“ enden heute.
-    func interval(now: Date = .now, calendar: Calendar = .current) -> DateInterval {
+    func interval(now: Date = .now, calendar: Calendar = .app) -> DateInterval {
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
         switch self {
@@ -92,14 +92,14 @@ struct ReviewMealCount: Equatable {
 enum PeriodReviewMath {
     static func make(span: ReviewSpan, intake: [IntakeDay], weights: [(date: Date, kg: Double)],
                      mealNames: [(date: Date, name: String)], now: Date = .now,
-                     calendar: Calendar = .current) -> PeriodReview {
+                     calendar: Calendar = .app) -> PeriodReview {
         make(interval: span.interval(now: now, calendar: calendar), grouping: span.grouping, intake: intake,
              weights: weights, mealNames: mealNames, now: now, calendar: calendar)
     }
 
     static func make(interval: DateInterval, grouping: Calendar.Component, intake: [IntakeDay],
                      weights: [(date: Date, kg: Double)], mealNames: [(date: Date, name: String)],
-                     now: Date = .now, calendar: Calendar = .current) -> PeriodReview {
+                     now: Date = .now, calendar: Calendar = .app) -> PeriodReview {
         let today = calendar.startOfDay(for: now)
         // Heute zählt nicht (der Tag läuft noch); Ende ist der frühere Wert aus Zeitraum-Ende und heute.
         let end = min(interval.end, today)
@@ -177,7 +177,7 @@ enum PeriodReviewMath {
         return (kcalSum / n, lowSum / n, highSum / n, proteinSum / n)
     }
 
-    static func longestRun(_ days: [Date], calendar: Calendar = .current) -> Int {
+    static func longestRun(_ days: [Date], calendar: Calendar = .app) -> Int {
         let sorted = Set(days.map { calendar.startOfDay(for: $0) }).sorted()
         var best = 0, run = 0
         var previous: Date?

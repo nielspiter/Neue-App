@@ -6085,3 +6085,11 @@
 
 /* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
 "gp414.protein.ask" = "Your protein target is above our cautious value. Would you like to use the cautious value? It is best to check with your doctor or a dietitian how much is right for you.";
+
+/* GP-0388: Zwischentitel der Zustimmungsseite */
+"gp388.consent.photo.h" = "What is sent: your photo";
+"gp388.consent.text.h" = "What is sent: your text";
+"gp388.consent.tech.h" = "What is sent: technical details";
+"gp388.consent.service.h" = "What %@ does with it";
+"gp388.consent.diary.h" = "Your diary";
+"gp388.bodyFat.removed" = "Body fat value deleted";

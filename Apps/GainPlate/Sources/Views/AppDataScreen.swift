@@ -221,13 +221,13 @@ struct SettingsDestination: View {
     let anchor: String?
 
     static var tomorrow: Date {
-        let today: Date = Calendar.current.startOfDay(for: .now)
-        return Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+        let today: Date = Calendar.app.startOfDay(for: .now)
+        return Calendar.app.date(byAdding: .day, value: 1, to: today) ?? today
     }
 
     static var yesterday: Date {
-        let today: Date = Calendar.current.startOfDay(for: .now)
-        return Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+        let today: Date = Calendar.app.startOfDay(for: .now)
+        return Calendar.app.date(byAdding: .day, value: -1, to: today) ?? today
     }
 
     var body: some View {
@@ -304,7 +304,7 @@ struct SettingsDestination: View {
         case .planMeal: PlanMealEditor(route: .new(from: .settings, day: SettingsDestination.tomorrow, slotID: nil))
         // „Nichts gegessen“ gibt es nur rückblickend: der Stand öffnet für gestern (V2).
         case .diaryState: DayStatusSheet(day: SettingsDestination.yesterday)
-        case .diarySum: DaySummarySheet(day: Calendar.current.startOfDay(for: .now))
+        case .diarySum: DaySummarySheet(day: Calendar.app.startOfDay(for: .now))
         case .dataSheet: DataSheetView()
         case .restore: BackupImportFlow(mode: .running)
         // Entschieden 30.11.2026: Profilname (34) und Eintrage-Einstellungen mit dem Alkohol-Schalter (33).
@@ -405,7 +405,7 @@ struct RemindersSettingsView: View {
                     // D97: wann die nächste kommt (nur Anzeige, nicht während einer Pause).
                     if NewSurface.isOn && !paused && authorized != false {
                         let next: Date = ReminderTimes.nextMeal(lunch: lunchMinutes, dinner: dinnerMinutes)
-                        Text(T("ns.rem.next", next.formatted(.dateTime.weekday(.wide).hour().minute())))
+                        Text(T("ns.rem.next", next.shown(.dateTime.weekday(.wide).hour().minute())))
                             .font(.footnote)
                             .foregroundStyle(Color.surfaceSecondary)
                     }
@@ -419,12 +419,12 @@ struct RemindersSettingsView: View {
                     if weightReminder {
                         Picker(T("rem6.weighDay"), selection: $weighDay) {
                             ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                                Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                                Text(Calendar.app.weekdaySymbols[day - 1]).tag(day)
                             }
                         }
                         Picker(T("rem6.weighHour"), selection: $weighHour) {
                             ForEach(5...22, id: \.self) { hour in
-                                Text(ReminderTimes.date(fromMinutes: hour * 60).formatted(date: .omitted, time: .shortened))
+                                Text(ReminderTimes.date(fromMinutes: hour * 60).shown(date: .omitted, time: .shortened))
                                     .tag(hour)
                             }
                         }
@@ -447,7 +447,7 @@ struct RemindersSettingsView: View {
                     ForEach(suggestions) { suggestion in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(T(suggestion.slot == .lunch ? "app6.suggest.lunch" : "app6.suggest.dinner",
-                                   ReminderTimes.date(fromMinutes: suggestion.minutes).formatted(date: .omitted, time: .shortened),
+                                   ReminderTimes.date(fromMinutes: suggestion.minutes).shown(date: .omitted, time: .shortened),
                                    String(suggestion.count)))
                                 .fixedSize(horizontal: false, vertical: true)
                             Button(T("app6.apply")) {
@@ -466,7 +466,7 @@ struct RemindersSettingsView: View {
             if mealReminders || weightReminder {
                 Section {
                     if paused, let pausedUntil {
-                        Text(T("rem6.paused", pausedUntil.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())))
+                        Text(T("rem6.paused", pausedUntil.shown(.dateTime.weekday(.wide).day().month(.wide).hour().minute())))
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("rem6.resume")) { setPause(nil) }
                     } else {

@@ -20,7 +20,7 @@ struct NewTodaySummary: Equatable {
     /// `dayMacros`: GP-0350c (R4), Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten
     /// (`Z2DayTargets.macros`); nil = Plan. Nur mit Plan (ohne Plan gibt es keine Ziele für Kohlenhydrate und Fett).
     /// `countsMissing`: K12, Einträge ohne Angabe zählen; die Wochenleiste zeigt sie nicht und spart sich das Lesen.
-    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current, countsMissing: Bool = true,
+    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .app, countsMissing: Bool = true,
                      extraKcal: Double = 0, kcalTarget: Double? = nil,
                      dayMacros: Z2DayTargets.Macros? = nil) -> NewTodaySummary {
         let dayMeals: [Meal] = meals.on(day, calendar: calendar)
@@ -72,7 +72,7 @@ struct NewTodaySummary: Equatable {
 /// ersten Wochentag der Region (Montag in Deutschland, Sonntag in den USA). Ohne SwiftUI, damit ohne Bildschirm testbar.
 enum NewTodayWeek {
     /// Sieben Tage (Tagesbeginn), erster Tag = erster Wochentag des Kalenders.
-    static func days(containing date: Date, calendar: Calendar = .current) -> [Date] {
+    static func days(containing date: Date, calendar: Calendar = .app) -> [Date] {
         let day: Date = calendar.startOfDay(for: date)
         let weekday: Int = calendar.component(.weekday, from: day)
         let back: Int = (weekday - calendar.firstWeekday + 7) % 7
@@ -89,12 +89,12 @@ enum NewTodayWeek {
     }
 
     /// Sieben Tage der Wochenleiste: bei Stufe 2 immer Montag zuerst, sonst wie `days(containing:calendar:)`.
-    static func stripDays(containing date: Date, stage2: Bool, calendar: Calendar = .current) -> [Date] {
+    static func stripDays(containing date: Date, stage2: Bool, calendar: Calendar = .app) -> [Date] {
         days(containing: date, calendar: stage2 ? mondayFirst(calendar) : calendar)
     }
 
     /// Kurzes Wochentagskürzel ohne Punkt, nach Sprache des Kalenders: „Mo Di Mi Do Fr Sa So“, englisch „Mon … Sun“.
-    static func weekdayLabel(_ day: Date, calendar: Calendar = .current) -> String {
+    static func weekdayLabel(_ day: Date, calendar: Calendar = .app) -> String {
         let index: Int = calendar.component(.weekday, from: day) - 1
         let symbols: [String] = calendar.shortWeekdaySymbols
         guard symbols.indices.contains(index) else { return "" }
@@ -102,12 +102,12 @@ enum NewTodayWeek {
     }
 
     /// Punkt je Tag: `true`, wenn der Tag mindestens einen Eintrag hat (gleiche Reihenfolge wie `days`).
-    static func entryDots(for days: [Date], meals: [Meal], calendar: Calendar = .current) -> [Bool] {
+    static func entryDots(for days: [Date], meals: [Meal], calendar: Calendar = .app) -> [Bool] {
         days.map { hasEntries($0, meals: meals, calendar: calendar) }
     }
 
     /// Hat dieser Tag mindestens einen Eintrag?
-    static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .current) -> Bool {
+    static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .app) -> Bool {
         guard let range = dayRange(day, calendar: calendar) else {
             return meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
         }
@@ -128,7 +128,7 @@ enum NewTodayWeek {
 
     /// Anteil des Tagesziels an Kalorien (0…1) für den Ring um den Tag in der Wochenleiste (Branchenstandard
     /// „Tagesringe“). Ohne Eintrag oder ohne Ziel 0. Rechnet mit `NewTodaySummary`, also wie die große Karte.
-    static func progress(_ day: Date, plan: GainPlan?, meals: [Meal], calendar: Calendar = .current) -> Double {
+    static func progress(_ day: Date, plan: GainPlan?, meals: [Meal], calendar: Calendar = .app) -> Double {
         let dayMeals: [Meal] = mealsOn(day, meals: meals, calendar: calendar)
         guard !dayMeals.isEmpty else { return 0 }
         return NewTodaySummary.make(plan: plan, meals: dayMeals, day: day, calendar: calendar).kcalProgress
@@ -137,7 +137,7 @@ enum NewTodayWeek {
     /// Punkt und Ring für alle Tage der Wochenleiste in einem Durchgang über die Einträge (D241): gleiche Werte wie
     /// `hasEntries` und `progress` je Tag, aber die Eintragsliste wird nur einmal gelesen statt je Tag mehrfach.
     static func stripInfo(for days: [Date], plan: GainPlan?, meals: [Meal],
-                          calendar: Calendar = .current) -> [(has: Bool, progress: Double)] {
+                          calendar: Calendar = .app) -> [(has: Bool, progress: Double)] {
         let starts: [Date] = days.map { calendar.startOfDay(for: $0) }
         guard let lower = starts.min(), let last = starts.max(),
               let upper = calendar.dateInterval(of: .day, for: last)?.end else {
@@ -159,7 +159,7 @@ enum NewTodayWeek {
     }
 
     /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).
-    static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .current) -> Date {
+    static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .app) -> Date {
         calendar.startOfDay(for: selected ?? today)
     }
 }

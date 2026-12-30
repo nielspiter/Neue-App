@@ -280,7 +280,7 @@ enum Z2RangeHistory {
     /// Neuer Bereich ab dem Tag `since`. Beim ersten Mal wird der bisherige Bereich für alle früheren Tage festgehalten.
     /// Mehrere Änderungen am selben Tag: die letzte gilt.
     static func record(_ range: Z2TargetRange.Range, since: Date, previous: Z2TargetRange.Range?,
-                       defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+                       defaults: UserDefaults = .standard, calendar: Calendar = .app) {
         var list: [Entry] = load(defaults: defaults)
         if list.isEmpty, let previous {
             list.append(entry(previous, since: .distantPast))
@@ -294,13 +294,13 @@ enum Z2RangeHistory {
     }
 
     /// Bereich, der an `day` galt; `nil`, wenn nichts festgehalten ist (dann gilt der aktuelle).
-    static func range(on day: Date, in list: [Entry], calendar: Calendar = .current) -> Z2TargetRange.Range? {
+    static func range(on day: Date, in list: [Entry], calendar: Calendar = .app) -> Z2TargetRange.Range? {
         let start: Date = calendar.startOfDay(for: day)
         return list.last { $0.since <= start }?.range
     }
 
     /// Bereich eines Tages VOR der letzten Neu-Berechnung (danach gilt der aktuelle, der mit dem Gewicht mitgeht).
-    static func pastRange(on day: Date, in list: [Entry], calendar: Calendar = .current) -> Z2TargetRange.Range? {
+    static func pastRange(on day: Date, in list: [Entry], calendar: Calendar = .app) -> Z2TargetRange.Range? {
         guard let latest = list.last, calendar.startOfDay(for: day) < latest.since else { return nil }
         return range(on: day, in: list, calendar: calendar)
     }

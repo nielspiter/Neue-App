@@ -415,7 +415,7 @@ extension Array where Element == Meal {
         ApproxDisplay.gramsText(totals.protein, estimate: hasProteinEstimates)
     }
 
-    func on(_ day: Date, calendar: Calendar = .current) -> [Meal] {
+    func on(_ day: Date, calendar: Calendar = .app) -> [Meal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 }

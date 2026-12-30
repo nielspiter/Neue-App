@@ -70,7 +70,7 @@ enum Rollover {
     }
 
     /// Übertrag an einem Tag (0 ohne Eintrag). Schutzfall und Abnehmen schlagen gespeicherte Werte.
-    static func extra(on date: Date, plan: GainPlan, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Double {
+    static func extra(on date: Date, plan: GainPlan, defaults: UserDefaults = .standard, calendar: Calendar = .app) -> Double {
         guard let stored = defaults.dictionary(forKey: RolloverSettings.amountsKey), !stored.isEmpty else { return 0 }
         guard allowed(plan: plan) else { return 0 }
         let value: Double = (stored[DayCompleteness.dayKey(date, calendar: calendar)] as? Double) ?? 0
@@ -80,7 +80,7 @@ enum Rollover {
     /// Übertrag für heute neu rechnen und speichern (beim Öffnen der App und beim Umschalten). Ausgeschaltet:
     /// der heutige Übertrag fällt weg, frühere Tage bleiben, wie sie waren.
     static func refresh(meals: [Meal], plan: GainPlan?, defaults: UserDefaults = .standard, now: Date = .now,
-                        calendar: Calendar = .current) {
+                        calendar: Calendar = .app) {
         var stored = load(defaults: defaults)
         let today = calendar.startOfDay(for: now)
         let todayKey = DayCompleteness.dayKey(today, calendar: calendar)
@@ -116,7 +116,7 @@ enum Rollover {
     }
 
     static func refresh(context: ModelContext, plan: GainPlan?, now: Date = .now) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let start = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         let meals = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start }))) ?? []
         refresh(meals: meals, plan: plan, now: now, calendar: calendar)

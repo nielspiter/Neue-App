@@ -459,7 +459,7 @@ struct NewProgressView: View {
     }
 
     private func plateSpoken(_ day: Z2ProgressBoard.MonthDay, mark: Z2DayMark, isToday: Bool) -> String {
-        let name: String = day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
+        let name: String = day.date.shown(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
         guard let eaten = day.eaten else { return name + ", " + T("gp300.progress.cell.none") }
         guard let key = mark.wordKey(isToday: isToday) else { return name + ", " + Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(eaten)) }
         return name + ", " + Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy(eaten), T(key))
@@ -497,7 +497,7 @@ struct NewProgressView: View {
                     .foregroundColor(style.secondaryText.color)
             }
             if let month = data.targetMonth {
-                Text(T("np12.weight.expected", month.formatted(.dateTime.month(.wide).year())))
+                Text(T("np12.weight.expected", month.shown(.dateTime.month(.wide).year())))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -580,7 +580,7 @@ struct NewProgressView: View {
     private var nextWeighText: String {
         let weekday: Int = ReminderTimes.weighDay()
         let days: Int = ReminderTimes.daysUntilWeighDay(from: .now, weekday: weekday)
-        let name: String = Calendar.current.weekdaySymbols[(weekday - 1) % 7]
+        let name: String = Calendar.app.weekdaySymbols[(weekday - 1) % 7]
         return days == 0 ? T("ns.weigh.today") : days == 1 ? T("ns.weigh.tomorrow", name) : T("ns.weigh.next", name, days)
     }
 
@@ -588,7 +588,7 @@ struct NewProgressView: View {
     private var nextWeighLine: some View {
         let weekday: Int = ReminderTimes.weighDay()
         let days: Int = ReminderTimes.daysUntilWeighDay(from: .now, weekday: weekday)
-        let name: String = Calendar.current.weekdaySymbols[(weekday - 1) % 7]
+        let name: String = Calendar.app.weekdaySymbols[(weekday - 1) % 7]
         return Text(days == 0 ? T("ns.weigh.today") : days == 1 ? T("ns.weigh.tomorrow", name) : T("ns.weigh.next", name, days))
             .font(.footnote)
             .foregroundColor(style.secondaryText.color)
@@ -668,7 +668,7 @@ struct NewProgressView: View {
         guard let average, average > 0 else { return [] }
         let dates: [Date] = targetRange.map { range in ratedWeek(data, range: range).ratedDays.map { $0.date } }
             ?? targetWeek(data).ratedDays.map { $0.date }
-        let cal: Calendar = .current
+        let cal: Calendar = .app
         let days: Set<Date> = Set(dates.map { cal.startOfDay(for: $0) })
         guard let first = days.min() else { return [] }
         let entries: [Z2WeekPlate.Entry] = meals
@@ -738,7 +738,7 @@ struct NewProgressView: View {
 
     /// Schnitt der Tage mit Einträgen in den sieben Tagen vor der gewählten Woche (GP-0343: ohne unvollständige Tage;
     /// GP-0349: ohne Schutztage). GP-0352 (Bündel 11, Punkt 4): folgt `weeksBack` wie die Woche selbst.
-    private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
+    private func lastWeekAverage(calendar: Calendar = .app) -> Double? {
         Z2ProgressBoard.weekBeforeAverage(byDay: Z2ProgressBoard.shownByDay(meals, calendar: calendar),
                                           excluded: Z2OneCount.excludedDays(), weeksBack: weeksBack, today: .now,
                                           calendar: calendar)
@@ -967,7 +967,7 @@ struct NewProgressView: View {
     private func energyValue(_ kcal: Double) -> Double { Z2Units.isOn() ? Z2Units.chartEnergy(kcal) : kcal }
 
     private func dayLabel(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.abbreviated))
+        date.shown(.dateTime.weekday(.abbreviated))
     }
 
     private func weekChart(_ data: NewProgressSummary) -> some View {
@@ -992,7 +992,7 @@ struct NewProgressView: View {
         .accessibilityLabel(T("np12.week.title"))
         // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
         .accessibilityValue(data.week.map { day in
-            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)),
+            NewProgressSummary.a11yDayLine(day, weekday: day.date.shown(.dateTime.weekday(.wide)),
                                            energy: Z2Units.isOn() ? Units.energy : nil)
         }.joined(separator: ". "))
     }

@@ -59,7 +59,7 @@ struct TodayView: View {
                   fewNumbersChosen: fewNumbers, planLocked: planStore.plan?.isGoalLocked ?? false)
     }
     /// Heute zeigt immer heute (kein Blättern mehr, D-24).
-    private var day: Date { Calendar.current.startOfDay(for: .now) }
+    private var day: Date { Calendar.app.startOfDay(for: .now) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var kcalTarget: Double { DayTargets.make(plan: planStore.plan, on: day).kcal }
     private var proteinTarget: Double { DayTargets.make(plan: planStore.plan, on: day).protein }
@@ -76,7 +76,7 @@ struct TodayView: View {
     /// Ziele der nächsten sieben Tage nach Wochentag, fürs Widget nach Mitternacht.
     private var weekdayTargets: [Int: Double] {
         guard let plan = planStore.plan else { return [:] }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         var targets: [Int: Double] = [:]
         for offset in 0..<7 {
@@ -89,7 +89,7 @@ struct TodayView: View {
     /// Eiweiß-Ziele der nächsten sieben Tage nach Wochentag (Programm mit eigenen Zielen je Tag).
     private var weekdayProteinTargets: [Int: Double] {
         guard let plan = planStore.plan else { return [:] }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         var targets: [Int: Double] = [:]
         for offset in 0..<7 {
@@ -532,7 +532,7 @@ struct TodayView: View {
 enum MealSlot: CaseIterable {
     case breakfast, lunch, afternoon, dinner, late
 
-    init(date: Date, calendar: Calendar = .current) {
+    init(date: Date, calendar: Calendar = .app) {
         let hour = calendar.component(.hour, from: date)
         switch hour {
         case 4..<11: self = .breakfast
@@ -581,7 +581,7 @@ struct MealRow: View {
                     Text(meal.name).font(GPText.body.font)
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(meal.date.formatted(date: .omitted, time: .shortened))
+                    Text(meal.date.shown(date: .omitted, time: .shortened))
                         .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     OriginLabel(meal: meal)
                 }

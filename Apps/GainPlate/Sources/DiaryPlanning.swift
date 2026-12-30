@@ -181,25 +181,25 @@ enum DiaryPlanning {
     static let horizonDays = 90
 
     /// Liegt der Tag nach heute? Nur solche Einträge werden geplant; alles bis heute ist eine echte Mahlzeit.
-    static func isFutureDay(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func isFutureDay(_ date: Date, now: Date = .now, calendar: Calendar = .app) -> Bool {
         calendar.startOfDay(for: date) > calendar.startOfDay(for: now)
     }
 
     /// Letzter Tag, den Kalender und Wochenleiste anbieten.
-    static func lastDay(now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func lastDay(now: Date = .now, calendar: Calendar = .app) -> Date {
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: horizonDays, to: today) ?? today
     }
 
     /// Für Datumsauswahl mit Zeit: bis zum Ende des letzten planbaren Tags.
-    static func lastMoment(now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func lastMoment(now: Date = .now, calendar: Calendar = .app) -> Date {
         lastDay(now: now, calendar: calendar).addingTimeInterval(86_399)
     }
 
     /// Stand eines geplanten Eintrags: noch nicht dran, heute dran oder ein früherer Tag ohne Bestätigung.
     enum State: Equatable { case upcoming, due, overdue }
 
-    static func state(of planned: Date, now: Date = .now, calendar: Calendar = .current) -> State {
+    static func state(of planned: Date, now: Date = .now, calendar: Calendar = .app) -> State {
         let day = calendar.startOfDay(for: planned)
         let today = calendar.startOfDay(for: now)
         if day > today { return .upcoming }
@@ -207,7 +207,7 @@ enum DiaryPlanning {
     }
 
     /// „Gegessen“ geht erst an seinem Tag oder danach.
-    static func canConfirm(_ planned: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func canConfirm(_ planned: Date, now: Date = .now, calendar: Calendar = .app) -> Bool {
         state(of: planned, now: now, calendar: calendar) != .upcoming
     }
 
@@ -219,7 +219,7 @@ enum DiaryPlanning {
     /// Vor dem Tag gesperrt; Planpositionen ohne Werte gehen über „Gegessen eintragen“ → Eintragen.
     @discardableResult
     static func confirm(_ planned: PlannedMeal, day: Date? = nil, factor: Double = 1, now: Date = .now,
-                        in context: ModelContext, calendar: Calendar = .current) -> Meal? {
+                        in context: ModelContext, calendar: Calendar = .app) -> Meal? {
         let occurrence = calendar.startOfDay(for: day ?? planned.date)
         let planTime = planned.time(on: occurrence, calendar: calendar)
         guard planned.hasValues, planned.occurs(on: occurrence, calendar: calendar),
@@ -265,12 +265,12 @@ enum DiaryCopy {
     }
 
     /// Einträge einer Stunde an einem Tag.
-    static func hour(_ hour: Int, on day: Date, in meals: [Meal], calendar: Calendar = .current) -> [Meal] {
+    static func hour(_ hour: Int, on day: Date, in meals: [Meal], calendar: Calendar = .app) -> [Meal] {
         copyable(meals.on(day, calendar: calendar).filter { calendar.component(.hour, from: $0.date) == hour })
     }
 
     /// Alle Einträge eines Tags (ohne Tagessummen).
-    static func day(_ day: Date, in meals: [Meal], calendar: Calendar = .current) -> [Meal] {
+    static func day(_ day: Date, in meals: [Meal], calendar: Calendar = .app) -> [Meal] {
         copyable(meals.on(day, calendar: calendar))
     }
 
@@ -279,7 +279,7 @@ enum DiaryCopy {
     /// - `start`: der früheste Eintrag kommt auf die Uhrzeit von `start`, die anderen behalten ihren Abstand.
     /// Nichts rutscht über Mitternacht in den nächsten Tag: spätestens 23:59 auf `day`.
     static func targets(for sources: [Date], onto day: Date, mode: TimeMode, start: Date,
-                        calendar: Calendar = .current) -> [Date] {
+                        calendar: Calendar = .app) -> [Date] {
         guard !sources.isEmpty else { return [] }
         let dayStart = calendar.startOfDay(for: day)
         // Über den Kalender gesetzt (nicht Sekunden ab Mitternacht), damit Tage mit Zeitumstellung stimmen.
@@ -308,7 +308,7 @@ enum DiaryCopy {
     /// eine echte Mahlzeit. Das Original bleibt unverändert.
     @discardableResult
     static func paste(_ items: [DiaryClipboard.Item], onto days: [Date], mode: TimeMode, start: Date,
-                      now: Date = .now, calendar: Calendar = .current, in context: ModelContext) -> Outcome {
+                      now: Date = .now, calendar: Calendar = .app, in context: ModelContext) -> Outcome {
         var outcome = Outcome()
         let sorted = items.sorted { $0.date < $1.date }
         for day in days {
@@ -362,7 +362,7 @@ enum RepeatToday {
     static let factors: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
     /// Uhrzeit der Kopie: heute; eine gewählte Zeit in der Zukunft wird auf jetzt gesetzt (heute Gegessenes, nicht geplant).
-    static func date(_ chosen: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func date(_ chosen: Date, now: Date = .now, calendar: Calendar = .app) -> Date {
         guard calendar.isDate(chosen, inSameDayAs: now) else { return now }
         return min(chosen, now)
     }
@@ -389,13 +389,13 @@ enum DayNotes {
         return String(data: data, encoding: .utf8) ?? ""
     }
 
-    static func note(for day: Date, in raw: String, calendar: Calendar = .current) -> String? {
+    static func note(for day: Date, in raw: String, calendar: Calendar = .app) -> String? {
         let text = decode(raw)[DayCompleteness.dayKey(day, calendar: calendar)] ?? ""
         return text.isEmpty ? nil : text
     }
 
     /// Neuer Stand: Text gekürzt und ohne Leerzeichen am Rand; leer löscht die Notiz.
-    static func setting(_ text: String, for day: Date, in raw: String, calendar: Calendar = .current) -> String {
+    static func setting(_ text: String, for day: Date, in raw: String, calendar: Calendar = .app) -> String {
         var notes = decode(raw)
         let clean = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxLength))
         let key = DayCompleteness.dayKey(day, calendar: calendar)

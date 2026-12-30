@@ -88,7 +88,7 @@ extension Z2MealsTab {
     }
 
     /// Frühere Gerichte nach Tageszeit des letzten Eintrags (Frühstück, Mittag, Abend, Zwischendurch).
-    static func byTimeOfDay(_ recent: [Meal], calendar: Calendar = .current) -> [TodayTimeGroups.Group] {
+    static func byTimeOfDay(_ recent: [Meal], calendar: Calendar = .app) -> [TodayTimeGroups.Group] {
         TodayTimeGroups.groups(of: recent, calendar: calendar)
     }
 
@@ -103,7 +103,7 @@ extension Z2MealsTab {
     }
 
     /// GP-0335 (Vorschau „Mahlzeiten Platz 3“, Reiter nach Tageszeit): frühere Gerichte aus einer Tageszeit.
-    static func inKind(_ recent: [Meal], kind: TodayTimeGroups.Kind, calendar: Calendar = .current) -> [Meal] {
+    static func inKind(_ recent: [Meal], kind: TodayTimeGroups.Kind, calendar: Calendar = .app) -> [Meal] {
         recent.filter { TodayTimeGroups.kind(for: $0.date, calendar: calendar) == kind }
     }
 }

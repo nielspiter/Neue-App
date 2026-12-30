@@ -40,6 +40,15 @@ extension View {
             Z2PaywallPage { door.isOpen = false }
                 .environment(core)
         }
+        // GP-0388: Verlangt der Kern doch einmal seine eigene Seite, geht die der App auf. Kurz warten, bis die andere zu ist.
+        .onChange(of: core.isPaywallPresented) { _, wants in
+            guard wants, Z2PaywallDoor.usesOwnPage else { return }
+            core.isPaywallPresented = false
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                Z2PaywallDoor.shared.isOpen = true
+            }
+        }
     }
 }
 
@@ -93,11 +102,11 @@ struct Z2PaywallOffer: Identifiable, Equatable {
     }
 
     /// Heute, Erinnerung (nur wenn sie kommen kann), erste Abbuchung mit Betrag. Leer ohne Gratis-Test.
-    func steps(promise: Reminders.Promise, today: Date, calendar: Calendar = .current) -> [Step] {
+    func steps(promise: Reminders.Promise, today: Date, calendar: Calendar = .app) -> [Step] {
         guard trialDays > 0 else { return [] }
         func day(_ days: Int) -> String {
             let date: Date = calendar.date(byAdding: .day, value: days, to: today) ?? today
-            return date.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))
+            return date.shown(.dateTime.day().month(.wide).locale(AppLanguage.locale))
         }
         var out: [Step] = [Step(title: CoreText.current("trial.path.today"), detail: freePrice)]
         let reminder: String? = switch promise {
@@ -113,8 +122,9 @@ struct Z2PaywallOffer: Identifiable, Equatable {
     }
 }
 
-/// GP-0387: Bezahlseite. Von oben: Bild, Überschrift, ein Satz zu Grenzen und Freiem, zwei große Preiskarten, der Test als Weg
-/// von oben nach unten, ein Absatz Pflichtangaben. Fest unten nur Kaufknopf und die drei Verweise.
+/// GP-0387: Bezahlseite. Von oben: Bild, Überschrift, ein Satz zum Freien, zwei große Preiskarten, der Test als Weg von oben nach
+/// unten, ein Absatz mit Tagesgrenzen und Pflichtangaben (GP-0388: eine Aussage je Zeile, damit die Seite ruhig bleibt).
+/// Fest unten nur Kaufknopf und die drei Verweise.
 struct Z2PaywallPage: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -137,6 +147,9 @@ struct Z2PaywallPage: View {
     }
 
     static let heroHeights: ClosedRange<CGFloat> = 130...250
+    /// GP-0388: Überschrift und Preiskarten wachsen nur so weit, dass beide Abos auch auf dem kleinsten iPhone (375 × 667) über dem
+    /// Kaufknopf stehen. Alles darunter wächst bis zur größten Stufe.
+    static let largestPlanType: DynamicTypeSize = .accessibility3
 
     /// Das Bild nimmt, was die Texte übrig lassen.
     static func heroHeight(room: CGFloat, texts: CGFloat) -> CGFloat {
@@ -160,6 +173,8 @@ struct Z2PaywallPage: View {
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(shotAnchor)
         .z2OnHeight { room = $0 }
+        // GP-0388: Was nicht mehr passt, läuft über dem Fuß weich aus, statt mitten in einer Zeile abzubrechen.
+        .overlay(alignment: .bottom) { if scrolls { Z2FootFade(height: 28) } }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .overlay(alignment: .topLeading) { closeButton }
         .background(style.background.color.ignoresSafeArea())
@@ -208,10 +223,10 @@ struct Z2PaywallPage: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            headline
+            headline.dynamicTypeSize(...Self.largestPlanType)
             // Größte Schrift: Der Preis kommt zuerst, der Satz steht am Ende.
             if !isLarge { limits.padding(.top, style.spacing.s) }
-            plans.padding(.top, style.spacing.l)
+            plans.dynamicTypeSize(...Self.largestPlanType).padding(.top, isLarge ? style.spacing.m : style.spacing.l)
             terms.padding(.top, style.spacing.l)
             if isLarge {
                 limits.padding(.top, style.spacing.m)
@@ -233,10 +248,12 @@ struct Z2PaywallPage: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Die wahren Grenzen im Test und im Abo und was ohne Abo gratis bleibt, einmal auf der Seite.
+    /// Die wahren Grenzen im Test und im Abo, klein bei den Bedingungen.
+    private var caps: String { T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap) }
+
+    /// Was ohne Abo gratis bleibt, einmal auf der Seite.
     private var limits: some View {
-        let caps: String = T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap)
-        return Text(T("gp376.pay.sub") + " " + caps)
+        Text(T("gp376.pay.sub"))
             .font(.subheadline)
             .foregroundColor(style.secondaryText.color)
             .fixedSize(horizontal: false, vertical: true)
@@ -267,7 +284,7 @@ struct Z2PaywallPage: View {
         if offers.isEmpty {
             noOffers
         } else if isLarge {
-            VStack(spacing: style.spacing.m) { ForEach(offers) { tile($0) } }
+            VStack(spacing: style.spacing.s) { ForEach(offers) { tile($0) } }
         } else {
             HStack(alignment: .top, spacing: style.spacing.m) { ForEach(offers) { tile($0) } }
                 .fixedSize(horizontal: false, vertical: true)
@@ -301,7 +318,8 @@ struct Z2PaywallPage: View {
             selectedID = offer.id
         } label: {
             tileText(offer, isOn: isOn)
-                .padding(style.spacing.m)
+                .padding(.horizontal, style.spacing.m)
+                .padding(.vertical, isLarge ? style.spacing.s : style.spacing.m)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(style.card.color, in: shape)
                 .overlay(shape.strokeBorder(isOn ? style.accentTint.color : style.cardBorder.color, lineWidth: isOn ? 2 : 1))
@@ -327,10 +345,11 @@ struct Z2PaywallPage: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.top, style.spacing.xs)
-            Text(offer.perPeriod).font(.subheadline).foregroundColor(style.secondaryText.color)
-            // Größte Schrift: kein Monatspreis unter dem Jahrespreis (GP-0381).
-            if let note = offer.note, !(isLarge && offer.isYearly) {
+                .padding(.top, isLarge ? 0 : style.spacing.xs)
+            // Größte Schrift: „Jährlich“ und „Monatlich“ sagen den Zeitraum schon; kein Monatspreis unter dem Jahrespreis (GP-0381).
+            if !isLarge { Text(offer.perPeriod).font(.subheadline).foregroundColor(style.secondaryText.color) }
+            // GP-0388: dritte Zeile nur beim Jahr. Dass man jederzeit kündigen kann, steht für beide Abos in den Bedingungen.
+            if let note = offer.note, offer.isYearly, !isLarge {
                 Text(note)
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
@@ -349,7 +368,7 @@ struct Z2PaywallPage: View {
             let steps: [Z2PaywallOffer.Step] = offer.steps(promise: promise, today: CoreClock.now)
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 if !steps.isEmpty { path(steps) }
-                Text(sampleNote + legalText(offer))
+                Text(sampleNote + caps + " " + legalText(offer))
                     .font(isLarge ? .subheadline : .footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -416,9 +435,6 @@ struct Z2PaywallPage: View {
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
         .background(style.background.color.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) {
-            if scrolls { Rectangle().fill(style.cardBorder.color).frame(height: 1) }
-        }
     }
 
     @ViewBuilder private var buyButton: some View {

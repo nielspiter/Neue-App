@@ -63,7 +63,7 @@ struct BookingHeader: View {
         let slot: String = MealSlots.title(forID: draft.slotID, in: slots)
         let style: SurfaceStyle = SurfaceStyle.current
         return HStack(spacing: 6) {
-            Text(Calendar.current.isDateInToday(draft.day) ? slot + draft.timeSuffix : BookingDraft.dayText(draft.day) + ", " + slot + draft.timeSuffix)
+            Text(Calendar.app.isDateInToday(draft.day) ? slot + draft.timeSuffix : BookingDraft.dayText(draft.day) + ", " + slot + draft.timeSuffix)
                 .font(.body.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -360,7 +360,7 @@ struct DayStatusSheet: View {
                     Label(status.title, systemImage: status.symbol)
                         .font(.headline)
                 } header: {
-                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    Text(day.shown(.dateTime.weekday(.wide).day().month(.wide)))
                 } footer: {
                     Text(T("book4.stand.purpose"))
                 }
@@ -471,7 +471,7 @@ struct DayEditSheet: View {
                 }
                 Section {
                     NavigationLink {
-                        OwnDishEditor(prefill: dishItems, prefillName: T("book4.tag.dishName", day.formatted(.dateTime.weekday(.abbreviated).day().month())))
+                        OwnDishEditor(prefill: dishItems, prefillName: T("book4.tag.dishName", day.shown(.dateTime.weekday(.abbreviated).day().month())))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Label(T("book4.tag.dish"), systemImage: "book.closed")
@@ -682,11 +682,11 @@ struct PlanMealEditor: View {
                 Section {
                     // Wochentag direkt am Datum (Urteil Aufgaben-1, Aufgabe d): „Samstag“ statt nur „05.12.2026“.
                     DatePicker(selection: $day,
-                               in: Calendar.current.startOfDay(for: .now)...DiaryPlanning.lastMoment(),
+                               in: Calendar.app.startOfDay(for: .now)...DiaryPlanning.lastMoment(),
                                displayedComponents: .date) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("book4.plan.day"))
-                            Text(day.formatted(.dateTime.weekday(.wide)))
+                            Text(day.shown(.dateTime.weekday(.wide)))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.surfaceSecondary)
                         }
@@ -700,7 +700,7 @@ struct PlanMealEditor: View {
                     }
                     .pickerStyle(.segmented)
                 } footer: {
-                    Text(weekly ? T("book4.plan.weekly.d", day.formatted(.dateTime.weekday(.wide))) : T("book4.plan.purpose"))
+                    Text(weekly ? T("book4.plan.weekly.d", day.shown(.dateTime.weekday(.wide))) : T("book4.plan.purpose"))
                 }
                 Section {
                     TextField(T("book4.plan.name"), text: $name)
@@ -772,7 +772,7 @@ struct PlanMealEditor: View {
 
     /// „Für die anderen Mahlzeiten bleiben etwa …“ bzw. ohne Werte „Dein Tagesziel bleibt gleich“.
     private var previewText: String {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let target = planStore.plan?.kcalTarget(on: day) ?? 0
         let counted = meals.on(day).totals.kcal
         let mealIDs = Set(meals.map(\.id))
@@ -1024,7 +1024,7 @@ struct DiaryCalendarSheet: View {
             Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                 .accessibilityLabel(T("book4.kal.prev"))
             Spacer()
-            Text(month.formatted(.dateTime.month(.wide).year()))
+            Text(month.shown(.dateTime.month(.wide).year()))
                 .font(.headline)
             Spacer()
             Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44) }
@@ -1054,7 +1054,7 @@ struct DiaryCalendarSheet: View {
     private func grid(_ info: DayInfo) -> some View {
         let days = monthDays()
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-        let symbols = DiaryWeek.days(containing: .now).map { $0.formatted(.dateTime.weekday(.narrow)) }
+        let symbols = DiaryWeek.days(containing: .now).map { $0.shown(.dateTime.weekday(.narrow)) }
         // GP-0150 (D303): sieben Spalten passen bei den größten Schriften nicht; in Stufe 2 wird das Raster gedeckelt (Vorlesetext je Tag bleibt).
         return LazyVGrid(columns: columns, spacing: 6) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
@@ -1083,7 +1083,7 @@ struct DiaryCalendarSheet: View {
             choose(date)
         } label: {
             VStack(spacing: 2) {
-                Text(date.formatted(.dateTime.day()))
+                Text(date.shown(.dateTime.day()))
                     .font(.subheadline.weight(calendar.isDateInToday(date) ? .bold : .regular))
                     .monospacedDigit()
                 if stage2 {
@@ -1119,7 +1119,7 @@ struct DiaryCalendarSheet: View {
     }
 
     private func cellLabel(_ date: Date, key: String, status: DayStatus, isFuture: Bool, info: DayInfo) -> String {
-        var parts = [date.formatted(date: .complete, time: .omitted)]
+        var parts = [date.shown(date: .complete, time: .omitted)]
         if !isFuture { parts.append(status.title) }
         if info.planDays.contains(key) { parts.append(T("book4.kal.planned")) }
         if info.weighDays.contains(key) { parts.append(T("book4.kal.weighed")) }
@@ -1172,7 +1172,7 @@ struct DiaryCalendarSheet: View {
                 } label: {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(date.formatted(.dateTime.weekday(.abbreviated).day().month()))
+                            Text(date.shown(.dateTime.weekday(.abbreviated).day().month()))
                                 .foregroundStyle(.primary)
                             if !isFuture {
                                 Label(info.status(for: key).title, systemImage: info.status(for: key).symbol)
@@ -1201,7 +1201,7 @@ struct DiaryCalendarSheet: View {
     }
 
     private func choose(_ date: Date) {
-        day = Calendar.current.startOfDay(for: date)
+        day = Calendar.app.startOfDay(for: date)
         dismiss()
     }
 }
@@ -1214,7 +1214,7 @@ struct DayInfo {
     var weighDays: Set<String>
 
     static func make(meals: [Meal], planned: [PlannedMeal], weights: [WeightEntry], marks: [String: Bool],
-                     now: Date = .now, calendar: Calendar = .current) -> DayInfo {
+                     now: Date = .now, calendar: Calendar = .app) -> DayInfo {
         var byDay: [String: [Meal]] = [:]
         for meal in meals {
             byDay[DayCompleteness.dayKey(meal.date, calendar: calendar), default: []].append(meal)
@@ -1260,7 +1260,7 @@ struct MealSlotsSettings: View {
                     Stepper(value: Binding(get: { slot.startHour },
                                            set: { slotsRaw = MealSlots.encode(MealSlots.moving(slot.id, toHour: $0, in: MealSlots.decode(slotsRaw))) }),
                             in: 0...23) {
-                        Text(T("book4.slots.from", DiaryTimeline.date(on: .now, hour: slot.startHour).formatted(date: .omitted, time: .shortened)))
+                        Text(T("book4.slots.from", DiaryTimeline.date(on: .now, hour: slot.startHour).shown(date: .omitted, time: .shortened)))
                             .font(.subheadline)
                             .foregroundStyle(Color.surfaceSecondary)
                     }

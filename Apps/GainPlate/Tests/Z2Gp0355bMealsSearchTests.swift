@@ -89,7 +89,7 @@ final class Z2Gp0355bMealsSearchTests: XCTestCase {
         let meals = try source("Sources/Views/Z2MealsTabView.swift")
         XCTAssertTrue(meals.contains("ForEach(overviewGroups(lastEaten)) { group in\n                        slotHeader(group.kind)"))
         let header = try block(meals, from: "private func slotHeader(_ kind: TodayTimeGroups.Kind) -> some View {", to: "/// F17:")
-        XCTAssertTrue(header.contains("mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.current.startOfDay(for: .now),"))
+        XCTAssertTrue(header.contains("mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),"))
         XCTAssertTrue(header.contains("Text(T(\"gp355b.meals.add\"))"))
         XCTAssertTrue(header.contains(".frame(minHeight: 44)"))
         XCTAssertTrue(header.contains(".buttonStyle(.borderless)"), "eigene Form, damit nicht die ganze Zeile tippt")

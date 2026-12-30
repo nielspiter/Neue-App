@@ -165,7 +165,7 @@ enum ProfileName {
 enum BeforeAfter {
     /// Gibt es ein Paar (mindestens zwei Fotos an verschiedenen Tagen)?
     static func pair<Photo>(_ photos: [Photo], date: (Photo) -> Date,
-                            calendar: Calendar = .current) -> (before: Photo, after: Photo)? {
+                            calendar: Calendar = .app) -> (before: Photo, after: Photo)? {
         let sorted: [Photo] = photos.sorted { date($0) < date($1) }
         guard let first = sorted.first, let last = sorted.last else { return nil }
         guard !calendar.isDate(date(first), inSameDayAs: date(last)) else { return nil }

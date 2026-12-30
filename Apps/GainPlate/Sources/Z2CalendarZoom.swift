@@ -18,17 +18,17 @@ enum Z2CalendarZoom {
     }
 
     /// Kalender mit Montag zuerst (wie die Wochenleiste in Stufe 2).
-    static func calendar(_ base: Calendar = .current) -> Calendar { NewTodayWeek.mondayFirst(base) }
+    static func calendar(_ base: Calendar = .app) -> Calendar { NewTodayWeek.mondayFirst(base) }
 
     /// Tag um `weeks` Wochen verschoben (gleicher Wochentag). Nie später als `today`.
-    static func shiftWeek(_ day: Date, by weeks: Int, today: Date, calendar: Calendar = .current) -> Date {
+    static func shiftWeek(_ day: Date, by weeks: Int, today: Date, calendar: Calendar = .app) -> Date {
         let moved: Date = calendar.date(byAdding: .day, value: 7 * weeks, to: calendar.startOfDay(for: day)) ?? day
         let end: Date = calendar.startOfDay(for: today)
         return moved > end ? end : moved
     }
 
     /// Monat um `months` verschoben (erster Tag des Monats). Nie nach dem Monat von `today`.
-    static func shiftMonth(_ month: Date, by months: Int, today: Date, calendar: Calendar = .current) -> Date {
+    static func shiftMonth(_ month: Date, by months: Int, today: Date, calendar: Calendar = .app) -> Date {
         let start: Date = calendar.dateInterval(of: .month, for: month)?.start ?? month
         let moved: Date = calendar.date(byAdding: .month, value: months, to: start) ?? start
         let limit: Date = calendar.dateInterval(of: .month, for: today)?.start ?? today
@@ -36,7 +36,7 @@ enum Z2CalendarZoom {
     }
 
     /// Jahr um `years` verschoben (erster Tag des Jahres). Nie nach dem Jahr von `today`.
-    static func shiftYear(_ year: Date, by years: Int, today: Date, calendar: Calendar = .current) -> Date {
+    static func shiftYear(_ year: Date, by years: Int, today: Date, calendar: Calendar = .app) -> Date {
         let start: Date = calendar.dateInterval(of: .year, for: year)?.start ?? year
         let moved: Date = calendar.date(byAdding: .year, value: years, to: start) ?? start
         let limit: Date = calendar.dateInterval(of: .year, for: today)?.start ?? today
@@ -44,7 +44,7 @@ enum Z2CalendarZoom {
     }
 
     /// Weiter vor geht nur bis zum heutigen Zeitraum.
-    static func canGoForward(_ date: Date, zoom: Zoom, today: Date, calendar: Calendar = .current) -> Bool {
+    static func canGoForward(_ date: Date, zoom: Zoom, today: Date, calendar: Calendar = .app) -> Bool {
         let unit: Calendar.Component = zoom == .week ? .weekOfYear : (zoom == .month ? .month : .year)
         guard let a = calendar.dateInterval(of: unit, for: date), let b = calendar.dateInterval(of: unit, for: today) else {
             return false
@@ -53,13 +53,13 @@ enum Z2CalendarZoom {
     }
 
     /// Die zwölf Monate eines Jahres (je erster Tag).
-    static func months(ofYear year: Date, calendar: Calendar = .current) -> [Date] {
+    static func months(ofYear year: Date, calendar: Calendar = .app) -> [Date] {
         guard let start = calendar.dateInterval(of: .year, for: year)?.start else { return [] }
         return (0..<12).compactMap { calendar.date(byAdding: .month, value: $0, to: start) }
     }
 
     /// Ein Tag ist wählbar, wenn er nicht nach heute liegt.
-    static func isSelectable(_ day: Date, today: Date, calendar: Calendar = .current) -> Bool {
+    static func isSelectable(_ day: Date, today: Date, calendar: Calendar = .app) -> Bool {
         calendar.startOfDay(for: day) <= calendar.startOfDay(for: today)
     }
 

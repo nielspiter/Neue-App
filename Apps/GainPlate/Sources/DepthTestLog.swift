@@ -299,7 +299,7 @@ struct DepthTestLogView: View {
         let without: Int = m.runs.count - with
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("dlog.motif", String(m.number))).font(GPText.section.font)
-            Text(m.date.formatted(date: .abbreviated, time: .shortened))
+            Text(m.date.shown(date: .abbreviated, time: .shortened))
                 .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             Text(T("dlog.runs", String(with), String(without)))
                 .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)

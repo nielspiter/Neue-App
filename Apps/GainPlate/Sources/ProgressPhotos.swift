@@ -129,7 +129,7 @@ struct ProgressPhotoFiles {
 /// Vergleich erstes gegen letztes Foto: wie viel Zeit liegt dazwischen und was sagte die Waage dazu.
 enum ProgressPhotoCompare {
     /// Wochen zwischen zwei Fotos, auf ganze Wochen gerundet (27 Tage sind „etwa 4 Wochen“, nicht 3).
-    static func weeks(from first: Date, to last: Date, calendar: Calendar = .current) -> Int {
+    static func weeks(from first: Date, to last: Date, calendar: Calendar = .app) -> Int {
         (max(calendar.dateComponents([.day], from: calendar.startOfDay(for: first), to: calendar.startOfDay(for: last)).day ?? 0, 0) + 3) / 7
     }
 

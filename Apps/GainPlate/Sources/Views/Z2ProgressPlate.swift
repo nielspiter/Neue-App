@@ -51,7 +51,7 @@ struct Z2WeekPlates: View {
     }
 
     private func title(_ day: Z2PlateDate) -> String {
-        NewTodayWeek.weekdayLabel(day.date) + "\u{00A0}" + day.date.formatted(.dateTime.day())
+        NewTodayWeek.weekdayLabel(day.date) + "\u{00A0}" + day.date.shown(.dateTime.day())
     }
 
     /// Unter dem Teller nur, was kein Haken sagt: „darüber“, „darunter“, „läuft“.
@@ -149,7 +149,7 @@ struct Z2WeightHeadline: View {
 
     /// „1. September“: Tag und Monat bleiben in einer Zeile.
     static func day(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        date.shown(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Geglättet; Anfang und Ende sind die gewogenen Zahlen, die daneben stehen. Leer mit weniger als zwei Wiegungen.
@@ -211,7 +211,7 @@ struct Z2WeightHeadline: View {
 
     /// „Heute“ nur, wenn heute gewogen wurde; sonst der Tag der letzten Wiegung.
     private static func lastDay(_ date: Date) -> String {
-        Calendar.current.isDateInToday(date) ? T("gp355.today") : day(date)
+        Calendar.app.isDateInToday(date) ? T("gp355.today") : day(date)
     }
 
     private func weight(_ kg: Double) -> some View {

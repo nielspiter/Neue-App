@@ -112,7 +112,7 @@ enum RecompGoal {
 
     /// Phasen-Pille auf „Heute“: „Körperumbau · Woche 3“. `nil`, wenn Körperumbau nicht aktiv ist (dann gilt
     /// `Protection.phaseLabel` wie bisher, im Schutzfall neutral „Dein Plan“).
-    static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .current) -> String? {
+    static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .app) -> String? {
         guard let plan, isActive(plan), let week = plan.week(on: date, calendar: calendar) else { return nil }
         return T("recomp.phase", week)
     }

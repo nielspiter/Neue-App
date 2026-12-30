@@ -36,13 +36,13 @@ struct DiaryExport: Transferable {
     }
 
     /// Erster Tag, der im Zeitraum noch mitzählt (Tagesbeginn); nil = alles.
-    static func start(of period: Period, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func start(of period: Period, now: Date = .now, calendar: Calendar = .app) -> Date? {
         guard let days = period.days else { return nil }
         return calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))
     }
 
     static func make(meals: [Meal], weights: [WeightEntry], period: Period, style: Style,
-                     now: Date = .now, calendar: Calendar = .current) -> DiaryExport {
+                     now: Date = .now, calendar: Calendar = .app) -> DiaryExport {
         let from = start(of: period, now: now, calendar: calendar)
         let m = from.map { f in meals.filter { $0.date >= f } } ?? meals
         let w = from.map { f in weights.filter { $0.date >= f } } ?? weights
@@ -53,7 +53,7 @@ struct DiaryExport: Transferable {
 
     /// Eine Zeile je Tag mit Mahlzeit oder Wiegung: Summen mit Spanne (eine Schätzung bleibt eine Spanne),
     /// Anzahl der Mahlzeiten und das letzte Gewicht des Tages.
-    static func daily(meals: [Meal], weights: [WeightEntry], calendar: Calendar = .current) -> DiaryExport {
+    static func daily(meals: [Meal], weights: [WeightEntry], calendar: Calendar = .app) -> DiaryExport {
         var lines = ["\(T("export.col.date"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("macro.protein")) g;\(T("export.col.proteinLow"));\(T("export.col.proteinHigh"));\(T("macro.carbs")) g;\(T("macro.fat")) g;\(T("export.col.meals"));kg"]
         let days = Set(meals.map { calendar.startOfDay(for: $0.date) } + weights.map { calendar.startOfDay(for: $0.date) })
         let formatter = DateFormatter()

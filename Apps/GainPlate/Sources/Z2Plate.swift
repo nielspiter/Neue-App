@@ -38,7 +38,7 @@ enum Z2Plate {
         return raw.map { Slice(kind: $0.kind, fraction: $0.fraction * scale) }
     }
 
-    static func slices(meals: [Meal], targetKcal: Double, calendar: Calendar = .current) -> [Slice] {
+    static func slices(meals: [Meal], targetKcal: Double, calendar: Calendar = .app) -> [Slice] {
         slices(entries: meals.map { (TodayTimeGroups.kind(for: $0.date, calendar: calendar), $0.kcal) }, targetKcal: targetKcal)
     }
 

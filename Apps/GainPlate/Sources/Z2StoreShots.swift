@@ -39,7 +39,7 @@ enum Z2StoreShots {
     /// GP-0371: `-shotDaysAgo 1` wählt auf „Heute“ gleich einen früheren Tag (Beleg, dass ein Eintrag dort landet).
     static let daysAgoKey = "shotDaysAgo"
 
-    static func chosenDay(defaults: UserDefaults = .standard, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func chosenDay(defaults: UserDefaults = .standard, now: Date = .now, calendar: Calendar = .app) -> Date? {
         let days: Int = defaults.integer(forKey: daysAgoKey)
         guard days > 0 else { return nil }
         return calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now))

@@ -426,8 +426,6 @@ struct RootView: View {
                 showScan = false
             }
         }
-        // Nur Bildschirmfotos der Kamera: im Fotolauf gibt es kein Abo, der Kern zeigte sonst die Bezahlseite.
-        if ScreenshotSupport.showsCameraPreview { config.isFreeOfCharge = true }
         let base = config.context
         config.context = {
             ScanRescue.shared.draft.analysisStarted()

@@ -72,7 +72,7 @@ struct Z2GoalWayCard: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
             if let month {
-                Text(T("gp355c.goal.month", month.formatted(.dateTime.month(.wide).year())))
+                Text(T("gp355c.goal.month", month.shown(.dateTime.month(.wide).year())))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -315,7 +315,7 @@ struct Z2CaloriesTenCard: View {
         guard let date = baseline.date, baseline.source != .currentOnly else {
             return Z2Units.sentence(baseline.source.labelKey, Z2Balance.energy(baseline.kcal))
         }
-        return Z2Units.sentence(baseline.source.labelKey, date.formatted(date: .abbreviated, time: .omitted),
+        return Z2Units.sentence(baseline.source.labelKey, date.shown(date: .abbreviated, time: .omitted),
                                 Z2Balance.energy(baseline.kcal))
     }
 

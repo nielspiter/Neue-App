@@ -187,6 +187,7 @@ private struct PhotoModeFlow: View {
 
 /// Ergebnis des Foto-Ablaufs: gibt Auswertung, Schließen und „Neues Foto“ an die Liste weiter.
 struct PhotoPickResultView: View {
+    @Environment(CoreServices.self) private var core
     let scan: ScanResult<MealAnalysis>
     let mode: PhotoMode
     let date: Date
@@ -194,7 +195,7 @@ struct PhotoPickResultView: View {
 
     var body: some View {
         PhotoPickList(analysis: scan.output, isDemo: scan.isDemo, mode: mode, date: date,
-                      close: scan.close, retake: scan.retake, onBook: onBook)
+                      close: scan.close, retake: { PremiumGate.retake(core, retake: scan.retake, close: scan.close) }, onBook: onBook)
     }
 }
 
@@ -428,7 +429,7 @@ struct RecipeImportView: View {
                 Text(T("text.consent.short")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    ConsentDetails(sections: Z2ConsentGuide.sections())
+                    ConsentDetails(sections: Z2ConsentGuide.pageSections())
                 }
                 .font(.footnote)
             }
@@ -560,6 +561,7 @@ struct RecipeImportView: View {
 
 /// Ergebnis des Rezept-Fotos: kurze Vorschau, dann „Prüfen“ übernimmt den Entwurf in den Editor.
 struct RecipeScanResultView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.theme) private var theme
     let scan: ScanResult<MealAnalysis>
     let onTake: (MealAnalysis) -> Void
@@ -587,7 +589,7 @@ struct RecipeScanResultView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    Button(T("dec5.mode.retake")) { scan.retake() }
+                    Button(T("dec5.mode.retake")) { PremiumGate.retake(core, retake: scan.retake, close: scan.close) }
                 }
             }
             .navigationTitle(T("dec5.recipe.title"))
@@ -701,7 +703,7 @@ struct BeforeAfterSheet: View {
     }
 
     private func caption(_ photo: ProgressPhoto, kg: Double?) -> String {
-        let date: String = photo.date.formatted(date: .abbreviated, time: .omitted)
+        let date: String = photo.date.shown(date: .abbreviated, time: .omitted)
         guard weightShown, let kg else { return date }
         return date + " · " + Units.massText(kg)
     }

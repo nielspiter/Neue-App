@@ -270,12 +270,12 @@ struct QuickAddView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(T("rescue.title"), systemImage: "wifi.exclamationmark")
                 .font(GPText.section.font)
-            Text(T("rescue.body", date.formatted(date: .omitted, time: .shortened)))
+            Text(T("rescue.body", date.shown(date: .omitted, time: .shortened)))
                 .font(GPText.caption.font)
                 .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) { tab = .quick }
+                Z2Motion.change { tab = .quick }
                 Haptics.tick()
             } label: {
                 Label(T("rescue.quick"), systemImage: "bolt")
@@ -339,7 +339,7 @@ struct QuickAddView: View {
     private func tabButton(_ item: LogTab) -> some View {
         let on: Bool = tab == item
         return Button {
-            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
+            Z2Motion.change { tab = item }
             Haptics.tick()
         } label: {
             VStack(spacing: 3) {
@@ -383,7 +383,7 @@ struct QuickAddView: View {
 
     /// Weg ohne KI (Tagesgrenze, kein Zugang, Fehler bei „Beschreiben“): im selben Blatt zum passenden Reiter.
     private func showWay(_ way: NoEstimateWay) {
-        withAnimation(.easeInOut(duration: 0.2)) { tab = way.tab }
+        Z2Motion.change { tab = way.tab }
         Haptics.tick()
     }
 
@@ -472,9 +472,9 @@ struct QuickAddView: View {
     }
 
     private func showToast(_ text: String) {
-        withAnimation { toast = text }
+        Z2Motion.change { toast = text }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            if toast == text { withAnimation { toast = nil } }
+            if toast == text { Z2Motion.change { toast = nil } }
         }
     }
 
@@ -640,7 +640,7 @@ struct LogSearchTab: View {
                             }
                     }
                 } header: {
-                    Text(T("lib7.suggest.title", date.formatted(date: .omitted, time: .shortened)))
+                    Text(T("lib7.suggest.title", date.shown(date: .omitted, time: .shortened)))
                 } footer: {
                     Text(T("lib7.suggest.footer"))
                 }

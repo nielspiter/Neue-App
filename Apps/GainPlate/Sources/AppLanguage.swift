@@ -82,6 +82,8 @@ private struct AppLanguageRoot: ViewModifier {
         content
             .id(code)
             .environment(\.locale, AppLanguage.locale)
+            // GP-0388: auch Datumsräder und Diagramme zeigen den gregorianischen Kalender.
+            .environment(\.calendar, Calendar.app(device: .autoupdatingCurrent))
             .onChange(of: code) { _, _ in onChange() }
     }
 }

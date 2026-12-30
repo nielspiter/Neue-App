@@ -32,7 +32,7 @@ struct WeeklyCheckProgress: Equatable {
     static let neededWeighInsCount = 2
 
     static func make(weights: [(date: Date, kg: Double)], mealDates: [Date], now: Date = .now,
-                     calendar: Calendar = .current) -> WeeklyCheckProgress {
+                     calendar: Calendar = .app) -> WeeklyCheckProgress {
         let span = Int(WeeklyCheck.minSpanDays)
         let total = span + 1
         let start = calendar.date(byAdding: .day, value: -WeeklyCheck.window, to: now) ?? now

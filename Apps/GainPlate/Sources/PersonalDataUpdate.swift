@@ -18,7 +18,7 @@ enum PersonalDataUpdate {
     /// `minimumAge` bestehen; wer im laufenden Jahr 18 wird, ist dabei (Selbstauskunft wie im Fragebogen).
     /// Die Prüfung beim Speichern (`rejection`) bleibt als zweites Schloss.
     static func allowedBirthYears(now: Date = .now) -> [Int] {
-        let year: Int = Calendar.current.component(.year, from: now)
+        let year: Int = Calendar.app.component(.year, from: now)
         return ((year - oldestAge)...year).filter { AgeGate.isOldEnough(birthYear: $0, minimumAge: minimumAge, now: now) }
     }
 
@@ -64,7 +64,7 @@ enum PersonalDataUpdate {
 
     /// Angaben, wie sie jetzt gelten: Antworten aus dem Fragebogen, sonst aus dem Plan (Geburtsjahr aus dem Alter).
     static func current(plan: GainPlan, answers: OnboardingAnswers, now: Date = .now) -> Input {
-        let year: Int = answers.int("birthYear") ?? (Calendar.current.component(.year, from: now) - plan.age)
+        let year: Int = answers.int("birthYear") ?? (Calendar.app.component(.year, from: now) - plan.age)
         return Input(sex: plan.sex, birthYear: year, heightCm: plan.heightCm)
     }
 

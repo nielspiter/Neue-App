@@ -12,7 +12,7 @@ enum Z2DayStatusLink {
     }
 
     /// Zeile zeigen: eingeschaltet und der Tag liegt vor heute.
-    static func shows(day: Date, now: Date, on: Bool, calendar: Calendar = .current) -> Bool {
+    static func shows(day: Date, now: Date, on: Bool, calendar: Calendar = .app) -> Bool {
         on && calendar.startOfDay(for: day) < calendar.startOfDay(for: now)
     }
 

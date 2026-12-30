@@ -462,7 +462,7 @@ extension WeekPlan {
     }
 
     /// Stelle des Tages `date` in dieser Woche (0 = Montag), sonst nil.
-    func dayIndex(of date: Date, calendar: Calendar = .current) -> Int? {
+    func dayIndex(of date: Date, calendar: Calendar = .app) -> Int? {
         days.firstIndex { calendar.isDate($0.date, inSameDayAs: date) }
     }
 }

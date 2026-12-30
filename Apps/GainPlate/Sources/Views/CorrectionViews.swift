@@ -16,8 +16,8 @@ struct DiaryMoveManySheet: View {
     init(meals: [Meal], initialDay: Date, onDone: @escaping () -> Void) {
         self.meals = meals
         self.onDone = onDone
-        let today = Calendar.current.startOfDay(for: .now)
-        _day = State(initialValue: min(Calendar.current.startOfDay(for: initialDay), today))
+        let today = Calendar.app.startOfDay(for: .now)
+        _day = State(initialValue: min(Calendar.app.startOfDay(for: initialDay), today))
         _start = State(initialValue: DiaryMoveMany.movable(meals).first?.date ?? .now)
     }
 
@@ -58,7 +58,7 @@ struct DiaryMoveManySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("g27.move.short")) {
-                        withAnimation(.snappy) {
+                        Z2Motion.change(.snappy) {
                             DiaryMoveMany.move(meals, onto: day, mode: mode, start: start, in: context)
                         }
                         Haptics.success()
@@ -137,7 +137,7 @@ struct MealWhenAmountSection: View {
     private func applyGrams() {
         guard let grams, grams > 0 else { return }
         guard let current = meal.amountGrams, canApply(current: current) else { return }
-        withAnimation(.snappy) { meal.setAmount(grams: grams) }
+        Z2Motion.change(.snappy) { meal.setAmount(grams: grams) }
         EntryService(context: context).save()
         Haptics.success()
     }
@@ -206,7 +206,7 @@ struct OtherAmountSection: View {
                 Button {
                     Haptics.tick()
                     let before = MealSnapshot(meal)
-                    withAnimation(.snappy) { meal.scaleAmount(by: factor) }
+                    Z2Motion.change(.snappy) { meal.scaleAmount(by: factor) }
                     EntryService(context: context).save()
                     // D199: Stufe 2 bietet nach dem Ändern „Menge geändert · Rückgängig“ an.
                     UndoBar.mealAmountChanged(meal, before: before)
@@ -235,7 +235,7 @@ struct OtherAmountSection: View {
         guard ApproxDisplay.amountChanged(entered: grams, current: current, estimate: meal.isEstimate) else { return }
         guard AmountChange.factor(from: current, to: grams) != nil else { return }
         let before = MealSnapshot(meal)
-        withAnimation(.snappy) { meal.setAmount(grams: grams) }
+        Z2Motion.change(.snappy) { meal.setAmount(grams: grams) }
         EntryService(context: context).save()
         UndoBar.mealAmountChanged(meal, before: before)
     }

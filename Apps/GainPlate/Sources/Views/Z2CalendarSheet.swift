@@ -134,9 +134,9 @@ struct Z2CalendarPanel: View {
         case .week:
             let days = NewTodayWeek.stripDays(containing: anchor, stage2: true)
             guard let first = days.first, let last = days.last else { return "" }
-            return first.formatted(.dateTime.day().month(.abbreviated)) + " – " + last.formatted(.dateTime.day().month(.abbreviated))
-        case .month: return anchor.formatted(.dateTime.month(.wide).year())
-        case .year: return anchor.formatted(.dateTime.year())
+            return first.shown(.dateTime.day().month(.abbreviated)) + " – " + last.shown(.dateTime.day().month(.abbreviated))
+        case .month: return anchor.shown(.dateTime.month(.wide).year())
+        case .year: return anchor.shown(.dateTime.year())
         }
     }
 
@@ -251,7 +251,7 @@ struct Z2CalendarPanel: View {
             label += ", " + T(Self.levelKey(level))
         }
         return Button { pick(d) } label: {
-            Z2DayRing(day: d.formatted(.dateTime.day()), mark: mark, isRunning: cal.isDateInToday(d) && mark?.has == true,
+            Z2DayRing(day: d.shown(.dateTime.day()), mark: mark, isRunning: cal.isDateInToday(d) && mark?.has == true,
                       isSelected: isSelected, isFuture: !selectable)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
@@ -296,7 +296,7 @@ struct Z2CalendarPanel: View {
             }
             if sum != Z2LevelLegend.Counts() { Z2LevelLegend(counts: sum) }
             if let first {
-                Text(T("gp374.calendar.first", first.formatted(.dateTime.day().month(.wide).year())))
+                Text(T("gp374.calendar.first", first.shown(.dateTime.day().month(.wide).year())))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -313,7 +313,7 @@ struct Z2CalendarPanel: View {
             Z2Motion.change { anchor = month; zoom = .month }
         } label: {
             VStack(alignment: .leading, spacing: style.spacing.s) {
-                Text(month.formatted(.dateTime.month(.wide)))
+                Text(month.shown(.dateTime.month(.wide)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(isCurrent ? style.accentTint.color : style.primaryText.color)
                     .lineLimit(1)
@@ -329,7 +329,7 @@ struct Z2CalendarPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+        .accessibilityLabel(month.shown(.dateTime.month(.wide).year()))
         .accessibilityValue(T("gp292.year.days", entries))
     }
 
@@ -398,7 +398,7 @@ struct Z2CalendarPanel: View {
                     let current: Bool = cal.isDate(month, equalTo: .now, toGranularity: .month)
                     VStack(alignment: .leading, spacing: style.spacing.xs) {
                         HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
-                            Text(month.formatted(.dateTime.month(.abbreviated)))
+                            Text(month.shown(.dateTime.month(.abbreviated)))
                                 .font(.subheadline.weight(.bold))
                                 .foregroundColor(style.primaryText.color)
                             Spacer(minLength: 0)
@@ -418,7 +418,7 @@ struct Z2CalendarPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityLabel(month.shown(.dateTime.month(.wide).year()))
                 .accessibilityValue(T("gp292.year.days", count))
             }
         }
@@ -434,7 +434,7 @@ struct Z2CalendarPanel: View {
                     Z2Motion.change { anchor = month; zoom = .month }
                 } label: {
                     VStack(alignment: .leading, spacing: style.spacing.xs) {
-                        Text(month.formatted(.dateTime.month(.abbreviated)))
+                        Text(month.shown(.dateTime.month(.abbreviated)))
                             .font(.caption.weight(.bold))
                             .foregroundColor(cal.isDate(month, equalTo: .now, toGranularity: .month)
                                              ? style.balanceGood.color : style.primaryText.color)
@@ -444,7 +444,7 @@ struct Z2CalendarPanel: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityLabel(month.shown(.dateTime.month(.wide).year()))
                 .accessibilityValue(T("gp292.year.days",
                                       Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count))
             }
@@ -486,7 +486,7 @@ struct Z2CalendarPanel: View {
                         .font(.caption)
                         .foregroundColor(style.secondaryText.color)
                 }
-                Text(d.formatted(.dateTime.day()))
+                Text(d.shown(.dateTime.day()))
                     .font(.subheadline.weight(isSelected ? .bold : .regular))
                     .monospacedDigit()
                     // GP-0313: zweistellige Tage brechen bei größter Schrift nicht um.

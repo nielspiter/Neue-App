@@ -10,7 +10,7 @@ enum DayCompleteness {
     static let askBelowShare = 0.5
 
     /// Kalendertag als „2026-11-29“ (ohne Sprache und Zeitzone im Text, damit der Schlüssel stabil bleibt).
-    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayKey(_ date: Date, calendar: Calendar = .app) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
@@ -19,7 +19,7 @@ enum DayCompleteness {
         (defaults.dictionary(forKey: storageKey) as? [String: Bool]) ?? [:]
     }
 
-    static func mark(_ day: Date, complete: Bool, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    static func mark(_ day: Date, complete: Bool, defaults: UserDefaults = .standard, calendar: Calendar = .app) {
         var marks = load(defaults: defaults)
         marks[dayKey(day, calendar: calendar)] = complete
         defaults.set(marks, forKey: storageKey)
@@ -32,12 +32,12 @@ enum DayCompleteness {
         defaults.set(marks, forKey: storageKey)
     }
 
-    static func set(_ day: Date, _ value: Bool?, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    static func set(_ day: Date, _ value: Bool?, defaults: UserDefaults = .standard, calendar: Calendar = .app) {
         set(key: dayKey(day, calendar: calendar), value, defaults: defaults)
     }
 
     /// Angabe eines Tags (`nil` = keine).
-    static func mark(for day: Date, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool? {
+    static func mark(for day: Date, defaults: UserDefaults = .standard, calendar: Calendar = .app) -> Bool? {
         load(defaults: defaults)[dayKey(day, calendar: calendar)]
     }
 
@@ -50,7 +50,7 @@ enum DayCompleteness {
     /// und noch keine Antwort vorliegt. Ohne Einträge nie (der Tag ist ohnehin unbekannt). In einem Schutzfall nie:
     /// Dort schlägt der Abgleich kein Ziel vor, die Antwort würde nichts ändern und die Frage nur prüfen (G-14).
     static func dayToAsk(meals: [(date: Date, kcal: Double)], target: (Date) -> Double, marks: [String: Bool],
-                         protected: Bool, now: Date = .now, calendar: Calendar = .current) -> Date? {
+                         protected: Bool, now: Date = .now, calendar: Calendar = .app) -> Date? {
         guard !protected,
               let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) else { return nil }
         guard marks[dayKey(yesterday, calendar: calendar)] == nil else { return nil }

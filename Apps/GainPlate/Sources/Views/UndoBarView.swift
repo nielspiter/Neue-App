@@ -36,7 +36,7 @@ struct UndoBarView: View {
                     .task(id: action.token) { await waitForDeadline(action) }
             }
         }
-        .animation(.snappy, value: bar.pending?.token)
+        .animation(UIAccessibility.isReduceMotionEnabled ? nil : Animation.snappy, value: bar.pending?.token)
         .onChange(of: scenePhase) { _, phase in
             // App geht in den Hintergrund: ausstehendes Löschen ausführen, damit nichts halb gelöscht liegen bleibt.
             if phase == .background { bar.commitPending() }
@@ -60,7 +60,7 @@ struct UndoBarView: View {
                     Button {
                         Haptics.tap()
                         secondary()
-                        withAnimation(.snappy) { bar.close(action.token) }
+                        Z2Motion.change(.snappy) { bar.close(action.token) }
                     } label: {
                         Text(title)
                             .font(.subheadline)
@@ -71,7 +71,7 @@ struct UndoBarView: View {
                 }
                 Button {
                     Z2Haptics.play(.undo)  // GP-0085 (D255): war Haptics.tap(), jetzt über die zentrale Zuordnung
-                    withAnimation(.snappy) { bar.undo(in: context) }
+                    Z2Motion.change(.snappy) { bar.undo(in: context) }
                 } label: {
                     Text(T("ns.saved.undo"))
                         .font(.subheadline.weight(.semibold))
@@ -81,7 +81,7 @@ struct UndoBarView: View {
                 .buttonStyle(.plain)
                 if keepsOpen {
                     Button {
-                        withAnimation(.snappy) { bar.commitPending() }
+                        Z2Motion.change(.snappy) { bar.commitPending() }
                     } label: {
                         Image(systemName: "xmark")
                             .font(.footnote.weight(.semibold))
@@ -126,7 +126,7 @@ struct UndoBarView: View {
         let wait: Double = bar.remaining(now: Date())
         try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
         guard !Task.isCancelled, bar.pending?.token == action.token else { return }
-        withAnimation(.snappy) { _ = bar.expire(now: Date().addingTimeInterval(0.05)) }
+        Z2Motion.change(.snappy) { _ = bar.expire(now: Date().addingTimeInterval(0.05)) }
     }
 }
 

@@ -219,7 +219,7 @@ enum NutrientMath {
 
     /// Schnitt je Tag über einen Zeitraum: Summe der bekannten Werte geteilt durch die Tage, an denen der Wert
     /// mindestens einmal bekannt ist. `days` sagt, aus wie vielen Tagen. Tage ohne bekannten Wert zählen nicht (nie 0).
-    static func dailyAverage(_ key: String, entries: [NutrientEntry], calendar: Calendar = .current) -> (value: Double, days: Int) {
+    static func dailyAverage(_ key: String, entries: [NutrientEntry], calendar: Calendar = .app) -> (value: Double, days: Int) {
         let groups = Dictionary(grouping: entries.filter { $0.value(key) != nil }) { calendar.startOfDay(for: $0.date) }
         guard !groups.isEmpty else { return (0, 0) }
         let sum = groups.values.reduce(0.0) { acc, list in acc + list.reduce(0.0) { $0 + ($1.value(key) ?? 0) } }
@@ -229,7 +229,7 @@ enum NutrientMath {
     /// Balken für das Diagramm: je Tag (oder Kalenderwoche) der Schnitt der Tagessummen mit bekanntem Wert.
     /// Tage ohne bekannten Wert bekommen keinen Balken. Gleiche Einteilung wie `InsightMath.series`.
     static func series(_ key: String, entries: [NutrientEntry], from start: Date, now: Date = .now, bucketDays: Int = 1,
-                       calendar: Calendar = .current) -> [InsightPoint] {
+                       calendar: Calendar = .app) -> [InsightPoint] {
         let size = max(bucketDays, 1)
         let rangeStart = calendar.startOfDay(for: start)
         var first = rangeStart
@@ -277,7 +277,7 @@ enum NutrientMath {
     }
 
     /// Anteil je Tagesteil (0…1, Summe 1) über alle bekannten Werte; leer, wenn nichts bekannt ist.
-    static func dayParts(_ entries: [NutrientEntry], calendar: Calendar = .current, value: (NutrientEntry) -> Double?) -> [DayPart: Double] {
+    static func dayParts(_ entries: [NutrientEntry], calendar: Calendar = .app, value: (NutrientEntry) -> Double?) -> [DayPart: Double] {
         var sums: [DayPart: Double] = [:]
         for meal in entries {
             guard let v = value(meal), v > 0 else { continue }

@@ -232,7 +232,7 @@ struct TodayTilesSection: View {
     // MARK: Werte für heute
 
     private func makeInput(_ current: TodayTileConfig) -> TodayTileInput {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today: Date = calendar.startOfDay(for: .now)
         var input = TodayTileInput()
         input.totals = todayMeals.totals

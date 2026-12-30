@@ -79,13 +79,13 @@ struct Z2ReminderCardsSection: View {
                 } else {
                     Picker(T("rem6.weighDay"), selection: $weighDay) {
                         ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                            Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                            Text(Calendar.app.weekdaySymbols[day - 1]).tag(day)
                         }
                     }
                     .frame(minHeight: 44)
                     Picker(T("rem6.weighHour"), selection: $weighHour) {
                         ForEach(5...22, id: \.self) { hour in
-                            Text(ReminderTimes.date(fromMinutes: hour * 60).formatted(date: .omitted, time: .shortened)).tag(hour)
+                            Text(ReminderTimes.date(fromMinutes: hour * 60).shown(date: .omitted, time: .shortened)).tag(hour)
                         }
                     }
                     .frame(minHeight: 44)

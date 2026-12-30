@@ -217,7 +217,7 @@ struct WeightEntrySheet: View {
                 .font(.system(size: 44))
                 .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
-            Text(T("prot4.weigh.saved", date.formatted(date: .abbreviated, time: .omitted)))
+            Text(T("prot4.weigh.saved", date.shown(date: .abbreviated, time: .omitted)))
                 .font(GPText.section.font)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -342,7 +342,7 @@ struct WeightEntrySheet: View {
         }
         withAnimation(.snappy) { kg = (reading.value * 10).rounded() / 10 }
         date = min(reading.date, Date())
-        healthNote = T("weight.health.taken", reading.date.formatted(date: .abbreviated, time: .omitted))
+        healthNote = T("weight.health.taken", reading.date.shown(date: .abbreviated, time: .omitted))
         Haptics.success()
     }
 

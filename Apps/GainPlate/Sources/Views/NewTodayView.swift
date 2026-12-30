@@ -94,7 +94,7 @@ struct NewTodayView: View {
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
-    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    private var isToday: Bool { Calendar.app.isDateInToday(day) }
     /// GP-0371: an einem künftigen Tag wird geplant, nicht eingetragen (wie das kleine Plus je Mahlzeit).
     private var dayAdd: (() -> Void)? { Z2MealGroups.showsPlus(day: day) ? onAdd : nil }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
@@ -120,14 +120,14 @@ struct NewTodayView: View {
     /// Tage, Stufe 1 und alte Oberfläche wie bisher (`nil`).
     private var pastDayTarget: Double? {
         guard Z2OneCount.mode() != nil, let plan = planStore.plan,
-              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+              Calendar.app.startOfDay(for: day) < Calendar.app.startOfDay(for: .now) else { return nil }
         return Z2DayTargets.target(on: day, plan: plan, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
     }
     /// GP-0350c (R4): die Nährwert-Ziele eines vergangenen Tages, wie sie an dem Tag galten (`Z2DayTargets.macros`);
     /// dieselbe Regel wie `pastDayTarget`. nil = heutiger Plan (auch für Tage, die ohne Nährwerte festgehalten sind).
     private var pastDayMacros: Z2DayTargets.Macros? {
         guard Z2OneCount.mode() != nil, planStore.plan != nil,
-              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+              Calendar.app.startOfDay(for: day) < Calendar.app.startOfDay(for: .now) else { return nil }
         return Z2DayTargets.macros(on: day, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
     }
     /// GP-0350: Schutz-Bremse des gezeigten Tages; für vergangene Tage nur, was festgehalten ist.
@@ -304,7 +304,9 @@ struct NewTodayView: View {
                 // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
                 if Z2Balance.isOn(), Z2MealGroups.showsPlus(day: day), !isFirstDay, let onAdd {
                     // GP-0373: davor, was um diese Zeit oft gegessen wird, mit einem Plus.
-                    Z2TodayQuick(meals: visibleMeals, dayMeals: todayMeals, isToday: isToday, showsNumbers: rowsShowNumbers,
+                    Z2TodayQuick(meals: visibleMeals, dayMeals: todayMeals,
+                                 plannedNames: isStage2 ? plannedToday.map(\.item.name) : [],
+                                 isToday: isToday, showsNumbers: rowsShowNumbers,
                                  allowsSuggestion: Protection.allowsFoodSuggestions(plan: planStore.plan), action: onAdd)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
@@ -527,12 +529,14 @@ struct NewTodayView: View {
                 .foregroundColor(style.primaryText.color)
                 .padding(.top, style.sectionSpacing)
                 .accessibilityAddTraits(.isHeader)
+                .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Z2FirstMealRow.fade)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
             ForEach(plannedToday) { occurrence in
                 Z2PlannedRow(occurrence: occurrence, showsNumbers: rowsShowNumbers,
                              onEat: { eatPlanned(occurrence) }, onSkip: { skipPlanned(occurrence) },
                              onReopen: { DiaryPlanning.reopen(occurrence.item, day: occurrence.day, context: context) },
                              onEdit: { planTarget = .edit(from: .diary, occurrence: occurrence) })
+                    .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Z2FirstMealRow.fade, inset: Z2FirstMealRow.nameInset)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
             }
         }
@@ -704,10 +708,10 @@ struct NewTodayView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                Text(isToday ? T("today.today") : day.shown(.dateTime.weekday(.wide)))
                     .font(.largeTitle.weight(.bold))
                     .foregroundColor(style.primaryText.color)
-                Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                Text(day.shown(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -765,7 +769,7 @@ struct NewTodayView: View {
                 }
                 // GP-0381: unter dem Monat der angetippte Tag; der Kalender bleibt bis „OK“ offen.
                 if Z2TodayHead.isOn(), isStage2, calendarZoom == .month {
-                    Z2CalendarDay(title: isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                    Z2CalendarDay(title: isToday ? T("gp355.today") : day.shown(.dateTime.weekday(.wide).day().month(.wide)),
                                   energy: calendarDayEnergy, meals: eatenMeals, showsNumbers: rowsShowNumbers,
                                   plate: showsNumbers ? dayPlate : nil, photos: platePhotos) { editMeal = $0 }
                 }
@@ -928,7 +932,7 @@ struct NewTodayView: View {
         // GP-0378: Bei offenem Kalender ist der Titel der gezeigte Monat oder das Jahr; kleiner, damit in den größten Schriften
         // kein Monatsname zerbricht.
         let period: String? = isCalendarOpen ? Z2CalendarPanel.periodTitle(calendarAnchor, zoom: calendarZoom) : nil
-        let shown: String = isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let shown: String = isToday ? T("gp355.today") : day.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         let spoken: String = isToday ? T("gp298.dayLine.today", line) : line
         return Text(period ?? shown)
             .font(.system(size: min(titleSize, period == nil ? 56 : 36), weight: .semibold))
@@ -948,7 +952,7 @@ struct NewTodayView: View {
     private func shiftStrip(_ weeks: Int) {
         guard weeks != 0 else { return }
         let moved: Date = Z2CalendarZoom.shiftWeek(day, by: weeks, today: .now)
-        Z2Motion.change { selectedDay = Calendar.current.isDateInToday(moved) ? nil : moved }
+        Z2Motion.change { selectedDay = Calendar.app.isDateInToday(moved) ? nil : moved }
     }
 
     // MARK: Serie (GP-0117)
@@ -1017,8 +1021,8 @@ struct NewTodayView: View {
 
     @ViewBuilder
     private func weekDayPlate(_ d: Date, mark: Z2OneCount.RingMark, selected: Bool, today: Bool) -> some View {
-        let shown: Z2DayMark? = dayMarks([d], withPlates: typeSize.isAccessibilitySize, rings: [mark])[Calendar.current.startOfDay(for: d)]
-        let title: String = NewTodayWeek.weekdayLabel(d) + "\u{00A0}" + d.formatted(.dateTime.day())
+        let shown: Z2DayMark? = dayMarks([d], withPlates: typeSize.isAccessibilitySize, rings: [mark])[Calendar.app.startOfDay(for: d)]
+        let title: String = NewTodayWeek.weekdayLabel(d) + "\u{00A0}" + d.shown(.dateTime.day())
         if typeSize.isAccessibilitySize {
             Z2DayRow(title: title, mark: shown, isToday: today, isSelected: selected)
         } else {
@@ -1026,7 +1030,7 @@ struct NewTodayView: View {
                 Text(NewTodayWeek.weekdayLabel(d))
                     .font(.footnote.weight(selected ? .semibold : .regular))
                     .foregroundColor(selected ? style.accentTint.color : style.secondaryText.color)
-                Text(d.formatted(.dateTime.day()))
+                Text(d.shown(.dateTime.day()))
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                     .foregroundColor(selected || today ? style.accentTint.color : style.primaryText.color)
@@ -1047,7 +1051,7 @@ struct NewTodayView: View {
     /// Tage für Woche, Monat und Jahr: eingetragen, Lage nach der einen Zählung und, wo gebraucht, der Füllstand (ohne Fotos).
     /// Ohne Zahlen (Schutzfall, zahlenarm) nur „eingetragen“, keine Wertung und kein Anteil.
     private func dayMarks(_ days: [Date], withPlates: Bool, rings: [Z2OneCount.RingMark]? = nil) -> [Date: Z2DayMark] {
-        let cal: Calendar = .current
+        let cal: Calendar = .app
         let marks: [Z2OneCount.RingMark] = rings ?? stripMarks(days)
         guard let first = days.min(), let last = days.max(),
               let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: last)) else { return [:] }
@@ -1101,9 +1105,9 @@ struct NewTodayView: View {
     private func weekDay(_ d: Date, mark: Z2OneCount.RingMark) -> some View {
         let has: Bool = mark.has
         let progress: Double = mark.progress
-        let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
-        let today: Bool = Calendar.current.isDateInToday(d)
-        let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let selected: Bool = Calendar.app.isDate(d, inSameDayAs: day)
+        let today: Bool = Calendar.app.isDateInToday(d)
+        let name: String = d.shown(.dateTime.weekday(.wide).day().month(.wide))
         let base: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
         // GP-0349: der Begriff der gültigen Zählung auch beim Vorlesen (nur Tage, die so zählen; nie im Schutzfall).
         let label: String = mark.countedIn && showsNumbers
@@ -1131,12 +1135,12 @@ struct NewTodayView: View {
     private func weekCapsule(_ d: Date, has: Bool, selected: Bool, today: Bool) -> some View {
         let fg: Color = selected ? style.primaryButtonText.color : style.primaryText.color
         return VStack(spacing: style.spacing.xs) {
-            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.shown(.dateTime.weekday(.narrow)))
                 .font(.caption2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundColor(selected ? fg : style.secondaryText.color)
-            Text(d.formatted(.dateTime.day()))
+            Text(d.shown(.dateTime.day()))
                 .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -1160,7 +1164,7 @@ struct NewTodayView: View {
     private func weekDayCircle(_ d: Date, has: Bool, progress: Double, selected: Bool, today: Bool,
                                ringColor: Color) -> some View {
         VStack(spacing: style.spacing.xs) {
-            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.shown(.dateTime.weekday(.narrow)))
                 .font(.caption)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -1186,7 +1190,7 @@ struct NewTodayView: View {
                             .padding(1.5)
                     }
                 }
-                Text(d.formatted(.dateTime.day()))
+                Text(d.shown(.dateTime.day()))
                     .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
                     .monospacedDigit()
                     .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
@@ -1239,7 +1243,7 @@ struct NewTodayView: View {
             && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
             && store.target(for: pending.id) == nil
             // N2: nach einer Reise zählt der Kalendertag der Aufnahme.
-            && store.captured(pending.id).map { Calendar.current.isDateInToday($0) } ?? true
+            && store.captured(pending.id).map { Calendar.app.isDateInToday($0) } ?? true
         // N2: Foto nicht von eben: Tag, Mahlzeit und Uhrzeit der Aufnahme stehen vor dem Eintragen auf der Karte.
         let target: PendingStore.Target? = store.target(for: pending.id)
         let entryNote: String? = Z2EntryDay.photoNote(day: target?.day, slotID: target?.slotID, captured: store.captured(pending.id))
@@ -1760,9 +1764,10 @@ struct NewTodayView: View {
             }
         }
         .surfaceListSegment(isFirst: isFirst, isLast: isLast, height: 50)
+        .z2RowClear(space: Self.listSpace, barTop: pageHeight, fade: Z2FirstMealRow.fade, inset: Z2FirstMealRow.nameInset)
         .accessibilityElement(children: .combine)
         // Die Reihenfolge zeigt den Tagesablauf; Tageszeit und Uhrzeit stehen im Eintrag und werden vorgelesen.
-        .accessibilityValue(T(TodayTimeGroups.kind(for: meal.date).titleKey) + ", " + meal.date.formatted(date: .omitted, time: .shortened))
+        .accessibilityValue(T(TodayTimeGroups.kind(for: meal.date).titleKey) + ", " + meal.date.shown(date: .omitted, time: .shortened))
     }
 }
 
@@ -1771,7 +1776,7 @@ struct NewTodayView: View {
 enum NewTodayRows {
     /// D58 (Stufe-2-Punkt 11): nie „ohne Namen“; fehlt einer, gilt die Mahlzeit nach Tageszeit (`MealSlots`).
     static func displayName(_ name: String, date: Date, slots: [MealSlotDef] = MealSlots.load(),
-                            calendar: Calendar = .current) -> String {
+                            calendar: Calendar = .app) -> String {
         let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty else { return trimmed }
         return MealSlots.title(MealSlots.slot(for: date, in: slots, calendar: calendar))

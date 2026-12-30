@@ -33,7 +33,7 @@ final class BookingGuard {
     }
 
     /// Fingerabdruck einer Buchung aus einer Liste: Name, Tag und gerundete Werte.
-    static func tapKey(name: String, kcal: Double, protein: Double, date: Date, calendar: Calendar = .current) -> String {
+    static func tapKey(name: String, kcal: Double, protein: Double, date: Date, calendar: Calendar = .app) -> String {
         let day = calendar.startOfDay(for: date).timeIntervalSince1970
         return "\(name.lowercased())|\(Int(kcal.rounded()))|\(Int(protein.rounded()))|\(Int(day))"
     }

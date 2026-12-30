@@ -24,6 +24,9 @@ enum OwnFoodPhoto {
             tips: [T("p2.ai.tip")],
             analyzingSteps: [T("p2.ai.step1"), T("p2.ai.step2")],
             extraShots: [ExtraShot(title: T("p2.ai.label.title"), hint: T("p2.ai.label.hint"))],
+            // GP-0388: Den Zugang prüft die App vor der Kamera (`PremiumGate.estimateStart`). Ohne diese Angabe zeigte der Kern
+            // im Ablauf seine eigene Bezahlseite.
+            isFreeOfCharge: true,
             sendsFineDetail: true,
             context: { analysisContext() },
             capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true),
@@ -126,6 +129,7 @@ struct OwnFoodPhotoSection: View {
 
 /// Ergebnis: gelesener Name und Werte je 100 g, „Übernehmen und prüfen“ oder neues Foto.
 struct OwnFoodPhotoResultView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.theme) private var theme
     let scan: ScanResult<MealAnalysis>
     let onTake: (OwnFoodDraft) -> Void
@@ -162,7 +166,7 @@ struct OwnFoodPhotoResultView: View {
                         .buttonStyle(.borderedProminent)
                         .tint(theme.accent)
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                        Button(T("dec5.mode.retake")) { scan.retake() }
+                        Button(T("dec5.mode.retake")) { PremiumGate.retake(core, retake: scan.retake, close: scan.close) }
                     }
                 }
             }

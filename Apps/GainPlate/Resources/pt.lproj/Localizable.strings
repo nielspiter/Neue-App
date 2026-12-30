@@ -6086,3 +6086,11 @@
 
 /* N15, 28.12.: Gesundheitsfrage, wenn das Eiweißziel nicht sicher selbst eingetragen ist */
 "gp414.protein.ask" = "O teu objetivo de proteína está acima do nosso valor prudente. Queres usar o valor prudente? Confirma com o teu médico ou com um nutricionista a quantidade certa para ti.";
+
+/* GP-0388: Zwischentitel der Zustimmungsseite */
+"gp388.consent.photo.h" = "O que é enviado: a tua foto";
+"gp388.consent.text.h" = "O que é enviado: o teu texto";
+"gp388.consent.tech.h" = "O que é enviado: dados técnicos";
+"gp388.consent.service.h" = "O que a %@ faz com isso";
+"gp388.consent.diary.h" = "O teu diário";
+"gp388.bodyFat.removed" = "Valor de gordura corporal apagado";

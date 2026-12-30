@@ -170,6 +170,9 @@ enum Recipe {
             extraShots: EntryPrefs.extraPhotos()
                 ? MealExtraPhotos.textKeys.map { ExtraShot(title: T($0.title), hint: T($0.hint)) }
                 : [],
+            // GP-0388: Den Zugang prüft die App vor der Kamera (`PremiumGate.estimateStart`). Ohne diese Angabe zeigte der Kern
+            // im Ablauf seine eigene Bezahlseite.
+            isFreeOfCharge: true,
             measuresDepth: measuresDepth,
             depthContext: depthContext,
             context: { analysisContext() },

@@ -27,9 +27,9 @@ struct YearReviewView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                Text(T("insight.dates", review.interval.start.formatted(.dateTime.day().month(.abbreviated).year()),
-                       (Calendar.current.date(byAdding: .day, value: -1, to: review.interval.end) ?? review.interval.end)
-                        .formatted(.dateTime.day().month(.abbreviated).year())))
+                Text(T("insight.dates", review.interval.start.shown(.dateTime.day().month(.abbreviated).year()),
+                       (Calendar.app.date(byAdding: .day, value: -1, to: review.interval.end) ?? review.interval.end)
+                        .shown(.dateTime.day().month(.abbreviated).year())))
                     .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 if review.hasData {
                     summary(review)
@@ -231,8 +231,8 @@ struct YearReviewView: View {
 
     private func groupName(_ date: Date) -> String {
         span.grouping == .month
-            ? date.formatted(.dateTime.month(.abbreviated).year(.twoDigits))
-            : T("gx.review.weekOf", date.formatted(.dateTime.day().month(.abbreviated)))
+            ? date.shown(.dateTime.month(.abbreviated).year(.twoDigits))
+            : T("gx.review.weekOf", date.shown(.dateTime.day().month(.abbreviated)))
     }
 
     // MARK: Auffälliges
@@ -247,7 +247,7 @@ struct YearReviewView: View {
                         Label(T("gx.review.run", r.longestRun), systemImage: "calendar")
                     }
                     if let day = r.topWeekday {
-                        Label(T("gx.review.weekday", Calendar.current.weekdaySymbols[day - 1]), systemImage: "calendar.day.timeline.left")
+                        Label(T("gx.review.weekday", Calendar.app.weekdaySymbols[day - 1]), systemImage: "calendar.day.timeline.left")
                     }
                     if !r.topMeals.isEmpty {
                         Label {

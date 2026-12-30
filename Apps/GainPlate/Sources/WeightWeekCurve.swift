@@ -59,7 +59,7 @@ enum WeightWeekCurve {
 
     /// Tageswerte: ein Wert je Kalendertag (Mittel mehrerer Wiegungen), älteste zuerst; ungültige Werte fallen weg.
     static func dailyValues(_ entries: [(date: Date, kg: Double)],
-                            calendar: Calendar = .current) -> [(day: Date, kg: Double)] {
+                            calendar: Calendar = .app) -> [(day: Date, kg: Double)] {
         var byDay: [Date: [Double]] = [:]
         for entry in entries where entry.kg > 0 && entry.kg.isFinite {
             byDay[calendar.startOfDay(for: entry.date), default: []].append(entry.kg)
@@ -85,7 +85,7 @@ enum WeightWeekCurve {
     }
 
     /// Kurve mit Band für alle Wiegungen, älteste zuerst. Leer ohne gültige Wiegung.
-    static func make(_ entries: [(date: Date, kg: Double)], calendar: Calendar = .current) -> [Point] {
+    static func make(_ entries: [(date: Date, kg: Double)], calendar: Calendar = .app) -> [Point] {
         let days = dailyValues(entries, calendar: calendar)
         var out: [Point] = []
         var segment = 0
@@ -105,7 +105,7 @@ enum WeightWeekCurve {
     }
 
     /// Richtung des Wochenwerts zuletzt (siehe oben). Arbeitet auf der fertigen Kurve.
-    static func direction(_ curve: [Point], calendar: Calendar = .current) -> Direction {
+    static func direction(_ curve: [Point], calendar: Calendar = .app) -> Direction {
         guard let last = curve.last else { return .notEnough }
         let reference = curve.last(where: { point in
             let d = dayDistance(point.date, last.date, calendar: calendar)
@@ -119,7 +119,7 @@ enum WeightWeekCurve {
     }
 
     /// Ganze Kalendertage von `from` bis `to`.
-    static func dayDistance(_ from: Date, _ to: Date, calendar: Calendar = .current) -> Int {
+    static func dayDistance(_ from: Date, _ to: Date, calendar: Calendar = .app) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)).day ?? 0
     }
 }
@@ -127,7 +127,7 @@ enum WeightWeekCurve {
 extension NewProgressSummary {
     /// GP-0037: Wochenwert-Kurve über die ganze Vorgeschichte, gezeigt wird der gewählte Zeitraum.
     /// Leer, wenn Gewichtszahlen nicht gezeigt werden (Schutzfall, zahlenarm).
-    func weekCurve(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> [WeightWeekCurve.Point] {
+    func weekCurve(_ range: WeightRange, now: Date = .now, calendar: Calendar = .app) -> [WeightWeekCurve.Point] {
         guard showsWeightNumbers else { return [] }
         let all = WeightWeekCurve.make(weightPoints.map { (date: $0.date, kg: $0.kg) }, calendar: calendar)
         guard let days = range.days,
@@ -136,7 +136,7 @@ extension NewProgressSummary {
     }
 
     /// GP-0037: Richtung des Wochenwerts für den Satz unter der Kurve; `nil` ohne Gewichtszahlen (kein Satz).
-    func weekDirection(calendar: Calendar = .current) -> WeightWeekCurve.Direction? {
+    func weekDirection(calendar: Calendar = .app) -> WeightWeekCurve.Direction? {
         guard showsWeightNumbers else { return nil }
         let all = WeightWeekCurve.make(weightPoints.map { (date: $0.date, kg: $0.kg) }, calendar: calendar)
         return WeightWeekCurve.direction(all, calendar: calendar)

@@ -169,6 +169,13 @@ enum PremiumGate {
         return estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now), inTrial: TrialStatus.isInTrial)
     }
 
+    /// GP-0388: „Neues Foto“ im Ergebnis. Ist das Abo inzwischen abgelaufen, schließt der Ablauf; der nächste Tipp auf den
+    /// Fotoknopf erklärt Premium wie sonst.
+    @MainActor
+    static func retake(_ core: CoreServices, retake: () -> Void, close: () -> Void) {
+        if hasAccess(core) { retake() } else { close() }
+    }
+
     /// Grenze, die heute für dieses iPhone gilt.
     static var currentCap: Int { cap(inTrial: TrialStatus.isInTrial) }
 
@@ -221,7 +228,7 @@ struct EstimateQuota {
     static let standard = EstimateQuota(defaults: .standard)
 
     let defaults: UserDefaults
-    var calendar: Calendar = .current
+    var calendar: Calendar = .app
 
     func usedToday(now: Date = .now) -> Int {
         let today: Double = calendar.startOfDay(for: now).timeIntervalSince1970

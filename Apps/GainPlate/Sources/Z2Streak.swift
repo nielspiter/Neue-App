@@ -36,7 +36,7 @@ enum Z2Streak {
     }
 
     /// Laufende Serie nach der Überbrückungs-Regel.
-    static func result(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Result {
+    static func result(dates: [Date], now: Date = .now, calendar: Calendar = .app) -> Result {
         let today: Date = calendar.startOfDay(for: now)
         let days: Set<Date> = entryDays(dates: dates, today: today, calendar: calendar)
         guard let latest = days.max() else { return Result(days: 0, bridged: 0) }
@@ -63,12 +63,12 @@ enum Z2Streak {
     }
 
     /// Kurzform: Tage mit Eintrag in der laufenden Serie.
-    static func current(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func current(dates: [Date], now: Date = .now, calendar: Calendar = .app) -> Int {
         result(dates: dates, now: now, calendar: calendar).days
     }
 
     /// Zahl für die Serien-Abzeichen: in Stufe 2 mit Überbrückung (gleiche Zahl wie der Zähler), sonst wie bisher.
-    static func badgeCount(dates: [Date], stage2: Bool, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func badgeCount(dates: [Date], stage2: Bool, now: Date = .now, calendar: Calendar = .app) -> Int {
         stage2 ? current(dates: dates, now: now, calendar: calendar)
                : Streaks.compute(dates: dates, now: now, calendar: calendar).current
     }
@@ -95,7 +95,7 @@ enum Z2Streak {
 
     /// Zeichen je Tag. Überbrückt ist ein vergangener freier Tag, wenn der Tag davor einen Eintrag hat und der Tag danach
     /// einen Eintrag hat oder heute (noch offen) ist.
-    static func marks(for week: [Date], dates: [Date], now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
+    static func marks(for week: [Date], dates: [Date], now: Date = .now, calendar: Calendar = .app) -> [DayMark] {
         let today: Date = calendar.startOfDay(for: now)
         let days: Set<Date> = entryDays(dates: dates, today: today, calendar: calendar)
         return week.map { raw in
@@ -111,7 +111,7 @@ enum Z2Streak {
     }
 
     /// Vorlesetext je Tag (nur Datum und Zustand, keine Wertung).
-    static func label(date: Date, mark: DayMark, locale: Locale = .current, calendar: Calendar = .current) -> String {
+    static func label(date: Date, mark: DayMark, locale: Locale = .current, calendar: Calendar = .app) -> String {
         var style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).locale(locale)
         style = style.weekday(.wide).day().month(.wide)
         let name = date.formatted(style)

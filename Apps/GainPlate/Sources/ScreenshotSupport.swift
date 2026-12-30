@@ -115,7 +115,7 @@ enum ScreenshotSupport {
         UserDefaults.standard.removeObject(forKey: FastLossRaiseNote.storageKey)
         UserDefaults.standard.removeObject(forKey: SafetyNotice.storageKey)
         UserDefaults.standard.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
-        let year = Calendar.current.component(.year, from: .now) - 27
+        let year = Calendar.app.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
@@ -123,7 +123,7 @@ enum ScreenshotSupport {
                 // `-seedED YES`: Antwort „Essstörung in der Vorgeschichte“, damit die Hilfe-Karte auf ein Foto kommt.
                 "edHistory": withED ? "yes" : "no"
             ]),
-            now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
+            now: Calendar.app.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
         var withTraining = plan
         // Trainingstage Mo, Mi, Fr mit 250 kcal mehr: zeigt Wochentage mit eigenem Ziel auf Profil und Wochenplan.
@@ -135,7 +135,7 @@ enum ScreenshotSupport {
             withTraining.setSameTargetsEveryDay(false, from: 2)
         }
         planStore.plan = withTraining
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         // Zähler-Bild: Wiegungen früherer Bildschirmfotos auf demselben Simulator ersetzen, sonst ist schon ein Abgleich möglich.
         if freshWeights, existing > 0 {
             try? context.deleteEach(WeightEntry.self)
@@ -224,7 +224,7 @@ enum ScreenshotSupport {
 
     static func seedLoseIfRequested(context: ModelContext, planStore: PlanStore) {
         guard let situation = loseSituation else { return }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let year = calendar.component(.year, from: .now) - 34
         let start: Date = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
         // `recomp` (Paket Körperumbau): wie `maintain`, nur mit dem Ziel Körperumbau.
@@ -294,7 +294,7 @@ enum ScreenshotSupport {
             for meal in all where old.contains(meal.id.uuidString) { context.delete(meal) }
         }
         defaults.removeObject(forKey: shotMealsKey)
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         var added: [Meal] = []
         switch defaults.string(forKey: "shotMeals") {
         case "over":
@@ -328,7 +328,7 @@ enum ScreenshotSupport {
     }
 
     static func seedTodayIfEmpty(context: ModelContext) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let start: Date = calendar.startOfDay(for: .now)
         let end: Date = calendar.date(byAdding: .day, value: 1, to: start) ?? .now
         var descriptor = FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start && $0.date < end })
@@ -370,7 +370,7 @@ enum ScreenshotSupport {
 
     /// Körper-Beispiele (Körperfett, weitere Maße, Zyklus), unabhängig von früheren Bildschirmfotos auf demselben Simulator.
     private static func seedBody(context: ModelContext) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
         if ((try? context.fetchCount(FetchDescriptor<BodyFatEntry>())) ?? 0) == 0 {
             for (offset, percent) in [(28, 14.2), (14, 14.6), (1, 15.1)] {
@@ -400,7 +400,7 @@ enum ScreenshotSupport {
     /// Paket P6 (Bilder `p6-…`): `-p6PhotoAngle side|back` legt Beispielbilder von der Seite und von hinten an,
     /// `-p6Measures YES` füllt die neuen Messstellen an den beiden Beispiel-Messungen. Ohne die Schalter ändert sich nichts.
     private static func seedP6Body(context: ModelContext) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
         if p6PhotoAngle != nil {
             let photos: [ProgressPhoto] = (try? context.fetch(FetchDescriptor<ProgressPhoto>())) ?? []
@@ -430,7 +430,7 @@ enum ScreenshotSupport {
     }
 
     private static func calendar30DaysAgo() -> Date {
-        Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
+        Calendar.app.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
 
     /// Schlichtes Beispielbild ohne Person: Farbverlauf, Rahmen wie ein Spiegel und die Aufschrift „Beispielbild“.

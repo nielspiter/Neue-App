@@ -54,7 +54,7 @@ enum Z2ProgressTen {
     /// Behoben: Die Achse reicht immer über den ganzen Zeitraum (heute minus 7, 30, 365 Tage bis heute; Gesamt ab dem
     /// frühesten Tag von erster Wiegung und Planstart).
     static func xDomain(_ range: Range, firstDate: Date?, now: Date = .now,
-                        calendar: Calendar = .current) -> ClosedRange<Date> {
+                        calendar: Calendar = .app) -> ClosedRange<Date> {
         let today: Date = calendar.startOfDay(for: now)
         let end: Date = calendar.date(byAdding: .day, value: 1, to: today) ?? now
         if let days = range.days {
@@ -84,7 +84,7 @@ enum Z2ProgressTen {
     /// Planstart wöchentlich `Z2PlanCourse.sollKg` (derselbe Weg wie Karte und Wochen-Abgleich), dazu Anfang und Ende des
     /// Zeitraums. Leer ohne Plan, ohne Erlaubnis für Prognose-Zahlen oder ohne echtes Ziel.
     static func planLine(plan: GainPlan?, domain: ClosedRange<Date>, showsForecast: Bool,
-                         calendar: Calendar = .current) -> [Point] {
+                         calendar: Calendar = .app) -> [Point] {
         guard showsForecast, let plan, plan.startWeight > 0, plan.targetWeight > 0 else { return [] }
         let planStart: Date = calendar.startOfDay(for: plan.startDate)
         let from: Date = max(domain.lowerBound, planStart)
@@ -167,7 +167,7 @@ enum Z2ProgressTen {
 
     /// Tage mit Einträgen im Zeitraum (älteste zuerst), ohne unvollständige Tage und Schutztage (`Z2OneCount.excludedDays`).
     static func calorieDays(byDay: [Date: Double], excluded: Set<String>, range: Range, firstDate: Date?,
-                            now: Date = .now, calendar: Calendar = .current) -> [CalorieDay] {
+                            now: Date = .now, calendar: Calendar = .app) -> [CalorieDay] {
         let domain: ClosedRange<Date> = xDomain(range, firstDate: firstDate, now: now, calendar: calendar)
         return byDay
             .filter { $0.value > 0 && domain.contains($0.key)
@@ -178,7 +178,7 @@ enum Z2ProgressTen {
 
     /// Durchschnittliche Tageskalorien (H29) der abgeschlossenen Tage im Zeitraum; heute zählt nicht mit (der Tag läuft
     /// noch). `nil` ohne einen solchen Tag.
-    static func averageKcal(_ days: [CalorieDay], now: Date = .now, calendar: Calendar = .current) -> Double? {
+    static func averageKcal(_ days: [CalorieDay], now: Date = .now, calendar: Calendar = .app) -> Double? {
         let today: Date = calendar.startOfDay(for: now)
         let done: [Double] = days.filter { $0.date < today }.map(\.kcal)
         guard !done.isEmpty else { return nil }
@@ -237,7 +237,7 @@ enum Z2ProgressTen {
     /// Je Woche: Schnitt der Tage mit Einträgen (ohne heute, ohne unvollständige und Schutztage) gegen den gerechneten
     /// Verbrauch am Ende dieser Woche (`mid`, aus Waage und Tagebuch). Nur Wochen, in denen beides da ist.
     static func weekBalances(byDay: [Date: Double], excluded: Set<String>, mid: (Date) -> Double?,
-                             now: Date = .now, calendar: Calendar = .current) -> [WeekBalance] {
+                             now: Date = .now, calendar: Calendar = .app) -> [WeekBalance] {
         let today: Date = calendar.startOfDay(for: now)
         return (0..<balanceWeeks).compactMap { (week: Int) -> WeekBalance? in
             let values: [Double] = (1...7).compactMap { (offset: Int) -> Double? in

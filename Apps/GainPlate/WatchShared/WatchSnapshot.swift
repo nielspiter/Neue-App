@@ -158,7 +158,7 @@ struct WatchDaySnapshot: Codable, Equatable {
     var remaining: Double { calm ? 0 : max(kcalTarget - kcal, 0) }
 
     /// Werte von gestern: Gegessenes beginnt bei null, das Ziel bleibt.
-    func current(now: Date = Date(), calendar: Calendar = .current) -> WatchDaySnapshot {
+    func current(now: Date = Date(), calendar: Calendar = WatchDays.calendar) -> WatchDaySnapshot {
         guard !calendar.isDate(day, inSameDayAs: now) else { return self }
         var fresh = self
         fresh.day = calendar.startOfDay(for: now)
@@ -374,7 +374,7 @@ extension WatchDaySnapshot {
     /// Gläser, wie die Uhr sie zeigt: Stand des iPhones plus die heute von der Uhr gesendeten Gläser, die das iPhone
     /// noch nicht gezählt hat (`countedWaterIDs`). So steht das Glas sofort da, auch wenn das iPhone gerade weit weg ist,
     /// und nichts zählt doppelt.
-    func shownGlasses(sent: [WatchEntry], now: Date = Date(), calendar: Calendar = .current) -> Int {
+    func shownGlasses(sent: [WatchEntry], now: Date = Date(), calendar: Calendar = WatchDays.calendar) -> Int {
         let base: WatchDaySnapshot = current(now: now, calendar: calendar)
         let counted: Set<String> = Set(base.countedWaterIDs)
         let open: Int = sent.filter { entry in
@@ -382,5 +382,17 @@ extension WatchDaySnapshot {
         }
         .reduce(0) { $0 + max(Int($1.value.rounded()), 0) }
         return min(base.glasses + open, Self.maxGlasses)
+    }
+}
+
+/// GP-0388: Die Uhr rechnet Tage wie die iPhone-App (`Calendar.app`) immer im gregorianischen Kalender.
+enum WatchDays {
+    static var calendar: Calendar {
+        let device: Calendar = .current
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
     }
 }

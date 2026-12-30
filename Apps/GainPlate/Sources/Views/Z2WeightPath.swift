@@ -19,7 +19,7 @@ struct Z2WeightPath: Equatable {
 
     /// `nil` ohne erlaubte Prognose, ohne Plan, mit weniger als zwei Wiegungen oder wenn der Zieltag schon vorbei ist.
     static func make(points: [Z2ProgressTen.Point], plan: GainPlan?, showsForecast: Bool, hasMonth: Bool, now: Date = .now,
-                     calendar: Calendar = .current) -> Z2WeightPath? {
+                     calendar: Calendar = .app) -> Z2WeightPath? {
         guard showsForecast, hasMonth, let plan, plan.startWeight > 0, plan.targetWeight > 0 else { return nil }
         let today: Date = calendar.startOfDay(for: now)
         let goalDate: Date = calendar.startOfDay(for: plan.goalDate)
@@ -48,7 +48,7 @@ struct Z2WeightPath: Equatable {
 
     /// „Juli 2027“.
     static func month(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale))
+        date.shown(.dateTime.month(.wide).year().locale(AppLanguage.locale))
     }
 
     /// Welche Beschriftung unter der Achse Platz hat: in der Mitte steht immer „Heute“, der Rand weicht.
@@ -129,7 +129,7 @@ struct Z2WeightPathChart: View {
         let shown: (start: Bool, goal: Bool) = Z2WeightPath.edgeLabels(todayX: now.x, width: width)
         return ZStack {
             HStack(spacing: 0) {
-                if shown.start { Text(path.startDate.formatted(.dateTime.month(.wide).locale(AppLanguage.locale))) }
+                if shown.start { Text(path.startDate.shown(.dateTime.month(.wide).locale(AppLanguage.locale))) }
                 Spacer(minLength: 0)
                 if shown.goal { Text(Z2WeightPath.month(path.goalDate)) }
             }

@@ -77,12 +77,12 @@ enum MealSlots {
         return started.last ?? list[list.count - 1]
     }
 
-    static func slot(for date: Date, in slots: [MealSlotDef], calendar: Calendar = .current) -> MealSlotDef {
+    static func slot(for date: Date, in slots: [MealSlotDef], calendar: Calendar = .app) -> MealSlotDef {
         slot(forHour: calendar.component(.hour, from: date), in: slots)
     }
 
     /// Gespeicherter Platz eines Eintrags; fehlt er (ältere Einträge, gelöschter Platz), gilt die Uhrzeit.
-    static func resolvedID(slotID: String, date: Date, in slots: [MealSlotDef], calendar: Calendar = .current) -> String {
+    static func resolvedID(slotID: String, date: Date, in slots: [MealSlotDef], calendar: Calendar = .app) -> String {
         if !slotID.isEmpty, slot(id: slotID, in: slots) != nil { return slotID }
         return slot(for: date, in: slots, calendar: calendar).id
     }
@@ -90,7 +90,7 @@ enum MealSlots {
     /// Uhrzeit für einen Eintrag an `day` in `slot`: jetzt, wenn der Platz heute gerade dran ist; sonst eine halbe Stunde
     /// nach Beginn des Platzes, aber heute nie später als jetzt.
     static func time(on day: Date, slot: MealSlotDef, in slots: [MealSlotDef] = [], now: Date = .now,
-                     calendar: Calendar = .current) -> Date {
+                     calendar: Calendar = .app) -> Date {
         let start = calendar.startOfDay(for: day)
         let isToday = calendar.isDate(start, inSameDayAs: now)
         if isToday {
@@ -173,7 +173,7 @@ final class BookingDraft {
     var asksWhen = false
 
     init(day: Date? = nil, slotID: String? = nil, time: Date? = nil, mode: BookingMode = .log, planItemID: UUID? = nil,
-         planDay: Date? = nil, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) {
+         planDay: Date? = nil, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .app) {
         self.mode = mode
         self.planItemID = planItemID
         self.planDay = planDay.map { calendar.startOfDay(for: $0) }
@@ -207,13 +207,13 @@ final class BookingDraft {
     var date: Date { time }
 
     /// Darf dieser Tag im Kopf gewählt werden? Im Modus eintragen nie ein künftiger Tag.
-    static func allows(day: Date, mode: BookingMode, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func allows(day: Date, mode: BookingMode, now: Date = .now, calendar: Calendar = .app) -> Bool {
         guard mode == .log else { return true }
         return calendar.startOfDay(for: day) <= calendar.startOfDay(for: now)
     }
 
     @discardableResult
-    func setDay(_ newDay: Date, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> Bool {
+    func setDay(_ newDay: Date, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .app) -> Bool {
         guard !isFixed, BookingDraft.allows(day: newDay, mode: mode, now: now, calendar: calendar) else { return false }
         day = calendar.startOfDay(for: newDay)
         offeredDay = nil
@@ -222,7 +222,7 @@ final class BookingDraft {
         return true
     }
 
-    func setSlot(_ id: String, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) {
+    func setSlot(_ id: String, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .app) {
         guard !isFixed, MealSlots.slot(id: id, in: slots) != nil else { return }
         slotID = id
         asksWhen = false
@@ -230,7 +230,7 @@ final class BookingDraft {
     }
 
     /// Uhrzeit im Kopf gewählt: bleibt am gewählten Tag, heute nie später als jetzt.
-    func setTime(_ newTime: Date, now: Date = .now, calendar: Calendar = .current) {
+    func setTime(_ newTime: Date, now: Date = .now, calendar: Calendar = .app) {
         var combined = BookingDraft.combine(day: day, timeOf: newTime, calendar: calendar)
         if mode == .log && combined > now { combined = now }
         time = combined
@@ -248,23 +248,23 @@ final class BookingDraft {
         }
     }
 
-    static func combine(day: Date, timeOf source: Date, calendar: Calendar = .current) -> Date {
+    static func combine(day: Date, timeOf source: Date, calendar: Calendar = .app) -> Date {
         let c = calendar.dateComponents([.hour, .minute], from: source)
         let start = calendar.startOfDay(for: day)
         return calendar.date(bySettingHour: c.hour ?? 12, minute: c.minute ?? 0, second: 0, of: start) ?? start
     }
 
     /// „Heute“, „Gestern“, „Morgen“ oder „Mi 30.11.“.
-    static func dayText(_ day: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func dayText(_ day: Date, now: Date = .now, calendar: Calendar = .app) -> String {
         if calendar.isDate(day, inSameDayAs: now) { return T("book4.today") }
         let today = calendar.startOfDay(for: now)
         if let y = calendar.date(byAdding: .day, value: -1, to: today), calendar.isDate(day, inSameDayAs: y) { return T("book4.yesterday") }
         if let t = calendar.date(byAdding: .day, value: 1, to: today), calendar.isDate(day, inSameDayAs: t) { return T("book4.tomorrow") }
-        return day.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
+        return day.shown(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
     }
 
     /// „, 19:30“, wenn das Foto nicht von eben ist; sonst leer.
-    var timeSuffix: String { showsTime ? ", " + time.formatted(date: .omitted, time: .shortened) : "" }
+    var timeSuffix: String { showsTime ? ", " + time.shown(date: .omitted, time: .shortened) : "" }
 
     /// Kopf „Für: Heute · Mittag“.
     func headerText(now: Date = .now, slots: [MealSlotDef] = MealSlots.load()) -> String {
@@ -274,7 +274,7 @@ final class BookingDraft {
 
 /// Anderer Aufnahmetag aus der Mediathek (V1): wird nur angeboten, wenn er vor heute liegt und vom Entwurf abweicht.
 enum CaptureDayOffer {
-    static func offer(captureDate: Date?, bookingDay: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func offer(captureDate: Date?, bookingDay: Date, now: Date = .now, calendar: Calendar = .app) -> Date? {
         guard let captureDate else { return nil }
         let captured = calendar.startOfDay(for: captureDate)
         guard captured < calendar.startOfDay(for: now), !calendar.isDate(captured, inSameDayAs: bookingDay) else { return nil }
@@ -327,7 +327,7 @@ enum DayStatusRules {
     /// „Nichts gegessen“ gibt es nur rückblickend, nie für heute oder die Zukunft und nicht an Tagen mit Einträgen.
     /// Im Schutzfall (Essstörung in der Vorgeschichte) wird es nicht angeboten (G-14).
     static func nothingCheck(day: Date, dayMeals: [Meal], protected: Bool, now: Date = .now,
-                             calendar: Calendar = .current) -> NothingCheck {
+                             calendar: Calendar = .app) -> NothingCheck {
         if protected { return .protected }
         guard calendar.startOfDay(for: day) < calendar.startOfDay(for: now) else { return .notPast }
         if visible(dayMeals).contains(where: { !$0.isDaySummary || $0.kcal > 0 }) { return .hasEntries }
@@ -335,7 +335,7 @@ enum DayStatusRules {
     }
 
     /// Markierung „nichts gegessen“: Mittag des Tages, 0 kcal, eigener Wert.
-    static func nothingMeal(day: Date, calendar: Calendar = .current) -> Meal {
+    static func nothingMeal(day: Date, calendar: Calendar = .app) -> Meal {
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: calendar.startOfDay(for: day)) ?? day
         let meal = Meal(date: noon, name: T("book4.nothing.name"), kcal: 0, protein: 0, origin: .own)
         meal.isDaySummary = true
@@ -344,7 +344,7 @@ enum DayStatusRules {
     }
 
     /// Lücke an einem vergangenen Tag: „Nachtragen“ und „Unvollständig lassen“ anbieten.
-    static func hasGap(status: DayStatus, day: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func hasGap(status: DayStatus, day: Date, now: Date = .now, calendar: Calendar = .app) -> Bool {
         guard calendar.startOfDay(for: day) < calendar.startOfDay(for: now) else { return false }
         return status == .notRecorded || status == .partial
     }
@@ -353,7 +353,7 @@ enum DayStatusRules {
     /// Gibt die vorherige Angabe zurück (für „Rückgängig“).
     @discardableResult
     static func apply(_ choice: DayStatus, day: Date, dayMeals: [Meal], context: ModelContext,
-                      defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool? {
+                      defaults: UserDefaults = .standard, calendar: Calendar = .app) -> Bool? {
         let previous = DayCompleteness.mark(for: day, defaults: defaults, calendar: calendar)
         for meal in dayMeals where isNothingMarker(meal) { context.delete(meal) }
         switch choice {
@@ -484,7 +484,7 @@ enum DaySummaryRules {
     /// Einträge bleiben im Speicher `ReplacedMeal` (Sicherung) und im „Rückgängig“. Stand danach „vollständig“.
     @discardableResult
     static func save(_ entry: DaySummaryEntry, dayMeals: [Meal], context: ModelContext, defaults: UserDefaults = .standard,
-                     now: Date = .now, calendar: Calendar = .current) -> Outcome {
+                     now: Date = .now, calendar: Calendar = .app) -> Outcome {
         let previous = DayCompleteness.mark(for: entry.day, defaults: defaults, calendar: calendar)
         let summary = entry.makeMeal(calendar: calendar)
         var removed: [MealSnapshot] = []
@@ -505,13 +505,13 @@ enum DaySummaryRules {
     }
 
     /// Ersetzte Einträge eines Tags.
-    static func replaced(on day: Date, in stored: [ReplacedMeal], calendar: Calendar = .current) -> [ReplacedMeal] {
+    static func replaced(on day: Date, in stored: [ReplacedMeal], calendar: Calendar = .app) -> [ReplacedMeal] {
         stored.filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 
     /// „Einzelne Einträge zurückholen“: Summe des Tags entfernen, ersetzte Einträge wieder anlegen, Stand „teilweise“.
     static func restoreEntries(on day: Date, dayMeals: [Meal], stored: [ReplacedMeal], context: ModelContext,
-                               defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+                               defaults: UserDefaults = .standard, calendar: Calendar = .app) {
         for meal in dayMeals where meal.isDaySummary { context.delete(meal) }
         for item in replaced(on: day, in: stored, calendar: calendar) {
             context.insert(item.makeMeal())
@@ -566,7 +566,7 @@ extension PlannedMeal {
 
     /// Gibt es an `day` ein Vorkommen? Einmal: am geplanten Tag. Wöchentlich: am selben Wochentag ab dem ersten Tag bis
     /// vor das Ende der Reihe. „Nur dieses Mal“ gelöschte Vorkommen zählen nicht.
-    func occurs(on day: Date, calendar: Calendar = .current) -> Bool {
+    func occurs(on day: Date, calendar: Calendar = .app) -> Bool {
         let target = calendar.startOfDay(for: day)
         let first = calendar.startOfDay(for: date)
         if occurrenceMarks[DayCompleteness.dayKey(target, calendar: calendar)]?.state == PlanOccurrenceMark.cancelled { return false }
@@ -576,7 +576,7 @@ extension PlannedMeal {
         return calendar.component(.weekday, from: target) == calendar.component(.weekday, from: first)
     }
 
-    func state(on day: Date, mealIDs: Set<UUID>, now: Date = .now, calendar: Calendar = .current) -> PlanItemState {
+    func state(on day: Date, mealIDs: Set<UUID>, now: Date = .now, calendar: Calendar = .app) -> PlanItemState {
         let key = DayCompleteness.dayKey(day, calendar: calendar)
         if let mark = occurrenceMarks[key] {
             if mark.state == PlanOccurrenceMark.done, let raw = mark.mealID, let id = UUID(uuidString: raw), mealIDs.contains(id) {
@@ -591,7 +591,7 @@ extension PlannedMeal {
     }
 
     /// Zeitpunkt des Vorkommens an `day` (Uhrzeit der Planung).
-    func time(on day: Date, calendar: Calendar = .current) -> Date {
+    func time(on day: Date, calendar: Calendar = .app) -> Date {
         BookingDraft.combine(day: day, timeOf: date, calendar: calendar)
     }
 }
@@ -609,7 +609,7 @@ struct PlanOccurrence: Identifiable {
 extension DiaryPlanning {
     /// Vorkommen an `day`, ohne erledigte (dort steht der Eintrag). Nach Uhrzeit sortiert.
     static func occurrences(on day: Date, items: [PlannedMeal], mealIDs: Set<UUID>, now: Date = .now,
-                            calendar: Calendar = .current) -> [PlanOccurrence] {
+                            calendar: Calendar = .app) -> [PlanOccurrence] {
         var out: [PlanOccurrence] = []
         for item in items where item.occurs(on: day, calendar: calendar) {
             let state = item.state(on: day, mealIDs: mealIDs, now: now, calendar: calendar)
@@ -620,14 +620,14 @@ extension DiaryPlanning {
 
     /// Plan-Punkt im Kalender: ein offenes Vorkommen (kommt noch oder ist heute dran).
     static func hasOpenPlan(on day: Date, items: [PlannedMeal], mealIDs: Set<UUID>, now: Date = .now,
-                            calendar: Calendar = .current) -> Bool {
+                            calendar: Calendar = .app) -> Bool {
         occurrences(on: day, items: items, mealIDs: mealIDs, now: now, calendar: calendar)
             .contains { $0.state == .upcoming || $0.state == .due }
     }
 
     /// Kommende Vorkommen ab heute (Feste Mahlzeiten: „Liste aller kommenden Planpositionen“).
     static func upcoming(items: [PlannedMeal], mealIDs: Set<UUID>, days: Int = 28, now: Date = .now,
-                         calendar: Calendar = .current) -> [PlanOccurrence] {
+                         calendar: Calendar = .app) -> [PlanOccurrence] {
         let today = calendar.startOfDay(for: now)
         var out: [PlanOccurrence] = []
         for offset in 0..<max(days, 1) {
@@ -638,27 +638,27 @@ extension DiaryPlanning {
         return out
     }
 
-    static func markDone(_ item: PlannedMeal, day: Date, mealID: UUID, calendar: Calendar = .current) {
+    static func markDone(_ item: PlannedMeal, day: Date, mealID: UUID, calendar: Calendar = .app) {
         item.setMark(PlanOccurrenceMark(state: PlanOccurrenceMark.done, mealID: mealID.uuidString),
                      dayKey: DayCompleteness.dayKey(day, calendar: calendar))
     }
 
     /// „Entfällt“: nur dieses Vorkommen, nichts gebucht. Gibt zurück, was „Rückgängig“ wieder öffnet.
     @discardableResult
-    static func skip(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .current) -> MealUndo.PlanReopen {
+    static func skip(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .app) -> MealUndo.PlanReopen {
         let key = DayCompleteness.dayKey(day, calendar: calendar)
         item.setMark(PlanOccurrenceMark(state: PlanOccurrenceMark.skipped, mealID: nil), dayKey: key)
         try? context.save()
         return MealUndo.PlanReopen(planID: item.id, dayKey: key)
     }
 
-    static func reopen(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .current) {
+    static func reopen(_ item: PlannedMeal, day: Date, context: ModelContext, calendar: Calendar = .app) {
         item.clearMark(dayKey: DayCompleteness.dayKey(day, calendar: calendar))
         try? context.save()
     }
 
     /// „Löschen“ in `PL-PLAN` vor dem Tag. Einmal: weg. Wöchentlich mit `wholeSeries == false`: „Nur dieses Mal“.
-    static func cancel(_ item: PlannedMeal, day: Date, wholeSeries: Bool, context: ModelContext, calendar: Calendar = .current) {
+    static func cancel(_ item: PlannedMeal, day: Date, wholeSeries: Bool, context: ModelContext, calendar: Calendar = .app) {
         if !item.repeatsWeekly {
             context.delete(item)
         } else if wholeSeries {
@@ -672,7 +672,7 @@ extension DiaryPlanning {
     }
 
     /// „Ganze Reihe beenden“: ab `day` keine Vorkommen mehr; erledigte frühere Vorkommen bleiben, wie sie sind.
-    static func endSeries(_ item: PlannedMeal, from day: Date, context: ModelContext, calendar: Calendar = .current) {
+    static func endSeries(_ item: PlannedMeal, from day: Date, context: ModelContext, calendar: Calendar = .app) {
         let end = calendar.startOfDay(for: day)
         if end <= calendar.startOfDay(for: item.date) {
             context.delete(item)
@@ -684,7 +684,7 @@ extension DiaryPlanning {
 
     /// Neue Planposition (aus `PL-PLAN`): mit Werten oder nur mit Namen.
     static func makeItem(name: String, values: MealValues?, day: Date, slot: MealSlotDef, weekly: Bool,
-                         calendar: Calendar = .current) -> PlannedMeal {
+                         calendar: Calendar = .app) -> PlannedMeal {
         let start = calendar.startOfDay(for: day)
         let hour = min(max(slot.startHour, 0), 23)
         let when = calendar.date(bySettingHour: hour, minute: 30, second: 0, of: start) ?? start
@@ -797,7 +797,7 @@ enum Booking {
     static func commit(_ meals: [Meal], day: Date, slotID: String, date: Date, planItemID: UUID? = nil, planDay: Date? = nil,
                        asPlate: Bool = false, resolution: Resolution = .none, context: ModelContext,
                        slots: [MealSlotDef] = MealSlots.load(), defaults: UserDefaults = .standard,
-                       calendar: Calendar = .current, registerUndo: Bool = true) -> [Meal] {
+                       calendar: Calendar = .app, registerUndo: Bool = true) -> [Meal] {
         guard !meals.isEmpty else { return [] }
         let all = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
         let dayMeals = all.on(day, calendar: calendar)
@@ -905,12 +905,12 @@ final class DiaryFocus {
     }
 
     func show(day: Date, highlight ids: [UUID]) {
-        requestedDay = Calendar.current.startOfDay(for: day)
+        requestedDay = Calendar.app.startOfDay(for: day)
         highlighted = Set(ids)
     }
 
     func open(entry id: UUID, day: Date) {
-        requestedDay = Calendar.current.startOfDay(for: day)
+        requestedDay = Calendar.app.startOfDay(for: day)
         openEntryID = id
         TabRouter.shared.requestedTab = TabRouter.diaryTab
     }

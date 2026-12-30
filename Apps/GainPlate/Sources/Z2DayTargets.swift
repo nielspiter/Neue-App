@@ -92,7 +92,7 @@ enum Z2DayTargets {
 
         static let empty = Book(entries: [:])
 
-        func lookup(_ day: Date, today: Date = .now, calendar: Calendar = .current) -> Lookup {
+        func lookup(_ day: Date, today: Date = .now, calendar: Calendar = .app) -> Lookup {
             let start: Date = calendar.startOfDay(for: day)
             guard start < calendar.startOfDay(for: today) else { return .current }
             guard let first = keys.first, let last = keys.last else { return .unknown }
@@ -139,7 +139,7 @@ enum Z2DayTargets {
 
     /// Tagesziel (kcal) eines Tages für die Zählung: festgehalten, sonst aus dem Plan.
     static func target(on day: Date, plan: GainPlan, book: Book, rangeOn: Bool, today: Date = .now,
-                       calendar: Calendar = .current) -> Double {
+                       calendar: Calendar = .app) -> Double {
         switch book.lookup(day, today: today, calendar: calendar) {
         case .stored(let entry), .beforeRecords(let entry): return entry.target(rangeOn: rangeOn)
         case .current, .unknown: return plan.targets(on: day, calendar: calendar, rangeOn: rangeOn).kcal
@@ -150,7 +150,7 @@ enum Z2DayTargets {
     /// (festgehalten, vor dem ersten festgehaltenen Tag das früheste); nil = heutiger Plan (heute, später, seit der letzten
     /// Änderung, nichts festgehalten oder ein Eintrag ohne Nährwerte von vor GP-0350c).
     static func macros(on day: Date, book: Book, rangeOn: Bool, today: Date = .now,
-                       calendar: Calendar = .current) -> Macros? {
+                       calendar: Calendar = .app) -> Macros? {
         switch book.lookup(day, today: today, calendar: calendar) {
         case .stored(let entry), .beforeRecords(let entry): return entry.macros(rangeOn: rangeOn)
         case .current, .unknown: return nil
@@ -159,7 +159,7 @@ enum Z2DayTargets {
 
     /// Galt an dem Tag die Schutz-Bremse? Nur, was festgehalten ist (sonst false: kein „zum Schutz“ ohne Beleg).
     static func braked(on day: Date, plan: GainPlan?, book: Book, today: Date = .now,
-                       defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+                       defaults: UserDefaults = .standard, calendar: Calendar = .app) -> Bool {
         switch book.lookup(day, today: today, calendar: calendar) {
         case .stored(let entry): return entry.braked
         case .beforeRecords, .unknown: return false
@@ -172,14 +172,14 @@ enum Z2DayTargets {
     /// Von `PlanStore` vor jeder Änderung am Plan: die Tage vor heute behalten das Ziel des bisherigen Plans. Ein neuer
     /// Plan (vorher keiner) und das Löschen des Plans halten nichts fest.
     static func noteChange(old: GainPlan?, new: GainPlan?, now: Date = .now, defaults: UserDefaults = .standard,
-                           calendar: Calendar = .current) {
+                           calendar: Calendar = .app) {
         guard let old, let new, old != new else { return }
         freeze(plan: old, braked: Z2TargetRange.brakeRaised(plan: old, defaults: defaults), now: now, defaults: defaults,
                calendar: calendar)
     }
 
     /// Vor dem Setzen oder Löschen der Bremse: gespeicherter Plan (`gain.plan`) und bisherige Bremse.
-    static func freezeStored(now: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    static func freezeStored(now: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .app) {
         let plan: GainPlan? = defaults.data(forKey: "gain.plan").flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
         guard let plan else { return }
         freeze(plan: plan, braked: Z2TargetRange.brakeRaised(plan: plan, defaults: defaults), now: now, defaults: defaults,
@@ -188,7 +188,7 @@ enum Z2DayTargets {
 
     /// Schreibt für die `window` Tage vor heute ohne Eintrag das Tagesziel von `plan` und `braked`.
     static func freeze(plan: GainPlan, braked: Bool, now: Date = .now, defaults: UserDefaults = .standard,
-                       calendar: Calendar = .current) {
+                       calendar: Calendar = .app) {
         var entries: [String: Entry] = load(defaults: defaults).entries
         let today: Date = calendar.startOfDay(for: now)
         // GP-0350b: Erste Füllung (Verlauf leer, z. B. erste Änderung nach dem Update). Der bisherige Plan galt nur seit
@@ -217,7 +217,7 @@ enum Z2DayTargets {
 
     /// Erster Tag, an dem `plan` sicher galt: letzte Zieländerung vor heute oder Planstart, der spätere von beiden.
     static func firstFillStart(plan: GainPlan, today: Date, defaults: UserDefaults = .standard,
-                               calendar: Calendar = .current) -> Date {
+                               calendar: Calendar = .app) -> Date {
         let start: Date = calendar.startOfDay(for: plan.startDate)
         let lastChange: Date? = GoalHistory.load(defaults: defaults)
             .map { calendar.startOfDay(for: $0.date) }
@@ -228,7 +228,7 @@ enum Z2DayTargets {
     }
 
     /// Tagesbeginn aus einem Schlüssel „JJJJ-MM-TT“.
-    static func date(_ key: String, calendar: Calendar = .current) -> Date? {
+    static func date(_ key: String, calendar: Calendar = .app) -> Date? {
         let parts: [Int] = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))

@@ -59,7 +59,7 @@ struct InsightDetailView: View {
         .onAppear {
             // Nur für Bildschirmfotos (`-chartSelectDaysAgo 3`): ein Wert ist schon angetippt.
             if let days = ScreenshotSupport.chartSelectDaysAgo, selectedDate == nil {
-                let day = Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: .now)) ?? .now
+                let day = Calendar.app.date(byAdding: .day, value: -days, to: Calendar.app.startOfDay(for: .now)) ?? .now
                 selectedDate = day.addingTimeInterval(12 * 3600)
             }
         }
@@ -138,7 +138,7 @@ struct InsightDetailView: View {
     /// Balken (Tag oder Woche), in dem der gewählte Tag liegt.
     private func selectedPoint(_ points: [InsightPoint]) -> InsightPoint? {
         guard let selectedDate else { return nil }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let size = range.bucketDays
         return points.first { p in
             let end = calendar.date(byAdding: .day, value: size, to: p.date) ?? p.date
@@ -156,11 +156,11 @@ struct InsightDetailView: View {
     private func barMid(_ date: Date) -> Date { date.addingTimeInterval(Double(range.bucketDays) * 43_200) }
 
     private func dayLabel(_ date: Date) -> String {
-        date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        date.shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
 
     private func selLabel(_ date: Date) -> String {
-        range.bucketDays == 1 ? dayLabel(date) : T("gx.review.weekOf", date.formatted(.dateTime.day().month(.abbreviated)))
+        range.bucketDays == 1 ? dayLabel(date) : T("gx.review.weekOf", date.shown(.dateTime.day().month(.abbreviated)))
     }
 
     private func emptyChart(_ text: String) -> some View {
@@ -206,7 +206,7 @@ struct InsightDetailView: View {
 
     /// Punkte für eine Ziel- oder Vergleichslinie: je Tag bzw. je Woche (Mitte des Balkens) der Schnitt der Tageswerte.
     private func linePoints(_ data: InsightContext, start: Date, value: (Date) -> Double) -> [(date: Date, value: Double)] {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let size = range.bucketDays
         var first = calendar.startOfDay(for: start)
         if size == 7, let week = calendar.dateInterval(of: .weekOfYear, for: first) { first = week.start }
@@ -357,7 +357,7 @@ struct InsightDetailView: View {
         legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: GPData.weight.opacity(0.5))),
                 (T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight))])
         if let since = data.settings.dataSince {
-            Text(T("gx.exp.basisNote", since.formatted(.dateTime.day().month(.abbreviated).year())))
+            Text(T("gx.exp.basisNote", since.shown(.dateTime.day().month(.abbreviated).year())))
                 .font(.caption).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -378,7 +378,7 @@ struct InsightDetailView: View {
     /// „Mi., 25. Nov.: Trend 67,2 kg · Waage 67,5 kg“.
     private func weightReadoutText(_ t: (date: Date, kg: Double), dots: [(date: Date, kg: Double)]) -> String {
         var text = T("gx.sel.weight", dayLabel(t.date), t.kg.oneDecimal)
-        if let scale = dots.first(where: { Calendar.current.isDate($0.date, inSameDayAs: t.date) }) {
+        if let scale = dots.first(where: { Calendar.app.isDate($0.date, inSameDayAs: t.date) }) {
             text += " · " + T("gx.sel.scale", scale.kg.oneDecimal)
         }
         return text
@@ -485,7 +485,7 @@ struct InsightDetailView: View {
     /// „Woche ab 23. Nov.: ≈ 40 % des Weges (+5 Punkte zur Woche davor)“.
     private func goalWeekLine(_ p: GoalWeekPoint) -> String {
         let percent: String = (p.progress * 100).insightStep(5).whole
-        var text: String = T("p5.goalWeeks.last", p.weekStart.formatted(.dateTime.day().month(.abbreviated)), percent)
+        var text: String = T("p5.goalWeeks.last", p.weekStart.shown(.dateTime.day().month(.abbreviated)), percent)
         if let change = p.change {
             let points: Double = (change * 100).rounded()
             text += " " + T("p5.goalWeeks.change", (points > 0 ? "+" : "") + points.whole)
@@ -582,7 +582,7 @@ struct InsightDetailView: View {
         let start = data.start(range)
         let e = data.expenditure
         let reference = data.balanceReference(goals: versusGoals)
-        let periodDays = (Calendar.current.dateComponents([.day], from: start, to: data.today).day ?? 0) + 1
+        let periodDays = (Calendar.app.dateComponents([.day], from: start, to: data.today).day ?? 0) + 1
         let overall = InsightMath.balanceRows(data.intake, periods: [periodDays], now: data.now, reference: reference).first
         let rows = InsightMath.balanceRows(data.intake, now: data.now, reference: reference)
         let points = InsightMath.series(data.intake, nutrient: .kcal, from: start, now: data.now, bucketDays: range.bucketDays)

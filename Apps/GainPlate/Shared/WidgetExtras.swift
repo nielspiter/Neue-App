@@ -88,7 +88,7 @@ extension GainWidget {
     }
 
     /// Heutige Mahlzeiten; eine Ablage von gestern zählt als 0.
-    static func readTodayMealCount(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .current) -> Int {
+    static func readTodayMealCount(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .app) -> Int {
         guard let day = store.date(ExtraKey.mealCountDay), calendar.isDate(day, inSameDayAs: now) else { return 0 }
         return store.int(ExtraKey.mealCount) ?? 0
     }
@@ -100,7 +100,7 @@ extension GainWidget {
 
     /// Die letzten sieben Kalendertage bis heute, ältester zuerst. Tage ohne Ablage bleiben leer (`kcal` 0,
     /// `logged` false). Kaputte oder fehlende Ablage ergibt sieben leere Tage.
-    static func readWeek(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .current) -> [GainWidgetDay] {
+    static func readWeek(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .app) -> [GainWidgetDay] {
         let stored: [GainWidgetDay] = store.string(ExtraKey.week)
             .flatMap { $0.data(using: .utf8) }
             .flatMap { try? JSONDecoder().decode([GainWidgetDay].self, from: $0) } ?? []

@@ -9,7 +9,7 @@ enum DaysWithEntries {
     static let windowDays = 7
 
     /// Anzahl der Tage (0 bis 7) im Fenster, an denen es mindestens einen Eintrag gibt.
-    static func count(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func count(dates: [Date], now: Date = .now, calendar: Calendar = .app) -> Int {
         let today: Date = calendar.startOfDay(for: now)
         guard let first = calendar.date(byAdding: .day, value: -(windowDays - 1), to: today) else { return 0 }
         let days: Set<Date> = Set(dates.map { calendar.startOfDay(for: $0) })
@@ -19,7 +19,7 @@ enum DaysWithEntries {
     /// Wie die Serie: nie im Schutzfall und nie in der Pause (`Protection.showsStreak`, Schutzprüfung `GateState`).
     /// `nil`, wenn die Zahl nicht gezeigt werden darf.
     static func shown(dates: [Date], plan: GainPlan?, gate: GateState,
-                      now: Date = .now, calendar: Calendar = .current) -> Int? {
+                      now: Date = .now, calendar: Calendar = .app) -> Int? {
         guard Protection.showsStreak(plan: plan), !gate.protection, !gate.paused else { return nil }
         return count(dates: dates, now: now, calendar: calendar)
     }

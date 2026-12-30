@@ -37,7 +37,7 @@ struct DoctorReport: Equatable {
     let includesNumbers: Bool
 
     static func make(meals: [Meal], weights: [WeightEntry], plan: GainPlan?, marks: [String: Bool], days: Int,
-                     includeNumbers: Bool, now: Date = .now, calendar: Calendar = .current) -> DoctorReport {
+                     includeNumbers: Bool, now: Date = .now, calendar: Calendar = .app) -> DoctorReport {
         let today = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today
         let inRange = weights.filter { $0.date >= start && $0.date <= now }.sorted { $0.date < $1.date }
@@ -83,7 +83,7 @@ struct DoctorReport: Equatable {
     var title: String { T("doc6.title", AppName.display) }
 
     var lines: [(heading: Bool, text: String)] {
-        let range = "\(start.formatted(date: .abbreviated, time: .omitted)) – \(end.formatted(date: .abbreviated, time: .omitted))"
+        let range = "\(start.shown(date: .abbreviated, time: .omitted)) – \(end.shown(date: .abbreviated, time: .omitted))"
         var out: [(heading: Bool, text: String)] = [(false, T("doc6.range", range, String(days)))]
         out.append((true, T("doc6.weight")))
         if let firstKg, let lastKg, weighIns >= 2 {

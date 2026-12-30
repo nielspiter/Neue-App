@@ -24,7 +24,7 @@ struct ProgramScreen: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
-    @State private var selectedWeekday = Calendar.current.component(.weekday, from: .now)
+    @State private var selectedWeekday = Calendar.app.component(.weekday, from: .now)
     @State private var showHelp = false
     /// Paket P9: Gesundheitsfrage am Regler (erst nach Freigabe des Abnehmens, `EffectProtection.handLossReleased`).
     @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
@@ -99,7 +99,7 @@ struct ProgramScreen: View {
         let maxKcal = max(days.map(\.macros.kcal).max() ?? 1, 1)
         let selectable = plan.style.userSetsMacros && !plan.usesSameTargetsEveryDay
         let since = (plan.style == .guided ? plan.startDate : (plan.programSince ?? plan.startDate))
-            .formatted(.dateTime.day().month(.abbreviated))
+            .shown(.dateTime.day().month(.abbreviated))
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -121,7 +121,7 @@ struct ProgramScreen: View {
         let total = columnHeight * CGFloat(min(m.kcal / maxKcal, 1))
         let energy = max(m.protein * 4 + m.fat * 9 + m.carbs * 4, 1)
         let selected = selectable && day.weekday == selectedWeekday
-        let isToday = day.weekday == Calendar.current.component(.weekday, from: .now)
+        let isToday = day.weekday == Calendar.app.component(.weekday, from: .now)
         return VStack(spacing: 6) {
             Text(m.kcal.whole)
                 .font(.system(size: 10, weight: .semibold))
@@ -140,7 +140,7 @@ struct ProgramScreen: View {
                       height: total * CGFloat(m.carbs * 4 / energy))
             }
             .frame(height: columnHeight, alignment: .bottom)
-            Text(Calendar.current.veryShortWeekdaySymbols[day.weekday - 1])
+            Text(Calendar.app.veryShortWeekdaySymbols[day.weekday - 1])
                 .font(.caption.weight(selected || isToday ? .bold : .regular))
                 .frame(width: 28, height: 28)
                 .background(selected ? Color.primary : Color.clear, in: Circle())
@@ -154,7 +154,7 @@ struct ProgramScreen: View {
             Haptics.tick()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("program.a11y.day", Calendar.current.weekdaySymbols[day.weekday - 1],
+        .accessibilityLabel(T("program.a11y.day", Calendar.app.weekdaySymbols[day.weekday - 1],
                               m.kcal.whole, m.protein.whole, m.fat.whole, m.carbs.whole))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -266,7 +266,7 @@ struct ProgramScreen: View {
 
     private func editorCard(_ plan: GainPlan) -> some View {
         let same = plan.usesSameTargetsEveryDay
-        let weekday = same ? Calendar.current.component(.weekday, from: .now) : selectedWeekday
+        let weekday = same ? Calendar.app.component(.weekday, from: .now) : selectedWeekday
         let day = plan.dayTarget(weekday: weekday)
         let macros = plan.targets(on: date(for: weekday))
         let weight = plan.referenceWeightKg
@@ -286,7 +286,7 @@ struct ProgramScreen: View {
                 .labelsHidden()
 
                 HStack(spacing: 8) {
-                    Text(same ? T("program.allDays") : Calendar.current.weekdaySymbols[weekday - 1])
+                    Text(same ? T("program.allDays") : Calendar.app.weekdaySymbols[weekday - 1])
                         .font(theme.font(.headline, weight: .bold))
                     Spacer(minLength: 4)
                     Button(T("program.resetAll")) {
@@ -485,7 +485,7 @@ struct ProgramScreen: View {
 
     /// Nächster Tag (heute eingeschlossen) mit diesem Wochentag.
     private func date(for weekday: Int) -> Date {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let today = calendar.startOfDay(for: .now)
         for offset in 0..<7 {
             if let day = calendar.date(byAdding: .day, value: offset, to: today),
@@ -512,7 +512,7 @@ struct ProgramScreen: View {
     private func editDay(_ change: (inout DayTarget) -> Void) {
         guard var plan = planStore.plan else { return }
         if let weight = currentWeight { plan.programWeightKg = weight }
-        let weekday = plan.usesSameTargetsEveryDay ? Calendar.current.component(.weekday, from: .now) : selectedWeekday
+        let weekday = plan.usesSameTargetsEveryDay ? Calendar.app.component(.weekday, from: .now) : selectedWeekday
         plan.updateDay(weekday: weekday, change)
         planStore.plan = plan
     }

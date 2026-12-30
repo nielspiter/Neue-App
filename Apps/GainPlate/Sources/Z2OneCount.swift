@@ -74,7 +74,7 @@ enum Z2OneCount {
     /// Merkt den Tag als Schutztag, wenn gerade der Schutzfall gilt. Nur in der neuen Oberfläche mit Stufe 2 (nur dort
     /// wird gezählt); sonst schreibt die App nichts Neues.
     static func noteProtectionDay(protection: Bool, now: Date = .now, defaults: UserDefaults = .standard,
-                                  calendar: Calendar = .current) {
+                                  calendar: Calendar = .app) {
         guard protection, Z2Balance.isOn(defaults: defaults) else { return }
         var days: Set<String> = protectionDays(defaults: defaults)
         let key: String = DayCompleteness.dayKey(now, calendar: calendar)
@@ -95,7 +95,7 @@ enum Z2OneCount {
     /// GP-0350: `dayTargets` = Tagesziel je Tag (`Z2DayTargets`); vergangene Tage zählen gegen IHR Ziel.
     static func bars(for days: [Date], meals: [Meal], plan: GainPlan?, dayTargets: Z2DayTargets.Book = .empty,
                      rangeOn: Bool = Z2TargetRange.isOn(), today: Date = .now,
-                     calendar: Calendar = .current) -> [NewProgressSummary.DayBar] {
+                     calendar: Calendar = .app) -> [NewProgressSummary.DayBar] {
         let starts: [Date] = days.map { calendar.startOfDay(for: $0) }
         var byDay: [Date: [Meal]] = [:]
         if let lower = starts.min(), let last = starts.max(),
@@ -118,7 +118,7 @@ enum Z2OneCount {
     }
 
     /// Die sieben Tage bis einschließlich `today`.
-    static func lastSevenDays(today: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func lastSevenDays(today: Date = .now, calendar: Calendar = .app) -> [Date] {
         let end: Date = calendar.startOfDay(for: today)
         return (0..<7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: end) }
     }
@@ -127,7 +127,7 @@ enum Z2OneCount {
     /// Tage. `nil` mit Sollbereich, aber ohne Bereich (kein Plan).
     static func count(_ week: [NewProgressSummary.DayBar], mode: Mode, range: Z2TargetRange.Range?,
                       history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
-                      neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> (inside: Int, rated: Int)? {
+                      neutralToday: Bool, today: Date = .now, calendar: Calendar = .app) -> (inside: Int, rated: Int)? {
         counted(week, mode: mode, range: range, history: history, excluded: excluded, isBudget: isBudget,
                 neutralToday: neutralToday, today: today, calendar: calendar)
             .map { (inside: $0.inside, rated: $0.rated) }
@@ -153,7 +153,7 @@ enum Z2OneCount {
     /// Karte). Der Schnitt rechnet nur mit diesen Tagen. `nil` mit Sollbereich, aber ohne Bereich.
     static func counted(_ week: [NewProgressSummary.DayBar], mode: Mode, range: Z2TargetRange.Range?,
                         history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
-                        neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> Counted? {
+                        neutralToday: Bool, today: Date = .now, calendar: Calendar = .app) -> Counted? {
         switch mode {
         case .range:
             guard let range else { return nil }
@@ -189,7 +189,7 @@ enum Z2OneCount {
     /// zeigt seinen Stand wie die Karte auf „Heute“ (gewertet wie dort), gezählt wird er erst, wenn er vorbei ist.
     static func ringMarks(_ week: [NewProgressSummary.DayBar], mode: Mode, range: Z2TargetRange.Range?,
                           history: [Z2RangeHistory.Entry] = [], excluded: Set<String> = [], isBudget: Bool,
-                          today: Date = .now, calendar: Calendar = .current) -> [RingMark] {
+                          today: Date = .now, calendar: Calendar = .app) -> [RingMark] {
         func plain(_ day: NewProgressSummary.DayBar) -> Double {
             day.target > 0 ? min(max(day.shownEaten / day.target, 0), 1) : 0
         }
@@ -295,7 +295,7 @@ extension Z2ProgressBoard {
     /// EINZIGE Quelle für „x von y Tagen im Tagesziel“ (Schalter aus): Wochenkarte, Wochenbericht, Abzeichen, Ringe.
     /// Dieselben Ausschlüsse wie `ratedWeek` (laufender Tag neutral, unvollständige Tage und Schutztage über `incomplete`).
     static func targetWeek(_ week: [NewProgressSummary.DayBar], isBudget: Bool, incomplete: Set<String> = [],
-                           neutralToday: Bool, today: Date = .now, calendar: Calendar = .current) -> TargetWeek {
+                           neutralToday: Bool, today: Date = .now, calendar: Calendar = .app) -> TargetWeek {
         TargetWeek(days: week.map { (day: NewProgressSummary.DayBar) -> TargetDay in
             // GP-0350: dieselbe gerundete Zahl wie die Anzeige (`Z2OneCount.shownKcal`).
             let eaten: Double = day.shownEaten

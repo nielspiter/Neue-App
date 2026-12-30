@@ -50,7 +50,7 @@ enum HealthImport {
     }
 
     /// Tagessummen aus fremden Quellen: ohne eigene Werte, ohne GainPlate-Kennung, ohne Unsinn.
-    static func dayTotals(_ samples: [NutritionSample], calendar: Calendar = .current) -> [String: [Double]] {
+    static func dayTotals(_ samples: [NutritionSample], calendar: Calendar = .app) -> [String: [Double]] {
         var out: [String: [Double]] = [:]
         for sample in samples {
             guard !sample.fromThisApp, !(sample.syncID ?? "").hasPrefix(ownSyncPrefix) else { continue }
@@ -218,7 +218,7 @@ enum HealthImportSync {
     static func run(context: ModelContext, defaults: UserDefaults = .standard) async -> Result {
         var result = Result()
         guard HKHealthStore.isHealthDataAvailable() else { return result }
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let start = calendar.date(byAdding: .day, value: -HealthMerge.importDays, to: calendar.startOfDay(for: .now)) ?? .now
         let plan = Rollover.storedPlan(defaults: defaults)
         let protection = Protection(plan: plan).isActive
@@ -280,7 +280,7 @@ enum HealthImportSync {
     }
 
     /// Tagessumme aus Health: Mittag des Tages, als „Tag als Summe“, Herkunft „eigener Wert“, eigene Kennung.
-    static func makeSummary(day: Date, key: String, values: [Double], calendar: Calendar = .current) -> Meal {
+    static func makeSummary(day: Date, key: String, values: [Double], calendar: Calendar = .app) -> Meal {
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: calendar.startOfDay(for: day)) ?? day
         let meal = Meal(date: noon, name: T("p4.nutrition.entryName"), kcal: values[0], protein: values[1],
                         carbs: values[2], fat: values[3], origin: .own)

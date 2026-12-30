@@ -67,7 +67,7 @@ enum BodyMath {
     }
 
     /// Letzter gemessener Wert an oder vor einem Tag (für „zwei Tage vergleichen“).
-    static func value(on day: Date, in series: [(date: Date, cm: Double)], calendar: Calendar = .current) -> (date: Date, cm: Double)? {
+    static func value(on day: Date, in series: [(date: Date, cm: Double)], calendar: Calendar = .app) -> (date: Date, cm: Double)? {
         let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) ?? day
         return series.filter { $0.cm > 0 && $0.date < end }.max { $0.date < $1.date }
     }
@@ -95,7 +95,7 @@ enum BodyMath {
 
     /// Zusammenhängende Tage mit Periode als Abschnitte (Beginn, Anzahl Tage), neueste zuerst.
     /// Nur Zählen der eingetragenen Tage; keine Vorhersage, kein Rat.
-    static func periods(_ days: [Date], calendar: Calendar = .current) -> [(start: Date, days: Int)] {
+    static func periods(_ days: [Date], calendar: Calendar = .app) -> [(start: Date, days: Int)] {
         let sorted = Set(days.map { calendar.startOfDay(for: $0) }).sorted()
         var result: [(start: Date, days: Int)] = []
         for day in sorted {
@@ -111,7 +111,7 @@ enum BodyMath {
     }
 
     /// Tage zwischen zwei Beginn-Tagen (für die Liste), neueste zuerst; leer bei weniger als zwei Abschnitten.
-    static func gaps(_ periods: [(start: Date, days: Int)], calendar: Calendar = .current) -> [Int] {
+    static func gaps(_ periods: [(start: Date, days: Int)], calendar: Calendar = .app) -> [Int] {
         guard periods.count >= 2 else { return [] }
         return zip(periods, periods.dropFirst()).compactMap { newer, older in
             calendar.dateComponents([.day], from: older.start, to: newer.start).day
@@ -130,7 +130,7 @@ struct BodyDaySnapshot: Equatable {
 
     static func make(day: Date, weights: [(date: Date, kg: Double)], bodyFat: [(date: Date, percent: Double)],
                      measures: [(date: Date, values: [MeasureChange.Part: Double])], cycleDays: [Date],
-                     calendar: Calendar = .current) -> BodyDaySnapshot {
+                     calendar: Calendar = .app) -> BodyDaySnapshot {
         let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }?.kg
         let fat = bodyFat.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }?.percent
         var values: [MeasureChange.Part: Double] = [:]

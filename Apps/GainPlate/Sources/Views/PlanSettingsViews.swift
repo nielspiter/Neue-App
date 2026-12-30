@@ -70,7 +70,7 @@ struct WeekBudgetContent: View {
     private func totalCard(_ plan: GainPlan) -> some View {
         let week = WeekBudget.week(of: .now, plan: plan)
         let average = week.total / 7
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let logged = loggedThisWeek(week.days.map { $0.date })
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
@@ -119,7 +119,7 @@ struct WeekBudgetContent: View {
 
     /// Diese Woche erfasst (nur Tage mit Einträgen; offene Tage sind unbekannt, keine Restzahl).
     private func loggedThisWeek(_ days: [Date]) -> (kcal: Double, days: Int) {
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         var kcal = 0.0, count = 0
         for day in days where day <= .now {
             let list = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
@@ -201,7 +201,7 @@ struct WeekBudgetContent: View {
                         setShift(WeekBudget.adjusting(plan.weekShift, weekday: weekday, by: -WeekBudget.step, limits: limits))
                     }) {
                         HStack {
-                            Text(Calendar.current.weekdaySymbols[i])
+                            Text(Calendar.app.weekdaySymbols[i])
                             Spacer(minLength: 8)
                             VStack(alignment: .trailing, spacing: 0) {
                                 Text("\((base[i] + shift).whole) kcal").monospacedDigit()
@@ -295,7 +295,7 @@ struct WeeklyCheckSections: View {
                 Picker(T("gx.check.day"), selection: binding(\.weekday)) {
                     Text(T("gx.check.day.auto")).tag(Int?.none)
                     ForEach(WeekBudget.order, id: \.self) { day in
-                        Text(Calendar.current.weekdaySymbols[day - 1]).tag(Int?.some(day))
+                        Text(Calendar.app.weekdaySymbols[day - 1]).tag(Int?.some(day))
                     }
                 }
             } header: {
@@ -338,7 +338,7 @@ struct WeeklyCheckSections: View {
                     get: { settings.isPaused() },
                     set: { on in
                         var s = settings
-                        s.pausedUntil = on ? Calendar.current.date(byAdding: .day, value: 7, to: .now) : nil
+                        s.pausedUntil = on ? Calendar.app.date(byAdding: .day, value: 7, to: .now) : nil
                         data = s.encoded
                     }
                 )) {
@@ -366,7 +366,7 @@ struct WeeklyCheckSections: View {
         let days = s.daysUntilDue(lastHandled: weeklyHandled)
         guard let next = s.nextDue(lastHandled: weeklyHandled) else { return T("gx.check.next.now") }
         if days == 0 { return T("gx.check.next.today") }
-        return T("gx.check.next", next.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)), days)
+        return T("gx.check.next", next.shown(.dateTime.weekday(.wide).day().month(.abbreviated)), days)
     }
 
     private func rowText(_ title: String, _ detail: String) -> some View {
@@ -423,12 +423,12 @@ struct ExpenditureSections: View {
             Section {
                 Toggle(T("gx.exp.since"), isOn: Binding(
                     get: { s.dataSince != nil },
-                    set: { on in update { $0.dataSince = on ? Calendar.current.startOfDay(for: .now) : nil } }
+                    set: { on in update { $0.dataSince = on ? Calendar.app.startOfDay(for: .now) : nil } }
                 ))
                 if let since = s.dataSince {
                     DatePicker(T("gx.exp.since.date"), selection: Binding(
                         get: { since },
-                        set: { value in update { $0.dataSince = Calendar.current.startOfDay(for: value) } }
+                        set: { value in update { $0.dataSince = Calendar.app.startOfDay(for: value) } }
                     ), in: ...Date.now, displayedComponents: .date)
                 }
             } footer: {

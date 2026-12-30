@@ -79,7 +79,7 @@ enum WatchWaterLog {
     static let countedDayKey = "gain.p7.watchWaterDay"
 
     /// Gezählte Kennungen von heute.
-    static func countedIDs(_ defaults: UserDefaults = .standard, now: Date = .now, calendar: Calendar = .current) -> [String] {
+    static func countedIDs(_ defaults: UserDefaults = .standard, now: Date = .now, calendar: Calendar = .app) -> [String] {
         guard let day = defaults.object(forKey: countedDayKey) as? Date, calendar.isDate(day, inSameDayAs: now) else { return [] }
         return defaults.stringArray(forKey: countedKey) ?? []
     }
@@ -87,7 +87,7 @@ enum WatchWaterLog {
     /// Ein Glas von der Uhr zählen. Nur wenn Wasser eingeschaltet ist, nur einmal je Kennung, nur für heute.
     @discardableResult
     static func count(_ entry: WatchEntry, defaults: UserDefaults = .standard, now: Date = .now,
-                      calendar: Calendar = .current) -> Bool {
+                      calendar: Calendar = .app) -> Bool {
         guard entry.kind == .water, entry.isPlausible else { return false }
         guard ProtectionDefaults.bool(EverydaySettings.waterOnKey, default: EverydaySettings.waterOn, defaults: defaults) else {
             return false

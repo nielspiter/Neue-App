@@ -34,7 +34,7 @@ extension ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "shotPlannedToday") else { return }
         let existing = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
         guard existing.isEmpty else { return }
-        let date = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: .now) ?? .now
+        let date = Calendar.app.date(bySettingHour: 19, minute: 0, second: 0, of: .now) ?? .now
         let meal = Meal(date: date, name: T("gp385.shot.salmon"), kcal: 940, protein: 46, carbs: 100, fat: 39, confidence: "medium",
                         photo: Bundle.main.url(forResource: "essen-salmon", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) },
                         origin: .photo, kcalLow: 720, kcalHigh: 1_160)
@@ -48,7 +48,7 @@ extension ScreenshotSupport {
         seedPlannedToday(context: context)
         guard diaryShowsPlanned else { return }
         let existing = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
-        let calendar = Calendar.current
+        let calendar = Calendar.app
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now
         if existing.isEmpty {
             let samples: [(Int, String, Double, Double, Meal.Origin)] = [

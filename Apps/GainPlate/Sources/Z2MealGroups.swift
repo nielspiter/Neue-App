@@ -19,7 +19,7 @@ enum Z2MealGroups {
     }
 
     /// Alle vier Gruppen in fester Reihenfolge, auch leere (mit `meals` leer).
-    static func rows(of meals: [Meal], calendar: Calendar = .current) -> [TodayTimeGroups.Group] {
+    static func rows(of meals: [Meal], calendar: Calendar = .app) -> [TodayTimeGroups.Group] {
         let filled: [TodayTimeGroups.Group] = TodayTimeGroups.groups(of: meals, calendar: calendar)
         return TodayTimeGroups.Kind.allCases.map { kind in
             filled.first { $0.kind == kind } ?? TodayTimeGroups.Group(kind: kind, meals: [])
@@ -32,7 +32,7 @@ enum Z2MealGroups {
     }
 
     /// Kleines Plus an jeder Mahlzeit, solange der Tag nicht in der Zukunft liegt (dort wird nichts „eingetragen“).
-    static func showsPlus(day: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func showsPlus(day: Date, now: Date = .now, calendar: Calendar = .app) -> Bool {
         calendar.startOfDay(for: day) <= calendar.startOfDay(for: now)
     }
 

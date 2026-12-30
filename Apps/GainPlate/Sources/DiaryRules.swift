@@ -6,7 +6,7 @@ import Foundation
 /// das Tagebuch noch den 27.11.). Nur wenn sich der Kalendertag geändert hat, springt es auf heute; wer am selben Tag
 /// in einem früheren Tag blättert, bleibt dort.
 enum DiaryDayRollover {
-    static func shouldJump(openedToday: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    static func shouldJump(openedToday: Date, now: Date, calendar: Calendar = .app) -> Bool {
         !calendar.isDate(openedToday, inSameDayAs: now)
     }
 }
@@ -43,7 +43,7 @@ enum DiaryTimeline {
     }
 
     /// Stunde → Positionen der Einträge in `dates`, in der Reihenfolge der Liste.
-    static func buckets(dates: [Date], calendar: Calendar = .current) -> [Int: [Int]] {
+    static func buckets(dates: [Date], calendar: Calendar = .app) -> [Int: [Int]] {
         var out: [Int: [Int]] = [:]
         for (index, date) in dates.enumerated() {
             out[calendar.component(.hour, from: date), default: []].append(index)
@@ -52,7 +52,7 @@ enum DiaryTimeline {
     }
 
     /// Zeitpunkt „Tag um Stunde:00“ für das „+“ einer Stunde.
-    static func date(on day: Date, hour: Int, calendar: Calendar = .current) -> Date {
+    static func date(on day: Date, hour: Int, calendar: Calendar = .app) -> Date {
         let start = calendar.startOfDay(for: day)
         return calendar.date(bySettingHour: min(max(hour, 0), 23), minute: 0, second: 0, of: start) ?? start
     }
@@ -70,12 +70,12 @@ enum DiaryMove {
     /// Bis zu dieser Stunde (ausschließlich) gilt ein Eintrag als „nach Mitternacht“.
     static let afterMidnightUntilHour = 3
 
-    static func suggestsYesterday(_ date: Date, calendar: Calendar = .current) -> Bool {
+    static func suggestsYesterday(_ date: Date, calendar: Calendar = .app) -> Bool {
         calendar.component(.hour, from: date) < afterMidnightUntilHour
     }
 
     /// Neuer Zeitpunkt: letzter Moment des Vortags (23:59), damit der Eintrag dort am Ende des Abends steht.
-    static func toYesterday(_ date: Date, calendar: Calendar = .current) -> Date {
+    static func toYesterday(_ date: Date, calendar: Calendar = .app) -> Date {
         calendar.startOfDay(for: date).addingTimeInterval(-60)
     }
 }
@@ -84,7 +84,7 @@ enum DiaryMove {
 enum DiaryWeek {
     /// Woche beginnt immer am Montag (Leiste „Mo–So“), unabhängig von der Spracheinstellung.
     static var calendar: Calendar {
-        var c = Calendar.current
+        var c = Calendar.app
         c.firstWeekday = 2
         return c
     }
@@ -133,7 +133,7 @@ struct DaySummaryEntry: Equatable {
     static func offersFasting(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
 
     /// Der Eintrag als Mahlzeit: Mittag des Tages, Herkunft „eigener Wert“, als Tagessumme markiert.
-    func makeMeal(calendar: Calendar = .current) -> Meal {
+    func makeMeal(calendar: Calendar = .app) -> Meal {
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: calendar.startOfDay(for: day)) ?? day
         let meal = Meal(date: noon, name: fasting ? T("diary.summary.fastingName") : T("diary.summary.name"),
                         kcal: max(kcal, 0), protein: max(protein, 0), carbs: max(carbs, 0), fat: max(fat, 0), origin: .own)
