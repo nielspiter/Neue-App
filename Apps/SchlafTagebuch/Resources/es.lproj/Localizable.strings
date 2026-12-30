@@ -355,6 +355,7 @@
 "zone.now" = "Horas válidas para %@.";
 "zone.use" = "Cambiar a %@";
 "note.own" = "Nota propia";
+"note.own.sample" = "Siesta";
 "note.own.example" = "p. ej. siesta";
 "note.own.remove" = "Quitar de la lista";
 "undo.action" = "Deshacer";

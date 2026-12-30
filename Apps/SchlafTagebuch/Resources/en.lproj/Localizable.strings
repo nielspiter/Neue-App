@@ -355,6 +355,7 @@
 "zone.now" = "Times are for %@.";
 "zone.use" = "Switch to %@";
 "note.own" = "Your own note";
+"note.own.sample" = "Afternoon nap";
 "note.own.example" = "e.g. afternoon nap";
 "note.own.remove" = "Remove from the choices";
 "undo.action" = "Undo";

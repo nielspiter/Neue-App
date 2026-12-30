@@ -237,7 +237,7 @@ struct RootView: View {
             let isEvening = defaults.bool(forKey: "shotEvening")
             DemoNights.insert(into: context)
             defaults.set(isEvening ? EveningDraft.encode([.sport]) : "", forKey: AlarmSettings.eveningKey)
-            let own = shot == "ownNotes" ? [T("note.own.example")].compactMap { EveningNote(own: $0) } : []
+            let own = shot == "ownNotes" ? [T("note.own.sample")].compactMap { EveningNote(own: $0) } : []
             defaults.set(EveningNote.encode(own), forKey: AlarmSettings.ownNotesKey)
             for (key, value) in [(AlarmSettings.hourKey, 7), (AlarmSettings.minuteKey, 0), (AlarmSettings.windowKey, 20), (SleepPlan.needKey, 450)] {
                 defaults.set(value, forKey: key)

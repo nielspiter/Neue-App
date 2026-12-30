@@ -355,6 +355,7 @@
 "zone.now" = "Orari validi per %@.";
 "zone.use" = "Passa a %@";
 "note.own" = "Nota personale";
+"note.own.sample" = "Sonnellino";
 "note.own.example" = "ad es. sonnellino";
 "note.own.remove" = "Togli dalla lista";
 "undo.action" = "Annulla eliminazione";

@@ -355,6 +355,7 @@
 "zone.now" = "Godziny dla strefy: %@.";
 "zone.use" = "Przełącz na: %@";
 "note.own" = "Własna notatka";
+"note.own.sample" = "Drzemka";
 "note.own.example" = "np. drzemka";
 "note.own.remove" = "Usuń z listy";
 "undo.action" = "Cofnij";

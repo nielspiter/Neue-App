@@ -111,16 +111,22 @@ struct EveningSheet: View {
     var detail: String?
     @Binding var selection: Set<EveningNote>
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(AlarmSettings.ownNotesKey) private var own = ""
+    /// Ein Tipp auf eine eigene Notiz nimmt sie jetzt aus der Auswahl.
+    @State private var isRemoving = UserDefaults.standard.string(forKey: "shotOpen") == "ownNotes"
 
     var body: some View {
         FittedSheet {
             VStack(alignment: .leading, spacing: 18) {
-                SheetHeader(title: title) { dismiss() }
+                // Ein „Fertig“ genügt: Beim Entfernen beendet es erst das Entfernen, sonst schließt es das Blatt.
+                SheetHeader(title: title) {
+                    if isRemoving, !EveningNote.decode(own).isEmpty { isRemoving = false } else { dismiss() }
+                }
                 if let detail {
                     Text(detail).font(Typo.text(16)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                NoteChips(selection: $selection)
+                NoteChips(selection: $selection, isRemoving: $isRemoving)
             }
             .padding(.horizontal, Metrics.side)
             .padding(.vertical, 20)
@@ -135,8 +141,7 @@ struct NoteChips: View {
     @AppStorage(AlarmSettings.ownNotesKey) private var own = ""
     @State private var isAdding = false
     @State private var name = ""
-    /// Ein Tipp auf eine eigene Notiz nimmt sie jetzt aus der Auswahl.
-    @State private var isRemoving = UserDefaults.standard.string(forKey: "shotOpen") == "ownNotes"
+    @Binding var isRemoving: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -171,14 +176,16 @@ struct NoteChips: View {
                     Text(T("note.own.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Button { isRemoving.toggle() } label: {
-                    Text(T(removes ? "common.done" : "note.own.edit")).font(Typo.text(15, bold: true)).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                if !removes {
+                    Button { isRemoving = true } label: {
+                        Text(T("note.own.edit")).font(Typo.text(15, bold: true)).foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
         .alert(T("note.own"), isPresented: $isAdding) {

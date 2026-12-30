@@ -173,14 +173,16 @@ struct NightHomeView: View {
     /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind Zeilen und Sonne kleiner: „Bettzeit merken“ gehört ins
     /// erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
     private func big(size: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Kleinstes iPhone: Uhr, Abstände und Sonne knapper, damit „Wecker stellen“ ganz im ersten Bild steht.
+        let isShort = size.height < 640 && !isSet
+        return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    alarmBlock
-                    state.padding(.top, isSet ? 12 : 16)
+                    clockBlock(isShort ? 90 : 113)
+                    state.padding(.top, isSet ? 12 : (isShort ? 8 : 16))
                 }
                 .padding(.horizontal, Metrics.side)
-                sun(radius: min(isSet ? 118 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
+                sun(radius: min(isSet ? 118 : (isShort ? 116 : 150), (size.width - 28) / 2)).padding(.top, isSet ? 16 : (isShort ? 8 : 24))
                 if isSet {
                     VStack(alignment: .leading, spacing: 10) {
                         bedButton
@@ -225,7 +227,9 @@ struct NightHomeView: View {
     // MARK: Teile
 
     /// Tag, Uhrzeit und „Ändern“ öffnen zusammen die Weckzeit.
-    private var alarmBlock: some View {
+    private var alarmBlock: some View { clockBlock(113) }
+
+    private func clockBlock(_ bigClock: CGFloat) -> some View {
         Button { showAlarm = true } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
@@ -241,7 +245,7 @@ struct NightHomeView: View {
                     }
                 }
                 .frame(minHeight: 44)
-                BigClock(text: clock, size: isBig ? 113 : 136, color: isSet ? Palette.ink : Palette.horizon).padding(.top, isBig ? 16 : 6)
+                BigClock(text: clock, size: isBig ? bigClock : 136, color: isSet ? Palette.ink : Palette.horizon).padding(.top, isBig ? (bigClock < 113 ? 6 : 16) : 6)
                     .contentTransition(.numericText())
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: clock)
             }

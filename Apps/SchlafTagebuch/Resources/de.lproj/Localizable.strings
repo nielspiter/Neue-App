@@ -355,6 +355,7 @@
 "zone.now" = "Uhrzeiten gelten für %@.";
 "zone.use" = "Auf %@ umstellen";
 "note.own" = "Eigene Notiz";
+"note.own.sample" = "Mittagsschlaf";
 "note.own.example" = "z. B. Mittagsschlaf";
 "note.own.remove" = "Aus der Auswahl nehmen";
 "undo.action" = "Rückgängig";

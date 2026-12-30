@@ -355,6 +355,7 @@
 "zone.now" = "Tijden gelden voor %@.";
 "zone.use" = "Overschakelen naar %@";
 "note.own" = "Eigen notitie";
+"note.own.sample" = "Middagdutje";
 "note.own.example" = "bijv. middagdutje";
 "note.own.remove" = "Uit de lijst halen";
 "undo.action" = "Ongedaan maken";
