@@ -6,12 +6,11 @@ extension Calendar {
     /// Rechnungen zählen immer gregorianisch, auch wenn das iPhone einen anderen Kalender führt: Sonst hieße die erste Rechnung in
     /// Bangkok „RE-2569-001“. Zeitzone und Wochenbeginn bleiben die des iPhones.
     static var inApp: Calendar {
-        let device = Calendar.current
-        guard device.identifier != .gregorian else { return device }
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = device.locale
-        calendar.timeZone = device.timeZone
-        calendar.firstWeekday = device.firstWeekday
+        calendar.locale = .current
+        calendar.timeZone = .current
+        let days: [Locale.Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
+        if let first = days.firstIndex(of: Locale.current.firstDayOfWeek) { calendar.firstWeekday = first + 1 }
         return calendar
     }
 }
