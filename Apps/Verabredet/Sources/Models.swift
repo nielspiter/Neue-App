@@ -347,6 +347,30 @@ struct MyProfile: Codable, Equatable {
         return out
     }
 
+    /// Ein gelöschtes Foto mit Platz und Foto-Rat, damit „Rückgängig“ es genau dorthin zurücklegt.
+    struct RemovedPhoto: Equatable {
+        let file: String
+        let index: Int
+        let advice: [StoredAdvice]
+    }
+
+    mutating func removePhoto(_ file: String) -> RemovedPhoto? {
+        guard let index = photoFiles.firstIndex(of: file) else { return nil }
+        let removed = RemovedPhoto(file: file, index: index, advice: advice.filter { $0.photoFile == file })
+        photoFiles.remove(at: index)
+        advice.removeAll { $0.photoFile == file }
+        return removed
+    }
+
+    /// `false`, wenn das Foto schon wieder da ist oder inzwischen kein Platz mehr frei ist.
+    @discardableResult
+    mutating func restorePhoto(_ removed: RemovedPhoto) -> Bool {
+        guard !photoFiles.contains(removed.file), photoFiles.count < Self.maxPhotos else { return false }
+        photoFiles.insert(removed.file, at: min(removed.index, photoFiles.count))
+        advice += removed.advice
+        return true
+    }
+
     /// So viele Fotos fehlen noch bis zum vollständigen Steckbrief.
     var missingPhotos: Int { max(0, Self.minPhotos - photoFiles.count) }
 

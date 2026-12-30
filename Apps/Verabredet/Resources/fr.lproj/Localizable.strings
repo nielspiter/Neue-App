@@ -149,8 +149,11 @@
 "edit.birth.minor" = "L’app est réservée aux personnes de 18 ans et plus.";
 "edit.city" = "Ville";
 "edit.city.footer" = "Il y a des exemples pour Vienne et Berlin. L’app ne demande jamais votre position.";
+"edit.discard" = "Abandonner";
+"edit.discard.title" = "Abandonner les modifications ?";
 "edit.job" = "Métier";
 "edit.job.placeholder" = "facultatif";
+"edit.keep" = "Continuer à modifier";
 "edit.name" = "Prénom";
 "edit.name.footer" = "Seulement le prénom, s’il vous plaît. Il apparaît ainsi sur vos projets et demandes.";
 "edit.needed" = "Pour les projets et demandes, il faut votre prénom, votre date de naissance et ce que vous cherchez. Ensuite vous continuez, votre texte est conservé.";
@@ -205,6 +208,7 @@
 "me.photo.failed" = "Une photo n’a pas pu être chargée. Choisissez-en une autre.";
 "me.photo.first" = "Mettre en premier";
 "me.photo.out" = "En sortie";
+"me.photo.removed" = "Photo supprimée";
 "me.photos.missing.few" = "Il manque %d photos à votre profil";
 "me.photos.missing.one" = "Il manque %d photo à votre profil";
 "me.photos.missing.other" = "Il manque %d photos à votre profil";
@@ -478,6 +482,7 @@
 "tab.mine" = "Demandes";
 "tab.plans" = "Semaine";
 "tab.propose" = "Proposer";
+"undo" = "Annuler";
 "verified.short" = "vérifié";
 "verified.short.date" = "vérifié le %@";
 "verified.uncompared" = "Non comparée(s) : photo %@";

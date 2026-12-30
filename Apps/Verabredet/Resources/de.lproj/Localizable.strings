@@ -149,8 +149,11 @@
 "edit.birth.minor" = "Die App ist erst ab 18 Jahren.";
 "edit.city" = "Stadt";
 "edit.city.footer" = "Beispiele gibt es für Wien und Berlin. Nach Ihrem Standort fragt die App nie.";
+"edit.discard" = "Verwerfen";
+"edit.discard.title" = "Änderungen verwerfen?";
 "edit.job" = "Beruf";
 "edit.job.placeholder" = "freiwillig";
+"edit.keep" = "Weiter bearbeiten";
 "edit.name" = "Vorname";
 "edit.name.footer" = "Bitte nur den Vornamen. So steht er an Ihren Plänen und Anfragen.";
 "edit.needed" = "Für Pläne und Anfragen braucht es Ihren Vornamen, Ihr Geburtsdatum und was Sie suchen. Danach geht es weiter, Ihr Text bleibt stehen.";
@@ -205,6 +208,7 @@
 "me.photo.failed" = "Ein Foto konnte nicht geladen werden. Bitte wählen Sie ein anderes.";
 "me.photo.first" = "Als erstes Foto";
 "me.photo.out" = "Unterwegs";
+"me.photo.removed" = "Foto gelöscht";
 "me.photos.missing.few" = "Ihrem Steckbrief fehlen %d Fotos";
 "me.photos.missing.one" = "Ihrem Steckbrief fehlt %d Foto";
 "me.photos.missing.other" = "Ihrem Steckbrief fehlen %d Fotos";
@@ -478,6 +482,7 @@
 "tab.mine" = "Anfragen";
 "tab.plans" = "Woche";
 "tab.propose" = "Vorschlagen";
+"undo" = "Rückgängig";
 "verified.short" = "echt";
 "verified.short.date" = "echt geprüft %@";
 "verified.uncompared" = "Nicht verglichen: Foto %@";

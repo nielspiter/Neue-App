@@ -455,8 +455,15 @@ struct ChatBar: View {
     let meeting: Meeting
     let onActivity: () -> Void
     @FocusState private var focused: Bool
-    @State private var draft = ""
     @State private var chatError: String?
+    /// Für das Gespräch fehlt Vorname oder Geburtsdatum.
+    @State private var showEdit = false
+
+    /// Der angefangene Text bleibt je Gespräch stehen, auch nach „Zurück“ (nur im Arbeitsspeicher).
+    private var draft: String { nav.chatDrafts[meeting.id] ?? "" }
+    private var draftBinding: Binding<String> {
+        Binding(get: { nav.chatDrafts[meeting.id] ?? "" }, set: { nav.chatDrafts[meeting.id] = $0 })
+    }
 
     private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -465,7 +472,7 @@ struct ChatBar: View {
         VStack(alignment: .leading, spacing: 8) {
             if let chatError { Txt(chatError, .note, Palette.warn, weight: .medium) }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField(hint, text: $draft, prompt: fieldPrompt(hint), axis: .vertical)
+                TextField(hint, text: draftBinding, prompt: fieldPrompt(hint), axis: .vertical)
                     .lineLimit(1...4)
                     .modifier(FieldBox(height: 44))
                     .focused($focused)
@@ -477,7 +484,7 @@ struct ChatBar: View {
                         }
                     }
                     .onChange(of: draft) { _, new in
-                        if new.count > 1_000 { draft = String(new.prefix(1_000)) }
+                        if new.count > 1_000 { nav.chatDrafts[meeting.id] = String(new.prefix(1_000)) }
                         chatError = nil
                     }
                 Button(action: send) {
@@ -494,16 +501,22 @@ struct ChatBar: View {
         .padding(.bottom, 10)
         .background(Palette.paper)
         .overlay(alignment: .top) { Hair() }
+        .sheet(isPresented: $showEdit) {
+            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
+        }
     }
 
     private func send() {
         do {
             try dating.send(draft, in: meeting.id, now: nav.now)
-            draft = ""
+            nav.chatDrafts[meeting.id] = nil
             chatError = nil
             Task { @MainActor in onActivity() }
         } catch DatingError.textBlocked(let problem) {
             chatError = T(problem.messageKey)
+        } catch DatingError.profileIncomplete, DatingError.notAdult {
+            focused = false
+            showEdit = true
         } catch {
             // Der Text bleibt stehen, damit nichts verloren geht.
             chatError = T("chat.error")

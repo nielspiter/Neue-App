@@ -160,6 +160,8 @@ private struct OwnPlanBlock: View {
     /// Für diesen Plan ist keine passende Beispiel-Person übrig (alle blockiert).
     @State private var noSamples = false
     @State private var error: String?
+    /// Für die Zusage fehlt Vorname oder Geburtsdatum.
+    @State private var showEdit = false
     /// Ja getippt, während noch andere warten: erst die Rückfrage.
     @State private var asking: ConfirmYes.Question?
 
@@ -176,6 +178,11 @@ private struct OwnPlanBlock: View {
                 if incoming.isEmpty { waiting.padding(.top, 14) } else { requests(incoming).padding(.top, 24) }
             }
             if let error { Txt(error, .note, Palette.warn, weight: .medium).padding(.top, 10) }
+        }
+        .background {
+            Color.clear.sheet(isPresented: $showEdit) {
+                ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
+            }
         }
         .sheet(item: $asking) { question in
             ConfirmYes(question: question) { accept(question.applicationID) }
@@ -291,6 +298,9 @@ private struct OwnPlanBlock: View {
         do {
             let meeting = try dating.accept(applicationID: applicationID, now: nav.now)
             nav.agreed = AppNav.Agreed(id: meeting.id)
+            error = nil
+        } catch DatingError.profileIncomplete, DatingError.notAdult {
+            showEdit = true
         } catch {
             self.error = T("propose.error")
         }
@@ -358,6 +368,7 @@ struct ConfirmYes: View {
 /// Eine Anfrage an mich: Porträt mit „Mehr über Nina“ (Tipp zeigt die drei Sätze), Name, Beruf und Absicht, der Satz, Ja oder Nein.
 private struct RequestBlock: View {
     @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     let application: PlanApplication
     let person: Person
@@ -443,7 +454,17 @@ private struct RequestBlock: View {
                 }
             }
         } else {
-            Txt(T(application.status == .accepted ? "state.agreed" : "mine.declined"), .note, Palette.sub)
+            VStack(alignment: .leading, spacing: 0) {
+                Txt(T(application.status == .accepted ? "state.agreed" : "mine.declined"), .note, Palette.sub)
+                // Solange der Plan offen ist, lässt sich ein „Nein“ zurücknehmen.
+                if application.status == .declined {
+                    LinkButton(T("undo")) {
+                        withAnimation { dating.undoDecline(applicationID: application.id, now: nav.now) }
+                        Haptics.tick()
+                    }
+                    .accessibilityIdentifier("undoDecline")
+                }
+            }
         }
     }
 }

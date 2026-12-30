@@ -43,6 +43,8 @@ struct PlanDetailView: View {
             }
         }
         .paywallCover($showPaywall)
+        .onAppear { if text.isEmpty { text = nav.applyDrafts[planID] ?? "" } }
+        .onChange(of: text) { _, new in nav.applyDrafts[planID] = new.isEmpty ? nil : new }
         .sheet(isPresented: $showEdit) {
             ProfileEditView(profile: dating.me, hint: T("edit.needed"), needsIntent: true) { dating.saveBasics($0) }
         }

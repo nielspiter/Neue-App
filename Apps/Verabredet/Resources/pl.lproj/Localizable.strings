@@ -149,8 +149,11 @@
 "edit.birth.minor" = "Aplikacja jest dopiero od 18 lat.";
 "edit.city" = "Miasto";
 "edit.city.footer" = "Są przykłady dla Wiednia i Berlina. Aplikacja nigdy nie pyta o lokalizację.";
+"edit.discard" = "Odrzuć";
+"edit.discard.title" = "Odrzucić zmiany?";
 "edit.job" = "Zawód";
 "edit.job.placeholder" = "opcjonalnie";
+"edit.keep" = "Edytuj dalej";
 "edit.name" = "Imię";
 "edit.name.footer" = "Prosimy tylko o imię. Tak pojawi się przy planach i prośbach.";
 "edit.needed" = "Do planów i próśb potrzebne są imię, data urodzenia i to, czego szukasz. Potem można kontynuować, tekst zostaje.";
@@ -205,6 +208,7 @@
 "me.photo.failed" = "Nie udało się wczytać zdjęcia. Wybierz inne.";
 "me.photo.first" = "Ustaw jako pierwsze";
 "me.photo.out" = "W drodze";
+"me.photo.removed" = "Zdjęcie usunięte";
 "me.photos.missing.few" = "W profilu brakuje %d zdjęć";
 "me.photos.missing.one" = "W profilu brakuje %d zdjęcia";
 "me.photos.missing.other" = "W profilu brakuje %d zdjęć";
@@ -478,6 +482,7 @@
 "tab.mine" = "Prośby";
 "tab.plans" = "Tydzień";
 "tab.propose" = "Zaproponuj";
+"undo" = "Cofnij";
 "verified.short" = "zweryfikowano";
 "verified.short.date" = "zweryfikowano %@";
 "verified.uncompared" = "Nieporównane: zdjęcie %@";

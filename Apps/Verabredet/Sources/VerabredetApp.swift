@@ -115,6 +115,10 @@ final class AppNav {
     var shownMeeting: UUID?
     /// Offenes Gespräch (Kennung des Treffens).
     var meetPath: [UUID] = []
+    /// Angefangene, noch nicht gesendete Texte. Nur im Arbeitsspeicher: je Gespräch, je Plan und der eigene Vorschlag.
+    var chatDrafts: [UUID: String] = [:]
+    var applyDrafts: [UUID: String] = [:]
+    var proposeDraft = ""
     /// Seiten über „Ich“. Ein Pfad statt `navigationDestination(isPresented:)`: War der Bool beim ersten Zeichnen schon wahr,
     /// zeichnete sich die Seite bei etwa jedem zweiten Start endlos neu.
     enum MeRoute: Hashable { case settings, blocked, datasheet, consent, cancel }
@@ -143,6 +147,9 @@ final class AppNav {
         tab = .plans
         weekPath = []
         meetPath = []
+        chatDrafts = [:]
+        applyDrafts = [:]
+        proposeDraft = ""
         agreed = nil
         shownMeeting = nil
         showSettings = false
@@ -231,6 +238,18 @@ enum PhotoStore {
         guard let image = UIImage(contentsOfFile: folder.appendingPathComponent(name).path) else { return nil }
         cache.setObject(image, forKey: name as NSString)
         return image
+    }
+
+    /// Inhalt der Datei, damit ein gerade gelöschtes Foto zurückgeholt werden kann (nur im Arbeitsspeicher).
+    static func data(_ name: String) -> Data? { try? Data(contentsOf: folder.appendingPathComponent(name)) }
+
+    static func restore(_ data: Data, as name: String) -> Bool {
+        do {
+            try data.write(to: folder.appendingPathComponent(name), options: .atomic)
+            return true
+        } catch {
+            return false
+        }
     }
 
     static func delete(_ name: String) {

@@ -88,6 +88,8 @@ struct ProposeView: View {
             }
         }
         .paperBackground()
+        .onAppear(perform: restoreDraft)
+        .onChange(of: ownOpen ? custom : "") { _, new in nav.proposeDraft = new }
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
             ProfileEditView(profile: dating.me, hint: T("edit.needed"), needsIntent: true) { dating.saveBasics($0) }
@@ -95,6 +97,13 @@ struct ProposeView: View {
         #if DEBUG
         .onAppear(perform: prepareScreenshot)
         #endif
+    }
+
+    /// Der eigene, noch nicht veröffentlichte Text steht nach dem Schließen wieder da.
+    private func restoreDraft() {
+        guard custom.isEmpty, !nav.proposeDraft.isEmpty else { return }
+        custom = nav.proposeDraft
+        ownOpen = true
     }
 
     #if DEBUG
@@ -298,6 +307,9 @@ struct ProposeView: View {
         do {
             try dating.propose(what: what, start: start, district: chosenDistrict, durationMinutes: minutes, plus: plus, now: nav.now)
             Haptics.success()
+            custom = ""
+            ownOpen = false
+            nav.proposeDraft = ""
             nav.tab = .mine
             dismiss()
         } catch DatingError.quotaReached {

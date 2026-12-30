@@ -149,8 +149,11 @@
 "edit.birth.minor" = "De app is pas vanaf 18 jaar.";
 "edit.city" = "Stad";
 "edit.city.footer" = "Er zijn voorbeelden voor Wenen en Berlijn. De app vraagt nooit om je locatie.";
+"edit.discard" = "Weggooien";
+"edit.discard.title" = "Wijzigingen weggooien?";
 "edit.job" = "Beroep";
 "edit.job.placeholder" = "optioneel";
+"edit.keep" = "Verder bewerken";
 "edit.name" = "Voornaam";
 "edit.name.footer" = "Alleen je voornaam, graag. Zo staat die bij je plannen en verzoeken.";
 "edit.needed" = "Voor plannen en verzoeken zijn je voornaam, je geboortedatum en wat je zoekt nodig. Daarna ga je verder, je tekst blijft staan.";
@@ -205,6 +208,7 @@
 "me.photo.failed" = "Een foto kon niet worden geladen. Kies een andere.";
 "me.photo.first" = "Als eerste foto";
 "me.photo.out" = "Onderweg";
+"me.photo.removed" = "Foto verwijderd";
 "me.photos.missing.few" = "Je profiel mist nog %d foto’s";
 "me.photos.missing.one" = "Je profiel mist nog %d foto";
 "me.photos.missing.other" = "Je profiel mist nog %d foto’s";
@@ -478,6 +482,7 @@
 "tab.mine" = "Verzoeken";
 "tab.plans" = "Week";
 "tab.propose" = "Voorstellen";
+"undo" = "Ongedaan maken";
 "verified.short" = "echt";
 "verified.short.date" = "echt gecheckt %@";
 "verified.uncompared" = "Niet vergeleken: foto %@";

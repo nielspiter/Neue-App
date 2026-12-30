@@ -1,5 +1,47 @@
 # Soll-Konzept: Verabredet (Partnersuche: erst der Plan, dann die Person)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptzweck:** Ein echtes Treffen ausmachen. Erst der Plan, dann die Person.
+**Gewolltes Gefühl:** ruhige Vorfreude, ohne Druck und mit Sicherheit.
+**Signaturmoment:** Bei der Zusage rücken die zwei Kreise im Ortsbild einmal zusammen und das zweite Ding im Bild füllt sich, dazu ein Erfolgstick. (Gibt es schon, unverändert.)
+
+| Seite | Wozu | Wichtigster Schritt | Danach |
+|---|---|---|---|
+| Woche | Pläne nach Tagen sehen | Plan öffnen oder Vorschlagen | Anfragen |
+| Plan | Person und Plan kennenlernen | Anfrage mit einem Satz | Warten, Anfragen |
+| Anfragen | Wer kommt mit, was habe ich geschickt | Ja oder Nein | Treffen |
+| Treffen | Nächstes Treffen | Schreiben, Bescheid geben | Gespräch |
+| Ich | Steckbrief und Fotos | Bearbeiten, Echtheit prüfen | Einstellungen |
+
+**Gefundene Mängel**
+- ✓ R1 (A): Foto löschen war sofort und endgültig. Jetzt „Rückgängig“ an derselben Stelle, bis man die Seite verlässt.
+- ✓ R1 (A): „Nein, danke“ ließ sich nicht zurücknehmen. Jetzt „Rückgängig“, solange der Plan offen ist.
+- ✓ K6 (A), F9: Angefangene Texte (Gespräch, Anfrage, eigener Vorschlag) gingen beim Zurückgehen verloren. Sie bleiben, solange die App läuft.
+- ✓ Steckbrief: Das X warf Änderungen ohne Frage weg. Jetzt fragt es.
+- ✓ R3 (A), F4 (A): Zusage oder Nachricht ohne Vorname oder Geburtsdatum endete in „hat nicht geklappt“. Jetzt öffnet sich „Bearbeiten“.
+- ✓ Fehler: Mit Region Saudi-Arabien islamische Daten und Geburtsdatum-Räder. Jetzt überall gregorianisch.
+- Offen, K6 (A) zum Teil: Beendet das iPhone die App, sind angefangene Texte weg (bewusst nur im Arbeitsspeicher).
+- Offen, T1: Bei drei oder mehr Anfragen stehen mehr als zwei grüne „Ja“-Knöpfe da. Gleiches Gewicht für jede Person ist gewollt.
+- Offen, R1: „Vergangenen Plan entfernen“ hat weder Rückfrage noch Rückgängig. Betrifft nur Vergangenes.
+- Nachfragen beim Zurückziehen, Absagen, Blockieren und „Alles löschen“ bleiben: Diese Schritte lassen sich nicht zurücknehmen.
+
+**Mögliche Probleme**
+| Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| Speicher voll | Meldung „nicht gespeichert“ mit Wiederholen | Test vorhanden |
+| Daten unlesbar | Datei bleibt liegen, Hinweis im Profil | Test vorhanden |
+| Foto-KI fällt aus | Fehlerseite mit Weg zurück, frühere Prüfung bleibt | Flugmodus |
+| Minderjährige | Geburtsdatum-Tür und Prüfung bei jedem Schritt, unverändert | Tests vorhanden |
+| Belästigung | Melden und Blockieren in drei Tipps | Gerät |
+| Apple 4.3 und 1.2 | Plan zuerst, Meldewege, Beispiel-Personen sichtbar markiert | Prüfnotiz vor Einreichung |
+| Recht (Altersprüfung, Meldewege, AGB) | Hürden H2, H3 offen | vor echten Mitgliedern |
+
+**Am Gerät prüfen:** Foto löschen und zurückholen (auch erstes Foto); „Nein“ zurücknehmen; Gespräch verlassen und wiederkommen;
+Bearbeiten, etwas ändern, X; Region Saudi-Arabien (Geburtsdatum und Woche); Foto-Zeile bei größter Schrift.
+
+**Nur Niels entscheidet:** Name der App, Server und Anbieter (Kosten), Verkauf von Plus, Recht und Impressum.
+
 Stand: 14.12.2026 · Leitbild: Tinder (`LEITBILD.md`), Abgleich Hinge · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
 ## 1. Anspruch

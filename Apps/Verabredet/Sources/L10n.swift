@@ -114,9 +114,12 @@ enum CoreWording {
 
 /// Datumsangaben in der gewählten Sprache. Uhrzeiten immer 24-Stunden („15:00“), wie im Programmheft.
 enum Dates {
-    static func formatter(_ template: String, fixed: Bool = false, zone: TimeZone = .current) -> DateFormatter {
+    static func formatter(_ template: String, fixed: Bool = false, zone: TimeZone = .current,
+                          locale: Locale = AppLang.locale) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = AppLang.locale
+        f.locale = locale
+        // Immer der gregorianische Kalender: Mit der Region Saudi-Arabien zeigte der Text sonst ein islamisches Datum.
+        f.calendar = TextLanguage.calendar
         f.timeZone = zone
         if fixed { f.dateFormat = template } else { f.setLocalizedDateFormatFromTemplate(template) }
         return f
@@ -133,6 +136,7 @@ extension Dates {
     static func range(from: Date, to: Date, zone: TimeZone = .current) -> String {
         let f = DateIntervalFormatter()
         f.locale = AppLang.locale
+        f.calendar = TextLanguage.calendar
         f.timeZone = zone
         f.dateTemplate = "dMMM"
         return f.string(from: from, to: to)

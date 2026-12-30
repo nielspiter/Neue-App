@@ -30,6 +30,8 @@ struct ProfileView: View {
     }
     @State private var editing: EditReason?
     @State private var message: String?
+    /// Zuletzt gelöschtes Foto: liegt bis zum Verlassen der Seite im Arbeitsspeicher und lässt sich zurückholen.
+    @State private var removed: (photo: MyProfile.RemovedPhoto, data: Data)?
 
     private var me: MyProfile { dating.me }
     private var plus: Bool { core.purchases.hasAccess }
@@ -44,6 +46,7 @@ struct ProfileView: View {
                     }
                     SaveNotice()
                     ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 14)
+                    if removed != nil { removedPhotoRow }
                     missingHints
                     MyText(profile: me).padding(.top, 22)
                     if let message { Txt(message, .note, Palette.warn, weight: .medium).padding(.top, 14) }
@@ -68,6 +71,7 @@ struct ProfileView: View {
         }
         .tint(Palette.ink)
         .onAppear(perform: load)
+        .onDisappear { removed = nil }
         .onChange(of: pickerItems) { _, items in addPhotos(items) }
         .sheet(item: $editing) { reason in
             // Nur die Felder der Seite übernehmen: Fotos können währenddessen fertig geladen sein.
@@ -176,6 +180,8 @@ struct ProfileView: View {
         if UserDefaults.standard.bool(forKey: "shotEdit") { editing = .own }
         if UserDefaults.standard.bool(forKey: "shotPreview") { showPreview = true }
         if UserDefaults.standard.bool(forKey: "shotVerifyIntro") { showIntro = true }
+        // `-shotDeletedPhoto YES`: Zeile „Foto gelöscht, Rückgängig“.
+        if UserDefaults.standard.bool(forKey: "shotDeletedPhoto"), let file = dating.me.photoFiles.last { deletePhoto(file) }
         #endif
     }
 
@@ -188,6 +194,8 @@ struct ProfileView: View {
             }
             // Erst jetzt lesen: Während des Ladens kann der Steckbrief geändert worden sein.
             var profile = dating.me
+            // Neue Fotos belegen den Platz: Danach gibt es nichts mehr zurückzuholen.
+            removed = nil
             let room = max(0, MyProfile.maxPhotos - profile.photoFiles.count)
             profile.photoFiles += names.prefix(room)
             names.dropFirst(room).forEach(PhotoStore.delete)
@@ -197,12 +205,37 @@ struct ProfileView: View {
         }
     }
 
+    private var removedPhotoRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(T("me.photo.removed"), .note, Palette.sub)
+            LinkButton(T("undo"), action: undoDeletePhoto).accessibilityIdentifier("undoPhoto")
+        }
+        .padding(.top, 14)
+    }
+
     private func deletePhoto(_ name: String) {
         var profile = dating.me
-        profile.photoFiles.removeAll { $0 == name }
-        profile.advice.removeAll { $0.photoFile == name }
+        let data = PhotoStore.data(name)
+        let photo = profile.removePhoto(name)
         PhotoStore.delete(name)
         dating.saveProfile(profile)
+        if let photo, let data { removed = (photo, data) } else { removed = nil }
+    }
+
+    private func undoDeletePhoto() {
+        guard let last = removed else { return }
+        var profile = dating.me
+        guard profile.restorePhoto(last.photo) else {
+            removed = nil
+            return
+        }
+        guard PhotoStore.restore(last.data, as: last.photo.file) else {
+            message = T("me.photo.failed")
+            return
+        }
+        dating.saveProfile(profile)
+        removed = nil
+        Haptics.tick()
     }
 
     private func movePhoto(_ name: String) {
@@ -494,6 +527,8 @@ struct ProfileEditView: View {
     @State private var question: String?
     /// Vorname, nach dem gerade gefragt wird, weil dahinter ein Nachname stehen könnte.
     @State private var askingName: String?
+    /// Rückfrage vor dem Schließen, wenn etwas geändert wurde.
+    @State private var askingDiscard = false
 
     init(profile: MyProfile, hint: String? = nil, needsIntent: Bool = false, onSave: @escaping (MyProfile) -> Void) {
         _profile = State(initialValue: profile)
@@ -508,7 +543,7 @@ struct ProfileEditView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetTop { dismiss() }.padding(.top, 8)
+            SheetTop { if profile == original { dismiss() } else { askingDiscard = true } }.padding(.top, 8)
             FootPage {
                 Txt(T("me.edit.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
                 if let hint { Txt(hint).padding(.top, 8) }
@@ -556,6 +591,10 @@ struct ProfileEditView: View {
         .paperBackground()
         // Geändertes geht nicht durch versehentliches Wischen verloren.
         .interactiveDismissDisabled(profile != original)
+        .confirmationDialog(T("edit.discard.title"), isPresented: $askingDiscard, titleVisibility: .visible) {
+            Button(T("edit.discard"), role: .destructive) { dismiss() }
+            Button(T("edit.keep"), role: .cancel) {}
+        }
         .onChange(of: profile) { _, _ in error = nil }
         .alert(T("edit.birth"), isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } })) {
             Button(T("edit.birth.askYes")) {
@@ -592,6 +631,7 @@ struct ProfileEditView: View {
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .environment(\.locale, AppLang.locale)
+                .environment(\.calendar, TextLanguage.calendar)
                 .frame(maxWidth: .infinity)
                 .frame(height: 150)
                 .clipped()

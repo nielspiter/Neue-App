@@ -50,6 +50,8 @@ protocol DatingService: AnyObject {
     @discardableResult
     func accept(applicationID: UUID, now: Date) throws -> Meeting
     func decline(applicationID: UUID)
+    /// „Nein, danke“ zurücknehmen, solange der Plan noch offen ist und in der Zukunft liegt.
+    func undoDecline(applicationID: UUID, now: Date)
     func send(_ text: String, in meetingID: UUID, now: Date) throws
     func requestExtension(meetingID: UUID, now: Date) throws
     func cancel(meetingID: UUID, now: Date)
@@ -438,6 +440,15 @@ final class SampleDatingService: DatingService {
         guard let i = snapshot.applications.firstIndex(where: { $0.id == applicationID }),
               snapshot.applications[i].status == .pending else { return }
         snapshot.applications[i].status = .declined
+        save()
+    }
+
+    func undoDecline(applicationID: UUID, now: Date) {
+        guard let i = snapshot.applications.firstIndex(where: { $0.id == applicationID }),
+              snapshot.applications[i].status == .declined,
+              let plan = plan(snapshot.applications[i].planID),
+              plan.ownerID == meID, plan.status == .open, plan.start > now else { return }
+        snapshot.applications[i].status = .pending
         save()
     }
 

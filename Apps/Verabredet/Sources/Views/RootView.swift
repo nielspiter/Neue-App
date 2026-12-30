@@ -105,6 +105,11 @@ struct RootView: View {
         if defaults.bool(forKey: "shotFreeSlot") {
             for plan in dating.myPlans where plan.status == .open { dating.withdraw(planID: plan.id) }
         }
+        // `-shotDeclined YES`: eine Anfrage an mich steht auf „abgesagt“ mit „Rückgängig“.
+        if defaults.bool(forKey: "shotDeclined"),
+           let first = dating.myPlans(now: nav.now).flatMap({ dating.incoming(for: $0.id) }).first(where: { $0.status == .pending }) {
+            dating.decline(applicationID: first.id)
+        }
         if noMatch { dating.setFilter(PlanFilter(minAge: 30, maxAge: 40, districts: ["Josefstadt"])) }
         if defaults.bool(forKey: "shotRules") { defaults.set(false, forKey: Prefs.rulesKey) }
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }

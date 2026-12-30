@@ -18,6 +18,7 @@ light
 05-anfragen -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES
 05b-rueckfrage -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES
 05c-anfragen-eigene -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotApplied YES
+05e-abgesagt -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotDeclined YES
 05d-treffen -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES
 06-plus -shotStage 2 -seedDemo YES -showPaywall YES
 06b-plus-spaeter -shotStage 2 -seedDemo YES -showPaywall YES -shotPlusOpen YES
@@ -28,6 +29,7 @@ light
 12-filter -shotStage 2 -seedDemo YES -shotFilter YES
 13-ich -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
 13b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotScrollEnd YES
+13e-foto-geloescht -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotDeletedPhoto YES
 13c-steckbrief-bearbeiten -shotStage 2 -seedDemo YES -startTab me -shotEdit YES
 13d-steckbrief-vorschau -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotPreview YES
 14-echtheit-zustimmung -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES

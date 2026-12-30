@@ -44,6 +44,7 @@ private struct AgeQuestion: View {
                 .datePickerStyle(.wheel)
                 .labelsHidden()
                 .environment(\.locale, AppLang.locale)
+                .environment(\.calendar, TextLanguage.calendar)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 20)
         } foot: {
