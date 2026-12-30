@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter groß die Karten, die das ausmachen, und der Unterschied zum
-/// Kaufpreis; das füllt genau das erste Bild. Beim Rollen folgen Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
+/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter groß die Linie und der Unterschied zum Kaufpreis; das füllt
+/// genau das erste Bild. Beim Rollen folgen die Karten, die sich bewegt haben, Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
@@ -40,9 +40,9 @@ struct ValueView: View {
         let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueFirstScreen { cardWidth in
+            ValueFirstScreen {
                 VStack(alignment: .leading, spacing: 0) {
-                    ValueHistoryChart(summary: summary, steady: steady, points: points, cardWidth: cardWidth)
+                    ValueHistoryChart(summary: summary, steady: steady, points: points)
                     bought(summary).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                 }
             }
@@ -57,6 +57,7 @@ struct ValueView: View {
             bought(summary).padding(.top, 16)
         }
         VStack(alignment: .leading, spacing: 0) {
+            if points.count >= 2 { ValueMovers(steady: steady).padding(.top, 8).padding(.bottom, 20) }
             saleList
             milestones
         }
@@ -145,24 +146,19 @@ struct ValueView: View {
     }
 }
 
-/// Erstes Bild der Wertseite: Es endet genau über der Menüleiste, darum ist dort nie eine Zeile durchgeschnitten. Die Karten sind so groß,
-/// wie es passt; was übrig bleibt, bekommt die Linie. In sehr großer Schrift rollt alles frei.
+/// Erstes Bild der Wertseite: Es endet genau über der Menüleiste, darum ist dort nie eine Zeile durchgeschnitten. Was die Zeilen übrig
+/// lassen, bekommt die Linie. In sehr großer Schrift rollt alles frei.
 private struct ValueFirstScreen<Content: View>: View {
     @Environment(\.kwPage) private var page
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Bekommt die größte Kartenbreite.
-    @ViewBuilder let content: (CGFloat) -> Content
-
-    private static var widths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76] }
+    @ViewBuilder let content: () -> Content
 
     var body: some View {
         if typeSize.isAccessibilitySize || page.height <= 0 {
-            content(Self.widths[0])
+            content()
         } else {
             KWFirstScreenLayout(height: page.height) {
-                ViewThatFits(in: .vertical) {
-                    ForEach(Self.widths, id: \.self) { content($0) }
-                }
+                content()
                 KWJump(title: T("detail.more"), target: "more", isCentered: true)
             }
         }

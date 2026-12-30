@@ -68,7 +68,7 @@ struct BinderView: View {
 
     // MARK: Leiste
 
-    /// Kopfzeile: links Karten oder Münzen, rechts Suche und alles Weitere als Kreise.
+    /// Kopfzeile: links Karten oder Münzen, rechts leise Suche und alles Weitere.
     private var bar: some View {
         HStack(spacing: 8) {
             if cards.isEmpty || coins.isEmpty {
@@ -102,7 +102,7 @@ struct BinderView: View {
     }
 
     private func roundSymbol(_ name: String) -> some View {
-        KWBarSymbol(name: name).frame(width: 44, height: 44).background(KWStyle.soft, in: Circle()).contentShape(Circle())
+        KWBarSymbol(name: name).frame(width: 44, height: 44).contentShape(Circle())
     }
 
     /// Öffnet die Liste mit dem Suchfeld.
@@ -324,13 +324,11 @@ struct BinderBook: View {
     /// Wechsel zu „Nur meine“.
     let onOwn: () -> Void
 
-    private static let rowGap: CGFloat = 9, captionGap: CGFloat = 5, stripHeight: CGFloat = 52
-    /// Luft über und unter dem Streifen, dazwischen seine Zeile „Seite 13 von 20, 6 Karten fehlen“.
-    private static let stripTop: CGFloat = 12, stripBottom: CGFloat = 12, lineGap: CGFloat = 4
-    private static var lineSize: CGFloat { min(KWStyle.scaled(13, .footnote), 20) }
-    private static var lineHeight: CGFloat { (lineSize * 1.3).rounded(.up) }
+    private static let rowGap: CGFloat = 6, captionGap: CGFloat = 4, stripHeight: CGFloat = 52
+    /// Luft über und unter dem Streifen.
+    private static let stripTop: CGFloat = 8, stripBottom: CGFloat = 6
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
-    private static let headTop: CGFloat = 6, headBottom: CGFloat = 12, headline: CGFloat = 52
+    private static let headTop: CGFloat = 6, headBottom: CGFloat = 8, headline: CGFloat = 52
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map(\.binderEntry))
@@ -362,15 +360,15 @@ struct BinderBook: View {
 
     /// So groß, dass neun Taschen mit Preis ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize, caption: CGFloat) -> CGFloat {
-        let byWidth = min((size.width - 2 * KWStyle.side - 2 * 13) / 3, 104)
-        let around = headTop + headline + headBottom + stripTop + lineHeight + lineGap + stripHeight + stripBottom + 2
+        let byWidth = min((size.width - 2 * KWStyle.side - 2 * 20) / 3, 113)
+        let around = headTop + headline + headBottom + stripTop + stripHeight + stripBottom + 2
         let byHeight = ((size.height - around - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
 
-    /// Die äußeren Taschen schließen mit dem Seitenrand ab.
+    /// Höchstens 20, damit die neun Taschen als eine Albumseite zusammenhalten; kleinere Taschen stehen mittig.
     static func columnGap(_ width: CGFloat, pocket: CGFloat) -> CGFloat {
-        min(max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13), 44)
+        min(max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13), 20)
     }
 
     private func header(_ sheets: [BinderSheet], index: Int) -> some View {
@@ -427,14 +425,9 @@ struct BinderBook: View {
     @ViewBuilder
     private func foot(_ sheets: [BinderSheet], index: Int, width: CGFloat) -> some View {
         if let shown = sheets[index].pageInSet {
+            // Sichtbar sagt das der Streifen und die leeren Taschen; vorgelesen wird der Satz.
             let line = Self.pageLine(sheets[index], page: shown.page, count: shown.count)
-            VStack(alignment: .leading, spacing: Self.lineGap) {
-                Text(line)
-                    .font(.system(size: Self.lineSize)).monospacedDigit()
-                    .foregroundStyle(KWStyle.mute)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(height: Self.lineHeight)
+            VStack(alignment: .leading, spacing: 0) {
                 strip(sheets, index: index, count: shown.count, width: width)
             }
             .padding(.horizontal, KWStyle.side)
@@ -599,7 +592,7 @@ struct BinderBook: View {
                 PocketFrame().frame(height: height)
             }
         case .missing(let number):
-            PocketFrame(number: number, numberSize: 22).frame(height: height)
+            PocketFrame(number: number, numberSize: 17).frame(height: height)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("binder.missing", number))
         case .free:
@@ -654,14 +647,15 @@ private struct SetTitle: View {
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
-        let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 17, weight: .semibold))
-        let name = Text(BinderBook.title(sheet)).font(KWStyle.head(28, relativeTo: .largeTitle))
+        let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 14, weight: .semibold))
+        let name = Text(BinderBook.title(sheet)).font(KWStyle.head(22, relativeTo: .title2))
         VStack(alignment: .leading, spacing: 0) {
             (isMenu ? name + arrow : name)
                 .lineLimit(isLarge ? nil : 1)
                 .minimumScaleFactor(0.6)
+            // „3 von 180 Karten“ ist neben der Seite selbst das Wichtigste.
             Text(BinderBook.progress(sheet))
-                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
+                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg).monospacedDigit()
         }
         .foregroundStyle(KWStyle.fg)
         .multilineTextAlignment(.leading)
@@ -691,10 +685,11 @@ private struct BinderHead<Title: View>: View {
                     .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(isOwn ? KWStyle.onFg : KWStyle.fg)
                     .lineLimit(1)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 44)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 36)
                     .background(isOwn ? KWStyle.fg : KWStyle.soft, in: Capsule())
-                    .contentShape(Capsule())
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .fixedSize()

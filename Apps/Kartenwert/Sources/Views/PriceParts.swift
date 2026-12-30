@@ -20,6 +20,8 @@ struct PriceBlock: View {
     var soldURL: URL?
     /// Die Karte ist keine englische: Dann steht direkt an der Zahl, dass der Preis auch die Sprache nicht berücksichtigt.
     var isOtherLanguage = false
+    /// Der Weg zu den Verkäufen als leiser Textlink, wo das Bild darüber die Seite trägt.
+    var isQuiet = false
     /// Ohne Verbindung: gleich noch einmal fragen, der Weg steht direkt unter dem Grund.
     var onRetry: (() -> Void)?
     @State private var showsSource = false
@@ -38,7 +40,7 @@ struct PriceBlock: View {
                     amount(unit, isTight: true)
                     // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
                     source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                    if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: true).padding(.bottom, 6) }
+                    if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: !isQuiet, isQuiet: isQuiet).padding(.bottom, isQuiet ? 0 : 6) }
                 } else {
                     amount(unit)
                     line(basis.stamp).padding(.top, 2)
@@ -240,6 +242,10 @@ struct ConditionRow: View {
     let condition: CardCondition
     /// Die vier Noten folgen: normal als eigene Zeile darunter (`InspectionScores`), in großer Schrift hier als Satz.
     var showsScores = false
+    /// Selbst Gemessenes, angehängt an die leise Zeile: „Zentrierung 56:44“.
+    var measured: String?
+    /// „Ändern“ als leiser Textlink.
+    var isQuiet = false
     let onInspect: () -> Void
     let onEdit: () -> Void
 
@@ -250,10 +256,16 @@ struct ConditionRow: View {
             Button(action: onInspect) { texts.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityHint(condition.hasScores ? T("cond.look") : T("fix.title"))
-            Button(T("fix.short"), action: onEdit)
-                .buttonStyle(.kwPill)
-                .fixedSize()
-                .accessibilityLabel(T("fix.title"))
+            Group {
+                if isQuiet {
+                    Button(T("fix.short"), action: onEdit).buttonStyle(KWLinkButtonStyle(isQuiet: true))
+                } else {
+                    Button(T("fix.short"), action: onEdit).buttonStyle(.kwPill)
+                }
+            }
+            .frame(minWidth: 44)
+            .fixedSize()
+            .accessibilityLabel(T("fix.title"))
         }
         .foregroundStyle(KWStyle.fg)
     }
@@ -263,17 +275,18 @@ struct ConditionRow: View {
         let detail = Self.detail(condition, showsScores: showsScores, isLarge: typeSize.isAccessibilitySize)
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
+        let extra = measured.map { Text(verbatim: " · ") + Text($0).foregroundColor(KWStyle.ac) } ?? Text(verbatim: "")
         return VStack(alignment: .leading, spacing: 0) {
             Text(line)
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: line, width: room))
-            (Text(detail) + arrow)
+            (Text(detail) + extra + arrow)
                 .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.mute)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(line + ", " + detail)
+        .accessibilityLabel([line, detail, measured ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// Die leise Zeile unter dem Zustand: „Vom Foto geschätzt“. Hat ihn der Nutzer eingestellt und folgen Noten vom Foto, steht die schwächste dabei.
@@ -375,15 +388,16 @@ struct SoldItemsLink: View {
     let url: URL
     /// Als ruhige Fläche wie „Ändern“, wenn darüber nur Text steht; in sehr großer Schrift immer ein Textlink.
     var isPill = false
+    var isQuiet = false
 
     var body: some View {
         let hasShape = isPill && !typeSize.isAccessibilitySize
         Link(destination: url) {
             // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
             (Text(title) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
-            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            .font(KWStyle.body(15, weight: isQuiet ? .regular : .semibold, relativeTo: .subheadline))
             .multilineTextAlignment(.leading)
-            .foregroundStyle(KWStyle.fg)
+            .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
             .padding(.horizontal, hasShape ? 18 : 0)
             .frame(minHeight: 44, alignment: .leading)
             .background { if hasShape { Capsule().fill(KWStyle.soft) } }
@@ -631,35 +645,25 @@ func signedMoney(_ value: Double, currency: String) -> String {
     (value < 0 ? "−" : "+") + valueText(abs(value), currency: currency)
 }
 
-/// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, woraus sich die Summe zusammensetzt
-/// (Linie heute und Stücke ohne Verlauf), dann die Linie und groß die Karten, deren Preis sich bewegt hat, jede mit ihrem Zuwachs.
+/// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, dann groß die Linie und darunter,
+/// woraus sich die Summe zusammensetzt (Linie heute und Stücke ohne Verlauf).
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let summary: Valuation.Summary
     /// Karten der Linie und ihre Monatswerte (mindestens zwei).
     let steady: [CollectedCard]
     let points: [Valuation.MonthValue]
-    /// So breit darf die wertvollste Karte höchstens werden.
-    var cardWidth: CGFloat = 150
-    /// Breite der Seite ohne Ränder.
-    @State private var width: CGFloat = 353
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
-            parts
-            HistoryLine(points: points, isLarge: isLarge, showsEnd: rest == nil)
+            HistoryLine(points: points, isLarge: isLarge)
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
-            movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
+            parts
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            GeometryReader { proxy in
-                Color.clear.onChange(of: proxy.size.width, initial: true) { _, new in width = new }
-            }
-        }
     }
 
     /// „+17 € seit Juli“
@@ -687,22 +691,21 @@ struct ValueHistoryChart: View {
         summary.currency == "EUR" ? Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) : nil
     }
 
-    /// Woraus die Summe besteht, bevor die Linie kommt: „● 6 Stück mit Verlauf  165 €“ und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
-    /// derselbe wie am Ende der Linie; dort steht der Betrag darum nicht noch einmal. Steckt alles in der Linie, steht hier nichts.
+    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf“ und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
+    /// derselbe wie am Ende der Linie; dort steht der Betrag, darum hier nicht noch einmal. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
-        let last = points.last?.value ?? 0
         if let rest {
             VStack(spacing: 4) {
-                part(TN("history.with", included), shownAmount(last), isLine: true)
+                part(TN("history.with", included), nil, isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 12)
+            .padding(.top, 8)
         }
     }
 
-    private func part(_ title: String, _ value: Double, isLine: Bool) -> some View {
+    private func part(_ title: String, _ value: Double?, isLine: Bool) -> some View {
         // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
         let size = min(KWStyle.scaled(15, .subheadline), 26)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -711,7 +714,9 @@ struct ValueHistoryChart: View {
                 .accessibilityHidden(true)
             Text(title).font(.system(size: size)).foregroundStyle(KWStyle.mute)
             Spacer(minLength: 4)
-            Text(valueText(value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            if let value {
+                Text(valueText(value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -723,41 +728,6 @@ struct ValueHistoryChart: View {
         return changes.allSatisfy { $0 < 0 } ? "history.down" : "history.moved"
     }
 
-    @ViewBuilder
-    private var movers: some View {
-        let moves = Valuation.moves(steady)
-        if !moves.isEmpty {
-            let isLarge = typeSize.isAccessibilitySize
-            let title = T(Self.moversTitle(moves.map(\.change)))
-            let shown = Array(moves.prefix(3))
-            let highest = shown.map(\.now).max() ?? 0
-            let largest = isLarge ? Self.largeWidth : Self.largest(shown.map(\.now), available: width, wanted: cardWidth)
-            let gap = Self.gap(shown.map(\.now), largest: largest, available: width)
-            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: gap))
-            VStack(alignment: .leading, spacing: 12) {
-                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                layout {
-                    ForEach(shown) { move in
-                        NavigationLink { CardDetailView(card: move.card) } label: { mover(move, highest: highest, largest: largest) }
-                            .buttonStyle(.plain)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Self.names([move.card]) + ", " + signedMoney(move.change, currency: "EUR"))
-                            .accessibilityAddTraits(.isButton)
-                    }
-                }
-                if moves.count > shown.count {
-                    let more = TN("start.more", moves.count - shown.count)
-                    Text(more).font(KWStyle.body(15, relativeTo: .subheadline, fitting: more)).foregroundStyle(KWStyle.mute)
-                }
-            }
-        }
-    }
-
-    /// Größtes Bild in sehr großer Schrift; der Name steht daneben.
-    private static let largeWidth: CGFloat = 122
-
     /// Breite der wertvollsten Karte, bei der alle nebeneinander passen. Gerechnet wie auf dem Start.
     static func largest(_ values: [Double], available: CGFloat, wanted: CGFloat = 150) -> CGFloat {
         ValueSize.largest(rows: [values.map { (value: $0, isCoin: false) }], available: available, wanted: wanted)
@@ -768,35 +738,6 @@ struct ValueHistoryChart: View {
         guard values.count > 2, let highest = values.max() else { return ValueSize.topGap }
         let widths = values.map { max(ValueSize.width($0, isCoin: false, highest: highest, largest: largest), ValueSize.column) }
         return ValueSize.spread(widths, available: available)
-    }
-
-    /// Die Bildfläche entspricht wie auf dem Start dem Betrag; Mehrfache liegen als Stapel. Darunter Name und Veränderung.
-    private func mover(_ move: Valuation.Move, highest: Double, largest: CGFloat) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let size = ValueSize.width(move.now, isCoin: false, highest: highest, largest: largest)
-        let layout = isLarge ? AnyLayout(HStackLayout(alignment: .center, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
-        // Die Anzahl steht immer vor dem Namen, bei jeder Bildgröße gleich.
-        let name = Self.names([move.card]), room = KWStyle.narrowest - Self.largeWidth - 18
-        return layout {
-            CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
-                .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
-                .frame(width: isLarge ? Self.largeWidth : nil, alignment: .leading)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name)
-                    .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: name, width: room) : KWStyle.body(13, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-                    .lineLimit(isLarge ? nil : 1)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.leading)
-                Text(signedMoney(move.change, currency: "EUR"))
-                    .font(KWStyle.price(17, relativeTo: .headline))
-                    .foregroundStyle(KWStyle.fg)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-        }
-        .frame(width: isLarge ? nil : max(size, ValueSize.column), alignment: .leading)
-        .contentShape(Rectangle())
     }
 
     /// Dieselben Karten zum Vorlesen, die ersten vier mit Namen: „Mons Albus, 4 × Vulcanus, +3“.
@@ -832,19 +773,104 @@ struct ValueHistoryChart: View {
     }
 }
 
+/// Die Karten hinter der Linie, leiser als sie: deren Preis sich bewegt hat, jede mit ihrem Zuwachs.
+struct ValueMovers: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Karten der Linie.
+    let steady: [CollectedCard]
+    /// Breite der Seite ohne Ränder.
+    @State private var width: CGFloat = 353
+
+    /// So breit darf die wertvollste Karte höchstens werden.
+    private static let cardWidth: CGFloat = 112
+    /// Größtes Bild in sehr großer Schrift; der Name steht daneben.
+    private static let largeWidth: CGFloat = 122
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.size.width, initial: true) { _, new in width = new }
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let moves = Valuation.moves(steady)
+        if !moves.isEmpty {
+            let isLarge = typeSize.isAccessibilitySize
+            let title = T(ValueHistoryChart.moversTitle(moves.map(\.change)))
+            let shown = Array(moves.prefix(3))
+            let highest = shown.map(\.now).max() ?? 0
+            let largest = isLarge ? Self.largeWidth : ValueHistoryChart.largest(shown.map(\.now), available: width, wanted: Self.cardWidth)
+            let gap = ValueHistoryChart.gap(shown.map(\.now), largest: largest, available: width)
+            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: gap))
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                layout {
+                    ForEach(shown) { move in
+                        NavigationLink { CardDetailView(card: move.card) } label: { mover(move, highest: highest, largest: largest) }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(ValueHistoryChart.names([move.card]) + ", " + signedMoney(move.change, currency: "EUR"))
+                            .accessibilityAddTraits(.isButton)
+                    }
+                }
+                if moves.count > shown.count {
+                    let more = TN("start.more", moves.count - shown.count)
+                    Text(more).font(KWStyle.body(15, relativeTo: .subheadline, fitting: more)).foregroundStyle(KWStyle.mute)
+                }
+            }
+        }
+    }
+
+    /// Die Bildfläche entspricht wie auf dem Start dem Betrag; Mehrfache liegen als Stapel. Darunter Name und Veränderung.
+    private func mover(_ move: Valuation.Move, highest: Double, largest: CGFloat) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let size = ValueSize.width(move.now, isCoin: false, highest: highest, largest: largest)
+        let layout = isLarge ? AnyLayout(HStackLayout(alignment: .center, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
+        // Die Anzahl steht immer vor dem Namen, bei jeder Bildgröße gleich.
+        let name = ValueHistoryChart.names([move.card]), room = KWStyle.narrowest - Self.largeWidth - 18
+        return layout {
+            CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
+                .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
+                .frame(width: isLarge ? Self.largeWidth : nil, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name)
+                    .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: name, width: room) : KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .lineLimit(isLarge ? nil : 1)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+                Text(signedMoney(move.change, currency: "EUR"))
+                    .font(KWStyle.price(17, relativeTo: .headline))
+                    .foregroundStyle(KWStyle.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .frame(width: isLarge ? nil : max(size, ValueSize.column), alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
 /// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, die gepunktete Linie hält die Höhe des
-/// Anfangs. An Anfang und Ende steht der Betrag, am Ende nur, wenn er nicht schon in der Aufstellung darüber steht. Sie füllt die Höhe, die auf der Seite übrig ist.
+/// Anfangs. Über dem Anfang und dem Ende steht der Betrag. Sie ist das Hauptbild der Seite und füllt die Höhe, die übrig ist.
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
-    var showsEnd = true
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
-    private static let plotTop: CGFloat = 18
-    /// Unter der Linie ist Platz für den Monat und für einen Betrag, der unter seinem Punkt steht.
-    private var foot: CGFloat { isLarge ? 52 : 40 }
-    private var least: CGFloat { isLarge ? 180 : 138 }
+    /// Über dem höchsten Punkt ist Platz für seinen Betrag.
+    private static let plotTop: CGFloat = 38
+    /// Unter der Linie ist Platz für den Monat.
+    private var foot: CGFloat { isLarge ? 40 : 30 }
+    private var least: CGFloat { isLarge ? 200 : 170 }
 
     var body: some View {
         GeometryReader { proxy in
@@ -868,36 +894,49 @@ struct HistoryLine: View {
                 months(spots, y: proxy.size.height - 11)
             }
         }
-        .frame(minHeight: least, idealHeight: least, maxHeight: isLarge ? least : least + 70)
+        .frame(minHeight: least, idealHeight: isLarge ? least : 260, maxHeight: isLarge ? least : 340)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TN("history.a11y", points.count))
         .accessibilityValue(amount(points.first) + " → " + amount(points.last))
     }
 
-    /// Betrag am Anfang (leise, linksbündig) und am Ende (kräftig, rechtsbündig).
+    /// Betrag über dem Anfang (leise, linksbündig) und über dem Ende (kräftig, rechtsbündig). Er liegt über allem, was die Linie
+    /// in seiner Breite tut, darum läuft weder sie noch der Rand ihrer Fläche durch die Zahl.
     @ViewBuilder
     private func ends(_ spots: [CGPoint], width: CGFloat) -> some View {
-        let below = Self.labelsBelow(spots)
-        let gap: CGFloat = isLarge ? 22 : 19
-        let size: CGFloat = isLarge ? 20 : 15
+        let size: CGFloat = isLarge ? 20 : 17
         if let first = spots.first, let last = spots.last {
-            Text(amount(points.first))
+            let firstText = amount(points.first), lastText = amount(points.last)
+            let firstWidth = Self.labelWidth(firstText, size: size), lastWidth = Self.labelWidth(lastText, size: size)
+            let firstTop = min(Self.highest(spots, from: 0, to: firstWidth), first.y)
+            let lineTop = min(Self.highest(spots, from: width - lastWidth, to: width), last.y)
+            // Die gepunktete Höhe des Anfangs läuft bis unter den rechten Betrag.
+            let lastTop = first.y < lineTop && first.y > lineTop - size * 1.3 - 8 ? first.y : lineTop
+            let lift = 9 + size * 0.62
+            Text(firstText)
                 .font(.system(size: size)).monospacedDigit().foregroundStyle(KWStyle.mute)
                 .frame(width: width, alignment: .leading)
-                .position(x: width / 2, y: first.y + (below.first ? gap : -gap))
-            if showsEnd {
-                Text(amount(points.last))
-                    .font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundStyle(KWStyle.fg)
-                    .frame(width: width, alignment: .trailing)
-                    .position(x: width / 2, y: last.y + (below.last ? gap : -gap))
-            }
+                .position(x: width / 2, y: firstTop - lift)
+            Text(lastText)
+                .font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundStyle(KWStyle.fg)
+                .frame(width: width, alignment: .trailing)
+                .position(x: width / 2, y: lastTop - lift)
         }
     }
 
-    /// Ob der Betrag unter seinem Punkt steht: immer auf der Seite, auf der die Linie nicht verläuft.
-    static func labelsBelow(_ spots: [CGPoint]) -> (first: Bool, last: Bool) {
-        guard spots.count > 1 else { return (false, false) }
-        return (spots[1].y <= spots[0].y, spots[spots.count - 2].y < spots[spots.count - 1].y)
+    /// Reichlich geschätzte Breite eines Betrags.
+    private static func labelWidth(_ text: String, size: CGFloat) -> CGFloat { CGFloat(text.count) * size * 0.62 + 4 }
+
+    /// Höchste Stelle der Linie (kleinstes y) zwischen `from` und `to`.
+    static func highest(_ spots: [CGPoint], from: CGFloat, to: CGFloat) -> CGFloat {
+        var found: [CGFloat] = spots.filter { $0.x >= from && $0.x <= to }.map(\.y)
+        for (start, end) in zip(spots, spots.dropFirst()) where end.x > start.x {
+            for x in [from, to] where x > start.x && x < end.x {
+                let share: CGFloat = (x - start.x) / (end.x - start.x)
+                found.append(start.y + (end.y - start.y) * share)
+            }
+        }
+        return found.min() ?? spots.first?.y ?? 0
     }
 
     private func amount(_ point: Valuation.MonthValue?) -> String { valueText(shownAmount(point?.value ?? 0)) }
@@ -909,7 +948,7 @@ struct HistoryLine: View {
             path.addLine(to: CGPoint(x: first.x, y: floor))
             path.closeSubpath()
         }
-        .fill(LinearGradient(colors: [KWStyle.ac.opacity(0.13), KWStyle.ac.opacity(0)], startPoint: .top, endPoint: .bottom))
+        .fill(LinearGradient(colors: [KWStyle.ac.opacity(0.26), KWStyle.ac.opacity(0.04)], startPoint: .top, endPoint: .bottom))
     }
 
     private func months(_ spots: [CGPoint], y: CGFloat) -> some View {

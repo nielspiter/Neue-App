@@ -130,7 +130,9 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [210, 202, 194, 186, 176, 162, 148, 134, 118, 102, 88, 74], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [240, 228, 216, 204, 192, 180, 162, 148, 134, 118, 102, 88, 74], next: "more", isNextQuiet: true) { width in
+                first(analysis, width: width)
+            }
             more(analysis).id("more")
         } dock: {
             // Solange ein eigener Preis fraglich ist, geht es nur darum; danach steht hier wieder „Karte verkaufen“. Ist die Echtheit offen,
@@ -156,7 +158,7 @@ struct CardDetailView: View {
     @ViewBuilder
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
-                   onPicture: closerLook(analysis))
+                   gap: 14, onPicture: closerLook(analysis))
         if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
         // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
         if card.hasDoubt { doubt(analysis).padding(.top, 14) }
@@ -164,7 +166,7 @@ struct CardDetailView: View {
                    unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
                    soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
                    isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
-                   onRetry: isOffline ? { Task { await refresh() } } : nil)
+                   isQuiet: true, onRetry: isOffline ? { Task { await refresh() } } : nil)
             .padding(.top, card.hasDoubt ? 22 : card.priceBasis.isProven ? 18 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -173,10 +175,9 @@ struct CardDetailView: View {
         }
         // In sehr großer Schrift rollt der Fuß mit; dort steht die Frage gleich hier.
         if typeSize.isAccessibilitySize { priceQuestion.padding(.top, 12) }
-        // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand. Mit Warnung folgt er unter „Mehr“, sonst bliebe die Karte winzig.
+        // Oben der Preis mit seiner Quelle, mit Abstand darunter der eigene Zustand. Mit Warnung folgt er unter „Mehr“, sonst bliebe die Karte winzig.
         if !card.hasDoubt {
-            KWHairline().padding(.top, 6).padding(.bottom, 8)
-            conditionBlock(analysis)
+            conditionBlock(analysis).padding(.top, 20)
         }
     }
 
@@ -233,12 +234,15 @@ struct CardDetailView: View {
     /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
         let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt)
+        // Das selbst gemessene Verhältnis steht in der Zeile über den Noten, nicht als fünfte Angabe darunter.
+        let measured = showsScores && !typeSize.isAccessibilitySize ? InspectionScores.ratio(.centering, card.centering) : nil
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
+                         measured: measured.map { InspectionPart.centering.title + "\u{00A0}" + $0 }, isQuiet: true,
                          onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
-                InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+                InspectionScores(condition: analysis.condition, guides: card.centering, isLeading: true, showsRatio: false) { inspected = $0 }
                     .padding(.top, 6)
             }
         }

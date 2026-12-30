@@ -10,6 +10,8 @@ struct CardHeader: View {
     /// Set, Nummer, Variante, Sprache.
     let parts: [String]
     let width: CGFloat
+    /// Abstand zwischen Bild und Name.
+    var gap: CGFloat = 22
     var onPicture: (() -> Void)?
 
     var body: some View {
@@ -30,7 +32,7 @@ struct CardHeader: View {
                 picture(width)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 10)
-                    .padding(.bottom, 22)
+                    .padding(.bottom, gap)
                 VStack(alignment: .leading, spacing: 1) {
                     title(22, .title2)
                     Text(parts.joined(separator: ", "))

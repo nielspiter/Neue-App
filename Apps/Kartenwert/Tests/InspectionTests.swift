@@ -264,17 +264,14 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(ValueHistoryChart.moversTitle([10, -4]), "history.moved")
     }
 
-    /// Die Beträge an Anfang und Ende der Linie stehen auf der Seite, auf der die Linie nicht verläuft.
+    /// Die Beträge an Anfang und Ende stehen über der höchsten Stelle, die die Linie in ihrer Breite erreicht.
     func testAmountsKeepClearOfTheLine() {
-        func below(_ heights: [CGFloat]) -> [Bool] {
-            let found = HistoryLine.labelsBelow(heights.enumerated().map { CGPoint(x: CGFloat($0.offset), y: $0.element) })
-            return [found.first, found.last]
-        }
         // Kleineres y liegt höher.
-        XCTAssertEqual(below([90, 80, 50]), [true, false], "Steigend: Anfang darunter, Ende darüber")
-        XCTAssertEqual(below([50, 80, 90]), [false, true], "Fallend: umgekehrt")
-        XCTAssertEqual(below([50]), [false, false])
-        XCTAssertEqual(below([]), [false, false])
+        let spots = [CGPoint(x: 16, y: 90), CGPoint(x: 116, y: 40), CGPoint(x: 216, y: 60)]
+        XCTAssertEqual(HistoryLine.highest(spots, from: 0, to: 66), 65, accuracy: 0.001, "Steigend: die Linie am rechten Rand der Zahl")
+        XCTAssertEqual(HistoryLine.highest(spots, from: 100, to: 130), 40, accuracy: 0.001, "Der Gipfel zählt")
+        XCTAssertEqual(HistoryLine.highest(spots, from: 166, to: 232), 50, accuracy: 0.001, "Fallend: die Linie am linken Rand der Zahl")
+        XCTAssertEqual(HistoryLine.highest([], from: 0, to: 60), 0)
     }
 
     /// Auf den Karten der Auswahl steht, was die Ausgaben wirklich unterscheidet.
