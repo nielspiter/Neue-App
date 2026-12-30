@@ -812,7 +812,7 @@
     "why": "Sie ist wichtig beim Verkauf und gehört sicher nach Hause."
    }
   ],
-  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (Führerschein mitführen: FeV § 4 Abs. 2)."
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause. Im Inland genügt statt der Karte auch der digitale Führerschein in der amtlichen App i-Kfz, derzeit zusammen mit dem Ausweis; ins Ausland die Karte mitnehmen (FeV § 4 Abs. 2, 2a)."
  },
  {
   "id": "b02",
@@ -2524,7 +2524,7 @@
     "why": "Ohne ihn droht ein Verwarnungsgeld."
    }
   ],
-  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (FZV § 13 Abs. 6, FeV § 4)."
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause. Im Inland genügt statt der Karte auch der digitale Führerschein in der amtlichen App i-Kfz, derzeit zusammen mit dem Ausweis; ins Ausland die Karte mitnehmen (FZV § 13 Abs. 6, FeV § 4 Abs. 2, 2a)."
  },
  {
   "id": "t13",
@@ -5391,7 +5391,7 @@
     "why": "Die bestandene Prüfung bleibt gültig."
    }
   ],
-  "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; das Dokument müssen Sie beim Fahren aber dabeihaben (FeV § 4 Abs. 2)."
+  "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; nachweisen müssen Sie sie beim Fahren aber können, mit der Karte oder im Inland mit der amtlichen App (FeV § 4 Abs. 2, 2a)."
  },
  {
   "id": "t24",

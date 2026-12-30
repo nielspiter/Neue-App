@@ -1047,14 +1047,14 @@ final class VorfahrtTests: XCTestCase {
         }
     }
 
-    /// N1: Prozente erst ab der Hälfte gesehener Fragen, dann immer mit Vorbehalt daneben; vorher steht nur Belegtes da.
+    /// N1: Prozente erst ab 127 gesehenen Fragen (die Hälfte der ersten Fassung), dann immer mit Vorbehalt daneben; vorher steht nur Belegtes da.
     @MainActor func testEstimateNeedsEnoughQuestions() throws {
         let store = LearningStore(bank: bank("de"), url: nil)
         XCTAssertNil(ExamHomeView.statement(store).facts)
-        // Die Hälfte aller Fragen, aufgerundet; wächst mit der Fragensammlung.
-        let half = Int((Double(store.bank.count) / 2).rounded(.up))
+        // Fest bei 127, auch wenn die Sammlung wächst: Wer seine Schätzung hatte, behält sie.
+        XCTAssertGreaterThanOrEqual(store.bank.count, 253, "Die Sammlung wird nur größer")
+        let half = 127
         XCTAssertEqual(store.estimateNeeds, half)
-        XCTAssertGreaterThanOrEqual(half, 127, "Die Sammlung wird nur größer")
         // 105 Fragen in 14 Tagen ohne Fehler, dazu eine bestandene Prüfung: früher „94 bis 100 %“.
         for q in store.bank.prefix(105) { store.record(q, correct: true, now: noon) }
         var draft = ExamDraft(kind: .first, questions: Array(store.bank.prefix(30)), start: noon)

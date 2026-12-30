@@ -8,7 +8,7 @@
     "source": "StVO § 3 para. 2a"
    },
    {
-    "title": "Drive at sight",
+    "title": "Drive within your sight distance",
     "text": "Only so fast that you can stop within the distance you can see. On narrow roads where oncoming traffic could be put at risk, within half that distance.",
     "source": "StVO § 3 para. 1"
    },
@@ -174,8 +174,8 @@
   "points": [
    {
     "title": "Documents",
-    "text": "Carry your driving licence and part I of the registration certificate and show them on request.",
-    "source": "FeV § 4 para. 2, FZV § 13 para. 6"
+    "text": "Carry your driving licence and part I of the registration certificate and show them on request. In Germany the digital licence in the official i-Kfz app also counts instead of the card, for now together with your ID; take the card with you abroad.",
+    "source": "FeV § 4 para. 2, 2a, FZV § 13 para. 6"
    },
    {
     "title": "Main inspection",

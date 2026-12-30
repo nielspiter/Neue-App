@@ -812,7 +812,7 @@
     "why": "It matters when you sell the car and belongs safely at home."
    }
   ],
-  "explanation": "Carry part I and your licence; keep part II safe at home (carrying the licence: FeV § 4 para. 2)."
+  "explanation": "Carry part I and your licence; keep part II safe at home. In Germany the digital licence in the official i-Kfz app also counts instead of the card, for now together with your ID; take the card with you abroad (FeV § 4 para. 2, 2a)."
  },
  {
   "id": "b02",
@@ -2524,7 +2524,7 @@
     "why": "You may be fined if you do not carry it."
    }
   ],
-  "explanation": "Carry part I and your licence; part II belongs safely at home (FZV § 13 Abs. 6, FeV § 4)."
+  "explanation": "Carry part I and your licence; part II belongs safely at home. In Germany the digital licence in the official i-Kfz app also counts instead of the card, for now together with your ID; take the card with you abroad (FZV § 13 Abs. 6, FeV § 4 para. 2, 2a)."
  },
  {
   "id": "t13",
@@ -5391,7 +5391,7 @@
     "why": "The exam you passed stays valid."
    }
   ],
-  "explanation": "The card is only the document. The driving permission remains; but you must carry the document when driving (FeV § 4 para. 2)."
+  "explanation": "The card is only the document. The driving permission remains; but you must be able to prove it when driving, with the card or, in Germany, the official app (FeV § 4 para. 2, 2a)."
  },
  {
   "id": "t24",

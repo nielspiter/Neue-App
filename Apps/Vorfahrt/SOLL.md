@@ -47,7 +47,7 @@ Häufigkeit: täglich, zeitlich begrenzt. Alternative: theorie24 GOLD 9,99 € e
 | V1 | **Tagesetappe**: aus Prüfungstermin und Lernstand die Menge für heute (z. B. 18 Fragen, 6 davon Wiederholung), Start in 1 Tipp | Tipp-Zählung, Unit-Test `DailyPlan` |
 | V2 | **Lernkasten** sichtbar als „Strecke“ mit 4 Abschnitten (neu → unsicher → fast → sicher), falsche Fragen kommen planmäßig wieder | Unit-Test `Leitner` |
 | V3 | **Schild-Kamera**: Verkehrszeichen fotografieren → Name, Bedeutung, passende Übungsfragen (KI über Proxy, nur auf Knopfdruck, im Datenblatt) | Proxy-Test, Ui-Test |
-| V4 | **Ehrliche Prüfungsreife** als „Prüfungsreife (Schätzung)“ mit Vorbehalt daneben, erst ab der Hälfte gesehener Fragen und nach einer Übungsprüfung; vorher nur Belegtes. Nie eine Bestehens-Chance (27.12.2026) | Unit-Test |
+| V4 | **Ehrliche Prüfungsreife** als „Prüfungsreife (Schätzung)“ mit Vorbehalt daneben, erst ab der Hälfte gesehener Fragen (höchstens 127) und nach einer Übungsprüfung; vorher nur Belegtes. Nie eine Bestehens-Chance (27.12.2026) | Unit-Test |
 | V5 | Ganz privat: kein Konto, Lernstand nur auf dem iPhone | Datenblatt, Flugmodus-Test |
 
 ## 7. Hauptaufgabe mit Tippern

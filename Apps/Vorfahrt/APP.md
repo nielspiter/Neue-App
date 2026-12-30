@@ -2,7 +2,7 @@
 
 Projekt-id `fuehrerschein` · Zweig `claude/fuehrerschein-leitbild` · Konto 2.
 Theorie lernen für Klasse B in Deutschland: Tagesetappe, Lernkasten, Übungsprüfung nach FeV Anlage 7 (Ersterwerb 30 Fragen/10 Punkte,
-Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Lernstand (gesehene Fragen, Themen, Fehler) und erst ab der Hälfte der Fragen „Prüfungsreife (Schätzung)“ mit Vorbehalt, Schild-Kamera,
+Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Lernstand (gesehene Fragen, Themen, Fehler) und erst ab der Hälfte der Fragen (höchstens 127) „Prüfungsreife (Schätzung)“ mit Vorbehalt, Schild-Kamera,
 Übersicht der 58 wichtigsten Schilder. Datenblatt: `SOLL.md` Abschnitt 11.
 
 ## Wo steht was

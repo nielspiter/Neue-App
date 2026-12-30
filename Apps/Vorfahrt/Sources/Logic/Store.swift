@@ -460,8 +460,9 @@ final class LearningStore {
     /// Fragen, die mindestens einmal beantwortet wurden.
     var seenCount: Int { bank.count - newQuestions.count }
     var practisedTopics: Int { Set(bank.filter { state($0.id).stage != .new }.map(\.topic)).count }
-    /// Ab so vielen gesehenen Fragen (der Hälfte) zeigt die App eine Schätzung; vorher wäre sie vor allem geraten.
-    var estimateNeeds: Int { (bank.count + 1) / 2 }
+    /// Ab so vielen gesehenen Fragen zeigt die App eine Schätzung; vorher wäre sie vor allem geraten. Die Hälfte der Sammlung,
+    /// aber höchstens 127 (die Hälfte der 253 Fragen der ersten Fassung): Neue Fragen nehmen niemandem seine Schätzung weg.
+    var estimateNeeds: Int { min((bank.count + 1) / 2, 127) }
     var hasEstimate: Bool { !data.exams.isEmpty && !bank.isEmpty && seenCount >= estimateNeeds }
 
     var readiness: Readiness.Estimate {
