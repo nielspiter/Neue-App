@@ -516,7 +516,7 @@ enum ScreenshotSupport {
 
     private static func printed(_ days: Int) -> String {
         let day = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
-        return day.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+        return AppLang.printedDay(day)
     }
 
     private static var samples: [Sample] {

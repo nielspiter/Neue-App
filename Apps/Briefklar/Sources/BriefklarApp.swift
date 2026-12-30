@@ -41,7 +41,7 @@ struct BriefklarApp: App {
         if let letterDate = Calendar.current.date(byAdding: .day, value: -7, to: .now) {
             let printed = "20.11.2026"
             analysis.letterDate = Letters.dayString(letterDate)
-            let german = letterDate.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+            let german = AppLang.printedDay(letterDate)
             analysis.reply.body = analysis.reply.body.replacingOccurrences(of: printed, with: german)
         }
         analysis.useAppLanguage()

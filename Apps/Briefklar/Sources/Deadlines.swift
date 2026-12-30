@@ -207,8 +207,10 @@ enum DeadlineRules {
                                 calendar: Calendar = TextLanguage.calendar) -> String {
         var day = Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()
         day.timeZone = calendar.timeZone
+        day.calendar = calendar
         var weekday = Date.FormatStyle(locale: AppLang.locale).weekday(.wide)
         weekday.timeZone = calendar.timeZone
+        weekday.calendar = calendar
         let reached = end.movedFromWeekend ? end.original : end.date
         var text = T("calc.line", startLabel, start.formatted(day), periodText(amount: amount, unit: unit), reached.formatted(day))
         if end.movedFromWeekend {

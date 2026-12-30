@@ -2,6 +2,41 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 78 von 100 (genau 78,5, am Code gemessen, Testbriefe stehen aus) · **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (siehe Abschnitt 0)
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Brief fotografieren und sofort wissen, was bis wann zu tun ist.
+**Signaturmoment:** Der Markerstrich läuft vom Fristsatz im eigenen Brieffoto um die Kurve und kommt als Datum wieder an (schon gebaut, 0,9 s, ruht bei „Bewegung reduzieren“).
+**Gewolltes Gefühl:** ruhig und sicher.
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Start | der nächste Brief als Satz | Brief öffnen, ohne Briefe: fotografieren | Brief |
+| Ergebnis/Brief | bis wann, was, von wem | ein Knopf passend zur Sache | erinnern, Daten, Kalender, Antwort |
+| Briefe | offene nach Frist, erledigte | Brief öffnen | Brief |
+| Hilfe | Was tun, wenn … und Beratung | Frage aufklappen | Beratungsstelle |
+| Profil | Sprache, Land, Abo, Daten | Zeile wählen | Unterseite |
+
+### Gefunden und behoben
+- ✓ Fremder Kalender (Region Saudi-Arabien): Das Datum aus dem Brief wurde im Kalender des iPhones gelesen (`Letters.parseDay`). Jede Frist lag Jahrhunderte daneben.
+- ✓ Gleiche Geräte: Fristen, Rechnung, Antwortbrief, Bezahlseite und beide Datumswähler zeigten islamische Daten, der Ankunftskalender islamische Tageszahlen.
+- Tests: `Tests/KalenderTests.swift`.
+
+### A-Regeln (Maßstab preisgekrönte Apps)
+- K1 teilweise verletzt, **nicht behoben**: Echte Briefe werden sofort gespeichert (bewusst, nichts soll verloren gehen). Frist und Briefdatum sind änderbar, Absender, Betreff, Beträge und Nummern nicht (unsichere nur bestätigen).
+- Alle anderen A-Regeln: im Quelltext kein Verstoß gefunden. K6 (App während der Auswertung beenden), T3, D3, D4 und D18 sind am Gerät noch nicht belegt.
+
+### Mögliche Probleme
+| Was | Vorbeugung | Prüfen |
+|---|---|---|
+| Frist falsch gelesen | Stelle wörtlich, „geschätzt“, „Datum stimmt“ | Testbriefe gegen die KI |
+| Kein Netz, KI fällt aus | Meldung, nichts wird gezählt | Flugmodus beim Auswerten |
+| Mitteilung abgelehnt | Seite sagt es offen | Erlaubnis ablehnen |
+| Speicher voll | Ergebnis bleibt mit „Erneut versuchen“ | nur am Gerät |
+| Rechtsberatung (Recht, Apple) | Hinweis unter jeder Erklärung, Beratungsstellen | vor dem Start rechtlich lesen lassen |
+
+**Am Gerät prüfen:** Region Saudi-Arabien (Datum, Kalender, Mitteilung), größte Schrift, VoiceOver, Abbruch während der Auswertung.
+**Nur Niels:** Sollen Absender, Beträge und Nummern von Hand änderbar werden (K1)? Name, Anschrift, E-Mail, rechtliche Prüfung.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`

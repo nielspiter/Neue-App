@@ -3,8 +3,10 @@ import PhotoCore
 
 /// Rechenlogik rund um Briefe: Datum lesen, Fristen, Reihenfolge, Erinnerungen.
 enum Letters {
-    /// Liest "2026-12-14" als Tag im Kalender des Nutzers.
-    static func parseDay(_ text: String) -> Date? {
+    /// Liest "2026-12-14" als gregorianischen Tag in der Zeitzone des iPhones. Führt das iPhone einen anderen Kalender
+    /// (z. B. Region Saudi-Arabien), läge die Frist sonst Jahrhunderte daneben.
+    static func parseDay(_ text: String, device: Calendar = .current) -> Date? {
+        let calendar = TextLanguage.calendar(device: device)
         let parts = text.trimmingCharacters(in: .whitespaces).split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, (1900...2200).contains(parts[0]), (1...12).contains(parts[1]), (1...31).contains(parts[2]) else { return nil }
         var components = DateComponents()
@@ -13,8 +15,8 @@ enum Letters {
         components.day = parts[2]
         components.hour = 12
         // „31. Februar“ gibt es nicht: kein stilles Weiterzählen auf den 3. März.
-        guard let date = Calendar.current.date(from: components) else { return nil }
-        let found = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        guard let date = calendar.date(from: components) else { return nil }
+        let found = calendar.dateComponents([.year, .month, .day], from: date)
         return found.year == parts[0] && found.month == parts[1] && found.day == parts[2] ? date : nil
     }
 

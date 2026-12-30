@@ -227,7 +227,7 @@ struct ArrivalCalendar: View {
     private func cell(_ day: Date, isFirst: Bool) -> some View {
         let isArrived = day == grid.arrived
         let isEnd = day == grid.end
-        let number = Calendar.current.component(.day, from: day)
+        let number = TextLanguage.calendar.component(.day, from: day)
         let size: CGFloat = min(daySize, 25)
         let color: Color = isArrived ? Palette.onInk : isEnd ? Palette.markerInk : grid.isSelectable(day) || grid.isInPeriod(day) ? Palette.ink : Palette.soft
         return Button { onPick(day) } label: {
@@ -256,7 +256,7 @@ struct ArrivalCalendar: View {
 
     /// „1.12.“ beim ersten Tag eines Monats und ganz oben links.
     private func monthStart(_ day: Date) -> String {
-        day.formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.defaultDigits))
+        day.formatted(AppLang.dateStyle().day().month(.defaultDigits))
     }
 }
 

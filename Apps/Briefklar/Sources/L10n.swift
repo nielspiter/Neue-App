@@ -29,6 +29,17 @@ enum AppLang {
     /// Für Preise und Beträge: Komma, Punkt und Währungszeichen folgen der Sprache des Textes, nicht dem Land des iPhones.
     static var numbers: Locale { TextLanguage.numbers(language: effective, device: .current) }
 
+    /// Grundform jeder Datumsanzeige: immer gregorianisch. Ohne Kalenderangabe zeigt z. B. ein iPhone mit Region Saudi-Arabien islamische Daten.
+    static func dateStyle(_ locale: Locale = AppLang.locale, device: Calendar = .current) -> Date.FormatStyle {
+        let calendar = TextLanguage.calendar(device: device)
+        return Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+    }
+
+    /// „20.11.2026“, so wie es im deutschen Brief steht.
+    static func printedDay(_ date: Date, device: Calendar = .current) -> String {
+        date.formatted(dateStyle(Locale(identifier: "de_DE"), device: device).day(.twoDigits).month(.twoDigits).year())
+    }
+
     static func locale(for code: String) -> Locale {
         guard let region = Locale.current.region?.identifier else { return Locale(identifier: code) }
         return Locale(identifier: "\(code)_\(region)")
@@ -99,15 +110,15 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 
 extension Date {
     /// „28. Dezember“
-    var dayMonth: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.wide)) }
+    var dayMonth: String { formatted(AppLang.dateStyle().day().month(.wide)) }
     /// „28. Dez.“
-    var dayMonthShort: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated)) }
+    var dayMonthShort: String { formatted(AppLang.dateStyle().day().month(.abbreviated)) }
     /// „28. Dez. 2026“
-    var dayMonthYear: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()) }
+    var dayMonthYear: String { formatted(AppLang.dateStyle().day().month(.abbreviated).year()) }
     /// „Freitag“
-    var weekdayName: String { formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide)) }
+    var weekdayName: String { formatted(AppLang.dateStyle().weekday(.wide)) }
     /// „28. Dez., 09:00“
-    var dayAndTime: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).hour().minute()) }
+    var dayAndTime: String { formatted(AppLang.dateStyle().day().month(.abbreviated).hour().minute()) }
 }
 
 extension String {

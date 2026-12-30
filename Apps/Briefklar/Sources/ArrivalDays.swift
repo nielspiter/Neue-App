@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Kalender für „Kam der Brief später an?“: ganze Wochen vom Briefdatum bis zum Ende der Frist.
 struct ArrivalDays: Equatable {
@@ -12,7 +13,7 @@ struct ArrivalDays: Equatable {
     let end: Date?
     let today: Date
 
-    init(letterDate: Date?, arrived: Date?, end: Date?, today: Date, calendar base: Calendar = .current) {
+    init(letterDate: Date?, arrived: Date?, end: Date?, today: Date, calendar base: Calendar = TextLanguage.calendar) {
         var calendar = base
         calendar.firstWeekday = 2
         calendar.minimumDaysInFirstWeek = 4

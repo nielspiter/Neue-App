@@ -191,7 +191,7 @@ enum ReplyTemplates {
     /// - Parameter checked: am Brief bestätigte Werte (`LetterCase.checkedValues`).
     static func draft(_ kind: Kind, analysis: LetterAnalysis, checked: Set<String> = [], country: String = Letters.country,
                       now: Date = .now) -> Draft {
-        let dated = analysis.letterDay(now: now).map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE"))) } ?? "[Datum des Briefs]"
+        let dated = analysis.letterDay(now: now).map { AppLang.printedDay($0) } ?? "[Datum des Briefs]"
         let refs = referenceLine(analysis, checked: checked)
         let refLine = refs.isEmpty ? "" : ", \(refs)"
         let amount = dueAmount(analysis, checked: checked).map(germanMoney) ?? "[Betrag]"
@@ -320,7 +320,7 @@ enum ReplyPDF {
             text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
                 .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\n", with: "<br>")
         }
-        let dateText = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+        let dateText = AppLang.printedDay(date)
         let name = senderName.isEmpty ? "[Vorname Nachname]" : senderName
         let address = senderAddress.isEmpty ? "[Straße Hausnummer]\n[PLZ Ort]" : senderAddress
         let html = """

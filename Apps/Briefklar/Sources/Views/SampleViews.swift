@@ -15,7 +15,7 @@ enum SampleSentence {
     /// „bis 24. Dez.“ in einer Sprache der Erklärung (Kennung aus `Letters.languageOptions`).
     static func when(_ day: Date, in language: String) -> String {
         func date(_ code: String) -> String {
-            day.formatted(Date.FormatStyle(locale: AppLang.locale(for: code)).day().month(.abbreviated))
+            day.formatted(AppLang.dateStyle(AppLang.locale(for: code)).day().month(.abbreviated))
         }
         // Sprachen, die es nur für die Erklärung gibt.
         switch language {

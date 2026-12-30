@@ -200,6 +200,7 @@ struct DeadlineEditor: View {
                             .datePickerStyle(.graphical)
                             .tint(Palette.ink)
                             .environment(\.locale, AppLang.locale)
+                            .environment(\.calendar, TextLanguage.calendar)
                     }
                 } footer: {
                     Text(T("editor.footer"))
@@ -247,6 +248,7 @@ struct LetterDateEditor: View {
                         .datePickerStyle(.graphical)
                         .tint(Palette.ink)
                         .environment(\.locale, AppLang.locale)
+                        .environment(\.calendar, TextLanguage.calendar)
                 } header: {
                     Text(T("letterdate.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).textCase(nil)
                 } footer: {
