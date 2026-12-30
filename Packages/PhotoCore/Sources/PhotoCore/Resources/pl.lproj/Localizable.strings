@@ -41,15 +41,26 @@
 
 /* Pomoc */
 "help.title" = "Pomoc przy zaburzeniach odżywiania";
-"help.intro" = "Jeśli jedzenie, waga lub obraz własnego ciała często wydają się walką, nie jesteś sam(a). Te organizacje pomagają bezpłatnie i poufnie.";
-"help.bzga.detail" = "Porady telefoniczne dotyczące zaburzeń odżywiania, także dla bliskich.";
+"help.intro" = "Jeśli jedzenie, waga lub obraz własnego ciała często wydają się walką, nie jesteś sam(a). Te organizacje wysłuchają poufnie. Nie wszystkie działają całą dobę.";
+"help.bzga.detail" = "Porady telefoniczne w sprawie zaburzeń odżywiania, także dla bliskich. Od poniedziałku do czwartku 10–22, od piątku do niedzieli 10–18.";
 "help.anad.detail" = "Porady i pomoc przy zaburzeniach odżywiania, online i na miejscu.";
-"help.ts.detail" = "Dostępne całą dobę, anonimowo i bezpłatnie.";
-"help.beat.detail" = "Brytyjska infolinia w sprawie zaburzeń odżywiania.";
-"help.anadus.detail" = "Bezpłatna pomoc przy zaburzeniach odżywiania w USA.";
-"help.988.detail" = "Telefon kryzysowy w USA, całą dobę.";
+"help.ts.detail" = "Ogólny telefon kryzysowy, nie tylko przy zaburzeniach odżywiania. Całą dobę, anonimowo i bezpłatnie.";
+"help.beat.detail" = "Telefon pomocy przy zaburzeniach odżywiania w Wielkiej Brytanii. Stałe godziny, zobacz stronę.";
+"help.anadus.detail" = "Bezpłatna pomoc przy zaburzeniach odżywiania w USA. Stałe godziny, zobacz stronę.";
+"help.988.detail" = "Ogólny telefon kryzysowy w USA, nie tylko przy zaburzeniach odżywiania. Całą dobę.";
+"help.at.detail" = "Bezpłatne, anonimowe porady w sprawie zaburzeń odżywiania w Austrii. Od poniedziałku do czwartku 12–17.";
+"help.aes.detail" = "Organizacja zajmująca się zaburzeniami odżywiania w Szwajcarii, także dla bliskich.";
+"help.143.detail" = "Ogólny telefon kryzysowy, nie tylko przy zaburzeniach odżywiania. Całą dobę, anonimowo. Połączenie jest płatne.";
+"help.fr.detail" = "Porady telefoniczne w sprawie zaburzeń odżywiania we Francji, po francusku. Poniedziałek, wtorek, czwartek i piątek 16–18.";
+"help.it.detail" = "Bezpłatne, anonimowe porady dotyczące zaburzeń odżywiania we Włoszech, po włosku.";
+"help.pl.detail" = "Ogólny telefon kryzysowy dla dorosłych, nie tylko przy zaburzeniach odżywiania. Anonimowo i bezpłatnie.";
+"help.pt.detail" = "Ogólna pomoc psychologiczna w Portugalii, po portugalsku, nie tylko przy zaburzeniach odżywiania. Po komunikacie wybierz 4.";
+"help.ie.detail" = "Telefon pomocy przy zaburzeniach odżywiania w Irlandii, także dla bliskich. Stałe godziny, zobacz stronę.";
+"help.directory.detail" = "Spis bezpłatnych telefonów zaufania według krajów.";
 "help.website" = "Strona internetowa";
-"help.emergency" = "W nagłym wypadku od razu zadzwoń pod numer 112.";
+"help.emergency" = "W nagłym wypadku od razu zadzwoń pod numer alarmowy kraju, w którym jesteś.";
+"help.emergency.one" = "W nagłym wypadku od razu zadzwoń pod numer %@.";
+"help.emergency.two" = "W nagłym wypadku od razu zadzwoń pod numer %1$@ lub %2$@.";
 "disclaimer.medical" = "Wszystkie wartości są szacunkowe i nie stanowią porady medycznej. W sprawach zdrowia skontaktuj się z lekarzem.";
 
 /* Ekran płatności */
@@ -77,7 +88,7 @@
 "trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "trial.start.title" = "Dzień %d";
 "trial.start.detail" = "Subskrypcja się zaczyna. Wcześniejsza rezygnacja nic nie kosztuje.";
-"trial.notification" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+"trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
 
 /* Plan działania */
 "roadmap.progress" = "Ukończono: %d %%";
@@ -290,3 +301,4 @@
 "report.chain.ok" = "Łańcuch sum kontrolnych sprawdzony: bez zmian. Suma kontrolna nagłówka %@";
 "report.chain.broken" = "Łańcuch sum kontrolnych sprawdzony: od wiersza %d zmieniony lub uszkodzony.";
 "due.many" = "Terminy: %d";
+"paywall.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";

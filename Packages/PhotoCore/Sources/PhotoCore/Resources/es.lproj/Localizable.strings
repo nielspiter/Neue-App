@@ -41,15 +41,26 @@
 
 /* Hilfe */
 "help.title" = "Ayuda con los trastornos alimentarios";
-"help.intro" = "Si la comida, el peso o la imagen de tu cuerpo te resultan a menudo una lucha, no estás solo/a. Estos servicios ayudan de forma gratuita y confidencial.";
-"help.bzga.detail" = "Asesoramiento telefónico sobre trastornos alimentarios, también para familiares.";
+"help.intro" = "Si la comida, el peso o la imagen de tu cuerpo te resultan a menudo una lucha, no estás solo/a. Estos servicios te escuchan de forma confidencial. No todos atienden las 24 horas.";
+"help.bzga.detail" = "Atención telefónica sobre trastornos alimentarios, también para familiares. De lunes a jueves de 10 a 22 h, de viernes a domingo de 10 a 18 h.";
 "help.anad.detail" = "Asesoramiento y ayuda en trastornos alimentarios, en línea y presencial.";
-"help.ts.detail" = "Disponible las 24 horas, anónimo y gratuito.";
-"help.beat.detail" = "Línea de ayuda británica para trastornos alimentarios.";
-"help.anadus.detail" = "Ayuda gratuita para trastornos alimentarios en EE. UU.";
-"help.988.detail" = "Línea de crisis de EE. UU., las 24 horas.";
+"help.ts.detail" = "Teléfono de crisis general, no solo para trastornos alimentarios. Las 24 horas, anónimo y gratuito.";
+"help.beat.detail" = "Línea de ayuda para trastornos alimentarios en el Reino Unido. Horario fijo, consulta la web.";
+"help.anadus.detail" = "Ayuda gratuita para trastornos alimentarios en EE. UU. Horario fijo, consulta la web.";
+"help.988.detail" = "Teléfono de crisis general en EE. UU., no solo para trastornos alimentarios. Las 24 horas.";
+"help.at.detail" = "Atención gratuita y anónima sobre trastornos alimentarios en Austria. De lunes a jueves de 12 a 17 h.";
+"help.aes.detail" = "Organización especializada en trastornos alimentarios en Suiza, también para familiares.";
+"help.143.detail" = "Teléfono de crisis general, no solo para trastornos alimentarios. Las 24 horas, anónimo. La llamada tiene coste.";
+"help.fr.detail" = "Atención telefónica sobre trastornos alimentarios en Francia, en francés. Lunes, martes, jueves y viernes de 16 a 18 h.";
+"help.it.detail" = "Asesoramiento gratuito y anónimo sobre trastornos alimentarios en Italia, en italiano.";
+"help.pl.detail" = "Teléfono de crisis general para adultos en Polonia, en polaco, no solo para trastornos alimentarios. Anónimo y gratuito.";
+"help.pt.detail" = "Atención psicológica general en Portugal, en portugués, no solo para trastornos alimentarios. Pulsa 4 tras el mensaje.";
+"help.ie.detail" = "Línea de ayuda para trastornos alimentarios en Irlanda, también para familiares. Horario fijo, consulta la web.";
+"help.directory.detail" = "Directorio de líneas de ayuda gratuitas, ordenadas por país.";
 "help.website" = "Sitio web";
-"help.emergency" = "En caso de emergencia, llama enseguida al 112.";
+"help.emergency" = "En caso de emergencia, llama enseguida al número de emergencias del país en el que estás.";
+"help.emergency.one" = "En caso de emergencia, llama enseguida al %@.";
+"help.emergency.two" = "En caso de emergencia, llama enseguida al %1$@ o al %2$@.";
 "disclaimer.medical" = "Todos los valores son estimaciones y no constituyen asesoramiento médico. Para cuestiones de salud, consulta a un médico.";
 
 /* Bezahlseite */
@@ -77,7 +88,7 @@
 "trial.reminder.detail" = "Te avisaremos con una notificación de que la prueba termina pronto.";
 "trial.start.title" = "Día %d";
 "trial.start.detail" = "Empieza la suscripción. Cancelar antes no cuesta nada.";
-"trial.notification" = "Tu prueba gratuita termina mañana. Si quieres continuar, no tienes que hacer nada.";
+"trial.notification" = "Tu prueba gratuita termina pronto. Si no quieres continuar, cancela al menos 24 horas antes del final: Ajustes del iPhone, tu nombre, Suscripciones.";
 
 /* Fahrplan */
 "roadmap.progress" = "%d %% completado";
@@ -290,3 +301,4 @@
 "report.chain.ok" = "Cadena de sumas de verificación comprobada: sin cambios. Suma de verificación de cabecera %@";
 "report.chain.broken" = "Cadena de sumas de verificación comprobada: modificada o dañada a partir de la línea %d.";
 "due.many" = "%d plazos";
+"paywall.restore.unreachable" = "Ahora no se puede acceder al App Store, así que aún no sabemos si hay una compra. Inténtalo más tarde.";
