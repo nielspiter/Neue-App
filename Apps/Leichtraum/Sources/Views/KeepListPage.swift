@@ -1,3 +1,4 @@
+import PhotoCore
 import SwiftUI
 
 /// „Was immer bleibt“: die Dinge, die gegen den Vorschlag behalten wurden. Ihre Namen gehen bei neuen Fotos mit, deshalb sind sie hier zu sehen und zu löschen.
