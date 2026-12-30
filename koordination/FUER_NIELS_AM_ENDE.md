@@ -325,3 +325,9 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
 - **Hilfe-Nummern (Krisen- und Essstörungs-Telefone) vor der Einreichung anrufen oder auf den Originalseiten nachsehen:** Die Seiten waren hier gesperrt, alle Nummern stammen aus Suchauszügen. Liste in `ergebnis/Ketoblick-1.md`.
+
+### Aus der Runde Zugang 1, 30.12.
+- **VentoMap (JagdKarte): Sitze und Reviergrenze als Datei an Mitjäger geben?** Ist fertig gebaut, aber abgeschaltet, weil das Leitbild Teilen ausschließt und Ihr Ja verlangt. Empfehlung: ja, die Datei geht nur, wenn man sie selbst verschickt.
+- **Finmetra (Fangbuch):** Schonmaße und Schonzeiten für Bayern, Hessen, Niedersachsen und Nordrhein-Westfalen sind mit den amtlichen Seiten verglichen (95 Werte), die Ampel darf dort grün zeigen. NRW wurde ein zweites Mal unabhängig geprüft. Baden-Württemberg ist nicht erreichbar und bleibt gelb. Empfehlung: Vor dem Verkauf eine Stichprobe von Hand; die 38 Merkmalstexte zu den Arten fachlich gegenlesen lassen.
+- **Bezahlseite einmal von selbst nach dem ersten eigenen Ergebnis:** jetzt auch in Sepalio, Estimaro, Grünteller, Lächelcheck, Leichtraum, Etapio, FotoSaldo und Alternio (immer schließbar, Gratis-Umfang unverändert). Nicht in Calendula, Farbsaison, Formwerk und Entdeckerfuchs, dort widerspricht es den Regeln der App.
+- **Fonotinta (Wortlaut):** Am iPhone eine Stunde aufnehmen, dabei einen Anruf annehmen und die App einmal beenden. **Tintono:** Wecker bei beendeter App, gesperrt und stumm, einige Male testen.
