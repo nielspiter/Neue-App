@@ -851,7 +851,6 @@
 "appt.toolate" = "Já é tarde para um lembrete. A consulta está guardada.";
 "rem.denied" = "As notificações da Trinota estão desligadas, por isso a app não te pode lembrar.";
 "rem.settings" = "Ligar nas definições do iPhone";
-"bump.delete.q" = "Apagar esta foto da barriga?";
 "ctr.early" = "Contrações regulares antes das 37+0 (antes de passarem 37 semanas completas): liga agora para a maternidade ou a enfermeira obstetra.";
 "measure.bp.hint" = "A partir de 140/90 a tensão é considerada alta: liga no mesmo dia para o consultório ou a enfermeira. A partir de 160/110 é considerada muito alta: liga logo. Se o consultório te indicou outros valores, valem esses. Com dor de cabeça forte ou visão turva, sempre logo, seja qual for o valor.";
 "measure.implausible" = "Parece um erro de escrita. Verifica, por favor.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Agora: no máximo um pouco. Na dúvida, não coma.";
 "todo.caffeine" = "Agora: conte a cafeína e fique abaixo do seu limite diário.";
 "todo.ok" = "Só vale se as suas respostas estiverem certas. Na dúvida, não coma.";
+"undo.action" = "Desfazer";
+"undo.deleted" = "Eliminado";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";

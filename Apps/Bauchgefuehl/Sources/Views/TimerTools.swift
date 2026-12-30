@@ -171,7 +171,7 @@ struct KickCounterView: View {
     // MARK: Zählen
 
     private func closeForgotten() {
-        if KickRules.closeForgotten(sessions) { try? context.save() }
+        if KickRules.closeForgotten(sessions) { context.keep() }
     }
 
     private func kick() {
@@ -184,7 +184,7 @@ struct KickCounterView: View {
             session.last = session.start
             context.insert(session)
         }
-        try? context.save()
+        guard context.keep() else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         guard !reduceMotion else { return }
         withAnimation(.easeOut(duration: 0.09)) {
@@ -198,13 +198,13 @@ struct KickCounterView: View {
     private func undo() {
         guard let running else { return }
         if running.count > 1 { running.count -= 1 } else { context.delete(running) }
-        try? context.save()
+        context.keep()
         Haptics.tick()
     }
 
     private func finish() {
         running?.end = .now
-        try? context.save()
+        context.keep()
     }
 }
 
@@ -212,6 +212,7 @@ struct KickCounterView: View {
 struct KickHistoryView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \KickSession.start, order: .reverse) private var sessions: [KickSession]
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
 
     private var done: [KickSession] { sessions.filter { $0.end != nil } }
 
@@ -222,8 +223,7 @@ struct KickHistoryView: View {
                 ForEach(done) { row($0) }
                     .onDelete { offsets in
                         let shown = done
-                        offsets.map { shown[$0] }.forEach { context.delete($0) }
-                        try? context.save()
+                        context.remove(offsets.map { shown[$0] }, undo: undo)
                     }
             }
         }
@@ -235,7 +235,7 @@ struct KickHistoryView: View {
     private func row(_ session: KickSession) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(session.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
+                Text(session.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))
                 if session.manual { Text(T("kick.manual.tag")).font(Pass.caption).foregroundStyle(Pass.mute) }
             }
             Spacer()
@@ -251,6 +251,7 @@ enum RelativeDay {
     static func text(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = AppLanguage.locale
+        formatter.calendar = CalendarDay.calendar
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
         formatter.doesRelativeDateFormatting = true
@@ -265,21 +266,28 @@ private struct ManualKickSheet: View {
     @State private var start = Date.now.addingTimeInterval(-3600)
     @State private var minutes = 30
     @State private var count = 10
+    @State private var saveFailed = false
+    @State private var initialStart: Date?
+
+    private var isChanged: Bool { count != 10 || minutes != 30 || (initialStart != nil && initialStart != start) }
 
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker(T("kick.manual.start"), selection: $start, in: ...Date.now)
+                DatePicker(T("kick.manual.start"), selection: $start, in: ...Date.now).environment(\.calendar, CalendarDay.calendar)
                 Stepper(T("kick.manual.minutes", minutes), value: $minutes, in: 1...240, step: 5)
                 Stepper(T("kick.manual.count", count), value: $count, in: 1...200)
             }
             .navigationTitle(T("kick.manual"))
+            .saveAlert($saveFailed)
+            .interactiveDismissDisabled(isChanged)
+            .onAppear { if initialStart == nil { initialStart = start } }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         context.insert(KickSession(start: start, end: min(start.addingTimeInterval(Double(minutes) * 60), .now), count: count, manual: true))
-                        try? context.save()
+                        guard context.keep(tells: false) else { saveFailed = true; return }
                         dismiss()
                     }
                 }
@@ -298,6 +306,7 @@ struct ContractionTimerView: View {
     private let closed = PregnancyPhase.current().isClosed
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var confirmClear = false
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
 
     private var running: Contraction? { all.first { $0.end == nil } }
     private var done: [Contraction] { all.filter { $0.end != nil } }
@@ -358,7 +367,7 @@ struct ContractionTimerView: View {
         .confirmationDialog(T("ctr.clear.q"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(T("ctr.clear"), role: .destructive) {
                 all.forEach { context.delete($0) }
-                try? context.save()
+                if context.keep() { undo?.clear() }
             }
         }
     }
@@ -505,7 +514,7 @@ struct ContractionTimerView: View {
             }
             ForEach(Array(done.prefix(30).enumerated()), id: \.element.id) { index, item in
                 HStack {
-                    Text(item.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale))).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale).gregorian)).frame(maxWidth: .infinity, alignment: .leading)
                     Text(item.duration.map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
                     Text(ContractionMath.interval(done, at: index).map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -519,13 +528,12 @@ struct ContractionTimerView: View {
     }
 
     private func closeForgotten() {
-        if ContractionMath.closeForgotten(all) { try? context.save() }
+        if ContractionMath.closeForgotten(all) { context.keep() }
     }
 
     private func deleteLast() {
         guard let last = all.first else { return }
-        context.delete(last)
-        try? context.save()
+        context.remove([last], undo: undo)
     }
 
     private func toggle() {
@@ -534,7 +542,7 @@ struct ContractionTimerView: View {
         } else {
             context.insert(Contraction())
         }
-        try? context.save()
+        guard context.keep() else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 }

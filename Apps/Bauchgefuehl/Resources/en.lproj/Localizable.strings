@@ -851,7 +851,6 @@
 "appt.toolate" = "It is too close to the time for a reminder. The appointment is saved.";
 "rem.denied" = "Notifications are turned off for Trinota, so the app cannot remind you.";
 "rem.settings" = "Turn on in iPhone Settings";
-"bump.delete.q" = "Delete this bump photo?";
 "ctr.early" = "Regular contractions before 37+0 (before 37 full weeks have passed): call your hospital or midwife now.";
 "measure.bp.hint" = "From 140 over 90, blood pressure counts as high: call your practice or midwife the same day. From 160 over 110 it counts as severely high: call at once. If your practice gave you other values, those apply. With severe headache or flickering vision always at once, whatever the reading.";
 "measure.implausible" = "This looks like a typing error. Please check it again.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Now: only a little at most. If in doubt, leave it.";
 "todo.caffeine" = "Now: count the caffeine and stay under your daily limit.";
 "todo.ok" = "This only holds if your answers are right. If in doubt, don’t eat it.";
+"undo.action" = "Undo";
+"undo.deleted" = "Deleted";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";

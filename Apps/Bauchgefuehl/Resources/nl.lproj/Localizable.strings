@@ -851,7 +851,6 @@
 "appt.toolate" = "Het is te kort van tevoren voor een herinnering. De afspraak is opgeslagen.";
 "rem.denied" = "Meldingen staan uit voor Trinota, dus de app kan je niet herinneren.";
 "rem.settings" = "Aanzetten in de iPhone-instellingen";
-"bump.delete.q" = "Deze buikfoto verwijderen?";
 "ctr.early" = "Regelmatige weeën vóór 37+0 (voordat 37 volle weken voorbij zijn): bel nu je ziekenhuis of verloskundige.";
 "measure.bp.hint" = "Vanaf 140 over 90 geldt de bloeddruk als verhoogd: bel dezelfde dag je praktijk of verloskundige. Vanaf 160 over 110 geldt hij als sterk verhoogd: bel meteen. Heeft je praktijk andere waarden genoemd, dan gelden die. Met hevige hoofdpijn of flikkeringen altijd meteen, bij elke waarde.";
 "measure.implausible" = "Dit lijkt een typfout. Kijk het nog eens na.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Nu: hooguit een beetje. Bij twijfel niet.";
 "todo.caffeine" = "Nu: tel de cafeïne mee en blijf onder je daggrens.";
 "todo.ok" = "Dit geldt alleen als je antwoorden kloppen. Bij twijfel niet eten.";
+"undo.action" = "Ongedaan maken";
+"undo.deleted" = "Verwijderd";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";

@@ -85,6 +85,9 @@ struct MainTabs: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+        .tellsWhenNotSaved()
+        // Zuletzt: So erreicht „Rückgängig“ auch die Blätter darüber.
+        .modifier(UndoHost(lift: 80, tab: tab))
     }
 
     /// Nach dem ersten eigenen Ergebnis einmal das Angebot, sobald der Foto-Ablauf zu ist. Schließbar; Warnungen bleiben frei.

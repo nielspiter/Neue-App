@@ -33,7 +33,7 @@ struct EndPregnancySheet: View {
                     guard let chosen else { return }
                     // Künftige Termine bleiben stehen, erinnern aber nicht mehr.
                     appointments.filter { $0.date > .now }.forEach { $0.remind = false }
-                    try? context.save()
+                    context.keep()
                     dismiss()
                     PregnancyPhase.close(chosen)
                     Task { await OwnReminders.cancelAll() }

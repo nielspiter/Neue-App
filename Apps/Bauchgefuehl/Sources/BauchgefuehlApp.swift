@@ -39,7 +39,7 @@ struct BauchgefuehlApp: App {
             Group {
                 switch AppRoute.of(phaseRaw: phaseRaw) {
                 case .closed(let phase):
-                    ClosingView(phase: phase).tint(Pass.ink)
+                    ClosingView(phase: phase).tellsWhenNotSaved().modifier(UndoHost(lift: 8, tab: "")).tint(Pass.ink)
                 case .tracking where stage == 0:
                     WelcomePage { withAnimation(.easeInOut) { stage = 1 } }
                 case .tracking:

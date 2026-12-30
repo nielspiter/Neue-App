@@ -23,30 +23,30 @@ enum ReportBuilder {
             if rest > 0 { out.append((false, rest == 1 ? T("report.more.one") : T("report.more", rest))) }
         }
         out.append((true, T("report.title")))
-        out.append((false, T("report.created", now.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguage.locale)))))
+        out.append((false, T("report.created", now.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguage.locale).gregorian))))
         if let due = input.due {
             let p = Pregnancy.progress(due: due, now: now)
-            out.append((false, T("report.due", due.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale)), Pregnancy.label(week: p.week, day: p.day))))
+            out.append((false, T("report.due", due.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale).gregorian), Pregnancy.label(week: p.week, day: p.day))))
         }
         let since = Calendar.current.date(byAdding: .day, value: -28, to: now) ?? now
         for kind in MeasureKind.allCases {
             let rows = input.values.filter { $0.kind == kind && $0.date >= since }.sorted { $0.date > $1.date }
             guard !rows.isEmpty else { continue }
             out.append((true, kind.title))
-            rows.prefix(limit).forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   \(MeasureView.text($0))")) }
+            rows.prefix(limit).forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))   \(MeasureView.text($0))")) }
             more(rows.count)
         }
         let kicks = input.kicks.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !kicks.isEmpty {
             out.append((true, T("tool.kicks")))
-            kicks.prefix(limit).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + KickRules.text($0))) }
+            kicks.prefix(limit).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))   " + KickRules.text($0))) }
             more(kicks.count)
         }
         let wehen = input.contractions.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !wehen.isEmpty {
             out.append((true, T("tool.contractions")))
             for (i, c) in wehen.prefix(limit).enumerated() {
-                var row = "\(c.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("ctr.row.duration", c.duration.map(DurationText.clock) ?? "–")
+                var row = "\(c.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))   " + T("ctr.row.duration", c.duration.map(DurationText.clock) ?? "–")
                 if let gap = ContractionMath.interval(wehen, at: i) { row += "   " + T("ctr.row.interval", DurationText.clock(gap)) }
                 out.append((false, row))
             }
@@ -56,7 +56,7 @@ enum ReportBuilder {
         if !sym.isEmpty {
             out.append((true, T("tool.symptoms")))
             sym.prefix(limit).forEach { log in
-                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)) + "   " + symptomText(log)
+                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale).gregorian) + "   " + symptomText(log)
                 if !log.note.isEmpty { row += " – " + log.note }
                 out.append((false, row))
             }
@@ -65,7 +65,7 @@ enum ReportBuilder {
         let upcoming = input.appointments.filter { $0.date >= Calendar.current.startOfDay(for: now) }.sorted { $0.date < $1.date }
         if !upcoming.isEmpty {
             out.append((true, T("appt.upcoming")))
-            upcoming.forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   \($0.title)")) }
+            upcoming.forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))   \($0.title)")) }
         }
         out.append((false, ""))
         out.append((false, T("report.note")))

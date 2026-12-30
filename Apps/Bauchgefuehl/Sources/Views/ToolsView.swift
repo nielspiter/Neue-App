@@ -272,7 +272,7 @@ struct CaffeineView: View {
                 if let last = entries.first, Calendar.current.isDate(last.date, inSameDayAs: day.now) {
                     Button(T("home.caffeine.undo")) {
                         context.delete(last)
-                        try? context.save()
+                        context.keep()
                     }
                     .foregroundStyle(Pass.ink)
                 }
@@ -293,7 +293,7 @@ struct CaffeineView: View {
     private func add(_ drink: Caffeine.Drink) {
         Haptics.tick()
         context.insert(CaffeineEntry(mg: drink.mg, kind: drink.rawValue))
-        try? context.save()
+        guard context.keep() else { return }
         Achievements.evaluate(context: context, badges: badges)
     }
 }

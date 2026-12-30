@@ -851,7 +851,6 @@
 "appt.toolate" = "Für eine Erinnerung ist es schon zu kurz vorher. Der Termin ist gespeichert.";
 "rem.denied" = "Mitteilungen sind für Trinota ausgeschaltet. Darum kann dich die App nicht erinnern.";
 "rem.settings" = "In den iPhone-Einstellungen einschalten";
-"bump.delete.q" = "Dieses Bauchfoto löschen?";
 "ctr.early" = "Regelmäßige Wehen vor 37+0 (also bevor 37 volle Wochen vorbei sind): Ruf jetzt deine Klinik oder Hebamme an.";
 "measure.bp.hint" = "Ab 140 zu 90 gilt der Blutdruck als erhöht: noch am selben Tag Praxis oder Hebamme anrufen. Ab 160 zu 110 gilt er als stark erhöht: sofort anrufen. Hat dir deine Praxis andere Werte genannt, gelten die. Mit starken Kopfschmerzen oder Flimmern vor den Augen immer sofort, egal bei welchem Wert.";
 "measure.implausible" = "Der Wert sieht nach einem Tippfehler aus. Bitte noch einmal prüfen.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Jetzt: höchstens wenig davon. Im Zweifel weglassen.";
 "todo.caffeine" = "Jetzt: Koffein mitzählen und unter deiner Tagesgrenze bleiben.";
 "todo.ok" = "Das gilt nur, wenn deine Antworten stimmen. Im Zweifel nicht essen.";
+"undo.action" = "Rückgängig";
+"undo.deleted" = "Gelöscht";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";

@@ -5,6 +5,7 @@ import PhotoCore
 /// Verlauf: alle Prüfungen nach Tagen, nach Urteil gefiltert, mit Wochen-Übersicht.
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @Query(sort: \FoodCheck.date, order: .reverse) private var checks: [FoodCheck]
     @State private var filter: Verdict?
 
@@ -47,7 +48,7 @@ struct HistoryView: View {
                         Section { summary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         ForEach(days) { group in
                             let items = group.items
-                            Section(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))) {
+                            Section(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale).gregorian)) {
                                 ForEach(items) { check in
                                     Button { onOpen(check) } label: { row(check) }
                                         .buttonStyle(.plain)
@@ -132,7 +133,7 @@ struct HistoryView: View {
                 VerdictLabel(verdict: check.verdict)
             }
             Spacer(minLength: 4)
-            Text(check.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale)))
+            Text(check.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale).gregorian))
                 .font(Pass.caption)
                 .foregroundStyle(Pass.mute)
         }
@@ -141,8 +142,7 @@ struct HistoryView: View {
     }
 
     private func delete(_ items: [FoodCheck], _ offsets: IndexSet) {
-        for index in offsets { context.delete(items[index]) }
-        try? context.save()
+        context.remove(offsets.map { items[$0] }, undo: undo)
         CachedResults.clear()
     }
 }
@@ -151,6 +151,7 @@ struct HistoryView: View {
 struct CheckDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     let check: FoodCheck
 
     var body: some View {
@@ -163,7 +164,7 @@ struct CheckDetailSheet: View {
                                            answers: .constant(check.answers), editable: false)
                     }
                     if check.week > 0 {
-                        Text(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))))
+                        Text(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian)))
                             .font(Pass.caption)
                             .foregroundStyle(Pass.mute)
                             .padding(.horizontal, Pass.side)
@@ -188,8 +189,7 @@ struct CheckDetailSheet: View {
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button(T("history.delete"), systemImage: "trash", role: .destructive) {
-                        context.delete(check)
-                        try? context.save()
+                        context.remove([check], undo: undo)
                         CachedResults.clear()
                         dismiss()
                     }

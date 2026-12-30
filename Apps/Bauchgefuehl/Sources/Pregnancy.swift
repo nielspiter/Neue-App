@@ -769,7 +769,7 @@ enum ShareSummary {
     static func history(_ checks: [FoodCheck]) -> String {
         var lines = [T("history.export.title"), ""]
         for check in checks {
-            let date = check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))
+            let date = check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian)
             let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
             lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.title)")
             // Der Grund zur gezeigten Stufe, nicht der Satz der KI: Der kann milder sein („Passt gut“ unter Rot).

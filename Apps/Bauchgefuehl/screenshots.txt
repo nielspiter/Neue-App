@@ -35,6 +35,7 @@ woche-9 -shotStage 2 -seedDemo YES -startTab home -shotPage week -shotWeek 9
 woche-37 -shotStage 2 -seedDemo YES -startTab home -shotPage week -shotWeek 37
 werkzeuge-37 -shotStage 2 -seedDemo YES -startTab tools -shotWeek 37
 liste -shotStage 2 -seedDemo YES -startTab food -shotTool lexicon
+rueckgaengig -shotStage 2 -seedDemo YES -startTab food -shotTool checks -shotUndo YES
 alle-pruefungen -shotStage 2 -seedDemo YES -startTab food -shotTool checks
 vorsorge -shotStage 2 -seedDemo YES -startTab tools -shotTool care
 termine -shotStage 2 -seedDemo YES -startTab tools -shotTool appointments

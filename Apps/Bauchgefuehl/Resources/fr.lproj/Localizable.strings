@@ -851,7 +851,6 @@
 "appt.toolate" = "C'est trop tard pour un rappel. Le rendez-vous est enregistré.";
 "rem.denied" = "Les notifications sont désactivées pour Trinota. L'appli ne peut donc rien te rappeler.";
 "rem.settings" = "Activer dans les réglages de l'iPhone";
-"bump.delete.q" = "Supprimer cette photo du ventre ?";
 "ctr.early" = "Contractions régulières avant 37+0 (avant 37 semaines complètes) : appelle maintenant la maternité ou ta sage-femme.";
 "measure.bp.hint" = "À partir de 140 sur 90, la tension est considérée comme élevée : appelle le cabinet ou la sage-femme le jour même. À partir de 160 sur 110, comme très élevée : appelle tout de suite. Si ton cabinet t'a donné d'autres valeurs, ce sont elles qui comptent. Avec un fort mal de tête ou une vision trouble, toujours tout de suite, quelle que soit la valeur.";
 "measure.implausible" = "On dirait une faute de frappe. Vérifie, s'il te plaît.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Maintenant : très peu au maximum. En cas de doute, évitez.";
 "todo.caffeine" = "Maintenant : comptez la caféine et restez sous votre limite du jour.";
 "todo.ok" = "Cela ne vaut que si vos réponses sont justes. En cas de doute, ne le mangez pas.";
+"undo.action" = "Annuler";
+"undo.deleted" = "Supprimé";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Rien n’a été modifié. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";

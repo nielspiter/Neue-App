@@ -123,7 +123,7 @@ enum ClockText {
     static func time(_ date: Date, calendar: Calendar = CalendarDay.calendar) -> String {
         var style = Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale)
         style.timeZone = calendar.timeZone
-        return date.formatted(style)
+        return date.formatted(style.gregorian)
     }
 
     static func hour(_ hour: Int) -> String {

@@ -1,5 +1,42 @@
 # Soll-Konzept: Bauchgefühl – Schwangerschaft Woche für Woche (Projekt „schwangerschaft“)
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Essen fotografieren und sofort sehen, ob es in der Schwangerschaft passt, mit Grund und sicherer Alternative.
+Signaturmoment: Die Bauchlinie wächst mit der eigenen Woche, darin liegt die Frucht zum Vergleich (vorhanden, unverändert).
+Gewolltes Gefühl: ruhig und sicher.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+|---|---|---|---|
+| Heute | Woche und Bauch | Essen prüfen | Woche ansehen |
+| Essen | prüfen und nachschlagen | Foto | Verlauf, Lebensmittel-Liste |
+| Werkzeuge | Koffein, Tritte, Wehen, Werte, Termine, Listen | Werkzeug öffnen | eintragen |
+| Ich | eigene Angaben | Termin ändern | Einstellungen |
+
+Verletzte A-Regeln und Abhilfe:
+- R1 ✓ Löschen war sofort endgültig (Prüfung im Verlauf, Werte, Beschwerden, Termine, Tritte, Wehe, Listen) oder fragte nach (Bauchfoto). Jetzt „Rückgängig“, läuft nicht ab. „Alle Wehen löschen“ fragt weiter nach.
+- K6 ✓ Messwert, Termin, nachgetragene Tritte und Termin der Schwangerschaft ließen sich mit angefangener Eingabe wegwischen.
+- K6 offen: Die angekreuzten Beschwerden verfallen, wenn man vor dem Speichern die Seite verlässt.
+- D2 offen: Einige einzeilige Texte dürfen auf 60 % schrumpfen und damit unter 11 pt fallen (Essen, Werkzeuge, Ich). Am SE mit Polnisch ansehen.
+
+Fehler behoben:
+- ✓ Auf iPhones mit Region Saudi-Arabien standen Termin, Verlauf, Bericht und Datumswähler als islamische Daten da.
+- ✓ Schlug das Speichern fehl (Speicher voll), schloss sich die Seite, als wäre alles gesichert. Jetzt Meldung, Eingabe bleibt.
+
+Schutzhinweise, Warnzeichen, Ampel-Regeln und Gratis-Umfang sind unverändert.
+
+Mögliche Probleme, Vorbeugung, Prüfung:
+| Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| KI übersieht Rohmilch oder rohes Ei | Tabelle der App geht vor, Rückfrage, „selbst prüfen“ | zehn schwierige Gerichte |
+| Kein Netz während der Prüfung | Kern zeigt den Grund, Liste bleibt nutzbar | Flugmodus |
+| Verlust der Schwangerschaft, Mitteilung kommt trotzdem | Ende stellt alle Erinnerungen ab | Ende wählen, Mitteilungen ansehen |
+| Apple-Prüfung Gesundheit | keine Diagnose, Quellen genannt | Prüfnotiz |
+
+Am Gerät prüfen: „Rückgängig“-Zeile über der Menüleiste (größte Schrift, nach dem Ende der Begleitung), Löschen einer Prüfung aus dem geöffneten Blatt, Region Saudi-Arabien, Wegwischen.
+Nur Niels: medizinische Gegenprüfung, rechtliche Angaben, Ja zur Veröffentlichung.
+
+
 Stand 14.12.2026 · Grundlage `LEITBILD.md` (Hauptleitbild Pregnancy+/Schwangerschaft+, dazu Nara; Abgleich What to Expect, BabyCenter) ·
 Verfahren `docs/LEITBILD_VERFAHREN.md` Schritt 3: Funktionen und Menüführung wie das Leitbild, eigenes Aussehen, eigene Texte.
 Das bisherige Soll der Essens-Prüfung (Fassung 3.0, Freigabetest, Sperrfehler) gilt unverändert weiter und steht unten ab „Bisheriges Soll“.

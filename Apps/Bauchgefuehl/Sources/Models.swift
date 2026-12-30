@@ -178,6 +178,19 @@ final class FoodCheck {
         self.photo = photo
     }
 
+    /// Dieselbe Prüfung noch einmal, für „Rückgängig“.
+    init(copying other: FoodCheck) {
+        id = other.id
+        date = other.date
+        dishName = other.dishName
+        verdictRaw = other.verdictRaw
+        week = other.week
+        caffeineMg = other.caffeineMg
+        analysisData = other.analysisData
+        answersData = other.answersData
+        photo = other.photo
+    }
+
     var verdict: Verdict { Verdict(raw: verdictRaw) }
 
     var answers: [String: Bool] {

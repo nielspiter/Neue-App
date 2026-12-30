@@ -851,7 +851,6 @@
 "appt.toolate" = "Jest już za późno na przypomnienie. Wizyta została zapisana.";
 "rem.denied" = "Powiadomienia Trinota są wyłączone, więc aplikacja nie może przypominać.";
 "rem.settings" = "Włącz w ustawieniach iPhone'a";
-"bump.delete.q" = "Usunąć to zdjęcie brzucha?";
 "ctr.early" = "Regularne skurcze przed 37+0 (zanim minie 37 pełnych tygodni): zadzwoń teraz do szpitala lub położnej.";
 "measure.bp.hint" = "Od 140/90 ciśnienie uznaje się za podwyższone: zadzwoń tego samego dnia do przychodni lub położnej. Od 160/110 uznaje się je za bardzo wysokie: zadzwoń natychmiast. Jeśli przychodnia podała ci inne wartości, obowiązują tamte. Przy silnym bólu głowy lub mroczkach zawsze natychmiast, bez względu na wynik.";
 "measure.implausible" = "To wygląda na literówkę. Sprawdź jeszcze raz.";
@@ -1038,3 +1037,7 @@
 "todo.little" = "Teraz: najwyżej odrobinę. W razie wątpliwości zrezygnuj.";
 "todo.caffeine" = "Teraz: licz kofeinę i nie przekraczaj dziennego limitu.";
 "todo.ok" = "To działa tylko, gdy odpowiedzi są prawdziwe. W razie wątpliwości nie jedz.";
+"undo.action" = "Cofnij";
+"undo.deleted" = "Usunięto";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";

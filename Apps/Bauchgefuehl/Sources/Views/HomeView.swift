@@ -164,7 +164,7 @@ struct HomeView: View {
     }
 
     private func dueLine(_ due: Date) -> String {
-        T("home.duedate", due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)))
+        T("home.duedate", due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale).gregorian))
     }
 
     private func comparisonLink(_ text: String) -> some View {
@@ -269,7 +269,7 @@ struct HomeView: View {
         let next = self.next
         return NavigationLink(value: HomeRoute.tool(.appointments)) {
             PassRow(title: next?.title ?? T("home.next.none"),
-                    detail: next.map { $0.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.locale)) } ?? "",
+                    detail: next.map { $0.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.locale).gregorian) } ?? "",
                     value: next.map { AppointmentText.days(until: $0.date, now: day.now) } ?? "")
         }
         .buttonStyle(.plain)

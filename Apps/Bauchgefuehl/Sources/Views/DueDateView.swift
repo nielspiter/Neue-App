@@ -74,10 +74,10 @@ struct DueDateForm: View {
     private var fields: some View {
         switch way {
         case .dueDate:
-            DatePicker(T("due.field.due"), selection: tracked($due), in: range(-20, 280), displayedComponents: .date)
+            DatePicker(T("due.field.due"), selection: tracked($due), in: range(-20, 280), displayedComponents: .date).environment(\.calendar, CalendarDay.calendar)
             confirm
         case .lastPeriod:
-            DatePicker(T("due.field.period"), selection: tracked($period), in: range(-300, 0), displayedComponents: .date)
+            DatePicker(T("due.field.period"), selection: tracked($period), in: range(-300, 0), displayedComponents: .date).environment(\.calendar, CalendarDay.calendar)
             Stepper(T("due.field.cycle", cycle), value: tracked($cycle), in: 21...45)
             confirm
         case .week:
@@ -86,7 +86,7 @@ struct DueDateForm: View {
             Text(T("due.week.hint", week, week + 1)).font(Pass.caption).foregroundStyle(Pass.mute)
             confirm
         case .transfer:
-            DatePicker(T("due.field.transfer"), selection: tracked($transfer), in: range(-285, 0), displayedComponents: .date)
+            DatePicker(T("due.field.transfer"), selection: tracked($transfer), in: range(-285, 0), displayedComponents: .date).environment(\.calendar, CalendarDay.calendar)
             Stepper(T("due.field.embryo", embryoDay), value: tracked($embryoDay), in: 2...6)
             confirm
         }
@@ -108,7 +108,7 @@ struct DueDateForm: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(progress.week)+\(progress.day)").font(Pass.number(56)).foregroundStyle(Pass.ink)
                     Text(T("due.result.ssw", progress.week + 1)).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
-                    Text(T("due.result.date", computed.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale))))
+                    Text(T("due.result.date", computed.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale).gregorian)))
                         .font(Pass.body(16)).foregroundStyle(Pass.mute)
                 }
                 .accessibilityElement(children: .combine)
@@ -188,6 +188,8 @@ struct DueDateSheet: View {
                 .padding(20)
             }
                 .passBackground()
+                // Ein geänderter Termin geht nicht durch Wegwischen verloren.
+                .interactiveDismissDisabled(result != nil)
                 .navigationTitle(T("home.editdue"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

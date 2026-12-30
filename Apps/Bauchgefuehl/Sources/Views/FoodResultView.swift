@@ -27,6 +27,7 @@ struct FoodResultView: View {
     @State private var answers: SafetyRules.Answers = [:]
     @State private var confirmed = false
     @State private var showCorrection = false
+    @State private var saveFailed = false
 
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
     /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
@@ -72,6 +73,7 @@ struct FoodResultView: View {
         }
         .background(Pass.background.ignoresSafeArea())
         .onAppear(perform: onShown)
+        .saveAlert($saveFailed)
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)
@@ -210,7 +212,8 @@ struct FoodResultView: View {
         if analysis.caffeineMg > 0, addCaffeine {
             context.insert(CaffeineEntry(mg: analysis.caffeineMg, kind: "photo"))
         }
-        try? context.save()
+        // Geht es nicht, bleibt das Ergebnis stehen und lässt sich noch einmal speichern.
+        guard context.keep(tells: false) else { saveFailed = true; return }
         Achievements.evaluate(context: context, badges: badges)
         if verdict == .ok { core.notePositiveMoment() }
         Haptics.success()

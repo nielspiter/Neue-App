@@ -25,7 +25,7 @@ struct TrinotaPaywall: View {
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return priceLine + ". " + T("paywall.renews") }
             let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-            let date = charge.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale))
+            let date = charge.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale).gregorian)
             return T("paywall.terms", TrinotaPaywall.freeDays(trialDays), date, priceLine) + " " + T("paywall.renews")
         }
     }

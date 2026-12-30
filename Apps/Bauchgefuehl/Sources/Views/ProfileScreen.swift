@@ -13,6 +13,7 @@ enum DataEraser {
 
     /// - Parameter phase: Zustand danach. Nach dem Ende `.cleared`, sonst neu wie am ersten Tag.
     static func eraseAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard, phase: PregnancyPhase = .active) {
+        NotificationCenter.default.post(name: UndoCenter.erased, object: nil)
         eraseEntries(context: context)
         badges.reset()
         keys.forEach { defaults.removeObject(forKey: $0) }
@@ -24,7 +25,7 @@ enum DataEraser {
 
     static func eraseEntries(context: ModelContext) {
         for model in Storage.models { erase(model, context) }
-        try? context.save()
+        context.keep()
     }
 
     private static func erase<Model: PersistentModel>(_ model: Model.Type, _ context: ModelContext) {
@@ -176,7 +177,7 @@ struct ProfileScreen: View {
     private var dueBlock: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let due {
-                Text(due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)))
+                Text(due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale).gregorian))
                     .font(Pass.number(28, relativeTo: .title)).foregroundStyle(Pass.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 Text(T("profile.due")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)

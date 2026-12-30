@@ -8,6 +8,7 @@ import PhotoCore
 
 struct MeasureView: View {
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @Query(sort: \HealthValue.date, order: .reverse) private var values: [HealthValue]
     @State var kind: MeasureKind
     @State private var showAdd = false
@@ -42,14 +43,13 @@ struct MeasureView: View {
                 if shown.isEmpty { Text(T("measure.empty")).foregroundStyle(Pass.mute) }
                 ForEach(shown) { value in
                     HStack {
-                        Text(value.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
+                        Text(value.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))
                         Spacer()
                         Text(Self.text(value)).monospacedDigit().font(Pass.body(17, bold: true))
                     }
                 }
                 .onDelete { offsets in
-                    offsets.map { shown[$0] }.forEach { context.delete($0) }
-                    try? context.save()
+                    context.remove(offsets.map { shown[$0] }, undo: undo)
                 }
             } footer: {
                 Text(T("measure.footer"))
@@ -92,12 +92,13 @@ private struct AddMeasureSheet: View {
     @State private var value = ""
     @State private var value2 = ""
     @State private var unit = "mg/dl"
+    @State private var saveFailed = false
     @FocusState private var focused: Bool
 
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker(T("measure.date"), selection: $date, in: ...Date.now)
+                DatePicker(T("measure.date"), selection: $date, in: ...Date.now).environment(\.calendar, CalendarDay.calendar)
                 switch kind {
                 case .weight:
                     TextField(T("measure.kg.field"), text: $value).keyboardType(.decimalPad).focused($focused)
@@ -114,6 +115,9 @@ private struct AddMeasureSheet: View {
                 if first != nil, !isPlausible { Text(T("measure.implausible")).font(Pass.body(15)).foregroundStyle(Pass.ink) }
             }
             .passBackground()
+            .saveAlert($saveFailed)
+            // Getippte Werte gehen nicht durch Wegwischen verloren; „Abbrechen“ schließt.
+            .interactiveDismissDisabled(!value.isEmpty || !value2.isEmpty)
             .navigationTitle(kind.title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
@@ -140,7 +144,7 @@ private struct AddMeasureSheet: View {
     private func save() {
         guard let first, isPlausible else { return }
         context.insert(HealthValue(date: date, kind: kind, value: first, value2: second ?? 0, unit: kind == .glucose ? unit : ""))
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
         dismiss()
     }
 }
@@ -149,6 +153,7 @@ private struct AddMeasureSheet: View {
 
 struct SymptomsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @Query(sort: \SymptomLog.date, order: .reverse) private var logs: [SymptomLog]
     @State private var picked: Set<String> = []
     @State private var mood = 0
@@ -175,7 +180,7 @@ struct SymptomsView: View {
                 if logs.isEmpty { Text(T("sym.empty")).foregroundStyle(Pass.mute) }
                 ForEach(logs) { log in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
+                        Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale).gregorian))
                             .font(Pass.caption).foregroundStyle(Pass.mute)
                         if !log.symptoms.isEmpty { Text(Symptoms.text(log)).font(Pass.body(17)).foregroundStyle(Pass.ink) }
                         if log.mood > 0 {
@@ -185,8 +190,7 @@ struct SymptomsView: View {
                     }
                 }
                 .onDelete { offsets in
-                    offsets.map { logs[$0] }.forEach { context.delete($0) }
-                    try? context.save()
+                    context.remove(offsets.map { logs[$0] }, undo: undo)
                 }
             }
         }
@@ -198,7 +202,8 @@ struct SymptomsView: View {
 
     private func save() {
         context.insert(SymptomLog(symptoms: Symptoms.all.filter(picked.contains), mood: mood, note: note))
-        try? context.save()
+        // Geht es nicht, bleibt die Auswahl stehen.
+        guard context.keep() else { return }
         picked = []; mood = 0; note = ""; saved = true
     }
 }
@@ -236,6 +241,7 @@ struct FlowChips: View {
 
 struct AppointmentsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     @Query(sort: \Appointment.date) private var items: [Appointment]
     @State private var showAdd = false
     @State private var edited: Appointment?
@@ -296,7 +302,7 @@ struct AppointmentsView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
-                Text(item.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguage.locale)))
+                Text(item.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguage.locale).gregorian))
                     .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 if !item.note.isEmpty { Text(item.note).font(Pass.caption).foregroundStyle(Pass.mute) }
             }
@@ -310,8 +316,12 @@ struct AppointmentsView: View {
 
     private func remove(_ item: Appointment) {
         AppointmentReminder.cancel(item)
-        context.delete(item)
-        try? context.save()
+        context.remove([item], undo: undo) { back in
+            Task {
+                await AppointmentReminder.refresh(back)
+                await check()
+            }
+        }
     }
 }
 
@@ -325,16 +335,23 @@ private struct AppointmentSheet: View {
     @State private var date: Date
     @State private var note: String
     @State private var remind: Bool
+    @State private var saveFailed = false
+    private let initial: [String]
 
     init(item: Appointment?, onSaved: @escaping (AppointmentReminder.Outcome?) -> Void) {
         self.item = item
         self.onSaved = onSaved
         let calendar = CalendarDay.calendar
         let nextWeek = calendar.date(byAdding: .day, value: 7, to: .now) ?? .now
-        _kind = State(initialValue: item?.kindRaw ?? (PregnancyPhase.current().isClosed ? "other" : "checkup"))
-        _date = State(initialValue: item?.date ?? calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextWeek) ?? nextWeek)
-        _note = State(initialValue: item?.note ?? "")
-        _remind = State(initialValue: item?.remind ?? true)
+        let startKind = item?.kindRaw ?? (PregnancyPhase.current().isClosed ? "other" : "checkup")
+        let startDate = item?.date ?? calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextWeek) ?? nextWeek
+        let startNote = item?.note ?? ""
+        let startRemind = item?.remind ?? true
+        initial = Self.fields(startKind, startDate, startNote, startRemind)
+        _kind = State(initialValue: startKind)
+        _date = State(initialValue: startDate)
+        _note = State(initialValue: startNote)
+        _remind = State(initialValue: startRemind)
     }
 
     var body: some View {
@@ -343,11 +360,13 @@ private struct AppointmentSheet: View {
                 Picker(T("appt.kind"), selection: $kind) {
                     ForEach(Appointment.kinds(closed: PregnancyPhase.current().isClosed, current: item?.kindRaw), id: \.self) { Text(T("appt.\($0)")).tag($0) }
                 }
-                DatePicker(T("appt.date"), selection: $date)
+                DatePicker(T("appt.date"), selection: $date).environment(\.calendar, CalendarDay.calendar)
                 TextField(T("appt.note"), text: $note, axis: .vertical)
                 Toggle(T("appt.remind"), isOn: $remind).tint(Pass.toggle)
             }
             .passBackground()
+            .saveAlert($saveFailed)
+            .interactiveDismissDisabled(Self.fields(kind, date, note, remind) != initial)
             .navigationTitle(item == nil ? T("appt.new") : T("appt.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -357,6 +376,11 @@ private struct AppointmentSheet: View {
         }
     }
 
+    /// Zum Vergleich, ob etwas geändert wurde.
+    private static func fields(_ kind: String, _ date: Date, _ note: String, _ remind: Bool) -> [String] {
+        [kind, String(Int(date.timeIntervalSince1970 / 60)), note, remind ? "1" : "0"]
+    }
+
     private func save() {
         let saved = item ?? Appointment(date: date, kind: kind, note: note, remind: remind)
         if item == nil { context.insert(saved) }
@@ -364,7 +388,7 @@ private struct AppointmentSheet: View {
         saved.kindRaw = kind
         saved.note = note
         saved.remind = remind
-        try? context.save()
+        guard context.keep(tells: false) else { saveFailed = true; return }
         AppointmentReminder.cancel(saved)
         onSaved(nil)
         if remind, date > .now {
@@ -373,7 +397,7 @@ private struct AppointmentSheet: View {
                 // Kommt keine Mitteilung, bleibt der Schalter nicht an.
                 if outcome != .scheduled {
                     saved.remind = false
-                    try? context.save()
+                    context.keep()
                 }
                 onSaved(outcome)
             }
@@ -388,6 +412,7 @@ struct ChecklistView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(sort: \ListItem.order) private var all: [ListItem]
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
     let list: String
     @State private var newText = ""
 
@@ -407,8 +432,7 @@ struct ChecklistView: View {
                     }
                 }
                 .onDelete { offsets in
-                    offsets.map { items[$0] }.forEach { context.delete($0) }
-                    try? context.save()
+                    context.remove(offsets.map { items[$0] }, undo: undo)
                 }
                 if canAdd { HStack {
                     TextField(T("list.add.\(list)"), text: $newText).onSubmit(add)
@@ -425,7 +449,7 @@ struct ChecklistView: View {
         .passBackground()
         .navigationTitle(T("tool.\(list)"))
         .onAppear { if !closed { Checklists.seedIfNeeded(context: context) } }
-        .onDisappear { try? context.save() }
+        .onDisappear { context.keep() }
         .toolbar {
             if list != "names" {
                 ShareLink(item: shareText) { Label(T("common.share"), systemImage: "square.and.arrow.up") }
@@ -436,7 +460,7 @@ struct ChecklistView: View {
     private func checkRow(_ item: ListItem) -> some View {
         Button {
             item.done.toggle()
-            try? context.save()
+            context.keep()
         } label: {
             HStack {
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
@@ -457,7 +481,7 @@ struct ChecklistView: View {
         let text = newText.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return }
         context.insert(ListItem(list: list, custom: text, order: (items.map(\.order).max() ?? 0) + 1))
-        try? context.save()
+        guard context.keep() else { return }
         newText = ""
     }
 }
@@ -488,7 +512,7 @@ struct BumpPhotosView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \BumpPhoto.date, order: .reverse) private var photos: [BumpPhoto]
     @State private var pick: PhotosPickerItem?
-    @State private var asked: BumpPhoto?
+    @Environment(UndoCenter.self) private var undo: UndoCenter?
 
     var body: some View {
         ScrollView {
@@ -512,10 +536,10 @@ struct BumpPhotosView: View {
                         }
                         HStack {
                             Text(item.week > 0 ? T("bump.week", item.week)
-                                 : item.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)))
+                                 : item.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale).gregorian))
                                 .font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
                             Spacer()
-                            Button { asked = item } label: { Image(systemName: "trash").foregroundStyle(Pass.mute).frame(width: 44, height: 44) }
+                            Button { context.remove([item], undo: undo) } label: { Image(systemName: "trash").foregroundStyle(Pass.mute).frame(width: 44, height: 44) }
                                 .accessibilityLabel(T("common.delete"))
                         }
                     }
@@ -526,13 +550,6 @@ struct BumpPhotosView: View {
         }
         .passBackground()
         .navigationTitle(T("tool.bump"))
-        .confirmationDialog(T("bump.delete.q"), isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), titleVisibility: .visible) {
-            Button(T("common.delete"), role: .destructive) {
-                if let asked { context.delete(asked) }
-                try? context.save()
-                asked = nil
-            }
-        }
         .onChange(of: pick) { _, item in
             guard let item else { return }
             Task {
@@ -540,7 +557,7 @@ struct BumpPhotosView: View {
                     let week = Pregnancy.currentWeek() ?? 0
                     // Neu gezeichnet: Ort und Aufnahmedaten des Fotos werden nicht mit gespeichert.
                     context.insert(BumpPhoto(week: week, photo: image.jpegData(compressionQuality: 0.8)))
-                    try? context.save()
+                    context.keep()
                 }
                 pick = nil
             }
