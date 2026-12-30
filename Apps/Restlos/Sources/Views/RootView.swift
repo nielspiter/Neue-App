@@ -21,7 +21,7 @@ enum DemoTimeline {
     static let usedPerCookDay: Int = 2
 
     /// Kochtage der beiden gekochten Beispiel-Rezepte (neuestes zuerst).
-    static func cookDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func cookDays(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
               calendar.isDate(yesterday, equalTo: now, toGranularity: .weekOfYear),
               calendar.isDate(yesterday, equalTo: now, toGranularity: .month) else { return [now, now] }
@@ -30,7 +30,7 @@ enum DemoTimeline {
 
     /// Wann der `index`-te verbrauchte Vorrat verbraucht wurde: je zwei an einem Kochtag. Lauf 17: Die verbrauchten Vorräte
     /// sind die Zutaten der gekochten Beispiel-Rezepte (`DemoData.used`, je Rezept an seinem Kochtag, gleiche Zählung).
-    static func usedAt(index: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func usedAt(index: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let days: [Date] = cookDays(now: now, calendar: calendar)
         return days[min(index / usedPerCookDay, days.count - 1)]
     }
@@ -104,7 +104,7 @@ enum DemoData {
     }
 
     /// Vorrat aus dem Beispiel-Foto, Bezugsdatum `now`: genau die erkannten Zutaten.
-    static func pantry(_ analysis: FridgeAnalysis, now: Date = .now, calendar: Calendar = .current) -> [PantryItem] {
+    static func pantry(_ analysis: FridgeAnalysis, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [PantryItem] {
         Pantry.merge(analysis.ingredients, into: [], now: now, calendar: calendar).new
     }
 
@@ -114,13 +114,13 @@ enum DemoData {
     }
 
     /// Kochtag des `index`-ten gekochten Beispiel-Rezepts (neuestes zuerst, `DemoTimeline`).
-    static func cookDay(_ index: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func cookDay(_ index: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let days: [Date] = DemoTimeline.cookDays(now: now, calendar: calendar)
         return days[min(max(index, 0), days.count - 1)]
     }
 
     /// Verbrauchte Vorräte: die Zutaten der gekochten Rezepte, verbraucht an deren Kochtag.
-    static func used(_ extras: DemoExtras, now: Date = .now, calendar: Calendar = .current) -> [(name: String, usedAt: Date)] {
+    static func used(_ extras: DemoExtras, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [(name: String, usedAt: Date)] {
         var out: [(name: String, usedAt: Date)] = []
         for (index, idea) in extras.cooked.enumerated() {
             let day: Date = cookDay(index, now: now, calendar: calendar)
@@ -131,7 +131,7 @@ enum DemoData {
 
     /// Lauf 17 (S6): Abzeichen „Erster Blick“ und „Erstes Gericht“ am ersten Kochtag (dem ältesten), passend zur
     /// Wochenleiste; vorher stand dort das Datum des Bildschirmfotos.
-    static func badgeDates(now: Date = .now, calendar: Calendar = .current) -> [String: Date] {
+    static func badgeDates(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [String: Date] {
         let first: Date = DemoTimeline.cookDays(now: now, calendar: calendar).last ?? now
         return ["first_scan": first, "first_cook": first]
     }

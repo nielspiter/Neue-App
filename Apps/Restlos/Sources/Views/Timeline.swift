@@ -109,7 +109,7 @@ enum TimelineDays {
 
     /// Sachen nach Tagen, in der Reihenfolge Heute, Morgen, in 2 Tagen, Später; je Tag erst der frühere Tag, dann der Name.
     static func days<Item>(_ items: [Item], name: (Item) -> String, daysLeft: (Item) -> Int, now: Date = .now,
-                           calendar: Calendar = .current) -> [TimelineDay<Item>] {
+                           calendar: Calendar = TextLanguage.calendar) -> [TimelineDay<Item>] {
         var buckets: [[Item]] = [[], [], [], []]
         for item in items {
             buckets[index(daysLeft: daysLeft(item))].append(item)
@@ -160,7 +160,7 @@ enum TimelineDays {
     }
 
     /// Vorrat auf dem Start.
-    static func pantry(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [TimelineDay<PantryItem>] {
+    static func pantry(_ items: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [TimelineDay<PantryItem>] {
         days(items.filter(\.isOpen), name: { $0.name }, daysLeft: { $0.daysLeft(now: now, calendar: calendar) }, now: now,
              calendar: calendar)
     }
@@ -236,7 +236,7 @@ enum TimelineMove: CaseIterable, Hashable {
     }
 
     /// Neues Datum „zu verbrauchen bis“ (Uhrzeit wie jetzt, Tag verschoben).
-    func useBy(now: Date = .now, calendar: Calendar = .current) -> Date {
+    func useBy(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: offset, to: now) ?? now
     }
 }
@@ -390,7 +390,7 @@ struct TimelineDayLabel: View {
 /// Datum schon unter dem Tag („ca. 11.1.“) und die Zeile nennt nur die Menge („4 Stück“).
 enum TimelineNote {
     static func item(_ item: PantryItem, kind: TimelineKind, withDays: Bool = false, now: Date = .now,
-                     calendar: Calendar = .current) -> (text: String, isAlert: Bool)? {
+                     calendar: Calendar = TextLanguage.calendar) -> (text: String, isAlert: Bool)? {
         note(daysLeft: item.daysLeft(now: now, calendar: calendar), amount: item.amount, kind: kind, withDays: withDays)
     }
 

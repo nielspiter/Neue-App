@@ -57,7 +57,7 @@ enum HomeHeadline {
     }
 
     /// Erst die Fassung mit Namen, dann die mit der Zahl (gleiche Bedeutung, kürzer).
-    static func options(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> (named: String, short: String) {
+    static func options(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (named: String, short: String) {
         let items: [PantryItem] = open.filter(\.isOpen)
         if items.isEmpty { return (T("home.title.empty"), T("home.headline.empty")) }
         let today: [String] = Pantry.todayNames(items, now: now, calendar: calendar)
@@ -229,7 +229,7 @@ enum QuickAdd {
     }
 
     /// Neues Ding im Vorrat: Gruppe geraten, Haltbarkeit ab heute.
-    static func item(name: String, days: Int, now: Date = .now, calendar: Calendar = .current) -> PantryItem {
+    static func item(name: String, days: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> PantryItem {
         let useBy: Date = calendar.date(byAdding: .day, value: days, to: now) ?? now
         return PantryItem(name: name, amount: "", category: Pantry.guessCategory(name), useBy: useBy, estValue: 0, addedAt: now)
     }

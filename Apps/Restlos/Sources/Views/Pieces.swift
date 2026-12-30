@@ -409,7 +409,7 @@ enum RescueGoal {
     static func monthlyGoal(weekly: Int) -> Int { max(weekly, 1) * 10 }
 
     /// Was in diesem Monat verbraucht wurde.
-    static func monthItems(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [PantryItem] {
+    static func monthItems(_ items: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [PantryItem] {
         items.filter { item in
             guard let used = item.usedAt else { return false }
             return calendar.isDate(used, equalTo: now, toGranularity: .month)
@@ -458,7 +458,7 @@ enum RescueGoal {
     /// Kurze Namen der Wochentage in derselben Reihenfolge. Lauf 18 (V9): zwei Buchstaben („Mo Di Mi Do Fr Sa So“)
     /// statt einem („M D M D …“ war doppeldeutig); reichen zwei in einer Sprache nicht zum Unterscheiden (pt „qua“/„qui“),
     /// so viele wie nötig. Aus den Kurznamen des Kalenders, also in jeder Sprache lokalisiert. Getestet.
-    static func weekdayLetters(calendar: Calendar = .current) -> [String] {
+    static func weekdayLetters(calendar: Calendar = TextLanguage.calendar) -> [String] {
         let start = calendar.firstWeekday - 1
         let ordered: [String] = (0..<7).map { calendar.shortStandaloneWeekdaySymbols[(start + $0) % 7] }
         return uniqueShortNames(ordered, locale: calendar.locale ?? .current)
@@ -479,7 +479,7 @@ enum RescueGoal {
     }
 
     /// Lauf 20 „Zeitleiste“: Gerettetes je Tag des laufenden Monats (Stelle 0 = der 1.). Summe = `monthItems`. Getestet.
-    static func monthCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func monthCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         guard let days = calendar.range(of: .day, in: .month, for: now) else { return [] }
         var counts: [Int] = Array(repeating: 0, count: days.count)
         for item in items {
@@ -510,7 +510,7 @@ enum RescueGoal {
     /// Lauf 24 (AI9): die sieben Tage der laufenden Woche (erster Tag = erster Wochentag des Kalenders, wie
     /// `weekdayLetters`), auch über die Monatsgrenze („28. 29. 30. 31. 1. 2. 3.“). `weekRow` ließ Tage aus dem anderen
     /// Monat leer. Getestet.
-    static func weekDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+    static func weekDays(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         let today: Date = calendar.startOfDay(for: now)
         let weekday: Int = calendar.component(.weekday, from: today)
         let back: Int = (weekday - calendar.firstWeekday + 7) % 7
@@ -519,7 +519,7 @@ enum RescueGoal {
     }
 
     /// Lauf 24 (AI9): Gerettetes (verbraucht) je Tag in `days`, gleiche Zählung wie `monthCounts`, aber monatsübergreifend.
-    static func dayCounts(_ items: [PantryItem], days: [Date], calendar: Calendar = .current) -> [Int] {
+    static func dayCounts(_ items: [PantryItem], days: [Date], calendar: Calendar = TextLanguage.calendar) -> [Int] {
         days.map { day in
             items.filter { item in
                 guard let used = item.usedAt else { return false }
@@ -534,7 +534,7 @@ enum RescueGoal {
     /// Wochentage und die Tage hatten also beide die Kennungen 0…6. Ein Lazy-Raster legt Zellen gleicher Kennung
     /// zusammen und zeichnete die Tage nicht (in Lauf 22/23 machte die `if/else`-Verzweigung der Zellen die Kennung
     /// zufällig verschieden, mit `weekDays` in Lauf 24 fiel sie weg). Jetzt eine Liste, jede Kennung einmal. Getestet.
-    static func calendarCells(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [CalendarCell] {
+    static func calendarCells(_ items: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [CalendarCell] {
         let letters: [String] = weekdayLetters(calendar: calendar)
         let week: [Date] = weekDays(now: now, calendar: calendar)
         let counts: [Int] = dayCounts(items, days: week, calendar: calendar)
@@ -549,7 +549,7 @@ enum RescueGoal {
     }
 
     /// Lauf 20: leere Felder vor dem 1. im Kalender (erste Spalte = erster Wochentag des Kalenders, wie `weekdayLetters`).
-    static func monthLeadingBlanks(now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func monthLeadingBlanks(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         guard let start = calendar.dateInterval(of: .month, for: now)?.start else { return 0 }
         let weekday: Int = calendar.component(.weekday, from: start)
         return (weekday - calendar.firstWeekday + 7) % 7

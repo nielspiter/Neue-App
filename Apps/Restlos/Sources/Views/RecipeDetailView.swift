@@ -638,7 +638,7 @@ enum RecipeUseNote {
     /// Vorrat zu einer Rezept-Zutat: das früheste noch nicht abgelaufene passende Ding, sonst das früheste abgelaufene.
     /// `pantry` ist nach Datum sortiert (wie die Abfrage der Rezeptseite).
     static func item(for use: String, in pantry: [PantryItem], language: String, now: Date = .now,
-                     calendar: Calendar = .current) -> PantryItem? {
+                     calendar: Calendar = TextLanguage.calendar) -> PantryItem? {
         let matching: [PantryItem] = pantry.filter { $0.isOpen && Pantry.usesItem(use, $0.name, language: language) }
         return matching.first { $0.daysLeft(now: now, calendar: calendar) >= 0 } ?? matching.first
     }

@@ -246,7 +246,7 @@ final class PantryItem {
     var isOpen: Bool { usedAt == nil && discardedAt == nil }
 
     /// Ganze Tage bis zum Verbrauchsdatum (negativ = drüber).
-    func daysLeft(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func daysLeft(now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: useBy)).day ?? 0
     }
 }
@@ -878,7 +878,7 @@ enum Pantry {
     /// Lauf 16 (F2): Ist der alte Eintrag schon abgelaufen, gilt das neue Datum (das Foto zeigt frisch Gekauftes; vorher
     /// blieb der Eintrag mit `min` abgelaufen). Sonst bleibt das frühere, vorsichtigere Datum. `refreshed` zählt alle schon
     /// vorhandenen Dinge, `renewed` die davon, die ein neues Datum bekommen haben (für den ehrlichen Kartentext).
-    static func merge(_ ingredients: [Ingredient], into open: [PantryItem], now: Date = .now, calendar: Calendar = .current)
+    static func merge(_ ingredients: [Ingredient], into open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar)
         -> (new: [PantryItem], refreshed: Int, renewed: Int)
     {
         var created: [PantryItem] = []
@@ -956,7 +956,7 @@ enum Pantry {
     }
 
     /// Geschätzter Wert dessen, was diese Woche verbraucht statt weggeworfen wurde.
-    static func valueUsedThisWeek(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> Double {
+    static func valueUsedThisWeek(_ items: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Double {
         items.reduce(0) { sum, item in
             guard let used = item.usedAt, calendar.isDate(used, equalTo: now, toGranularity: .weekOfYear) else { return sum }
             return sum + item.estValue
@@ -995,21 +995,21 @@ enum Pantry {
     }
 
     /// Was genau heute fällig ist („Heute: Spinat“). Abgelaufenes zählt nicht dazu, es steht eigens da (`expiredNames`).
-    static func todayNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [String] {
+    static func todayNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [String] {
         open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) == 0 }
             .sorted { $0.useBy < $1.useBy }
             .map(\.name)
     }
 
     /// Was schon über dem Datum ist („abgelaufen: Reis“): erst ansehen, bevor man es isst.
-    static func expiredNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [String] {
+    static func expiredNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [String] {
         open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) < 0 }
             .sorted { $0.useBy < $1.useBy }
             .map(\.name)
     }
 
     /// Titel der Startseite: zuerst, was heute weg muss, Abgelaufenes eigens benannt, sonst was bald fällig ist.
-    static func homeTitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> String {
+    static func homeTitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let items = open.filter(\.isOpen)
         if items.isEmpty { return T("home.title.empty") }
         let today = todayNames(items, now: now, calendar: calendar)
@@ -1026,7 +1026,7 @@ enum Pantry {
 
     /// Untertitel passend zum Titel: Bald Fälliges → „drei Rezepte, die das zuerst verbrauchen“; nur Abgelaufenes →
     /// erst ansehen (nicht „nichts muss weg“, das widerspräche „Abgelaufen: Reis“ darüber).
-    static func homeSubtitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> String {
+    static func homeSubtitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let items = open.filter(\.isOpen)
         if items.isEmpty { return T("home.sub.empty") }
         if !urgentNames(items, now: now, calendar: calendar).isEmpty { return T("home.sub.cook") }
@@ -1036,7 +1036,7 @@ enum Pantry {
 
     /// Was in den nächsten zwei Tagen weg muss (heute bis übermorgen): geht als Hinweis an die KI und zählt für
     /// „rettet“. Abgelaufenes nicht: Erst ansehen, ob es noch gut ist, statt es der KI als Zutat zu empfehlen.
-    static func urgentNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, limit: Int = 6) -> [String] {
+    static func urgentNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar, limit: Int = 6) -> [String] {
         Array(open.filter { $0.isOpen && (0...2).contains($0.daysLeft(now: now, calendar: calendar)) }
             .sorted { $0.useBy < $1.useBy }
             .prefix(limit)
@@ -1334,7 +1334,7 @@ enum UseByPlan {
     ///   dahin im Vorrat war, wird nicht noch einmal nachgeholt (sonst käme bei jedem Öffnen eine neue Mitteilung).
     /// - Parameter lastSent: letzte zugestellte Mitteilung (Abendfrage oder „bald verbrauchen“). Kam heute schon eine,
     ///   entfällt das Nachholen (Lauf 5, L8: 17:30 Abendfrage, 18:10 Neues, sonst 19:00 eine zweite Mitteilung).
-    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, lastCatchUp: Date? = nil,
+    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar, lastCatchUp: Date? = nil,
                      lastSent: Date? = nil) -> [Batch] {
         let delivered: Date? = lastCatchUp.flatMap { $0 <= now ? $0 : nil }
         let sentToday: Bool = lastSent.map { $0 <= now && calendar.isDate($0, inSameDayAs: now) } ?? false
@@ -1370,7 +1370,7 @@ enum UseByPlan {
 
     /// Wie `plan`, liest und merkt dazu den Nachhol-Zeitpunkt in den Einstellungen: So wird höchstens einmal nachgeholt,
     /// auch wenn die App danach oft geöffnet wird (PantryReminder.refresh).
-    static func planAndRemember(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current,
+    static func planAndRemember(_ open: [PantryItem], now: Date = .now, calendar: Calendar = TextLanguage.calendar,
                                 defaults: UserDefaults = .standard) -> [Batch] {
         let batches = plan(open, now: now, calendar: calendar, lastCatchUp: defaults.object(forKey: catchUpKey) as? Date,
                            lastSent: defaults.object(forKey: sentKey) as? Date)
@@ -1412,7 +1412,7 @@ enum UseByPlan {
     /// Mitteilungen in einer halben Stunde). Höchstens eine Mitteilung von Restlos am Tag.
     /// - Parameter lastSent: letzte zugestellte Mitteilung (`noteDelivered`). Lauf 6 (Q1): Kam heute schon eine (17:00
     ///   „bald verbrauchen“), entfällt die Abendfrage heute, auch wenn danach neu geplant wird (App-Start um 17:10).
-    static func eveningDates(after batches: [Batch], now: Date = .now, calendar: Calendar = .current, days: Int = eveningDays,
+    static func eveningDates(after batches: [Batch], now: Date = .now, calendar: Calendar = TextLanguage.calendar, days: Int = eveningDays,
                              lastSent: Date? = nil) -> [Date] {
         var result: [Date] = []
         let start: Date = calendar.startOfDay(for: now)
@@ -1434,7 +1434,7 @@ enum UseByPlan {
     }
 
     /// Text einer Mitteilung: „Heute verbrauchen: Reis, Spinat · Morgen fällig: Feta“.
-    static func body(for batch: Batch, calendar: Calendar = .current) -> String {
+    static func body(for batch: Batch, calendar: Calendar = TextLanguage.calendar) -> String {
         let today = batch.items.filter { $0.id.hasPrefix(todayPrefix) }.map(\.text)
         let tomorrow = batch.items.filter { $0.id.hasPrefix(tomorrowPrefix) }.map(\.text)
         var parts: [String] = []

@@ -73,7 +73,7 @@ enum UseByLabel {
 
     /// Lauf 10 (K10): Datum nur in Worten („Heute“, „In 3 Tagen“, „Seit 2 Tagen drüber“), ohne das Datum in Klammern:
     /// Das steht schon in der Auswahl daneben.
-    static func words(for date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func words(for date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let full: String = text(for: date, now: now, calendar: calendar)
         let suffix: String = " (" + date.formatted(.dateTime.day().month(.twoDigits).locale(TextLanguage.dates)) + ")"
         return full.hasSuffix(suffix) ? String(full.dropLast(suffix.count)) : full
@@ -82,12 +82,12 @@ enum UseByLabel {
     static let sectionSpacing: CGFloat = 16
 
     /// Lauf 8 (G7): Heute oder schon drüber: das Datum in Worten steht rot da (sonst Warmgrau).
-    static func isUrgent(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
+    static func isUrgent(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let days: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         return days <= 0
     }
 
-    static func text(for date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func text(for date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let days: Int = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         let short: String = date.formatted(.dateTime.day().month(.twoDigits).locale(TextLanguage.dates))
         switch days {
@@ -123,12 +123,12 @@ enum UseByLabel {
     }
 
     /// Lauf 18 (V13): Tage zurück, vom eingestellten Datum aus, auch in die Vergangenheit (dann „seit … drüber“).
-    static func earlier(_ days: Int, from date: Date, calendar: Calendar = .current) -> Date {
+    static func earlier(_ days: Int, from date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(byAdding: .day, value: -abs(days), to: calendar.startOfDay(for: date)) ?? date
     }
 
     /// Tage dazu, vom späteren der beiden Daten aus (Abgelaufenes: ab heute).
-    static func adding(_ days: Int, to date: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+    static func adding(_ days: Int, to date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date {
         let base: Date = max(calendar.startOfDay(for: date), calendar.startOfDay(for: now))
         return calendar.date(byAdding: .day, value: days, to: base) ?? date
     }

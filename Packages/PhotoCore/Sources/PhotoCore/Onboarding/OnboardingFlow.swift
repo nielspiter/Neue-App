@@ -643,7 +643,7 @@ enum BirthYearChoice {
     /// Wählbare Jahre, neuestes zuerst (wie bisher: vor 10 bis vor 90 Jahren).
     /// `including`: ein schon gespeichertes Jahr außerhalb dieser Spanne (z. B. später im Profil geändert) wird mit
     /// angeboten, damit das Rad die gespeicherte Antwort zeigt statt „Bitte wählen“.
-    static func years(including saved: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func years(including saved: Int? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         let thisYear = calendar.component(.year, from: now)
         var years = Array(thisYear - 90...thisYear - 10)
         if let saved, !years.contains(saved) { years.append(saved) }
