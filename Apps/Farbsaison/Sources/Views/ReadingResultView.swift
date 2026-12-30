@@ -34,6 +34,8 @@ struct ReadingResultView: View {
     /// Dasselbe Foto mit denselben Angaben wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
+    /// Die eigenen Angaben, die mit diesem Selfie ausgewertet wurden.
+    @State private var sent = SelfHints()
     @State private var showCorrection = false
     @State private var face: FaceSpot?
     @State private var shown: NamedColor?
@@ -70,7 +72,11 @@ struct ReadingResultView: View {
         .overlay(alignment: .topTrailing) {
             CloseButton(tint: Color(hex: 0x16161A), disc: .white) { finish(nil) }.padding(.top, 8).padding(.trailing, 14)
         }
-        .onAppear(perform: save)
+        .onAppear {
+            // Für jemand anderen und im Beispiel geht nichts Eigenes mit.
+            if !isForOther && !isDemo { sent = SelfHints(answers: OnboardingStore.load()) }
+            save()
+        }
         .task {
             guard result.isUsable, let portrait else { return }
             let found = await FaceFinder.find(in: portrait)
@@ -152,6 +158,7 @@ struct ReadingResultView: View {
                     TextBlock(title: T("lighting.ok"), text: [T("reading.light.ok"), result.lightingIssue].filter { !$0.isEmpty }.joined(separator: " "))
                 }
                 traits
+                if !sent.listed.isEmpty { TextBlock(title: T("reading.used"), text: sent.listed.joined(separator: "\n")) }
                 if let other = result.runnerUpType { neighbour(other) }
                 if !isDetached { mine }
                 VStack(alignment: .leading, spacing: 8) {

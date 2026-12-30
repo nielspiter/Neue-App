@@ -330,6 +330,15 @@ struct HintPickers: View {
 }
 
 extension SelfHints {
+    /// Je Angabe eine Zeile („Naturhaarfarbe: Dunkelbraun“), für das Ergebnis. Was offen blieb, fehlt.
+    var listed: [String] {
+        let pairs: [(String, String?)] = [
+            ("hint.hair", hair?.title), ("hint.dyed", dyed?.title), ("hint.eyes", eyes?.title),
+            ("hint.sun", sun?.title), ("hint.veins", veins?.title)
+        ]
+        return pairs.compactMap { key, value in value.map { T(key) + ": " + $0 } }
+    }
+
     /// Zu den Antworten des Fragebogens zurückschreiben (nur auf dem iPhone).
     func store() {
         var answers = OnboardingStore.load()
