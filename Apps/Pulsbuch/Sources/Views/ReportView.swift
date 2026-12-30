@@ -11,6 +11,8 @@ struct ReportView: View {
     @Environment(People.self) private var people
     @Environment(VeryHighNotes.self) private var highNotes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var marker
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
     /// Frei wählbar, auch ohne Premium: Er gilt für Mittel und PDF. Nur das Diagramm ab 90 Tagen fehlt dann, und genau dort steht es.
     @State private var period: Period = .week
@@ -165,6 +167,7 @@ struct ReportView: View {
         }
         .padding(isAlone ? 0 : 4)
         .background(isAlone ? Color.clear : Praxis.soft, in: RoundedRectangle(cornerRadius: 18))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: chosen)
     }
 
     /// Gibt es nur eine Tageszeit, ist nichts umzuschalten: Das Mittel steht ohne Feld da.
@@ -185,7 +188,10 @@ struct ReportView: View {
                     // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
                     .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(isOn ? Praxis.chosen : Color.clear, in: RoundedRectangle(cornerRadius: 14))
+                    .background {
+                        // Ein Feld für alle: Es gleitet zur neuen Tageszeit.
+                        if isOn { RoundedRectangle(cornerRadius: 14).fill(Praxis.chosen).matchedGeometryEffect(id: "marker", in: marker) }
+                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

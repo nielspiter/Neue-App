@@ -186,9 +186,9 @@ struct WeekTracks: View, Animatable {
     }
 
     private static var textSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 25) }
-    private static var valueSize: CGFloat { Praxis.size(14, relativeTo: .footnote, max: 17) }
+    private static var valueSize: CGFloat { Praxis.size(16, relativeTo: .footnote, max: 18) }
     /// Platz zwischen den Spuren: Auslauf der oberen Zielfläche und die Werte der unteren Spur.
-    static let gap: CGFloat = 26
+    static let gap: CGFloat = 28
 
     // MARK: Nacheinander erscheinen
 
@@ -214,7 +214,11 @@ struct WeekTracks: View, Animatable {
     }
 
     private var track: CGFloat { max((height - Self.gap) / 2, 1) }
-    private var radius: CGFloat { track < 30 ? 4 : (track < 70 ? 5 : 6.5) }
+    private var radius: CGFloat {
+        if track < 30 { return 4 }
+        if track < 44 { return 5 }
+        return track < 70 ? 6 : 6.5
+    }
     private var headroom: CGFloat { showsValues ? radius + 5 + ceil(Self.valueSize * 0.76) : radius }
 
     /// Zwei Plätze je Tag. Messungen nachts und tagsüber bekommen einen eigenen dazu, keine fällt weg.
@@ -227,7 +231,8 @@ struct WeekTracks: View, Animatable {
 
     private func placed(_ day: WeekColumn, cell: CGFloat) -> [Slot] {
         let slots = Self.slots(day)
-        let wanted: CGFloat = slots.count <= 2 ? radius * 2 + 9 : radius * 2 + 2
+        // Morgen und Abend eines Tages stehen enger zusammen als zwei Tage: So sieht man sieben Paare.
+        let wanted: CGFloat = slots.count <= 2 ? radius * 2 + 5 : radius * 2 + 2
         let step = min(wanted, (cell - 2 * radius) / CGFloat(max(slots.count - 1, 1)))
         return slots.enumerated().map { index, slot in
             Slot(part: slot.part, mean: slot.mean, offset: (CGFloat(index) - CGFloat(slots.count - 1) / 2) * step)

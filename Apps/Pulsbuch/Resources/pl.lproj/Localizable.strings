@@ -291,6 +291,7 @@
 "goal.over" = "%d powyżej";
 "goal.over.named" = "%1$@ %2$d powyżej celu";
 "goal.practice" = "Cele powyżej 135/85 dotyczą zwykle pomiarów w gabinecie. W domu średnia od 135/85 uchodzi za podwyższoną. TensiNote zachowuje cel bez zmian, ale z nim nie porównuje. O cel dla pomiarów w domu należy zapytać lekarza.";
+"goal.practice.lead" = "Bez porównania z %@";
 "goal.practice.confirm" = "Jeśli lekarz podał go wyraźnie dla domu, można to potwierdzić przy celu.";
 "goal.practice.most" = "TensiNote nie porównuje z celami powyżej 145 dla wartości górnej lub 85 dla dolnej.";
 "goal.home.raised" = "W domu średnia od 135/85 uchodzi za podwyższoną.";

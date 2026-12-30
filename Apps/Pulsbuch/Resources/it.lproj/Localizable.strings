@@ -291,6 +291,7 @@
 "goal.over" = "%d sopra";
 "goal.over.named" = "%1$@ %2$d sopra l’obiettivo";
 "goal.practice" = "Gli obiettivi sopra 135/85 sono di solito pensati per l’ambulatorio. A casa una media da 135/85 è considerata alta. TensiNote conserva il Suo obiettivo invariato, ma non fa confronti con esso. Chieda al Suo medico l’obiettivo per casa.";
+"goal.practice.lead" = "Nessun confronto con %@";
 "goal.practice.confirm" = "Se il Suo medico lo ha indicato espressamente per casa, lo confermi nell’obiettivo.";
 "goal.practice.most" = "TensiNote non fa confronti con obiettivi sopra 145 per la massima o 85 per la minima.";
 "goal.home.raised" = "A casa una media da 135/85 è considerata alta.";

@@ -8,9 +8,16 @@ struct PracticeGoalNote: View {
 
     var body: some View {
         if let text = target.explanation {
-            Text(text).font(Praxis.text(15, target.compared == nil ? .semibold : .regular, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("goal.practice")
+            // Zuerst in einer Zeile, was gilt, darunter ruhig der ganze Hinweis.
+            VStack(alignment: .leading, spacing: 4) {
+                if target.compared == nil {
+                    Text(T("goal.practice.lead", target.numbers)).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                }
+                Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("goal.practice")
         }
     }
 }
@@ -59,37 +66,66 @@ struct PracticeReason: View {
 }
 
 /// Neutraler Hinweis bei sehr hohen Werten: was jetzt zu tun ist, keine Deutung.
+/// Der Notruf steht als dunkles Feld zuerst, danach, was sonst gilt: So ist er auch zu lesen, wenn der Rest noch zu rollen ist.
 /// Inhalt nach dem Patientenblatt der Nationalen VersorgungsLeitlinie Hypertonie (leitlinien.de).
 struct VeryHighNotice: View {
     /// Die Messung, um die es geht („184/100“), wenn auf der Seite groß ein Mittel steht.
     var value: String?
     /// Nur auf „Heute“: Dort bleibt der Hinweis stehen, bis er hiermit geschlossen wird.
     var onClose: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Abstand des dunklen Felds vom Rand. Seine Ecken folgen denen der Karte, sein Text steht auf derselben Kante wie der übrige.
+    private static let inset: CGFloat = 6
+    private static let edge: CGFloat = 16
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             message
             if let onClose {
                 Button(T("veryhigh.close"), action: onClose).buttonStyle(QuietButtonStyle())
                     .accessibilityIdentifier("veryhigh.close")
+                    .padding(.horizontal, Self.edge)
+                    .padding(.bottom, 8)
             }
         }
         .foregroundStyle(Praxis.ink)
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
         .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.ink, lineWidth: 1))
     }
 
     private var message: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(value.map { "\(T("veryhigh.title")): \($0)" } ?? T("veryhigh.title")).font(Praxis.text(17, .semibold))
+                .padding(.horizontal, Self.edge)
+                .padding(.vertical, 12)
+            emergency
             Text(T("veryhigh.text")).font(Praxis.text(17))
-            Text(EmergencyCall.text()).font(Praxis.text(17, .semibold))
-            if let place = EmergencyCall.place() { Text(place).font(Praxis.text(15, relativeTo: .footnote)) }
+                .padding(.horizontal, Self.edge)
+                .padding(.vertical, 12)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var emergency: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            // Größte Schrift: Der Text braucht die ganze Breite.
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: "phone.fill").font(Praxis.text(17, .semibold)).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(EmergencyCall.text()).font(Praxis.text(17, .semibold))
+                if let place = EmergencyCall.place() { Text(place).font(Praxis.text(15, relativeTo: .footnote)) }
+            }
+        }
+        .foregroundStyle(Praxis.paper)
+        .padding(.horizontal, Self.edge - Self.inset)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Praxis.ink, in: RoundedRectangle(cornerRadius: Praxis.radius - Self.inset))
+        .padding(.horizontal, Self.inset)
     }
 }
 

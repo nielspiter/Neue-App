@@ -291,6 +291,7 @@
 "goal.over" = "%d erboven";
 "goal.over.named" = "%1$@ %2$d boven doel";
 "goal.practice" = "Doelen boven 135/85 zijn meestal bedoeld voor metingen in de praktijk. Thuis geldt een gemiddelde vanaf 135/85 als verhoogd. TensiNote bewaart uw doel ongewijzigd, maar vergelijkt er niet mee. Vraag uw arts naar uw doel voor thuis.";
+"goal.practice.lead" = "Geen vergelijking met %@";
 "goal.practice.confirm" = "Heeft uw arts het uitdrukkelijk voor thuis genoemd, bevestig dat dan bij het doel.";
 "goal.practice.most" = "TensiNote vergelijkt niet met doelen boven 145 voor de bovenwaarde of 85 voor de onderwaarde.";
 "goal.home.raised" = "Thuis geldt een gemiddelde vanaf 135/85 als verhoogd.";

@@ -21,7 +21,7 @@ extension View {
 
 /// Premium: das Bild ist das Angebot. Der gewählte Zeitraum neben dem gleich langen davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
 /// mit eigenen Werten, sobald beide Zeiträume Messungen haben, gleich ob besser oder schlechter; sonst ein benanntes Beispiel.
-/// Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
+/// Davor steht in Worten, was Premium kann. Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
     @Environment(CoreServices.self) private var core
     @Environment(People.self) private var people
@@ -109,7 +109,7 @@ struct OfferView: View {
                             benefits
                             linkRows.id("end")
                         } else {
-                            picture(unit); benefits; plans; terms
+                            benefits; picture(unit); plans; terms
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
@@ -189,13 +189,13 @@ struct OfferView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, isCompact: isLarge)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: 40, isCompact: isLarge)
         }
     }
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
-            Text(T("paywall.includes")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+            Text(T("paywall.includes")).font(Praxis.text(isLarge ? 15 : 17, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)

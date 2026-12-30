@@ -123,7 +123,7 @@ struct TodayView: View {
                 SecondReadingBlock(due: due, picture: Self.picture(size.height)).padding(.top, isLarge ? 36 : 24)
                 Spacer(minLength: 0)
             } else {
-                Spacer(minLength: isLarge ? 28 : 20)
+                Spacer(minLength: isLarge ? 28 : 14)
                 if let next { nextLine(next).padding(.bottom, 28) }
                 week(now: now, height: plan.week)
                 if hidesInWeek(now: now, besides: isResting ? nil : sitting) { SingleHighNote().padding(.top, 6) }

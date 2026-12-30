@@ -291,6 +291,7 @@
 "goal.over" = "%d au-dessus";
 "goal.over.named" = "%1$@ %2$d au-dessus de l’objectif";
 "goal.practice" = "Les objectifs au-dessus de 135/85 sont le plus souvent prévus pour les mesures au cabinet. À domicile, une moyenne à partir de 135/85 est considérée comme élevée. TensiNote conserve votre objectif tel quel, mais ne compare pas avec lui. Demandez à votre médecin votre objectif à domicile.";
+"goal.practice.lead" = "Pas de comparaison avec %@";
 "goal.practice.confirm" = "Si votre médecin l’a fixé expressément pour le domicile, confirmez-le dans l’objectif.";
 "goal.practice.most" = "TensiNote ne compare pas avec un objectif au-dessus de 145 pour la valeur haute ou de 85 pour la valeur basse.";
 "goal.home.raised" = "À domicile, une moyenne à partir de 135/85 est considérée comme élevée.";

@@ -54,6 +54,7 @@ struct GoalQuestionView: View {
     let onContinue: () -> Void
     @Environment(People.self) private var people
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var choice: Choice?
     /// Das gewählte Ziel über 135/85 gilt laut Praxis für zu Hause.
     @State private var isConfirmed = false
@@ -64,21 +65,23 @@ struct GoalQuestionView: View {
     var body: some View {
         VStack(spacing: 0) {
             head
-            FittingPage(sizes: [18, 6]) { top in
+            // Der Knopf steht immer unten, auch wenn unter den Karten der Hinweis zum Praxisziel dazukommt.
+            FittingPage(sizes: [8], isPinned: true) { top in
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(T("q.target.title")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
+                    Text(T("q.target.title")).font(Praxis.title(28)).kerning(-0.5).foregroundStyle(Praxis.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(T("q.target.home")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                         .accessibilityIdentifier("goal.home")
-                    Text(T("q.target.sub")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
-                    Text(T("q.target.both")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).padding(.top, 14)
+                    Text(T("q.target.sub")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    Text(T("q.target.both")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).padding(.top, 8)
                     if isLarge {
                         ForEach(Self.presets, id: \.systolicBelow) { row(.preset($0), "\($0.systolicBelow)/\($0.diastolicBelow)", nil) }
                     } else {
                         HStack(spacing: 10) { ForEach(Self.presets, id: \.systolicBelow) { card($0) } }
                     }
-                    if let target = choice?.target, target.isAboveHomeLimit { PracticeGoalConfirm(target: target, isConfirmed: $isConfirmed) }
+                    if case .preset(let target)? = choice { practiceNote(target) }
                     other
+                    if case .other(let target)? = choice { practiceNote(target) }
                     row(.later, T("q.target.unknown"), T("q.target.unknown.sub"))
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -115,6 +118,18 @@ struct GoalQuestionView: View {
         }
     }
 
+    /// Gilt ein Ziel zu Hause nicht ohne Weiteres, steht das direkt unter der Wahl, die es betrifft.
+    @ViewBuilder
+    private func practiceNote(_ target: TargetRange) -> some View {
+        if target.isAboveHomeLimit {
+            PracticeGoalConfirm(target: target, isConfirmed: $isConfirmed)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Praxis.soft, in: RoundedRectangle(cornerRadius: Praxis.radius))
+                .transition(.opacity)
+        }
+    }
+
     private var head: some View {
         HStack(spacing: 14) {
             BackButton(action: onBack)
@@ -133,14 +148,14 @@ struct GoalQuestionView: View {
     private func card(_ target: TargetRange) -> some View {
         let isOn = choice == .preset(target)
         return Button { pick(.preset(target)) } label: {
-            VStack(alignment: .leading, spacing: 14) {
-                GoalLimit(value: target.systolicBelow, size: 40)
-                GoalLimit(value: target.diastolicBelow, size: 40)
+            VStack(alignment: .leading, spacing: 8) {
+                GoalLimit(value: target.systolicBelow, size: 36)
+                GoalLimit(value: target.diastolicBelow, size: 36)
                 // Auf derselben Kante wie die Zahlen darüber und die Kreise der Zeilen darunter.
                 RadioMark(isOn: isOn).padding(.leading, GoalLimit.inset)
             }
             .padding(.horizontal, Self.cardInset)
-            .padding(.top, 21)
+            .padding(.top, 14)
             .padding(.bottom, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(ChoiceCard(isOn: isOn))
@@ -187,8 +202,10 @@ struct GoalQuestionView: View {
 
     private func pick(_ value: Choice) {
         Haptics.tick()
-        if choice != value { isConfirmed = false }
-        choice = value
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+            if choice != value { isConfirmed = false }
+            choice = value
+        }
     }
 }
 

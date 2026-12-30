@@ -12,6 +12,7 @@ struct EntryView: View {
     var onSaved: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -24,6 +25,8 @@ struct EntryView: View {
     @State private var active: Field = .systolic
     /// Eine schon ausgefüllte Zahl angetippt: Die nächste Ziffer beginnt sie neu.
     @State private var replaces = false
+    /// Bei einem sehr hohen Wert machen die Tasten dem Hinweis Platz. Ein Tipp auf eine Zahl holt sie zurück.
+    @State private var wantsKeys = false
     @State private var systolic = ""
     @State private var diastolic = ""
     @State private var pulse = ""
@@ -143,15 +146,21 @@ struct EntryView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .onChange(of: isVeryHigh) { _, high in
-                    // Bei normaler Schrift stehen Zahlen und Hinweis zusammen da, nur größte Schrift rollt.
-                    guard high, isLarge else { return }
-                    withAnimation { proxy.scrollTo("veryhigh", anchor: .bottom) }
+                    guard high else { return }
+                    wantsKeys = false
+                    AccessibilityNotification.Announcement(T("veryhigh.title") + ". " + EmergencyCall.text()).post()
+                    // Bei normaler Schrift stehen Zahlen und Hinweis zusammen da, nur größte Schrift rollt: bis zum Anfang des Hinweises.
+                    guard isLarge else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("veryhigh", anchor: .top) }
                 }
             }
             VStack(spacing: 0) {
                 detailsRow
-                Keypad(height: sizes.key, textSize: sizes.keyText, onDigit: enter, onDelete: deleteDigit)
-                    .padding(.top, 4)
+                if !hidesKeys {
+                    Keypad(height: sizes.key, textSize: sizes.keyText, onDigit: enter, onDelete: deleteDigit)
+                        .padding(.top, 4)
+                        .transition(.opacity)
+                }
                 Button { save() } label: { Text(isFirstOfTwo ? T("entry.save.next") : T("entry.save")) }
                     .buttonStyle(ActionButtonStyle())
                     .disabled(!canSave)
@@ -161,6 +170,7 @@ struct EntryView: View {
             .padding(.horizontal, Praxis.gutter)
             .modifier(FootEdge(showsLine: isVeryHigh))
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: hidesKeys)
     }
 
     private var title: String {
@@ -199,6 +209,10 @@ struct EntryView: View {
 
     private var isVeryHigh: Bool { Self.showsVeryHigh(systolic: systolic, diastolic: diastolic) }
 
+    private var hidesKeys: Bool { isVeryHigh && !wantsKeys }
+    /// Welche Zahl als aktiv gezeichnet wird. Ohne Tasten keine.
+    private func isMarked(_ field: Field) -> Bool { active == field && !hidesKeys }
+
     /// Der Hinweis hängt nur am oberen und unteren Wert. Ein halb getippter Puls nimmt ihn nicht weg.
     static func showsVeryHigh(systolic: String, diastolic: String) -> Bool {
         guard let value = entered(systolic: systolic, diastolic: diastolic) else { return false }
@@ -225,7 +239,7 @@ struct EntryView: View {
             ZStack(alignment: .topLeading) {
                 ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.homeTarget, height: sizes.field,
                             progress: entered == nil ? 0 : 1)
-                    .animation(.easeOut(duration: 0.3), value: entered)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: entered)
                     .offset(x: geo.size.width - ScaleStroke.width, y: -ScaleStroke.headroom)
                 numberField(.systolic, sample: "000", size: sizes.digits, width: room, column: column)
                 numberField(.diastolic, sample: "00", size: sizes.digits, width: room, column: column)
@@ -242,19 +256,19 @@ struct EntryView: View {
         HStack(alignment: .top, spacing: 12) {
             ForEach([Field.systolic, .diastolic, .pulse], id: \.self) { field in
                 let value = text(of: field)
-                let isActive = active == field
-                Button { select(field) } label: {
+                let isActive = isMarked(field)
+                Button { tap(field) } label: {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(name(field)).font(Praxis.text(15, isActive ? .semibold : .regular, relativeTo: .footnote, max: 18))
                             .foregroundStyle(isActive ? Praxis.accent : Praxis.mute)
                         InkNumber(value.isEmpty ? "–" : value, size: 52, color: value.isEmpty ? Praxis.mute : color(field))
                             .frame(height: InkMetrics("0", size: 52).height, alignment: .bottom)
-                        Capsule().fill(isActive ? Praxis.accent : .clear).frame(width: InkMetrics("000", size: 52).width, height: 2.5)
+                        Capsule().fill(isActive ? Praxis.accent : (value.isEmpty ? Praxis.dusk : .clear)).frame(width: InkMetrics("000", size: 52).width, height: 2.5)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
+                .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { tap(field) })
             }
         }
     }
@@ -294,7 +308,7 @@ struct EntryView: View {
 
     /// Himbeere heißt überall dasselbe: Diese Zahl ist nicht im Ziel. Solange noch getippt wird oder ohne Ziel bleibt sie dunkel.
     private func color(_ field: Field) -> Color {
-        if active == field && replaces { return Praxis.mute }
+        if isMarked(field) && replaces { return Praxis.mute }
         guard let target = people.active.homeTarget, let entered else { return Praxis.ink }
         let check = target.check(entered)
         let isOver = field == .systolic ? check.isUpperOver : (field == .diastolic && check.isLowerOver)
@@ -314,7 +328,7 @@ struct EntryView: View {
     /// der die Zahl stehen wird.
     private func numberField(_ field: Field, sample: String, size full: CGFloat, width: CGFloat, column: CGFloat) -> some View {
         let value = text(of: field)
-        let isActive = active == field
+        let isActive = isMarked(field)
         let label = Praxis.size(17, max: 26)
         let small = Praxis.size(15, relativeTo: .footnote, max: 22)
         let size = fittedSize(field, sample: sample, size: full, width: width)
@@ -323,7 +337,7 @@ struct EntryView: View {
         let line = value.isEmpty ? InkMetrics(sample, size: size).width : ink.width
         let tint = isActive ? Praxis.accent : Praxis.mute
         let names = max(column, line + 18)
-        return Button { select(field) } label: {
+        return Button { tap(field) } label: {
             ZStack(alignment: .topLeading) {
                 InkNumber(value, size: size, color: color(field)).offset(y: height - ink.height)
                 if value.isEmpty || isActive {
@@ -337,7 +351,7 @@ struct EntryView: View {
             .frame(width: width, height: height + 12, alignment: .topLeading)
             .contentShape(Rectangle())
         }
-        .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { select(field) })
+        .modifier(FieldButton(name: "\(name(field)), \(unit(field))", value: value, isActive: isActive, id: "entry.\(field)") { tap(field) })
     }
 
     @ViewBuilder
@@ -380,6 +394,11 @@ struct EntryView: View {
         replaces = !text(of: field).isEmpty
     }
 
+    private func tap(_ field: Field) {
+        select(field)
+        wantsKeys = true
+    }
+
     private func enter(_ digit: Int) {
         Haptics.tick()
         let next = Self.typed(text(of: active), digit: digit, replacing: replaces)
@@ -389,7 +408,8 @@ struct EntryView: View {
         switch active {
         case .systolic: move(to: .diastolic, T("value.bottom"))
         case .diastolic: move(to: .pulse, T("value.pulse"))
-        default: break
+        // Puls fertig: Der Hinweis bei einem sehr hohen Wert bekommt wieder den ganzen Platz.
+        default: wantsKeys = false
         }
     }
 

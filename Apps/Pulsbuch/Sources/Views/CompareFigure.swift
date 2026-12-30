@@ -66,6 +66,8 @@ struct CompareFigure: View {
     let nowTitle: String
     /// Punkte je mmHg.
     var unit: CGFloat = 1.9
+    /// Größe der Ziffern bei normaler Schrift.
+    var digits: CGFloat = 50
     /// Größte Schrift auf der Bezahlseite: beide Zeiträume klein nebeneinander, damit Bild und Preis ohne Rollen zu sehen sind.
     var isCompact = false
 
@@ -78,7 +80,7 @@ struct CompareFigure: View {
     private var bar: CGFloat { isLarge ? 32 : 22 }
 
     var body: some View {
-        let size: CGFloat = isLarge ? 96 : (isCompact ? 32 : 50)
+        let size: CGFloat = isLarge ? 96 : (isCompact ? 32 : digits)
         let plan = CompareLayout([comparison.previous, comparison.current], target: comparison.target, digit: InkMetrics("0", size: size).height,
                                  label: Praxis.size(15, relativeTo: .footnote, max: isCompact ? 17 : 34), unit: unit)
         Group {
@@ -106,10 +108,11 @@ struct CompareFigure: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Praxis.text(17, .semibold, max: isCompact ? 22 : .infinity)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
-                // Normale Schrift: Jede Zahl steht auf ihrer Seite der Linie, das sagt es ohne Wort. Größte Schrift: Das Urteil steht dabei.
-                if isLarge, let target = comparison.target {
+                // Das Urteil in Worten, damit das Bild niemand erst lernen muss. Nur im kleinen Bild der größten Schrift fehlt der Platz.
+                if !isCompact, let target = comparison.target {
                     Text(verdict(mean)).font(Praxis.text(15, .semibold, relativeTo: .footnote))
                         .foregroundStyle(target.check(mean).isUnder ? Praxis.ink : Praxis.over)
+                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                 }
             }
             .padding(.trailing, 6)
@@ -129,6 +132,11 @@ struct CompareFigure: View {
         return target.check(mean).isUnder ? T("today.under") : T("today.notunder")
     }
 
+    private func word(_ goal: Int, isUpper: Bool, showsGoal: Bool) -> String {
+        if showsGoal { return T("goal.short", goal) }
+        return isUpper ? T("value.top") : T("value.bottom")
+    }
+
     private func drawing(_ mean: Average, index: Int, plan: CompareLayout, size: CGFloat, width: CGFloat, showsGoal: Bool) -> some View {
         let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
         let shown = mean.shown(comparison.target)
@@ -144,9 +152,10 @@ struct CompareFigure: View {
                 .offset(y: span.top)
             InkNumber(shown.systolic, size: own, isOver: span.check.isUpperOver).offset(x: x, y: plan.number(mean, isUpper: true))
             InkNumber(shown.diastolic, size: own, isOver: span.check.isLowerOver).offset(x: x, y: plan.number(mean, isUpper: false))
-            if showsGoal {
+            // Links steht, welche Zahl der obere und welche der untere Wert ist, rechts an derselben Stelle ihr Ziel.
+            if showsGoal || !isLarge {
                 ForEach(Array(goals.enumerated()), id: \.offset) { place, goal in
-                    Text(T("goal.short", goal)).font(.system(size: plan.label)).foregroundStyle(Praxis.mute)
+                    Text(word(goal, isUpper: place == 0, showsGoal: showsGoal)).font(.system(size: plan.label)).foregroundStyle(Praxis.mute)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(width: max(width - x, 1), alignment: .leading)
                         .offset(x: x, y: plan.word(mean, isUpper: place == 0))

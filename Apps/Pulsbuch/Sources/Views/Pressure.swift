@@ -404,10 +404,14 @@ struct GoalLimit: View {
     let value: Int
     let size: CGFloat
     var name: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 12) {
+            // Stellt man das Ziel um, läuft die Zahl zum neuen Wert.
             InkNumber(value, size: size)
+                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
+                .animation(.easeOut(duration: 0.2), value: value)
             if let name {
                 Text(name).font(Praxis.text(17, max: 26)).foregroundStyle(Praxis.mute)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -816,13 +820,21 @@ struct WeekLine: View {
         let parts = Self.parts(readings)
         let lead = Text(verbatim: target == nil ? "" : T("week.inTarget") + " ")
         parts.reduce(lead) { line, part in
-            let words: String = "\u{00A0}" + Self.text(readings, part, target: target)
             let gap: String = part == parts.first ? "" : "   "
-            return line + Text(verbatim: gap) + mark(part) + Text(verbatim: words)
+            let start: Text = line + Text(verbatim: gap) + mark(part)
+            return start + words(part)
         }
-        .font(Praxis.text(15, relativeTo: .footnote)).foregroundColor(Praxis.ink)
+        .font(Praxis.text(17, relativeTo: .footnote)).foregroundColor(Praxis.ink)
         .lineLimit(1).minimumScaleFactor(0.6)
         .accessibilityLabel(parts.map { WeekSentences.text(readings, $0, target: target) ?? $0.title }.joined(separator: ", "))
+    }
+
+    /// Der Name leise, die Zählung kräftig: Sie ist die Aussage.
+    private func words(_ part: Daypart) -> Text {
+        let name: Text = Text(verbatim: "\u{00A0}" + Self.name(part, target: target))
+        guard let target else { return name }
+        let count: Text = Text(verbatim: Self.count(readings, part, target: target)).font(Praxis.text(17, .semibold, relativeTo: .footnote))
+        return name + Text(verbatim: " ") + count
     }
 
     private func mark(_ part: Daypart) -> Text {
@@ -836,9 +848,17 @@ struct WeekLine: View {
 
     /// „morgens 5 von 7“, gezählt wie im Bericht. Ohne Ziel nur der Name.
     static func text(_ readings: [ReadingValue], _ part: Daypart, target: TargetRange?) -> String {
-        guard let target else { return part.title }
+        guard let target else { return name(part, target: nil) }
+        return name(part, target: target) + " " + count(readings, part, target: target)
+    }
+
+    private static func name(_ part: Daypart, target: TargetRange?) -> String {
+        target == nil ? part.title : part.title.lowercased(with: LanguageChoice.locale)
+    }
+
+    private static func count(_ readings: [ReadingValue], _ part: Daypart, target: TargetRange) -> String {
         let found = Insights.daysInTarget(readings, part, target: target)
-        return part.title.lowercased(with: LanguageChoice.locale) + " " + T("week.hits", found.hits, found.days)
+        return T("week.hits", found.hits, found.days)
     }
 }
 

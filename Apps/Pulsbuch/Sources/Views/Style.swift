@@ -272,6 +272,7 @@ struct ActionButtonStyle: ButtonStyle {
     /// Nur ein Wort: Bei größter Schrift wächst es ganz mit.
     var isShort = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var fill: Color { isEnabled ? (isPrimary ? Praxis.action : Praxis.card) : Praxis.soft }
     private var ink: Color { isEnabled ? (isPrimary ? Praxis.onAction : Praxis.ink) : Praxis.mute }
@@ -290,6 +291,9 @@ struct ActionButtonStyle: ButtonStyle {
             .background(fill, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in isPressed }
     }
 }
 
@@ -321,6 +325,8 @@ struct UnderlineTabs<Item: Hashable>: View {
     let title: (Item) -> String
     @Binding var selection: Item
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var marker
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize { menu } else { row }
@@ -345,7 +351,8 @@ struct UnderlineTabs<Item: Hashable>: View {
                         .foregroundStyle(on ? Praxis.ink : Praxis.mute)
                         .frame(minHeight: 42)
                         .overlay(alignment: .bottom) {
-                            Capsule().fill(on ? Praxis.ink : Color.clear).frame(height: 2)
+                            // Ein Strich für alle: Er gleitet zum neuen Wort.
+                            if on { Capsule().fill(Praxis.ink).frame(height: 2).matchedGeometryEffect(id: "marker", in: marker) }
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -354,6 +361,7 @@ struct UnderlineTabs<Item: Hashable>: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
     }
 }
 

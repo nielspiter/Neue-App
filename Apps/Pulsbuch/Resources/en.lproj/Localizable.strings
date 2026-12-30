@@ -291,6 +291,7 @@
 "goal.over" = "%d above";
 "goal.over.named" = "%1$@ %2$d above target";
 "goal.practice" = "Targets above 135/85 are usually meant for readings at the doctor’s. At home, an average of 135/85 or more counts as raised. TensiNote keeps your target unchanged but does not compare against it. Ask your doctor for your target at home.";
+"goal.practice.lead" = "No comparison with %@";
 "goal.practice.confirm" = "If your doctor gave it expressly for home, confirm that where you set the target.";
 "goal.practice.most" = "TensiNote does not compare with targets above 145 for the upper or 85 for the lower value.";
 "goal.home.raised" = "At home, an average of 135/85 or more counts as raised.";
