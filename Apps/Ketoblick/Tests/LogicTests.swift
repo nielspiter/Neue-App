@@ -290,6 +290,38 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(sure > 100, "Der Test sieht auch klare Fälle")
     }
 
+    /// 30 feste Fälle: Urteil, Spanne und Rest widersprechen sich nie.
+    func testVerdictRangeAndRestNeverContradict() {
+        let limit = 30.0
+        var seen: Set<KetoCheck.Verdict> = []
+        for (index, net) in [2.0, 9, 12, 18, 29, 31, 40, 44, 55, 70].enumerated() {
+            for before in [0.0, 8, 20] {
+                let confidence = ["high", "medium", "low"][index % 3]
+                let eaten = before > 0 ? [meal(.now, before)] : []
+                var check = KetoCheck(dish([item(net: net)], confidence: confidence).checked(), eaten: eaten, limit: limit)
+                check.confirmedDish = true
+                let verdict = check.verdict
+                seen.insert(verdict)
+                let day = check.before + check.total.netCarbs
+                let rest: Double = limit - day
+                let name = "\(net) nach \(before)"
+                XCTAssertNil(check.openPoint, name)
+                XCTAssertTrue(check.range.low <= check.total.netCarbs && check.total.netCarbs <= check.range.high, name)
+                switch verdict {
+                case .fits:
+                    XCTAssertTrue(check.dayHigh <= limit + 0.5 && rest >= -0.5, name)
+                case .likely:
+                    XCTAssertTrue(check.dayHigh > limit + 0.5 && rest >= -0.5, name)
+                case .tight, .over:
+                    XCTAssertTrue(check.dayHigh > limit && rest < -0.5 && check.isOver, name)
+                case .open, .diary:
+                    XCTFail(name)
+                }
+            }
+        }
+        XCTAssertEqual(seen, [.fits, .likely, .tight, .over], "Alle vier Urteile kommen vor")
+    }
+
     // MARK: N6 bis N8 Schutz
 
     func testMedicationQuestionsLeadToCautions() {
