@@ -444,7 +444,7 @@ struct SubscriptionReceipt: View {
     private var plan: String {
         guard core.purchases.isPremium, let info else { return "" }
         let isYearly = info.productID == core.purchases.config.yearlyID
-        let price = (isYearly ? core.purchases.yearly : core.purchases.monthly)?.displayPrice ?? ""
+        let price = (isYearly ? core.purchases.yearly : core.purchases.monthly)?.textPrice ?? ""
         return [T(isYearly ? "receipt.yearly" : "receipt.monthly"), price].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 

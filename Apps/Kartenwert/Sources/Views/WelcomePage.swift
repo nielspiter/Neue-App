@@ -112,7 +112,7 @@ struct WelcomePage: View {
         let free = core.gate.freeScans
         guard let yearly = core.purchases.yearly else { return coreText("onboarding.price.free", free) }
         let days = core.purchases.trialDays(for: yearly)
-        if days > 0 { return coreText("onboarding.price.trial", free, yearly.displayPrice, coreText("period.year"), days) }
-        return coreText("onboarding.price", free, yearly.displayPrice, coreText("period.year"))
+        if days > 0 { return coreText("onboarding.price.trial", free, yearly.textPrice, coreText("period.year"), days) }
+        return coreText("onboarding.price", free, yearly.textPrice, coreText("period.year"))
     }
 }
