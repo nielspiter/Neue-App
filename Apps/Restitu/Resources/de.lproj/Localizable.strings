@@ -674,3 +674,4 @@
 "letter.receipts.other" = "%d Belege mitschicken";
 "ds.receipts" = "Belege";
 "ds.receipts.where" = "Nur auf diesem iPhone, Fotos ohne Aufnahmeort. Sie teilen sie selbst mit dem Brief oder nehmen sie in die Sicherung auf.";
+"privacy.line" = "Kein Konto, keine Telefonnummer, keine Werbung. Ihre Angaben bleiben auf diesem iPhone.";

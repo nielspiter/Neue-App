@@ -674,3 +674,4 @@
 "letter.receipts.other" = "Dołącz załączniki: %d";
 "ds.receipts" = "Załączniki";
 "ds.receipts.where" = "Tylko na tym iPhonie, zdjęcia bez lokalizacji. O udostępnieniu z pismem lub włączeniu do kopii decyduje użytkownik.";
+"privacy.line" = "Bez konta, bez numeru telefonu, bez reklam. Dane zostają na tym iPhonie.";

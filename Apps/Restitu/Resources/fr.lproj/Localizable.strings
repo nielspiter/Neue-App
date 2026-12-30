@@ -674,3 +674,4 @@
 "letter.receipts.other" = "Joindre %d justificatifs";
 "ds.receipts" = "Justificatifs";
 "ds.receipts.where" = "Uniquement sur cet iPhone, photos sans lieu de prise de vue. Vous les partagez vous-même avec la lettre ou les incluez dans la sauvegarde.";
+"privacy.line" = "Pas de compte, pas de numéro de téléphone, pas de publicité. Vos données restent sur cet iPhone.";

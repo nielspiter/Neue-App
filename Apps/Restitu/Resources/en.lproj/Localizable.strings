@@ -674,3 +674,4 @@
 "letter.receipts.other" = "Include %d receipts";
 "ds.receipts" = "Receipts";
 "ds.receipts.where" = "Only on this iPhone, photos without their location. You share them with the letter yourself or include them in the backup.";
+"privacy.line" = "No account, no phone number, no ads. Your details stay on this iPhone.";

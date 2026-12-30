@@ -167,6 +167,8 @@ struct RestituPlusView: View {
                 .accessibilityIdentifier("plusBenefit")
             Text(T("plus.free")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                 .accessibilityIdentifier("plusFree")
+            Text(T("privacy.line")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .accessibilityIdentifier("plusPrivacy")
         }
         .fixedSize(horizontal: false, vertical: true)
     }

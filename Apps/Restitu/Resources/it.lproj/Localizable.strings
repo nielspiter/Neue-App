@@ -674,3 +674,4 @@
 "letter.receipts.other" = "Includi %d documenti";
 "ds.receipts" = "Documenti";
 "ds.receipts.where" = "Solo su questo iPhone, foto senza luogo di scatto. È Lei a condividerli con la lettera o a includerli nella copia.";
+"privacy.line" = "Nessun account, nessun numero di telefono, nessuna pubblicità. I Suoi dati restano su questo iPhone.";

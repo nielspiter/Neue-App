@@ -28,6 +28,10 @@ struct WelcomeView: View {
                 Text(T("welcome.scope")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
+                Text(T("privacy.line")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("welcomePrivacy")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, BandMetrics.edge)

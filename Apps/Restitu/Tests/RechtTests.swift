@@ -39,6 +39,11 @@ final class RechtTests: XCTestCase {
 
     // MARK: M1, M5 Bordkarte
 
+    /// Der Satz zu Konto und Werbung (Begrüßung, Bezahlseite) steht in der Sprachdatei.
+    func testPrivacyLineExists() {
+        XCTAssertNotEqual(T("privacy.line"), "privacy.line")
+    }
+
     func testNoVerdictRightAfterScan() throws {
         var input = CheckInput()
         input.delayMinutes = 10; input.cause = .extraordinary

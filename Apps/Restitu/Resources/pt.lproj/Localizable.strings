@@ -674,3 +674,4 @@
 "letter.receipts.other" = "Incluir %d comprovativos";
 "ds.receipts" = "Comprovativos";
 "ds.receipts.where" = "Apenas neste iPhone, fotos sem o local. É você que os partilha com a carta ou os inclui na cópia.";
+"privacy.line" = "Sem conta, sem número de telefone, sem publicidade. Os seus dados ficam neste iPhone.";
