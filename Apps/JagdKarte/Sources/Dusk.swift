@@ -12,7 +12,7 @@ enum DuskMode: String, CaseIterable, Identifiable {
     var title: String { T("look.\(rawValue)") }
 
     /// `nil` = wie das iPhone. Ohne bekannten Ort wird nichts geraten.
-    func scheme(at now: Date, place: Coord?, calendar: Calendar = .current) -> ColorScheme? {
+    func scheme(at now: Date, place: Coord?, calendar: Calendar = TextLanguage.calendar) -> ColorScheme? {
         switch self {
         case .system: return nil
         case .dark: return .dark

@@ -628,7 +628,7 @@ struct LogFilter: Equatable {
     var species: Species?
     var revierID: UUID?
 
-    func matches(date: Date, species entry: Species, revierID entryRevier: UUID?, calendar: Calendar = .current) -> Bool {
+    func matches(date: Date, species entry: Species, revierID entryRevier: UUID?, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard HuntingYear.range(startYear: year, calendar: calendar).contains(date) else { return false }
         if let species, species != entry { return false }
         if let revierID, revierID != entryRevier { return false }

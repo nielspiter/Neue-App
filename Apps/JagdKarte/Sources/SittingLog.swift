@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PhotoCore
 
 /// Ein Ansitz: wo, von wann bis wann. Der Name steht mit dabei, damit der Eintrag lesbar bleibt, wenn der Sitz gelöscht wird.
 struct Sitting: Codable, Equatable, Identifiable, Sendable {
@@ -15,7 +16,7 @@ struct Sitting: Codable, Equatable, Identifiable, Sendable {
     func duration(now: Date) -> TimeInterval { max((end ?? now).timeIntervalSince(start), 0) }
 
     /// „15:40“, an einem anderen Tag „20. Dez., 15:40“.
-    func startText(now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
+    func startText(now: Date = ScreenshotSupport.now, calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(start, inSameDayAs: now) ? start.clock : start.shortDay + ", " + start.clock
     }
 

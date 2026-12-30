@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Wind zu einem Zeitpunkt des Tages: jetzt oder zu einer vollen Stunde.
 struct WindSlot: Equatable, Identifiable {
@@ -28,7 +29,7 @@ struct WindTimeline: Equatable {
     var hasForecast: Bool { lightEnd != nil }
 
     static func make(now: Date, current: WindStore.HourWind?, isForecast: Bool, hourly: [WindStore.HourWind], dusk: Date?,
-                     calendar: Calendar = .current, loaded: Date? = nil) -> WindTimeline {
+                     calendar: Calendar = TextLanguage.calendar, loaded: Date? = nil) -> WindTimeline {
         guard let current else { return WindTimeline() }
         let first = WindSlot(date: now, isNow: true, direction: current.direction, strength: current.strength)
         let onlyNow = WindTimeline(slots: [first], lightEnd: nil)
@@ -178,7 +179,7 @@ enum SeatText {
     }
 
     /// „16 Uhr“ (Deutsch), „16 h“ (Französisch), „16 uur“ (Niederländisch), sonst die Uhrzeit.
-    static func hour(_ date: Date, language: String = LanguageChoice.effective, calendar: Calendar = .current) -> String {
+    static func hour(_ date: Date, language: String = LanguageChoice.effective, calendar: Calendar = TextLanguage.calendar) -> String {
         let hour = calendar.component(.hour, from: date)
         guard calendar.component(.minute, from: date) == 0 else { return date.clock }
         switch language {
@@ -298,7 +299,7 @@ enum SeatText {
 
     /// Setzt den Abruf der Vorhersage ein: „14:05“, an einem anderen Tag „20. Dez., 14:05“. Dafür gibt es je Satz einen zweiten Text („.day“), sonst
     /// hieße es auf Spanisch „de las 20 dic“. Ein älterer Wind selbst ist nie von gestern oder höchstens 3 Stunden alt: Dort genügt die Uhrzeit.
-    static func loaded(_ key: String, _ date: Date, now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
+    static func loaded(_ key: String, _ date: Date, now: Date = ScreenshotSupport.now, calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(date, inSameDayAs: now) ? T(key, date.clock) : T(key + ".day", date.shortDay + ", " + date.clock)
     }
 

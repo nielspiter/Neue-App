@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import CoreLocation
 import WeatherKit
+import PhotoCore
 
 /// Wind: von Hand gewählt (gilt bis Mitternacht) oder – nur wenn der Nutzer es einschaltet – aus Apple Wetter
 /// (Aufgabe 30). Dazu geht allein der auf ~1 km gerundete Ort des Reviers an Apple; die Hand-Eingabe bleibt Rückfall und hat Vorrang.
@@ -74,7 +75,7 @@ final class WindStore {
     /// Pflicht-Hinweis von Apple Wetter (Logo + Rechtliches), sobald eine Vorhersage geladen wurde.
     private(set) var attribution: WeatherAttribution?
 
-    init(defaults: UserDefaults = .standard, now: Date = Date(), calendar: Calendar = .current) {
+    init(defaults: UserDefaults = .standard, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) {
         self.defaults = defaults
         self.calendar = calendar
         if let shot = defaults.string(forKey: "shotWind") {

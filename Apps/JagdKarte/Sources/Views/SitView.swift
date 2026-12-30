@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ansitz: der Zeitplan für heute. Oben in einer Zeile das Büchsenlicht, darunter groß der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
+/// Ansitz: der Zeitplan für heute. Oben die Restzeit und darunter das Büchsenlicht, darunter groß der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
 /// Sitze als schmale Zeilen über derselben Achse. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
@@ -371,21 +371,27 @@ struct SitView: View {
         return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)
     }
 
-    /// „Büchsenlicht bis 16:59, noch 7 Std. 18 Min., Richtwert“ in einer Zeile unter dem Titel.
-    private func lightLine(_ time: Date) -> Text {
+    /// Unter dem Titel groß die Restzeit („Noch 7 Std. 18 Min.“), darunter ruhig „Büchsenlicht bis 16:59, Richtwert“.
+    @ViewBuilder private func lightLines(_ time: Date) -> some View {
         // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
-        let rest = [remaining, T("sit.guide")].compactMap { $0 }.joined(separator: ", ")
         let head = Text(lightTitle + "\u{00A0}").foregroundColor(AppRecipe.muted)
         let clock = Text(time.clock).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
-        let tail = Text(", " + rest).foregroundColor(AppRecipe.muted)
-        return head + clock + tail
+        let tail = Text(", " + T("sit.guide")).foregroundColor(AppRecipe.muted)
+        VStack(alignment: .leading, spacing: 2) {
+            if let remaining {
+                Text(SeatText.capital(remaining)).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+            }
+            (head + clock + tail).jk(17)
+        }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func lightPart(hasPlan: Bool) -> some View {
         if let day {
             VStack(alignment: .leading, spacing: 0) {
                 if let lightTime {
-                    lightLine(lightTime).jk(15).monospacedDigit()
+                    lightLines(lightTime)
                     // Der Plan darunter hat dieselbe Achse; zwei Bänder übereinander wären doppelt.
                     if !big, !hasPlan { DaylightBand(day: day, now: isToday ? date : nil).padding(.top, 4) }
                 } else {
@@ -673,6 +679,9 @@ private struct SeatPlanRow<Axis: View>: View {
     @ViewBuilder private func verdict(_ outlook: SeatOutlook, _ big: Bool) -> some View {
         if isLocked {
             Text(T("share.lockedShort")).jk(15).foregroundStyle(AppRecipe.muted)
+        } else if isBest, outlook.fit == .good, outlook.fitsToTheEnd {
+            // Die Uhrzeit des Lichtendes steht schon gleich darüber.
+            FitLabel(fit: outlook.fit, text: SeatText.headline(outlook), size: 17)
         } else if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {
             FitLabel(fit: outlook.fit, text: line, size: big || isBest ? 17 : 15)
         } else {

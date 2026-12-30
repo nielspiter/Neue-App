@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Sitze aus der Datei eines Mitjägers: ansehen immer gratis; das Windurteil dafür ein paar Tage zum Probieren, danach mit Abo.
 /// Eigene Sitze und alle Einträge sind davon nie betroffen.
@@ -9,13 +10,13 @@ enum GuestGate {
     /// Der Tag des Einlesens und der folgende, damit man „morgen“ einmal planen kann.
     static let probeDays = 2
 
-    static func locks(_ sharedAt: Date?, hasAccess: Bool, now: Date, calendar: Calendar = .current) -> Bool {
+    static func locks(_ sharedAt: Date?, hasAccess: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard !hasAccess, let sharedAt, let end = calendar.date(byAdding: .day, value: probeDays, to: calendar.startOfDay(for: sharedAt)) else { return false }
         return now >= end
     }
 
     /// Die guten Winde, mit denen geurteilt wird. Leer = kein Urteil.
-    static func winds(_ seat: Facility, hasAccess: Bool, now: Date, calendar: Calendar = .current) -> [WindDir] {
+    static func winds(_ seat: Facility, hasAccess: Bool, now: Date, calendar: Calendar = TextLanguage.calendar) -> [WindDir] {
         locks(seat.sharedAt, hasAccess: hasAccess, now: now, calendar: calendar) ? [] : seat.goodWinds
     }
 

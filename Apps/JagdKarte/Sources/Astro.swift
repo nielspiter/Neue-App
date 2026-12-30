@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sonne und Mond, auf dem iPhone gerechnet (ohne Netz). Verfahren: NOAA-Näherung für Sonnenauf- und -untergang
 /// (Genauigkeit etwa 1–2 Minuten in Mitteleuropa), Mond nach Montenbruck/Pfleger.
@@ -23,7 +24,7 @@ enum Astro {
         var nightEnds: Date? { sunrise?.addingTimeInterval(-90 * 60) }
     }
 
-    static func day(_ date: Date, lat: Double, lon: Double, calendar: Calendar = .current) -> Day {
+    static func day(_ date: Date, lat: Double, lon: Double, calendar: Calendar = TextLanguage.calendar) -> Day {
         Day(
             sunrise: time(date, lat: lat, lon: lon, event: .sun, rising: true, calendar: calendar),
             sunset: time(date, lat: lat, lon: lon, event: .sun, rising: false, calendar: calendar),
@@ -33,7 +34,7 @@ enum Astro {
     }
 
     /// Zeitpunkt eines Ereignisses am Kalendertag von `date` (in der Zeitzone des Kalenders); `nil` bei Polartag/-nacht.
-    static func time(_ date: Date, lat: Double, lon: Double, event: Event, rising: Bool, calendar: Calendar = .current) -> Date? {
+    static func time(_ date: Date, lat: Double, lon: Double, event: Event, rising: Bool, calendar: Calendar = TextLanguage.calendar) -> Date? {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
         // Der Tag des Jahres bestimmt den Sonnenstand: Mit einem islamischen Datum wären Büchsenlicht und Nachtzeit falsch.
@@ -105,7 +106,7 @@ enum Astro {
         var set: Date?
     }
 
-    static func moonTimes(_ date: Date, lat: Double, lon: Double, calendar: Calendar = .current) -> MoonTimes {
+    static func moonTimes(_ date: Date, lat: Double, lon: Double, calendar: Calendar = TextLanguage.calendar) -> MoonTimes {
         let start = calendar.startOfDay(for: date)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
         // Mittlere Parallaxe, Brechung und Mondradius zusammen: Auf- und Untergang bei +8 Bogenminuten.
@@ -196,7 +197,7 @@ enum Astro {
         case over(next: Date?)
     }
 
-    static func light(_ now: Date, lat: Double, lon: Double, calendar: Calendar = .current) -> LightStatus? {
+    static func light(_ now: Date, lat: Double, lon: Double, calendar: Calendar = TextLanguage.calendar) -> LightStatus? {
         let today = day(now, lat: lat, lon: lon, calendar: calendar)
         guard let dawn = today.civilDawn, let dusk = today.civilDusk else { return nil }
         if now < dawn { return .before(dawn) }

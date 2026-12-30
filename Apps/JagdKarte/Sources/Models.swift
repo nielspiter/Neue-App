@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import CoreLocation
+import PhotoCore
 
 /// Revier mit Grenze. Die Grenze liegt als JSON in `boundaryData` (robuster als Listen eigener Typen in SwiftData).
 @Model
@@ -306,13 +307,13 @@ enum Tally {
     }
 
     /// An wie vielen Tagen es an einem Sitz Erfolg mit Windangabe gab. Ein Tag mit zwei Winden zählt einmal.
-    static func winDays(_ entries: [(seat: UUID?, wind: WindDir?, date: Date)], at seat: UUID, calendar: Calendar = .current) -> Int {
+    static func winDays(_ entries: [(seat: UUID?, wind: WindDir?, date: Date)], at seat: UUID, calendar: Calendar = TextLanguage.calendar) -> Int {
         Set(entries.filter { $0.seat == seat && $0.wind != nil }.map { calendar.startOfDay(for: $0.date) }).count
     }
 
     /// Bei welchem Wind es an einem Sitz Erfolg gab, der häufigste zuerst. Gezählt werden Tage, nicht Stück: Kitz und Ricke am selben Abend sind ein Erfolg.
     /// Nur eigene Einträge mit Sitz und Wind; nichts wird geschätzt.
-    static func wins(_ entries: [(seat: UUID?, wind: WindDir?, date: Date)], at seat: UUID, calendar: Calendar = .current) -> [WindWin] {
+    static func wins(_ entries: [(seat: UUID?, wind: WindDir?, date: Date)], at seat: UUID, calendar: Calendar = TextLanguage.calendar) -> [WindWin] {
         var days: [WindDir: Set<Date>] = [:]
         for entry in entries where entry.seat == seat {
             if let wind = entry.wind { days[wind, default: []].insert(calendar.startOfDay(for: entry.date)) }

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sitzplan eines Tages in drei Feldern. Jedes Feld urteilt über genau eine volle Stunde der Vorhersage und nennt sie.
 enum DayPart: String, CaseIterable, Identifiable {
@@ -23,7 +24,7 @@ enum DayState: Equatable {
 
 enum DayPlan {
     /// Morgens: erste volle Stunde mit Büchsenlicht. Mittags: 12 Uhr. Abends: die letzte Stunde, die noch mindestens 30 Minuten Licht hat.
-    static func hours(on day: Date, place: Coord, calendar: Calendar = .current) -> [DayHour] {
+    static func hours(on day: Date, place: Coord, calendar: Calendar = TextLanguage.calendar) -> [DayHour] {
         let light = Astro.day(day, lat: place.lat, lon: place.lon, calendar: calendar)
         var result: [DayHour] = []
         if let dawn = light.civilDawn, let start = calendar.dateInterval(of: .hour, for: dawn)?.start {

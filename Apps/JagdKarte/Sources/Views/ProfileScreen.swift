@@ -139,6 +139,8 @@ struct ProfileScreen: View {
                 emptyWins.padding(.top, 12)
             } else {
                 SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, days: seats.map { Tally.winDays(entries, at: $0.id) }) { openLog(r) }
+                    // Eigene Gruppe: oben das Revier, hier der Sitz.
+                    .padding(.top, 16)
                 if wins.allSatisfy(\.isEmpty) { emptyWins.padding(.top, 12) }
             }
             let withoutWind = here.filter { $0.wind == nil }.count
@@ -254,19 +256,19 @@ struct SeatWins: View {
             let seat = seats[index], won = wins[index]
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    arrow("chevron.left", -1)
                     Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    arrow("chevron.left", -1)
                     arrow("chevron.right", 1)
                 }
                 .accessibilityHidden(true)
                 if wins.contains(where: { !$0.isEmpty }) {
                     Button(action: onLog) {
                         Text(Self.sentence(won)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
-                            .multilineTextAlignment(.center)
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -339,7 +341,7 @@ struct SeatWins: View {
         return layout {
             item(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 2)
         .accessibilityHidden(true)
     }

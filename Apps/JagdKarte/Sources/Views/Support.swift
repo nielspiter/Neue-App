@@ -82,7 +82,7 @@ enum DemoData {
     ]
 
     /// Beispiel-Vorhersage für Fotos: Südwest 3, eine Stunde vor der letzten Südwest 4, in der letzten vollen Stunde vor dem Lichtende West 4.
-    static func hours(after now: Date, calendar: Calendar = .current) -> [WindStore.HourWind] {
+    static func hours(after now: Date, calendar: Calendar = TextLanguage.calendar) -> [WindStore.HourWind] {
         guard let dusk = Astro.day(now, lat: center.lat, lon: center.lon, calendar: calendar).civilDusk,
               let last = calendar.dateInterval(of: .hour, for: dusk)?.start, let first = calendar.dateInterval(of: .hour, for: now)?.start else { return [] }
         return stride(from: first.timeIntervalSince1970, through: last.timeIntervalSince1970, by: 3600).map { time in
@@ -94,7 +94,7 @@ enum DemoData {
     }
 
     /// Dazu der Wert zum Lichtende von morgen: Nordost 2.
-    static func tomorrow(after now: Date, calendar: Calendar = .current) -> [WindStore.HourWind] {
+    static func tomorrow(after now: Date, calendar: Calendar = TextLanguage.calendar) -> [WindStore.HourWind] {
         guard let day = calendar.date(byAdding: .day, value: 1, to: now),
               let dusk = Astro.day(day, lat: center.lat, lon: center.lon, calendar: calendar).civilDusk,
               let hour = calendar.dateInterval(of: .hour, for: dusk)?.start else { return [] }

@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import PhotoCore
 
 /// Punkt auf der Karte, speicherbar (CLLocationCoordinate2D ist weder Codable noch Equatable).
 struct Coord: Codable, Hashable, Sendable {
@@ -333,13 +334,13 @@ extension Coord {
 /// Jagdjahr: 1. April bis 31. März (§ 11 Abs. 4 BJagdG), gleich welchen Kalender das iPhone führt.
 enum HuntingYear {
     /// Startjahr des Jagdjahres, in dem `date` liegt (Dezember 2026 → 2026, Februar 2027 → 2026).
-    static func startYear(of date: Date, calendar: Calendar = .current) -> Int {
+    static func startYear(of date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let c = LanguageChoice.calendar(device: calendar).dateComponents([.year, .month], from: date)
         let y = c.year ?? 2026
         return (c.month ?? 1) >= 4 ? y : y - 1
     }
 
-    static func range(startYear: Int, calendar: Calendar = .current) -> Range<Date> {
+    static func range(startYear: Int, calendar: Calendar = TextLanguage.calendar) -> Range<Date> {
         let own = LanguageChoice.calendar(device: calendar)
         let from = own.date(from: DateComponents(year: startYear, month: 4, day: 1)) ?? .distantPast
         let to = own.date(from: DateComponents(year: startYear + 1, month: 4, day: 1)) ?? .distantFuture

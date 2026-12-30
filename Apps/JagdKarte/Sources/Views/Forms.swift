@@ -17,7 +17,7 @@ func placeName(_ coord: Coord?, reviere: [Revier]) -> String? {
 }
 
 /// Zeitpunkt eines Eintrags: nie in der Zukunft.
-func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now) -> ClosedRange<Date> {
+func entryDates(calendar: Calendar = TextLanguage.calendar, now: Date = ScreenshotSupport.now) -> ClosedRange<Date> {
     // Im islamischen Kalender läge das Jahr 1950 in der Zukunft, und es ließe sich kein Tag mehr wählen.
     let start = LanguageChoice.calendar(device: calendar).date(from: DateComponents(year: 1950, month: 1, day: 1)) ?? .distantPast
     return start...max(start, now)

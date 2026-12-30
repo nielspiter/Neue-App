@@ -41,7 +41,7 @@ struct PremiumPlan: Identifiable {
     }
 
     /// Der eine Satz unter dem Knopf: erster Abbuchungstag, Betrag, Verlängerung, Kündigung.
-    func finePrint(today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> String {
+    func finePrint(today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
         guard trialDays > 0 else { return coreText("paywall.fine.plain", price, period) }
         let charge = calendar.date(byAdding: .day, value: trialDays, to: today) ?? today
         let day = charge.text(.dateTime.day().month(.wide), device: calendar)
@@ -49,7 +49,7 @@ struct PremiumPlan: Identifiable {
     }
 
     /// Was wann geschieht, für die kleine Tabelle über dem Knopf. Leer ohne Gratis-Test.
-    func steps(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> [(day: String, text: String)] {
+    func steps(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> [(day: String, text: String)] {
         guard trialDays > 0 else { return [] }
         func day(_ offset: Int) -> String {
             let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
@@ -76,7 +76,7 @@ struct PremiumPlan: Identifiable {
     }
 
     /// Dieselben Tage wie `steps`, kurz genug für einen maßstäblichen Strich. Leer ohne Gratis-Test.
-    func line(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> [TrialPoint] {
+    func line(_ reminder: Reminders.Promise, today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = TextLanguage.calendar) -> [TrialPoint] {
         guard trialDays > 0 else { return [] }
         func day(_ offset: Int) -> String {
             let date = calendar.date(byAdding: .day, value: offset, to: today) ?? today
@@ -190,12 +190,17 @@ struct PremiumView: View {
                 } else {
                     // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
-                        page { content(290) }
-                        page { content(260) }
-                        page { content(230) }
+                        // Enge Stufen: Die Karte bekommt so viel Höhe, wie Preise und Bedingungen übrig lassen.
+                        page { content(300) }
+                        page { content(284) }
+                        page { content(268) }
+                        page { content(252) }
+                        page { content(236) }
                         page { content(200) }
                         page { content(164) }
-                        scrolling { compactContent }
+                        page { compactContent(164) }
+                        page { compactContent(140) }
+                        scrolling { compactContent(164) }
                     }
                 }
             }
@@ -238,35 +243,35 @@ struct PremiumView: View {
 
     // MARK: Übliche Schrift
 
-    /// Kleines iPhone: Der obere Teil rollt. Beide Tarife stehen gleich unter der Überschrift, damit keiner unter dem Fuß verschwindet;
-    /// was Premium bringt und was gratis bleibt, folgt angeschnitten darunter. Mit größerer Schrift entfällt das Bild.
-    @ViewBuilder private var compactContent: some View {
+    /// Kleines iPhone: Beide Tarife stehen gleich unter der Überschrift, damit keiner unter dem Fuß verschwindet. Darunter zuerst, was gratis
+    /// bleibt, damit dieser Satz ganz zu sehen ist; rollen muss man höchstens für den Rest. Mit größerer Schrift entfällt das Bild.
+    @ViewBuilder private func compactContent(_ height: CGFloat) -> some View {
         let hasPicture = typeSize <= .xLarge
-        if hasPicture { picture(164).padding(.horizontal, -20) }
+        if hasPicture { picture(height).padding(.horizontal, -20) }
         Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, hasPicture ? 12 : 4)
             // Ohne Bild steht das Kreuz neben der Überschrift.
             .padding(.trailing, hasPicture ? 0 : 56)
             .accessibilityAddTraits(.isHeader)
-        planList().padding(.top, 8)
-        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-        guestLine.padding(.top, 6)
+        planList(56).padding(.top, 8)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        guestLine.padding(.top, 6)
     }
 
     @ViewBuilder private func content(_ height: CGFloat) -> some View {
         picture(height).padding(.horizontal, -20)
         Text(T("paywall.headline")).jk(34, .semibold).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 16).accessibilityAddTraits(.isHeader)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 12).accessibilityAddTraits(.isHeader)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         guestLine.padding(.top, 6)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-        planList(68).padding(.top, 20)
+        planList(64).padding(.top, 16)
     }
 
     /// Nur für Eingeladene: Das Abo bringt ihnen auch das Windurteil für die Sitze des Mitjägers.
@@ -641,6 +646,11 @@ private struct TwoGrounds: View {
                 let size = plan.size
                 ZStack(alignment: .topLeading) {
                     MapImage(fit: plan.fit, size: size, isCalm: true, hasFineNames: true)
+                    // Am linken und rechten Rand läuft die Karte ins Weiße aus: Sonst hängt dort ein angeschnittener Ortsname.
+                    LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page, location: 0.03),
+                                           .init(color: AppRecipe.page.opacity(0), location: 0.12), .init(color: AppRecipe.page.opacity(0), location: 0.88),
+                                           .init(color: AppRecipe.page, location: 0.97), .init(color: AppRecipe.page, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
                     LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0), location: 0.3),
                                            .init(color: AppRecipe.page.opacity(0), location: 0.72), .init(color: AppRecipe.page, location: 1)],
                                    startPoint: .top, endPoint: .bottom)
@@ -711,8 +721,7 @@ private struct TwoGrounds: View {
             let nextWide = Double(next.width) * scale, gap = wide * 0.1
             let whole = wide + gap + nextWide
             let top = TwoGrounds.above + 8, room = max(size.height - top - TwoGrounds.below, 40)
-            // Vier Fünftel des Platzes: Die Signalfarben der Reviere sollen die Überschrift darunter nicht übertönen.
-            let perMeter = min(Double(size.width - 40) / whole, Double(room) / tall) * 0.8
+            let perMeter = min(Double(size.width - 40) / whole, Double(room) / tall)
             let left = (Double(size.width) - whole * perMeter) / 2
             let x = left + wide / 2 * perMeter
             ownX = CGFloat(x)

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Der Wind im Formular eines Abschusses (Nachprüfung 27.12., O2). Ein Wert von eben steht gleich da, ein älterer nur als Angebot mit Uhrzeit;
 /// man kann ihn immer selbst wählen oder weglassen, auch beim späteren Bearbeiten.
@@ -49,7 +50,7 @@ struct EntryWind: Equatable {
     }
 
     /// Woher der Wind im Eintrag stammt: „Stand 18:00“, von einem anderen Tag als der Abschuss „Stand 20. Dez., 22:00“, oder „Vorhersage“.
-    func source(_ current: WindSlot?, at date: Date, calendar: Calendar = .current) -> String? {
+    func source(_ current: WindSlot?, at date: Date, calendar: Calendar = TextLanguage.calendar) -> String? {
         let slot = automatic(current)
         if slot?.forecastHour != nil { return T("seat.wind.forecast") }
         return (time ?? slot?.old).map { SeatText.loaded("wind.asOf", $0, now: date, calendar: calendar) }
@@ -65,7 +66,7 @@ struct WindOffer: Equatable {
     /// Höchstens 6 Stunden daneben, davor oder danach.
     static func fits(_ time: Date, _ shot: Date) -> Bool { abs(shot.timeIntervalSince(time)) <= WindStore.offerMaxAge }
 
-    func text(for shot: Date, calendar: Calendar = .current) -> String {
+    func text(for shot: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let wind = SeatText.wind(direction, strength)
         guard !calendar.isDate(time, inSameDayAs: shot) else { return T("form.wind.offer", wind, time.clock) }
         return T("form.wind.offer.day", wind, time.shortDay + ", " + time.clock)
