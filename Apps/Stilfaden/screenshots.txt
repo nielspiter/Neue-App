@@ -6,7 +6,6 @@ light
 11b-fragebogen-anlass -shotStage 0 -shotQuestion 1 -app.language de
 11c-fragebogen-farben -shotStage 0 -shotQuestion 2 -app.language de
 11d-fragebogen-ziel -shotStage 0 -shotQuestion 3 -app.language de
-11e-fragebogen-schrank -shotStage 0 -shotQuestion 4 -app.language de
 12-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -app.language de
 13-schrank-leer -shotStage 2 -startTab closet -app.language de
 13b-schrank-fuellen -shotStage 2 -startTab closet -stilfaden.starter starter.jeans:starter.white.tee:starter.knit:starter.sneakers -app.language de

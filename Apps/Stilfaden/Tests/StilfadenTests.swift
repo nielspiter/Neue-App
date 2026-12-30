@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Stilfaden
 
 final class StilfadenTests: XCTestCase {
@@ -20,6 +21,22 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(analysis.items[1].name, "Helle Skinny-Jeans")
         XCTAssertEqual(analysis.improvements.first?.swapTo, "Dunkle Jeans", "der Tausch nennt ein Teil aus dem Beispiel-Schrank")
         XCTAssertEqual(analysis.items[2].confidence, "unsure", "Beispiel zeigt ein unsicher erkanntes Teil (Nr. 37)")
+    }
+
+    /// Der Fragebogen fragt nur, was die Rückmeldung ändert; die Bilanz hat ohne Angabe ein erreichbares Ziel.
+    func testQuestionnaireAndClosetTarget() {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["style", "occasions", "colors", "goal"])
+        XCTAssertEqual(AppRecipe.closetTarget(OnboardingAnswers(values: [:])), 12)
+        XCTAssertEqual(AppRecipe.closetTarget(OnboardingAnswers(values: ["closet": "small"])), 8, "Antworten einer früheren Fassung gelten weiter")
+        XCTAssertEqual(AppRecipe.closetTarget(OnboardingAnswers(values: ["closet": "large"])), 20)
+    }
+
+    /// Leerer Schrank: „Outfit prüfen“ steht direkt auf Heute, ohne Umweg über das Plus.
+    func testEmptyTodayOffersTheCheck() {
+        XCTAssertEqual(EmptyToday.actions(garments: 0), [.checkOutfit, .addPiece])
+        XCTAssertEqual(EmptyToday.actions(garments: 3), [.addPiece])
+        XCTAssertEqual(EmptyToday.title(.checkOutfit), T("add.check"))
+        XCTAssertEqual(EmptyToday.title(.addPiece), T("add.photo"))
     }
 
     func testColorHarmony() {

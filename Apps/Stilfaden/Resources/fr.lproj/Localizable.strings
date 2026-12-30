@@ -296,11 +296,6 @@
 "plan.privacy" = "Il ne s’agit que de vêtements, jamais de votre corps. Une photo n’est envoyée qu’avec votre accord.";
 "plan.sub" = "Les suggestions le suivront.";
 "plan.title" = "Voici votre fil";
-"q.closet.large" = "Plus de 100 vêtements";
-"q.closet.medium" = "40 à 100 vêtements";
-"q.closet.small" = "Moins de 40 vêtements";
-"q.closet.sub" = "Une estimation suffit";
-"q.closet.title" = "Votre dressing est-il plein ?";
 "q.colors.bright" = "Rouge, cobalt, jaune";
 "q.colors.dark" = "Marine, bordeaux, vert sapin";
 "q.colors.earth" = "Camel, olive, rouille";

@@ -168,14 +168,6 @@ enum AppRecipe {
                     OnboardingOption("polished", title: T("q.goal.polished"), subtitle: T("q.goal.polished.sub")),
                     OnboardingOption("morning", title: T("q.goal.morning"), subtitle: T("q.goal.morning.sub"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "closet", title: T("q.closet.title"), subtitle: T("q.closet.sub"),
-                kind: .choice([
-                    OnboardingOption("small", title: T("q.closet.small")),
-                    OnboardingOption("medium", title: T("q.closet.medium")),
-                    OnboardingOption("large", title: T("q.closet.large"))
-                ])
             )
         ]
     }
@@ -185,7 +177,8 @@ enum AppRecipe {
         answers.list("occasions").compactMap(Occasion.init(rawValue:)).first ?? .casual
     }
 
-    /// Wie viele Teile der Fahrplan zuerst vorschlägt, je nach Schrankgröße.
+    /// Wie viele Teile die Bilanz zuerst vorschlägt. Nach der Schrankgröße fragt die App nicht mehr;
+    /// wer sie in einer früheren Fassung angegeben hat, behält sein Ziel.
     static func closetTarget(_ answers: OnboardingAnswers) -> Int {
         switch answers["closet"] {
         case "small": return 8

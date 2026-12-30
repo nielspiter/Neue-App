@@ -296,11 +296,6 @@
 "plan.privacy" = "Chodzi tylko o ubrania, nigdy o Twoje ciało. Zdjęcie jest wysyłane dopiero po Twojej zgodzie.";
 "plan.sub" = "Podpowiedzi będą się nią kierować.";
 "plan.title" = "To jest Twoja nić";
-"q.closet.large" = "Ponad 100 rzeczy";
-"q.closet.medium" = "Od 40 do 100 rzeczy";
-"q.closet.small" = "Mniej niż 40 rzeczy";
-"q.closet.sub" = "Wystarczy przybliżenie";
-"q.closet.title" = "Jak pełna jest Twoja szafa?";
 "q.colors.bright" = "Czerwień, kobalt, żółty";
 "q.colors.dark" = "Granat, bordo, ciemna zieleń";
 "q.colors.earth" = "Camel, oliwka, rdza";

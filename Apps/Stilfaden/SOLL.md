@@ -219,7 +219,7 @@ Abschnitt 6), trägt die 20. Eigenes Soll 15 Punkte, auf 40 umgerechnet.
 | A16 | erfüllt | Kombi-Planer, Kosten pro Tragen, Tabelle und Sicherung auf dem Gerät |
 | A17 | erfüllt | Satz als erster Kamera-Tipp, im Plan und im Profil; Export und Sicherung frei |
 | A21 ⛔ | offen | Zustimmung vor dem ersten Foto fehlt im Kern |
-| A18 | erfüllt | 5 Fragen; Anlass, Stil, Farben und Ziel gehen an die KI, Schrankgröße setzt das Fahrplan-Ziel |
+| A18 | erfüllt | 4 Fragen; Anlass, Stil, Farben und Ziel gehen an die KI. Das Ziel der Bilanz hat eine Vorgabe (12 Teile) |
 | A19 ⛔ | teilweise | Kein Bericht Stufe 1; große Schrift nicht geprüft |
 | A20 ⛔ | teilweise | Eigene Zeile in `VARIANTEN.md`, eigene Bildsprache (Nähte, Farbtupfer, Fäden), keine Note für Menschen; Altersfreigabe noch nicht gesetzt; Fotovergleich mit Schwester-Apps fehlt |
 
