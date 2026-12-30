@@ -5204,7 +5204,7 @@ final class RestlosTests: XCTestCase {
         let shots: String = try appSource("screenshots.txt")
         let seeded: Set<String> = Set(shots.split(separator: "\n").filter { $0.contains("-seedDemo YES") }
             .compactMap { $0.split(separator: " ").first.map(String.init) })
-        let checked: Set<String> = ["2-plan", "3-start", "3b-zustimmung", "4-rezepte", "4-rezept", "4-einkaufsliste",
+        let checked: Set<String> = ["2-plan", "3-start", "3d-rueckgaengig", "3b-zustimmung", "4-rezepte", "4-rezept", "4-einkaufsliste",
                                     "4-vorrat-bearbeiten", "5-fortschritt", "6-profil", "7-bezahlseite", "9-ergebnis",
                                     "8-start-dunkel"]
         XCTAssertEqual(seeded, checked)
