@@ -8,6 +8,23 @@ struct LetterPDF {
     let company: Company
     var logo: UIImage?
     var payCode: UIImage?
+    /// Merkt sich beim Zeichnen, wo auf der ersten Seite der Titel beginnt und die Endsumme aufhört.
+    var spot: Spot?
+
+    final class Spot {
+        var top: CGFloat = 0
+        /// `nil`, wenn die Endsumme erst auf einer Folgeseite steht.
+        var bottom: CGFloat?
+    }
+
+    /// Der Ausschnitt der ersten Seite vom Titel bis einschließlich Endsumme, ohne die Seitenränder, in Punkten des Blatts.
+    /// Für die Vorschau beim Senden. `nil`, wenn die Summe nicht mehr auf der ersten Seite steht.
+    static func excerptArea(doc: BillingDocument, company: Company) -> CGRect? {
+        let spot = Spot()
+        _ = LetterPDF(doc: doc, company: company, spot: spot).data()
+        guard let bottom = spot.bottom, bottom > spot.top else { return nil }
+        return CGRect(x: left - 8, y: spot.top, width: width + 16, height: bottom - spot.top)
+    }
 
     private static let page = ReportPDF.pageSize
     private static let left: CGFloat = 57       // 20 mm, passend zum Fensterumschlag (DIN 5008)
@@ -110,6 +127,7 @@ struct LetterPDF {
 
         newPage()
         y = letterhead()
+        spot?.top = y + 18
         y = title(at: y)
 
         // Positionen
@@ -185,6 +203,7 @@ struct LetterPDF {
         }
         ensure(48)
         y = totalRow(sums.total, at: y + 4)
+        spot?.bottom = number == 1 ? y - 8 : nil
 
         // Notiz, Storno-Satz, Zahlung
         for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.addedTexts(money: DocumentPDF.euro, date: DocumentPDF.date)) {

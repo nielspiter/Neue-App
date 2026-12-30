@@ -153,7 +153,8 @@
 "overview.title" = "Panoramica";
 "overview.open" = "Da incassare";
 "overview.overdue" = "Di cui scaduto";
-"overview.paidYear" = "Incassato quest’anno (per data di pagamento)";
+"overview.paidYear" = "Incassato quest’anno";
+"overview.byPayday" = "per data di pagamento";
 "overview.footer" = "Solo a scopo informativo, non è contabilità.";
 "overview.invoices" = "Fatture";
 "overview.offers" = "Preventivi";
@@ -350,7 +351,7 @@
 "csv.title" = "Per il commercialista";
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
-"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate. L’anno segue la data della fattura, non la data di pagamento; i totali possono quindi differire dalla panoramica. Si apre in Excel o Numbers.";
+"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate.\n\nL’anno segue la data della fattura, non la data di pagamento; i totali possono quindi differire dalla panoramica. Si apre in Excel o Numbers.";
 "status.cancelled" = "stornata";
 "row.cancels" = "Storno di %@";
 "pdf.title.storno" = "Nota di credito";

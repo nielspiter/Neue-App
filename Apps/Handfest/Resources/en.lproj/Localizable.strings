@@ -153,7 +153,8 @@
 "overview.title" = "Overview";
 "overview.open" = "Still open";
 "overview.overdue" = "Of which overdue";
-"overview.paidYear" = "Received this year (by payment date)";
+"overview.paidYear" = "Received this year";
+"overview.byPayday" = "by payment date";
 "overview.footer" = "For overview only, not accounting.";
 "overview.invoices" = "Invoices";
 "overview.offers" = "Quotes";
@@ -350,7 +351,7 @@
 "csv.title" = "For your accountant";
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
-"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns. The year is by invoice date, not by payment date, so totals can differ from the overview. Opens in Excel or Numbers.";
+"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns.\n\nThe year is by invoice date, not by payment date, so totals can differ from the overview. Opens in Excel or Numbers.";
 "status.cancelled" = "cancelled";
 "row.cancels" = "Cancels %@";
 "pdf.title.storno" = "Cancellation invoice";

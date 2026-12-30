@@ -109,17 +109,6 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: LanguageSettings.shared.locale, arguments: args)
 }
 
-extension Calendar {
-    /// Rechnungen zählen immer gregorianisch, auch wenn das iPhone einen anderen Kalender führt: Sonst hieße die erste Rechnung in
-    /// Bangkok „RE-2569-001“. Zeitzone und Wochenbeginn bleiben die des iPhones.
-    static var inApp: Calendar { TextLanguage.calendar }
-}
-
-extension FormatStyle where Self == Date.FormatStyle {
-    /// Datum in Worten und Ziffern mit dem Kalender der App; die Sprache setzt weiter `.locale(…)`.
-    static var inApp: Date.FormatStyle { Date.FormatStyle(calendar: .inApp) }
-}
-
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(LanguageSettings.shared.locale)) }

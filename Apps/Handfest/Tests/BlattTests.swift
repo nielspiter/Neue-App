@@ -381,7 +381,7 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 480), 275)
         XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 502), 253, "eine Zeile mehr Text: das Foto gibt sie her")
         XCTAssertEqual(MetrivaPaywall.photoHeight(page: 647, below: 480), 200)
-        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 1_200, below: 480), 360)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 1_200, below: 480), 340)
         XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 0), 272, "vor dem Messen")
     }
 

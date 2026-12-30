@@ -105,7 +105,7 @@ struct MetrivaPaywall: View {
     /// Das Foto füllt, was Text und Fuß übrig lassen, damit in keiner Sprache eine Preiszeile angeschnitten ist. `below`: beide zusammen;
     /// 0, solange sie noch nicht gemessen sind.
     static func photoHeight(page height: CGFloat, below: CGFloat) -> CGFloat {
-        below > 0 ? min(360, max(200, height - below - 8)) : 272
+        below > 0 ? min(340, max(200, height - below - 8)) : 272
     }
 
     var body: some View {
@@ -176,7 +176,7 @@ struct MetrivaPaywall: View {
         VStack(alignment: .leading, spacing: 0) {
             headline(.appSize(34, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
             benefits.padding(.top, 6)
-            plans.padding(.top, 10)
+            plans.padding(.top, 18)
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
@@ -295,8 +295,8 @@ struct MetrivaPaywall: View {
                     if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
                 }
                 .foregroundStyle(Palette.ink)
-                .padding(.vertical, isLarge ? 11 : 9)
-                .frame(minHeight: 58, alignment: .top)
+                .padding(.vertical, isLarge ? 11 : 10)
+                .frame(minHeight: isLarge ? 58 : 66, alignment: .top)
                 Hairline()
             }
             .contentShape(Rectangle())
@@ -318,7 +318,7 @@ struct MetrivaPaywall: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 1) {
-                Text(offer.price).font(.app(.body, isOn ? .semibold : .regular)).monospacedDigit().lineLimit(1)
+                Text(offer.price).font(.app(.title2, isOn ? .semibold : .regular)).monospacedDigit().lineLimit(1)
                 Text(T("paywall.per", offer.period)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             }
         }
@@ -344,7 +344,7 @@ struct MetrivaPaywall: View {
 
     /// Fest unten: der Knopf und, solange Platz und Schrift es zulassen, das Kleingedruckte. Sonst rollt es ganz mit.
     private func footer(pinsTerms: Bool) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: pinsTerms ? 16 : 8) {
             if let offer = selected {
                 if isLarge {
                     Text(offer.trialDays > 0

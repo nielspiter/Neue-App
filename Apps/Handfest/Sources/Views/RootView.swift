@@ -247,18 +247,22 @@ enum ScreenshotSupport {
                 store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
             }
-        case "skonto", "overview":
+        case "overview":
+            // Der Skonto steht an einer schon bezahlten Rechnung: So zeigt die Übersicht denselben offenen Betrag wie die Rechnungen.
+            var data = store.data
+            guard let index = data.documents.firstIndex(where: { $0.kind == .invoice && DocumentStatus.of($0) == .paid }),
+                  let day = data.documents[index].payments.first?.date else { break }
+            data.documents[index].skonto = Skonto(basisPoints: 200, days: 7)
+            data.documents[index].payments = []
+            data.documents[index].settle(withSkonto: true, on: day)
+            store.replaceAll(with: data)
+        case "skonto":
             // Bei der Rechnung vom zehnten Tag davor war Skonto für sieben Tage vereinbart: Die Frist ist um.
             var data = store.data
             guard let index = data.documents.firstIndex(where: { $0.kind == .invoice && DocumentStatus.of($0) == .sent }) else { break }
             data.documents[index].skonto = Skonto(basisPoints: 200, days: 7)
-            if shotOpen == "overview" {
-                data.documents[index].settle(withSkonto: true, on: .now)
-                store.replaceAll(with: data)
-            } else {
-                store.replaceAll(with: data)
-                navigator.open(data.documents[index])
-            }
+            store.replaceAll(with: data)
+            navigator.open(data.documents[index])
         case "payments": invoice { !$0.payments.isEmpty && $0.kind == .invoice }
         case "attachments": if let doc = store.offers.first(where: { !$0.photoFileNames.isEmpty }) { navigator.open(doc) }
         case "locked": invoice { DocumentStatus.of($0) == .overdue }

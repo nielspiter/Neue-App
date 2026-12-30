@@ -409,12 +409,9 @@ struct OverviewView: View {
         let skonto = store.skontoThisYear()
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
-            line(T("overview.paidYear"), store.paidThisYear().euro)
-                .font(.app(.body, .medium))
-                .foregroundStyle(Palette.ink)
-                .padding(.vertical, 14)
+            paid.padding(.vertical, 12)
             if !skonto.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     line(T("overview.skonto"), skonto.reduce(0) { $0 + $1.netCents + $1.taxCents }.euro)
                     ForEach(skonto, id: \.rate) { part in
                         line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
@@ -423,12 +420,32 @@ struct OverviewView: View {
                 }
                 .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
-                .padding(.bottom, 14)
+                .padding(.bottom, 12)
             }
             Hairline()
             Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
         }
-        .padding(.top, 24)
+        .padding(.top, 32)
+    }
+
+    /// Das Geld des Jahres, nach der offenen Summe die wichtigste Zahl der Seite.
+    private var paid: some View {
+        SideBySide {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("overview.paidYear")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                Text(T("overview.byPayday")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } trailing: {
+            Text(store.paidThisYear().euro)
+                .font(.appSize(30, .medium, relativeTo: .title))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -443,7 +460,7 @@ struct OverviewView: View {
         }
         .font(.app(.body))
         .foregroundStyle(Palette.ink)
-        .padding(.top, 24)
+        .padding(.top, 32)
     }
 
     /// Name links, Wert rechts, in der Schrift und Farbe der Gruppe.
@@ -470,7 +487,7 @@ private struct ShareRow: View {
                 if isWorking { ProgressView() } else { RowArrow(symbol: "square.and.arrow.up") }
             }
             .padding(.vertical, 11)
-            .frame(minHeight: 55)
+            .frame(minHeight: 56)
             Hairline()
         }
         .contentShape(Rectangle())
@@ -619,7 +636,7 @@ struct CSVExportSection: View {
     var body: some View {
         let years = CSVExport.years(store.data.documents)
         VStack(alignment: .leading, spacing: 0) {
-            GroupTitle(title: T("csv.title")).padding(.top, 12)
+            GroupTitle(title: T("csv.title")).padding(.top, 20)
             if years.count > 1 {
                 SideBySide {
                     Text(T("csv.year")).font(.app(.body)).foregroundStyle(Palette.ink).accessibilityHidden(true)

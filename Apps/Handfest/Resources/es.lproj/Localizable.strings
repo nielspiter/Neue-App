@@ -153,7 +153,8 @@
 "overview.title" = "Resumen";
 "overview.open" = "Pendiente de cobro";
 "overview.overdue" = "De lo cual, vencido";
-"overview.paidYear" = "Cobrado este año (por fecha de pago)";
+"overview.paidYear" = "Cobrado este año";
+"overview.byPayday" = "por fecha de pago";
 "overview.footer" = "Solo orientativo, no es contabilidad.";
 "overview.invoices" = "Facturas";
 "overview.offers" = "Presupuestos";
@@ -350,7 +351,7 @@
 "csv.title" = "Para su gestor";
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
-"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias. El año se cuenta por fecha de factura, no por fecha de pago; por eso las sumas pueden diferir del resumen. Se abre en Excel o Numbers.";
+"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias.\n\nEl año se cuenta por fecha de factura, no por fecha de pago; por eso las sumas pueden diferir del resumen. Se abre en Excel o Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Factura rectificativa";

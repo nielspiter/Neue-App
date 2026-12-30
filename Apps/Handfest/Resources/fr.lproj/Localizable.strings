@@ -153,7 +153,8 @@
 "overview.title" = "Aperçu";
 "overview.open" = "Reste à encaisser";
 "overview.overdue" = "Dont en retard";
-"overview.paidYear" = "Encaissé cette année (par date de paiement)";
+"overview.paidYear" = "Encaissé cette année";
+"overview.byPayday" = "par date de paiement";
 "overview.footer" = "À titre indicatif uniquement, ce n’est pas de la comptabilité.";
 "overview.invoices" = "Factures";
 "overview.offers" = "Devis";
@@ -350,7 +351,7 @@
 "csv.title" = "Pour votre expert-comptable";
 "csv.year" = "Année";
 "csv.share" = "Partager les factures %@ en tableau (CSV)";
-"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées. L’année est celle de la date de facture, pas de la date de paiement ; les totaux peuvent donc différer de l’aperçu. S’ouvre dans Excel ou Numbers.";
+"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées.\n\nL’année est celle de la date de facture, pas de la date de paiement ; les totaux peuvent donc différer de l’aperçu. S’ouvre dans Excel ou Numbers.";
 "status.cancelled" = "annulée";
 "row.cancels" = "Annule %@";
 "pdf.title.storno" = "Facture d'annulation";

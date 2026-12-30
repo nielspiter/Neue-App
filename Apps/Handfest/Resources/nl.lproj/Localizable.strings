@@ -153,7 +153,8 @@
 "overview.title" = "Overzicht";
 "overview.open" = "Nog open";
 "overview.overdue" = "Waarvan vervallen";
-"overview.paidYear" = "Dit jaar ontvangen (op betaaldatum)";
+"overview.paidYear" = "Dit jaar ontvangen";
+"overview.byPayday" = "op betaaldatum";
 "overview.footer" = "Alleen ter oriëntatie, geen boekhouding.";
 "overview.invoices" = "Facturen";
 "overview.offers" = "Offertes";
@@ -350,7 +351,7 @@
 "csv.title" = "Voor uw boekhouder";
 "csv.year" = "Jaar";
 "csv.share" = "Facturen %@ als tabel (CSV) delen";
-"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Verleende betalingskorting staat in eigen kolommen. Het jaar telt op factuurdatum, niet op betaaldatum; daarom kunnen de totalen afwijken van het overzicht. Opent in Excel of Numbers.";
+"csv.footer" = "Alle verstuurde facturen van het jaar met bedragen en betalingen, zonder concepten. Eindfacturen tonen alleen de rest na de termijnen, creditfacturen zijn negatief. Verleende betalingskorting staat in eigen kolommen.\n\nHet jaar telt op factuurdatum, niet op betaaldatum; daarom kunnen de totalen afwijken van het overzicht. Opent in Excel of Numbers.";
 "status.cancelled" = "gecrediteerd";
 "row.cancels" = "Creditering van %@";
 "pdf.title.storno" = "Creditfactuur";

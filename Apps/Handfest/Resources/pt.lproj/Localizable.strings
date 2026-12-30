@@ -153,7 +153,8 @@
 "overview.title" = "Resumo";
 "overview.open" = "Ainda em aberto";
 "overview.overdue" = "Dos quais em atraso";
-"overview.paidYear" = "Recebido este ano (por data de pagamento)";
+"overview.paidYear" = "Recebido este ano";
+"overview.byPayday" = "por data de pagamento";
 "overview.footer" = "Apenas para consulta, não é contabilidade.";
 "overview.invoices" = "Faturas";
 "overview.offers" = "Orçamentos";
@@ -350,7 +351,7 @@
 "csv.title" = "Para o contabilista";
 "csv.year" = "Ano";
 "csv.share" = "Partilhar faturas de %@ como tabela (CSV)";
-"csv.footer" = "Todas as faturas enviadas do ano com valores e pagamentos, sem rascunhos. As faturas finais mostram só o resto após os adiantamentos; as anulações, em negativo. Os descontos concedidos por pronto pagamento estão em colunas próprias. O ano segue a data da fatura, não a data de pagamento; por isso as somas podem diferir do resumo. Abre no Excel ou Numbers.";
+"csv.footer" = "Todas as faturas enviadas do ano com valores e pagamentos, sem rascunhos. As faturas finais mostram só o resto após os adiantamentos; as anulações, em negativo. Os descontos concedidos por pronto pagamento estão em colunas próprias.\n\nO ano segue a data da fatura, não a data de pagamento; por isso as somas podem diferir do resumo. Abre no Excel ou Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Nota de crédito";

@@ -153,7 +153,8 @@
 "overview.title" = "Przegląd";
 "overview.open" = "Wciąż otwarte";
 "overview.overdue" = "W tym po terminie";
-"overview.paidYear" = "Otrzymano w tym roku (według daty płatności)";
+"overview.paidYear" = "Otrzymano w tym roku";
+"overview.byPayday" = "według daty płatności";
 "overview.footer" = "Tylko orientacyjnie, to nie księgowość.";
 "overview.invoices" = "Faktury";
 "overview.offers" = "Oferty";
@@ -350,7 +351,7 @@
 "csv.title" = "Dla księgowego";
 "csv.year" = "Rok";
 "csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
-"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Udzielone rabaty za szybką płatność są w osobnych kolumnach. Rok liczy się według daty faktury, a nie daty płatności, dlatego sumy mogą różnić się od przeglądu. Otwiera się w Excelu lub Numbers.";
+"csv.footer" = "Wszystkie wysłane faktury z roku z kwotami i płatnościami, bez szkiców. Faktury końcowe pokazują tylko resztę po zaliczkach, anulowania są ujemne. Udzielone rabaty za szybką płatność są w osobnych kolumnach.\n\nRok liczy się według daty faktury, a nie daty płatności, dlatego sumy mogą różnić się od przeglądu. Otwiera się w Excelu lub Numbers.";
 "status.cancelled" = "anulowana";
 "row.cancels" = "Korekta do %@";
 "pdf.title.storno" = "Faktura korygująca";

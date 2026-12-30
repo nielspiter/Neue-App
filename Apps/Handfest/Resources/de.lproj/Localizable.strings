@@ -153,7 +153,8 @@
 "overview.title" = "Übersicht";
 "overview.open" = "Noch offen";
 "overview.overdue" = "Davon überfällig";
-"overview.paidYear" = "Eingegangen dieses Jahr (nach Zahltag)";
+"overview.paidYear" = "Eingegangen dieses Jahr";
+"overview.byPayday" = "nach Zahltag";
 "overview.footer" = "Nur zur Übersicht, keine Buchhaltung.";
 "overview.invoices" = "Rechnungen";
 "overview.offers" = "Angebote";
@@ -350,7 +351,7 @@
 "csv.title" = "Für den Steuerberater";
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
-"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten. Das Jahr gilt nach Rechnungsdatum, nicht nach Zahltag; deshalb können die Summen von der Übersicht abweichen. Öffnet in Excel oder Numbers.";
+"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten.\n\nDas Jahr gilt nach Rechnungsdatum, nicht nach Zahltag; deshalb können die Summen von der Übersicht abweichen. Öffnet in Excel oder Numbers.";
 "status.cancelled" = "storniert";
 "row.cancels" = "Storno zu %@";
 "pdf.title.storno" = "Stornorechnung";
