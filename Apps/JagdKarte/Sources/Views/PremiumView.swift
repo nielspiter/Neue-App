@@ -241,13 +241,21 @@ struct PremiumView: View {
             .fixedSize(horizontal: false, vertical: true).padding(.top, 12).accessibilityAddTraits(.isHeader)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        guestLine.padding(.top, 6)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         planList.padding(.top, 10)
     }
 
+    /// Nur für Eingeladene: Das Abo bringt ihnen auch das Windurteil für die Sitze des Mitjägers.
+    @ViewBuilder private var guestLine: some View {
+        if facilities.contains(where: { $0.sharedAt != nil }) {
+            Text(T("paywall.guest")).jk(16, .semibold).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func picture(_ height: CGFloat) -> some View {
-        let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
+        let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.sharedAt == nil && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
         let current = wind.current()
         return TwoGrounds(boundary: revier?.boundary ?? SampleGround.boundary, seats: own ?? SampleGround.seats, name: revier?.name ?? T("demo.revier"),
                           isExample: revier == nil, wind: revier == nil ? current?.direction ?? .sw : current?.direction, strength: current?.strength)
@@ -322,6 +330,7 @@ struct PremiumView: View {
             Text(T("paywall.b.unlimited"))
             Text(T("paywall.b.wind"))
             Text(T("paywall.b.export"))
+            guestLine
         }
         .jk(16).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 20)
         JKLine()

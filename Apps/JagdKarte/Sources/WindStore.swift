@@ -69,6 +69,8 @@ final class WindStore {
     private(set) var lastPlace: Coord?
     /// Zeitpunkt der letzten Stundenwerte (auch bei Handwind holen, damit andere Tage nicht „unbekannt“ bleiben).
     private var hourlyFetched: Date?
+    /// Wann die Stundenwerte geladen wurden (Alter der Vorhersage im Sitzplan).
+    var forecastLoaded: Date? { hourlyFetched }
     /// Pflicht-Hinweis von Apple Wetter (Logo + Rechtliches), sobald eine Vorhersage geladen wurde.
     private(set) var attribution: WeatherAttribution?
 

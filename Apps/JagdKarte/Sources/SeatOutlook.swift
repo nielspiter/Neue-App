@@ -222,6 +222,8 @@ enum SeatText {
     /// Die Zeile unter einem Sitz auf der Karte, immer in derselben Richtung wie das Zeichen: Haken = bis wann er passt, sonst ab wann oder welcher
     /// Wind ihm fehlt. Unter einem Haken steht nie „knapp“, unter einem anderen Zeichen nie „passt bis“.
     static func mapLine(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
+        // Ohne Urteil auch kein „Braucht N“: Das verriete es (Sitze eines Mitjägers ohne Abo).
+        guard outlook.fit != .unknown else { return nil }
         if outlook.fit == .good { return now(outlook) }
         if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
         return needs(good: good, wind: wind).map { capital($0) } ?? now(outlook)
@@ -235,6 +237,7 @@ enum SeatText {
 
     /// Vorgelesen zum Sitz auf der Karte: was sich heute noch ändert, sonst was ihm fehlt. Passt er und bleibt es so, steht nichts da.
     static func mapNote(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
+        guard outlook.fit != .unknown else { return nil }
         if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
         if outlook.fit == .good {
             return outlook.change.map { T($0.fit == .borderline ? "seat.tightFrom" : "seat.badFrom", hour($0.date)) }

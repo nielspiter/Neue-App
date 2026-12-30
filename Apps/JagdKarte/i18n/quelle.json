@@ -2011,6 +2011,138 @@
   "de": "Schnee %@",
   "en": "Snow %@"
  },
+ "map.first.message": {
+  "de": "Setz einen Sitz dort, wo du stehst. Die Grenze deines Reviers kommt später.",
+  "en": "Set a stand where you are. You can draw the boundary of your ground later."
+ },
+ "quick.here": {
+  "de": "Sitz hier",
+  "en": "Stand here"
+ },
+ "quick.name": {
+  "de": "Sitz %d",
+  "en": "Stand %d"
+ },
+ "quick.windNow": {
+  "de": "Woher kommt der Wind jetzt?",
+  "en": "Where is the wind coming from now?"
+ },
+ "quick.windGood": {
+  "de": "Bei welchem Wind ist der Sitz gut?",
+  "en": "Which wind is good for this stand?"
+ },
+ "quick.now": {
+  "de": "Jetzt: %@",
+  "en": "Now: %@"
+ },
+ "quick.wait": {
+  "de": "Tippe beide Winde an, dann steht hier das Urteil.",
+  "en": "Tap both winds and the verdict appears here."
+ },
+ "quick.save": {
+  "de": "Sitz sichern",
+  "en": "Save stand"
+ },
+ "quick.noPlace": {
+  "de": "Noch kein Standort.",
+  "en": "No location yet."
+ },
+ "quick.pick": {
+  "de": "Stelle auf der Karte wählen",
+  "en": "Pick a spot on the map"
+ },
+ "quick.failed": {
+  "de": "Nicht gesichert. Bitte noch einmal versuchen.",
+  "en": "Not saved. Please try again."
+ },
+ "day.title": {
+  "de": "Morgens, mittags, abends",
+  "en": "Morning, midday, evening"
+ },
+ "day.morning": {
+  "de": "Morgens",
+  "en": "Morning"
+ },
+ "day.noon": {
+  "de": "Mittags",
+  "en": "Midday"
+ },
+ "day.evening": {
+  "de": "Abends",
+  "en": "Evening"
+ },
+ "day.past": {
+  "de": "vorbei",
+  "en": "over"
+ },
+ "day.needWeather": {
+  "de": "Dafür braucht es ein gezeichnetes Revier und Wind aus Apple Wetter. Du schaltest ihn unter „Wind wählen“ ein.",
+  "en": "This needs a drawn hunting ground and wind from Apple Weather. Switch it on under “Set wind”."
+ },
+ "day.noForecast": {
+  "de": "Gerade ist keine Vorhersage geladen. Mit Netz und gezeichnetem Revier erscheint sie hier.",
+  "en": "No forecast is loaded right now. With a connection and a drawn hunting ground it appears here."
+ },
+ "share.title": {
+  "de": "Mitjäger",
+  "en": "Hunting partners"
+ },
+ "share.intro": {
+  "de": "Gib dein Revier als Datei weiter, zum Beispiel per Nachricht oder E-Mail. Dein Mitjäger liest sie auf dieser Seite ein. Abschüsse, Sichtungen und Notizen sind nicht dabei.",
+  "en": "Pass your ground on as a file, for example by message or email. Your partner opens it on this page. Harvests, sightings and notes are not included."
+ },
+ "share.send": {
+  "de": "Revier weitergeben",
+  "en": "Send ground"
+ },
+ "share.what": {
+  "de": "Grenze von „%1$@“ und Einrichtungen: %2$d",
+  "en": "Boundary of “%1$@” and facilities: %2$d"
+ },
+ "share.needRevier": {
+  "de": "Zum Weitergeben zeichne zuerst die Grenze deines Reviers.",
+  "en": "To send it, draw the boundary of your ground first."
+ },
+ "share.open": {
+  "de": "Datei vom Mitjäger einlesen",
+  "en": "Open a partner’s file"
+ },
+ "share.done": {
+  "de": "„%1$@“ ist da. Neue Einrichtungen: %2$d, aufgefrischt: %3$d.",
+  "en": "“%1$@” is here. New facilities: %2$d, updated: %3$d."
+ },
+ "share.probe": {
+  "de": "Ansehen ist gratis. Das Windurteil für diese Sitze probierst du heute und morgen, danach gehört es zum Abo.",
+  "en": "Viewing is free. You can try the wind verdict for these stands today and tomorrow, after that it is part of the subscription."
+ },
+ "share.locked": {
+  "de": "Sitz eines Mitjägers: Ansehen ist gratis, das Windurteil gehört zum Abo.",
+  "en": "A partner’s stand: viewing is free, the wind verdict is part of the subscription."
+ },
+ "share.lockedShort": {
+  "de": "Windurteil im Abo",
+  "en": "Wind verdict with subscription"
+ },
+ "share.offer": {
+  "de": "Abo ansehen",
+  "en": "See subscription"
+ },
+ "share.bad": {
+  "de": "Das ist keine Datei von einem Mitjäger. Es wurde nichts geändert.",
+  "en": "This is not a file from a hunting partner. Nothing was changed."
+ },
+ "share.newer": {
+  "de": "Die Datei stammt aus einer neueren Fassung der App. Bitte zuerst die App aktualisieren.",
+  "en": "The file comes from a newer version of the app. Please update the app first."
+ },
+ "share.failed": {
+  "de": "Die Datei ließ sich nicht einlesen. Es wurde nichts geändert.",
+  "en": "The file could not be read. Nothing was changed."
+ },
+ "paywall.guest": {
+  "de": "Dazu das Windurteil für die Sitze deiner Mitjäger.",
+  "en": "Also the wind verdict for your partners’ stands."
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

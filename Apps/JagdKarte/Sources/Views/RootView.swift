@@ -106,8 +106,8 @@ struct RootView: View {
         }
     }
 
-    private var revierLocked: Bool { !core.purchases.hasAccess && reviere.count >= AppRecipe.freeReviere }
-    private var facilityLocked: Bool { !core.purchases.hasAccess && facilities.count >= AppRecipe.freeFacilities }
+    private var revierLocked: Bool { !core.purchases.hasAccess && reviere.filter { $0.sharedAt == nil }.count >= AppRecipe.freeReviere }
+    private var facilityLocked: Bool { !core.purchases.hasAccess && facilities.filter { $0.sharedAt == nil }.count >= AppRecipe.freeFacilities }
 
     /// Sitz des laufenden Ansitzes; nicht nach einem vergessenen und nicht, wenn der Sitz gelöscht ist.
     private var runningSeat: UUID? {

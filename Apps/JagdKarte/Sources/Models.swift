@@ -9,6 +9,8 @@ final class Revier {
     var name: String = ""
     var boundaryData: Data = Data()
     var created: Date = Date()
+    /// Gesetzt: aus der Datei eines Mitjägers. Zählt nicht zum Gratis-Umfang.
+    var sharedAt: Date?
 
     init(name: String, boundary: [Coord] = []) {
         self.id = UUID()
@@ -54,6 +56,8 @@ final class Facility {
     var lastCheck: Date?
     var revierID: UUID?
     var created: Date = Date()
+    /// Gesetzt: aus der Datei eines Mitjägers (siehe `GuestGate`).
+    var sharedAt: Date?
 
     init(name: String, kind: FacilityKind, at coord: Coord, goodWinds: [WindDir] = [], revierID: UUID? = nil) {
         self.id = UUID()

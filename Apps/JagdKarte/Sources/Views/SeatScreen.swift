@@ -19,6 +19,7 @@ struct SeatScreen: View {
     let onEdit: () -> Void
 
     @Environment(MapFocus.self) private var focus
+    @Environment(CoreServices.self) private var core
     @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
@@ -42,7 +43,10 @@ struct SeatScreen: View {
     private var isSeat: Bool { seat.kind.isSeat }
     private var day: WindTimeline { timeline.starting(at: hour) }
     private var slot: WindSlot? { day.now }
-    private var outlook: SeatOutlook { day.outlook(good: seat.goodWinds) }
+    private var outlook: SeatOutlook { day.outlook(good: good) }
+    /// Sitz eines Mitjägers ohne Abo: ansehen ja, Urteil nein.
+    private var isLocked: Bool { isSeat && GuestGate.locks(seat.sharedAt, hasAccess: core.purchases.hasAccess, now: focus.clock.now) }
+    private var good: [WindDir] { GuestGate.winds(seat, hasAccess: core.purchases.hasAccess, now: focus.clock.now) }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
     /// Erste Stunde mit einer anderen Windrichtung: der weiße Zeiger an der Rose, beim laufenden Ansitz die gepunktete Fahne.
     private var turn: WindSlot? { isSeat ? day.turn : nil }
@@ -61,7 +65,7 @@ struct SeatScreen: View {
     /// Der Sitz, zu dem „Passenden Sitz zeigen“ springt.
     private var better: Facility? {
         guard isSeat, outlook.fit == .borderline || outlook.fit == .bad else { return nil }
-        return SeatRanking.best(facilities.filter { $0.kind.isSeat && $0.id != seat.id && $0.belongs(to: revier, known: reviere) }, timeline: day, near: near)
+        return SeatRanking.best(facilities.filter { $0.kind.isSeat && $0.id != seat.id && $0.belongs(to: revier, known: reviere) && !GuestGate.locks($0.sharedAt, hasAccess: core.purchases.hasAccess, now: focus.clock.now) }, timeline: day, near: near)
     }
 
     var body: some View {
@@ -149,7 +153,7 @@ struct SeatScreen: View {
                     if isRunningHere, let turn {
                         // Nach dem Drehen: nur der Umriss, gepunktet heißt überall „noch nicht“.
                         let shape = WindArt.shape(at: frame.mid, length: min(map.length(meters: ScentFlag.length(turn.strength)), room), bearing: turn.direction.scentDegrees)
-                        let fit = seat.fit(turn.direction)
+                        let fit = WindFit.rate(wind: turn.direction, good: good)
                         ctx.fill(shape, with: .color(AppRecipe.page.opacity(0.35)))
                         ctx.stroke(shape, with: .color(fit == .unknown ? lineColor : AppRecipe.flagColor(fit)),
                                    style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round, dash: [0.1, 5.5]))
@@ -184,7 +188,7 @@ struct SeatScreen: View {
         if otherDay != nil { return windLine + ", " + outlook.fit.title }
         let now = [WindText.spoken(slot.direction, slot.strength), SeatText.source(slot), outlook.fit.title].compactMap { $0 }.joined(separator: ", ")
         guard isRunningHere, let turn else { return now }
-        return now + ", " + SeatText.hour(turn.date) + ": " + WindText.spoken(turn.direction, turn.strength) + ", " + seat.fit(turn.direction).title
+        return now + ", " + SeatText.hour(turn.date) + ": " + WindText.spoken(turn.direction, turn.strength) + ", " + WindFit.rate(wind: turn.direction, good: good).title
     }
 
     /// So lang darf eine Fahne ohne Rose sein: bis kurz unter den Kopf, seitlich mit Platz für die Uhrzeit.
@@ -257,7 +261,7 @@ struct SeatScreen: View {
                 if !isRunningHere {
                     // Auf Luftbildern nur der Schein der Buchstaben: Dort wäre der Grund ein fleckiger Hof.
                     if kind == .standard { letterGround(frame.ring) }
-                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : kind == .standard ? 15 : 16,
+                    WindRing(good: good, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : kind == .standard ? 15 : 16,
                              later: turn?.direction, notes: ringNotes, reach: frame.size.width / 2 - 8)
                         .modifier(Halo())
                 }
@@ -303,7 +307,7 @@ struct SeatScreen: View {
         let font = UIFont.systemFont(ofSize: 15, weight: .semibold)
         let widest = T("seat.goodWind").split(separator: " ").map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard ring >= 96, widest <= 60 else { return nil }
-        return SeatFrame.labelInArc(good: seat.goodWinds, wind: slot?.direction, later: turn?.direction)
+        return SeatFrame.labelInArc(good: good, wind: slot?.direction, later: turn?.direction)
     }
 
     /// „Wind jetzt“ und „Wind 16 Uhr“ an den Zeigern der Rose; ein älterer Wert nennt seine Uhrzeit.
@@ -371,9 +375,12 @@ struct SeatScreen: View {
         Group {
             if let lightLine { lightLine.jk(17).padding(.top, big ? 14 : 5) }
             if let restingLine { Text(restingLine).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
-            if isSeat, !seat.goodWinds.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
+            if isSeat, !good.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
         }
         .fixedSize(horizontal: false, vertical: true)
+        if isLocked {
+            Button(T("share.offer")) { focus.showsPremium = true }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 10)
+        }
         middle
         if isSeat {
             VStack(alignment: .leading, spacing: 10) {
@@ -425,21 +432,22 @@ struct SeatScreen: View {
     /// Kleiner Kranz wie oben: Was dort grün ist, passt.
     private var legend: some View {
         HStack(alignment: .center, spacing: 12) {
-            WindRing(good: seat.goodWinds, wind: nil, radius: 10, width: 5, labels: .none)
-            Text(T("seat.legend", orList(seat.goodWinds.map(\.title)))).jk(15).foregroundStyle(AppRecipe.ink)
+            WindRing(good: good, wind: nil, radius: 10, width: 5, labels: .none)
+            Text(T("seat.legend", orList(good.map(\.title)))).jk(15).foregroundStyle(AppRecipe.ink)
         }
         .accessibilityElement(children: .combine)
     }
 
     private var line: String? {
         guard isSeat else { return seat.lastCheck.map { T("seat.checkedOn", $0.shortDay) } }
-        return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction, turn: turn)
+        if isLocked { return T("share.locked") }
+        return SeatText.advice(outlook, good: good, wind: slot?.direction, turn: turn)
     }
 
     /// Steht „Passt ab“ schon groß darüber, sagt die Zeile nur noch, welcher Wind fehlt.
     private var restingLine: String? {
         guard isSeat, SeatText.later(outlook) != nil else { return line }
-        return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction, turn: turn, tellsWhen: false)
+        return SeatText.advice(outlook, good: good, wind: slot?.direction, turn: turn, tellsWhen: false)
     }
 
     /// Der jüngste Eintrag von hier.

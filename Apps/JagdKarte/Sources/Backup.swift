@@ -15,10 +15,10 @@ enum Backup {
         var sightings: [S]
         var sittings: [Sitting]?
     }
-    struct R: Codable { var id: UUID; var name: String; var boundary: [Coord]; var created: Date? }
+    struct R: Codable { var id: UUID; var name: String; var boundary: [Coord]; var created: Date?; var sharedAt: Date? }
     struct F: Codable {
         var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String
-        var revierID: UUID?; var lastCheck: Date?; var created: Date?
+        var revierID: UUID?; var lastCheck: Date?; var created: Date?; var sharedAt: Date?
     }
     struct H: Codable {
         var id: UUID?
@@ -31,10 +31,10 @@ enum Backup {
     }
 
     static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting], sittings: [Sitting] = []) -> String {
-        let r: [R] = reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary, created: $0.created) }
+        let r: [R] = reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary, created: $0.created, sharedAt: $0.sharedAt) }
         let f: [F] = facilities.map {
             F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note,
-              revierID: $0.revierID, lastCheck: $0.lastCheck, created: $0.created)
+              revierID: $0.revierID, lastCheck: $0.lastCheck, created: $0.created, sharedAt: $0.sharedAt)
         }
         let h: [H] = harvests.map {
             H(id: $0.id, species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon,
@@ -109,12 +109,14 @@ enum Backup {
         for r in p.reviere where !reviere.contains(r.id) {
             let n = Revier(name: r.name, boundary: r.boundary.filter(\.isValid))
             n.id = r.id
+            n.sharedAt = r.sharedAt
             if let c = r.created { n.created = c }  // Reihenfolge der Reviere bleibt (erstes Revier = Ort für Wind und Licht)
             context.insert(n); added += 1
         }
         for f in p.facilities where !facilities.contains(f.id) && Coord(lat: f.lat, lon: f.lon).isValid {
             let n = Facility(name: f.name, kind: FacilityKind(rawValue: f.kind) ?? .highSeat, at: Coord(lat: f.lat, lon: f.lon), revierID: f.revierID)
             n.id = f.id
+            n.sharedAt = f.sharedAt
             n.goodWindsRaw = f.goodWinds
             n.note = f.note
             n.lastCheck = f.lastCheck
@@ -161,7 +163,7 @@ enum Backup {
 /// „Alle Daten löschen“: Einträge samt Fotos und die Einstellungen dieser App. Das Abo liegt bei Apple und bleibt.
 enum Wipe {
     /// Eigene Einstellungen der App (Wind räumt `WindStore.reset` selbst auf).
-    static let settingKeys = ["map.kind", "map.facilities", OthersLayer.key, "map.harvests.on", "map.sightings.on", "map.revier", "map.rings", LanguageChoice.storageKey, DuskMode.storageKey]
+    static let settingKeys = ["map.kind", "map.facilities", OthersLayer.key, GuestGate.key, "map.harvests.on", "map.sightings.on", "map.revier", "map.rings", LanguageChoice.storageKey, DuskMode.storageKey]
 
     @MainActor
     static func entries(in context: ModelContext) throws {

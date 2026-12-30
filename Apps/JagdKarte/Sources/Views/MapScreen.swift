@@ -36,6 +36,7 @@ struct MapScreen: View {
     let onEntry: (EntryKind, Coord?, UUID?) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
     @Environment(MapFocus.self) private var focus
@@ -69,6 +70,7 @@ struct MapScreen: View {
     @State private var newName = ""
     @State private var showWind = false
     @State private var showLayers = false
+    @State private var showQuick = false
     /// Gesetzt: nächster Tipp auf die Karte setzt diese Einrichtung an die neue Stelle.
     @State private var moving: Facility?
     @State private var mapCenter: Coord?  // Kartenmitte = Fadenkreuz (der Finger verdeckt die Stelle nicht)
@@ -110,6 +112,10 @@ struct MapScreen: View {
     private var currentRevier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
     /// Sitze des gewählten Reviers (mit Premium kann es mehrere geben): nur für sie gelten Wind und Licht im Kopf.
     private var revierSeats: [Facility] { facilities.filter { $0.kind.isSeat && $0.belongs(to: currentRevier, known: reviere) } }
+    /// Sitze, für die es ein Urteil gibt: alle eigenen; die eines Mitjägers beim Probieren oder mit Abo.
+    private var openSeats: [Facility] { revierSeats.filter { !isLocked($0) } }
+    private func isLocked(_ f: Facility) -> Bool { GuestGate.locks(f.sharedAt, hasAccess: core.purchases.hasAccess, now: now) }
+    private func winds(_ f: Facility) -> [WindDir] { GuestGate.winds(f, hasAccess: core.purchases.hasAccess, now: now) }
     /// Nah genug für Einzelheiten (etwa 1 km sichtbar).
     private var near: Bool { span < 0.010 }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
@@ -140,7 +146,7 @@ struct MapScreen: View {
     private var slot: WindSlot? { timeline.starting(at: hour).now }
 
     /// Beste Wahl zur gewählten Stunde. Sie steht im Blatt und trägt auf der Karte den Ring.
-    private var best: Facility? { SeatRanking.best(revierSeats, timeline: timeline.starting(at: hour), near: location.last) }
+    private var best: Facility? { SeatRanking.best(openSeats, timeline: timeline.starting(at: hour), near: location.last) }
     private var light: Astro.LightStatus? { place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) } }
     /// „noch 2 Std. 54 Min.“, nur solange Büchsenlicht ist.
     private var remaining: String? {
@@ -185,6 +191,12 @@ struct MapScreen: View {
             Text(T("draw.name.message", Geo.hectares(draft).whole))
         }
         .fullScreenCover(item: $editing) { f in FacilityForm(facility: f, start: nil) }
+        .sheet(isPresented: $showQuick) {
+            QuickSeatSheet(fallback: focus.center) { c in
+                pickedHour = nil
+                if currentRevier == nil { aim(at: c, span: 0.008) }
+            }
+        }
         .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.large]) }
         .sheet(isPresented: $showLayers) {
             LayersSheet(boundary: currentRevier?.boundary ?? [], others: facilities.filter { !$0.kind.isSeat }) { id in
@@ -437,7 +449,7 @@ struct MapScreen: View {
     }
 
     private func scentColor(_ f: Facility, _ w: WindDir?) -> Color {
-        let fit = f.fit(w)
+        let fit = WindFit.rate(wind: w, good: winds(f))
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
 
@@ -451,7 +463,7 @@ struct MapScreen: View {
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
-        let outlook = day.outlook(good: f.goodWinds)
+        let outlook = day.outlook(good: winds(f))
         let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: chosen != nil)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isQuiet: isQuiet,
@@ -461,7 +473,7 @@ struct MapScreen: View {
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction), isDrawn = kind == .standard
         // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter; nachts treten sie darum auch weniger zurück.
-        let quiet = (scheme == .dark ? 0.8 : 0.55) * (f.fit(slot?.direction) == .good ? 1 : 0.8)
+        let quiet = (scheme == .dark ? 0.8 : 0.55) * (WindFit.rate(wind: slot?.direction, good: winds(f)) == .good ? 1 : 0.8)
         return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? quiet : 1)
     }
 
@@ -484,7 +496,7 @@ struct MapScreen: View {
         for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
-            let outlook = day.outlook(good: f.goodWinds)
+            let outlook = day.outlook(good: winds(f))
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big) : []
@@ -583,7 +595,7 @@ struct MapScreen: View {
                         tools
                     }
                 }
-                if !reviere.isEmpty { if big { bigAnswer } else { conditions } }
+                if !reviere.isEmpty || !revierSeats.isEmpty { if big { bigAnswer } else { conditions } }
                 if let running = sittings.running {
                     RunningSittingRow(sitting: running) { openRunning(running) }.jkFloat(Capsule()).padding(.top, 8)
                 }
@@ -653,7 +665,7 @@ struct MapScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             if let best {
                 let outlook = day.outlook(good: best.goodWinds)
-                let title = SeatText.lead(revierSeats, timeline: day, best: best).title
+                let title = SeatText.lead(openSeats, timeline: day, best: best).title
                 Button { focus.seatID = best.id } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
@@ -666,8 +678,8 @@ struct MapScreen: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(title + ", " + best.name + ", " + SeatText.state(outlook))
                 .accessibilityAddTraits(.isButton)
-            } else if day.now != nil, !revierSeats.isEmpty {
-                let message = NoSeat(seats: revierSeats, timeline: day)
+            } else if day.now != nil, !openSeats.isEmpty {
+                let message = NoSeat(seats: openSeats, timeline: day)
                 Text(message.title).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
                 if let detail = message.detail { Text(detail).jk(17).foregroundStyle(AppRecipe.muted) }
             }
@@ -762,7 +774,7 @@ struct MapScreen: View {
     /// „2 Sitze passen“. Passt keiner, sagt es schon das Blatt unten.
     private var countLine: String? {
         guard let slot else { return nil }
-        let count = revierSeats.filter { $0.fit(slot.direction) == .good }.count
+        let count = openSeats.filter { $0.fit(slot.direction) == .good }.count
         return count == 0 ? nil : count == 1 ? T("map.fit.now.one") : T("map.fit.now", count)
     }
 
@@ -790,7 +802,7 @@ struct MapScreen: View {
                         // Darunter steht die Zeile mit den Quellen von Karte und Wetter.
                         .padding(.bottom, 44)
                 }
-                VStack(spacing: 0) { if reviere.isEmpty { firstRevier } else { choiceSheet } }
+                VStack(spacing: 0) { if reviere.isEmpty && revierSeats.isEmpty { firstSeat } else { choiceSheet } }
                     .frame(maxWidth: .infinity)
                     .jkSheet()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { cardHeight = $0 }
@@ -831,16 +843,28 @@ struct MapScreen: View {
         }
     }
 
-    /// Noch kein Revier: was es bringt und der eine Knopf dazu.
-    private var firstRevier: some View {
+    /// Noch nichts da: ein Sitz am eigenen Standort bringt das erste Urteil, die Grenze kann später kommen.
+    private var firstSeat: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("map.empty.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
-            Text(T("map.empty.message")).jk(16).foregroundStyle(AppRecipe.muted).padding(.top, 6).padding(.bottom, 16)
-            Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(.jkPrimary)
+            Text(T("map.first.message")).jk(16).foregroundStyle(AppRecipe.muted).padding(.top, 6).padding(.bottom, 16)
+            Button(T("quick.here"), action: addQuickSeat).buttonStyle(.jkPrimary)
+            Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46)).padding(.top, 8)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
+    }
+
+    /// Gratis-Grenze wie beim Plus.
+    private func addQuickSeat() {
+        if !core.purchases.hasAccess, facilities.filter({ $0.sharedAt == nil }).count >= AppRecipe.freeFacilities {
+            focus.showsPremium = true
+            return
+        }
+        location.request()
+        explored = true
+        showQuick = true
     }
 
     /// Das Blatt unten: beste Wahl zur gewählten Stunde, darunter das Büchsenlicht. Bei sehr großer Schrift steht die Wahl im Kopf und hier nur die Stunde.
@@ -848,6 +872,8 @@ struct MapScreen: View {
         let day = timeline, chosen = day.starting(at: hour)
         if revierSeats.isEmpty {
             step(T("sit.noSeats.title"), T("sit.noSeats.message"), T("map.seat.add")) { onEntry(.facility, nil, nil) }
+        } else if openSeats.isEmpty {
+            step(T("share.lockedShort"), T("share.locked"), T("share.offer")) { focus.showsPremium = true }
         } else if chosen.now == nil {
             step(nil, T("sit.wind.why"), T("wind.choose")) { showWind = true }
         } else if big {
@@ -856,6 +882,10 @@ struct MapScreen: View {
             VStack(spacing: 14) {
                 choice(chosen)
                 lightPart(day)
+                // Ohne Grenze: Sie kommt, wann man will.
+                if reviere.isEmpty {
+                    Button(T("map.empty")) { onEntry(.revier, nil, nil) }.buttonStyle(JKQuietStyle(minHeight: 46))
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -865,14 +895,14 @@ struct MapScreen: View {
 
     private func choice(_ timeline: WindTimeline) -> some View {
         let best = self.best
-        let message = best == nil ? NoSeat(seats: revierSeats, timeline: timeline) : nil
+        let message = best == nil ? NoSeat(seats: openSeats, timeline: timeline) : nil
         return Button {
             if let best { focus.seatID = best.id } else { focus.tab = "sit" }
         } label: {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let best {
-                        let lead = SeatText.lead(revierSeats, timeline: timeline, best: best)
+                        let lead = SeatText.lead(openSeats, timeline: timeline, best: best)
                         Text(lead.title).jk(15).foregroundStyle(AppRecipe.muted)
                         Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
                         // In langen Sprachen auf schmalen iPhones kürzer statt über zwei Zeilen.
@@ -1144,6 +1174,11 @@ struct MapScreen: View {
     /// Kamera auf das gewählte Revier, sonst auf den eigenen Standort. Die Ränder für Kopf und untere Karte rechnet die Karte selbst ein.
     private func frameCamera() {
         guard let b = currentRevier?.boundary, b.count >= 3 else {
+            // Sitze ohne Grenze: Dorthin, auch wenn man gerade woanders ist.
+            if currentRevier == nil, !ScreenshotSupport.isShot, let seat = revierSeats.first {
+                position = .region(MKCoordinateRegion(center: seat.coord.clCoordinate, latitudinalMeters: 900, longitudinalMeters: 900))
+                return
+            }
             // Fotos ohne Standort zeigen die Gegend des Beispiel-Reviers statt einer Weltkarte.
             position = ScreenshotSupport.isShot
                 ? .region(MKCoordinateRegion(center: DemoData.center.clCoordinate, latitudinalMeters: 2600, longitudinalMeters: 2600))

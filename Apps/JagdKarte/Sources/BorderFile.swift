@@ -156,7 +156,7 @@ enum BorderFile {
         }
 
         func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
-            if path.last == "name" { text += String(decoding: CDATABlock, as: UTF8.self) }
+            if path.last == "coordinates" || path.last == "name" { text += String(decoding: CDATABlock, as: UTF8.self) }
         }
 
         func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {

@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     /// Unterseiten.
-    enum Page: String, Hashable { case look, data, about, help }
+    enum Page: String, Hashable { case look, share, data, about, help }
 
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -37,6 +37,7 @@ struct ProfileScreen: View {
                         premiumRow
                         JKLine()
                         row(.look, T("me.lookLanguage"))
+                        if RevierShare.isEnabled { row(.share, T("share.title")) }
                         row(.data, T("me.data"))
                         row(.help, T("me.help"))
                     }
@@ -51,6 +52,7 @@ struct ProfileScreen: View {
             .navigationDestination(for: Page.self) { page in
                 switch page {
                 case .look: LookView()
+                case .share: ShareView()
                 case .data: DataView()
                 case .about: AboutView()
                 case .help: HelpView()
@@ -191,7 +193,7 @@ struct ProfileScreen: View {
             layout {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T(active ? "me.premium.active" : "entry.revier.more")).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
-                    Text(active ? T("me.manage") : T("me.free", min(facilities.count, AppRecipe.freeFacilities), AppRecipe.freeFacilities))
+                    Text(active ? T("me.manage") : T("me.free", min(facilities.filter { $0.sharedAt == nil }.count, AppRecipe.freeFacilities), AppRecipe.freeFacilities))
                         .jk(13).foregroundStyle(AppRecipe.muted)
                 }
                 .multilineTextAlignment(.leading)
@@ -490,6 +492,11 @@ private struct DataView: View {
         guard case .success(let url) = result else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        // Eine Datei vom Mitjäger, hier gewählt, wird als solche eingelesen.
+        if RevierShare.isEnabled, let data = try? Data(contentsOf: url), RevierShare.isShare(data) {
+            importNote = RevierShare.importText(data, into: context).text
+            return
+        }
         guard let data = try? Data(contentsOf: url), let report = try? Backup.restore(data, into: context, log: sittings) else {
             context.rollback()
             importNote = T("me.import.fail")

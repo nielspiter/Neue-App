@@ -34,9 +34,14 @@ struct SitView: View {
 
     private var timeline: WindTimeline { wind.timeline(on: date, now: now, place: place) }
 
+    private func isLocked(_ f: Facility) -> Bool { GuestGate.locks(f.sharedAt, hasAccess: core.purchases.hasAccess, now: now) }
+    private func winds(_ f: Facility) -> [WindDir] { GuestGate.winds(f, hasAccess: core.purchases.hasAccess, now: now) }
+
     /// Nur Sitze des gewählten Reviers: Wind und Licht oben gelten für dieses.
     private var seats: [Facility] {
-        SeatRanking.sorted(facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: reviere) }, wind: timeline.now?.direction)
+        let own = facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: reviere) }
+        // Sitze ohne Urteil (Mitjäger ohne Abo) stehen am Ende, nach Namen.
+        return SeatRanking.sorted(own.filter { !isLocked($0) }, wind: timeline.now?.direction) + own.filter { isLocked($0) }
     }
 
     var body: some View {
@@ -56,6 +61,7 @@ struct SitView: View {
                     }
                     lightPart(hasPlan: timeline.hasForecast && !seats.isEmpty)
                     if seats.isEmpty { noSeats } else { plan(planned(seats, timeline), timeline) }
+                    dayParts(seats)
                     weatherPart(hasCredit: !seats.isEmpty && timeline.now?.isApple == true)
                     sunPart
                     moonPart
@@ -144,7 +150,7 @@ struct SitView: View {
 
     /// Der Sitz, bei dem „Ansitz beginnen“ steht: die beste Wahl für jetzt. Nicht an anderen Tagen und nicht, solange schon ein Ansitz läuft.
     private func startSeat(_ seats: [Facility], _ timeline: WindTimeline) -> Facility? {
-        isToday && sittings.running == nil ? SeatRanking.best(seats, timeline: timeline, near: location.last) : nil
+        isToday && sittings.running == nil ? SeatRanking.best(seats.filter { !isLocked($0) }, timeline: timeline, near: location.last) : nil
     }
 
     private func beginButton(_ seat: Facility) -> some View {
@@ -160,18 +166,19 @@ struct SitView: View {
 
     /// Reihenfolge des Plans: die beste Wahl zuerst, dann wie überall passend, knapp, unpassend.
     private func planned(_ seats: [Facility], _ timeline: WindTimeline) -> [Facility] {
-        let best = SeatRanking.best(seats, timeline: timeline, near: location.last)
+        let best = SeatRanking.best(seats.filter { !isLocked($0) }, timeline: timeline, near: location.last)
         return seats.filter { $0.id == best?.id } + seats.filter { $0.id != best?.id }
     }
 
     /// Mit Vorhersage die Tagesachse und je Sitz ein Balken, sonst nur das Urteil für jetzt.
     private func plan(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
-        let start = startSeat(seats, timeline), best = SeatRanking.best(seats, timeline: timeline, near: location.last)
+        let open = seats.filter { !isLocked($0) }
+        let start = startSeat(seats, timeline), best = SeatRanking.best(open, timeline: timeline, near: location.last)
         return VStack(alignment: .leading, spacing: 0) {
             if timeline.now == nil {
                 missingWind
             } else {
-                if !seats.contains(where: { timeline.outlook(good: $0.goodWinds).fit == .good }) { nothingFits(seats, timeline) }
+                if !open.isEmpty, !open.contains(where: { timeline.outlook(good: $0.goodWinds).fit == .good }) { nothingFits(open, timeline) }
                 if timeline.hasForecast {
                     Button { showWind = true } label: { PlanAxis(timeline: timeline) }
                         .buttonStyle(.plain)
@@ -185,7 +192,7 @@ struct SitView: View {
                 }
             }
             ForEach(seats) { f in
-                SeatPlanRow(name: f.name, good: f.goodWinds, timeline: timeline, isBest: f.id == best?.id) {
+                SeatPlanRow(name: f.name, good: winds(f), timeline: timeline, isBest: f.id == best?.id, isLocked: isLocked(f)) {
                     // Mit dem gewählten Tag: Die Sitzseite zeigt denselben Wind wie diese Zeile.
                     focus.open(f.id, on: isToday ? nil : date)
                 }
@@ -194,7 +201,7 @@ struct SitView: View {
                 if !timeline.hasForecast { JKLine() }
             }
             if timeline.hasForecast {
-                PlanLegend(fits: Set(seats.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
+                PlanLegend(fits: Set(open.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
                 if let source = timeline.now.flatMap({ SeatText.source($0) }) {
                     Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
@@ -203,6 +210,38 @@ struct SitView: View {
                 JKLine().padding(.top, 14)
             }
         }
+    }
+
+    // MARK: Morgens, mittags, abends
+
+    /// Für den gewählten Tag je Sitz drei Urteile aus der stündlichen Vorhersage, mit deren Alter.
+    @ViewBuilder private func dayParts(_ seats: [Facility]) -> some View {
+        let hours = place.map { DayPlan.hours(on: date, place: $0) } ?? []
+        if !seats.isEmpty, !hours.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("day.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                if wind.hourly.isEmpty {
+                    Text(T(wind.forecastEnabled ? "day.noForecast" : "day.needWeather")).jk(15).foregroundStyle(AppRecipe.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("wind.choose")) { showWind = true }.buttonStyle(JKQuietStyle(minHeight: 46))
+                } else {
+                    ForEach(seats) { f in
+                        let good = winds(f)
+                        DayPlanRow(name: f.name, fields: fields(hours, good: good), isLocked: isLocked(f))
+                    }
+                    if let loaded = wind.forecastLoaded {
+                        Text(SeatText.loaded("wind.forecast.asOf", loaded, now: now)).jk(13).foregroundStyle(AppRecipe.muted)
+                    }
+                    WeatherCredit()
+                }
+            }
+            .padding(.vertical, 16)
+            JKLine()
+        }
+    }
+
+    private func fields(_ hours: [DayHour], good: [WindDir]) -> [DayField] {
+        hours.map { DayField(hour: $0, state: DayPlan.state(at: $0.date, now: now, hourly: wind.hourly, good: good)) }
     }
 
     private func nothingFits(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
@@ -521,6 +560,7 @@ private struct SeatPlanRow: View {
     let good: [WindDir]
     let timeline: WindTimeline
     var isBest = false
+    var isLocked = false
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -560,7 +600,9 @@ private struct SeatPlanRow: View {
     private func title(_ big: Bool) -> some View { Text(name).jk(big ? 20 : 17, .semibold).foregroundStyle(AppRecipe.ink) }
 
     @ViewBuilder private func verdict(_ outlook: SeatOutlook, _ big: Bool) -> some View {
-        if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {
+        if isLocked {
+            Text(T("share.lockedShort")).jk(15).foregroundStyle(AppRecipe.muted)
+        } else if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {
             FitLabel(fit: outlook.fit, text: line, size: big ? 17 : 15)
         } else {
             Text(SeatText.note(outlook, good: good)).jk(15).foregroundStyle(AppRecipe.muted)
@@ -601,6 +643,7 @@ private struct SeatPlanRow: View {
 
     /// Vorgelesen: erst jetzt, dann was sich heute noch ändert.
     private func spoken(_ outlook: SeatOutlook) -> String {
+        if isLocked { return name + ", " + T("share.lockedShort") }
         let note = SeatText.note(outlook, good: good), now = SeatText.now(outlook)
         return [name, now, outlook.change == nil && now != nil ? nil : note].compactMap { $0 }.joined(separator: ", ")
     }

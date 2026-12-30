@@ -350,6 +350,7 @@ private struct PlaceCard: View {
     let strength: Int?
     let onMove: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CoreServices.self) private var core
 
     /// So weit liegt das Blatt über dem Bild.
     static let overlap: CGFloat = 30
@@ -412,7 +413,8 @@ private struct PlaceCard: View {
         let mid = PlaceSpot.mid(width: size.width, piece: CGVector(dx: flat.x, dy: flat.y), toWest: toWest)
         let map = RevierFit(around: anchor, meters: 100, radius: 100 * PlaceSpot.perMeter, mid: mid)
         let piece = CGPoint(x: mid.x + flat.x, y: mid.y + flat.y)
-        let fit = near?.fit(wind) ?? .unknown
+        let good = near.map { GuestGate.winds($0, hasAccess: core.purchases.hasAccess, now: ScreenshotSupport.now) } ?? []
+        let fit = WindFit.rate(wind: wind, good: good)
         // Liegt das Stück fast am Sitz, deckte es ihn zu: Dann steht nur das Stück da, und die Fahne kommt weiter vom Sitz.
         let isApart = near != nil && hypot(flat.x, flat.y) >= 40
         // Mit Fahne die blasse Karte, ohne die kräftige.
