@@ -9,18 +9,18 @@ enum ReportBuilder {
         let title: String
     }
 
-    static func month(containing date: Date, calendar: Calendar = .current) -> Period {
+    static func month(containing date: Date, calendar: Calendar = TextLanguage.calendar) -> Period {
         let interval = calendar.dateInterval(of: .month, for: date) ?? DateInterval(start: date, duration: 0)
         return Period(interval: interval, title: date.monthYear)
     }
 
-    static func year(containing date: Date, calendar: Calendar = .current) -> Period {
+    static func year(containing date: Date, calendar: Calendar = TextLanguage.calendar) -> Period {
         let interval = calendar.dateInterval(of: .year, for: date) ?? DateInterval(start: date, duration: 0)
         return Period(interval: interval, title: String(calendar.component(.year, from: date)))
     }
 
     /// Freier Zeitraum (ganze Tage, beide Tage eingeschlossen; Reihenfolge egal), z. B. für Steuerjahr oder Quartal.
-    static func custom(from: Date, to: Date, calendar: Calendar = .current) -> Period {
+    static func custom(from: Date, to: Date, calendar: Calendar = TextLanguage.calendar) -> Period {
         let a = calendar.startOfDay(for: min(from, to))
         let lastDay = calendar.startOfDay(for: max(from, to))
         let end = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
@@ -173,7 +173,7 @@ enum ReportBuilder {
     }
 
     /// Beginn und Ende, wie die Uhr vor Ort sie gezeigt hat; das Enddatum nur, wenn es ein anderer Tag ist.
-    static func timeText(_ trip: Trip, calendar: Calendar = .current) -> String {
+    static func timeText(_ trip: Trip, calendar: Calendar = TextLanguage.calendar) -> String {
         let start: Date = trip.localStart
         let end: Date = trip.localEnd
         let head: String = start.dayYear + " " + start.timeShort + "–"

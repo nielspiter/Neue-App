@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Die Uhr der App. Im Laden immer die echte Zeit; nur für Bildschirmfotos (Testbau, `-seedDemo YES` oder `-shotDate 2026-11-30`)
 /// steht sie fest auf 9:41 Uhr, damit Wochentage, Fristen und Summen auf jedem Bild gleich sind.
@@ -10,7 +11,7 @@ enum WegClock {
         return Date()
     }
 
-    static func isToday(_ date: Date, calendar: Calendar = .current) -> Bool {
+    static func isToday(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         calendar.isDate(date, inSameDayAs: now)
     }
 

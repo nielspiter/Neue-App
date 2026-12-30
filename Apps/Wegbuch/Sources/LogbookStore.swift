@@ -217,7 +217,7 @@ final class LogbookStore {
     }
 
     /// Neue Fahrten im Monat für die Gratis-Grenze. Es zählt der Tag des Eintrags, nicht der Tag der Fahrt.
-    func tripsThisMonth(now: Date = WegClock.now, calendar: Calendar = .current) -> Int {
+    func tripsThisMonth(now: Date = WegClock.now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let entries = book.chain.entries
         return items.filter { element in
             guard let trip = element.value.trip, !trip.deleted, entries.indices.contains(element.key) else { return false }

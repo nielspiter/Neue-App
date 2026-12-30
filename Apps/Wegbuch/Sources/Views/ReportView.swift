@@ -10,7 +10,7 @@ enum ReportChoice: Hashable, Sendable {
     case custom
 
     /// Monate zur Auswahl: der laufende und höchstens zwei davor, aber keiner vor dem ersten Eintrag im Buch.
-    static func months(since first: Date?, now: Date, calendar: Calendar = .current) -> [Int] {
+    static func months(since first: Date?, now: Date, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         guard let first, let from = calendar.dateInterval(of: .month, for: first)?.start,
               let current = calendar.dateInterval(of: .month, for: now)?.start else { return [0] }
         let back: Int = calendar.dateComponents([.month], from: from, to: current).month ?? 0

@@ -894,7 +894,7 @@ extension Rules {
     /// Lücken, nach denen im Monat von `date` weitergefahren oder der Stand abgelesen wurde (ältere mahnt die Startseite nicht
     /// mehr an).
     static func gaps(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, startingInMonthOf date: Date,
-                     calendar: Calendar = .current, checks: [DifferenceCheck] = []) -> [OdometerGap] {
+                     calendar: Calendar = TextLanguage.calendar, checks: [DifferenceCheck] = []) -> [OdometerGap] {
         guard let month = calendar.dateInterval(of: .month, for: date) else { return [] }
         return spans(trips, readings: readings, vehicleID: vehicleID, in: month, checks: checks).filter(\.isGap).map(\.gap)
     }

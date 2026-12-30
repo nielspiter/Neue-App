@@ -16,7 +16,7 @@ struct PlusPlan: Identifiable {
     var priceLine: String { isYearly ? T("pay.year", price) : T("pay.month", price) }
 
     /// Der eine Satz unter dem Knopf: wann abgebucht wird, wie viel und wie man kündigt.
-    static func finePrint(priceLine: String, trialDays: Int, now: Date = WegClock.now, calendar: Calendar = .current) -> String {
+    static func finePrint(priceLine: String, trialDays: Int, now: Date = WegClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
         guard trialDays > 0 else { return T("pay.fine", priceLine) }
         let day = calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
         return T("pay.fine.trial", day.dayMonthName, priceLine)

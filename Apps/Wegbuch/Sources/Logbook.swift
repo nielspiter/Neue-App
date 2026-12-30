@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 // Datenmodell und Regeln des Fahrtenbuchs. Alles bleibt auf dem iPhone.
 // Zeiten werden als Sekunden seit 1970 (Double) gespeichert, damit sie im unveränderlichen Buch
@@ -315,7 +316,7 @@ struct WorkHours: Codable, Equatable, Sendable {
     var endHour: Int = 17
     var enabled: Bool = true
 
-    func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+    func contains(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard enabled else { return false }
         let weekday = calendar.component(.weekday, from: date)
         let hour = calendar.component(.hour, from: date)
@@ -413,7 +414,7 @@ enum Rules {
     static func tolerance(_ measured: Double, share: Double = 0.02) -> Double { gapTolerance + max(0, measured) * share / (1 - share) }
 
     /// Fristende einer Fahrt: der siebte Kalendertag nach dem Ende der Fahrt, bis Mitternacht.
-    static func deadline(of trip: Trip, calendar: Calendar = .current) -> Date {
+    static func deadline(of trip: Trip, calendar: Calendar = TextLanguage.calendar) -> Date {
         let day = calendar.startOfDay(for: trip.end)
         guard let next = calendar.date(byAdding: .day, value: deadlineDays + 1, to: day) else { return trip.end }
         return next.addingTimeInterval(-1)
@@ -421,7 +422,7 @@ enum Rules {
 
     /// Nächster Zeitpunkt für die Erinnerung an eine offene Fahrt: 9 Uhr zwei Tage vor Fristende, danach noch einmal
     /// 9 Uhr am letzten Tag. Liegt beides zurück: `nil` (sonst käme bei jedem Öffnen der App eine neue Mitteilung).
-    static func reminderDate(of trip: Trip, now: Date, calendar: Calendar = .current) -> Date? {
+    static func reminderDate(of trip: Trip, now: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let last = deadline(of: trip, calendar: calendar)
         let days: [Int] = [-reminderLeadDays, 0]
         let dates: [Date] = days.compactMap { offset in
@@ -432,14 +433,14 @@ enum Rules {
     }
 
     /// Ganze Tage bis Fristende (0 = läuft heute ab, negativ = abgelaufen).
-    static func daysLeft(_ trip: Trip, now: Date, calendar: Calendar = .current) -> Int {
+    static func daysLeft(_ trip: Trip, now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         let a = calendar.startOfDay(for: now)
         let b = calendar.startOfDay(for: deadline(of: trip, calendar: calendar))
         return calendar.dateComponents([.day], from: a, to: b).day ?? 0
     }
 
     /// Wurde die Fahrt erst nach Ablauf der Frist eingeordnet?
-    static func classifiedLate(_ trip: Trip, calendar: Calendar = .current) -> Bool {
+    static func classifiedLate(_ trip: Trip, calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let time = trip.classifiedTime else { return false }
         return Date(timeIntervalSince1970: time) > deadline(of: trip, calendar: calendar)
     }
@@ -1026,7 +1027,7 @@ enum Rules {
 
     /// Zweck-Vorschlag: gespeicherter Ort → letzte Fahrt zum selben Ziel → Arbeitszeit → privat.
     static func suggestion(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
-                           calendar: Calendar = .current) -> (purpose: Purpose, reason: String, partner: String) {
+                           calendar: Calendar = TextLanguage.calendar) -> (purpose: Purpose, reason: String, partner: String) {
         if isHomeWork(trip, places: places) { return (.commute, "", "") }
         let target = trip.to.trimmed.lowercased()
         if !target.isEmpty, let place = places.first(where: {
@@ -1057,7 +1058,7 @@ enum Rules {
     /// bei denen danach keine Pflichtangabe fehlt (`missing` leer); `incomplete` die offenen Fahrten, die im Eingang bleiben.
     /// `chosen`: selbst gewählte Fahrtarten; für alle anderen gilt der Vorschlag.
     static func confirmable(_ open: [Trip], history: [Trip], places: [Place], workHours: WorkHours, chosen: [UUID: Purpose] = [:],
-                            calendar: Calendar = .current) -> (ready: [Trip], incomplete: [Trip]) {
+                            calendar: Calendar = TextLanguage.calendar) -> (ready: [Trip], incomplete: [Trip]) {
         var ready: [Trip] = []
         var incomplete: [Trip] = []
         for trip in open where trip.isOpen {
@@ -1070,7 +1071,7 @@ enum Rules {
 
     /// Woher der Zweck-Vorschlag kommt (für die Begründung „weil: …“ beim Einordnen). Gleiche Reihenfolge wie `suggestion`.
     static func suggestionBasis(for trip: Trip, history: [Trip], places: [Place], workHours: WorkHours,
-                                calendar: Calendar = .current) -> SuggestionBasis {
+                                calendar: Calendar = TextLanguage.calendar) -> SuggestionBasis {
         if isHomeWork(trip, places: places) { return .homeWork }
         let target = trip.to.trimmed.lowercased()
         if !target.isEmpty, let place = places.first(where: {
@@ -1099,12 +1100,12 @@ enum Rules {
     }
 
     /// Neue Fahrten in einem Monat (für die Gratis-Grenze).
-    static func tripsAdded(_ trips: [Trip], inMonthOf date: Date, calendar: Calendar = .current) -> Int {
+    static func tripsAdded(_ trips: [Trip], inMonthOf date: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         trips.filter { !$0.deleted && calendar.isDate($0.start, equalTo: date, toGranularity: .month) }.count
     }
 
     /// Verzug einer Änderung in Tagen nach Ende der Fahrt (wie „+3 Tage“ im Protokoll).
-    static func delayDays(changedAt: Date, trip: Trip, calendar: Calendar = .current) -> Int {
+    static func delayDays(changedAt: Date, trip: Trip, calendar: Calendar = TextLanguage.calendar) -> Int {
         let a = calendar.startOfDay(for: trip.end)
         let b = calendar.startOfDay(for: changedAt)
         return max(0, calendar.dateComponents([.day], from: a, to: b).day ?? 0)
@@ -1164,7 +1165,7 @@ enum Rules {
     /// Tachostand zu Beginn = Ende der Hinfahrt; Ende als Vorschlag mit gleicher Strecke (vor dem Speichern änderbar).
     /// Zeit: wurde die Hinfahrt heute beendet, endet die Rückfahrt jetzt; bei älteren Fahrten schließt sie direkt an.
     /// Nie in der Zukunft und nie vor dem Ende der Hinfahrt.
-    static func returnTrip(of trip: Trip, now: Date, calendar: Calendar = .current) -> Trip {
+    static func returnTrip(of trip: Trip, now: Date, calendar: Calendar = TextLanguage.calendar) -> Trip {
         let duration = max(trip.endTime - trip.startTime, 0)
         let present = now.timeIntervalSince1970
         let sameDay = calendar.isDate(trip.end, inSameDayAs: now)
@@ -1832,7 +1833,7 @@ extension Rules {
     /// Letzte Tage der nächsten `count` Monate (23:00 Uhr) nach `now`; ein Monat fällt weg, wenn in seinen letzten
     /// Tagen schon ein Tachostand abgelesen wurde.
     static func odoReminderDates(now: Date, readings: [OdometerReading], count: Int = 3,
-                                 calendar: Calendar = .current) -> [Date] {
+                                 calendar: Calendar = TextLanguage.calendar) -> [Date] {
         var result: [Date] = []
         var month = calendar.dateInterval(of: .month, for: now)
         var guardCount = 0
@@ -1856,7 +1857,7 @@ extension Rules {
 extension Rules {
     /// Erster Werktag (Mo–Fr) der nächsten `count` Monate nach `now`, jeweils 9:00 Uhr.
     /// Zu diesem Zeitpunkt ist der Vormonat abgeschlossen und der Monatsbericht kann erstellt werden.
-    static func reportReminderDates(now: Date, count: Int = 3, calendar: Calendar = .current) -> [Date] {
+    static func reportReminderDates(now: Date, count: Int = 3, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         var result: [Date] = []
         // Ab dem laufenden Monat: Am Ersten vor 9 Uhr steht die Erinnerung für heute noch aus.
         var start = calendar.dateInterval(of: .month, for: now)?.start
@@ -1872,7 +1873,7 @@ extension Rules {
     }
 
     /// Name des Monats, über den an `date` berichtet wird (der Vormonat), z. B. „November 2026“.
-    static func reportMonthName(for date: Date, calendar: Calendar = .current) -> String {
+    static func reportMonthName(for date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let previous = calendar.date(byAdding: .month, value: -1, to: date) ?? date
         return previous.monthYear
     }

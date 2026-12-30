@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 // Das Band: alle Kilometer in der Reihenfolge, in der gefahren wurde. Reine Regeln ohne Oberfläche, in den Tests geprüft.
 
@@ -247,7 +248,7 @@ extension Rules {
 
     /// Tagesköpfe für die Kette: Stelle der Marke, an der ein neuer Tag beginnt. Die Reihenfolge der Kette bleibt, wie sie ist;
     /// Lücken gehören zu keinem Tag und zählen nicht mit.
-    static func dayHeads(_ items: [ChainItem], calendar: Calendar = .current) -> [Int: DayHead] {
+    static func dayHeads(_ items: [ChainItem], calendar: Calendar = TextLanguage.calendar) -> [Int: DayHead] {
         var result: [Int: DayHead] = [:]
         var current: Int?
         for (index, item) in items.enumerated() {
@@ -347,7 +348,7 @@ extension Rules {
 
     /// Der Monat mit der letzten Fahrt eines Fahrzeugs; `nil`, solange es keine gibt.
     static func bookMonth(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, now: Date,
-                          calendar: Calendar = .current, checks: [DifferenceCheck] = []) -> BookMonth? {
+                          calendar: Calendar = TextLanguage.calendar, checks: [DifferenceCheck] = []) -> BookMonth? {
         let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID && $0.start <= now }
         guard let last = mine.map({ $0.localStart(in: calendar.timeZone) }).max(), let month = calendar.dateInterval(of: .month, for: last),
               let current = calendar.dateInterval(of: .month, for: now) else { return nil }
@@ -375,7 +376,7 @@ extension Rules {
     }
 
     /// Stand des ganzen Buchs für den Eingang. Die Lücken des laufenden Monats zeigt er schon vorher (`InboxState.Kind.gaps`).
-    static func bookState(_ trips: [Trip], readings: [OdometerReading], vehicleID: String, now: Date, calendar: Calendar = .current,
+    static func bookState(_ trips: [Trip], readings: [OdometerReading], vehicleID: String, now: Date, calendar: Calendar = TextLanguage.calendar,
                           checks: [DifferenceCheck] = []) -> BookState {
         let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
         let month: BookMonth? = bookMonth(mine, readings: readings, vehicleID: vehicleID, now: now, calendar: calendar, checks: checks)
@@ -487,7 +488,7 @@ extension Rules {
     /// Zeilen des Berichts: bis gut zwei Monate je Kalenderwoche in Fahrtenfolge, darüber je Monat nach Bedeutung
     /// zusammengefasst. Wochen und Monate ohne Fahrt entfallen.
     static func roadRows(_ trips: [Trip], gaps: [OdometerGap], in interval: DateInterval,
-                         calendar: Calendar = .current) -> [RoadRow] {
+                         calendar: Calendar = TextLanguage.calendar) -> [RoadRow] {
         var calendar = calendar
         calendar.firstWeekday = 2
         let byMonth: Bool = interval.duration > 63 * 86_400
@@ -533,7 +534,7 @@ extension Rules {
     }
 
     /// Offene Fahrten, deren Frist am selben Tag endet wie die der dringendsten (`inbox` sortiert sie nach vorn).
-    static func nextDue(_ open: [Trip], calendar: Calendar = .current) -> [Trip] {
+    static func nextDue(_ open: [Trip], calendar: Calendar = TextLanguage.calendar) -> [Trip] {
         guard let first = open.first else { return [] }
         let day = deadline(of: first, calendar: calendar)
         return open.filter { calendar.isDate(deadline(of: $0, calendar: calendar), inSameDayAs: day) }
