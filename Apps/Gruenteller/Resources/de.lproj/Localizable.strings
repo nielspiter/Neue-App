@@ -532,3 +532,6 @@
 "quick.almondb12.p" = "1 Glas (200 ml)";
 "detail.catchUp.weekly" = "Wochendosis nachtragen";
 "detail.catchUp.daily" = "Tages-Tablette nachtragen";
+"result.goals" = "Deine Ziele am Tag: %@.";
+"result.goals.stage" = "Mit dem Zuschlag für Schwangerschaft oder Stillzeit.";
+"extra.owned" = "nutzt du";

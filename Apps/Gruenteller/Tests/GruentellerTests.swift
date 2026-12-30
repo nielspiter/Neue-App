@@ -422,3 +422,39 @@ final class GruentellerTests: XCTestCase {
         XCTAssertLessThan(late.coverage(for: .b12)?.ratio ?? 1, 0.9)
     }
 }
+
+/// Jede Frage zum Körper und zur Küche ist am Ergebnis zu sehen.
+final class AnswersInResultTests: XCTestCase {
+    private func targets(_ values: [String: String]) -> NutrientTargets {
+        NutrientTargets.make(from: OnboardingAnswers(values: values))
+    }
+
+    func testGoalLineFollowsTheAnswers() {
+        let base = ["sex": "female", "birthYear": "1990", "weight": "60", "pregnant": "no"]
+        let line = targets(base).goalLine
+        XCTAssertTrue(line.contains(Nutrient.protein.format(60)))
+        for nutrient in Nutrient.allCases { XCTAssertTrue(line.contains(nutrient.title)) }
+        var changed = base
+        changed["weight"] = "80"
+        XCTAssertNotEqual(targets(changed).goalLine, line)
+        changed = base
+        changed["sex"] = "male"
+        XCTAssertNotEqual(targets(changed).goalLine, line)
+        changed = base
+        changed["birthYear"] = "1960"
+        XCTAssertNotEqual(targets(changed).goalLine, line)
+        changed = base
+        changed["pregnant"] = "pregnant"
+        XCTAssertTrue(targets(changed).goalLine.hasSuffix(T("result.goals.stage")))
+        XCTAssertFalse(line.contains(T("result.goals.stage")))
+    }
+
+    func testKitchenHabitsAreMarkedAtTheResult() {
+        let none = targets(["habits": "none"])
+        XCTAssertFalse(PlateExtra.allCases.contains { none.uses($0) })
+        let some = targets(["habits": "drink,linseed"])
+        XCTAssertTrue(some.uses(.fortifiedDrink) && some.uses(.linseedOil))
+        XCTAssertFalse(some.uses(.iodisedSalt))
+        XCTAssertTrue(targets(["habits": "iodsalt"]).uses(.iodisedSalt))
+    }
+}

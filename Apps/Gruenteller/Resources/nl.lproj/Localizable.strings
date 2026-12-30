@@ -531,3 +531,6 @@
 "quick.almondb12.p" = "1 glas (200 ml)";
 "detail.catchUp.weekly" = "Eerdere weekdosis afvinken";
 "detail.catchUp.daily" = "Eerdere dagtabletten afvinken";
+"result.goals" = "Je doelen per dag: %@.";
+"result.goals.stage" = "Met de toeslag voor zwangerschap of borstvoeding.";
+"extra.owned" = "gebruik je";

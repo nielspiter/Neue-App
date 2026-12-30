@@ -531,3 +531,6 @@
 "quick.almondb12.p" = "1 vaso (200 ml)";
 "detail.catchUp.weekly" = "Marcar una dosis semanal anterior";
 "detail.catchUp.daily" = "Marcar comprimidos diarios anteriores";
+"result.goals" = "Tus objetivos al día: %@.";
+"result.goals.stage" = "Con el extra por embarazo o lactancia.";
+"extra.owned" = "lo usas";

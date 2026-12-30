@@ -337,6 +337,24 @@ struct NutrientTargets: Codable, Equatable, Sendable {
         (habits ?? []).contains("iodsalt") ? [.iodisedSalt] : []
     }
 
+    /// Am Ergebnis: woran die sechs Felder gemessen werden. So sieht man, was Geschlecht, Alter, Gewicht und Schwangerschaft ändern.
+    var goalLine: String {
+        let parts: [String] = Nutrient.plateOrder.map { $0.title + " " + $0.format(daily[$0]) }
+        let line = T("result.goals", parts.joined(separator: ", "))
+        return stage == nil ? line : line + " " + T("result.goals.stage")
+    }
+
+    /// Ob der Nutzer diese Zutat laut Fragebogen in der Küche hat.
+    func uses(_ extra: PlateExtra) -> Bool {
+        let habit: String
+        switch extra {
+        case .iodisedSalt: habit = "iodsalt"
+        case .fortifiedDrink: habit = "drink"
+        case .linseedOil: habit = "linseed"
+        }
+        return (habits ?? []).contains(habit)
+    }
+
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> NutrientTargets {
         let sex = answers["sex"] ?? "other"
         let weight = min(max(answers.double("weight") ?? 65, 35), 200)

@@ -531,3 +531,6 @@
 "quick.almondb12.p" = "1 bicchiere (200 ml)";
 "detail.catchUp.weekly" = "Spuntare una dose settimanale passata";
 "detail.catchUp.daily" = "Spuntare compresse giornaliere passate";
+"result.goals" = "I tuoi obiettivi al giorno: %@.";
+"result.goals.stage" = "Con l’aggiunta per gravidanza o allattamento.";
+"extra.owned" = "lo usi";

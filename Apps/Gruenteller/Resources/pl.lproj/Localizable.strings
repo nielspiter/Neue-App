@@ -531,3 +531,6 @@
 "quick.almondb12.p" = "1 szklanka (200 ml)";
 "detail.catchUp.weekly" = "Odhacz wcześniejszą dawkę tygodniową";
 "detail.catchUp.daily" = "Odhacz wcześniejsze tabletki dzienne";
+"result.goals" = "Twoje cele na dzień: %@.";
+"result.goals.stage" = "Z dodatkiem na ciążę lub karmienie piersią.";
+"extra.owned" = "używasz";

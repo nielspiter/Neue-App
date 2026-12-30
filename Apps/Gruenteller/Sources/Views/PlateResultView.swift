@@ -260,7 +260,8 @@ struct PlateResultView: View {
             }
             ForEach(PlateExtra.allCases) { extra in
                 let on = extras.contains(extra)
-                checkRow(extra.title, extra.detail, on: on) {
+                let detail = targets.uses(extra) ? extra.detail + ", " + T("extra.owned") : extra.detail
+                checkRow(extra.title, detail, on: on) {
                     if on { extras.remove(extra) } else { extras.insert(extra) }
                     lastExtra = on ? nil : extra
                 }
@@ -369,6 +370,7 @@ struct PlateResultView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if showNumbers { SmallPrint(T("result.kcal", Int(scaled.kcal.rounded()))) }
                 SmallPrint(T("result.shares.hint"))
+                SmallPrint(targets.goalLine)
             }
             .padding(.top, 10)
         }

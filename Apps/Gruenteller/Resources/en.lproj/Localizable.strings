@@ -532,3 +532,6 @@
 "quick.almondb12.p" = "1 glass (200 ml)";
 "detail.catchUp.weekly" = "Tick off a past weekly dose";
 "detail.catchUp.daily" = "Tick off past daily tablets";
+"result.goals" = "Your goals per day: %@.";
+"result.goals.stage" = "Includes the extra for pregnancy or breastfeeding.";
+"extra.owned" = "you use this";
