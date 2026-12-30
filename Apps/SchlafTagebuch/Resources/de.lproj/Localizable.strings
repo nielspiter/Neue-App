@@ -218,7 +218,6 @@
 "plus.fine.monthly" = "Verlängert sich monatlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.fine.yearly" = "Verlängert sich jährlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.free" = "Wecker und Tagebuch bleiben gratis.";
-"plus.includes" = "Dazu der ganze Verlauf und das Protokoll als PDF.";
 "plus.permonth" = "entspricht %@ im Monat";
 "plus.price.month" = "%@ im Monat";
 "plus.title" = "Ihre Abende im Vergleich";

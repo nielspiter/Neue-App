@@ -99,12 +99,12 @@ enum Metrics {
     static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 2.46 }
 
     /// Gestellt: eine kleinere, halbe Sonne wie auf der Weckzeit-Seite, damit sie nicht mehr wie der Knopf aussieht. Beide Maße gehen
-    /// vom Radius des Knopfs aus; der äußerste Ring steht beim 1,33-Fachen.
-    static func setSunRadius(radius: CGFloat) -> CGFloat { radius * 0.6 }
-    static func setRingScale(radius: CGFloat) -> CGFloat { radius / 150 }
-    /// Höhe des Bildes, solange der Wecker steht: nur so hoch wie die kleineren Ringe. Der übrige Platz gehört dem Text darüber, sonst
+    /// vom Radius des Knopfs aus; der äußerste Ring steht beim 1,56-Fachen und füllt die Breite.
+    static func setSunRadius(radius: CGFloat) -> CGFloat { radius * 0.72 }
+    static func setRingScale(radius: CGFloat) -> CGFloat { radius / 130 }
+    /// Höhe des Bildes, solange der Wecker steht: nur so hoch wie die Ringe. Der übrige Platz gehört dem Text darüber, sonst
     /// schöbe ein zweizeiliger Satz die unterste Zeile auf kleinen iPhones unter die Menüleiste.
-    static func setSceneHeight(radius: CGFloat) -> CGFloat { radius * 1.5 }
+    static func setSceneHeight(radius: CGFloat) -> CGFloat { radius * 1.62 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und

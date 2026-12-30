@@ -406,8 +406,8 @@ struct SunRows: View {
     }
 }
 
-/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt das große Bild darüber für die angetippte.
-/// Ohne eigene Linie: Der Horizont der Seite ist der unter der großen Sonne, zwei davon stritten miteinander.
+/// Die letzten sieben Nächte in einer Reihe, je Sonne und Tag, im Morgenlicht auf einem durchgehenden Horizont; Gefühl und Uhrzeit nennt die Zeile
+/// darunter für die angetippte.
 struct WeekSuns: View {
     let items: [SunItem]
     let selected: Date?
@@ -416,7 +416,12 @@ struct WeekSuns: View {
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var columns: Int { isBig ? 4 : 7 }
-    private var radius: CGFloat { isBig ? 32 : 22 }
+    /// So nah an den Bildschirmrand reicht die Reihe.
+    static let edge: CGFloat = 6
+    /// So groß, wie sieben nebeneinander erlauben.
+    private var radius: CGFloat { isBig ? 32 : min(30, (UIScreen.main.bounds.width - 2 * Self.edge) / 14 - 1) }
+    /// Himmel über den Sonnen.
+    private var sky: CGFloat { isBig ? 8 : 92 }
     /// Mit Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
     private var slot: CGFloat { radius * 2.36 }
 
@@ -439,6 +444,12 @@ struct WeekSuns: View {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 1)
             }
         }
+        .background(alignment: .top) { HorizonGlow().frame(height: slot + sky).padding(.horizontal, -Self.edge) }
+        .overlay(alignment: .top) {
+            Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Self.edge).offset(y: slot + sky - 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     private func button(_ item: SunItem) -> some View {
@@ -454,7 +465,7 @@ struct WeekSuns: View {
 
     private func cell(_ item: SunItem, on: Bool) -> some View {
         VStack(spacing: 0) {
-            SunDisc(visible: SunShape.visible(item.feeling), radius: radius).frame(height: slot, alignment: .bottom)
+            SunDisc(visible: SunShape.visible(item.feeling), radius: radius).frame(height: slot + sky, alignment: .bottom)
             Text(item.label).font(Typo.scaled(14, weight: on ? .semibold : .regular, limit: 24))
                 .foregroundStyle(on ? Palette.onPick : Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.6)

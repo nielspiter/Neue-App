@@ -3,8 +3,8 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf. 7 Tage: zuerst die angetippte Nacht groß mit Wort und Sonne, darunter die Woche als Sonnen zum Wählen, dann der Satz aus den eigenen Einträgen mit einer
-/// Zeile als Beleg. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
+/// Verlauf. 7 Tage: zuerst der Satz aus den eigenen Einträgen mit Beleg und Vorbehalt, darunter groß die Woche als Sonnen im Morgenlicht zum Wählen, darunter
+/// eine Zeile zur angetippten Nacht. 30 Tage: der Satz mit zwei großen Durchschnittssonnen, vor und nach Mitternacht; alle Monate: je Monat eine.
 /// Dann, mit eigener Überschrift, der Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
@@ -163,10 +163,11 @@ struct TrendView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let lead { leading(lead).padding(.bottom, 34) }
             if range == .week {
-                week(facts)
-                PageTitle(Self.broken(statement.text), size: 21).padding(.top, 36)
+                PageTitle(Self.broken(statement.text), size: 28)
                 // Beleg und Vorbehalt gehören zusammen: eine ruhige Stufe unter dem Satz.
-                if let proof = Self.proof(facts) { footnote(proof).padding(.top, 8) }
+                if let proof = Self.proof(facts) { footnote(proof).padding(.top, 10) }
+                if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 2) }
+                week(facts).padding(.top, 20)
             } else {
                 // Unter einem ersten Vergleich nennt der Titel nur noch, worum es geht; das Ergebnis steht an den Sonnen.
                 PageTitle(lead != nil && statement.compared != nil ? T("trend.midnight") : Self.broken(statement.text), size: lead == nil ? 28 : 21)
@@ -174,8 +175,8 @@ struct TrendView: View {
                 if range == .all { footnote(T("diary.legend")).padding(.top, 6) }
                 suns(facts).padding(.top, range == .all ? 20 : 14)
             }
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : (range == .week ? 2 : 12)) }
-            values(facts).padding(.top, 36)
+            if range != .week, let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : 12) }
+            values(facts).padding(.top, range == .week ? 28 : 36)
             leftRow
             comparison(without: lead?.note)
         }
@@ -222,38 +223,40 @@ struct TrendView: View {
         return zip(pair.sides, pair.words).map { $0.caption + ": " + $1 }.joined(separator: " · ")
     }
 
-    private static let heroSun: CGFloat = 52
-
-    /// Die gewählte Nacht groß: Tag, Gefühl und Zubettgehzeit, daneben ihre Sonne im Morgenlicht. Darunter jede der sieben Nächte als Sonne mit Tag.
+    /// Die Woche als großes Bild: jede der sieben Nächte als Sonne auf einem Horizont von Rand zu Rand. Darunter die angetippte Nacht in einer Zeile.
     @ViewBuilder private func week(_ facts: [NightFacts]) -> some View {
         let items = SunGroup.items(facts)
         if let shown = WeekSuns.shown(items, selected: selectedNight) {
             VStack(alignment: .leading, spacing: 0) {
-                hero(shown)
                 WeekSuns(items: items, selected: shown.id) { id in
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { selectedNight = id }
                 }
-                .padding(.top, 22)
+                .padding(.horizontal, -(Metrics.side - WeekSuns.edge))
+                chosen(shown).padding(.top, 12)
             }
         }
     }
 
-    private func hero(_ shown: SunItem) -> some View {
-        HStack(alignment: .bottom, spacing: 16) {
+    private func chosen(_ shown: SunItem) -> some View {
+        let night = Text(T("trend.night", shown.label)).font(Typo.text(15)).foregroundStyle(Palette.muted)
+        let word = Text(Feeling.title(Int(shown.feeling.rounded()))).font(Typo.text(20, bold: true)).foregroundStyle(Palette.ink)
+        let bed = Text(T("plan.short.bed") + " " + shown.detail).font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.ink)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                night.fixedSize()
+                word.fixedSize()
+                Spacer(minLength: 8)
+                bed.fixedSize()
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("trend.night", shown.label)).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                PageTitle(Feeling.title(Int(shown.feeling.rounded())), size: 34)
-                Text(T("plan.short.bed") + " " + shown.detail).font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.ink)
+                night
+                word
+                bed
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 14)
-            Spacer(minLength: 0)
-            SunDisc(visible: SunShape.visible(shown.feeling), radius: Self.heroSun)
+            .padding(.vertical, 8)
         }
-        // Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
-        .frame(minHeight: Self.heroSun * 2.36, alignment: .bottom)
-        .background { HorizonGlow().padding(.horizontal, -Metrics.side) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         // Jede Sonne der Woche liest beides schon vor.
         .accessibilityHidden(true)
     }
@@ -319,7 +322,7 @@ struct TrendView: View {
     private func values(_ facts: [NightFacts]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Trennt den Schnitt von der einzelnen Nacht darüber.
-            if range != .all { PageTitle(T("trend.mean", range.title), size: 21).padding(.bottom, 4) }
+            if range != .all { PageTitle(T("trend.mean", range.title), size: 20).padding(.bottom, 4) }
             // Die Monatssonnen zeigen nicht, was die Überschrift sagt: Hier steht der Beleg.
             if range == .all {
                 ForEach(SunGroup.make(facts)) { group in

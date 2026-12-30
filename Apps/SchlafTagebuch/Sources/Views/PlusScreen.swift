@@ -36,7 +36,7 @@ struct PlusOffer: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite von Tintono Plus: ein Ergebnis groß (Vergleich der Abende, als Beispiel benannt), ein Satz zum Rest, zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
+/// Bezahlseite von Tintono Plus: ein Ergebnis groß (Vergleich der Abende, als Beispiel benannt), drei kurze Zeilen zum Rest, zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
 /// Preis, Laufzeit, erste Abbuchung, Kündigung, Wiederherstellen und Schließen sind immer da.
 struct PlusScreen: View {
     let onClose: () -> Void
@@ -99,11 +99,13 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
+                    still(sun: 92)
                     still(sun: 80)
                     still(sun: 70)
                     still(sun: 60)
                     still(sun: 50)
-                    still(sun: 42)
+                    still(sun: 50, row: 32)
+                    still(sun: 42, row: 30)
                     scrolling
                 }
             }
@@ -123,12 +125,12 @@ struct PlusScreen: View {
     // MARK: Aufbau
 
     /// Alles auf einen Blick, nichts ist angeschnitten.
-    private func still(sun: CGFloat) -> some View {
+    private func still(sun: CGFloat, row: CGFloat = 44) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             offerHead
-            Spacer(minLength: 18)
-            picture(radius: sun)
-            Spacer(minLength: 18)
+            Spacer(minLength: 14)
+            picture(radius: sun, row: row)
+            Spacer(minLength: 14)
             plans
             buyButton(showsPrice: false).padding(.top, 14)
             finePrint.padding(.top, 10)
@@ -138,20 +140,15 @@ struct PlusScreen: View {
     }
 
     /// Rollend (kleines iPhone oder sehr große Schrift): ein Satz Nutzen, gleich darunter beide Abos, damit keines unter dem festen Knopf
-    /// verschwindet, dann das Bild. In sehr großer Schrift stehen die Bedingungen des Abos vor dem Bild.
+    /// verschwindet, gleich dabei die Bedingungen des Abos, dann das Bild.
     private var scrolling: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
                 plans.padding(.top, 8)
-                if isBig {
-                    fineText.padding(.top, 20)
-                    picture(radius: 78).padding(.top, 32)
-                    fineLinks.padding(.top, 24)
-                } else {
-                    picture(radius: 50).padding(.top, 24)
-                    finePrint.padding(.top, 16)
-                }
+                fineText.padding(.top, isBig ? 20 : 8)
+                picture(radius: isBig ? 78 : 60).padding(.top, isBig ? 32 : 24)
+                fineLinks.frame(maxWidth: .infinity).padding(.top, isBig ? 24 : 16)
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, Metrics.softEdge(isBig: isBig))
@@ -164,7 +161,7 @@ struct PlusScreen: View {
 
     private var offerHead: some View {
         VStack(alignment: .leading, spacing: 6) {
-            PageTitle(T("plus.title"), size: 28)
+            PageTitle(T("plus.title"), size: 34)
         }
         .padding(.top, 14)
     }
@@ -182,7 +179,9 @@ struct PlusScreen: View {
             }
         }
         .padding(.horizontal, Metrics.side)
-        .padding(.vertical, isBig ? 6 : 0)
+        // Oben etwas Luft: Sonst schneidet der Streifen unter der Statusleiste (`coversStatusBar`) den Kreis oben an.
+        .padding(.top, isBig ? 6 : 4)
+        .padding(.bottom, isBig ? 6 : 0)
         .background(Palette.ground)
         // Klare Kante, an der gerollter Text endet.
         .overlay(alignment: .bottom) { if isBig { Hairline() } }
@@ -190,23 +189,33 @@ struct PlusScreen: View {
 
     /// Das eine Bild der Seite: ein Vergleich, wie ihn der Verlauf mit Plus aus den eigenen Einträgen rechnet und zeichnet.
     /// Immer erfunden und direkt darunter so benannt.
-    private func picture(radius: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func picture(radius: CGFloat, row: CGFloat = 44) -> some View {
+        // Zwei Sonnen nebeneinander müssen auf schmale iPhones passen.
+        let fitting = min(radius, (UIScreen.main.bounds.width - 2 * Metrics.side) / 4 - 2)
+        return VStack(alignment: .leading, spacing: 0) {
             if let item = PlusPreview.paywallExample() {
-                PaywallSuns(item: item, radius: radius)
+                PaywallSuns(item: item, radius: fitting, glow: true)
                 Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 6)
             }
-            Text(T("plus.includes")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 18)
-            Text(T("plus.free")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
+            VStack(spacing: 0) {
+                benefit(T("paywall.b.history"), height: row)
+                benefit(T("paywall.b.pdf"), height: row)
+                benefit(T("plus.free"), height: row, color: Palette.muted)
+            }
+            .padding(.top, 12)
         }
+    }
+
+    private func benefit(_ text: String, height: CGFloat, color: Color = Palette.ink) -> some View {
+        Text(text).font(Typo.text(16)).foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+            .overlay(alignment: .top) { Hairline() }
     }
 
     @ViewBuilder private var plans: some View {
@@ -437,6 +446,8 @@ struct PaywallSuns: View {
     let radius: CGFloat
     /// Wörter immer über den Sonnen: Stehen mehrere Paare auf einer Seite, sehen alle gleich aus.
     let isAlwaysAbove: Bool
+    /// Morgenlicht über dem Horizont (Bezahlseite).
+    var glow = false
 
     init(sides: [Side], radius: CGFloat, isAlwaysAbove: Bool = false) {
         self.sides = sides
@@ -446,9 +457,10 @@ struct PaywallSuns: View {
 
     /// Unterschriften ohne Angabe: die des Beispiels der Bezahlseite.
     init(item: SleepMath.NoteComparison, radius: CGFloat, with: String = T("plus.with"), without: String = T("plus.without"),
-         isAlwaysAbove: Bool = false) {
+         isAlwaysAbove: Bool = false, glow: Bool = false) {
         self.init(sides: [Side(average: item.withNote, caption: with), Side(average: item.withoutNote, caption: without)], radius: radius,
                   isAlwaysAbove: isAlwaysAbove)
+        self.glow = glow
     }
 
     var words: [String] {
@@ -471,6 +483,9 @@ struct PaywallSuns: View {
         VStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(sides.indices, id: \.self) { index in sun(heights[index], words[index], isAbove: isAbove) }
+            }
+            .background {
+                if glow { HorizonGlow().padding(.horizontal, -Metrics.side).padding(.top, -16) }
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
             HStack(alignment: .top, spacing: 0) {

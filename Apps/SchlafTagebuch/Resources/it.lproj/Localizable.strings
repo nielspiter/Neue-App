@@ -218,7 +218,6 @@
 "plus.fine.monthly" = "Si rinnova ogni mese, annullabile fino a 24 ore prima della scadenza.";
 "plus.fine.yearly" = "Si rinnova ogni anno, annullabile fino a 24 ore prima della scadenza.";
 "plus.free" = "Sveglia e diario restano gratis.";
-"plus.includes" = "In più tutto lo storico e il registro in PDF.";
 "plus.permonth" = "pari a %@ al mese";
 "plus.price.month" = "%@ al mese";
 "plus.title" = "Le tue serate a confronto";

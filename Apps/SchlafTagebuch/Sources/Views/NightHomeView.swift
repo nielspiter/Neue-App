@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Startseite „Nacht“ mit zwei Zuständen. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne ist der Knopf und stellt den Wecker.
 /// Gestellt: Uhrzeit kräftig, Haken, darunter, wann er leise und wann er laut ist; statt des Knopfs eine kleinere, halbe Sonne mit Ringen.
-/// „Bettzeit merken“ steht darunter als einziger kräftiger Knopf: Erst dieser Tipp beginnt die Nacht, er ist freiwillig. Daneben lässt sich der Wecker ausschalten,
+/// „Bettzeit merken“ steht darunter als ruhiger Knopf in Hellgrau: Erst dieser Tipp beginnt die Nacht, er ist freiwillig. Daneben lässt sich der Wecker ausschalten,
 /// bei sehr großer Schrift hinter „Ändern“.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
@@ -313,7 +313,7 @@ struct NightHomeView: View {
         Button(action: onNight) {
             Text(T("sleep.button")).lineLimit(isBig ? 2 : 1).minimumScaleFactor(0.7)
         }
-        .buttonStyle(MainButtonStyle(height: Metrics.bedButton))
+        .buttonStyle(MainButtonStyle(height: Metrics.bedButton, fill: Palette.card, ink: Palette.ink))
         .accessibilityHint(T("home.sun.anyway"))
     }
 

@@ -218,7 +218,6 @@
 "plus.fine.monthly" = "Odnawia się co miesiąc, rezygnacja do 24 godzin przed końcem.";
 "plus.fine.yearly" = "Odnawia się co rok, rezygnacja do 24 godzin przed końcem.";
 "plus.free" = "Budzik i dziennik pozostają bezpłatne.";
-"plus.includes" = "Do tego cała historia i zapis snu w PDF.";
 "plus.permonth" = "to %@ miesięcznie";
 "plus.price.month" = "%@ miesięcznie";
 "plus.title" = "Porównanie twoich wieczorów";

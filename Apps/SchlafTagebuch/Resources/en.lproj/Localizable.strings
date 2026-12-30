@@ -218,7 +218,6 @@
 "plus.fine.monthly" = "Renews monthly, cancel up to 24 hours before it ends.";
 "plus.fine.yearly" = "Renews yearly, cancel up to 24 hours before it ends.";
 "plus.free" = "Alarm and diary stay free.";
-"plus.includes" = "Plus your full history and the sleep log as a PDF.";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
 "plus.title" = "Your evenings compared";
