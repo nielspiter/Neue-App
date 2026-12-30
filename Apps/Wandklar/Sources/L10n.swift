@@ -79,13 +79,13 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 
 extension Date {
     /// Datum in der gewählten Sprache, z. B. „14. Dez. 2026“.
-    var mediumDay: String { formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguage.locale)) }
+    var mediumDay: String { formatted(.appDateTime.day().month(.abbreviated).year().locale(AppLanguage.locale)) }
     /// Ausgeschrieben, z. B. „14. Dezember 2026“.
-    var longDay: String { formatted(.dateTime.day().month(.wide).year().locale(AppLanguage.locale)) }
+    var longDay: String { formatted(.appDateTime.day().month(.wide).year().locale(AppLanguage.locale)) }
     /// Ohne Jahr, z. B. „14. Dezember“.
-    var dayAndMonth: String { formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)) }
+    var dayAndMonth: String { formatted(.appDateTime.day().month(.wide).locale(AppLanguage.locale)) }
     /// Kurz ohne Jahr, z. B. „14. Dez.“.
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)) }
+    var shortDay: String { formatted(.appDateTime.day().month(.abbreviated).locale(AppLanguage.locale)) }
 }
 
 extension Double {

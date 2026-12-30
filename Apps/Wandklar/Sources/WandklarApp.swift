@@ -51,6 +51,7 @@ struct WandklarApp: App {
             }
             .environment(\.paywallPage, { close in AnyView(MurentoPaywall(onClose: close).dynamicTypeSize(...DynamicTypeSize.accessibility3)) })
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
             .environment(reminders)
             .environment(\.theme, AppRecipe.theme)
