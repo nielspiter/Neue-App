@@ -54,14 +54,14 @@ struct Tarif: Identifiable {
         if zeigtBeispiele { return beispiele(kaeufe.config) }
         var liste: [Tarif] = []
         if let monat = kaeufe.monthly {
-            liste.append(Tarif(art: .monat, preis: monat.displayPrice, testTage: kaeufe.trialDays(for: monat), produkt: monat))
+            liste.append(Tarif(art: .monat, preis: monat.textPrice, testTage: kaeufe.trialDays(for: monat), produkt: monat))
         }
         if let jahr = kaeufe.yearly {
-            var tarif = Tarif(art: .jahr, preis: jahr.displayPrice, testTage: kaeufe.trialDays(for: jahr), produkt: jahr)
-            tarif.jeMonat = (jahr.price / 12).formatted(jahr.priceFormatStyle)
+            var tarif = Tarif(art: .jahr, preis: jahr.textPrice, testTage: kaeufe.trialDays(for: jahr), produkt: jahr)
+            tarif.jeMonat = Money.store(jahr.price / 12, style: jahr.priceFormatStyle)
             liste.append(tarif)
         }
-        if let immer = kaeufe.lifetime { liste.append(Tarif(art: .immer, preis: immer.displayPrice, produkt: immer)) }
+        if let immer = kaeufe.lifetime { liste.append(Tarif(art: .immer, preis: immer.textPrice, produkt: immer)) }
         return liste
     }
 

@@ -20,6 +20,8 @@ struct LichtprobeApp: App {
             d.removeObject(forKey: "AppleLanguages")
         }
         Bildwerk.teilenAufraeumen()
+        // Preise und Zahlen des Kerns in der Schreibweise der gewählten Sprache.
+        TextLanguage.chosen = AppSprache.code
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     }
 
@@ -31,6 +33,7 @@ struct LichtprobeApp: App {
             .environment(\.locale, AppSprache.locale)
             .id(language)
             .onChange(of: language) { _, neu in
+                TextLanguage.chosen = AppSprache.code
                 // Für Systemdialoge (Fotoauswahl, Kauf) ab dem nächsten Start; die eigenen Texte und die Bezahlseite wechseln sofort.
                 if neu.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") } else { UserDefaults.standard.set([neu], forKey: "AppleLanguages") }
                 let offen = core.isPaywallPresented
