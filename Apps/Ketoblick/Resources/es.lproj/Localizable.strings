@@ -556,3 +556,12 @@
 "meds.change" = "Cambiar respuestas";
 "meds.footer" = "¿Un medicamento nuevo o uno menos? Cámbialo aquí. El límite y los avisos se adaptan.";
 "result.source.fits" = "Si cabe, lo calcula tu iPhone.";
+"undo.action" = "Deshacer";
+"undo.meal" = "«%@» eliminado";
+"draft.title" = "¿Descartar lo escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir editando";
+"result.discard.title" = "¿Cerrar sin guardar esta comida?";
+"result.discard.yes" = "Descartar resultado";
+"rem.denied" = "Las notificaciones están desactivadas, así que no llegará ningún aviso. Puedes permitirlas en los ajustes del iPhone.";
+"rem.settings" = "Abrir ajustes";

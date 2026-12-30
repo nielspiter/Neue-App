@@ -29,6 +29,8 @@ struct RootView: View {
     var body: some View {
         tabs
             .badgeCelebration(store: badges)
+            // An anderer Stelle weitergemacht: „Rückgängig“ hat ausgedient.
+            .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
             .fullScreenCover(isPresented: $showScan, onDismiss: scanClosed) { scanPage }
             .reviewPrompt(core: core, isBusy: showScan || showNoPhoto)
             .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -52,7 +54,9 @@ struct RootView: View {
             }
             // Ein Tag zählt erst, wenn er vorbei ist: beim Öffnen am nächsten Morgen nachsehen.
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Achievements.evaluate(context: context, badges: badges, planStore: planStore) }
+                guard phase == .active else { return }
+                DayClock.shared.refresh()
+                Achievements.evaluate(context: context, badges: badges, planStore: planStore)
             }
     }
 

@@ -16,7 +16,7 @@ struct WeekView: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var limits: BudgetHistory { planStore.shownLimits }
     private var showsRewards: Bool { planStore.showsRewards }
-    private var week: [DaySummary] { KetoStats.days(meals, limits: limits, count: 7) }
+    private var week: [DaySummary] { KetoStats.days(meals, limits: limits, count: 7, now: max(DayClock.shared.now, .now)) }
     private var logged: [DaySummary] { week.filter(\.hasMeals) }
 
     var body: some View {
@@ -53,6 +53,7 @@ struct WeekView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
         .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
         .pageGround()
     }
@@ -198,7 +199,7 @@ struct WeekView: View {
     }
 
     private var diaryDays: [(day: Date, meals: [KetoMeal])] {
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let cutoff = DayKey.key(calendar.date(byAdding: .day, value: -13, to: .now) ?? .distantPast)
         let groups = Dictionary(grouping: meals.filter { $0.dayKey() >= cutoff }) { $0.dayKey() }
         return groups.keys.sorted(by: >).compactMap { key in
@@ -234,7 +235,7 @@ struct WeekView: View {
     }
 
     private func diaryDay(_ day: Date) -> some View {
-        Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide))).fontWeight(.semibold).foregroundStyle(Tone.text)
+        Text(day.formatted(Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide).gregorian)).fontWeight(.semibold).foregroundStyle(Tone.text)
     }
 }
 
@@ -292,7 +293,7 @@ struct WeekBoxes: View {
             } else {
                 HStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        (weekday(day) + Text(" ") + Text(day.day.formatted(.dateTime.day())).foregroundColor(Tone.mute)).font(.body)
+                        (weekday(day) + Text(" ") + Text(day.day.formatted(Date.FormatStyle.dateTime.day().gregorian)).foregroundColor(Tone.mute)).font(.body)
                         Text(sum(day)).font(.footnote).foregroundStyle(Tone.mute).monospacedDigit()
                     }
                     .lineLimit(1)
@@ -310,7 +311,7 @@ struct WeekBoxes: View {
     }
 
     private func weekday(_ day: DaySummary) -> Text {
-        Text(day.day.formatted(.dateTime.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")).fontWeight(.semibold)
+        Text(day.day.formatted(Date.FormatStyle.dateTime.weekday(.abbreviated).gregorian).replacingOccurrences(of: ".", with: "")).fontWeight(.semibold)
     }
 
     private func box(_ list: [KetoMeal], day: DaySummary, inner: CGFloat) -> some View {
@@ -326,7 +327,7 @@ struct WeekBoxes: View {
     }
 
     private func spoken(_ day: DaySummary) -> String {
-        let date = day.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let date = day.day.formatted(Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide).gregorian)
         return day.spoken(date, showsLevel: showsLevel)
     }
 }
@@ -387,7 +388,7 @@ struct MonthView: View {
 
     /// Tage vom Beginn der ersten Woche bis heute.
     private var summaries: [DaySummary] {
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = TextLanguage.calendar.startOfDay(for: .now)
         let count = weeks.joined().filter { $0 <= today }.count
         return KetoStats.days(meals, limits: planStore.shownLimits, count: count)
     }
@@ -431,7 +432,7 @@ struct MonthView: View {
         HStack(spacing: Self.spacing) {
             Color.clear.frame(width: Self.monthWidth, height: 1)
             ForEach(week, id: \.self) { day in
-                Text(Self.plain(day.formatted(.dateTime.weekday(.abbreviated))))
+                Text(Self.plain(day.formatted(Date.FormatStyle.dateTime.weekday(.abbreviated).gregorian)))
                     .foregroundStyle(Tone.mute)
                     .frame(maxWidth: .infinity)
             }
@@ -442,14 +443,14 @@ struct MonthView: View {
     /// Monat am Rand der ersten Woche und jeder Woche, in der ein neuer Monat beginnt.
     private func monthName(_ index: Int, in rows: [[Date]]) -> String {
         guard let last = rows[index].last else { return "" }
-        if index > 0, let before = rows[index - 1].last, Calendar.current.isDate(before, equalTo: last, toGranularity: .month) { return "" }
-        return Self.plain(last.formatted(.dateTime.month(.abbreviated)))
+        if index > 0, let before = rows[index - 1].last, TextLanguage.calendar.isDate(before, equalTo: last, toGranularity: .month) { return "" }
+        return Self.plain(last.formatted(Date.FormatStyle.dateTime.month(.abbreviated).gregorian))
     }
 
     private static func plain(_ text: String) -> String { text.replacingOccurrences(of: ".", with: "") }
 
     private func upcoming(_ day: Date) -> some View {
-        Text(day.formatted(.dateTime.day()))
+        Text(day.formatted(Date.FormatStyle.dateTime.day().gregorian))
             .foregroundStyle(Tone.ring)
             .frame(maxWidth: .infinity, minHeight: 44)
             .accessibilityHidden(true)
@@ -460,10 +461,10 @@ struct MonthView: View {
     private func cell(_ day: DaySummary) -> some View {
         let isOver = isRated(day) && day.light != .green
         // Heute zählt noch nicht: nur umrandet, damit die gefüllten Felder zur Zahl oben passen.
-        let isRunning = day.hasMeals && Calendar.current.isDateInToday(day.day)
+        let isRunning = day.hasMeals && TextLanguage.calendar.isDateInToday(day.day)
         let isFilled = day.hasMeals && !isRunning
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        return Text(day.day.formatted(.dateTime.day()))
+        return Text(day.day.formatted(Date.FormatStyle.dateTime.day().gregorian))
             .fontWeight(.medium)
             .foregroundStyle(!day.hasMeals ? Tone.mute : isFilled && isOver ? Color.white : Tone.text)
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -474,7 +475,7 @@ struct MonthView: View {
     }
 
     private func spoken(_ day: DaySummary) -> String {
-        let date = day.day.formatted(date: .abbreviated, time: .omitted)
+        let date = day.day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).gregorian)
         return day.spoken(date, showsLevel: showsRewards)
     }
 

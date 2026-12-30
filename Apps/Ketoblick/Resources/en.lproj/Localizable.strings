@@ -556,3 +556,12 @@
 "meds.change" = "Change answers";
 "meds.footer" = "A new medicine, or one less? Change it here. The limit and notes will adjust.";
 "result.source.fits" = "Your iPhone works out whether it fits.";
+"undo.action" = "Undo";
+"undo.meal" = "Deleted “%@”";
+"draft.title" = "Discard what you entered?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"result.discard.title" = "Close without saving this meal?";
+"result.discard.yes" = "Discard result";
+"rem.denied" = "Notifications are off, so no reminder will arrive. You can allow them in your iPhone settings.";
+"rem.settings" = "Open Settings";

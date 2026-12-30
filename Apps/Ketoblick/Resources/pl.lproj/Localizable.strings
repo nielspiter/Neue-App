@@ -556,3 +556,12 @@
 "meds.change" = "Zmień odpowiedzi";
 "meds.footer" = "Nowy lek albo o jeden mniej? Zmień to tutaj. Limit i wskazówki się dostosują.";
 "result.source.fits" = "Czy się mieści, liczy twój iPhone.";
+"undo.action" = "Cofnij";
+"undo.meal" = "Usunięto „%@”";
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"result.discard.title" = "Zamknąć bez zapisania tego posiłku?";
+"result.discard.yes" = "Odrzuć wynik";
+"rem.denied" = "Powiadomienia są wyłączone, więc przypomnienie nie przyjdzie. Możesz je włączyć w ustawieniach iPhone’a.";
+"rem.settings" = "Otwórz Ustawienia";

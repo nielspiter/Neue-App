@@ -361,7 +361,7 @@ struct MealRow: View {
 
     /// „12:30, vom Foto geschätzt“, nach einem Tausch zusätzlich die Ersparnis.
     private func detail(withSource: Bool) -> String {
-        var parts = [meal.date.formatted(date: .omitted, time: .shortened)]
+        var parts = [meal.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).gregorian)]
         if withSource { parts.append(source) }
         if meal.carbsSaved >= 0.5, planStore.showsRewards { parts.append(T("row.saved", meal.carbsSaved.whole)) }
         return parts.joined(separator: ", ")
@@ -387,8 +387,11 @@ struct MealRow: View {
     }
 
     private func delete() {
-        context.delete(meal)
-        finish()
+        guard context.remove(meal) else {
+            saveFailed = true
+            return
+        }
+        Achievements.evaluate(context: context, badges: badges, planStore: planStore)
     }
 
     @discardableResult
@@ -477,6 +480,23 @@ struct NoPhotoSheet: View {
     }
 }
 
+/// „Abbrechen“ fragt nur, wenn etwas Getipptes verloren ginge.
+struct CancelDraftButton: View {
+    let hasChanges: Bool
+    @Binding var asking: Bool
+    let close: () -> Void
+
+    var body: some View {
+        Button(T("common.cancel")) {
+            if hasChanges { asking = true } else { close() }
+        }
+        .confirmationDialog(T("draft.title"), isPresented: $asking, titleVisibility: .visible) {
+            Button(T("draft.discard"), role: .destructive, action: close)
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+    }
+}
+
 struct Chevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
@@ -505,10 +525,20 @@ struct ManualAddSheet: View {
     @State private var date = Date.now
     @State private var loaded = false
     @State private var saveFailed = false
+    /// Stand beim Öffnen.
+    @State private var opened: ManualDraft?
+    @State private var askDiscard = false
+    /// Ein zweiter Tipp während des Schließens darf nichts doppelt eintragen.
+    @State private var isKept = false
 
     // Vom Etikett: gedruckte Werte, daraus rechnet die App netto für die gegessene Menge.
     @State private var usesLabel = false
     @State private var label = LabelEntry(region: AppLanguage.region)
+
+    private var draft: ManualDraft {
+        ManualDraft(name: name, net: net, protein: protein, fat: fat, date: date, usesLabel: usesLabel, label: label)
+    }
+    private var hasChanges: Bool { opened.map { $0 != draft } ?? false }
 
     private var finalNet: Double? { usesLabel ? label.net : GramText.parse(net) }
     /// Eiweiß und Fett stehen auf derselben Spalte des Etiketts wie die Kohlenhydrate.
@@ -547,8 +577,11 @@ struct ManualAddSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)
             .saveFailedAlert($saveFailed)
+            .interactiveDismissDisabled(hasChanges)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    CancelDraftButton(hasChanges: hasChanges, asking: $askDiscard) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) { save() }.disabled(!canSave)
                 }
@@ -563,7 +596,7 @@ struct ManualAddSheet: View {
     }
 
     private var earliest: Date {
-        let start = Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .distantPast
+        let start = TextLanguage.calendar.date(byAdding: .day, value: -14, to: .now) ?? .distantPast
         // Ein älterer Eintrag behält beim Bearbeiten seinen Tag.
         return min(start, editing?.date ?? start)
     }
@@ -643,10 +676,11 @@ struct ManualAddSheet: View {
             label.carbs = "52"
             label.sugarAlcohols = ScreenshotSupport.showsManualConflict ? "60" : "46"
         }
+        opened = draft
     }
 
     private func save() {
-        guard let value = finalNet else { return }
+        guard !isKept, let value = finalNet else { return }
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         func other(_ text: String) -> Double { (GramText.parse(text) ?? 0) * factor }
         let fiber = usesLabel ? label.values?.fiber : nil
@@ -667,6 +701,7 @@ struct ManualAddSheet: View {
             saveFailed = true
             return
         }
+        isKept = true
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, planStore: planStore)
         dismiss()
@@ -681,6 +716,7 @@ struct DescribeMealSheet: View {
     let onAnalyze: (String) -> Void
     @State private var text: String
     @FocusState private var focused: Bool
+    @State private var askDiscard = false
 
     init(text: String = "", problem: String? = nil, isAvailable: Bool = true, onAnalyze: @escaping (String) -> Void) {
         self.problem = problem
@@ -709,8 +745,11 @@ struct DescribeMealSheet: View {
             }
             .navigationTitle(T("describe.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(!trimmed.isEmpty)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    CancelDraftButton(hasChanges: !trimmed.isEmpty, asking: $askDiscard) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("describe.go")) { onAnalyze(trimmed) }
                         .disabled(trimmed.count < 3 || !isAvailable)

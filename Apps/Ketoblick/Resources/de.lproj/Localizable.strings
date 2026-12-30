@@ -556,3 +556,12 @@
 "meds.change" = "Angaben ändern";
 "meds.footer" = "Ein neues Mittel oder eins weniger? Ändere es hier. Grenze und Hinweise passen sich an.";
 "result.source.fits" = "Ob es passt, rechnet dein iPhone.";
+"undo.action" = "Rückgängig";
+"undo.meal" = "„%@“ gelöscht";
+"draft.title" = "Eingabe verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"result.discard.title" = "Mahlzeit ohne Speichern schließen?";
+"result.discard.yes" = "Ergebnis verwerfen";
+"rem.denied" = "Mitteilungen sind ausgeschaltet. Ohne sie kommt keine Erinnerung. Du kannst sie in den Einstellungen des iPhones erlauben.";
+"rem.settings" = "Einstellungen öffnen";

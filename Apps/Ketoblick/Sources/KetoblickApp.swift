@@ -24,6 +24,8 @@ struct KetoblickApp: App {
                 .environment(planStore)
                 .environment(badges)
                 .environment(\.theme, Recipe.theme)
+                // Auch die Datumswahl zeigt gregorianische Daten.
+                .environment(\.calendar, TextLanguage.calendar)
                 .environment(\.paywallPage, { close in AnyView(KetoPaywall(plan: planStore.plan, onClose: close)) })
         }
         .modelContainer(for: KetoMeal.self)

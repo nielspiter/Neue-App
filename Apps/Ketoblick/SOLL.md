@@ -1,5 +1,48 @@
 # Soll-Konzept: Ketoblick
 
+## Spitzenplan (30.12.2026)
+
+Die Hauptsache in einem Satz: Ketoblick zeigt am Foto, ob eine Mahlzeit noch in dein Tagesbudget passt und welcher eine Tausch hilft.
+Signaturmoment: Beim Tausch schrumpft das Fach der Mahlzeit in der Dose, bis sie hineinpasst.
+Gewolltes Gefühl: sicher und klar ("passt" oder "passt nicht"), ohne Lob und ohne Tadel.
+
+### Die Hauptseiten
+| Seite | Wofür | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | Wie viel passt noch | Mahlzeit fotografieren | Ergebnis ansehen, tauschen, sichern |
+| Verlauf | An welchen Tagen war es zu viel | Tag ansehen | Heute weitermachen |
+| Ich | Budget, Erinnerungen, Daten | Angabe ändern | Zurück zu Heute |
+
+### Verletzte A-Regeln (Maßstab), Stand heute (im Programm, noch nicht gebaut und nicht auf dem Gerät gesehen)
+- ✓ R1 Löschen ohne Zurückholen (KetoComponents.swift:390): jetzt "Rückgängig", auch mit dem alten Tag.
+- ✓ K6 "Selbst eintragen" und "Beschreiben" verloren Getipptes (KetoComponents.swift:580 und 748): jetzt Nachfrage.
+- ✓ K6 Ungesichertes Ergebnis ging mit dem Kreuz verloren (KetoResultView.swift:324): jetzt Nachfrage.
+- ✓ S2 Bei "Mitteilungen nein" sprang nur der Schalter zurück (ProfileScreen.swift:288 bis 300): jetzt Satz und Weg in die Einstellungen.
+- ✓ Fehler: Nach Mitternacht standen gestrige Mahlzeiten als "Heute" da (DayClock.swift); ✓ Doppeltipp auf "Noch einmal" trug doppelt ein.
+- ✓ Daten auf iPhones mit Region Saudi-Arabien (auch Abbuchungstag, KetoPaywall.swift:21): jetzt gregorianisch.
+- Offen, nur am Gerät zu prüfen: D2 und D3 (kleine Beschriftung im Fach, FoodFill.swift:113, kann auf etwa 9 pt schrumpfen; Kaufknopf bei größter Schrift), D4 Kontrast, D18 VoiceOver, F4 ohne Netz.
+
+### Was schiefgehen kann
+| Problem | Vorbeugung | So testen |
+| --- | --- | --- |
+| Technik: Speicher voll, neuer Tag, Zeitzone | Meldung beim Sichern; Tag läuft mit | UndoTests; Uhr am Gerät verstellen |
+| Bedienung: Löschen nur durch langes Drücken zu finden | VoiceOver-Aktion vorhanden; Löschtaste im Bearbeiten wäre möglich | Fünf Fremde fragen |
+| Recht und Schutz: Schwangerschaft, Medikamente, Essstörung | Hinweise unter der Dose, nie abschwächen | Fragebogen mit jeder Angabe durchgehen |
+| Recht und Schutz: Plan liest sich wie ärztlicher Rat | "keine medizinische Beratung", ab 18; Quelle noch prüfen | Rechtsprüfung |
+| Apple-Prüfung: Gesundheit, Preisangaben | Spannen statt Gewissheit, ehrliche Bezahlseite | Prüfliste vor dem Einreichen |
+| KI-Ausfall oder kein Netz | Selbst eintragen und Etikett rechnen auf dem Gerät | Flugmodus |
+| Daten: iPhone verloren | Export; keine Cloud | Export öffnen |
+
+### Am Gerät prüfen
+Rückgängig-Leiste über den Knöpfen bei größter Schrift und im Dunklen; App über Mitternacht offen lassen; Nachfragen beim Schließen; Mitteilungen ablehnen.
+
+### Entscheidungen nur für Niels
+1. Preise: Vorschlag 39,99 € im Jahr und 7,99 € im Monat (Bildbeispiele zeigen andere Zahlen).
+2. Name "Ketoblick" auf Markenrecht prüfen lassen.
+3. Rechtsprüfung für strenge Ernährungsform und Altersfreigabe 18+.
+4. Übersetzungen von Muttersprachlern lesen lassen; Freigabe-Lauf und Ja zum Einreichen.
+
+
 Stand: 2026-11-28 abends · Messlatte-Fassung: 1.2 · Punktzahl: **80 von 100** (Selbstbewertung des App-Strangs nach Code und Tests; nicht einreichbar. Offene Sperrpunkte: A3, A4 (Belegfoto), A12/A19 (Testfotos, Rundgang), A21 (Kern))
 
 ## Geprüft (unabhängige Gegenprüfung)

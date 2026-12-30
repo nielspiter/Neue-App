@@ -15,7 +15,7 @@ struct JourneyView: View {
     private var streak: Int { KetoStats.greenStreak(meals, limits: planStore.limits) }
     private var daysSinceStart: Int {
         guard let start = planStore.plan?.startDate else { return 1 }
-        let calendar = Calendar.current
+        let calendar = TextLanguage.calendar
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: .now)).day ?? 0
         return max(days, 0) + 1
     }

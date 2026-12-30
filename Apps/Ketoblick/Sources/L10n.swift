@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
 func T(_ key: String) -> String {
@@ -7,6 +8,15 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args)
+}
+
+extension Date.FormatStyle {
+    /// Immer gregorianisch: Ohne Angabe stünde auf iPhones mit Region Saudi-Arabien ein islamisches Datum da.
+    var gregorian: Date.FormatStyle {
+        var style = self
+        style.calendar = TextLanguage.calendar
+        return style
+    }
 }
 
 extension Double {

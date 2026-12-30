@@ -33,6 +33,7 @@ struct KetoResultView: View {
     @State private var name: String
     @State private var saved = false
     @State private var saveFailed = false
+    @State private var askDiscard = false
     @State private var loaded = false
 
     /// - Parameters:
@@ -103,6 +104,10 @@ struct KetoResultView: View {
         }
         .onChange(of: check.openPoint, initial: true) { _, _ in fillGrams() }
         .saveFailedAlert($saveFailed)
+        .confirmationDialog(T("result.discard.title"), isPresented: $askDiscard, titleVisibility: .visible) {
+            Button(T("result.discard.yes"), role: .destructive, action: onDone)
+            Button(T("draft.keep"), role: .cancel) {}
+        }
         .sheet(isPresented: $showCorrection) { correction }
     }
 
@@ -314,7 +319,10 @@ struct KetoResultView: View {
                 if let subtitle { Text(subtitle).font(.body).foregroundStyle(Tone.mute) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Button(action: onDone) { RoundGlyph(systemImage: "xmark") }
+            Button {
+                // Ein ungesichertes Ergebnis ginge samt Auswertung verloren: erst nachfragen.
+                if !saved && !isDemo && check.canLog { askDiscard = true } else { onDone() }
+            } label: { RoundGlyph(systemImage: "xmark") }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.close"))
         }

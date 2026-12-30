@@ -14,8 +14,11 @@ struct TodayView: View {
     let onNoPhoto: () -> Void
     @State private var editMeal: KetoMeal?
     @State private var saveFailed = false
+    @State private var repeatGuard = DoubleTapGuard()
 
-    private var today: [KetoMeal] { meals.on(.now) }
+    /// Läuft mit, damit nach Mitternacht nichts von gestern als „Heute“ stehen bleibt.
+    private var now: Date { DayClock.shared.now }
+    private var today: [KetoMeal] { meals.on(max(now, .now)) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -35,6 +38,7 @@ struct TodayView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
         .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
         .pageGround()
         .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
@@ -45,7 +49,7 @@ struct TodayView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(Date.now.formatted(.dateTime.weekday(weekday).day().month(.wide)))
+            Text(max(now, .now).formatted(Date.FormatStyle.dateTime.weekday(weekday).day().month(.wide).gregorian))
                 .font(.subheadline)
                 .foregroundStyle(Tone.mute)
             PageTitle(title)
@@ -109,7 +113,7 @@ struct TodayView: View {
 
     /// Häufige Mahlzeiten der letzten Wochen, mit einem Tipp wieder eingetragen.
     private var recent: [KetoMeal] {
-        let earlier = meals.filter { $0.dayKey() != DayKey.key(.now) && !$0.name.isEmpty }.sorted { $0.date > $1.date }
+        let earlier = meals.filter { $0.dayKey() != DayKey.key(max(now, .now)) && !$0.name.isEmpty }.sorted { $0.date > $1.date }
         let counts = Dictionary(earlier.map { ($0.name.lowercased(), 1) }, uniquingKeysWith: +)
         var seen = Set<String>()
         let unique = earlier.filter { seen.insert($0.name.lowercased()).inserted }
@@ -144,6 +148,7 @@ struct TodayView: View {
     }
 
     private func repeatMeal(_ meal: KetoMeal) {
+        guard repeatGuard.allows(meal.id) else { return }
         context.insert(meal.repeated())
         guard context.commit() else {
             saveFailed = true

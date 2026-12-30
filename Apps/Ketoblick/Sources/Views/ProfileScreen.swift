@@ -11,6 +11,8 @@ struct ProfileScreen: View {
     @AppStorage("keto.reminders.week") private var weekReminder = false
     @State private var showHelp = false
     @State private var deleteFailed = false
+    @State private var notificationsOff = false
+    @Environment(\.openURL) private var openURL
     /// Mit der Praxis vereinbarte Grenze, wie sie im Feld steht.
     @State private var practiceText = ""
     @State private var practiceInvalid = false
@@ -239,6 +241,7 @@ struct ProfileScreen: View {
         planStore.plan = plan
     }
 
+    @ViewBuilder
     private var remindersSection: some View {
         Section {
             Toggle(T("profile.rem.meals"), isOn: $mealReminders)
@@ -254,6 +257,21 @@ struct ProfileScreen: View {
         } footer: {
             Text(T("profile.reminders.footer"))
         }
+        if notificationsOff {
+            Section {
+                Text(T("rem.denied"))
+                Button(T("rem.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
+        }
+    }
+
+    /// Fragt erst beim Einschalten. Bei Nein sagt die Seite, was fehlt und wo man es ändert, statt den Schalter nur zurückzustellen.
+    private func allowed() async -> Bool {
+        let ok = await Reminders.requestPermission()
+        notificationsOff = !ok
+        return ok
     }
 
     private var helpSection: some View {
@@ -267,7 +285,7 @@ struct ProfileScreen: View {
     private func updateMealReminders(_ on: Bool) async {
         Reminders.cancel(["keto.lunch", "keto.dinner"])
         guard on else { return }
-        guard await Reminders.requestPermission() else {
+        guard await allowed() else {
             mealReminders = false
             return
         }
@@ -278,7 +296,7 @@ struct ProfileScreen: View {
     private func updateWeekReminder(_ on: Bool) async {
         Reminders.cancel(["keto.week"])
         guard on else { return }
-        guard await Reminders.requestPermission() else {
+        guard await allowed() else {
             weekReminder = false
             return
         }
@@ -295,6 +313,8 @@ struct ProfileScreen: View {
             deleteFailed = true
             return
         }
+        // Sonst holte „Rückgängig“ gelöschte Daten zurück.
+        UndoCenter.shared.clear()
         planStore.plan = nil
         badges.reset()
         mealReminders = false

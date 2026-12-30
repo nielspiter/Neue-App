@@ -556,3 +556,12 @@
 "meds.change" = "Antwoorden wijzigen";
 "meds.footer" = "Een nieuw medicijn of eentje minder? Wijzig het hier. De grens en de adviezen worden aangepast.";
 "result.source.fits" = "Of het past, berekent je iPhone.";
+"undo.action" = "Herstel";
+"undo.meal" = "‘%@’ verwijderd";
+"draft.title" = "Invoer weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"result.discard.title" = "Sluiten zonder deze maaltijd te bewaren?";
+"result.discard.yes" = "Resultaat weggooien";
+"rem.denied" = "Meldingen staan uit, dus er komt geen herinnering. Je kunt ze toestaan in de instellingen van je iPhone.";
+"rem.settings" = "Open Instellingen";
