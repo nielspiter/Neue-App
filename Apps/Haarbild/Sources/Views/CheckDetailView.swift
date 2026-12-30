@@ -131,6 +131,10 @@ struct CheckDetailView: View {
         }
         StoryNotes(story: story, weakReason: check.weakReason,
                    showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
+        if analysis.hasZones {
+            FeelingSection(story: story, feeling: Binding(get: { check.feeling }, set: { check.feeling = $0; try? context.save() }),
+                           hasLoss: check.hasLoss)
+        }
         // Ein Versehen lässt sich zurücknehmen, eine offene Frage beantworten.
         let hint = DoctorHint(check)
         if hint != nil || showsLoss {

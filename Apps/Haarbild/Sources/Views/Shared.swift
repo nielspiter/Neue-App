@@ -262,6 +262,98 @@ struct StoryNotes: View {
     }
 }
 
+/// „Wie kommt es dir selbst vor?“ Passt die Antwort nicht zum Urteil, stehen beide nebeneinander, mit Grund und Rat zum neuen Foto.
+struct FeelingSection: View {
+    let story: HairMath.Story
+    @Binding var feeling: String
+    /// Der Schalter für starken Ausfall ist an: Dann ist die Frage schon beantwortet.
+    let hasLoss: Bool
+    /// Auf „Heute“ wird nicht gefragt, dort steht nur der Hinweis.
+    var asks = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Nur wenn wirklich zwei Aufnahmen verglichen werden.
+    static func applies(_ story: HairMath.Story) -> Bool {
+        story.previousDate != nil && story.verdict != .first && story.verdict != .notComparable
+    }
+
+    /// Die Angabe, die dem Urteil widerspricht; `nil` = kein Hinweis.
+    static func conflict(_ story: HairMath.Story, feeling: String, hasLoss: Bool) -> HairFeeling? {
+        guard applies(story), let stated = HairFeeling.stated(feeling, hasLoss: hasLoss),
+              stated.differs(from: story.verdict, isThinner: story.isThinner) else { return nil }
+        return stated
+    }
+
+    private var row: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+    }
+
+    var body: some View {
+        let stated = Self.conflict(story, feeling: feeling, hasLoss: hasLoss)
+        if Self.applies(story), (asks && !hasLoss) || stated != nil {
+            VStack(alignment: .leading, spacing: 14) {
+                if asks, !hasLoss { question }
+                if let stated { note(stated) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 20)
+        }
+    }
+
+    private var question: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("feel.q")).font(.body).foregroundStyle(Ink.text)
+            row {
+                ForEach(HairFeeling.allCases, id: \.self) { choice($0) }
+            }
+        }
+    }
+
+    private func choice(_ value: HairFeeling) -> some View {
+        let isOn = feeling == value.rawValue
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return Button {
+            feeling = isOn ? "" : value.rawValue
+        } label: {
+            Text(value.title).font(.body.weight(.medium))
+                .foregroundStyle(isOn ? Ink.onButton : Ink.text)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isOn ? Ink.button : Color.clear, in: shape)
+                .overlay { shape.strokeBorder(Ink.line, lineWidth: 1) }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier("feel.\(value.rawValue)")
+    }
+
+    private func note(_ stated: HairFeeling) -> some View {
+        let own: String = hasLoss ? T("symptom.loss") : stated.title
+        let needsDoctor = stated == .thinner && !hasLoss && StoryNotes.advice(story) == nil
+        return VStack(alignment: .leading, spacing: 8) {
+            Hairline()
+            Text(T("feel.differs")).sectionTitle()
+            row {
+                side(T("feel.you"), own)
+                side(T("feel.photos"), story.title)
+            }
+            Text(T(stated == .thinner ? "feel.why.thinner" : "feel.why.other")).font(.body).foregroundStyle(Ink.text)
+            Text(T("feel.next")).font(.body).foregroundStyle(Ink.text)
+            if needsDoctor { Text(T("feel.doctor")).font(.body).foregroundStyle(Ink.text) }
+        }
+        .accessibilityIdentifier("feel.note")
+    }
+
+    private func side(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.subheadline).foregroundStyle(Ink.muted)
+            Text(value).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Hinweis auf die Hautarztpraxis (plötzlicher oder fleckiger Ausfall, Rötung).
 struct DoctorNote: View {
     let text: String

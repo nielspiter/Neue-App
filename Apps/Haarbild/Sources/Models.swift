@@ -286,6 +286,8 @@ final class HairCheck {
     var symptoms: String = ""
     /// Fragen dazu, die mit „Trifft nicht zu“ beantwortet sind (`Symptom`, mit Komma getrennt). `symptoms` bleibt dabei stehen.
     var declined: String = ""
+    /// Eigener Eindruck zum Verlauf, angetippt (`HairFeeling`). Leer = nichts angegeben.
+    var feeling: String = ""
 
     enum Role: String { case newStart, noStart }
 

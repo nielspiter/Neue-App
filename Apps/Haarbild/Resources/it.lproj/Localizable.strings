@@ -495,3 +495,14 @@
 "profile.data" = "Dati e privacy";
 "care.hair" = "I tuoi capelli";
 "care.open" = "Non ancora indicato";
+"feel.q" = "A te come sembra?";
+"feel.thinner" = "Più rado";
+"feel.same" = "Uguale";
+"feel.denser" = "Più folto";
+"feel.differs" = "La tua impressione e le foto non coincidono";
+"feel.you" = "Tu dici";
+"feel.photos" = "Le foto mostrano";
+"feel.why.thinner" = "La perdita di capelli spesso si vede nelle foto solo dopo mesi. Anche luce e angolo possono ingannare.";
+"feel.why.other" = "Luce, angolo, lunghezza e capelli bagnati cambiano quanto sembrano folti.";
+"feel.next" = "Scatta la prossima foto con la stessa luce, alla stessa distanza e con i capelli asciutti.";
+"feel.doctor" = "Se sei preoccupato, non aspettare l’app, chiedi a un dermatologo.";

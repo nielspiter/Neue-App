@@ -495,3 +495,14 @@
 "profile.data" = "Dane i prywatność";
 "care.hair" = "Twoje włosy";
 "care.open" = "Jeszcze nie podano";
+"feel.q" = "Jak to wygląda twoim zdaniem?";
+"feel.thinner" = "Rzadsze";
+"feel.same" = "Bez zmian";
+"feel.denser" = "Gęstsze";
+"feel.differs" = "Twoje wrażenie i zdjęcia się różnią";
+"feel.you" = "Ty mówisz";
+"feel.photos" = "Zdjęcia pokazują";
+"feel.why.thinner" = "Ubytek włosów często widać na zdjęciach dopiero po miesiącach. Światło i kąt też mogą mylić.";
+"feel.why.other" = "Światło, kąt, długość i mokre włosy zmieniają to, jak gęste się wydają.";
+"feel.next" = "Następne zdjęcie zrób przy tym samym świetle, z tej samej odległości i z suchymi włosami.";
+"feel.doctor" = "Jeśli się martwisz, nie czekaj na aplikację, zapytaj dermatologa.";

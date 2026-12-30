@@ -12,6 +12,8 @@ struct ScanMemory {
     var symptoms: [Symptom] = []
     /// Der Schalter „Haare fallen plötzlich oder stark aus“.
     var hasLoss = false
+    /// Eigener Eindruck zum Verlauf (`HairFeeling`), leer = nichts angegeben.
+    var feeling = ""
     /// Mit „Trifft nicht zu“ beantwortet. Kommt dasselbe in einer neuen Notiz wieder vor, fragt die App noch einmal.
     var declined: [Symptom] = []
     /// Das Ergebnis, zu dem zuletzt etwas geschrieben wurde.
@@ -147,7 +149,8 @@ struct RootView: View {
                 let analysis = ScreenshotSupport.shotAnalysis(memory.output(scan.output))
                 HairResultView(images: scan.images, analysis: analysis, isDemo: scan.isDemo,
                                changes: ScreenshotSupport.resultCase == "newStart" ? [.cut] : memory.changes, symptoms: memory.stated(analysis),
-                               declined: memory.declined, loss: $memory.hasLoss, onDecline: { memory.decline(analysis) },
+                               declined: memory.declined, loss: $memory.hasLoss, feeling: $memory.feeling,
+                               onDecline: { memory.decline(analysis) },
                                weakBefore: memory.weakShots, isAccepted: memory.isAccepted,
                                onAccept: { if memory.accept(), !scan.isDemo { core.gate.recordSuccessfulScan() } },
                                canAsk: scan.canReanalyze,

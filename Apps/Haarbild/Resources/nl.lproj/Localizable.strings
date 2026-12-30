@@ -495,3 +495,14 @@
 "profile.data" = "Gegevens en privacy";
 "care.hair" = "Je haar";
 "care.open" = "Nog niet ingevuld";
+"feel.q" = "Hoe lijkt het jou zelf?";
+"feel.thinner" = "Dunner";
+"feel.same" = "Gelijk";
+"feel.denser" = "Voller";
+"feel.differs" = "Jouw indruk en de foto’s verschillen";
+"feel.you" = "Jij zegt";
+"feel.photos" = "De foto’s tonen";
+"feel.why.thinner" = "Minder haar zie je op foto’s vaak pas na maanden. Ook licht en hoek kunnen misleiden.";
+"feel.why.other" = "Licht, hoek, haarlengte en nat haar veranderen hoe vol het haar lijkt.";
+"feel.next" = "Maak de volgende foto bij hetzelfde licht, op dezelfde afstand en met droog haar.";
+"feel.doctor" = "Maak je je zorgen, wacht dan niet op de app maar vraag een huidarts.";

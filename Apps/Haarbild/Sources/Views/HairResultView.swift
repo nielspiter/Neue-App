@@ -23,6 +23,8 @@ struct HairResultView: View {
     var declined: [Symptom] = []
     /// Der Schalter „Haare fallen plötzlich oder stark aus“.
     var loss: Binding<Bool> = .constant(false)
+    /// Eigener Eindruck zum Verlauf (`HairFeeling`), leer = nichts angegeben.
+    var feeling: Binding<String> = .constant("")
     var onDecline: () -> Void = {}
     /// So viele zu unsichere Fotos gab es in diesem Durchgang schon.
     var weakBefore = 0
@@ -333,6 +335,8 @@ struct HairResultView: View {
         if analysis.hasZones {
             StoryNotes(story: story, weakReason: analysis.weakReason,
                        showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
+            FeelingSection(story: story, feeling: feeling, hasLoss: loss.wrappedValue)
+                .disabled(saved)
         }
         if isChanged, !keepsWithoutStart {
             Toggle(T("result.restart"), isOn: $restarts)
@@ -532,6 +536,7 @@ struct HairResultView: View {
         if keepsWithoutStart { check.role = HairCheck.Role.noStart.rawValue }
         check.symptoms = Symptom.raw(symptoms)
         check.declined = Symptom.raw(declined)
+        check.feeling = feeling.wrappedValue
         let hadOne = !checks.isEmpty
         let isFirstStart = check.countsForTrend && !checks.contains(where: \.countsForTrend)
         savedCheck = check

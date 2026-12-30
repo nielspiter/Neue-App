@@ -495,3 +495,14 @@
 "profile.data" = "Dados e privacidade";
 "care.hair" = "O teu cabelo";
 "care.open" = "Ainda por indicar";
+"feel.q" = "Como te parece a ti?";
+"feel.thinner" = "Mais ralo";
+"feel.same" = "Igual";
+"feel.denser" = "Mais denso";
+"feel.differs" = "A tua impressão e as fotos não coincidem";
+"feel.you" = "Tu dizes";
+"feel.photos" = "As fotos mostram";
+"feel.why.thinner" = "A perda de cabelo muitas vezes só se vê nas fotos passados meses. A luz e o ângulo também podem enganar.";
+"feel.why.other" = "A luz, o ângulo, o comprimento e o cabelo molhado mudam a densidade aparente.";
+"feel.next" = "Tira a próxima foto com a mesma luz, à mesma distância e com o cabelo seco.";
+"feel.doctor" = "Se estás preocupado, não esperes pela app e consulta um dermatologista.";

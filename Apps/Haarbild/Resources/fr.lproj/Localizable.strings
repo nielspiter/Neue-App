@@ -495,3 +495,14 @@
 "profile.data" = "Données et confidentialité";
 "care.hair" = "Tes cheveux";
 "care.open" = "Pas encore indiqué";
+"feel.q" = "Comment le trouves-tu toi-même ?";
+"feel.thinner" = "Plus clairsemé";
+"feel.same" = "Pareil";
+"feel.denser" = "Plus dense";
+"feel.differs" = "Ton impression et les photos ne concordent pas";
+"feel.you" = "Tu dis";
+"feel.photos" = "Les photos montrent";
+"feel.why.thinner" = "Une perte de cheveux ne se voit souvent sur les photos qu’après des mois. La lumière et l’angle peuvent aussi tromper.";
+"feel.why.other" = "La lumière, l’angle, la longueur et les cheveux mouillés changent la densité apparente.";
+"feel.next" = "Prends la prochaine photo avec la même lumière, à la même distance et les cheveux secs.";
+"feel.doctor" = "Si tu t’inquiètes, n’attends pas l’application, demande à un dermatologue.";

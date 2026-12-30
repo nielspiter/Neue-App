@@ -151,6 +151,9 @@ struct TodayView: View {
                 }
                 StoryNotes(story: story, weakReason: latest?.weakReason,
                            showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: plan))
+                if let latest, latest.analysis?.hasZones == true {
+                    FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
+                }
             }
             if offersProbe {
                 Button(action: onCheck) { LinkRow(title: T("today.probe"), line: false) }

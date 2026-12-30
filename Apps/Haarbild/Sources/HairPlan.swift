@@ -289,6 +289,28 @@ final class PlanStore {
     }
 }
 
+/// Eigener Eindruck zum Verlauf, nur angetippt, nie aus Text gelesen.
+enum HairFeeling: String, CaseIterable {
+    case thinner, same, denser
+
+    var title: String { T("feel.\(rawValue)") }
+
+    /// Was gerade als Angabe gilt: Der Schalter für starken Ausfall heißt „lichter“ und geht vor.
+    static func stated(_ raw: String, hasLoss: Bool) -> HairFeeling? { hasLoss ? .thinner : HairFeeling(rawValue: raw) }
+
+    /// Sagt das Urteil aus den Fotos etwas anderes als die Person? Ohne Vergleich sagen die Fotos nichts, also auch nichts Gegenteiliges.
+    /// - Parameter isThinner: In einem Bereich ist „lichter“ schon bestätigt.
+    func differs(from verdict: HairMath.Verdict, isThinner: Bool = false) -> Bool {
+        if self == .thinner, isThinner { return false }
+        switch verdict {
+        case .first, .notComparable: return false
+        case .unchanged, .pending: return self != .same
+        case .thinner: return self != .thinner
+        case .denser: return self != .denser
+        }
+    }
+}
+
 /// Reine Rechenlogik rund um Haar-Checks (testbar ohne Ansichten).
 enum HairMath {
     /// Veränderung je Zone zwischen zwei Checks (nur Zonen, die beide Male sichtbar waren).

@@ -495,3 +495,14 @@
 "profile.data" = "Daten und Datenschutz";
 "care.hair" = "Dein Haar";
 "care.open" = "Noch offen";
+"feel.q" = "Wie kommt es dir selbst vor?";
+"feel.thinner" = "Lichter";
+"feel.same" = "Gleich";
+"feel.denser" = "Dichter";
+"feel.differs" = "Dein Eindruck und die Fotos passen nicht zusammen";
+"feel.you" = "Du sagst";
+"feel.photos" = "Die Fotos zeigen";
+"feel.why.thinner" = "Weniger Haar sieht man auf Fotos oft erst nach Monaten. Auch Licht und Winkel können täuschen.";
+"feel.why.other" = "Licht, Winkel, Haarlänge und nasses Haar ändern, wie dicht das Haar aussieht.";
+"feel.next" = "Mach das nächste Foto bei gleichem Licht, aus gleichem Abstand und mit trockenem Haar.";
+"feel.doctor" = "Machst du dir Sorgen, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";

@@ -495,3 +495,14 @@
 "profile.data" = "Data and privacy";
 "care.hair" = "Your hair";
 "care.open" = "Not set yet";
+"feel.q" = "How does it seem to you?";
+"feel.thinner" = "Thinner";
+"feel.same" = "The same";
+"feel.denser" = "Thicker";
+"feel.differs" = "Your impression and the photos differ";
+"feel.you" = "You say";
+"feel.photos" = "The photos show";
+"feel.why.thinner" = "Hair loss often only shows on photos after months. Light and angle can also mislead.";
+"feel.why.other" = "Light, angle, hair length and wet hair change how thick hair looks.";
+"feel.next" = "Take the next photo in the same light, from the same distance and with dry hair.";
+"feel.doctor" = "If you are worried, don’t wait for the app, ask a dermatologist.";

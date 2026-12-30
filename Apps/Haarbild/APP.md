@@ -50,6 +50,10 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   App danach und nennt dabei immer den allgemeinen Rat (`loss.ask`). Die offene Frage wird am Check gemerkt (`Symptom.lossAsked`) und steht am Ergebnis, auch bei
   unbrauchbarem Foto, auf „Heute“ und in der Einzelansicht, nie im PDF oder im geteilten Text. Andere Beschwerden aus dem Text und Hinweise aus älteren Checks
   stehen ebenso als Frage da. „Trifft nicht zu“ schließt die Fragen (`HairCheck.declined`); die Notiz bleibt. Wird der Schalter wieder ausgeschaltet, kommt die Frage zurück.
+- **Eigener Eindruck neben dem Urteil:** Bei jedem Vergleich kann man antippen „Lichter“, „Gleich“ oder „Dichter“ (nur auf dem iPhone,
+  geht nicht an die KI). Sagt das Urteil aus den Fotos etwas anderes (auch bei eingeschaltetem Schalter für starken Ausfall), stehen
+  beide nebeneinander, mit möglichem Grund und Rat zum nächsten Foto (`FeelingSection`). `tools/texte.py` würde derzeit vier direkt in
+  den Textdateien geänderte Texte zurücksetzen (`care.hair`, `care.open`, `care.wash.why`, `q.care.sub`).
 - **Offen gesagt:** Unter „Kein Unterschied“ (erste sechs Checks) und „Noch kein sicherer Unterschied“ steht, dass ein langsamer Rückgang oft erst
   nach einem halben Jahr oder später sichtbar wird und man bei Sorgen nicht auf die App warten soll. Bei „nicht sicher“ steht, was das
   heißt und was das nächste Foto besser macht. Die Planseite vor dem ersten Check und die Bezahlseite vor dem Kauf sagen, dass ein sicherer
