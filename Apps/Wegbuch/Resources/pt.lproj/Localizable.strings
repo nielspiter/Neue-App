@@ -1,4 +1,8 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (pt) */
+"draft.title" = "Descartar o que escreveu?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";
+"places.remove.ask" = "Remover este local?";
 "tab.inbox" = "Entrada";
 "tab.inbox.count" = "Entrada %ld";
 "tab.trips" = "Viagens";

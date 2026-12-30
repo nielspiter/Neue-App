@@ -26,6 +26,9 @@ struct ClassifyView: View {
     /// In diesem Durchgang übersprungene Fahrten: bleiben offen im Eingang.
     @State private var skipped: Set<UUID> = []
     @State private var saveFailed = false
+    /// Die gezeigte Fahrt samt Vorschlag; weicht die Eingabe davon ab, geht sie nicht still verloren.
+    @State private var opened: Trip?
+    @State private var asksDiscard = false
     @FocusState private var focus: Field?
 
     private enum Field: Hashable { case from, to, reason, partner }
@@ -40,7 +43,7 @@ struct ClassifyView: View {
 
     var body: some View {
         let purpose: Purpose = chosen ?? store.suggestion(for: draft).purpose
-        WegPage("", count: total > 1 ? T("classify.count", min(done + 1, total), total) : nil, onLeave: { dismiss() }) {
+        WegPage("", count: total > 1 ? T("classify.count", min(done + 1, total), total) : nil, onLeave: { if hasChanges { asksDiscard = true } else { dismiss() } }) {
             tripPart
                 .offset(x: drag)
                 .simultaneousGesture(swipe)
@@ -54,6 +57,7 @@ struct ClassifyView: View {
             actions(purpose)
         }
         .onAppear(perform: start)
+        .keepsDraft(hasChanges, asking: $asksDiscard) { dismiss() }
         .alert(T("error.save.title"), isPresented: $saveFailed) {
             Button(T("common.close"), role: .cancel) { store.clearError() }
         } message: {
@@ -69,6 +73,8 @@ struct ClassifyView: View {
     }
 
     private var currentTrip: Trip? { store.openTrips.first { $0.id == currentID } }
+
+    private var hasChanges: Bool { opened.map { $0 != draft } ?? false }
 
     // MARK: Fahrt
 
@@ -232,7 +238,10 @@ struct ClassifyView: View {
     private func prefill() {
         asksFrom = draft.from.trimmed.isEmpty || Rules.isCoordinates(draft.from)
         asksTo = draft.to.trimmed.isEmpty || Rules.isCoordinates(draft.to)
-        defer { asksReason = draft.reason.trimmed.isEmpty }
+        defer {
+            asksReason = draft.reason.trimmed.isEmpty
+            opened = draft
+        }
         guard draft.purpose == nil else { return }
         let suggestion = store.suggestion(for: draft)
         if draft.reason.isEmpty { draft.reason = suggestion.reason }

@@ -11,6 +11,8 @@ struct OdometerSheet: View {
     @State private var date = WegClock.now
     @State private var pickingDay = false
     @State private var failed = false
+    /// Ein zweiter Tipp beim Schließen trägt den Stand nicht noch einmal ein.
+    @State private var saved = false
 
     var body: some View {
         let id = store.drivingVehicleID
@@ -92,12 +94,13 @@ struct OdometerSheet: View {
 
     @discardableResult
     private func save() -> Bool {
-        guard let value else { return false }
+        guard let value, !saved else { return false }
         let reading = OdometerReading(vehicleID: store.drivingVehicleID, time: date.timeIntervalSince1970, value: value)
         guard store.addReading(reading) else {
             failed = true
             return false
         }
+        saved = true
         Haptics.success()
         dismiss()
         return true
@@ -221,6 +224,8 @@ struct SplitTripView: View {
     @State private var time: Date
     @State private var stop = ""
     @State private var failed = false
+    /// Ein zweiter Tipp beim Schließen teilt nicht noch einmal.
+    @State private var saved = false
 
     init(trip: Trip, onDone: @escaping () -> Void) {
         self.trip = trip
@@ -265,10 +270,12 @@ struct SplitTripView: View {
     }
 
     private func save() {
+        guard !saved else { return }
         guard store.split(trip, afterKm: km ?? 0, at: moment, stop: stop) else {
             failed = true
             return
         }
+        saved = true
         Haptics.success()
         dismiss()
         onDone()

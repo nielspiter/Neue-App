@@ -32,6 +32,8 @@ struct WegbuchApp: App {
             .environment(notifier)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, WegLanguage.locale)
+            // Datumswähler zeigen sonst den Kalender des iPhones (z. B. islamisch).
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
             .onChange(of: language) { _, _ in
                 AppRecipe.applyLanguage()

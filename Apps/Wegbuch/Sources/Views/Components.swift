@@ -124,7 +124,7 @@ enum TripText {
 
     /// `inside`: steht mitten in einer Zeile, dann „heute“ statt „Heute“.
     static func when(_ start: Date, _ end: Date, inside: Bool = false) -> String {
-        let sameDay: Bool = Calendar.current.isDate(start, inSameDayAs: end)
+        let sameDay: Bool = TextLanguage.calendar.isDate(start, inSameDayAs: end)
         let last: String = sameDay ? end.timeShort : end.dayMid + ", " + end.timeShort
         return (inside ? start.dayWordInside : start.dayWord) + ", " + T("range", start.timeShort, last)
     }

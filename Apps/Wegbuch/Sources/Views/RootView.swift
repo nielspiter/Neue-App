@@ -491,7 +491,7 @@ struct PlusView: View {
 
     private var lastReadingText: String {
         let now = WegClock.now
-        let end = Calendar.current.dateInterval(of: .month, for: now).map { $0.end.addingTimeInterval(-1) } ?? now
+        let end = TextLanguage.calendar.dateInterval(of: .month, for: now).map { $0.end.addingTimeInterval(-1) } ?? now
         guard let last = store.readings.first(where: { $0.vehicleID == store.drivingVehicleID }) else {
             return T("plus.odometer.none", end.dayMonthName)
         }
@@ -516,7 +516,7 @@ enum DemoData {
     /// Uhrzeit an einem Tag im November oder Dezember 2026.
     static func at(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Double {
         let parts = DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute)
-        return (Calendar.current.date(from: parts) ?? .distantPast).timeIntervalSince1970
+        return (TextLanguage.calendar.date(from: parts) ?? .distantPast).timeIntervalSince1970
     }
 
     /// Alle Fahrten in Fahrtenfolge. `complete` ordnet die offenen ein und schließt die Lücke.

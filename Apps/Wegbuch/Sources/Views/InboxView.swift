@@ -920,7 +920,7 @@ struct DeadlineSheet: View {
 
     /// Ein Stück je Tag (heute rechts), Zahl = offene Fahrten; gelb, wo etwas fehlt.
     private var weekStrip: some View {
-        let days = InboxView.weekDays(open, today: Calendar.current.startOfDay(for: WegClock.now))
+        let days = InboxView.weekDays(open, today: TextLanguage.calendar.startOfDay(for: WegClock.now))
         return HStack(spacing: 3) {
             ForEach(Array(days.enumerated()), id: \.offset) { _, day in cell(day) }
         }
@@ -935,8 +935,8 @@ struct DeadlineSheet: View {
                 .overlay {
                     if day.count > 0 { Text(verbatim: String(day.count)).weg(.figure).foregroundStyle(W.onAc2) }
                 }
-            Text(day.date.formatted(.dateTime.weekday(.short).locale(WegLanguage.locale))).weg(.small)
-            Text(day.date.formatted(.dateTime.day().locale(WegLanguage.locale))).weg(.small)
+            Text(day.date.formatted(.dateTime.weekday(.short).weg())).weg(.small)
+            Text(day.date.formatted(.dateTime.day().weg())).weg(.small)
         }
         .foregroundStyle(W.mute)
         .frame(maxWidth: .infinity)

@@ -1,4 +1,8 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (fr) */
+"draft.title" = "Abandonner la saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer la saisie";
+"places.remove.ask" = "Supprimer ce lieu ?";
 "tab.inbox" = "À trier";
 "tab.inbox.count" = "À trier %ld";
 "tab.trips" = "Trajets";

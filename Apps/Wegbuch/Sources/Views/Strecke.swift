@@ -552,7 +552,7 @@ struct RoadRows: View {
     /// „14. bis 20.“, für die laufende Woche „ab 21.“, in der Jahresansicht der Monat.
     private func title(_ row: RoadRow, isLast: Bool) -> String {
         if row.isMonth { return row.first.monthShort }
-        let cal = Calendar.current
+        let cal = TextLanguage.calendar
         let a: Int = cal.component(.day, from: row.first)
         let b: Int = cal.component(.day, from: row.last)
         if isLast && row.last >= WegClock.now { return T("week.from", a) }

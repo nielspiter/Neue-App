@@ -46,6 +46,9 @@ struct TripEditorView: View {
     @State private var confirmDelete = false
     @State private var saveFailed = false
     @State private var filled = false
+    /// Stand beim Öffnen; weicht der Entwurf davon ab, geht er nicht still verloren.
+    @State private var opened: TripEntry?
+    @State private var asksDiscard = false
     /// Vorgeschlagener Tachostand zu Beginn; folgt Datum und Fahrzeug, solange nichts anderes eingetippt wurde.
     @State private var autoOdo: Double?
     @State private var returnDraft: Trip?
@@ -127,6 +130,9 @@ struct TripEditorView: View {
 
     private var stored: Trip? { store.trips.first { $0.id == trip.id } }
 
+    private var entry: TripEntry { TripEntry(trip: trip, start: start, end: end, timeSet: timeSet, reason: changeReason) }
+    private var hasChanges: Bool { opened.map { $0 != entry } ?? false }
+
     /// Fehlt die Angabe noch? Beim Ändern und Ausfüllen gleich gezeigt.
     private func lacks(_ field: MissingField) -> Bool {
         if field == .purpose { return trip.purpose == nil }
@@ -180,7 +186,9 @@ struct TripEditorView: View {
             .onAppear {
                 prefill()
                 if lacksPrefilled { showRest = true }
+                if opened == nil { opened = entry }
             }
+            .keepsDraft(hasChanges, asking: $asksDiscard) { dismiss() }
             .onChange(of: trip.vehicleID) { old, _ in
                 if isNew { followOdo() } else { trip = Rules.movedVehicle(draft, from: old, trips: store.trips, readings: store.readings) }
             }
@@ -205,7 +213,7 @@ struct TripEditorView: View {
     // MARK: Seite
 
     private var page: some View {
-        WegPage(title, note: subtitle, onLeave: { dismiss() }) {
+        WegPage(title, note: subtitle, onLeave: { if hasChanges { asksDiscard = true } else { dismiss() } }) {
             // Von Hand enger: Die Zeile mit den vorausgefüllten Pflichtangaben steht ganz über dem Knopf.
             strip.padding(.top, isByHand ? 0 : 12)
             VStack(alignment: .leading, spacing: 0) {
@@ -776,6 +784,8 @@ struct TripEditorView: View {
     }
 
     private func save() {
+        // Während sich das Loch füllt, ist der Knopf noch zu sehen.
+        guard !filled else { return }
         focus = nil
         trip = draft
         let ok: Bool

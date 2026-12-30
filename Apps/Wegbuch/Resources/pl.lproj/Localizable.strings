@@ -1,4 +1,8 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (pl) */
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"places.remove.ask" = "Usunąć to miejsce?";
 "tab.inbox" = "Do wpisania";
 "tab.inbox.count" = "Do wpisania %ld";
 "tab.trips" = "Przejazdy";

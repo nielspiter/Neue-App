@@ -24,8 +24,8 @@ enum ReportBuilder {
         let a = calendar.startOfDay(for: min(from, to))
         let lastDay = calendar.startOfDay(for: max(from, to))
         let end = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
-        let title = a.formatted(.dateTime.day().month(.twoDigits).year().locale(WegLanguage.locale)) + "–"
-            + lastDay.formatted(.dateTime.day().month(.twoDigits).year().locale(WegLanguage.locale))
+        let title = a.formatted(.dateTime.day().month(.twoDigits).year().weg()) + "–"
+            + lastDay.formatted(.dateTime.day().month(.twoDigits).year().weg())
         return Period(interval: DateInterval(start: a, end: end), title: title)
     }
 

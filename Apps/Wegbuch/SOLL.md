@@ -5,6 +5,43 @@ Stand 14.12.2026 · Grundlage: `Apps/Wegbuch/LEITBILD.md` (Leitbild Driversnote)
 weiter), Annahmen `Apps/Wegbuch/ANNAHMEN.md`. Regel Leitbild-Verfahren Schritt 3: Funktionen und Menüführung des Leitbilds in den
 Kernfunktionen unverändert; eigenes Aussehen, eigener Name, eigene Texte.
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Jede Fahrt ist rechtzeitig und vollständig im Buch, am Monatsende gibt es das PDF.
+**Signaturmoment:** Beim Eintragen färbt sich die Fahrt und rückt als Stück ins Kilometerband (schon gebaut, ruhig bei „Bewegung reduzieren“).
+**Gewolltes Gefühl:** ordentlich und erledigt.
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Eingang | offene Fahrten, älteste Frist | einordnen | nächste Fahrt |
+| Fahrten | Buch nach Monat | Fahrt öffnen | ändern, Lücke nachtragen |
+| Neu (Aktion in der Mitte) | Fahrt, Stand, Aufzeichnung | eine wählen | Eingang |
+| Bericht | Zeitraum prüfen | PDF teilen | fertig |
+| Mehr | Fahrzeuge, Orte, Sicherung, Abo | Zeile wählen | Unterseite |
+
+### Gefunden und behoben
+- ✓ Region Saudi-Arabien: Daten (auch im PDF) und Datumswähler waren islamisch, Monate in „Fahrten“ und „Bericht“ nach islamischen Monaten geschnitten.
+- ✓ Zweiter Tipp beim Schließen: Fahrt (Lücke nachtragen), Teilstück (Aufteilen) oder Tachostand konnten doppelt im Buch landen.
+- ✓ Regel 4: Wegwischen verwarf Eingaben im Fahrtformular, beim Einordnen und beim Ort ohne ein Wort. Jetzt Nachfrage.
+- ✓ R1: Ein gespeicherter Ort war mit einem Tipp unwiderruflich weg. Jetzt Nachfrage.
+- Tests: `Tests/SicherheitTests.swift`.
+
+### A-Regeln (Maßstab preisgekrönte Apps)
+- Verletzt waren K6 (Eingaben verloren) und R1 (Ort), beide behoben. K1 bis K3 treffen kaum zu (keine KI; Tacho-Foto wird bestätigt).
+- Noch offen: Fahrzeug- und Tachostand-Formular verwerfen beim Wegwischen ohne Nachfrage (kurze Eingaben).
+- T3, D3, D4, D18: im Quelltext kein Verstoß gesehen, am Gerät nicht belegt.
+
+### Mögliche Probleme
+| Was | Vorbeugung | Prüfen |
+|---|---|---|
+| Speichern scheitert | Meldung, Blatt bleibt offen | voller Speicher, gesperrtes iPhone |
+| Fahrterkennung bricht ab | Lücke bleibt sichtbar | echte Fahrten |
+| Ortung oder Mitteilungen abgelehnt | Eintragen von Hand | Erlaubnis ablehnen |
+| Finanzamt erkennt nicht an | nie „anerkannt“, Hinweis im Bericht | Steuerberater |
+
+**Am Gerät prüfen:** Region Saudi-Arabien (Daten, Wähler, PDF), Wegwischen mit Eingaben, doppelter Tipp, größte Schrift, VoiceOver.
+**Nur Niels:** Name und Anschrift im Bericht, Preis, Prüfung durch Steuerberater.
+
 ## 1. Ein Satz
 Jede Fahrt landet im Posteingang und ist mit einem Wisch eingeordnet, bevor die 7-Tage-Frist abläuft; am Monatsende gibt es ein PDF,
 in dem jede Änderung sichtbar bleibt. Alles bleibt auf dem iPhone, ohne Konto und ohne Stecker.

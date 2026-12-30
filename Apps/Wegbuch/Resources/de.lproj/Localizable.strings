@@ -1,4 +1,8 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (de) */
+"draft.title" = "Eingaben verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"places.remove.ask" = "Ort entfernen?";
 "tab.inbox" = "Eingang";
 "tab.inbox.count" = "Eingang %ld";
 "tab.trips" = "Fahrten";

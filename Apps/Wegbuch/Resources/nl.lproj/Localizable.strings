@@ -1,4 +1,8 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (nl) */
+"draft.title" = "Invoer weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"places.remove.ask" = "Deze plek verwijderen?";
 "tab.inbox" = "Inbox";
 "tab.inbox.count" = "Inbox %ld";
 "tab.trips" = "Ritten";

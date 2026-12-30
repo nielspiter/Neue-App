@@ -295,6 +295,8 @@ final class LogbookStore {
 
     @discardableResult
     func add(_ trip: Trip, now: Date = WegClock.now) -> Bool {
+        // Schon im Buch (zweiter Tipp, oder die App endete zwischen Speichern und Aufräumen): nicht doppelt eintragen.
+        if index(of: trip.id) != nil { return true }
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         if trip.timeZone == nil { trip.timeZone = TimeZone.current.identifier }

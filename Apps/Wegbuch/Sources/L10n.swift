@@ -80,8 +80,18 @@ extension String {
     var capitalizedFirst: String { self.prefix(1).uppercased(with: WegLanguage.locale) + self.dropFirst() }
 }
 
+extension Date.FormatStyle {
+    /// Sprache der App und immer gregorianisch: Ohne Kalenderangabe zeigt z. B. ein iPhone mit Region Saudi-Arabien
+    /// islamische Daten, auch im PDF-Bericht.
+    func weg(device: Calendar = .current) -> Date.FormatStyle {
+        var style = locale(WegLanguage.locale)
+        style.calendar = TextLanguage.calendar(device: device)
+        return style
+    }
+}
+
 extension Date {
-    private func shown(_ style: Date.FormatStyle) -> String { formatted(style.locale(WegLanguage.locale)) }
+    private func shown(_ style: Date.FormatStyle) -> String { formatted(style.weg()) }
 
     /// „Mi., 16. Dez.“, bricht nicht um.
     var dayMid: String { shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).keptTogether }
@@ -103,7 +113,7 @@ extension Date {
     var monthName: String { shown(.dateTime.month(.wide)) }
     /// Monat als Titel, immer groß geschrieben; in einem anderen Jahr mit Jahreszahl („Dezember 2025“).
     var monthTitle: String {
-        let sameYear: Bool = Calendar.current.isDate(self, equalTo: WegClock.now, toGranularity: .year)
+        let sameYear: Bool = TextLanguage.calendar.isDate(self, equalTo: WegClock.now, toGranularity: .year)
         return (sameYear ? monthName : monthYear).capitalizedFirst
     }
     /// Kurzer Monatsname für Reiter („Dez“).

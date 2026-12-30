@@ -3,6 +3,10 @@ Aufruf: python3 Apps/Wegbuch/werkzeuge/texte.py   (Reihenfolge je Zeile: de, en,
 import pathlib
 L = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 X = {
+"draft.title": ["Eingaben verwerfen?", "Discard your entries?", "Abandonner la saisie ?", "¿Descartar lo escrito?", "Scartare i dati inseriti?", "Descartar o que escreveu?", "Invoer weggooien?", "Odrzucić wpisane dane?"],
+"draft.discard": ["Verwerfen", "Discard", "Abandonner", "Descartar", "Scarta", "Descartar", "Weggooien", "Odrzuć"],
+"draft.keep": ["Weiter bearbeiten", "Keep editing", "Continuer la saisie", "Seguir editando", "Continua a modificare", "Continuar a editar", "Verder bewerken", "Edytuj dalej"],
+"places.remove.ask": ["Ort entfernen?", "Remove this place?", "Supprimer ce lieu ?", "¿Quitar este lugar?", "Rimuovere questo luogo?", "Remover este local?", "Deze plek verwijderen?", "Usunąć to miejsce?"],
 "tab.inbox": ["Eingang", "Inbox", "À trier", "Bandeja", "In arrivo", "Entrada", "Inbox", "Do wpisania"],
 "tab.inbox.count": ["Eingang %ld", "Inbox %ld", "À trier %ld", "Bandeja %ld", "In arrivo %ld", "Entrada %ld", "Inbox %ld", "Do wpisania %ld"],
 "tab.trips": ["Fahrten", "Trips", "Trajets", "Viajes", "Viaggi", "Viagens", "Ritten", "Przejazdy"],

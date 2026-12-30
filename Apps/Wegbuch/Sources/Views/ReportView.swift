@@ -56,8 +56,11 @@ struct ReportView: View {
         }
     }
 
-    private func date(back: Int) -> Date {
-        Calendar.current.date(byAdding: .month, value: -back, to: WegClock.now) ?? WegClock.now
+    private func date(back: Int) -> Date { Self.monthBack(back, from: WegClock.now) }
+
+    /// Gregorianische Monate zurück: Ein islamischer Monat ist kürzer, sonst fiele ein Berichtsmonat doppelt oder gar nicht an.
+    static func monthBack(_ back: Int, from now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
+        calendar.date(byAdding: .month, value: -back, to: now) ?? now
     }
 
     private var period: ReportBuilder.Period {
@@ -516,11 +519,11 @@ struct DeviationsPage: View {
 struct PeriodPicker: View {
     let onPick: (ReportBuilder.Period) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var from: Date = Calendar.current.date(byAdding: .month, value: -3, to: WegClock.now) ?? WegClock.now
+    @State private var from: Date = TextLanguage.calendar.date(byAdding: .month, value: -3, to: WegClock.now) ?? WegClock.now
     @State private var to = WegClock.now
 
     var body: some View {
-        let cal = Calendar.current
+        let cal = TextLanguage.calendar
         let lastYear = cal.date(byAdding: .year, value: -1, to: WegClock.now) ?? WegClock.now
         WegPage(T("report.custom.title"), onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {

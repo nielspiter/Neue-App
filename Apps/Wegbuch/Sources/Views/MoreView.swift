@@ -135,7 +135,7 @@ struct MoreView: View {
     }
 
     private func dayText(_ date: Date) -> String {
-        let sameYear: Bool = Calendar.current.isDate(date, equalTo: WegClock.now, toGranularity: .year)
+        let sameYear: Bool = TextLanguage.calendar.isDate(date, equalTo: WegClock.now, toGranularity: .year)
         return sameYear ? date.dayMonthName : date.dayYear
     }
 
@@ -632,11 +632,16 @@ struct PlaceForm: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var place: Place
+    @State private var opened: Place?
+    @State private var asksDiscard = false
+    @State private var confirmRemove = false
+
+    private var hasChanges: Bool { opened.map { $0 != place } ?? false }
 
     var body: some View {
         let known: Bool = store.places.contains { $0.id == place.id }
         let nameless: Bool = place.name.trimmed.isEmpty
-        WegPage(known ? T("places.title.edit") : T("places.add"), onLeave: { dismiss() }) {
+        WegPage(known ? T("places.title.edit") : T("places.add"), onLeave: { if hasChanges { asksDiscard = true } else { dismiss() } }) {
             VStack(alignment: .leading, spacing: 0) {
                 WegField(T("places.name"), missing: nameless) {
                     WegTextInput(title: T("places.name"), text: $place.name, missing: nameless)
@@ -654,11 +659,8 @@ struct PlaceForm: View {
                         .padding(.top, 6)
                 }
                 if known {
-                    WegTextButton(title: T("common.remove"), ink: W.danger) {
-                        store.removePlace(place.id)
-                        dismiss()
-                    }
-                    .padding(.top, 14)
+                    WegTextButton(title: T("common.remove"), ink: W.danger) { confirmRemove = true }
+                        .padding(.top, 14)
                 }
             }
             .wegMargin()
@@ -670,6 +672,17 @@ struct PlaceForm: View {
             }
             .buttonStyle(WegButtonStyle(kind: nameless ? .waiting : .main))
             .disabled(nameless)
+        }
+        .onAppear { if opened == nil { opened = place } }
+        .keepsDraft(hasChanges, asking: $asksDiscard) { dismiss() }
+        .alert(T("places.remove.ask"), isPresented: $confirmRemove) {
+            Button(T("common.remove"), role: .destructive) {
+                store.removePlace(place.id)
+                dismiss()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(place.name)
         }
     }
 }

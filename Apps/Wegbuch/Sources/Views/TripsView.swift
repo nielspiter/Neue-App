@@ -21,7 +21,7 @@ struct TripsView: View {
         let months = monthStarts(all, gaps: everyGap)
         let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(WegClock.now)
         let list = sorted(all.filter { Self.startOfMonth($0.localStart) == selected })
-        let interval = Calendar.current.dateInterval(of: .month, for: selected) ?? DateInterval(start: selected, duration: 0)
+        let interval = TextLanguage.calendar.dateInterval(of: .month, for: selected) ?? DateInterval(start: selected, duration: 0)
         let spans = Rules.spans(all, readings: readings, vehicleID: vehicleID, in: interval, checks: store.checks)
         let gaps = spans.filter(\.isGap).map(\.gap)
         let deviations = spans.filter(\.isDeviation)
@@ -383,8 +383,8 @@ struct TripsView: View {
         return set.sorted()
     }
 
-    static func startOfMonth(_ date: Date) -> Date {
-        Calendar.current.dateInterval(of: .month, for: date)?.start ?? date
+    static func startOfMonth(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
+        calendar.dateInterval(of: .month, for: date)?.start ?? date
     }
 
     private func chainText(_ problem: SealedChain.Problem) -> String {
