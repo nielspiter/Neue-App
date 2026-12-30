@@ -1,0 +1,12 @@
+# Wünsche an den gemeinsamen Kern (Packages/PhotoCore)
+
+Gesammelt aus Tests und Vergleichen. Umsetzen in einem gemeinsamen Kern-Schritt, nie einzeln in App-Zweigen. Stand 30.12.2026.
+
+1. **Kalender:** `inTextLanguage` (`TextLanguage.swift`), `ReportPDF.swift` und die Zeile „Premium bis“ (`settings.passUntil`) zeigen auf Geräten mit Region Saudi-Arabien islamische Daten. Gregorianisch rechnen, Zeitzone und Wochenbeginn vom Gerät. (Belegt bei VentoMap, TensiNote, Lucevia.)
+2. **Fragebogen, größte Schrift, iPhone SE:** Der Preissatz unter den Antworten (`OnboardingFlow.footer`) ist fest und verdrängt bei Bedienungshilfen-Größe die ganze Seite; Antworten sind nicht zu sehen. In diesen Größen ans Ende des Rollbereichs setzen; Pfeil im Zurück-Knopf auf den Kreis begrenzen. (Belegt bei TensiNote.)
+3. **Fehlerseite der Auswertung** (`FailureView` in `ScanFlow.swift`): „Neues Foto“ und „Von Hand eintragen“ ruhiger als die Haupttaste.
+4. `help.emergency`: neutrale Formulierung ohne Ländernummer im falschen Land.
+5. Fortschrittsbalken im Fragebogen, Geräteprüfung (App Attest) für den Vermittlungsserver, Schalter für den Zeitpunkt der Bezahlseite.
+6. **Anschriftenblock** als gemeinsamer Baustein (Briefklar, Metriva, Restitu).
+
+Lehre für Tests: Die Rechner bei GitHub stehen auf Region USA (12-Stunden-Uhr). Tests dürfen keine 24-Stunden-Uhr voraussetzen (Weckzeit-Rad bei Tintono, 30.12.: nur der Test war falsch, nicht der Wecker).
