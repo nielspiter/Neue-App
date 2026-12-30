@@ -18,6 +18,19 @@ public enum TextLanguage {
     /// Für Datum und Uhrzeit: Sprache der Texte, Region des iPhones.
     public static var dates: Locale { dates(language: code, device: .current) }
 
+    /// Daten zählen immer gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien) einen anderen Kalender führt: Sonst hieße der
+    /// 30. Dezember „10. Radschab“. Zeitzone und erster Wochentag bleiben die des iPhones.
+    public static var calendar: Calendar { calendar(device: .current) }
+
+    public static func calendar(device: Calendar) -> Calendar {
+        guard device.identifier != .gregorian else { return device }
+        var result = Calendar(identifier: .gregorian)
+        result.locale = device.locale
+        result.timeZone = device.timeZone
+        result.firstWeekday = device.firstWeekday
+        return result
+    }
+
     /// Komma, Punkt und Platz des Währungszeichens folgen der Sprache. Das Land zählt nur, wo man sie spricht, etwa Deutsch in der Schweiz.
     public static func numbers(language: String, device: Locale) -> Locale {
         if speaks(language, in: device.region?.identifier) { return dates(language: language, device: device) }
@@ -55,6 +68,6 @@ public enum TextLanguage {
 public extension Date {
     /// Datum in der Sprache der Texte, z. B. „28. Dezember 2026“.
     func inTextLanguage(date: Date.FormatStyle.DateStyle = .long, time: Date.FormatStyle.TimeStyle = .omitted) -> String {
-        formatted(Date.FormatStyle(date: date, time: time, locale: TextLanguage.dates))
+        formatted(Date.FormatStyle(date: date, time: time, locale: TextLanguage.dates, calendar: TextLanguage.calendar))
     }
 }
