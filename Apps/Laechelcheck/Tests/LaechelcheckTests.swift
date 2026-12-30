@@ -469,7 +469,7 @@ final class LaechelcheckTests: XCTestCase {
     func testPaywallTermsNameTheCharge() {
         let now = Date(timeIntervalSince1970: 1_765_000_000)
         let yearly = PlanLine(id: "y", isYearly: true, price: "19,99 €", perMonth: "1,67 €", trialDays: 7)
-        let charge = Calendar.current.date(byAdding: .day, value: 7, to: now)!.formatted(.dateTime.day().month(.wide).year())
+        let charge = Calendar.current.date(byAdding: .day, value: 7, to: now)!.formatted(Day.style(.dateTime.day().month(.wide).year()))
         XCTAssertTrue(yearly.terms(now: now).contains(charge))
         XCTAssertTrue(yearly.terms(now: now).contains("19,99 €"))
         let monthly = PlanLine(id: "m", isYearly: false, price: "3,99 €", perMonth: nil, trialDays: 0)

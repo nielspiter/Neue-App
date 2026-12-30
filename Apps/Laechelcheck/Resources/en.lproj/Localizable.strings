@@ -436,3 +436,10 @@
 "result.goal.stains" = "Log what contributes to stains in the diary with one tap. The photos then show whether the colour changes.";
 "result.goal.care" = "Set reminders for brushing and check-ups in the app.";
 "result.goal.curious" = "Each new photo in the same light shows whether the colour stays the same.";
+"common.undo" = "Undo";
+"diary.removed" = "%@ deleted";
+"whitening.ended" = "Whitening ended.";
+"result.close.title" = "Close without saving? The result will be gone.";
+"result.close.discard" = "Discard";
+"result.save.failed" = "Not saved. Check that your iPhone has free space, then tap again.";
+"result.rem.note" = "When you save, your iPhone asks whether we may remind you of the next photo.";

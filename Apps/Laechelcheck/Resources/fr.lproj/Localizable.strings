@@ -436,3 +436,10 @@
 "result.goal.stains" = "Note d’un geste dans le journal ce qui tache. Les photos montrent ensuite si la couleur change.";
 "result.goal.care" = "Règle dans l’app les rappels pour le brossage et le contrôle.";
 "result.goal.curious" = "Chaque nouvelle photo avec la même lumière montre si la couleur reste la même.";
+"common.undo" = "Annuler";
+"diary.removed" = "%@ supprimé";
+"whitening.ended" = "Éclaircissement terminé.";
+"result.close.title" = "Fermer sans enregistrer ? Le résultat sera perdu.";
+"result.close.discard" = "Supprimer le résultat";
+"result.save.failed" = "Non enregistré. Vérifiez qu’il reste de la place sur l’iPhone, puis touchez à nouveau.";
+"result.rem.note" = "Lors de l’enregistrement, l’iPhone demande si nous pouvons vous rappeler la prochaine photo.";

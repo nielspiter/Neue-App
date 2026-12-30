@@ -15,6 +15,8 @@ struct HistoryView: View {
     @Binding var path: [HistoryRoute]
     let onScan: () -> Void
     @State private var showsAll = false
+    /// Gedrückt halten löscht nicht sofort: Ein Foto kommt nicht zurück.
+    @State private var pendingDelete: SmileCheck?
 
     private var oldestFirst: [SmileCheck] { checks.reversed() }
     /// Bei vielen Fotos bleiben das erste und die letzten vier sichtbar, damit das neueste nicht weit unten liegt.
@@ -81,6 +83,13 @@ struct HistoryView: View {
         }
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !isLarge) { buttons }
+        .confirmationDialog(T("history.delete.confirm"), isPresented: isAskingDelete, titleVisibility: .visible, presenting: pendingDelete) { check in
+            Button(T("history.delete"), role: .destructive) { delete(check) }
+        }
+    }
+
+    private var isAskingDelete: Binding<Bool> {
+        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
     /// Größte Schrift: erstes und neuestes Foto stehen vor den Knöpfen, damit der Vergleich im ersten Bild liegt.
@@ -166,9 +175,9 @@ struct HistoryView: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(role: .destructive) { delete(check) } label: { Label(T("history.delete"), systemImage: "trash") }
+            Button(role: .destructive) { pendingDelete = check } label: { Label(T("history.delete"), systemImage: "trash") }
         }
-        .accessibilityAction(named: T("history.delete")) { delete(check) }
+        .accessibilityAction(named: T("history.delete")) { pendingDelete = check }
     }
 
     @ViewBuilder

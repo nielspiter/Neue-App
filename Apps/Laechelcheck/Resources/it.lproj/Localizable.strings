@@ -436,3 +436,10 @@
 "result.goal.stains" = "Segna nel diario con un tocco ciò che macchia. Le foto mostrano poi se il colore cambia.";
 "result.goal.care" = "Imposta nell’app i promemoria per lavare i denti e per il controllo.";
 "result.goal.curious" = "Ogni nuova foto con la stessa luce mostra se il colore resta uguale.";
+"common.undo" = "Annulla";
+"diary.removed" = "%@ eliminato";
+"whitening.ended" = "Sbiancamento terminato.";
+"result.close.title" = "Chiudere senza salvare? Il risultato andrà perso.";
+"result.close.discard" = "Scarta";
+"result.save.failed" = "Non salvato. Controlla che sull’iPhone ci sia spazio e tocca di nuovo.";
+"result.rem.note" = "Quando salvi, l’iPhone chiede se possiamo ricordarti la prossima foto.";

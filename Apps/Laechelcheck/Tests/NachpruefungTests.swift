@@ -237,7 +237,7 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertNotNil(PhotoDay.taken(at: "2026:12:20 08:00:00", now: day(20, 12, 15), calendar: berlin))
         // Der Knopf nennt den Tag, den man bestätigt.
         XCTAssertEqual(PhotoDayPage.answer(.now), T("photoday.today"))
-        XCTAssertEqual(PhotoDayPage.answer(old), T("photoday.use", old.formatted(date: .long, time: .omitted)))
+        XCTAssertEqual(PhotoDayPage.answer(old), T("photoday.use", old.inTextLanguage()))
     }
 
     func testDatesOfEarlierYearsNameTheYear() {

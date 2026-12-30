@@ -436,3 +436,10 @@
 "result.goal.stains" = "Regista com um toque no diário o que mancha. As fotos mostram depois se a cor muda.";
 "result.goal.care" = "Define na app os lembretes para escovar os dentes e para a consulta.";
 "result.goal.curious" = "Cada nova foto com a mesma luz mostra se a cor se mantém.";
+"common.undo" = "Anular";
+"diary.removed" = "%@ eliminado";
+"whitening.ended" = "Branqueamento terminado.";
+"result.close.title" = "Fechar sem guardar? O resultado perde-se.";
+"result.close.discard" = "Descartar";
+"result.save.failed" = "Não foi guardado. Verifique se há espaço no iPhone e toque outra vez.";
+"result.rem.note" = "Ao guardar, o iPhone pergunta se podemos lembrar a próxima foto.";

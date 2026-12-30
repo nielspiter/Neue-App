@@ -10,6 +10,9 @@ struct DiaryView: View {
     @Query(sort: \StainEntry.date, order: .reverse) private var diary: [StainEntry]
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
 
+    /// Zuletzt gelöschter Eintrag, bis man die Seite verlässt.
+    @State private var removed: DiaryUndo?
+
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
@@ -37,6 +40,29 @@ struct DiaryView: View {
             StatusCover()
         }
         .background(Smile.page.ignoresSafeArea())
+        .bottomActions(isShown: removed != nil) { undoBar }
+        .onDisappear { removed = nil }
+    }
+
+    @ViewBuilder
+    private var undoBar: some View {
+        if let entry = removed {
+            HStack(spacing: 12) {
+                Text(T("diary.removed", entry.kind.title)).font(.subheadline).foregroundStyle(Smile.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(T("common.undo")) { bringBack(entry) }
+                    .font(.body.weight(.semibold)).foregroundStyle(Smile.accent)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier("diary.undo")
+            }
+        }
+    }
+
+    private func bringBack(_ entry: DiaryUndo) {
+        Haptics.tick()
+        entry.restore(in: context)
+        removed = nil
     }
 
     private var weekCounts: [(kind: StainKind, count: Int)] { StainLoad.weekCounts(diary) }
@@ -107,7 +133,7 @@ struct DiaryView: View {
                     Circle().fill(entry.kind.color).frame(width: 12, height: 12).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(entry.kind.title).font(.body).foregroundStyle(Smile.ink)
-                        Text(entry.date.formatted(.dateTime.weekday(.wide).hour().minute())).font(.footnote).foregroundStyle(Smile.mute)
+                        Text(Day.entry(entry.date)).font(.footnote).foregroundStyle(Smile.mute)
                     }
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 0)
@@ -139,6 +165,7 @@ struct DiaryView: View {
     }
 
     private func remove(_ entry: StainEntry) {
+        removed = DiaryUndo(kind: entry.kind, date: entry.date)
         context.delete(entry)
         try? context.save()
     }
@@ -192,7 +219,7 @@ struct DotWeek: View {
             .clipped()
             .opacity(isBeforePhoto(day) ? 0.3 : 1)
             Rule().padding(.top, 6)
-            Text(isToday ? T("tab.today") : day.formatted(.dateTime.weekday(.abbreviated)))
+            Text(isToday ? T("tab.today") : day.formatted(Day.style(.dateTime.weekday(.abbreviated))))
                 .font(.footnote.weight(isToday ? .semibold : .regular))
                 .foregroundStyle(isToday ? Smile.ink : Smile.mute)
                 .lineLimit(1)
@@ -201,7 +228,7 @@ struct DotWeek: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide)))
+        .accessibilityLabel(day.formatted(Day.style(.dateTime.weekday(.wide))))
         .accessibilityValue(kinds.isEmpty ? T("diary.day.none") : kinds.map(\.title).joined(separator: ", "))
     }
 }

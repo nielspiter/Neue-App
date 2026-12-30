@@ -28,6 +28,7 @@ struct PhotoDayPage: View {
     let onChoose: (Date) -> Void
     let onClose: () -> Void
     @State private var day = Date.now
+    @State private var asksDiscard = false
 
     var body: some View {
         ScrollView {
@@ -51,14 +52,18 @@ struct PhotoDayPage: View {
         }
         .background(Smile.page.ignoresSafeArea())
         .overlay(alignment: .topTrailing) {
-            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true, action: onClose)
+            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true) { asksDiscard = true }
                 .padding(.trailing, Smile.margin)
                 .padding(.top, 8)
         }
         .bottomActions(isShown: true) { Button(Self.answer(day)) { onChoose(day) }.buttonStyle(PillStyle()) }
+        // Die Auswertung ist schon gemacht: Ein Tipp daneben darf sie nicht wegwerfen.
+        .confirmationDialog(T("result.close.title"), isPresented: $asksDiscard, titleVisibility: .visible) {
+            Button(T("result.close.discard"), role: .destructive, action: onClose)
+        }
     }
 
     static func answer(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> String {
-        calendar.isDateInToday(day) ? T("photoday.today") : T("photoday.use", day.formatted(date: .long, time: .omitted))
+        calendar.isDateInToday(day) ? T("photoday.today") : T("photoday.use", day.inTextLanguage())
     }
 }

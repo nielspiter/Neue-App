@@ -18,6 +18,8 @@ struct LaechelcheckApp: App {
                 .environment(core)
                 .environment(badges)
                 .environment(\.theme, AppRecipe.theme)
+                // Auch die Datumswähler zählen gregorianisch.
+                .environment(\.calendar, TextLanguage.calendar)
                 // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
                 .environment(\.paywallPage, { close in AnyView(PaywallPage(onClose: close)) })
         }

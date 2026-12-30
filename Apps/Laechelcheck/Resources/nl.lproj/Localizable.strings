@@ -436,3 +436,10 @@
 "result.goal.stains" = "Noteer in het dagboek met één tik wat verkleurt. De foto’s laten daarna zien of de kleur verandert.";
 "result.goal.care" = "Stel in de app herinneringen in voor poetsen en controle.";
 "result.goal.curious" = "Elke nieuwe foto bij hetzelfde licht laat zien of de kleur gelijk blijft.";
+"common.undo" = "Ongedaan maken";
+"diary.removed" = "%@ verwijderd";
+"whitening.ended" = "Bleken gestopt.";
+"result.close.title" = "Sluiten zonder te bewaren? Dan is het resultaat weg.";
+"result.close.discard" = "Weggooien";
+"result.save.failed" = "Niet bewaard. Kijk of er nog ruimte op de iPhone is en tik opnieuw.";
+"result.rem.note" = "Bij het bewaren vraagt je iPhone of we je aan de volgende foto mogen herinneren.";

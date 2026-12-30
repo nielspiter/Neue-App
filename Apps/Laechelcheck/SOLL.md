@@ -1,5 +1,44 @@
 # Soll-Konzept: Lächelcheck
 
+## Spitzenplan (30.12.2026)
+
+Die Hauptsache: Zwei Fotos mit einem weißen Blatt zeigen ehrlich, ob die Zähne heller sind oder nur das Licht anders war.
+
+| Seite | Wozu | Hauptschritt | Danach |
+| --- | --- | --- | --- |
+| Heute | Ist ein Foto dran? | Lächeln | Ergebnis |
+| Ergebnis | Was hat sich verändert? | Im Verlauf sichern | Verlauf |
+| Verlauf | Alle Fotos | Vergleichen | Regler |
+| Tagebuch | Was färbt? | Getränk antippen | nächstes Foto |
+| Ich | Takt, Aufhellung, Zahnarzt | Zeile antippen | Unterseite |
+
+Signaturmoment: Erst wenn das weiße Blatt im eigenen Foto gemessen ist, erscheint mit einem leisen Tick der Satz zum Licht.
+Gewolltes Gefühl: nüchtern und ehrlich.
+
+Verletzte A-Regeln
+- ✓ K6, R1: Schließen verwarf ein ungesichertes Ergebnis (auch bei der Frage nach dem Tag). Jetzt wird gefragt.
+- ✓ R1: Gedrückt halten im Verlauf löschte ein Foto sofort. Jetzt wird gefragt.
+- ✓ R1: Gelöschter Tagebuch-Eintrag und „Keine Aufhellung“ lassen sich zurücknehmen.
+- ✓ S2: Vor dem ersten Sichern steht, wozu das iPhone nach Mitteilungen fragt.
+- ✓ R3: Scheitert das Sichern eines Fotos, steht das jetzt da. Vorher sah es gesichert aus.
+- ✓ Datum gregorianisch und in der Sprache der Texte, auch in Datumswählern.
+- offen D3: Titel wachsen nur bis 50 Punkt, Knöpfe verkleinern notfalls die Schrift. Am Gerät bei 200 % ansehen.
+- offen K1: Die Stufe lässt sich nicht von Hand ändern, nur ergänzen und neu einschätzen. So gewollt, sonst wäre der Verlauf wertlos.
+
+Mögliche Probleme
+| Art | Problem | Vorbeugung | Prüfen |
+| --- | --- | --- | --- |
+| Technik | Kein Netz bei der Auswertung | Kern zeigt Fehler und Wiederholen | Flugmodus |
+| Nutzung | Lampenlicht täuscht | Blatt wird gemessen, Foto zählt nicht | Foto unter Lampe |
+| Recht | Gesichtsfotos gehen an den KI-Dienst | Zustimmung vorher, nichts gespeichert | Rechtsprüfung |
+| Apple | Wird als Medizin-App gelesen | „kein Messgerät“, keine Note | Prüfhinweise |
+| KI-Ausfall | Unbrauchbare Antwort | kostet kein Gratis-Foto | Foto ohne Zähne |
+| Daten | Speicher voll | Meldung, nichts halb gesichert | Test vorhanden, am Gerät schwer |
+
+Am Gerät prüfen: Tick und Satz beim Ergebnis, die drei Rückfragen, Leiste „Rückgängig“ im Tagebuch über der Menüleiste, Region Saudi-Arabien.
+
+Nur Niels: Preis, Rechtsfrage zu Gesichtsfotos, Freigabetest mit echten Fotos.
+
 Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: nicht nach Fassung 3.0 bewertet (Code-Stand e686e1b+; Belegfotos und Freigabetest fehlen). Nach Fassung 1.2 aus dem Code: 87, gibt nichts frei. Die gültige Zahl vergibt der Prüf-Strang.
 
 ## Geprüft (unabhängige Gegenprüfung)

@@ -115,6 +115,7 @@ struct WhiteningPage: View {
     @State private var start = WhiteningPlan.start ?? .now
     @State private var isDenied = false
     @State private var asksForStart = false
+    @State private var ended: WhiteningUndo?
 
     private var options: [(value: WhiteningMethod, title: String)] {
         WhiteningMethod.allCases.map { (value: $0, title: $0.title) }
@@ -152,6 +153,7 @@ struct WhiteningPage: View {
 
     private var plan: some View {
         VStack(alignment: .leading, spacing: 20) {
+            if let ended, method == .none { endedRow(ended) }
             if method == .none {
                 ChoiceList(options: options, selection: $method)
             } else {
@@ -174,6 +176,23 @@ struct WhiteningPage: View {
                 Text(T("whitening.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
             }
             .disclosureGroupStyle(RowDisclosure())
+        }
+    }
+
+    private func endedRow(_ undo: WhiteningUndo) -> some View {
+        HStack(spacing: 12) {
+            Note(T("whitening.ended"))
+            Spacer(minLength: 0)
+            Button(T("common.undo")) {
+                Haptics.tick()
+                undo.restore()
+                start = undo.start
+                method = undo.method
+                ended = nil
+            }
+            .font(.body.weight(.semibold)).foregroundStyle(Smile.accent)
+            .frame(minWidth: 44, minHeight: 44)
+            .accessibilityIdentifier("whitening.undo")
         }
     }
 
@@ -248,6 +267,7 @@ struct WhiteningPage: View {
 
     /// Von einer Methode zur anderen: Die Seite fragt nach dem Beginn, bis dahin bleibt der alte.
     private func change(from old: WhiteningMethod, to value: WhiteningMethod) {
+        if value == .none, old != .none, let begin = WhiteningPlan.start { ended = WhiteningUndo(method: old, start: begin) }
         WhiteningPlan.choose(value, keepsStart: true)
         asksForStart = old != .none && value != .none
         if let begin = WhiteningPlan.start { start = begin }

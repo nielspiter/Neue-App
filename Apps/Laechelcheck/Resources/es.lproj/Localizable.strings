@@ -436,3 +436,10 @@
 "result.goal.stains" = "Anota con un toque en el diario lo que mancha. Las fotos muestran después si cambia el color.";
 "result.goal.care" = "Activa en la app los recordatorios de cepillado y revisión.";
 "result.goal.curious" = "Cada foto nueva con la misma luz muestra si el color se mantiene.";
+"common.undo" = "Deshacer";
+"diary.removed" = "%@ eliminado";
+"whitening.ended" = "Blanqueamiento terminado.";
+"result.close.title" = "¿Cerrar sin guardar? El resultado se perderá.";
+"result.close.discard" = "Descartar";
+"result.save.failed" = "No se ha guardado. Comprueba que quede espacio en el iPhone y vuelve a tocar.";
+"result.rem.note" = "Al guardar, el iPhone pregunta si podemos recordarte la próxima foto.";

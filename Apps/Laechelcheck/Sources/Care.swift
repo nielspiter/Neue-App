@@ -234,7 +234,7 @@ enum DentistPlan {
 
     /// „März 2027“, geschätzt „ca. März 2027“.
     static func monthText(_ due: Date, isEstimate: Bool) -> String {
-        let month = due.formatted(.dateTime.month(.wide).year())
+        let month = due.formatted(Day.style(.dateTime.month(.wide).year()))
         return isEstimate ? T("dentist.approx", month) : month
     }
 
@@ -477,6 +477,29 @@ enum Adult {
     }
 }
 
+/// Gelöschter Tagebuch-Eintrag, der an seine alte Stelle zurück kann.
+struct DiaryUndo: Equatable {
+    let kind: StainKind
+    let date: Date
+
+    @MainActor
+    func restore(in context: ModelContext) {
+        context.insert(StainEntry(kind: kind, date: date))
+        try? context.save()
+    }
+}
+
+/// „Keine Aufhellung“ gewählt: Methode und Beginn von davor, damit der Beginn nicht verloren geht.
+struct WhiteningUndo: Equatable {
+    let method: WhiteningMethod
+    let start: Date
+
+    func restore() {
+        WhiteningPlan.method = method
+        WhiteningPlan.start = start
+    }
+}
+
 /// Laufende Aufhellung: Methode und Beginn (nur auf dem iPhone).
 enum WhiteningPlan {
     static let methodKey = "laechelcheck.whitening.method"
@@ -574,7 +597,7 @@ enum HistoryExport {
         let header = T("export.header")
         let rows = checks.sorted { $0.date < $1.date }.map { check in
             [
-                check.date.formatted(date: .numeric, time: .omitted),
+                check.date.inTextLanguage(date: .numeric),
                 "\(check.stage)",
                 "\(check.lowStage)-\(check.highStage)",
                 T("comparability.\(check.comparabilityRaw)"),

@@ -43,22 +43,38 @@ extension StainKind {
 
 /// Datum, wie es überall in der App steht.
 enum Day {
+    /// Jedes Datum steht in der Sprache der Texte und zählt gregorianisch, auch bei Region Saudi-Arabien.
+    static func style(_ base: Date.FormatStyle = .dateTime, locale: Locale = TextLanguage.dates,
+                      calendar: Calendar = TextLanguage.calendar) -> Date.FormatStyle {
+        var result = base
+        result.locale = locale
+        result.calendar = calendar
+        return result
+    }
+
+    /// Eintrag im Tagebuch: in den letzten sieben Tagen Wochentag und Uhrzeit, davor mit Datum, sonst wäre „Montag“ nicht eindeutig.
+    static func entry(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
+        let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        let base: Date.FormatStyle = age < 7 ? .dateTime.weekday(.wide) : .dateTime.day().month(.abbreviated)
+        return date.formatted(style(base.hour().minute(), calendar: calendar))
+    }
+
     /// „14. Nov.“, in einem früheren Jahr „14. Nov. 2024“
     static func short(_ date: Date, now: Date = .now) -> String {
         let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
-        return date.formatted(isEarlierYear(date, now: now) ? day.year() : day)
+        return date.formatted(style(isEarlierYear(date, now: now) ? day.year() : day))
     }
     /// „14. November“, in einem früheren Jahr „14. November 2024“
     static func long(_ date: Date, now: Date = .now) -> String {
         let day = Date.FormatStyle.dateTime.day().month(.wide)
-        return date.formatted(isEarlierYear(date, now: now) ? day.year() : day)
+        return date.formatted(style(isEarlierYear(date, now: now) ? day.year() : day))
     }
     /// Ohne Jahr sähe ein Foto von vor zwei Jahren aus wie eines von diesem.
     private static func isEarlierYear(_ date: Date, now: Date) -> Bool {
         TextLanguage.calendar.component(.year, from: date) < TextLanguage.calendar.component(.year, from: now)
     }
     /// „Samstag, 12. Dezember“
-    static func full(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide).day().month(.wide)) }
+    static func full(_ date: Date) -> String { date.formatted(style(.dateTime.weekday(.wide).day().month(.wide))) }
 }
 
 /// Titel einer Seite: 36 pt halbfett, wächst mit der Schriftgröße, aber nur so weit, dass lange Wörter ganz bleiben.

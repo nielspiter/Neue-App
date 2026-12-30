@@ -32,6 +32,16 @@ struct ShadeResultView: View {
 
     private enum ReminderState { case open, set, denied }
 
+    @State private var asksDiscard = false
+    @State private var saveFailed = false
+    /// Mitteilungen noch nie gefragt: Vor dem Sichern steht da, wozu das iPhone gleich fragt.
+    @State private var willAskReminder = false
+
+    /// Ein zählendes, noch nicht gesichertes Ergebnis ginge beim Schließen verloren.
+    static func asksBeforeClosing(isSaved: Bool, isMisleading: Bool) -> Bool { !isSaved && !isMisleading }
+
+    private var isKept: Bool { savedID != nil || checks.contains { $0.captureID == scan.captureID } }
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var analysis: SmileAnalysis { scan.output }
     private var conditions: PhotoConditions { analysis.conditions }
@@ -94,13 +104,21 @@ struct ShadeResultView: View {
                 .padding(.bottom, 28)
         }
         .overlay(alignment: .topTrailing) {
-            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true) { onDone(savedID != nil) }
+            RoundButton(symbol: "xmark", label: T("common.close"), isBar: true) { close() }
                 .padding(.trailing, Smile.margin)
                 .padding(.top, 8)
         }
         .bottomActions(isShown: !isLarge) { actions }
         .task { await prepare() }
         .sheet(isPresented: $showCorrection) { correctionSheet }
+        .confirmationDialog(T("result.close.title"), isPresented: $asksDiscard, titleVisibility: .visible) {
+            Button(T("next.save.action"), action: save)
+            Button(T("result.close.discard"), role: .destructive) { onDone(false) }
+        }
+    }
+
+    private func close() {
+        if Self.asksBeforeClosing(isSaved: isKept, isMisleading: isMisleading) { asksDiscard = true } else { onDone(savedID != nil) }
     }
 
     private func prepare() async {
@@ -116,6 +134,9 @@ struct ShadeResultView: View {
         picture = found.0
         isMeasured = true
         withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45)) { isShown = true }
+        // Signaturmoment: Erst ist das Blatt gemessen, dann steht der Satz da, mit einem leisen Tick.
+        if !isMisleading { Haptics.tick() }
+        if !ScreenshotSupport.isShot { willAskReminder = await Reminders.promise() == .ifAllowed }
     }
 
     // MARK: Fotos
@@ -341,12 +362,14 @@ struct ShadeResultView: View {
 
     private var status: String? {
         if reminder == .denied { return T("reminder.denied") }
+        if saveFailed, savedID == nil { return T("result.save.failed") }
         if savedID != nil {
-            if let libraryDay { return T("next.saved.dated", libraryDay.formatted(date: .long, time: .omitted)) }
+            if let libraryDay { return T("next.saved.dated", libraryDay.inTextLanguage()) }
             guard !isMisleading, let next = PhotoRhythm.nextPhoto(after: .now) else { return T("next.saved.title") }
             return T("next.saved.detail", Day.full(next))
         }
-        return reminder == .set ? T("reminder.window.set") : nil
+        if reminder == .set { return T("reminder.window.set") }
+        return willAskReminder && !isMisleading ? T("result.rem.note") : nil
     }
 
     private func remind() {
@@ -360,7 +383,11 @@ struct ShadeResultView: View {
         guard savedID == nil else { return }
         let counts = !isMisleading
         let photo = scan.image.jpegData(compressionQuality: 0.7)
-        savedID = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, date: day, in: context)
+        guard let id = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, date: day, in: context) else {
+            saveFailed = true
+            return
+        }
+        savedID = id
         Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         Achievements.evaluate(checks: all, diary: diary, badges: badges)
@@ -390,10 +417,11 @@ struct ShadeResultView: View {
 }
 
 /// Sichert ein Ergebnis im Verlauf. Dieselbe Aufnahme, neu eingeschätzt, ersetzt ihren Eintrag.
+/// `nil`, wenn das Sichern scheitert: Dann steht alles wie davor.
 @MainActor
 enum SmileSaver {
     static func save(_ analysis: SmileAnalysis, photo: Data?, light: LightCheck.Result?, captureID: UUID, date: Date = .now,
-                     in context: ModelContext) -> UUID {
+                     in context: ModelContext, persist: (ModelContext) throws -> Void = { try $0.save() }) -> UUID? {
         let saved = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         let check: SmileCheck
         if let known = saved.first(where: { $0.captureID == captureID }) {
@@ -403,8 +431,14 @@ enum SmileSaver {
             check = SmileCheck(analysis: analysis, photo: photo, date: date, whitening: WhiteningPlan.method(on: date), light: light, captureID: captureID)
             context.insert(check)
         }
-        try? context.save()
-        return check.id
+        let id = check.id
+        do {
+            try persist(context)
+        } catch {
+            context.rollback()
+            return nil
+        }
+        return id
     }
 }
 

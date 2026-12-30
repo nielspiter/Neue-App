@@ -436,3 +436,10 @@
 "result.goal.stains" = "Zapisuj w dzienniku jednym dotknięciem to, co przebarwia. Zdjęcia pokażą potem, czy kolor się zmienia.";
 "result.goal.care" = "W aplikacji ustawisz przypomnienia o myciu zębów i kontroli.";
 "result.goal.curious" = "Każde kolejne zdjęcie w tym samym świetle pokazuje, czy kolor się nie zmienia.";
+"common.undo" = "Cofnij";
+"diary.removed" = "Usunięto: %@";
+"whitening.ended" = "Zakończono wybielanie.";
+"result.close.title" = "Zamknąć bez zapisania? Wynik przepadnie.";
+"result.close.discard" = "Odrzuć";
+"result.save.failed" = "Nie zapisano. Sprawdź, czy na iPhonie jest wolne miejsce, i dotknij ponownie.";
+"result.rem.note" = "Przy zapisie iPhone zapyta, czy możemy przypomnieć o następnym zdjęciu.";
