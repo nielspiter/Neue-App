@@ -28,6 +28,9 @@
 "diary.add" = "Nacht nachtragen";
 "diary.add.text" = "Nachtragen";
 "diary.bed.missing" = "Bettzeit fehlt";
+"diary.compare.in" = "Vergleich Ihrer Abende frühestens in %d Nächten.";
+"diary.compare.in.one" = "Vergleich Ihrer Abende frühestens nach der nächsten Nacht.";
+"diary.compare.plus" = "Teil von Tintono Plus.";
 "diary.day.missing" = "Kein Eintrag, tippen zum Nachtragen";
 "diary.deletefailed" = "Das Löschen hat nicht geklappt, es ist noch alles da. Bitte versuchen Sie es noch einmal.";
 "diary.empty.body" = "Stellen Sie abends den Wecker und tippen Sie im Bett auf „Bettzeit merken“.";

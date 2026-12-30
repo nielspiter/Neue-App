@@ -28,6 +28,9 @@
 "diary.add" = "Nacht toevoegen";
 "diary.add.text" = "Toevoegen";
 "diary.bed.missing" = "Bedtijd ontbreekt";
+"diary.compare.in" = "Je avonden vergelijken kan op zijn vroegst over %d nachten.";
+"diary.compare.in.one" = "Je avonden vergelijken kan op zijn vroegst na de volgende nacht.";
+"diary.compare.plus" = "Onderdeel van Tintono Plus.";
 "diary.day.missing" = "Geen nacht ingevuld, tik om toe te voegen";
 "diary.deletefailed" = "Verwijderen is niet gelukt, alles staat er nog. Probeer het opnieuw.";
 "diary.empty.body" = "Zet ’s avonds de wekker en tik bij het slapengaan op “Bedtijd onthouden”.";

@@ -28,6 +28,9 @@
 "diary.add" = "Ajouter une nuit";
 "diary.add.text" = "Ajouter";
 "diary.bed.missing" = "Heure du coucher manquante";
+"diary.compare.in" = "Comparaison de vos soirées au plus tôt dans %d nuits.";
+"diary.compare.in.one" = "Comparaison de vos soirées au plus tôt après la prochaine nuit.";
+"diary.compare.plus" = "Inclus dans Tintono Plus.";
 "diary.day.missing" = "Aucune entrée, touchez pour en ajouter une";
 "diary.deletefailed" = "La suppression a échoué, tout est encore là. Réessayez.";
 "diary.empty.body" = "Le soir, réglez le réveil, puis touchez « Noter l’heure du coucher » au coucher.";

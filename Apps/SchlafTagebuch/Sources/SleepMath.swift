@@ -94,6 +94,12 @@ enum SleepMath {
         return NoteComparison(note: note, withNote: a, withoutNote: b, nightsWith: with.count, nightsWithout: without.count)
     }
 
+    /// So viele bewertete Nächte fehlen mindestens noch, bis ein Vergleich möglich ist: je zwei mit und ohne Notiz.
+    static func nightsUntilComparison(_ nights: [NightFacts]) -> Int {
+        let rated = nights.filter { (1...5).contains($0.feeling) }.count
+        return max(0, 4 - rated)
+    }
+
     /// Alle Vergleiche, größter Unterschied zuerst.
     static func comparisons(_ nights: [NightFacts]) -> [NoteComparison] {
         EveningNote.ordered(nights.reduce(into: []) { $0.formUnion($1.notes) }).compactMap { compare(nights, note: $0) }

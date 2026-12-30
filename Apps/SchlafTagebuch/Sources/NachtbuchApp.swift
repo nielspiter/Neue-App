@@ -22,7 +22,10 @@ struct NachtbuchApp: App {
             Group {
                 switch stage {
                 case 0: IntroView { withAnimation(.easeInOut) { stage = 1 } }
-                case 1: PlanView { withAnimation(.easeInOut) { stage = 2 } }
+                case 1: PlanView {
+                    withAnimation(.easeInOut) { stage = 2 }
+                    offerPlusAfterSetup()
+                }
                 default: RootView()
                 }
             }
@@ -43,6 +46,25 @@ struct NachtbuchApp: App {
             }
         }
         .modelContainer(for: [Night.self])
+    }
+
+    /// Gleich nach der Einrichtung einmal das Angebot, mit „Schließen“ von Anfang an. Kurz danach, damit die App schon dasteht.
+    private func offerPlusAfterSetup() {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            if SetupOffer.take(hasAccess: core.purchases.hasAccess), !engine.hasRung { core.isPaywallPresented = true }
+        }
+    }
+}
+
+/// Die Bezahlseite erscheint nach der Einrichtung höchstens einmal von selbst.
+enum SetupOffer {
+    static let key = "tintono.setupOfferShown"
+
+    static func take(hasAccess: Bool, defaults: UserDefaults = .standard) -> Bool {
+        guard !hasAccess, !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
     }
 }
 

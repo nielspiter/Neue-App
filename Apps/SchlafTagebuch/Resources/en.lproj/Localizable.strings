@@ -28,6 +28,9 @@
 "diary.add" = "Add a night";
 "diary.add.text" = "Add night";
 "diary.bed.missing" = "Bedtime missing";
+"diary.compare.in" = "Your evenings can be compared in %d nights at the earliest.";
+"diary.compare.in.one" = "Your evenings can be compared after the next night at the earliest.";
+"diary.compare.plus" = "Part of Tintono Plus.";
 "diary.day.missing" = "No entry, tap to add one";
 "diary.deletefailed" = "Deleting didn’t work; everything is still there. Please try again.";
 "diary.empty.body" = "Set the alarm in the evening and tap “Save bedtime” when you lie down.";

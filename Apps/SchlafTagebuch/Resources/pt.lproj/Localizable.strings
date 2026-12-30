@@ -28,6 +28,9 @@
 "diary.add" = "Adicionar noite";
 "diary.add.text" = "Adicionar";
 "diary.bed.missing" = "Falta a hora de deitar";
+"diary.compare.in" = "Poderá comparar as suas noites daqui a %d noites, no mínimo.";
+"diary.compare.in.one" = "Poderá comparar as suas noites, no mínimo, depois da próxima noite.";
+"diary.compare.plus" = "Incluído no Tintono Plus.";
 "diary.day.missing" = "Sem registo, toque para adicionar";
 "diary.deletefailed" = "Não foi possível apagar; ainda está tudo lá. Tente novamente.";
 "diary.empty.body" = "À noite defina o alarme e toque em “Guardar hora de deitar” ao deitar-se.";

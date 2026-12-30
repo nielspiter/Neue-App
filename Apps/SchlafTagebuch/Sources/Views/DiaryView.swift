@@ -12,6 +12,7 @@ struct DiaryView: View {
 
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CoreServices.self) private var core
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
@@ -99,6 +100,7 @@ struct DiaryView: View {
                         .padding(.top, 10)
                 }
             }
+            compareNote(finished)
             ForEach(groups) { group in
                 // Der laufende Monat steht schon über dem Kalender.
                 if isBig || group.start != current {
@@ -119,6 +121,18 @@ struct DiaryView: View {
         .padding(.horizontal, Metrics.side)
         .padding(.top, 8)
         .padding(.bottom, Metrics.softEdge(isBig: isBig))
+    }
+
+    /// Solange noch kein Vergleich möglich ist: wann er es frühestens wird. Danach steht hier nichts.
+    @ViewBuilder private func compareNote(_ finished: [Night]) -> some View {
+        let left = SleepMath.nightsUntilComparison(finished.counted.map(\.facts))
+        if left > 0 {
+            let when = left == 1 ? T("diary.compare.in.one") : T("diary.compare.in", left)
+            let text = core.purchases.hasAccess ? when : when + " " + T("diary.compare.plus")
+            Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
     }
 
     private func row(_ night: Night, isNap: Bool, axis: ClosedRange<Double>) -> some View {

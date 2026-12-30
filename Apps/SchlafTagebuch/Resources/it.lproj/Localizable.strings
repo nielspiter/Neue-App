@@ -28,6 +28,9 @@
 "diary.add" = "Aggiungi una notte";
 "diary.add.text" = "Aggiungi";
 "diary.bed.missing" = "Manca l’ora in cui sei andato/a a letto";
+"diary.compare.in" = "Potrai confrontare le tue serate non prima di %d notti.";
+"diary.compare.in.one" = "Potrai confrontare le tue serate non prima della prossima notte.";
+"diary.compare.plus" = "Incluso in Tintono Plus.";
 "diary.day.missing" = "Nessuna voce, tocca per aggiungerla";
 "diary.deletefailed" = "Eliminazione non riuscita: è ancora tutto lì. Riprova.";
 "diary.empty.body" = "La sera imposta la sveglia e tocca “Segna l’ora di dormire” quando ti corichi.";
