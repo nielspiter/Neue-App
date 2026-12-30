@@ -12,6 +12,8 @@ struct ReviewQuestion: Equatable, Sendable {
         case amount
         /// Vom Foto undeutlich gelesen: die ganze Zeile ansehen.
         case check
+        /// Ein ganzer Satz steht bei den Zutaten: gehört wohl zur Zubereitung.
+        case step
     }
 
     struct Option: Equatable, Sendable {
@@ -34,6 +36,7 @@ struct ReviewQuestion: Equatable, Sendable {
     /// Rückfrage zu einer Zeile, oder nil, wenn die Zeile klar ist.
     /// `doubtful`: Die Texterkennung war sich bei dieser Zeile nicht sicher.
     static func make(for line: IngredientLine, doubtful: Bool = false) -> ReviewQuestion? {
+        if LineMove.looksLikeStep(line) { return ReviewQuestion(kind: .step, options: []) }
         if !line.isFood { return nil }
         if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], line.size == nil, !hasSize(line.name),
            !(unit == .pack && isSmallSachet(line.name)) {
@@ -63,5 +66,35 @@ struct ReviewQuestion: Equatable, Sendable {
     /// Steht die Größe schon im Namen („(400 g) Tomaten“, „Tomaten, 14 oz“)?
     static func hasSize(_ name: String) -> Bool {
         name.range(of: #"\d+([.,]\d+)?\s?(g|kg|ml|l|cl|oz|lb)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+}
+
+/// Nach dem Einlesen vermischte Zeilen erkennen und zwischen Zutaten und Schritten verschieben. Nichts geht dabei verloren.
+enum LineMove {
+    /// Bei den Zutaten steht ein ganzer Satz.
+    static func looksLikeStep(_ line: IngredientLine) -> Bool {
+        if line.isHeading || IngredientParser.isAllergyNote(line.raw) { return false }
+        if RecipeReader.isSentence(line.raw) { return true }
+        guard let last = line.raw.last, ".!".contains(last) else { return false }
+        return line.raw.count > 45 && line.raw.split(separator: " ").count >= 7
+    }
+
+    /// Bei den Schritten steht eine Zutat („200 g Mehl“), keine Zeit oder Temperatur.
+    static func looksLikeIngredient(_ step: String) -> Bool {
+        guard StepTimes.find(in: step).isEmpty, !IngredientParser.isHeatOrTime(step), !IngredientParser.isHeading(step) else { return false }
+        return RecipeReader.looksLikeIngredient(step)
+    }
+
+    /// Zutatenzeile zu den Schritten, an die Stelle `position` (begrenzt auf das Ende).
+    static func toSteps(_ draft: inout RecipeDraft, index: Int, position: Int) {
+        guard draft.ingredients.indices.contains(index) else { return }
+        let line = draft.ingredients.remove(at: index)
+        draft.steps.insert(line, at: min(max(0, position), draft.steps.count))
+    }
+
+    /// Schritt ans Ende der Zutaten.
+    static func toIngredients(_ draft: inout RecipeDraft, index: Int) {
+        guard draft.steps.indices.contains(index) else { return }
+        draft.ingredients.append(draft.steps.remove(at: index))
     }
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 import StoreKit
 import PhotoCore
 
@@ -26,6 +27,11 @@ struct ProfileView: View {
     @State private var showManage = false
     @State private var deleteFailed = false
     @State private var backup: DateiTeilen?
+    @Query(sort: \Cookbook.sortIndex) private var cookbooks: [Cookbook]
+    @State private var picking = false
+    @State private var working = false
+    @State private var fileTask: Task<Void, Never>?
+    @State private var fileNote: String?
 
     private var weeksPlanned: Int { Set(entries.compactMap { DayKey.date($0.key) }.map { Week.start(of: $0) }).count }
 
@@ -80,6 +86,14 @@ struct ProfileView: View {
             Text(restoreNote ?? "")
         }
         .saveFailedAlert(isPresented: $deleteFailed)
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
+            if case .success(let url) = result { importArchive(url) }
+        }
+        .alert(T("profile.restoreFile"), isPresented: Binding(get: { fileNote != nil }, set: { if !$0 { fileNote = nil } })) {
+            Button(T("common.close"), role: .cancel) { fileNote = nil }
+        } message: {
+            Text(fileNote ?? "")
+        }
         .sheet(item: $backup) { $0.presentationDetents([.medium, .large]) }
         .confirmationDialog(T("profile.deleteAll.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.deleteAll.confirm"), role: .destructive) { deleteAll() }
@@ -168,8 +182,52 @@ struct ProfileView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                line { fileRow("profile.backup", sub: "profile.backup.sub", symbol: "archivebox") { exportArchive() } }
+            }
+            line { fileRow("profile.restoreFile", sub: "profile.restoreFile.sub", symbol: "square.and.arrow.down") { picking = true } }
+            if working {
+                line {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text(T("backup.busy"))
+                            .foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        if let running = fileTask {
+                            Button { running.cancel() } label: {
+                                Text(T("common.cancel"))
+                                    .foregroundStyle(Palette.ink)
+                                    .frame(minWidth: 88, minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                }
             }
         }
+    }
+
+    private func fileRow(_ title: String, sub: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T(title))
+                        .foregroundStyle(Palette.ink)
+                    Text(T(sub))
+                        .font(Typo.small())
+                        .foregroundStyle(Palette.sub)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                rowSymbol(symbol)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(working)
     }
 
     private var subscription: some View {
@@ -413,6 +471,50 @@ struct ProfileView: View {
             backup = DateiTeilen(url: try RecipeBackup.file(recipes))
         } catch {
             deleteFailed = true
+        }
+    }
+
+    /// Rezepte mit Fotos und Kochbüchern als eine Datei teilen.
+    @MainActor
+    private func exportArchive() {
+        guard !working else { return }
+        Haptics.tick()
+        working = true
+        let archive = RecipeArchiveFile.snapshot(recipes: recipes, books: cookbooks)
+        let now: Date = CoreClock.now
+        Task { @MainActor in
+            do {
+                let url = try await Task.detached { try RecipeArchiveFile.write(archive, now: now) }.value
+                backup = DateiTeilen(url: url)
+            } catch {
+                deleteFailed = true
+            }
+            working = false
+        }
+    }
+
+    /// Sicherung einlesen. Abbrechen geht, solange die Datei gelesen wird; gespeichert wird in einem Zug.
+    @MainActor
+    private func importArchive(_ url: URL) {
+        guard !working else { return }
+        working = true
+        fileTask = Task { @MainActor in
+            let read = await Task.detached { () -> Result<RecipeArchive, any Error> in
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                return Result { try RecipeArchiveFile.read(try Data(contentsOf: url)) }
+            }.value
+            if !Task.isCancelled {
+                do {
+                    let outcome = try RecipeArchiveFile.merge(try read.get(), into: context)
+                    fileNote = T("backup.done", outcome.added, outcome.kept)
+                    Haptics.success()
+                } catch {
+                    fileNote = T("backup.failed")
+                }
+            }
+            working = false
+            fileTask = nil
         }
     }
 

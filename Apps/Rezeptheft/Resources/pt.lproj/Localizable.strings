@@ -472,7 +472,7 @@
 "plus.trialDays" = "%d dias grátis";
 "plus.trialDays.one" = "%d dia grátis";
 "plus.noTrial" = "sem dias grátis";
-"plus.free" = "Grátis: %d importações por semana, plano e compras.";
+"plus.free" = "Grátis: %d importações por semana, plano e compras. Ler e guardar as suas receitas é sempre sem subscrição.";
 "demo.bolognese.title" = "Esparguete à bolonhesa";
 "demo.bolognese.ing" = "400 g de esparguete|400 g de carne picada|1 cebola|2 dentes de alho|400 g de tomate em lata|2 c. sopa de azeite|40 g de parmesão, ralado|sal|salsa fresca";
 "demo.bolognese.steps" = "Picar finamente a cebola e o alho e refogá-los no azeite.|Juntar a carne picada e alourar bem.|Juntar o tomate e o sal e deixar apurar 30 minutos em lume brando.|Cozer o esparguete al dente.|Envolver no molho e polvilhar com o parmesão e a salsa.";
@@ -505,3 +505,17 @@
 "import.error.unreachable" = "Não é possível carregar esta página. Copie lá a receita e use «Colar texto».";
 "add.shared.title" = "Partilhado, ainda por ler";
 "add.shared.stays" = "Fica guardado: volta a encontrá-lo em «%@».";
+"review.ask.step" = "Faz parte da preparação?";
+"review.ask.ingredient" = "É um ingrediente?";
+"review.move.steps" = "Passar para os passos";
+"review.move.ingredients" = "Passar para ingredientes";
+"review.move.keepIngredient" = "Manter como ingrediente";
+"review.move.keepStep" = "Manter como passo";
+"review.line.hint" = "Toque para mover ou apagar";
+"profile.backup" = "Cópia com fotos";
+"profile.backup.sub" = "Todas as receitas com fotos e livros num ficheiro que pode voltar a importar. Sem subscrição.";
+"profile.restoreFile" = "Importar uma cópia";
+"profile.restoreFile.sub" = "As receitas que já tem ficam como estão.";
+"backup.busy" = "A processar …";
+"backup.done" = "Importadas: %d. Já existiam: %d.";
+"backup.failed" = "Não foi possível importar este ficheiro. Nada foi alterado.";

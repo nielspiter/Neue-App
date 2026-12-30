@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import ImageIO
 import PhotoCore
 
 // Bildsprache „Die Menge ist das Bild“ in der Oberfläche: große Bilder, Kacheln, einzelne Zutaten, Schilder.
@@ -41,6 +42,43 @@ extension SavedRecipe {
 
     /// Eigenes Foto (oder das Bild der Webseite), falls vorhanden.
     var photo: UIImage? { imageData.flatMap { UIImage(data: $0) } }
+
+    /// Verkleinertes Foto für Listen und Kacheln, einmal gerechnet und gemerkt.
+    @MainActor
+    func vorschau(_ pixel: Int) -> UIImage? {
+        imageData.flatMap { FotoCache.bild($0, id: id, pixel: pixel) }
+    }
+}
+
+/// Kleine Bilder für Listen: Das ganze Foto muss dafür nicht in den Arbeitsspeicher.
+@MainActor
+enum FotoCache {
+    private static let bilder: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = 60 * 1024 * 1024
+        return cache
+    }()
+
+    static func bild(_ data: Data, id: UUID, pixel: Int) -> UIImage? {
+        let key = "\(id)-\(data.count)-\(data.suffix(32).hashValue)-\(pixel)" as NSString
+        if let known = bilder.object(forKey: key) { return known }
+        guard let made = verkleinert(data, pixel: pixel) else { return nil }
+        let cost: Int = Int(made.size.width * made.size.height) * 4
+        bilder.setObject(made, forKey: key, cost: cost)
+        return made
+    }
+
+    static func verkleinert(_ data: Data, pixel: Int) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixel
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
+    }
 }
 
 // MARK: - Zeichnen und merken
@@ -634,7 +672,7 @@ struct RezeptBild: View {
     var width: CGFloat
 
     var body: some View {
-        if let photo = recipe.photo {
+        if let photo = recipe.vorschau(300) {
             FotoBild(image: photo, radius: width * 0.25)
                 .frame(width: width, height: width)
         } else {
@@ -661,9 +699,11 @@ struct ZutatenKachel: View {
 /// Fläche eines Rezepts, die ihr Feld füllt (Fries der Kochbücher, Bezahlseite).
 struct RezeptFlaeche: View {
     let recipe: SavedRecipe
+    /// Längste Seite des Fotos in Bildpunkten.
+    var pixel: Int = 900
 
     var body: some View {
-        if let photo = recipe.photo {
+        if let photo = recipe.vorschau(pixel) {
             Color.clear
                 .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                 .clipped()

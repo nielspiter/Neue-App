@@ -472,7 +472,7 @@
 "plus.trialDays" = "%d days free";
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
-"plus.free" = "%d imports a week, plan and shopping stay free.";
+"plus.free" = "%d imports a week, plan and shopping stay free. You can always read and back up your recipes without a subscription.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh parsley";
 "demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the spaghetti until al dente.|Toss with the sauce and scatter parmesan and parsley on top.";
@@ -505,3 +505,17 @@
 "import.error.unreachable" = "This page can’t be loaded. Copy the recipe there and use “Paste text”.";
 "add.shared.title" = "Shared, not read yet";
 "add.shared.stays" = "It’s kept for you: find it again under “%@”.";
+"review.ask.step" = "Is this part of the method?";
+"review.ask.ingredient" = "Is this an ingredient?";
+"review.move.steps" = "Move to steps";
+"review.move.ingredients" = "Move to ingredients";
+"review.move.keepIngredient" = "Keep as ingredient";
+"review.move.keepStep" = "Keep as step";
+"review.line.hint" = "Tap to move or delete";
+"profile.backup" = "Backup with photos";
+"profile.backup.sub" = "All recipes with photos and cookbooks in one file that you can import again. No subscription needed.";
+"profile.restoreFile" = "Import a backup";
+"profile.restoreFile.sub" = "Recipes you already have stay as they are.";
+"backup.busy" = "Working …";
+"backup.done" = "Imported: %d. Already there: %d.";
+"backup.failed" = "This file could not be imported. Nothing was changed.";

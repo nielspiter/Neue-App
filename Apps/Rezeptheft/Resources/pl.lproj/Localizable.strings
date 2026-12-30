@@ -472,7 +472,7 @@
 "plus.trialDays" = "Dni za darmo: %d";
 "plus.trialDays.one" = "Dni za darmo: %d";
 "plus.noTrial" = "bez darmowych dni";
-"plus.free" = "Bezpłatnie: importy (%d w tygodniu), plan i zakupy.";
+"plus.free" = "Bezpłatnie: importy (%d w tygodniu), plan i zakupy. Swoje przepisy czytasz i zapisujesz zawsze bez subskrypcji.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g mięsa mielonego|1 cebula|2 ząbki czosnku|400 g pomidorów z puszki|2 łyżki oliwy z oliwek|40 g parmezanu, startego|sól|świeża natka pietruszki";
 "demo.bolognese.steps" = "Drobno posiekaj cebulę i czosnek i zeszklij je na oliwie.|Dodaj mięso mielone i dobrze je podsmaż.|Dodaj pomidory i sól i gotuj na małym ogniu przez 30 minut.|Ugotuj spaghetti al dente.|Wymieszaj z sosem i posyp parmezanem oraz natką pietruszki.";
@@ -505,3 +505,17 @@
 "import.error.unreachable" = "Tej strony nie można wczytać. Skopiuj tam przepis i użyj opcji „Wklej tekst”.";
 "add.shared.title" = "Udostępnione, jeszcze nieodczytane";
 "add.shared.stays" = "Zostaje zapamiętane: znajdziesz to w „%@”.";
+"review.ask.step" = "Czy to część przygotowania?";
+"review.ask.ingredient" = "Czy to składnik?";
+"review.move.steps" = "Przenieś do kroków";
+"review.move.ingredients" = "Przenieś do składników";
+"review.move.keepIngredient" = "Zostaje składnikiem";
+"review.move.keepStep" = "Zostaje krokiem";
+"review.line.hint" = "Dotknij, aby przenieść lub usunąć";
+"profile.backup" = "Kopia ze zdjęciami";
+"profile.backup.sub" = "Wszystkie przepisy ze zdjęciami i książkami w jednym pliku, który można wczytać ponownie. Bez subskrypcji.";
+"profile.restoreFile" = "Wczytaj kopię";
+"profile.restoreFile.sub" = "Przepisy, które już masz, pozostają bez zmian.";
+"backup.busy" = "Trwa praca …";
+"backup.done" = "Wczytane: %d. Już były: %d.";
+"backup.failed" = "Nie udało się wczytać tego pliku. Nic nie zostało zmienione.";

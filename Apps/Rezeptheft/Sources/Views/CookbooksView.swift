@@ -156,7 +156,8 @@ struct CookbooksView: View {
             }
             let loose = recipes.filter { recipe in !cookbooks.contains { recipe.cookbookIDs.contains($0.id) } }
             if !loose.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                // Bei vielen Rezepten nur die sichtbaren Reihen aufbauen.
+                LazyVStack(alignment: .leading, spacing: 10) {
                     Text(T("books.loose"))
                         .titleStyle()
                         .accessibilityAddTraits(.isHeader)

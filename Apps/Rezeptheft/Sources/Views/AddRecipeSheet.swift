@@ -50,7 +50,7 @@ struct AddRecipeSheet: View {
         .fullScreenCover(isPresented: $showScanner) {
             DocumentScanner { images in
                 showScanner = false
-                Task { await importImages(images, origin: "photo") }
+                startImport { await importImages(images, origin: "photo") }
             } onCancel: {
                 showScanner = false
             } onFail: {
@@ -64,7 +64,7 @@ struct AddRecipeSheet: View {
         .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 3, matching: .images)
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
-            Task { await importScreenshots(items) }
+            startImport { await importScreenshots(items) }
         }
         .onAppear {
             // Nur nachsehen, ob ein Link bereitliegt (ohne ihn zu lesen: keine Einfügen-Abfrage von iOS).
@@ -638,9 +638,14 @@ struct AddRecipeSheet: View {
     }
 
     private func startLinkImport() {
+        startImport { await importLink() }
+    }
+
+    /// Jedes Einlesen läuft als Aufgabe, die sich abbrechen lässt.
+    private func startImport(_ work: @escaping @MainActor () async -> Void) {
         guard !flow.busy, flow.importTask == nil else { return }
         flow.importTask = Task { @MainActor in
-            await importLink()
+            await work()
             flow.importTask = nil
         }
     }
@@ -682,6 +687,10 @@ struct AddRecipeSheet: View {
         flow.partial = nil
         let outcome = await Importer.readImages(images, origin: origin)
         flow.busy = false
+        guard !Task.isCancelled else {
+            flow.importCancelled()
+            return
+        }
         handle(outcome.result, partial: outcome.partial)
     }
 
@@ -696,6 +705,10 @@ struct AddRecipeSheet: View {
         }
         pickerItems = []
         flow.busy = false
+        guard !Task.isCancelled else {
+            flow.importCancelled()
+            return
+        }
         guard !images.isEmpty else {
             flow.error = T("import.error.notext")
             flow.partial = nil

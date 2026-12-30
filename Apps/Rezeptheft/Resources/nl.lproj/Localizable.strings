@@ -472,7 +472,7 @@
 "plus.trialDays" = "%d dagen gratis";
 "plus.trialDays.one" = "%d dag gratis";
 "plus.noTrial" = "zonder gratis dagen";
-"plus.free" = "Gratis: %d imports per week, planning en boodschappen.";
+"plus.free" = "Gratis: %d imports per week, planning en boodschappen. Je recepten lezen en bewaren kan altijd zonder abonnement.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g rundergehakt|1 ui|2 teentjes knoflook|400 g tomatenblokjes uit blik|2 el olijfolie|40 g Parmezaanse kaas, geraspt|zout|verse peterselie";
 "demo.bolognese.steps" = "Snipper de ui en de knoflook fijn en fruit ze glazig in de olijfolie.|Voeg het gehakt toe en bak het goed bruin.|Voeg de tomaten en het zout toe en laat 30 minuten zachtjes pruttelen.|Kook de spaghetti beetgaar.|Meng met de saus en strooi er Parmezaanse kaas en peterselie over.";
@@ -505,3 +505,17 @@
 "import.error.unreachable" = "Deze pagina kan niet worden geladen. Kopieer het recept daar en gebruik “Plak tekst”.";
 "add.shared.title" = "Gedeeld, nog niet gelezen";
 "add.shared.stays" = "Blijft bewaard: je vindt het terug onder “%@”.";
+"review.ask.step" = "Hoort dit bij de bereiding?";
+"review.ask.ingredient" = "Is dit een ingrediënt?";
+"review.move.steps" = "Naar de stappen";
+"review.move.ingredients" = "Naar de ingrediënten";
+"review.move.keepIngredient" = "Blijft een ingrediënt";
+"review.move.keepStep" = "Blijft een stap";
+"review.line.hint" = "Tik om te verplaatsen of te wissen";
+"profile.backup" = "Back-up met foto’s";
+"profile.backup.sub" = "Alle recepten met foto’s en kookboeken in één bestand dat je weer kunt inlezen. Zonder abonnement.";
+"profile.restoreFile" = "Back-up inlezen";
+"profile.restoreFile.sub" = "Recepten die je al hebt, blijven zoals ze zijn.";
+"backup.busy" = "Bezig …";
+"backup.done" = "Ingelezen: %d. Al aanwezig: %d.";
+"backup.failed" = "Dit bestand kon niet worden ingelezen. Er is niets veranderd.";

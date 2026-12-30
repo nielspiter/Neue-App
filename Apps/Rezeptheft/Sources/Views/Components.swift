@@ -328,7 +328,7 @@ enum RecipeBackup {
     /// Räumt die Dateien zum Teilen aus dem Zwischenspeicher („Alle Daten löschen“).
     static func removeFiles() {
         let folder = FileManager.default.temporaryDirectory
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix("CookTab ") && name.hasSuffix(".txt") {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix("CookTab ") && (name.hasSuffix(".txt") || name.hasSuffix(".json")) {
             try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
     }

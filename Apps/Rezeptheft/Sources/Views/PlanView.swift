@@ -275,7 +275,7 @@ struct PlanView: View {
     @ViewBuilder
     private func todayGround(_ recipe: SavedRecipe) -> some View {
         if recipe.imageData != nil {
-            RezeptFlaeche(recipe: recipe)
+            RezeptFlaeche(recipe: recipe, pixel: 1200)
         } else {
             Color(cgColor: MengenMaler.farbe(MengenBild.grund(recipe.zutaten)))
         }

@@ -472,7 +472,7 @@
 "plus.trialDays" = "%d días gratis";
 "plus.trialDays.one" = "%d día gratis";
 "plus.noTrial" = "sin días gratis";
-"plus.free" = "Gratis: %d importaciones por semana, plan y compra.";
+"plus.free" = "Gratis: %d importaciones por semana, plan y compra. Leer y guardar tus recetas siempre es sin suscripción.";
 "demo.bolognese.title" = "Espaguetis a la boloñesa";
 "demo.bolognese.ing" = "400 g de espaguetis|400 g de carne picada|1 cebolla|2 dientes de ajo|400 g de tomate en lata|2 cda de aceite de oliva|40 g de parmesano, rallado|sal|perejil fresco";
 "demo.bolognese.steps" = "Pica fina la cebolla y el ajo y póchalos en el aceite de oliva.|Añade la carne picada y dórala bien.|Añade el tomate y la sal y cuece a fuego suave 30 minutos.|Cuece los espaguetis al dente.|Mezcla con la salsa y reparte por encima el parmesano y el perejil.";
@@ -505,3 +505,17 @@
 "import.error.unreachable" = "No se puede cargar esta página. Copia allí la receta y usa “Pegar texto”.";
 "add.shared.title" = "Compartido, aún sin leer";
 "add.shared.stays" = "Queda guardado: lo encontrarás en “%@”.";
+"review.ask.step" = "¿Es parte de la preparación?";
+"review.ask.ingredient" = "¿Es un ingrediente?";
+"review.move.steps" = "Pasar a los pasos";
+"review.move.ingredients" = "Pasar a ingredientes";
+"review.move.keepIngredient" = "Dejar como ingrediente";
+"review.move.keepStep" = "Dejar como paso";
+"review.line.hint" = "Toca para mover o eliminar";
+"profile.backup" = "Copia con fotos";
+"profile.backup.sub" = "Todas las recetas con fotos y recetarios en un archivo que puedes volver a importar. Sin suscripción.";
+"profile.restoreFile" = "Importar una copia";
+"profile.restoreFile.sub" = "Las recetas que ya tienes no cambian.";
+"backup.busy" = "Procesando …";
+"backup.done" = "Importadas: %d. Ya estaban: %d.";
+"backup.failed" = "No se pudo importar este archivo. No se ha cambiado nada.";

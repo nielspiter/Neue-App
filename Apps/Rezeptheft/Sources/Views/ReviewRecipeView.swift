@@ -34,6 +34,10 @@ struct ReviewRecipeView: View {
     @State private var servingsAnswered = false
     /// Schritte aufgeklappt (vor dem Speichern prüfbar).
     @State private var showSteps = false
+    /// Schritte, die wie eine Zutat aussehen und bleiben sollen.
+    @State private var keptSteps: Set<String> = []
+    /// Zu den Schritten verschobene Zeilen: Die nächste kommt dahinter, so bleibt ihre Reihenfolge.
+    @State private var movedToSteps = 0
     /// „Original ansehen“: Quelltext der Zeile und Link der Quelle.
     @State private var original: IngredientLine?
     @Environment(\.openURL) private var openURL
@@ -61,6 +65,11 @@ struct ReviewRecipeView: View {
     /// Offene Rückfrage zu einer Zeile (nil: klar oder schon bestätigt).
     private func question(for line: IngredientLine) -> ReviewQuestion? {
         kept.contains(line.raw) ? nil : ReviewQuestion.make(for: line, doubtful: draft.doubtful.contains(line.raw))
+    }
+
+    /// Stellen der Schritte, die wohl Zutaten sind.
+    private var openSteps: [Int] {
+        draft.steps.indices.filter { !keptSteps.contains(draft.steps[$0]) && LineMove.looksLikeIngredient(draft.steps[$0]) }
     }
 
     /// „1 Springform“ ist keine Personenzahl: nachfragen statt annehmen.
@@ -125,6 +134,7 @@ struct ReviewRecipeView: View {
         .tint(Palette.ink)
         .discardDialog(isPresented: $confirmDiscard, onDiscard: onCancel)
         .onAppear {
+            if !openSteps.isEmpty { showSteps = true }
             fixDish()
             if opened == nil {
                 opened = draft
@@ -147,7 +157,8 @@ struct ReviewRecipeView: View {
     /// „Rezept speichern“. Ist noch etwas offen, steht darunter „Noch 1 Frage“ und der Knopf führt dorthin.
     private func mainButton(_ proxy: ScrollViewProxy) -> some View {
         let open = isNew ? openUnsure : []
-        let count = open.count + (askServings ? 1 : 0)
+        let steps = isNew ? openSteps : []
+        let count = open.count + steps.count + (askServings ? 1 : 0)
         return Button {
             if askServings {
                 Haptics.tick()
@@ -156,6 +167,10 @@ struct ReviewRecipeView: View {
                 Haptics.tick()
                 showAllLines = true
                 withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(Self.askID(first.index), anchor: .center) }
+            } else if let first = steps.first {
+                Haptics.tick()
+                showSteps = true
+                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(Self.stepID(first), anchor: .center) }
             } else {
                 onSave()
             }
@@ -173,6 +188,19 @@ struct ReviewRecipeView: View {
 
     private static let servingsID = "ask-servings"
     private static func askID(_ index: Int) -> String { "ask-\(index)" }
+    private static func stepID(_ index: Int) -> String { "step-\(index)" }
+
+    private func moveToSteps(_ index: Int) {
+        Haptics.tick()
+        LineMove.toSteps(&draft, index: index, position: movedToSteps)
+        movedToSteps += 1
+    }
+
+    private func moveToIngredients(_ index: Int) {
+        Haptics.tick()
+        showAllLines = true
+        LineMove.toIngredients(&draft, index: index)
+    }
 
     /// Ginge beim Abbrechen etwas verloren? Ein eingelesenes Rezept zählt immer, sonst nur Änderungen.
     private var hasInput: Bool {
@@ -304,6 +332,15 @@ struct ReviewRecipeView: View {
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            if question.kind == .step {
+                Adaptive(spacing: 8) {
+                    answerChip(T("review.move.steps")) { moveToSteps(index) }
+                    answerChip(T("review.move.keepIngredient")) {
+                        Haptics.tick()
+                        kept.insert(line.raw)
+                    }
+                }
+            } else {
             Adaptive(spacing: 8) {
                 ForEach(Array(question.options.enumerated()), id: \.offset) { _, option in
                     answerChip(option.label) {
@@ -323,6 +360,7 @@ struct ReviewRecipeView: View {
                 Haptics.tick()
                 kept.insert(line.raw)
             }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,6 +370,7 @@ struct ReviewRecipeView: View {
             if sourceLink != nil {
                 Button { original = line } label: { Label(T("review.original"), systemImage: "quote.opening") }
             }
+            Button { moveToSteps(index) } label: { Label(T("review.move.steps"), systemImage: "arrow.down") }
             Button(role: .destructive) {
                 Haptics.tick()
                 if index >= 0 && index < draft.ingredients.count { draft.ingredients.remove(at: index) }
@@ -356,6 +395,8 @@ struct ReviewRecipeView: View {
             return T("review.ask.amount")
         case .check:
             return T("review.ask.check")
+        case .step:
+            return T("review.ask.step")
         }
     }
 
@@ -449,7 +490,21 @@ struct ReviewRecipeView: View {
                     unsureField(index: index, line: line, question: question)
                 } else {
                     Hairline()
-                    ingredientRow(line)
+                    Menu {
+                        Button { moveToSteps(index) } label: { Label(T("review.move.steps"), systemImage: "arrow.down") }
+                        Button(role: .destructive) {
+                            Haptics.tick()
+                            if draft.ingredients.indices.contains(index) { draft.ingredients.remove(at: index) }
+                        } label: {
+                            Label(T("review.line.delete"), systemImage: "trash")
+                        }
+                    } label: {
+                        ingredientRow(line)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("review.line.hint"))
                 }
             }
             if hiddenCount > 0 {
@@ -540,23 +595,62 @@ struct ReviewRecipeView: View {
             }
             if showSteps, !draft.steps.isEmpty {
                 answerChip(T("common.edit")) { editSteps = true }
+                Text(T("review.line.hint"))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
                     Hairline()
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(index + 1)")
-                            .font(Typo.section().monospacedDigit())
-                            .foregroundStyle(Palette.ink)
-                            .frame(minWidth: 24, alignment: .leading)
-                        Text(step)
-                            .font(Typo.body())
-                            .foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+                    stepRow(index: index, step: step)
                 }
             }
         }
         .padding(.top, -6)
+    }
+
+    /// Ein Schritt: Antippen verschiebt oder löscht. Sieht er wie eine Zutat aus, steht die Rückfrage darunter.
+    private func stepRow(index: Int, step: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Menu {
+                Button { moveToIngredients(index) } label: { Label(T("review.move.ingredients"), systemImage: "arrow.up") }
+                Button(role: .destructive) {
+                    Haptics.tick()
+                    if draft.steps.indices.contains(index) { draft.steps.remove(at: index) }
+                } label: {
+                    Label(T("review.line.delete"), systemImage: "trash")
+                }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(index + 1)")
+                        .font(Typo.section().monospacedDigit())
+                        .foregroundStyle(Palette.ink)
+                        .frame(minWidth: 24, alignment: .leading)
+                    Text(step)
+                        .font(Typo.body())
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("review.line.hint"))
+            if !keptSteps.contains(step), LineMove.looksLikeIngredient(step) {
+                Text(T("review.ask.ingredient"))
+                    .font(Typo.bodyBold())
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Adaptive(spacing: 8) {
+                    answerChip(T("review.move.ingredients")) { moveToIngredients(index) }
+                    answerChip(T("review.move.keepStep")) {
+                        Haptics.tick()
+                        keptSteps.insert(step)
+                    }
+                }
+            }
+        }
+        .id(Self.stepID(index))
     }
 
     /// Kochbücher als Kapseln zum Antippen (gewählt = dunkler Rand), „+“ öffnet die Auswahl.

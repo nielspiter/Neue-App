@@ -178,6 +178,7 @@ enum Importer {
         var text = ""
         var doubtful: [String] = []
         for image in images {
+            if Task.isCancelled { break }
             let page = await recognize(image)
             if !page.text.isEmpty { text += page.text + "\n" }
             doubtful += page.doubtful
