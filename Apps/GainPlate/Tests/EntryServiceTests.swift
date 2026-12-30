@@ -75,6 +75,33 @@ final class EntryServiceTests: XCTestCase {
         XCTAssertTrue(meals.allSatisfy { $0.name == "Skyr" })
     }
 
+    /// Berichtigt, gespeichert, neu geladen und wiederholt: Werte, Menge und Zutaten sind dieselben.
+    func testRepeatKeepsCorrectedAmount() throws {
+        let ctx = try context()
+        let original = meal()
+        original.amount = 150
+        original.unit = "g"
+        original.servedShare = 1
+        EntryService(context: ctx).logMeal(original)
+        original.scaleAmount(by: 1.2)
+        EntryService(context: ctx).save()
+
+        let fresh = ModelContext(ctx.container)
+        let stored = try XCTUnwrap(try all(Meal.self, fresh).first)
+        EntryService(context: fresh).repeatMeal(stored)
+        let meals = try all(Meal.self, fresh)
+        XCTAssertEqual(meals.count, 2)
+        for copy in meals {
+            XCTAssertEqual(copy.kcal, 240, accuracy: 0.001)
+            XCTAssertEqual(copy.protein, 24, accuracy: 0.001)
+            XCTAssertEqual(copy.amount, 180, accuracy: 0.001)
+            XCTAssertEqual(copy.unit, "g")
+            XCTAssertEqual(copy.servedShare, 1)
+        }
+        // Halbe Portion (Uhr): die Menge geht mit.
+        XCTAssertEqual(stored.repeated().scaled(by: 0.5).amount, 90, accuracy: 0.001)
+    }
+
     func testRemoveMealWithoutSave() throws {
         let ctx = try context()
         let service = EntryService(context: ctx)

@@ -24,11 +24,17 @@ enum Z2EntryAmount {
         var titleKey: String { "gp131.entry.unit." + rawValue }
     }
 
+    /// Unzen nur, wenn das iPhone nicht metrisch eingestellt ist oder jemand selbst Pfund gewählt hat.
+    static func offersOunces(system: Locale.MeasurementSystem = Locale.current.measurementSystem,
+                             mass: Units.Mass = Units.mass) -> Bool {
+        system != .metric || mass == .lb
+    }
+
     /// Angebotene Einheiten: Portion immer; g (bzw. ml) nur, wenn jeder Posten eine Menge hat; oz nur bei Gramm
-    /// (bei Getränken in ml gäbe es sonst Flüssig-Unzen, die die App nicht führt).
-    static func units(amountGrams: Double?, isLiquid: Bool) -> [Unit] {
+    /// (bei Getränken in ml gäbe es sonst Flüssig-Unzen, die die App nicht führt) und nur nach `offersOunces`.
+    static func units(amountGrams: Double?, isLiquid: Bool, ounces: Bool = Z2EntryAmount.offersOunces()) -> [Unit] {
         guard let amountGrams, amountGrams > 0 else { return [.portion] }
-        return isLiquid ? [.portion, .grams] : [.portion, .grams, .ounces]
+        return isLiquid || !ounces ? [.portion, .grams] : [.portion, .grams, .ounces]
     }
 
     /// Bezugsgröße „1 Portion“: bei Einträgen in Portionen die gespeicherte Zahl, sonst die Menge beim Öffnen des

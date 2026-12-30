@@ -203,6 +203,7 @@ extension Meal {
         kcalHigh = (kcalHigh * factor).rounded()
         proteinLow = (proteinLow * factor * 10).rounded() / 10
         proteinHigh = (proteinHigh * factor * 10).rounded() / 10
+        amount = (amount * factor * 10).rounded() / 10
         itemsData = try? JSONEncoder().encode(items.map { $0.scaled(by: factor) })
         let micros = self.micros
         if !micros.isEmpty { self.micros = micros.mapValues { $0 * factor } }

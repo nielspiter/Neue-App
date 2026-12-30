@@ -770,7 +770,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         var p = stageProblems(env)
         if !Z2EntryAmount.isOn(defaults: env.stage2) { p.append("Menge: Einheiten in Stufe 2 aus") }
         if Z2EntryAmount.isOn(defaults: env.stage1) { p.append("Menge: Einheiten in Stufe 1 an") }
-        if Z2EntryAmount.units(amountGrams: 150, isLiquid: false) != [.portion, .grams, .ounces] { p.append("Menge: Portion, g und oz fehlen") }
+        if Z2EntryAmount.units(amountGrams: 150, isLiquid: false, ounces: true) != [.portion, .grams, .ounces] { p.append("Menge: Portion, g und oz fehlen") }
         if Z2EntryAmount.factor(.grams, entered: 300, grams: 150, portions: 1) != 2 { p.append("Menge: Umrechnung in g falsch") }
         return p
     }

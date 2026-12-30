@@ -127,7 +127,7 @@ enum Favorites {
 
 extension Meal {
     /// Dieselbe Mahlzeit noch einmal, mit neuer Uhrzeit. Herkunft, Spanne und Bestätigung wandern mit:
-    /// eine wiederholte Schätzung bleibt eine Schätzung.
+    /// eine wiederholte Schätzung bleibt eine Schätzung. Auch eine berichtigte Menge („180 g“) bleibt stehen.
     func repeated(at date: Date = .now) -> Meal {
         let copy = Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: carbs, fat: fat,
                         confidence: confidence, photo: photo, items: items,
@@ -136,6 +136,9 @@ extension Meal {
         copy.confirmed = confirmed
         copy.microsData = microsData
         copy.proteinConfidence = proteinConfidence
+        copy.amount = amount
+        copy.unit = unit
+        copy.servedShare = servedShare
         return copy
     }
 }

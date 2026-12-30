@@ -19,7 +19,12 @@ final class Z2Gp0131EntryAmountTests: XCTestCase {
     func testUnitsOffered() {
         XCTAssertEqual(Z2EntryAmount.units(amountGrams: nil, isLiquid: false), [.portion])
         XCTAssertEqual(Z2EntryAmount.units(amountGrams: 0, isLiquid: false), [.portion])
-        XCTAssertEqual(Z2EntryAmount.units(amountGrams: 150, isLiquid: false), [.portion, .grams, .ounces])
+        XCTAssertEqual(Z2EntryAmount.units(amountGrams: 150, isLiquid: false, ounces: true), [.portion, .grams, .ounces])
+        XCTAssertEqual(Z2EntryAmount.units(amountGrams: 150, isLiquid: false, ounces: false), [.portion, .grams])
+        // Deutsche Einstellung ohne eigene Wahl: nie Unzen.
+        XCTAssertFalse(Z2EntryAmount.offersOunces(system: Locale(identifier: "de_DE").measurementSystem, mass: .kg))
+        XCTAssertTrue(Z2EntryAmount.offersOunces(system: Locale(identifier: "en_US").measurementSystem, mass: .kg))
+        XCTAssertTrue(Z2EntryAmount.offersOunces(system: .metric, mass: .lb))
         XCTAssertEqual(Z2EntryAmount.units(amountGrams: 330, isLiquid: true), [.portion, .grams])
     }
 
