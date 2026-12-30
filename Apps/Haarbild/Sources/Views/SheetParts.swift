@@ -58,7 +58,7 @@ struct InkField: View {
                 }
             }
             .accessibilityHidden(true)
-            TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color(red: 0.463, green: 0.482, blue: 0.525)), axis: .vertical)
+            TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Ink.placeholder), axis: .vertical)
                 .font(.body)
                 .foregroundStyle(Ink.text)
                 .lineLimit(1...4)
@@ -128,6 +128,7 @@ struct AskSheet: View {
             DoctorSection(hint: DoctorHint(nil, symptoms: symptoms), loss: $hasLoss, showsSwitch: true)
             Text(T("ask.foot")).font(.subheadline).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
         }
+        .interactiveDismissDisabled(!additions.isEmpty)
         .presentationDetents([.large])
         .presentationBackground(Ink.page)
     }

@@ -1,5 +1,44 @@
 # Soll-Konzept: Haarbild
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Dieselbe Stelle am Kopf über Monate vergleichen und ehrlich sagen, ob sich etwas verändert hat.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | Urteil und Streifen | nächsten Check machen oder ansehen | Vergleich |
+| Vor der Kamera | gleiche Aufnahme | Kamera öffnen | Ergebnis |
+| Ergebnis | Naht, Urteil, drei Bereiche | Sichern | Heute |
+| Vergleich | alle Checks, Änderungen | zwei Fotos vergleichen | Einzelner Check |
+| Ich | Takt, Pflege, Bericht, Daten | Zeile antippen | Unterseite |
+
+Signaturmoment: Die hellblaue Naht fährt einmal über dieselbe Stelle, links das alte, rechts das neue Foto, und bleibt mit einem leisen Klick stehen (war schon da, jetzt 1 Sekunde).
+Gewolltes Gefühl: ruhig und sicher, ohne Alarm.
+
+### Verletzte A-Regeln
+- ✓ R1 (Rückgängig): Behandlung löschen oder beenden und Routine löschen oder zurücksetzen gingen sofort und endgültig. Jetzt mit Taste „Rückgängig“.
+- ✓ T5 (Weg ohne Wischen): Pflegeschritte ließen sich nur durch Wischen löschen. Jetzt Taste „Bearbeiten“.
+- ✓ K6 (nichts still verlieren): Getippte Frage, getippte Änderung und gewählte Fotos gingen beim Wegwischen des Blatts verloren.
+- ✓ D4 (Kontrast): Beispieltext in Eingabefeldern lag unter 4,5:1.
+- ✓ S2 (Frage mit Grund): Die Mitteilungs-Frage beim ersten Sichern kam ohne Grund. Jetzt steht er vorher im Ergebnis.
+- ✓ Daten gregorianisch: Anzeigen und Datumswahl zeigten in der Region Saudi-Arabien islamische Daten.
+- offen D3 (Schrift bis 200 %): Große Überschriften wachsen nur bis 46 Punkt (etwa 135 %). Am Gerät prüfen.
+- offen K3 und Recht: Einschätzung nach Norwood oder Ludwig und Kopffotos an einen KI-Dienst, siehe „Nur Niels“.
+
+Bewusst gelassen: Foto oder Check löschen fragt weiter nach (Fotos sind danach wirklich weg).
+
+### Mögliche Probleme
+| Problem | Vorbeugung | Prüfung |
+| --- | --- | --- |
+| Licht oder nasses Haar täuscht „lichter“ vor | Bestätigung erst über mehrere Checks, Frage vor der Kamera | echte Doppelfotos messen (offen) |
+| KI oder Netz fällt aus | letztes Ergebnis bleibt, „Erneut versuchen“ (Kern) | Flugmodus während der Auswertung |
+| Sichern scheitert | Ergebnis bleibt offen mit Meldung; bei Pflege und Änderungen noch ohne Meldung | fast vollen Speicher testen |
+| Apple 4.3 oder Medizin | keine Diagnose, keine Mittel, Hinweis auf die Praxis | Einreichtext prüfen |
+| Daten weg beim Gerätewechsel | Bericht als PDF | iCloud-Sicherung am Gerät prüfen |
+
+Am Gerät prüfen: größte Schrift, VoiceOver im Ergebnis, Kamera mit Vorlage, Widget, Klick der Naht.
+Nur Niels: Preise, Name, Rechtsprüfung zu Gesundheitsfotos.
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **83,0 von 100** (Selbstbewertung beim Bau, streng; Zweitprüfung und Bildschirmfotos stehen aus; offene Sperrpunkte: A3, A4, A19, A21)
 
 ## Geprüft (unabhängige Gegenprüfung)

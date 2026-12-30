@@ -18,6 +18,8 @@ struct TimelineScreen: View {
     @State private var showImport = false
     @State private var showDetail = false
     @State private var showAddTreatment = false
+    /// Zuletzt beendet oder gelöscht: bleibt stehen, bis man etwas anderes ändert.
+    @State private var undo: TreatmentUndo?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Checks, die für den Verlauf zählen, älteste zuerst.
@@ -281,12 +283,23 @@ struct TimelineScreen: View {
             Text(treatments.isEmpty ? T("treat.empty") : T("treat.foot")).font(.subheadline).foregroundStyle(Ink.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6).padding(.bottom, 14)
+            if let undo {
+                Text(undo.message).font(.subheadline).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("common.undo")) {
+                    undo.revert(in: context)
+                    self.undo = nil
+                }
+                .buttonStyle(InkTextButton())
+                .accessibilityIdentifier("treat.undo")
+                .padding(.bottom, 6)
+            }
             ForEach(treatments) { item in
                 TreatmentRow(item: item, now: now) {
-                    item.end = max(now, item.start)
+                    undo = TreatmentUndo.stop(item, now: now)
                     try? context.save()
                 } onDelete: {
-                    context.delete(item)
+                    undo = TreatmentUndo.delete(item, in: context)
                     try? context.save()
                 }
             }
@@ -373,6 +386,38 @@ struct CheckRow: View {
     }
 }
 
+/// Was an einer Behandlung zuletzt geändert wurde, damit man es zurücknehmen kann.
+enum TreatmentUndo {
+    case stopped(Treatment)
+    case deleted(name: String, start: Date, end: Date?)
+
+    static func stop(_ item: Treatment, now: Date) -> TreatmentUndo {
+        item.end = max(now, item.start)
+        return .stopped(item)
+    }
+
+    static func delete(_ item: Treatment, in context: ModelContext) -> TreatmentUndo {
+        let undo = TreatmentUndo.deleted(name: item.name, start: item.start, end: item.end)
+        context.delete(item)
+        return undo
+    }
+
+    func revert(in context: ModelContext) {
+        switch self {
+        case .stopped(let item): item.end = nil
+        case .deleted(let name, let start, let end): context.insert(Treatment(name: name, start: start, end: end))
+        }
+        try? context.save()
+    }
+
+    var message: String {
+        switch self {
+        case .stopped(let item): return T("undo.treat.stopped", item.name)
+        case .deleted(let name, _, _): return T("undo.treat.deleted", name)
+        }
+    }
+}
+
 struct TreatmentRow: View {
     let item: Treatment
     let now: Date
@@ -429,5 +474,6 @@ struct AddTreatmentSheet: View {
             Text(T("treat.sheet.foot")).font(.subheadline).foregroundStyle(Ink.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .interactiveDismissDisabled(!cleaned.isEmpty)
     }
 }

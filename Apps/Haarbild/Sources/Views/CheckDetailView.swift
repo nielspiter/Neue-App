@@ -323,6 +323,7 @@ struct ImportPhotosSheet: View {
             Text(T("import.foot")).font(.subheadline).foregroundStyle(Ink.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .interactiveDismissDisabled(!photos.isEmpty)
     }
 
     private func picker(_ zone: HairZone) -> some View {

@@ -8,6 +8,8 @@ enum Ink {
     static let sheet = shade(0xFFFFFF, 0x0F1013)
     static let text = shade(0x17181C, 0xF2F3F5)
     static let muted = shade(0x5C626B, 0xA9AEB7)
+    /// Beispieltext in leeren Feldern, auf der Seite mindestens 4,5:1.
+    static let placeholder = shade(0x6B7280, 0x8A909B)
     static let line = shade(0xE3E6EB, 0x2A2D33)
     static let soft = shade(0xF1F3F6, 0x1E2025)
     /// Platz für ein Foto, das es noch nicht gibt.

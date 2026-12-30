@@ -222,6 +222,11 @@ struct PhotoLabel: View {
     }
 }
 
+/// Fahrt der Naht beim Ergebnis: links, rechts, Mitte. Zusammen eine Sekunde.
+enum SeamPlay {
+    static let steps: [(to: CGFloat, seconds: Double)] = [(0.2, 0.3), (0.8, 0.4), (0.5, 0.3)]
+}
+
 /// Die ziehbare Naht mit Griff und Beschriftung.
 struct SeamView<Before: View, After: View>: View {
     let before: UIImage
@@ -328,13 +333,15 @@ struct SeamView<Before: View, After: View>: View {
     @MainActor
     private func play() async {
         guard plays, !reduceMotion, !ScreenshotSupport.isShot else { return }
-        let steps: [(to: CGFloat, seconds: Double)] = [(0.2, 0.35), (0.8, 0.5), (0.5, 0.35)]
+        let steps = SeamPlay.steps
         try? await Task.sleep(nanoseconds: 450_000_000)
         for step in steps {
             guard !touched, !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: step.seconds)) { position = step.to }
             try? await Task.sleep(nanoseconds: UInt64(step.seconds * 1_000_000_000))
         }
+        // Ein leiser Klick, wenn die Naht zur Ruhe kommt. Wer selbst zieht, hat schon seinen eigenen.
+        if !touched, !Task.isCancelled { Haptics.tick() }
     }
 }
 
@@ -582,8 +589,8 @@ struct StripDates: View {
         HStack(alignment: .top, spacing: 2) {
             ForEach(dates.indices, id: \.self) { index in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(dates[index].formatted(.dateTime.day().locale(AppLang.locale)))
-                    Text(dates[index].formatted(.dateTime.month(.abbreviated).locale(AppLang.locale)))
+                    Text(dates[index].formatted(AppLang.dates(.dateTime.day())))
+                    Text(dates[index].formatted(AppLang.dates(.dateTime.month(.abbreviated))))
                 }
                 .fontWeight(index == newest ? .semibold : .regular)
                 .foregroundStyle(index == newest ? Ink.text : Ink.muted)

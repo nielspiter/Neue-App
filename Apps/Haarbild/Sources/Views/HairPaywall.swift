@@ -202,7 +202,7 @@ struct HairPaywall: View {
     private var title: String {
         guard let half, half.open > 0, let end = half.dates.last else { return T("paywall.headline") }
         // Polnisch braucht den Monat im zweiten Fall, den liefert iOS nur zusammen mit dem Tag.
-        let until = AppLang.current == "pl" ? end.dayMonth : end.formatted(.dateTime.month(.wide).locale(AppLang.locale))
+        let until = AppLang.current == "pl" ? end.dayMonth : end.formatted(AppLang.dates(.dateTime.month(.wide)))
         return half.open == 1 ? T("paywall.title.last", until) : T("paywall.title", "\(half.open)", until)
     }
 

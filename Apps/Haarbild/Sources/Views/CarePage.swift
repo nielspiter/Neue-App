@@ -6,6 +6,8 @@ import PhotoCore
 struct CarePage: View {
     @Environment(PlanStore.self) private var planStore
     @Query private var logs: [CareLog]
+    @State private var editMode = EditMode.inactive
+    @State private var undo: RoutineUndo?
 
     private static let rowInsets = EdgeInsets(top: 12, leading: Ink.margin, bottom: 12, trailing: Ink.margin)
 
@@ -17,6 +19,15 @@ struct CarePage: View {
                 proxy.scrollTo("answers", anchor: .top)
             }
         }
+    }
+
+    private func changeRoutine(_ change: (inout [CareItem]) -> Void) {
+        guard let before = planStore.plan?.routine else { return }
+        var after = before
+        change(&after)
+        guard after != before else { return }
+        planStore.plan?.routine = after
+        undo = RoutineUndo(before: before, after: after)
     }
 
     private var list: some View {
@@ -35,9 +46,18 @@ struct CarePage: View {
                             // Die Trennlinie endet mit dem Wert statt daneben.
                             .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
                     }
-                    .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
+                    .onDelete { offsets in changeRoutine { $0.remove(atOffsets: offsets) } }
+                    if let undo, let before = undo.restored(plan.routine) {
+                        Button(T("common.undo")) {
+                            planStore.plan?.routine = before
+                            self.undo = nil
+                        }
+                        .fontWeight(.medium)
+                        .listRowInsets(Self.rowInsets)
+                        .accessibilityIdentifier("care.undo")
+                    }
                     Button(T("profile.routine.reset")) {
-                        planStore.plan?.routine = plan.base
+                        changeRoutine { $0 = plan.base }
                     }
                     .fontWeight(.medium)
                     .listRowInsets(Self.rowInsets)
@@ -63,13 +83,31 @@ struct CarePage: View {
         .scrollContentBackground(.hidden)
         .foregroundStyle(Ink.text)
         .background(Ink.page.ignoresSafeArea())
+        .environment(\.editMode, $editMode)
         .navigationTitle(T("profile.care"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Löschen geht auch ohne Wischen. Eigene Taste, damit sie der Sprachwahl der App folgt.
+            if planStore.plan?.routine.isEmpty == false {
+                Button(editMode.isEditing ? T("common.done") : T("common.edit")) {
+                    editMode = editMode.isEditing ? .inactive : .active
+                }
+                .accessibilityIdentifier("care.edit")
+            }
+        }
         .toolbar(.visible, for: .navigationBar)
         // Deckend, sonst schimmert weggerollter Text hinter Uhr und Zurück-Knopf durch.
         .toolbarBackground(Ink.page, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }
+}
+
+/// Stand der Routine vor und nach dem Löschen oder Zurücksetzen. Zurück geht es nur, solange seither nichts anderes geschah.
+struct RoutineUndo: Equatable {
+    let before: [CareItem]
+    let after: [CareItem]
+
+    func restored(_ current: [CareItem]) -> [CareItem]? { current == after ? before : nil }
 }
 
 /// Angaben, nach denen sich die Routine richtet: Haartyp, Wäschen, bisherige Pflege. Freiwillig und jederzeit änderbar.

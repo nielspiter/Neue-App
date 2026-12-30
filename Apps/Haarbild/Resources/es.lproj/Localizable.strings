@@ -390,7 +390,7 @@
 "profile.rhythm.weeks" = "cada %d semanas";
 "profile.redo" = "Responder de nuevo las preguntas";
 "profile.routine" = "Tu rutina";
-"profile.routine.footer" = "Desliza a la izquierda para eliminar.";
+"profile.routine.footer" = "Para eliminar, toca «Editar» arriba o desliza a la izquierda.";
 "profile.routine.reset" = "Restablecer la rutina";
 "profile.rem.check" = "Recordarme la revisión";
 "profile.rem.care" = "Cuidados por la noche";
@@ -506,3 +506,9 @@
 "feel.why.other" = "La luz, el ángulo, el largo y el pelo mojado cambian lo denso que parece.";
 "feel.next" = "Haz la próxima foto con la misma luz, a la misma distancia y con el pelo seco.";
 "feel.doctor" = "Si te preocupa, no esperes a la app y consulta a un dermatólogo.";
+"common.undo" = "Deshacer";
+"common.edit" = "Editar";
+"common.done" = "Listo";
+"undo.treat.deleted" = "«%@» eliminado.";
+"undo.treat.stopped" = "«%@» marcado como terminado.";
+"result.rem.note" = "Al guardar, el iPhone pedirá permiso para notificaciones, para que Haarbild te recuerde la próxima revisión.";

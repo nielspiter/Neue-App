@@ -390,7 +390,7 @@
 "profile.rhythm.weeks" = "elke %d weken";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.routine" = "Je routine";
-"profile.routine.footer" = "Veeg naar links om te verwijderen.";
+"profile.routine.footer" = "Verwijderen: tik bovenaan op ‘Wijzig’ of veeg naar links.";
 "profile.routine.reset" = "Routine herstellen";
 "profile.rem.check" = "Herinner me aan de check";
 "profile.rem.care" = "’s Avonds aan de verzorging";
@@ -506,3 +506,9 @@
 "feel.why.other" = "Licht, hoek, haarlengte en nat haar veranderen hoe vol het haar lijkt.";
 "feel.next" = "Maak de volgende foto bij hetzelfde licht, op dezelfde afstand en met droog haar.";
 "feel.doctor" = "Maak je je zorgen, wacht dan niet op de app maar vraag een huidarts.";
+"common.undo" = "Herstellen";
+"common.edit" = "Wijzig";
+"common.done" = "Gereed";
+"undo.treat.deleted" = "‘%@’ verwijderd.";
+"undo.treat.stopped" = "‘%@’ als gestopt genoteerd.";
+"result.rem.note" = "Bij het bewaren vraagt de iPhone om meldingen, zodat Haarbild je aan de volgende check kan herinneren.";

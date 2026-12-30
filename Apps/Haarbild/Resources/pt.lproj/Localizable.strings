@@ -390,7 +390,7 @@
 "profile.rhythm.weeks" = "a cada %d semanas";
 "profile.redo" = "Responder de novo às perguntas";
 "profile.routine" = "A tua rotina";
-"profile.routine.footer" = "Desliza para a esquerda para apagar.";
+"profile.routine.footer" = "Para eliminar, toca em «Editar» em cima ou desliza para a esquerda.";
 "profile.routine.reset" = "Repor a rotina";
 "profile.rem.check" = "Lembrar-me do registo";
 "profile.rem.care" = "Cuidados à noite";
@@ -506,3 +506,9 @@
 "feel.why.other" = "A luz, o ângulo, o comprimento e o cabelo molhado mudam a densidade aparente.";
 "feel.next" = "Tira a próxima foto com a mesma luz, à mesma distância e com o cabelo seco.";
 "feel.doctor" = "Se estás preocupado, não esperes pela app e consulta um dermatologista.";
+"common.undo" = "Anular";
+"common.edit" = "Editar";
+"common.done" = "Concluído";
+"undo.treat.deleted" = "«%@» eliminado.";
+"undo.treat.stopped" = "«%@» marcado como terminado.";
+"result.rem.note" = "Ao guardar, o iPhone pede autorização para notificações, para o Haarbild te lembrar da próxima verificação.";

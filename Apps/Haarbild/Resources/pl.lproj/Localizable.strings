@@ -390,7 +390,7 @@
 "profile.rhythm.weeks" = "co %d tyg.";
 "profile.redo" = "Odpowiedz na pytania od nowa";
 "profile.routine" = "Twoja rutyna";
-"profile.routine.footer" = "Przesuń w lewo, aby usunąć.";
+"profile.routine.footer" = "Aby usunąć, stuknij „Edytuj” u góry lub przesuń w lewo.";
 "profile.routine.reset" = "Przywróć rutynę";
 "profile.rem.check" = "Przypominaj o kontroli";
 "profile.rem.care" = "Wieczorem o pielęgnacji";
@@ -506,3 +506,9 @@
 "feel.why.other" = "Światło, kąt, długość i mokre włosy zmieniają to, jak gęste się wydają.";
 "feel.next" = "Następne zdjęcie zrób przy tym samym świetle, z tej samej odległości i z suchymi włosami.";
 "feel.doctor" = "Jeśli się martwisz, nie czekaj na aplikację, zapytaj dermatologa.";
+"common.undo" = "Cofnij";
+"common.edit" = "Edytuj";
+"common.done" = "Gotowe";
+"undo.treat.deleted" = "Usunięto „%@”.";
+"undo.treat.stopped" = "Oznaczono „%@” jako zakończone.";
+"result.rem.note" = "Przy zapisie iPhone zapyta o powiadomienia, aby Haarbild mógł przypomnieć ci o następnym sprawdzeniu.";

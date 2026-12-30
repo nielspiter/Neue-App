@@ -390,7 +390,7 @@
 "profile.rhythm.weeks" = "alle %d Wochen";
 "profile.redo" = "Fragen neu beantworten";
 "profile.routine" = "Deine Routine";
-"profile.routine.footer" = "Zum Löschen nach links wischen.";
+"profile.routine.footer" = "Zum Löschen oben auf „Bearbeiten“ tippen oder nach links wischen.";
 "profile.routine.reset" = "Routine zurücksetzen";
 "profile.rem.check" = "An den Check erinnern";
 "profile.rem.care" = "Abends an die Pflege";
@@ -506,3 +506,9 @@
 "feel.why.other" = "Licht, Winkel, Haarlänge und nasses Haar ändern, wie dicht das Haar aussieht.";
 "feel.next" = "Mach das nächste Foto bei gleichem Licht, aus gleichem Abstand und mit trockenem Haar.";
 "feel.doctor" = "Machst du dir Sorgen, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";
+"common.undo" = "Rückgängig";
+"common.edit" = "Bearbeiten";
+"common.done" = "Fertig";
+"undo.treat.deleted" = "„%@“ gelöscht.";
+"undo.treat.stopped" = "„%@“ als beendet eingetragen.";
+"result.rem.note" = "Beim Sichern fragt das iPhone nach Mitteilungen, damit Haarbild dich an den nächsten Check erinnern kann.";

@@ -66,6 +66,8 @@ struct HaarbildApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.paywallPage, { close in AnyView(HairPaywall(onClose: close)) })
             .environment(\.locale, AppLang.locale)
+            // Auch die Datumswahl zeigt gregorianische Jahre, nicht den Kalender der Region.
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
             // Neubeginn (alles gelöscht, Begrüßung neu gestartet): wieder mit der Begrüßung anfangen.
             .onChange(of: stage) { _, new in

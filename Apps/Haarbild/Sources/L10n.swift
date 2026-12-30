@@ -67,16 +67,26 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 /// Datum in der gewählten Sprache.
+extension AppLang {
+    /// Immer gregorianisch: Ohne Kalenderangabe zeigt ein iPhone mit Region Saudi-Arabien islamische Daten.
+    static func dates(_ style: Date.FormatStyle, locale: Locale = AppLang.locale,
+                      calendar: Calendar = TextLanguage.calendar) -> Date.FormatStyle {
+        var result = style.locale(locale)
+        result.calendar = calendar
+        return result
+    }
+}
+
 extension Date {
     /// „22. Dez.“
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) }
+    var shortDay: String { formatted(AppLang.dates(.dateTime.day().month(.abbreviated))) }
     /// „22. Dezember“
-    var dayMonth: String { formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) }
+    var dayMonth: String { formatted(AppLang.dates(.dateTime.day().month(.wide))) }
     /// „Dienstag, 22. Dezember“
-    var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
+    var longDay: String { formatted(AppLang.dates(.dateTime.weekday(.wide).day().month(.wide))) }
     /// „22. Dezember 2026“
-    var fullDay: String { formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)) }
+    var fullDay: String { formatted(AppLang.dates(.dateTime.day().month(.wide).year())) }
     /// „22. Dez. 2026“
-    var mediumDay: String { formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)) }
-    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLang.locale)) }
+    var mediumDay: String { formatted(AppLang.dates(.dateTime.day().month(.abbreviated).year())) }
+    var monthYear: String { formatted(AppLang.dates(.dateTime.month(.wide).year())) }
 }

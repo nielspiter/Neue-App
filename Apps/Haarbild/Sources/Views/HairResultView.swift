@@ -44,6 +44,8 @@ struct HairResultView: View {
     /// Bereich im großen Bild; ohne Auswahl der, den das Urteil nennt.
     @State private var picked: HairZone?
     @State private var adoptCare = true
+    /// Noch nie nach Mitteilungen gefragt: Dann steht vor dem Sichern da, warum iOS gleich fragt.
+    @State private var willAskReminder = false
     @State private var saved = false
     @State private var saveFailed = false
     @State private var confirmsDiscard = false
@@ -99,6 +101,10 @@ struct HairResultView: View {
         }
         .background(Ink.page.ignoresSafeArea())
         .statusBarHidden()
+        .task {
+            let promise = await Reminders.promise()
+            willAskReminder = CheckReminder.isEnabled && promise == .ifAllowed
+        }
         .onAppear {
             onShown()
             // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
@@ -265,6 +271,13 @@ struct HairResultView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.horizontal, Ink.margin)
                                 .padding(.top, 12)
+                            if willAskReminder, !saved {
+                                Text(T("result.rem.note")).font(.footnote).foregroundStyle(Ink.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, Ink.margin)
+                                    .padding(.top, 8)
+                                    .accessibilityIdentifier("result.rem.note")
+                            }
                             details(story)
                                 .padding(.horizontal, Ink.margin)
                                 .padding(.top, 32)
