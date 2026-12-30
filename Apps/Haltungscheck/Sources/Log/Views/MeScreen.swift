@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter die Woche (Ziel und bewegtes Gewicht), Zeilen für Körpermaße und Technik, der Monat als Kalender und die Einstellungen. Premium steht als letzte Zeile.
+/// darunter die Woche (Ziel und bewegtes Gewicht), drei Bilder für Kalender, Körpermaße und Technik und die Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -165,17 +165,29 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            // Körpermaße und Technik stehen vor dem Kalender, damit sie ohne Rollen erreichbar sind.
-            NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
-            Hairline()
-            Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
-            Hairline()
-            NavigationLink { CalendarScreen() } label: {
-                if typeSize.isAccessibilitySize {
-                    RegisterRow(title: T("me.calendar"), value: month)
-                } else {
-                    MonthPreview(title: month, starts: workouts.map(\.start), month: today)
+            if typeSize.isAccessibilitySize {
+                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
+                Hairline()
+                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
+                Hairline()
+                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
+            } else {
+                // Drei Bilder nebeneinander wie die Bestwerte oben, groß genug zum Erkennen: die Trainingstage des Monats, der Körper, die Haltung.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { CalendarScreen() } label: {
+                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start)), month: today) }
+                    }
+                    NavigationLink { MeasuresScreen() } label: {
+                        PictureTile(title: T("me.measures.short"), value: weightText) {
+                            Image("figur-stand").resizable().interpolation(.high).scaledToFit()
+                        }
+                    }
+                    Menu { techniqueChoices } label: {
+                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
+                    }
                 }
+                .padding(.top, 14)
+                .padding(.bottom, 16)
             }
         }
         .buttonStyle(.plain)
@@ -327,28 +339,34 @@ struct LiftTile: View {
     }
 }
 
-/// Kalender als Vorschau auf „Ich“: Kopfzeile wie die übrigen Zeilen, darunter der laufende Monat über die ganze Breite.
-struct MonthPreview: View {
+/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
+struct PictureTile<Picture: View>: View {
     let title: String
-    /// Beginn aller Trainings, auch aus anderen Monaten.
-    let starts: [Date]
-    let month: Date
+    let value: String
+    @ViewBuilder let picture: () -> Picture
 
     var body: some View {
-        let count = starts.filter { Calendar.current.isDate($0, equalTo: month, toGranularity: .month) }.count
-        VStack(alignment: .leading, spacing: 2) {
-            RegisterRow(title: T("me.calendar"), value: title)
-            MonthDots(trained: Set(starts), month: month)
+        VStack(spacing: 0) {
+            picture()
+                .frame(height: 92)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            Text(title.softHyphens)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .padding(.top, 8)
+            if !value.isEmpty {
+                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+            }
         }
-        .padding(.bottom, 14)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .top)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("me.calendar"))
-        .accessibilityValue(title + ", " + (count == 1 ? T("calendar.count.one") : T("calendar.count", count)))
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Der laufende Monat klein: oben die Wochentage, darunter eine Woche je Reihe. Voll sind die Tage mit Training, heute steht kräftiger.
+/// Der laufende Monat als Punkte, eine Woche je Reihe; voll sind die Tage mit Training.
 struct MonthDots: View {
     let trained: Set<Date>
     var month: Date = .now
@@ -365,53 +383,18 @@ struct MonthDots: View {
         }
     }
 
-    private static let cell: CGFloat = 25
-
     var body: some View {
         let days = Self.days(month, trained: trained)
-        let leading = days.first?.column ?? 0
-        let rows = (days.last?.row ?? 0) + 1
-        let today = Calendar.current.component(.day, from: month)
-        let symbols = MonthGrid.weekdays()
-        VStack(spacing: 2) {
-            row { column in
-                Text(symbols[column])
-                    .font(Brand.fixed(12))
-                    .foregroundStyle(Brand.muted)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(width: Self.cell, height: 18)
-            }
-            ForEach(0..<rows, id: \.self) { week in
-                row { column in
-                    let day = week * 7 + column - leading + 1
-                    if day >= 1, day <= days.count {
-                        cell(day, trained: days[day - 1].trained, isToday: day == today)
-                    } else {
-                        Color.clear.frame(width: Self.cell, height: Self.cell)
-                    }
-                }
+        Canvas { context, size in
+            let step = min(size.width / 7, size.height / 6)
+            let left = (size.width - 7 * step) / 2
+            let rows = CGFloat((days.last?.row ?? 0) + 1)
+            let top = (size.height - rows * step) / 2
+            for day in days {
+                let dot = CGRect(x: left + (CGFloat(day.column) + 0.14) * step, y: top + (CGFloat(day.row) + 0.14) * step, width: 0.72 * step, height: 0.72 * step)
+                context.fill(Path(ellipseIn: dot), with: .color(day.trained ? Brand.ink : Brand.surface2))
             }
         }
-        .accessibilityHidden(true)
-    }
-
-    /// Sieben Felder, das erste und das letzte bündig mit den Rändern der Seite.
-    private func row<Cell: View>(@ViewBuilder _ content: @escaping (Int) -> Cell) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<7, id: \.self) { column in
-                if column > 0 { Spacer(minLength: 0) }
-                content(column)
-            }
-        }
-    }
-
-    private func cell(_ day: Int, trained: Bool, isToday: Bool) -> some View {
-        Text("\(day)")
-            .font(Brand.fixed(13, medium: trained || isToday))
-            .foregroundStyle(trained ? Brand.onInk : isToday ? Brand.ink : Brand.muted)
-            .frame(width: Self.cell, height: Self.cell)
-            .background(trained ? Brand.ink : Color.clear, in: Circle())
     }
 }
 
