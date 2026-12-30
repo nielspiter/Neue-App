@@ -36,5 +36,5 @@ enum AppLocale {
 
 extension Date {
     /// „11. Sept. 2027“ in der Schreibweise der App-Sprache.
-    var shortDay: String { formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLocale.current)) }
+    var shortDay: String { formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar.locale(AppLocale.current)) }
 }

@@ -91,7 +91,7 @@ struct TraitHistory: View {
             HStack(spacing: 8) {
                 Color.clear.frame(width: Self.nameWidth, height: 1)
                 ForEach(columns) { column in
-                    Text(column.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLocale.current)))
+                    Text(column.date.formatted(.appDateTime.day().month(.abbreviated).locale(AppLocale.current)))
                         .font(.caption).foregroundStyle(Rasen.mute)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)

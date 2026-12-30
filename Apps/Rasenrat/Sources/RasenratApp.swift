@@ -20,6 +20,7 @@ struct RasenratApp: App {
             AppRoot()
                 .smallShot()
                 .environment(core)
+                .environment(\.calendar, TextLanguage.calendar)
                 .environment(badges)
                 .environment(\.theme, AppRecipe.theme)
                 .environment(\.locale, AppLocale.current)
