@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Nur im Testbau, für automatische Bildschirmfotos und Prüfläufe: erfundene Beispielwerte. Sie ersetzen alles, was vorher da war.
 /// `-seedDemo YES` eine Woche, dazu `-shotPeople YES` zweite Person, `-shotMonth YES` 30 oder `-shotLong YES` 180 Tage; `-shotEmpty YES` erster Tag.
@@ -62,7 +63,7 @@ enum DemoData {
     ]
 
     /// Mit festgehaltener Zeit (`-shotNow`) liegen die Werte fest im Dezember 2026, sonst ist Tag 0 heute. Die Zukunft fehlt immer.
-    static func samples(now: Date = AppClock.now, isFixed: Bool = AppClock.fixed != nil, calendar: Calendar = .current) -> [Reading] {
+    static func samples(now: Date = AppClock.now, isFixed: Bool = AppClock.fixed != nil, calendar: Calendar = TextLanguage.calendar) -> [Reading] {
         let thursday = LanguageChoice.calendar(device: calendar).date(from: DateComponents(year: 2026, month: 12, day: 10)) ?? now
         let anchor = calendar.startOfDay(for: isFixed ? thursday : now)
         return rows.compactMap { row in
@@ -82,7 +83,7 @@ enum DemoData {
 
     /// Die Tage davor, bis 180 Tage zurück: je Tag eine Messung am Morgen, die ersten neunzig etwas höher; in den letzten 30 Tagen auch
     /// abends eine.
-    static func older(from start: Int = 0, now: Date = AppClock.now, calendar: Calendar = .current) -> [Reading] {
+    static func older(from start: Int = 0, now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> [Reading] {
         let first = Insights.start(days: longDays, now: now, calendar: calendar)
         var result: [Reading] = []
         func add(_ index: Int, hour: Int, minute: Int, _ value: (systolic: Int, diastolic: Int), pulse: Int) {

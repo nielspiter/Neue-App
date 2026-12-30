@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Eine Messung: oberer und unterer Wert (mmHg), optional Puls (0 = nicht angegeben), Gewicht, Stichworte und Notiz.
 /// Gespeichert nur auf dem iPhone (SwiftData).
@@ -134,7 +135,7 @@ enum ReadingTag: String, CaseIterable, Identifiable, Sendable, Codable {
 enum Daypart: String, CaseIterable, Sendable {
     case morning, daytime, evening, night
 
-    init(date: Date, calendar: Calendar = .current) {
+    init(date: Date, calendar: Calendar = TextLanguage.calendar) {
         switch calendar.component(.hour, from: date) {
         case 4..<12: self = .morning
         case 12..<17: self = .daytime

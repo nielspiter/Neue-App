@@ -259,7 +259,7 @@ struct HistoryDay: Identifiable {
     }
 
     /// Neuester Tag zuerst.
-    static func days(_ readings: [ReadingValue], calendar: Calendar = .current) -> [HistoryDay] {
+    static func days(_ readings: [ReadingValue], calendar: Calendar = TextLanguage.calendar) -> [HistoryDay] {
         let grouped = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
         return grouped.keys.sorted(by: >).map { HistoryDay(day: $0, readings: grouped[$0] ?? []) }
     }

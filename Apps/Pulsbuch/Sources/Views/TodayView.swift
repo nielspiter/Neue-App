@@ -256,7 +256,7 @@ struct TodayView: View {
     }
 
     /// Heute „Morgens“, sonst mit Datum. Sonst sähe eine alte Messung wie eine von heute aus.
-    static func when(_ sitting: Insights.Sitting, now: Date, calendar: Calendar = .current) -> String {
+    static func when(_ sitting: Insights.Sitting, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         guard calendar.isDate(sitting.date, inSameDayAs: now) else {
             return "\(sitting.date.weekdayDay), \(sitting.part.title.lowercased(with: LanguageChoice.locale))"
         }
@@ -264,7 +264,7 @@ struct TodayView: View {
     }
 
     /// Heute „Heute 7:40“, sonst mit Datum. Für eine einzelne Messung.
-    static func when(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+    static func when(_ date: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let time = date.shown(date: .omitted, time: .shortened)
         return calendar.isDate(date, inSameDayAs: now) ? "\(T("tab.today"))\u{00A0}\(time)" : "\(date.weekdayDay), \(time)"
     }
@@ -390,7 +390,7 @@ struct TodayView: View {
 
     /// „Nächste Messung heute, 19:30“. Die Uhrzeit ist die der eigenen Erinnerung und steht nur da, solange sie noch kommt. Wer nur an
     /// eine Tageszeit erinnert werden will, bekommt auch hier nur diese.
-    static func next(_ readings: [ReadingValue], plan: ReminderPlan, now: Date, calendar: Calendar = .current) -> String {
+    static func next(_ readings: [ReadingValue], plan: ReminderPlan, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         func isWanted(_ part: Daypart) -> Bool { !plan.isOn || plan.timeText(part) != nil }
         func isMissing(_ part: Daypart) -> Bool {
             !readings.contains { $0.daypart == part && calendar.isDate($0.date, inSameDayAs: now) }

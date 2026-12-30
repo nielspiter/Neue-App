@@ -2,6 +2,7 @@ import Foundation
 import HealthKit
 import Observation
 import SwiftData
+import PhotoCore
 
 /// Reine Regeln für den Abgleich mit Apple Health, ohne HealthKit (für Tests).
 enum HealthMerge {
@@ -102,7 +103,7 @@ struct HealthImportSummary: Equatable {
     }
 
     /// Ein Satz für die Einstellungen; alle Daten mit Jahr.
-    func text(calendar: Calendar = .current) -> String {
+    func text(calendar: Calendar = TextLanguage.calendar) -> String {
         let number = TN("count.readings", count)
         let day = last.shown(date: .abbreviated, time: .omitted)
         let time = last.shown(date: .omitted, time: .shortened)

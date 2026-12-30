@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PhotoCore
 
 /// Der Hinweis bei sehr hohem Wert auf „Heute“: Er bleibt stehen, bis ihn jemand gesehen und geschlossen hat, auch am nächsten Tag und
 /// auch, wenn danach niedrigere Werte eingetragen werden. Gemerkt je Person, nur auf dem iPhone.
@@ -89,7 +90,7 @@ final class VeryHighNotes {
     var hasOpen: Bool { marks.values.contains { !$0.open.isEmpty } }
 
     /// Ein Tag mit sehr hohem Wert: keine Frage nach einer Bewertung, keine Feier, kein Abzeichen.
-    nonisolated static func isQuietDay(_ readings: [ReadingValue], now: Date, calendar: Calendar = .current) -> Bool {
+    nonisolated static func isQuietDay(_ readings: [ReadingValue], now: Date, calendar: Calendar = TextLanguage.calendar) -> Bool {
         readings.contains { item in
             guard Insights.isVeryHigh(systolic: item.systolic, diastolic: item.diastolic) else { return false }
             return abs(now.timeIntervalSince(item.instant)) < fresh || calendar.isDate(item.instant, inSameDayAs: now)

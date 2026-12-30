@@ -226,7 +226,7 @@ struct OfferView: View {
 
     /// Der eigene Vergleich, morgens, sonst abends. `nil`, solange einer der beiden Zeiträume leer ist.
     static func own(_ readings: [ReadingValue], target: TargetRange?, period: Period = .quarter, now: Date = AppClock.now,
-                    calendar: Calendar = .current) -> (part: Daypart, result: PeriodComparison)? {
+                    calendar: Calendar = TextLanguage.calendar) -> (part: Daypart, result: PeriodComparison)? {
         for part in [Daypart.morning, .evening] {
             if let result = Insights.comparison(readings, days: period.days, daypart: part, target: target, now: now, calendar: calendar) {
                 return (part, result)

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026, SOLL-Nachtrag 04:40): „Wie das iPhone“ oder eine der 8 Sprachen.
 /// Die Wahl liegt nur lokal (UserDefaults) und wirkt sofort: `T()` liest aus dem passenden `<sprache>.lproj`,
@@ -142,7 +143,7 @@ extension Date {
     }
 
     /// „9.12.“, bei einem anderen Jahr mit Jahreszahl.
-    func dayMonth(now: Date = AppClock.now, calendar: Calendar = .current) -> String {
+    func dayMonth(now: Date = AppClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
         // Das Jahr, das auch dasteht: das gregorianische.
         let own = LanguageChoice.calendar(device: calendar)
         let isThisYear = own.component(.year, from: self) == own.component(.year, from: now)
