@@ -803,7 +803,7 @@ enum AllergyCheck {
     /// Proxy als erlaubte Werte von `allergens` (proxy/src/recipes/fridge.ts); der Proxy-Test liest diese Zeile.
     static let selectable: [String] = ["gluten", "lactose", "nuts", "eggs", "fish"]
 
-    /// FM1: Weitere Allergene. Der Proxy meldet sie noch nicht unter `allergens`; die App prüft sie nur mit Suchwörtern
+    /// FM1: Weitere Allergene. Der veröffentlichte Proxy meldet sie noch nicht unter `allergens` (vorbereitet auf claude/proxy-sammel); bis dahin prüft die App sie nur mit Suchwörtern
     /// und sagt das (`isLimited`). „Nüsse“ schließt Erdnüsse weiter ein, „Fisch“ weiter die Meeresfrüchte.
     static let wordOnly: [String] = ["peanuts", "soy", "sesame", "crustaceans", "molluscs", "celery", "mustard"]
 
@@ -822,13 +822,15 @@ enum AllergyCheck {
         "tree nuts": "nuts", "wheat": "gluten", "seafood": "fish", "shellfish": "fish", "crustaceans": "fish"
     ]
 
-    /// Angaben der KI (`allergens`) als Schlüssel aus `selectable`; Unbekanntes fällt weg, nichts doppelt.
+    /// Angaben der KI (`allergens`) als Schlüssel aus `choices`; Unbekanntes fällt weg, nichts doppelt.
     static func allergenKeys(_ values: [String]) -> [String] {
         var result: [String] = []
         for value: String in values {
             let word: String = FoodWords.normalized(value)
-            let key: String = aliases[word] ?? word
-            if selectable.contains(key) && !result.contains(key) { result.append(key) }
+            // „peanuts“ zählt für die Gruppe „Nüsse“ und für sich selbst.
+            for key: String in [aliases[word] ?? word, word] where choices.contains(key) && !result.contains(key) {
+                result.append(key)
+            }
         }
         return result
     }

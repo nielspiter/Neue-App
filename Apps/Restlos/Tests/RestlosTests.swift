@@ -712,7 +712,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Set(AllergyCheck.groups.keys), Set(AllergyCheck.choices))
         XCTAssertEqual(AppRecipe.allergyOptions.map(\.id), ["none"] + AllergyCheck.choices)
         for id in AllergyCheck.choices { XCTAssertNotEqual(AppRecipe.allergyTitle(id), id, id) }
-        XCTAssertEqual(AllergyCheck.allergenKeys(["Eggs", "dairy", "shellfish", "soy"]), ["eggs", "lactose", "fish"])
+        XCTAssertEqual(AllergyCheck.allergenKeys(["Eggs", "dairy", "shellfish", "soy"]), ["eggs", "lactose", "fish", "soy"])
+        XCTAssertEqual(AllergyCheck.allergenKeys(["peanuts", "crustaceans", "etwas"]), ["nuts", "peanuts", "fish", "crustaceans"])
     }
 
     /// H2: Ein Zusatzwort, das ein anderes Ding macht, verbietet den Treffer (8 Sprachen).
@@ -5522,8 +5523,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(RecipeUseNote.isCalm(.today))
         XCTAssertFalse(RecipeUseNote.isCalm(.soon))
         XCTAssertTrue(RecipeUseNote.isCalm(.later))
-        let feta: Int = try XCTUnwrap(DemoData.daysLeft("Feta", in: data.demo))
-        XCTAssertEqual(RecipeUseNote.text(daysLeft: feta), T("recipe.useSoon"))
+        let fetaDays: Int = try XCTUnwrap(DemoData.daysLeft("Feta", in: data.demo))
+        XCTAssertEqual(RecipeUseNote.text(daysLeft: fetaDays), T("recipe.useSoon"))
         let detail: String = try appSource("Sources/Views/RecipeDetailView.swift")
         XCTAssertTrue(detail.contains("RescueOrder.uses(idea.uses, urgent: Pantry.urgentNames(pantry), language: saved.recipeLanguage)"))
         let result: String = try appSource("Sources/Views/FridgeResultView.swift")
