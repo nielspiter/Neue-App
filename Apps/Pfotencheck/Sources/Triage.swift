@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PhotoCore
 
 /// Ein Warnzeichen, bei dem man nicht auf ein Foto wartet, sondern sofort zum Tierarzt fährt.
 struct RedFlag: Identifiable, Hashable {
@@ -194,7 +195,7 @@ enum Triage {
         level == .watch && analysis.photoQuality != "good" ? T("urgency.watch.advice.limited") : level.advice
     }
 
-    static func followUpDate(from date: Date, days: Int, urgency: Urgency, calendar: Calendar = .current) -> Date? {
+    static func followUpDate(from date: Date, days: Int, urgency: Urgency, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard urgency != .emergency, days > 0 else { return nil }
         return calendar.date(byAdding: .day, value: min(days, 30), to: date)
     }
@@ -204,13 +205,13 @@ enum Triage {
         ageGroup == .senior ? 6 : 12
     }
 
-    static func nextCheckup(last: Date?, ageGroup: AgeGroup, calendar: Calendar = .current) -> Date? {
+    static func nextCheckup(last: Date?, ageGroup: AgeGroup, calendar: Calendar = TextLanguage.calendar) -> Date? {
         guard let last else { return nil }
         return calendar.date(byAdding: .month, value: checkupIntervalMonths(ageGroup), to: last)
     }
 
     /// Ungefähres Datum der letzten Vorsorge aus der Antwort im Fragebogen früherer Fassungen (wer beim Update gerade sein Tier anlegt).
-    static func estimatedLastCheckup(answer: String?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+    static func estimatedLastCheckup(answer: String?, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Date? {
         switch answer {
         case "lt6": return calendar.date(byAdding: .month, value: -3, to: now)
         case "lt12": return calendar.date(byAdding: .month, value: -9, to: now)

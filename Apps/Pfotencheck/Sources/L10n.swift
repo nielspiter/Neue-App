@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -94,7 +95,7 @@ enum Dates {
     static func month(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)) }
 
     /// Kalendertage zwischen zwei Zeitpunkten: gestern Abend ist vor einem Tag, auch wenn erst zehn Stunden vergangen sind.
-    static func days(from start: Date, to end: Date = .now, calendar: Calendar = .current) -> Int {
+    static func days(from start: Date, to end: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         let a = calendar.startOfDay(for: start), b = calendar.startOfDay(for: end)
         return calendar.dateComponents([.day], from: a, to: b).day ?? 0
     }

@@ -44,7 +44,7 @@ enum CareReminders {
 
     /// Reine Planung ohne iOS: nur Zeitpunkte in der Zukunft.
     static func plan(pets: [PetFacts], followUps: [FollowUp], checkup: Bool, monthly: Bool,
-                     now: Date = .now, calendar: Calendar = .current) -> [Planned] {
+                     now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Planned] {
         func at(_ hour: Int, _ date: Date) -> Date? {
             calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date).flatMap { $0 > now ? $0 : nil }
         }
