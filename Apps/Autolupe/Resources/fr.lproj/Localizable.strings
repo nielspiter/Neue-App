@@ -535,3 +535,4 @@
 "stop.blink" = "Voyant moteur clignotant : %@. Arrêtez-vous en sécurité, coupez le moteur, ne repartez pas. Sinon le catalyseur peut surchauffer.";
 "lamp.glow.hint" = "S'il ne s'éteint pas ou s'il clignote, il y a le plus souvent un défaut. Faites lire la mémoire des défauts par un garage avant l'achat.";
 "paywall.notIncluded" = "Non inclus : historique des accidents et du kilométrage.";
+"save.failed" = "Tout n’a pas été enregistré. Libère de l’espace sur ton iPhone avant de fermer l’app.";

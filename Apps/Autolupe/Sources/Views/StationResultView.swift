@@ -47,6 +47,7 @@ struct StationResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 photos
+                SaveNotice()
                 VStack(alignment: .leading, spacing: 0) {
                     if station == .interior, !output.isInconclusive { LampQuestions(inspectionID: inspectionID).padding(.bottom, 16) }
                     if !stops.isEmpty { StopNotice(stops: stops).padding(.bottom, 16) }

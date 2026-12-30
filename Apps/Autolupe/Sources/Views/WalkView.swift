@@ -66,6 +66,7 @@ struct WalkView: View {
     private func content(_ inspection: Inspection) -> some View {
         VStack(spacing: 0) {
             header(inspection)
+            SaveNotice()
             if typeSize.isAccessibilitySize {
                 // Sehr große Schrift: Der Knopf rollt mit, Beispielbild und ganzes Auto stehen am Ende.
                 ScrollView {

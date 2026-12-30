@@ -1612,4 +1612,30 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(CarColors.mix(0x102030, 0xFFFFFF, 1), 0xFFFFFF)
         XCTAssertEqual(CarColors.mix(0x000000, 0x646464, 0.5), 0x323232)
     }
+
+    // MARK: Spitzenplan 30.12.
+
+    func testDatesStayGregorianOnIslamicPhone() {
+        var islamic = Calendar(identifier: .islamicUmmAlQura)
+        islamic.timeZone = TimeZone(identifier: "UTC")!
+        let text = Fmt.date(fixedNow, device: islamic)
+        XCTAssertTrue(text.contains("2026"), text)
+    }
+
+    func testArabicDigitsAreRead() {
+        XCTAssertEqual(NumberInput.parse("١٢٩٠٠"), 12_900)
+        XCTAssertEqual(Car.parseRegistration("٠٣/٢٠١٦"), Car.parseRegistration("03/2016"))
+    }
+
+    func testAbsurdMileageIsNotSentAndDoesNotCrash() {
+        XCTAssertEqual(AppRecipe.listedMileage(118_400), "118400")
+        XCTAssertNil(AppRecipe.listedMileage(1e20))
+    }
+
+    @MainActor
+    func testFailedSavingIsSaidWhereYouWork() {
+        XCTAssertNil(SaveNotice.key(isLocked: false, error: nil))
+        XCTAssertEqual(SaveNotice.key(isLocked: false, error: "voll"), "save.failed")
+        XCTAssertEqual(SaveNotice.key(isLocked: true, error: "gesperrt"), "profile.data.locked")
+    }
 }

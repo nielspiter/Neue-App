@@ -77,6 +77,8 @@ struct VinView: View {
                 }
             }
         }
+        // Wegwischen verlöre die getippte Nummer; das Kreuz schließt weiter.
+        .interactiveDismissDisabled(!text.isEmpty && text != (car?.vin ?? ""))
         .sheet(isPresented: $showScanner) {
             VinScannerView { found in text = found.text }
         }

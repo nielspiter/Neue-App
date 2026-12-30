@@ -54,7 +54,8 @@ struct Car: Codable, Identifiable, Hashable, Sendable {
     /// Steht etwas im Feld, das sich nicht als Datum lesen lässt? Dann sagt es das Formular, statt still nichts abzugleichen.
     var isRegistrationUnreadable: Bool { !firstRegistration.trimmed.isEmpty && firstRegistrationDate == nil }
 
-    static func parseRegistration(_ text: String) -> Date? {
+    static func parseRegistration(_ input: String) -> Date? {
+        let text = input.westernDigits
         var numbers = text.split(whereSeparator: { !$0.isNumber }).map(String.init)
         // Ohne Trennzeichen getippt: „05032016“, „032016“, „0316“.
         if numbers.count == 1, let only = numbers.first {

@@ -44,7 +44,7 @@ struct RootView: View {
                 GarageView(sheet: $sheet, openWalk: openWalk, resumeWalk: resumeWalk, newWalk: newWalk, openReport: openReport)
                     .tag("garage")
                     .toolbar(.hidden, for: .tabBar)
-                ReportsView(path: $reportPath, resumeWalk: resumeWalk)
+                ReportsView(path: $reportPath, resumeWalk: resumeWalk, start: startFromReports)
                     .tag("reports")
                     .toolbar(.hidden, for: .tabBar)
                 ChecklistsView()
@@ -54,6 +54,7 @@ struct RootView: View {
                     .tag("profile")
                     .toolbar(.hidden, for: .tabBar)
             }
+            SaveNotice()
             LupeTabBar(selection: $tab, running: runningElsewhere) {
                 if let running = runningElsewhere { walk = OpenWalk(id: running.id) }
             }
@@ -127,6 +128,11 @@ struct RootView: View {
 
     private func newWalk(_ carID: UUID) {
         walk = OpenWalk(id: store.newInspection(for: carID).id)
+    }
+
+    /// Leere Berichte: Rundgang für das aktuelle Auto, ohne Auto erst die Angaben.
+    private func startFromReports() {
+        if let car = store.currentCar { openWalk(car.id, nil) } else { sheet = .newInspection }
     }
 
     private func openReport(_ inspectionID: UUID) {

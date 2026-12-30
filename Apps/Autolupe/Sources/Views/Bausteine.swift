@@ -101,7 +101,8 @@ struct LupeSwitch: View {
                         .background {
                             if on { RoundedRectangle(cornerRadius: isTall ? 17 : 9, style: .continuous).fill(Lupe.bg).shadow(color: .black.opacity(0.10), radius: 2, y: 1) }
                         }
-                        .contentShape(Rectangle())
+                        // Antippbar auch im Rand darum: zusammen 44 pt, sichtbar bleibt es schlank.
+                        .contentShape(Rectangle().inset(by: -3))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -609,6 +610,27 @@ struct IssueLine: View {
         .foregroundStyle(Lupe.warn)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Speichern hat nicht geklappt: Das steht dort, wo gerade gearbeitet wird, nicht nur im Profil.
+struct SaveNotice: View {
+    @Environment(GarageStore.self) private var store
+
+    /// Reine Zuordnung (getestet).
+    static func key(isLocked: Bool, error: String?) -> String? {
+        if isLocked { return "profile.data.locked" }
+        return error == nil ? nil : "save.failed"
+    }
+
+    var body: some View {
+        if let key = Self.key(isLocked: store.isLocked, error: store.lastError) {
+            IssueLine(text: T(key))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Lupe.margin)
+                .padding(.vertical, 8)
+                .background(Lupe.bg)
+        }
     }
 }
 

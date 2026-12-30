@@ -8,6 +8,8 @@ struct ReportsView: View {
     /// Geöffneter Bericht (auch von der Garage und vom Rundgang gesetzt).
     @Binding var path: [UUID]
     let resumeWalk: (UUID, StationID?) -> Void
+    /// Aus der leeren Liste den ersten Rundgang beginnen.
+    let start: () -> Void
     @State private var mode = "compare"
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -60,6 +62,12 @@ struct ReportsView: View {
             Text(T("reports.empty.title")).lupe(.head).foregroundStyle(Lupe.fg)
             Text(T("reports.empty.text")).font(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Haptics.tap()
+                start()
+            } label: { Text(T(store.currentCar == nil ? "tab.start" : "garage.startWalk")) }
+                .buttonStyle(LupeButtonStyle())
+                .padding(.top, 12)
             CarPicture(paint: nil, height: 330).frame(maxWidth: .infinity).padding(.top, 20)
         }
     }

@@ -6,6 +6,7 @@ import PhotoCore
 struct ChecklistsView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var openKey: String?
 
     var body: some View {
@@ -104,7 +105,7 @@ struct ChecklistsView: View {
             .accessibilityValue(T(on ? "state.done" : "state.open"))
             Button {
                 Haptics.tick()
-                withAnimation(.easeOut(duration: 0.2)) { openKey = isOpen ? nil : key }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { openKey = isOpen ? nil : key }
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {

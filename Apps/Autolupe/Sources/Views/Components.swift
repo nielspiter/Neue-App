@@ -176,12 +176,21 @@ struct MileageStrip: View {
 
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Ziffern anderer Schriften (etwa arabische) als 0–9: Der Ziffernblock liefert sie je nach Region, `Int` und `Double`
+    /// lesen sie nicht.
+    var westernDigits: String {
+        String(map { char -> Character in
+            guard char.isNumber, let value = char.wholeNumberValue, (0...9).contains(value) else { return char }
+            return Character(String(value))
+        })
+    }
 }
 
 /// Zahl aus einem Eingabefeld („12.900“, „12 900 €“, „12900,50“, „12,900.50“).
 enum NumberInput {
     static func parse(_ text: String) -> Double? {
-        let digits = text.filter { $0.isNumber || $0 == "," || $0 == "." }
+        let digits = text.westernDigits.filter { $0.isNumber || $0 == "," || $0 == "." }
         guard !digits.isEmpty else { return nil }
         let plain = digits.filter(\.isNumber)
         // Das letzte Zeichen mit 1–2 Stellen dahinter trennt die Nachkommastellen, alle anderen sind Tausenderzeichen.

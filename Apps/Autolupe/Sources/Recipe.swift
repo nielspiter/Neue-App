@@ -104,6 +104,11 @@ enum AppRecipe {
     /// Profil: „Kennzeichen vor dem Senden schwärzen“, ab Werk an.
     static let redactKey = "al.redact"
 
+    /// Kilometer laut Inserat für die Auswertung. Unsinnige Eingaben (zwanzig Ziffern) gehen nicht mit; `Int` stürzte daran ab.
+    static func listedMileage(_ km: Double) -> String? {
+        (0...10_000_000).contains(km) ? String(Int(km)) : nil
+    }
+
     /// Einstellungen für die Auswertung einer Station: bis zu vier Fotos (ein Hauptfoto, drei Zusatzfotos).
     static func scanConfig(station: StationID, car: Car?, isFree: Bool) -> ScanFlowConfig {
         let seller = OnboardingStore.load()["seller"] ?? ""
@@ -132,7 +137,7 @@ enum AppRecipe {
                 if let car {
                     if !car.name.isEmpty { ctx["car_model"] = String(car.name.prefix(80)) }
                     if let year = car.registrationYear { ctx["first_registration_year"] = String(year) }
-                    if let km = car.mileageKm { ctx["listed_mileage_km"] = String(Int(km)) }
+                    if let km = car.mileageKm, let listed = listedMileage(km) { ctx["listed_mileage_km"] = listed }
                 }
                 if !seller.isEmpty { ctx["seller_type"] = seller }
                 return ctx

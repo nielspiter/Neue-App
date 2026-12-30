@@ -106,17 +106,25 @@ enum Fmt {
         }
     }
 
-    static func date(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.twoDigits).year().locale(LupeLanguage.locale))
+    static func date(_ date: Date, device: Calendar = .current) -> String {
+        text(date, Date.FormatStyle.dateTime.day().month(.twoDigits).year(), device: device)
+    }
+
+    /// Datum in der Sprache der Texte, immer gregorianisch: Sonst stünde auf einem iPhone mit islamischem oder buddhistischem
+    /// Kalender ein anderes Jahr im Bericht und auf der Bezahlseite.
+    static func text(_ date: Date, _ style: Date.FormatStyle, device: Calendar = .current) -> String {
+        var own = style.locale(LupeLanguage.locale)
+        own.calendar = TextLanguage.calendar(device: device)
+        return date.formatted(own)
     }
 
     /// „12. Dezember“ für die Kopfzeile des Berichts.
     static func dayMonthName(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(LupeLanguage.locale))
+        text(date, Date.FormatStyle.dateTime.day().month(.wide))
     }
 
     static func dayMonth(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.twoDigits).locale(LupeLanguage.locale))
+        text(date, Date.FormatStyle.dateTime.day().month(.twoDigits))
     }
 }
 

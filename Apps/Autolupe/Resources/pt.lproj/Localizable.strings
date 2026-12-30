@@ -535,3 +535,4 @@
 "stop.blink" = "A luz do motor pisca: %@. Pare em segurança, desligue o motor e não continue. Caso contrário, o catalisador pode sobreaquecer.";
 "lamp.glow.hint" = "Se não apagar ou se piscar, há normalmente uma avaria. Mande ler a memória de avarias numa oficina antes da compra.";
 "paywall.notIncluded" = "Não incluído: histórico de acidentes e de quilometragem.";
+"save.failed" = "Nem tudo foi guardado. Liberta espaço no iPhone antes de fechares a app.";

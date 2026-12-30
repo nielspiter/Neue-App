@@ -3,6 +3,47 @@
 Stand 14.12.2026 · Grundlage `LEITBILD.md` (Leitbild carVertical, US: CARFAX), Annahmen in `koordination/entscheidungen/fahrzeugcheck.md` (cznay1).
 Regel Leitbild-Verfahren Schritt 3: bewährte Abläufe übernehmen, eigenes Aussehen, eigener Name, eigene Texte, nie Bilder/Logos/Texte des Leitbilds.
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Vor dem Gebrauchtwagen einmal ums Auto gehen und sehen, was auffällt, wie sicher das ist und was man fragen muss.
+**Gewolltes Gefühl:** sicher und vorbereitet. **Signaturmoment:** Vom eigenen Foto läuft die rote Linie zum Bauteil am eigenen Auto in
+seiner Lackfarbe (das Bild ist da, die Bewegung ist nur beschrieben und wird erst nach einem Seitenvergleich gebaut).
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Garage | Stand des Autos | Rundgang starten, fortsetzen oder Bericht | Bericht, Fahrgestellnummer |
+| Rundgang | eine Stelle fotografieren | Foto machen | nächste Stelle, Bericht |
+| Ergebnis | Fund prüfen | nächste Stelle | Foto neu, stimmt nicht |
+| Bericht | Urteil, Funde, Betrag | Fragen an den Verkäufer | Teilen, fortsetzen |
+| Berichte | Autos vergleichen | leer: Rundgang starten | Bericht |
+| Checklisten / Profil | abhaken, einstellen | keine / keine | Zeilen |
+
+**Verletzt und behoben**
+- ✓ Daten auf iPhones mit anderem Kalender (Bericht, PDF, Listen, erste Abbuchung auf der Bezahlseite) standen im falschen Jahr.
+- ✓ Schlug das Speichern fehl, stand das nur im Profil. Jetzt Hinweis über der Leiste, im Rundgang und am Ergebnis (R3, K6).
+- ✓ Arabische Ziffern im Preis oder in der Erstzulassung gingen still verloren.
+- ✓ Eine unsinnig große Kilometerzahl ließ die App bei der Auswertung abstürzen.
+- ✓ Getippte Fahrgestellnummer ging beim Wegwischen verloren (Regel 4).
+- ✓ Leere Berichte hatten keine Taste für den nächsten Schritt (F1, R6).
+- ✓ Umschalter Kilometer/Meilen und Vergleich/Alle: Tippfläche jetzt 44 pt (T3). ✓ Checklisten beachten „Bewegung reduzieren“ (B6).
+
+**Verletzt und offen**
+- K1 (A): Das Ergebnis einer Station wird sofort übernommen; Name und Betrag lassen sich nicht direkt ändern, nur „Stimmt nicht“,
+  neues Foto oder Korrektur in Worten. Sofort speichern schützt vor Verlust. Ändern wäre eine neue Funktion: Niels entscheidet.
+- E2 (A): Signaturmoment noch ohne Bewegung und Haptik (siehe oben).
+
+| Mögliches Problem | Vorbeugung | So prüfen |
+|---|---|---|
+| Fehlende Schäden, Spiegelung als Kratzer | Sicherheit in Worten, „nicht geprüft“, „Stimmt nicht“ | dunkles und spiegelndes Foto |
+| Falsche Sicherheit (Recht, Apple) | „kein Gutachten“, „Nicht weiterfahren“ nach fester Liste | rote Leuchte fotografieren |
+| Kein Netz beim Termin | Fotos bleiben, Checklisten und Nummer gehen offline | Flugmodus |
+| Voller Speicher | Hinweis, Speichern bei jeder Änderung erneut | iPhone fast voll |
+| Datenschutz (Kennzeichen) | Schwärzen vor dem Senden | Außenstation |
+
+**Am Gerät prüfen:** Region Saudi-Arabien (Jahr im Bericht), Speicherhinweis bei sehr großer Schrift, Antippen am Rand der Umschalter,
+Wegwischen der Fahrgestellnummer.
+**Nur Niels:** Soll man Betrag und Name eines Funds selbst ändern können? Soll der Signaturmoment mit Bewegung gebaut werden?
+
 ## 1. Ein Satz
 Vor dem Gebrauchtwagen stehen, einmal mit der App ums Auto gehen, 12 Stellen fotografieren – und in zwei Minuten einen ehrlichen
 Prüfbericht haben: was auffällt, wie sicher das ist, was man den Verkäufer fragen muss und wie viel man dafür nachverhandeln kann.

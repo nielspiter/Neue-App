@@ -68,7 +68,7 @@ struct ProfileView: View {
             if store.isLocked {
                 warning(T("profile.data.locked"))
             } else if let error = store.lastError {
-                warning(T("profile.data.error", error))
+                warning(T("save.failed") + "\n" + error)
             }
         }
     }
