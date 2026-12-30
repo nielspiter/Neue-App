@@ -1416,7 +1416,7 @@ struct EditSegmentView: View {
                     Button(T("transcript.edit.discard"), role: .destructive) { dismiss() }
                     Button(T("transcript.edit.outdated.back"), role: .cancel) {}
                 }
-                .navigationTitle(T("transcript.edit"))
+                .navigationTitle(T("export.txt"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: cancel).accessibilityIdentifier("edit.cancel") }
