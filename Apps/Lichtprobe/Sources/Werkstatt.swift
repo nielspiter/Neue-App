@@ -235,7 +235,7 @@ enum Bildwerk {
             alt[kCGImagePropertyGPSDictionary as String] = nil
             alt[kCGImagePropertyIPTCDictionary as String] = nil
         }
-        let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad, ausschnitt: k.ausschnitt) }
+        let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad, ausschnitt: k.ausschnitt, viereck: k.viereck) }
         let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height, mitHDR: hdr != nil)
         let typ = bildquelle.flatMap { CGImageSourceGetType($0) as String? }.flatMap { UTType($0) }
         var ziele: [UTType] = [.jpeg]
@@ -315,11 +315,12 @@ enum Bildwerk {
     }
 
     /// Weg 1: das Zusatzbild, wie das Foto ausgerichtet, um `grad` gedreht und zugeschnitten; nil = keines, das sich erhalten lässt.
-    static func hdrBild(_ quelle: Data, grad: Double, ausschnitt: Ausschnitt? = nil) -> [CFString: Any]? {
+    static func hdrBild(_ quelle: Data, grad: Double, ausschnitt: Ausschnitt? = nil, viereck: Viereck? = nil) -> [CFString: Any]? {
         guard let src = CGImageSourceCreateWithData(quelle as CFData, nil), let info = apfelKarte(src),
               let karte = CIImage(data: quelle, options: [.auxiliaryHDRGainMap: true, .applyOrientationProperty: true, .colorSpace: NSNull()])
         else { return nil }
-        let fertig = labor.beschnitten(grad == 0 ? karte : labor.gedreht(karte, grad: grad), ausschnitt)
+        let gerade: CIImage = viereck.map { labor.entzerrt(karte, $0) } ?? karte
+        let fertig = labor.beschnitten(grad == 0 ? gerade : labor.gedreht(gerade, grad: grad), ausschnitt)
         let e = fertig.extent.integral, w = Int(e.width), h = Int(e.height)
         guard w > 0, h > 0 else { return nil }
         let zeile = (w + 63) / 64 * 64
@@ -800,7 +801,9 @@ final class Pruefung {
         let (vor, nach) = await Task.detached(priority: .utility) {
             let klein = Bildwerk.verkleinert(vorschau, kante: 1200)
             // Zugeschnitten zeigt auch das Vorher diesen Ausschnitt: Sonst lägen beide im Archiv nicht aufeinander.
-            return (Bildwerk.jpeg(Bildwerk.labor.beschnitten(klein, k.ausschnitt), qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
+            // Entzerrt liegt der Zuschnitt auf dem geraden Bild: Dann bleibt das Vorher das ganze Foto.
+            let davor: CIImage = k.viereck == nil ? Bildwerk.labor.beschnitten(klein, k.ausschnitt) : klein
+            return (Bildwerk.jpeg(davor, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
         }.value
         guard let vor, let nach else { return nil }
         return Abzug(vorher: vor, nachher: nach, punkte: punkte, korrektur: k)

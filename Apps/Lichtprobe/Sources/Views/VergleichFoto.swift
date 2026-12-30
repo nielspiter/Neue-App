@@ -29,13 +29,22 @@ struct VergleichFoto: View {
 
     static let bereich: ClosedRange<CGFloat> = 0.08...0.92
 
+    /// Gleiches Seitenverhältnis, bis auf das Runden auf ganze Bildpunkte.
+    nonisolated static func gleicheForm(_ a: CGSize, _ b: CGSize) -> Bool {
+        guard a.height > 0, b.height > 0 else { return true }
+        return abs(a.width / a.height - b.width / b.height) < 0.01
+    }
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             let rahmen = fuellt ? FotoMass.gefuellt(original.size, in: geo.size) : FotoMass.eingepasst(original.size, in: geo.size)
             let x = kante * w
+            // Nach Zuschneiden oder Entzerren hat das Ergebnis eine andere Form: Dann darf das Original nicht daneben hervorschauen.
+            let andereForm = !fuellt && !Self.gleicheForm(original.size, vorschlag.size)
             ZStack(alignment: .topLeading) {
                 bild(original, geo.size)
+                    .mask(alignment: .leading) { Rectangle().frame(width: max(0, andereForm ? x : w)) }
                 if vorschlag !== original {
                     bild(vorschlag, geo.size)
                         .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - x)) }

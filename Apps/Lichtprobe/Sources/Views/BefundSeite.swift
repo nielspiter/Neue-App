@@ -17,6 +17,11 @@ struct BefundSeite: View {
     @State private var zeigeOriginal = false
     @State private var streifen: BefundArt?
     @State private var schneidet = false
+    @State private var entzerrt = false
+    /// In der Liste abgeschaltet: Das bleibt beim Richten, wie es ist.
+    @State private var aus: Set<BefundArt> = []
+    /// Der Vorschlag ohne das Abgeschaltete, für den Vergleich.
+    @State private var auswahlBild: UIImage?
     @State private var teilen: TeilenZiel?
     /// Die Fassung, die gerade geteilt wird.
     @State private var geteilt: Korrektur?
@@ -36,18 +41,31 @@ struct BefundSeite: View {
     var body: some View {
         Group {
             if let art = streifen, let vorschau = pruefung.vorschau {
-                StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: BefundRegeln.einstellbar(pruefung.befunde),
-                              mitGesicht: pruefung.messung?.gesicht != nil,
-                              korrektur: jetzige,
+                let viereck = jetzige.viereck
+                StreifenSeite(vorschau: gerade(vorschau), befunde: pruefung.befunde.filter { viereck == nil || $0.art != .horizont },
+                              punkte: BefundRegeln.einstellbar(pruefung.befunde), mitGesicht: pruefung.messung?.gesicht != nil,
+                              korrektur: jetzige.ohneViereck,
                               art: art, abbrechen: { streifen = nil }) { k in
                     streifen = nil
                     stufe = 2
-                    richten(k)
+                    var neu = k
+                    neu.viereck = viereck
+                    richten(neu)
                 }
             } else if schneidet, let vorschau = pruefung.vorschau {
-                ZuschnittSeite(vorschau: vorschau, korrektur: jetzige, abbrechen: { schneidet = false }) { k in
+                let viereck = jetzige.viereck
+                ZuschnittSeite(vorschau: gerade(vorschau), korrektur: jetzige.ohneViereck, abbrechen: { schneidet = false }) { k in
                     schneidet = false
-                    richten(k)
+                    var neu = k
+                    neu.viereck = viereck
+                    richten(neu)
+                }
+            } else if entzerrt, let vorschau = pruefung.vorschau {
+                EntzerrenSeite(vorschau: vorschau, korrektur: jetzige, abbrechen: { entzerrt = false }) { k in
+                    entzerrt = false
+                    stufe = 2
+                    // Nichts geändert: keine Ergebnisseite für nichts.
+                    if k != jetzige { richten(k) }
                 }
             } else {
                 seite
@@ -63,6 +81,8 @@ struct BefundSeite: View {
         .onChange(of: [pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild], initial: true) { _, bilder in
             oberRand = FotoMass.oberRand(bilder)
         }
+        .onChange(of: pruefung.zeit) { aus = [] }
+        .task(id: aus) { await auswahlRechnen() }
         .task {
             await stufenRechnen()
             bildschirmfotoSchalter()
@@ -70,7 +90,29 @@ struct BefundSeite: View {
     }
 
     /// Womit Einstellen und Zuschneiden beginnen: nach dem Richten mit dem Ergebnis, vorher mit dem, was gerade zu sehen ist.
-    private var jetzige: Korrektur { fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe) }
+    private var jetzige: Korrektur { fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe, aus: aus) }
+
+    /// Das Foto, auf dem die Seiten zum Einstellen und Zuschneiden arbeiten: entzerrt, falls Ecken gesetzt sind.
+    private func gerade(_ bild: CIImage) -> CIImage {
+        jetzige.viereck.map { Bildwerk.labor.entzerrt(bild, $0) } ?? bild
+    }
+
+    /// Schalter in den Zeilen gibt es nur, wenn mehr als eine Sache gerichtet wird.
+    private var schaltbar: Bool { BefundText.richtbar(pruefung.befunde).count > 1 }
+
+    private func schalte(_ art: BefundArt) {
+        Haptics.tick()
+        auswahlBild = nil
+        aus.formSymmetricDifference([art])
+    }
+
+    private func auswahlRechnen() async {
+        guard !aus.isEmpty, let bild = pruefung.vorschau else { return }
+        let k = Korrektur.gewaehlt(pruefung.befunde, stufe: stufe, aus: aus)
+        let neu = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen([k], von: bild, kante: 1400).first }.value
+        guard !Task.isCancelled else { return }
+        auswahlBild = neu
+    }
 
     // MARK: Stufen unter dem Befund
 
@@ -90,6 +132,7 @@ struct BefundSeite: View {
     /// Rechts von der Linie: die gewählte Stufe, sonst der Vorschlag.
     private var rechtesBild: UIImage? {
         if let fertiges = pruefung.gerichtet { return fertiges }
+        if !aus.isEmpty { return auswahlBild ?? pruefung.vorschauBild }
         return stufe != 2 && stufen.count == 5 ? stufen[stufe] : pruefung.vorschlagBild
     }
 
@@ -122,7 +165,7 @@ struct BefundSeite: View {
 
     /// Nur, wenn er ein Befund ist.
     private var gezeigterHorizont: Horizont? {
-        arten.contains(.horizont) && (!fertig || pruefung.korrektur.ausschnitt == nil) ? pruefung.messung?.horizont : nil
+        arten.contains(.horizont) && !aus.contains(.horizont) && (!fertig || (pruefung.korrektur.ausschnitt == nil && pruefung.korrektur.viereck == nil)) ? pruefung.messung?.horizont : nil
     }
 
     @ViewBuilder
@@ -196,7 +239,8 @@ struct BefundSeite: View {
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
                 if i > 0 { Haarlinie() }
-                BefundZeile(befund: b, allein: zeilen.count == 1) { streifen = b.art }
+                let schalter: (() -> Void)? = schaltbar && b.reparierbar && !b.art.istFarbe ? { schalte(b.art) } : nil
+                BefundZeile(befund: b, allein: zeilen.count == 1, an: !aus.contains(b.art), schalte: schalter) { streifen = b.art }
             }
         }
         .padding(.top, 6)
@@ -221,10 +265,19 @@ struct BefundSeite: View {
     @ViewBuilder
     private var befundFuss: some View {
         if richtbar {
-            HauptKnopf(titel: BefundText.knopf(pruefung.befunde), aktiv: !rechnet && (einzige == nil || stufe != 0)) { allesRichten() }
+            let gewaehlt: [Befund] = pruefung.befunde.filter { !aus.contains($0.art) }
+            let etwas: Bool = aus.isEmpty || jetzige != Korrektur()
+            VStack(spacing: 6) {
+                HauptKnopf(titel: BefundText.knopf(BefundText.richtbar(gewaehlt).isEmpty ? pruefung.befunde : gewaehlt),
+                           aktiv: !rechnet && etwas && (einzige == nil || stufe != 0)) { allesRichten() }
+                entzerrenVerweis
+            }
         } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
             // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern ansehen.
-            HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
+            VStack(spacing: 6) {
+                HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
+                entzerrenVerweis
+            }
         } else {
             VStack(spacing: 6) {
                 NebenKnopf(titel: T("befund.anderes"), farbe: Farbe.akzent, aktion: onWaehlen)
@@ -234,7 +287,7 @@ struct BefundSeite: View {
     }
 
     /// Der Hauptknopf nimmt den Vorschlag oder die angetippte Stufe. Farbe bleibt, wie sie ist, nie ungefragt.
-    private func allesRichten() { richten(Korrektur.gewaehlt(pruefung.befunde, stufe: stufe)) }
+    private func allesRichten() { richten(jetzige) }
 
     /// Richtet das Foto. Die Linie läuft dabei nach links hinaus. Ins Archiv kommt es erst, wenn es gesichert oder geteilt ist.
     private func richten(_ k: Korrektur) {
@@ -304,13 +357,14 @@ struct BefundSeite: View {
     /// Von Hand: einstellen und zuschneiden.
     private var vonHand: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 28) { einstellen; zuschneiden }.fixedSize(horizontal: true, vertical: false)
-            VStack(spacing: 0) { einstellen; zuschneiden }
+            HStack(spacing: 20) { einstellen; zuschneiden; entzerrenVerweis }.fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 0) { einstellen; zuschneiden; entzerrenVerweis }
         }
     }
 
     private var einstellen: some View { Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) } }
     private var zuschneiden: some View { Verweis(titel: T("zuschnitt.knopf")) { schneidet = true } }
+    private var entzerrenVerweis: some View { Verweis(titel: T("entzerren.knopf")) { entzerrt = true } }
 
     /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
     private var teilenKnopf: some View {
@@ -385,10 +439,35 @@ struct BefundZeile: View {
     let befund: Befund
     /// Einzige Zeile: Der Knopf sagt schon, was passiert („Gerade drehen“), also nennt die Zeile die Sache („Horizont“).
     var allein = false
+    var an = true
+    /// Nur, wenn mehrere Sachen gerichtet werden: Diese eine lässt sich abschalten.
+    var schalte: (() -> Void)? = nil
     let aktion: () -> Void
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
+        HStack(spacing: 4) {
+            if let schalte { schalter(schalte) }
+            inhalt
+        }
+    }
+
+    private func schalter(_ aktion: @escaping () -> Void) -> some View {
+        Button(action: aktion) {
+            Image(systemName: an ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 24))
+                .foregroundStyle(an ? Farbe.akzent : Farbe.leise)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(BefundText.handlung(befund.art))
+        .accessibilityValue(T(an ? "befund.an" : "befund.aus"))
+        .accessibilityAddTraits(an ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var inhalt: some View {
         if befund.reparierbar {
             Button(action: aktion) { zeile.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
@@ -403,7 +482,7 @@ struct BefundZeile: View {
     private var zeile: some View {
         HStack(spacing: 14) {
             // Bei sehr großer Schrift gehört die Breite dem Text: So stehen Wort und Wert in einer Zeile, bündig untereinander.
-            if !gross { zeichen.frame(width: 28) }
+            if !gross && schalte == nil { zeichen.frame(width: 28) }
             VStack(alignment: .leading, spacing: 1) {
                 if gross {
                     ViewThatFits(in: .horizontal) {

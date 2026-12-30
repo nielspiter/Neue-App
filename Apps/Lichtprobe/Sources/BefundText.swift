@@ -40,6 +40,7 @@ enum BefundText {
             if licht == .hell, !gerade, befunde.contains(where: \.ausgebrannt) { return T("jetzt.ausgebrannt") }
             return T(gerade ? "jetzt.\(licht.rawValue).horizont" : "jetzt.\(licht.rawValue)")
         }
+        if k.viereck != nil { return T("jetzt.entzerrt") }
         if k.ohneAusschnitt == Korrektur() { return T("jetzt.zugeschnitten") }
         if gerade { return T("jetzt.horizont") }
         return T(erledigt.contains { $0.art.istFarbe } ? "jetzt.farbe" : "jetzt.anders")
@@ -86,6 +87,7 @@ enum BefundText {
             if art.inProzent { return T("punkt.\(art.rawValue)") + "\u{00A0}" + zahl(wert, art) }
             return stufen(wert, zeichen: wert < 0 ? "−" : "+")
         }
+        if k.viereck != nil { teile.append(T("entzerren.mass")) }
         if k.ausschnitt != nil { teile.append(T("zuschnitt.mass")) }
         return teile.isEmpty ? nil : teile.joined(separator: "\u{00A0}· ")
     }

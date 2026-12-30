@@ -193,7 +193,7 @@ struct ArchivZeile: View {
 
     private func bild(_ b: UIImage?) -> some View {
         Farbe.flaeche
-            .overlay { if let b { Image(uiImage: b).resizable() } }
+            .overlay { if let b { Image(uiImage: b).resizable().scaledToFill() } }
             .clipped()
             .accessibilityHidden(true)
     }
@@ -217,7 +217,9 @@ struct ArchivAnsicht: View {
         GeometryReader { geo in
             let ganz = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             let gross = schrift.isAccessibilitySize
-            seite(zweimal: !gross && vorher.map { FotoMass.passtZweimal($0.size, breite: geo.size.width, ganz: ganz) } ?? false)
+            // Untereinander nur, wenn beide dieselbe Form haben; sonst würde eines verzerrt.
+            let gleich: Bool = VergleichFoto.gleicheForm(vorher?.size ?? .zero, nachher?.size ?? .zero)
+            seite(zweimal: !gross && gleich && vorher.map { FotoMass.passtZweimal($0.size, breite: geo.size.width, ganz: ganz) } ?? false)
         }
         .grund()
     }

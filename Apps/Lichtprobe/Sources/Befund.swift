@@ -148,8 +148,10 @@ struct Korrektur: Equatable, Codable, Sendable {
     var saettigung: Double = 0
     /// Was nach dem Drehen vom Foto bleibt; nil = das ganze Foto.
     var ausschnitt: Ausschnitt?
+    /// Schräg fotografiert: diese vier Ecken werden zum Rechteck, vor allem anderen; nil = nichts.
+    var viereck: Viereck? = nil
 
-    enum CodingKeys: String, CodingKey { case drehungGrad, belichtung, schatten, waerme, kontrast, saettigung, ausschnitt }
+    enum CodingKeys: String, CodingKey { case drehungGrad, belichtung, schatten, waerme, kontrast, saettigung, ausschnitt, viereck }
 
     /// Vorschlag zu den Befunden. `mitFarbe: false` lässt den Farbstich unangetastet
     /// („Alles richten“ ändert keinen Geschmack ungefragt; Farbe nur über den Probestreifen).
@@ -176,8 +178,9 @@ struct Korrektur: Equatable, Codable, Sendable {
     }
 
     /// Was unter dem Befund gerade gewählt ist: der Vorschlag, bei nur einer Sache deren angetippte Stufe (0 bis 4, 2 = Vorschlag).
-    static func gewaehlt(_ befunde: [Befund], stufe: Int) -> Korrektur {
-        let k = vorschlag(fuer: befunde, mitFarbe: false)
+    /// `aus`: Was in der Liste abgeschaltet ist, bleibt, wie es ist.
+    static func gewaehlt(_ befunde: [Befund], stufe: Int, aus: Set<BefundArt> = []) -> Korrektur {
+        let k = vorschlag(fuer: befunde.filter { !aus.contains($0.art) }, mitFarbe: false)
         guard let art = einzige(befunde)?.art else { return k }
         let werte = stufenWerte(art, vorschlag: k.wert(art))
         return werte.indices.contains(stufe) ? k.mit(art, werte[stufe]) : k
@@ -291,7 +294,8 @@ extension Korrektur {
                   waerme: try c.decodeIfPresent(Double.self, forKey: .waerme) ?? 0,
                   kontrast: try c.decodeIfPresent(Double.self, forKey: .kontrast) ?? 0,
                   saettigung: try c.decodeIfPresent(Double.self, forKey: .saettigung) ?? 0,
-                  ausschnitt: try c.decodeIfPresent(Ausschnitt.self, forKey: .ausschnitt))
+                  ausschnitt: try c.decodeIfPresent(Ausschnitt.self, forKey: .ausschnitt),
+                  viereck: try c.decodeIfPresent(Viereck.self, forKey: .viereck))
     }
 }
 
@@ -362,7 +366,7 @@ struct Labor: @unchecked Sendable {
         return CGRect(x: (f.minX - e.minX) / e.width, y: (f.minY - e.minY) / e.height, width: f.width / e.width, height: f.height / e.height)
     }
 
-    private static func aufProzessor(_ anfrage: VNRequest) {
+    static func aufProzessor(_ anfrage: VNRequest) {
         for (stufe, geraete) in (try? anfrage.supportedComputeStageDevices) ?? [:] {
             for geraet in geraete {
                 if case .cpu = geraet { anfrage.setComputeDevice(geraet, for: stufe) }
@@ -380,9 +384,11 @@ struct Labor: @unchecked Sendable {
         return f.outputImage?.cropped(to: bild.extent) ?? bild
     }
 
-    /// Richtet ein Bild. Ohne Zuschnitt bleibt seine Größe gleich.
+    /// Richtet ein Bild. Ohne Zuschnitt und Viereck bleibt seine Größe gleich.
     func anwenden(_ k: Korrektur, auf bild: CIImage) -> CIImage {
         var out = bild
+        if let v = k.viereck { out = entzerrt(out, v) }
+        let flaeche = out.extent
         if k.drehungGrad != 0 { out = gedreht(out, grad: k.drehungGrad) }
         if k.schatten != 0 { out = schattenAufgehellt(out, k.schatten) }
         if k.belichtung != 0 { out = belichtet(out, k.belichtung) }
@@ -398,7 +404,7 @@ struct Labor: @unchecked Sendable {
         }
         if k.kontrast != 0 { out = kontrastiert(out, k.kontrast) }
         if k.saettigung != 0 { out = gesaettigt(out, k.saettigung) }
-        return beschnitten(out.cropped(to: bild.extent), k.ausschnitt)
+        return beschnitten(out.cropped(to: flaeche), k.ausschnitt)
     }
 
     /// Schneidet auf den Ausschnitt zu, auf ganze Bildpunkte: Es wird nichts neu gerechnet.
