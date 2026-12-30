@@ -12,7 +12,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Proxy-ID | `vegan` (`proxy/src/recipes/vegan.ts`) |
 | Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (Vorschlag 5,99 €; die Beispielpreise auf Bildschirmfotos zeigen 4,99 €, bitte einen Preis festlegen); kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Teller-Fotos; Wochenteller, Einkaufsliste, Eintragen ohne Foto, Ergänzungen, Erinnerungen und Verlauf immer frei |
-| Aufbau | Leitbild „Der Teller“, siehe `LEITBILD.md`: eigene Einstiegsseite, Menüleiste mit vier Punkten ohne Mittelknopf, Kamera mit rundem Rahmen, Ergebnis und Woche als Teller, eigene Bezahlseite (`PlatePaywall`), Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1) |
+| Aufbau | Leitbild „Der Teller“, siehe `LEITBILD.md`: eigene Einstiegsseite, Menüleiste mit vier Punkten ohne Mittelknopf, Kamera mit rundem Rahmen, Ergebnis und Woche als Teller, eigene Bezahlseite (`PlatePaywall`), Fragen → Ziele → App (Bezahlseite einmal schließbar nach dem ersten gesicherten Teller, sonst nach den 3 Gratis-Fotos; das erste Ergebnis kommt immer davor, Messlatte A1) |
 | Farben | Porzellan und Tinte `#14161B`, einzige Buntfarbe Grün `#74B72B` / `#BFE08F` für „von dir angegeben“ |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL: Texte, Wortlisten (`FoodLexicon`), Beispiel, Hilfeseiten, Store-Texte (`docs/store-texte-*.md`) |
 | Datenschutz | `docs/gruenteller/privacy.html`, `docs/gruenteller/support.html` |

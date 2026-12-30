@@ -256,6 +256,7 @@
 "rem.supplement" = "Pamiętasz o suplementach?";
 "rem.supplement.weekly" = "Czas na tygodniową dawkę B12.";
 "rem.shopping" = "Jutro zakupy? Lista na puste miejsca jest gotowa.";
+"rem.shopping.gap" = "Najwięcej miejsca: %1$@. Na przykład %2$@ lub %3$@. Dotknij, aby zobaczyć listę.";
 "rem.blood" = "Czas zrobić badania krwi u lekarza.";
 "quick.oats" = "Płatki owsiane";
 "quick.oats.p" = "50 g";

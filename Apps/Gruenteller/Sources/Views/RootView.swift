@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var showQuick = false
     /// „Ohne Foto“ an der Kamera: Das Eingabe-Blatt öffnet sich, sobald die Kamera zu ist.
     @State private var quickAfterScan = false
+    /// Teller aus Fotos vor dem Öffnen der Kamera: daran ist zu sehen, ob einer dazugekommen ist.
+    @State private var photoPlatesBefore = 0
 
     @Environment(DayClock.self) private var clock
     @Environment(\.scenePhase) private var scenePhase
@@ -22,6 +24,31 @@ struct RootView: View {
     /// Leere Plätze der Woche. Sie bleiben auf dem iPhone und ordnen dort die Ideen.
     private var gaps: [Nutrient] {
         WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targetsStore.current).gaps.map(\.nutrient)
+    }
+
+    private var photoPlates: Int { plates.filter { $0.source == "photo" }.count }
+
+    private func scanEnded() {
+        if quickAfterScan {
+            quickAfterScan = false
+            showQuick = true
+        } else if FirstOffer.isDue(newPhotoPlate: photoPlates > photoPlatesBefore && !core.analysis.isDemo, hasAccess: core.purchases.hasAccess) {
+            core.isPaywallPresented = true
+        }
+    }
+
+    private func refreshShoppingReminder() {
+        let targets = targetsStore.current
+        let gap = ShoppingReminder.gap(entries: plates.entries, supplements: logs.taken, targets: targets, now: clock.now)
+        Task { await ShoppingReminder.refresh(gap: gap, owned: targets.ownedFoods) }
+    }
+
+    private func openListIfAsked() {
+        guard ReminderTap.wantsList else { return }
+        ReminderTap.wantsList = false
+        showScan = false
+        showQuick = false
+        tab = "shop"
     }
 
     private var scanConfig: ScanFlowConfig {
@@ -74,13 +101,12 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
-        .fullScreenCover(isPresented: $showScan, onDismiss: {
-            guard quickAfterScan else { return }
-            quickAfterScan = false
-            showQuick = true
-        }) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: scanEnded) {
             scan
         }
+        .onChange(of: showScan) { _, open in if open { photoPlatesBefore = photoPlates } }
+        .onChange(of: plates.count, initial: true) { _, _ in refreshShoppingReminder() }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderTap.opened)) { _ in openListIfAsked() }
         .sheet(isPresented: $showQuick) { QuickEntryView() }
         .reviewPrompt(core: core, isBusy: showScan || showQuick)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -90,11 +116,15 @@ struct RootView: View {
         }
         // Beim Zurückholen der App: neuer Tag, neue Haken, neue Erinnerung.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { clock.refresh() }
+            if phase == .active {
+                clock.refresh()
+                refreshShoppingReminder()
+            }
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
+            openListIfAsked()
         }
     }
 }

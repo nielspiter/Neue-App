@@ -16,6 +16,7 @@ struct ProfileScreen: View {
     @AppStorage("gruen.bloodCheckDone") private var bloodCheckDone = false
     @AppStorage(MealReminder.settingKey) private var mealReminder = false
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
+    @Query private var logs: [SupplementLog]
 
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
@@ -330,11 +331,11 @@ struct ProfileScreen: View {
 
     /// Am Abend vor dem Einkaufstag (Wochentag: 1 = Sonntag … 7 = Samstag).
     private func updateShoppingReminder(_ on: Bool) async {
-        Reminders.cancel(["gruen.shopping"])
+        Reminders.cancel([ShoppingReminder.id])
         guard on, shopWeekday > 0 else { return }
         guard await Reminders.requestPermission() else { shoppingReminder = false; return }
-        let dayBefore = shopWeekday == 1 ? 7 : shopWeekday - 1
-        await Reminders.scheduleWeekly(id: "gruen.shopping", weekday: dayBefore, hour: 19, title: "Grünteller", body: T("rem.shopping"))
+        let gap = ShoppingReminder.gap(entries: plates.entries, supplements: logs.taken, targets: targets)
+        await ShoppingReminder.refresh(gap: gap, owned: targets.ownedFoods)
     }
 
     private func updateMealReminder(_ on: Bool) async {
@@ -363,6 +364,7 @@ struct ProfileScreen: View {
         bloodCheckDone = false
         mealReminder = false
         shopDay = 0
+        UserDefaults.standard.removeObject(forKey: FirstOffer.key)
         Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
     }
 }

@@ -256,6 +256,7 @@
 "rem.supplement" = "Já pensaste nos teus suplementos?";
 "rem.supplement.weekly" = "Está na hora da tua dose semanal de B12.";
 "rem.shopping" = "Compras amanhã? A tua lista para os lugares vazios está pronta.";
+"rem.shopping.gap" = "Mais espaço livre: %1$@. Por exemplo %2$@ ou %3$@. Toca para veres a tua lista.";
 "rem.blood" = "Está na altura de fazer análises ao sangue com o teu médico.";
 "quick.oats" = "Flocos de aveia";
 "quick.oats.p" = "50 g";

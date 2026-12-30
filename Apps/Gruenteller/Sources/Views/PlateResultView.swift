@@ -153,6 +153,7 @@ struct PlateResultView: View {
                         .padding(.top, 8)
                 }
                 ForEach(CareNotes.meal(scaled, seaweed: seaweed, targets: targets, day: day), id: \.self) { NoteCard($0).padding(.top, 12) }
+                if let food = PlateStory.idea(insights, covered: covered, owned: targets.ownedFoods) { ideaRow(food).padding(.top, 10) }
                 extrasSection.padding(.top, 16)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
@@ -186,6 +187,22 @@ struct PlateResultView: View {
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
         } else {
             NamedPlate(plate: view, words: words).padding(.top, 12)
+        }
+    }
+
+    /// Ein Vorschlag mit Menge, ohne Rollen zur Liste.
+    private func ideaRow(_ food: GapFoods.Food) -> some View {
+        let listed = shopping.contains { !$0.done && $0.foodID == food.id }
+        return FlexRow(minHeight: 58) {
+            RowText(title: food.title, detail: food.detail)
+        } trailing: {
+            Button(T(listed ? "result.swap.added" : "result.swap.add")) {
+                context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
+                try? context.save()
+                Haptics.success()
+            }
+            .buttonStyle(PillButtonStyle())
+            .disabled(listed)
         }
     }
 

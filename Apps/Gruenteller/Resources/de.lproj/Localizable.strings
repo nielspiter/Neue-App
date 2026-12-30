@@ -257,6 +257,7 @@
 "rem.supplement" = "Schon an deine Ergänzungen gedacht?";
 "rem.supplement.weekly" = "Zeit für deine B12-Wochen-Dosis.";
 "rem.shopping" = "Morgen Einkauf? Deine Liste für die leeren Plätze ist bereit.";
+"rem.shopping.gap" = "Am meisten Platz: %1$@. Zum Beispiel %2$@ oder %3$@. Tippe für deine Liste.";
 "rem.blood" = "Zeit, deine Blutwerte in der Arztpraxis prüfen zu lassen.";
 "quick.oats" = "Haferflocken";
 "quick.oats.p" = "50 g";

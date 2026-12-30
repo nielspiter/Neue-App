@@ -256,6 +256,7 @@
 "rem.supplement" = "Al aan je supplementen gedacht?";
 "rem.supplement.weekly" = "Tijd voor je weekdosis B12.";
 "rem.shopping" = "Morgen boodschappen? Je lijst voor de lege plekken staat klaar.";
+"rem.shopping.gap" = "Meeste ruimte: %1$@. Bijvoorbeeld %2$@ of %3$@. Tik voor je lijst.";
 "rem.blood" = "Tijd om je bloedwaarden bij je arts te laten controleren.";
 "quick.oats" = "Havermout";
 "quick.oats.p" = "50 g";

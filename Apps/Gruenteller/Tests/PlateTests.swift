@@ -142,6 +142,34 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(noTrial.terms(now: day), T("paywall.terms.today", T("paywall.perYear", "29,99 €")))
     }
 
+    func testOneIdeaForTheEmptiestPlaceSkipsWhatIsAtHome() throws {
+        let insights = NutrientInsight.make(total: NutrientAmounts(kcal: 500, protein: 40, iron: 10, calcium: 500, iodine: 0, b12: 4, omega3: 2),
+                                            items: [], portion: 1, extras: [], confidence: "high", targets: targets, b12Confirmed: true)
+        XCTAssertEqual(PlateStory.gap(insights), .iodine)
+        XCTAssertEqual(PlateStory.idea(insights)?.id, "iodsalt")
+        XCTAssertEqual(PlateStory.idea(insights, owned: ["iodsalt"])?.id, "iodbread")
+    }
+
+    @MainActor
+    func testShoppingReminderNamesGapAndTwoFoods() {
+        let body = ShoppingReminder.body(gap: .iodine, owned: [])
+        XCTAssertTrue(body.contains(Nutrient.iodine.title))
+        XCTAssertTrue(body.contains(T("food.iodsalt")))
+        XCTAssertTrue(body.contains(T("food.iodbread")))
+        XCTAssertEqual(ShoppingReminder.body(gap: nil, owned: []), T("rem.shopping"))
+        XCTAssertNil(ShoppingReminder.gap(entries: [], supplements: [], targets: targets, now: day))
+    }
+
+    func testFirstOfferComesOnceAfterTheFirstPlate() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "gruen.firstoffer"))
+        defaults.removePersistentDomain(forName: "gruen.firstoffer")
+        XCTAssertFalse(FirstOffer.isDue(newPhotoPlate: false, hasAccess: false, defaults: defaults))
+        XCTAssertFalse(FirstOffer.isDue(newPhotoPlate: true, hasAccess: true, defaults: defaults))
+        XCTAssertTrue(FirstOffer.isDue(newPhotoPlate: true, hasAccess: false, defaults: defaults))
+        XCTAssertFalse(FirstOffer.isDue(newPhotoPlate: true, hasAccess: false, defaults: defaults))
+        defaults.removePersistentDomain(forName: "gruen.firstoffer")
+    }
+
     /// Der Weg zeigt die vollste Woche mit mindestens drei Tagen; bei Gleichstand die jüngste.
     func testRoadNamesTheBestWeek() {
         func status(days: Int, full: Int) -> WeekStatus {

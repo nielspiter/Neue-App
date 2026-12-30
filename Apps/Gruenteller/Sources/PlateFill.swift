@@ -195,6 +195,12 @@ enum PlateStory {
         insights.filter { $0.level == .little && !PlateFill.isFilledByTick($0, covered: covered) }.min { $0.ratio < $1.ratio }?.nutrient
     }
 
+    /// Genau ein Lebensmittel mit Menge für den leersten Platz des Tellers; was im Haus ist, wird nicht vorgeschlagen.
+    static func idea(_ insights: [NutrientInsight], covered: Set<Nutrient> = [], owned: Set<String> = []) -> GapFoods.Food? {
+        guard let empty = gap(insights, covered: covered) else { return nil }
+        return GapFoods.foods(for: empty).first { !owned.contains($0.id) }
+    }
+
     /// Nährstoff, der in allen vier Wochen mit Daten leer blieb; sonst `nil`.
     static func emptyForWeeks(_ weeks: [WeekStatus]) -> Nutrient? {
         guard weeks.count == 4, weeks.allSatisfy({ $0.plateCount > 0 }) else { return nil }

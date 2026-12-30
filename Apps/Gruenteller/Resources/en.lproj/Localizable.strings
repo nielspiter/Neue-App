@@ -257,6 +257,7 @@
 "rem.supplement" = "Remembered your supplements?";
 "rem.supplement.weekly" = "Time for your weekly B12 dose.";
 "rem.shopping" = "Shopping tomorrow? Your list for the empty places is ready.";
+"rem.shopping.gap" = "Most room: %1$@. For example %2$@ or %3$@. Tap for your list.";
 "rem.blood" = "Time to have your blood values checked by your doctor.";
 "quick.oats" = "Oats";
 "quick.oats.p" = "50 g";

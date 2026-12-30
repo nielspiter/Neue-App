@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 import PhotoCore
 
 /// Geprüfte Lebensmittel-Tabelle für das Eintragen ohne Foto: typische Portion mit Durchschnittswerten.
@@ -187,5 +188,73 @@ enum MealReminder {
         guard UserDefaults.standard.bool(forKey: settingKey), let plan = plan(dates: todayDates, now: now, calendar: calendar) else { return }
         let body = plan.missing.map { T("rem.meal", $0.title) } ?? T("rem.meal.any")
         await Reminders.scheduleOnce(id: id, at: plan.date, title: "Grünteller", body: body)
+    }
+}
+
+/// Einmal je Woche, am Abend vor dem Einkaufstag: der leerste Platz und zwei Lebensmittel dafür. Nur wenn im Profil eingeschaltet.
+@MainActor
+enum ShoppingReminder {
+    static let id = "gruen.shopping"
+    static let settingKey = "gruen.rem.shopping"
+
+    /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner).
+    static var weekday: Int {
+        let own = UserDefaults.standard.integer(forKey: "gruen.shopDay")
+        return own > 0 ? own : (OnboardingStore.load().int("shopDay") ?? 0)
+    }
+
+    /// Größte Lücke der laufenden Woche; ist noch nichts eingetragen, die der Vorwoche.
+    static func gap(entries: [WeekStatus.Entry], supplements: [WeekStatus.SupplementTaken], targets: NutrientTargets,
+                    now: Date = AppClock.now, calendar: Calendar = .current) -> Nutrient? {
+        let current = WeekStatus.compute(entries: entries, supplements: supplements, targets: targets, weekOf: now, calendar: calendar, now: now)
+        if current.plateCount > 0 { return current.gaps.first?.nutrient }
+        guard let before = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
+        let last = WeekStatus.compute(entries: entries, supplements: supplements, targets: targets, weekOf: before, calendar: calendar, now: now)
+        return last.plateCount > 0 ? last.gaps.first?.nutrient : nil
+    }
+
+    static func body(gap: Nutrient?, owned: Set<String>) -> String {
+        guard let gap else { return T("rem.shopping") }
+        let foods = GapFoods.foods(for: gap).filter { !owned.contains($0.id) }
+        guard foods.count >= 2 else { return T("rem.shopping") }
+        return T("rem.shopping.gap", gap.title, foods[0].title, foods[1].title)
+    }
+
+    static func refresh(gap: Nutrient?, owned: Set<String>) async {
+        Reminders.cancel([id])
+        let day = weekday
+        guard UserDefaults.standard.bool(forKey: settingKey), day > 0 else { return }
+        let dayBefore = day == 1 ? 7 : day - 1
+        await Reminders.scheduleWeekly(id: id, weekday: dayBefore, hour: 19, title: "Grünteller", body: body(gap: gap, owned: owned))
+    }
+}
+
+/// Ein Tipp auf die Einkaufs-Erinnerung führt direkt zur Liste.
+final class ReminderTap: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ReminderTap()
+    static let opened = Notification.Name("gruen.openList")
+    /// Gemerkt, falls die App erst durch den Tipp startet.
+    @MainActor static var wantsList = false
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let tapped = response.notification.request.identifier
+        Task { @MainActor in
+            guard tapped == ShoppingReminder.id else { return }
+            ReminderTap.wantsList = true
+            NotificationCenter.default.post(name: ReminderTap.opened, object: nil)
+        }
+        completionHandler()
+    }
+}
+
+/// Das einmalige Angebot nach dem ersten gesicherten Teller. Schließen geht sofort; die Gratis-Fotos bleiben.
+enum FirstOffer {
+    static let key = "gruen.firstOfferShown"
+
+    static func isDue(newPhotoPlate: Bool, hasAccess: Bool, defaults: UserDefaults = .standard) -> Bool {
+        guard newPhotoPlate, !hasAccess, !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
     }
 }

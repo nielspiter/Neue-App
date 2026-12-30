@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -11,6 +12,7 @@ struct GruentellerApp: App {
 
     init() {
         ScreenshotSupport.seedAnswersIfRequested()
+        UNUserNotificationCenter.current().delegate = ReminderTap.shared
         _core = State(initialValue: AppRecipe.makeCore())
     }
 
