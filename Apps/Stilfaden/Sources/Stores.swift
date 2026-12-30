@@ -9,7 +9,7 @@ import PhotoCore
 enum PlanStore {
     static let prefix = "stilfaden.plan."
 
-    static func key(for date: Date, calendar: Calendar = .current) -> String {
+    static func key(for date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return prefix + String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
@@ -80,10 +80,10 @@ enum WeekOccasions {
         defaults.set(occasions.map(\.rawValue).joined(separator: ","), forKey: key)
     }
 
-    static func index(of date: Date, calendar: Calendar = .current) -> Int { calendar.component(.weekday, from: date) - 1 }
+    static func index(of date: Date, calendar: Calendar = TextLanguage.calendar) -> Int { calendar.component(.weekday, from: date) - 1 }
 
     /// Anlass für einen Tag, nil wenn die Woche noch nicht eingestellt ist.
-    static func occasion(on date: Date, calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Occasion? {
+    static func occasion(on date: Date, calendar: Calendar = TextLanguage.calendar, defaults: UserDefaults = .standard) -> Occasion? {
         load(defaults: defaults).map { $0[index(of: date, calendar: calendar)] }
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ein Teil, wie der Kombi-Planer es sieht (ohne SwiftData, damit es sich gut testen lässt).
 struct PlannerPiece: Equatable, Identifiable {
@@ -356,7 +357,7 @@ enum OutfitPlanner {
     }
 
     /// Kalendertage zwischen zwei Zeitpunkten: gestern ist 1, egal zu welcher Uhrzeit.
-    static func calendarDays(from date: Date, to now: Date, calendar: Calendar = .current) -> Int {
+    static func calendarDays(from date: Date, to now: Date, calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
     }
 
@@ -507,7 +508,7 @@ enum ClosetExport {
 /// Monatsansicht: Lage der Tage.
 enum WearCalendar {
     /// Leere Felder vor dem 1. (Woche beginnt nach Ländereinstellung) und Zahl der Tage.
-    static func layout(for month: Date, calendar: Calendar = .current) -> (leading: Int, count: Int) {
+    static func layout(for month: Date, calendar: Calendar = TextLanguage.calendar) -> (leading: Int, count: Int) {
         guard let interval = calendar.dateInterval(of: .month, for: month),
               let range = calendar.range(of: .day, in: .month, for: month) else { return (0, 30) }
         let weekday = calendar.component(.weekday, from: interval.start)

@@ -23,7 +23,7 @@ enum BalanceMath {
     }
 
     /// Was an einem Tag getragen wurde: Bei mehreren Einträgen gilt der letzte.
-    static func lastOfDay(_ entries: [(date: Date, ids: [UUID])], in month: Date, calendar: Calendar = .current) -> [Int: [UUID]] {
+    static func lastOfDay(_ entries: [(date: Date, ids: [UUID])], in month: Date, calendar: Calendar = TextLanguage.calendar) -> [Int: [UUID]] {
         var out: [Int: (date: Date, ids: [UUID])] = [:]
         for entry in entries where calendar.isDate(entry.date, equalTo: month, toGranularity: .month) {
             let day = calendar.component(.day, from: entry.date)
