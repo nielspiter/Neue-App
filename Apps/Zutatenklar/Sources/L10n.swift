@@ -98,8 +98,13 @@ extension Double {
 }
 
 extension Date {
+    /// Sprache der App, immer gregorianisch: Sonst stünde bei Region Saudi-Arabien ein islamisches Datum am Probeende.
+    static func appStyle(device: Calendar = .current) -> Date.FormatStyle {
+        Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: TextLanguage.calendar(device: device))
+    }
+
     /// „3. Dez.“ in der Sprache der App (nicht des iPhones).
-    var dayMonth: String { formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated)) }
+    var dayMonth: String { formatted(Date.appStyle().day().month(.abbreviated)) }
     /// „3. Dezember 2026“ in der Sprache der App.
-    var fullDay: String { formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide).year()) }
+    var fullDay: String { formatted(Date.appStyle().day().month(.wide).year()) }
 }

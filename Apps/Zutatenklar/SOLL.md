@@ -1,5 +1,41 @@
 # Soll-Konzept: Zutatenklar
 
+## Spitzenplan (30.12.2026)
+
+Zweck: eine fotografierte Zutatenliste nach der eigenen Ernährungsweise prüfen, ohne falsche Entwarnung.
+
+Hauptseiten (Zweck, Hauptaktion, nächster Schritt):
+- Start: offene Frage oder letztes Produkt. Fotografieren. Ergebnis lesen.
+- Ergebnis: Urteil je Zutat mit Grund. Den Hersteller fragen (oder Rest fotografieren). Antwort eintragen.
+- Verlauf: alle Prüfungen. Produkt öffnen. Einkaufsliste.
+- Lexikon: Zutat nachschlagen. Eintrag öffnen. Zurück zur Suche.
+- Profil: Ernährungsweise, Sprache, Abo, Löschen. Ändern wirkt sofort.
+
+Signaturmoment: Ein Leuchtstiftstrich zieht in einem Zug unter die fragliche Zutat der fotografierten Liste (vorhanden,
+einmal nach dem Öffnen, ohne Bewegung bei „Bewegung reduzieren“; nur beschrieben).
+Gewolltes Gefühl: klar und vorsichtig, man sieht selbst, worauf es ankommt.
+
+Verstöße und Abhilfe:
+- ✓ Datum im Verlauf, im Export und am Ende der Gratis-Tage war bei Region Saudi-Arabien islamisch. Jetzt gregorianisch.
+- ✓ K6: Berichtigter Text, gewählte Herkunft und begonnene Rückfrage gingen beim Wegwischen still verloren.
+- Offen (T5): Löschen im Verlauf geht nur durch Wischen. Ein sichtbarer Knopf braucht einen sicheren Weg zurück aus dem
+  Ergebnis und eine Prüfung am Gerät.
+- Offen (nicht belegt): einige Änderungen (merken, abhaken, „gefragt“, Löschen) melden einen Speicherfehler nicht.
+- Löschen fragt weiter nach (Foto und eigene Angaben wären endgültig weg).
+- Allergie-Hinweise: unverändert auf jedem Ergebnis und in jedem geteilten Text.
+
+Mögliche Probleme und Prüfung:
+- Falsche Entwarnung: Tests NoFalseClearance; Allergie-Hinweis nie weglassen.
+- Tabelle läuft ab: dann keine Entwarnung (Test vorhanden), rechtzeitig neue Fassung.
+- KI nicht erreichbar: Meldung, Gratis-Prüfung wird nicht gezählt; im Flugmodus prüfen.
+- Apple: kein religiöses Urteil, keine Gesundheitsaussage.
+- Daten: alles nur auf dem iPhone, Export ohne Abo.
+
+Am Gerät prüfen: Kalender islamisch stellen (Verlauf, Bezahlseite); Blatt „Text berichtigen“ ändern und nach unten
+wischen (bleibt stehen); ohne Änderung schließt es sofort.
+
+Nur Niels: nichts Neues offen.
+
 > Fassung nach `docs/SOLL_VORLAGE.md` (Messlatte 3.2): Abschnitte 1 bis 10, dazu Vorlagen-Blatt (Nr. 34) und
 > Hauptaufgabe mit Tippern (Nr. 33). Neu in dieser Fassung: **ein** Leitbild statt mehrerer Vorlagen und ein Bauplan je
 > Bildschirm (Paket A-2026-12-05-11, umgesetzt in Paket ZK-0002). Was sich gegenüber der Fassung vom 30.11.2026

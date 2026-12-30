@@ -13,6 +13,11 @@ struct OverrideSheet: View {
     @State private var source: Source?
     @State private var alcoholFree = false
 
+    /// Wurde etwas gewählt, schließt Wischen das Blatt nicht mehr: Die Angabe ginge sonst still verloren.
+    static func hasChanges(source: Source?, alcoholFree: Bool, current: Override?) -> Bool {
+        source != current?.source || alcoholFree != (current?.alcoholFree ?? false)
+    }
+
     static let choices: [Source] = [.plant, .syntheticOrMineral, .microbial, .dairy, .egg, .bee, .fish, .shellfish, .beef,
                                     .poultry, .pork, .otherMeat, .animalUnspecified, .insect, .alcohol]
 
@@ -82,6 +87,7 @@ struct OverrideSheet: View {
         }
         .tint(ZKStyle.ink)
         .presentationDetents([.large])
+        .interactiveDismissDisabled(Self.hasChanges(source: source, alcoholFree: alcoholFree, current: current))
     }
 }
 
@@ -97,6 +103,13 @@ struct EditTextSheet: View {
     @State private var newName = ""
     @State private var newBrand = ""
     @State private var complete = false
+    @State private var loaded = false
+
+    /// Getippte Berichtigungen gehen nicht durch Wegwischen verloren; „Abbrechen“ verwirft sie bewusst.
+    static func hasChanges(text: String, name: String, brand: String, complete: Bool, reading: LabelReading,
+                           oldName: String, oldBrand: String) -> Bool {
+        complete || text != TextEdit.lines(of: reading) || name != oldName || brand != oldBrand
+    }
 
     var body: some View {
         NavigationStack {
@@ -144,9 +157,12 @@ struct EditTextSheet: View {
                 text = TextEdit.lines(of: reading)
                 newName = name
                 newBrand = brand
+                loaded = true
             }
         }
         .tint(ZKStyle.ink)
+        .interactiveDismissDisabled(loaded && Self.hasChanges(text: text, name: newName, brand: newBrand, complete: complete,
+                                                              reading: reading, oldName: name, oldBrand: brand))
     }
 }
 
@@ -501,6 +517,8 @@ struct AskIngredientSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
             }
         }
+        // Eine angefangene Frage bleibt stehen, bis jemand „Schließen“ tippt.
+        .interactiveDismissDisabled(!question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     private func ask(_ text: String) async {
