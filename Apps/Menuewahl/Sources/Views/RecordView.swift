@@ -120,7 +120,7 @@ struct RecordView: View {
     private static func shortDay(_ date: Date) -> String {
         Calendar.current.isDate(date, inSameDayAs: CoreClock.now)
             ? T("date.today").lowercasedFirst
-            : date.formatted(Date.FormatStyle.dateTime.day().month(.defaultDigits).locale(AppLanguageChoice.locale))
+            : date.formatted(MenuInsights.dateStyle().day().month(.defaultDigits))
     }
 }
 

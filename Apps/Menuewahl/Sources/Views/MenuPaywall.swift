@@ -16,7 +16,7 @@ struct PlanLine: Identifiable, Equatable {
         let price = T(isYearly ? "paywall.perYear" : "paywall.perMonth", self.price)
         guard trialDays > 0 else { return T("paywall.terms.today", price) }
         let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-        return T("paywall.terms.trial", charge.formatted(Date.FormatStyle.dateTime.day().month(.wide).year().locale(AppLanguageChoice.locale)), price)
+        return T("paywall.terms.trial", charge.formatted(MenuInsights.dateStyle().day().month(.wide).year()), price)
     }
 }
 

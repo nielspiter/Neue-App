@@ -12,6 +12,8 @@ struct WaiterCardView: View {
     @State private var speaker = Speaker()
 
     let card: OrderCard
+    /// `false` = der Besuch ließ sich nicht sichern; dann steht das statt „Gemerkt“ da.
+    var gemerkt = true
     let onClose: () -> Void
 
     private var isLarge: Bool { schriftgrad.isAccessibilitySize }
@@ -30,8 +32,15 @@ struct WaiterCardView: View {
             buttons
         }
         .seitengrund()
-        .onAppear {
+        // Der Tick kommt, wenn die Karte steht, nicht schon beim Aufklappen.
+        .task {
+            if !wenigBewegung {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                guard !Task.isCancelled else { return }
+            }
             Haptics.tap()
+        }
+        .onAppear {
             // Solange die Karte auf dem Tisch liegt, bleibt der Bildschirm an.
             UIApplication.shared.isIdleTimerDisabled = true
             withAnimation(wenigBewegung ? nil : Animation.easeOut(duration: 0.45).delay(0.15)) { aufgeklappt = true }
@@ -212,7 +221,11 @@ struct WaiterCardView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            if !isLarge { Text(T("waiter.saved")).font(.subheadline).foregroundStyle(Farbe.neben) }
+            if !gemerkt {
+                Warnzeile(text: T("waiter.notsaved")).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            } else if !isLarge {
+                Text(T("waiter.saved")).font(.subheadline).foregroundStyle(Farbe.neben)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)

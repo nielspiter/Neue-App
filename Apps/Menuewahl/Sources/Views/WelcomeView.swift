@@ -148,7 +148,8 @@ struct GoalWelcomeView: View {
                         .font(.system(size: 13))
                         .foregroundStyle(Farbe.grauAufWeiss)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        // Nie unter 11 Punkt.
+                        .minimumScaleFactor(0.85)
                 }
             }
         }

@@ -381,3 +381,8 @@
 "allergy.unclear" = "Onduidelijk: vraag het personeel";
 "allergy.rest" = "Verder onduidelijk: vraag het personeel";
 "allergy.word" = "%1$@ („%2$@”)";
+
+/* Sichern fehlgeschlagen */
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Je iPhone kon dit niet bewaren. Kijk of er nog opslagruimte vrij is en probeer het opnieuw.";
+"waiter.notsaved" = "Niet bewaard. Controleer de vrije opslag.";

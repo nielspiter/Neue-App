@@ -1153,8 +1153,14 @@ enum MenuInsights {
             return T("date.yesterday")
         }
         let isOld = now.timeIntervalSince(date) > 300 * 86_400
-        let style = Date.FormatStyle.dateTime.day().month(.wide).locale(AppLanguageChoice.locale)
+        let style = dateStyle(calendar: calendar).day().month(.wide)
         return date.formatted(isOld ? style.year() : style)
+    }
+
+    /// Schreibweise für Daten: Sprache der App, Zählung gregorianisch. Ohne den Kalender stünde auf einem iPhone mit Region
+    /// Saudi-Arabien ein islamisches Datum da, auch beim Tag der ersten Abbuchung.
+    static func dateStyle(calendar: Calendar = TextLanguage.calendar) -> Date.FormatStyle {
+        Date.FormatStyle(locale: AppLanguageChoice.locale, calendar: calendar)
     }
 
     /// Wie oft die Empfehlung Nummer 1 genommen wurde (Anteil 0 bis 1).

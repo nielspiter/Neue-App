@@ -381,3 +381,8 @@
 "allergy.unclear" = "Pas clair : demande au personnel";
 "allergy.rest" = "Le reste n’est pas clair : demande au personnel";
 "allergy.word" = "%1$@ (« %2$@ »)";
+
+/* Sichern fehlgeschlagen */
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "Votre iPhone n’a pas pu enregistrer. Vérifiez qu’il reste de l’espace libre et réessayez.";
+"waiter.notsaved" = "Non enregistré. Vérifiez l’espace libre.";

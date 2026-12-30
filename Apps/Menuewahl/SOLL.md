@@ -1,5 +1,46 @@
 # Soll-Konzept: Menüwahl
 
+## Spitzenplan (30.12.2026)
+
+**Die Hauptsache:** Karte fotografieren, ein passendes Gericht sehen und es mit der Nachfrage zur Allergie bestellen.
+
+**Signaturmoment:** Die weiße Bestellkarte klappt wie ein Aufsteller auf, der Satz aus der eigenen Speisekarte steht zur Bedienung gedreht, und beim Stehen tickt es leise.
+**Gewolltes Gefühl:** Am Tisch sicher und gelassen bestellen, ohne sich erklären zu müssen.
+
+| Seite | Zweck | Hauptaktion | Danach |
+|---|---|---|---|
+| Am Tisch | Hunger wählen | Speisekarte fotografieren | Ergebnis |
+| Ergebnis | das passendste Gericht | Satz zum Bestellen zeigen | Bestellkarte |
+| Bestellkarte | Bedienung liest | Vorlesen | zurück |
+| Restaurants, Besuch | Verlauf, nachträglich wählen | Das nehme ich | Bestellkarte, Bewertung |
+| Bilanz | letzte Gerichte | Teller antippen | Besuch |
+| Ich | Ziel, Allergien, Sprache | ändern | gilt ab der nächsten Karte |
+
+**Verstöße gegen A-Regeln und was geschah**
+- ✓ R3, F4: Sichern scheiterte still (Ergebnis, Name, Wahl, Bewertung). Jetzt Hinweis mit nächstem Schritt.
+- ✓ K7: Die Bestellkarte sagte auch dann „Gemerkt unter Restaurants“, wenn nichts gesichert war.
+- ✓ Fehler: Auf iPhones mit Region Saudi-Arabien standen islamische Daten da (erste Abbuchung, Verlauf, Bilanz).
+- ◐ D2: „weniger Kalorien“ auf dem Zielteller geht nicht mehr unter 11 Punkt. Die großen Wörter auf Tellern dürfen
+  noch bis 60 % schrumpfen (kleine iPhones und lange Wörter in PL, NL, FR ansehen).
+- ◐ K1: Der Besuch wird gespeichert, sobald das Ergebnis erscheint; Gericht und Preis lassen sich nicht ändern.
+  Gewählt wird nur auf Knopfdruck, der Name des Restaurants ist änderbar.
+- Offen: D3, D4, D18 sind nur am Gerät zu belegen. „Besuch löschen“ fragt nach, weil es endgültig ist (R1 erlaubt das).
+
+**Noch offen (klein, nicht gebaut)**
+- „Alle Daten löschen“ und „Besuch löschen“ melden einen Fehler beim Sichern nicht (die Seite ist dann schon zu).
+
+| Mögliches Problem | Vorbeugung | So prüfen |
+|---|---|---|
+| Allergie übersehen | Nachfrage überall, nie „ohne“; unverändert | Karte mit Kürzeln und Legende testen |
+| KI-Dienst fällt aus | Hinweis vom Kern, nichts wird gezählt | Flugmodus nach dem Foto |
+| Speicher voll | Hinweis, Bestellkarte geht trotzdem auf | am Gerät mit vollem Speicher |
+| Apple-Prüfung 4.3 / Gesundheit | eigener Nutzen, „keine Ernährungsberatung“ | Store-Texte gegenlesen |
+| Daten | alles bleibt am iPhone, Datenblatt unverändert | APP.md |
+
+**Nur am Gerät:** Tick beim Aufstellen der Karte (auch mit „Bewegung reduzieren“), Hinweisfenster nach dem Umbenennen,
+größte Schrift, VoiceOver.
+**Nur Niels:** Soll ein Besuch erst nach der Wahl eines Gerichts gespeichert werden?
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (genau 57,2, nur am Code gemessen)
 
 ## Geprüft (unabhängige Gegenprüfung)

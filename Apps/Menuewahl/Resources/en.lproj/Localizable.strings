@@ -381,3 +381,8 @@
 "allergy.unclear" = "Unclear: ask the staff";
 "allergy.rest" = "Everything else unclear: ask the staff";
 "allergy.word" = "%1$@ (“%2$@”)";
+
+/* Sichern fehlgeschlagen */
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Your iPhone couldn’t save this just now. Check that there is free storage and try again.";
+"waiter.notsaved" = "Not saved. Check your free storage.";

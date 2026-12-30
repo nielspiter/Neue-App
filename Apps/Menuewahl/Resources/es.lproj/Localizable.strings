@@ -381,3 +381,8 @@
 "allergy.unclear" = "No está claro: pregunta al personal";
 "allergy.rest" = "Lo demás no está claro: pregunta al personal";
 "allergy.word" = "%1$@ («%2$@»)";
+
+/* Sichern fehlgeschlagen */
+"save.failed.title" = "No se ha guardado";
+"save.failed.text" = "Tu iPhone no ha podido guardarlo. Comprueba que queda espacio libre e inténtalo de nuevo.";
+"waiter.notsaved" = "No guardado. Comprueba el espacio libre.";

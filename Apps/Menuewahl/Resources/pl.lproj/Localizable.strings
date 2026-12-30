@@ -381,3 +381,8 @@
 "allergy.unclear" = "Niejasne: zapytaj obsługę";
 "allergy.rest" = "Reszta niejasna: zapytaj obsługę";
 "allergy.word" = "%1$@ („%2$@”)";
+
+/* Sichern fehlgeschlagen */
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "iPhone nie mógł tego zapisać. Sprawdź, czy jest wolne miejsce, i spróbuj ponownie.";
+"waiter.notsaved" = "Nie zapisano. Sprawdź wolne miejsce.";

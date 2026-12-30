@@ -228,7 +228,7 @@ struct PlaceDetailView: View {
                 ForEach(visits) { visit in
                     Haarlinie()
                     NavigationLink { VisitDetailView(visit: visit) } label: {
-                        BesuchZeile(title: visit.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)), visit: visit)
+                        BesuchZeile(title: visit.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale, calendar: TextLanguage.calendar)), visit: visit)
                     }
                     .buttonStyle(.plain)
                 }
@@ -281,6 +281,9 @@ struct VisitDetailView: View {
 
     @State private var otherShown = false
     @State private var otherDraft = ""
+    /// Sichern hat nicht geklappt: als Fenster, auf der Bestellkarte als Zeile.
+    @State private var saveFailed = false
+    @State private var kartenNotizFehlt = false
 
     private var photos: [UIImage] { visit.photos.compactMap(UIImage.init(data:)) }
 
@@ -290,7 +293,7 @@ struct VisitDetailView: View {
                 Button {
                     nameDraft = visit.restaurantName
                     renaming = true
-                } label: { Seitentitel(titel: visit.displayName, satz: visit.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguageChoice.locale))) }
+                } label: { Seitentitel(titel: visit.displayName, satz: visit.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguageChoice.locale, calendar: TextLanguage.calendar))) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("result.rename.title"))
                 if let analysis = visit.analysis, !analysis.top.isEmpty { choice(analysis) }
@@ -315,7 +318,7 @@ struct VisitDetailView: View {
             profile = DinerProfile(answers: OnboardingStore.load())
         }
         .fullScreenCover(item: $orderCard) { card in
-            WaiterCardView(card: card) { orderCard = nil }
+            WaiterCardView(card: card, gemerkt: !kartenNotizFehlt) { orderCard = nil }
         }
         .sheet(isPresented: $showsPhoto) {
             KartenfotoView(images: photos)
@@ -337,6 +340,7 @@ struct VisitDetailView: View {
         .confirmationDialog(T("visit.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("visit.delete"), role: .destructive, action: delete)
         }
+        .saveAlert($saveFailed)
     }
 
     private func choice(_ analysis: MenuAnalysis) -> some View {
@@ -390,7 +394,7 @@ struct VisitDetailView: View {
         return Button {
             Haptics.tick()
             visit.tasteRaw = isOn ? "" : value
-            try? context.save()
+            if !context.keep() { saveFailed = true }
         } label: {
             HStack(spacing: 12) {
                 Wahlkreis(an: isOn)
@@ -416,12 +420,14 @@ struct VisitDetailView: View {
     private func showWaiter(_ dish: TopDish) {
         visit.usedWaiterCard = true
         if visit.chosenRank == nil { visit.choose(dish) }
-        save()
+        // Die Karte muss in jedem Fall aufgehen (Nachfrage zur Allergie); ein Fenster darunter wäre nicht zu sehen.
+        kartenNotizFehlt = !context.keep()
+        Achievements.evaluate(context: context, badges: badges)
         orderCard = visit.orderCard(for: dish, profile: profile)
     }
 
     private func save() {
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 

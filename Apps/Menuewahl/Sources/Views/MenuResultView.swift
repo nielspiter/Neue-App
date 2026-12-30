@@ -33,6 +33,9 @@ struct MenuResultView: View {
     @State private var selectedRank = 1
     @State private var orderCard: OrderCard?
     @State private var renaming = false
+    /// Sichern hat nicht geklappt: als Fenster, auf der Bestellkarte als Zeile.
+    @State private var saveFailed = false
+    @State private var kartenNotizFehlt = false
     @State private var nameDraft = ""
     @State private var restaurantName = ""
     @State private var appeared = false
@@ -77,9 +80,10 @@ struct MenuResultView: View {
             straightPhotos = gerade
         }
         .fullScreenCover(item: $orderCard) { card in
-            WaiterCardView(card: card) { orderCard = nil }
+            WaiterCardView(card: card, gemerkt: !kartenNotizFehlt) { orderCard = nil }
         }
         .restaurantUmbenennen($renaming, name: $nameDraft, onSave: rename)
+        .saveAlert($saveFailed)
     }
 
     // MARK: Ergebnis
@@ -405,7 +409,7 @@ struct MenuResultView: View {
             context.delete(replaces)
         }
         context.insert(new)
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         visit = new
         restaurantName = new.restaurantName
         Achievements.evaluate(context: context, badges: badges)
@@ -416,7 +420,8 @@ struct MenuResultView: View {
         if visit.chosenRank == nil { core.notePositiveMoment() }
         visit.choose(dish)
         visit.usedWaiterCard = true
-        try? context.save()
+        // Die Karte geht in jedem Fall auf (Nachfrage zur Allergie); ein Fenster darunter wäre nicht zu sehen.
+        kartenNotizFehlt = !context.keep()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges)
         orderCard = visit.orderCard(for: dish, profile: eigenes)
@@ -425,7 +430,7 @@ struct MenuResultView: View {
     private func rename() {
         visit?.umbenennen(nameDraft)
         restaurantName = visit?.restaurantName ?? ""
-        try? context.save()
+        if !context.keep() { saveFailed = true }
         Achievements.evaluate(context: context, badges: badges)
     }
 }
