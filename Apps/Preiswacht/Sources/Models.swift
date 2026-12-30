@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Ein Messpunkt der Preistreppe (SOLL.md P4). Woher der Preis kam, steht dabei, damit der Nutzer Fehler erkennt (P7).
 struct PriceMark: Codable, Hashable, Identifiable {
@@ -356,7 +357,7 @@ final class Watch {
 
     /// Derselbe Kalendertag wie am Ort des Kaufs, als Mittag am jetzigen Ort. So steht überall derselbe Tag, auch in Tokio nach einem
     /// Kauf in Los Angeles. Ohne gemerkte Zeitzone unverändert.
-    func purchaseDay(_ date: Date, calendar: Calendar = .current) -> Date {
+    func purchaseDay(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         guard let zone = purchaseZone.flatMap(TimeZone.init(identifier:)) else { return date }
         var there = calendar
         there.timeZone = zone
@@ -366,10 +367,10 @@ final class Watch {
     }
 
     /// Letzter Tag der Frist, gezählt am Ort des Kaufs.
-    func deadlineDay(_ calendar: Calendar = .current) -> Date? { deadline.map { purchaseDay($0, calendar: calendar) } }
+    func deadlineDay(_ calendar: Calendar = TextLanguage.calendar) -> Date? { deadline.map { purchaseDay($0, calendar: calendar) } }
 
     /// Mittags am letzten Tag der Frist: So bleibt es in jeder Zeitzone in der Nähe derselbe Tag.
-    static func deadline(from date: Date, days: Int, calendar: Calendar = .current) -> Date? {
+    static func deadline(from date: Date, days: Int, calendar: Calendar = TextLanguage.calendar) -> Date? {
         calendar.date(byAdding: .day, value: days, to: date).flatMap { calendar.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }
     }
 
@@ -475,7 +476,7 @@ enum PriceRules {
     }
 
     /// Ganze Kalendertage seit einem Datum (0 = heute).
-    static func daysSince(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> Int {
+    static func daysSince(_ date: Date, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> Int {
         max(0, calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0)
     }
 
@@ -528,7 +529,7 @@ enum PriceRules {
     }
 
     /// Soll gemeldet werden? Nur bei neuem, niedrigerem Preis als beim letzten Treffer.
-    static func alert(for watch: Watch, newPrice: Double, now: Date = Date(), calendar: Calendar = .current) -> Alert? {
+    static func alert(for watch: Watch, newPrice: Double, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> Alert? {
         if let last = watch.notifiedPrice, newPrice >= last - 0.004 { return nil }
         if watch.isPurchased {
             guard let paid = watch.purchasePrice, newPrice < paid - 0.004 else { return nil }
@@ -550,7 +551,7 @@ enum PriceRules {
     }
 
     /// Verbleibende ganze Tage bis zur Frist (0 = heute, negativ = vorbei).
-    static func daysLeft(until deadline: Date, now: Date = Date(), calendar: Calendar = .current) -> Int {
+    static func daysLeft(until deadline: Date, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: deadline)).day ?? 0
     }
 

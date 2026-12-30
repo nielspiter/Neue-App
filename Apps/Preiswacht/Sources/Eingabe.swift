@@ -101,6 +101,11 @@ struct Eingabe: Equatable {
         return angebot.first { $0.key == variantKey }
     }
 
+    /// Es steht schon etwas da, das beim Schließen verloren ginge.
+    var begonnen: Bool {
+        hasDraft || targetEdited || ![title, shop, link, price, shipping].allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+
     /// Preis heute plus Versand (Grundlage für den Vorschlag).
     var totalToday: Double? { PriceRules.total(price: PriceParser.number(price), shipping: PriceRules.shippingValue(shipping)) }
 

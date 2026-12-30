@@ -20,8 +20,8 @@ enum Palette {
     /// Grund von Blättern: im Dunkeln heller als die Seite darunter.
     static let sheet = dynamic(0xFFFFFF, 0x11181E)
     static let radius: CGFloat = 14
-    /// Platzhalter in Feldern: deutlich blasser als eine Eingabe.
-    static let placeholder = dynamic(0x8593A3, 0x7C8B99)
+    /// Platzhalter in Feldern: blasser als eine Eingabe, aber noch gut zu lesen (4,5:1).
+    static let placeholder = dynamic(0x6A7888, 0x8594A2)
     /// Pfeile, Strichlinien und die Treppe, die es noch nicht gibt.
     static let ghost = dynamic(0x9AA8B8, 0x71808E)
 
@@ -229,10 +229,14 @@ extension View {
 
 private struct UeberLeiste: ViewModifier {
     @Environment(\.rand) private var rand
+    @Environment(AppNav.self) private var nav: AppNav?
+
+    /// Steht „Rückgängig“ über der Leiste, endet der Inhalt darüber.
+    private var unten: CGFloat { rand.leiste + (nav?.rueck == nil ? 0 : nav?.rueckHoch ?? 0) }
 
     func body(content: Content) -> some View {
         content
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: rand.leiste).allowsHitTesting(false) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: unten).allowsHitTesting(false) }
             .overlay(alignment: .top) { Palette.paper.frame(height: rand.top).offset(y: -rand.top).allowsHitTesting(false).accessibilityHidden(true) }
             .background(Palette.paper.ignoresSafeArea())
     }
@@ -528,7 +532,9 @@ struct Handlung: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).schrift(stil, weight).foregroundStyle(Palette.accent).multilineTextAlignment(.leading).treffbar()
+            Text(title).schrift(stil, weight).foregroundStyle(Palette.accent).multilineTextAlignment(.leading)
+                // Kleine Schrift ist niedriger: Die Tippfläche bleibt trotzdem 44 hoch.
+                .treffbar(stil == .klein ? 13 : 12)
         }
         .buttonStyle(.plain)
     }

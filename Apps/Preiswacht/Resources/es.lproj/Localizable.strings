@@ -294,3 +294,12 @@
 "search.added.text" = "La página compartida pertenece ahora a «%@».";
 "search.added.own" = "Otro producto: vigilar aparte";
 "sheet.out.3" = "Solo si tocas «Buscar en otras tiendas»: tu navegador abre Google con el nombre del producto. La app no añade ningún identificador.";
+"undo.deleted" = "Eliminado: %@";
+"undo.done" = "Hecho: %@";
+"draft.title" = "¿Descartar lo que has escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Seguir escribiendo";
+"save.failed.title" = "No guardado";
+"save.failed.text" = "No se ha cambiado nada. Puede que el iPhone no tenga espacio libre. Libera algo de espacio e inténtalo de nuevo.";
+"pay.restore.offline" = "Ahora mismo no se puede acceder al App Store, así que aún no se sabe si hay una suscripción. Inténtalo más tarde.";
+"photo.waits" = "Tu foto sigue aquí y todavía no se ha leído.";

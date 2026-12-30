@@ -31,6 +31,7 @@ struct BoughtView: View {
             .navigationDestination(for: UUID.self) { id in
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
+            .onChange(of: path) { _, neu in if !neu.isEmpty { nav.rueck = nil } }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil).modifier(FotoRuhe { nav.fotoBereit = true }) }
             .modifier(Mitteilungsstand(aus: $notificationsOff))
@@ -82,7 +83,7 @@ struct BoughtView: View {
 
     @ViewBuilder private func menu(_ w: Watch) -> some View {
         Button { erledigt(w) } label: { Label(T("bought.done"), systemImage: "checkmark") }
-        Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
+        Button(role: .destructive) { nimm(Entfernen.loesche(w, aus: context)) } label: { Label(T("action.delete"), systemImage: "trash") }
     }
 
     /// Noch kein Kauf: was die Seite tut, als Frage, Satz, Bild und ein Knopf.
@@ -107,13 +108,10 @@ struct BoughtView: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    private func erledigt(_ w: Watch) {
-        w.archived = true
-        saveAndReplan()
-    }
+    private func erledigt(_ w: Watch) { nimm(Entfernen.legeAb(w, in: context)) }
 
-    private func saveAndReplan() {
-        try? context.save()
+    private func nimm(_ angebot: Entfernen.Angebot?) {
+        nav.rueck = angebot
         Task { await WatchService.replanDeadlines(context) }
     }
 
@@ -250,7 +248,7 @@ enum Claim {
 
     /// Fertiger Text für die Nachfrage beim Shop (Kundendienst, Chat oder E-Mail).
     static func message(_ w: Watch) -> String {
-        let date = w.purchaseDay(w.purchasedAt ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        let date = w.purchaseDay(w.purchasedAt ?? Date()).formatted(.appDateTime.day().month(.wide).year().locale(AppLang.locale))
         return T("bought.claim.message", w.name, date, (w.purchasePrice ?? 0).money(w.currency),
                  (w.current ?? 0).money(w.currency), (saving(w) ?? 0).money(w.currency))
     }
@@ -464,6 +462,8 @@ struct BoughtSheet: View {
     /// In welchem Shop gekauft: Nur dessen Preis zählt danach für die Erstattung.
     @State private var link: UUID?
     @State private var tippt = false
+    @State private var gesichert = false
+    @State private var nichtGesichert = false
 
     init(watch: Watch?) {
         self.watch = watch
@@ -481,10 +481,16 @@ struct BoughtSheet: View {
     private var chosen: ShopLink? { watch?.links.first { $0.id == link } }
     private var ready: Bool { PriceParser.number(price) != nil && (watch != nil || !title.trimmingCharacters(in: .whitespaces).isEmpty) }
 
+    /// Es steht schon etwas da, das beim Schließen verloren ginge.
+    private var begonnen: Bool {
+        price != suggested || !(title + shop + adresse).trimmingCharacters(in: .whitespaces).isEmpty || gewaehlt != nil
+            || days != PriceRules.defaultDeadlineDays || link != watch?.currentLink?.id
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BlattKopf(T("bought.sheet.title"))
+                BlattKopf(T("bought.sheet.title"), begonnen: begonnen)
                 Text(T("bought.price")).schrift(.neben).foregroundStyle(Palette.muted).padding(.top, 16)
                 PreisFeld(titel: T("bought.price"), text: $price, currency: waehrung, fest: watch != nil, tippt: $tippt)
                 zeilen.padding(.top, 12)
@@ -498,6 +504,7 @@ struct BoughtSheet: View {
             FormFuss { BlockButton(title: T("bought.sheet.save"), action: save).disabled(!ready).accessibilityIdentifier("savePurchase") }
         }
         .presentationBackground(Palette.sheet)
+        .meldetNichtGesichert($nichtGesichert)
         .onChange(of: link) { _, _ in
             // Anderer Shop, anderer Preis, vielleicht andere Währung. Kommt nur vor, wenn der Nutzer wechselt.
             let next = watch?.paidSuggestion(in: chosen) ?? ""
@@ -571,7 +578,8 @@ struct BoughtSheet: View {
     }
 
     private func save() {
-        guard let paid = PriceParser.number(price) else { return }
+        // Zwei schnelle Tipps tragen den Kauf nur einmal ein.
+        guard !gesichert, let paid = PriceParser.number(price) else { return }
         let kauf: Watch
         if let watch {
             WatchService.buy(watch, paid: paid, date: date, days: days, link: link)
@@ -581,7 +589,9 @@ struct BoughtSheet: View {
                                   link: adresse, paid: paid, currency: currency, date: date, days: days)
             context.insert(kauf)
         }
-        try? context.save()
+        // Die Eingaben bleiben stehen, wenn es nicht geklappt hat.
+        guard context.halteFest(sagt: false) else { return nichtGesichert = true }
+        gesichert = true
         Haptics.success()
         dismiss()
         nav.tab = .bought

@@ -270,7 +270,7 @@ enum WatchService {
     }
 
     /// Wann an die Frist eines Kaufs erinnert wird: zwei Tage vorher um zehn. `nil`, wenn es nichts mehr zu erinnern gibt.
-    static func erinnerung(_ w: Watch, now: Date = Date(), calendar cal: Calendar = .current) -> Date? {
+    static func erinnerung(_ w: Watch, now: Date = Date(), calendar cal: Calendar = TextLanguage.calendar) -> Date? {
         guard w.isPurchased, !w.archived, let d = w.deadlineDay(cal), let tag = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
               let wann = cal.date(bySettingHour: 10, minute: 0, second: 0, of: tag), wann > now else { return nil }
         return wann

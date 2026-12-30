@@ -104,7 +104,14 @@ struct IchAbo: View {
             }
             IchKnopf(T("ich.manage")) { verwalten = true }
             IchKnopf(T("ich.restore")) {
-                Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+                Task {
+                    switch await core.purchases.restorePurchases() {
+                    case .restored: meldung = T("ich.plusActive")
+                    case .notFound: meldung = T("pay.restore.none.title")
+                    case .unreachable: meldung = T("pay.restore.offline")
+                    case .cancelled: break
+                    }
+                }
             }
         }
         .manageSubscriptionsSheet(isPresented: $verwalten)
@@ -122,7 +129,8 @@ struct IchAllgemein: View {
     var mitFotoDienst = false
     /// Öffnet das Datenblatt der App: was auf dem iPhone bleibt und was es verlässt.
     let onDatenblatt: () -> Void
-    let onAllesLoeschen: () -> Void
+    /// `false`: Es ließ sich nicht löschen, dann bleibt alles, wie es ist.
+    let onAllesLoeschen: () -> Bool
 
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -162,8 +170,7 @@ struct IchAllgemein: View {
         }
         .confirmationDialog(T("ich.delete.title"), isPresented: $loeschen, titleVisibility: .visible) {
             Button(T("ich.delete.confirm"), role: .destructive) {
-                onAllesLoeschen()
-                core.resetOnboarding()
+                if onAllesLoeschen() { core.resetOnboarding() }
             }
         } message: {
             Text(T("ich.delete.message"))

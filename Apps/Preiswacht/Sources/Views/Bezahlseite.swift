@@ -78,12 +78,12 @@ struct Tarif: Identifiable {
 
     /// Wann die Mitteilung geplant wird, gerechnet ab dem Kauf.
     func erinnerung(ab kauf: Date) -> Date? {
-        erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: kauf) }
+        erinnerungsTag.flatMap { TextLanguage.calendar.date(byAdding: .day, value: $0, to: kauf) }
     }
 
     /// Tag der ersten Abbuchung.
     func ersteAbbuchung(ab heute: Date = .now) -> Date {
-        Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
+        TextLanguage.calendar.date(byAdding: .day, value: testTage, to: heute) ?? heute
     }
 }
 
@@ -385,8 +385,11 @@ struct Bezahlseite: View {
     private func wiederherstellen() async {
         stelltWiederHer = true
         defer { stelltWiederHer = false }
-        if await !core.purchases.restore() {
-            meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        switch await core.purchases.restorePurchases() {
+        case .notFound: meldung = Meldung(titel: T("pay.restore.none.title"), text: T("pay.restore.none.message"))
+        // Ohne Verbindung ist offen, ob es ein Abo gibt: Dann behauptet die App nicht, es gäbe keines.
+        case .unreachable: meldung = Meldung(titel: T("pay.error.title"), text: T("pay.restore.offline"))
+        case .restored, .cancelled: break
         }
     }
 }

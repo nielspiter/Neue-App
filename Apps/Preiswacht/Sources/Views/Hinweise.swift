@@ -56,7 +56,7 @@ struct Behebung: ViewModifier {
                 fehlt = true
                 return
             }
-            try? context.save()
+            guard context.halteFest() else { return }
             await WatchService.check(w)
             try? context.save()
         }
@@ -85,7 +85,7 @@ struct VersandFrage: ViewModifier {
 
     private func sichere() {
         guard let hindernis = watch.nimmVersand(eingabe) else {
-            try? context.save()
+            context.halteFest()
             return
         }
         grund = hindernis

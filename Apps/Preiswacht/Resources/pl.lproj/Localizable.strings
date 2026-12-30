@@ -294,3 +294,12 @@
 "search.added.text" = "Udostępniona strona należy teraz do „%@”.";
 "search.added.own" = "Inny produkt: śledź osobno";
 "sheet.out.3" = "Tylko gdy stukniesz „Szukaj w innych sklepach”: przeglądarka otwiera Google z nazwą produktu. Aplikacja nie dodaje żadnego identyfikatora.";
+"undo.deleted" = "Usunięto: %@";
+"undo.done" = "Zakończono: %@";
+"draft.title" = "Odrzucić wpisane dane?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"pay.restore.offline" = "App Store jest teraz nieosiągalny, więc jeszcze nie wiadomo, czy jest subskrypcja. Spróbuj ponownie później.";
+"photo.waits" = "Zdjęcie nadal tu jest i nie zostało jeszcze odczytane.";

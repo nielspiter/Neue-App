@@ -38,10 +38,15 @@ struct WatchListView: View {
             .navigationDestination(for: UUID.self) { id in
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
+            .onChange(of: path) { _, neu in if !neu.isEmpty { nav.rueck = nil } }
             .toolbar(.hidden, for: .navigationBar)
             .modifier(Mitteilungsstand(aus: $notificationsOff))
             .modifier(Behebung(linkFuer: $linkFuer, preisFuer: $preisFuer))
             .task {
+                if ShotDemo.geloescht {
+                    try? await Task.sleep(for: .milliseconds(900))
+                    if let letzte = watches.last { delete(letzte) }
+                }
                 guard let gesucht = ShotDemo.detail else { return }
                 // Die Beispiele kommen erst kurz nach dem Erscheinen dazu.
                 for _ in 0..<20 where path.isEmpty {
@@ -259,8 +264,7 @@ struct WatchListView: View {
     }
 
     private func delete(_ w: Watch) {
-        context.delete(w)
-        try? context.save()
+        nav.rueck = Entfernen.loesche(w, aus: context)
         Task { await WatchService.replanDeadlines(context) }
     }
 }

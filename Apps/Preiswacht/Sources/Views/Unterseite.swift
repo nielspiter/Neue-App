@@ -137,13 +137,17 @@ private struct Wischzurueck: UIViewControllerRepresentable {
 struct BlattKopf: View {
     let titel: String
     let kreuz: Bool
+    /// Es steht schon etwas im Formular: Wischen schließt das Blatt dann nicht, und „Abbrechen“ fragt einmal nach.
+    let begonnen: Bool
+    @State private var fragt = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     var mass = Mass()
 
-    init(_ titel: String, kreuz: Bool = false) {
+    init(_ titel: String, kreuz: Bool = false, begonnen: Bool = false) {
         self.titel = titel
         self.kreuz = kreuz
+        self.begonnen = begonnen
     }
 
     /// Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
@@ -177,9 +181,14 @@ struct BlattKopf: View {
     }
 
     private var abbrechen: some View {
-        Handlung(title: T("action.cancel"), stil: stil) { dismiss() }
+        Handlung(title: T("action.cancel"), stil: stil) { if begonnen { fragt = true } else { dismiss() } }
             .frame(height: mass.line(.titel)).fixedSize().padding(.leading, 4)
             .accessibilityIdentifier("cancel")
+            .interactiveDismissDisabled(begonnen)
+            .confirmationDialog(T("draft.title"), isPresented: $fragt, titleVisibility: .visible) {
+                Button(T("draft.discard"), role: .destructive) { dismiss() }
+                Button(T("draft.keep"), role: .cancel) {}
+            }
     }
 
     private var schliessen: some View {

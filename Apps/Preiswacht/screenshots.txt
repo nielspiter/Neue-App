@@ -68,6 +68,7 @@
 68-detail-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES -shotDetail YES
 69-anlegen-versand-unlesbar -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm versand-unlesbar
 70-anlegen-versand-frei -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm versand-frei
+71-wache-geloescht-rueckgaengig -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRemoved YES
 probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

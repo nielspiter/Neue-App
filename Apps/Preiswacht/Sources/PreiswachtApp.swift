@@ -17,7 +17,10 @@ struct PreiswachtApp: App {
         do { return try ModelContainer(for: Watch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: shot)) } catch { fatalError("Speicher nicht verfügbar: \(error)") }
     }()
 
-    init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
+    init() {
+        UNUserNotificationCenter.current().delegate = AlertPresenter.shared
+        CoreText.apply(language: AppLang.current)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -33,8 +36,14 @@ struct PreiswachtApp: App {
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            // Auch die Auswahl eines Kauftags zeigt nie einen anderen Kalender als die übrige App.
+            .environment(\.calendar, TextLanguage.calendar)
             .id(language)
-            .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
+            .onChange(of: language) { _, _ in
+                // Meldungen aus dem gemeinsamen Kern (etwa „kein Netz“ beim Auslesen) folgen derselben Wahl.
+                CoreText.apply(language: AppLang.current)
+                core.paywall = AppRecipe.paywall
+            }
         }
         .modelContainer(Self.container)
         .onChange(of: phase) { _, now in if now == .background { BackgroundCheck.schedule() } }
@@ -82,7 +91,7 @@ enum Prefs {
     /// beim nächsten Öffnen aus dem Abo neu.
     static let erased = [AppLang.key, alarmsKey, appearanceKey, backgroundKey, waitingLinksKey, searchKey, goldHintKey, goldDraggedKey, playedHitsKey,
                          "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
-                         "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
+                         "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service", "core.recipe." + AppRecipe.appID]
     /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang. Im Schlüsselbund bleiben die zufällige
     /// Kennung und die Zahl der Gratis-Fotos; das sagt die Rückfrage vor dem Löschen.
     static let kept = ["core.devUnlock"]
@@ -100,6 +109,10 @@ final class AppNav {
     enum Tab: String, CaseIterable { case watch, bought, me }
     var tab: Tab = .watch
     var showAdd = false
+    /// Was gerade gelöscht oder abgelegt wurde. Steht über der Leiste, bis es jemand nutzt, schließt oder woanders weitermacht.
+    var rueck: Entfernen.Angebot?
+    /// Höhe dieser Zeile: So viel mehr Platz lassen die Seiten unten.
+    var rueckHoch: CGFloat = 0
     /// „Preis bewachen“ gleich beim Foto öffnen (leerer Anfang). Sonst steht der Link vorn, denn nur er wird geprüft.
     var addByPhoto = false
     /// Für diese Wache wurde „Ausführung wählen“ getippt: Ihre Seite stellt die Ausführungen gleich zur Wahl.

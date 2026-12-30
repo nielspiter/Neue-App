@@ -1,5 +1,37 @@
 # Soll-Konzept Preiswacht (preisalarme)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Man legt einen Preis hin, sagt, was man zahlen will, und wird gerufen, sobald er da ist, auch noch nach dem Kauf.
+**Gewolltes Gefühl:** ruhig wartend und sicher, nichts zu verpassen.
+**Signaturmoment:** Der Preis fällt die Treppe hinunter und die gelbe Linie des Wunschpreises gibt einmal wie eine Saite nach. Steht (`RingingStairs`), je Treffer genau einmal.
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Wache | Was fehlt noch bis zu meinem Preis? | Wache öffnen, beim Treffer „Zu …“ | Shop, Kauf eintragen |
+| Preis bewachen | Link, Foto oder Hand zu einer Wache machen | der eine volle Knopf nennt den nächsten Schritt | zurück zur Liste |
+| Seite einer Wache | Preis, Verlauf, Shops | Goldlinie ziehen | „Ich habe es gekauft“ |
+| Gekauft | Gibt es Geld zurück, wie lange noch? | Erstattung anfragen | als erledigt ablegen |
+| Ich | Plus, Sprache, Daten | Plus ansehen | Datenblatt |
+
+**A-Regeln, die verletzt waren**
+- ✓ R1 Rückgängig: Wache und Kauf wurden in der Liste sofort und für immer gelöscht, ebenso ein Shop in der Wache; Abgelegtes war nirgends mehr zu finden. Jetzt überall „Rückgängig“ über der Leiste, das nicht von selbst verschwindet. Die Rückfrage auf der Seite einer Wache entfällt dafür.
+- ✓ K6 nichts verlieren: Wischen schloss ein halb ausgefülltes Formular ohne Frage. Ein Foto war weg, wenn das Netz fehlte oder die Bezahlseite aufging. Geteilte Links standen beim Laden nirgends.
+- ✓ T5 Wischen: Eine Messung ließ sich nur durch Wischen oder langes Drücken löschen. Jetzt auch über „…“ wie bei den Shops.
+- ✓ T3 Tippfläche: kleine Handlungen waren 42 statt 44 Punkte hoch.
+- ✓ D4 Kontrast: Platzhalter im Hellen 3,1:1, jetzt 4,5:1.
+- ✓ R3 Fehlermeldung: Ohne Verbindung hieß es „Kein aktives Abo gefunden“. Meldungen beim Auslesen kamen in der Sprache des iPhones statt in der gewählten.
+- D2 dünne Schnitte: Der große Preis steht in Onest Light. Bleibt, der Design-Standard des Inhabers verlangt große leichte Zahlen.
+
+**Weitere Fehler behoben:** Scheitert das Sichern (Speicher voll), sagt die App es und behält die Eingaben. Zwei schnelle Tipps legen nichts doppelt an. Alle Daten gregorianisch. In Sprachen, die es nicht gibt, kommt Englisch statt Deutsch.
+
+**Mögliche Probleme**
+- Seite leitet auf eine andere um (Produkt weg): Die App könnte dort einen fremden Preis lesen. Prüfen an 20 echten Shop-Seiten, erst dann eine Regel bauen.
+- App wird beendet, während ein Foto gelesen wird: Dieses Foto ist weg. Der gemeinsame Kern kann solche Fotos merken, der eigene Ablauf hier nutzt ihn nicht.
+- Shop-Bedingungen gegen automatisches Lesen: Inhaber klärt sie vor der Einreichung.
+
+**Am Gerät prüfen:** Rückgängig-Zeile in größter Schrift, Wischen auf einem begonnenen Formular, Foto im Flugmodus und „Nochmal versuchen“, Region Saudi-Arabien mit Kauftag.
+**Nur der Inhaber:** Anschrift in der Datenschutzseite, Shop-Bedingungen, amtliche Namensprüfung LimitBell.
+
 Stand 14.12.2026 · Grundlage LEITBILD.md · Vorlage docs/SOLL_VORLAGE.md (gekürzt).
 
 ## 1. Versprechen

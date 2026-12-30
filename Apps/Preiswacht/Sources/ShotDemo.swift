@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftData
 import SwiftUI
 import UIKit
@@ -15,7 +16,7 @@ enum ShotDemo {
     nonisolated static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
     /// Auf Fotos ist immer Donnerstag, der 24. Dezember 2026, 9:41 Uhr.
     nonisolated static var uhr: Date? {
-        isShot ? Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 41)) : nil
+        isShot ? TextLanguage.calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 41)) : nil
     }
 
     static var tab: AppNav.Tab? { wort("shotTab").flatMap(AppNav.Tab.init(rawValue:)) }
@@ -29,6 +30,8 @@ enum ShotDemo {
     /// `-shotScroll YES`: weiter unten. `-shotUndo YES`: dort eine Messung gelöscht, die Zeile „Rückgängig“ bleibt stehen.
     static var scrolled: Bool { an("shotScroll") }
     static var undo: Bool { an("shotUndo") }
+    /// `-shotRemoved YES`: Die letzte Wache wurde gerade gelöscht, „Rückgängig“ steht über der Leiste.
+    static var geloescht: Bool { an("shotRemoved") }
     /// `-shotSheet preis|kauf|wunsch|name|datenblatt`: ein Blatt oder eine Unterseite.
     static var sheet: String? { wort("shotSheet") }
     /// `-shotWunsch 70`: Das ist im Blatt „Wunschpreis“ schon getippt.
@@ -120,8 +123,8 @@ enum ShotDemo {
 
     /// Zu einer festen Uhrzeit, damit im Preisverlauf immer dieselben Zeiten stehen.
     private static func day(_ d: Int, _ hour: Int, _ minute: Int, _ now: Date) -> Date {
-        let tag = Calendar.current.date(byAdding: .day, value: -d, to: now) ?? now
-        return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: tag) ?? tag
+        let tag = TextLanguage.calendar.date(byAdding: .day, value: -d, to: now) ?? now
+        return TextLanguage.calendar.date(bySettingHour: hour, minute: minute, second: 0, of: tag) ?? tag
     }
 
     /// Mit Plus zuletzt im Hintergrund geprüft, ohne Plus gerade eben beim Öffnen.

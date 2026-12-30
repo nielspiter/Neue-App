@@ -38,7 +38,7 @@ targets:
         CFBundleDisplayName: Preiswacht
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UIAppFonts: [Onest-300.ttf, Onest-400.ttf, Onest-500.ttf, Onest-600.ttf]
@@ -74,7 +74,7 @@ targets:
         CFBundleDisplayName: LimitBell
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services

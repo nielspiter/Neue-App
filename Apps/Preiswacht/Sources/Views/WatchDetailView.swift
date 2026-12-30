@@ -25,7 +25,8 @@ struct WatchDetailView: View {
     /// Die Seite wird gerade nach ihren Ausführungen gefragt; sie war nicht zu erreichen.
     @State private var fragtSeite = false
     @State private var ohneNetz = false
-    @State private var fragtLoeschen = false
+    /// Gerade gelöscht oder abgelegt: Ein zweiter Tipp zählt nicht mehr.
+    @State private var geht = false
     /// Auf Bildschirmfotos bleibt die Seite leer, bis das gewünschte Blatt offen ist.
     @State private var wartetAufsFoto = ShotDemo.sheet != nil
     /// Gerade gelöschte Messung, solange die Zeile „Rückgängig“ steht.
@@ -56,10 +57,6 @@ struct WatchDetailView: View {
         .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
         .modifier(VersandFrage(watch: watch, offen: $fragtVersand, eingabe: $input))
         .modifier(Behebung(linkFuer: $linkFuer, preisFuer: .constant(nil)))
-        .confirmationDialog(T(watch.isPurchased ? "bought.delete" : "watch.delete"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive) { verlasse { context.delete($0) } }
-            Button(T("action.cancel"), role: .cancel) {}
-        }
         .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
         .sheet(isPresented: $showBought) { BoughtSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
         .sheet(isPresented: $zeigtWunsch) { wunschBlatt.modifier(FotoRuhe { wartetAufsFoto = false }) }
@@ -236,11 +233,7 @@ struct WatchDetailView: View {
             }
             Menu {
                 if let url = link.url { Button { openURL(url) } label: { Label(T("detail.open"), systemImage: "safari") } }
-                Button(role: .destructive) {
-                    watch.removeLink(link.id)
-                    WatchService.settle(watch)
-                    try? context.save()
-                } label: { Label(T("shops.remove"), systemImage: "trash") }
+                Button(role: .destructive) { nav.rueck = Entfernen.loescheShop(link, von: watch, in: context, now: now) } label: { Label(T("shops.remove"), systemImage: "trash") }
             } label: {
                 Zeichen(art: .mehr, size: 22, dick: 3.5).foregroundStyle(Palette.muted).treffbar(11, 11)
             }
@@ -375,8 +368,7 @@ struct WatchDetailView: View {
     }
 
     private func delete(_ mark: PriceMark) {
-        guard let gone = watch.take(mark.id) else { return }
-        try? context.save()
+        guard let gone = watch.take(mark.id), context.halteFest() else { return }
         Haptics.tick()
         withAnimation(ShotDemo.isShot ? nil : .easeOut(duration: 0.2)) { deleted = gone }
         UIAccessibility.post(notification: .announcement, argument: T("detail.markDeleted"))
@@ -400,7 +392,7 @@ struct WatchDetailView: View {
                 Spacer(minLength: 0)
                 Handlung(title: T("action.undo"), stil: .griff) {
                     watch.undo(gone)
-                    try? context.save()
+                    guard context.halteFest() else { return }
                     withAnimation(.easeOut(duration: 0.2)) { deleted = nil }
                 }
                 .accessibilityFocused($undoFocus)
@@ -445,14 +437,14 @@ struct WatchDetailView: View {
                 }
             }
             if watch.isPurchased {
-                taste(T("bought.done"), Palette.accent) { verlasse { $0.archived = true } }.accessibilityIdentifier("archivePurchase")
+                taste(T("bought.done"), Palette.accent) { verlasse { Entfernen.legeAb($0, in: $1) } }.accessibilityIdentifier("archivePurchase")
             } else {
                 sucheAnderswo
             }
             if !watch.isPurchased, Pruefstand.hatLink(watch) {
                 taste(T("shops.add"), Palette.accent, action: tippeShop).accessibilityIdentifier("addShop")
             }
-            taste(T(watch.isPurchased ? "bought.delete" : "watch.delete"), Palette.up) { fragtLoeschen = true }.accessibilityIdentifier("deleteWatch")
+            taste(T(watch.isPurchased ? "bought.delete" : "watch.delete"), Palette.up) { verlasse { Entfernen.loesche($0, aus: $1) } }.accessibilityIdentifier("deleteWatch")
             GaugeRule()
         }
     }
@@ -475,14 +467,15 @@ struct WatchDetailView: View {
         Button(action: action) { Zeile(title, farbe: color, weight: .medium) }.buttonStyle(.plain)
     }
 
-    /// Erst zurück zur Liste, dann ändern: Eine gelöschte Wache darf nicht mehr gezeichnet werden.
-    private func verlasse(_ danach: @escaping (Watch) -> Void) {
-        let context = self.context, watch = self.watch
+    /// Erst zurück zur Liste, dann ändern: Eine gelöschte Wache darf nicht mehr gezeichnet werden. Dort steht dann „Rückgängig“.
+    private func verlasse(_ danach: @escaping @MainActor (Watch, ModelContext) -> Entfernen.Angebot?) {
+        guard !geht else { return }
+        geht = true
+        let context = self.context, watch = self.watch, nav = self.nav
         dismiss()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
-            danach(watch)
-            try? context.save()
+            nav.rueck = danach(watch, context)
             await WatchService.replanDeadlines(context)
         }
     }
@@ -526,7 +519,7 @@ struct WatchDetailView: View {
     private func setTarget(_ value: Double?) {
         watch.targetPrice = value
         watch.notifiedPrice = nil
-        try? context.save()
+        context.halteFest()
     }
 
     private func checkNow() async {
@@ -563,7 +556,7 @@ struct WatchDetailView: View {
 
     private func choose(_ variant: PriceParser.Variant, for link: UUID) {
         watch.waehle(variant.key, for: link)
-        try? context.save()
+        guard context.halteFest() else { return }
         Task { await checkNow() }
     }
 }
@@ -580,7 +573,8 @@ private struct WahlHilfe: ViewModifier {
     }
 }
 
-/// Eine Messung: Zeitpunkt, Herkunft nur bei eigenen Angaben, Preis. Nach links wischen oder lange drücken löscht; ohne `onDelete` nur zum Lesen.
+/// Eine Messung: Zeitpunkt, Herkunft nur bei eigenen Angaben, Preis. Löschen steht im Menü „…“ wie bei den Shops, dazu Wischen nach links und langes
+/// Drücken; ohne `onDelete` nur zum Lesen.
 struct MarkRow: View {
     let mark: PriceMark
     let total: Double
@@ -597,7 +591,16 @@ struct MarkRow: View {
         FlexRow(spacing: 8) {
             zeit.schrift(.neben)
             FlexGap()
-            Text(total.money(currency)).schrift(.neben, .medium).foregroundStyle(Palette.ink)
+            HStack(spacing: 12) {
+                Text(total.money(currency)).schrift(.neben, .medium).foregroundStyle(Palette.ink)
+                if let onDelete {
+                    Menu {
+                        Button(role: .destructive, action: onDelete) { Label(T("action.delete"), systemImage: "trash") }
+                    } label: {
+                        Zeichen(art: .mehr, size: 22, dick: 3.5).foregroundStyle(Palette.muted).treffbar(11, 11)
+                    }
+                }
+            }
         }
         .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 0)
         .frame(minHeight: 48)
@@ -742,7 +745,7 @@ enum ChartRange: CaseIterable {
         }
     }
 
-    func start(now: Date = Date(), calendar: Calendar = .current) -> Date? {
+    func start(now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> Date? {
         switch self {
         case .month1: return calendar.date(byAdding: .month, value: -1, to: now)
         case .month3: return calendar.date(byAdding: .month, value: -3, to: now)
@@ -759,6 +762,8 @@ struct ManualPriceSheet: View {
     @State private var text: String
     @State private var currency: String
     @State private var tippt = false
+    @State private var gesichert = false
+    @State private var nichtGesichert = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(watch: Watch) {
@@ -776,6 +781,8 @@ struct ManualPriceSheet: View {
             BlockButton(title: T("action.save"), flach: true, action: save).disabled(PriceParser.number(text) == nil)
                 .accessibilityHint(T("manual.hint")).padding(.top, 16).accessibilityIdentifier("savePrice")
         }
+        .interactiveDismissDisabled(!text.isEmpty)
+        .meldetNichtGesichert($nichtGesichert)
         .task { await Fokus.halte($tippt) }
     }
 
@@ -784,14 +791,15 @@ struct ManualPriceSheet: View {
     }
 
     private func save() {
-        guard let v = PriceParser.number(text) else { return }
+        guard !gesichert, let v = PriceParser.number(text) else { return }
         watch.changeCurrency(to: currency)
         watch.add(price: v, source: .manual)
         if watch.targetPrice == nil, !watch.isPurchased, watch.marks.count == 1 {
             watch.targetPrice = watch.currentTotal.map(PriceRules.suggestedTarget)
         }
+        guard context.halteFest(sagt: false) else { return nichtGesichert = true }
+        gesichert = true
         Task { await WatchService.notifyIfNeeded(watch, price: v) }
-        try? context.save()
         dismiss()
     }
 }
@@ -838,6 +846,7 @@ struct WunschSheet: View {
             .padding(.top, 16)
             .accessibilityIdentifier("saveTarget")
         }
+        .interactiveDismissDisabled(text != (bisher?.editable ?? ""))
         .task { await Fokus.halte($tippt) }
     }
 
@@ -869,6 +878,7 @@ struct NameSheet: View {
     @Environment(\.modelContext) private var context
     let watch: Watch
     @State private var name: String
+    @State private var nichtGesichert = false
     @FocusState private var tippt: Bool
 
     init(watch: Watch) {
@@ -890,13 +900,15 @@ struct NameSheet: View {
             BlockButton(title: T("action.save"), flach: true, action: save).disabled(!watch.kannHeissen(name))
                 .padding(.top, 16).accessibilityIdentifier("saveName")
         }
+        .interactiveDismissDisabled(name != watch.title)
+        .meldetNichtGesichert($nichtGesichert)
         .task { await Fokus.halte($tippt) }
     }
 
     private func save() {
         guard watch.kannHeissen(name) else { return }
         watch.benenne(name)
-        try? context.save()
+        guard context.halteFest(sagt: false) else { return nichtGesichert = true }
         // Die Erinnerung an die Frist nennt den Namen.
         if watch.isPurchased { Task { await WatchService.replanDeadlines(context) } }
         dismiss()

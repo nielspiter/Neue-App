@@ -13,6 +13,7 @@ struct RootView: View {
     /// Gerade kam eine Seite aus der Suche bei anderen Shops zu ihrer Wache.
     @State private var fund: Fund?
     @Environment(\.rand) private var rand
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
     private var zeigtFund: Binding<Bool> { Binding(get: { fund != nil }, set: { if !$0 { fund = nil } }) }
@@ -28,7 +29,15 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            bar
+            VStack(spacing: 0) {
+                if let angebot = nav.rueck {
+                    RueckZeile(angebot: angebot, zurueck: { nimmZurueck(angebot) }, schliesse: { nav.rueck = nil })
+                        .hoehe($nav.rueckHoch).id(angebot.id)
+                        .transition(ruhig ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+                bar
+            }
+            .animation(.easeOut(duration: 0.2), value: nav.rueck?.id)
         }
         // Eingabefenster schieben die Leiste nicht hoch.
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -37,6 +46,7 @@ struct RootView: View {
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .sheet(isPresented: $nav.showAdd) { AddWatchView() }
         .environment(nav)
+        .modifier(NachDemHandgriff(nav: nav))
         .reviewPrompt(core: core, isBusy: nav.showAdd)
         .alert(T("search.added.title"), isPresented: zeigtFund, presenting: fund) { f in
             Button(role: .cancel) {} label: { Text(verbatim: "OK") }
@@ -129,6 +139,13 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    private func nimmZurueck(_ angebot: Entfernen.Angebot) {
+        guard angebot.zurueck() else { return }
+        Haptics.tick()
+        nav.rueck = nil
+        Task { await WatchService.replanDeadlines(context) }
+    }
+
     private func openAdd() {
         guard PriceRules.canAdd(activeCount: activeCount, hasAccess: core.purchases.hasAccess) else {
             Kasse.shared.offen = true
@@ -155,12 +172,14 @@ struct RootView: View {
     /// sonst werden sie eigene Wachen. Ohne freien Gratis-Platz warten sie, und die Bezahlseite erscheint einmal.
     private func takeShared() async {
         let new = ShareInbox.shared.drain()
-        let waiting = UserDefaults.standard.stringArray(forKey: Prefs.waitingLinksKey) ?? []
+        let waiting = Warteliste.links()
         guard !new.isEmpty || !waiting.isEmpty else { return }
-        UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
+        // Der Briefkasten ist schon leer: erst merken, dann laden.
+        Warteliste.merke(new)
         if !new.isEmpty { nav.tab = .watch }
         if !new.isEmpty, let neuer = await Nachbarsuche.nimm(new, context: context) {
             if !neuer.links.isEmpty { fund = neuer }
+            Warteliste.erledigt(new)
             await alsEigeneWachen(waiting, neu: [])
         } else {
             await alsEigeneWachen(waiting + new, neu: new)
@@ -170,10 +189,9 @@ struct RootView: View {
 
     /// `neu`: gerade erst geteilt. Nur für sie geht die Bezahlseite auf, wenn kein Platz frei ist.
     private func alsEigeneWachen(_ links: [String], neu: [String]) async {
+        Warteliste.merke(links)
         let left = await WatchService.adoptShared(links, context: context, hasAccess: core.purchases.hasAccess)
-        // Inzwischen kann schon ein anderer Link warten.
-        let andere = (UserDefaults.standard.stringArray(forKey: Prefs.waitingLinksKey) ?? []).filter { !left.contains($0) }
-        UserDefaults.standard.set(andere + left, forKey: Prefs.waitingLinksKey)
+        Warteliste.erledigt(links, ohnePlatz: left)
         if left.contains(where: { neu.contains($0) }) { Kasse.shared.offen = true }
     }
 
@@ -181,8 +199,54 @@ struct RootView: View {
     private func trenne(_ f: Fund) async {
         Nachbarsuche.vergiss()
         let links = f.trenne()
-        try? context.save()
+        context.halteFest()
         await alsEigeneWachen(links, neu: links)
+    }
+}
+
+/// Sagt, wenn sich etwas nicht sichern ließ, und nimmt „Rückgängig“ weg, sobald jemand woanders weitermacht.
+private struct NachDemHandgriff: ViewModifier {
+    let nav: AppNav
+    @Bindable private var sicherung = Sicherung.shared
+
+    init(nav: AppNav) { self.nav = nav }
+
+    func body(content: Content) -> some View {
+        content
+            .meldetNichtGesichert($sicherung.gescheitert)
+            .onChange(of: nav.tab) { _, _ in nav.rueck = nil }
+            .onChange(of: nav.showAdd) { _, offen in if offen { nav.rueck = nil } }
+    }
+}
+
+/// Über der Leiste: was gerade weg ist und „Rückgängig“. Läuft nicht ab; das Kreuz nimmt sie weg.
+private struct RueckZeile: View {
+    let angebot: Entfernen.Angebot
+    let zurueck: () -> Void
+    let schliesse: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        HStack(spacing: 12) {
+            FlexRow {
+                Text(angebot.text).schrift(.griff).foregroundStyle(Palette.ink).lineLimit(big ? 2 : 1)
+                FlexGap()
+                Handlung(title: T("action.undo"), stil: .griff, action: zurueck).fixedSize(horizontal: !big, vertical: true)
+                    .accessibilityIdentifier("undoRemove")
+            }
+            Button(action: schliesse) {
+                Zeichen(art: .kreuz, size: 16, dick: 2.4).foregroundStyle(Palette.muted).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("pay.close"))
+            .accessibilityIdentifier("undoClose")
+        }
+        .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, big ? 8 : 4)
+        .frame(minHeight: 52)
+        .background(Palette.paper)
+        .overlay(alignment: .top) { GaugeRule() }
+        .onAppear { UIAccessibility.post(notification: .announcement, argument: angebot.text + ". " + T("action.undo")) }
     }
 }
 

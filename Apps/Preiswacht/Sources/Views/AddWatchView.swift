@@ -53,6 +53,12 @@ struct AddWatchView: View {
     @State private var working = false
     /// Das Foto, das gerade gelesen wird: Es füllt solange das Schild.
     @State private var foto: UIImage?
+    /// Aufgenommen, aber noch nicht gelesen, etwa ohne Netz: „Nochmal versuchen“ nimmt dasselbe Foto.
+    @State private var altesFoto: Data?
+    /// Der Satz über „Nochmal versuchen“: warum es noch nicht gelesen ist.
+    @State private var fotoSatz = ""
+    @State private var gesichert = false
+    @State private var nichtGesichert = false
     @State private var consent = false
     @State private var showConsent = false
     @State private var variantChoice: VariantChoice?
@@ -106,6 +112,8 @@ struct AddWatchView: View {
                 linkOffen = false
                 f.message = ""
             }
+            // Plus ist da: Das wartende Foto wird gleich gelesen.
+            .onChange(of: showPaywall) { _, offen in if !offen, core.purchases.hasAccess { liesNochmal() } }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -115,6 +123,7 @@ struct AddWatchView: View {
                 }
             }
             .modifier(blaetter)
+            .meldetNichtGesichert($nichtGesichert)
             .modifier(FotoRuhe { nav.addRuhig = true })
     }
 
@@ -143,8 +152,8 @@ struct AddWatchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    BlattKopf(T("add.title"))
-                    Reiter(way: $way) { f.message = "" }.padding(.top, 8)
+                    BlattKopf(T("add.title"), begonnen: f.begonnen || altesFoto != nil || (working && way == .photo))
+                    Reiter(way: $way) { reiterGewechselt() }.padding(.top, 8)
                     if zeigtNotiz { notice.padding(.top, 16) }
                 }
                 .hoehe($kopfHoch)
@@ -177,8 +186,20 @@ struct AddWatchView: View {
             if !f.varianten.isEmpty, !fragt {
                 Handlung(title: T("variant.choose"), action: waehleAusfuehrung).accessibilityIdentifier("chooseVariant")
             }
+            if altesFoto != nil, f.message == fotoSatz { Handlung(title: T("pay.retry"), action: liesNochmal).disabled(working).accessibilityIdentifier("retryPhoto") }
             if f.offline { Handlung(title: T("add.fetch")) { Task { await fetchLink() } }.disabled(working).accessibilityIdentifier("retryLink") }
         }
+    }
+
+    /// Ein Hinweis gilt nur für seinen Reiter. Ein noch nicht gelesenes Foto wartet weiter.
+    private func reiterGewechselt() {
+        f.message = ""
+        if way == .photo, altesFoto != nil { f.sage(fotoSatz, hinweis: true) }
+    }
+
+    private func liesNochmal() {
+        guard let altesFoto else { return }
+        Task { await read(altesFoto) }
     }
 
     private func waehleAusfuehrung() { variantChoice = VariantChoice(variants: f.angebot) }
@@ -510,7 +531,15 @@ struct AddWatchView: View {
     private func read(_ data: Data) async {
         // Zuerst: Sonst böte die App Plus für etwas an, das gerade gar nicht geht.
         guard !core.analysis.isDemo else { return warne(T("add.demo")) }
-        guard core.gate.canScan else { showPaywall = true; return }
+        // Das Foto bleibt, bis es gelesen ist: ohne Netz, und auch, während die Bezahlseite offen ist.
+        altesFoto = data
+        guard core.gate.canScan else {
+            way = .photo
+            fotoSatz = T("photo.waits")
+            f.sage(fotoSatz, hinweis: true)
+            showPaywall = true
+            return
+        }
         // Klappt das Lesen nicht, steht danach wieder da, was vorher da war.
         let vorher = (way, f.hasDraft)
         let bild = UIImage(data: data)
@@ -527,6 +556,7 @@ struct AddWatchView: View {
         do {
             let r = try await Auslesen.lies(jpeg, core)
             f.hadPhoto = true
+            altesFoto = nil
             guard r.is_offer, r.price > 0 else {
                 way = .hand
                 f.hasDraft = vorher.1
@@ -539,7 +569,8 @@ struct AddWatchView: View {
             Haptics.success()
         } catch {
             (way, f.hasDraft) = vorher
-            warne((error as? LocalizedError)?.errorDescription ?? T("add.failed"))
+            fotoSatz = (error as? LocalizedError)?.errorDescription ?? T("add.failed")
+            warne(fotoSatz)
         }
     }
 
@@ -580,10 +611,13 @@ struct AddWatchView: View {
     }
 
     private func save() {
-        guard !working else { return }
+        // Zwei schnelle Tipps legen nur eine Wache an.
+        guard !working, !gesichert else { return }
         let w = f.wache(way)
         context.insert(w)
-        try? context.save()
+        // Die Eingaben bleiben stehen, wenn es nicht geklappt hat.
+        guard context.halteFest(sagt: false) else { return nichtGesichert = true }
+        gesichert = true
         Haptics.success()
         Task {
             _ = await Reminders.requestPermission()

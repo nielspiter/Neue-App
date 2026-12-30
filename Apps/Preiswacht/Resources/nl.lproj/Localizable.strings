@@ -294,3 +294,12 @@
 "search.added.text" = "De gedeelde pagina hoort nu bij ‘%@’.";
 "search.added.own" = "Ander product: apart volgen";
 "sheet.out.3" = "Alleen als u op ‘Zoeken bij andere winkels’ tikt: uw browser opent Google met de productnaam. De app voegt geen kenmerk toe.";
+"undo.deleted" = "Verwijderd: %@";
+"undo.done" = "Opgeborgen: %@";
+"draft.title" = "Invoer verwerpen?";
+"draft.discard" = "Verwerpen";
+"draft.keep" = "Verder invullen";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
+"pay.restore.offline" = "De App Store is nu niet bereikbaar. Of er een abonnement is, valt dus nog niet te zeggen. Probeer het later opnieuw.";
+"photo.waits" = "Uw foto is er nog en is nog niet uitgelezen.";

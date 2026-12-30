@@ -294,3 +294,12 @@
 "search.added.text" = "Die geteilte Seite gehört jetzt zu „%@“.";
 "search.added.own" = "Anderes Produkt: eigene Wache";
 "sheet.out.3" = "Nur wenn Sie „Bei anderen Shops suchen“ antippen: Ihr Browser öffnet Google mit dem Produktnamen. Die App hängt keine Kennung an.";
+"undo.deleted" = "Gelöscht: %@";
+"undo.done" = "Abgelegt: %@";
+"draft.title" = "Eingaben verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter eingeben";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Es wurde nichts geändert. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffen Sie etwas Platz und versuchen Sie es noch einmal.";
+"pay.restore.offline" = "Der App Store ist gerade nicht erreichbar. Ob es ein Abo gibt, lässt sich darum noch nicht sagen. Bitte später noch einmal versuchen.";
+"photo.waits" = "Ihr Foto ist noch da und noch nicht ausgelesen.";

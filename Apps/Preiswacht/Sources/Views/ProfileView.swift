@@ -11,6 +11,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.alarmsKey) private var alarms = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @Environment(\.rand) private var rand
     @State private var zeigtDatenblatt = false
     /// Der Titel ist weggerollt.
@@ -106,19 +107,24 @@ struct ProfileView: View {
     }
 
     /// Alle Wachen und Käufe einzeln löschen, dazu die Einstellungen.
-    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) {
+    /// `false`: Es ließ sich nicht löschen, alles ist noch da.
+    @discardableResult
+    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
         for w in (try? context.fetch(FetchDescriptor<Watch>())) ?? [] { context.delete(w) }
-        try? context.save()
+        guard context.halteFest() else { return false }
         Prefs.reset(defaults)
+        return true
     }
 
-    private func deleteAll() {
-        Self.erase(context)
+    private func deleteAll() -> Bool {
+        nav.rueck = nil
+        guard Self.erase(context) else { return false }
         _ = ShareInbox.shared.drain()
         Self.forgetShopPages()
         // Zugestellte Mitteilungen nennen Produkte und Preise.
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         Task { await WatchService.planDeadlines([]) }
+        return true
     }
 
     /// Was iOS beim Laden der Shop-Seiten für die App zwischenspeichert: Seiten und Cookies.
