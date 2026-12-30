@@ -317,6 +317,9 @@
 "lookup.button" = "Sprawdź cenę bez zdjęcia";
 "lookup.foil" = "Błyszcząca (foil/holo)";
 "lookup.footer" = "Za darmo i bez zdjęcia. Dane trafiają tylko do bazy danych kart (Scryfall, TCGdex lub YGOPRODeck), nie do AI. Ceny w euro.";
+"lookup.byNumber.magic" = "Można też bez nazwy: wpisz skrót zestawu i numer.";
+"lookup.byNumber.pokemon" = "Można też bez nazwy: numer tak jak na karcie, na przykład 4/102. Nazwa pojawi się po angielsku.";
+"lookup.byNumber.yugioh" = "Można też bez nazwy: numer tak jak na karcie, na przykład LOB-EN005.";
 "lookup.game" = "Gra";
 "lookup.name" = "Nazwa karty (po angielsku)";
 "lookup.none" = "Brak jednoznacznej ceny. Sprawdź pisownię i numer. Jeśli jest kilka wydań, wolimy nie pokazać ceny, niż pokazać błędną.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "miesięcznie";
 "paywall.terms.year" = "Od %1$@: %2$@ rocznie";
 "paywall.terms.month" = "Od %1$@: %2$@ miesięcznie";
-"paywall.plain.year" = "%@ rocznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
-"paywall.plain.month" = "%@ miesięcznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
+"paywall.plain.year" = "%@ rocznie. Odnawia się automatycznie. Anulujesz w każdej chwili: Ustawienia, twoje imię, Subskrypcje.";
+"paywall.plain.month" = "%@ miesięcznie. Odnawia się automatycznie. Anulujesz w każdej chwili: Ustawienia, twoje imię, Subskrypcje.";
 "paywall.used" = "Darmowe analizy wykorzystane (%d). Z Premium fotografujesz dalej bez limitu.";
 "paywall.link.restore" = "Przywróć";
 "paywall.link.terms" = "Warunki";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d dni za darmo";
 "paywall.noTrial" = "bez darmowych dni";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
-"paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
+"paywall.renews" = "Odnawia się automatycznie. Anulujesz w każdej chwili: Ustawienia, twoje imię, Subskrypcje.";
 "cond.look" = "Zobacz rogi i krawędzie";
 "value.paid.more" = "Warte więcej niż zapłacono";
 "value.paid.less" = "Warte mniej niż zapłacono";

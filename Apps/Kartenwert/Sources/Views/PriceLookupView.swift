@@ -29,6 +29,11 @@ struct PriceLookupView: View {
                          variant: foil && game != .yugioh ? "Foil" : "", language: "English", year: "")
     }
 
+    /// Gesucht wird mit dem Namen oder allein mit der aufgedruckten Nummer.
+    nonisolated static func canSearch(_ facts: CardFacts) -> Bool {
+        !facts.name.isEmpty || LivePrices.canSearchByNumber(facts)
+    }
+
     private var facts: CardFacts { Self.facts(game: game, name: name, setCode: setCode, number: number, foil: foil) }
 
     var body: some View {
@@ -51,7 +56,7 @@ struct PriceLookupView: View {
                         .autocorrectionDisabled()
                     if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.gain) }
                 } footer: {
-                    Text(T("lookup.footer"))
+                    Text(T("lookup.footer") + " " + T("lookup.byNumber.\(game.rawValue)"))
                 }
                 .listRowBackground(KWStyle.soft)
                 Section {
@@ -65,7 +70,7 @@ struct PriceLookupView: View {
                         }
                     }
                     .tint(KWStyle.fg)
-                    .disabled(facts.name.isEmpty || isLoading)
+                    .disabled(!Self.canSearch(facts) || isLoading)
                 }
                 .listRowBackground(KWStyle.soft)
                 if let outcome {

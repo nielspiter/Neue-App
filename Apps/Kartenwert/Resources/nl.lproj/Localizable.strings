@@ -317,6 +317,9 @@
 "lookup.button" = "Prijs opzoeken zonder foto";
 "lookup.foil" = "Glanzend (foil/holo)";
 "lookup.footer" = "Gratis en zonder foto. De gegevens gaan alleen naar de kaartdatabase (Scryfall, TCGdex of YGOPRODeck), niet naar de AI. Prijzen in euro.";
+"lookup.byNumber.magic" = "Zonder naam kan ook: vul de setcode en het nummer in.";
+"lookup.byNumber.pokemon" = "Zonder naam kan ook: het nummer zoals gedrukt, bijvoorbeeld 4/102. De naam verschijnt dan in het Engels.";
+"lookup.byNumber.yugioh" = "Zonder naam kan ook: het nummer zoals gedrukt, bijvoorbeeld LOB-EN005.";
 "lookup.game" = "Spel";
 "lookup.name" = "Kaartnaam (Engels)";
 "lookup.none" = "Geen duidelijke prijs gevonden. Controleer de spelling en het nummer. Zijn er meerdere edities, dan tonen we liever geen prijs dan een verkeerde.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "per maand";
 "paywall.terms.year" = "Vanaf %1$@: %2$@ per jaar";
 "paywall.terms.month" = "Vanaf %1$@: %2$@ per maand";
-"paywall.plain.year" = "%@ per jaar. Wordt automatisch verlengd, altijd opzegbaar.";
-"paywall.plain.month" = "%@ per maand. Wordt automatisch verlengd, altijd opzegbaar.";
+"paywall.plain.year" = "%@ per jaar. Wordt automatisch verlengd. Altijd opzegbaar: Instellingen, je naam, Abonnementen.";
+"paywall.plain.month" = "%@ per maand. Wordt automatisch verlengd. Altijd opzegbaar: Instellingen, je naam, Abonnementen.";
 "paywall.used" = "Je %d gratis analyses zijn op. Met Premium ga je onbeperkt verder.";
 "paywall.link.restore" = "Herstellen";
 "paywall.link.terms" = "Voorwaarden";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d dagen gratis";
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
-"paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
+"paywall.renews" = "Wordt automatisch verlengd. Altijd opzegbaar: Instellingen, je naam, Abonnementen.";
 "cond.look" = "Hoeken en randen bekijken";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";

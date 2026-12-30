@@ -317,6 +317,9 @@
 "lookup.button" = "Consultar un precio sin foto";
 "lookup.foil" = "Brillante (foil/holo)";
 "lookup.footer" = "Gratis y sin foto. Los datos solo van a la base de datos de cartas (Scryfall, TCGdex o YGOPRODeck), no a la IA. Precios en euros.";
+"lookup.byNumber.magic" = "También sin nombre: escribe el código del set y el número.";
+"lookup.byNumber.pokemon" = "También sin nombre: el número impreso, por ejemplo 4/102. El nombre aparece en inglés.";
+"lookup.byNumber.yugioh" = "También sin nombre: el número impreso, por ejemplo LOB-EN005.";
 "lookup.game" = "Juego";
 "lookup.name" = "Nombre de la carta (en inglés)";
 "lookup.none" = "No hay un precio claro. Revisa el nombre y el número. Si hay varias ediciones, preferimos no mostrar precio a mostrar uno equivocado.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "al mes";
 "paywall.terms.year" = "Desde el %1$@: %2$@ al año";
 "paywall.terms.month" = "Desde el %1$@: %2$@ al mes";
-"paywall.plain.year" = "%@ al año. Se renueva automáticamente, cancela cuando quieras.";
-"paywall.plain.month" = "%@ al mes. Se renueva automáticamente, cancela cuando quieras.";
+"paywall.plain.year" = "%@ al año. Se renueva automáticamente. Cancela cuando quieras: Ajustes, tu nombre, Suscripciones.";
+"paywall.plain.month" = "%@ al mes. Se renueva automáticamente. Cancela cuando quieras: Ajustes, tu nombre, Suscripciones.";
 "paywall.used" = "Has usado tus %d análisis gratis. Con Premium sigues fotografiando sin límite.";
 "paywall.link.restore" = "Restaurar";
 "paywall.link.terms" = "Condiciones";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d días gratis";
 "paywall.noTrial" = "sin días gratis";
 "paywall.remind" = "Si quieres, aviso el día %d.";
-"paywall.renews" = "Se renueva automáticamente, cancela cuando quieras.";
+"paywall.renews" = "Se renueva automáticamente. Cancela cuando quieras: Ajustes, tu nombre, Suscripciones.";
 "cond.look" = "Ver esquinas y bordes";
 "value.paid.more" = "Valen más de lo que pagaste";
 "value.paid.less" = "Valen menos de lo que pagaste";

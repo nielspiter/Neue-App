@@ -317,6 +317,9 @@
 "lookup.button" = "Preis ohne Foto nachsehen";
 "lookup.foil" = "Glänzend (Foil/Holo)";
 "lookup.footer" = "Kostenlos und ohne Foto. Die Angaben gehen nur an die Karten-Datenbank (Scryfall, TCGdex oder YGOPRODeck), nicht an die KI. Preise in Euro.";
+"lookup.byNumber.magic" = "Ohne Namen geht es auch: Set-Kürzel und Nummer eintragen.";
+"lookup.byNumber.pokemon" = "Ohne Namen geht es auch: die Nummer wie gedruckt, zum Beispiel 4/102. Der Name erscheint dann auf Englisch.";
+"lookup.byNumber.yugioh" = "Ohne Namen geht es auch: die Nummer wie gedruckt, zum Beispiel LOB-EN005.";
 "lookup.game" = "Spiel";
 "lookup.name" = "Name der Karte (englisch)";
 "lookup.none" = "Kein eindeutiger Preis gefunden. Prüf Schreibweise und Nummer. Gibt es mehrere Ausgaben, zeigen wir lieber keinen Preis als einen falschen.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "im Monat";
 "paywall.terms.year" = "Ab %1$@: %2$@ im Jahr";
 "paywall.terms.month" = "Ab %1$@: %2$@ im Monat";
-"paywall.plain.year" = "%@ im Jahr. Verlängert sich automatisch, jederzeit kündbar.";
-"paywall.plain.month" = "%@ im Monat. Verlängert sich automatisch, jederzeit kündbar.";
+"paywall.plain.year" = "%@ im Jahr. Verlängert sich automatisch. Jederzeit kündbar: iPhone-Einstellungen, dein Name, Abonnements.";
+"paywall.plain.month" = "%@ im Monat. Verlängert sich automatisch. Jederzeit kündbar: iPhone-Einstellungen, dein Name, Abonnements.";
 "paywall.used" = "Deine %d Gratis-Auswertungen sind aufgebraucht. Mit Premium fotografierst du unbegrenzt weiter.";
 "paywall.link.restore" = "Wiederherstellen";
 "paywall.link.terms" = "Bedingungen";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d Tage gratis";
 "paywall.noTrial" = "ohne Gratistage";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
-"paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
+"paywall.renews" = "Verlängert sich automatisch. Jederzeit kündbar: iPhone-Einstellungen, dein Name, Abonnements.";
 "cond.look" = "Ecken und Kanten ansehen";
 "value.paid.more" = "Mehr wert als bezahlt";
 "value.paid.less" = "Weniger wert als bezahlt";

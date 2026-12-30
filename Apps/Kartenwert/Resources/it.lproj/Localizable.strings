@@ -317,6 +317,9 @@
 "lookup.button" = "Cerca un prezzo senza foto";
 "lookup.foil" = "Lucida (foil/holo)";
 "lookup.footer" = "Gratis e senza foto. I dati vanno solo al database delle carte (Scryfall, TCGdex o YGOPRODeck), non all’IA. Prezzi in euro.";
+"lookup.byNumber.magic" = "Si può anche senza nome: inserisci il codice del set e il numero.";
+"lookup.byNumber.pokemon" = "Si può anche senza nome: il numero stampato, per esempio 4/102. Il nome compare in inglese.";
+"lookup.byNumber.yugioh" = "Si può anche senza nome: il numero stampato, per esempio LOB-EN005.";
 "lookup.game" = "Gioco";
 "lookup.name" = "Nome della carta (in inglese)";
 "lookup.none" = "Nessun prezzo chiaro. Controlla nome e numero. Se ci sono più edizioni, preferiamo non mostrare un prezzo che mostrarne uno sbagliato.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "al mese";
 "paywall.terms.year" = "Dal %1$@: %2$@ all’anno";
 "paywall.terms.month" = "Dal %1$@: %2$@ al mese";
-"paywall.plain.year" = "%@ all’anno. Si rinnova in automatico, disdici quando vuoi.";
-"paywall.plain.month" = "%@ al mese. Si rinnova in automatico, disdici quando vuoi.";
+"paywall.plain.year" = "%@ all’anno. Si rinnova in automatico. Disdici quando vuoi: Impostazioni, il tuo nome, Abbonamenti.";
+"paywall.plain.month" = "%@ al mese. Si rinnova in automatico. Disdici quando vuoi: Impostazioni, il tuo nome, Abbonamenti.";
 "paywall.used" = "Hai usato le tue %d analisi gratis. Con Premium continui senza limiti.";
 "paywall.link.restore" = "Ripristina";
 "paywall.link.terms" = "Condizioni";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d giorni gratis";
 "paywall.noTrial" = "senza giorni gratis";
 "paywall.remind" = "Se vuoi, promemoria il giorno %d.";
-"paywall.renews" = "Si rinnova in automatico, disdici quando vuoi.";
+"paywall.renews" = "Si rinnova in automatico. Disdici quando vuoi: Impostazioni, il tuo nome, Abbonamenti.";
 "cond.look" = "Guarda angoli e bordi";
 "value.paid.more" = "Valgono più di quanto pagato";
 "value.paid.less" = "Valgono meno di quanto pagato";

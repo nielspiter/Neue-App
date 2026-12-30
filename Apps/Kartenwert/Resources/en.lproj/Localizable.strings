@@ -317,6 +317,9 @@
 "lookup.button" = "Look up a price without a photo";
 "lookup.foil" = "Shiny (foil/holo)";
 "lookup.footer" = "Free and without a photo. The details only go to the card database (Scryfall, TCGdex or YGOPRODeck), not to the AI. Prices in euros.";
+"lookup.byNumber.magic" = "No name needed: enter the set code and number.";
+"lookup.byNumber.pokemon" = "No name needed: enter the number as printed, for example 4/102.";
+"lookup.byNumber.yugioh" = "No name needed: enter the number as printed, for example LOB-EN005.";
 "lookup.game" = "Game";
 "lookup.name" = "Card name (English)";
 "lookup.none" = "No clear price found. Check the spelling and number. If there are several editions, we would rather show no price than a wrong one.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "a month";
 "paywall.terms.year" = "From %1$@: %2$@ a year";
 "paywall.terms.month" = "From %1$@: %2$@ a month";
-"paywall.plain.year" = "%@ a year. Renews automatically, cancel anytime.";
-"paywall.plain.month" = "%@ a month. Renews automatically, cancel anytime.";
+"paywall.plain.year" = "%@ a year. Renews automatically. Cancel any time: iPhone Settings, your name, Subscriptions.";
+"paywall.plain.month" = "%@ a month. Renews automatically. Cancel any time: iPhone Settings, your name, Subscriptions.";
 "paywall.used" = "Your %d free scans are used up. With Premium you can keep going without a limit.";
 "paywall.link.restore" = "Restore";
 "paywall.link.terms" = "Terms";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d days free";
 "paywall.noTrial" = "no free days";
 "paywall.remind" = "Optional reminder on day %d.";
-"paywall.renews" = "Renews automatically, cancel anytime.";
+"paywall.renews" = "Renews automatically. Cancel any time: iPhone Settings, your name, Subscriptions.";
 "cond.look" = "Look at corners and edges";
 "value.paid.more" = "Worth more than you paid";
 "value.paid.less" = "Worth less than you paid";

@@ -404,10 +404,25 @@ extension LivePrices {
     /// Sprachen, in denen ein Pokémon-Name gesucht wird: die der App und Englisch. Zur Datenbank gehen nur Name und Sprache des Namens.
     static func nameLanguages(_ app: String = AppLang.current()) -> [String] { app == "en" ? ["en"] : [app, "en"] }
 
+    /// Reicht die aufgedruckte Nummer allein? Magic braucht das Set-Kürzel dazu, Pokémon die ganze Nummer („4/102“),
+    /// Yu-Gi-Oh! den ganzen Code („LOB-EN005“).
+    static func canSearchByNumber(_ card: CardFacts) -> Bool {
+        let number = collectorNumber(card.number)
+        guard !number.isEmpty else { return false }
+        switch card.gameKind {
+        case .magic: return !card.setCode.trimmingCharacters(in: .whitespaces).isEmpty
+        case .pokemon: return (printedTotal(card.number) ?? 0) > 0
+        case .yugioh: return number.contains("-") && number.contains(where: \.isNumber)
+        default: return false
+        }
+    }
+
     /// Von Hand eingegebene Angaben nachschlagen. Magic und Yu-Gi-Oh! wie bei `fetch`: Nur ein eindeutiger Treffer mit Preis zählt.
     static func lookup(_ card: CardFacts, languages: [String] = nameLanguages(), session: URLSession = .shared) async -> LookupAnswer {
-        guard isSupported(card, currency: "EUR") else { return .nothing }
+        let hasName = !card.lookupName.isEmpty
+        guard hasName ? isSupported(card, currency: "EUR") : canSearchByNumber(card) else { return .nothing }
         do {
+            if !hasName { return try await numberLookup(card, session: session) }
             switch card.gameKind {
             case .magic:
                 guard let json = try await magicCard(card, session: session),
@@ -416,16 +431,103 @@ extension LivePrices {
             case .pokemon:
                 return try await pokemonLookup(card, languages: languages, session: session)
             case .yugioh:
-                guard let data = try await yugioh(card, session: session) else { return .nothing }
-                if yugiohIsShared(data) { return .shared }
-                guard let price = quote(yugiohPrice(data, number: card.number), source: "YGOPRODeck") else { return .nothing }
-                return .found(yugiohHit(data, asked: card, quote: price))
+                return try await yugiohLookup(card, session: session)
             default:
                 return .nothing
             }
         } catch {
             return .offline
         }
+    }
+
+    private static func yugiohLookup(_ card: CardFacts, session: URLSession) async throws -> LookupAnswer {
+        guard let data = try await yugioh(card, session: session) else { return .nothing }
+        if yugiohIsShared(data) { return .shared }
+        guard let price = quote(yugiohPrice(data, number: card.number), source: "YGOPRODeck") else { return .nothing }
+        return .found(yugiohHit(data, asked: card, quote: price))
+    }
+
+    // MARK: Nur mit der Nummer
+
+    private static func numberLookup(_ card: CardFacts, session: URLSession) async throws -> LookupAnswer {
+        switch card.gameKind {
+        case .magic:
+            guard let json = try await magicCard(card, session: session), !text(json["name"]).isEmpty else { return .nothing }
+            var facts = card
+            facts.name = text(json["name"])
+            facts.nameEn = facts.name
+            guard let price = quote(magicPrice(json, name: facts.name, finish: card.finish), source: "Scryfall") else { return .nothing }
+            return .found(magicHit(json, asked: facts, quote: price))
+        case .pokemon:
+            return try await pokemonNumberLookup(card, session: session)
+        case .yugioh:
+            // Erst der Name zum Code (die Datenbank kennt den englischen), dann wie bei der Suche mit Namen.
+            var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardsetsinfo.php")
+            components?.queryItems = [URLQueryItem(name: "setcode", value: yugiohEnglishCode(card.number))]
+            guard let data = try await get(components?.url, session: session), let json = object(data),
+                  !text(json["name"]).isEmpty else { return .nothing }
+            var facts = card
+            facts.name = text(json["name"])
+            facts.nameEn = facts.name
+            return try await yugiohLookup(facts, session: session)
+        default:
+            return .nothing
+        }
+    }
+
+    /// „4/102“: erst die Sets mit 102 Karten, darin die Nummer 4. Gesucht wird im englischen Verzeichnis, denn die Nummer sagt
+    /// nichts über die Sprache der Karte; sie bleibt offen.
+    private static func pokemonNumberLookup(_ card: CardFacts, session: URLSession) async throws -> LookupAnswer {
+        let language = "en"
+        guard let total = printedTotal(card.number),
+              let list = try await get(URL(string: "https://api.tcgdex.net/v2/\(language)/sets"), session: session) else { return .nothing }
+        let sets = tcgdexSets(list, official: total)
+        guard !sets.isEmpty else { return .nothing }
+        guard sets.count <= mostChoices else { return .tooMany }
+        var hits: [LookupHit] = []
+        var isComplete = true
+        for set in sets {
+            let url = URL(string: "https://api.tcgdex.net/v2/\(language)/sets/\(encode(set))")
+            guard let data = try await get(url, session: session) else {
+                isComplete = false
+                continue
+            }
+            for id in tcgdexCardIDs(inSet: data, number: card.number) {
+                guard let json = try await pokemonCard(id, language: language, session: session) else {
+                    isComplete = false
+                    continue
+                }
+                hits.append(tcgdexHit(json, id: id, asked: card, nameLanguage: language))
+            }
+        }
+        guard !hits.isEmpty else { return .nothing }
+        return hits.count == 1 && isComplete ? .found(hits[0]) : .several(hits)
+    }
+
+    /// Kennungen der Sets mit genau dieser gedruckten Größe.
+    static func tcgdexSets(_ data: Data, official total: Int) -> [String] {
+        guard let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return [] }
+        return list.compactMap { entry -> String? in
+            guard let count = entry["cardCount"] as? [String: Any], count["official"] as? Int == total else { return nil }
+            return entry["id"] as? String
+        }
+    }
+
+    /// Karten eines Sets mit dieser Nummer.
+    static func tcgdexCardIDs(inSet data: Data, number printed: String) -> [String] {
+        guard !collectorNumber(printed).isEmpty, let cards = object(data)?["cards"] as? [[String: Any]],
+              let list = try? JSONSerialization.data(withJSONObject: cards) else { return [] }
+        return tcgdexMatches(list, number: printed)
+    }
+
+    /// „LOB-DE005“ → „LOB-EN005“; die Datenbank führt nur die englischen Codes.
+    static func yugiohEnglishCode(_ printed: String) -> String {
+        let code = printed.uppercased().trimmingCharacters(in: .whitespaces)
+        let parts = code.split(separator: "-")
+        guard parts.count == 2 else { return code }
+        let region = parts[1].prefix(while: { !$0.isNumber })
+        guard !region.isEmpty else { return code }
+        return "\(parts[0])-EN\(parts[1].dropFirst(region.count))"
     }
 
     private static func pokemonLookup(_ card: CardFacts, languages: [String], session: URLSession) async throws -> LookupAnswer {

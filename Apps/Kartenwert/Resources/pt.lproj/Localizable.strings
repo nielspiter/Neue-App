@@ -317,6 +317,9 @@
 "lookup.button" = "Consultar preço sem foto";
 "lookup.foil" = "Brilhante (foil/holo)";
 "lookup.footer" = "Grátis e sem foto. Os dados só vão para a base de dados de cartas (Scryfall, TCGdex ou YGOPRODeck), não para a IA. Preços em euros.";
+"lookup.byNumber.magic" = "Também dá sem nome: escreve o código do set e o número.";
+"lookup.byNumber.pokemon" = "Também dá sem nome: o número impresso, por exemplo 4/102. O nome aparece em inglês.";
+"lookup.byNumber.yugioh" = "Também dá sem nome: o número impresso, por exemplo LOB-EN005.";
 "lookup.game" = "Jogo";
 "lookup.name" = "Nome da carta (em inglês)";
 "lookup.none" = "Sem preço claro. Verifica o nome e o número. Se houver várias edições, preferimos não mostrar preço a mostrar um errado.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "por mês";
 "paywall.terms.year" = "A partir de %1$@: %2$@ por ano";
 "paywall.terms.month" = "A partir de %1$@: %2$@ por mês";
-"paywall.plain.year" = "%@ por ano. Renova-se automaticamente, cancela quando quiseres.";
-"paywall.plain.month" = "%@ por mês. Renova-se automaticamente, cancela quando quiseres.";
+"paywall.plain.year" = "%@ por ano. Renova-se automaticamente. Cancela quando quiseres: Definições, o teu nome, Subscrições.";
+"paywall.plain.month" = "%@ por mês. Renova-se automaticamente. Cancela quando quiseres: Definições, o teu nome, Subscrições.";
 "paywall.used" = "Já usaste as tuas %d análises grátis. Com o Premium continuas sem limite.";
 "paywall.link.restore" = "Restaurar";
 "paywall.link.terms" = "Condições";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d dias grátis";
 "paywall.noTrial" = "sem dias grátis";
 "paywall.remind" = "Se quiseres, lembrete no dia %d.";
-"paywall.renews" = "Renova-se automaticamente, cancela quando quiseres.";
+"paywall.renews" = "Renova-se automaticamente. Cancela quando quiseres: Definições, o teu nome, Subscrições.";
 "cond.look" = "Ver cantos e bordas";
 "value.paid.more" = "Valem mais do que pagaste";
 "value.paid.less" = "Valem menos do que pagaste";

@@ -360,7 +360,10 @@ struct CardPaywall: View {
                 // Die Verlängerung steht schon beim gewählten Abo.
                 ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none).filter { $0 != T("paywall.renews") }, id: \.self) { small($0) }
             } else if (selected?.trialDays ?? 0) > 0 {
-                small(T("paywall.renews"))
+                // Der Weg zum Kündigen steht so groß wie der Abbuchungstag.
+                Text(keepTogether(T("paywall.renews")))
+                    .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if isSample { small(coreText("paywall.fine.sample")) }
             if isLarge {

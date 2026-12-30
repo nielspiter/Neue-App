@@ -139,6 +139,78 @@ final class DataSheetTests: XCTestCase {
                   number: number, rarity: "", variant: "", language: "English", year: "")
     }
 
+    // MARK: Suche nur mit der Nummer
+
+    /// „4/102“ ohne Namen: erst die Sets mit 102 Karten, darin die 4. Zur Datenbank gehen nur Set- und Kartenkennung.
+    func testPokemonNumberAloneFindsTheCards() async {
+        let sets = #"[{"id":"base1","cardCount":{"official":102}},{"id":"hgss4","cardCount":{"official":102}},{"id":"sv03","cardCount":{"official":197}}]"#
+        func card(_ set: String) -> Data {
+            Data(#"{"name":"Charizard","localId":"4","set":{"name":"\#(set)","cardCount":{"official":102}},"variants":{"holo":true}}"#.utf8)
+        }
+        Recorder.pages = [
+            "/v2/en/sets": Data(sets.utf8),
+            "/v2/en/sets/base1": Data(#"{"cards":[{"id":"base1-4","localId":"4"},{"id":"base1-40","localId":"40"}]}"#.utf8),
+            "/v2/en/sets/hgss4": Data(#"{"cards":[{"id":"hgss4-4","localId":"4"}]}"#.utf8),
+            "/v2/en/cards/base1-4": card("Base Set"),
+            "/v2/en/cards/hgss4-4": card("Triumphant")
+        ]
+        let typed = PriceLookupView.facts(game: .pokemon, name: "", setCode: "", number: "4/102", foil: false)
+        XCTAssertTrue(PriceLookupView.canSearch(typed))
+        let answer = await LivePrices.lookup(typed, languages: ["de", "en"], session: session())
+        guard case .several(let hits) = answer else { return XCTFail("\(answer)") }
+        XCTAssertEqual(hits.map(\.facts.setName), ["Base Set", "Triumphant"])
+        XCTAssertEqual(hits.first?.facts.number, "4/102")
+        XCTAssertEqual(hits.first?.facts.language, "", "Die Nummer sagt nichts über die Sprache der Karte")
+        checkLookups(host: "api.tcgdex.net", allowedQuery: [], allowedValues: [])
+        XCTAssertEqual(Set(Recorder.requests.map { $0.request.url!.path }), Set(Recorder.pages.keys))
+    }
+
+    func testMagicAndYugiohNumberAlone() async {
+        Recorder.pages = ["/cards/m10/146": Data(#"{"name":"Lightning Bolt","set":"m10","set_name":"Magic 2010","collector_number":"146","finishes":["nonfoil"],"prices":{"eur":"1.50"}}"#.utf8)]
+        let magic = await LivePrices.lookup(PriceLookupView.facts(game: .magic, name: "", setCode: "M10", number: "146", foil: false), session: session())
+        guard case .found(let bolt) = magic else { return XCTFail("\(magic)") }
+        XCTAssertEqual(bolt.facts.name, "Lightning Bolt")
+        XCTAssertEqual(bolt.quote?.trend, 1.5)
+
+        Recorder.requests = []
+        Recorder.pages = [
+            "/api/v7/cardsetsinfo.php": Data(#"{"name":"Karte X","set_code":"ABC-EN001"}"#.utf8),
+            "/api/v7/cardinfo.php": Data(#"{"data":[{"name":"Karte X","card_sets":[{"set_name":"Set X","set_code":"ABC-EN001"}],"card_prices":[{"cardmarket_price":"2.00"}]}]}"#.utf8)
+        ]
+        let yugioh = await LivePrices.lookup(PriceLookupView.facts(game: .yugioh, name: "", setCode: "", number: "ABC-DE001", foil: false), session: session())
+        guard case .found(let duel) = yugioh else { return XCTFail("\(yugioh)") }
+        XCTAssertEqual(duel.facts.name, "Karte X")
+        XCTAssertEqual(duel.facts.number, "ABC-DE001")
+        checkLookups(host: "db.ygoprodeck.com", allowedQuery: ["setcode", "name"], allowedValues: ["ABC-EN001", "Karte X"])
+    }
+
+    /// Ohne Namen und ohne vollständige Nummer wird gar nicht gefragt.
+    func testIncompleteNumberIsNotSent() async {
+        for (game, number) in [(CardGame.pokemon, "4"), (.magic, "146"), (.yugioh, "005")] {
+            let typed = PriceLookupView.facts(game: game, name: "", setCode: "", number: number, foil: false)
+            XCTAssertFalse(PriceLookupView.canSearch(typed))
+            let answer = await LivePrices.lookup(typed, session: session())
+            XCTAssertEqual(answer, .nothing)
+        }
+        XCTAssertTrue(Recorder.requests.isEmpty)
+        XCTAssertEqual(LivePrices.yugiohEnglishCode("lob-de005"), "LOB-EN005")
+        XCTAssertEqual(LivePrices.yugiohEnglishCode("LOB-005"), "LOB-005")
+    }
+
+    /// Der Weg zum Kündigen steht in jeder Sprache auf der Bezahlseite, mit und ohne Gratis-Tage.
+    func testPaywallNamesTheWayToCancel() throws {
+        let words = ["de": "Abonnements", "en": "Subscriptions", "fr": "Abonnements", "es": "Suscripciones",
+                     "it": "Abbonamenti", "pt": "Subscrições", "nl": "Abonnementen", "pl": "Subskrypcje"]
+        for (code, word) in words {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), code)
+            let bundle = try XCTUnwrap(Bundle(path: path), code)
+            for key in ["paywall.renews", "paywall.plain.year", "paywall.plain.month"] {
+                let text = bundle.localizedString(forKey: key, value: "FEHLT", table: nil)
+                XCTAssertTrue(text.contains(word), "\(code) \(key): \(text)")
+            }
+        }
+    }
+
     func testMagicLookupSendsOnlyNameSetAndNumber() async {
         _ = await LivePrices.fetch(for: facts(game: .magic, name: "Lightning Bolt", setCode: "M10", number: "146"), currency: "EUR", session: session())
         checkLookups(host: "api.scryfall.com", allowedQuery: [], allowedValues: [])

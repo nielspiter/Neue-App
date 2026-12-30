@@ -317,6 +317,9 @@
 "lookup.button" = "Chercher un prix sans photo";
 "lookup.foil" = "Brillante (foil/holo)";
 "lookup.footer" = "Gratuit et sans photo. Les informations vont uniquement à la base de données de cartes (Scryfall, TCGdex ou YGOPRODeck), pas à l’IA. Prix en euros.";
+"lookup.byNumber.magic" = "Sans nom, c’est possible aussi : indique le code du set et le numéro.";
+"lookup.byNumber.pokemon" = "Sans nom, c’est possible aussi : le numéro imprimé, par exemple 4/102. Le nom s’affiche alors en anglais.";
+"lookup.byNumber.yugioh" = "Sans nom, c’est possible aussi : le numéro imprimé, par exemple LOB-EN005.";
 "lookup.game" = "Jeu";
 "lookup.name" = "Nom de la carte (en anglais)";
 "lookup.none" = "Aucun prix clair trouvé. Vérifie l’orthographe et le numéro. S’il existe plusieurs éditions, nous préférons ne rien afficher qu’un prix faux.";
@@ -362,8 +365,8 @@
 "paywall.inMonth" = "par mois";
 "paywall.terms.year" = "À partir du %1$@ : %2$@ par an";
 "paywall.terms.month" = "À partir du %1$@ : %2$@ par mois";
-"paywall.plain.year" = "%@ par an. Renouvellement automatique, résiliable à tout moment.";
-"paywall.plain.month" = "%@ par mois. Renouvellement automatique, résiliable à tout moment.";
+"paywall.plain.year" = "%@ par an. Renouvellement automatique. Résiliable à tout moment : Réglages, ton nom, Abonnements.";
+"paywall.plain.month" = "%@ par mois. Renouvellement automatique. Résiliable à tout moment : Réglages, ton nom, Abonnements.";
 "paywall.used" = "Tes %d analyses gratuites sont épuisées. Avec Premium, tu continues sans limite.";
 "paywall.link.restore" = "Restaurer";
 "paywall.link.terms" = "Conditions";
@@ -583,7 +586,7 @@
 "paywall.trialDays.other" = "%d jours gratuits";
 "paywall.noTrial" = "sans jours gratuits";
 "paywall.remind" = "Rappel au jour %d si tu veux.";
-"paywall.renews" = "Renouvellement automatique, résiliable à tout moment.";
+"paywall.renews" = "Renouvellement automatique. Résiliable à tout moment : Réglages, ton nom, Abonnements.";
 "cond.look" = "Voir les coins et les bords";
 "value.paid.more" = "Valent plus que le prix payé";
 "value.paid.less" = "Valent moins que le prix payé";
