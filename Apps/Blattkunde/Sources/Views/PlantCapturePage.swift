@@ -34,6 +34,7 @@ struct PlantCapturePage: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
     @State private var loadFailed = false
+    @State private var asksDiscard = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var current: PhotoSlot { slots[min(PhotoSlots.next(shots: shots.count, slots: slots.count) ?? slots.count - 1, slots.count - 1)] }
@@ -48,6 +49,9 @@ struct PlantCapturePage: View {
         .padding(.bottom, 12)
         .herbSheet()
         .statusBarHidden()
+        .confirmationDialog(T("discard.photos"), isPresented: $asksDiscard, titleVisibility: .visible) {
+            Button(T("discard.confirm"), role: .destructive, action: onClose)
+        }
         .onAppear { camera.start() }
         .onDisappear { camera.stop() }
         .onChange(of: pickerItem) { _, item in
@@ -120,7 +124,7 @@ struct PlantCapturePage: View {
 
     private var bar: some View {
         HStack {
-            CloseCircle(onPhoto: true, action: onClose)
+            CloseCircle(onPhoto: true) { if shots.isEmpty { onClose() } else { asksDiscard = true } }
             Spacer(minLength: 8)
             if let left = freeLeft {
                 Text(coreText("capture.freeLeft", left))

@@ -30,7 +30,7 @@ struct WeekStrip: View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
             ForEach(days, id: \.self) { day in
-                Text(day.formatted(.dateTime.weekday(.narrow).locale(PlantLanguage.locale)))
+                Text(day.formatted(Date.FormatStyle.plant().weekday(.narrow)))
                     .font(HerbFont.scaled(13, weight: isToday(day) ? .semibold : .regular))
                     .foregroundStyle(isToday(day) ? Herb.ink : Herb.mute)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -83,7 +83,7 @@ struct WeekStrip: View {
     /// „Farn. gegossen: Montag. gießen: Donnerstag, Sonntag.“
     static func spoken(name: String, marks: [Watering.DayMark], days: [Date]) -> String {
         func line(_ key: String, _ isOn: (Watering.DayMark) -> Bool) -> String? {
-            let names = zip(marks, days).filter { isOn($0.0) }.map { $0.1.formatted(.dateTime.weekday(.wide).locale(PlantLanguage.locale)) }
+            let names = zip(marks, days).filter { isOn($0.0) }.map { $0.1.formatted(Date.FormatStyle.plant().weekday(.wide)) }
             return names.isEmpty ? nil : T(key) + ": " + names.joined(separator: ", ")
         }
         return ([name] + [line("week.legend.watered") { $0.watered }, line("week.legend.due") { $0.waterDue },

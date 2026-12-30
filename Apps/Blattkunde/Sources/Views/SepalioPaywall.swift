@@ -306,7 +306,7 @@ struct SepalioPaywall: View {
     private func terms(_ offer: Offer) -> String {
         guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", offer.price, offer.period) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(PlantLanguage.locale))
+        let day = charge.formatted(Date.FormatStyle.plant().day().month(.wide).year())
         let text = coreText("paywall.fine.trialDate", offer.trialDays, day, offer.price, offer.period)
         guard offer.trialDays > 1 else { return text }
         let reminderDay = Reminders.trialReminderDay(trialDays: offer.trialDays)

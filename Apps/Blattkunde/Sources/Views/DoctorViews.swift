@@ -114,14 +114,14 @@ extension DoctorCase {
     var headline: String {
         guard let latest = followUps.last else { return diagnosis?.shown.problem ?? "" }
         if let note = latest.note, !note.isEmpty { return note }
-        return T("doc.progress.photo", latest.date.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+        return T("doc.progress.photo", latest.date.formatted(Date.FormatStyle.plant().day().month(.wide)))
     }
 
     /// „erledigt“, „Nachkontrolle jetzt fällig“ oder wann das nächste Foto dran ist.
     func statusText(now: Date) -> String {
         guard isOpen else { return T("stamp.closed") }
         guard !isRecheckDue(now: now), let day = recheckAt else { return T("doc.recheck.due") }
-        return T("doc.recheck", day.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+        return T("doc.recheck", day.formatted(Date.FormatStyle.plant().day().month(.wide)))
     }
 }
 
@@ -211,7 +211,7 @@ struct CasePhotos: View {
     }
 
     private func day(_ date: Date) -> some View {
-        Text(date.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+        Text(date.formatted(Date.FormatStyle.plant().day().month(.wide)))
             .font(HerbFont.scaled(15, weight: .semibold))
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(.white)
@@ -371,9 +371,11 @@ struct DiagnosisResultView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query private var cases: [DoctorCase]
     @Query private var specimens: [Specimen]
 
+    @State private var asksDiscard = false
     @State private var doneSteps: Set<Int> = []
     /// Ob die Erinnerung an die Nachkontrolle wirklich kommt (Blattkunde-P5): nie „geplant“ zusagen, wenn Mitteilungen aus sind.
     @State private var promise: Reminders.Promise = .ifAllowed
@@ -391,7 +393,7 @@ struct DiagnosisResultView: View {
         PhotoPage(headerHeight: 340) { top in
             MarkedPhoto(image: image, spot: spot, shade: 0)
                 .overlay(alignment: .topLeading) { if isDemo { ExamplePill().padding(.leading, 20).padding(.top, top + 20) } }
-                .overlay(alignment: .topTrailing) { CloseCircle(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, top + 8) }
+                .overlay(alignment: .topTrailing) { CloseCircle(onPhoto: true) { close() }.padding(.trailing, 16).padding(.top, top + 8) }
         } content: {
             VStack(alignment: .leading, spacing: 20) {
                 if let note {
@@ -427,6 +429,10 @@ struct DiagnosisResultView: View {
             }
         }
         .onAppear(perform: onShown)
+        .confirmationDialog(T("discard.diagnosis"), isPresented: $asksDiscard, titleVisibility: .visible) {
+            Button(T("doc.save"), action: save)
+            Button(T("discard.confirm"), role: .destructive) { onDone(false) }
+        }
         .alert(T("save.failed.title"), isPresented: $saveFailed) {
             Button(coreText("common.ok")) {}
         } message: { Text(T("save.failed.body")) }
@@ -455,7 +461,7 @@ struct DiagnosisResultView: View {
 
     private var recheckBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("doc.recheck", recheckDate.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale))))
+            Text(T("doc.recheck", recheckDate.formatted(Date.FormatStyle.plant().day().month(.wide))))
                 .font(HerbFont.scaled(17, weight: .semibold))
                 .foregroundStyle(Herb.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -480,13 +486,20 @@ struct DiagnosisResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
-            Button(action: onRetake) { Label(T("doc.again"), systemImage: "camera") }
+            Button {
+                // Ohne freie Auswertung käme nur die Bezahlseite, und die Diagnose wäre weg.
+                if core.gate.canScan { onRetake() } else { close() }
+            } label: { Label(T("doc.again"), systemImage: "camera") }
                 .buttonStyle(OutlineButtonStyle())
         }
     }
 
     private var recheckDate: Date {
         Calendar.current.date(byAdding: .day, value: diagnosis.recheckDays, to: .now) ?? .now
+    }
+
+    private func close() {
+        if Keep.asksBeforeDiscard(isDemo: isDemo, isSaved: savedNumber != nil) { asksDiscard = true } else { onDone(false) }
     }
 
     private func save() {
@@ -550,7 +563,7 @@ struct CaseDetailView: View {
                     if doctorCase.isOpen { healedButton } else { closedActions }
                 }
                 Text(T("doc.case.number", String(format: "%02d", doctorCase.number),
-                       doctorCase.createdAt.formatted(.dateTime.day().month(.wide).year().locale(PlantLanguage.locale))))
+                       doctorCase.createdAt.formatted(Date.FormatStyle.plant().day().month(.wide).year())))
                     .font(HerbFont.scaled(15))
                     .foregroundStyle(Herb.mute)
                 Button(role: .destructive) { confirmDelete = true } label: {
@@ -620,7 +633,7 @@ struct CaseDetailView: View {
     @ViewBuilder private var recheckLine: some View {
         if let recheck = doctorCase.recheckAt {
             let due = doctorCase.isRecheckDue(now: today)
-            Text(due ? T("doc.recheck.due") : T("doc.recheck", recheck.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale))))
+            Text(due ? T("doc.recheck.due") : T("doc.recheck", recheck.formatted(Date.FormatStyle.plant().day().month(.wide))))
                 .font(HerbFont.text(15, weight: .semibold))
                 .foregroundStyle(due ? Herb.warn : Herb.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -641,7 +654,7 @@ struct CaseDetailView: View {
 
     @ViewBuilder private var closedActions: some View {
         if let closed = doctorCase.closedAt {
-            Text(T("doc.closed.on", closed.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale))))
+            Text(T("doc.closed.on", closed.formatted(Date.FormatStyle.plant().day().month(.twoDigits).year())))
                 .font(HerbFont.scaled(15))
                 .foregroundStyle(Herb.mute)
         }
@@ -681,7 +694,7 @@ struct CaseDetailView: View {
                     if let image = PhotoCache.image(data, maxPixels: 800) { Image(uiImage: image).resizable().scaledToFill() } else { Herb.tint }
                 }
                 .clipped()
-            Text(date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale)))
+            Text(date.formatted(Date.FormatStyle.plant().day().month(.abbreviated)))
                 .font(HerbFont.text(13)).foregroundStyle(Herb.mute)
         }
         .frame(maxWidth: .infinity)

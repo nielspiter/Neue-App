@@ -210,7 +210,7 @@ enum Watering {
         guard everyDays > 0 else { return T("fertilize.none") }
         guard let due = fertilizeDue(anchor: anchor, everyDays: everyDays, winterPause: winterPause, now: now) else { return "–" }
         if due != nextDue(lastWatered: anchor, everyDays: everyDays), due > now {
-            return T("fertilize.pause", due.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+            return T("fertilize.pause", due.formatted(Date.FormatStyle.plant().day().month(.wide)))
         }
         return dayLabel(due, now: now)
     }
@@ -254,7 +254,7 @@ enum Watering {
         if days == 0 { return T("water.today") }
         if days == 1 { return T("water.tomorrow") }
         if days < 14 { return T("water.in", days) }
-        return due.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale))
+        return due.formatted(Date.FormatStyle.plant().day().month(.abbreviated))
     }
 
     /// Zeitpunkte der Gieß-Erinnerung (Blattkunde-P4): am Fälligkeitstag zur gewählten Stunde; ist das schon vorbei
@@ -302,6 +302,17 @@ enum Watering {
         log.remove(at: index)
         specimen.careLog = log
         let latest = log.filter { $0.kind == event.kind }.map(\.date).max()
+        switch event.kind {
+        case .water: specimen.lastWatered = latest
+        case .fertilize: specimen.lastFertilized = latest
+        }
+    }
+
+    /// „Rückgängig“ nach dem Entfernen: Der Eintrag kommt an seinen Tag zurück, der letzte Termin gilt wieder.
+    @MainActor
+    static func restore(_ event: CareEvent, to specimen: Specimen) {
+        specimen.careLog.append(event)
+        let latest = specimen.careLog.filter { $0.kind == event.kind }.map(\.date).max()
         switch event.kind {
         case .water: specimen.lastWatered = latest
         case .fertilize: specimen.lastFertilized = latest

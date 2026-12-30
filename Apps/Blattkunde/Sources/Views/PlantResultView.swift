@@ -282,7 +282,7 @@ struct PlantResultView: View {
     private var actions: some View {
         VStack(spacing: 4) {
             if analysis.asksForMorePhotos {
-                Button { if onAddPhoto == nil { onRetake() } else { showsCamera = true } } label: {
+                Button { if onAddPhoto == nil { retake() } else { showsCamera = true } } label: {
                     Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
                 }
                 .buttonStyle(BlockButtonStyle())
@@ -302,6 +302,13 @@ struct PlantResultView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// Neu aufnehmen. Reicht es nicht mehr für eine weitere Auswertung, bleibt dieser Fund im Herbar.
+    private func retake() {
+        if Keep.keepsOnRetake(isDemo: isDemo, isSaved: savedNumber != nil, hasFailed: hasFailed, canScan: core.gate.canScan),
+           !insert(inGarden: false) { return }
+        onRetake()
     }
 
     /// Erst fragen, wann zuletzt gegossen wurde: Sonst begänne der Plan heute, obwohl die Pflanze vielleicht seit einer Woche trocken steht.

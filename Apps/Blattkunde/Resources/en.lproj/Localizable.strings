@@ -103,6 +103,10 @@
 "detail.remove.garden" = "Remove from garden";
 "detail.share" = "Share or print label";
 "detail.water.next" = "Next time: %@";
+"discard.confirm" = "Discard";
+"discard.diagnosis" = "Diagnosis not saved yet";
+"discard.input" = "Discard your entries?";
+"discard.photos" = "Discard the photos you took?";
 "doc.again" = "Retake";
 "doc.case.number" = "Case %@ · %@";
 "doc.cause.likely" = "Most likely cause";

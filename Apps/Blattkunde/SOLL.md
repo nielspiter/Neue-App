@@ -3,6 +3,46 @@
 Stand: 14.12.2026 · Messlatte 3.2 · Code-Stand: Testversion gebaut (Teil 2, Prüflauf offen) · Punktzahl: – (Selbstnote folgt nach erster Testversion) · Vermerk: Vorsprung ungeprüft
 Quellen: `Apps/Blattkunde/LEITBILD.md` (PictureThis, Websuche 14.12.), Rangliste 4.12. (Markt „Pflanzen & Natur bestimmen“).
 
+## Spitzenplan (30.12.2026)
+
+Hauptsache: Pflanze fotografieren, ehrlich wissen was sie ist und ob sie schadet, und sie nicht vertrocknen lassen.
+Gewolltes Gefühl: ruhige Sicherheit, dass niemand zu Schaden kommt und nichts vertrocknet.
+Signaturmoment: Nach „Gegossen“ steigt im eigenen Foto die Farbe von unten nach oben (Haptik, 1 Sekunde, bei „Bewegung reduzieren“ Überblendung).
+
+### Hauptseiten (Zweck / Hauptaktion / danach)
+- Start: welche Pflanze heute Wasser braucht / „Gegossen“ / Rückgängig oder nächste Pflanze.
+- Ergebnis: Name, Sicherheit, Gift / „In den Garten“ (unsicher: Foto ergänzen) / Garten.
+- Doktor: offener Fall und was jetzt hilft / Kontrollfoto / Fall schließen.
+- Garten: alle Pflanzen nach Gießtag / „Gegossen“ / Pflanzenseite.
+- Profil: wen giftige Pflanzen betreffen / Haushalt, Erinnerungen.
+
+### Verstöße und Abhilfe
+- ✓ Datum konnte auf iPhones mit Region Saudi-Arabien islamisch erscheinen (alle Datumsanzeigen).
+- ✓ R1 (A): Gieß-Eintrag und Verlaufsfoto wurden ohne Weg zurück entfernt. Jetzt „Rückgängig“.
+- ✓ K6 (A): Kreuz im Diagnose-Ergebnis warf die Diagnose still weg. Jetzt Frage „Fall anlegen“ oder „Verwerfen“.
+- ✓ K6 (A): Kreuz in der Kamera warf aufgenommene Fotos still weg. Jetzt Nachfrage.
+- ✓ K6 (A): „Pflanze anlegen“ ließ sich samt Foto und Name wegwischen. Jetzt gesperrt, Schließen fragt nach.
+- ✓ K7 (A): „Neu aufnehmen“ ohne freie Auswertung verlor den Fund, obwohl „bleibt im Herbar“ dasteht.
+- ✓ E2/B: Die Farbe stieg 1,3 Sekunden, jetzt 1,0.
+- K1 (A), teilweise offen: Name und Gießabstand lassen sich erst auf der Pflanzenseite ändern, und das Schließen sichert ins Herbar. Nicht geändert (Aufbau).
+- T5: „Foto entfernen“ liegt nur auf langem Drücken. Keine Wischgeste, darum belassen.
+- Speichern beim Ändern (Name, Gießen, Fall schließen) meldet keinen Fehler. iOS sichert später selbst; nicht belegt als Verlust.
+
+### Mögliche Probleme (Vorbeugung / Prüfung)
+- KI falsch: Sicherheitsstufe, „unbekannt“ nie als ungiftig / Testfotos mit schlechtem Licht.
+- KI-Ausfall oder kein Netz: Meldung, Foto bleibt, erneut versuchen / Flugmodus.
+- Vergiftungsnummern falsch: jede Nummer vor Veröffentlichung öffnen / amtliche Seiten.
+- Mitteilungen verboten: Hinweis mit Weg in die Einstellungen / ablehnen.
+- Speicher voll: neue Einträge melden es / Gerät füllen.
+- Apple 4.3: eigener Nutzen Gießstand im Foto und Gift-Ampel.
+
+### Am Gerät prüfen
+- Die vier neuen Nachfragen (Kamera schließen, Diagnose schließen, Anlegen schließen, „Rückgängig“) auch mit VoiceOver.
+- Region Saudi-Arabien: Daten gregorianisch. Größte Schrift auf iPhone SE.
+
+### Nur Niels
+- Notrufnummern prüfen lassen. KI-Test mit echten Pflanzenfotos.
+
 ## 1. Anspruch
 Wer eine unbekannte Pflanze vor sich hat (Zimmer, Garten, Spaziergang), weiß nach einem Foto in unter 10 Sekunden, was es ist, **wie sicher** das ist,
 ob sie für Kind, Hund oder Katze giftig ist und was sie braucht. Besser als PictureThis, wenn: bei Unsicherheit ehrlich „unsicher“ statt falscher Name,

@@ -103,6 +103,10 @@
 "detail.remove.garden" = "Uit de tuin halen";
 "detail.share" = "Etiket delen of afdrukken";
 "detail.water.next" = "Volgende keer: %@";
+"discard.confirm" = "Verwijderen";
+"discard.diagnosis" = "Diagnose nog niet bewaard";
+"discard.input" = "Invoer verwijderen?";
+"discard.photos" = "Gemaakte foto’s verwijderen?";
 "doc.again" = "Opnieuw maken";
 "doc.case.number" = "Geval %@ · %@";
 "doc.cause.likely" = "Meest waarschijnlijke oorzaak";

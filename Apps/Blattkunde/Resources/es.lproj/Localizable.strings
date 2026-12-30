@@ -103,6 +103,10 @@
 "detail.remove.garden" = "Quitar del jardín";
 "detail.share" = "Compartir o imprimir etiqueta";
 "detail.water.next" = "Próxima vez: %@";
+"discard.confirm" = "Descartar";
+"discard.diagnosis" = "El diagnóstico aún no está guardado";
+"discard.input" = "¿Descartar los datos?";
+"discard.photos" = "¿Descartar las fotos hechas?";
 "doc.again" = "Volver a fotografiar";
 "doc.case.number" = "Caso %@ · %@";
 "doc.cause.likely" = "Causa más probable";

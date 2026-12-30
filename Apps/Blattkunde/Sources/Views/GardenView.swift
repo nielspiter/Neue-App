@@ -366,7 +366,7 @@ enum WaterSummary {
             let count = dueDays.filter { $0 == day }.count
             guard count > 0 else { continue }
             if day == today { return TN("garden.summary.today", count, count) }
-            let name = day.formatted(.dateTime.weekday(.wide).locale(PlantLanguage.locale))
+            let name = day.formatted(Date.FormatStyle.plant().weekday(.wide))
             return TN("garden.summary.day", count, name, count)
         }
         return T("garden.summary.none")
@@ -388,6 +388,9 @@ struct SpecimenDetailView: View {
     @State private var labelImage: UIImage?
     @State private var showsAllHistory = false
     @State private var deleted = false
+    /// Eben entfernt, jüngste zuletzt: „Rückgängig“ bleibt stehen, solange die Seite offen ist.
+    @State private var removedPhotos: [FollowUp] = []
+    @State private var removedEvents: [CareEvent] = []
     /// Kurze Bestätigung nach dem Tippen (Blattkunde-D16): „Heute gegossen“ bzw. „Gedüngt“.
     @State private var confirmed: CareEvent.Kind?
 
@@ -411,10 +414,11 @@ struct SpecimenDetailView: View {
                     if specimen.analysis == nil { UnidentifiedNote() }
                     if specimen.inGarden { waterButton }
                     PhotoHistory(specimen: specimen, onAdd: { showsCamera = true }, onRemove: removePhoto)
+                    if !removedPhotos.isEmpty { undoButton("detail.photo.undo", action: restorePhoto) }
                     if specimen.inGarden { waterBlock }
                     if let analysis = specimen.analysis { careBlock(analysis.shown.care) }
                     nameBlock
-                    if !specimen.careLog.isEmpty { historyBlock }
+                    if !specimen.careLog.isEmpty || !removedEvents.isEmpty { historyBlock }
                     if let analysis = specimen.analysis { facts(analysis) }
                     buttons
                 }
@@ -556,7 +560,26 @@ struct SpecimenDetailView: View {
 
     private func removePhoto(_ item: FollowUp) {
         specimen.laterPhotos.removeAll { $0 == item }
+        removedPhotos.append(item)
         save()
+    }
+
+    private func restorePhoto() {
+        guard let item = removedPhotos.popLast() else { return }
+        specimen.laterPhotos.append(item)
+        save()
+    }
+
+    private func restoreEvent() {
+        guard let event = removedEvents.popLast() else { return }
+        Watering.restore(event, to: specimen)
+        save()
+    }
+
+    private func undoButton(_ identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Label(T("undo"), systemImage: "arrow.uturn.backward") }
+            .buttonStyle(OutlineButtonStyle())
+            .accessibilityIdentifier(identifier)
     }
 
     private func save() {
@@ -579,12 +602,13 @@ struct SpecimenDetailView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(event.kind == .water ? T("history.water") : T("history.fertilize"))
                             .font(HerbFont.text(15)).foregroundStyle(Herb.ink)
-                        Text(event.date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale)))
+                        Text(event.date.formatted(Date.FormatStyle.plant().day().month(.abbreviated)))
                             .font(HerbFont.text(13)).foregroundStyle(Herb.mute)
                     }
                     Spacer(minLength: 0)
                     Button {
                         Watering.remove(event, from: specimen)
+                        removedEvents.append(event)
                         save()
                     } label: {
                         Image(systemName: "xmark")
@@ -598,6 +622,7 @@ struct SpecimenDetailView: View {
                 }
                 .padding(.top, 2)
             }
+            if !removedEvents.isEmpty { undoButton("detail.history.undo", action: restoreEvent).padding(.top, 6) }
             if log.count > 6 && !showsAllHistory {
                 Button { showsAllHistory = true } label: {
                     Text(T("history.all", log.count))
@@ -767,7 +792,7 @@ struct PhotoHistory: View {
     }
 
     private func tile(_ item: FollowUp, isFirst: Bool, isLast: Bool) -> some View {
-        let day = item.date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale))
+        let day = item.date.formatted(Date.FormatStyle.plant().day().month(.abbreviated))
         return VStack(alignment: .leading, spacing: 5) {
             Color.clear
                 .aspectRatio(3.0 / 4.0, contentMode: .fit)
@@ -796,7 +821,7 @@ struct SpecimenLabelCard: View {
 
     static func number(_ specimen: Specimen) -> String {
         T("label.number.full", Ledger.format(specimen.number),
-          specimen.createdAt.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale)))
+          specimen.createdAt.formatted(Date.FormatStyle.plant().day().month(.twoDigits).year()))
     }
 
     var body: some View {

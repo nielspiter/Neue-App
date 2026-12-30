@@ -24,6 +24,14 @@ enum Keep {
     /// Fehlmeldung beim Sichern nicht noch einmal: Dann schließt das zweite Tippen.
     static func keepsOnClose(isDemo: Bool, isSaved: Bool, hasFailed: Bool) -> Bool { canSave(isDemo: isDemo) && !isSaved && !hasFailed }
 
+    /// „Neu aufnehmen“ ohne freie Auswertung schließt das Ergebnis und zeigt die Bezahlseite: Dann gilt dasselbe wie beim Schließen.
+    static func keepsOnRetake(isDemo: Bool, isSaved: Bool, hasFailed: Bool, canScan: Bool) -> Bool {
+        !canScan && keepsOnClose(isDemo: isDemo, isSaved: isSaved, hasFailed: hasFailed)
+    }
+
+    /// Eine Diagnose wird nicht von selbst gesichert. Vor dem Verwerfen fragt die App, außer beim Beispiel oder nach dem Sichern.
+    static func asksBeforeDiscard(isDemo: Bool, isSaved: Bool) -> Bool { canSave(isDemo: isDemo) && !isSaved }
+
     static func insert<Model: PersistentModel>(_ item: Model, context: ModelContext,
                                                save: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
         context.insert(item)

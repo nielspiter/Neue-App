@@ -135,7 +135,7 @@ final class WaterDesk {
     private(set) var recent: [PersistentIdentifier] = []
     static let undoSeconds: Double = 6
     /// So lange steigt die Farbe von unten bis oben.
-    static let riseSeconds: Double = 1.3
+    static let riseSeconds: Double = 1.0
 
     /// Die Farbe steigt nach „Gegossen“; mit „Bewegung reduzieren“ blendet das Foto nur um.
     static func rise(reduceMotion: Bool) -> Animation {

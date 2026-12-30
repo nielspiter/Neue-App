@@ -20,8 +20,16 @@ struct AddPlantView: View {
     @State private var asksWatered = false
     @State private var saveFailed = false
     @State private var loadFailed = false
+    @State private var asksDiscard = false
 
     static let intervals = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 60]
+
+    /// Etwas eingegeben? Dann geht es nicht still verloren: kein Wegwischen, Schließen fragt nach.
+    static func isDraft(name: String, hasPhoto: Bool, everyDays: Int) -> Bool {
+        hasPhoto || everyDays > 0 || !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var isDraft: Bool { Self.isDraft(name: name, hasPhoto: photo != nil, everyDays: everyDays) }
 
     private var canSave: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -68,8 +76,14 @@ struct AddPlantView: View {
             .navigationTitle(T("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(coreText("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(coreText("common.close")) { if isDraft { asksDiscard = true } else { dismiss() } }
+                }
             }
+        }
+        .interactiveDismissDisabled(isDraft)
+        .confirmationDialog(T("discard.input"), isPresented: $asksDiscard, titleVisibility: .visible) {
+            Button(T("discard.confirm"), role: .destructive) { dismiss() }
         }
         .modifier(LastWateredQuestion(isPresented: $asksWatered) { save(wateredDaysAgo: $0) })
         .alert(T("save.failed.title"), isPresented: $saveFailed) {

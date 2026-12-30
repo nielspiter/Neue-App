@@ -174,8 +174,8 @@ struct StartView: View {
     static func dayName(_ day: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: day).day ?? 0
         if days == 1 { return T("water.tomorrow").sentenceStart }
-        let style: Date.FormatStyle = days < 7 ? .dateTime.weekday(.wide) : .dateTime.day().month(.wide)
-        return day.formatted(style.locale(PlantLanguage.locale)).sentenceStart
+        let style: Date.FormatStyle = days < 7 ? Date.FormatStyle.plant().weekday(.wide) : Date.FormatStyle.plant().day().month(.wide)
+        return day.formatted(style).sentenceStart
     }
 
     private static let stripPhotoHeight: CGFloat = 72
@@ -315,7 +315,7 @@ struct StartView: View {
     private func caseText(_ item: DoctorCase) -> String {
         let name = item.diagnosis?.shownName ?? T("plant.generic")
         guard !item.isRecheckDue(now: today), let day = item.recheckAt else { return T("start.case.due", name) }
-        return T("start.case.recheck", name, day.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+        return T("start.case.recheck", name, day.formatted(Date.FormatStyle.plant().day().month(.wide)))
     }
 }
 

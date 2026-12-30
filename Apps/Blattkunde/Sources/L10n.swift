@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 import SwiftUI
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
@@ -91,6 +92,13 @@ func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
     let wanted = key + PlantLanguage.pluralSuffix(count)
     let found = T(wanted)
     return String(format: found == wanted ? T(key) : found, locale: PlantLanguage.locale, arguments: args)
+}
+
+extension Date.FormatStyle {
+    /// Datum in der gewählten Sprache und immer gregorianisch: Sonst stünde auf einem iPhone mit Region Saudi-Arabien ein islamisches Datum.
+    static func plant(device: Calendar = .current) -> Date.FormatStyle {
+        Date.FormatStyle(locale: PlantLanguage.locale, calendar: TextLanguage.calendar(device: device))
+    }
 }
 
 extension Double {
