@@ -80,8 +80,13 @@ struct MealResultView: View {
     /// GP-0385: Das Foto steht frei; der Teller liegt darunter auf dem Blatt. Mit zugeklappten Einzelheiten bleibt alles bis zum
     /// Circa-Hinweis über dem Auslauf.
     static let photoHeight: CGFloat = 232
+    static let tallPhotoHeight: CGFloat = 300
+    /// Das Foto ist das Hauptbild: Wo unter Zahl und Menge noch Platz bleibt, wächst es. Auf kleinen iPhones bleibt es 232.
+    static func sheetPhotoHeight(pageBottom: CGFloat) -> CGFloat {
+        min(max(pageBottom - 480, photoHeight), tallPhotoHeight)
+    }
     /// In größter Schrift kein Fotostreifen: Das Foto liegt dort als Stück auf dem Teller (vorher ein Balken mit harter Kante).
-    private var shownPhotoHeight: CGFloat { typeSize.isAccessibilitySize ? 0 : Self.photoHeight }
+    private var shownPhotoHeight: CGFloat { typeSize.isAccessibilitySize ? 0 : Self.sheetPhotoHeight(pageBottom: pageBottom) }
     /// Abstand über dem Namen auf dem Blatt.
     static let sheetTop: CGFloat = 24
     /// Weicher Auslauf über dem festen Knopf.
@@ -428,7 +433,8 @@ struct MealResultView: View {
     /// aufklappbaren Zeile. Alles Weitere beginnt unter dem festen Knopf.
     private var sheetBody: some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
-        let spacing: CGFloat = isLarge ? 24 : 18
+        // Luft vor „Gegessene Menge“ und „Nährwerte, Öl, Zutaten“.
+        let spacing: CGFloat = isLarge ? 24 : 28
         return VStack(alignment: .leading, spacing: spacing) {
             sheetHead(spacing: spacing)
                 .z2OnHeight { headHeight = $0 }
@@ -625,7 +631,7 @@ struct MealResultView: View {
                 // GP-0381: Was die Zahl für den Tag heißt, steht direkt unter ihr und vor allem Kleinen.
                 if let after = afterLine {
                     Text(after)
-                        .font(typeSize.isAccessibilitySize ? Font.body : Font.subheadline.weight(.medium))
+                        .font(typeSize.isAccessibilitySize ? Font.body : Font.body.weight(.semibold))
                         // Größte Schrift: so groß, dass der ganze Satz über dem festen Knopf steht.
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                         .foregroundColor(SurfaceStyle.current.primaryText.color)
@@ -633,6 +639,8 @@ struct MealResultView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Zusammen mit dem Abstand darüber 20: Der Satz steht für sich.
+            .padding(.top, typeSize.isAccessibilitySize ? 0 : 12)
             // Steht schon im Vorlesetext der Zahl.
             .accessibilityHidden(true)
             if smallShown && eaten != .custom { amountYourselfButton }
@@ -645,7 +653,7 @@ struct MealResultView: View {
         let style: SurfaceStyle = SurfaceStyle.current
         let size: CGFloat = min(bigKcal, 96)
         let lead: Text = Text(verbatim: parts.lead).font(.system(size: size * 0.4)).foregroundColor(style.secondaryText.color)
-        let number: Text = Text(verbatim: parts.number).font(.system(size: size, weight: .light)).tracking(-2)
+        let number: Text = Text(verbatim: parts.number).font(.system(size: size, weight: .regular)).tracking(-2)
             .foregroundColor(style.primaryText.color)
         let unit: Text = Text(verbatim: "\u{00A0}" + parts.unit).font(.body).foregroundColor(style.secondaryText.color)
         return lead + number + unit

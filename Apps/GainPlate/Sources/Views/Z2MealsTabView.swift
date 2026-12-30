@@ -297,7 +297,7 @@ struct Z2MealsTabView: View {
         .font(.body)
         .padding(.leading, style.spacing.m)
         .padding(.trailing, style.spacing.s)
-        .frame(minHeight: 52)
+        .frame(minHeight: 44)
         .background(style.card.color, in: RoundedRectangle(cornerRadius: style.buttonRadius, style: .continuous))
     }
 
@@ -524,7 +524,7 @@ struct Z2MealsTabView: View {
     /// `edge` sagt, ob die Zeile am Anfang oder Ende ihrer Liste steht (Linie nur zwischen den Zeilen).
     private func row(name: String, detail: String?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
-        HStack(alignment: .center, spacing: style.spacing.m) {
+        HStack(alignment: .center, spacing: style.spacing.s) {
             picture(name: name, kcal: kcal)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
@@ -561,8 +561,8 @@ struct Z2MealsTabView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("gp294.logAgain.a11y", name))
         }
-        .surfaceListSegment(isFirst: edge.first, isLast: edge.last)
-        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? style.spacing.m : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        .surfaceListSegment(isFirst: edge.first, isLast: edge.last, height: 84)
+        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? style.spacing.l : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     /// Eigenes Foto zu diesem Namen: das jüngste einer eingetragenen Mahlzeit, sonst das der gemerkten; ohne Foto nil.

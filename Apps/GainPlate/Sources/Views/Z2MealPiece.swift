@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// GP-0383: Ein Gericht als Stück des Tagestellers (Reiter „Mahlzeiten“): sein Foto auf dem Winkel, den es heute auf dem Teller
-/// einnähme. Alle Stücke haben denselben Radius, ein breiteres Stück hat also mehr Kalorien. Nur, wo Zahlen gezeigt werden.
+/// einnähme. Ein breiteres Stück hat mehr Kalorien. Alle Stücke haben denselben Radius; nur sehr große (über etwa ein Viertel
+/// Teller) werden kürzer, damit sie nicht in den Namen ragen. Nur, wo Zahlen gezeigt werden.
 struct Z2MealPiece: View {
     var data: Data? = nil
     let name: String
@@ -10,9 +11,17 @@ struct Z2MealPiece: View {
     let turn: Double
     /// Bedienungshilfen-Größen: kleiner, damit der Name seinen Platz behält.
     var isCompact: Bool = false
-    private var radius: CGFloat { isCompact ? 42 : 52 }
-    /// Gleich breite Spalte für alle Stücke, damit die Namen untereinander stehen. Sehr große ragen ein wenig hinaus.
-    private var column: CGFloat { isCompact ? 64 : 84 }
+    private var radius: CGFloat { Self.radius(turn: turn, isCompact: isCompact) }
+    /// Gleich breite Spalte für alle Stücke, damit die Namen untereinander stehen. Große ragen ein wenig hinaus.
+    private var column: CGFloat { isCompact ? 64 : 80 }
+
+    /// So lang ist das Stück: höchstens so, dass es nicht breiter als die Spalte und ein kleiner Überstand wird.
+    static func radius(turn: Double, isCompact: Bool) -> CGFloat {
+        let full: CGFloat = isCompact ? 42 : 68
+        let widest: CGFloat = isCompact ? 72 : 96
+        let half: Double = min(max(turn, 0), 0.5) * .pi
+        return min(full, widest / (2 * CGFloat(max(sin(half), 0.02))))
+    }
 
     /// Sehr kleine Gerichte bleiben sichtbar, mehr als ein halber Teller passt nicht in die Zeile.
     static let limits: ClosedRange<Double> = 0.04...0.5

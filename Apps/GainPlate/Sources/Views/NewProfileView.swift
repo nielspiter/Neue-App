@@ -398,7 +398,12 @@ struct NewProfileView: View {
     /// Sollbereich“ (mit Sollbereich auf dessen Seite, sonst als eigene Zeile direkt darunter).
     @ViewBuilder
     private var frequentContent: some View {
-        ForEach(Z2ProfileTen.frequentSections(gate: gate, context: tenContext), id: \.group.id) { entry in
+        let sections = Z2ProfileTen.frequentSections(gate: gate, context: tenContext)
+        // Das eigene Ziel steht groß unter dem Titel. Im Schutzfall und zahlenarm bleibt es eine ruhige Zeile; die Hilfe
+        // bleibt dann vorn.
+        let hero: Bool = !gate.protection && !gate.numberFree && sections.first?.entries.first == .nutritionGoals
+        if hero { goalHero }
+        ForEach(sections, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(entry.group.titleKey))
                     .font(.title3.weight(.semibold))
@@ -408,11 +413,13 @@ struct NewProfileView: View {
                 let items: [Z2ProfileTen.Entry] = Z2ProfileTen.merged(entry.entries)
                 VStack(spacing: 0) {
                     ForEach(items) { item in
-                        compactRow(item)
+                        let isHero: Bool = hero && item == .nutritionGoals
+                        let recalculates: Bool = item == .nutritionGoals && !Z2TargetRange.isOn() && !gate.numberFree
+                        if !isHero { compactRow(item) }
                         // „Ziel neu berechnen“ steht mit Sollbereich auf dessen Seite, sonst direkt darunter.
                         if item == .nutritionGoals {
                             if !Z2TargetRange.isOn(), !gate.numberFree {
-                                Divider()
+                                if !isHero { Divider() }
                                 NavigationLink {
                                     Z2RecalculateView()
                                 } label: {
@@ -421,7 +428,7 @@ struct NewProfileView: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        if item != items.last { Divider() }
+                        if item != items.last, !isHero || recalculates { Divider() }
                     }
                 }
                 .padding(.vertical, -style.spacing.s)
@@ -456,6 +463,59 @@ struct NewProfileView: View {
             .buttonStyle(.plain)
             .accessibilityHint(info.hint)
         }
+    }
+
+    /// Das eigene Ziel als Hauptbild der Seite: Teller mit den Mahlzeiten von heute, groß das Zielgewicht, darunter der
+    /// Zielbereich. Antippen führt wie die Zeile zu Ziel und Zielbereich.
+    private var goalHero: some View {
+        let info = compactInfo(.nutritionGoals)
+        let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(latestWeights.first),
+                                    protection: gate.protection) : nil
+        let band: String? = range.map {
+            Z2Units.sentence("gp300.numbers.range", Z2Balance.energy($0.low), Z2Balance.energy($0.high))
+        }
+        let big: String = info.value ?? band ?? info.title
+        let small: String? = info.value == nil ? nil : band
+        let today: [Meal] = range == nil ? [] : meals.on(.now)
+        let plate: Z2PlateDay? = range.flatMap { Z2TodayPlate.make(today, goal: $0.high, range: $0) }
+        return Button {
+            openCompact(.nutritionGoals)
+        } label: {
+            // Bei Bedienungshilfen-Größen steht der Text unter dem Teller.
+            Z2XxlStack(spacing: style.spacing.m) {
+                Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 128, photos: Z2TodayPlate.photos(today))
+                    .scaleEffect(0.75)
+                    .frame(width: 96, height: 96)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    if big != info.title {
+                        Text(info.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                    }
+                    Text(big)
+                        .font(.largeTitle.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                        .minimumScaleFactor(0.7)
+                    if let small {
+                        Text(small).font(.body).foregroundStyle(style.primaryText.color)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(info.hint)
+        .surfaceCard()
     }
 
     /// GP-0374: erste Zeile mit dem kleinen Teller und dem eigenen Zielbogen; das einzige Bild auf der Seite. GP-0383: Auf dem
