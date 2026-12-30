@@ -24,7 +24,7 @@ func L(_ key: String) -> String {
 
 /// Übersetzter Text mit Platzhaltern (%@, %d, ...).
 func L(_ key: String, _ args: CVarArg...) -> String {
-    String(format: CoreText.template(key), locale: Locale.current, arguments: args)
+    String(format: CoreText.template(key), locale: TextLanguage.numbers, arguments: args)
 }
 
 public enum AppLanguage {
