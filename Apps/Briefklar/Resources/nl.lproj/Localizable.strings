@@ -57,6 +57,9 @@
 "result.plain" = "In eenvoudige woorden";
 "result.facts" = "Bedragen en nummers";
 "result.terms" = "Moeilijke woorden";
+"original.title" = "Zo staat het in de brief";
+"original.sender" = "Afzender";
+"original.deadline" = "Termijn";
 "result.short" = "Korter";
 "result.detailed" = "Uitgebreider";
 "result.ifIgnored" = "Als je niets doet";

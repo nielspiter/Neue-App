@@ -57,6 +57,9 @@
 "result.plain" = "In plain words";
 "result.facts" = "Amounts and numbers";
 "result.terms" = "Difficult words";
+"original.title" = "As written in the letter";
+"original.sender" = "Sender";
+"original.deadline" = "Deadline";
 "result.short" = "Shorter";
 "result.detailed" = "More detail";
 "result.ifIgnored" = "If you do nothing";

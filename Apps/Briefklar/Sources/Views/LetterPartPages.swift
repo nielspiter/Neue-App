@@ -137,6 +137,7 @@ struct WordsPage: View {
                 Text(analysis.summary).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).readingDirection(of: analysis.summary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
+                OriginalBlock(analysis: analysis) { onOpen(.part(.deadline)) }.padding(.top, 20)
                 if !analysis.ifIgnored.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         heading(T("result.ifIgnored"))

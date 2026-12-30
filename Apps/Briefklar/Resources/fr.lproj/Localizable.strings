@@ -57,6 +57,9 @@
 "result.plain" = "En mots simples";
 "result.facts" = "Montants et numéros";
 "result.terms" = "Mots difficiles";
+"original.title" = "Tel qu’écrit dans le courrier";
+"original.sender" = "Expéditeur";
+"original.deadline" = "Délai";
 "result.short" = "Plus court";
 "result.detailed" = "Plus de détails";
 "result.ifIgnored" = "Si vous ne faites rien";

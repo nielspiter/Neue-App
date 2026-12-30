@@ -57,6 +57,9 @@
 "result.plain" = "Prostymi słowami";
 "result.facts" = "Kwoty i numery";
 "result.terms" = "Trudne słowa";
+"original.title" = "Tak jest napisane w piśmie";
+"original.sender" = "Nadawca";
+"original.deadline" = "Termin";
 "result.short" = "Krócej";
 "result.detailed" = "Dokładniej";
 "result.ifIgnored" = "Jeśli nic nie zrobisz";

@@ -191,6 +191,46 @@ struct ReplyButton: View {
     }
 }
 
+/// Bei fremdsprachiger Erklärung: Frist und Absender zusätzlich so, wie sie auf Deutsch im Brief stehen,
+/// damit man die Stelle im Brief oder am Amt wiederfindet.
+struct OriginalBlock: View {
+    let analysis: LetterAnalysis
+    var language: String = Letters.explainLanguage
+    let onOpenDeadline: () -> Void
+
+    static func isNeeded(for language: String) -> Bool { language != "German" && language != "simple_german" }
+
+    /// Der Fristsatz wörtlich; leer, wenn er fehlt oder verdeckt ist.
+    static func sentence(_ analysis: LetterAnalysis) -> String {
+        analysis.deadline.hasQuote ? analysis.deadline.quote.trimmingCharacters(in: .whitespacesAndNewlines) : ""
+    }
+
+    static func sender(_ analysis: LetterAnalysis) -> String {
+        analysis.sender.name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        let quote: String = Self.sentence(analysis)
+        let name: String = Self.sender(analysis)
+        if Self.isNeeded(for: language), !(quote.isEmpty && name.isEmpty) {
+            PlainSection(title: T("original.title")) {
+                if !name.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("original.sender")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                        Text(name).font(.letter(size: 18)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                            .readingDirection(of: name)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                }
+                if !quote.isEmpty {
+                    PostRow(title: T("original.deadline"), detail: "„\(quote)“", action: onOpenDeadline)
+                }
+            }
+        }
+    }
+}
+
 /// Schwierige Wörter aus dem Brief.
 struct TermsBlock: View {
     let terms: [LetterAnalysis.Term]

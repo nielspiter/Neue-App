@@ -57,6 +57,9 @@
 "result.plain" = "In einfachen Worten";
 "result.facts" = "Beträge und Nummern";
 "result.terms" = "Schwierige Wörter";
+"original.title" = "So steht es im Brief";
+"original.sender" = "Absender";
+"original.deadline" = "Frist";
 "result.short" = "Kürzer";
 "result.detailed" = "Ausführlicher";
 "result.ifIgnored" = "Wenn du nichts tust";

@@ -57,6 +57,9 @@
 "result.plain" = "Con palabras sencillas";
 "result.facts" = "Importes y números";
 "result.terms" = "Palabras difíciles";
+"original.title" = "Tal como está en la carta";
+"original.sender" = "Remitente";
+"original.deadline" = "Plazo";
 "result.short" = "Más corto";
 "result.detailed" = "Más detalles";
 "result.ifIgnored" = "Si no haces nada";

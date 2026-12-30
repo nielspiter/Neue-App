@@ -57,6 +57,9 @@
 "result.plain" = "In parole semplici";
 "result.facts" = "Importi e numeri";
 "result.terms" = "Parole difficili";
+"original.title" = "Come è scritto nella lettera";
+"original.sender" = "Mittente";
+"original.deadline" = "Scadenza";
 "result.short" = "Più breve";
 "result.detailed" = "Più dettagli";
 "result.ifIgnored" = "Se non fai nulla";

@@ -288,3 +288,20 @@ final class BriefklarTests: XCTestCase {
         XCTAssertFalse(old.isUncertain)
     }
 }
+
+/// „So steht es im Brief“: nur bei fremder Erklärsprache, mit dem deutschen Wortlaut aus dem Brief.
+@MainActor
+final class OriginalWordsTests: XCTestCase {
+    func testOnlyForeignExplanationsShowTheGermanWording() throws {
+        XCTAssertFalse(OriginalBlock.isNeeded(for: "German"))
+        XCTAssertFalse(OriginalBlock.isNeeded(for: "simple_german"))
+        XCTAssertTrue(OriginalBlock.isNeeded(for: "Turkish"))
+
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoLetter", withExtension: "json"))
+        var analysis = try JSONDecoder().decode(LetterAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertEqual(OriginalBlock.sender(analysis), analysis.sender.name)
+        XCTAssertFalse(OriginalBlock.sentence(analysis).isEmpty)
+        analysis.deadline.quote = " "
+        XCTAssertTrue(OriginalBlock.sentence(analysis).isEmpty)
+    }
+}
