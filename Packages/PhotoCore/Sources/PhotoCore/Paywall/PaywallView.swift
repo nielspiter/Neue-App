@@ -146,9 +146,9 @@ public struct PaywallView: View {
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
-        if let product = purchases.pass { oneTime.append(PlanOffer(oneTime: .pass(days: config.oneTime.passDays), id: product.id, price: product.displayPrice, product: product)) }
-        if let product = purchases.pack { oneTime.append(PlanOffer(oneTime: .pack(scans: config.oneTime.packScans), id: product.id, price: product.displayPrice, product: product)) }
-        if let product = purchases.lifetime { oneTime.append(PlanOffer(oneTime: .lifetime, id: product.id, price: product.displayPrice, product: product)) }
+        if let product = purchases.pass { oneTime.append(PlanOffer(oneTime: .pass(days: config.oneTime.passDays), id: product.id, price: product.textPrice, product: product)) }
+        if let product = purchases.pack { oneTime.append(PlanOffer(oneTime: .pack(scans: config.oneTime.packScans), id: product.id, price: product.textPrice, product: product)) }
+        if let product = purchases.lifetime { oneTime.append(PlanOffer(oneTime: .lifetime, id: product.id, price: product.textPrice, product: product)) }
         return config.oneTime.listedFirst ? oneTime + subscriptions : subscriptions + oneTime
     }
 
@@ -799,7 +799,7 @@ struct PlanOffer: Identifiable {
         oneTime = nil
         id = product.id
         title = Self.title(product)
-        price = product.displayPrice
+        price = product.textPrice
         period = Self.periodName(product)
         weeklyEquivalent = isYearly ? Self.weeklyEquivalent(product) : nil
         self.trialDays = trialDays
@@ -842,7 +842,7 @@ struct PlanOffer: Identifiable {
 
     /// Jahrespreis auf eine Woche umgerechnet, zum Vergleichen.
     static func weeklyEquivalent(_ product: Product) -> String {
-        (product.price / 52).formatted(product.priceFormatStyle)
+        Money.store(product.price / 52, style: product.priceFormatStyle)
     }
 
     /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
@@ -852,7 +852,7 @@ struct PlanOffer: Identifiable {
 
     static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
-            amount.formatted(.currency(code: "EUR"))
+            amount.formatted(.currency(code: "EUR").locale(TextLanguage.numbers))
         }
         var result: [PlanOffer] = []
         if !config.yearlyID.isEmpty {
