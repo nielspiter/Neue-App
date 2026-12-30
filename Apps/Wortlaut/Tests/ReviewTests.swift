@@ -201,6 +201,35 @@ final class ReviewTests: XCTestCase {
         }
     }
 
+    /// „Erneut versuchen“ in der Abschrift, und während der Ton zusammengesetzt wird, löscht man das Gespräch: Die Ansicht muss es
+    /// erfahren, sonst liest sie ein gelöschtes Objekt.
+    func testDeletingDuringRetryIsReported() async throws {
+        let draft = await recorded(12)
+        try Data("kaputt".utf8).write(to: store.audioURL(draft))
+        let conversation = Conversation.make(from: draft, duration: 12)
+        let context = container.mainContext
+        context.insert(conversation)
+        try context.save()
+        let gate = Gate()
+        var slow = store!
+        slow.join = { parts, target in
+            gate.pass()
+            return RescueStore.joinParts(parts, into: target)
+        }
+        let blocked = slow
+        let first = Task { await Rescue.retry(conversation, store: blocked, context: context) }
+        await wait("setzt zusammen") { gate.hasStarted }
+        // Ein zweiter Versuch gleichzeitig: Der Ton ist noch nicht fertig, also wird das auch nicht behauptet.
+        let second = await Rescue.retry(conversation, store: store, context: context)
+        XCTAssertEqual(second, false)
+        XCTAssertTrue(Removal.delete([conversation], store: store, context: context, shared: root.appendingPathComponent("share")))
+        gate.open()
+        let result = await first.value
+        XCTAssertNil(result, "Gelöscht ist nicht „fertig“")
+        XCTAssertEqual(try conversations().count, 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.audioURL(draft).path))
+    }
+
     // MARK: M3, M12 – Bezahlseite
 
     func testReminderComesOnTheDayThePageNames() throws {

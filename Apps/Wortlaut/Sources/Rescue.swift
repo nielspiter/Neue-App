@@ -277,11 +277,16 @@ enum Rescue {
         return report
     }
 
-    /// Noch einmal versuchen, den Ton eines Gesprächs zusammenzusetzen (Knopf in der Abschrift).
-    static func retry(_ conversation: Conversation, store: RescueStore = .standard, context: ModelContext) async -> Bool {
+    /// Noch einmal versuchen, den Ton eines Gesprächs zusammenzusetzen (Knopf in der Abschrift). `nil`: Das Gespräch wurde inzwischen
+    /// gelöscht und darf nicht mehr angefasst werden.
+    static func retry(_ conversation: Conversation, store: RescueStore = .standard, context: ModelContext) async -> Bool? {
         guard let id = conversation.recordingID else { return false }
+        // Beim Start der App wird genau diese Aufnahme schon zusammengesetzt: Sie ist noch nicht fertig.
+        guard !busy.contains(id) else { return false }
+        let mark = Removal.log.count
         let draft = store.draft(id) ?? RecordingDraft(id: id, startedAt: conversation.createdAt, languageCode: conversation.languageCode)
-        return await settle(draft, conversation: conversation, store: store, context: context)
+        let done = await settle(draft, conversation: conversation, store: store, context: context)
+        return Removal.wasDeleted(id, since: mark) ? nil : done
     }
 
     private static func find(_ draft: RecordingDraft, in context: ModelContext) -> Conversation? {

@@ -1018,8 +1018,9 @@ struct TranscriptView: View {
         guard !isRestoring else { return }
         isRestoring = true
         Task { @MainActor in
-            let done = await Rescue.retry(conversation, context: context)
+            let result = await Rescue.retry(conversation, context: context)
             isRestoring = false
+            guard let done = result else { return }
             audioWaits = !done
             if done { player.load(conversation.audioURL, fallbackDuration: conversation.duration) } else { problem = T("rescue.waiting.body") }
             reload()

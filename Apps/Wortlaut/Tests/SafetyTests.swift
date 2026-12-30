@@ -88,7 +88,7 @@ final class SafetyTests: XCTestCase {
 
         // Platz geschaffen: Beim nächsten Versuch ist der Ton da, und erst dann wird aufgeräumt.
         let done = await Rescue.retry(conversation, store: store, context: container.mainContext)
-        XCTAssertTrue(done)
+        XCTAssertEqual(done, true)
         XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(draft)) ?? 0, 25, accuracy: 0.6)
         XCTAssertTrue(store.pending().isEmpty)
         XCTAssertEqual(try conversations().count, 1)
