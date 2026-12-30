@@ -1,3 +1,4 @@
+import PhotoCore
 import SwiftUI
 import UIKit
 
