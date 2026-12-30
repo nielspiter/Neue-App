@@ -218,12 +218,12 @@ enum Caffeine {
         }
     }
 
-    static func total(_ entries: [CaffeineEntry], on day: Date = .now, calendar: Calendar = .current) -> Int {
+    static func total(_ entries: [CaffeineEntry], on day: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         entries.filter { calendar.isDate($0.date, inSameDayAs: day) }.reduce(0) { $0 + $1.mg }
     }
 
     /// Tage der letzten `days` Tage (ohne heute), an denen etwas eingetragen wurde und die Grenze eingehalten ist.
-    static func calmDays(_ entries: [CaffeineEntry], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> Int {
+    static func calmDays(_ entries: [CaffeineEntry], days: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
         (1...days).filter { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return false }
             let list = entries.filter { calendar.isDate($0.date, inSameDayAs: day) }
