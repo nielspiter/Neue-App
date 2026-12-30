@@ -280,7 +280,7 @@ struct HomeView: View {
 
 /// „Gestern beim Hersteller gefragt.“ Reine Rechenlogik, getestet.
 enum HomeWording {
-    static func asked(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func asked(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
         case ..<1: return T("home.asked.today")
