@@ -178,7 +178,7 @@
 "kern.age.body" = "We only ask for the year. So that nobody under 18 slips through, you can start in the year after your 18th birthday. Typo? Just go back.";
 "kern.privacy.title" = "Your body photos are protected";
 "kern.privacy.body" = "No account. Photos are stored encrypted in the app and not in your library. They only go to %@ if you have them analysed.";
-"kern.delete.message" = "This deletes all check-ins with photos and body lines, weight and measurements, workouts, plan, badges, reminders, the app lock and cached AI answers. Your subscription stays. Only the number of free analyses you used and a random device ID remain on your iPhone.";
+"kern.delete.message" = "This deletes all check-ins with photos and body lines, weight and measurements, workouts, plan, badges, reminders and the app lock. Your subscription stays. Only the number of free analyses you used and a random device ID remain on your iPhone.";
 "kern.language" = "App settings on iPhone";
 "result.bodyFat" = "Body fat, estimated";
 "confidence.high" = "Fairly certain";
@@ -241,7 +241,7 @@
 "detail.weight" = "Weight: %@ kg";
 "detail.delete" = "Delete check-in";
 "detail.delete.title" = "Delete this check-in?";
-"detail.delete.d" = "Photos, body line, values and cached AI answers will be deleted.";
+"detail.delete.d" = "Photos, body line and values will be deleted.";
 "import.open" = "Add older photos";
 "import.open.d" = "With their original date, without AI and free.";
 "import.title" = "Older photos";

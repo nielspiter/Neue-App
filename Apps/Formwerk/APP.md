@@ -103,5 +103,5 @@ Antwort zum Körperbild (nur ihre Folge: geändertes Ziel, „Zahlen ausblenden�
 
 ## Was auf dem iPhone liegt
 Fotos, Körperlinien, KI-Ergebnisse, Gewicht, Taille, Training, Plan mit Fragebogen-Antworten, Abzeichen, Einstellungen.
-KI-Antworten zusätzlich im Zwischenspeicher des Kerns (nur Text); nach 14 Tagen beim nächsten Start gelöscht.
+KI-Antworten werden nicht zwischengespeichert, jede Auswertung fragt neu (`reusesAnswers` ist wegen des Gesundheits-Hinweises aus).
 Prüfung am gebauten Stand (Netzwerk mitschneiden, Dateischutz am echten iPhone) steht aus.

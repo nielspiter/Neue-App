@@ -178,7 +178,7 @@
 "kern.age.body" = "Pytamy tylko o rok. Aby nie wpuścić nikogo poniżej 18 lat, zaczniesz w roku po 18. urodzinach. Pomyłka? Wróć.";
 "kern.privacy.title" = "Zdjęcia są chronione";
 "kern.privacy.body" = "Bez konta. Zdjęcia są zaszyfrowane w aplikacji, nie w bibliotece. Do %@ trafiają tylko, gdy zlecisz analizę.";
-"kern.delete.message" = "Usunięte zostaną wszystkie check-iny ze zdjęciami i liniami sylwetki, waga i pomiary, treningi, plan, odznaki, przypomnienia, blokada aplikacji i zapisane odpowiedzi AI. Subskrypcja pozostaje. Na iPhonie zostają tylko liczba wykorzystanych darmowych analiz i losowy identyfikator.";
+"kern.delete.message" = "Usunięte zostaną wszystkie check-iny ze zdjęciami i liniami sylwetki, waga i pomiary, treningi, plan, odznaki, przypomnienia i blokada aplikacji. Subskrypcja pozostaje. Na iPhonie zostają tylko liczba wykorzystanych darmowych analiz i losowy identyfikator.";
 "kern.language" = "Ustawienia aplikacji na iPhonie";
 "result.bodyFat" = "Tkanka tłuszczowa, ocena";
 "confidence.high" = "Dość pewne";
@@ -241,7 +241,7 @@
 "detail.weight" = "Waga: %@ kg";
 "detail.delete" = "Usuń check-in";
 "detail.delete.title" = "Usunąć ten check-in?";
-"detail.delete.d" = "Usunięte zostaną zdjęcia, linia sylwetki, wartości i zapisane odpowiedzi AI.";
+"detail.delete.d" = "Usunięte zostaną zdjęcia, linia sylwetki i wartości.";
 "import.open" = "Dodaj starsze zdjęcia";
 "import.open.d" = "Z pierwotną datą, bez AI i za darmo.";
 "import.title" = "Starsze zdjęcia";

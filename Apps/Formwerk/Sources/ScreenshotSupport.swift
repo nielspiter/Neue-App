@@ -60,7 +60,7 @@ enum ScreenshotSupport {
         #if DEBUG
         if showsExamples { return purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(FormLanguage.locale)) }
         #endif
-        return purchases.yearly?.displayPrice
+        return purchases.yearly?.textPrice
     }
 
     /// Linie, die genau auf dem Beispielfoto dieses Tages liegt.

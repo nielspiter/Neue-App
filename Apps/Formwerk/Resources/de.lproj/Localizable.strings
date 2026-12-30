@@ -178,7 +178,7 @@
 "kern.age.body" = "Wir fragen nur nach dem Jahr. Damit niemand unter 18 durchrutscht, geht es erst im Jahr nach deinem 18. Geburtstag los. Vertippt? Dann geh zurück.";
 "kern.privacy.title" = "Körperfotos sind geschützt";
 "kern.privacy.body" = "Kein Konto. Fotos liegen verschlüsselt in der App und nicht in deiner Mediathek. An %@ gehen sie nur, wenn du sie auswerten lässt.";
-"kern.delete.message" = "Gelöscht werden alle Check-ins mit Fotos und Körperlinien, Gewicht und Maße, Training, Plan, Abzeichen, Erinnerungen, die App-Sperre und zwischengespeicherte KI-Antworten. Dein Abo bleibt bestehen. Auf dem iPhone bleiben nur die Zahl deiner genutzten Gratis-Auswertungen und eine zufällige Geräte-Kennung.";
+"kern.delete.message" = "Gelöscht werden alle Check-ins mit Fotos und Körperlinien, Gewicht und Maße, Training, Plan, Abzeichen, Erinnerungen und die App-Sperre. Dein Abo bleibt bestehen. Auf dem iPhone bleiben nur die Zahl deiner genutzten Gratis-Auswertungen und eine zufällige Geräte-Kennung.";
 "kern.language" = "iPhone-Einstellungen der App";
 "result.bodyFat" = "Körperfett, geschätzt";
 "confidence.high" = "Recht sicher";
@@ -241,7 +241,7 @@
 "detail.weight" = "Gewicht: %@ kg";
 "detail.delete" = "Check-in löschen";
 "detail.delete.title" = "Diesen Check-in löschen?";
-"detail.delete.d" = "Fotos, Körperlinie, Werte und zwischengespeicherte KI-Antworten werden gelöscht.";
+"detail.delete.d" = "Fotos, Körperlinie und Werte werden gelöscht.";
 "import.open" = "Ältere Fotos hinzufügen";
 "import.open.d" = "Mit dem Datum von damals, ohne KI und gratis.";
 "import.title" = "Ältere Fotos";

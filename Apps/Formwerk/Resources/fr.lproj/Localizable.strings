@@ -178,7 +178,7 @@
 "kern.age.body" = "Nous ne demandons que l’année. Pour que personne de moins de 18 ans ne passe, l’accès s’ouvre l’année suivant vos 18 ans. Une erreur ? Revenez en arrière.";
 "kern.privacy.title" = "Vos photos sont protégées";
 "kern.privacy.body" = "Sans compte. Les photos sont chiffrées dans l’app, pas dans votre photothèque. Elles ne vont à %@ que si vous demandez une analyse.";
-"kern.delete.message" = "Sont supprimés : tous les bilans avec photos et lignes du corps, poids et mesures, séances, plan, badges, rappels, verrou de l’app et réponses de l’IA en cache. Votre abonnement reste actif. Seuls restent sur l’iPhone le nombre d’analyses gratuites utilisées et un identifiant aléatoire.";
+"kern.delete.message" = "Sont supprimés : tous les bilans avec photos et lignes du corps, poids et mesures, séances, plan, badges, rappels et verrou de l’app. Votre abonnement reste actif. Seuls restent sur l’iPhone le nombre d’analyses gratuites utilisées et un identifiant aléatoire.";
 "kern.language" = "Réglages de l’app sur l’iPhone";
 "result.bodyFat" = "Graisse, estimée";
 "confidence.high" = "Assez sûr";
@@ -241,7 +241,7 @@
 "detail.weight" = "Poids : %@ kg";
 "detail.delete" = "Supprimer le bilan";
 "detail.delete.title" = "Supprimer ce bilan ?";
-"detail.delete.d" = "Photos, ligne du corps, valeurs et réponses de l’IA en cache seront supprimées.";
+"detail.delete.d" = "Photos, ligne du corps et valeurs seront supprimées.";
 "import.open" = "Ajouter d’anciennes photos";
 "import.open.d" = "Avec leur date d’origine, sans IA et gratuit.";
 "import.title" = "Anciennes photos";

@@ -178,7 +178,7 @@
 "kern.age.body" = "Só perguntamos o ano. Para que ninguém com menos de 18 passe, pode começar no ano após os 18. Enganou-se? Volte atrás.";
 "kern.privacy.title" = "As suas fotos estão protegidas";
 "kern.privacy.body" = "Sem conta. As fotos estão cifradas na app e não na fototeca. Só vão para %@ se pedir a análise.";
-"kern.delete.message" = "São apagados todos os check-ins com fotos e linhas do corpo, peso e medidas, treinos, plano, medalhas, lembretes, bloqueio da app e respostas da IA em cache. A subscrição mantém-se. No iPhone ficam apenas o número de análises grátis usadas e um identificador aleatório.";
+"kern.delete.message" = "São apagados todos os check-ins com fotos e linhas do corpo, peso e medidas, treinos, plano, medalhas, lembretes e bloqueio da app. A subscrição mantém-se. No iPhone ficam apenas o número de análises grátis usadas e um identificador aleatório.";
 "kern.language" = "Definições da app no iPhone";
 "result.bodyFat" = "Gordura, estimada";
 "confidence.high" = "Bastante seguro";
@@ -241,7 +241,7 @@
 "detail.weight" = "Peso: %@ kg";
 "detail.delete" = "Apagar check-in";
 "detail.delete.title" = "Apagar este check-in?";
-"detail.delete.d" = "São apagados fotos, linha do corpo, valores e respostas da IA em cache.";
+"detail.delete.d" = "São apagados fotos, linha do corpo e valores.";
 "import.open" = "Adicionar fotos antigas";
 "import.open.d" = "Com a data original, sem IA e grátis.";
 "import.title" = "Fotos antigas";

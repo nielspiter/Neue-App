@@ -178,7 +178,7 @@
 "kern.age.body" = "We vragen alleen het jaar. Zodat niemand onder de 18 erdoor glipt, kun je starten in het jaar na je 18e verjaardag. Vergissing? Ga terug.";
 "kern.privacy.title" = "Je lichaamsfoto’s zijn beschermd";
 "kern.privacy.body" = "Geen account. Foto’s staan versleuteld in de app en niet in je bibliotheek. Ze gaan alleen naar %@ als je ze laat analyseren.";
-"kern.delete.message" = "Verwijderd worden alle check-ins met foto’s en lichaamslijnen, gewicht en maten, trainingen, plan, badges, herinneringen, de app-vergrendeling en opgeslagen AI-antwoorden. Je abonnement blijft bestaan. Op je iPhone blijven alleen het aantal gebruikte gratis analyses en een willekeurige toestelcode.";
+"kern.delete.message" = "Verwijderd worden alle check-ins met foto’s en lichaamslijnen, gewicht en maten, trainingen, plan, badges, herinneringen en de app-vergrendeling. Je abonnement blijft bestaan. Op je iPhone blijven alleen het aantal gebruikte gratis analyses en een willekeurige toestelcode.";
 "kern.language" = "App-instellingen op je iPhone";
 "result.bodyFat" = "Lichaamsvet, geschat";
 "confidence.high" = "Vrij zeker";
@@ -241,7 +241,7 @@
 "detail.weight" = "Gewicht: %@ kg";
 "detail.delete" = "Check-in verwijderen";
 "detail.delete.title" = "Deze check-in verwijderen?";
-"detail.delete.d" = "Foto’s, lichaamslijn, waarden en opgeslagen AI-antwoorden worden verwijderd.";
+"detail.delete.d" = "Foto’s, lichaamslijn en waarden worden verwijderd.";
 "import.open" = "Oudere foto’s toevoegen";
 "import.open.d" = "Met de datum van toen, zonder AI en gratis.";
 "import.title" = "Oudere foto’s";

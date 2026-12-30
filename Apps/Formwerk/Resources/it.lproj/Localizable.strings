@@ -178,7 +178,7 @@
 "kern.age.body" = "Chiediamo solo l’anno. Perché non passi nessun minorenne, si inizia l’anno dopo i 18 anni. Hai sbagliato? Torna indietro.";
 "kern.privacy.title" = "Le tue foto sono protette";
 "kern.privacy.body" = "Senza account. Le foto sono cifrate nell’app e non nella tua libreria. Vanno a %@ solo se chiedi l’analisi.";
-"kern.delete.message" = "Verranno eliminati tutti i check-in con foto e linee del corpo, peso e misure, allenamenti, piano, badge, promemoria, blocco dell’app e risposte IA in cache. L’abbonamento resta attivo. Sull’iPhone restano solo il numero di analisi gratuite usate e un identificativo casuale.";
+"kern.delete.message" = "Verranno eliminati tutti i check-in con foto e linee del corpo, peso e misure, allenamenti, piano, badge, promemoria e blocco dell’app. L’abbonamento resta attivo. Sull’iPhone restano solo il numero di analisi gratuite usate e un identificativo casuale.";
 "kern.language" = "Impostazioni dell’app su iPhone";
 "result.bodyFat" = "Grasso, stimato";
 "confidence.high" = "Abbastanza sicuro";
@@ -241,7 +241,7 @@
 "detail.weight" = "Peso: %@ kg";
 "detail.delete" = "Elimina check-in";
 "detail.delete.title" = "Eliminare questo check-in?";
-"detail.delete.d" = "Verranno eliminati foto, linea del corpo, valori e risposte IA in cache.";
+"detail.delete.d" = "Verranno eliminati foto, linea del corpo e valori.";
 "import.open" = "Aggiungi foto vecchie";
 "import.open.d" = "Con la data originale, senza IA e gratis.";
 "import.title" = "Foto vecchie";
