@@ -519,3 +519,4 @@
 "backup.busy" = "Trwa praca …";
 "backup.done" = "Wczytane: %d. Już były: %d.";
 "backup.failed" = "Nie udało się wczytać tego pliku. Nic nie zostało zmienione.";
+"shop.undo.deleted" = "Usunięto: %@";

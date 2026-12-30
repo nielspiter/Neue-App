@@ -29,6 +29,7 @@ struct RecipeDetailView: View {
     @State private var saveFailed = false
     @State private var showToList = false
     @State private var pickPhoto = false
+    @State private var removingPhoto = false
     /// Umschalter: Zutaten oder Schritte.
     @State private var showSteps: Bool
     /// Abgehakte Zutaten (nur solange die Seite offen ist, nicht gespeichert).
@@ -105,7 +106,7 @@ struct RecipeDetailView: View {
         .festerFuss {
             if !large { actionBar }
         }
-        .fotoWahl(for: recipe, isPresented: $pickPhoto)
+        .fotoWahl(for: recipe, isPresented: $pickPhoto, removing: $removingPhoto)
         .sheet(isPresented: $showToList) {
             AddToShoppingSheet(recipe: recipe, servings: servings, preSkipped: ticked)
                 .presentationDetents([.large])
@@ -491,7 +492,7 @@ struct RecipeDetailView: View {
             } label: {
                 Label(T("detail.menu.books"), systemImage: "book.closed")
             }
-            FotoMenuItems(recipe: recipe) { pickPhoto = true }
+            FotoMenuItems(recipe: recipe, onPick: { pickPhoto = true }, onRemove: { removingPhoto = true })
             Button(role: .destructive) {
                 confirmDelete = true
             } label: {
@@ -513,13 +514,12 @@ struct RecipeDetailView: View {
             for entry in listed where entry.recipeID == recipe.id && entry.servings == before { entry.servings = recipe.servings }
         }
         recipe.cookbookIDs = Array(editBooks)
-        servings = recipe.servings
-        do {
-            try context.save()
-        } catch {
+        // Scheitert es, wird die Änderung zurückgenommen; der Entwurf bleibt offen.
+        guard context.sichern() else {
             saveFailed = true
             return
         }
+        servings = recipe.servings
         Haptics.success()
         editing = false
     }
@@ -556,6 +556,7 @@ struct PlanRecipeSheet: View {
     @State private var meal: Meal = Prefs.meals.contains(.dinner) ? .dinner : (Prefs.meals.first ?? .dinner)
     @State private var servings: Int
     @State private var saved = false
+    @State private var saveFailed = false
 
     init(recipe: SavedRecipe) {
         self.recipe = recipe
@@ -586,9 +587,9 @@ struct PlanRecipeSheet: View {
                                     day = d
                                 } label: {
                                     VStack(spacing: 2) {
-                                        Text(d.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
+                                        Text(d.formatted(AppLanguage.dateStyle.weekday(.abbreviated)))
                                             .font(Typo.small())
-                                        Text(d.formatted(.dateTime.day().locale(AppLanguage.locale)))
+                                        Text(d.formatted(AppLanguage.dateStyle.day()))
                                             .font(.system(.title3, design: .default, weight: on ? .semibold : .regular).monospacedDigit())
                                     }
                                     .foregroundStyle(Palette.ink)
@@ -633,6 +634,7 @@ struct PlanRecipeSheet: View {
             .screenBg()
             .navigationTitle(T("detail.plan"))
             .navigationBarTitleDisplayMode(.inline)
+            .saveFailedAlert(isPresented: $saveFailed)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }
@@ -646,7 +648,11 @@ struct PlanRecipeSheet: View {
         guard !saved else { return }
         saved = true
         context.insert(PlanEntry(day: day, meal: meal, recipeID: recipe.id, servings: servings))
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.success()
         dismiss()
     }

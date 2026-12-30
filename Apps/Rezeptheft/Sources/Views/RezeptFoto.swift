@@ -10,6 +10,7 @@ import PhotoCore
 private struct FotoWahl: ViewModifier {
     let recipe: SavedRecipe
     @Binding var isPresented: Bool
+    @Binding var removing: Bool
     @Environment(\.modelContext) private var context
     @State private var item: PhotosPickerItem?
     @State private var failed = false
@@ -20,6 +21,14 @@ private struct FotoWahl: ViewModifier {
             .onChange(of: item) { _, picked in
                 guard let picked else { return }
                 Task { await use(picked) }
+            }
+            // Das Foto liegt nur hier: Nach dem Entfernen ließe es sich nicht zurückholen.
+            .confirmationDialog(T("photo.remove"), isPresented: $removing, titleVisibility: .visible) {
+                Button(T("photo.remove"), role: .destructive) {
+                    recipe.imageData = nil
+                    if !context.sichern() { failed = true }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
             }
             .saveFailedAlert(isPresented: $failed)
     }
@@ -46,8 +55,8 @@ enum RezeptFoto {
 
 extension View {
     /// Bildwähler für das Foto eines Rezepts.
-    func fotoWahl(for recipe: SavedRecipe, isPresented: Binding<Bool>) -> some View {
-        modifier(FotoWahl(recipe: recipe, isPresented: isPresented))
+    func fotoWahl(for recipe: SavedRecipe, isPresented: Binding<Bool>, removing: Binding<Bool>) -> some View {
+        modifier(FotoWahl(recipe: recipe, isPresented: isPresented, removing: removing))
     }
 }
 
@@ -55,17 +64,14 @@ extension View {
 struct FotoMenuItems: View {
     let recipe: SavedRecipe
     let onPick: () -> Void
-    @Environment(\.modelContext) private var context
+    let onRemove: () -> Void
 
     var body: some View {
         Button(action: onPick) {
             Label(recipe.imageData == nil ? T("photo.add") : T("photo.change"), systemImage: "photo")
         }
         if recipe.imageData != nil {
-            Button {
-                recipe.imageData = nil
-                try? context.save()
-            } label: {
+            Button(role: .destructive, action: onRemove) {
                 Label(T("photo.remove"), systemImage: "photo.badge.minus")
             }
         }

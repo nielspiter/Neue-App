@@ -519,3 +519,4 @@
 "backup.busy" = "Procesando …";
 "backup.done" = "Importadas: %d. Ya estaban: %d.";
 "backup.failed" = "No se pudo importar este archivo. No se ha cambiado nada.";
+"shop.undo.deleted" = "%@ eliminado";

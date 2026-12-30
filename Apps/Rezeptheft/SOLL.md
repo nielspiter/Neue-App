@@ -7,6 +7,45 @@ App-Art: **V** nach Vorbild (Leitbild **ReciMe**, `LEITBILD.md`), Kernleistung o
 Rezept-Lesen auf dem Gerät). Projekt-id `rezepte`, Rang 18 der Rangliste ohne Kapital.
 Quellen: `LEITBILD.md` (Abruf 14.12.2026), Branchenreport Zeile `rezept`, `koordination/SOLL.md` Nachträge 14.12. (cznay1).
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Eigene Rezepte sammeln, die Woche planen und mit einer zusammengezählten Liste einkaufen.
+**Gefühl:** ruhig und übersichtlich. **Signaturmoment (vorhanden, bleibt):** Beim Kochen wird jede verbrauchte Zutat blass, am Ende
+liegt das Gericht auf dem Teller.
+
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Start | was heute dran ist | Jetzt kochen | Kochmodus |
+| Kochbücher | alle Rezepte | Rezept öffnen | Planen, kochen |
+| Plan | die Woche | Gericht einplanen | Einkauf |
+| Einkauf | was noch fehlt | abhaken | Im Laden |
+| + Rezept | Link, Text, Foto, selbst | holen, prüfen, sichern | Rezeptseite |
+
+### Verstöße und Abhilfe
+- ✓ Region Saudi-Arabien: Plan, Wochenkopf, Einplanen und Abbuchungstag zeigten islamische Daten. Jetzt gregorianisch.
+- ✓ R1 (A): Eigenen Einkaufseintrag löschen war endgültig. Jetzt „Rückgängig“, die Zeile bleibt, bis man weitermacht.
+- ✓ K6: „Foto entfernen“ löschte das eigene Foto mit einem Tipp. Jetzt mit Rückfrage (es liegt nur hier).
+- ✓ Daten: Bearbeiten, Einplanen und Einkaufseintrag meldeten einen Fehlschlag beim Sichern nicht oder behielten halbe Änderungen.
+  Jetzt Meldung, Eingabe bleibt stehen.
+- Offen: Haken, Notiz, Kochbuch-Zuordnung und „Habe ich immer“ sichern weiter ohne Meldung.
+- Offen: Aus dem Plan entfernen und ein Rezept von der Liste nehmen gehen ohne „Rückgängig“ (schnell wieder angelegt).
+- Nicht am Gerät geprüft: F9, D3, D18, T3.
+
+### Mögliche Probleme
+| Problem | Vorbeugung | So prüft man es |
+|---|---|---|
+| Webseite ohne lesbares Rezept, kein Netz | Gelesenes trotzdem prüfen, Text einfügen | Flugmodus, fremde Seite |
+| Falsch gelesene Menge | Prüfseite, unsichere Zeilen markiert | Tests mit echten Zeilen |
+| Recht: fremde Texte und Bilder | bleiben nur auf dem iPhone, Quelle steht dabei | Datenschutz-Angabe |
+| Apple 4.3 | zusammengezählte Liste, eigene Zeichnungen | Vergleich mit Leitbild |
+| Gerätewechsel | Sicherung als Datei (Rezepte und Kochbücher, nicht Plan und Liste) | sichern, löschen, einlesen |
+
+### Am Gerät prüfen
+Eintrag löschen und zurückholen. Foto entfernen aus Rezeptseite und Abschluss-Seite. Region Saudi-Arabien: Plan und Bezahlseite.
+
+### Nur Niels
+Sollen Plan und Einkaufsliste mit in die Sicherung?
+
 ## 1. Anspruch
 
 Wer Rezepte aus Instagram, TikTok, Webseiten, Kochbüchern und Notizen sammelt, hat sie in einer App an einem Ort,

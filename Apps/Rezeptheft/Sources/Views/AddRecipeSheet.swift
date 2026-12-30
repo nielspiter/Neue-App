@@ -328,7 +328,7 @@ struct AddRecipeSheet: View {
         var day = ""
         if let week = calendar.dateInterval(of: .weekOfYear, for: now) {
             let last = week.end.addingTimeInterval(-1)
-            day = last.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale))
+            day = last.formatted(AppLanguage.dateStyle.weekday(.wide))
         }
         switch remaining {
         case 0: return T("add.free.until.none", day)

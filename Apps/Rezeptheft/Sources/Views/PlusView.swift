@@ -362,7 +362,7 @@ struct PlusView: View {
         let period = kern(plan.isYearly ? "period.year" : "period.month")
         guard plan.trialDays > 0 else { return kern("paywall.fine.plain", plan.price, period) }
         let day = PlusPlan.chargeDay(after: plan.trialDays)
-            .formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale))
+            .formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale, calendar: TextLanguage.calendar))
             .replacingOccurrences(of: " ", with: "\u{00A0}")
         return kern("paywall.fine.trialDate", plan.trialDays, day, plan.price, period)
     }

@@ -519,3 +519,4 @@
 "backup.busy" = "Bezig …";
 "backup.done" = "Ingelezen: %d. Al aanwezig: %d.";
 "backup.failed" = "Dit bestand kon niet worden ingelezen. Er is niets veranderd.";
+"shop.undo.deleted" = "%@ verwijderd";

@@ -228,7 +228,7 @@ struct HomeView: View {
             }
             let isToday = nav.isToday(day)
             let spoken = [
-                day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)),
+                day.formatted(AppLanguage.dateStyle.weekday(.wide).day().month(.wide)),
                 isToday ? T("home.day.today") : "",
                 titles.isEmpty ? T("home.day.free") : titles.joined(separator: ", ")
             ].filter { !$0.isEmpty }.joined(separator: ", ")

@@ -202,6 +202,25 @@ final class ShoppingExtra {
         self.text = text
         self.aisle = Aisle.classify(text).rawValue
     }
+
+    /// Alles, was den Eintrag ausmacht, für „Rückgängig“ nach dem Löschen.
+    struct Copy: Equatable {
+        let id: UUID
+        let text: String
+        let aisle: String
+        let checked: Bool
+        let createdAt: Date
+    }
+
+    var copy: Copy { Copy(id: id, text: text, aisle: aisle, checked: checked, createdAt: createdAt) }
+
+    init(_ copy: Copy) {
+        id = copy.id
+        text = copy.text
+        aisle = copy.aisle
+        checked = copy.checked
+        createdAt = copy.createdAt
+    }
 }
 
 /// Rezept, das ohne Plan für eine Woche auf die Einkaufsliste gelegt wurde („Zur Einkaufsliste“ auf der Rezeptseite).

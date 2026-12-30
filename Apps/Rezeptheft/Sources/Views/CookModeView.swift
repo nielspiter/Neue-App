@@ -24,6 +24,7 @@ struct CookModeView: View {
     /// Fertig gekocht: die Abschluss-Seite.
     @State private var finished: Bool
     @State private var pickPhoto = false
+    @State private var removingPhoto = false
     @State private var showNote = false
     @FocusState private var noteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var schrift: CGFloat = 1
@@ -585,7 +586,7 @@ struct CookModeView: View {
                 .padding(.vertical, 10)
             }
         }
-        .fotoWahl(for: recipe, isPresented: $pickPhoto)
+        .fotoWahl(for: recipe, isPresented: $pickPhoto, removing: $removingPhoto)
     }
 
     /// Zeile wie in einer Liste: Text links, Pfeil rechts.
@@ -643,7 +644,7 @@ struct CookModeView: View {
                 .buttonStyle(.plain)
         } else {
             Menu {
-                FotoMenuItems(recipe: recipe) { pickPhoto = true }
+                FotoMenuItems(recipe: recipe, onPick: { pickPhoto = true }, onRemove: { removingPhoto = true })
             } label: { finishRow(T("photo.change"), symbol: "chevron.up.chevron.down") }
         }
     }

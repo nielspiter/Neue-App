@@ -25,6 +25,7 @@ light
 # Übrige Seiten
 10-plan -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab plan
 11-einkauf -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping
+11-einkauf-geloescht -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -startTab shopping -shotUndo YES
 12-kochen-erster-schritt -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen cook
 13-rezept-foto -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen photo
 14-rezept-schritte -shotStage 2 -seedDemo YES -shotDay 2027-01-15 -shotOpen steps

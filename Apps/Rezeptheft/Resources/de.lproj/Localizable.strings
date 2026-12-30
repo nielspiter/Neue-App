@@ -519,3 +519,4 @@
 "backup.busy" = "Wird bearbeitet …";
 "backup.done" = "Neu eingelesen: %d. Schon vorhanden: %d.";
 "backup.failed" = "Diese Datei ließ sich nicht einlesen. Es wurde nichts verändert.";
+"shop.undo.deleted" = "%@ gelöscht";

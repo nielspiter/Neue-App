@@ -27,6 +27,10 @@ enum AppLanguage {
         choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
     }
 
+    /// Grundform für Datum und Wochentag: Sprache der App, immer gregorianisch (Region Saudi-Arabien führt sonst den islamischen
+    /// Kalender, und im Plan stünde „10“ für den 30. Dezember).
+    static var dateStyle: Date.FormatStyle { Date.FormatStyle(locale: locale, calendar: TextLanguage.calendar) }
+
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
     static func nativeName(_ code: String) -> String {
         let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code

@@ -195,7 +195,7 @@ struct PlanView: View {
     private func dayRow(_ day: Date) -> some View {
         let isToday = nav.isToday(day)
         let list = entries(on: day)
-        let dayName = day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
+        let dayName = day.formatted(AppLanguage.dateStyle.weekday(.wide).day().month(.wide))
         let feature = isToday ? todayFeature(list) : nil
         let row = HStack(alignment: list.isEmpty ? .center : .top, spacing: 12) {
             // Tippen auf den Tag: weitere Mahlzeit einplanen.
@@ -207,7 +207,7 @@ struct PlanView: View {
                     Text(WochenZeile.short(day))
                         .font(Typo.small().weight(isToday ? .semibold : .regular))
                         .foregroundStyle(isToday ? Palette.ink : Palette.sub)
-                    Text(day.formatted(.dateTime.day().locale(AppLanguage.locale)))
+                    Text(day.formatted(AppLanguage.dateStyle.day()))
                         .font(.system(.title3, design: .default, weight: isToday ? .semibold : .regular).monospacedDigit())
                         .foregroundStyle(list.isEmpty && isPast(day) ? Palette.sub : Palette.ink)
                     Capsule()
@@ -404,7 +404,7 @@ struct PlanView: View {
             let list = entries(on: day)
             guard !list.isEmpty else { continue }
             out.append("")
-            out.append(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
+            out.append(day.formatted(AppLanguage.dateStyle.weekday(.wide).day().month(.wide)))
             for e in list {
                 out.append("• \(e.mealKind.title): \(title(e))")
             }
@@ -441,7 +441,7 @@ struct PlanEntrySheet: View {
                 Section {
                     Picker(T("plan.pick.day"), selection: $day) {
                         ForEach(days, id: \.self) { d in
-                            Text(d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))).tag(d)
+                            Text(d.formatted(AppLanguage.dateStyle.weekday(.wide).day().month(.wide))).tag(d)
                         }
                     }
                     Picker(T("plan.pick.meal"), selection: $meal) {
@@ -506,6 +506,7 @@ struct PlanAddSheet: View {
     @State private var query = ""
     @State private var freeText = ""
     @State private var saved = false
+    @State private var saveFailed = false
 
     private var meals: [Meal] { Prefs.meals }
     private var results: [SavedRecipe] { recipes.filter { RecipeSearch.matches($0, query) } }
@@ -551,8 +552,9 @@ struct PlanAddSheet: View {
             .scrollContentBackground(.hidden)
             .screenBg()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("books.search"))
-            .navigationTitle(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
+            .navigationTitle(day.formatted(AppLanguage.dateStyle.weekday(.wide).day().month(.wide)))
             .navigationBarTitleDisplayMode(.inline)
+            .saveFailedAlert(isPresented: $saveFailed)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }
@@ -579,7 +581,11 @@ struct PlanAddSheet: View {
         guard !saved else { return }
         saved = true
         context.insert(PlanEntry(day: day, meal: meal, recipeID: recipe.id, servings: recipe.plannedServings(household: Prefs.household)))
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.success()
         dismiss()
     }
@@ -589,7 +595,11 @@ struct PlanAddSheet: View {
         guard !saved, !text.isEmpty else { return }
         saved = true
         context.insert(PlanEntry(day: day, meal: meal, recipeID: nil, servings: Prefs.household, text: text))
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.success()
         dismiss()
     }

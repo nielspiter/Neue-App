@@ -904,7 +904,7 @@ struct WochenZeile: View {
     }
 
     static func short(_ day: Date) -> String {
-        day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)).replacingOccurrences(of: ".", with: "")
+        day.formatted(AppLanguage.dateStyle.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")
     }
 }
 

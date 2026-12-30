@@ -38,6 +38,8 @@ struct ShoppingView: View {
         let token = UUID()
         let itemID: String
         let name: String
+        /// Gelöschter eigener Eintrag; `nil` = nur abgehakt. Diese Zeile verschwindet nicht von selbst.
+        var deleted: ShoppingExtra.Copy?
     }
 
     enum Grouping: String { case aisle, recipe }
@@ -176,6 +178,13 @@ struct ShoppingView: View {
                     }
                     .clearStatusBar()
                     .festerFuss { listFooter(open: open, all: all) }
+                    .onAppear {
+                        // Nur für automatische Bildschirmfotos: `-shotUndo YES` zeigt die Zeile nach „Löschen“.
+                        if UserDefaults.standard.bool(forKey: "shotUndo") {
+                            let gone = ShoppingExtra(text: "Küchenrolle")
+                            undo = UndoItem(itemID: "shot", name: gone.text, deleted: gone.copy)
+                        }
+                    }
                 }
             }
             .screenBg()
@@ -435,8 +444,10 @@ struct ShoppingView: View {
                     Label(T("shop.staple"), systemImage: "archivebox")
                 }
                 Button(role: .destructive) {
+                    let entry = UndoItem(itemID: item.id, name: item.name, deleted: extra.copy)
                     context.delete(extra)
                     try? context.save()
+                    withAnimation(.easeInOut(duration: 0.2)) { undo = entry }
                 } label: {
                     Label(T("common.delete"), systemImage: "trash")
                 }
@@ -887,7 +898,7 @@ struct ShoppingView: View {
     /// Eine Zeile über den Knöpfen: „Risottoreis abgehakt · ↶ Rückgängig“.
     private func undoBar(_ undo: UndoItem, all: [Item]) -> some View {
         HStack(alignment: .center, spacing: 10) {
-            Text(T("shop.undo.done", undo.name))
+            Text(T(undo.deleted == nil ? "shop.undo.done" : "shop.undo.deleted", undo.name))
                 .font(Typo.note())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(2)
@@ -905,7 +916,7 @@ struct ShoppingView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("shop.undo.a11y", undo.name))
+            .accessibilityLabel(undo.deleted == nil ? T("shop.undo.a11y", undo.name) : T("shop.undo") + ": " + undo.name)
         }
         .frame(minHeight: 48)
         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -929,7 +940,10 @@ struct ShoppingView: View {
     }
 
     private func performUndo(_ entry: UndoItem, all: [Item]) {
-        if let item = all.first(where: { $0.id == entry.itemID }), item.checked {
+        if let copy = entry.deleted {
+            context.insert(ShoppingExtra(copy))
+            try? context.save()
+        } else if let item = all.first(where: { $0.id == entry.itemID }), item.checked {
             toggle(item, recordUndo: false)
         }
         withAnimation(.easeInOut(duration: 0.2)) { undo = nil }
@@ -991,6 +1005,7 @@ struct ShoppingAddSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var saved = false
+    @State private var saveFailed = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -1022,6 +1037,7 @@ struct ShoppingAddSheet: View {
         }
         .tint(Palette.ink)
         .interactiveDismissDisabled(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .saveFailedAlert(isPresented: $saveFailed)
         .presentationDetents([.medium, .large])
     }
 
@@ -1032,7 +1048,11 @@ struct ShoppingAddSheet: View {
             .map { IngredientParser.cleanLine($0) }
             .filter { !$0.isEmpty }
         for line in lines { context.insert(ShoppingExtra(text: line)) }
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.success()
         dismiss()
     }
