@@ -118,7 +118,8 @@ struct WeekPlanView: View {
 
     private func fill(all: Bool, day: Int?) {
         let wanted = days.map(occasion)
-        let result = WeekPlanner.fill(from: garments.map(\.piece), occasions: wanted, taken: plans, weather: Weather(rawValue: weatherRaw) ?? .mild)
+        let result = WeekPlanner.fill(from: garments.map(\.piece), occasions: wanted, taken: plans, weather: Weather(rawValue: weatherRaw) ?? .mild,
+                                      taste: Taste(OnboardingStore.load()))
         let useful = all ? result : result.filter { $0.key == day }
         note = useful.isEmpty ? T("trip.empty") : nil
         for (index, ids) in useful { write(ids, index) }
@@ -131,7 +132,8 @@ struct WeekPlanView: View {
     private func another(_ index: Int) {
         guard days.indices.contains(index), let old = plans[index] else { return }
         let options = OutfitPlanner.suggest(from: garments.map(\.piece), occasion: occasion(days[index]),
-                                            weather: Weather(rawValue: weatherRaw) ?? .mild, limit: 12, strict: true).map { $0.pieces.map(\.id) }
+                                            weather: Weather(rawValue: weatherRaw) ?? .mild, limit: 12, strict: true,
+                                            taste: Taste(OnboardingStore.load())).map { $0.pieces.map(\.id) }
         let place = options.firstIndex { Set($0) == Set(old) } ?? -1
         guard options.count > 1 || place < 0, !options.isEmpty else { note = T("week.only"); return }
         Haptics.tick()
@@ -235,7 +237,7 @@ struct TripView: View {
     private func rebuild() {
         TripStore.save(occasions: occasions)
         plan = TripPlanner.plan(from: garments.map(\.piece), days: days, occasions: Occasion.allCases.filter(occasions.contains),
-                                weather: Weather(rawValue: weatherRaw) ?? .mild)
+                                weather: Weather(rawValue: weatherRaw) ?? .mild, taste: Taste(OnboardingStore.load()))
     }
 
     private var packlist: some View {

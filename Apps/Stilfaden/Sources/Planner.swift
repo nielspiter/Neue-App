@@ -148,7 +148,7 @@ enum OutfitPlanner {
     /// und „lange nicht getragen“ entscheiden erst unter passenden Kombis. Fehlt etwas, nennt `misfits` die Art, die nicht passt.
     /// `strict`: nur die am besten passende Stufe liefern (so benutzt es die App), sonst mit weniger Passendem auffüllen.
     static func suggest(from all: [PlannerPiece], occasion: Occasion, weather: Weather,
-                        now: Date = .now, limit: Int = 3, strict: Bool = false, held: UUID? = nil) -> [OutfitSuggestion] {
+                        now: Date = .now, limit: Int = 3, strict: Bool = false, held: UUID? = nil, taste: Taste = Taste()) -> [OutfitSuggestion] {
         // Ein festgehaltenes Teil bleibt auch dann, wenn es nicht zum Wetter passt: Das war Absicht.
         let pieces = all.filter { $0.id == held || allowed($0, weather: weather) }
         // Zuerst nur mit Teilen, die zum Anlass gehören. Gibt es von einer nötigen Art keines, zählt der ganze Schrank.
@@ -158,11 +158,11 @@ enum OutfitPlanner {
         }
         var ranked: [OutfitSuggestion] = []
         if covered(.shoes) && (weather != .cold || covered(.outerwear)) {
-            ranked = combos(suited, occasion: occasion, weather: weather, now: now)
+            ranked = combos(suited, occasion: occasion, weather: weather, now: now, taste: taste)
         }
         let enough = ranked.first.map { misses($0) == 0 } ?? false
         if !enough || (!strict && ranked.count < limit) {
-            ranked = combos(pieces, occasion: occasion, weather: weather, now: now)
+            ranked = combos(pieces, occasion: occasion, weather: weather, now: now, taste: taste)
         }
         guard let first = ranked.first else { return [] }
         let level = misses(first)
@@ -193,10 +193,10 @@ enum OutfitPlanner {
 
     /// „Neu mischen“ mit festem Teil: Jeder Vorschlag enthält dieses Teil, der Rest wechselt. Leer = dazu passt nichts.
     static func remix(from all: [PlannerPiece], keeping id: UUID, occasion: Occasion, weather: Weather,
-                      now: Date = .now, limit: Int = 12) -> [OutfitSuggestion] {
+                      now: Date = .now, limit: Int = 12, taste: Taste = Taste()) -> [OutfitSuggestion] {
         guard let held = all.first(where: { $0.id == id }) else { return [] }
         let others = all.filter { $0.id != id && !replaces(held.category, $0.category) }
-        let found = suggest(from: others + [held], occasion: occasion, weather: weather, now: now, limit: limit, held: id)
+        let found = suggest(from: others + [held], occasion: occasion, weather: weather, now: now, limit: limit, held: id, taste: taste)
         var out: [OutfitSuggestion] = []
         for item in found {
             // Jacke, Tasche und Zubehör sind kein Muss: Dann wird das feste Teil dazugelegt.
@@ -215,7 +215,7 @@ enum OutfitPlanner {
     }
 
     /// Alle Kombis aus der besten Auswahl je Art, die passendsten zuerst.
-    private static func combos(_ pieces: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date) -> [OutfitSuggestion] {
+    private static func combos(_ pieces: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date, taste: Taste) -> [OutfitSuggestion] {
         // Bei vollem Schrank zählt je Art nur die beste Auswahl, sonst entstünden Zehntausende Kombis.
         func best(_ category: GarmentCategory, _ count: Int) -> [PlannerPiece] {
             shortlist(pieces.filter { $0.category == category }, count: count, occasion: occasion, weather: weather, now: now)
@@ -245,7 +245,8 @@ enum OutfitPlanner {
         for base in bases {
             for shoe in shoeOptions {
                 for outer in outerOptions {
-                    candidates.append(rate(base + [shoe, outer].compactMap { $0 }, occasion: occasion, weather: weather, now: now))
+                    let rated = rate(base + [shoe, outer].compactMap { $0 }, occasion: occasion, weather: weather, now: now)
+                    candidates.append(taste.apply(to: rated, now: now))
                 }
             }
         }
@@ -559,7 +560,8 @@ enum TripPlanner {
         let pieces: [PlannerPiece]
     }
 
-    static func plan(from all: [PlannerPiece], days: Int, occasions: [Occasion], weather: Weather, now: Date = .now) -> Plan {
+    static func plan(from all: [PlannerPiece], days: Int, occasions: [Occasion], weather: Weather, now: Date = .now,
+                     taste: Taste = Taste()) -> Plan {
         let wanted = occasions.isEmpty ? [Occasion.casual] : occasions
         // Für die Reise zählt nicht, was zuletzt oder lange nicht getragen wurde: Jedes Teil gilt als gerade eingetragen.
         let fresh = all.map { piece -> PlannerPiece in
@@ -573,7 +575,8 @@ enum TripPlanner {
         var ready: [Occasion: [OutfitSuggestion]] = [:]
         for day in 0..<max(days, 0) {
             let occasion = wanted[day % wanted.count]
-            let options = ready[occasion] ?? OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, now: now, limit: 12, strict: true)
+            let options = ready[occasion] ?? OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, now: now, limit: 12,
+                                                           strict: true, taste: taste)
             ready[occasion] = options
             guard !options.isEmpty else { break }
             let previousMains = Set((chosen.last?.pieces ?? []).filter { [.top, .dress].contains($0.category) }.map(\.id))
@@ -597,12 +600,12 @@ enum TripPlanner {
 enum WeekPlanner {
     /// `taken`: schon geplante Teile je Tag (0 = heute). Ergebnis: neue Kombis für die offenen Tage.
     static func fill(from all: [PlannerPiece], occasions: [Occasion], taken: [Int: [UUID]], weather: Weather,
-                     now: Date = .now) -> [Int: [UUID]] {
+                     now: Date = .now, taste: Taste = Taste()) -> [Int: [UUID]] {
         var plan = taken.filter { !$0.value.isEmpty }
         var result: [Int: [UUID]] = [:]
         let mains = Set(all.filter { OutfitPlanner.isMain($0) }.map(\.id))
         for (day, occasion) in occasions.enumerated() where plan[day] == nil {
-            let options = OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now, limit: 12, strict: true)
+            let options = OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now, limit: 12, strict: true, taste: taste)
             let neighbours = Set((plan[day - 1] ?? []) + (plan[day + 1] ?? [])).intersection(mains)
             var uses: [UUID: Int] = [:]
             for id in plan.values.joined() where mains.contains(id) { uses[id, default: 0] += 1 }
@@ -666,7 +669,7 @@ extension OutfitPlanner {
 /// Liste auf „Heute“: zuerst was heute schon eingetragen ist, dann das Geplante, dann eigene Kombis und Vorschläge.
 enum TodayList {
     static func make(from all: [PlannerPiece], worn: [UUID], planned: [UUID], own: [[UUID]], occasion: Occasion,
-                     weather: Weather, now: Date = .now) -> [OutfitSuggestion] {
+                     weather: Weather, now: Date = .now, taste: Taste = Taste()) -> [OutfitSuggestion] {
         var list: [OutfitSuggestion] = []
         func append(_ item: OutfitSuggestion?) {
             guard let item else { return }
@@ -683,7 +686,7 @@ enum TodayList {
             append(item)
             ownCount += 1
         }
-        for item in OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now, strict: true) { append(item) }
+        for item in OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather, now: now, strict: true, taste: taste) { append(item) }
         return list
     }
 

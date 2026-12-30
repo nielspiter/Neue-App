@@ -292,6 +292,7 @@
 "paywall.trial" = "%d jours gratuits";
 "paywall.trial.one" = "%d jour gratuit";
 "paywall.year" = "Annuel";
+"photo.person" = "Il y a une personne sur la photo, elle reste donc entière. Posez le vêtement seul et il sera détouré.";
 "plan.cta" = "Vers mon dressing";
 "plan.partly" = "Tout n’est pas prévu pour cette occasion.";
 "plan.privacy" = "Il ne s’agit que de vêtements, jamais de votre corps. Une photo n’est envoyée qu’avec votre accord.";
@@ -419,9 +420,13 @@
 "scan.title" = "Vérifier une tenue";
 "series.count" = "%d ajoutés";
 "series.count.one" = "%d ajouté";
+"series.failed" = "%d photos n’ont pas pu être enregistrées. Reprenez-les.";
+"series.failed.one" = "%d photo n’a pas pu être enregistrée. Reprenez-la.";
 "series.hint" = "Choisissez le type, posez le vêtement, déclenchez. Le détourage se fait sur l’iPhone et ne coûte rien.";
 "series.library" = "Choisir plusieurs photos";
 "series.nocamera" = "Aucun appareil photo disponible. Choisissez des photos dans la photothèque.";
+"series.person" = "%d photos montrent une personne et restent entières. Vérifiez-les dans le dressing.";
+"series.person.one" = "%d photo montre une personne et reste entière. Vérifiez-la dans le dressing.";
 "series.shutter" = "Prendre la photo : %@";
 "series.working" = "%d en cours …";
 "service.none.body" = "Le service d’IA n’est pas configuré dans cette version, il n’y a donc pas non plus d’abonnement. Dressing, tenues et planning fonctionnent sans lui.";

@@ -50,6 +50,8 @@ struct RootView: View {
         .tint(Tone.ink)
         .badgeCelebration(store: badges)
         .onAppear(perform: prepareShots)
+        // Eine abgebrochene Serie macht beim nächsten Start weiter.
+        .task { await SeriesWorker.shared.run(context: context, badges: badges) }
         .sheet(item: $sheet) { action in
             if action == .build { BuildOutfitView() } else { ManualGarmentView() }
         }

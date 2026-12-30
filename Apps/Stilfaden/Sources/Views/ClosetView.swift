@@ -250,6 +250,8 @@ struct GarmentDetailView: View {
     @State private var showLibrary = false
     @State private var photoPick: PhotosPickerItem?
     @State private var cutting = false
+    /// Das letzte Foto zeigte einen Menschen und blieb darum ganz.
+    @State private var personSeen = false
 
     private var todayEvent: WearEvent? {
         events.first { Calendar.current.isDateInToday($0.date) && $0.garmentIDs.contains(garment.uid) }
@@ -260,6 +262,10 @@ struct GarmentDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 picture
+                if personSeen {
+                    Text(T("photo.person")).font(Face.small).foregroundStyle(Tone.ink)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                }
                 TextField(T("detail.name"), text: $garment.name, axis: .vertical)
                     .font(Face.title).foregroundStyle(Tone.ink).padding(.top, 8)
                 Text(costLine).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
@@ -368,6 +374,7 @@ struct GarmentDetailView: View {
         cutting = true
         let ready = await Cutout.prepare(image)
         garment.photo = ready.photo
+        personSeen = ready.person
         cutting = false
         try? context.save()
         Haptics.success()

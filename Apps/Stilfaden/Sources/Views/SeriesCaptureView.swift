@@ -13,14 +13,9 @@ struct SeriesCaptureView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @State private var category: GarmentCategory = .top
-    @State private var added = 0
-    @State private var working = 0
     @State private var picks: [PhotosPickerItem] = []
     @State private var shutter = 0
-    /// Die letzten Aufnahmen als kleine Vorschau (freigestellt, sobald fertig).
-    @State private var recent: [Shot] = []
-
-    private struct Shot: Identifiable { let id = UUID(); let image: UIImage }
+    private var worker: SeriesWorker { .shared }
 
     private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
@@ -45,21 +40,31 @@ struct SeriesCaptureView: View {
         .onChange(of: picks) { _, items in
             guard !items.isEmpty else { return }
             Task { @MainActor in
-                for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { handle(image) }
-                }
+                // Eins nach dem anderen laden und sofort sichern, damit nie alle zugleich im Speicher liegen.
+                let chosen = category
                 picks = []
+                for item in items {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        await worker.add(image, category: chosen)
+                        Task { @MainActor in await worker.run(context: context, badges: badges) }
+                    } else {
+                        worker.noteFailure()
+                    }
+                }
             }
         }
-        .onAppear(perform: fillForShot)
-        .onDisappear {
-            if added > 0 { Wardrobe.evaluate(context: context, badges: badges) }
+        .onAppear {
+            worker.beginSession()
+            fillForShot()
+            // Vom letzten Mal Liegengebliebenes zuerst.
+            Task { @MainActor in await worker.run(context: context, badges: badges) }
         }
+        .animation(.snappy, value: worker.added)
     }
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            Text(working > 0 ? T("series.working", working) : T("series.count", added)).font(Face.strong).foregroundStyle(.white)
+            Text(worker.waiting > 0 ? T("series.working", worker.waiting) : T("series.count", worker.added)).font(Face.strong).foregroundStyle(.white)
                 .padding(.horizontal, 14).frame(minHeight: 44).background(.black.opacity(0.55), in: Capsule())
                 .accessibilityAddTraits(.updatesFrequently)
             Spacer(minLength: 0)
@@ -72,9 +77,11 @@ struct SeriesCaptureView: View {
 
     private var controls: some View {
         VStack(spacing: 16) {
-            if !recent.isEmpty {
+            if worker.failed > 0 { notice(T("series.failed", worker.failed)) }
+            if worker.persons > 0 { notice(T("series.person", worker.persons)) }
+            if !worker.recent.isEmpty {
                 HStack(spacing: 8) {
-                    ForEach(recent) { shot in
+                    ForEach(worker.recent) { shot in
                         Image(uiImage: shot.image).resizable().scaledToFit().padding(5)
                             .frame(width: 60, height: 74)
                             .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -128,32 +135,24 @@ struct SeriesCaptureView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Foto übernehmen: im Hintergrund freistellen und Farbe schätzen, dann als offenes Teil in den Schrank.
+    private func notice(_ text: String) -> some View {
+        Text(text).font(Face.small).foregroundStyle(.white)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
+    }
+
+    /// Foto übernehmen: erst sichern, dann nacheinander freistellen und als offenes Teil in den Schrank.
     private func handle(_ image: UIImage) {
         let chosen = category
         Haptics.success()
-        working += 1
         Task { @MainActor in
-            let ready = await Cutout.prepare(image)
-            let place = SeriesColor.nearest(hex: ready.hex ?? "#8E8E93", in: ManualGarmentView.palette.map(\.hex))
-            let shade = ManualGarmentView.palette[place ?? 2]
-            let taken = ((try? context.fetch(FetchDescriptor<Garment>())) ?? []).map(\.name)
-            let name = Wardrobe.freeName(SeriesColor.name(category: chosen.title, color: T(shade.key)), taken: taken)
-            let garment = Garment(name: name, category: chosen, colorName: T(shade.key), colorHex: shade.hex, photo: ready.photo)
-            garment.needsCheck = true
-            context.insert(garment)
-            try? context.save()
-            if let data = ready.photo, let thumb = UIImage(data: data) {
-                withAnimation(.snappy) { recent = Array(([Shot(image: thumb)] + recent).prefix(4)) }
-            }
-            working -= 1
-            added += 1
+            await worker.add(image, category: chosen)
+            await worker.run(context: context, badges: badges)
         }
     }
 
     /// Nur für automatische Bildschirmfotos (`-shotOpen series`): zwei Beispielfotos wie aufgenommen.
     private func fillForShot() {
-        guard UserDefaults.standard.string(forKey: "shotOpen") == "series", added == 0, working == 0 else { return }
+        guard UserDefaults.standard.string(forKey: "shotOpen") == "series", worker.added == 0, worker.waiting == 0 else { return }
         for name in ["teil-hemd", "teil-pullover"] {
             if let url = Bundle.main.url(forResource: name, withExtension: "png"),
                let data = try? Data(contentsOf: url), let image = UIImage(data: data) { handle(image) }

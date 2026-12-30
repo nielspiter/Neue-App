@@ -292,6 +292,7 @@
 "paywall.trial" = "%d days free";
 "paywall.trial.one" = "%d day free";
 "paywall.year" = "Yearly";
+"photo.person" = "There is a person in the photo, so it stays whole. Lay the item down on its own and it will be cut out.";
 "plan.cta" = "To my closet";
 "plan.partly" = "Not everything here is marked for this occasion.";
 "plan.privacy" = "This is only about clothes, never about your body. A photo is only sent once you agree.";
@@ -419,9 +420,13 @@
 "scan.title" = "Check an outfit";
 "series.count" = "%d added";
 "series.count.one" = "%d added";
+"series.failed" = "%d photos could not be saved. Please take them again.";
+"series.failed.one" = "%d photo could not be saved. Please take it again.";
 "series.hint" = "Pick a type, lay the item down, take the photo. Cutting out happens on the iPhone and is free.";
 "series.library" = "Choose several photos";
 "series.nocamera" = "No camera is available here. Choose photos from your library.";
+"series.person" = "%d photos show a person and stay whole. Check them in your closet.";
+"series.person.one" = "%d photo shows a person and stays whole. Check it in your closet.";
 "series.shutter" = "Take photo: %@";
 "series.working" = "Working on %d …";
 "service.none.body" = "The AI service is not set up in this version, so there is no subscription here either. Closet, outfits and planning work without it.";

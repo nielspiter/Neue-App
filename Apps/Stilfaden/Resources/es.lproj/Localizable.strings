@@ -292,6 +292,7 @@
 "paywall.trial" = "%d días gratis";
 "paywall.trial.one" = "%d día gratis";
 "paywall.year" = "Anual";
+"photo.person" = "En la foto hay una persona, por eso queda entera. Pon la prenda sola y se recortará.";
 "plan.cta" = "A mi armario";
 "plan.partly" = "No todo está marcado para esta ocasión.";
 "plan.privacy" = "Solo se trata de ropa, nunca de tu cuerpo. Una foto solo se envía si das tu permiso.";
@@ -419,9 +420,13 @@
 "scan.title" = "Revisar un look";
 "series.count" = "%d añadidas";
 "series.count.one" = "%d añadida";
+"series.failed" = "%d fotos no se han podido guardar. Hazlas otra vez.";
+"series.failed.one" = "%d foto no se ha podido guardar. Hazla otra vez.";
 "series.hint" = "Elige el tipo, coloca la prenda y dispara. El recorte se hace en el iPhone y no cuesta nada.";
 "series.library" = "Elegir varias fotos";
 "series.nocamera" = "Aquí no hay cámara. Elige fotos de tu fototeca.";
+"series.person" = "%d fotos muestran a una persona y quedan enteras. Míralas en el armario.";
+"series.person.one" = "%d foto muestra a una persona y queda entera. Mírala en el armario.";
 "series.shutter" = "Hacer foto: %@";
 "series.working" = "%d en proceso …";
 "service.none.body" = "El servicio de IA no está configurado en esta versión, así que tampoco hay suscripción. Armario, combinaciones y planes funcionan sin él.";

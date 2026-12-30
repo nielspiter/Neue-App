@@ -27,6 +27,9 @@ Werkzeuge: `tools/texte.txt` (alle Texte) und `tools/beispiel.json` (Beispiel-Er
 - **Tragen zählt:** „Trage ich heute“ zählt je Teil höchstens einmal am Tag und lässt sich zurücknehmen. Daraus
   entstehen Kosten pro Tragen, Lieblinge, lange nicht Getragenes, Monatskalender und der Faden.
 - **Woche und Reise planen** nur mit vorhandenen Teilen; die Packliste bleibt gespeichert.
+- **Antworten wirken auf dem iPhone:** Stil, Farben und Ziel aus dem Fragebogen ordnen die Vorschläge (`Taste`), Anlass und Wetter gehen vor.
+- **Serie bricht nicht ab:** Jedes Foto liegt erst als Datei in der Warteschlange (`SeriesQueue`), wird einzeln verarbeitet und nach einem Abbruch
+  beim nächsten Start weiter abgearbeitet. Ist ein Mensch im Bild, bleibt das Foto ganz und das Teil heißt „bitte ansehen“.
 - **Schrank füllen:** Outfit-Foto (Teile werden erkannt), Serie fotografieren (nur auf dem iPhone), Fotos wählen,
   übliche Teile antippen oder ohne Foto eintragen. Doppelte zusammenlegen.
 - **Outfit-Rückmeldung ohne Note** zu Farben, Zusammenspiel und Anlass, mit Begründung; Teile korrigieren, nachfragen.

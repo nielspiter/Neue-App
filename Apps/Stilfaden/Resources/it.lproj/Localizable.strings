@@ -292,6 +292,7 @@
 "paywall.trial" = "%d giorni gratis";
 "paywall.trial.one" = "%d giorno gratis";
 "paywall.year" = "Annuale";
+"photo.person" = "Nella foto c’è una persona, quindi resta intera. Appoggia il capo da solo e verrà ritagliato.";
 "plan.cta" = "Al mio armadio";
 "plan.partly" = "Non tutto è indicato per questa occasione.";
 "plan.privacy" = "Si parla solo di vestiti, mai del tuo corpo. Una foto viene inviata solo con il tuo consenso.";
@@ -419,9 +420,13 @@
 "scan.title" = "Controlla un outfit";
 "series.count" = "%d aggiunti";
 "series.count.one" = "%d aggiunto";
+"series.failed" = "%d foto non sono state salvate. Scattale di nuovo.";
+"series.failed.one" = "%d foto non è stata salvata. Scattala di nuovo.";
 "series.hint" = "Scegli il tipo, stendi il capo, scatta. Il ritaglio avviene sull’iPhone ed è gratis.";
 "series.library" = "Scegli più foto";
 "series.nocamera" = "Qui non c’è una fotocamera. Scegli le foto dalla libreria.";
+"series.person" = "%d foto mostrano una persona e restano intere. Controllale nell’armadio.";
+"series.person.one" = "%d foto mostra una persona e resta intera. Controllala nell’armadio.";
 "series.shutter" = "Scatta foto: %@";
 "series.working" = "%d in corso …";
 "service.none.body" = "Il servizio di IA non è configurato in questa versione, quindi non c’è nemmeno un abbonamento. Armadio, outfit e piani funzionano anche senza.";

@@ -472,7 +472,8 @@ struct OutfitResultView: View {
         saving = true
         // Ein einzelnes Teil kommt freigestellt in den Schrank; ein Foto mit mehreren Teilen taugt nicht als Bild eines Teils.
         let single = isPiece && shown.items.count == 1
-        let pieceImage = single ? await Cutout.prepare(image).photo : nil
+        let prepared = single ? await Cutout.prepare(image) : nil
+        let pieceImage = prepared?.photo
         var worn: [Garment] = []
         var names = garments.map(\.name)
         for (index, item) in shown.items.enumerated() where selected.contains(index) {
@@ -481,6 +482,8 @@ struct OutfitResultView: View {
                 continue
             }
             let garment = Garment(item: item, photo: pieceImage)
+            // Mensch im Bild: Das Foto blieb ganz, also bitte ansehen.
+            if prepared?.person == true { garment.needsCheck = true }
             garment.name = Wardrobe.freeName(item.name, taken: names)
             names.append(garment.name)
             context.insert(garment)

@@ -292,6 +292,7 @@
 "paywall.trial" = "%d dagen gratis";
 "paywall.trial.one" = "%d dag gratis";
 "paywall.year" = "Jaarlijks";
+"photo.person" = "Er staat iemand op de foto, dus blijft hij heel. Leg het stuk alleen neer, dan wordt het uitgeknipt.";
 "plan.cta" = "Naar mijn kast";
 "plan.partly" = "Niet alles hiervan staat voor deze gelegenheid genoteerd.";
 "plan.privacy" = "Het gaat alleen om kleding, nooit om je lichaam. Een foto wordt pas verstuurd als je akkoord gaat.";
@@ -419,9 +420,13 @@
 "scan.title" = "Outfit bekijken";
 "series.count" = "%d toegevoegd";
 "series.count.one" = "%d toegevoegd";
+"series.failed" = "%d foto’s konden niet worden opgeslagen. Maak ze opnieuw.";
+"series.failed.one" = "%d foto kon niet worden opgeslagen. Maak hem opnieuw.";
 "series.hint" = "Kies de soort, leg het stuk neer, maak de foto. Het uitknippen gebeurt op de iPhone en is gratis.";
 "series.library" = "Meerdere foto’s kiezen";
 "series.nocamera" = "Hier is geen camera. Kies foto’s uit je bibliotheek.";
+"series.person" = "Op %d foto’s staat iemand, dus die blijven heel. Bekijk ze in je kast.";
+"series.person.one" = "Op %d foto staat iemand, dus die blijft heel. Bekijk hem in je kast.";
 "series.shutter" = "Foto maken: %@";
 "series.working" = "%d bezig …";
 "service.none.body" = "De AI-dienst is in deze versie niet ingesteld, daarom is er hier ook geen abonnement. Kast, outfits en planning werken zonder.";

@@ -148,6 +148,7 @@ enum Wardrobe {
         try? context.deleteEach(WearEvent.self)
         try? context.save()
         badges.reset()
+        SeriesQueue.standard.clear()
         MorningReminder.off()
         clearSettings(defaults)
     }

@@ -133,11 +133,13 @@ struct TodayView: View {
         let weather: Weather
         let day: Date
         let tick: Int
+        /// Antworten aus dem Fragebogen: Ändert sie jemand unter „Ich“, ändern sich die Vorschläge.
+        let taste: Taste
     }
 
     private var key: Key {
         Key(garments: garments.map { "\($0.uid)\($0.categoryRaw)\($0.colorHex)\($0.formality)\($0.warmthRaw)\($0.occasionsRaw)" },
-            occasion: occasion, weather: weather, day: today, tick: tick)
+            occasion: occasion, weather: weather, day: today, tick: tick, taste: Taste(OnboardingStore.load()))
     }
 
     private func rebuild() {
@@ -146,11 +148,12 @@ struct TodayView: View {
         builtFor = today
         if !sameDay { held = nil }
         let pieces = garments.map(\.piece)
-        let mixed = held.map { OutfitPlanner.remix(from: pieces, keeping: $0, occasion: occasion, weather: weather) } ?? []
+        let taste = Taste(OnboardingStore.load())
+        let mixed = held.map { OutfitPlanner.remix(from: pieces, keeping: $0, occasion: occasion, weather: weather, taste: taste) } ?? []
         if mixed.isEmpty {
             held = nil
             list = TodayList.make(from: pieces, worn: wornToday.first { $0.garmentIDs.count >= 2 }?.garmentIDs ?? [], planned: planned,
-                                  own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather)
+                                  own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather, taste: taste)
         } else {
             list = mixed
         }

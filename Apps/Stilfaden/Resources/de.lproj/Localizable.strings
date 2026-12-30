@@ -292,6 +292,7 @@
 "paywall.trial" = "%d Tage gratis";
 "paywall.trial.one" = "%d Tag gratis";
 "paywall.year" = "Jährlich";
+"photo.person" = "Auf dem Foto ist ein Mensch. Darum bleibt es ganz. Leg das Teil allein hin, dann wird es ausgeschnitten.";
 "plan.cta" = "Zu meinem Schrank";
 "plan.partly" = "Nicht alles davon ist für diesen Anlass eingetragen.";
 "plan.privacy" = "Es geht nur um Kleidung, nie um deinen Körper. Ein Foto wird erst verschickt, wenn du zustimmst.";
@@ -419,9 +420,13 @@
 "scan.title" = "Outfit prüfen";
 "series.count" = "%d im Schrank";
 "series.count.one" = "%d im Schrank";
+"series.failed" = "%d Fotos konnten nicht gespeichert werden. Bitte nimm sie noch einmal.";
+"series.failed.one" = "%d Foto konnte nicht gespeichert werden. Bitte nimm es noch einmal.";
 "series.hint" = "Art wählen, Teil hinlegen, auslösen. Das Ausschneiden passiert auf dem iPhone und kostet nichts.";
 "series.library" = "Mehrere Fotos auswählen";
 "series.nocamera" = "Hier ist keine Kamera verfügbar. Wähle Fotos aus deiner Mediathek.";
+"series.person" = "%d Fotos zeigen einen Menschen und bleiben ganz. Sieh sie im Schrank an.";
+"series.person.one" = "%d Foto zeigt einen Menschen und bleibt ganz. Sieh es im Schrank an.";
 "series.shutter" = "Foto machen: %@";
 "series.working" = "%d in Arbeit …";
 "service.none.body" = "Der KI-Dienst ist in dieser Fassung nicht eingerichtet. Deshalb gibt es hier auch kein Abo. Schrank, Kombis und Planung funktionieren ohne ihn.";

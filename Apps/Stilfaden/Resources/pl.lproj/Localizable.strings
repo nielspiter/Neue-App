@@ -292,6 +292,7 @@
 "paywall.trial" = "%d dni za darmo";
 "paywall.trial.one" = "%d dzień za darmo";
 "paywall.year" = "Rocznie";
+"photo.person" = "Na zdjęciu jest człowiek, więc zostaje w całości. Połóż samą rzecz, a zostanie wycięta.";
 "plan.cta" = "Do mojej szafy";
 "plan.partly" = "Nie wszystko jest oznaczone na tę okazję.";
 "plan.privacy" = "Chodzi tylko o ubrania, nigdy o Twoje ciało. Zdjęcie jest wysyłane dopiero po Twojej zgodzie.";
@@ -419,9 +420,13 @@
 "scan.title" = "Sprawdź strój";
 "series.count" = "Dodano: %d";
 "series.count.one" = "Dodano: %d";
+"series.failed" = "Nie udało się zapisać %d zdjęć. Zrób je jeszcze raz.";
+"series.failed.one" = "Nie udało się zapisać %d zdjęcia. Zrób je jeszcze raz.";
 "series.hint" = "Wybierz rodzaj, połóż rzecz, zrób zdjęcie. Wycinanie odbywa się na iPhonie i nic nie kosztuje.";
 "series.library" = "Wybierz kilka zdjęć";
 "series.nocamera" = "Brak aparatu. Wybierz zdjęcia z biblioteki.";
+"series.person" = "%d zdjęć pokazuje człowieka i zostaje w całości. Sprawdź je w szafie.";
+"series.person.one" = "%d zdjęcie pokazuje człowieka i zostaje w całości. Sprawdź je w szafie.";
 "series.shutter" = "Zrób zdjęcie: %@";
 "series.working" = "W toku: %d …";
 "service.none.body" = "Usługa AI nie jest skonfigurowana w tej wersji, dlatego nie ma tu też subskrypcji. Szafa, zestawy i planowanie działają bez niej.";
