@@ -88,6 +88,8 @@ final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
     /// Die Reihe, die zuletzt in der Mitte stand.
     private var row: Int
     private var isPlaced = false
+    /// Höhe, für die zuletzt gestellt wurde. Beim Öffnen kann kurz eine andere gelten; dann stünde die falsche Zahl in der Mitte.
+    private var placedHeight: CGFloat = 0
     private let labels = (0..<5).map { _ in UILabel() }
 
     init(scale: WheelScale, size: CGFloat) {
@@ -129,7 +131,8 @@ final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.height > 0 else { return }
-        if !isPlaced {
+        if !isPlaced || bounds.height != placedHeight {
+            placedHeight = bounds.height
             contentSize = CGSize(width: bounds.width, height: CGFloat(scale.total) * pitch)
             isPlaced = true
             contentOffset = CGPoint(x: 0, y: offset(of: row))
