@@ -120,7 +120,7 @@ struct IntroView: View {
     private var priceText: String {
         guard let yearly = core.purchases.yearly else { return T("kern.price.unknown") }
         let year = CoreText.current("period.year"), days = core.purchases.trialDays(for: yearly)
-        return days > 0 ? T("kern.price.trial", yearly.displayPrice, year, days) : T("kern.price", yearly.displayPrice, year)
+        return days > 0 ? T("kern.price.trial", yearly.textPrice, year, days) : T("kern.price", yearly.textPrice, year)
     }
 
     private func choose(_ id: String) {

@@ -32,7 +32,7 @@ struct PaywallOffer: Identifiable {
         return [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             let isYearly = product.id == core.config.subscriptions.yearlyID
             let style = product.priceFormatStyle
-            return PaywallOffer(id: product.id, isYearly: isYearly, price: product.displayPrice,
+            return PaywallOffer(id: product.id, isYearly: isYearly, price: product.textPrice,
                                 perMonth: isYearly ? (product.price / 12).formatted(style) : nil,
                                 zero: Decimal(0).formatted(style), trialDays: purchases.trialDays(for: product), product: product)
         }

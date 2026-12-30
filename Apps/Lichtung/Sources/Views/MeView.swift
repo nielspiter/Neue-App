@@ -347,8 +347,8 @@ struct Offer {
             return
         }
         let days = core.purchases.trialDays(for: yearly)
-        year = T("offer.year", yearly.displayPrice)
-        line = days > 0 ? T("offer.trial", days, yearly.displayPrice) : T("offer.year", yearly.displayPrice)
+        year = T("offer.year", yearly.textPrice)
+        line = days > 0 ? T("offer.trial", days, yearly.textPrice) : T("offer.year", yearly.textPrice)
     }
 }
 
