@@ -448,6 +448,7 @@
 "paywall.used" = "I tuoi %@ controlli gratis sono fatti. Con l’abbonamento riempi gli spazi vuoti, per tutte e tre le zone.";
 "paywall.left" = "Hai ancora %d controlli gratis. Poi con l’abbonamento riempi tutti gli spazi vuoti, per tutte e tre le zone.";
 "paywall.left.one" = "Hai ancora %d controllo gratis. Poi con l’abbonamento riempi tutti gli spazi vuoti, per tutte e tre le zone.";
+"paywall.next" = "Il tuo prossimo controllo: %@";
 "paywall.keeps" = "Cronologia, confronto e rapporto restano gratis.";
 "paywall.year" = "Annuale";
 "paywall.month" = "Mensile";

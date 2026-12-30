@@ -448,6 +448,7 @@
 "paywall.used" = "Your %@ free checks are done. A subscription fills the empty spaces, for all three areas.";
 "paywall.left" = "You still have %d free checks. After that, a subscription fills all the empty spaces, for all three areas.";
 "paywall.left.one" = "You still have %d free check. After that, a subscription fills all the empty spaces, for all three areas.";
+"paywall.next" = "Your next check: %@";
 "paywall.keeps" = "History, comparison and report stay free.";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";

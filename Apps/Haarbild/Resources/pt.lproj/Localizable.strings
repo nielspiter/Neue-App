@@ -448,6 +448,7 @@
 "paywall.used" = "Os teus %@ registos grátis estão feitos. Com a subscrição preenches os espaços vazios, nas três zonas.";
 "paywall.left" = "Ainda tens %d registos grátis. Depois, com a subscrição preenches todos os espaços vazios, nas três zonas.";
 "paywall.left.one" = "Ainda tens %d registo grátis. Depois, com a subscrição preenches todos os espaços vazios, nas três zonas.";
+"paywall.next" = "O teu próximo registo: %@";
 "paywall.keeps" = "Histórico, comparação e relatório continuam grátis.";
 "paywall.year" = "Anual";
 "paywall.month" = "Mensal";

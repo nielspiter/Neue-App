@@ -448,6 +448,7 @@
 "paywall.used" = "Darmowe kontrole (%@) już za tobą. Z subskrypcją wypełnisz puste miejsca, dla wszystkich trzech obszarów.";
 "paywall.left" = "Pozostało darmowych kontroli: %d. Potem z subskrypcją wypełnisz wszystkie puste miejsca, dla trzech obszarów.";
 "paywall.left.one" = "Pozostała %d darmowa kontrola. Potem z subskrypcją wypełnisz wszystkie puste miejsca, dla trzech obszarów.";
+"paywall.next" = "Twoja następna kontrola: %@";
 "paywall.keeps" = "Historia, porównanie i raport pozostają darmowe.";
 "paywall.year" = "Rocznie";
 "paywall.month" = "Miesięcznie";

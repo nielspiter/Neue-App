@@ -448,6 +448,7 @@
 "paywall.used" = "Deine %@ Gratis-Checks sind gemacht. Mit dem Abo füllst du die leeren Plätze, für alle drei Bereiche.";
 "paywall.left" = "Du hast noch %d Gratis-Checks. Mit dem Abo füllst du danach alle leeren Plätze, für alle drei Bereiche.";
 "paywall.left.one" = "Du hast noch %d Gratis-Check. Mit dem Abo füllst du danach alle leeren Plätze, für alle drei Bereiche.";
+"paywall.next" = "Dein nächster Check: %@";
 "paywall.keeps" = "Verlauf, Vergleich und Bericht bleiben gratis.";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";

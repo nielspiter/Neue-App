@@ -13,6 +13,17 @@ final class HaarbildTests: XCTestCase {
         HairPlan.make(from: OnboardingAnswers(values: values))
     }
 
+    @MainActor
+    func testPaywallNamesOnlyAComingCheckDate() {
+        var p = plan([:])
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        p.startDate = start
+        let next = p.nextCheck(after: start)
+        XCTAssertEqual(HairPaywall.nextDate(plan: p, last: start, now: start), next)
+        XCTAssertNil(HairPaywall.nextDate(plan: p, last: nil, now: start))
+        XCTAssertNil(HairPaywall.nextDate(plan: p, last: start, now: next.addingTimeInterval(86_400)))
+    }
+
     func testDemoDecodes() throws {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)

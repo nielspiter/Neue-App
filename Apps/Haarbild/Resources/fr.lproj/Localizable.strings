@@ -448,6 +448,7 @@
 "paywall.used" = "Tes %@ bilans gratuits sont faits. Avec l’abonnement, tu remplis les places vides, pour les trois zones.";
 "paywall.left" = "Il te reste %d bilans gratuits. Ensuite, l’abonnement remplit toutes les places vides, pour les trois zones.";
 "paywall.left.one" = "Il te reste %d bilan gratuit. Ensuite, l’abonnement remplit toutes les places vides, pour les trois zones.";
+"paywall.next" = "Ton prochain bilan : %@";
 "paywall.keeps" = "L’historique, la comparaison et le rapport restent gratuits.";
 "paywall.year" = "Annuel";
 "paywall.month" = "Mensuel";

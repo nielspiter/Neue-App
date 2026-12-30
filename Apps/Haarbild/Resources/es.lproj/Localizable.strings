@@ -448,6 +448,7 @@
 "paywall.used" = "Tus %@ revisiones gratis están hechas. Con la suscripción llenas los huecos vacíos, para las tres zonas.";
 "paywall.left" = "Te quedan %d revisiones gratis. Después, con la suscripción llenas todos los huecos, para las tres zonas.";
 "paywall.left.one" = "Te queda %d revisión gratis. Después, con la suscripción llenas todos los huecos, para las tres zonas.";
+"paywall.next" = "Tu próxima revisión: %@";
 "paywall.keeps" = "El historial, la comparación y el informe siguen siendo gratis.";
 "paywall.year" = "Anual";
 "paywall.month" = "Mensual";

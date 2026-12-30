@@ -448,6 +448,7 @@
 "paywall.used" = "Je %@ gratis checks zijn gedaan. Met het abonnement vul je de lege plekken, voor alle drie de zones.";
 "paywall.left" = "Je hebt nog %d gratis checks. Daarna vul je met het abonnement alle lege plekken, voor alle drie de zones.";
 "paywall.left.one" = "Je hebt nog %d gratis check. Daarna vul je met het abonnement alle lege plekken, voor alle drie de zones.";
+"paywall.next" = "Je volgende check: %@";
 "paywall.keeps" = "Verloop, vergelijking en rapport blijven gratis.";
 "paywall.year" = "Jaarlijks";
 "paywall.month" = "Maandelijks";

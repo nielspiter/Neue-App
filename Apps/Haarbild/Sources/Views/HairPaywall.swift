@@ -81,6 +81,15 @@ struct HairPaywall: View {
 
     private var half: HalfYear? { planStore.plan.map { HalfYear(plan: $0, checks: checks, now: CoreClock.now) } }
 
+    /// Der nächste Prüftermin, erst wenn es schon einen Check gibt und der Tag noch kommt.
+    static func nextDate(plan: HairPlan?, last: Date?, now: Date) -> Date? {
+        guard let plan, let last else { return nil }
+        let next = plan.nextCheck(after: last)
+        return next > now ? next : nil
+    }
+
+    private var next: Date? { Self.nextDate(plan: planStore.plan, last: HairMath.scheduleDate(checks), now: CoreClock.now) }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -211,6 +220,13 @@ struct HairPaywall: View {
                 StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: 140)
                 StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
                 if isExample { ExampleNote() } else { SampleNote() }
+                if let next {
+                    Text(T("paywall.next", next.dayMonth)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Ink.margin)
+                        .accessibilityIdentifier("paywall.next")
+                }
             }
         }
     }
