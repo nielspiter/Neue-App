@@ -748,15 +748,20 @@ struct ReaderView: View {
         return colors.count == 1 && selectedMarks.count == selected.count ? colors.first : nil
     }
 
-    /// Raster mit fünf Farben und fünf Befehlen, alle benannt; bei großer Schrift Farben zweispaltig, Befehle untereinander.
+    /// Raster mit fünf Farben und fünf Befehlen, alle benannt; bei großer Schrift Farben zweispaltig, Befehle untereinander. Bei
+    /// Bedienungshilfen-Schrift stehen die Befehle als Zeichenreihe direkt unter dem Vers, damit keiner aus dem Bild rutscht.
     private var inlineTools: some View {
         VStack(alignment: .leading, spacing: 0) {
             if stacksTools { toolsTitle }
+            if compactActions {
+                HStack(spacing: 0) { actions }
+                    .padding(.bottom, 8)
+            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: stacksTools ? 2 : 5), spacing: 0) {
                 ForEach(MarkColor.all.indices, id: \.self) { i in colorTool(i) }
                 if !stacksTools { actions }
             }
-            if stacksTools { actions }
+            if stacksTools && !compactActions { actions }
         }
         .padding(stacksTools ? 12 : 0)
         .padding(.vertical, stacksTools ? 0 : 6)
@@ -826,11 +831,32 @@ struct ReaderView: View {
 
     /// Ab hier passen die fünf Wörter nicht mehr nebeneinander.
     private var stacksTools: Bool { dynamicTypeSize >= .xxLarge }
+    private var compactActions: Bool { dynamicTypeSize.isAccessibilitySize }
 
+    @ViewBuilder
     private func symbolCell(_ symbol: String, _ title: String) -> some View {
-        toolCell(title) {
-            Image(systemName: symbol).font(.system(size: 21)).frame(width: 30, height: 30).accessibilityHidden(true)
+        if compactActions {
+            compactCell(symbol, title)
+        } else {
+            toolCell(title) {
+                Image(systemName: symbol).font(.system(size: 21)).frame(width: 30, height: 30).accessibilityHidden(true)
+            }
         }
+    }
+
+    /// Nur das Zeichen, der Name wird vorgelesen. Die Gratis-Grenze bleibt auch hier am Knopf sichtbar.
+    private func compactCell(_ symbol: String, _ title: String) -> some View {
+        VStack(spacing: 2) {
+            Image(systemName: symbol).font(.system(size: 26)).frame(height: 34)
+            if symbol == "pencil" && needsPlusForNote {
+                Text(verbatim: "Plus").font(.system(size: 13, weight: .semibold))
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
     }
 
     /// Zeichen über dem Wort (68 hoch); bei großer Schrift das Wort daneben (60 hoch), Farben und Befehle gleich groß.
