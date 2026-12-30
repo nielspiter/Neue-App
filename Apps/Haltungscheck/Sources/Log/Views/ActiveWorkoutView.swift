@@ -91,15 +91,20 @@ struct ActiveWorkoutView: View {
             } message: {
                 Text((session.current?.openFilledCount ?? 0) > 0 ? T("workout.short.msg.open") : T("workout.short.msg"))
             }
-            .confirmationDialog(T("workout.discard.q", session.current?.title ?? ""), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("workout.discard"), role: .destructive) { session.discard() }
+            .confirmationDialog(discardQuestion, isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(discardTitle, role: .destructive) { session.discard() }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
-                Text(T("workout.discard.msg"))
+                Text(isReopened ? T("reopen.discard.msg") : T("workout.discard.msg"))
             }
         }
         .onChange(of: session.restEnd == nil) { _, _ in looksAhead = false }
     }
+
+    /// Ein wieder geöffnetes Training: Verwerfen betrifft nur die Änderungen, das gespeicherte bleibt.
+    private var isReopened: Bool { session.current?.reopenedID != nil }
+    private var discardTitle: String { isReopened ? T("reopen.discard") : T("workout.discard") }
+    private var discardQuestion: String { isReopened ? T("reopen.discard.q") : T("workout.discard.q", session.current?.title ?? "") }
 
     private var openTitle: String {
         let count = session.current?.openFilledCount ?? 0
@@ -176,8 +181,16 @@ struct ActiveWorkoutView: View {
     }
 
     private func previousSets(_ liftID: String) -> [LoggedSet] {
-        LogMath.previousSets(liftID: liftID, before: session.current?.start ?? .now, in: workouts)
+        LogMath.previousSets(liftID: liftID, before: workoutBegan, in: history)
     }
+
+    /// Alle gespeicherten Trainings außer dem, das gerade weitergeführt wird: Es ist nicht sein eigenes „letztes Mal“.
+    private var history: [Workout] {
+        guard let id = session.current?.reopenedID else { return workouts }
+        return workouts.filter { $0.id != id }
+    }
+
+    private var workoutBegan: Date { session.current?.startedAt ?? session.current?.start ?? .now }
 
     // MARK: Kopf
 
@@ -271,6 +284,9 @@ struct ActiveWorkoutView: View {
             RestStrip { looksAhead = false }
                 .padding(.horizontal, 20)
         }
+        if current.isPaused {
+            pausedNote
+        }
         if current.entries.isEmpty {
             emptyWorkout
         } else if let focus {
@@ -283,6 +299,27 @@ struct ActiveWorkoutView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 16)
         }
+    }
+
+    /// Unterbrochen: Die Uhr steht, ein Tipp führt weiter.
+    private var pausedNote: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("pause.title"))
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                Text(T("pause.msg"))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            Button(T("pause.end")) { session.resume() }
+                .buttonStyle(SoftButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
     }
 
     /// Offene Übung: von Hand gewählt, sonst die erste mit einem offenen Satz.
@@ -347,8 +384,8 @@ struct ActiveWorkoutView: View {
         guard let index = entry.sets.firstIndex(where: { !$0.done }) else { return nil }
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
         // Dieselbe Rechnung wie auf der Startseite.
-        let today = TodayAdvice(lift: lift, target: entry.targetReps, workouts: workouts, pain: planStore.plan?.painCaution ?? false,
-                                now: session.current?.start ?? .now)
+        let today = TodayAdvice(lift: lift, target: entry.targetReps, workouts: history, pain: planStore.plan?.painCaution ?? false,
+                                now: workoutBegan)
         let previous = today.previous
         let before = LogMath.previousSet(at: index, in: entry.sets, previous: previous, fallbackToLast: true)
         let set = entry.sets[index]
@@ -562,7 +599,7 @@ struct ActiveWorkoutView: View {
                     .buttonStyle(SoftButtonStyle())
                     .padding(.top, 18)
             }
-            Button(T("workout.discard"), role: .destructive) { confirmDiscard = true }
+            Button(discardTitle, role: .destructive) { confirmDiscard = true }
                 .buttonStyle(SoftButtonStyle())
                 .padding(.top, 10)
         }
@@ -701,12 +738,17 @@ struct ActiveWorkoutView: View {
             Button { finishTapped() } label: { Label(T("workout.finish"), systemImage: "checkmark") }
             Button { editingTitle = true } label: { Label(T("workout.rename"), systemImage: "pencil") }
             Button { picking = true } label: { Label(T("workout.add"), systemImage: "plus") }
+            if session.current?.isPaused == true {
+                Button { session.resume() } label: { Label(T("pause.end"), systemImage: "play") }
+            } else {
+                Button { session.pause() } label: { Label(T("pause.start"), systemImage: "pause") }
+            }
             if let current = session.current, let entry = focused(current) {
                 Divider()
                 liftMenu(entry, in: current)
             }
             Divider()
-            Button(role: .destructive) { confirmDiscard = true } label: { Label(T("workout.discard"), systemImage: "xmark") }
+            Button(role: .destructive) { confirmDiscard = true } label: { Label(discardTitle, systemImage: "xmark") }
         } label: {
             HeadIcon("ellipsis")
         }
@@ -856,9 +898,11 @@ struct ActiveWorkoutView: View {
 
     private func save(title: String, note: String, feeling: Int) {
         guard let current = session.current else { return }
+        // Wieder geöffnet: Das gespeicherte Training wird ergänzt. Wurde es inzwischen gelöscht, entsteht es neu.
+        let existing = current.reopenedID.flatMap { id in workouts.first { $0.id == id } }
         do {
-            let saved = try session.finish(title: title, note: note, feeling: feeling) { workout in
-                context.insert(workout)
+            let saved = try session.finish(title: title, note: note, feeling: feeling, existing: existing) { workout in
+                if workout.modelContext == nil { context.insert(workout) }
                 // Im Training geänderte Pausen gehen in die Routine, aus der das Training gestartet wurde (nur geänderte Übungen).
                 if let routineID = current.routineID, let routine = routines.first(where: { $0.id == routineID }),
                    current.entries.contains(where: { $0.restChanged == true }) {

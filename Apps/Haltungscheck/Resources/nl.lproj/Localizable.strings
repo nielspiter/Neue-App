@@ -929,3 +929,11 @@
 "video.fail.pushup" = "Push-ups werken hier alleen met gestrekte benen en je handen op de vloer.";
 "pain.again" = "Hiervan hangt af of Setfolio je meer gewicht voorstelt.";
 "summary.record.values" = "%1$@, eerder %2$@";
+"reopen.cta" = "Training voortzetten";
+"reopen.discard" = "Wijzigingen weggooien";
+"reopen.discard.q" = "Wijzigingen weggooien?";
+"reopen.discard.msg" = "De opgeslagen training blijft zoals hij was. Wat je sinds het openen hebt veranderd, gaat verloren.";
+"pause.start" = "Training onderbreken";
+"pause.end" = "Verder gaan";
+"pause.title" = "Training onderbroken";
+"pause.msg" = "De klok staat stil tot je verder gaat.";

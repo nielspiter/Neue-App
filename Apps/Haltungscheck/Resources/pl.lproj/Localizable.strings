@@ -929,3 +929,11 @@
 "video.fail.pushup" = "Pompki da się tu ocenić tylko z wyprostowanymi nogami i dłońmi na podłodze.";
 "pain.again" = "Od tego zależy, czy Setfolio zaproponuje większy ciężar.";
 "summary.record.values" = "%1$@, wcześniej %2$@";
+"reopen.cta" = "Kontynuuj trening";
+"reopen.discard" = "Odrzuć zmiany";
+"reopen.discard.q" = "Odrzucić zmiany?";
+"reopen.discard.msg" = "Zapisany trening zostaje bez zmian. Stracisz to, co zmieniło się od jego otwarcia.";
+"pause.start" = "Przerwij trening";
+"pause.end" = "Trenuj dalej";
+"pause.title" = "Trening przerwany";
+"pause.msg" = "Zegar stoi, dopóki nie wrócisz do treningu.";

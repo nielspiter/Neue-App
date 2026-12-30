@@ -16,18 +16,48 @@ struct ActiveWorkout: Codable, Equatable {
     var restTotal: Int?
     /// Wann zuletzt ein Satz abgehakt wurde. Optional, damit ältere Entwürfe lesbar bleiben.
     var lastDoneAt: Date?
+    /// Seit wann das Training unterbrochen ist (die Uhr steht). Alle folgenden Felder sind optional, damit ältere Entwürfe lesbar bleiben.
+    var pausedAt: Date?
+    /// Wirklicher Beginn, sobald `start` um eine Unterbrechung verschoben wurde. `start` zählt nur die Zeit des Trainings.
+    var startedAt: Date?
+    /// Gesetzt, wenn ein gespeichertes Training weitergeführt wird: Beim Speichern wird dieses ergänzt, kein zweites angelegt.
+    var reopenedID: UUID?
+    /// Notiz und Gefühl des wieder geöffneten Trainings, damit sie beim Speichern nicht verloren gehen.
+    var note: String?
+    var feeling: Int?
+
+    var isPaused: Bool { pausedAt != nil }
+
+    /// Trainingszeit ohne Unterbrechungen.
+    func elapsed(at date: Date = .now) -> TimeInterval { max(0, (pausedAt ?? date).timeIntervalSince(start)) }
+
+    mutating func pause(now: Date = .now) {
+        guard pausedAt == nil else { return }
+        pausedAt = now
+    }
+
+    /// Weiter geht es: Der Beginn rückt um die Unterbrechung nach hinten, damit jede Uhr nur die Trainingszeit zeigt.
+    mutating func resume(now: Date = .now) {
+        guard let paused = pausedAt else { return }
+        let gap = max(0, now.timeIntervalSince(paused))
+        startedAt = startedAt ?? start
+        start = start.addingTimeInterval(gap)
+        lastDoneAt = lastDoneAt?.addingTimeInterval(gap)
+        pausedAt = nil
+    }
 
     /// Ab dieser Lücke nach dem letzten Satz gilt das Training als vergessen und endet mit dem letzten Satz.
     static let forgottenAfter: TimeInterval = 30 * 60
 
     /// Ende fürs Speichern: jetzt. Wurde das Beenden vergessen, der Zeitpunkt des letzten Satzes.
     func endForSaving(now: Date = .now) -> Date {
-        forgottenEnd(now: now) ?? now
+        forgottenEnd(now: now) ?? pausedAt ?? now
     }
 
     /// Zeitpunkt des letzten Satzes, wenn das Beenden vergessen wurde, sonst `nil`.
     func forgottenEnd(now: Date = .now) -> Date? {
-        guard let lastDoneAt, lastDoneAt > start, now.timeIntervalSince(lastDoneAt) > Self.forgottenAfter else { return nil }
+        guard let lastDoneAt, lastDoneAt > start,
+              (pausedAt ?? now).timeIntervalSince(lastDoneAt) > Self.forgottenAfter else { return nil }
         return lastDoneAt
     }
 
@@ -40,7 +70,8 @@ struct ActiveWorkout: Codable, Equatable {
 
     /// Sehr kurzes Training (Frage vor dem Speichern): unter 2 Minuten oder noch kein erledigter Satz.
     func isVeryShort(now: Date = .now) -> Bool {
-        now.timeIntervalSince(start) < 120 || doneSetCount < 1
+        if reopenedID != nil, doneSetCount > 0 { return false }
+        return elapsed(at: now) < 120 || doneSetCount < 1
     }
 }
 
@@ -111,7 +142,8 @@ final class WorkoutSession {
 
     /// Sperrbildschirm-Anzeige auf den aktuellen Stand bringen.
     func syncLive() {
-        guard let current else { WorkoutLive.end(); return }
+        // Unterbrochen läuft auf dem Sperrbildschirm keine Uhr weiter.
+        guard let current, !current.isPaused else { WorkoutLive.end(); return }
         WorkoutLive.show(title: current.title,
                          state: WorkoutLive.state(start: current.start, restEnd: restEnd, restTotal: restTotal, next: nextText))
     }
@@ -167,6 +199,52 @@ final class WorkoutSession {
         syncLive()
     }
 
+    // MARK: Unterbrechen und wieder öffnen
+
+    func pause(now: Date = .now) {
+        guard current != nil, current?.isPaused == false else { return }
+        stopRest()
+        current?.pause(now: now)
+        syncLive()
+    }
+
+    func resume(now: Date = .now) {
+        guard current?.isPaused == true else { return }
+        current?.resume(now: now)
+        syncLive()
+    }
+
+    /// So lange nach seinem Ende lässt sich ein gespeichertes Training weiterführen.
+    static let reopenWindow: TimeInterval = 12 * 60 * 60
+
+    static func canReopen(_ workout: Workout, now: Date = .now) -> Bool {
+        let age = now.timeIntervalSince(workout.end)
+        return age >= -60 && age <= reopenWindow
+    }
+
+    /// Ein gerade beendetes Training wieder öffnen. Das gespeicherte bleibt unverändert, bis erneut gespeichert wird;
+    /// die Zeit dazwischen zählt nicht als Training. Läuft schon eines, passiert nichts.
+    @discardableResult
+    func reopen(_ workout: Workout, present: Bool = true, now: Date = .now) -> Bool {
+        let entries = workout.entries
+        guard current == nil, !entries.isEmpty, Self.canReopen(workout, now: now) else { return false }
+        var draft = ActiveWorkout(title: workout.title, routineID: workout.routineID, entries: entries)
+        draft.start = now.addingTimeInterval(-workout.duration)
+        draft.startedAt = workout.start
+        // Wird danach kein Satz mehr eingetragen und das Beenden vergessen, bleibt es bei der alten Dauer.
+        draft.lastDoneAt = now
+        draft.reopenedID = workout.id
+        draft.note = workout.note
+        draft.feeling = workout.feeling
+        lastEntry = nil
+        weightCarry = nil
+        weightAsked = []
+        current = draft
+        isPresented = present
+        syncLive()
+        return true
+    }
+
     func discard() {
         clearRest()
         alerts.cancel(id: RestAlert.id)
@@ -189,18 +267,44 @@ final class WorkoutSession {
             kept.restChanged = nil
             return kept.sets.isEmpty ? nil : kept
         }
-        return Workout(start: current.start, end: end, title: title, note: note, feeling: feeling,
+        // Nach einer Unterbrechung: wirklicher Beginn, Dauer ohne die Unterbrechung.
+        let start = current.startedAt ?? current.start
+        let finish = current.startedAt == nil ? end : start.addingTimeInterval(max(0, end.timeIntervalSince(current.start)))
+        return Workout(start: start, end: finish, title: title, note: note, feeling: feeling,
                        routineID: current.routineID, entries: entries)
     }
 
     /// Beenden: `save` legt das Training ab. Der Entwurf verschwindet erst, wenn das geklappt hat; bei einem Fehler
     /// (z. B. Speicher voll) bleibt alles stehen und lässt sich noch einmal speichern.
-    func finish(title: String, note: String, feeling: Int, save: (Workout) throws -> Void) throws -> Workout? {
+    /// `existing`: das gespeicherte Training zum laufenden (`reopenedID`). Es wird ergänzt, `save` bekommt dann dieses.
+    func finish(title: String, note: String, feeling: Int, existing: Workout? = nil, save: (Workout) throws -> Void) throws -> Workout? {
         let end = current?.endForSaving() ?? .now
         guard let workout = makeWorkout(title: title, note: note, feeling: feeling, end: end) else { return nil }
-        try save(workout)
+        guard let existing, existing.id == current?.reopenedID else {
+            try save(workout)
+            discard()
+            return workout
+        }
+        // Ein gespeichertes Training wird nie durch ein leeres ersetzt.
+        guard !workout.entries.isEmpty else { return nil }
+        let before = (end: existing.end, title: existing.title, note: existing.note, feeling: existing.feeling, entries: existing.entriesData)
+        existing.end = existing.start.addingTimeInterval(workout.duration)
+        existing.title = workout.title
+        existing.note = workout.note
+        existing.feeling = workout.feeling
+        existing.entriesData = workout.entriesData
+        do {
+            try save(existing)
+        } catch {
+            existing.end = before.end
+            existing.title = before.title
+            existing.note = before.note
+            existing.feeling = before.feeling
+            existing.entriesData = before.entries
+            throw error
+        }
         discard()
-        return workout
+        return existing
     }
 
     static func defaultTitle(now: Date = .now) -> String {
@@ -427,6 +531,8 @@ final class WorkoutSession {
 
     /// Haken setzen oder entfernen. Ein gesetzter Haken startet die Pausen-Uhr (Pause der Übung, sonst Standard-Pause).
     func toggleDone(_ set: LoggedSet, in entry: UUID, rest: Bool = true) {
+        // Ein Haken heißt: Es geht weiter.
+        if !set.done { resume() }
         var changed = set
         changed.done.toggle()
         changed.isSuggested = nil

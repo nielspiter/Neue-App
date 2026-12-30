@@ -929,3 +929,11 @@
 "video.fail.pushup" = "Liegestütze klappen hier nur mit gestreckten Beinen und den Händen am Boden.";
 "pain.again" = "Davon hängt ab, ob Setfolio dir mehr Gewicht vorschlägt.";
 "summary.record.values" = "%1$@, vorher %2$@";
+"reopen.cta" = "Training fortsetzen";
+"reopen.discard" = "Änderungen verwerfen";
+"reopen.discard.q" = "Änderungen verwerfen?";
+"reopen.discard.msg" = "Das gespeicherte Training bleibt, wie es war. Was du seit dem Öffnen geändert hast, geht verloren.";
+"pause.start" = "Training unterbrechen";
+"pause.end" = "Weitermachen";
+"pause.title" = "Training unterbrochen";
+"pause.msg" = "Die Uhr steht, bis du weitermachst.";

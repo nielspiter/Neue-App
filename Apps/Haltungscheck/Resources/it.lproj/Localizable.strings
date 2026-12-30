@@ -929,3 +929,11 @@
 "video.fail.pushup" = "I piegamenti vengono valutati solo con le gambe tese e le mani a terra.";
 "pain.again" = "Da questo dipende se Setfolio ti propone più peso.";
 "summary.record.values" = "%1$@, prima %2$@";
+"reopen.cta" = "Continua allenamento";
+"reopen.discard" = "Annulla le modifiche";
+"reopen.discard.q" = "Annullare le modifiche?";
+"reopen.discard.msg" = "L’allenamento salvato resta com’era. Perderai quello che hai cambiato da quando l’hai aperto.";
+"pause.start" = "Interrompi allenamento";
+"pause.end" = "Riprendi";
+"pause.title" = "Allenamento interrotto";
+"pause.msg" = "Il cronometro è fermo finché non riprendi.";

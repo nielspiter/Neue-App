@@ -386,12 +386,12 @@ struct ResumeCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     PageTitle(current.title.softHyphens)
-                    Text(session.restEnd == nil ? T("resume.title") : T("rest.title"))
+                    Text(current.isPaused ? T("pause.title") : session.restEnd == nil ? T("resume.title") : T("rest.title"))
                         .font(Brand.font(.body))
                         .foregroundStyle(Brand.muted)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let left = session.restRemaining(at: context.date)
-                        NumberUnit(value: LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)), size: 84, cap: 110,
+                        NumberUnit(value: LogMath.clock(left.map { TimeInterval($0) } ?? current.elapsed(at: context.date)), size: 84, cap: 110,
                                    isClock: true)
                     }
                     if !session.nextText.isEmpty {
@@ -402,7 +402,10 @@ struct ResumeCard: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                Button(T("resume.cta")) { session.isPresented = true }
+                Button(T("resume.cta")) {
+                    session.resume()
+                    session.isPresented = true
+                }
                     .buttonStyle(MainButtonStyle())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -483,6 +486,7 @@ enum SetText {
 struct WorkoutDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(WorkoutSession.self) private var session
     @Query private var custom: [CustomLift]
     @Query private var workouts: [Workout]
     let workout: Workout
@@ -512,20 +516,26 @@ struct WorkoutDetailView: View {
                         .padding(.top, 20)
                 }
                 facts.padding(.top, 8)
+                resumeButton
                 ForEach(workout.entries) { entry in
                     exercise(entry).padding(.top, 28)
                 }
-                Button(role: .destructive) { confirmDelete = true } label: {
-                    Text(T("detail.delete"))
+                // Wird es gerade weitergeführt, erst speichern oder verwerfen, dann ändern oder löschen.
+                if !isReopened {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Text(T("detail.delete"))
+                    }
+                    .buttonStyle(SoftButtonStyle())
+                    .padding(.top, 28)
                 }
-                .buttonStyle(SoftButtonStyle())
-                .padding(.top, 28)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .subpage {
-            Button(T("edit.open")) { editing = true }.buttonStyle(SoftButtonStyle())
+            if !isReopened {
+                Button(T("edit.open")) { editing = true }.buttonStyle(SoftButtonStyle())
+            }
         }
         .sheet(isPresented: $editing) { WorkoutEditor(workout: workout) }
         .confirmationDialog(T("detail.delete.q", deleteName), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -536,6 +546,25 @@ struct WorkoutDetailView: View {
                 try? context.save()
             }
             Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private var isReopened: Bool { session.current?.reopenedID == workout.id }
+
+    /// Gerade beendet: wieder öffnen und weiterführen.
+    @ViewBuilder
+    private var resumeButton: some View {
+        if isReopened {
+            Button(T("resume.cta")) {
+                session.resume()
+                session.isPresented = true
+            }
+            .buttonStyle(SoftButtonStyle())
+            .padding(.top, 20)
+        } else if session.current == nil, WorkoutSession.canReopen(workout) {
+            Button(T("reopen.cta")) { session.reopen(workout) }
+                .buttonStyle(SoftButtonStyle())
+                .padding(.top, 20)
         }
     }
 

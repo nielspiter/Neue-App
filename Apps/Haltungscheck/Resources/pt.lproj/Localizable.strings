@@ -929,3 +929,11 @@
 "video.fail.pushup" = "As flexões só são avaliadas com as pernas esticadas e as mãos no chão.";
 "pain.again" = "Disto depende se o Setfolio te sugere mais peso.";
 "summary.record.values" = "%1$@, antes %2$@";
+"reopen.cta" = "Continuar treino";
+"reopen.discard" = "Descartar alterações";
+"reopen.discard.q" = "Descartar alterações?";
+"reopen.discard.msg" = "O treino guardado fica como estava. Perdes o que mudaste desde que o abriste.";
+"pause.start" = "Interromper treino";
+"pause.end" = "Retomar";
+"pause.title" = "Treino interrompido";
+"pause.msg" = "O relógio está parado até retomares.";

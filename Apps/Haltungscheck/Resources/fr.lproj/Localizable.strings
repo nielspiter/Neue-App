@@ -929,3 +929,11 @@
 "video.fail.pushup" = "Les pompes ne sont évaluées qu’avec les jambes tendues et les mains au sol.";
 "pain.again" = "Setfolio s’en sert pour savoir s’il te suggère plus de poids.";
 "summary.record.values" = "%1$@, avant %2$@";
+"reopen.cta" = "Reprendre la séance";
+"reopen.discard" = "Annuler les changements";
+"reopen.discard.q" = "Annuler les changements ?";
+"reopen.discard.msg" = "La séance enregistrée reste telle quelle. Ce que tu as changé depuis l’ouverture sera perdu.";
+"pause.start" = "Interrompre la séance";
+"pause.end" = "Continuer";
+"pause.title" = "Séance interrompue";
+"pause.msg" = "Le chrono est arrêté jusqu’à ce que tu continues.";

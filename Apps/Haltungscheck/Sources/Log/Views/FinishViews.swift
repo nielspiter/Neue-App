@@ -62,6 +62,9 @@ struct FinishWorkoutSheet: View {
             if title.isEmpty { title = name ?? "" }
         }
         .onAppear {
+            // Bei einem wieder geöffneten Training stehen Notiz und Gefühl von vorher schon da.
+            if note.isEmpty { note = session.current?.note ?? "" }
+            if feeling == 0 { feeling = session.current?.feeling ?? 0 }
             if feeling == 0 { feeling = startFeeling }
         }
     }
@@ -136,7 +139,7 @@ struct FinishWorkoutSheet: View {
     private func hints(_ current: ActiveWorkout) -> some View {
         let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
         VStack(alignment: .leading, spacing: 8) {
-            if let last = current.forgottenEnd() {
+            if current.startedAt == nil, let last = current.forgottenEnd() {
                 Text(T("finish.forgotten", last.text(date: .omitted, time: .shortened)))
             }
             if open > 0 {
@@ -233,10 +236,13 @@ struct WorkoutSummaryView: View {
     @Query private var routines: [Routine]
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(WorkoutSession.self) private var session
     @State private var savedAsRoutine = false
     @State private var limitAlert = false
     let workoutID: UUID
     let onClose: () -> Void
+    /// Das Training wurde wieder geöffnet: Seite schließen, dann das Training zeigen.
+    var onResume: () -> Void = {}
 
     var body: some View {
         Group {
@@ -428,6 +434,12 @@ struct WorkoutSummaryView: View {
     private func foot(_ facts: Facts) -> some View {
         VStack(spacing: 12) {
             doneButton
+            if session.current == nil, WorkoutSession.canReopen(facts.workout) {
+                Button(T("reopen.cta")) {
+                    if session.reopen(facts.workout, present: false) { onResume() }
+                }
+                .buttonStyle(SoftButtonStyle())
+            }
             VStack(spacing: 2) {
                 if let line = Self.volumeLine(facts.workout, all: workouts, showsMoved: facts.gained) {
                     Text(line)

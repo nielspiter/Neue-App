@@ -25,6 +25,8 @@ struct RootView: View {
     @State private var tab: DiaryTab = .training
     @State private var keyboardShown = false
     @State private var summaryID: SummaryRoute?
+    /// Aus der Zusammenfassung wurde das Training wieder geöffnet.
+    @State private var resumesAfterSummary = false
     @State private var exercise: Exercise = .squat
     @State private var showPicker = false
     @State private var scanAfterPicker = false
@@ -72,8 +74,11 @@ struct RootView: View {
                 }
             })
         }
-        .sheet(item: $summaryID, onDismiss: offerPaywallAfterFirstWorkout) { route in
-            WorkoutSummaryView(workoutID: route.id, onClose: { summaryID = nil })
+        .sheet(item: $summaryID, onDismiss: afterSummary) { route in
+            WorkoutSummaryView(workoutID: route.id, onClose: { summaryID = nil }, onResume: {
+                resumesAfterSummary = true
+                summaryID = nil
+            })
         }
         .onChange(of: launcher.request) { _, request in
             guard let request else { return }
@@ -264,6 +269,16 @@ struct RootView: View {
                 left -= 1
                 session.toggleDone(filled, in: entry.id, rest: restAfterLast && left == 0)
             }
+        }
+    }
+
+    private func afterSummary() {
+        // Erst wenn das Blatt zu ist, lässt iOS das Training-Fenster zu. Die Bezahlseite wartet bis nach dem Training.
+        if resumesAfterSummary {
+            resumesAfterSummary = false
+            session.isPresented = true
+        } else {
+            offerPaywallAfterFirstWorkout()
         }
     }
 
