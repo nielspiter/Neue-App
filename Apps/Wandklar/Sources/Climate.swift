@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Wohnklima: Taupunkt, Feuchte an kalten Ecken und Bewertung der Luftfeuchte. Alles nur Rechnung auf dem Gerät.
 enum Climate {
@@ -44,7 +45,7 @@ enum Climate {
     }
 
     /// Luft im Raum ändert sich über den Tag. Für „jetzt“ zählt nur ein Messwert von heute.
-    static func isCurrent(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool { calendar.isDate(date, inSameDayAs: now) }
+    static func isCurrent(_ date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool { calendar.isDate(date, inSameDayAs: now) }
 
     /// Antwort auf „Bringt Lüften jetzt etwas?“ erst, wenn beide Außenwerte eingetragen sind (nie aus angenommenen Werten).
     static func outsideAnswer(insideTemperature: Double, insideHumidity: Double,
@@ -118,7 +119,7 @@ struct AiringPlan: Equatable {
     }
 
     /// Der nächste Termin ab `now` (heute oder morgen früh).
-    func next(after now: Date, calendar: Calendar = .current) -> Date? {
+    func next(after now: Date, calendar: Calendar = TextLanguage.calendar) -> Date? {
         let hour = calendar.component(.hour, from: now)
         let minute = calendar.component(.minute, from: now)
         let day = calendar.startOfDay(for: now)
@@ -146,7 +147,7 @@ enum AiringLog {
     static let laundryKey = "wandklar.air.laundry"
     private static let daysKey = "wandklar.air.days"
 
-    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayKey(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
@@ -155,7 +156,7 @@ enum AiringLog {
         let defaults = UserDefaults.standard
         let people = defaults.object(forKey: peopleKey) as? Int ?? 2
         return AiringPlan.make(people: people, laundryInside: defaults.bool(forKey: laundryKey),
-                               month: Calendar.current.component(.month, from: .now))
+                               month: TextLanguage.calendar.component(.month, from: .now))
     }
 
     static func doneHours(on date: Date = .now, defaults: UserDefaults = .standard) -> Set<Int> {
@@ -172,7 +173,7 @@ enum AiringLog {
     }
 
     /// Tage, an denen der Plan ganz erfüllt wurde.
-    static func fullDays(defaults: UserDefaults = .standard, calendar: Calendar = .current) -> [Date] {
+    static func fullDays(defaults: UserDefaults = .standard, calendar: Calendar = TextLanguage.calendar) -> [Date] {
         (defaults.stringArray(forKey: daysKey) ?? []).compactMap { key in
             let parts = key.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3 else { return nil }

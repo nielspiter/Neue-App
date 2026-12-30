@@ -45,7 +45,7 @@ enum CheckReminder {
     static func ids(for spot: UUID) -> [String] { [prefix + spot.uuidString, prefix + spot.uuidString + ".2"] }
 
     /// Zeitpunkte, die noch in der Zukunft liegen.
-    static func items(spot: UUID, due: Date?, isResolved: Bool, wanted: Bool, now: Date = .now, calendar: Calendar = .current) -> [Item] {
+    static func items(spot: UUID, due: Date?, isResolved: Bool, wanted: Bool, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Item] {
         guard let due, wanted, !isResolved else { return [] }
         let day = calendar.startOfDay(for: due)
         return zip(ids(for: spot), [0, repeatAfterDays]).compactMap { id, offset in

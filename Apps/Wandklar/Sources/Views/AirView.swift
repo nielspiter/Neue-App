@@ -23,7 +23,7 @@ struct AirView: View {
     var closes = false
 
     private var plan: AiringPlan {
-        AiringPlan.make(people: people, laundryInside: laundry, month: Calendar.current.component(.month, from: .now))
+        AiringPlan.make(people: people, laundryInside: laundry, month: TextLanguage.calendar.component(.month, from: .now))
     }
 
     var body: some View {
