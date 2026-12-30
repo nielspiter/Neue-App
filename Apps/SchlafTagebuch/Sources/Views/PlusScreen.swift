@@ -154,10 +154,11 @@ struct PlusScreen: View {
                 }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.bottom, 20)
+            .padding(.bottom, Metrics.softEdge)
         }
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
+        .softBottom()
         .bottomAction(staysFixed: true) { buyButton(showsPrice: true) }
     }
 
