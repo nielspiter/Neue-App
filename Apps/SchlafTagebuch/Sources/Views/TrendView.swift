@@ -523,7 +523,7 @@ extension TrendView {
             }
             .overlay(alignment: .topLeading) { levels(nights, plan: plan, width: width) }
             .overlay(alignment: .topLeading) { columns(nights, plan: plan) }
-            .background(alignment: .top) { weekPicture(nights, plan: plan, width: width, top: top).offset(y: -top) }
+            .skyPicture(top: top) { weekPicture(nights, plan: plan, width: width, top: top) }
             .tracksScroll($isScrolled)
         }
         .coordinateSpace(name: SkyPage.space)

@@ -75,6 +75,21 @@ final class GestaltungTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(plan.radius, 109.9)
     }
 
+    /// Hinweis „ohne Erlaubnis“ auf dem kleinsten iPhone: Die Wege unter dem Tal stehen ganz über der Leiste.
+    func testAWarningLowersTheHillNotTheWays() {
+        let size = CGSize(width: 375, height: 597)
+        let plan = DawnNight.make(size: size, text: 282, ground: 54, isSet: false, isBig: false)
+        XCTAssertLessThanOrEqual(plan.horizon + plan.hill + 54, size.height + 0.01)
+        XCTAssertGreaterThanOrEqual(plan.hill, 44)
+    }
+
+    /// Größte Schrift mit Hinweis: Der Knopf steht ganz über dem weichen Auslauf.
+    func testTheLargestTypeKeepsTheButtonInTheFirstPicture() {
+        let size = CGSize(width: 375, height: 585)
+        let plan = DawnNight.make(size: size, text: 312, ground: 0, isSet: false, isBig: true)
+        XCTAssertLessThanOrEqual(plan.horizon, size.height - Metrics.softEdge(isBig: true))
+    }
+
     func testTheWeekStaysInsideTheMargins() {
         for size in screens {
             for count in [1, 2, 7, 9] {

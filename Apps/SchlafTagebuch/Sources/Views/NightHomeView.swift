@@ -402,7 +402,7 @@ struct NightHomeView: View {
         let title = T("home.sun.sub")
         // Auf kleinen iPhones ist die Sonne kleiner.
         let isSmall = radius < (isBold ? 120 : 100)
-        return Text(title).font(Typo.scaled(isSmall ? 24 : 32, weight: .semibold, limit: isBig ? 53 : (isSmall ? 26 : 38)))
+        return Text(title).font(Typo.scaled(isSmall ? 24 : 32, weight: .semibold, limit: isBig ? (isBold && isSmall ? 46 : 53) : (isSmall ? 26 : 38)))
             .lineLimit(Self.sunLines(title))
             .minimumScaleFactor(0.5)
             .multilineTextAlignment(.center)
@@ -470,7 +470,7 @@ extension NightHomeView {
                     bigWays.padding(.top, 8).padding(.bottom, Metrics.softEdge(isBig: true))
                 }
             }
-            .background(alignment: .top) { boldPicture(plan, width: size.width, top: top).offset(y: -top) }
+            .skyPicture(top: top) { boldPicture(plan, width: size.width, top: top) }
             .tracksScroll($isScrolled)
         }
         .coordinateSpace(name: SkyPage.space)
@@ -501,13 +501,17 @@ extension NightHomeView {
     }
 
     private func boldText(height: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Sehr große Schrift: Tag in einer Zeile, Hinweis knapper; auf dem kleinsten iPhone auch Uhr und Stand. So steht „Wecker stellen“
+        // ganz im ersten Bild, über dem weichen Auslauf.
+        let isTight = isBig && !isSet && height < 640
+        return VStack(alignment: .leading, spacing: 0) {
             Button { showAlarm = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     TimelineView(.everyMinute) { timeline in
                         HStack(alignment: .center, spacing: 12) {
                             Text(day(now: ShotClock.now(timeline.date)))
-                                .font(Typo.scaled(20, weight: .semibold, limit: isSet ? 36 : 53))
+                                .font(Typo.scaled(20, weight: .semibold, limit: 36))
+                                .lineLimit(isBig ? 1 : nil)
                                 .multilineTextAlignment(.leading)
                                 .minimumScaleFactor(0.6)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -519,8 +523,8 @@ extension NightHomeView {
                     }
                     .frame(minHeight: 44)
                     // Grau heißt: noch nicht gestellt.
-                    BigClock(text: clock, size: isBig ? 113 : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle)
-                        .padding(.top, isBig ? 16 : 6)
+                    BigClock(text: clock, size: isBig ? (isTight ? 90 : 113) : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle)
+                        .padding(.top, isBig && !isTight ? 16 : 6)
                         .contentTransition(.numericText())
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: clock)
                 }
@@ -530,11 +534,13 @@ extension NightHomeView {
             .buttonStyle(.plain)
             .accessibilityHint(T("home.alarm.hint"))
             if !isSet {
-                Text(T("home.unset")).font(Typo.scaled(22, weight: .semibold, limit: 40)).foregroundStyle(Palette.ink)
+                Text(T("home.unset")).font(Typo.scaled(22, weight: .semibold, limit: isTight ? 34 : 40)).foregroundStyle(Palette.ink)
+                    .lineLimit(isTight ? 1 : nil)
+                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 14)
-                SafetyLine().padding(.top, 4)
+                    .padding(.top, isTight ? 8 : 14)
+                SafetyLine(limit: isBig ? 26 : nil).padding(.top, 4)
             }
         }
         .padding(.horizontal, Metrics.side)
@@ -638,6 +644,8 @@ struct SunButtonStyle: ButtonStyle {
 /// Nur wenn die Sicherung fehlt (sie hilft, falls iOS die App nachts beendet): was das heißt, darunter der Weg, sie zu erlauben.
 /// Ist sie erlaubt, steht hier nichts. Ohne Uhrzeit, denn gestellt ist noch nichts.
 struct SafetyLine: View {
+    /// Größte Schrift des Hinweises; ohne Angabe die übliche.
+    var limit: CGFloat?
     @Environment(\.scenePhase) private var scenePhase
     @State private var level: SafetyLevel?
     @State private var showFacts = false
@@ -653,10 +661,10 @@ struct SafetyLine: View {
     private func warning(_ level: SafetyLevel) -> some View {
         Button(action: tap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(level.line).font(Typo.text(17, bold: true))
+                Text(level.line).font(Typo.scaled(17, weight: .semibold, limit: limit))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 7) {
-                    Text(T("facts.allow")).font(Typo.text(17))
+                    Text(T("facts.allow")).font(Typo.scaled(17, weight: .regular, limit: limit))
                     RowArrow()
                 }
             }

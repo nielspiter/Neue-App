@@ -138,7 +138,8 @@ struct DawnNight: Equatable {
         let share = isSet ? half : up
         let cap = 1 + share
         let isShort = size.height < 640
-        let below: CGFloat, hill: CGFloat, gap: CGFloat, least: CGFloat, most: CGFloat
+        var below: CGFloat, hill: CGFloat
+        let gap: CGFloat, least: CGFloat, most: CGFloat
         if isSet {
             hill = isShort || isBig ? 44 : min(100, size.height * 0.12)
             below = hill + ground
@@ -153,6 +154,11 @@ struct DawnNight: Equatable {
             most = size.width * 0.357
         }
         let horizon = max(size.height - below, text + gap + least * cap)
+        if !isSet, !isBig {
+            // Schiebt ein Hinweis den Horizont tiefer, wird das Tal niedriger: Die Wege darunter bleiben ganz über der Leiste.
+            hill = min(hill, max(44, size.height - horizon - ground))
+            below = hill + ground
+        }
         let radius = min(most, (horizon - text - gap) / cap)
         return DawnNight(horizon: horizon, radius: radius, lift: radius * share, below: below, hill: hill)
     }
@@ -352,6 +358,13 @@ private struct SkyGround: View {
 }
 
 extension View {
+    /// Am Inhalt einer Rollfläche: das Bild oben, darunter bis zum Ende des Inhalts der Grund. Ohne ihn schiene beim Rollen die
+    /// Kante von `SkyGround` durch.
+    func skyPicture<Picture: View>(top: CGFloat, @ViewBuilder _ picture: () -> Picture) -> some View {
+        background(alignment: .top) { picture().offset(y: -top) }
+            .background(Palette.ground)
+    }
+
     /// Am Inhalt einer Rollfläche mit `coordinateSpace(name: SkyPage.space)`.
     func tracksScroll(_ isScrolled: Binding<Bool>) -> some View {
         background {
