@@ -45,6 +45,7 @@ struct LeichtraumApp: App {
             .onChange(of: stage) { _, new in if new != 0 { welcomed = false } }
             .environment(\.paywallPage, { close in AnyView(LeichtPaywall(onClose: close)) })
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }

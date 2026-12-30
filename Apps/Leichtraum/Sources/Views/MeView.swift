@@ -232,7 +232,7 @@ enum HourText {
     /// „18:00“ oder “6:00 PM”, wie am iPhone eingestellt.
     static func clock(_ hour: Int) -> String {
         let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
+        return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).inAppCalendar)
     }
 }
 
