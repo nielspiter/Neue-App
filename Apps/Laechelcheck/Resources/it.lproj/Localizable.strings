@@ -428,3 +428,5 @@
 "reason.too_bright" = "Troppo chiaro";
 "cond.lighting.too_bright" = "Troppo chiaro. Sovraesposti, i denti sembrano più chiari di quanto siano. Allontanati di un passo dalla finestra ed evita il sole diretto.";
 "source.trend.start" = "Se una delle prime due foto è solo mediamente confrontabile, il confronto può iniziare anche dalle prime due ben confrontabili delle prime quattro settimane.";
+"paywall.own" = "La tua prima foto. Il tuo confronto inizia da qui.";
+"poor.free" = "Non consuma un’analisi gratuita.";

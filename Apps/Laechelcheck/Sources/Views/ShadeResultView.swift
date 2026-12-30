@@ -188,6 +188,9 @@ struct ShadeResultView: View {
         if analysis.checkWithDentist.suggested { DentistHintView(reason: analysis.checkWithDentist.reason) }
         if isMisleading {
             Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
+            if !analysis.costsFreeScan, !core.purchases.hasAccess {
+                Text(T("poor.free")).font(.subheadline).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+            }
             if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
         } else {
             // Mit früherem Foto zeigen die schmalen Leisten den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.

@@ -428,3 +428,5 @@
 "reason.too_bright" = "Trop clair";
 "cond.lighting.too_bright" = "Trop clair. Surexposées, les dents paraissent plus claires qu’elles ne le sont. Éloigne-toi d’un pas de la fenêtre et évite le soleil direct.";
 "source.trend.start" = "Si l’une des deux premières photos n’est que moyennement comparable, la comparaison peut aussi commencer par les deux premières bien comparables des quatre premières semaines.";
+"paywall.own" = "Votre première photo. Votre comparaison commence ici.";
+"poor.free" = "Elle ne compte pas parmi les analyses gratuites.";

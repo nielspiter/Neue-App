@@ -402,6 +402,28 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertFalse(striped.isPaper(left))
     }
 
+    func testPoorLightCostsNoFreeScan() throws {
+        var analysis = try demo()
+        analysis.photo.lighting = "daylight"
+        XCTAssertTrue(analysis.costsFreeScan)
+        for lighting in ["flash", "too_dark", "too_bright"] {
+            analysis.photo.lighting = lighting
+            XCTAssertFalse(analysis.costsFreeScan, lighting)
+        }
+    }
+
+    @MainActor
+    func testPaywallIsOfferedOnceAfterTheFirstStage() throws {
+        var analysis = try demo()
+        analysis.photo.lighting = "daylight"
+        XCTAssertTrue(RootView.offersPaywall(analysis, isDemo: false, hasAccess: false, wasShown: false))
+        XCTAssertFalse(RootView.offersPaywall(analysis, isDemo: false, hasAccess: false, wasShown: true))
+        XCTAssertFalse(RootView.offersPaywall(analysis, isDemo: false, hasAccess: true, wasShown: false))
+        XCTAssertFalse(RootView.offersPaywall(analysis, isDemo: true, hasAccess: false, wasShown: false))
+        analysis.photo.lighting = "flash"
+        XCTAssertFalse(RootView.offersPaywall(analysis, isDemo: false, hasAccess: false, wasShown: false))
+    }
+
     // MARK: Beispiele und Gestaltung
 
     func testSamplesAndDemoSeriesExist() throws {

@@ -1,4 +1,5 @@
 import StoreKit
+import SwiftData
 import SwiftUI
 import PhotoCore
 
@@ -34,6 +35,7 @@ struct PaywallPage: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \SmileCheck.date) private var checks: [SmileCheck]
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -175,15 +177,27 @@ struct PaywallPage: View {
             .accessibilityIdentifier("paywall.close")
     }
 
+    /// Das erste eigene Foto, das für den Vergleich zählt; ohne eines stehen die Beispiele da.
+    private var own: SmileCheck? { checks.first(where: \.countsInTrend) }
+
+    @ViewBuilder
     private var example: some View {
-        SamplePair(top: .first, bottom: .today, topLabel: T("paywall.sample.first"), bottomLabel: T("paywall.sample.last"),
-                   topHeight: 104, bottomHeight: 104, isSmall: true)
+        if let own {
+            CheckStrip(check: own, height: 208)
+        } else {
+            SamplePair(top: .first, bottom: .today, topLabel: T("paywall.sample.first"), bottomLabel: T("paywall.sample.last"),
+                       topHeight: 104, bottomHeight: 104, isSmall: true)
+        }
+    }
+
+    private var exampleCaption: String {
+        // Was die App aus den zwei Beispielfotos wirklich macht (`DemoSeries`, mit Test).
+        own == nil ? [T("paywall.sample"), T("trend.unclear")].joined(separator: ": ") : T("paywall.own")
     }
 
     private func offerText(isLarge: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            // Was die App aus diesen beiden Fotos wirklich macht (`DemoSeries`, mit Test).
-            Text([T("paywall.sample"), T("trend.unclear")].joined(separator: ": ")).font(.footnote).foregroundStyle(Smile.mute)
+            Text(exampleCaption).font(.footnote).foregroundStyle(Smile.mute)
             SubTitle(T("paywall.claim"))
             Text(T("paywall.sub", core.gate.freeScans)).font(isLarge ? .body : .subheadline)
             if !isLarge { limits }

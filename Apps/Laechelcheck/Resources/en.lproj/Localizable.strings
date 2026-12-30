@@ -428,3 +428,5 @@
 "reason.too_bright" = "Too bright";
 "cond.lighting.too_bright" = "Too bright. Overexposed teeth look lighter than they are. Take a step back from the window and avoid direct sun.";
 "source.trend.start" = "If one of the first two photos is only fairly comparable, the comparison can also start with the first two well comparable ones from the first four weeks.";
+"paywall.own" = "Your first photo. Your comparison starts here.";
+"poor.free" = "It doesn’t use up a free analysis.";

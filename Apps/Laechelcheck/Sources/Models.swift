@@ -71,6 +71,9 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
     /// Unbrauchbar, wenn keine Zähne zu sehen sind: kostet keine Gratis-Auswertung.
     var isUsable: Bool { teethVisible != "none" && assessable != false }
 
+    /// Mit Blitz, zu dunkel oder überbelichtet zählt das Foto nicht und kostet deshalb auch keine Gratis-Auswertung.
+    var costsFreeScan: Bool { isUsable && !["flash", "too_dark", "too_bright"].contains(photo.lighting) }
+
     /// Stufe 1 (hellste) bis 16 (dunkelste), auf dem iPhone aus dem Farbton berechnet.
     var stage: Int { ShadeScale.stage(of: shade.nearest) }
 

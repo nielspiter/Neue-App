@@ -428,3 +428,5 @@
 "reason.too_bright" = "Za jasno";
 "cond.lighting.too_bright" = "Za jasno. Prześwietlone zęby wydają się jaśniejsze, niż są. Odsuń się o krok od okna i unikaj bezpośredniego słońca.";
 "source.trend.start" = "Jeśli jedno z dwóch pierwszych zdjęć jest tylko średnio porównywalne, porównanie może zacząć się też od dwóch pierwszych dobrze porównywalnych z pierwszych czterech tygodni.";
+"paywall.own" = "Twoje pierwsze zdjęcie. Od niego zaczyna się porównanie.";
+"poor.free" = "Nie zużywa darmowej analizy.";

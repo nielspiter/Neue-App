@@ -56,7 +56,7 @@ struct RootView: View {
         let last = TrendSet.comparable(checks).first
         return ScanFlowView<SmileAnalysis, DatedResult>(
             config: AppRecipe.scanConfig(isFollowUp: last != nil),
-            countsAsScan: { $0.isUsable },
+            countsAsScan: { $0.costsFreeScan },
             rejection: { analysis in
                 analysis.isUsable ? nil : ScanRejection(tip: analysis.note.isEmpty ? T("reject.tip") : analysis.note)
             },
@@ -64,6 +64,7 @@ struct RootView: View {
         ) { scan in
             DatedResult(scan: scan, photoDay: photoDay, onDone: { isSaved in
                 scan.close()
+                offerAfterFirstStage(scan.output, isDemo: scan.isDemo)
                 if isSaved {
                     historyPath = []
                     tab = "history"
@@ -71,6 +72,25 @@ struct RootView: View {
             })
         }
         .environment(\.capturePage, { page in AnyView(CapturePage(context: page, last: last, photoDay: photoDay)) })
+    }
+
+    static let firstOfferKey = "laechelcheck.firstOfferShown"
+
+    /// Das Angebot kommt von selbst genau einmal: nach der ersten echten Farbstufe, jederzeit schließbar.
+    static func offersPaywall(_ analysis: SmileAnalysis, isDemo: Bool, hasAccess: Bool, wasShown: Bool) -> Bool {
+        analysis.costsFreeScan && !isDemo && !hasAccess && !wasShown
+    }
+
+    private func offerAfterFirstStage(_ analysis: SmileAnalysis, isDemo: Bool) {
+        let defaults = UserDefaults.standard
+        let wasShown = defaults.bool(forKey: Self.firstOfferKey)
+        guard Self.offersPaywall(analysis, isDemo: isDemo, hasAccess: core.purchases.hasAccess, wasShown: wasShown) else { return }
+        defaults.set(true, forKey: Self.firstOfferKey)
+        Task { @MainActor in
+            // Warten, bis die Kamera ganz geschlossen ist.
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if !core.purchases.hasAccess, !showScan { core.isPaywallPresented = true }
+        }
     }
 
     private func startScan() {

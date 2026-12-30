@@ -428,3 +428,5 @@
 "reason.too_bright" = "Zu hell";
 "cond.lighting.too_bright" = "Zu hell. Überbelichtet wirken Zähne heller, als sie sind. Geh einen Schritt vom Fenster weg und meide direkte Sonne.";
 "source.trend.start" = "Ist eines der ersten zwei Fotos nur mittel vergleichbar, kann der Vergleich auch mit den ersten zwei gut vergleichbaren der ersten vier Wochen beginnen.";
+"paywall.own" = "Dein erstes Foto. Damit beginnt dein Vergleich.";
+"poor.free" = "Es kostet keine Gratis-Auswertung.";
