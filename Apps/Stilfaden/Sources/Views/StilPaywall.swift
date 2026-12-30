@@ -27,7 +27,7 @@ struct PlanLine: Identifiable, Equatable {
     func charge(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
         let first = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-        let day = first.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        let day = first.formatted(.appDateTime.day().month(.wide).year().locale(AppLang.locale))
         return T("paywall.terms.trial", day, priceText)
     }
 }

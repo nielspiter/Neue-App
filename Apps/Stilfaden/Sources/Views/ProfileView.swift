@@ -156,7 +156,7 @@ struct ProfileView: View {
 
     private var reminderValue: String {
         guard reminder >= 0 else { return T("me.reminder.off") }
-        return Self.time(reminder).formatted(.dateTime.hour().minute().locale(AppLang.locale))
+        return Self.time(reminder).formatted(.appDateTime.hour().minute().locale(AppLang.locale))
     }
 
     private func row(_ title: String, _ value: String = "", symbol: String = "chevron.right", action: @escaping () -> Void) -> some View {

@@ -51,7 +51,7 @@ struct DayEntryView: View {
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
             .pageGround()
-            .navigationTitle(edit.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).capitalizedFirst)
+            .navigationTitle(edit.day.formatted(.appDateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).capitalizedFirst)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() } } }
             .onAppear { if chosen.isEmpty { chosen = edit.event?.garmentIDs ?? [] } }

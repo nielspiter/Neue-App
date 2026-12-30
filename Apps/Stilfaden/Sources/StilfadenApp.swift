@@ -27,6 +27,7 @@ struct StilfadenApp: App {
                 )
             }
             .environment(core)
+            .environment(\.calendar, TextLanguage.calendar)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)

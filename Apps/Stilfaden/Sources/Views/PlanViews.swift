@@ -60,7 +60,7 @@ struct WeekPlanView: View {
 
     private func row(_ index: Int, _ day: Date) -> some View {
         let pieces = (plans[index] ?? []).compactMap { id in garments.first { $0.uid == id } }
-        let name = index == 0 ? T("week.today") : day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(AppLang.locale)).capitalizedFirst
+        let name = index == 0 ? T("week.today") : day.formatted(.appDateTime.weekday(.wide).day().month(.abbreviated).locale(AppLang.locale)).capitalizedFirst
         return VStack(alignment: .leading, spacing: 10) {
             FlowPair(stacked: typeSize.isAccessibilitySize) {
                 Text(name).font(Face.strong).foregroundStyle(Tone.ink)

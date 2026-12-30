@@ -939,7 +939,7 @@ struct LookDetailView: View {
             }
         }
         .pageGround()
-        .navigationTitle(look.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+        .navigationTitle(look.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar.locale(AppLang.locale)))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("look.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("look.delete"), role: .destructive) {

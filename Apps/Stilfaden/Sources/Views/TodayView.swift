@@ -262,7 +262,7 @@ struct TodayView: View {
     }
 
     private var weekday: some View {
-        Text(today.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)).capitalizedFirst)
+        Text(today.formatted(.appDateTime.weekday(.wide).locale(AppLang.locale)).capitalizedFirst)
             .font(Face.hero).tracking(-0.7).foregroundStyle(Tone.ink)
             .lineLimit(1).minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
@@ -998,7 +998,7 @@ struct LookTile: View {
             }
             .frame(width: 108, height: 144)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            Text(look.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale))).font(Face.small).foregroundStyle(Tone.muted)
+            Text(look.date.formatted(.appDateTime.day().month(.abbreviated).locale(AppLang.locale))).font(Face.small).foregroundStyle(Tone.muted)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(look.verdict)

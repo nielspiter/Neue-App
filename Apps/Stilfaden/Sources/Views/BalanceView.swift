@@ -191,7 +191,7 @@ struct MonthCalendar: View {
         let plan = MonthPlan(layout: WearCalendar.layout(for: month), worn: Set(days.keys), today: today, selected: selectedDay)
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 0) {
-                SectionTitle(month.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)).capitalizedFirst)
+                SectionTitle(month.formatted(.appDateTime.month(.wide).year().locale(AppLang.locale)).capitalizedFirst)
                 Spacer(minLength: 8)
                 arrow("chevron.left", T("month.prev")) { shift(-1) }
                 arrow("chevron.right", T("month.next")) { shift(1) }.opacity(isCurrent ? 0.3 : 1).disabled(isCurrent)
@@ -258,7 +258,7 @@ struct MonthCalendar: View {
     private func chosen(_ day: Int) -> some View {
         let list = entries(day)
         VStack(alignment: .leading, spacing: 8) {
-            Text(date(day).formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)).capitalizedFirst)
+            Text(date(day).formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)).capitalizedFirst)
                 .font(Face.strong).foregroundStyle(Tone.ink)
             if list.isEmpty { Text(T("month.day.none")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true) }
             ForEach(list) { event in
