@@ -119,8 +119,8 @@ struct OfferView: View {
         } message: { Text(notice?.message ?? "") }
     }
 
-    /// Wird es eng, wird zuerst das Bild flacher. Reicht auch das nicht (kleines iPhone), rollt nur der obere Teil: Bedingungen mit Preis,
-    /// Dauer, Verlängerung und Kündigung stehen dann fest direkt über dem Knopf.
+    /// Wird es eng, wird zuerst das Bild flacher, dann werden seine Ziffern kleiner. Reicht auch das nicht (kleines iPhone), stehen
+    /// die Preise vor dem Nutzen und nur der obere Teil rollt: Bedingungen mit Preis, Dauer, Verlängerung und Kündigung stehen dann fest direkt über dem Knopf.
     @ViewBuilder
     private var page: some View {
         if isLarge {
@@ -130,7 +130,7 @@ struct OfferView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
                     plans; terms
-                    benefits
+                    benefits()
                     linkRows.id("end")
                 }
                 .padding(.top, 12)
@@ -141,11 +141,14 @@ struct OfferView: View {
                 fixed(1.9)
                 fixed(1.5)
                 fixed(1.1)
+                fixed(1.1, digits: 40)
+                fixed(1.1, digits: 34)
+                fixed(1.1, digits: 30, isTight: true)
                 pinned {
                     // Beide Preise zusammen mit dem Bild im ersten Ausschnitt, der Nutzen darunter.
                     VStack(alignment: .leading, spacing: 12) {
                         picture(1.1); plans
-                        benefits.id("end")
+                        benefits().id("end")
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 16)
@@ -161,10 +164,15 @@ struct OfferView: View {
         }
     }
 
-    /// Alles steht ohne Rollen da.
-    private func fixed(_ unit: CGFloat) -> some View {
+    /// Alles steht ohne Rollen da: Bild, Nutzen, Preise, Bedingungen. `isTight`: letzte Stufe vor dem Rollen, auch der Nutzen etwas kleiner.
+    private func fixed(_ unit: CGFloat, digits: CGFloat = 46, isTight: Bool = false) -> some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: Self.gap(unit)) { picture(unit); benefits; plans; terms }
+            VStack(alignment: .leading, spacing: Self.gap(unit)) {
+                picture(unit, digits: digits)
+                // Die untere Zahl endet dicht über dem Rand des Bildes: Der Text darunter braucht Luft.
+                benefits(isTight: isTight).padding(.top, unit > 1.4 ? 0 : 6)
+                plans; terms
+            }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.top, Self.gap(unit) - 4)
                 .padding(.bottom, 10)
@@ -224,7 +232,7 @@ struct OfferView: View {
         return nil
     }
 
-    private func picture(_ unit: CGFloat) -> some View {
+    private func picture(_ unit: CGFloat, digits: CGFloat = 46) -> some View {
         let own = Self.own(everyone.alive.filter { $0.person == people.activeID }.map(\.value), target: people.active.homeTarget, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning
@@ -233,13 +241,13 @@ struct OfferView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: 46, isCompact: isLarge)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: digits, isCompact: isLarge)
         }
     }
 
-    private var benefits: some View {
+    private func benefits(isTight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: isLarge ? 16 : 4) {
-            Text(T("paywall.includes")).font(Praxis.text(isLarge ? 15 : 17, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+            Text(T("paywall.includes")).font(Praxis.text(isLarge || isTight ? 15 : 17, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)

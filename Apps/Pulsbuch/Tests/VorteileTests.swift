@@ -95,4 +95,18 @@ final class VorteileTests: XCTestCase {
         XCTAssertEqual(picture(470, title: 180, rest: 900, isLarge: true), 248, "Größte Schrift: Überschrift und Anfang des Textes")
         XCTAssertEqual(picture(300, title: 180, rest: 900, isLarge: true), 0, "Zu wenig Platz: ohne Bild")
     }
+
+    // MARK: Bezahlseite
+
+    /// Kleinere Ziffern machen das Bild wirklich flacher: Auf mittelgroßen iPhones steht der Nutzen so über den Preisen, ohne Rollen.
+    func testOfferPictureGetsLowerInSteps() {
+        let example = OfferView.example
+        let heights: [CGFloat] = [46, 40, 34, 30].map { (size: CGFloat) -> CGFloat in
+            CompareLayout([example.previous, example.current], target: example.target, digit: InkMetrics("0", size: size).height,
+                          label: 15, unit: 1.1).height
+        }
+        XCTAssertEqual(heights, heights.sorted(by: >))
+        XCTAssertGreaterThan(heights[0] - heights[1], 10)
+        XCTAssertGreaterThan(heights[0] - heights[3], 35)
+    }
 }

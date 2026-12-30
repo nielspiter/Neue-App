@@ -27,10 +27,39 @@ struct WelcomeHero: View {
         // Der Kern hält über dem Bild Platz für einen Titel frei; hier steht er unter dem Bild.
         .padding(.top, -64)
         .padding(.bottom, -16)
+        .overlay(alignment: .top) { if dynamicTypeSize.isAccessibilitySize { ScrollFade() } }
         .onAppear {
             guard !reduceMotion else { progress = 1; return }
             withAnimation(.easeOut(duration: 0.9).delay(0.35)) { progress = 1 }
         }
+    }
+}
+
+/// Größte Schrift: Der Text läuft über dem Knopf „Weiter“ weich aus, statt mitten in einer Zeile an ihn zu stoßen. Der rollende Bereich
+/// gehört dem Kern; der Auslauf liegt deshalb im Inhalt und wandert beim Rollen mit dessen unterem Rand.
+private struct ScrollFade: View {
+    private static let height: CGFloat = 44
+    /// So weit reicht der Inhalt des Kerns unter dieses Bild (16 + 24).
+    private static let below: CGFloat = 40
+
+    var body: some View {
+        GeometryReader { hero in
+            let end: CGFloat = hero.size.height + Self.below
+            let height: CGFloat = Self.height
+            LinearGradient(stops: [.init(color: Praxis.paper.opacity(0), location: 0), .init(color: Praxis.paper, location: 0.7),
+                                   .init(color: Praxis.paper, location: 1)], startPoint: .top, endPoint: .bottom)
+                // Der Kern lässt links und rechts 24 Punkte Rand.
+                .frame(width: hero.size.width + 48, height: height)
+                .visualEffect { content, area in
+                    let edge: CGFloat = area.bounds(of: .scrollView)?.maxY ?? end
+                    // Ganz unten angekommen, steht die letzte Zeile klar da.
+                    let share: CGFloat = min(max((end - edge) / 40, 0), 1)
+                    return content.opacity(Double(share)).offset(y: edge - height)
+                }
+                .offset(x: -24)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
