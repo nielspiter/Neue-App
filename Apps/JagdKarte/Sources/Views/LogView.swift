@@ -22,9 +22,10 @@ struct LogView: View {
     @State private var editingHarvest: Harvest?
     @State private var editingSighting: Sighting?
     @State private var editingSitting: Sitting?
-    /// Nach dem Wischen wird gefragt: Ein gelöschter Eintrag kommt nicht zurück.
-    @State private var asksDelete: DeleteRequest?
+    /// Nach dem Wischen einige Sekunden da: Der gelöschte Eintrag lässt sich zurückholen. Beim Löschen im Formular wird weiter gefragt.
+    @State private var undo: UndoStep?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var showSightings: Bool { focus.logPart == .sightings }
     private var showSittings: Bool { focus.logPart == .sittings }
@@ -99,11 +100,6 @@ struct LogView: View {
             .sheet(item: $editingSitting) { item in
                 SittingSheet(sitting: item) { sittings.correct(item.id, start: $0, end: $1) } onDelete: { sittings.remove(item.id) }
             }
-            .confirmationDialog(T("form.delete.named", asksDelete?.name ?? ""), isPresented: Binding(get: { asksDelete != nil }, set: { if !$0 { asksDelete = nil } }),
-                                titleVisibility: .visible, presenting: asksDelete) { request in
-                Button(T("common.delete"), role: .destructive, action: request.action)
-                Button(T("common.cancel"), role: .cancel) {}
-            }
             // Beispieldaten kommen erst nach dem ersten Zeichnen an.
             .onChange(of: harvests.count, initial: true) { _, _ in
                 if ScreenshotSupport.open == "editHarvest", editingHarvest == nil { editingHarvest = yearHarvests.first }
@@ -111,6 +107,47 @@ struct LogView: View {
                 if ScreenshotSupport.open == "logSittings" { showSampleSittings() }
             }
         }
+        .overlay {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if let undo { undoBar(undo).transition(.opacity) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, TabStrip.height + 12)
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .onDisappear { undo = nil }
+    }
+
+    /// „Überläufer gelöscht“ und der Weg zurück.
+    private func undoBar(_ step: UndoStep) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text(T("log.deleted", step.name)).jk(15).foregroundStyle(AppRecipe.ink)
+                .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Haptics.tap()
+                animated { step.restore(); undo = nil }
+            } label: {
+                Text(T("common.undo")).jk(15, .semibold).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 3)
+        .jkCard()
+        .task(id: step.id) {
+            try? await Task.sleep(for: .seconds(6))
+            // Mit VoiceOver bleibt die Zeile stehen, bis man sie genutzt hat oder die Seite verlässt.
+            guard !Task.isCancelled, !UIAccessibility.isVoiceOverRunning else { return }
+            animated { undo = nil }
+        }
+    }
+
+    private func animated(_ change: () -> Void) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25), change)
     }
 
     /// Drei Wörter: Das gewählte ist schwarz und fett. Bei sehr großer Schrift untereinander.
@@ -228,6 +265,9 @@ struct LogView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(total)").jk(92, .light).foregroundStyle(AppRecipe.ink)
+                        // Läuft nur, wenn sich die Zahl ändert, nicht beim ersten Anzeigen.
+                        .contentTransition(reduceMotion ? .identity : .numericText(value: Double(total)))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: total)
                     Text(T(showSightings ? "log.seen" : "log.pieces")).jk(18).foregroundStyle(AppRecipe.ink)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -248,7 +288,7 @@ struct LogView: View {
         let named = ranks.count == 4 ? 4 : 3
         ForEach(ranks.prefix(named)) { item in
             let isOn = filter == item.species
-            Button { Haptics.tick(); filter = isOn ? nil : item.species } label: {
+            Button { Haptics.tick(); animated { filter = isOn ? nil : item.species } } label: {
                 legendRow(item.species, title: item.species.title, count: item.count)
                     .opacity(filter == nil || isOn ? 1 : 0.45)
             }
@@ -362,7 +402,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton(h.entryTitle) { remove(h) } }
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(h, name: h.entryTitle, copy: h.copy()) } }
         }
     }
 
@@ -374,7 +414,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton(T("log.sighting.title", s.count, s.species.title)) { remove(s) } }
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(s, name: T("log.sighting.title", s.count, s.species.title), copy: s.copy()) } }
         }
     }
 
@@ -400,7 +440,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .ruled()
             .logRow()
-            .swipeActions(allowsFullSwipe: false) { deleteButton(s.seatName + ", " + s.start.shortDay) { sittings.remove(s.id) } }
+            .swipeActions(allowsFullSwipe: false) { deleteButton { remove(s) } }
         }
     }
 
@@ -420,14 +460,27 @@ struct LogView: View {
         [seat, hunt == .stand ? nil : hunt.title, date.clock].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// Ohne `role: .destructive`: Die Liste nähme die Zeile sonst schon vor der Antwort weg.
-    private func deleteButton(_ name: String, action: @escaping () -> Void) -> some View {
-        Button { asksDelete = DeleteRequest(name: name, action: action) } label: { Label(T("common.delete"), systemImage: "trash") }.tint(AppRecipe.bad)
+    private func deleteButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) { Label(T("common.delete"), systemImage: "trash") }.tint(AppRecipe.bad)
     }
 
-    private func remove(_ item: some PersistentModel) {
-        context.delete(item)
-        try? context.save()
+    /// `copy`: gleicher Eintrag außerhalb der Datenbank, den „Rückgängig“ wieder einsetzt.
+    private func remove<Entry: PersistentModel>(_ item: Entry, name: String, copy: Entry) {
+        animated {
+            context.delete(item)
+            try? context.save()
+            undo = UndoStep(name: name) {
+                context.insert(copy)
+                try? context.save()
+            }
+        }
+    }
+
+    private func remove(_ sitting: Sitting) {
+        animated {
+            sittings.remove(sitting.id)
+            undo = UndoStep(name: sitting.seatName + ", " + sitting.start.shortDay) { _ = sittings.merge([sitting]) }
+        }
     }
 
     private func seatName(_ id: UUID?) -> String? {
@@ -458,10 +511,11 @@ struct LogView: View {
     }
 }
 
-/// Was nach dem Wischen gelöscht werden soll.
-private struct DeleteRequest {
+/// Ein eben gelöschter Eintrag und wie er zurückkommt.
+private struct UndoStep: Identifiable {
+    let id = UUID()
     let name: String
-    let action: () -> Void
+    let restore: () -> Void
 }
 
 private extension View {

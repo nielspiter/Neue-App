@@ -537,5 +537,8 @@
  "share.bad": "Ce n’est pas le fichier d’un partenaire. Rien n’a été modifié.",
  "share.newer": "Le fichier vient d’une version plus récente de l’app. Mets d’abord l’app à jour.",
  "share.failed": "Impossible de lire le fichier. Rien n’a été modifié.",
- "paywall.guest": "Et aussi l’avis sur le vent pour les postes de tes partenaires."
+ "paywall.guest": "Et aussi l’avis sur le vent pour les postes de tes partenaires.",
+ "map.missing": "Le fond de carte manque pour l’instant",
+ "common.undo": "Annuler",
+ "log.deleted": "Supprimé : %@"
 }

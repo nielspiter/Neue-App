@@ -250,7 +250,7 @@ struct PremiumView: View {
     /// Nur für Eingeladene: Das Abo bringt ihnen auch das Windurteil für die Sitze des Mitjägers.
     @ViewBuilder private var guestLine: some View {
         if facilities.contains(where: { $0.sharedAt != nil }) {
-            Text(T("paywall.guest")).jk(16, .semibold).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
+            Text(T("paywall.guest")).jk(15, .semibold).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -416,12 +416,12 @@ struct PremiumView: View {
             radio(isSelected, 24)
             VStack(alignment: .leading, spacing: 1) {
                 Text(plan.title).jk(17, isSelected ? .semibold : .regular)
-                Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(13).foregroundStyle(AppRecipe.muted)
+                Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(15).foregroundStyle(AppRecipe.muted)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 1) {
                 Text(plan.price).jk(22)
-                Text(plan.perPeriod).jk(13).foregroundStyle(AppRecipe.muted)
+                Text(plan.perPeriod).jk(15).foregroundStyle(AppRecipe.muted)
             }
             .fixedSize()
         }
@@ -628,7 +628,7 @@ private struct TwoGrounds: View {
     private func label(_ name: String, _ seats: [SeatMark], _ wind: WindDir?, at x: CGFloat, _ size: CGSize) -> some View {
         let count = seats.filter { WindFit.rate(wind: wind, good: $0.goodWinds) == .good }.count
         return VStack(spacing: 1) {
-            Text(name).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
+            Text(name).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
             if count > 0 { FitLabel(fit: .good, text: count == 1 ? T("map.fit.now.one") : T("map.fit.now", count), size: 15) }
         }
         .lineLimit(1)

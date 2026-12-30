@@ -26,6 +26,7 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet). Anfangs stehen nur die Sitze da. Kirrung, Suhle und Co. (als Zeichen, mit Namen nah herangezoomt und sonst nur, wo nichts überlappt) und eigene Sichtungen erscheinen beim
   Hineinzoomen oder über „Ebenen“ (`LayersSheet`); wer eine solche Einrichtung setzt, sieht sie ab dann. Sichtungen als blankes Trittsiegel (`TraceLayout`: neben Namen und Zeichen, höchstens 16 Punkte versetzt, dichte erst beim Hineinzoomen).
   Einstand und Wechsel kennt die App nicht als Eintrag (offene Idee).
+  Stehen in der Übersicht fünf oder mehr andere Zeichen (Kirrung, Sichtungen, Abschüsse), tragen die übrigen Sitze nur ihren Namen (`MapScreen.isCrowded`); Haken, Halbkreis und Kreuz bleiben, die Zeile kommt beim Hineinzoomen.
   Dicht stehende Sitze: Zeichen rücken höchstens 16 Punkte zur Seite, eine Fahne endet vor dem nächsten Zeichen (`PlumeRoom`), Namen gehen vor Zeilen.
   Unter dem Lichtband steht der Wind nur dort, wo er dreht; darüber steht „Büchsenlicht bis 16:59“.
   „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard mit Gelände; `MapTone` nimmt am Tag Farbe heraus und verstärkt die Helligkeitsstufen zwischen Wald, Feld, Wegen und Wasser (Höhenlinien liefert Apple nicht), damit Fahnen und Sitze die kräftigsten Farben sind; nachts gedämpftes Waldgrün und gedämpft blaues Wasser (gedrehter Farbton). So auf Übersichten; hinter Wind und Geruch (Sitz, Abschuss, Ansitz, Bezahlseite, „Ich“) die blasse Fassung (`isCalm`);
@@ -34,7 +35,7 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
-  letzten Licht, direkt unter dem besten Sitz „Ansitz beginnen“ (nur er mit vollem Balken, die übrigen mit dünner Linie; je Sitz ein Satz wie auf der Karte, keine Wörter im Balken; Strich = Wind dreht; darunter eine Zeile, was die Farben heißen). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
+  letzten Licht, unter dem ganzen Vergleich „Ansitz beginnen“ mit dem Namen des besten Sitzes im Knopf (nur er mit vollem Balken, die übrigen mit dünner Linie; je Sitz ein Satz wie auf der Karte, keine Wörter im Balken; Strich = Wind dreht; darunter eine Zeile, was die Farben heißen). Morgens, mittags, abends als ruhige Tabelle ohne Kästen, die Stunden einmal oben. Ohne lückenlose Vorhersage nur das Urteil für jetzt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
 - **Sitz-Karte:** Windrose mit „Wind jetzt“, „Wind 16 Uhr“ an den Zeigern und „Dein Geruch“ an der Fahne (passt der Sitz, ist beides grau, denn Grün heißt an der Rose „guter Wind“), Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter „Du sitzt seit“ und die Dauer groß mit Lichtstreifen,
@@ -52,13 +53,14 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   beendet den ersten. Nach 16 Stunden fragt die App nach dem Ende, statt es zu erfinden. Keine Ortung, keine Mitteilung.
 - **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Trittsiegel am Ort im Revierbild (nur Reh, Schwarzwild,
   Fuchs, Dachs, Feldhase; Rotwild trägt ein Geweih statt eines Siegels; alle anderen ein neutraler Punkt, bis eine Jägerin oder ein Jäger die Form bestätigt), Streckenliste als Vorlage.
+- **Löschen durch Wischen** in der Strecke geht sofort, sechs Sekunden lang steht „Rückgängig“ da (mit VoiceOver, bis man die Seite verlässt). Das Löschen im Formular fragt weiter nach.
 - **Strecke je Sitz** (Premium) aus eigenen Einträgen.
 
 ## Datenblatt
 Nichts wird an eigene Server gesendet. Standort nur auf dem Gerät. Kartenbild von Apple-Karten (Apple lädt Ausschnitte).
 Keine KI, keine Analyse-Dienste, kein Konto. `PrivacyInfo.xcprivacy`: keine gesammelten Daten; Gründe CA92.1 (Einstellungen) und C617.1 (Dateizeiten, liest der Kern).
 Wind aus Apple Wetter (WeatherKit, Schalter „Wind aus Apple Wetter“, Vorgabe aus): nur dann geht der auf ~1 km gerundete Ort des Reviers an Apple;
-Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ansitz und Windwahl beim Wert; Apples Kartenhinweis bleibt frei, unter Ausschnitten steht „Kartenbild: Apple Karten“. In App Store Connect als „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
+Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ansitz und Windwahl beim Wert; Apples Kartenhinweis bleibt frei, unter Ausschnitten steht „Kartenbild: Apple Karten“, auf der Sitzseite nur, wenn das Bild da ist, sonst „Das Kartenbild fehlt gerade“. In App Store Connect als „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
 
 ## Besonderheiten
 - Keine Flurstücke, Eigentümer oder Katasterdaten (Rahmen der Steuerung 14.12.2026).

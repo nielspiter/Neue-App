@@ -537,5 +537,8 @@
  "share.bad": "To nie jest plik od towarzysza. Nic nie zmieniono.",
  "share.newer": "Plik pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację.",
  "share.failed": "Nie udało się wczytać pliku. Nic nie zmieniono.",
- "paywall.guest": "Do tego ocena wiatru dla stanowisk twoich towarzyszy."
+ "paywall.guest": "Do tego ocena wiatru dla stanowisk twoich towarzyszy.",
+ "map.missing": "Teraz brakuje obrazu mapy",
+ "common.undo": "Cofnij",
+ "log.deleted": "Usunięto: %@"
 }

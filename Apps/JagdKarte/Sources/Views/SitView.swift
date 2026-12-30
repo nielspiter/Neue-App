@@ -154,11 +154,17 @@ struct SitView: View {
     }
 
     private func beginButton(_ seat: Facility) -> some View {
-        Button(T("sitting.begin")) {
+        Button {
             Haptics.success()
             sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: ScreenshotSupport.now)
             // Gleich zum laufenden Ansitz: Dort trägt man ein und beendet ihn.
             focus.open(seat.id)
+        } label: {
+            // Der Name steht mit im Knopf: So ist auch unter dem Vergleich klar, welcher Sitz gemeint ist.
+            VStack(spacing: 0) {
+                Text(T("sitting.begin"))
+                Text(seat.name).jk(13).opacity(0.85)
+            }
         }
         .buttonStyle(.jkPrimary)
         .accessibilityLabel(T("sitting.begin") + ", " + seat.name)
@@ -196,19 +202,21 @@ struct SitView: View {
                     // Mit dem gewählten Tag: Die Sitzseite zeigt denselben Wind wie diese Zeile.
                     focus.open(f.id, on: isToday ? nil : date)
                 }
-                // Direkt unter dem besten Sitz: So ist klar, welcher gemeint ist.
-                if f.id == start?.id { beginButton(f).padding(.top, 2).padding(.bottom, 10) }
                 if !timeline.hasForecast { JKLine() }
             }
             if timeline.hasForecast {
                 PlanLegend(fits: Set(open.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
+            }
+            // Erst der ganze Vergleich, dann die Tat.
+            if let start { beginButton(start).padding(.top, 14) }
+            if timeline.hasForecast {
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
                 if let source = timeline.now.flatMap({ SeatText.source($0) }) {
                     Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
                 }
                 if showsAppleWind { WeatherCredit().padding(.top, 10) }
-                JKLine().padding(.top, 14)
             }
+            if timeline.hasForecast || start != nil { JKLine().padding(.top, 14) }
         }
     }
 
@@ -219,12 +227,16 @@ struct SitView: View {
         let hours = place.map { DayPlan.hours(on: date, place: $0) } ?? []
         if !seats.isEmpty, !hours.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("day.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                // Über der Tabelle sagen schon die Spalten, worum es geht.
+                if wind.hourly.isEmpty || big {
+                    Text(T("day.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                }
                 if wind.hourly.isEmpty {
                     Text(T(wind.forecastEnabled ? "day.noForecast" : "day.needWeather")).jk(15).foregroundStyle(AppRecipe.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("wind.choose")) { showWind = true }.buttonStyle(JKQuietStyle(minHeight: 46))
                 } else {
+                    if !big { DayPlanHead(hours: hours) }
                     ForEach(seats) { f in
                         let good = winds(f)
                         DayPlanRow(name: f.name, fields: fields(hours, good: good), isLocked: isLocked(f))
@@ -344,7 +356,7 @@ struct SitView: View {
                     Text(lightTitle).jk(15).foregroundStyle(AppRecipe.muted)
                     let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 12))
                     layout {
-                        Text(lightTime.clock).jk(60, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+                        Text(lightTime.clock).jk(44, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
                         if !big { Spacer(minLength: 0) }
                         // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
                         VStack(alignment: big ? .leading : .trailing, spacing: 1) {

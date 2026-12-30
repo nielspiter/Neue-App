@@ -353,6 +353,8 @@ struct MapImage: View {
     var isCalm = false
     /// Apples Namen ganz klein, wo Sitze und Grenzen eng stehen.
     var hasFineNames = false
+    /// Meldet nach jedem Holen, ob ein Kartenbild da ist: Ohne Bild gehört auch kein Hinweis auf seine Herkunft daneben.
+    var onLoad: ((Bool) -> Void)?
     @Environment(\.colorScheme) private var scheme
     @Environment(NetState.self) private var net: NetState?
     @State private var image: UIImage?
@@ -371,8 +373,12 @@ struct MapImage: View {
         // Kommt das Netz wieder, wird das fehlende Bild geholt.
         .task(id: key + (net?.isOnline == false ? "-" : "+")) {
             image = nil
-            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark, kind: kind, isCalm: isCalm,
-                                                       hasFineNames: hasFineNames)
+            let loaded = await MapImages.shared.image(from: a, to: b, size: size, dark: dark, kind: kind, isCalm: isCalm,
+                                                      hasFineNames: hasFineNames)
+            // Abgelöst durch einen neueren Ausschnitt: Der meldet sich selbst.
+            guard !Task.isCancelled else { return }
+            image = loaded
+            onLoad?(loaded != nil)
         }
         .accessibilityHidden(true)
     }
@@ -630,6 +636,8 @@ struct WindRing: View {
     var notes: [WindDir: String] = [:]
     /// Von der Mitte bis zum Bildrand: So weit dürfen die Worte reichen.
     var reach: CGFloat = 0
+    /// Auf Luftbildern: auch die übrigen Himmelsrichtungen in voller Schriftfarbe, Grau ginge im Wald unter.
+    var isStrong = false
 
     private var room: CGFloat { labels == .none ? width / 2 + 4 : labelSize + (notes.isEmpty ? 24 : 40) }
 
@@ -671,8 +679,8 @@ struct WindRing: View {
                 guard labels != .none else { return }
                 for d in shown {
                     let isGood = good.contains(d)
-                    let text = Text(d.title).font(.system(size: labelSize, weight: isGood ? .bold : .regular))
-                    let letter = text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted)
+                    let text = Text(d.title).font(.system(size: labelSize, weight: isGood ? .bold : isStrong ? .semibold : .regular))
+                    let letter = text.foregroundColor(isGood ? AppRecipe.good : isStrong ? AppRecipe.ink : AppRecipe.muted)
                     let box = ctx.resolve(letter).measure(in: CGSize(width: 1000, height: 1000))
                     let far = Self.letterDistance(radius: radius, width: width, labelSize: labelSize, pointer: pointer(at: d), box: box, bearing: d.degrees)
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: far, bearing: d.degrees)

@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Jetzt passt kein Sitz";
 "map.fit.at.none" = "Um %@ passt kein Sitz";
 "map.credit" = "Kartenbild: Apple Karten";
+"map.missing" = "Das Kartenbild fehlt gerade";
+"common.undo" = "Rückgängig";
+"log.deleted" = "Gelöscht: %@";
 "map.example" = "Beispiel";
 "map.others" = "Weitere Einrichtungen";
 "map.seat.add" = "Ersten Sitz setzen";

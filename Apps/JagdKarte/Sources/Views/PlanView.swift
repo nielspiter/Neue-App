@@ -81,10 +81,16 @@ private struct WelcomePicture: View {
             }
             SeatPin(fit: .good, radius: large ? 32 : 27).position(seat)
             label("welcome.seat", x: seat.x + (large ? 44 : 40), y: seat.y + (large ? 10 : 8))
-            label("welcome.wind", x: 20, y: seat.y + (large ? 68 : 62))
-            Text(T("welcome.track")).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
-                .lineLimit(1).fixedSize().modifier(Halo())
-                .offset(x: 20, y: seat.y + (large ? -98 : -117))
+            label("welcome.wind", x: 20, y: seat.y + (large ? 72 : 62))
+            if large {
+                // Zwischen Bildrand und linker Kante der Fahne, zwei Wörter untereinander: „Piste de chevreuil“ läge sonst auf der Fahne.
+                Text(T("welcome.track")).font(.system(size: 24, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                    .lineLimit(2).minimumScaleFactor(0.6).modifier(Halo())
+                    .frame(width: max(seat.x + 9, 60), height: 60, alignment: .bottomLeading)
+                    .offset(x: 20, y: seat.y - 134)
+            } else {
+                label("welcome.track", x: 20, y: seat.y - 117)
+            }
             Text(T("welcome.scent")).font(.system(size: large ? 24 : 17, weight: .semibold)).foregroundStyle(AppRecipe.good)
                 .lineLimit(1).fixedSize().modifier(Halo())
                 .frame(width: max(g.size.width - 24, 0), alignment: .trailing)
@@ -101,7 +107,8 @@ private struct WelcomePicture: View {
     /// Acht Tritte, abwechselnd links und rechts der Mitte.
     private func trail(_ ctx: GraphicsContext, from seat: CGPoint) {
         let k: CGFloat = large ? 0.86 : 1
-        for i in 0..<8 {
+        // In großer Schrift einer weniger: Dort steht der Name der Fährte.
+        for i in (large ? 1 : 0)..<8 {
             let t = CGFloat(i) / 7
             let side: CGFloat = i % 2 == 0 ? 6 : -6
             let p = CGPoint(x: seat.x + (-50 + 158 * t + side * 0.7) * k, y: seat.y + (-140 - 160 * t - 12 * sin(t * .pi) + side * 0.7) * k)
@@ -136,7 +143,8 @@ private struct WelcomePicture: View {
     /// Meter in Bildpunkte. Auf kleineren iPhones rückt das Bild nach oben, damit Sitz und Fahne ganz zu sehen bleiben.
     private func placement(_ size: CGSize) -> (CGPoint) -> CGPoint {
         let scale: CGFloat = large ? 0.56 : 0.62
-        let middle = large ? CGPoint(x: -235, y: -390) : CGPoint(x: -300, y: -390)
+        // Bei großer Schrift rückt der Sitz weiter nach innen: Links unten kommt der Pfeil des Winds ganz aufs Bild.
+        let middle = large ? CGPoint(x: -341, y: -390) : CGPoint(x: -300, y: -390)
         let height: CGFloat = large ? 208 : 262 + min(size.height - 560, 40) * 0.7
         return { p in CGPoint(x: size.width / 2 + (p.x - middle.x) * scale, y: height - (p.y - middle.y) * scale) }
     }

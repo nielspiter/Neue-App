@@ -127,6 +127,14 @@ struct MapScreen: View {
         facilities.filter { $0.kind.isSeat ? seats : others || near }
     }
     private var openSeat: Facility? { facilities.first { $0.id == focus.seatID } }
+    /// In der Übersicht stehen neben den Sitzen schon viele andere Zeichen.
+    private var isCrowded: Bool {
+        let others: Int = showOthers ? facilities.filter { !$0.kind.isSeat }.count : 0
+        let animals: Int = (showSightings ? sightings.count : 0) + (showHarvests ? harvests.count : 0)
+        return Self.isCrowded(extras: others + animals, near: near)
+    }
+    /// Dann tragen die übrigen Sitze nur ihren Namen. Haken, Halbkreis oder Kreuz bleiben, die Zeile kommt beim Hineinzoomen und steht immer im „Ansitz“.
+    static func isCrowded(extras: Int, near: Bool) -> Bool { !near && extras >= 5 }
 
     /// Beispiel nur, solange wirklich noch nichts eingetragen ist.
     private var showsExample: Bool {
@@ -467,7 +475,7 @@ struct MapScreen: View {
         let isQuiet = FacilityPin.isQuiet(outlook.fit, isChosen: f.id == chosen, hasChoice: chosen != nil)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isQuiet: isQuiet,
-                           name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
+                           isBrief: isCrowded, name: marks.names[f.id], plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
@@ -499,7 +507,7 @@ struct MapScreen: View {
             let outlook = day.outlook(good: winds(f))
             let isQuiet = isSeat && FacilityPin.isQuiet(outlook.fit, isChosen: isChosen, hasChoice: chosen != nil)
             let isNamed = FacilityPin.isNamed(isSeat: isSeat, near: near)
-            let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big) : []
+            let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
@@ -575,7 +583,7 @@ struct MapScreen: View {
         let places: [(id: UUID, point: CGPoint)] = sightings.prefix(300).compactMap { s in
             proxy.convert(s.coord.clCoordinate, to: .named(Self.space)).map { (id: s.id, point: $0) }
         }
-        return TraceLayout.offsets(places, around: boxes, gap: near ? 0 : TraceLayout.gap)
+        return TraceLayout.offsets(places, around: boxes, gap: near ? 0 : TraceLayout.gap, air: near ? 0 : TraceLayout.air)
     }
 
     // MARK: Kopf
@@ -1033,7 +1041,7 @@ struct MapScreen: View {
     @ViewBuilder private var pointPart: some View {
         Text(T("draw.hint", draft.count)).jk(15).foregroundStyle(AppRecipe.muted)
             .fixedSize(horizontal: false, vertical: true)
-        Button { if let c = mapCenter { draft.append(c); Haptics.tick() } } label: { Text(T("draw.setHere")) }
+        Button { if let c = mapCenter { draft.append(c) } } label: { Text(T("draw.setHere")) }
             .buttonStyle(.jkPrimary)
             .disabled(mapCenter == nil)
         if draft.isEmpty {

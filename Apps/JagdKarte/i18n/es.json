@@ -537,5 +537,8 @@
  "share.bad": "Este no es un archivo de un compañero. No se cambió nada.",
  "share.newer": "El archivo es de una versión más nueva de la app. Actualiza primero la app.",
  "share.failed": "No se pudo leer el archivo. No se cambió nada.",
- "paywall.guest": "Además, el resultado del viento para los puestos de tus compañeros."
+ "paywall.guest": "Además, el resultado del viento para los puestos de tus compañeros.",
+ "map.missing": "Ahora falta la imagen del mapa",
+ "common.undo": "Deshacer",
+ "log.deleted": "Eliminado: %@"
 }

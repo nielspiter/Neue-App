@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Teraz nie pasuje żadna ambona";
 "map.fit.at.none" = "O %@ nie pasuje żadna ambona";
 "map.credit" = "Obraz mapy: Mapy Apple";
+"map.missing" = "Teraz brakuje obrazu mapy";
+"common.undo" = "Cofnij";
+"log.deleted" = "Usunięto: %@";
 "map.example" = "Przykład";
 "map.others" = "Inne urządzenia";
 "map.seat.add" = "Dodaj pierwszą ambonę";

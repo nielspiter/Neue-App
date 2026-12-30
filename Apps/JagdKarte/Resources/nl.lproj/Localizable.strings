@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Nu past geen zitplaats";
 "map.fit.at.none" = "Om %@ past geen zitplaats";
 "map.credit" = "Kaartbeeld: Apple Kaarten";
+"map.missing" = "Het kaartbeeld ontbreekt nu even";
+"common.undo" = "Herstel";
+"log.deleted" = "Verwijderd: %@";
 "map.example" = "Voorbeeld";
 "map.others" = "Andere voorzieningen";
 "map.seat.add" = "Eerste zitplaats zetten";

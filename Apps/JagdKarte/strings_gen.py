@@ -296,6 +296,9 @@ S = {
 
  "map.fit.at.none": ("Um %@ passt kein Sitz", "No stand fits at %@"),
  "map.credit": ("Kartenbild: Apple Karten", "Map image: Apple Maps"),
+ "map.missing": ("Das Kartenbild fehlt gerade", "The map image is missing right now"),
+ "common.undo": ("Rückgängig", "Undo"),
+ "log.deleted": ("Gelöscht: %@", "Deleted: %@"),
  "map.example": ("Beispiel", "Example"),
  "map.others": ("Weitere Einrichtungen", "Other facilities"),
  "map.seat.add": ("Ersten Sitz setzen", "Place your first stand"),

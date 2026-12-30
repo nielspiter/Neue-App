@@ -372,6 +372,9 @@
 "map.fit.now.none" = "No stand fits now";
 "map.fit.at.none" = "No stand fits at %@";
 "map.credit" = "Map image: Apple Maps";
+"map.missing" = "The map image is missing right now";
+"common.undo" = "Undo";
+"log.deleted" = "Deleted: %@";
 "map.example" = "Example";
 "map.others" = "Other facilities";
 "map.seat.add" = "Place your first stand";

@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Aucun poste n’est bon maintenant";
 "map.fit.at.none" = "Aucun poste n’est bon à %@";
 "map.credit" = "Fond de carte : Apple Plans";
+"map.missing" = "Le fond de carte manque pour l’instant";
+"common.undo" = "Annuler";
+"log.deleted" = "Supprimé : %@";
 "map.example" = "Exemple";
 "map.others" = "Autres installations";
 "map.seat.add" = "Placer le premier poste";

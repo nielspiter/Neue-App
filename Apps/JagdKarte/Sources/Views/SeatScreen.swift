@@ -34,6 +34,8 @@ struct SeatScreen: View {
     @State private var sheetHeight: CGFloat = 356
     /// Vergessener Ansitz: erst nach dem Ende fragen.
     @State private var correcting: Sitting?
+    /// Kam das Kartenbild an? `nil`, solange es noch geholt wird.
+    @State private var hasMap: Bool?
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
@@ -136,7 +138,9 @@ struct SeatScreen: View {
         let map = frame.map(around: seat.coord)
         return ZStack(alignment: .topLeading) {
             // Immer die blasse Karte, auch in sehr großer Schrift: Auf kräftigem Wald stünden Rose und Fahne Grün auf Grün.
-            MapImage(fit: map, size: frame.size, kind: kind, isCalm: true)
+            MapImage(fit: map, size: frame.size, kind: kind, isCalm: true) { hasMap = $0 }
+            // Das Luftbild tritt gleichmäßig zurück wie die blasse Karte: Buchstaben, Fahne und Rose bleiben auch über Wald klar.
+            if kind != .standard { Color.black.opacity(0.32) }
             Canvas { ctx, _ in
                 guard isSeat else { return }
                 if showRings {
@@ -225,13 +229,13 @@ struct SeatScreen: View {
     private var credits: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                MapCredit()
+                mapCredit
                 Spacer(minLength: 0)
                 weatherCredit
             }
             VStack(alignment: .leading, spacing: 4) {
                 weatherCredit
-                MapCredit()
+                mapCredit
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -241,8 +245,17 @@ struct SeatScreen: View {
         .environment(\.colorScheme, markScheme)
     }
 
+    /// Herkunft des Kartenbilds; kam keines an, steht statt des Hinweises da, dass es fehlt.
+    @ViewBuilder private var mapCredit: some View {
+        if hasMap == true {
+            MapCredit(isStrong: kind != .standard)
+        } else if hasMap == false {
+            Text(T("map.missing")).jk(13).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+
     @ViewBuilder private var weatherCredit: some View {
-        if isSeat, slot?.isApple == true { WeatherCredit() }
+        if isSeat, slot?.isApple == true { WeatherCredit(isStrong: kind != .standard) }
     }
 
     /// Rose, Entfernungen und Zeichen, alle um denselben Mittelpunkt.
@@ -262,7 +275,7 @@ struct SeatScreen: View {
                     // Auf Luftbildern nur der Schein der Buchstaben: Dort wäre der Grund ein fleckiger Hof.
                     if kind == .standard { letterGround(frame.ring) }
                     WindRing(good: good, wind: slot?.direction, radius: frame.ring, labels: .main, labelSize: big ? 20 : kind == .standard ? 15 : 16,
-                             later: turn?.direction, notes: ringNotes, reach: frame.size.width / 2 - 8)
+                             later: turn?.direction, notes: ringNotes, reach: frame.size.width / 2 - 8, isStrong: kind != .standard)
                         .modifier(Halo())
                 }
                 if !big, !isRunningHere, let bearing = goodWindBearing(frame.ring) {
@@ -511,7 +524,7 @@ struct SeatScreen: View {
     /// „Ansitz beginnen“; läuft anderswo einer, steht darüber wo. An einem anderen Tag führt der Knopf zurück zu heute.
     @ViewBuilder private var beginPart: some View {
         if otherDay != nil {
-            Button(T("seat.today")) { Haptics.tap(); focus.open(seat.id) }.buttonStyle(.jkPrimary)
+            Button(T("seat.today")) { focus.open(seat.id) }.buttonStyle(.jkPrimary)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 if let running = sittings.running {

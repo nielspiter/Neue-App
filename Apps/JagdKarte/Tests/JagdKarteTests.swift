@@ -1182,6 +1182,11 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(lines(seat, chosen: true), ["Bachsitz"])
         XCTAssertEqual(lines(seat, large: true), ["Bachsitz"])
         XCTAssertEqual(lines(bait), ["Kirrung"])
+        let brief = FacilityPin.lines(seat, outlook: outlook, wind: .sw, isChosen: false, isBrief: true, large: false)
+        XCTAssertEqual(brief.map(\.text), ["Bachsitz"], "zwischen vielen Zeichen nur der Name")
+        XCTAssertFalse(MapScreen.isCrowded(extras: 4, near: false))
+        XCTAssertTrue(MapScreen.isCrowded(extras: 5, near: false))
+        XCTAssertFalse(MapScreen.isCrowded(extras: 50, near: true), "nah herangezoomt steht alles da")
         let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
     }
@@ -1374,6 +1379,47 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertNil(spots[ids[2]], "die ältere erscheint beim Hineinzoomen")
         XCTAssertNil(spots[ids[3]], "kein Platz")
         XCTAssertEqual(TraceLayout.offsets(places, around: [], gap: 0).count, 4)
+        // Ein Name knapp darüber: Ohne Luft bliebe das Zeichen stehen, mit Luft rückt es ab.
+        let above = CGRect(x: 210, y: 70, width: 80, height: 16)
+        XCTAssertEqual(TraceLayout.offsets([places[1]], around: [above])[ids[1]], .zero)
+        XCTAssertEqual(TraceLayout.offsets([places[1]], around: [above], air: TraceLayout.air)[ids[1]], CGPoint(x: 0, y: TraceLayout.step))
+    }
+
+    /// „Rückgängig“ bringt denselben Eintrag zurück, mit Kennung, Foto und allem Übrigen.
+    @MainActor
+    func testUndoCopiesKeepEverything() {
+        let place = Coord(lat: 50.5, lon: 9.2), day = Date(timeIntervalSince1970: 1_790_000_000)
+        let h = Harvest(species: .schwarzwild, sex: .female, age: .yearling, date: day, at: place)
+        h.weightKg = 42
+        h.facilityID = UUID()
+        h.revierID = UUID()
+        h.hunt = .other
+        h.wind = .w
+        h.note = "Wiese"
+        h.photo = Data([1, 2, 3])
+        let back = h.copy()
+        XCTAssertFalse(back === h)
+        XCTAssertEqual(back.id, h.id)
+        XCTAssertEqual([back.speciesRaw, back.sexRaw, back.ageRaw, back.huntRaw, back.note], [h.speciesRaw, h.sexRaw, h.ageRaw, h.huntRaw, h.note])
+        XCTAssertEqual(back.weightKg, 42)
+        XCTAssertEqual(back.date, day)
+        XCTAssertEqual(back.coord, place)
+        XCTAssertEqual(back.facilityID, h.facilityID)
+        XCTAssertEqual(back.revierID, h.revierID)
+        XCTAssertEqual(back.windRaw, h.windRaw)
+        XCTAssertEqual(back.photo, h.photo)
+        let s = Sighting(species: .reh, count: 3, date: day, at: place)
+        s.facilityID = UUID()
+        s.revierID = UUID()
+        s.note = "Kitz dabei"
+        let seen = s.copy()
+        XCTAssertEqual(seen.id, s.id)
+        XCTAssertEqual([seen.speciesRaw, seen.note], [s.speciesRaw, s.note])
+        XCTAssertEqual(seen.count, 3)
+        XCTAssertEqual(seen.date, day)
+        XCTAssertEqual(seen.coord, place)
+        XCTAssertEqual(seen.facilityID, s.facilityID)
+        XCTAssertEqual(seen.revierID, s.revierID)
     }
 
     /// Die spätere Uhrzeit steht im Umriss, wenn sie hineinpasst; sonst frei daneben, von der jetzigen Fahne weg.

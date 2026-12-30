@@ -537,5 +537,8 @@
  "share.bad": "Dit is geen bestand van een jachtmaat. Er is niets veranderd.",
  "share.newer": "Het bestand komt uit een nieuwere versie van de app. Werk eerst de app bij.",
  "share.failed": "Het bestand kon niet worden gelezen. Er is niets veranderd.",
- "paywall.guest": "Plus het windoordeel voor de zitplekken van je jachtmaten."
+ "paywall.guest": "Plus het windoordeel voor de zitplekken van je jachtmaten.",
+ "map.missing": "Het kaartbeeld ontbreekt nu even",
+ "common.undo": "Herstel",
+ "log.deleted": "Verwijderd: %@"
 }

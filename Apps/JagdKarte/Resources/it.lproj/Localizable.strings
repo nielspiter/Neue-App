@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Ora nessuna postazione va bene";
 "map.fit.at.none" = "Alle %@ nessuna postazione va bene";
 "map.credit" = "Immagine della mappa: Mappe di Apple";
+"map.missing" = "Al momento manca l’immagine della mappa";
+"common.undo" = "Annulla";
+"log.deleted" = "Eliminato: %@";
 "map.example" = "Esempio";
 "map.others" = "Altre strutture";
 "map.seat.add" = "Posiziona la prima postazione";

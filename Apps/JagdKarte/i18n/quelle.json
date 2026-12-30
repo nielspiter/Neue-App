@@ -1491,6 +1491,18 @@
   "de": "Kartenbild: Apple Karten",
   "en": "Map image: Apple Maps"
  },
+ "map.missing": {
+  "de": "Das Kartenbild fehlt gerade",
+  "en": "The map image is missing right now"
+ },
+ "common.undo": {
+  "de": "Rückgängig",
+  "en": "Undo"
+ },
+ "log.deleted": {
+  "de": "Gelöscht: %@",
+  "en": "Deleted: %@"
+ },
  "map.example": {
   "de": "Beispiel",
   "en": "Example"

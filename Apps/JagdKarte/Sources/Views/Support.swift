@@ -234,6 +234,8 @@ extension Astro.LightStatus {
 
 /// Pflicht-Hinweis von Apple Wetter: Zeichen und Verweis auf die Datenquellen, überall dort, wo Werte von Apple Wetter stehen.
 struct WeatherCredit: View {
+    /// Auf Luftbildern in voller Schriftfarbe, Grau ginge dort unter.
+    var isStrong = false
     @Environment(WindStore.self) private var wind
     @Environment(\.colorScheme) private var scheme
     private static let legalPage = URL(string: "https://weatherkit.apple.com/legal-attribution.html")!
@@ -260,7 +262,7 @@ struct WeatherCredit: View {
             }
         }
         .jk(11)
-        .foregroundStyle(AppRecipe.muted)
+        .foregroundStyle(isStrong ? AppRecipe.ink : AppRecipe.muted)
         .fixedSize(horizontal: true, vertical: false)
     }
 
@@ -271,8 +273,11 @@ struct WeatherCredit: View {
 
 /// Hinweis unter gezeichneten Revieren: Das Kartenbild kommt von Apple, der Zuschnitt schneidet dessen eigenes Zeichen ab.
 struct MapCredit: View {
+    /// Auf Luftbildern in voller Schriftfarbe, Grau ginge dort unter.
+    var isStrong = false
+
     var body: some View {
-        Text(T("map.credit")).jk(11).foregroundStyle(AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7)
+        Text(T("map.credit")).jk(11, isStrong ? .medium : .regular).foregroundStyle(isStrong ? AppRecipe.ink : AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 
@@ -290,6 +295,8 @@ struct FacilityPin: View {
     var isChosen = false
     /// Passt nicht, während ein anderer empfohlen wird: tritt zurück.
     var isQuiet = false
+    /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
+    var isBrief = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = keine oder kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
@@ -320,7 +327,7 @@ struct FacilityPin: View {
     static func isNamed(isSeat: Bool, near: Bool) -> Bool { isSeat || near }
 
     /// Schriftgröße der Namen von Kirrung, Suhle und Co.
-    static let otherName: CGFloat = 12.5
+    static let otherName: CGFloat = 13
 
     /// Eine Zeile der Beschriftung.
     struct Line: Equatable {
@@ -334,13 +341,14 @@ struct FacilityPin: View {
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, large: Bool) -> [Line] {
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, isBrief: Bool = false,
+                      large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
-        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 13 : 14, isNote: isQuiet)]
-        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
-            result.append(Line(text: note, size: isQuiet ? 12 : 13, isNote: true))
+        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 14 : 15, isNote: isQuiet)]
+        if !isChosen, !isBrief, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+            result.append(Line(text: note, size: isQuiet ? 13 : 14, isNote: true))
         }
         return result
     }
@@ -387,7 +395,7 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, isBrief: isBrief, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -665,14 +673,16 @@ enum NameLayout {
         var taken = boxes
         var result: [UUID: Spot] = [:]
         for item in items where item.size.width > 0 {
+            // Das eigene Zeichen darf dicht am Namen stehen, alles andere braucht deutlich Luft.
+            let others = taken.filter { !$0.contains(item.point) }
             let down = item.radius + 5 + item.size.height / 2
             let beside = item.radius + 8 + item.size.width / 2
             let tries = [CGPoint(x: 0, y: down), CGPoint(x: 0, y: -down), CGPoint(x: beside, y: 0), CGPoint(x: -beside, y: 0)]
             for offset in tries {
                 let box = CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
                                  width: item.size.width, height: item.size.height)
-                let wide = box.insetBy(dx: -5, dy: -3)
-                guard bounds.contains(box), !taken.contains(where: { $0.intersects(wide) }) else { continue }
+                let wide = box.insetBy(dx: -10, dy: -8)
+                guard bounds.contains(box), !others.contains(where: { $0.intersects(wide) }) else { continue }
                 guard !borders.contains(where: { crosses($0, wide) }), !plumes.contains(where: { covers($0, wide) }) else { continue }
                 result[item.id] = Spot(offset: offset)
                 taken.append(box)
@@ -751,9 +761,12 @@ enum TraceLayout {
     static let step: CGFloat = 16
     /// So weit sind zwei Sichtungen mindestens auseinander.
     static let gap: CGFloat = 36
+    /// So viel Luft bleibt in der Übersicht zu Zeichen und Namen: Eine Pfote klebt nie unter einer Zeile.
+    static let air: CGFloat = 8
 
     /// Versatz je Sichtung, die jüngste zuerst gesetzt. `gap` 0 = alle bleiben stehen, auch dicht nebeneinander.
-    static func offsets(_ places: [(id: UUID, point: CGPoint)], around boxes: [CGRect], gap: CGFloat = TraceLayout.gap) -> [UUID: CGPoint] {
+    static func offsets(_ places: [(id: UUID, point: CGPoint)], around boxes: [CGRect], gap: CGFloat = TraceLayout.gap,
+                        air: CGFloat = 0) -> [UUID: CGPoint] {
         let s = step * 0.7
         let tries: [CGPoint] = [
             .zero, CGPoint(x: 0, y: step), CGPoint(x: 0, y: -step), CGPoint(x: step, y: 0), CGPoint(x: -step, y: 0),
@@ -763,7 +776,7 @@ enum TraceLayout {
         for place in places {
             let free = tries.first { offset in
                 let p = CGPoint(x: place.point.x + offset.x, y: place.point.y + offset.y)
-                let box = CGRect(x: p.x - half, y: p.y - half, width: 2 * half, height: 2 * half)
+                let box = CGRect(x: p.x - half, y: p.y - half, width: 2 * half, height: 2 * half).insetBy(dx: -air, dy: -air)
                 return !boxes.contains { $0.intersects(box) } && !taken.contains { hypot($0.x - p.x, $0.y - p.y) < gap }
             }
             guard let offset = free else { continue }

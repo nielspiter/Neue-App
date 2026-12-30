@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Ahora no va bien ningún puesto";
 "map.fit.at.none" = "A las %@ no va bien ningún puesto";
 "map.credit" = "Imagen del mapa: Mapas de Apple";
+"map.missing" = "Ahora falta la imagen del mapa";
+"common.undo" = "Deshacer";
+"log.deleted" = "Eliminado: %@";
 "map.example" = "Ejemplo";
 "map.others" = "Otras instalaciones";
 "map.seat.add" = "Coloca el primer puesto";

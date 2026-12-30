@@ -129,6 +129,24 @@ final class Harvest {
     var wind: WindDir? { get { windRaw.flatMap(WindDir.init(rawValue:)) } set { windRaw = newValue?.rawValue } }
     var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
     var displayName: String { GameName.name(species, sex, age) }
+
+    /// Derselbe Eintrag noch einmal, samt Kennung und Foto, noch nicht in der Datenbank: für „Rückgängig“ nach dem Löschen.
+    func copy() -> Harvest {
+        let n = Harvest(species: species, sex: sex, age: age, date: date, at: coord)
+        n.id = id
+        n.speciesRaw = speciesRaw
+        n.sexRaw = sexRaw
+        n.ageRaw = ageRaw
+        n.weightKg = weightKg
+        n.facilityID = facilityID
+        n.revierID = revierID
+        n.huntRaw = huntRaw
+        n.windRaw = windRaw
+        n.note = note
+        n.photo = photo
+        return n
+    }
+
     /// Für Listen: Sagt der Name das Geschlecht nicht, steht es dabei („Überläufer, weiblich“).
     var entryTitle: String { species.isHoofed && sex != .unknown && GameName.hidesSex(species, age) ? displayName + ", " + sex.title : displayName }
 }
@@ -153,6 +171,17 @@ final class Sighting {
         self.date = date
         self.lat = coord.lat
         self.lon = coord.lon
+    }
+
+    /// Derselbe Eintrag noch einmal, samt Kennung, noch nicht in der Datenbank: für „Rückgängig“ nach dem Löschen.
+    func copy() -> Sighting {
+        let n = Sighting(species: species, count: count, date: date, at: coord)
+        n.id = id
+        n.speciesRaw = speciesRaw
+        n.facilityID = facilityID
+        n.revierID = revierID
+        n.note = note
+        return n
     }
 
     var species: Species { get { Species(rawValue: speciesRaw) ?? .sonstige } set { speciesRaw = newValue.rawValue } }

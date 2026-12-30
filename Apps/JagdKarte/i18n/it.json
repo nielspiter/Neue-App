@@ -537,5 +537,8 @@
  "share.bad": "Questo non è il file di un compagno. Non è stato modificato nulla.",
  "share.newer": "Il file viene da una versione più recente dell’app. Aggiorna prima l’app.",
  "share.failed": "Impossibile leggere il file. Non è stato modificato nulla.",
- "paywall.guest": "In più il giudizio sul vento per gli appostamenti dei tuoi compagni."
+ "paywall.guest": "In più il giudizio sul vento per gli appostamenti dei tuoi compagni.",
+ "map.missing": "Al momento manca l’immagine della mappa",
+ "common.undo": "Annulla",
+ "log.deleted": "Eliminato: %@"
 }

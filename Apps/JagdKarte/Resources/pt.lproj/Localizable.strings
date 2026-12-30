@@ -372,6 +372,9 @@
 "map.fit.now.none" = "Agora nenhum posto serve";
 "map.fit.at.none" = "Às %@ nenhum posto serve";
 "map.credit" = "Imagem do mapa: Mapas da Apple";
+"map.missing" = "Neste momento falta a imagem do mapa";
+"common.undo" = "Anular";
+"log.deleted" = "Apagado: %@";
 "map.example" = "Exemplo";
 "map.others" = "Outras instalações";
 "map.seat.add" = "Colocar o primeiro posto";

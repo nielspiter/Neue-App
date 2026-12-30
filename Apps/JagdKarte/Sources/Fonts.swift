@@ -230,8 +230,18 @@ struct JKRow: View {
     }
 }
 
+private extension View {
+    /// Gedrückt sofort dunkler und einen Hauch kleiner, beim Loslassen weich zurück. Mit „Bewegung reduzieren“ bleibt die Größe.
+    func jkPressed(_ isPressed: Bool, dim: Double, reduceMotion: Bool) -> some View {
+        opacity(isPressed ? dim : 1)
+            .scaleEffect(isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(isPressed ? nil : .easeOut(duration: 0.18), value: isPressed)
+    }
+}
+
 /// Hauptknopf: 54 hoch, voll rund. Gesperrt bleibt er gut lesbar (Grau mit dunkler Schrift statt blasser Tinte).
 struct JKPrimaryStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -245,13 +255,15 @@ struct JKPrimaryStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
             .background(isEnabled ? AppRecipe.action : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : 27, style: .continuous))
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.82 : 1)
+            .jkPressed(configuration.isPressed, dim: 0.82, reduceMotion: reduceMotion)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in isPressed }
     }
 }
 
 /// Zweiter Knopf: ruhige graue Fläche, gleiche Höhe.
 struct JKQuietStyle: ButtonStyle {
     var minHeight: CGFloat = 54
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -264,7 +276,7 @@ struct JKQuietStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: minHeight / 2, style: .continuous))
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
+            .jkPressed(configuration.isPressed, dim: 0.6, reduceMotion: reduceMotion)
     }
 }
 
