@@ -340,8 +340,6 @@ struct KWFirstScreen<Content: View>: View {
     let sizes: [CGFloat]
     /// Kennung der Stelle, an der es weitergeht; `nil` = hier endet die Seite.
     var next: String?
-    /// „Mehr“ leise, wo das Bild darüber die Seite trägt.
-    var isNextQuiet = false
     @ViewBuilder let content: (CGFloat) -> Content
 
     var body: some View {
@@ -352,7 +350,7 @@ struct KWFirstScreen<Content: View>: View {
                 ViewThatFits(in: .vertical) {
                     ForEach(sizes, id: \.self) { block($0) }
                 }
-                if let next { KWJump(title: T("detail.more"), target: next, isCentered: true, isQuiet: isNextQuiet) }
+                if let next { KWJump(title: T("detail.more"), target: next, isCentered: true) }
             }
         }
     }
@@ -402,7 +400,6 @@ struct KWJump: View {
     /// Kennung (`id`) der Stelle.
     let target: String
     var isCentered = false
-    var isQuiet = false
 
     var body: some View {
         Button {
@@ -413,7 +410,7 @@ struct KWJump: View {
                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
             }
         }
-        .buttonStyle(KWLinkButtonStyle(isCentered: isCentered, isQuiet: isQuiet))
+        .buttonStyle(KWLinkButtonStyle(isCentered: isCentered))
     }
 }
 
@@ -710,12 +707,11 @@ struct KWPillButtonStyle: ButtonStyle {
 struct KWLinkButtonStyle: ButtonStyle {
     var size: CGFloat = 15
     var isCentered = false
-    var isQuiet = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(KWStyle.body(size, weight: isQuiet ? .regular : .semibold, relativeTo: .subheadline))
-            .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
+            .font(KWStyle.body(size, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(isCentered ? .center : .leading)
             .frame(maxWidth: isCentered ? .infinity : nil, minHeight: 44)
             .contentShape(Rectangle())

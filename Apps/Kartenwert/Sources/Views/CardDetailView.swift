@@ -130,7 +130,7 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [240, 228, 216, 204, 192, 180, 162, 148, 134, 118, 102, 88, 74], next: "more", isNextQuiet: true) { width in
+            KWFirstScreen(sizes: [240, 228, 216, 204, 192, 180, 162, 148, 134, 118, 102, 88, 74], next: "more") { width in
                 first(analysis, width: width)
             }
             more(analysis).id("more")
@@ -235,15 +235,12 @@ struct CardDetailView: View {
     /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
         let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt)
-        // Das selbst gemessene Verhältnis steht in der Zeile über den Noten, nicht als fünfte Angabe darunter.
-        let measured = showsScores && !typeSize.isAccessibilitySize ? InspectionScores.ratio(.centering, card.centering) : nil
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
-                         measured: measured.map { InspectionPart.centering.title + "\u{00A0}" + $0 },
                          onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
-                InspectionScores(condition: analysis.condition, guides: card.centering, isLeading: true, showsRatio: false) { inspected = $0 }
+                InspectionScores(condition: analysis.condition, guides: card.centering, isSpread: true) { inspected = $0 }
                     .padding(.top, 6)
             }
         }

@@ -240,8 +240,6 @@ struct ConditionRow: View {
     let condition: CardCondition
     /// Die vier Noten folgen: normal als eigene Zeile darunter (`InspectionScores`), in großer Schrift hier als Satz.
     var showsScores = false
-    /// Selbst Gemessenes, angehängt an die leise Zeile: „Zentrierung 56:44“.
-    var measured: String?
     let onInspect: () -> Void
     let onEdit: () -> Void
 
@@ -265,18 +263,17 @@ struct ConditionRow: View {
         let detail = Self.detail(condition, showsScores: showsScores, isLarge: typeSize.isAccessibilitySize)
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
-        let extra = measured.map { Text(verbatim: " · ") + Text($0).foregroundColor(KWStyle.ac) } ?? Text(verbatim: "")
         return VStack(alignment: .leading, spacing: 0) {
             Text(line)
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: line, width: room))
-            (Text(detail) + extra + arrow)
+            (Text(detail) + arrow)
                 .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.mute)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([line, detail, measured ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel(line + ", " + detail)
     }
 
     /// Die leise Zeile unter dem Zustand: „Vom Foto geschätzt“. Hat ihn der Nutzer eingestellt und folgen Noten vom Foto, steht die schwächste dabei.
@@ -696,7 +693,8 @@ struct ValueHistoryChart: View {
                 part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 8)
+            // Klar getrennt von den Monatsnamen darüber.
+            .padding(.top, 20)
         }
     }
 
@@ -860,10 +858,10 @@ struct HistoryLine: View {
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
     /// Über dem höchsten Punkt ist Platz für seinen Betrag.
-    private static let plotTop: CGFloat = 38
+    private static let plotTop: CGFloat = 26
     /// Unter der Linie ist Platz für den Monat.
     private var foot: CGFloat { isLarge ? 40 : 30 }
-    private var least: CGFloat { isLarge ? 200 : 150 }
+    private var least: CGFloat { isLarge ? 188 : 138 }
 
     var body: some View {
         GeometryReader { proxy in

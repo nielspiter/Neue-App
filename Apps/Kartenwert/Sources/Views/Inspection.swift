@@ -73,10 +73,8 @@ struct InspectionScores: View {
     let condition: CardCondition
     let guides: CenteringGuides?
     var selection: InspectionPart?
-    /// Spalten linksbündig, wie der Text darüber.
-    var isLeading = false
-    /// Gemessenes Verhältnis unter der Zentrierung; `false`, wenn es schon darüber steht.
-    var showsRatio = true
+    /// Spalten linksbündig wie der Text darüber, mit gleichen Lücken: Die erste beginnt am linken, die letzte endet am rechten Rand.
+    var isSpread = false
     var onTap: ((InspectionPart) -> Void)?
 
     var body: some View {
@@ -109,30 +107,32 @@ struct InspectionScores: View {
         } else {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
-                    button(part) { tab(part) }
+                    if isSpread, part != InspectionPart.allCases.first { Spacer(minLength: 8) }
+                    // Erst die Spalten in voller Breite, der Rest verteilt sich auf die Lücken.
+                    button(part) { tab(part) }.layoutPriority(1)
                 }
             }
-            .padding(.horizontal, isLeading ? 0 : -6)
+            .padding(.horizontal, isSpread ? 0 : -6)
         }
     }
 
     private func tab(_ part: InspectionPart) -> some View {
         let isOn = selection == part
-        return VStack(alignment: isLeading ? .leading : .center, spacing: 0) {
+        return VStack(alignment: isSpread ? .leading : .center, spacing: 0) {
             score(part.score(condition), isOn: isOn)
             Text(part.title)
                 .font(KWStyle.body(13, weight: isOn ? .semibold : .regular, relativeTo: .footnote))
                 .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            if showsRatio, let ratio = Self.ratio(part, guides) {
+            if let ratio = Self.ratio(part, guides) {
                 Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.ac).padding(.top, 1)
             }
         }
-        .padding(.horizontal, isLeading ? 0 : 2)
+        .padding(.horizontal, isSpread ? 0 : 2)
         .padding(.top, 2)
         .padding(.bottom, 11)
-        .frame(maxWidth: .infinity, minHeight: 62, alignment: isLeading ? .topLeading : .top)
+        .frame(minWidth: 44, maxWidth: isSpread ? nil : .infinity, minHeight: 62, alignment: isSpread ? .topLeading : .top)
         .overlay(alignment: .bottom) {
             if isOn { Capsule().fill(KWStyle.fg).frame(width: 28, height: 2.5).padding(.bottom, 2) }
         }
