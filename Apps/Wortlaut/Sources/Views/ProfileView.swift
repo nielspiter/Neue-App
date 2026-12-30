@@ -35,6 +35,9 @@ struct ProfileView: View {
                 overview.plainRow(bottom: conversations.isEmpty ? 10 : 32)
                 storage
                 settings
+                Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .plainRow(top: 8, bottom: 8)
                 Color.clear.frame(height: 14).accessibilityHidden(true).plainRow()
                 legal
                 // Gefährliche Aktion räumlich abgesetzt, mit Rückfrage.
@@ -97,14 +100,11 @@ struct ProfileView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Belegter Speicher und Datenblatt als erste Zeile der Liste, darunter, was die iPhone-Sicherung mitnimmt.
-    @ViewBuilder private var storage: some View {
+    /// Belegter Speicher und Datenblatt als erste Zeile der Liste.
+    private var storage: some View {
         row(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)), value: T("me.datasheet.open")) {
             path.append(Route.dataSheet)
         }
-        Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .plainRow(top: 8, bottom: 8)
     }
 
     /// Die letzten Gespräche, ältestes links.
@@ -457,16 +457,16 @@ struct TalkBars: View {
             func bar(_ y: CGFloat, _ height: CGFloat, _ voice: Band.Voice) {
                 let rect = CGRect(x: x, y: y, width: width, height: height)
                 // Nur das gewählte Gespräch kräftig: Sonst sähe man zuerst die Balken der anderen.
-                let color = ConversationBand.color(voice).opacity(index == chosen ? 1 : 0.3)
+                let color = ConversationBand.color(voice).opacity(index == chosen ? 1 : 0.55)
                 context.fill(Path(roundedRect: rect, cornerRadius: min(4, height / 2)), with: .color(color))
             }
             let half = CGFloat(talk.unknown / 2) * scale
-            if talk.unknown > 0 { bar(line - max(1.5, half), max(3, half * 2), .unknown) }
+            if talk.unknown > 0 { bar(line - max(3, half), max(6, half * 2), .unknown) }
             if talk.others > 0 {
-                let length = max(3, CGFloat(talk.others) * scale)
+                let length = max(6, CGFloat(talk.others) * scale)
                 bar(line - half - 1 - length, length, .first)
             }
-            if talk.me > 0 { bar(line + half + 1, max(3, CGFloat(talk.me) * scale), .me) }
+            if talk.me > 0 { bar(line + half + 1, max(6, CGFloat(talk.me) * scale), .me) }
         }
     }
 }

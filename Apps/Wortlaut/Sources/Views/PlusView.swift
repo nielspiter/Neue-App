@@ -213,13 +213,13 @@ struct PlusView: View {
                 example(size: isSmall ? 20 : size, lane: 10)
                     .padding(.top, isTight ? 8 : 18)
                 // Was übrig ist, verteilt sich: Über dem Zeitstrahl soll kein Loch stehen.
-                Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 24)
+                Color.clear.frame(minHeight: 0, idealHeight: 0, maxHeight: 56)
             }
             benefits(spacing: gap, hasSample: showsSample).padding(.top, isTight ? 14 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.bottom, isTight ? 4 : 14)
+        .padding(.bottom, isTight ? 2 : 6)
     }
 
     /// Bei großer Schrift: gleich unter der Überschrift beide Tarife, damit die Wahl ohne Blättern zu sehen ist, dann, was man bekommt.
@@ -532,12 +532,15 @@ struct PlusView: View {
         .accessibilityHidden(true)
     }
 
+    /// Luft zwischen Karten, Zeitleiste und Knopf; kurze iPhones haben dafür keinen Platz.
+    private var buyGap: CGFloat { UIScreen.main.bounds.height < 700 ? 16 : 24 }
+
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
-                planList.padding(.bottom, 16)
+                planList.padding(.bottom, buyGap)
                 // Unter den Tarifen: Er gilt für den gewählten.
-                chargeLine.padding(.bottom, 16)
+                chargeLine.padding(.bottom, buyGap)
             }
             Button { Haptics.tap(); Task { await buy() } } label: {
                 if isBuying {

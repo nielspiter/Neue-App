@@ -215,27 +215,35 @@ struct TranscriptView: View {
 
     /// Steht unten fest auf deckendem Grund: beide Zeiten und die Tasten.
     private func playerCard(_ proxy: ScrollViewProxy) -> some View {
-        PlayerBand(player: player, duration: BandCache.band(for: conversation).duration, note: playerNote,
-                   isMarked: { time in Self.paragraph(at: time, in: segments)?.marked == true },
-                   canMark: !segments.isEmpty,
-                   onMark: { if let segment = Self.paragraph(at: player.currentTime, in: segments) { toggleMark(segment) } },
-                   onMove: { followAgain(proxy) },
-                   onSeek: { jump(to: $0, proxy) })
-            .padding(.horizontal, AppRecipe.margin)
-            .padding(.top, 10)
-            .padding(.bottom, ScreenEdge.gap(38))
-            .background {
-                P.paper.ignoresSafeArea(edges: .bottom)
+        VStack(spacing: 0) {
+            // Mit dem Rand des Abspielers darunter 16 Punkte Abstand zur Leiste.
+            if pinsOnDeviceNote {
+                onDeviceNote.frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, AppRecipe.margin)
+                    .padding(.top, 4).padding(.bottom, 6)
             }
-            // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein. Niedriger als eine Zeile, damit kein Knopf im Text
-            // halb ausgeblendet aussieht.
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 16)
-                    .offset(y: -16)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            PlayerBand(player: player, duration: BandCache.band(for: conversation).duration, note: playerNote,
+                       isMarked: { time in Self.paragraph(at: time, in: segments)?.marked == true },
+                       canMark: !segments.isEmpty,
+                       onMark: { if let segment = Self.paragraph(at: player.currentTime, in: segments) { toggleMark(segment) } },
+                       onMove: { followAgain(proxy) },
+                       onSeek: { jump(to: $0, proxy) })
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 10)
+                .padding(.bottom, ScreenEdge.gap(38))
+        }
+        .background {
+            P.paper.ignoresSafeArea(edges: .bottom)
+        }
+        // Der Text läuft weich aus, statt mitten in der Zeile abgeschnitten zu sein. Niedriger als eine Zeile, damit kein Knopf im Text
+        // halb ausgeblendet aussieht.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: 16)
+                .offset(y: -16)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     private var playerNote: String? {
@@ -728,11 +736,6 @@ struct TranscriptView: View {
             ForEach(Array(others.enumerated()), id: \.offset) { _, text in
                 taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty || !leadHasPlace ? 0 : ThreadPath.indent)
             }
-            // Gleich bei den Aufgaben: Am Ende der Seite läge der Hinweis angeschnitten über dem Abspieler.
-            Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .pageText()
-                .padding(.top, 14)
             if !rest.isEmpty {
                 // Steht schon der erste Punkt am Faden, trägt er die Überschrift.
                 if !tasks.isEmpty { summaryHeading(T("summary.talked")).padding(.top, 30).padding(.bottom, 4) }
@@ -747,8 +750,21 @@ struct TranscriptView: View {
                     .pageText()
                     .padding(.top, 14)
             }
+            // Bei sehr großer Schrift am Ende des Texts, sonst fest über dem Abspieler (`playerCard`).
+            if typeSize.isAccessibilitySize { onDeviceNote.padding(.top, 14) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var onDeviceNote: some View {
+        Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .pageText()
+    }
+
+    /// Der Hinweis steht am Ende der Zusammenfassung und ist immer ganz zu lesen, nie halb hinter dem Abspieler.
+    private var pinsOnDeviceNote: Bool {
+        tab == .summary && conversation.summary?.isEmpty == false && !typeSize.isAccessibilitySize
     }
 
     /// Veraltet oder gerade in Arbeit.

@@ -36,12 +36,24 @@ struct WelcomeView: View {
 
     // MARK: Was die App tut
 
+    private var title: String { T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n") }
+
+    /// So groß, dass jeder der zwei Sätze in eine Zeile passt, höchstens 38. Unter 26 bricht ein langer Satz lieber um.
+    static func titleSize(_ title: String, width: CGFloat) -> CGFloat {
+        let wanted: CGFloat = 38
+        let font = UIFont.systemFont(ofSize: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: wanted), weight: .semibold)
+        let widths: [CGFloat] = title.components(separatedBy: "\n").map { ($0 as NSString).size(withAttributes: [.font: font]).width }
+        guard let widest = widths.max(), widest > width else { return wanted }
+        return max((wanted * width / widest * 0.98).rounded(.down), 26)
+    }
+
     /// Der Anfang eines Beispielgesprächs. Der Punkt sitzt im ersten Stück, der Faden führt zu dem Satz, der dort gesagt wurde.
     /// Wer oben und wer unten steht, sagt die Zeile direkt über dem Streifen; dass die Namen nicht von selbst kommen, der Fuß.
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Zwei kurze Sätze, je einer am Zeilenanfang.
-            PageTitle(text: T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n"), size: isShortScreen ? 34 : 38).padding(.top, 8)
+            PageTitle(text: title, size: isLarge ? 38 : Self.titleSize(title, width: UIScreen.main.bounds.width - AppRecipe.margin * 2))
+                .padding(.top, 8)
             ExampleThread(size: 26, isShort: isLarge, lane: isLarge || isShortScreen ? 14 : 22).padding(.top, isLarge ? 28 : isShortScreen ? 32 : 48)
             if !isLarge { answer.padding(.top, 28) }
         }
@@ -68,7 +80,7 @@ struct WelcomeView: View {
     /// Gratis-Umfang und Preis. Steht am Knopf, bei großer Schrift unter dem Beispiel.
     @ViewBuilder private var price: some View {
         if !core.purchases.hasPlus {
-            Text(priceHint).font(.footnote).foregroundStyle(P.ink)
+            Text(priceHint).font(.subheadline).foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
@@ -76,7 +88,7 @@ struct WelcomeView: View {
 
     /// Dass die Namen nicht von selbst kommen und wo alles bleibt. Bei großer Schrift steht es gleich unter dem Beispiel.
     private var notes: some View {
-        Text(T("q.welcome.names") + "\n" + T("q.welcome.local")).font(.subheadline).foregroundStyle(P.muted)
+        Text(T("q.welcome.names") + "\n" + T("q.welcome.local")).font(.subheadline).foregroundStyle(P.ink)
             .fixedSize(horizontal: false, vertical: true)
             .quietText()
     }
