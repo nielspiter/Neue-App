@@ -13,9 +13,13 @@ struct WelcomePage: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        // Wird es eng (kleinstes iPhone), rücken erst die Abstände zusammen, dann wird die Überschrift kleiner: Keine Zeile endet
+        // halb über „Weiter“. Erst bei sehr großer Schrift rollt die Seite.
         ViewThatFits(in: .vertical) {
-            content.frame(maxHeight: .infinity, alignment: .top)
-            ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+            content(.roomy).frame(maxHeight: .infinity, alignment: .top)
+            content(.tight).frame(maxHeight: .infinity, alignment: .top)
+            content(.small).frame(maxHeight: .infinity, alignment: .top)
+            ScrollView { content(.small) }.scrollBounceBehavior(.basedOnSize)
         }
         .overlay(alignment: .top) { if !isLarge { bar } }
         .coversStatusBar()
@@ -23,31 +27,35 @@ struct WelcomePage: View {
         .background(Palette.canvas.ignoresSafeArea())
     }
 
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            WallPicture().padding(.top, isLarge ? 16 : 53)
+    private enum Fit { case roomy, tight, small }
+
+    private func content(_ fit: Fit) -> some View {
+        let close = fit != .roomy
+        let title: CGFloat = fit == .small ? 36 : 46
+        return VStack(alignment: .leading, spacing: 0) {
+            WallPicture().padding(.top, isLarge ? 16 : (close ? 44 : 53))
             VStack(alignment: .leading, spacing: 0) {
-                WallPrice().padding(.top, 14)
+                WallPrice().padding(.top, close ? 8 : 14)
                 Text(T("welcome.title"))
-                    .font(isLarge ? .appFixed(50, .light) : .appSize(46, .light, relativeTo: .largeTitle))
+                    .font(isLarge ? .appFixed(50, .light) : .appSize(title, .light, relativeTo: .largeTitle))
                     .tracking(-1)
                     .lineLimit(isLarge ? nil : 2)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 36)
+                    .padding(.top, close ? 16 : 36)
                 Text(T("welcome.text"))
                     .font(.app(.body))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
+                    .padding(.top, close ? 8 : 12)
                 Text(T("welcome.local"))
                     .font(.app(.subheadline))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 14)
+                    .padding(.top, close ? 8 : 14)
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+            .padding(.bottom, close ? 4 : 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

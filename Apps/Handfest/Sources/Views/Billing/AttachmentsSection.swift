@@ -18,6 +18,18 @@ struct AttachmentsSection: View {
 
     private static let maxPhotos = 6
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Bei sehr großer Schrift ohne Symbol und nur so groß, dass „Unterschrift“ in eine Zeile passt.
+    @ViewBuilder private func addLabel(_ key: String, symbol: String) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(T(key)).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Label(T(key), systemImage: symbol)
+        }
+    }
+
     var body: some View {
         Section {
             if !doc.photoFileNames.isEmpty {
@@ -34,7 +46,7 @@ struct AttachmentsSection: View {
             }
             if doc.photoFileNames.count < Self.maxPhotos {
                 PhotosPicker(selection: $picked, maxSelectionCount: Self.maxPhotos - doc.photoFileNames.count, matching: .images) {
-                    Label(T("attach.photo.add"), systemImage: "photo.on.rectangle.angled")
+                    addLabel("attach.photo.add", symbol: "photo.on.rectangle.angled")
                 }
             }
             if doc.hasSignature, let image = ImageStore.load(ImageStore.signatureName(for: doc.id)) {
@@ -53,7 +65,7 @@ struct AttachmentsSection: View {
                 Button {
                     showSignature = true
                 } label: {
-                    Label(T("attach.signature.add"), systemImage: "signature")
+                    addLabel("attach.signature.add", symbol: "signature")
                 }
             }
             if let problem {

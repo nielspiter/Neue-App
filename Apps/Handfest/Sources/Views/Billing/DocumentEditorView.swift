@@ -994,7 +994,12 @@ struct LineItemEditor: View {
                     }
                 }
                 Section {
-                    TextField(T("item.title"), text: $item.title)
+                    // Lange Bezeichnungen brechen um; die Eingabetaste fügt keinen Umbruch ein.
+                    TextField(T("item.title"), text: $item.title, axis: .vertical)
+                        .lineLimit(1...4)
+                        .onChange(of: item.title) { _, new in
+                            if new.contains("\n") { item.title = new.replacingOccurrences(of: "\n", with: "") }
+                        }
                     TextField(T("item.detail"), text: $item.detail, axis: .vertical)
                         .lineLimit(1...4)
                 }
@@ -1053,7 +1058,8 @@ struct LineItemEditor: View {
                 }
             }
             .formGround()
-            .navigationTitle(item.title.isEmpty ? T("item.new") : item.title)
+            // Kurz, die Bezeichnung steht im ersten Feld ganz.
+            .navigationTitle(original.title.isEmpty ? T("item.new") : T("item.add"))
             .navigationBarTitleDisplayMode(.inline)
             .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
             .toolbar {

@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Bezahlseite: oben randlos ein Baustellenfoto, darauf das Maßband an der gemessenen Wand und die Position daraus, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
-/// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
+/// Bei sehr großer Schrift stehen kurzer Titel und beide Preise zuerst, darunter Monatswert und Ersparnis, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -98,6 +98,8 @@ struct MetrivaPaywall: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Sehr große Schrift: groß, aber so, dass beide Preise ohne Rollen zu sehen sind.
     private var planFont: CGFloat { min(bodySize, 40) }
+    /// In den beiden Preiszeilen etwas kleiner: So stehen auch auf dem kleinsten iPhone beide ganz da.
+    private var rowFont: CGFloat { min(bodySize, 34) }
 
     /// Ab dieser freien Höhe passt alles samt Bedingungen auf einen Blick; darunter rollen die Bedingungen mit.
     private static let roomyHeight: CGFloat = 755
@@ -193,12 +195,13 @@ struct MetrivaPaywall: View {
         if !pinsTerms { smallPrint.padding(.horizontal, 20).padding(.top, 16) }
     }
 
-    /// Zuerst Titel und beide Preise, dann das Bild, die zwei Sätze, die Bedingungen und die Verweise als Zeilen.
+    /// Zuerst Titel und beide Preise, darunter Monatswert und Ersparnis, dann die zwei Sätze, das Bild, die Bedingungen und die Verweise als Zeilen.
     @ViewBuilder
     private var largeContent: some View {
         VStack(alignment: .leading, spacing: 0) {
-            headline(.appFixed(max(34, planFont + 4), .semibold))
+            headline(.appFixed(34, .semibold), key: "paywall.headline")
             plans.padding(.top, 14)
+            yearlyNotes.padding(.top, 16)
         }
         .padding(.horizontal, 20)
         // Das Bild steht nach dem Text: Über dem festen Knopf bliebe sonst nur ein Streifen davon stehen.
@@ -219,8 +222,22 @@ struct MetrivaPaywall: View {
         .padding(.top, 24)
     }
 
-    private func headline(_ font: Font) -> some View {
-        Text(T("paywall.title"))
+    /// Monatswert und Ersparnis des Jahresabos: bei sehr großer Schrift unter beiden Tarifen statt in der Zeile.
+    @ViewBuilder
+    private var yearlyNotes: some View {
+        if let yearly = offers.first(where: \.isYearly) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let perMonth = yearly.perMonth { Text(T("paywall.perMonth", perMonth.unbroken)) }
+                if let saving = yearly.saving { Text(T("paywall.saves", saving.unbroken)) }
+            }
+            .font(.appFixed(max(17, rowFont * 0.7)))
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func headline(_ font: Font, key: String = "paywall.title") -> some View {
+        Text(T(key))
             .font(font)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -291,7 +308,7 @@ struct MetrivaPaywall: View {
                         .strokeBorder(isOn ? Palette.button : Palette.faint, lineWidth: isOn ? 7 : 1.5)
                         .frame(width: 22, height: 22)
                         // Der größere Preis schiebt die erste Zeile um 5 Punkte nach unten; der Kreis geht mit.
-                        .padding(.top, isLarge ? planFont * 0.4 : 5)
+                        .padding(.top, isLarge ? rowFont * 0.4 : 5)
                         .accessibilityHidden(true)
                     if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
                 }
@@ -327,15 +344,10 @@ struct MetrivaPaywall: View {
 
     private func largePlan(_ offer: Offer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.appFixed(planFont, .semibold))
-            Text(offer.price).font(.appFixed(planFont)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(T("paywall.per", offer.period)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
-            if let perMonth = offer.perMonth {
-                Text(T("paywall.perMonth", perMonth.unbroken)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
-            }
-            if let saving = offer.saving {
-                Text(T("paywall.saves", saving.unbroken)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
-            }
+            Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.appFixed(rowFont, .semibold))
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(offer.price).font(.appFixed(rowFont)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(T("paywall.per", offer.period)).font(.appFixed(max(17, rowFont * 0.7))).foregroundStyle(Palette.muted)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
