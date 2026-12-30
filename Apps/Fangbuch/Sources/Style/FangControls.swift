@@ -169,6 +169,32 @@ private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
     }
 }
 
+/// Angefangene Eingaben gehen nie still verloren: Mit Eingaben lässt sich das Blatt nicht wegwischen, und das Kreuz fragt einmal nach
+/// (`asking`). Ohne Eingaben schließt es sofort.
+private struct InputGuard: ViewModifier {
+    let hasInput: Bool
+    @Binding var asking: Bool
+    let discard: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(hasInput)
+            .alert(T("discard.title"), isPresented: $asking) {
+                Button(T("discard.confirm"), role: .destructive, action: discard)
+                Button(T("discard.keep"), role: .cancel) {}
+            } message: {
+                Text(T("discard.message"))
+            }
+    }
+}
+
+extension View {
+    /// Für Seiten, deren Eingaben erst mit „Sichern“ oder „Ins Fangbuch“ gelten.
+    func guardsInput(_ hasInput: Bool, asking: Binding<Bool>, discard: @escaping () -> Void) -> some View {
+        modifier(InputGuard(hasInput: hasInput, asking: asking, discard: discard))
+    }
+}
+
 /// Zeile einer Liste: Text, darunter leiser die Angabe, rechts Wert, Verweis oder Pfeil. Haarlinie unten.
 struct FangRow<Trailing: View>: View {
     let title: String

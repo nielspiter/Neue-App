@@ -74,7 +74,7 @@ struct RootView: View {
             case "club":
                 ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
                 shotClub = true
-            case "manual": shotManual = true
+            case "manual", "discard": shotManual = true
             case "backup": shotBackup = true
             default: break
             }
@@ -320,7 +320,7 @@ enum ScreenshotSupport {
         default: return nil
         }
     }
-    /// `-shotOpen calendar|detail|confirm|club|manual|backup`, mit `-shotScan YES` auch `measured|short|measure|saved`: öffnet eine Ansicht für die
+    /// `-shotOpen calendar|detail|confirm|club|manual|discard|backup`, mit `-shotScan YES` auch `measured|short|measure|saved`: öffnet eine Ansicht für die
     /// Gegenprüfung.
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.

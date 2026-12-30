@@ -658,3 +658,10 @@
 "place.remove.ask" = "Remove the place of this catch?";
 "place.remove.body" = "The pin for this catch leaves the map. Catch, photo and weather stay.";
 "place.remove.failed" = "The place could not be removed.";
+"discard.title" = "Discard your entries?";
+"discard.message" = "What you entered here has not been saved yet.";
+"discard.confirm" = "Discard";
+"discard.keep" = "Keep editing";
+"search.clear" = "Clear search";
+"species.none" = "No species with this name in the list. Check the spelling or search for another name.";
+"reminder.settings" = "Open Settings";

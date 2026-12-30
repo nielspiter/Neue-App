@@ -1,0 +1,133 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import Fangbuch
+
+/// Spitzenplan vom 30.12.2026 (`SOLL.md`): Angefangene Eingaben gehen nie still verloren, Fehler werden gemeldet.
+@MainActor
+final class SpitzenplanTests: XCTestCase {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        return calendar
+    }()
+
+    private func date(_ day: Int, _ month: Int) throws -> Date {
+        try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12)))
+    }
+
+    private func memory() throws -> ModelContainer {
+        try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func pike() throws -> Catch {
+        ManualEntryView.makeCatch(species: .pike, region: .by, lengthCm: 60, bait: .worm, rig: "", water: "", note: "", released: true,
+                                  photo: nil, date: try date(1, 7))
+    }
+
+    // MARK: Eigene Regel
+
+    func testClubDraftAsksOnlyForRealChanges() throws {
+        let start = ClubDraft()
+        var draft = start
+        XCTAssertFalse(draft.differs(from: start))
+        draft.hasMin = true
+        XCTAssertTrue(draft.differs(from: start))
+        draft.hasMin = false
+        draft.minSize = 45
+        XCTAssertFalse(draft.differs(from: start), "ein- und wieder ausgeschaltet ist keine Änderung")
+        draft.hasSeason = true
+        XCTAssertTrue(draft.differs(from: start))
+    }
+
+    func testClubDraftKeepsTheStoredRule() throws {
+        let rule = ClubRule(minSizeCm: 60, fromDay: 1, fromMonth: 2, toDay: 30, toMonth: 4)
+        var draft = ClubDraft(rule: rule, now: try date(13, 6), calendar: calendar)
+        XCTAssertEqual(draft.rule(calendar: calendar), rule)
+        let start = draft
+        draft.minSize = 65
+        XCTAssertTrue(draft.differs(from: start))
+        draft.minSize = 60
+        XCTAssertFalse(draft.differs(from: start))
+    }
+
+    /// Unlesbare Regeln werden beim nächsten Sichern nicht überschrieben, eine Kopie bleibt liegen.
+    func testDamagedClubRulesAreKept() {
+        XCTAssertFalse(ClubRules.isDamaged(nil))
+        XCTAssertFalse(ClubRules.isDamaged(""))
+        XCTAssertFalse(ClubRules.isDamaged("{}"))
+        XCTAssertTrue(ClubRules.isDamaged("{kaputt"))
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: ClubRules.storageKey)
+        let copyBefore = defaults.string(forKey: ClubRules.damagedKey)
+        defer {
+            defaults.set(before, forKey: ClubRules.storageKey)
+            defaults.set(copyBefore, forKey: ClubRules.damagedKey)
+        }
+        defaults.set("{kaputt", forKey: ClubRules.storageKey)
+        ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
+        XCTAssertEqual(defaults.string(forKey: ClubRules.damagedKey), "{kaputt")
+        XCTAssertEqual(ClubRules.rule(for: .pike)?.minSize, 60)
+        XCTAssertTrue(LocalData.keys.contains(ClubRules.damagedKey), "„Alle Daten löschen“ nimmt auch die Kopie mit")
+    }
+
+    // MARK: Fangkarte und Nachmessen
+
+    func testResultCardKnowsOwnInput() {
+        func has(_ species: Bool = false, _ length: Double = 0, _ chose: Bool = false, _ texts: [String] = []) -> Bool {
+            CatchResultView.hasInput(species: species, lengthCm: length, chose: chose, texts: texts)
+        }
+        XCTAssertFalse(has(), "nur nachgesehen: schließt ohne Frage")
+        XCTAssertFalse(has(false, 0, false, ["", " \n"]))
+        XCTAssertTrue(has(true))
+        XCTAssertTrue(has(false, 52))
+        XCTAssertTrue(has(false, 0, true))
+        XCTAssertTrue(has(false, 0, false, ["am Steg"]))
+    }
+
+    /// Eine eingetippte, nicht bestätigte Zahl steht beim nächsten Öffnen wieder da, ist aber keine Messung.
+    func testOpenLengthComesBackButIsNoMeasurement() {
+        let measure = MeasureDraft()
+        XCTAssertEqual(CatchResultView.measureStart(measure, open: 52), 52)
+        XCTAssertFalse(measure.isMeasured)
+        XCTAssertEqual(CatchResultView.measureStart(MeasureDraft(isOn: true, typed: 50), open: 52), 52)
+        XCTAssertEqual(CatchResultView.measureStart(MeasureDraft(isOn: true, typed: 50)), 50)
+    }
+
+    func testOpenLengthsAreKeptPerCatch() throws {
+        let phone = try memory()
+        let first = try pike(), second = try pike()
+        try CatchStore.add(first, to: phone.mainContext)
+        try CatchStore.add(second, to: phone.mainContext)
+        OpenLengths.keep(63.5, for: first.persistentModelID)
+        XCTAssertEqual(OpenLengths.value(for: first.persistentModelID), 63.5)
+        XCTAssertEqual(OpenLengths.value(for: second.persistentModelID), 0)
+        XCTAssertEqual(first.lengthCm, 60, "nie von allein ein Messwert")
+        OpenLengths.keep(0, for: first.persistentModelID)
+        XCTAssertEqual(OpenLengths.value(for: first.persistentModelID), 0)
+    }
+
+    // MARK: Speichern
+
+    func testFailedChangeIsReported() throws {
+        struct Full: Error {}
+        let name = "spitzenplan.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let phone = try memory()
+        let item = try pike()
+        try CatchStore.add(item, to: phone.mainContext)
+        item.note = "am Steg"
+        CatchStore.keepChanges(in: phone.mainContext, defaults: defaults) { _ in throw Full() }
+        XCTAssertTrue(defaults.bool(forKey: LocalData.saveFailedKey))
+        XCTAssertEqual(item.note, "am Steg", "die Angabe bleibt stehen")
+        defaults.removeObject(forKey: LocalData.saveFailedKey)
+        CatchStore.keepChanges(in: phone.mainContext, defaults: defaults)
+        XCTAssertFalse(defaults.bool(forKey: LocalData.saveFailedKey))
+    }
+
+    /// Der eine Moment der App dauert höchstens eine Sekunde.
+    func testRecordMomentIsShort() {
+        XCTAssertLessThanOrEqual(TapeMath.duration + 0.04, 1)
+    }
+}

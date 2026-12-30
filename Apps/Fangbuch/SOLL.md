@@ -1,5 +1,55 @@
 # Soll-Konzept: Fangbuch
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Mit dem Fisch in der Hand in Sekunden wissen, ob er mit darf, und ihn mit einem Tipp ins eigene Fangbuch legen.
+Maßstab: Gewinner der Apple Design Awards, zehn Punkte. ✓ = im Quelltext umgesetzt, am Gerät noch zu prüfen.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | Was heute gefangen ist, was geschont ist | Fang fotografieren | Fangkarte |
+| Fangkarte | Darf er mit? | Art bestätigen, Nachmessen oder Ins Fangbuch, je nach Lage | Moment nach dem Speichern |
+| Nachmessen | Aus der Schätzung wird ein Messwert | Selbst gemessen | zurück zur Fangkarte |
+| Ohne Foto | Eintragen ohne Netz und ohne Abo | Ins Fangbuch | Heute |
+| Gewässer | Wo beißt was | Gewässer öffnen | Fänge und Köder dort |
+| Beißzeit | Wann es bei mir beißt, nur aus eigenen Fängen | lesen | Schonzeiten |
+| Ich | Fangbuch, Rekorde, eigene Angaben | Fangbuch öffnen | einzelner Fang |
+
+**Signaturmoment:** der neue Rekord. Der Fisch wächst am Lineal über die alte Marke, das Band dazwischen zählt den Zuwachs.
+✓ Gut unter einer Sekunde, leises Ticken am Anfang, Bestätigung am Ende. „Fertig“ geht sofort, „Bewegung reduzieren“ zeigt den Endstand.
+✓ Das Abzeichen „Rekord“ feiert denselben Fang danach nicht noch einmal. Alle anderen Fänge werden ohne Bewegung gespeichert.
+
+**Verstöße und Abhilfe**
+- ✓ Das Kreuz beim Eintrag von Hand warf Art, Länge und Notiz ohne Frage weg: Mit eigenen Angaben fragt es jetzt.
+- ✓ Dasselbe auf der Fangkarte. Wer nur nachsieht, ob der Fisch mit darf, schließt weiter ohne Frage.
+- ✓ Eigene Vereinsregel ging durch Wischen vor „Sichern“ verloren: Das Blatt bleibt stehen, das Kreuz fragt.
+- ✓ Eigene Regeln standen unter „Ich“ nur zum Lesen da: Antippen öffnet und ändert sie.
+- ✓ Beim Nachmessen eingetippte Zahl war nach „Zurück“ weg: Sie steht beim nächsten Öffnen wieder da, zählt aber nie von allein.
+- ✓ Änderungen an einem Fang, die sich nicht speichern ließen, scheiterten still: Die App meldet es.
+- ✓ Unlesbar gewordene eigene Regeln wurden beim nächsten Sichern überschrieben: Eine Kopie bleibt liegen.
+- ✓ Suche nach einer Art ohne Treffer zeigte eine leere Seite: Ein Satz sagt, was zu tun ist.
+- ✓ Dasselbe Bild ließ sich nach einem Ladefehler nicht noch einmal wählen. Fehler beim Öffnen einer Sicherung blieben ohne Meldung.
+- ✓ Mitteilungen ausgeschaltet: neben dem Hinweis steht jetzt der Weg in die Einstellungen.
+- ✓ Kreuz im Suchfeld war zu klein und hieß beim Vorlesen „Abbrechen“. Luftdruck hatte keine Taste, um die Eingabe abzuschließen.
+- ✓ Verweise zur amtlichen Stelle und zu Apples Wetterhinweis waren zu flach zum Treffen: jetzt 44 hoch.
+
+**Mögliche Probleme und Vorbeugung**
+- Schutz: Falsches Grün wäre der schwerste Fehler. Nur belegte Einträge mit gemessener Länge werden grün. Test: `LieferstandTests`, `AblaufTests`.
+- Recht: Vorbehalt und „Beim Amt prüfen“ stehen immer offen da. Tabellen laufen ab und müssen vorher neu verglichen werden.
+- Technik: voller Speicher, abgebrochenes Laden aus iCloud. Test: Speicher füllen, Flugmodus beim Foto.
+- Daten: Löschen fragt, weil Foto und Eintrag danach weg sind. Sicherung anlegen und einlesen einmal am Gerät durchspielen.
+- KI-Ausfall: Foto, Zeit und Worte gehen in den Eintrag von Hand über. Test: Flugmodus während der Auswertung.
+- Apple-Prüfung: Standort erst beim Speichern und mit Grund, die App geht ohne ihn weiter. Prüfhinweis braucht ein echtes Foto mit Maßband.
+- Bedienung: nasse Hände, Sonne. Hauptknopf 56 hoch, Köder 48, alles andere mindestens 44.
+
+**Am Gerät prüfen:** Blätter mit Eingaben nach unten wischen; Kreuz mit und ohne Eingaben; Gefühl beim Rekord; Bilder 68 und 69;
+Luftdruck eintragen und mit „Fertig“ schließen; Arten und Länge an echten Fangfotos.
+
+**Offen:** Arten außerhalb der Liste (z. B. Dorsch) lassen sich ohne Foto nicht eintragen. Eine Sammelart würde Rekorde verschiedener Fische mischen.
+
+**Nur Niels kann entscheiden:** Meeresfische ja oder nein; Stichprobe der Tabellen an den amtlichen Seiten; Name und Marke; Anschrift und Support-Adresse.
+
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 76 von 100 (genau 76,5, nur am Code gemessen, streng)
 
 

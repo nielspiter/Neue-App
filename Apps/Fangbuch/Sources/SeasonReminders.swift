@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Erinnerungen an Beginn und Ende der Schonzeit der eigenen Zielfische (aus der Regel-Tabelle, auf dem Gerät).
@@ -92,6 +93,7 @@ struct SeasonReminderToggle: View {
     let profile: AnglerProfile
     @AppStorage(SeasonReminders.enabledKey) private var isOn = false
     @State private var state: SeasonReminders.State?
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -107,6 +109,11 @@ struct SeasonReminderToggle: View {
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if state == .denied {
+                FangLink(title: T("reminder.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
             }
         }
         .task(id: profile) {

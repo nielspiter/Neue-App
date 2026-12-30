@@ -33,6 +33,7 @@ light
 35-frage-zwei -shotStage 0 -shotQuestion 1
 36-zustimmung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotConsent YES
 37-ergebnis-hecht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-hecht.jpg
+68-eintrag-verwerfen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen discard
 38-fangbuch-ende -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFocus logEnd
 # Kleinstes iPhone
 40-klein-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotSmall YES
@@ -65,6 +66,7 @@ light
 56-fangbuch-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 64-klein-einstieg-groesste-schrift -shotStage 0 -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 65-klein-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+69-eintrag-verwerfen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen discard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 57-fr-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr) -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13

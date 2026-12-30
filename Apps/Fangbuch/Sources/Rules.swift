@@ -694,6 +694,8 @@ struct ClubRule: Codable, Equatable {
 
 enum ClubRules {
     static let storageKey = "fangbuch.clubRules"
+    /// Unlesbar gewordene Regeln bleiben hier liegen, statt beim nächsten Sichern überschrieben zu werden.
+    static let damagedKey = "fangbuch.clubRules.damaged"
 
     static func all(_ raw: String? = UserDefaults.standard.string(forKey: storageKey)) -> [String: ClubRule] {
         guard let raw, let data = raw.data(using: .utf8),
@@ -705,7 +707,15 @@ enum ClubRules {
         all()[species.rawValue].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// Steht etwas da, das sich nicht lesen lässt? (reine Logik, getestet)
+    static func isDamaged(_ raw: String?) -> Bool {
+        guard let raw, !raw.isEmpty else { return false }
+        return (try? JSONDecoder().decode([String: ClubRule].self, from: Data(raw.utf8))) == nil
+    }
+
     static func set(_ rule: ClubRule?, for species: FishSpecies) {
+        let raw = UserDefaults.standard.string(forKey: storageKey)
+        if isDamaged(raw) { UserDefaults.standard.set(raw, forKey: damagedKey) }
         var rules = all()
         rules[species.rawValue] = (rule?.isEmpty ?? true) ? nil : rule
         if let data = try? JSONEncoder().encode(rules), let raw = String(data: data, encoding: .utf8) {

@@ -32,6 +32,8 @@ struct CatchDetailView: View {
     @State private var showsRule = false
     @Query private var catches: [Catch]
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
+    /// Die Zifferntastatur hat keine Eingabetaste; „Fertig“ darüber übernimmt Temperatur und Luftdruck.
+    @FocusState private var editsWeather: Bool
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
 
@@ -95,6 +97,11 @@ struct CatchDetailView: View {
         // Der Gewässername entscheidet mit (Bodensee, Küste haben eigene Regeln).
         .onChange(of: item.water) { _, _ in item.refreshVerdict() }
         .onAppear {
+            let open = OpenLengths.value(for: item.persistentModelID)
+            if open > 0, !item.lengthMeasured {
+                typedLength = open
+                remeasures = true
+            }
             // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
             if ScreenshotSupport.shotOpen == "confirm", !item.measured {
                 typedLength = max(item.lengthCm, 24) + 1
@@ -115,7 +122,8 @@ struct CatchDetailView: View {
             }))
         }
         .onDisappear {
-            try? context.save()
+            if !item.isDeleted, item.modelContext != nil { OpenLengths.keep(typedLength, for: item.persistentModelID) }
+            CatchStore.keepChanges(in: context)
             Achievements.evaluate(context: context, badges: badges)
         }
         .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
@@ -411,6 +419,7 @@ struct CatchDetailView: View {
                 TextField(T("weather.temp.placeholder"), value: $item.weatherTempC,
                           format: .number.precision(.fractionLength(0...1)).locale(FangLanguage.locale))
                     .keyboardType(.numbersAndPunctuation)
+                    .focused($editsWeather)
                 Text(verbatim: "°C").foregroundStyle(FangStyle.sub)
             }
             .font(FangStyle.text(.body))
@@ -418,18 +427,31 @@ struct CatchDetailView: View {
                 TextField(T("weather.pressure.placeholder"), value: $item.pressureHPa,
                           format: .number.precision(.fractionLength(0)).locale(FangLanguage.locale))
                     .keyboardType(.numberPad)
+                    .focused($editsWeather)
                 Text(verbatim: "hPa").foregroundStyle(FangStyle.sub)
             }
             .font(FangStyle.text(.body))
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    if editsWeather {
+                        Spacer()
+                        Button(T("water.at.done")) { editsWeather = false }
+                    }
+                }
+            }
             if let trend = item.pressureTrend {
                 Text(trend.title).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
             }
             if item.weatherAuto {
                 FangStack(spacing: 8) {
                     Text(verbatim: "\u{F8FF} Weather").font(FangStyle.text(.footnote, bold: true))
-                    Link(T("weather.legal"), destination: CatchWeather.legalURL)
-                        .font(FangStyle.text(.footnote))
-                        .tint(FangStyle.chartreuse)
+                    Link(destination: CatchWeather.legalURL) {
+                        Text(T("weather.legal"))
+                            .font(FangStyle.text(.footnote))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .tint(FangStyle.chartreuse)
                 }
                 .foregroundStyle(FangStyle.sub)
             } else {

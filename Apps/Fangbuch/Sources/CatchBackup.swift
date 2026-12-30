@@ -332,7 +332,10 @@ struct BackupView: View {
                 Label(T("backup.restore"), systemImage: "arrow.up.doc")
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-                if case .success(let url) = result { restore(url) }
+                switch result {
+                case .success(let url): restore(url)
+                case .failure: message = T("backup.unreadable")
+                }
             }
         } footer: {
             Text(T("backup.hint"))

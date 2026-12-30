@@ -61,6 +61,8 @@ struct RulesSummary: View {
                         .font(FangStyle.text(.subheadline, bold: true))
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .tint(FangStyle.chartreuse)
             } else {
@@ -90,36 +92,78 @@ struct RulesSummary: View {
     }
 }
 
-/// Eigene Vereins- oder Gewässerregel für eine Art eintragen (bleibt auf dem iPhone).
+/// Was auf der Seite „Eigene Regel“ steht, bevor es gesichert ist (reine Logik, getestet).
+struct ClubDraft: Equatable {
+    var hasMin = false
+    var minSize: Double = 30
+    var hasSeason = false
+    var from = Date.now
+    var to = Date.now
+
+    init() {}
+
+    init(rule: ClubRule, now: Date = .now, calendar: Calendar = FangLanguage.calendar()) {
+        let year = calendar.component(.year, from: now)
+        if let min = rule.minSize {
+            hasMin = true
+            minSize = min
+        }
+        if rule.season != nil {
+            hasSeason = true
+            from = calendar.date(from: DateComponents(year: year, month: rule.fromMonth, day: rule.fromDay)) ?? now
+            to = calendar.date(from: DateComponents(year: year, month: rule.toMonth, day: rule.toDay)) ?? now
+        }
+    }
+
+    /// Die Regel, die „Sichern“ daraus macht. Abgeschaltete Angaben zählen nicht.
+    func rule(calendar: Calendar = FangLanguage.calendar()) -> ClubRule {
+        var rule = ClubRule()
+        if hasMin { rule.minSizeCm = minSize }
+        if hasSeason {
+            rule.fromDay = calendar.component(.day, from: from)
+            rule.fromMonth = calendar.component(.month, from: from)
+            rule.toDay = calendar.component(.day, from: to)
+            rule.toMonth = calendar.component(.month, from: to)
+        }
+        return rule
+    }
+
+    /// Ginge beim Schließen etwas verloren? Verglichen wird mit dem Stand beim Öffnen; ein- und wieder ausgeschaltet ist keine Änderung.
+    func differs(from start: ClubDraft) -> Bool { rule() != start.rule() }
+}
+
+/// Eigene Vereins- oder Gewässerregel für eine Art eintragen (bleibt auf dem iPhone). Gilt erst mit „Sichern“; angefangene Eingaben gehen
+/// weder durch Wischen noch durch das Kreuz still verloren.
 struct ClubRuleEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let species: FishSpecies
-    @State private var hasMin = false
-    @State private var minSize: Double = 30
-    @State private var hasSeason = false
-    @State private var from = Date.now
-    @State private var to = Date.now
+    @State private var draft = ClubDraft()
+    /// Stand beim Öffnen.
+    @State private var start = ClubDraft()
     @State private var loaded = false
     @State private var asksDelete = false
+    @State private var asksDiscard = false
 
     var body: some View {
+        let hasInput = draft.differs(from: start)
         VStack(spacing: 0) {
-            FangHeader(title: species.title, symbol: "xmark", label: T("common.cancel"), action: { dismiss() }) {
+            FangHeader(title: species.title, symbol: "xmark", label: T("common.cancel"),
+                       action: { if hasInput { asksDiscard = true } else { dismiss() } }) {
                 FangLink(title: T("common.save"), action: save)
             }
             Form {
                 Section {
-                    Toggle(T("club.min"), isOn: $hasMin)
-                    if hasMin {
-                        Stepper(value: $minSize, in: 5...150, step: 1) { Text(CatchInsights.cm(minSize)).monospacedDigit() }
+                    Toggle(T("club.min"), isOn: $draft.hasMin)
+                    if draft.hasMin {
+                        Stepper(value: $draft.minSize, in: 5...150, step: 1) { Text(CatchInsights.cm(draft.minSize)).monospacedDigit() }
                     }
                 }
                 Section {
-                    Toggle(T("club.season"), isOn: $hasSeason)
-                    if hasSeason {
-                        DatePicker(T("club.from"), selection: $from, displayedComponents: .date)
-                        DatePicker(T("club.to"), selection: $to, displayedComponents: .date)
+                    Toggle(T("club.season"), isOn: $draft.hasSeason)
+                    if draft.hasSeason {
+                        DatePicker(T("club.from"), selection: $draft.from, displayedComponents: .date)
+                        DatePicker(T("club.to"), selection: $draft.to, displayedComponents: .date)
                     }
                 } footer: {
                     Text(T("club.footer"))
@@ -142,33 +186,20 @@ struct ClubRuleEditor: View {
         }
         .padding(.top, 10)
         .fangBackground()
+        .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
     }
 
     private func load() {
         guard !loaded else { return }
         loaded = true
         guard let rule = ClubRules.rule(for: species) else { return }
-        let calendar = FangLanguage.calendar()
-        let year = calendar.component(.year, from: .now)
-        if let min = rule.minSize { hasMin = true; minSize = min }
-        if rule.season != nil {
-            hasSeason = true
-            from = calendar.date(from: DateComponents(year: year, month: rule.fromMonth, day: rule.fromDay)) ?? .now
-            to = calendar.date(from: DateComponents(year: year, month: rule.toMonth, day: rule.toDay)) ?? .now
-        }
+        let stored = ClubDraft(rule: rule)
+        draft = stored
+        start = stored
     }
 
     private func save() {
-        let calendar = FangLanguage.calendar()
-        var rule = ClubRule()
-        if hasMin { rule.minSizeCm = minSize }
-        if hasSeason {
-            rule.fromDay = calendar.component(.day, from: from)
-            rule.fromMonth = calendar.component(.month, from: from)
-            rule.toDay = calendar.component(.day, from: to)
-            rule.toMonth = calendar.component(.month, from: to)
-        }
-        ClubRules.set(rule, for: species, context: context)
+        ClubRules.set(draft.rule(), for: species, context: context)
         dismiss()
     }
 }

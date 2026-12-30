@@ -10,6 +10,8 @@ struct FangbuchApp: App {
     @AppStorage(FangLanguage.key) private var language = ""
     /// „Alle Daten löschen“ ist gescheitert. Der Kern wechselt danach zum Fragebogen, darum meldet sich die App hier oben.
     @AppStorage(LocalData.deleteFailedKey) private var deleteFailed = false
+    /// Eine Änderung an einem Fang ließ sich beim Verlassen seiner Seite nicht speichern.
+    @AppStorage(LocalData.saveFailedKey) private var saveFailed = false
 
     init() {
         FangLanguage.syncSystem()
@@ -47,6 +49,11 @@ struct FangbuchApp: App {
                 Button(T("common.close"), role: .cancel) {}
             } message: {
                 Text(T("delete.failed.body"))
+            }
+            .alert(T("save.failed.title"), isPresented: $saveFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("save.failed.body"))
             }
             .onChange(of: language) { _, _ in
                 FangLanguage.syncSystem()

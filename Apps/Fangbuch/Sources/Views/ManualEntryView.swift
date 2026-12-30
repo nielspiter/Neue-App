@@ -62,6 +62,9 @@ struct ManualEntryView: View {
     @State private var hereSince = FangClock.now
     @State private var pickingSpecies = false
     @State private var editingEntry = false
+    @State private var asksDiscard = false
+    /// Köder beim Öffnen, um eine eigene Wahl zu erkennen.
+    @State private var startBait: Bait = .other
     /// Datum und Foto aufgeklappt, direkt unter ihrer Zeile.
     @State private var showsExtras = false
     @State private var showsRule = false
@@ -84,9 +87,12 @@ struct ManualEntryView: View {
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
     private var clock: Calendar { WaterTime.calendar(stamp: stamp, date: date, region: region) }
     private var lengthInfo: LengthInfo { length > 0 ? .measured(length) : .unknown }
+    /// Foto und Worte aus einer gescheiterten Bestimmung stehen auf der Seite dahinter noch da, sie zählen nicht.
     private var hasInput: Bool {
-        Self.hasInput(species: species, lengthCm: length, hasPhoto: photo != nil || pickedPhoto != nil, dateTouched: dateTouched,
-                      texts: [rig, note, water == defaultWater ? "" : water])
+        let hasPhoto: Bool = pickedPhoto != nil || (photo != nil && start == nil)
+        let chose: Bool = dateTouched || releaseTouched || bait != startBait
+        let typed: [String] = [rig, note == start?.note ? "" : note, water == defaultWater ? "" : water]
+        return Self.hasInput(species: species, lengthCm: length, hasPhoto: hasPhoto, dateTouched: chose, texts: typed)
     }
     private func outcome(for species: FishSpecies) -> RuleOutcome {
         RuleCheck.evaluate(species: species, region: region, date: date, length: lengthInfo,
@@ -97,7 +103,9 @@ struct ManualEntryView: View {
         let current = species.map { outcome(for: $0) }
         let clear = current.map { VerdictText.isClear($0, length: lengthInfo) } ?? false
         return VStack(spacing: 0) {
-            FangHeader(closing: start == nil ? T("manual.title") : T("manual.fromPhoto")) { dismiss() }
+            FangHeader(closing: start == nil ? T("manual.title") : T("manual.fromPhoto")) {
+                if hasInput { asksDiscard = true } else { dismiss() }
+            }
             FangActionPage {
                 page(current, clear: clear)
             } actions: {
@@ -111,8 +119,8 @@ struct ManualEntryView: View {
         }
         .padding(.top, 10)
         .background(FangStyle.paper.ignoresSafeArea())
-        // Ein Wisch nach unten (beim Rollen oder am Lineal) wirft nichts Eingetragenes weg; das Kreuz schließt weiter.
-        .interactiveDismissDisabled(hasInput)
+        // Ein Wisch nach unten (beim Rollen oder am Lineal) wirft nichts Eingetragenes weg, und das Kreuz fragt vorher.
+        .guardsInput(hasInput, asking: $asksDiscard) { dismiss() }
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { species ?? .other }, set: { species = $0 }), targets: profile.targets)
         }
@@ -288,7 +296,9 @@ struct ManualEntryView: View {
         prepared = true
         region = profile.region
         water = defaultWater
-        bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+        let usual: Bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+        bait = usual
+        startBait = usual
         if let start {
             photo = start.photo
             stamp = start.stamp
@@ -301,10 +311,13 @@ struct ManualEntryView: View {
             note = start.note
             showsExtras = true
         }
-        if ScreenshotSupport.shotOpen == "manual" {
+        let shot: String = ScreenshotSupport.shotOpen ?? ""
+        if shot == "manual" || shot == "discard" {
             species = .pike
             length = 46
         }
+        // Die Frage kommt erst, wenn das Blatt ganz offen ist.
+        if shot == "discard" { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { asksDiscard = true } }
     }
 
     /// Bild aus der Mediathek: wird verkleinert und ohne Kameradaten gespeichert, geht nirgendwohin.
@@ -318,6 +331,8 @@ struct ManualEntryView: View {
             photoLoading = false
             guard let data, let stored = Self.storedPhoto(from: data) else {
                 photoFailed = true
+                // Sonst ließe sich dasselbe Bild nicht noch einmal wählen.
+                pickedPhoto = nil
                 return
             }
             photo = stored

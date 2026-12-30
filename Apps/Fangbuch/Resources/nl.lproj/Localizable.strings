@@ -658,3 +658,10 @@
 "place.remove.ask" = "De plek van deze vangst verwijderen?";
 "place.remove.body" = "De pin van deze vangst verdwijnt van de kaart. Vangst, foto en weer blijven.";
 "place.remove.failed" = "De plek kon niet worden verwijderd.";
+"discard.title" = "Invoer weggooien?";
+"discard.message" = "Wat je hier hebt ingevuld, is nog niet bewaard.";
+"discard.confirm" = "Weggooien";
+"discard.keep" = "Verder bewerken";
+"search.clear" = "Zoekopdracht wissen";
+"species.none" = "Geen soort met deze naam in de lijst. Controleer de spelling of zoek een andere naam.";
+"reminder.settings" = "Instellingen openen";

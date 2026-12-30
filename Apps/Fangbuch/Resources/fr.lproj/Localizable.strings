@@ -658,3 +658,10 @@
 "place.remove.ask" = "Retirer le lieu de cette prise ?";
 "place.remove.body" = "Le repère de cette prise disparaît de la carte. La prise, la photo et la météo restent.";
 "place.remove.failed" = "Impossible de retirer le lieu.";
+"discard.title" = "Abandonner la saisie ?";
+"discard.message" = "Ce que tu as saisi ici n'est pas encore enregistré.";
+"discard.confirm" = "Abandonner";
+"discard.keep" = "Continuer la saisie";
+"search.clear" = "Effacer la recherche";
+"species.none" = "Aucune espèce de ce nom dans la liste. Vérifie l'orthographe ou cherche un autre nom.";
+"reminder.settings" = "Ouvrir les Réglages";

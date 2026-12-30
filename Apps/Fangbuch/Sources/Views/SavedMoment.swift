@@ -190,6 +190,8 @@ struct SavedMoment: View {
             return
         }
         progress = 0
+        // Beim Rekord spürt man Anfang und Ende: ein leises Ticken, dann die Bestätigung.
+        if isRecord { Haptics.tick() }
         // Ein Bild Pause, damit der Anfang bei 0 wirklich gezeichnet ist.
         try? await Task.sleep(for: .milliseconds(40))
         withAnimation(.easeOut(duration: TapeMath.duration)) { progress = 1 }

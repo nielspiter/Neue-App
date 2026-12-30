@@ -84,9 +84,10 @@ struct SeasonCalendarView: View {
                     .font(FangStyle.font(13))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .tint(FangStyle.chartreuse)
-            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

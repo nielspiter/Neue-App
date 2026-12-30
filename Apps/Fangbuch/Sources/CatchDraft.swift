@@ -75,6 +75,18 @@ enum CatchStore {
         }
     }
 
+    /// Änderungen an schon gespeicherten Fängen auf die Platte schreiben. Scheitert das, bleiben sie in der App stehen, und die App meldet
+    /// es (`LocalData.saveFailedKey`), statt still weiterzumachen.
+    static func keepChanges(in context: ModelContext, defaults: UserDefaults = .standard,
+                            commit: (ModelContext) throws -> Void = { try $0.save() }) {
+        guard context.hasChanges else { return }
+        do {
+            try commit(context)
+        } catch {
+            defaults.set(true, forKey: LocalData.saveFailedKey)
+        }
+    }
+
     /// Gibt es den Fang noch? Vor jedem späten Schreiben (Wetter) fragen, denn er kann inzwischen gelöscht sein.
     static func exists(uid: String, in context: ModelContext) -> Bool {
         let request = FetchDescriptor<Catch>(predicate: #Predicate<Catch> { $0.uid == uid })
@@ -90,6 +102,16 @@ enum CatchStore {
         SeasonReminders.cancelAll(port: port, defaults: defaults)
         LocalData.clear(defaults)
     }
+}
+
+/// Beim Nachmessen eingetippte, noch nicht als „selbst gemessen“ bestätigte Zahlen: Wer den Fang verlässt und wiederkommt, findet sie
+/// wieder. Nur bis zum Beenden der App, und nie von allein ein Messwert.
+@MainActor
+enum OpenLengths {
+    private static var values: [PersistentIdentifier: Double] = [:]
+
+    static func keep(_ value: Double, for id: PersistentIdentifier) { values[id] = value > 0 ? value : nil }
+    static func value(for id: PersistentIdentifier) -> Double { values[id] ?? 0 }
 }
 
 extension ClubRules {

@@ -658,3 +658,10 @@
 "place.remove.ask" = "Rimuovere il luogo di questa cattura?";
 "place.remove.body" = "Il segnaposto di questa cattura sparisce dalla mappa. Cattura, foto e meteo restano.";
 "place.remove.failed" = "Impossibile rimuovere il luogo.";
+"discard.title" = "Eliminare i dati inseriti?";
+"discard.message" = "Quello che hai inserito qui non è ancora salvato.";
+"discard.confirm" = "Elimina";
+"discard.keep" = "Continua a modificare";
+"search.clear" = "Cancella ricerca";
+"species.none" = "Nessuna specie con questo nome nell'elenco. Controlla come è scritto o cerca un altro nome.";
+"reminder.settings" = "Apri Impostazioni";

@@ -29,6 +29,16 @@ struct SpeciesPicker: View {
                     }
                 }
                 Section {
+                    if list.isEmpty {
+                        Text(T("species.none"))
+                            .font(FangStyle.font(15))
+                            .foregroundStyle(FangStyle.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, 12)
+                            .listRowInsets(EdgeInsets(top: 0, leading: FangStyle.gutter, bottom: 0, trailing: FangStyle.gutter))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(FangStyle.paper)
+                    }
                     ForEach(list) { row($0) }
                 }
             }
@@ -80,9 +90,17 @@ struct FangSearchField: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(FangStyle.sub) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.cancel"))
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(FangStyle.sub)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                // Die Tippfläche ist 44 groß, das Feld wächst davon nicht.
+                .padding(.vertical, -8)
+                .padding(.trailing, -14)
+                .accessibilityLabel(T("search.clear"))
             }
         }
         .foregroundStyle(FangStyle.ink)

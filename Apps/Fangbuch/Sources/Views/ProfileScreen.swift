@@ -15,10 +15,14 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(FangLanguage.key) private var language = ""
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
+    /// Sorgt dafür, dass eine geänderte eigene Regel sofort in der Zeile steht.
+    @AppStorage(ClubRules.storageKey) private var clubRaw = ""
+    @State private var editedRule: FishSpecies?
     let onScan: () -> Void
 
     private var clubRules: [(FishSpecies, ClubRule)] {
-        FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
+        guard !clubRaw.isEmpty else { return [] }
+        return FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
     /// Kopf: „12 Fänge“, rechts „7 Arten“ und „seit April 2026“, darunter die eigenen Fische. Ohne Fänge ein Satz zum Anfangen.
@@ -98,6 +102,7 @@ struct ProfileScreen: View {
             .fangTopBar(line: false)
             .navigationTitle(T("tab.me"))
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $editedRule) { ClubRuleEditor(species: $0) }
             .onAppear {
                 // Nach dem Einlesen einer Sicherung stehen Bundesland, Zielfische und Köder neu im Speicher.
                 profile = AnglerProfile(answers: OnboardingStore.load())
@@ -197,13 +202,20 @@ struct ProfileScreen: View {
                     .meRow()
             }
             ForEach(clubRules, id: \.0) { entry in
-                valueRow(T("me.club", entry.0.title), entry.1.summary, symbol: nil).meRow()
+                Button { editedRule = entry.0 } label: {
+                    valueRow(T("me.club", entry.0.title), entry.1.summary, symbol: "chevron.right")
+                }
+                .meRow()
             }
             VStack(alignment: .leading, spacing: 8) {
                 if let table = RulesTables.table(for: profile.region) {
-                    Link(table.coverageText, destination: table.sourceURL)
-                        .foregroundStyle(FangStyle.chartreuse)
-                        .multilineTextAlignment(.leading)
+                    Link(destination: table.sourceURL) {
+                        Text(table.coverageText)
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(FangStyle.chartreuse)
                 } else {
                     Text(T("rules.notVerified", profile.region.phrase))
                 }
@@ -452,10 +464,12 @@ struct ChoicePage<Item: Hashable>: View {
 /// Was die App neben den Fängen auf dem iPhone merkt.
 enum LocalData {
     /// Wird mit „Alle Daten löschen“ entfernt. Die Zähler der Bestimmungen (`AnalysisQuota`) bleiben, das sagt der Löschdialog.
-    static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, SeasonReminders.enabledKey, FangLanguage.key]
+    static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, ClubRules.damagedKey, saveFailedKey, SeasonReminders.enabledKey, FangLanguage.key]
 
     /// Merker für die Meldung „Nicht gelöscht“ (nur bis zum Schließen der Meldung an).
     static let deleteFailedKey = "fangbuch.deleteFailed"
+    /// Merker für „Nicht gespeichert“: Beim Verlassen eines Fangs ist dessen Seite schon weg, darum meldet es die App oben.
+    static let saveFailedKey = "fangbuch.saveFailed"
 
     static func clear(_ defaults: UserDefaults = .standard) {
         for key in keys { defaults.removeObject(forKey: key) }

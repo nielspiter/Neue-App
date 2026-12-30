@@ -75,7 +75,8 @@ struct MeasurePage: View {
     let secondTitle: String
     let onApply: (Double) -> Void
     let onSecond: () -> Void
-    let onBack: () -> Void
+    /// Mit der Zahl, die gerade dasteht: Sie ist noch keine Messung, soll beim nächsten Öffnen aber wieder dastehen.
+    let onBack: (Double) -> Void
     @State private var value: Double = 0
 
     private var range: ClosedRange<Double>? { estimate.span }
@@ -89,7 +90,7 @@ struct MeasurePage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            FangHeader(title: T("measure.title"), symbol: "chevron.left", label: T("common.back"), action: onBack)
+            FangHeader(title: T("measure.title"), symbol: "chevron.left", label: T("common.back"), action: { onBack(value) })
             FangActionPage {
                 page
             } actions: {

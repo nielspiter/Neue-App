@@ -31,6 +31,11 @@ struct CatchResultView: View {
 
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
     @State private var measure = MeasureDraft()
+    /// Auf „Nachmessen“ eingetippt, dann zurück, ohne zu bestätigen: steht dort wieder, zählt aber nie als Messung.
+    @State private var openLength: Double?
+    /// Köder beim Öffnen der Karte, um eine eigene Wahl zu erkennen.
+    @State private var startBait: Bait = .other
+    @State private var asksDiscard = false
     /// Seite „Nachmessen“ offen.
     @State private var measuring = false
     @State private var water = ""
@@ -99,6 +104,7 @@ struct CatchResultView: View {
         } message: {
             Text(T("save.failed.body"))
         }
+        .guardsInput(hasInput && !saved, asking: $asksDiscard) { onDone(false) }
         .sheet(isPresented: $checksSpecies) {
             SpeciesSheet(image: image, analysis: analysis, name: speciesName, isConfirmed: chosenSpecies != nil,
                          showsBasis: !measure.isMeasured, selection: Binding(get: { species }, set: { setSpecies($0) }))
@@ -126,7 +132,7 @@ struct CatchResultView: View {
     private var measurePage: some View {
         MeasurePage(picture: figure, estimate: analysis.lengthInfo,
                     // Leer, bis jemand selbst gemessen hat: Die Schätzung steht nur daneben, sonst würde ein Fingertipp sie zum Messwert machen.
-                    start: Self.measureStart(measure),
+                    start: Self.measureStart(measure, open: openLength),
                     minSize: outcome.rule?.minSizeCm ?? 0,
                     secondTitle: analysis.lengthInfo.best == nil ? T("measure.none") : T("measure.asEstimate"),
                     onApply: { value in
@@ -134,6 +140,7 @@ struct CatchResultView: View {
                         withAnimation(FangMotion.quick) {
                             measure.typed = value
                             measure.isOn = true
+                            openLength = nil
                             measuring = false
                         }
                     },
@@ -141,7 +148,10 @@ struct CatchResultView: View {
                         measure.isOn = false
                         save()
                     },
-                    onBack: { withAnimation(FangMotion.quick) { measuring = false } })
+                    onBack: { value in
+                        openLength = value > 0 ? value : nil
+                        withAnimation(FangMotion.quick) { measuring = false }
+                    })
     }
 
     /// Der Moment nach dem Speichern: nur der Fang, beim Rekord mit dem bisherigen darunter.
@@ -163,7 +173,7 @@ struct CatchResultView: View {
                 if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, 16) }
             }
             .overlay(alignment: .topTrailing) {
-                FangCircleButton(symbol: "xmark", label: T("common.close")) { onDone(false) }
+                FangCircleButton(symbol: "xmark", label: T("common.close")) { if hasInput { asksDiscard = true } else { onDone(false) } }
                     .padding(.trailing, FangStyle.gutter)
                     .padding(.top, 4)
             }
@@ -529,8 +539,21 @@ struct CatchResultView: View {
         outcome.needsSpecies && (outcome.verdict == .confirmSpecies || outcome.verdict == .notVerified || outcome.lookalike != nil)
     }
 
-    /// Startwert der Seite „Nachmessen“: die eigene Messung oder nichts, nie die Schätzung (reine Logik, getestet).
-    static func measureStart(_ measure: MeasureDraft) -> Double { max(measure.typed, 0) }
+    /// Startwert der Seite „Nachmessen“: die zuletzt eingetippte Zahl, die eigene Messung oder nichts, nie die Schätzung (reine Logik, getestet).
+    static func measureStart(_ measure: MeasureDraft, open: Double? = nil) -> Double { max(open ?? measure.typed, 0) }
+
+    /// Hat jemand an der Karte schon etwas eingetragen? Dann fragt das Kreuz. Wer nur nachsieht, ob der Fisch mit darf, schließt ohne Frage.
+    private var hasInput: Bool {
+        let typed: [String] = [water == defaultWater ? "" : water, rig, note]
+        let chose: Bool = releaseTouched || bait != startBait || moment.source == .user
+        return Self.hasInput(species: chosenSpecies != nil, lengthCm: max(measure.typed, openLength ?? 0), chose: chose, texts: typed)
+    }
+
+    /// Vorbelegtes und die Bestimmung selbst zählen nicht (reine Logik, getestet).
+    static func hasInput(species: Bool, lengthCm: Double, chose: Bool, texts: [String]) -> Bool {
+        if species || lengthCm > 0 || chose { return true }
+        return texts.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
 
     /// Ein Beispiel ist kein eigener Fang und kommt nie ins Fangbuch, außer in den gestellten Bildschirmfotos (reine Logik, getestet).
     /// Ohne bekannte Fangzeit auch nicht: Sonst rechnete die Schonzeit mit heute.
@@ -573,7 +596,9 @@ struct CatchResultView: View {
         if let known = CatchMoment.known(origin, now: FangClock.now, shot: shotTime) { moment = known } else { asksWhen = true }
         // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
         if moment.isHere { water = defaultWater }
-        bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+        let usual: Bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
+        bait = usual
+        startBait = usual
         released = !clear
         prepareShot()
     }
@@ -658,6 +683,8 @@ struct CatchResultView: View {
         }
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
+        // Der Rekord hat hier schon seinen Moment am Lineal, das Abzeichen dafür feiert ihn nicht ein zweites Mal.
+        if badges.justUnlocked?.id == "record" { badges.justUnlocked = nil }
     }
 
     /// Fang aus dem Ergebnis: Als gemessen gilt nur eine selbst bestätigte Zahl (`MeasureDraft`), nie die Schätzung (getestet).

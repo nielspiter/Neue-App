@@ -658,3 +658,10 @@
 "place.remove.ask" = "Usunąć miejsce tego połowu?";
 "place.remove.body" = "Pinezka tego połowu zniknie z mapy. Połów, zdjęcie i pogoda zostają.";
 "place.remove.failed" = "Nie udało się usunąć miejsca.";
+"discard.title" = "Odrzucić wprowadzone dane?";
+"discard.message" = "Wprowadzone tu dane nie są jeszcze zapisane.";
+"discard.confirm" = "Odrzuć";
+"discard.keep" = "Kontynuuj edycję";
+"search.clear" = "Wyczyść wyszukiwanie";
+"species.none" = "Na liście nie ma gatunku o tej nazwie. Sprawdź pisownię lub poszukaj innej nazwy.";
+"reminder.settings" = "Otwórz Ustawienia";

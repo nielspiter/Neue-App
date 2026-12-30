@@ -658,3 +658,10 @@
 "place.remove.ask" = "Ort dieses Fangs entfernen?";
 "place.remove.body" = "Die Nadel dieses Fangs verschwindet von der Karte. Fang, Foto und Wetter bleiben.";
 "place.remove.failed" = "Der Ort konnte nicht entfernt werden.";
+"discard.title" = "Eingaben verwerfen?";
+"discard.message" = "Was du hier eingetragen hast, ist noch nicht gespeichert.";
+"discard.confirm" = "Verwerfen";
+"discard.keep" = "Weiter bearbeiten";
+"search.clear" = "Suche leeren";
+"species.none" = "Keine Art mit diesem Namen in der Liste. Prüf die Schreibweise oder such nach einem anderen Namen.";
+"reminder.settings" = "Einstellungen öffnen";

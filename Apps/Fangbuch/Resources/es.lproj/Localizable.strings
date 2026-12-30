@@ -658,3 +658,10 @@
 "place.remove.ask" = "¿Quitar el lugar de esta captura?";
 "place.remove.body" = "El marcador de esta captura desaparece del mapa. La captura, la foto y el tiempo se quedan.";
 "place.remove.failed" = "No se pudo quitar el lugar.";
+"discard.title" = "¿Descartar los datos introducidos?";
+"discard.message" = "Lo que has introducido aquí aún no está guardado.";
+"discard.confirm" = "Descartar";
+"discard.keep" = "Seguir editando";
+"search.clear" = "Borrar búsqueda";
+"species.none" = "No hay ninguna especie con ese nombre en la lista. Revisa la ortografía o busca otro nombre.";
+"reminder.settings" = "Abrir Ajustes";
