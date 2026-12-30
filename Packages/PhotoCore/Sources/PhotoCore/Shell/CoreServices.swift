@@ -34,11 +34,12 @@ public final class CoreServices {
         let purchases = Purchases(config: config.subscriptions)
         self.purchases = purchases
         self.gate = AccessGate(purchases: purchases, freeScans: config.freeScans)
-        self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult, consentService: config.aiService)
+        self.analysis = AnalysisClient(appID: config.id, proxy: config.proxy, demoResult: demoResult, consentService: config.aiService, reusesAnswers: config.reusesAnswers)
         // Nur für Bildschirmfotos: `-shotConsent YES` zeigt den Zustimmungs-Bildschirm noch einmal.
         if UserDefaults.standard.bool(forKey: "shotConsent") { AIConsent.withdraw() }
         self.hasAIConsent = AIConsent.isGiven(for: config.aiService)
-        ResultCache.removeExpired()
+        // Apps, die immer neu fragen, behalten auch keine Antworten aus älteren Fassungen.
+        if config.reusesAnswers { ResultCache.removeExpired() } else { ResultCache.clear() }
         // Ebenfalls nur für Bildschirmfotos: `-showPaywall YES` öffnet die Bezahlseite sofort.
         if UserDefaults.standard.bool(forKey: "showPaywall") { isPaywallPresented = true }
         // `-shotScan YES` öffnet sofort den Analyse-Ablauf und zeigt ein Beispiel-Ergebnis.
