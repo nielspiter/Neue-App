@@ -732,7 +732,7 @@ struct CheckReport: View {
     /// Lauf 19 (T6): immer Datum und Uhrzeit („29.12. · 09:41“). Vorher heute nur „0:57“ – las sich wie eine Dauer.
     /// Lauf 27 (AH3, Sicherheit/Vertrauen): nur das Datum, genau wie die Zeile in „Produkte“ (`CheckDate.day`, eine
     /// Quelle, ein Format). Die Uhrzeit ist weg: sie stand nur hier und machte Liste und Bericht verschieden.
-    static func headTime(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+    static func headTime(_ date: Date, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> String {
         CheckDate.day(date)
     }
 
@@ -1171,7 +1171,7 @@ struct CheckReport: View {
     }
 
     /// Lauf 11 (H2): Datum der früheren Prüfung; am selben Tag mit Uhrzeit, sonst nur das Datum.
-    static func previousDateText(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+    static func previousDateText(_ date: Date, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(date, inSameDayAs: now)
             ? date.formatted(date: .abbreviated, time: .shortened)
             : date.formatted(date: .abbreviated, time: .omitted)
@@ -1179,7 +1179,7 @@ struct CheckReport: View {
 
     /// "Gleiche Allergene wie bei deiner Prüfung am …" nur, wenn diese Prüfung an einem anderen Tag war als heute
     /// (am selben Tag wirkt die Karte leer: "wie am heute").
-    static func showsSameCard(previousDate: Date?, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+    static func showsSameCard(previousDate: Date?, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> Bool {
         guard let previousDate else { return false }
         return !calendar.isDate(previousDate, inSameDayAs: now)
     }

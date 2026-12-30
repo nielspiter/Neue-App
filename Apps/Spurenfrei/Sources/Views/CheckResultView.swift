@@ -346,7 +346,7 @@ struct CheckResultView: View {
     /// Lauf 25 (AE3): eine Uhrzeit je Prüfung. Der Bericht zeigt vor dem Sichern und danach dieselbe Zeit (Erscheinen
     /// des Ergebnisses), gespeichert wird genau sie. Für die Bildschirmfotos fest 9:41 (wie die Uhr in der Statusleiste),
     /// damit alle Bilder derselben Beispielprüfung dieselbe Uhrzeit zeigen (vorher 10:39, 10:40, 10:42).
-    static func checkTime(openedAt: Date, screenshots: Bool, calendar: Calendar = .current) -> Date {
+    static func checkTime(openedAt: Date, screenshots: Bool, calendar: Calendar = TextLanguage.calendar) -> Date {
         guard screenshots else { return openedAt }
         return calendar.date(bySettingHour: screenshotHour, minute: screenshotMinute, second: 0, of: openedAt) ?? openedAt
     }
@@ -366,7 +366,7 @@ struct CheckResultView: View {
 
     /// Lauf 25 (AE3): Uhrzeit der Beispielprüfungen (nur Bildschirmfotos) eine Minute vor der festen Prüfzeit, damit die
     /// Reihenfolge bleibt (die Prüfung im Bericht ist die neueste, `ShelfInsights.previous` findet die frühere).
-    static func seedTime(now: Date, calendar: Calendar = .current) -> Date {
+    static func seedTime(now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         checkTime(openedAt: now, screenshots: true, calendar: calendar).addingTimeInterval(-60)
     }
 

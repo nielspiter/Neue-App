@@ -37,7 +37,7 @@ enum RecheckReminder {
     /// nur in der Zukunft, die nächsten zuerst. Schon fällige Produkte bekommen eine Mitteilung morgen.
     /// `announced`: schon geplante Mitteilungen. Liegt ihr Zeitpunkt in der Vergangenheit, ist die Mitteilung gekommen
     /// und wird nicht wiederholt; liegt er in der Zukunft, bleibt er (wird nicht bei jedem Öffnen verschoben).
-    static func plans(for checks: [Check], now: Date = .now, calendar: Calendar = .current,
+    static func plans(for checks: [Check], now: Date = .now, calendar: Calendar = TextLanguage.calendar,
                       announced: [String: Date] = [:]) -> [Plan] {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         // Je Zeile der Produktliste (Produkt und Sorte, Lauf 5, K6); die Kennung der Zeile hält zwei Sorten auseinander.
