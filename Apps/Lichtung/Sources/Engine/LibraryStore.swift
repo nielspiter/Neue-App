@@ -847,7 +847,7 @@ final class LibraryStore {
         chosenMonth = nil
         tab = "start"
         for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments",
-                    "core.reviewAskedVersion"] {
+                    "core.reviewAskedVersion", FirstOffer.key] {
             defaults.removeObject(forKey: key)
         }
         if isDemo { return }

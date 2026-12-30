@@ -71,6 +71,7 @@ struct RootView: View {
         .lichtSheets(active: !store.showsPass)
         .reviewPrompt(core: core, isBusy: store.showsPass)
         .task { await store.refresh() }
+        .task(id: offerDue) { await offerOnce() }
         // Zurück aus der Fotos-App oder den Einstellungen: abgleichen, bei neuen Bildern neu durchsehen.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }
@@ -82,6 +83,29 @@ struct RootView: View {
         .overlay(alignment: .top) { if UITestSupport.isOn { UITestPanel() } }
         #endif
         .onAppear(perform: openForPhoto)
+    }
+
+    /// Erstes Ergebnis steht auf dem Start und nichts anderes ist offen. In Prüf-Läufen kommt das Angebot nicht von selbst.
+    private var offerDue: Bool {
+        #if DEBUG
+        if UITestSupport.isOn || UserDefaults.standard.object(forKey: "shotStage") != nil { return false }
+        #endif
+        // Erst der billige Blick auf den Merker: Die Funde zu zählen lohnt nur vor dem ersten Angebot.
+        if store.isDemo || UserDefaults.standard.bool(forKey: FirstOffer.key) { return false }
+        let isElsewhere = store.showsPass || store.tab != "start" || !startPath.isEmpty
+        let hasSheet = store.limitReached || store.lastDeletion != nil || store.wipe != nil
+        return FirstOffer.isDue(hasAccess: core.purchases.hasAccess, proposed: store.report?.proposedCount ?? 0,
+                                isScanning: store.isScanning, isBusy: isElsewhere || hasSheet)
+    }
+
+    private func offerOnce() async {
+        guard offerDue else { return }
+        // Abo-Stand und Preis von Apple abwarten: kein Angebot an Abonnenten und keines ohne Preis.
+        await core.purchases.refreshEntitlements()
+        await core.purchases.loadProducts()
+        guard !Task.isCancelled, offerDue, core.purchases.yearly != nil else { return }
+        FirstOffer.markShown()
+        core.isPaywallPresented = true
     }
 
     /// Eine Hauptseite: entsteht beim ersten Öffnen, danach nur noch aus- und eingeblendet.

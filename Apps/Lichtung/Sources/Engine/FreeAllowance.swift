@@ -56,3 +56,15 @@ struct FreeAllowance: Equatable, Codable {
         if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
     }
 }
+
+/// Das Angebot kommt einmal von selbst: nach der ersten Durchsicht, die etwas zum Löschen gefunden hat. Die Seite lässt sich schließen,
+/// am Gratis-Umfang ändert sich nichts.
+enum FirstOffer {
+    static let key = "lichtung.firstOffer"
+
+    static func isDue(hasAccess: Bool, proposed: Int, isScanning: Bool, isBusy: Bool, defaults: UserDefaults = .standard) -> Bool {
+        !defaults.bool(forKey: key) && !hasAccess && proposed > 0 && !isScanning && !isBusy
+    }
+
+    static func markShown(_ defaults: UserDefaults = .standard) { defaults.set(true, forKey: key) }
+}

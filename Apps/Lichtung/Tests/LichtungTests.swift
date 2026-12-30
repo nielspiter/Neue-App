@@ -179,6 +179,22 @@ final class SeriesGroupingTests: XCTestCase {
     }
 }
 
+final class FirstOfferTests: XCTestCase {
+    func testOfferComesOnceAfterFirstFinding() throws {
+        let name = "FirstOfferTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertFalse(FirstOffer.isDue(hasAccess: false, proposed: 0, isScanning: false, isBusy: false, defaults: defaults), "nichts gefunden")
+        XCTAssertFalse(FirstOffer.isDue(hasAccess: false, proposed: 5, isScanning: true, isBusy: false, defaults: defaults), "sucht noch")
+        XCTAssertFalse(FirstOffer.isDue(hasAccess: true, proposed: 5, isScanning: false, isBusy: false, defaults: defaults), "hat ein Abo")
+        XCTAssertFalse(FirstOffer.isDue(hasAccess: false, proposed: 5, isScanning: false, isBusy: true, defaults: defaults), "anderes offen")
+        XCTAssertTrue(FirstOffer.isDue(hasAccess: false, proposed: 5, isScanning: false, isBusy: false, defaults: defaults))
+        FirstOffer.markShown(defaults)
+        XCTAssertFalse(FirstOffer.isDue(hasAccess: false, proposed: 5, isScanning: false, isBusy: false, defaults: defaults), "nur einmal")
+    }
+}
+
 final class ReportTests: XCTestCase {
     func testDemoTotalIsAbout24GB() {
         let report = DemoLibrary.report()
