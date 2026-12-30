@@ -347,7 +347,9 @@ struct FacilityPin: View {
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : isChosen ? 19 : isQuiet ? 14 : 15, isNote: isQuiet)]
-        if !isChosen, !isBrief, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+        // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
+        let hidesNote: Bool = isBrief && outlook.fit == .good
+        if !isChosen, !hidesNote, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: isQuiet ? 13 : 14, isNote: true))
         }
         return result
