@@ -51,7 +51,8 @@ final class Z2Gp0388FeinschliffTests: XCTestCase {
             Z2RowClear.opacity(bottom: bottom, height: height, inset: 14, barTop: 700, fade: 32)
         }
         XCTAssertEqual(shown(682), 1, "Text endet genau über dem Auslauf")
-        XCTAssertEqual(shown(686), 0.5, accuracy: 0.001)
+        XCTAssertEqual(shown(683), 0.5, accuracy: 0.001, "nur auf kurzem Weg halb zu sehen")
+        XCTAssertEqual(shown(686), 0)
         XCTAssertEqual(shown(690), 0)
         XCTAssertEqual(shown(740), 0)
         XCTAssertEqual(shown(740, height: 200), 1, "hohe Karten laufen wie bisher aus")
