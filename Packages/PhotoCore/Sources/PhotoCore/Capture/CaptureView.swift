@@ -32,6 +32,8 @@ struct CaptureView: View {
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
     var onDepth: (DepthReading?) -> Void = { _ in }
+    /// Aufnahmezeit des Hauptfotos (`nil` = keine Angabe im Foto).
+    var onCapturedAt: (Date?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -40,6 +42,8 @@ struct CaptureView: View {
     @State private var shots: [UIImage] = []
     /// Entfernungs-Messung je Foto, gleiche Reihenfolge wie `shots` (`nil` = keine, z. B. Foto aus der Mediathek).
     @State private var depths: [DepthReading?] = []
+    /// Aufnahmezeit je Foto, gleiche Reihenfolge wie `shots` (`nil` = keine Angabe).
+    @State private var dates: [Date?] = []
     @State private var pickerItem: PhotosPickerItem?
     @State private var tipIndex = 0
     @State private var flashScreen = false
@@ -127,7 +131,7 @@ struct CaptureView: View {
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self),
                    let image = ImagePrep.downsampled(data: data) {
-                    add(image)
+                    add(image, date: ImagePrep.captureDate(data: data))
                 } else {
                     Haptics.warning()
                     withAnimation { loadFailed = true }
@@ -398,7 +402,7 @@ struct CaptureView: View {
                 } else {
                     Button {
                         Haptics.tap()
-                        finish(shots, depth: depths.first ?? nil)
+                        finish(shots, depth: depths.first ?? nil, date: dates.first ?? nil)
                     } label: {
                         Image(systemName: "arrow.right")
                             .font(.title2.weight(.bold))
@@ -507,6 +511,7 @@ struct CaptureView: View {
                     withAnimation(.spring) {
                         _ = shots.remove(at: index)
                         if depths.indices.contains(index) { depths.remove(at: index) }
+                        if dates.indices.contains(index) { dates.remove(at: index) }
                     }
                 } label: {
                     Image(uiImage: image)
@@ -525,7 +530,7 @@ struct CaptureView: View {
             }
             Button {
                 Haptics.tap()
-                finish(shots, depth: depths.first ?? nil)
+                finish(shots, depth: depths.first ?? nil, date: dates.first ?? nil)
             } label: {
                 Text(L("capture.analyzeNow"))
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -555,29 +560,33 @@ struct CaptureView: View {
         descriptionFocused = false
         Haptics.tap()
         withAnimation(.spring(response: 0.2)) { isCapturing = true }
+        let date = CoreClock.now
         camera.capture { image, depth in
             withAnimation(.easeOut(duration: 0.08)) { flashScreen = true }
             withAnimation(.easeIn(duration: 0.25).delay(0.08)) { flashScreen = false }
             isCapturing = false
-            if let image { add(image, depth: depth) }
+            if let image { add(image, depth: depth, date: date) }
         }
     }
 
-    private func add(_ image: UIImage, depth: DepthReading? = nil) {
+    private func add(_ image: UIImage, depth: DepthReading? = nil, date: Date?) {
         var next = shots
         next.append(image)
         let measured = depths + [depth]
         depths = measured
+        let taken = dates + [date]
+        dates = taken
         if next.count >= maxShots || (analyzesAfterFirstShot && !wantsMoreShots) {
-            finish(next, depth: measured.first ?? nil)
+            finish(next, depth: measured.first ?? nil, date: taken.first ?? nil)
         } else {
             withAnimation(.spring) { shots = next }
         }
     }
 
-    /// Alle Fotos sind da: erst die Messung des Hauptfotos melden, dann die Fotos.
-    private func finish(_ images: [UIImage], depth: DepthReading?) {
+    /// Alle Fotos sind da: erst Messung und Aufnahmezeit des Hauptfotos melden, dann die Fotos.
+    private func finish(_ images: [UIImage], depth: DepthReading?, date: Date?) {
         onDepth(measuresDepth ? depth : nil)
+        onCapturedAt(date)
         onImages(images)
     }
 }

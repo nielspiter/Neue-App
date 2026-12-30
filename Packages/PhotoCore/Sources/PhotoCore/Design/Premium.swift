@@ -43,7 +43,7 @@ public enum Motion {
     }
 }
 
-/// Die vier Textrollen. Alle wachsen mit der eingestellten Schriftgröße.
+/// Die vier Textrollen. Alle wachsen mit der eingestellten Schriftgröße. Hat die App eine eigene Schrift (`Theme.typeface`), gilt sie auch hier.
 public enum TextRole: Sendable {
     /// Titel einer Ansicht: 34 fett.
     case title
@@ -58,6 +58,7 @@ public enum TextRole: Sendable {
 }
 
 private struct TextRoleModifier: ViewModifier {
+    @Environment(\.theme) private var theme
     let role: TextRole
     /// 32 Punkt gibt es nicht als Systemstufe: aus „Titel 1" (28) hochgerechnet, wächst damit wie dieser.
     @ScaledMetric(relativeTo: .title) private var figureSize: CGFloat = 32
@@ -65,15 +66,16 @@ private struct TextRoleModifier: ViewModifier {
     func body(content: Content) -> some View {
         switch role {
         case .title:
-            content.font(.system(.largeTitle, weight: .bold))
+            content.font(theme.typeface?.font(.largeTitle, weight: .bold) ?? Font.system(.largeTitle, weight: .bold))
         case .figure:
-            content.font(.system(size: figureSize, weight: .semibold)).monospacedDigit()
+            content.font(theme.typeface.map { $0.fixed(figureSize) }
+                         ?? Font.system(size: figureSize, weight: .semibold)).monospacedDigit()
         case .body:
-            content.font(.system(.body)).monospacedDigit()
+            content.font(theme.typeface?.font(.body, weight: .regular) ?? Font.system(.body)).monospacedDigit()
         case .bodyStrong:
-            content.font(.system(.body, weight: .semibold)).monospacedDigit()
+            content.font(theme.typeface?.font(.body, weight: .semibold) ?? Font.system(.body, weight: .semibold)).monospacedDigit()
         case .note:
-            content.font(.system(.footnote)).monospacedDigit()
+            content.font(theme.typeface?.font(.footnote, weight: .regular) ?? Font.system(.footnote)).monospacedDigit()
         }
     }
 }
