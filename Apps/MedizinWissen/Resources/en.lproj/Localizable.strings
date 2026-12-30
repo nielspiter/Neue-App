@@ -341,3 +341,4 @@
 "pdf.page" = "Page %d";
 "pdf.error.open" = "This PDF cannot be read.";
 "pdf.error.locked" = "This PDF is password-protected. Save it without a password and try again.";
+"start.standing" = "Sure on last answer";

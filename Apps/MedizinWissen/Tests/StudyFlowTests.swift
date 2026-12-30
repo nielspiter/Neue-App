@@ -279,3 +279,33 @@ final class StudyFlowTests: XCTestCase {
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
     }
 }
+
+/// „Zuletzt sicher gewusst“ je Fach: Zahlen wie die Antworten, das schwächste Fach zuerst.
+final class SubjectStandingTests: XCTestCase {
+    @MainActor
+    func testCountsFollowTheAnswersAndWeakestComesFirst() throws {
+        let container = try ModelContainer(for: Deck.self, StudyCard.self, Review.self, ExamRecord.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        var cards: [StudyCard] = []
+        func deck(_ subject: String, answers: [Int]) {
+            let deck = Deck(title: subject, subject: subject)
+            context.insert(deck)
+            for answer in answers {
+                let card = StudyCard(front: "F", back: "A")
+                card.lastAnswer = answer
+                deck.add(card)
+                cards.append(card)
+            }
+        }
+        deck("anatomy", answers: [2, 2, 0])
+        deck("pharmacology", answers: [0, 0, 1, 2])
+        deck("surgery", answers: [-1])
+
+        let rows = Repetition.subjectStanding(cards)
+        XCTAssertEqual(rows.map(\.subject), ["pharmacology", "anatomy"])
+        XCTAssertEqual(rows.map(\.sure), [1, 2])
+        XCTAssertEqual(rows.map(\.total), [4, 3])
+        XCTAssertEqual(Repetition.focusSubject(cards)?.subject, "pharmacology")
+    }
+}

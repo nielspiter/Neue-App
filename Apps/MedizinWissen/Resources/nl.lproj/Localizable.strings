@@ -341,3 +341,4 @@
 "pdf.page" = "Pagina %d";
 "pdf.error.open" = "Deze pdf kan niet worden gelezen.";
 "pdf.error.locked" = "Deze pdf is beveiligd met een wachtwoord. Bewaar hem zonder wachtwoord en probeer het opnieuw.";
+"start.standing" = "Laatst zeker geweten";

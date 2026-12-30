@@ -341,3 +341,4 @@
 "pdf.page" = "Page %d";
 "pdf.error.open" = "Ce PDF est illisible.";
 "pdf.error.locked" = "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe et réessayez.";
+"start.standing" = "Sûr à la dernière réponse";

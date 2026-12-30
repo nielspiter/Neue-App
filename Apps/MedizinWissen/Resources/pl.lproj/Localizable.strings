@@ -341,3 +341,4 @@
 "pdf.page" = "Strona %d";
 "pdf.error.open" = "Nie można odczytać tego pliku PDF.";
 "pdf.error.locked" = "Ten plik PDF jest chroniony hasłem. Zapisz go bez hasła i spróbuj ponownie.";
+"start.standing" = "Ostatnio na pewno";

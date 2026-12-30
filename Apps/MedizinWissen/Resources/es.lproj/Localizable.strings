@@ -341,3 +341,4 @@
 "pdf.page" = "Página %d";
 "pdf.error.open" = "Este PDF no se puede leer.";
 "pdf.error.locked" = "Este PDF está protegido con contraseña. Guárdalo sin contraseña e inténtalo de nuevo.";
+"start.standing" = "Seguro en la última respuesta";

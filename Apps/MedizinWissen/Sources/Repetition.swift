@@ -157,6 +157,23 @@ enum Repetition {
         return (best.key, best.value.sorted { $0.timesWrong > $1.timesWrong })
     }
 
+    /// Je Fach: bei wie vielen Fragen die letzte Antwort „sicher“ war, von allen Fragen des Fachs. Das schwächste Fach zuerst.
+    /// Fächer, aus denen noch nichts beantwortet wurde, fehlen.
+    static func subjectStanding(_ cards: [StudyCard]) -> [(subject: String, sure: Int, total: Int)] {
+        let groups = Dictionary(grouping: cards) { $0.deck?.subject ?? "other" }
+        var rows: [(subject: String, sure: Int, total: Int)] = []
+        for (subject, own) in groups where own.contains(where: { $0.lastAnswer >= 0 }) {
+            let sure = own.filter { $0.lastAnswer == Answer.sure.code }.count
+            rows.append((subject: subject, sure: sure, total: own.count))
+        }
+        // Anteile über Kreuz vergleichen, ohne Kommazahlen.
+        return rows.sorted { a, b in
+            let left = a.sure * b.total
+            let right = b.sure * a.total
+            return left == right ? a.subject < b.subject : left < right
+        }
+    }
+
     /// Fallfrage mit zweiter Chance: gleich richtig = sicher, im zweiten Versuch richtig = unsicher, sonst nochmal.
     static func answer(first: Int, second: Int?, of card: StudyCard) -> Answer {
         if first == card.correctIndex { return .sure }

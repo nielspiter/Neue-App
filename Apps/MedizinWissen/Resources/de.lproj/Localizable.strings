@@ -341,3 +341,4 @@
 "pdf.page" = "Seite %d";
 "pdf.error.open" = "Dieses PDF lässt sich nicht lesen.";
 "pdf.error.locked" = "Dieses PDF ist mit einem Kennwort geschützt. Sichere es ohne Kennwort und versuche es noch einmal.";
+"start.standing" = "Zuletzt sicher gewusst";

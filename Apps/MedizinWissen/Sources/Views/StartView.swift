@@ -176,6 +176,7 @@ struct StartView: View {
                 }
                 .padding(.top, 32)
             }
+            standing
             VStack(alignment: .leading, spacing: 4) {
                 Text(weekText)
                 Text(T("disclaimer.short"))
@@ -187,6 +188,26 @@ struct StartView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Je Fach als Zahl der Fragen, was zuletzt sicher saß.
+    @ViewBuilder
+    private var standing: some View {
+        let rows = Repetition.subjectStanding(cards)
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("start.standing")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 4)
+                ForEach(rows, id: \.subject) { row in
+                    ValueRow(title: Subjects.title(row.subject)) {
+                        Text(T("exam.score", row.sure, row.total)).foregroundStyle(Palette.muted)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 32)
+        }
     }
 
     private var weekText: String {
