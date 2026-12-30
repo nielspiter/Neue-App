@@ -281,7 +281,7 @@ enum StylePrice {
     static func hint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans, purchases = core.purchases
         if let yearly = purchases.yearly {
-            return text(free: free, price: yearly.displayPrice, trial: purchases.trialDays(for: yearly))
+            return text(free: free, price: yearly.textPrice, trial: purchases.trialDays(for: yearly))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann steht der geplante da.
         #if DEBUG
