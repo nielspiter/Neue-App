@@ -37,3 +37,28 @@ Dieser Standard hat Vorrang vor allen älteren Stil-Beispielen (SOLL.md 15:40, 1
 - ALLE Apps (und Milchglas) überarbeiten ihr Design jetzt nach diesem Standard: Grundstil, alle Bildschirme, Logo-Farben. Claude und Astra entwerfen beide, Abstimmung
   bis 3 Runden, Platz 1 wird ohne Rückfrage eingebaut. Funktionen und Abläufe bleiben. Vorrang: Stau-Stufe 2 (vor Verfeinerung).
 - Ergebnis je App als neue Entwurfs-Frage zum Ansehen (fragen/<id>-entwuerfe-v2.json, vorab freigegeben).
+
+## Bewegung und feine Details (Checkliste, 30.12.2026)
+
+Quelle: Auswertung der Videos des Inhabers. Er wünscht die Übernahme (30.12.2026, 18:09 UTC). Bestehendes Design bleibt; hier geht es nur um Rückmeldung und Sorgfalt.
+
+- **Knopfdruck:** Jeder Hauptknopf reagiert sofort sichtbar (leicht kleiner oder dunkler) und leise spürbar.
+- **Reiter:** Die Markierung gleitet zum neuen Reiter, sie springt nicht.
+- **Zahlen:** Ändert sich eine wichtige Zahl durch den Nutzer, läuft sie zum neuen Wert (`contentTransition(.numericText())`). Nie beim ersten Anzeigen künstlich hochzählen, wenn man die Zahl sofort braucht.
+- **Karten:** Was sich öffnet, öffnet sich an seiner Stelle. Kein Sprung, kein Verschieben der Seite unter dem Finger.
+- **Listen:** Hinzufügen, Löschen und Sortieren sind animiert, damit man sieht, wohin etwas geht.
+- **Rückgängig:** Nach dem Löschen lieber einige Sekunden „Rückgängig“ als eine Rückfrage. Bei großen oder endgültigen Löschungen bleibt die Rückfrage.
+- **Unterbrechbar:** Keine Bewegung sperrt die Bedienung; höchstens etwa 0,3 Sekunden.
+- **„Bewegung reduzieren“** wird immer beachtet (dann nur sanftes Überblenden).
+- **Radius:** Innerer Radius = äußerer Radius minus Abstand.
+- Nicht übernehmen: magnetische Knöpfe, Lichtkegel, Effekte beim Darüberfahren (nur für Webseiten), Glücksrad, Zeitdruck.
+
+## Einstieg und Bezahlseite (30.12.2026, gleiche Quelle)
+
+- Nach dem Ziel fragen; nur Fragen, deren Antwort das erste Ergebnis sichtbar ändert. Keine Geschlechtsfrage ohne Grund, keine künstliche Länge.
+- So schnell wie möglich zum ersten eigenen Ergebnis.
+- Wo es stimmt, die Hilfe im Ernstfall betonen (Frist, Verlust, Beleg), nur mit vorhandenen Funktionen.
+
+## Vor der Veröffentlichung je App prüfen
+
+Rechtliche Angaben, Datenschutzseite und Etikett, Bildrechte (`BILDNACHWEISE.md`), Barrierefreiheit (Vorlesefunktion, größte Schrift, Kontrast), keine Schlüssel im Code, KI-Dienst mit Tagesgrenze veröffentlicht. Veröffentlicht wird erst mit dem Ja des Inhabers.
