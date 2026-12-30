@@ -4,6 +4,54 @@ Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: 69,2 von 100 (inkl. A2
 auf Sammelzweig `f6d1e87`; Freigabetest noch nicht geprüft. Danach behoben (Stand nach `f6d1e87`): Datenschutz-Satz nennt alle
 übertragenen Angaben, Bezahlseite zeigt nur, was das Abo bringt, 7 Tage gratis. Frühere 81 (Fassung 1.2) gelten nicht mehr.
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Morgens in ein paar Sekunden wissen, was ich aus meinem eigenen Schrank anziehe.
+
+| Seite | Zweck | Hauptaktion | Nächster Schritt |
+| --- | --- | --- | --- |
+| Heute | eine Kombi für heute | „Trage ich heute“ | Seite „Heute getragen“ |
+| Schrank | alle Teile mit ihren Tragetagen | Teil antippen | Teil ändern oder heute tragen |
+| Bilanz | was ich wirklich trage | Tag antippen | nachtragen oder ändern |
+| Ich | Stil, Erinnerung, Sprache, Abo, Daten | Zeile antippen | die Unterseite |
+| Ergebnis nach dem Foto | ein Rat, darunter die Teile zum Prüfen | Speichern | Schrank oder Heute |
+
+**Signaturmoment:** Nach „Trage ich heute“ näht der rote Faden an jedem Teil den Stich von heute, von oben nach unten, mit leisem Tick am Ende.
+
+**Gewolltes Gefühl:** „Ich habe genug, und ich trage es.“
+
+**Verstöße und Abhilfe**
+- ✓ R1, T2: Teil, Ergebnis, Kalendertag, eigene Kombi, Wochenplan und Foto eines Teils: weg ohne Frage, danach steht „Zurücknehmen“ da und läuft
+  nicht ab. Foto, eigene Kombi und Wochenplan verschwanden vorher ohne Frage und ohne Weg zurück.
+- ✓ K6: Teil ohne Foto, Tag nachtragen, Teile berichtigen, Kombi bauen: Angefangenes geht nicht mehr durch Wischen oder das Kreuz verloren.
+- ✓ R3: Ließ sich nichts speichern, sagte die App trotzdem „gespeichert“. Jetzt steht alles wie vorher, und sie sagt, was zu tun ist.
+- ✓ R3: Ein Foto, das sich nicht öffnen lässt, wurde still übergangen. Jetzt steht es am Teil.
+- ✓ D2: Schrift, die auf unter 11 Punkt schrumpfen durfte (Wochentage, Namen, Bezahlseite), bleibt darüber.
+- ✓ B6: Alle Bewegungen achten auf „Bewegung reduzieren“, vorher nur die großen.
+- ✓ E2: Der Stich stand schon fertig da. Jetzt wird er genäht, unter einer Sekunde, und hält nichts auf.
+- Offen, R1: „Zusammenlegen“ lässt sich nicht zurücknehmen. Eine eigene Seite zeigt vorher beide Teile und sagt es. „Alles löschen“ fragt weiter nach.
+
+**Behobene Fehler**
+- ✓ Ab der 31. eigenen Kombi verschwand die älteste ohne ein Wort, auch beim Einlesen einer Sicherung.
+- ✓ Einen Kalendertag ändern löschte erst den alten Eintrag und speicherte dann den neuen. Jetzt beides in einem Zug.
+- ✓ Blieb die App über Mitternacht offen, zeigte „Heute“ weiter den alten Tag.
+
+**A-Regeln ohne Befund im Quelltext:** F1, F4, S2 (Kamera erst beim Auslöser, Mediathek ohne Erlaubnis), K1, K2 („bitte ansehen“), K3
+(Preise nur selbst eingetragen), K7, T3, T5 (jede Wischgeste hat eine Taste), B3, D3, D4, D5, D15, D18.
+
+**Was schiefgehen könnte und wie es geprüft ist**
+- Zurückgeholtes Teil ohne Foto, Plan oder Kombi: `testRemovedGarmentComesBackCompletely`.
+- Falsche Tragetage nach dem Zurückholen: `testDeletedDayComesBackWithItsNumbers`.
+- Speicher voll: `testFailedSaveLeavesNothingBehind`.
+
+**Am Gerät prüfen**
+- Zeile „Zurücknehmen“ über der Leiste unten in Schrank, Bilanz und Heute, auch bei größter Schrift.
+- Der Stich nach „Trage ich heute“ mit einem und mit fünf Teilen.
+- Schrank mit mehreren Hundert Teilen flüssig rollen.
+
+**Nur Niels**
+- Soll „Zusammenlegen“ auch zurücknehmbar werden, oder reicht die Seite mit beiden Teilen davor?
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f6d1e87` · 11 Bildschirmfotos (19:59 UTC), neuer als der Code (19:41 UTC)

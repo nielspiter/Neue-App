@@ -84,31 +84,26 @@ struct ClosetBackup: Codable, Equatable {
 extension ClosetBackup {
     init(garments: [Garment], events: [WearEvent], looks saved: [Look], now: Date = .now) {
         createdAt = now
-        pieces = garments.map {
-            Piece(uid: $0.uid, name: $0.name, category: $0.categoryRaw, colorName: $0.colorName, colorHex: $0.colorHex,
-                  pattern: $0.pattern, material: $0.material, formality: $0.formality, warmth: $0.warmthRaw,
-                  occasions: $0.occasionsRaw, price: $0.price, wearCount: $0.wearCount, lastWorn: $0.lastWorn, addedAt: $0.addedAt,
-                  photo: $0.photo, needsCheck: $0.needsCheck ? true : nil)
-        }
+        pieces = garments.map { Piece($0) }
         worn = events.map {
             Worn(date: $0.date, occasion: $0.occasionRaw, garmentIDs: $0.garmentIDsRaw,
                  previous: $0.previousRaw.isEmpty ? nil : $0.previousRaw)
         }
         let own = OwnOutfits.all().map(\.pieceIDs)
         outfits = own.isEmpty ? nil : own
-        looks = saved.isEmpty ? nil : saved.map {
-            SavedLook(date: $0.date, occasion: $0.occasionRaw, isPiece: $0.isPiece, analysis: $0.analysisData, photo: $0.photo)
-        }
+        looks = saved.isEmpty ? nil : saved.map { SavedLook($0) }
         let planned = PlanStore.all()
         plans = planned.isEmpty ? nil : planned
         week = WeekOccasions.load()?.map(\.rawValue)
     }
 
     /// Liest eine Sicherung ein und gibt die Zahl der neuen Teile zurück. Vorhandenes bleibt, nichts wird doppelt.
-    static func restore(_ backup: ClosetBackup, context: ModelContext) -> Int {
+    /// `nil`: Es ließ sich nicht speichern, dann ist nichts dazugekommen.
+    static func restore(_ backup: ClosetBackup, context: ModelContext) -> Int? {
+        UndoCenter.shared.clear()
         let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
         let fresh = newPieces(backup, existing: Set(garments.map(\.uid)))
-        for piece in fresh { context.insert(garment(piece)) }
+        for piece in fresh { context.insert(piece.garment()) }
 
         let events = (try? context.fetch(FetchDescriptor<WearEvent>())) ?? []
         for item in backup.worn {
@@ -122,12 +117,9 @@ extension ClosetBackup {
 
         let looks = ((try? context.fetch(FetchDescriptor<Look>())) ?? []).map(\.date)
         for item in backup.looks ?? [] where !isKnown(item.date, among: looks) {
-            guard let data = item.analysis, let analysis = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) else { continue }
-            let look = Look(analysis: analysis, occasion: Occasion(rawValue: item.occasion) ?? .casual, isPiece: item.isPiece, photo: item.photo)
-            look.date = item.date
-            context.insert(look)
+            if let look = item.look() { context.insert(look) }
         }
-        try? context.save()
+        guard context.keep() else { return nil }
 
         for ids in (backup.outfits ?? []).reversed() { OwnOutfits.add(ids) }
         let defaults = UserDefaults.standard
@@ -140,20 +132,44 @@ extension ClosetBackup {
         return fresh.count
     }
 
-    private static func garment(_ piece: Piece) -> Garment {
-        let garment = Garment(name: piece.name, category: GarmentCategory(rawValue: piece.category) ?? .accessory,
-                              colorName: piece.colorName, colorHex: piece.colorHex, formality: piece.formality,
-                              warmth: Warmth(rawValue: piece.warmth) ?? .medium, price: piece.price)
-        garment.uid = piece.uid
-        garment.pattern = piece.pattern
-        garment.material = piece.material
-        garment.occasionsRaw = piece.occasions
-        garment.wearCount = piece.wearCount
-        garment.lastWorn = piece.lastWorn
-        garment.addedAt = piece.addedAt
-        garment.photo = piece.photo
-        garment.needsCheck = piece.needsCheck ?? false
+}
+
+extension ClosetBackup.Piece {
+    init(_ garment: Garment) {
+        self.init(uid: garment.uid, name: garment.name, category: garment.categoryRaw, colorName: garment.colorName,
+                  colorHex: garment.colorHex, pattern: garment.pattern, material: garment.material, formality: garment.formality,
+                  warmth: garment.warmthRaw, occasions: garment.occasionsRaw, price: garment.price, wearCount: garment.wearCount,
+                  lastWorn: garment.lastWorn, addedAt: garment.addedAt, photo: garment.photo,
+                  needsCheck: garment.needsCheck ? true : nil)
+    }
+
+    func garment() -> Garment {
+        let garment = Garment(name: name, category: GarmentCategory(rawValue: category) ?? .accessory, colorName: colorName,
+                              colorHex: colorHex, formality: formality, warmth: Warmth(rawValue: warmth) ?? .medium, price: price)
+        garment.uid = uid
+        garment.pattern = pattern
+        garment.material = material
+        garment.occasionsRaw = occasions
+        garment.wearCount = wearCount
+        garment.lastWorn = lastWorn
+        garment.addedAt = addedAt
+        garment.photo = photo
+        garment.needsCheck = needsCheck ?? false
         return garment
+    }
+}
+
+extension ClosetBackup.SavedLook {
+    init(_ look: Look) {
+        self.init(date: look.date, occasion: look.occasionRaw, isPiece: look.isPiece, analysis: look.analysisData, photo: look.photo)
+    }
+
+    /// `nil`, wenn die Auswertung nicht lesbar ist.
+    func look() -> Look? {
+        guard let data = analysis, let read = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) else { return nil }
+        let look = Look(analysis: read, occasion: Occasion(rawValue: occasion) ?? .casual, isPiece: isPiece, photo: photo)
+        look.date = date
+        return look
     }
 }
 

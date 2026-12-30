@@ -72,7 +72,7 @@ struct FollowUpSection: View {
             busy = false
             switch result {
             case .success(let answer):
-                withAnimation(.snappy) { exchanges.append(Exchange(question: question, answer: answer)) }
+                withAnimation(Moves.snappy) { exchanges.append(Exchange(question: question, answer: answer)) }
                 text = ""
             case .failure(let error):
                 problem = error.message

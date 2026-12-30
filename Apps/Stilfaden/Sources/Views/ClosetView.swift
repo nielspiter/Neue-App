@@ -243,7 +243,6 @@ struct GarmentDetailView: View {
     @Query(sort: \WearEvent.date, order: .reverse) private var events: [WearEvent]
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     @State private var priceText = ""
-    @State private var confirmDelete = false
     /// Mit diesem Teil soll zusammengelegt werden: erst nachfragen.
     @State private var merging: Garment?
     @State private var showCamera = false
@@ -252,6 +251,8 @@ struct GarmentDetailView: View {
     @State private var cutting = false
     /// Das letzte Foto zeigte einen Menschen und blieb darum ganz.
     @State private var personSeen = false
+    /// Das gewählte Foto ließ sich nicht öffnen.
+    @State private var unreadable = false
 
     private var todayEvent: WearEvent? {
         events.first { Calendar.current.isDateInToday($0.date) && $0.garmentIDs.contains(garment.uid) }
@@ -264,6 +265,10 @@ struct GarmentDetailView: View {
                 picture
                 if personSeen {
                     Text(T("photo.person")).font(Face.small).foregroundStyle(Tone.ink)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                }
+                if unreadable {
+                    Text(T("photo.unreadable")).font(Face.small).foregroundStyle(Tone.warn)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                 }
                 TextField(T("detail.name"), text: $garment.name, axis: .vertical)
@@ -295,7 +300,12 @@ struct GarmentDetailView: View {
         .onChange(of: photoPick) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { await setPhoto(image) }
+                unreadable = false
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    await setPhoto(image)
+                } else {
+                    unreadable = true
+                }
                 photoPick = nil
             }
         }
@@ -323,11 +333,6 @@ struct GarmentDetailView: View {
             guard UserDefaults.standard.string(forKey: "shotOpen") == "merge" else { return }
             try? await Task.sleep(nanoseconds: 900_000_000)
             merging = others.first { $0.uid != garment.uid && $0.category == garment.category }
-        }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("detail.delete"), role: .destructive) {
-                leave { Wardrobe.remove(garment, context: context) }
-            }
         }
     }
 
@@ -362,7 +367,7 @@ struct GarmentDetailView: View {
             }
             Button { showLibrary = true } label: { Label(T("detail.photo.library"), systemImage: "photo") }
             if garment.photo != nil {
-                Button(role: .destructive) { garment.photo = nil } label: { Label(T("detail.photo.remove"), systemImage: "trash") }
+                Button(role: .destructive, action: removePhoto) label: { Label(T("detail.photo.remove"), systemImage: "trash") }
             }
         } label: {
             knob()
@@ -372,12 +377,26 @@ struct GarmentDetailView: View {
 
     private func setPhoto(_ image: UIImage) async {
         cutting = true
+        UndoCenter.shared.clear()
         let ready = await Cutout.prepare(image)
         garment.photo = ready.photo
         personSeen = ready.person
+        unreadable = false
         cutting = false
-        try? context.save()
-        Haptics.success()
+        if context.keep() { Haptics.success() }
+    }
+
+    private func removePhoto() {
+        guard let old = garment.photo else { return }
+        let piece = garment, store = context
+        garment.photo = nil
+        personSeen = false
+        guard context.keep() else { return }
+        UndoCenter.shared.propose(T("undo.photo")) {
+            guard !piece.isDeleted, piece.modelContext != nil else { return true }
+            piece.photo = old
+            return store.keep()
+        }
     }
 
     // MARK: Tragen
@@ -410,9 +429,8 @@ struct GarmentDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("unsure.detail")).font(Face.body).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
             Button(T("unsure.confirm")) {
-                withAnimation { garment.needsCheck = false }
-                try? context.save()
-                Haptics.success()
+                withAnimation(Moves.snappy) { garment.needsCheck = false }
+                if context.keep() { Haptics.success() }
             }
             .buttonStyle(.quietInk)
         }
@@ -454,9 +472,17 @@ struct GarmentDetailView: View {
                     TapRow(title: T("detail.merge"), detail: T("detail.merge.footer"), symbol: "chevron.up.chevron.down")
                 }
             }
-            Button { confirmDelete = true } label: { TapRow(title: T("detail.delete"), symbol: "") }
+            Button(action: remove) { TapRow(title: T("detail.delete"), symbol: "") }
         }
         .buttonStyle(.plain)
+    }
+
+    /// Ohne Nachfrage: Im Schrank steht danach „Zurücknehmen“.
+    private func remove() {
+        leave {
+            let text = T("undo.garment", garment.name)
+            if let restore = Wardrobe.remove(garment, context: context) { UndoCenter.shared.propose(text, restore: restore) }
+        }
     }
 
     private func merge(into target: Garment) {
@@ -478,7 +504,7 @@ struct GarmentDetailView: View {
         if garment.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             garment.name = SeriesColor.name(category: garment.category.title, color: garment.colorName)
         }
-        try? context.save()
+        context.keep()
     }
 }
 
@@ -642,6 +668,10 @@ struct ManualGarmentView: View {
     ]
 
     private var cleanName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var hasChanges: Bool {
+        if !cleanName.isEmpty || !priceText.isEmpty || category != .top || colorHex != Self.palette[3].hex { return true }
+        return warmth != .medium || formality != 3 || occasions != [.casual]
+    }
 
     var body: some View {
         NavigationStack {
@@ -649,7 +679,7 @@ struct ManualGarmentView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     GarmentFigure(cut: GarmentCut.best(category: category, name: name, warmth: warmth, formality: formality), hex: colorHex)
                         .frame(maxWidth: .infinity).frame(height: 200).padding(.vertical, 12)
-                        .animation(.snappy, value: category)
+                        .animation(Moves.snappy, value: category)
                     TextField(T("manual.name.placeholder"), text: $name, axis: .vertical)
                         .font(Face.title).foregroundStyle(Tone.ink).padding(.vertical, 8)
                     GarmentFields(category: $category, colorName: $colorName, colorHex: $colorHex, warmth: $warmth,
@@ -668,7 +698,8 @@ struct ManualGarmentView: View {
             .pageGround()
             .navigationTitle(T("add.manual"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { DraftClose(hasChanges: hasChanges) } }
+            .interactiveDismissDisabled(hasChanges)
         }
         .presentationBackground(Tone.page)
     }
@@ -679,7 +710,8 @@ struct ManualGarmentView: View {
         context.insert(Garment(name: title, category: category, colorName: colorName, colorHex: colorHex, formality: formality,
                                warmth: warmth, occasions: Occasion.allCases.filter(occasions.contains),
                                price: WearMath.parsePrice(priceText)))
-        try? context.save()
+        // Nicht gespeichert: Das Blatt bleibt mit allem Eingetippten offen.
+        guard context.keep() else { return }
         Wardrobe.evaluate(context: context, badges: badges)
         Haptics.success()
         dismiss()
@@ -737,7 +769,7 @@ struct StarterPicker: View {
         let on = StarterChoice.contains(piece, in: raw)
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
+            withAnimation(Moves.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 GarmentFigure(cut: piece.cut, hex: piece.hex).padding(8)
@@ -746,7 +778,7 @@ struct StarterPicker: View {
                     .pickMark(on)
                     .aspectRatio(0.86, contentMode: .fit)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).lineLimit(2, reservesSpace: true)
-                    .minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                    .minimumScaleFactor(0.85).multilineTextAlignment(.leading)
             }
         }
         .buttonStyle(.plain)
@@ -754,8 +786,7 @@ struct StarterPicker: View {
     }
 
     private func add() {
-        StarterChoice.add(picked, context: context, badges: badges)
-        raw = ""
+        if StarterChoice.add(picked, context: context, badges: badges) { raw = "" }
     }
 }
 
@@ -776,14 +807,16 @@ enum StarterChoice {
     }
 
     @MainActor
-    static func add(_ pieces: [StarterPiece], context: ModelContext, badges: BadgeStore) {
+    @discardableResult
+    static func add(_ pieces: [StarterPiece], context: ModelContext, badges: BadgeStore) -> Bool {
         for piece in pieces {
             context.insert(Garment(name: T(piece.key), category: piece.category, colorName: T(piece.colorKey), colorHex: piece.hex,
                                    formality: piece.formality, warmth: piece.warmth, occasions: piece.occasions))
         }
-        try? context.save()
+        guard context.keep() else { return false }
         Wardrobe.evaluate(context: context, badges: badges)
         Haptics.success()
+        return true
     }
 }
 
@@ -820,7 +853,7 @@ struct GrowingThread: View {
         let on = StarterChoice.contains(piece, in: raw)
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
+            withAnimation(Moves.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
         } label: {
             VStack(spacing: 6) {
                 GarmentFigure(cut: piece.cut, hex: piece.hex).frame(height: 64)
@@ -829,7 +862,7 @@ struct GrowingThread: View {
                     .frame(maxWidth: .infinity)
                     .pickMark(on)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
-                    .lineLimit(2, reservesSpace: true).minimumScaleFactor(0.8)
+                    .lineLimit(2, reservesSpace: true).minimumScaleFactor(0.85)
             }
             .contentShape(Rectangle())
         }

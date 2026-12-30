@@ -158,7 +158,6 @@
 "detail.color" = "Color";
 "detail.cost" = "%@ por uso";
 "detail.delete" = "Quitar del armario";
-"detail.delete.confirm" = "¿Quitar esta prenda? También desaparecerá de tus planes.";
 "detail.formality" = "Formalidad";
 "detail.goal" = "Faltan %d para llegar a 30, una regla conocida para aprovechar una prenda.";
 "detail.merge" = "Unir con otra prenda";
@@ -178,6 +177,8 @@
 "detail.until.one" = "Póntelo %d vez más y costará como mucho %@ por uso.";
 "detail.warmth" = "Abrigo";
 "detail.wear" = "Me lo pongo hoy";
+"draft.keep" = "Seguir editando";
+"draft.title" = "¿Descartar lo introducido?";
 "export.check.ok" = "confirmado";
 "export.check.open" = "dudoso, sin confirmar";
 "export.header" = "Nombre;Tipo;Color;Precio;Usos;Coste por uso;Último uso;Reconocimiento";
@@ -191,7 +192,6 @@
 "level.improve" = "se puede mejorar";
 "level.strong" = "muy bien";
 "look.delete" = "Borrar este resultado";
-"look.delete.confirm" = "¿Borrar la foto y el resultado? Las prendas siguen en el armario.";
 "manual.footer" = "Puedes dejar vacíos el nombre y el precio y añadirlos después.";
 "manual.name.placeholder" = "Nombre, p. ej. cazadora vaquera";
 "manual.save" = "Al armario";
@@ -244,7 +244,6 @@
 "month.day.none" = "Ese día no hay nada registrado.";
 "month.day.worn" = "día %d, registrado";
 "month.delete" = "Eliminar";
-"month.delete.confirm" = "¿Eliminar esta entrada? Las prendas ya no contarán como usadas ese día.";
 "month.edit" = "Cambiar";
 "month.empty" = "Nada registrado este mes.";
 "month.hint" = "Toca un día para cambiarlo o completarlo.";
@@ -293,6 +292,7 @@
 "paywall.trial.one" = "%d día gratis";
 "paywall.year" = "Anual";
 "photo.person" = "En la foto hay una persona, por eso queda entera. Pon la prenda sola y se recortará.";
+"photo.unreadable" = "No se pudo abrir esta foto. Elige otra o haz una nueva.";
 "plan.cta" = "A mi armario";
 "plan.partly" = "No todo está marcado para esta ocasión.";
 "plan.privacy" = "Solo se trata de ropa, nunca de tu cuerpo. Una foto solo se envía si das tu permiso.";
@@ -399,6 +399,8 @@
 "road.wear" = "Registra tu primera combinación";
 "road.wear.d" = "Elige una en «Hoy» y tócala.";
 "sample.label" = "Ejemplo";
+"save.failed.body" = "Todo está como antes. Casi siempre el iPhone no tiene espacio: libera un poco e inténtalo otra vez.";
+"save.failed.title" = "No se ha guardado";
 "scan.buy.title" = "Revisar antes de comprar";
 "scan.describe" = "¿Para qué? Por ejemplo, «boda en el jardín»";
 "scan.extra.label" = "Ahora la etiqueta";
@@ -520,6 +522,13 @@
 "trip.share.head" = "Lista para %d días";
 "trip.share.head.one" = "Lista para %d día";
 "trip.title" = "Hacer la maleta";
+"undo.day" = "El día vuelve a estar libre";
+"undo.entry" = "Registro eliminado";
+"undo.garment" = "Ya no está en el armario: %@";
+"undo.look" = "Resultado borrado";
+"undo.outfit" = "Combinación borrada";
+"undo.photo" = "Foto quitada";
+"undo.week" = "Semana vaciada";
 "unsure.badge" = "por revisar";
 "unsure.balance" = "%d prendas no se reconocieron bien. Míralas en el armario.";
 "unsure.balance.one" = "%d prenda no se reconoció bien. Mírala en el armario.";

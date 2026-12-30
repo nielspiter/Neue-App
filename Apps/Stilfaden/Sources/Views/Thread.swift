@@ -390,7 +390,7 @@ enum StitchMath {
 }
 
 /// Naht aus einzelnen Stichen, ein Stich je Tragetag, umbrochen nach der Breite.
-struct StitchField: View {
+struct StitchField: View, Animatable {
     let count: Int
     var pitch: CGFloat = 8
     var row: CGFloat = 8
@@ -400,6 +400,13 @@ struct StitchField: View {
     var limit = 100
     /// Der letzte Stich ist heute dazugekommen: Er steht kräftig, die älteren blasser.
     var fresh = false
+    /// Wie weit der letzte Stich schon genäht ist (0 bis 1).
+    var sewn: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { sewn }
+        set { sewn = newValue }
+    }
 
     var body: some View {
         let parts = StitchMath.split(count, limit: limit)
@@ -421,7 +428,7 @@ struct StitchField: View {
         var pale = context
         if fresh { pale.opacity = 0.5 }
         sew(path(0..<older, perRow: perRow), width: width, in: pale)
-        if fresh { sew(path(older..<shown, perRow: perRow), width: width + 1, in: context) }
+        if fresh, sewn > 0 { sew(path(older..<shown, perRow: perRow).trimmedPath(from: 0, to: min(sewn, 1)), width: width + 1, in: context) }
     }
 
     private func path(_ range: Range<Int>, perRow: Int) -> Path {

@@ -48,10 +48,10 @@ struct CorrectPiecesView: View {
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() }.disabled(busy) }
+                ToolbarItem(placement: .cancellationAction) { DraftClose(hasChanges: changed).disabled(busy) }
             }
             .safeAreaInset(edge: .bottom) { actions }
-            .interactiveDismissDisabled(busy)
+            .interactiveDismissDisabled(busy || changed)
             .onAppear {
                 if edits.isEmpty { edits = items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) } }
             }

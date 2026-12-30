@@ -20,6 +20,7 @@ struct DayEntryView: View {
     @State private var chosen: [UUID] = []
 
     private var pieces: [Garment] { chosen.compactMap { id in garments.first { $0.uid == id } } }
+    private var hasChanges: Bool { Set(chosen) != Set(edit.event?.garmentIDs ?? []) }
     private var categories: [GarmentCategory] {
         GarmentCategory.allCases.filter { category in garments.contains { $0.category == category } }
     }
@@ -53,7 +54,8 @@ struct DayEntryView: View {
             .pageGround()
             .navigationTitle(edit.day.formatted(.appDateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).capitalizedFirst)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark(label: T("common.cancel")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { DraftClose(hasChanges: hasChanges) } }
+            .interactiveDismissDisabled(hasChanges)
             .onAppear { if chosen.isEmpty { chosen = edit.event?.garmentIDs ?? [] } }
         }
         .presentationBackground(Tone.page)
@@ -71,7 +73,8 @@ struct DayEntryView: View {
 
     private func save() {
         let occasion = edit.event?.occasion ?? WeekOccasions.occasion(on: edit.day) ?? .casual
-        Wardrobe.log(pieces, on: edit.day, occasion: occasion, replacing: edit.event, context: context, badges: badges)
+        // Nicht gespeichert: Die Auswahl bleibt offen stehen.
+        guard Wardrobe.log(pieces, on: edit.day, occasion: occasion, replacing: edit.event, context: context, badges: badges) != nil else { return }
         Haptics.success()
         dismiss()
     }

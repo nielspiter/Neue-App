@@ -6,11 +6,15 @@ import PhotoCore
 /// Alles, was beim Tragen, Zurücknehmen, Zusammenlegen und Löschen im Schrank passiert.
 @MainActor
 enum Wardrobe {
+    /// Holt etwas Gelöschtes zurück. Gibt zurück, ob es wirklich wieder gespeichert ist.
+    typealias Restore = @MainActor () -> Bool
+
     /// Teile als „heute getragen“ eintragen. Jedes Teil zählt höchstens einmal am Tag: Kosten pro Tragen rechnen mit
     /// Tragetagen. Gibt `true` zurück, wenn dabei ein lange nicht getragenes Teil dran war.
     @discardableResult
     static func wear(_ garments: [Garment], occasion: Occasion, context: ModelContext, badges: BadgeStore, now: Date = .now) -> Bool {
         guard !garments.isEmpty else { return false }
+        UndoCenter.shared.clear()
         var woke = false
         var previous: [UUID: Date?] = [:]
         for garment in garments {
@@ -23,7 +27,7 @@ enum Wardrobe {
         let event = WearEvent(date: now, occasion: occasion, garmentIDs: garments.map(\.uid))
         event.previous = previous
         context.insert(event)
-        try? context.save()
+        guard context.keep() else { return false }
         badges.evaluate("sleeper", when: woke)
         evaluate(context: context, badges: badges)
         Haptics.success()
@@ -32,7 +36,47 @@ enum Wardrobe {
 
     /// Nimmt einen Eintrag „heute getragen“ zurück. Steht ein Teil am selben Tag noch in einem anderen Eintrag, bleibt
     /// der Tragetag gezählt und gehört ab dann zu jenem Eintrag.
-    static func undo(_ event: WearEvent, context: ModelContext) {
+    /// Das Ergebnis trägt ihn wieder ein, mit denselben Zahlen wie davor; `nil`, wenn sich nichts speichern ließ.
+    @discardableResult
+    static func undo(_ event: WearEvent, context: ModelContext) -> Restore? {
+        UndoCenter.shared.clear()
+        let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+        let events = ((try? context.fetch(FetchDescriptor<WearEvent>())) ?? []).filter { $0 !== event }
+        let pieces = garments.map { (garment: $0, wears: $0.wearCount, last: $0.lastWorn) }
+        let entries = events.map { (event: $0, previous: $0.previousRaw) }
+        let date = event.date, occasion = event.occasionRaw, ids = event.garmentIDsRaw, previous = event.previousRaw
+
+        takeBack(event, context: context)
+        guard context.keep() else { return nil }
+        Haptics.tick()
+
+        let changedPieces = pieces.filter { $0.garment.wearCount != $0.wears || $0.garment.lastWorn != $0.last }
+            .map { (id: $0.garment.uid, wears: $0.wears - $0.garment.wearCount, before: $0.last, after: $0.garment.lastWorn) }
+        let changedEntries = entries.filter { $0.event.previousRaw != $0.previous }
+            .map { (id: $0.event.persistentModelID, before: $0.previous, after: $0.event.previousRaw) }
+        return {
+            let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            for change in changedPieces {
+                guard let garment = garments.first(where: { $0.uid == change.id }) else { continue }
+                garment.wearCount = max(garment.wearCount + change.wears, 0)
+                if garment.lastWorn == change.after { garment.lastWorn = change.before }
+            }
+            let events = (try? context.fetch(FetchDescriptor<WearEvent>())) ?? []
+            for change in changedEntries {
+                guard let entry = events.first(where: { $0.persistentModelID == change.id }), entry.previousRaw == change.after else { continue }
+                entry.previousRaw = change.before
+            }
+            let back = WearEvent(date: date, occasion: .casual, garmentIDs: [])
+            back.occasionRaw = occasion
+            back.garmentIDsRaw = ids
+            back.previousRaw = previous
+            context.insert(back)
+            return context.keep()
+        }
+    }
+
+    /// Der Teil ohne Speichern, damit Ändern (`log`) in einem Zug gespeichert wird: Der alte Eintrag ist nie weg, bevor der neue steht.
+    private static func takeBack(_ event: WearEvent, context: ModelContext) {
         let garments = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
         let events = (try? context.fetch(FetchDescriptor<WearEvent>())) ?? []
         let sameDay = events.filter { $0 !== event && Calendar.current.isDate($0.date, inSameDayAs: event.date) }
@@ -70,8 +114,6 @@ enum Wardrobe {
             }
         }
         context.delete(event)
-        try? context.save()
-        Haptics.tick()
     }
 
     /// Einen vergangenen Tag nachtragen oder ändern. Jedes Teil zählt auch hier höchstens einmal am Tag; ein früherer Tag
@@ -81,11 +123,12 @@ enum Wardrobe {
                     badges: BadgeStore, now: Date = .now) -> WearEvent? {
         let calendar = Calendar.current
         guard !garments.isEmpty, calendar.startOfDay(for: day) <= calendar.startOfDay(for: now) else { return nil }
+        UndoCenter.shared.clear()
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
         let date = old?.date ?? (calendar.isDate(day, inSameDayAs: now) ? now : noon)
         let counts = Dictionary(garments.map { ($0.uid, $0.wearCount) }, uniquingKeysWith: { first, _ in first })
-        if let old { undo(old, context: context) }
-        let events = ((try? context.fetch(FetchDescriptor<WearEvent>())) ?? []).filter { calendar.isDate($0.date, inSameDayAs: date) }
+        if let old { takeBack(old, context: context) }
+        let events = ((try? context.fetch(FetchDescriptor<WearEvent>())) ?? []).filter { $0 !== old && calendar.isDate($0.date, inSameDayAs: date) }
         var previous: [UUID: Date?] = [:]
         for garment in garments {
             if events.contains(where: { $0.garmentIDs.contains(garment.uid) }) { continue }
@@ -99,7 +142,7 @@ enum Wardrobe {
         let event = WearEvent(date: date, occasion: occasion, garmentIDs: garments.map(\.uid))
         event.previous = previous
         context.insert(event)
-        try? context.save()
+        guard context.keep() else { return nil }
         evaluate(context: context, badges: badges)
         return event
     }
@@ -107,6 +150,7 @@ enum Wardrobe {
     /// Doppelt erkanntes Teil zusammenlegen: Tragetage zählen, gemeinsame Tage nur einmal; Preis und Foto gehen mit,
     /// wo sie fehlen. Pläne, eigene Kombis und Einträge zeigen danach auf das verbleibende Teil.
     static func merge(_ garment: Garment, into target: Garment, context: ModelContext, defaults: UserDefaults = .standard) {
+        UndoCenter.shared.clear()
         let events = (try? context.fetch(FetchDescriptor<WearEvent>())) ?? []
         func days(_ id: UUID) -> Set<Date> {
             Set(events.filter { $0.garmentIDs.contains(id) }.map { Calendar.current.startOfDay(for: $0.date) })
@@ -126,31 +170,70 @@ enum Wardrobe {
             if let before = previous.removeValue(forKey: old), previous[new] == nil { previous.updateValue(before, forKey: new) }
             event.previous = previous
         }
+        context.delete(garment)
+        // Erst wenn das Teil wirklich weg ist, ziehen Pläne und Kombis nach.
+        guard context.keep() else { return }
         PlanStore.replace(old, with: new, defaults: defaults)
         OwnOutfits.replace(old, with: new, defaults: defaults)
-        context.delete(garment)
-        try? context.save()
         Haptics.success()
     }
 
     /// Teil entfernen, auch aus Plänen und eigenen Kombis, damit nirgends eine Lücke bleibt.
-    static func remove(_ garment: Garment, context: ModelContext, defaults: UserDefaults = .standard) {
-        PlanStore.replace(garment.uid, with: nil, defaults: defaults)
-        OwnOutfits.replace(garment.uid, with: nil, defaults: defaults)
+    /// Das Ergebnis legt es samt Foto, Tragetagen, Plänen und Kombis zurück; `nil`, wenn sich nichts speichern ließ.
+    @discardableResult
+    static func remove(_ garment: Garment, context: ModelContext, defaults: UserDefaults = .standard) -> Restore? {
+        UndoCenter.shared.clear()
+        let id = garment.uid, copy = ClosetBackup.Piece(garment)
+        let plans = PlanStore.all(defaults: defaults).filter { UUIDList.parse($0.value).contains(id) }
+        let outfits = OwnOutfits.all(defaults: defaults)
         context.delete(garment)
-        try? context.save()
+        guard context.keep() else { return nil }
+        PlanStore.replace(id, with: nil, defaults: defaults)
+        OwnOutfits.replace(id, with: nil, defaults: defaults)
+        return {
+            context.insert(copy.garment())
+            guard context.keep() else { return false }
+            // Ein inzwischen neu geplanter Tag bleibt, wie er ist.
+            for (key, value) in plans where defaults.string(forKey: key) == nil { defaults.set(value, forKey: key) }
+            for (place, entry) in outfits.enumerated() where entry.pieceIDs.contains(id) {
+                OwnOutfits.putBack(entry, at: place, defaults: defaults)
+            }
+            return true
+        }
+    }
+
+    /// Ein geprüftes Outfit löschen. Das Ergebnis holt es samt Foto zurück.
+    @discardableResult
+    static func remove(_ look: Look, context: ModelContext) -> Restore? {
+        UndoCenter.shared.clear()
+        let copy = ClosetBackup.SavedLook(look), verdict = look.verdict
+        context.delete(look)
+        guard context.keep() else { return nil }
+        return {
+            guard let back = copy.look() else { return false }
+            back.verdict = verdict
+            context.insert(back)
+            return context.keep()
+        }
     }
 
     /// Löscht wirklich alles, was diese App über den Nutzer gespeichert hat. Die gewählte Sprache bleibt.
-    static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) {
-        try? context.deleteEach(Garment.self)
-        try? context.deleteEach(Look.self)
-        try? context.deleteEach(WearEvent.self)
-        try? context.save()
+    /// Gibt `false` zurück, wenn es nicht ging: Dann ist nichts gelöscht.
+    @discardableResult
+    static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) -> Bool {
+        UndoCenter.shared.clear()
+        let isGone = context.keep { store in
+            try store.deleteEach(Garment.self)
+            try store.deleteEach(Look.self)
+            try store.deleteEach(WearEvent.self)
+            try store.save()
+        }
+        guard isGone else { return false }
         badges.reset()
         SeriesQueue.standard.clear()
         MorningReminder.off()
         clearSettings(defaults)
+        return true
     }
 
     static func clearSettings(_ defaults: UserDefaults) {

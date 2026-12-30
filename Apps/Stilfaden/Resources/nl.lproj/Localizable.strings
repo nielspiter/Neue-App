@@ -158,7 +158,6 @@
 "detail.color" = "Kleur";
 "detail.cost" = "%@ per keer";
 "detail.delete" = "Uit de kast halen";
-"detail.delete.confirm" = "Dit stuk verwijderen? Het verdwijnt ook uit je plannen.";
 "detail.formality" = "Hoe gekleed";
 "detail.goal" = "Nog %d keer tot 30, een bekende vuistregel voor hoe vaak je iets zou moeten dragen.";
 "detail.merge" = "Samenvoegen met ander stuk";
@@ -178,6 +177,8 @@
 "detail.until.one" = "Draag het nog %d keer, dan kost het hoogstens %@ per keer.";
 "detail.warmth" = "Warmte";
 "detail.wear" = "Draag ik vandaag";
+"draft.keep" = "Verder bewerken";
+"draft.title" = "Ingevoerde gegevens weggooien?";
 "export.check.ok" = "bevestigd";
 "export.check.open" = "onzeker, niet bevestigd";
 "export.header" = "Naam;Soort;Kleur;Prijs;Gedragen;Kosten per keer;Laatst gedragen;Herkenning";
@@ -191,7 +192,6 @@
 "level.improve" = "kan beter";
 "level.strong" = "heel mooi";
 "look.delete" = "Dit resultaat verwijderen";
-"look.delete.confirm" = "Foto en resultaat verwijderen? De stukken blijven in je kast.";
 "manual.footer" = "Naam en prijs mag je leeg laten en later invullen.";
 "manual.name.placeholder" = "Naam, bijv. spijkerjack";
 "manual.save" = "In de kast";
@@ -244,7 +244,6 @@
 "month.day.none" = "Op deze dag is niets genoteerd.";
 "month.day.worn" = "%d, genoteerd";
 "month.delete" = "Verwijderen";
-"month.delete.confirm" = "Deze notitie verwijderen? De stukken tellen die dag dan niet meer als gedragen.";
 "month.edit" = "Wijzigen";
 "month.empty" = "Deze maand is niets genoteerd.";
 "month.hint" = "Tik op een dag om hem te wijzigen of aan te vullen.";
@@ -293,6 +292,7 @@
 "paywall.trial.one" = "%d dag gratis";
 "paywall.year" = "Jaarlijks";
 "photo.person" = "Er staat iemand op de foto, dus blijft hij heel. Leg het stuk alleen neer, dan wordt het uitgeknipt.";
+"photo.unreadable" = "Deze foto kon niet worden geopend. Kies een andere of maak een nieuwe.";
 "plan.cta" = "Naar mijn kast";
 "plan.partly" = "Niet alles hiervan staat voor deze gelegenheid genoteerd.";
 "plan.privacy" = "Het gaat alleen om kleding, nooit om je lichaam. Een foto wordt pas verstuurd als je akkoord gaat.";
@@ -399,6 +399,8 @@
 "road.wear" = "Noteer je eerste outfit";
 "road.wear.d" = "Kies er een bij ‘Vandaag’ en tik erop.";
 "sample.label" = "Voorbeeld";
+"save.failed.body" = "Alles is zoals het was. Meestal is de iPhone vol: maak wat ruimte vrij en probeer het opnieuw.";
+"save.failed.title" = "Niet opgeslagen";
 "scan.buy.title" = "Checken voor je koopt";
 "scan.describe" = "Waarvoor? Bijvoorbeeld ‘bruiloft in de tuin’";
 "scan.extra.label" = "Nu het label";
@@ -520,6 +522,13 @@
 "trip.share.head" = "Paklijst voor %d dagen";
 "trip.share.head.one" = "Paklijst voor %d dag";
 "trip.title" = "Koffer pakken";
+"undo.day" = "Dag is weer open";
+"undo.entry" = "Vermelding verwijderd";
+"undo.garment" = "Niet meer in je kast: %@";
+"undo.look" = "Resultaat verwijderd";
+"undo.outfit" = "Outfit verwijderd";
+"undo.photo" = "Foto verwijderd";
+"undo.week" = "Week leeggemaakt";
 "unsure.badge" = "nog bekijken";
 "unsure.balance" = "%d stuks zijn onzeker herkend. Bekijk ze in je kast.";
 "unsure.balance.one" = "%d stuk is onzeker herkend. Bekijk het in je kast.";

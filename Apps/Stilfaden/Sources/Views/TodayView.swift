@@ -109,6 +109,10 @@ struct TodayView: View {
             guard now == .active else { return }
             today = Calendar.current.startOfDay(for: .now)
         }
+        // Über Mitternacht offen geblieben oder in einer anderen Zeitzone: Es gilt der neue Tag.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            today = Calendar.current.startOfDay(for: .now)
+        }
         .sheet(item: $sheet) { panel in
             switch panel {
             case .day: DayChoiceSheet()
@@ -139,7 +143,7 @@ struct TodayView: View {
 
     private var key: Key {
         Key(garments: garments.map { "\($0.uid)\($0.categoryRaw)\($0.colorHex)\($0.formality)\($0.warmthRaw)\($0.occasionsRaw)" },
-            occasion: occasion, weather: weather, day: today, tick: tick, taste: Taste(OnboardingStore.load()))
+            occasion: occasion, weather: weather, day: today, tick: tick + UndoCenter.shared.restored, taste: Taste(OnboardingStore.load()))
     }
 
     private func rebuild() {
@@ -571,8 +575,7 @@ struct TodayView: View {
             if garments.isEmpty { GrowingThread().padding(.top, 8) }
             if garments.isEmpty, !starters.isEmpty {
                 Button(T("starter.add", starters.count)) {
-                    StarterChoice.add(starters, context: context, badges: badges)
-                    starterRaw = ""
+                    if StarterChoice.add(starters, context: context, badges: badges) { starterRaw = "" }
                 }
                 .buttonStyle(.ink).padding(.top, 8)
             } else {
@@ -767,7 +770,7 @@ struct PieceLabel: View {
                 Button(action: onSwap) {
                     VStack(alignment: .leading, spacing: 0) {
                         name
-                        Text(T("today.swap")).font(Face.small).underline().foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("today.swap")).font(Face.small).underline().foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.85)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
                 }
@@ -785,7 +788,7 @@ struct PieceLabel: View {
     private var name: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(garment.name).font(compact ? Face.smallStrong : .subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
-                .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
             if garment.needsCheck {
                 Image(systemName: "questionmark.circle").font(.subheadline).foregroundStyle(Tone.warn)
                     .accessibilityLabel(T("unsure.badge"))
@@ -798,11 +801,11 @@ struct PieceLabel: View {
         if owned != nil {
             if isOnly {
                 Text(OnlyOne.text(garment.category)).font(compact ? Face.small : .subheadline).foregroundStyle(Tone.muted)
-                    .lineLimit(compact ? 2 : 3).minimumScaleFactor(0.7)
+                    .lineLimit(compact ? 2 : 3).minimumScaleFactor(0.85)
             } else {
                 Button(action: onSwap) {
                     Text(T("today.swap")).font(.subheadline.weight(.medium)).foregroundStyle(Tone.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                         .padding(.horizontal, 16).frame(minHeight: 44)
                         .background(Tone.soft, in: Capsule()).contentShape(Capsule())
                 }
@@ -876,7 +879,7 @@ struct OutfitRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Button { onSwap(garment) } label: {
-                    Text(T("today.swap")).font(Face.body).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(T("today.swap")).font(Face.body).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.65)
                         .padding(.horizontal, 24).frame(minHeight: 56)
                         .background(Tone.soft, in: Capsule()).contentShape(Capsule())
                 }

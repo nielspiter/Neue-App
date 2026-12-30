@@ -80,6 +80,7 @@ light
 73b-kauf-farblich-aehnlich -shotStage 2 -seedDemo YES -shotScan YES -shotMode buy -seedExtra backpack -app.language de
 74-wetterfrage -shotStage 2 -seedDemo YES -seedExtra oldweather -app.language de
 75-kalender-tag -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen daylist -app.language de
+75c-kalender-zuruecknehmen -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen dayremove -app.language de
 75b-kalender-aendern -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen dayedit -app.language de
 76-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -app.language de
 dark

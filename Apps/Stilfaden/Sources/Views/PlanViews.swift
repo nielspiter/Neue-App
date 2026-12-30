@@ -49,6 +49,8 @@ struct WeekPlanView: View {
                     .buttonStyle(.ink).disabled(garments.count < 3 || plans.count >= 7)
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
+            .undoBar()
+            .onChange(of: UndoCenter.shared.restored) { _, _ in read() }
             .pageGround()
             .navigationTitle(T("week.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -86,7 +88,7 @@ struct WeekPlanView: View {
                 if pieces.contains(where: { !OutfitPlanner.suits($0.piece, occasion: occasion(day)) }) { PartlyNote() }
                 HStack(spacing: 24) {
                     Button(T("week.other")) { another(index) }
-                    Button(T("week.remove")) { write([], index) }
+                    Button(T("week.remove")) { remove([index], text: T("undo.day")) }
                 }
                 .buttonStyle(TextButtonStyle())
             }
@@ -143,10 +145,21 @@ struct WeekPlanView: View {
     private func write(_ ids: [UUID], _ index: Int) {
         guard days.indices.contains(index) else { return }
         PlanStore.set(ids, for: days[index])
-        withAnimation(.snappy) { plans[index] = ids.isEmpty ? nil : ids }
+        withAnimation(Moves.snappy) { plans[index] = ids.isEmpty ? nil : ids }
     }
 
-    private func clearAll() { for index in days.indices { write([], index) } }
+    private func clearAll() { remove(Array(days.indices), text: T("undo.week")) }
+
+    /// Pläne wegnehmen; unten steht danach „Zurücknehmen“.
+    private func remove(_ places: [Int], text: String) {
+        let dates = days
+        let old = plans.filter { places.contains($0.key) && dates.indices.contains($0.key) }
+        for index in places { write([], index) }
+        UndoCenter.shared.propose(text) {
+            for (index, ids) in old { PlanStore.set(ids, for: dates[index]) }
+            return true
+        }
+    }
 }
 
 /// Zwei Teile einer Zeile; bei sehr großer Schrift untereinander.
@@ -339,10 +352,12 @@ struct BuildOutfitView: View {
                 Button(T("build.save"), action: save).buttonStyle(.ink).disabled(chosen.count < 2)
                     .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
+            .undoBar()
             .pageGround()
             .navigationTitle(T("build.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { DraftClose(hasChanges: !chosen.isEmpty) } }
+            .interactiveDismissDisabled(!chosen.isEmpty)
             .onAppear(perform: load)
         }
         .presentationBackground(Tone.page)
@@ -380,7 +395,7 @@ struct BuildOutfitView: View {
 
     private func toggle(_ garment: Garment) {
         Haptics.tick()
-        withAnimation(.snappy) {
+        withAnimation(Moves.snappy) {
             if chosen.contains(garment.uid) {
                 chosen.removeAll { $0 == garment.uid }
             } else {
@@ -444,6 +459,7 @@ struct OwnOutfitsList: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: UndoCenter.shared.restored) { _, _ in withAnimation(Moves.snappy) { entries = OwnOutfits.all() } }
     }
 
     private func row(_ entry: OwnOutfits.Entry, _ parts: [Garment]) -> some View {
@@ -453,8 +469,13 @@ struct OwnOutfitsList: View {
             HStack(spacing: 10) {
                 OutfitStrip(pieces: parts, height: 76)
                 Button {
+                    let place = OwnOutfits.all().firstIndex { $0.id == entry.id } ?? 0
                     OwnOutfits.remove(entry.id)
-                    withAnimation(.snappy) { entries = OwnOutfits.all() }
+                    withAnimation(Moves.snappy) { entries = OwnOutfits.all() }
+                    UndoCenter.shared.propose(T("undo.outfit")) {
+                        OwnOutfits.putBack(entry, at: place)
+                        return true
+                    }
                 } label: { Image(systemName: "trash").foregroundStyle(Tone.muted).frame(width: 44, height: 44) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("build.delete"))
@@ -472,7 +493,7 @@ struct OwnOutfitsList: View {
                     Button(T("today.plan.tomorrow")) {
                         PlanStore.set(parts.map(\.uid), for: PlanStore.tomorrow)
                         Haptics.success()
-                        withAnimation(.snappy) { tomorrow = ids }
+                        withAnimation(Moves.snappy) { tomorrow = ids }
                     }
                 }
             }
@@ -501,6 +522,7 @@ struct OwnOutfitsView: View {
     var body: some View {
         NavigationStack {
             ScrollView { OwnOutfitsList().padding(.horizontal, 24).padding(.vertical, 16) }
+                .undoBar()
                 .pageGround()
                 .navigationTitle(T("build.saved"))
                 .navigationBarTitleDisplayMode(.inline)

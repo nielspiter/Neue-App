@@ -33,21 +33,27 @@ struct RootView: View {
         TabView(selection: $tab) {
             TodayView(start: start, openCloset: { tab = "closet" })
                 .quietTabBar()
+                .undoBar()
                 .tabItem { Label(T("tab.today"), systemImage: "tshirt").environment(\.symbolVariants, .none) }.tag("today")
             ClosetView(filter: $closetFilter, start: start)
                 .quietTabBar()
+                .undoBar()
                 .tabItem { Label(T("tab.closet"), systemImage: "hanger").environment(\.symbolVariants, .none) }.tag("closet")
             BalanceView(start: start, openToday: { tab = "today" }, openResting: {
                 closetFilter = .resting
                 tab = "closet"
             })
                 .quietTabBar()
+                .undoBar()
                 .tabItem { Label(T("tab.balance"), systemImage: "calendar").environment(\.symbolVariants, .none) }.tag("balance")
             ProfileView(onDeleted: { tab = "today" })
                 .quietTabBar()
+                .undoBar()
                 .tabItem { Label(T("tab.profile"), systemImage: "person").environment(\.symbolVariants, .none) }.tag("profile")
         }
         .tint(Tone.ink)
+        // An anderer Stelle weitergemacht: Das Angebot „Zurücknehmen“ hat ausgedient.
+        .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
         .badgeCelebration(store: badges)
         .onAppear(perform: prepareShots)
         // Eine abgebrochene Serie macht beim nächsten Start weiter.
@@ -100,6 +106,7 @@ struct RootView: View {
     private var canCheck: Bool { AppRecipe.canCheck(core.analysis) }
 
     private func start(_ action: StartAction) {
+        UndoCenter.shared.clear()
         // Ohne Dienst gleich sagen, dass Prüfen gerade nicht geht, statt erst nach Foto und Zustimmung.
         if [.checkOutfit, .addPiece, .buyCheck].contains(action), !canCheck {
             noService = true

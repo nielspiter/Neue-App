@@ -173,7 +173,6 @@ struct MonthCalendar: View {
     @State private var month = Date.now
     @State private var selectedDay: Int?
     @State private var editing: DayEdit?
-    @State private var deleting: WearEvent?
 
     private var isCurrent: Bool { Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) }
 
@@ -198,7 +197,7 @@ struct MonthCalendar: View {
             }
             HStack(spacing: 0) {
                 ForEach(Array(weekdays.enumerated()), id: \.offset) { _, name in
-                    Text(name).font(Face.small).foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                    Text(name).font(Face.small).foregroundStyle(Tone.muted).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity)
                 }
             }
             .accessibilityHidden(true)
@@ -215,26 +214,26 @@ struct MonthCalendar: View {
             }
         }
         .sheet(item: $editing) { DayEntryView(edit: $0) }
-        .confirmationDialog(T("month.delete.confirm"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
-                            titleVisibility: .visible) {
-            Button(T("month.delete"), role: .destructive) {
-                if let event = deleting { withAnimation(.snappy) { Wardrobe.undo(event, context: context) } }
-                deleting = nil
-            }
-            Button(T("common.cancel"), role: .cancel) { deleting = nil }
-        }
-        // Nur für automatische Bildschirmfotos (`-shotOpen dayedit|daylist`).
+        // Nur für automatische Bildschirmfotos (`-shotOpen dayedit|daylist|dayremove`).
         .onAppear(perform: openForShot)
     }
 
     private func openForShot() {
-        guard let shot = UserDefaults.standard.string(forKey: "shotOpen"), ["dayedit", "daylist"].contains(shot) else { return }
+        guard let shot = UserDefaults.standard.string(forKey: "shotOpen"), ["dayedit", "daylist", "dayremove"].contains(shot) else { return }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             let last: Date = events.map(\.date).filter { Calendar.current.isDate($0, equalTo: month, toGranularity: .month) }.max() ?? .now
             let day = Calendar.current.component(.day, from: last)
             selectedDay = day
+            if shot == "dayremove", let entry = entries(day).first { remove(entry) }
             if shot == "dayedit" { editing = DayEdit(day: last, event: entries(day).first) }
+        }
+    }
+
+    /// Ohne Nachfrage: Unten steht danach „Zurücknehmen“.
+    private func remove(_ event: WearEvent) {
+        withAnimation(Moves.snappy) {
+            if let restore = Wardrobe.undo(event, context: context) { UndoCenter.shared.propose(T("undo.entry"), restore: restore) }
         }
     }
 
@@ -272,7 +271,7 @@ struct MonthCalendar: View {
                 }
                 FlowLayout(spacing: 24) {
                     Button(T("month.edit")) { editing = DayEdit(day: event.date, event: event) }
-                    Button(T("month.delete")) { deleting = event }
+                    Button(T("month.delete")) { remove(event) }
                 }
                 .buttonStyle(TextButtonStyle())
             }
@@ -332,7 +331,7 @@ struct MonthCalendar: View {
         let open = ids != nil || date(day) <= .now
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { selectedDay = on ? nil : day }
+            withAnimation(Moves.snappy) { selectedDay = on ? nil : day }
         } label: {
             // Abstand, damit der Kragen den dunklen Kreis von heute nicht berührt.
             VStack(spacing: week.gap) {
@@ -357,7 +356,7 @@ struct MonthCalendar: View {
 
     private func shift(_ months: Int) {
         if let next = Calendar.current.date(byAdding: .month, value: months, to: month) {
-            withAnimation(.snappy) { month = next; selectedDay = nil }
+            withAnimation(Moves.snappy) { month = next; selectedDay = nil }
         }
     }
 }

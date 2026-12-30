@@ -287,7 +287,7 @@ struct OutfitResultView: View {
             .overlay { picture(top: top) }
             .clipped()
             .contentShape(Rectangle())
-            .onTapGesture { withAnimation(.snappy) { wholePhoto.toggle() } }
+            .onTapGesture { withAnimation(Moves.snappy) { wholePhoto.toggle() } }
             .accessibilityLabel(isPiece ? T("result.photo.piece") : T("result.photo"))
     }
 
@@ -450,7 +450,7 @@ struct OutfitResultView: View {
 
     private func adopt(_ fresh: OutfitAnalysis) {
         Haptics.success()
-        withAnimation(.snappy) { current = fresh }
+        withAnimation(Moves.snappy) { current = fresh }
         own.reset()
         prepared = false
         prepare()
@@ -494,7 +494,12 @@ struct OutfitResultView: View {
             let small = Cutout.shrink(image, to: 900).jpegData(compressionQuality: 0.75)
             context.insert(Look(analysis: shown, occasion: occasion, isPiece: false, photo: small))
         }
-        try? context.save()
+        // Nicht gespeichert: Das Ergebnis bleibt offen, und „Speichern“ steht weiter da.
+        guard context.keep() else {
+            added = []
+            saving = false
+            return
+        }
         if worn.isEmpty {
             Wardrobe.evaluate(context: context, badges: badges)
             Haptics.success()
@@ -503,7 +508,7 @@ struct OutfitResultView: View {
         }
         core.notePositiveMoment()
         saving = false
-        withAnimation(.snappy) { saved = true }
+        withAnimation(Moves.snappy) { saved = true }
     }
 }
 
@@ -917,7 +922,6 @@ struct LookDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var garments: [Garment]
     let look: Look
-    @State private var confirmDelete = false
 
     var body: some View {
         ScrollView {
@@ -932,7 +936,7 @@ struct LookDetailView: View {
                     if let analysis = look.analysis {
                         LookReport(analysis: analysis, isPiece: look.isPiece, garments: garments)
                     }
-                    Button { confirmDelete = true } label: { TapRow(title: T("look.delete"), symbol: "") }
+                    Button(action: remove) { TapRow(title: T("look.delete"), symbol: "") }
                         .buttonStyle(.plain).padding(.top, 28)
                 }
                 .padding(.horizontal, 24).padding(.vertical, 24)
@@ -941,15 +945,15 @@ struct LookDetailView: View {
         .pageGround()
         .navigationTitle(look.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar.locale(AppLang.locale)))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(T("look.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("look.delete"), role: .destructive) {
-                dismiss()
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 450_000_000)
-                    context.delete(look)
-                    try? context.save()
-                }
-            }
+    }
+
+    /// Erst zurück, dann löschen: Die Seite darf kein gelöschtes Ergebnis mehr zeichnen. Auf „Heute“ steht danach „Zurücknehmen“.
+    private func remove() {
+        let store = context, gone = look
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            if let restore = Wardrobe.remove(gone, context: store) { UndoCenter.shared.propose(T("undo.look"), restore: restore) }
         }
     }
 }

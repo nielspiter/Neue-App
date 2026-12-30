@@ -280,7 +280,7 @@ struct ProfileView: View {
             message = T("backup.failed")
             return
         }
-        let added = ClosetBackup.restore(backup, context: context)
+        guard let added = ClosetBackup.restore(backup, context: context) else { return }
         Wardrobe.evaluate(context: context, badges: badges)
         message = T("backup.loaded", added)
     }
@@ -300,7 +300,7 @@ struct ProfileView: View {
     }
 
     private func deleteAll() {
-        Wardrobe.deleteAll(context: context, badges: badges)
+        guard Wardrobe.deleteAll(context: context, badges: badges) else { return }
         reminder = -1
         onDeleted()
         core.resetOnboarding()

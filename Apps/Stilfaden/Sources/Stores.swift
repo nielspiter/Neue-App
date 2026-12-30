@@ -118,7 +118,6 @@ enum OwnOutfits {
     }
 
     static let key = "stilfaden.own.outfits"
-    static let maxCount = 30
 
     static func all(defaults: UserDefaults = .standard) -> [Entry] {
         guard let data = defaults.data(forKey: key) else { return [] }
@@ -126,7 +125,7 @@ enum OwnOutfits {
     }
 
     static func replaceAll(_ entries: [Entry], defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(Array(entries.prefix(maxCount))), forKey: key)
+        defaults.set(try? JSONEncoder().encode(entries), forKey: key)
     }
 
     /// Speichert eine Kombi vorn in der Liste; dieselbe Auswahl gibt es nur einmal. Gibt false zurück, wenn zu wenig Teile.
@@ -137,6 +136,13 @@ enum OwnOutfits {
         list.insert(Entry(pieceIDs: ids, createdAt: now), at: 0)
         replaceAll(list, defaults: defaults)
         return true
+    }
+
+    /// Eine gelöschte oder gekürzte Kombi wieder an ihre Stelle legen, so wie sie war.
+    static func putBack(_ entry: Entry, at place: Int, defaults: UserDefaults = .standard) {
+        var list = all(defaults: defaults).filter { $0.id != entry.id }
+        list.insert(entry, at: min(max(place, 0), list.count))
+        replaceAll(list, defaults: defaults)
     }
 
     static func remove(_ id: UUID, defaults: UserDefaults = .standard) {

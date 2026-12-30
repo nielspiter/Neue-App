@@ -158,7 +158,6 @@
 "detail.color" = "Farbe";
 "detail.cost" = "%@ pro Tragen";
 "detail.delete" = "Aus dem Schrank entfernen";
-"detail.delete.confirm" = "Dieses Teil entfernen? Es verschwindet auch aus deinen Plänen.";
 "detail.formality" = "Wie schick";
 "detail.goal" = "Noch %d-mal bis 30. So oft sollte ein Teil laut einer bekannten Faustregel mindestens getragen werden.";
 "detail.merge" = "Mit anderem Teil zusammenlegen";
@@ -178,6 +177,8 @@
 "detail.until.one" = "Noch %d-mal tragen, dann kostet es höchstens %@ pro Tragen.";
 "detail.warmth" = "Wärme";
 "detail.wear" = "Trage ich heute";
+"draft.keep" = "Weiter bearbeiten";
+"draft.title" = "Eingaben verwerfen?";
 "export.check.ok" = "bestätigt";
 "export.check.open" = "unsicher, nicht bestätigt";
 "export.header" = "Name;Art;Farbe;Kaufpreis;Getragen;Kosten pro Tragen;Zuletzt getragen;Erkennung";
@@ -191,7 +192,6 @@
 "level.improve" = "geht noch besser";
 "level.strong" = "sehr stimmig";
 "look.delete" = "Dieses Ergebnis löschen";
-"look.delete.confirm" = "Foto und Ergebnis löschen? Die Teile bleiben im Schrank.";
 "manual.footer" = "Name und Preis kannst du leer lassen und später ergänzen.";
 "manual.name.placeholder" = "Name, z. B. Jeansjacke";
 "manual.save" = "In den Schrank";
@@ -244,7 +244,6 @@
 "month.day.none" = "An diesem Tag ist nichts eingetragen.";
 "month.day.worn" = "%d., eingetragen";
 "month.delete" = "Löschen";
-"month.delete.confirm" = "Diesen Eintrag löschen? Die Teile zählen dann an diesem Tag nicht mehr als getragen.";
 "month.edit" = "Ändern";
 "month.empty" = "In diesem Monat ist nichts eingetragen.";
 "month.hint" = "Tippe einen Tag an, um ihn zu ändern oder nachzutragen.";
@@ -293,6 +292,7 @@
 "paywall.trial.one" = "%d Tag gratis";
 "paywall.year" = "Jährlich";
 "photo.person" = "Auf dem Foto ist ein Mensch. Darum bleibt es ganz. Leg das Teil allein hin, dann wird es ausgeschnitten.";
+"photo.unreadable" = "Dieses Foto ließ sich nicht öffnen. Wähle ein anderes oder mach ein neues.";
 "plan.cta" = "Zu meinem Schrank";
 "plan.partly" = "Nicht alles davon ist für diesen Anlass eingetragen.";
 "plan.privacy" = "Es geht nur um Kleidung, nie um deinen Körper. Ein Foto wird erst verschickt, wenn du zustimmst.";
@@ -399,6 +399,8 @@
 "road.wear" = "Trag die erste Kombi ein";
 "road.wear.d" = "Auf „Heute“ eine wählen und antippen.";
 "sample.label" = "Beispiel";
+"save.failed.body" = "Es ist alles wie vorher. Meist ist der Speicher des iPhones voll: Mach etwas Platz und versuche es noch einmal.";
+"save.failed.title" = "Nicht gespeichert";
 "scan.buy.title" = "Vor dem Kauf prüfen";
 "scan.describe" = "Wofür? Zum Beispiel „Hochzeit im Garten“";
 "scan.extra.label" = "Jetzt das Etikett";
@@ -520,6 +522,13 @@
 "trip.share.head" = "Packliste für %d Tage";
 "trip.share.head.one" = "Packliste für %d Tag";
 "trip.title" = "Reise packen";
+"undo.day" = "Tag ist wieder offen";
+"undo.entry" = "Eintrag gelöscht";
+"undo.garment" = "Nicht mehr im Schrank: %@";
+"undo.look" = "Ergebnis gelöscht";
+"undo.outfit" = "Kombi gelöscht";
+"undo.photo" = "Foto entfernt";
+"undo.week" = "Woche geleert";
 "unsure.badge" = "bitte ansehen";
 "unsure.balance" = "%d Teile sind unsicher erkannt. Sieh sie dir im Schrank an.";
 "unsure.balance.one" = "%d Teil ist unsicher erkannt. Sieh es dir im Schrank an.";

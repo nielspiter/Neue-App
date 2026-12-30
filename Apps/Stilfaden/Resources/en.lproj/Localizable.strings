@@ -158,7 +158,6 @@
 "detail.color" = "Colour";
 "detail.cost" = "%@ per wear";
 "detail.delete" = "Remove from closet";
-"detail.delete.confirm" = "Remove this item? It also disappears from your plans.";
 "detail.formality" = "How dressy";
 "detail.goal" = "%d more to reach 30, a common rule of thumb for how often to wear something.";
 "detail.merge" = "Merge with another item";
@@ -178,6 +177,8 @@
 "detail.until.one" = "Wear it %d more time and it costs at most %@ per wear.";
 "detail.warmth" = "Warmth";
 "detail.wear" = "Wear today";
+"draft.keep" = "Keep editing";
+"draft.title" = "Discard what you entered?";
 "export.check.ok" = "confirmed";
 "export.check.open" = "uncertain, not confirmed";
 "export.header" = "Name;Type;Colour;Price paid;Worn;Cost per wear;Last worn;Recognition";
@@ -191,7 +192,6 @@
 "level.improve" = "could be better";
 "level.strong" = "works very well";
 "look.delete" = "Delete this result";
-"look.delete.confirm" = "Delete photo and result? The items stay in your closet.";
 "manual.footer" = "You can leave name and price empty and add them later.";
 "manual.name.placeholder" = "Name, e.g. denim jacket";
 "manual.save" = "Add to closet";
@@ -244,7 +244,6 @@
 "month.day.none" = "Nothing logged on this day.";
 "month.day.worn" = "%d, logged";
 "month.delete" = "Delete";
-"month.delete.confirm" = "Delete this entry? The items will no longer count as worn on this day.";
 "month.edit" = "Change";
 "month.empty" = "Nothing logged this month.";
 "month.hint" = "Tap a day to change it or add what you wore.";
@@ -293,6 +292,7 @@
 "paywall.trial.one" = "%d day free";
 "paywall.year" = "Yearly";
 "photo.person" = "There is a person in the photo, so it stays whole. Lay the item down on its own and it will be cut out.";
+"photo.unreadable" = "This photo could not be opened. Choose another one or take a new one.";
 "plan.cta" = "To my closet";
 "plan.partly" = "Not everything here is marked for this occasion.";
 "plan.privacy" = "This is only about clothes, never about your body. A photo is only sent once you agree.";
@@ -399,6 +399,8 @@
 "road.wear" = "Log your first outfit";
 "road.wear.d" = "Pick one under “Today” and tap it.";
 "sample.label" = "Example";
+"save.failed.body" = "Everything is as it was before. Usually the iPhone storage is full: free up some space and try again.";
+"save.failed.title" = "Not saved";
 "scan.buy.title" = "Check before buying";
 "scan.describe" = "What for? For example “garden wedding”";
 "scan.extra.label" = "Now the label";
@@ -520,6 +522,13 @@
 "trip.share.head" = "Packing list for %d days";
 "trip.share.head.one" = "Packing list for %d day";
 "trip.title" = "Pack for a trip";
+"undo.day" = "Day is open again";
+"undo.entry" = "Entry deleted";
+"undo.garment" = "No longer in your closet: %@";
+"undo.look" = "Result deleted";
+"undo.outfit" = "Outfit deleted";
+"undo.photo" = "Photo removed";
+"undo.week" = "Week cleared";
 "unsure.badge" = "please check";
 "unsure.balance" = "%d items were hard to recognise. Take a look in your closet.";
 "unsure.balance.one" = "%d item was hard to recognise. Take a look in your closet.";

@@ -59,7 +59,7 @@ struct SeriesCaptureView: View {
             // Vom letzten Mal Liegengebliebenes zuerst.
             Task { @MainActor in await worker.run(context: context, badges: badges) }
         }
-        .animation(.snappy, value: worker.added)
+        .animation(Moves.snappy, value: worker.added)
     }
 
     private var topBar: some View {

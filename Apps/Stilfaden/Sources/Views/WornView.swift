@@ -7,6 +7,9 @@ struct WornView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 0 = die Stiche von heute fehlen noch, 1 = genäht.
+    @State private var sewn: CGFloat = 0
     let event: WearEvent
     let garments: [Garment]
 
@@ -25,8 +28,8 @@ struct WornView: View {
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(items.allSatisfy { counted.contains($0.uid) } ? T("worn.sub") : T("worn.sub.plain"))
                     .font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-                ForEach(items, id: \.uid) { garment in
-                    row(garment, isNew: counted.contains(garment.uid)).padding(.vertical, 18)
+                ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
+                    row(garment, isNew: counted.contains(garment.uid), delay: Self.delay(index, of: items.count)).padding(.vertical, 18)
                     if garment.uid != items.last?.uid { Hairline() }
                 }
             }
@@ -44,15 +47,30 @@ struct WornView: View {
         }
         .pageGround()
         .underClock()
+        .task {
+            // Der Faden näht an jedem Teil den Stich von heute, von oben nach unten; wer schon weitergeht, wartet auf nichts.
+            sewn = 1
+            guard !counted.isEmpty else { return }
+            if !reduceMotion { try? await Task.sleep(nanoseconds: UInt64((Self.delay(items.count - 1, of: items.count) + Self.stitch) * 1_000_000_000)) }
+            if !Task.isCancelled { Haptics.tick() }
+        }
     }
 
-    private func row(_ garment: Garment, isNew: Bool) -> some View {
+    /// Dauer eines Stichs und wann er beginnt: zusammen nie länger als eine Sekunde, gleich wie viele Teile es sind.
+    static let stitch = 0.4
+    static func delay(_ index: Int, of count: Int) -> Double {
+        0.15 + min(0.15, 0.45 / Double(max(count - 1, 1))) * Double(max(index, 0))
+    }
+
+    private func row(_ garment: Garment, isNew: Bool, delay: Double) -> some View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
         return layout {
             GarmentPiece(garment: garment).frame(width: 84, height: 118)
             VStack(alignment: .leading, spacing: 0) {
                 Text(garment.name).font(Face.strong).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
-                StitchField(count: garment.wearCount, pitch: 12, row: 13, width: 3, most: 20, fresh: isNew).padding(.vertical, 10)
+                StitchField(count: garment.wearCount, pitch: 12, row: 13, width: 3, most: 20, fresh: isNew, sewn: sewn)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: Self.stitch).delay(delay), value: sewn)
+                    .padding(.vertical, 10)
                     .accessibilityHidden(true)
                 Text(line(garment)).font(.subheadline).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
                 if !isNew {

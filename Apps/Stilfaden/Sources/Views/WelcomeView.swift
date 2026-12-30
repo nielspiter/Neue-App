@@ -21,10 +21,10 @@ struct WelcomeGate<Content: View>: View {
             if stage != 0 {
                 content()
             } else if welcomes {
-                WelcomeView { withAnimation(.easeInOut) { welcomed = true } }
+                WelcomeView { withAnimation(Moves.soft) { welcomed = true } }
             } else {
                 // Der Kern lädt die gespeicherten Antworten selbst und macht mit der Plan-Seite weiter (Stand 1).
-                StyleQuestions { withAnimation(.easeInOut) { stage = 1 } }
+                StyleQuestions { withAnimation(Moves.soft) { stage = 1 } }
             }
         }
         .transition(.opacity)

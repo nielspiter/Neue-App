@@ -158,7 +158,6 @@
 "detail.color" = "Kolor";
 "detail.cost" = "%@ za jedno noszenie";
 "detail.delete" = "Usuń z szafy";
-"detail.delete.confirm" = "Usunąć tę rzecz? Zniknie też z Twoich planów.";
 "detail.formality" = "Elegancja";
 "detail.goal" = "Jeszcze %d do 30. To znana zasada, ile razy warto nosić jedną rzecz.";
 "detail.merge" = "Połącz z inną rzeczą";
@@ -178,6 +177,8 @@
 "detail.until.one" = "Jeszcze %d raz i jedno noszenie kosztuje najwyżej %@.";
 "detail.warmth" = "Ciepło";
 "detail.wear" = "Dziś to noszę";
+"draft.keep" = "Edytuj dalej";
+"draft.title" = "Odrzucić wprowadzone dane?";
 "export.check.ok" = "potwierdzone";
 "export.check.open" = "niepewne, niepotwierdzone";
 "export.header" = "Nazwa;Rodzaj;Kolor;Cena;Noszone;Koszt noszenia;Ostatnio noszone;Rozpoznanie";
@@ -191,7 +192,6 @@
 "level.improve" = "może być lepiej";
 "level.strong" = "bardzo dobrze";
 "look.delete" = "Usuń ten wynik";
-"look.delete.confirm" = "Usunąć zdjęcie i wynik? Rzeczy zostaną w szafie.";
 "manual.footer" = "Nazwę i cenę możesz zostawić puste i uzupełnić później.";
 "manual.name.placeholder" = "Nazwa, np. kurtka dżinsowa";
 "manual.save" = "Do szafy";
@@ -244,7 +244,6 @@
 "month.day.none" = "Tego dnia nic nie zapisano.";
 "month.day.worn" = "%d, zapisane";
 "month.delete" = "Usuń";
-"month.delete.confirm" = "Usunąć ten wpis? Rzeczy nie będą już liczone jako noszone tego dnia.";
 "month.edit" = "Zmień";
 "month.empty" = "W tym miesiącu nic nie zapisano.";
 "month.hint" = "Dotknij dnia, aby go zmienić lub uzupełnić.";
@@ -293,6 +292,7 @@
 "paywall.trial.one" = "%d dzień za darmo";
 "paywall.year" = "Rocznie";
 "photo.person" = "Na zdjęciu jest człowiek, więc zostaje w całości. Połóż samą rzecz, a zostanie wycięta.";
+"photo.unreadable" = "Nie udało się otworzyć tego zdjęcia. Wybierz inne albo zrób nowe.";
 "plan.cta" = "Do mojej szafy";
 "plan.partly" = "Nie wszystko jest oznaczone na tę okazję.";
 "plan.privacy" = "Chodzi tylko o ubrania, nigdy o Twoje ciało. Zdjęcie jest wysyłane dopiero po Twojej zgodzie.";
@@ -399,6 +399,8 @@
 "road.wear" = "Zapisz pierwszy zestaw";
 "road.wear.d" = "Wybierz jeden w „Dziś” i stuknij.";
 "sample.label" = "Przykład";
+"save.failed.body" = "Wszystko jest jak wcześniej. Zwykle brakuje miejsca na iPhonie: zwolnij trochę i spróbuj ponownie.";
+"save.failed.title" = "Nie zapisano";
 "scan.buy.title" = "Sprawdź przed zakupem";
 "scan.describe" = "Na co? Na przykład „ślub w ogrodzie”";
 "scan.extra.label" = "Teraz metka";
@@ -520,6 +522,13 @@
 "trip.share.head" = "Lista rzeczy na %d dni";
 "trip.share.head.one" = "Lista rzeczy na %d dzień";
 "trip.title" = "Pakowanie na wyjazd";
+"undo.day" = "Dzień jest znowu wolny";
+"undo.entry" = "Usunięto wpis";
+"undo.garment" = "Nie ma już w szafie: %@";
+"undo.look" = "Usunięto wynik";
+"undo.outfit" = "Usunięto zestaw";
+"undo.photo" = "Usunięto zdjęcie";
+"undo.week" = "Tydzień wyczyszczony";
 "unsure.badge" = "do sprawdzenia";
 "unsure.balance" = "Niepewnie rozpoznane: %d. Sprawdź w szafie.";
 "unsure.balance.one" = "Niepewnie rozpoznane: %d. Sprawdź w szafie.";
