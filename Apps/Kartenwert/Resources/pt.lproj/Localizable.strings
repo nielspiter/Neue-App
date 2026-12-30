@@ -32,6 +32,9 @@
 "binder.noMatch" = "Nenhuma carta corresponde à pesquisa.";
 "binder.noSet" = "Sem expansão";
 "binder.page" = "Página %1$d de %2$d";
+"binder.pageMissing.one" = "%1$@, falta %2$d carta";
+"binder.pageMissing.few" = "%1$@, faltam %2$d cartas";
+"binder.pageMissing.other" = "%1$@, faltam %2$d cartas";
 "binder.progress" = "%1$d de %2$d cartas";
 "binder.refresh" = "Atualizar preços de mercado";
 "binder.refresh.none" = "Agora não há nada para consultar. Pedimos preços no máximo uma vez por dia por carta.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d peça sem histórico";
 "history.without.few" = "%d peças sem histórico";
 "history.without.other" = "%d peças sem histórico";
+"history.with.one" = "%d peça com histórico";
+"history.with.few" = "%d peças com histórico";
+"history.with.other" = "%d peças com histórico";
 "core.error.notConfigured" = "De momento não é possível. Nada foi enviado.";
 "sure.high" = "Reconhecida com bastante segurança";
 "sure.medium" = "Reconhecida com alguma segurança";
@@ -645,6 +651,10 @@
 "checked.hint" = "Indica isto só se um especialista não encontrou problemas. Não o confirmamos nem garantimos a autenticidade. O aviso desaparece e o anúncio indica a verificação segundo o proprietário, com a data.";
 "checked.line" = "Verificada em %@ segundo o proprietário";
 "checked.remove" = "Remover a indicação";
+"doubt.how" = "Como mandar verificá-la";
+"doubt.photo" = "Uma foto não esclarece se é genuína.";
+"doubt.step.compare" = "Põe a carta ao lado de um exemplar genuíno conhecido. Compara a cor, as letras, o verso e a espessura.";
+"doubt.step.enter" = "Se um perito não encontrou nada de estranho, indica aqui a data. Até lá, o aviso também aparece no anúncio.";
 "price.market.short" = "Preço de mercado, sem o estado";
 "start.line.one" = "%d peça, preço de mercado, sem o estado";
 "start.line.few" = "%d peças, preço de mercado, sem o estado";

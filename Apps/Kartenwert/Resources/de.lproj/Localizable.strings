@@ -32,6 +32,9 @@
 "binder.noMatch" = "Keine Karte passt zur Suche.";
 "binder.noSet" = "Ohne Set";
 "binder.page" = "Seite %1$d von %2$d";
+"binder.pageMissing.one" = "%1$@, %2$d Karte fehlt";
+"binder.pageMissing.few" = "%1$@, %2$d Karten fehlen";
+"binder.pageMissing.other" = "%1$@, %2$d Karten fehlen";
 "binder.progress" = "%1$d von %2$d Karten";
 "binder.refresh" = "Marktpreise abrufen";
 "binder.refresh.none" = "Hier gibt es gerade nichts abzurufen. Marktpreise fragen wir je Karte höchstens einmal am Tag ab.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d Stück ohne Verlauf";
 "history.without.few" = "%d Stück ohne Verlauf";
 "history.without.other" = "%d Stück ohne Verlauf";
+"history.with.one" = "%d Stück mit Verlauf";
+"history.with.few" = "%d Stück mit Verlauf";
+"history.with.other" = "%d Stück mit Verlauf";
 "core.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";
 "sure.high" = "Recht sicher erkannt";
 "sure.medium" = "Mittel sicher erkannt";
@@ -645,6 +651,10 @@
 "checked.hint" = "Trag das nur ein, wenn ein Fachmann nichts beanstandet hat. Wir prüfen es nicht nach und bestätigen die Echtheit nicht. Der Hinweis zur Echtheit fällt weg, im Inserat steht „Laut Besitzer geprüft“ mit dem Datum.";
 "checked.line" = "Laut Besitzer geprüft am %@";
 "checked.remove" = "Eintrag entfernen";
+"doubt.how" = "So lässt du sie prüfen";
+"doubt.photo" = "Ob sie echt ist, klärt kein Foto.";
+"doubt.step.compare" = "Leg die Karte neben ein sicheres Exemplar. Vergleiche Farbe, Schrift, Rückseite und Dicke.";
+"doubt.step.enter" = "Hat ein Fachmann nichts beanstandet, trag hier das Datum ein. Bis dahin steht der Hinweis auch im Inserat.";
 "price.market.short" = "Marktpreis ohne Zustand";
 "start.line.one" = "%d Stück, Marktpreis ohne Zustand";
 "start.line.few" = "%d Stück, Marktpreis ohne Zustand";

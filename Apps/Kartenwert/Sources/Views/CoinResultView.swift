@@ -101,7 +101,7 @@ struct CoinResultView: View {
                 CoinPhotoNotes(analysis: analysis)
                 if !SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
                 Stepper(value: $quantity, in: 1...99) {
-                    Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
+                    Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit().kwCounts(quantity)
                 }
                 let note = Valuation.remark(analysis.note, of: analysis.coin)
                 if !note.isEmpty { small(note) }

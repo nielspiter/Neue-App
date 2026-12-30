@@ -32,6 +32,9 @@
 "binder.noMatch" = "Nessuna carta corrisponde alla ricerca.";
 "binder.noSet" = "Senza espansione";
 "binder.page" = "Pagina %1$d di %2$d";
+"binder.pageMissing.one" = "%1$@, manca %2$d carta";
+"binder.pageMissing.few" = "%1$@, mancano %2$d carte";
+"binder.pageMissing.other" = "%1$@, mancano %2$d carte";
 "binder.progress" = "%1$d di %2$d carte";
 "binder.refresh" = "Aggiorna i prezzi di mercato";
 "binder.refresh.none" = "Al momento non c’è nulla da aggiornare. Chiediamo i prezzi al massimo una volta al giorno per carta.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d pezzo senza storico";
 "history.without.few" = "%d pezzi senza storico";
 "history.without.other" = "%d pezzi senza storico";
+"history.with.one" = "%d pezzo con storico";
+"history.with.few" = "%d pezzi con storico";
+"history.with.other" = "%d pezzi con storico";
 "core.error.notConfigured" = "Al momento non è possibile. Non è stato inviato nulla.";
 "sure.high" = "Riconoscimento abbastanza sicuro";
 "sure.medium" = "Riconoscimento mediamente sicuro";
@@ -645,6 +651,10 @@
 "checked.hint" = "Inseriscilo solo se un esperto non ha trovato nulla da ridire. Non lo verifichiamo e non confermiamo l’autenticità. L’avviso scompare e l’annuncio indica il controllo secondo il proprietario, con la data.";
 "checked.line" = "Controllata il %@ secondo il proprietario";
 "checked.remove" = "Rimuovi l’annotazione";
+"doubt.how" = "Come farla controllare";
+"doubt.photo" = "Una foto non può stabilire se è autentica.";
+"doubt.step.compare" = "Metti la carta accanto a un esemplare autentico noto. Confronta colore, scritte, retro e spessore.";
+"doubt.step.enter" = "Se un esperto non ha trovato nulla di strano, inserisci qui la data. Fino ad allora l’avviso compare anche nell’annuncio.";
 "price.market.short" = "Prezzo di mercato, senza lo stato";
 "start.line.one" = "%d pezzo, prezzo di mercato, senza lo stato";
 "start.line.few" = "%d pezzi, prezzo di mercato, senza lo stato";

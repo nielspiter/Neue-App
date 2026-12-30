@@ -488,11 +488,14 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(rest.value, 64, accuracy: 0.001)
         XCTAssertNil(ValueHistoryChart.rest(summary: summary, included: 8, last: 229), "Alles hat einen Verlauf")
         XCTAssertTrue(TN("history.without", rest.count).contains("2"))
+        XCTAssertTrue(TN("history.with", 6).contains("6"))
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
             for form in ["one", "few", "other"] {
-                let text = bundle.localizedString(forKey: "history.without.\(form)", value: "", table: nil)
-                XCTAssertTrue(text.contains("%d"), "\(code) \(form): \(text)")
+                for key in ["history.with", "history.without"] {
+                    let text = bundle.localizedString(forKey: "\(key).\(form)", value: "", table: nil)
+                    XCTAssertTrue(text.contains("%d"), "\(code) \(key) \(form): \(text)")
+                }
             }
         }
     }

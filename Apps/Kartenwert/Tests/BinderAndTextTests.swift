@@ -117,6 +117,26 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertGreaterThan(BinderBook.pocketWidth(in: CGSize(width: 393, height: 649), caption: 20), 88)
     }
 
+    /// Im Streifen passt immer eine ungerade Zahl ganzer Seiten: Die offene steht in der Mitte, keine ist angeschnitten.
+    func testStripShowsWholePagesOnly() {
+        for available: CGFloat in [280, 335, 353, 362, 390, 400] {
+            let width = BinderBook.markWidth(available)
+            XCTAssertGreaterThanOrEqual(width, 44)
+            let count = (available + 2) / (width + 2)
+            XCTAssertEqual(count, count.rounded(), accuracy: 0.001, "\(available)")
+            XCTAssertEqual(Int(count.rounded()) % 2, 1, "\(available)")
+        }
+    }
+
+    /// Über dem Streifen steht, wie viele Karten auf der offenen Seite fehlen.
+    func testPageLineCountsTheGaps() throws {
+        let sheet = try XCTUnwrap(BinderPages.sheets([entry("110/180"), entry("112/180"), entry("114/180")]).first)
+        XCTAssertEqual(BinderBook.pageLine(sheet, page: 13, count: 20), TN("binder.pageMissing", 6, T("binder.page", 13, 20), 6))
+        var full = sheet
+        full.pockets = Array(repeating: .free, count: 9)
+        XCTAssertEqual(BinderBook.pageLine(full, page: 13, count: 20), T("binder.page", 13, 20))
+    }
+
     /// Der Streifen zeigt alle Seiten des Sets und öffnet nur solche mit Karten.
     func testStripKnowsThePagesOfItsSet() throws {
         let sheets = BinderPages.sheets([entry("1/180"), entry("112/180"), entry("5/20", set: "Anderes"), entry("LOB-EN005")])

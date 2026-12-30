@@ -32,6 +32,9 @@
 "binder.noMatch" = "Żadna karta nie pasuje do wyszukiwania.";
 "binder.noSet" = "Bez dodatku";
 "binder.page" = "Strona %1$d z %2$d";
+"binder.pageMissing.one" = "%1$@, brakuje %2$d karty";
+"binder.pageMissing.few" = "%1$@, brakuje %2$d kart";
+"binder.pageMissing.other" = "%1$@, brakuje %2$d kart";
 "binder.progress" = "%1$d z %2$d kart";
 "binder.refresh" = "Pobierz ceny rynkowe";
 "binder.refresh.none" = "Teraz nie ma czego pobierać. O ceny pytamy najwyżej raz dziennie dla każdej karty.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d sztuka bez historii";
 "history.without.few" = "%d sztuki bez historii";
 "history.without.other" = "%d sztuk bez historii";
+"history.with.one" = "%d sztuka z historią";
+"history.with.few" = "%d sztuki z historią";
+"history.with.other" = "%d sztuk z historią";
 "core.error.notConfigured" = "Obecnie niemożliwe. Nic nie zostało wysłane.";
 "sure.high" = "Rozpoznano dość pewnie";
 "sure.medium" = "Rozpoznano średnio pewnie";
@@ -645,6 +651,10 @@
 "checked.hint" = "Wpisz to tylko wtedy, gdy specjalista nie miał zastrzeżeń. Nie sprawdzamy tego i nie potwierdzamy autentyczności. Ostrzeżenie znika, a w ogłoszeniu jest informacja o sprawdzeniu według właściciela, z datą.";
 "checked.line" = "Według właściciela sprawdzona %@";
 "checked.remove" = "Usuń wpis";
+"doubt.how" = "Jak ją dać do sprawdzenia";
+"doubt.photo" = "Zdjęcie nie rozstrzygnie, czy jest oryginalna.";
+"doubt.step.compare" = "Połóż kartę obok znanego oryginalnego egzemplarza. Porównaj kolor, litery, tył i grubość.";
+"doubt.step.enter" = "Jeśli fachowiec nie miał zastrzeżeń, wpisz tu datę. Do tego czasu uwaga pojawia się też w ogłoszeniu.";
 "price.market.short" = "Cena rynkowa bez stanu";
 "start.line.one" = "%d sztuka, cena rynkowa bez stanu";
 "start.line.few" = "%d sztuki, cena rynkowa bez stanu";

@@ -5,6 +5,7 @@ import PhotoCore
 /// Sammlung: Ordnerseiten zum Blättern (Sets nach Nummern, fehlende Nummern sichtbar) oder „Nur meine“ ohne Lücken, Liste zum Suchen, Münzen als Tablett.
 struct BinderView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
     let onScan: () -> Void
@@ -188,6 +189,8 @@ struct BinderView: View {
                     KWHairline()
                 }
             }
+            // Beim Sortieren sieht man, wohin eine Karte rutscht.
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: sortRaw)
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, KWStyle.side)
             .padding(.bottom, 24)
@@ -306,8 +309,10 @@ struct BinderBook: View {
     let onOwn: () -> Void
 
     private static let rowGap: CGFloat = 9, captionGap: CGFloat = 5, stripHeight: CGFloat = 52
-    /// Luft über und unter dem Streifen.
-    private static let stripTop: CGFloat = 16, stripBottom: CGFloat = 12
+    /// Luft über und unter dem Streifen, dazwischen seine Zeile „Seite 13 von 20, 6 Karten fehlen“.
+    private static let stripTop: CGFloat = 12, stripBottom: CGFloat = 12, lineGap: CGFloat = 4
+    private static var lineSize: CGFloat { min(KWStyle.scaled(13, .footnote), 20) }
+    private static var lineHeight: CGFloat { (lineSize * 1.3).rounded(.up) }
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
     private static let headTop: CGFloat = 6, headBottom: CGFloat = 12, headline: CGFloat = 52
 
@@ -328,7 +333,7 @@ struct BinderBook: View {
                 }
                 .kwFade(largeOnly: true)
                 if sheets.indices.contains(index) {
-                    foot(sheets, index: index).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
+                    foot(sheets, index: index, width: proxy.size.width - 2 * KWStyle.side).padding(.top, Self.stripTop).padding(.bottom, Self.stripBottom)
                 }
             }
         }
@@ -342,7 +347,7 @@ struct BinderBook: View {
     /// So groß, dass neun Taschen mit Preis ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize, caption: CGFloat) -> CGFloat {
         let byWidth = min((size.width - 2 * KWStyle.side - 2 * 13) / 3, 104)
-        let around = headTop + headline + headBottom + stripTop + stripHeight + stripBottom + 2
+        let around = headTop + headline + headBottom + stripTop + lineHeight + lineGap + stripHeight + stripBottom + 2
         let byHeight = ((size.height - around - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
@@ -404,43 +409,76 @@ struct BinderBook: View {
 
     /// Mit gedruckter Set-Größe alle Seiten des Sets als Streifen, sonst zwei Pfeile. Wischen geht immer.
     @ViewBuilder
-    private func foot(_ sheets: [BinderSheet], index: Int) -> some View {
+    private func foot(_ sheets: [BinderSheet], index: Int, width: CGFloat) -> some View {
         if let shown = sheets[index].pageInSet {
-            strip(sheets, index: index, count: shown.count)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("binder.page", shown.page, shown.count))
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: turn(to: index + 1, in: sheets)
-                    case .decrement: turn(to: index - 1, in: sheets)
-                    @unknown default: break
-                    }
+            let line = Self.pageLine(sheets[index], page: shown.page, count: shown.count)
+            VStack(alignment: .leading, spacing: Self.lineGap) {
+                Text(line)
+                    .font(.system(size: Self.lineSize)).monospacedDigit()
+                    .foregroundStyle(KWStyle.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: Self.lineHeight)
+                strip(sheets, index: index, count: shown.count, width: width)
+            }
+            .padding(.horizontal, KWStyle.side)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: turn(to: index + 1, in: sheets)
+                case .decrement: turn(to: index - 1, in: sheets)
+                @unknown default: break
                 }
+            }
         } else if sheets.count > 1 {
             pager(sheets, index: index)
         }
     }
 
+    /// „Seite 13 von 20, 6 Karten fehlen“; ist die Seite voll, nur die Seite.
+    static func pageLine(_ sheet: BinderSheet, page: Int, count: Int) -> String {
+        let text = T("binder.page", page, count)
+        let missing = sheet.pockets.filter { pocket in
+            if case .missing = pocket { return true }
+            return false
+        }.count
+        return missing > 0 ? TN("binder.pageMissing", missing, text, missing) : text
+    }
+
+    private static let markGap: CGFloat = 2
+
+    /// Breite einer Seite im Streifen: eine ungerade Zahl passt genau hinein. So steht die offene Seite in der Mitte, und am Rand ist nie
+    /// eine Seite angeschnitten.
+    static func markWidth(_ available: CGFloat) -> CGFloat {
+        let fitting = max(Int((available + markGap) / (44 + markGap)), 1)
+        let count = CGFloat(fitting % 2 == 0 ? fitting - 1 : fitting)
+        return max((available - markGap * (count - 1)) / count, 44)
+    }
+
     /// Jede Seite als kleines Bild ihrer neun Taschen; dunkel ist, was schon steckt. Leere Seiten lassen sich nicht öffnen.
-    private func strip(_ sheets: [BinderSheet], index: Int, count: Int) -> some View {
-        let current = sheets[index]
+    private func strip(_ sheets: [BinderSheet], index: Int, count: Int, width: CGFloat) -> some View {
+        let current = sheets[index], mark = Self.markWidth(width)
         let own = Self.pages(of: current, in: sheets)
         return ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 2) {
+                LazyHStack(spacing: Self.markGap) {
                     ForEach(1...max(count, 1), id: \.self) { page in
                         Button {
                             if let sheet = own[page] { show(sheet) }
                         } label: {
-                            PageMark(page: page, filled: Self.filled(own[page]), isCurrent: page == current.page)
+                            PageMark(page: page, filled: Self.filled(own[page]), isCurrent: page == current.page, width: mark)
                         }
                         .buttonStyle(MarkStyle())
                         .disabled(own[page] == nil)
                         .id(page)
                     }
                 }
-                .padding(.horizontal, KWStyle.side)
+                .scrollTargetLayout()
             }
+            // Rastet auf ganzen Seiten ein.
+            .scrollTargetBehavior(.viewAligned)
             .frame(height: Self.stripHeight)
             .task(id: current.id) {
                 // Erst nach dem ersten Zeichnen kennt der Streifen seine Breite.
@@ -545,7 +583,7 @@ struct BinderBook: View {
                 PocketFrame().frame(height: height)
             }
         case .missing(let number):
-            PocketFrame(number: number, numberSize: 28).frame(height: height)
+            PocketFrame(number: number, numberSize: 22).frame(height: height)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("binder.missing", number))
         case .free:
@@ -708,11 +746,12 @@ private struct MarkStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.6 : 1) }
 }
 
-/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Darunter die Seitenzahl. Tippfläche 44 mal 52.
+/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Darunter die Seitenzahl. Tippfläche mindestens 44 mal 52.
 private struct PageMark: View {
     let page: Int
     let filled: [Bool]
     let isCurrent: Bool
+    let width: CGFloat
 
     var body: some View {
         VStack(spacing: 2) {
@@ -721,7 +760,7 @@ private struct PageMark: View {
                     ForEach(0..<3, id: \.self) { column in
                         RoundedRectangle(cornerRadius: 1.2, style: .continuous)
                             .fill(filled[row * 3 + column] ? KWStyle.fg : KWStyle.off)
-                            .frame(width: 6, height: 7)
+                            .frame(width: 8, height: 8)
                     }
                 }
             }
@@ -730,7 +769,7 @@ private struct PageMark: View {
                 .foregroundStyle(isCurrent ? KWStyle.fg : KWStyle.mute)
                 .padding(.top, 2)
         }
-        .frame(width: 44, height: 52)
+        .frame(width: width, height: 52)
         .background(isCurrent ? KWStyle.soft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
     }

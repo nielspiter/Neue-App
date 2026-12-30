@@ -192,12 +192,13 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
+        // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
+        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
                    soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
-            .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
-        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
+            .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 8 : 12)
         KWHairline().padding(.top, 8).padding(.bottom, 10)
         conditionRow
     }
@@ -231,7 +232,7 @@ struct CardResultView: View {
             // Mit Marktpreis steht der Weg zu den Verkäufen schon beim Preis.
             if !basis.isProven, let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10) }
             Stepper(value: $quantity, in: 1...99) {
-                Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
+                Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit().kwCounts(quantity)
             }
             CareTips(tips: Valuation.careTips(analysis))
             let others = Valuation.otherCards(analysis)
@@ -268,14 +269,14 @@ struct CardResultView: View {
     }
 
     private func confirm(_ candidate: CardCandidate?) {
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             analysis = candidate.map { analysis.choosing($0) } ?? analysis.confirmed()
             confirmed = true
         }
     }
 
     private func apply(_ changed: CardAnalysis) {
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             analysis = confirmed ? changed : changed.confirmed()
             confirmed = true
         }

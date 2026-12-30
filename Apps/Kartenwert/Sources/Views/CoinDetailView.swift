@@ -8,6 +8,7 @@ struct CoinDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var coin: CollectedCoin
     var onDeleted: () -> Void = {}
 
@@ -91,7 +92,7 @@ struct CoinDetailView: View {
                     AuthenticityState(authenticity: analysis.authenticity, coin: analysis.coin, checkedAt: coin.checkedAt, onChange: setChecked)
                 }
                 Stepper(value: Binding(get: { coin.quantity }, set: { coin.quantity = $0; save() }), in: 1...999) {
-                    Text(T("result.quantity", coin.quantity)).font(KWStyle.body(17)).monospacedDigit()
+                    Text(T("result.quantity", coin.quantity)).font(KWStyle.body(17)).monospacedDigit().kwCounts(coin.quantity)
                 }
                 Text(T("detail.added", dateText(coin.createdAt)))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
@@ -139,7 +140,7 @@ struct CoinDetailView: View {
     }
 
     private func answer(keeps: Bool) {
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             if keeps { coin.own.keep(for: coin.priceState) } else { coin.own.remove() }
         }
         save()

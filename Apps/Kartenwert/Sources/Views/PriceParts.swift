@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage. Direkt darunter steht, dass es der Marktpreis ist und der
-/// Zustand nicht darin steckt, dann je eine Zeile für Quelle mit Stand und für den Weg zu verkauften Karten. Die Quelle antippen erklärt,
+/// Der Preis eines Stücks: erst, was die Zahl heißt (Marktpreis, der Zustand steckt nicht darin), dann groß die Zahl, daneben die Skala der
+/// letzten 30 Tage. Darunter leise die Quelle mit Stand und als Knopf der Weg zu verkauften Karten. Die Quelle antippen erklärt,
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -31,10 +31,14 @@ struct PriceBlock: View {
                 }
                 .frame(minHeight: 64)
             } else if let unit = basis.unit {
-                amount(unit)
                 if case .market(_, let quote) = basis {
-                    sourceLine(quote)
+                    meaning
+                    amount(unit)
+                    // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
+                    source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
+                    if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: true).padding(.bottom, 6) }
                 } else {
+                    amount(unit)
                     line(basis.stamp).padding(.top, 2)
                 }
             } else {
@@ -107,38 +111,23 @@ struct PriceBlock: View {
         return isLarge ? min(size, 26) : size
     }
 
-    /// Drei Zeilen untereinander: was die Zahl heißt, woher sie kommt, der Weg zu verkauften Karten.
-    private func sourceLine(_ quote: LiveQuote) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(T(Self.meaningKey(isOtherLanguage: isOtherLanguage)))
-                .font(.system(size: Self.meaningSize(isLarge: isLarge), weight: .medium))
-                .foregroundStyle(KWStyle.fg)
-            source(quote).padding(.top, isLarge ? 8 : 0)
-            sold
-        }
-        // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
-        .padding(.top, isLarge ? 16 : 4)
+    /// Was die Zahl heißt, direkt darüber.
+    private var meaning: some View {
+        Text(T(Self.meaningKey(isOtherLanguage: isOtherLanguage)))
+            .font(.system(size: Self.meaningSize(isLarge: typeSize.isAccessibilitySize), weight: .semibold))
+            .foregroundStyle(KWStyle.fg)
     }
 
-    @ViewBuilder
-    private var sold: some View {
-        if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL) }
-    }
-
-    /// Quelle und Stand, außer in sehr großer Schrift immer eine Zeile; antippen erklärt den Preis.
+    /// Quelle und Stand, leise und nie verkleinert; antippen erklärt den Preis.
     private func source(_ quote: LiveQuote) -> some View {
         let stamp = quote.stamp
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
         return Button { showsSource = true } label: {
             (Text(stamp) + arrow)
-                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: stamp, width: KWStyle.narrowest - 40))
+                .font(KWStyle.body(13, relativeTo: .footnote, fitting: stamp, width: KWStyle.narrowest - 40))
                 .foregroundStyle(KWStyle.mute)
                 .multilineTextAlignment(.leading)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                // Nie kleiner als 13.
-                .minimumScaleFactor(0.87)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -370,17 +359,23 @@ struct PriceNotes: View {
 
 /// Textlink mit Pfeil: öffnet die Suche nach verkauften Stücken bei eBay im Browser.
 struct SoldItemsLink: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     let url: URL
+    /// Als ruhige Fläche wie „Ändern“, wenn darüber nur Text steht; in sehr großer Schrift immer ein Textlink.
+    var isPill = false
 
     var body: some View {
+        let hasShape = isPill && !typeSize.isAccessibilitySize
         Link(destination: url) {
             // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
             (Text(title) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
             .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
             .multilineTextAlignment(.leading)
             .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, hasShape ? 18 : 0)
             .frame(minHeight: 44, alignment: .leading)
+            .background { if hasShape { Capsule().fill(KWStyle.soft) } }
             .contentShape(Rectangle())
         }
         .accessibilityLabel(title)
@@ -388,7 +383,7 @@ struct SoldItemsLink: View {
     }
 }
 
-/// Hinweis, wenn etwas an der Echtheit auffällt.
+/// Hinweis, wenn etwas an der Echtheit auffällt: schwarz umrandet, damit er vor allem anderen auffällt.
 /// Bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
 struct AuthenticityNote: View {
     let authenticity: Authenticity
@@ -396,6 +391,8 @@ struct AuthenticityNote: View {
     var coin: CoinFacts?
     /// „Ich habe sie prüfen lassen“; nur bei Stücken der Sammlung.
     var onChecked: (() -> Void)?
+    /// Die Seite führt mit einem Knopf zu `DoubtSheet`; wer prüfen kann, steht dann dort, hier nur, dass ein Foto nichts klärt.
+    var isShort = false
 
     /// Was auffiel (ohne Beträge) und wer das Stück prüfen kann.
     static func lines(_ authenticity: Authenticity, isCoin: Bool, coin: CoinFacts? = nil) -> [String] {
@@ -404,18 +401,68 @@ struct AuthenticityNote: View {
                 T(isCoin ? "coin.authenticity.who" : "result.authenticity.who")]
     }
 
+    private var shown: [String] {
+        let all = Self.lines(authenticity, isCoin: coin != nil, coin: coin)
+        return isShort ? Array(all.prefix(1)) + [T("doubt.photo")] : all
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(T("result.authenticity"), systemImage: "exclamationmark.circle")
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-            ForEach(Self.lines(authenticity, isCoin: coin != nil, coin: coin), id: \.self) { Text($0).font(KWStyle.body(15, relativeTo: .subheadline)) }
+            Label(T("result.authenticity"), systemImage: "exclamationmark.circle.fill")
+                .font(KWStyle.body(20, weight: .semibold, relativeTo: .title3))
+                .accessibilityAddTraits(.isHeader)
+            ForEach(shown, id: \.self) { Text($0).font(KWStyle.body(15, relativeTo: .subheadline)) }
             if let onChecked { Button(T("checked.button"), action: onChecked).buttonStyle(.kwLink) }
         }
         .foregroundStyle(KWStyle.fg)
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .kwSurface()
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(KWStyle.fg, lineWidth: 1.5).allowsHitTesting(false)
+        }
+    }
+}
+
+/// So lässt man eine auffällige Karte prüfen: vergleichen, Fachmann fragen, Ergebnis eintragen. Die App selbst prüft nichts.
+struct DoubtSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let onChecked: (Date) -> Void
+    @State private var showsDate = false
+    @State private var date: Date?
+
+    private static let steps = ["doubt.step.compare", "result.authenticity.who", "doubt.step.enter"]
+
+    var body: some View {
+        NavigationStack {
+            KWPage(top: 4) {
+                ForEach(Self.steps.indices, id: \.self) { index in
+                    if index > 0 { KWHairline() }
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Text(index + 1, format: .number).font(KWStyle.figure(22, relativeTo: .title2)).foregroundStyle(KWStyle.mute)
+                        Text(T(Self.steps[index])).font(KWStyle.body(17))
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 14)
+                    .accessibilityElement(children: .combine)
+                }
+            } dock: {
+                Button(T("checked.button")) { showsDate = true }.buttonStyle(.kwFilled)
+            }
+            .navigationTitle(T("result.authenticity"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+        }
+        .tint(KWStyle.fg)
+        .sheet(isPresented: $showsDate, onDismiss: finish) { CheckedSheet(date: nil) { date = $0 } }
+        .presentationDetents([.medium, .large])
+    }
+
+    /// Erst wenn das Datum gesichert ist, schließt sich auch dieses Blatt.
+    private func finish() {
+        guard let date else { return }
+        onChecked(date)
+        dismiss()
     }
 }
 
@@ -573,8 +620,8 @@ func signedMoney(_ value: Double, currency: String) -> String {
     (value < 0 ? "−" : "+") + valueText(abs(value), currency: currency)
 }
 
-/// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, die Linie und groß die Karten, deren
-/// Preis sich bewegt hat, jede mit ihrem Zuwachs. Die Beträge ergeben zusammen die Summe: Linie heute und Stücke ohne Verlauf.
+/// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, woraus sich die Summe zusammensetzt
+/// (Linie heute und Stücke ohne Verlauf), dann die Linie und groß die Karten, deren Preis sich bewegt hat, jede mit ihrem Zuwachs.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let summary: Valuation.Summary
@@ -590,10 +637,10 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
+            parts
             HistoryLine(points: points, isLarge: isLarge)
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
-            restRow
             movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -624,21 +671,33 @@ struct ValueHistoryChart: View {
         return count > 0 && value > 0 ? (count, value) : nil
     }
 
-    /// „2 Stück ohne Verlauf  64 €“; der Betrag steht rechts wie der letzte Wert der Linie.
+    /// Woraus die Summe besteht, bevor die Linie kommt: „● 6 Stück mit Verlauf  165 €“ und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
+    /// derselbe wie am Ende der Linie. Steckt alles in der Linie, stimmen Summe und letzter Wert überein und hier steht nichts.
     @ViewBuilder
-    private var restRow: some View {
-        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) {
-            // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
-            let size = min(KWStyle.scaled(15, .subheadline), 26)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(TN("history.without", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
-                Spacer(minLength: 0)
-                Text(valueText(rest.value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+    private var parts: some View {
+        let last = points.last?.value ?? 0
+        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: last) {
+            VStack(spacing: 4) {
+                part(TN("history.with", included), shownAmount(last), isLine: true)
+                part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 8)
-            .accessibilityElement(children: .combine)
+            .padding(.top, 12)
         }
+    }
+
+    private func part(_ title: String, _ value: Double, isLine: Bool) -> some View {
+        // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
+        let size = min(KWStyle.scaled(15, .subheadline), 26)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().strokeBorder(isLine ? KWStyle.ac : KWStyle.scale, lineWidth: isLine ? 5 : 2)
+                .frame(width: 10, height: 10)
+                .accessibilityHidden(true)
+            Text(title).font(.system(size: size)).foregroundStyle(KWStyle.mute)
+            Spacer(minLength: 4)
+            Text(valueText(value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Karten, die sich bewegt haben

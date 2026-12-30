@@ -32,6 +32,9 @@
 "binder.noMatch" = "Geen kaart past bij je zoekopdracht.";
 "binder.noSet" = "Zonder set";
 "binder.page" = "Pagina %1$d van %2$d";
+"binder.pageMissing.one" = "%1$@, %2$d kaart ontbreekt";
+"binder.pageMissing.few" = "%1$@, %2$d kaarten ontbreken";
+"binder.pageMissing.other" = "%1$@, %2$d kaarten ontbreken";
 "binder.progress" = "%1$d van %2$d kaarten";
 "binder.refresh" = "Marktprijzen ophalen";
 "binder.refresh.none" = "Er is nu niets op te halen. We vragen marktprijzen hooguit één keer per dag per kaart op.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d stuk zonder verloop";
 "history.without.few" = "%d stuks zonder verloop";
 "history.without.other" = "%d stuks zonder verloop";
+"history.with.one" = "%d stuk met verloop";
+"history.with.few" = "%d stuks met verloop";
+"history.with.other" = "%d stuks met verloop";
 "core.error.notConfigured" = "Nu niet mogelijk. Er is niets verstuurd.";
 "sure.high" = "Vrij zeker herkend";
 "sure.medium" = "Redelijk zeker herkend";
@@ -645,6 +651,10 @@
 "checked.hint" = "Vul dit alleen in als een expert niets heeft aangemerkt. Wij controleren het niet en bevestigen de echtheid niet. De melding verdwijnt en in de advertentie staat de controle volgens de eigenaar, met de datum.";
 "checked.line" = "Volgens de eigenaar gecontroleerd op %@";
 "checked.remove" = "Vermelding verwijderen";
+"doubt.how" = "Zo laat je hem controleren";
+"doubt.photo" = "Een foto kan niet uitwijzen of hij echt is.";
+"doubt.step.compare" = "Leg de kaart naast een bekend echt exemplaar. Vergelijk kleur, letters, achterkant en dikte.";
+"doubt.step.enter" = "Heeft een expert niets vreemds gevonden, vul dan hier de datum in. Tot dan staat de melding ook in de advertentie.";
 "price.market.short" = "Marktprijs, los van de staat";
 "start.line.one" = "%d stuk, marktprijs, los van de staat";
 "start.line.few" = "%d stuks, marktprijs, los van de staat";

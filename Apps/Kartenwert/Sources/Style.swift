@@ -572,6 +572,8 @@ struct KWBarSymbol: View {
 
 /// Umschalter mit zwei bis drei Wörtern: Pille 36 hoch, Tippfläche 44.
 struct KWSwitch<Value: Hashable>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var space
     let label: String
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
@@ -595,7 +597,11 @@ struct KWSwitch<Value: Hashable>: View {
                         .padding(.horizontal, fillsWidth ? 6 : 18)
                         .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 30)
                         .background {
-                            if isOn { Capsule().fill(KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1) }
+                            // Die Markierung gleitet zum gewählten Wort.
+                            if isOn {
+                                Capsule().fill(KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1)
+                                    .matchedGeometryEffect(id: "mark", in: space)
+                            }
                         }
                         .padding(.vertical, 7)
                         .contentShape(Rectangle())
@@ -604,6 +610,7 @@ struct KWSwitch<Value: Hashable>: View {
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
         .padding(.horizontal, 3)
         .background { Capsule().fill(KWStyle.soft).padding(.vertical, 4) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -613,6 +620,35 @@ struct KWSwitch<Value: Hashable>: View {
 }
 
 // MARK: - Knöpfe
+
+/// Druck auf einen großen Knopf: sofort eine Spur kleiner und leise spürbar. Mit „Bewegung reduzieren“ nur die Farbe des Stils.
+private struct KWPress: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let isPressed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, isDown in isDown }
+    }
+}
+
+/// Eine Zahl, die der Nutzer gerade ändert, läuft zum neuen Wert. Beim ersten Anzeigen steht sie sofort da.
+private struct KWCounts: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let value: Int
+
+    func body(content: Content) -> some View {
+        content
+            .contentTransition(reduceMotion ? .identity : .numericText(value: Double(value)))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: value)
+    }
+}
+
+extension View {
+    func kwCounts(_ value: Int) -> some View { modifier(KWCounts(value: value)) }
+}
 
 /// Hauptknopf: fast schwarze Pille, 56 hoch.
 struct KWFilledButtonStyle: ButtonStyle {
@@ -629,6 +665,7 @@ struct KWFilledButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(isEnabled ? KWStyle.fg : KWStyle.off, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
+            .modifier(KWPress(isPressed: configuration.isPressed))
     }
 }
 
@@ -647,6 +684,7 @@ struct KWSoftButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .modifier(KWPress(isPressed: configuration.isPressed))
     }
 }
 

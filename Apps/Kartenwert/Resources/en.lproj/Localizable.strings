@@ -32,6 +32,9 @@
 "binder.noMatch" = "No card matches your search.";
 "binder.noSet" = "No set";
 "binder.page" = "Page %1$d of %2$d";
+"binder.pageMissing.one" = "%1$@, %2$d card missing";
+"binder.pageMissing.few" = "%1$@, %2$d cards missing";
+"binder.pageMissing.other" = "%1$@, %2$d cards missing";
 "binder.progress" = "%1$d of %2$d cards";
 "binder.refresh" = "Get market prices";
 "binder.refresh.none" = "Nothing to look up right now. We ask for market prices at most once a day per card.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d piece without history";
 "history.without.few" = "%d pieces without history";
 "history.without.other" = "%d pieces without history";
+"history.with.one" = "%d piece with history";
+"history.with.few" = "%d pieces with history";
+"history.with.other" = "%d pieces with history";
 "core.error.notConfigured" = "Not possible right now. Nothing was sent.";
 "sure.high" = "Recognized, fairly sure";
 "sure.medium" = "Recognized, moderately sure";
@@ -645,6 +651,10 @@
 "checked.hint" = "Only enter this if an expert found nothing wrong. We do not verify it and do not confirm authenticity. The authenticity notice goes away, and the listing says it was checked according to the owner, with the date.";
 "checked.line" = "Checked on %@ according to the owner";
 "checked.remove" = "Remove entry";
+"doubt.how" = "How to get it checked";
+"doubt.photo" = "A photo can’t settle whether it is genuine.";
+"doubt.step.compare" = "Put the card next to a known genuine copy. Compare colour, lettering, back and thickness.";
+"doubt.step.enter" = "If an expert found nothing wrong, enter the date here. Until then the notice also appears in the listing.";
 "price.market.short" = "Market price, any condition";
 "start.line.one" = "%d piece, market price, any condition";
 "start.line.few" = "%d pieces, market price, any condition";

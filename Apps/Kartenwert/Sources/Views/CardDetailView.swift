@@ -8,6 +8,7 @@ struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(BadgeStore.self) private var badges
     @Bindable var card: CollectedCard
     /// Karte entfernt; wer sie noch in der Hand hat, räumt auf.
@@ -21,6 +22,7 @@ struct CardDetailView: View {
     @State private var confirmDelete = false
     @State private var showListing = false
     @State private var showEdit = false
+    @State private var showDoubt = false
 
     static let storages = ["binder", "sleeve", "toploader", "graded"]
 
@@ -65,6 +67,12 @@ struct CardDetailView: View {
             }
         }
         .sheet(isPresented: $showListing) { SingleListingSheet(card: card) }
+        .sheet(isPresented: $showDoubt) {
+            DoubtSheet { date in
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { card.checkedAt = date }
+                save()
+            }
+        }
         .sheet(isPresented: $showEdit) {
             if let analysis = card.analysis {
                 CardEditSheet(analysis: analysis) { apply($0) }
@@ -131,9 +139,19 @@ struct CardDetailView: View {
             KWFirstScreen(sizes: [210, 202, 194, 186, 176, 162, 148, 134, 118, 102, 88, 74], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
-            // Solange ein eigener Preis fraglich ist, geht es nur darum; danach steht hier wieder „Karte verkaufen“.
+            // Solange ein eigener Preis fraglich ist, geht es nur darum; danach steht hier wieder „Karte verkaufen“. Ist die Echtheit offen,
+            // führt der Hauptknopf zur Prüfung, Verkaufen bleibt leise darunter.
             if openPrice == nil {
-                Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+                if !card.hasDoubt {
+                    Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+                } else if typeSize.isAccessibilitySize {
+                    Button(T("listing.button")) { showListing = true }.buttonStyle(.kwSoft)
+                } else {
+                    VStack(spacing: 0) {
+                        Button(T("doubt.how")) { showDoubt = true }.buttonStyle(.kwFilled)
+                        Button(T("listing.button")) { showListing = true }.buttonStyle(.kwCenteredLink)
+                    }
+                }
             } else if !typeSize.isAccessibilitySize {
                 priceQuestion
             }
@@ -146,10 +164,13 @@ struct CardDetailView: View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: closerLook(analysis))
         if SureLine.isUrgent(sure(analysis)) { SureLine(confidence: sure(analysis).confidence, isOwn: sure(analysis).isOwn) }
+        // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
+        if card.hasDoubt { doubt(analysis).padding(.top, 14) }
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: 64, soldURL: Valuation.soldItemsURL(analysis),
+                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
+                   soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
                    isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil)
-            .padding(.top, card.priceBasis.isProven ? 4 : 12)
+            .padding(.top, card.priceBasis.isProven && !card.hasDoubt ? 8 : 12)
         // Beim Marktpreis steht der Weg zu den Verkäufen unter der Quelle, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
@@ -157,10 +178,23 @@ struct CardDetailView: View {
         }
         // In sehr großer Schrift rollt der Fuß mit; dort steht die Frage gleich hier.
         if typeSize.isAccessibilitySize { priceQuestion.padding(.top, 12) }
-        if card.hasDoubt { authenticity(analysis).padding(.top, 8) }
-        // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand.
-        KWHairline().padding(.top, 6).padding(.bottom, 8)
-        conditionBlock(analysis)
+        // Oben der Preis mit seiner Quelle, unter der Linie der eigene Zustand. Mit Warnung folgt er unter „Mehr“, sonst bliebe die Karte winzig.
+        if !card.hasDoubt {
+            KWHairline().padding(.top, 6).padding(.bottom, 8)
+            conditionBlock(analysis)
+        }
+    }
+
+    /// Die Warnung. Der Knopf zur Prüfung steht im festen Fuß; rollt der mit oder fragt er gerade nach dem Preis, steht der Weg gleich hier.
+    private func doubt(_ analysis: CardAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AuthenticityNote(authenticity: analysis.authenticity, isShort: true)
+            if openPrice != nil {
+                Button(T("doubt.how")) { showDoubt = true }.buttonStyle(.kwSoft)
+            } else if typeSize.isAccessibilitySize {
+                Button(T("doubt.how")) { showDoubt = true }.buttonStyle(.kwFilled)
+            }
+        }
     }
 
     private var search: UnknownPrice.Search { UnknownPrice.Search(triedAt: card.marketTriedAt ?? card.marketCheckedAt, isOffline: isOffline, isShared: card.marketIsShared == true) }
@@ -169,7 +203,7 @@ struct CardDetailView: View {
         (Confidence(analysis.identificationConfidence), analysis.confirmedByUser == true)
     }
 
-    /// Auffälliges oben, „Laut Besitzer geprüft“ unter „Mehr“.
+    /// „Laut Besitzer geprüft am …“ unter „Mehr“; solange die Echtheit offen ist, steht oben `doubt`.
     private func authenticity(_ analysis: CardAnalysis) -> some View {
         AuthenticityState(authenticity: analysis.authenticity, checkedAt: card.checkedAt) { date in
             card.checkedAt = date
@@ -195,7 +229,7 @@ struct CardDetailView: View {
     }
 
     private func answer(_ price: ReferenceWritableKeyPath<CollectedCard, UserPrice>, keeps: Bool) {
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
             if keeps { card[keyPath: price].keep(for: card.priceState) } else { card[keyPath: price].remove() }
         }
         save()
@@ -236,6 +270,7 @@ struct CardDetailView: View {
     /// Alles Weitere folgt beim Rollen.
     private func more(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 20) {
+            if card.hasDoubt { conditionBlock(analysis) }
             if analysis.condition.hasScores {
                 if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
                     PhotoScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
@@ -247,8 +282,8 @@ struct CardDetailView: View {
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,
                        tip: Valuation.tip(for: card))
-            // Beim Marktpreis steht der Weg zu den Verkäufen schon oben.
-            if card.priceBasis.isProven, !Self.isMarket(card.priceBasis), let url = Valuation.soldItemsURL(analysis) {
+            // Beim Marktpreis steht der Weg zu den Verkäufen schon oben, außer über ihm steht die Warnung.
+            if card.priceBasis.isProven, card.hasDoubt || !Self.isMarket(card.priceBasis), let url = Valuation.soldItemsURL(analysis) {
                 SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10)
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -276,7 +311,7 @@ struct CardDetailView: View {
     private var myCopy: some View {
         VStack(alignment: .leading, spacing: 10) {
             Stepper(value: Binding(get: { card.quantity }, set: { card.quantity = $0; save() }), in: 1...999) {
-                Text(T("result.quantity", card.quantity)).monospacedDigit()
+                Text(T("result.quantity", card.quantity)).monospacedDigit().kwCounts(card.quantity)
             }
             KWHairline()
             VStack(alignment: .leading, spacing: 4) {
@@ -338,8 +373,11 @@ extension ModelContext {
     func deleteAfterClosing(_ piece: any PersistentModel) {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            delete(piece)
-            try? save()
+            // Liste und Ordner dahinter schließen die Lücke sichtbar.
+            withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.3)) {
+                delete(piece)
+                try? save()
+            }
         }
     }
 }

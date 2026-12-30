@@ -90,12 +90,9 @@ struct WelcomePage: View {
     }
 
     private var button: some View {
-        Button(T("welcome.go")) {
-            Haptics.tap()
-            onNext()
-        }
-        .buttonStyle(.kwFilled)
-        .padding(.horizontal, KWStyle.side)
+        Button(T("welcome.go"), action: onNext)
+            .buttonStyle(.kwFilled)
+            .padding(.horizontal, KWStyle.side)
     }
 
     /// Was gratis ist und was danach kostet, bevor das erste Foto kommt.

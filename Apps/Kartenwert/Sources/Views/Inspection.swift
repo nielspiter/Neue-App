@@ -380,6 +380,7 @@ struct InspectionPage<Tools: View>: View {
 /// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten; dort liegt
 /// ein Kreis um die hellste Stelle.
 struct CornerLoupe: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let images: [UIImage]
     @State private var selected: Int?
     @State private var isZoomed = false
@@ -436,7 +437,7 @@ struct CornerLoupe: View {
         Button {
             Haptics.tick()
             isZoomed = false
-            withAnimation(.easeOut(duration: 0.15)) { selected = index }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { selected = index }
         } label: {
             // Gewählt: schwarzer Rahmen mit weißer Fuge.
             crop(index, zoom: 1.4)

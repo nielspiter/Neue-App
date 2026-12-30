@@ -32,6 +32,9 @@
 "binder.noMatch" = "Aucune carte ne correspond à ta recherche.";
 "binder.noSet" = "Sans extension";
 "binder.page" = "Page %1$d sur %2$d";
+"binder.pageMissing.one" = "%1$@, il manque %2$d carte";
+"binder.pageMissing.few" = "%1$@, il manque %2$d cartes";
+"binder.pageMissing.other" = "%1$@, il manque %2$d cartes";
 "binder.progress" = "%1$d cartes sur %2$d";
 "binder.refresh" = "Actualiser les prix du marché";
 "binder.refresh.none" = "Rien à actualiser pour le moment. Nous demandons les prix au plus une fois par jour et par carte.";
@@ -603,6 +606,9 @@
 "history.without.one" = "%d pièce sans historique";
 "history.without.few" = "%d pièces sans historique";
 "history.without.other" = "%d pièces sans historique";
+"history.with.one" = "%d pièce avec historique";
+"history.with.few" = "%d pièces avec historique";
+"history.with.other" = "%d pièces avec historique";
 "core.error.notConfigured" = "Impossible pour le moment. Rien n’a été envoyé.";
 "sure.high" = "Reconnaissance assez sûre";
 "sure.medium" = "Reconnaissance moyennement sûre";
@@ -645,6 +651,10 @@
 "checked.hint" = "Ne le saisis que si un spécialiste n’a rien trouvé à redire. Nous ne le contrôlons pas et ne confirmons pas l’authenticité. L’avertissement disparaît et l’annonce indique la vérification selon le propriétaire, avec la date.";
 "checked.line" = "Vérifiée le %@ selon le propriétaire";
 "checked.remove" = "Retirer la mention";
+"doubt.how" = "Comment la faire vérifier";
+"doubt.photo" = "Une photo ne peut pas établir si elle est authentique.";
+"doubt.step.compare" = "Pose la carte à côté d’un exemplaire authentique connu. Compare la couleur, les lettres, le dos et l’épaisseur.";
+"doubt.step.enter" = "Si un expert n’a rien trouvé d’anormal, saisis la date ici. D’ici là, la remarque figure aussi dans l’annonce.";
 "price.market.short" = "Prix du marché, sans l’état";
 "start.line.one" = "%d pièce, prix du marché, sans l’état";
 "start.line.few" = "%d pièces, prix du marché, sans l’état";
