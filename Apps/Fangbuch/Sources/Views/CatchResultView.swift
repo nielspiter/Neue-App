@@ -217,7 +217,9 @@ struct CatchResultView: View {
         if large { return 230 }
         let screen = FangScreen.bounds.height
         let usual: CGFloat = lengthInfo.span == nil ? 244 : 218
-        if screen >= 855 { return usual + min(screen - 855, 60) }
+        // Bei einer Schätzung höchstens 220: Darunter bleiben Art, Länge und der Umschalter ganz sichtbar. Fisch und Maßband sind auch so
+        // ganz im Bild, es fällt nur Rand weg.
+        if screen >= 855 { return lengthInfo.span == nil ? usual + min(screen - 855, 60) : 220 }
         return max(usual - max(852 - screen, 0), 170)
     }
 
@@ -418,7 +420,7 @@ struct CatchResultView: View {
             entryRow
             if origin != .camera || !moment.isHere { whenRow }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
-                .padding(.top, 16)
+                .padding(.top, 12)
             if !released, !clear {
                 Text(T("result.log.keepWarning"))
                     .font(FangStyle.font(15, .semibold))

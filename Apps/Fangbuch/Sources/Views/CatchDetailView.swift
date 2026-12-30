@@ -51,12 +51,11 @@ struct CatchDetailView: View {
             VStack(spacing: 0) {
                 head
                 measureBlock
-                VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 24) {
                     if !item.released || !item.speciesConfirmed {
                         VStack(alignment: .leading, spacing: 6) {
                             if !item.released {
-                                VerdictBlock(text: VerdictText(outcome: item.outcome, species: item.fishSpecies, region: item.region,
-                                                               length: item.lengthInfo, date: item.date)) { showsRule = true }
+                                verdict
                             }
                             if !item.speciesConfirmed {
                                 FangLink(title: T("result.species.confirm")) { item.confirmSpecies() }
@@ -150,6 +149,17 @@ struct CatchDetailView: View {
         }
     }
 
+    /// Das Urteil als ein Block direkt unter Foto und Länge. Ein Rand in seiner Farbe statt einer Fläche: So bleibt die Schrift darin gut lesbar.
+    private var verdict: some View {
+        let text = VerdictText(outcome: item.outcome, species: item.fishSpecies, region: item.region, length: item.lengthInfo, date: item.date)
+        return VerdictBlock(text: text) { showsRule = true }
+            .padding(16)
+            .overlay {
+                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
+                    .strokeBorder(text.color.opacity(0.4), lineWidth: 1.5)
+            }
+    }
+
     /// Vor dem Teilen: genau zeigen, was mitgeht. Ohne Gewässer ist der Standard.
     private var shareSheet: some View {
         let text = item.sharingText(withWater: shareWater)
@@ -224,7 +234,7 @@ struct CatchDetailView: View {
         }
     }
 
-    private static let photoHeight: CGFloat = 262
+    private static let photoHeight: CGFloat = 220
 
     /// Misst das Foto selbst, trägt es Länge und Schonmaß; sonst liegt darunter die Zeichnung am Lineal.
     private func measuredEnds(_ photo: UIImage) -> FishEnds? {
@@ -336,15 +346,28 @@ struct CatchDetailView: View {
 
     private var entryBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Der Name steht groß oben, hier nur der Weg, ihn zu ändern.
-            Button { pickingSpecies = true } label: {
-                FangRow(title: T("detail.species"), detail: item.latinName.isEmpty ? nil : item.latinName, minHeight: 48) { FangChange(word: T("water.at.change")) }
+            VStack(alignment: .leading, spacing: 0) {
+                Button { pickingSpecies = true } label: {
+                    valueRow(T("detail.species")) {
+                        Text(item.displaySpecies)
+                            .font(FangStyle.text(.body))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        FangChange(word: T("water.at.change"))
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("result.species.change") + ", " + item.speciesName)
+                valueRow(T("result.log.water")) {
+                    TextField(T("result.log.water.placeholder"), text: $item.water, axis: .vertical)
+                        .font(FangStyle.text(.body))
+                        .textInputAutocapitalization(.words)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("result.species.change") + ", " + item.speciesName)
-            line(T("result.log.water.placeholder"), text: $item.water)
-                .textInputAutocapitalization(.words)
-            BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
+            VStack(alignment: .leading, spacing: 4) {
+                quietLabel(T("result.log.bait"))
+                BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
+            }
             line(T("log.rig.placeholder"), text: $item.rig)
             line(T("catch.note"), text: $item.note)
             FateSwitch(released: $item.released)
@@ -391,6 +414,24 @@ struct CatchDetailView: View {
             item.placeFromPhoto = fromPhoto
             placeFailed = true
         }
+    }
+
+    /// Zeile mit Beschriftung und Wert, 52 Punkte hoch, mit Haarlinie. Bei großer Schrift steht der Wert darunter.
+    private func valueRow<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
+        FangStack(alignment: .center, spacing: 10) {
+            quietLabel(title)
+            value()
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+        .contentShape(Rectangle())
+    }
+
+    private func quietLabel(_ title: String) -> some View {
+        Text(title)
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
     }
 
     /// Eingabezeile mit Haarlinie, wie auf der Fangkarte.

@@ -53,10 +53,7 @@ struct FangPaywall: View {
                 // flach. Ohne diese Stufe fiel das Bild wegen einer einzigen Zeile Text ganz weg, und an seiner Stelle blieb ein Loch. Nur auf
                 // dem kleinsten iPhone steht kein Bild da; reicht es auch so nicht, rollt der Text und der Knopf steht fest.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, picture: .hanging(270))
-                    page(plans, selected, picture: .hanging(240))
-                    page(plans, selected, picture: .hanging(210))
-                    page(plans, selected, picture: .hanging(180))
+                    page(plans, selected, picture: .hanging(170))
                     page(plans, selected, picture: .lying(96))
                     page(plans, selected, picture: .lying(64))
                     page(plans, selected, picture: .none)
@@ -90,17 +87,17 @@ struct FangPaywall: View {
     private func page(_ plans: [FangPlan], _ selected: FangPlan?, picture: Picture, hasButton: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
+            // Übriger Platz verteilt sich gleich über und unter dem Bild. Preise, Abbuchung und Kündigung stehen zusammen, die Mengen
+            // darunter.
+            Spacer(minLength: 0)
             hero(picture)
             VStack(alignment: .leading, spacing: 0) {
-                // Nur ein Satz über den Preisen; was die App tut, sagen schon Überschrift und Bild. Übriger Platz verteilt sich gleich
-                // darüber und vor der Bedingung, damit nichts klebt und nirgends ein Loch entsteht.
                 Spacer(minLength: 16)
                 sentence(T("paywall.free"))
                 planList(plans, selected).padding(.top, 16)
+                charge(selected).padding(.top, 12)
                 limits(selected).padding(.top, 8)
-                Spacer(minLength: 16)
-                charge(selected)
-                if hasButton { buyButton(selected).padding(.top, 12) }
+                if hasButton { buyButton(selected).padding(.top, 24) }
                 links
             }
             .padding(.horizontal, FangStyle.gutter)
@@ -182,12 +179,23 @@ struct FangPaywall: View {
         return CatchTable.list(T("hero.example"), origin.prefix(1).lowercased() + origin.dropFirst())
     }
 
-    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Spanne und woher sie kommt.
+    /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art über der Spanne und woher sie kommt. Band und Linien enden am Fisch.
     private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String, height: CGFloat) -> some View {
-        HangingCard(picture: picture, info: info, height: height, note: note, action: nil) {
-            Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        let layout = CardLayout(picture: picture, info: info, minSize: 0, height: height)
+        return ZStack(alignment: .leading) {
+            HangingFish(picture: picture, info: info, top: layout.end, height: layout.tall, isShort: true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
+                BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: CardLayout.guessed)
+                Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, max(layout.edge + 14, 150))
+            .padding(.trailing, FangStyle.gutter)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)
     }
 

@@ -275,7 +275,7 @@ struct VerdictBlock: View {
                     case .all:
                         answer
                         if !text.folds { facts }
-                        sourceAndLink
+                        sourceAndLink.padding(.top, 6)
                     case .answer:
                         signal
                     case .facts:
@@ -318,9 +318,11 @@ struct VerdictBlock: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     // Eine Zeile, wo es geht: „Powyżej wymiaru ochronnego“ wird etwas kleiner, statt umzubrechen.
+                    // Eine Warnung steht kleiner: Fisch, Art und Länge sollen zuerst ins Auge fallen. Farbe und Zeichen bleiben.
+                    let largest: CGFloat = text.tone == .warn ? 20 : 24
                     ViewThatFits(in: .horizontal) {
-                        headline(24).lineLimit(1)
-                        headline(22).lineLimit(1)
+                        headline(largest).lineLimit(1)
+                        headline(min(largest, 22)).lineLimit(1)
                         headline(20).lineLimit(1)
                         headline(20).fixedSize(horizontal: false, vertical: true)
                     }
@@ -430,7 +432,10 @@ struct VerdictBlock: View {
     /// Schonmaß, Schonzeit und Hinweise in Worten: offen, sobald etwas dagegen spricht. Was schon oben steht, folgt nicht noch einmal.
     @ViewBuilder private var facts: some View {
         if namesSize { line(text.detail, 15) }
-        if let season = text.season { line(season, 15) }
+        if let season = text.season {
+            // Auf der Fangkarte ist die Schonzeit nach der Antwort die wichtigste Angabe.
+            if part == .facts { line(season, 17, weight: .semibold) } else { line(season, 15) }
+        }
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
