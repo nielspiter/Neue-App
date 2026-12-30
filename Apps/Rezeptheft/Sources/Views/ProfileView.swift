@@ -13,7 +13,6 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var recipes: [SavedRecipe]
-    @Query private var cookbooks: [Cookbook]
     @Query private var entries: [PlanEntry]
     @Query private var staples: [PantryStaple]
     @AppStorage(AppLanguage.key) private var language = ""
