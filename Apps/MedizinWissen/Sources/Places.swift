@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Stelle einer Antwort auf dem Foto: die Zeile(n) und darin die Wörter, die der Streifen verdeckt. Alles in Anteilen des Fotos.
 struct Place: Equatable, Sendable {
@@ -307,7 +308,7 @@ struct Spot: Identifiable {
     }
 
     /// Verdeckte Stellen an den nächsten Tagen; der erste Eintrag ist heute samt allem Überfälligen.
-    static func forecast(_ cards: [StudyCard], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func forecast(_ cards: [StudyCard], days: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         var groups = [[StudyCard]](repeating: [], count: days)
         for card in cards {
             let ahead = Repetition.studyDays(until: card.dueDay(calendar), now: now, calendar: calendar)

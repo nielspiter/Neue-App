@@ -229,7 +229,7 @@ enum LearnReminder {
         let count: Int
     }
 
-    static func plan(_ dues: [Date], minute: Int, now: Date = .now, calendar: Calendar = .current) -> [Slot] {
+    static func plan(_ dues: [Date], minute: Int, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Slot] {
         (0..<days).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: now),
                   let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day),
@@ -256,7 +256,7 @@ struct PlanPhase: Equatable, Identifiable {
 
     /// Ab zwei Wochen drei Abschnitte, darunter nur noch wiederholen und die letzte Woche. Nach der Prüfung keine.
     /// `start` = Beginn des Plans: Die Grenzen hängen an ihm und wandern nicht mit; vergangene Abschnitte fallen weg.
-    static func phases(until exam: Date, start: Date? = nil, now: Date = .now, calendar: Calendar = .current) -> [PlanPhase] {
+    static func phases(until exam: Date, start: Date? = nil, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [PlanPhase] {
         guard let left = Repetition.daysLeft(until: exam, now: now, calendar: calendar), left > 0 else { return [] }
         let today = calendar.startOfDay(for: now)
         let first = min(today, calendar.startOfDay(for: start ?? now))

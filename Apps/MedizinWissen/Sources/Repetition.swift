@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Wiederholung im Abstand (Kästchen-System): Jede richtige Antwort schiebt die Karte ein Kästchen weiter,
 /// ein Fehler zurück auf Kästchen 0. Steht eine Prüfung an, kommt die Karte spätestens nach der Hälfte der Zeit
@@ -33,7 +34,7 @@ enum Repetition {
 
     /// Nächster Termin. `exam` begrenzt den Abstand auf die Hälfte der verbleibenden Tage (mind. 1 Tag),
     /// damit vor der Prüfung noch eine Wiederholung kommt.
-    static func nextDue(box: Int, now: Date = .now, exam: Date? = nil, calendar: Calendar = .current) -> Date {
+    static func nextDue(box: Int, now: Date = .now, exam: Date? = nil, calendar: Calendar = TextLanguage.calendar) -> Date {
         var days = intervals[max(0, min(box, lastBox))]
         if days == 0 { return calendar.date(byAdding: .minute, value: 10, to: now) ?? now }
         let start = studyDay(now, calendar: calendar)
@@ -49,14 +50,14 @@ enum Repetition {
     static let dayStartHour = 4
 
     /// Mitternacht des Lerntags, zu dem dieser Zeitpunkt gehört.
-    static func studyDay(_ now: Date, calendar: Calendar = .current) -> Date {
+    static func studyDay(_ now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         let midnight = calendar.startOfDay(for: now)
         guard calendar.component(.hour, from: now) < dayStartHour else { return midnight }
         return calendar.date(byAdding: .day, value: -1, to: midnight).map { calendar.startOfDay(for: $0) } ?? midnight
     }
 
     /// Beginn des Lerntags an diesem Kalendertag.
-    static func opens(_ day: Date, calendar: Calendar = .current) -> Date {
+    static func opens(_ day: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: dayStartHour, minute: 0, second: 0, of: day) ?? day
     }
 
@@ -67,7 +68,7 @@ enum Repetition {
 
     /// Antwort auf eine Karte anwenden. Wer eine Karte vor ihrem Termin übt und sie kann, ändert den Plan nicht:
     /// Dreimal am selben Abend gewusst heißt nicht, dass sie nach drei Wochen noch sitzt. Nicht gewusst zählt immer.
-    static func apply(_ answer: Answer, to card: StudyCard, now: Date = .now, exam: Date? = nil, calendar: Calendar = .current) {
+    static func apply(_ answer: Answer, to card: StudyCard, now: Date = .now, exam: Date? = nil, calendar: Calendar = TextLanguage.calendar) {
         let isEarly = card.box > 0 && !card.isDue(now, calendar: calendar)
         if !isEarly || answer == .again {
             card.box = nextBox(from: card.box, answer: answer)
@@ -80,14 +81,14 @@ enum Repetition {
     }
 
     /// Termin, den die Karte nach dieser Antwort hätte (dieselbe Regel wie `apply`).
-    static func dueAfter(_ answer: Answer, card: StudyCard, now: Date = .now, exam: Date? = nil, calendar: Calendar = .current) -> Date {
+    static func dueAfter(_ answer: Answer, card: StudyCard, now: Date = .now, exam: Date? = nil, calendar: Calendar = TextLanguage.calendar) -> Date {
         if card.box > 0, !card.isDue(now, calendar: calendar), answer != .again { return card.due }
         return nextDue(box: nextBox(from: card.box, answer: answer), now: now, exam: exam, calendar: calendar)
     }
 
     /// Termine neu rechnen, wenn sich der Prüfungstag ändert. Gerechnet wird immer ab der letzten Wiederholung,
     /// deshalb ist es egal, wie oft das läuft.
-    static func replan(_ cards: [StudyCard], exam: Date?, calendar: Calendar = .current) {
+    static func replan(_ cards: [StudyCard], exam: Date?, calendar: Calendar = TextLanguage.calendar) {
         for card in cards where card.box > 0 {
             guard let seen = card.lastSeen else { continue }
             // In der Zeitzone, in der gelernt wurde: Auf Reisen bleibt der Kalendertag derselbe.
@@ -103,7 +104,7 @@ enum Repetition {
     }
 
     /// Antworten je Tag, ältester Tag zuerst, der letzte ist heute.
-    static func answersPerDay(_ reviews: [Review], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func answersPerDay(_ reviews: [Review], days: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         let today = calendar.startOfDay(for: now)
         var counts = [Int](repeating: 0, count: days)
         for review in reviews {
@@ -115,7 +116,7 @@ enum Repetition {
     }
 
     /// Wie viele Karten an den nächsten Tagen dran sind (erster Eintrag: heute samt allem Überfälligen).
-    static func forecast(_ cards: [StudyCard], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [Int] {
+    static func forecast(_ cards: [StudyCard], days: Int = 7, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Int] {
         var counts = [Int](repeating: 0, count: days)
         for card in cards {
             let ahead = studyDays(until: card.dueDay(calendar), now: now, calendar: calendar)
@@ -125,7 +126,7 @@ enum Repetition {
     }
 
     /// Nächster Termin nach `now` (Kalendertag oder genaue Uhrzeit) und wie viele Karten an diesem Tag dran sind.
-    static func nextUp(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = .current) -> (date: Date, count: Int)? {
+    static func nextUp(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (date: Date, count: Int)? {
         let later = cards.filter { !$0.isDue(now, calendar: calendar) }
         guard let first = later.min(by: { $0.dueStart(calendar) < $1.dueStart(calendar) }) else { return nil }
         let day = first.dueDay(calendar)
@@ -186,7 +187,7 @@ enum Repetition {
     }
 
     /// Ganze Tage bis zum Datum (0 = heute, negativ = vorbei).
-    static func daysLeft(until date: Date, now: Date = .now, calendar: Calendar = .current) -> Int? {
+    static func daysLeft(until date: Date, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int? {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day
     }
 
@@ -218,21 +219,21 @@ extension StudyCard {
     }
 
     /// Der Termin ist ein ganzer Kalendertag (Mitternacht), nicht „in zehn Minuten“.
-    func isDayDue(_ calendar: Calendar = .current) -> Bool {
+    func isDayDue(_ calendar: Calendar = TextLanguage.calendar) -> Bool {
         dueCalendar(calendar).startOfDay(for: due) == due
     }
 
     /// Kalendertag des Termins, in der Zeitzone von heute: Der 15. bleibt auch in New York der 15.
-    func dueDay(_ calendar: Calendar = .current) -> Date {
+    func dueDay(_ calendar: Calendar = TextLanguage.calendar) -> Date {
         guard isDayDue(calendar) else { return Repetition.studyDay(due, calendar: calendar) }
         let parts = dueCalendar(calendar).dateComponents([.year, .month, .day], from: due)
         return calendar.date(from: parts).map { calendar.startOfDay(for: $0) } ?? due
     }
 
     /// Ab wann die Karte wieder verdeckt ist.
-    func dueStart(_ calendar: Calendar = .current) -> Date {
+    func dueStart(_ calendar: Calendar = TextLanguage.calendar) -> Date {
         isDayDue(calendar) ? Repetition.opens(dueDay(calendar), calendar: calendar) : due
     }
 
-    func isDue(_ now: Date = .now, calendar: Calendar = .current) -> Bool { dueStart(calendar) <= now }
+    func isDue(_ now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool { dueStart(calendar) <= now }
 }
