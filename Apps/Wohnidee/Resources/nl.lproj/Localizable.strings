@@ -361,6 +361,7 @@
 "paywall.plain.month" = "%@ per maand, eerste afschrijving vandaag. Wordt automatisch verlengd, altijd opzegbaar bij Apple.";
 "paywall.terms.year" = "Eerste afschrijving op %1$@: %2$@ per jaar. Wordt automatisch verlengd, altijd opzegbaar bij Apple.";
 "paywall.terms.month" = "Eerste afschrijving op %1$@: %2$@ per maand. Wordt automatisch verlengd, altijd opzegbaar bij Apple.";
+"paywall.cancelway" = "Opzeggen: iPhone-instellingen, uw naam, Abonnementen.";
 "paywall.trial" = "%d dagen gratis";
 "paywall.trial.none" = "zonder gratis dagen";
 "photo.before" = "Voor de start";

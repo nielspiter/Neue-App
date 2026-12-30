@@ -614,11 +614,10 @@ struct EinkaufZeile: View {
     }
 }
 
-/// Farben als durchgehender Streifen, 72 pt hoch: gleich breite Felder, Name darunter; tippen zeigt, wofür die Farbe gedacht ist.
+/// Farben als Zeilen: Farbfeld, voller Name und wofür die Farbe gedacht ist. Kein Name wird abgeschnitten.
 struct FarbStreifen: View {
     let palette: [InteriorProposal.Swatch]
     let shareText: String
-    @State private var selected: Int?
     @State private var isCopied = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -651,53 +650,36 @@ struct FarbStreifen: View {
                 }
                 .accessibilityLabel(T("result.palette.share"))
             }
-            if stacks { list } else { strip }
-            if !stacks, let selected, palette.indices.contains(selected) {
-                let swatch = palette[selected]
-                Text([swatch.name, swatch.code, swatch.use].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(Grundriss.note)
-                    .foregroundStyle(Grundriss.ink)
+            if stacks { list } else { rows }
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(palette.enumerated()), id: \.offset) { _, swatch in
+                let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+                HStack(spacing: 12) {
+                    swatch.color
+                        .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(swatch.name).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                        Text(Self.detail(swatch)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                    }
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }
 
-    private var strip: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 0) {
-                ForEach(Array(palette.enumerated()), id: \.offset) { index, swatch in
-                    swatch.color
-                        .frame(height: 72)
-                        .overlay(alignment: .bottom) {
-                            if selected == index {
-                                Capsule().fill(swatch.isDark ? Color.white : Color.black).frame(width: 20, height: 3).padding(.bottom, 8)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture { selected = selected == index ? nil : index }
-                        .accessibilityElement()
-                        .accessibilityLabel("\(swatch.name), \(swatch.use)")
-                        .accessibilityAddTraits(.isButton)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(Array(palette.enumerated()), id: \.offset) { _, swatch in
-                    // Ein langes Wort wird kleiner statt getrennt.
-                    VStack(spacing: 0) {
-                        ForEach(Array(swatch.name.split(separator: " ").prefix(3).enumerated()), id: \.offset) { _, word in
-                            Text(String(word)).lineLimit(1).minimumScaleFactor(0.6)
-                        }
-                    }
-                    .font(Grundriss.small)
-                    .foregroundStyle(Grundriss.ink)
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .accessibilityHidden(true)
-        }
+    /// „Wand · #D8C9B0“; leere Angaben fallen weg.
+    static func detail(_ swatch: InteriorProposal.Swatch) -> String {
+        [swatch.use, swatch.code].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var list: some View {

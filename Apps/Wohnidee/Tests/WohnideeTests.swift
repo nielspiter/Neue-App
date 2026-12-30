@@ -1007,6 +1007,20 @@ final class WohnideeTests: XCTestCase {
         }
     }
 
+    func testTheOfferComesOnceAndOnlyAfterTheFirstOwnProposal() {
+        XCTAssertTrue(ErstesAngebot.isDue(sawOwnResult: true, hasAccess: false, isShown: false, isScreenshot: false))
+        XCTAssertFalse(ErstesAngebot.isDue(sawOwnResult: false, hasAccess: false, isShown: false, isScreenshot: false))
+        XCTAssertFalse(ErstesAngebot.isDue(sawOwnResult: true, hasAccess: true, isShown: false, isScreenshot: false))
+        XCTAssertFalse(ErstesAngebot.isDue(sawOwnResult: true, hasAccess: false, isShown: true, isScreenshot: false))
+        XCTAssertFalse(ErstesAngebot.isDue(sawOwnResult: true, hasAccess: false, isShown: false, isScreenshot: true))
+        XCTAssertTrue(AllesLoeschen.keys.contains(ErstesAngebot.key))
+    }
+
+    func testColourRowsShowUseAndCode() {
+        let swatch = InteriorProposal.Swatch(name: "Salbei", hex: "#aabbaa", use: "Wand")
+        XCTAssertEqual(FarbStreifen.detail(swatch), "Wand · #AABBAA")
+    }
+
     func testTheSubscriptionHasOneNameInEveryLanguage() {
         let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
         defer { AppLanguage.select(before) }

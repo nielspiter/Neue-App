@@ -202,7 +202,9 @@ struct PaintView: View {
             Text(name)
                 .font(isOn ? Grundriss.smallStrong : Grundriss.small)
                 .foregroundStyle(isOn ? Grundriss.ink : Grundriss.mute)
-                .lineLimit(1)
+                // Lange Namen brechen auf eine zweite Zeile um, statt abgeschnitten zu werden.
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 3)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

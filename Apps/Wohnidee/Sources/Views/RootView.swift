@@ -27,6 +27,16 @@ struct ChooseRequest: Identifiable {
     var room: SavedRoom?
 }
 
+/// Wann nach dem ersten Vorschlag das Angebot erscheint. Der Kern tut das nur für Apps mit Plan-Seite, darum hier.
+enum ErstesAngebot {
+    /// Derselbe Merker wie im Kern; „Alle Daten löschen“ entfernt ihn mit.
+    static let key = "core.firstOfferShown"
+
+    static func isDue(sawOwnResult: Bool, hasAccess: Bool, isShown: Bool, isScreenshot: Bool) -> Bool {
+        sawOwnResult && !hasAccess && !isShown && !isScreenshot
+    }
+}
+
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -41,6 +51,8 @@ struct RootView: View {
     @State private var scan: ScanRequest?
     @State private var openRoom: SavedRoom?
     @State private var addsManualRoom = false
+    /// Im offenen Analyse-Ablauf stand ein eigener, brauchbarer Vorschlag.
+    @State private var sawOwnResult = false
     /// Nur bei automatischen Bildschirmfotos.
     @State private var waitsForShot = Bildlauf.waits
 
@@ -93,7 +105,10 @@ struct RootView: View {
                 open(room)
             }
         }
-        .fullScreenCover(item: $scan, onDismiss: { entwurf.release() }) { request in
+        .fullScreenCover(item: $scan, onDismiss: {
+            entwurf.release()
+            offerAfterFirstResult()
+        }) { request in
             ScanFlowView<InteriorProposal, AnyView>(
                 config: AppRecipe.scanConfig(request),
                 presetImages: request.photo.map { [$0] } ?? [],
@@ -154,7 +169,10 @@ struct RootView: View {
                 return true
             }
         )
-        .onAppear { if !Self.isScreenshotRun { entwurf.add(photo: result.image, in: context) } }
+        .onAppear {
+            if !result.isDemo && result.output.isUsable { sawOwnResult = true }
+            if !Self.isScreenshotRun { entwurf.add(photo: result.image, in: context) }
+        }
     }
 
     // MARK: Wege
@@ -165,6 +183,22 @@ struct RootView: View {
         guard let chosen else { return }
         scan = chosen
         self.chosen = nil
+    }
+
+    /// Einmal, gleich nach dem ersten eigenen Vorschlag: die Bezahlseite, jederzeit zu schließen.
+    private func offerAfterFirstResult() {
+        let defaults = UserDefaults.standard
+        let isDue = ErstesAngebot.isDue(sawOwnResult: sawOwnResult, hasAccess: core.purchases.hasAccess,
+                                        isShown: defaults.bool(forKey: ErstesAngebot.key), isScreenshot: Self.isScreenshotRun)
+        sawOwnResult = false
+        guard isDue else { return }
+        defaults.set(true, forKey: ErstesAngebot.key)
+        Task { @MainActor in
+            // Warten, bis der Analyse-Ablauf ganz geschlossen ist.
+            try? await Task.sleep(for: .seconds(1))
+            // Wer inzwischen wieder fotografiert, wird nicht unterbrochen.
+            if !core.purchases.hasAccess, scan == nil, choosing == nil { core.isPaywallPresented = true }
+        }
     }
 
     private func toggle(_ room: SavedRoom, _ index: Int) {

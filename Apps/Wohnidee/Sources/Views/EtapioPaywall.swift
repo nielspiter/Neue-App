@@ -246,7 +246,9 @@ struct EtapioPaywall: View {
     private var finePrint: some View {
         VStack(alignment: .leading, spacing: isLarge ? 12 : 2) {
             if let offer = selected {
-                Text(offer.terms(now: CoreClock.now))
+                // Betrag, Laufzeit und Kündigungsweg größer als das übrige Kleingedruckte.
+                Text(offer.terms(now: CoreClock.now)).font(Grundriss.note).foregroundStyle(Grundriss.ink)
+                Text(T("paywall.cancelway")).font(Grundriss.note).foregroundStyle(Grundriss.ink)
                 if let note = reminderNote(offer) { Text(note) }
             }
             if isLarge { Text(T("paywall.free")) }

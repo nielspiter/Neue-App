@@ -361,6 +361,7 @@
 "paywall.plain.month" = "%@ par mois, premier paiement aujourd’hui. Renouvellement automatique, résiliable à tout moment chez Apple.";
 "paywall.terms.year" = "Premier paiement le %1$@ : %2$@ par an. Renouvellement automatique, résiliable à tout moment chez Apple.";
 "paywall.terms.month" = "Premier paiement le %1$@ : %2$@ par mois. Renouvellement automatique, résiliable à tout moment chez Apple.";
+"paywall.cancelway" = "Pour résilier : Réglages de l’iPhone, votre nom, Abonnements.";
 "paywall.trial" = "%d jours gratuits";
 "paywall.trial.none" = "sans jours gratuits";
 "photo.before" = "Avant de commencer";

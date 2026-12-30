@@ -361,6 +361,7 @@
 "paywall.plain.month" = "%@ pro Monat, erste Abbuchung heute. Verlängert sich automatisch, jederzeit bei Apple kündbar.";
 "paywall.terms.year" = "Erste Abbuchung am %1$@: %2$@ pro Jahr. Verlängert sich automatisch, jederzeit bei Apple kündbar.";
 "paywall.terms.month" = "Erste Abbuchung am %1$@: %2$@ pro Monat. Verlängert sich automatisch, jederzeit bei Apple kündbar.";
+"paywall.cancelway" = "Kündigen: iPhone-Einstellungen, Ihr Name, Abonnements.";
 "paywall.trial" = "%d Tage gratis";
 "paywall.trial.none" = "ohne Gratis-Tage";
 "photo.before" = "Vor dem Start";

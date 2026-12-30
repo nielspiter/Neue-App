@@ -361,6 +361,7 @@
 "paywall.plain.month" = "%@ miesięcznie, pierwsza opłata dzisiaj. Odnawia się automatycznie, zrezygnujesz w każdej chwili w Apple.";
 "paywall.terms.year" = "Pierwsza opłata %1$@: %2$@ rocznie. Odnawia się automatycznie, zrezygnujesz w każdej chwili w Apple.";
 "paywall.terms.month" = "Pierwsza opłata %1$@: %2$@ miesięcznie. Odnawia się automatycznie, zrezygnujesz w każdej chwili w Apple.";
+"paywall.cancelway" = "Rezygnacja: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
 "paywall.trial" = "%d dni za darmo";
 "paywall.trial.none" = "bez darmowych dni";
 "photo.before" = "Przed startem";
