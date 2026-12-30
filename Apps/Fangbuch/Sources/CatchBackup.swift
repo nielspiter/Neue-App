@@ -221,7 +221,7 @@ enum CatchBackup {
     }
 
     /// Dateiname mit Datum, z. B. „Finmetra-Sicherung-2026-12-22“.
-    static func fileName(_ word: String, now: Date = .now, calendar: Calendar = .current) -> String {
+    static func fileName(_ word: String, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> String {
         let parts = FangLanguage.calendar(device: calendar).dateComponents([.year, .month, .day], from: now)
         return "Finmetra-" + word + String(format: "-%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }

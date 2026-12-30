@@ -37,7 +37,7 @@ struct FangPlan: Identifiable {
     var charge: String { chargeText(today: FangClock.now) }
 
     /// Mit dem Tag der ersten Abbuchung: nach der Probezeit, sonst heute (reine Logik, getestet).
-    func chargeText(today: Date, calendar: Calendar = .current) -> String {
+    func chargeText(today: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let first = T("pay.charge.first", Self.dayText(chargeDay(today: today, calendar: calendar), calendar: calendar))
         if trialDays > 0 {
             let after = isYearly ? T("pay.charge.trial.year", price.glued) : T("pay.charge.trial.month", price.glued)
@@ -47,11 +47,11 @@ struct FangPlan: Identifiable {
         return now + " " + first
     }
 
-    func chargeDay(today: Date, calendar: Calendar = .current) -> Date {
+    func chargeDay(today: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         FangLanguage.calendar(device: calendar).date(byAdding: .day, value: trialDays, to: today) ?? today
     }
 
-    static func dayText(_ date: Date, calendar: Calendar = .current) -> String {
+    static func dayText(_ date: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         date.formatted(.dateTime.day().month(.wide).year().locale(FangLanguage.locale).local(calendar))
     }
 
