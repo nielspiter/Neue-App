@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "Les 14 allergènes majeurs à déclarer dans l’UE. Lettres comme sur beaucoup de cartes.";
 "profile.custom.add" = "Ajouter";
-"profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. N’hésite pas à ajouter les variantes séparément (p. ex. potiron et citrouille). Balaie vers la gauche pour supprimer.";
+"profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. N’hésite pas à ajouter les variantes séparément (p. ex. potiron et citrouille). Touche le moins pour retirer.";
 "profile.custom.placeholder" = "p. ex. kiwi, fraise, ail";
 "profile.group.add" = "Ajouter %@";
-"profile.people.footer" = "Chaque vérification vaut pour tous. Balaie pour supprimer.";
+"profile.people.footer" = "Vaut pour tous. Pour retirer, touche une personne.";
 "profile.person.add" = "Ajouter une personne";
 "profile.person.name" = "Nom";
 "profile.person.new" = "Personne %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Voir seulement l’endroit";
 "bon.severe.note" = "En cas d’allergie sévère, les traces comptent aussi.";
 "shelf.row.date" = "Vérifié le %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Annuler";
+"undo.deleted" = "Supprimé : %@";
+"draft.title" = "Abandonner cette saisie ?";
+"draft.discard" = "Abandonner";
+"draft.keep" = "Continuer à modifier";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "L’enregistrement n’a pas fonctionné. Ton iPhone n’a peut-être plus de place. Libère un peu d’espace et réessaie.";
+"delete.failed.title" = "Pas encore supprimé";
+"delete.failed.text" = "Tes vérifications et leurs photos sont encore sur l’iPhone. Ferme l’app et rouvre-la, Spurenfrei réessaiera.";
+"store.failed.title" = "Impossible d’ouvrir tes vérifications";
+"store.failed.text" = "Spurenfrei n’a rien supprimé, mais n’arrive pas à lire tes vérifications. Les nouvelles seront perdues à la fermeture de l’app. Libère de la place sur l’iPhone et redémarre-le.";
+"profile.custom.remove" = "Retirer %@";
+"profile.custom.full" = "Pas plus de %d entrées à toi. Spurenfrei ne recherche pas : %@";
+"profile.person.remove" = "Retirer la personne";

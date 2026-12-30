@@ -8,11 +8,18 @@ struct CorrectionView: View {
     @Environment(\.dismiss) private var dismiss
     let photo: UIImage?
     let analysis: AllergenAnalysis
-    let onSave: (AllergenAnalysis) -> Void
+    /// `false`: Es ließ sich nicht sichern. Das Blatt bleibt mit dem Getippten offen.
+    let onSave: (AllergenAnalysis) -> Bool
 
     @State private var text = ""
     @State private var traces = ""
     @State private var checkedWhole = false
+    @State private var notSaved = false
+
+    /// Schon etwas geändert? Dann geht es nicht still verloren (`keepsDraft`). Getestet.
+    static func hasDraft(_ analysis: AllergenAnalysis, text: String, traces: String, checkedWhole: Bool) -> Bool {
+        checkedWhole || text != analysis.ingredientText || traces != analysis.tracesForEditing
+    }
 
     var body: some View {
         NavigationStack {
@@ -54,18 +61,21 @@ struct CorrectionView: View {
             .navigationTitle(T("correct.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("correct.save")) {
-                        onSave(analysis.corrected(text: text, traces: traces, checkedWhole: checkedWhole))
+                        let new = analysis.corrected(text: text, traces: traces, checkedWhole: checkedWhole)
+                        guard onSave(new) else {
+                            notSaved = true
+                            return
+                        }
                         Haptics.success()
                         dismiss()
                     }
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            .keepsDraft(Self.hasDraft(analysis, text: text, traces: traces, checkedWhole: checkedWhole))
+            .saveAlert($notSaved)
             .onAppear {
                 text = analysis.ingredientText
                 // Lauf 6 (M7): ohne Übersetzung das Original, damit ein gelesener Spuren-Satz nie leer im Feld steht.

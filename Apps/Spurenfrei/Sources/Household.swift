@@ -61,6 +61,13 @@ enum Household {
         return (try? JSONSerialization.data(withJSONObject: list)) ?? fresh
     }
 
+    /// Nächste freie Zahl für „Person 2“, „Person 3“ … Vorher hießen nach dem Entfernen einer Person zwei gleich.
+    static func nextNumber(names: [String]) -> Int {
+        var number = 2
+        while names.contains(T("profile.person.new", number)) { number += 1 }
+        return number
+    }
+
     static func people(answersData: Data, extrasData: Data) -> [Person] {
         [Person(id: Person.meID, name: T("person.me"), profile: AllergyProfile(storedData: answersData))]
             + extras(from: extrasData).map { Person(id: $0.id, name: $0.name, profile: $0.profile) }

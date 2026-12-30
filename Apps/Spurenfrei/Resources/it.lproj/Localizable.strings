@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "I 14 allergeni principali da dichiarare nell’UE. Lettere come in molti menù.";
 "profile.custom.add" = "Aggiungi";
-"profile.custom.footer" = "Spurenfrei cerca anche queste, anche dentro parole più lunghe e al plurale. Aggiungi pure le varianti una per una (ad es. anguria e cocomero). Scorri a sinistra per eliminare.";
+"profile.custom.footer" = "Spurenfrei cerca anche queste, anche dentro parole più lunghe e al plurale. Aggiungi pure le varianti una per una (ad es. anguria e cocomero). Tocca il meno per rimuovere.";
 "profile.custom.placeholder" = "es. kiwi, fragola, aglio";
 "profile.group.add" = "Aggiungi %@";
-"profile.people.footer" = "Ogni controllo vale per tutti. Scorri per eliminare.";
+"profile.people.footer" = "Vale per tutti. Per rimuovere, tocca una persona.";
 "profile.person.add" = "Aggiungi persona";
 "profile.person.name" = "Nome";
 "profile.person.new" = "Persona %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Mostra solo il punto";
 "bon.severe.note" = "Con un’allergia grave contano anche le tracce.";
 "shelf.row.date" = "Controllato il %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Annulla";
+"undo.deleted" = "Eliminato: %@";
+"draft.title" = "Scartare ciò che hai scritto?";
+"draft.discard" = "Scarta";
+"draft.keep" = "Continua a modificare";
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "Non è stato possibile salvare. Forse sull’iPhone non c’è più spazio. Libera un po’ di spazio e riprova.";
+"delete.failed.title" = "Non ancora eliminato";
+"delete.failed.text" = "I tuoi controlli e le foto sono ancora sull’iPhone. Chiudi l’app e riaprila: Spurenfrei riproverà.";
+"store.failed.title" = "Impossibile aprire i tuoi controlli";
+"store.failed.text" = "Spurenfrei non ha eliminato nulla, ma ora non riesce a leggere i tuoi controlli. Quelli nuovi andranno persi alla chiusura dell’app. Libera spazio sull’iPhone e riavvialo.";
+"profile.custom.remove" = "Rimuovi %@";
+"profile.custom.full" = "Al massimo %d voci tue. Spurenfrei non cerca: %@";
+"profile.person.remove" = "Rimuovi persona";

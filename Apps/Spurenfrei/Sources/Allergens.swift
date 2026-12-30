@@ -197,7 +197,7 @@ struct AllergyProfile: Equatable, Codable {
     static func cleanedCustom(_ list: [String]) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
-        for entry in list {
+        for entry in list.flatMap({ splitEntry($0) }) {
             let raw = String(entry.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
             let trimmed = IntoleranceGroup.group(for: raw)?.storageKey ?? raw
             let key = Matching.key(trimmed)
@@ -207,6 +207,29 @@ struct AllergyProfile: Equatable, Codable {
             if out.count == maxCustom { break }
         }
         return out
+    }
+
+    /// „Kiwi, Erdbeere“ in einem Zug eingetippt sind zwei Einträge. Vorher wurde nach genau dieser Wortfolge gesucht, und
+    /// eine Packung mit Kiwi hieß „kein Treffer“. Gilt auch für schon gespeicherte Einträge. Fertige Gruppen bleiben ganz.
+    static func splitEntry(_ text: String) -> [String] {
+        if IntoleranceGroup.group(for: text) != nil { return [text] }
+        var rest: String = text
+        for word in joiners { rest = rest.replacingOccurrences(of: word, with: ",") }
+        return rest.components(separatedBy: entrySeparators)
+    }
+
+    /// Bindewörter der acht Sprachen („Kiwi und Erdbeere“).
+    static let joiners: [String] = [" und ", " oder ", " and ", " or ", " et ", " ou ", " y ", " e ", " en ", " i ", " lub "]
+    static let entrySeparators = CharacterSet(charactersIn: ",;/+&\n•·")
+
+    /// Was von der Eingabe nicht mehr hineinpasste (höchstens zwölf Einträge): Das sagt die Seite, statt es wegzulassen.
+    static func leftOut(_ text: String, from saved: [String]) -> [String] {
+        let known = Set(saved.map { Matching.key($0) })
+        return splitEntry(text).compactMap { part -> String? in
+            let raw = String(part.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            let key = Matching.key(IntoleranceGroup.group(for: raw)?.storageKey ?? raw)
+            return key.isEmpty || known.contains(key) ? nil : raw
+        }
     }
 
     // Lauf 18 (G11): `context` (Profil als Text für die KI) entfernt. Es wurde nicht genutzt und wäre eine

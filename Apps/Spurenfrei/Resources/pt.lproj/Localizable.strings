@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "Os 14 alergénios principais que têm de ser declarados na UE. Letras como em muitas ementas.";
 "profile.custom.add" = "Adicionar";
-"profile.custom.footer" = "O Spurenfrei também procura estes, também dentro de palavras mais longas e no plural. Podes juntar as variantes em separado (p. ex. ananás e abacaxi). Desliza para a esquerda para apagar.";
+"profile.custom.footer" = "O Spurenfrei também procura estes, também dentro de palavras mais longas e no plural. Podes juntar as variantes em separado (p. ex. ananás e abacaxi). Toca no menos para remover.";
 "profile.custom.placeholder" = "p. ex. kiwi, morango, alho";
 "profile.group.add" = "Adicionar %@";
-"profile.people.footer" = "Cada verificação vale para todos. Desliza para apagar.";
+"profile.people.footer" = "Vale para todos. Para remover, toca numa pessoa.";
 "profile.person.add" = "Adicionar pessoa";
 "profile.person.name" = "Nome";
 "profile.person.new" = "Pessoa %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Mostrar só o local";
 "bon.severe.note" = "Com alergia grave, os vestígios também contam.";
 "shelf.row.date" = "Verificado em %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Desfazer";
+"undo.deleted" = "Apagado: %@";
+"draft.title" = "Descartar o que foi escrito?";
+"draft.discard" = "Descartar";
+"draft.keep" = "Continuar a editar";
+"save.failed.title" = "Não guardado";
+"save.failed.text" = "Não foi possível guardar. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";
+"delete.failed.title" = "Ainda não foi apagado";
+"delete.failed.text" = "As tuas verificações e as fotos ainda estão no iPhone. Fecha a app e volta a abri-la; o Spurenfrei tenta de novo.";
+"store.failed.title" = "Não é possível abrir as verificações";
+"store.failed.text" = "O Spurenfrei não apagou nada, mas agora não consegue ler as tuas verificações. As novas perdem-se ao fechar a app. Liberta espaço no iPhone e reinicia-o.";
+"profile.custom.remove" = "Remover %@";
+"profile.custom.full" = "No máximo %d entradas tuas. O Spurenfrei não procura: %@";
+"profile.person.remove" = "Remover pessoa";

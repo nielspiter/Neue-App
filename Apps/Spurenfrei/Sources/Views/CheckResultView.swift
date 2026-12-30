@@ -19,6 +19,9 @@ struct CheckResultView: View {
     @State private var check: Check?
     @State private var corrected: AllergenAnalysis?
     @State private var correcting = false
+    @State private var notSaved = false
+    /// Ältere Prüfungen desselben Produkts: „Merken“ zeigt und nimmt den Stern der ganzen Zeile in „Produkte“.
+    @State private var siblings: [Check] = []
 
     /// Gelesener Stand: berichtigt, sonst so wie von der KI gelesen. Das Beispiel-Ergebnis (Fassung ohne Dienst-Adresse)
     /// ist als Beispiel vermerkt und zeigt deshalb nie "nichts gefunden" (Lauf 4, N9).
@@ -117,18 +120,23 @@ struct CheckResultView: View {
         // Personenwechsel auf dieser Seite den Vermerk; der Verlauf nannte dann die zuletzt angetippte Person.
         .sheet(isPresented: $correcting) {
             CorrectionView(photo: images.first, analysis: current) { new in
+                if let check {
+                    check.update(new)
+                    guard context.keep(tells: false) else { return false }
+                }
                 corrected = new
-                check?.update(new)
-                try? context.save()
+                return true
             }
         }
+        // Liegt im Foto-Ablauf über `RootView`, darum sagt es diese Seite selbst.
+        .saveAlert($notSaved)
     }
 
     private var content: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: CheckResultView.pageSpacing) {
-                PersonRow(people: people, activeID: $activeID, check: check)
+                PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings)
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
                 CheckReport(
@@ -318,10 +326,15 @@ struct CheckResultView: View {
         // Lauf 13 (Z3): Packungsfarbe der Vorschau einmal beim Sichern (aus dem gespeicherten 1600-px-Foto).
         new.packColorRGB = PackColor.rgb(photoData: new.photo)
         context.insert(new)
-        try? context.save()
+        // Nicht gesichert: Der Bericht bleibt lesbar, aber die Prüfung steht nicht in „Produkte“. Das sagt die Seite.
+        guard context.keep(tells: false) else {
+            notSaved = true
+            return
+        }
         check = new
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         previous = ShelfInsights.previous(of: new, in: all)
+        siblings = ShelfGroup.others(of: new, in: all)
         if CheckResultView.showsNoHitSample {
             let key = ShelfInsights.productKey(name: current.product.name, brand: current.product.brand)
             sampleDate = all.filter { $0 !== new && $0.productKey == key }.map(\.date).max()

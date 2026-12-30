@@ -620,6 +620,22 @@ final class Check {
         favoritePeople = ids.joined(separator: ",")
     }
 
+    /// Merkliste einer Zeile (alle Prüfungen eines Produkts): gemerkt, sobald eine davon gemerkt ist.
+    static func isSaved(_ group: [Check], for personID: String) -> Bool {
+        group.contains { $0.isFavorite(for: personID) }
+    }
+
+    /// Merken gilt für die gezeigte (erste) Prüfung, „Von der Merkliste nehmen“ für die ganze Zeile. Vorher blieb der
+    /// Stern der älteren Prüfung unsichtbar stehen, und das Produkt ließ sich nicht mehr von der Merkliste nehmen.
+    static func setSaved(_ on: Bool, group: [Check], for personID: String) {
+        if on {
+            guard let shown = group.first, !shown.isFavorite(for: personID) else { return }
+            shown.toggleFavorite(for: personID)
+        } else {
+            for check in group where check.isFavorite(for: personID) { check.toggleFavorite(for: personID) }
+        }
+    }
+
     var displayName: String {
         if !productName.isEmpty { return productName }
         switch kind {
@@ -780,7 +796,10 @@ enum ShelfInsights {
     }
 
     static func daysSince(_ date: Date, now: Date = .now) -> Int {
-        Calendar.current.dateComponents([.day], from: date, to: now).day ?? 0
+        // Volle Kalendertage wie in der Mitteilung (`RecheckReminder.plans`). Vorher zählten volle 24 Stunden: Die
+        // Mitteilung kam um 10 Uhr, „Produkte“ zeigte das am Nachmittag geprüfte Produkt aber noch als nicht fällig.
+        let calendar: Calendar = TextLanguage.calendar
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
     }
 
     /// Wie oft wurde ein Produkt erneut geprüft? (Produkte mit mindestens zwei Prüfungen)

@@ -36,11 +36,16 @@ enum SpurenfreiStore {
         try container(ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
+    /// Notlösung nur im Speicher: Die App sagt es beim Öffnen (`SaveNotice`), sonst sähe es aus, als wäre alles gelöscht.
+    static private(set) var isTemporary = false
+
     /// Container der App. Gelingt das Öffnen mit dem Plan nicht, wie bisher ohne Plan; als letzte Notlösung nur im
     /// Speicher (die Datei auf dem iPhone bleibt dann unberührt, nichts wird gelöscht).
     static func appContainer() -> ModelContainer {
+        isTemporary = false
         if let container = try? container() { return container }
         if let container = try? ModelContainer(for: Check.self) { return container }
+        isTemporary = true
         do {
             return try inMemoryContainer()
         } catch {

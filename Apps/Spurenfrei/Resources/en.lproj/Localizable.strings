@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "The 14 major allergens that must be labelled in the EU. Letters as used on many menus.";
 "profile.custom.add" = "Add";
-"profile.custom.footer" = "Spurenfrei looks for these too, also inside longer words and in the plural. Feel free to add variants separately (e.g. zucchini and courgette). Swipe left to delete.";
+"profile.custom.footer" = "Spurenfrei looks for these too, also inside longer words and in the plural. Feel free to add variants separately (e.g. zucchini and courgette). Tap the minus to remove.";
 "profile.custom.placeholder" = "e.g. kiwi, strawberry, garlic";
 "profile.group.add" = "Add %@";
-"profile.people.footer" = "Every check applies to everyone. Swipe left to delete.";
+"profile.people.footer" = "Every check applies to everyone. To remove, tap a person.";
 "profile.person.add" = "Add person";
 "profile.person.name" = "Name";
 "profile.person.new" = "Person %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Show the spot only";
 "bon.severe.note" = "With a severe allergy, traces count too.";
 "shelf.row.date" = "Checked %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Undo";
+"undo.deleted" = "Deleted: %@";
+"draft.title" = "Discard this entry?";
+"draft.discard" = "Discard";
+"draft.keep" = "Keep editing";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "This could not be saved just now. Your iPhone may be out of space. Free up some space and try again.";
+"delete.failed.title" = "Not deleted yet";
+"delete.failed.text" = "Your checks and photos are still on this iPhone. Close the app and open it again, then Spurenfrei will try once more.";
+"store.failed.title" = "Your checks can’t be opened";
+"store.failed.text" = "Spurenfrei has not deleted anything, but it can’t reach your checks right now. New checks will be lost when you close the app. Free up space on your iPhone and restart it.";
+"profile.custom.remove" = "Remove %@";
+"profile.custom.full" = "No more than %d entries of your own. Spurenfrei does not look for: %@";
+"profile.person.remove" = "Remove person";

@@ -23,8 +23,7 @@ struct CheckReport: View {
     var onCorrect: (() -> Void)? = nil
     /// Zeitpunkt der Prüfung für den Beleg-Kopf.
     var date: Date? = nil
-    /// Lauf 7 (D45): Innenschatten oben im Beleg (frisch gedruckt, direkt nach dem Foto). Seit Lauf 9 ohne Wirkung:
-    /// der Zackenrand oben zeigt den frischen Bon.
+    /// Direkt nach dem Foto: Der Beleg läuft einmal wie frisch gedruckt heraus (`ReceiptPrint`).
     var printSlot = false
     /// Lauf 9: Urteil derselben Liste für die anderen Personen (Querverweis bei „Kein Treffer“).
     var others: [CrossCheck] = []
@@ -60,7 +59,7 @@ struct CheckReport: View {
             ForEach(CheckReport.leadSections(changes: changes, previousDate: previousDate,
                                              hasBrand: !Matching.key(brand).isEmpty), id: \.self) { section in
                 switch section {
-                case .receipt: receipt
+                case .receipt: receipt.modifier(ReceiptPrint(isFresh: printSlot))
                 case .changes: changeCard(changes ?? [])
                 case .same: changeCard([])
                 }
@@ -263,7 +262,7 @@ struct CheckReport: View {
                 switch part {
                 case .correct:
                     if let onCorrect {
-                        Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
+                        Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line").tapArea(12) }
                             .font(theme.font(.subheadline, weight: .semibold))
                             .tint(theme.accent)
                     }
@@ -504,7 +503,7 @@ struct CheckReport: View {
                 .font(.system(size: searchedSize, weight: .semibold))
                 .foregroundStyle(Color(uiColor: ReceiptFont.searchedMoreColorUI))
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                .contentShape(Rectangle())
+                .tapArea(6)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("bon.searched.hint"))
@@ -553,8 +552,10 @@ struct CheckReport: View {
                 .foregroundStyle(Palette.mono)
             Spacer(minLength: 8)
             if hasTranslation {
-                Button(showTranslations ? T("report.original") : T("report.translate")) {
+                Button {
                     showTranslations.toggle()
+                } label: {
+                    Text(showTranslations ? T("report.original") : T("report.translate")).tapArea(14)
                 }
                 .font(theme.font(.footnote, weight: .semibold))
                 .tint(theme.accent)
@@ -1322,6 +1323,7 @@ struct CheckReport: View {
             Link(destination: url) {
                 Label(T("report.wrong"), systemImage: "envelope")
                     .font(theme.font(.footnote, weight: .semibold))
+                    .tapArea(13)
             }
             .tint(theme.accent)
         } else {
@@ -1329,6 +1331,7 @@ struct CheckReport: View {
                 ShareLink(item: report, subject: Text(subject)) {
                     Label(T("report.share"), systemImage: "square.and.arrow.up")
                         .font(theme.font(.footnote, weight: .semibold))
+                        .tapArea(13)
                 }
                 .tint(theme.accent)
                 Text(T("report.share.hint")).font(theme.font(.caption)).foregroundStyle(Color.readableSecondary)

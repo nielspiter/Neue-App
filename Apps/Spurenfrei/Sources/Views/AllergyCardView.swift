@@ -491,6 +491,7 @@ struct CardLanguagePicker: View {
                 .background(Capsule().fill(dark ? Color.black.opacity(0.06) : Palette.paper))
                 .overlay(Capsule().strokeBorder(dark ? Color.clear : Palette.dots, lineWidth: 1))
                 .fixedSize()
+                .tapArea(5)
         }
         .accessibilityLabel(CardLanguagePicker.allTitle)
     }
@@ -521,6 +522,7 @@ struct CardLanguagePicker: View {
                             .background(Capsule().fill(selected ? CardLanguagePicker.selectedFill(dark: dark)
                                                                 : (dark ? Color.black.opacity(0.06) : Palette.paper)))
                             .overlay(Capsule().strokeBorder(selected || dark ? Color.clear : Palette.dots, lineWidth: 1))
+                            .tapArea(5)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -641,6 +643,7 @@ struct FullCardView: View {
     let onClose: () -> Void
 
     @State private var savedBrightness: CGFloat?
+    @Environment(\.scenePhase) private var scenePhase
 
     private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
 
@@ -724,6 +727,11 @@ struct FullCardView: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             if let savedBrightness { currentScreen?.brightness = savedBrightness }
+        }
+        // App verlassen, während die Karte offen ist: Das iPhone bliebe sonst in voller Helligkeit.
+        .onChange(of: scenePhase) { _, phase in
+            guard let savedBrightness else { return }
+            currentScreen?.brightness = phase == .active ? 1 : savedBrightness
         }
     }
 

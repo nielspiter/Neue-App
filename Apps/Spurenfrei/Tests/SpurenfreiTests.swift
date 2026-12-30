@@ -255,7 +255,8 @@ final class SpurenfreiTests: XCTestCase {
         profile.apply(to: &answers)
         let loaded = AllergyProfile(answers: answers)
         XCTAssertEqual(loaded.allergens, [.eggs, .milk])
-        XCTAssertEqual(loaded.custom, ["Kiwi", "Erdbeere, frisch"])
+        // Spitzenplan 30.12.: Kommas trennen Einträge. Als eine Wortfolge fand „Erdbeere, frisch“ keine Erdbeeren.
+        XCTAssertEqual(loaded.custom, ["Kiwi", "Erdbeere", "frisch"])
         XCTAssertEqual(loaded.severity, .severe)
         AllergyProfile(allergens: []).apply(to: &answers)
         XCTAssertEqual(answers["allergens"], "none")
@@ -7165,5 +7166,209 @@ final class SpurenfreiTests: XCTestCase {
         }
         XCTAssertEqual(lines.count, 2)
         XCTAssertFalse((footnote ?? "").isEmpty)
+    }
+
+    // MARK: Spitzenplan 30.12.2026
+
+    /// Sicherheit: „Kiwi, Erdbeere“ in einem Zug eingetippt fand vorher keines von beiden („kein Treffer“ trotz Kiwi).
+    func testCommaListFindsEveryEntry() {
+        for typed in ["Kiwi, Erdbeere", "Kiwi; Erdbeere", "Kiwi/Erdbeere", "Kiwi und Erdbeere", "Kiwi\nErdbeere"] {
+            XCTAssertEqual(AllergyProfile.cleanedCustom([typed]), ["Kiwi", "Erdbeere"], typed)
+        }
+        let profile = AllergyProfile(allergens: [], custom: AllergyProfile.cleanedCustom(["Kiwi, Erdbeere, Knoblauch"]))
+        XCTAssertEqual(profile.custom.count, 3)
+        let kiwi = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Kiwi", translation: "")])
+        let verdict = AllergenCheck.verdict(for: kiwi, profile: profile, appLanguage: "de")
+        XCTAssertEqual(verdict.level, .contains)
+        // Fertige Gruppen und Einträge aus mehreren Wörtern bleiben ganz.
+        XCTAssertEqual(AllergyProfile.cleanedCustom(["Histamin (Hinweis)"]), ["group:histamine"])
+        XCTAssertEqual(AllergyProfile.cleanedCustom(["Rote Bete"]), ["Rote Bete"])
+        XCTAssertEqual(AllergyProfile.cleanedCustom(["Laktose, Kiwi"]), ["group:lactose", "Kiwi"])
+    }
+
+    /// Mehr als zwölf Einträge: Was nicht hineinpasst, wird genannt.
+    func testLeftOutEntriesAreNamed() {
+        let full: [String] = (1...AllergyProfile.maxCustom).map { "Eintrag\($0)" }
+        let merged = AllergyProfile.cleanedCustom(full + ["Kiwi, Erdbeere"])
+        XCTAssertEqual(merged.count, AllergyProfile.maxCustom)
+        XCTAssertEqual(AllergyProfile.leftOut("Kiwi, Erdbeere", from: merged), ["Kiwi", "Erdbeere"])
+        XCTAssertTrue(AllergyProfile.leftOut("Kiwi, ", from: ["kiwi"]).isEmpty)
+    }
+
+    /// Getippt, aber nicht „Hinzufügen“ gedrückt: kommt beim Verlassen trotzdem ins Profil.
+    @MainActor
+    func testTypedEntryIsKeptOnLeaving() {
+        let profile = AllergyProfile(allergens: [.milk], custom: ["Kiwi"], severity: .severe)
+        XCTAssertNil(PersonEditor.adding("  ", to: profile))
+        let next = PersonEditor.adding(" Sellerieblatt ", to: profile)
+        XCTAssertEqual(next?.custom, ["Kiwi", "Sellerieblatt"])
+        XCTAssertEqual(next?.allergens, [.milk])
+        XCTAssertEqual(next?.severity, .severe)
+    }
+
+    /// Mitteilung um 10 Uhr am 90. Tag: „Produkte“ zeigt das am Nachmittag geprüfte Produkt dann auch als fällig.
+    func testDueOnTheDayOfTheReminder() throws {
+        let calendar = TextLanguage.calendar
+        let checked = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 2, hour: 17)))
+        let day = try XCTUnwrap(calendar.date(byAdding: .day, value: ShelfInsights.recheckDays, to: checked))
+        let morning = try XCTUnwrap(calendar.date(bySettingHour: RecheckReminder.hour, minute: 0, second: 0, of: day))
+        XCTAssertEqual(ShelfInsights.daysSince(checked, now: morning), ShelfInsights.recheckDays)
+    }
+
+    @MainActor
+    private func spitzenCheck(_ name: String, in context: ModelContext) throws -> Check {
+        var analysis = try demo()
+        analysis.product.name = name
+        let check = Check(analysis: analysis, photo: Data([1, 2, 3]))
+        context.insert(check)
+        return check
+    }
+
+    /// „Von der Merkliste nehmen“ gilt für die ganze Zeile, sonst blieb der Stern einer älteren Prüfung für immer.
+    @MainActor
+    func testUnsavingClearsOlderChecks() throws {
+        let context = ModelContext(try SpurenfreiStore.inMemoryContainer())
+        let old = try spitzenCheck("Müsli", in: context)
+        let new = try spitzenCheck("Müsli", in: context)
+        old.toggleFavorite(for: "mia")
+        XCTAssertTrue(Check.isSaved([new, old], for: "mia"))
+        XCTAssertFalse(Check.isSaved([new, old], for: Person.meID))
+        Check.setSaved(false, group: [new, old], for: "mia")
+        XCTAssertFalse(Check.isSaved([new, old], for: "mia"))
+        Check.setSaved(true, group: [new, old], for: Person.meID)
+        XCTAssertTrue(new.isFavorite)
+        XCTAssertFalse(old.isFavorite)
+    }
+
+    /// Gelöschte Prüfung kommt vollständig zurück, auch der Stand einer älteren Fassung (bleibt vorsichtig bewertet).
+    @MainActor
+    func testDeletedCheckComesBackComplete() throws {
+        let context = ModelContext(try SpurenfreiStore.inMemoryContainer())
+        let check = try spitzenCheck("Hafer-Kekse", in: context)
+        check.date = Date(timeIntervalSince1970: 1_000_000)
+        check.isFavorite = true
+        check.favoritePeople = "mia"
+        check.readForID = "mia"
+        check.readForName = "Mia"
+        check.formatVersion = nil
+        XCTAssertTrue(context.keep())
+        let copy = CheckCopy(check)
+        let undo = UndoCenter()
+        XCTAssertTrue(CheckRemoval.remove([check], in: context, undo: undo))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Check>()), 0)
+        XCTAssertNotNil(undo.offer)
+        undo.undo()
+        XCTAssertNil(undo.offer)
+        let back = try XCTUnwrap(try context.fetch(FetchDescriptor<Check>()).first)
+        XCTAssertEqual(CheckCopy(back), copy)
+        XCTAssertNil(back.formatVersion)
+    }
+
+    @MainActor
+    func testUndoStaysWhenRestoreFailsAndPageOffersEnd() {
+        let center = UndoCenter()
+        center.propose("a") { false }
+        XCTAssertTrue(center.shouldAnnounce())
+        XCTAssertFalse(center.shouldAnnounce())
+        center.undo()
+        XCTAssertNotNil(center.offer)
+        center.leavePage()
+        XCTAssertNotNil(center.offer, "gilt überall")
+        center.propose("b", onlyHere: true) { true }
+        center.leavePage()
+        XCTAssertNil(center.offer)
+    }
+
+    /// Entfernte Person kommt mit ihrem Profil an ihren alten Platz zurück und ist wieder gewählt.
+    @MainActor
+    func testRemovedPersonComesBack() throws {
+        let suite = "spurenfrei-person-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let mia = ExtraPerson(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk], custom: ["Kiwi"], severity: .severe))
+        let tom = ExtraPerson(id: "tom", name: "Tom", profile: AllergyProfile(allergens: [.eggs]))
+        defaults.set(Household.encode([mia, tom]), forKey: Household.extrasKey)
+        defaults.set("mia", forKey: Household.activeKey)
+        let undo = UndoCenter()
+        XCTAssertTrue(PersonRemoval.remove(id: "mia", defaults: defaults, undo: undo))
+        XCTAssertEqual(defaults.string(forKey: Household.activeKey), Person.meID)
+        XCTAssertEqual(Household.extras(from: defaults.data(forKey: Household.extrasKey) ?? Data()), [tom])
+        undo.undo()
+        XCTAssertEqual(Household.extras(from: defaults.data(forKey: Household.extrasKey) ?? Data()), [mia, tom])
+        XCTAssertEqual(defaults.string(forKey: Household.activeKey), "mia")
+        XCTAssertFalse(PersonRemoval.remove(id: "weg", defaults: defaults, undo: undo))
+    }
+
+    /// Nach dem Entfernen heißen nie zwei neue Personen gleich.
+    func testNewPersonGetsFreeNumber() {
+        XCTAssertEqual(Household.nextNumber(names: []), 2)
+        XCTAssertEqual(Household.nextNumber(names: [T("profile.person.new", 3)]), 2)
+        XCTAssertEqual(Household.nextNumber(names: [T("profile.person.new", 2), T("profile.person.new", 3)]), 4)
+    }
+
+    @MainActor
+    func testFailedSaveRollsBackAndTells() throws {
+        struct Full: Error {}
+        let context = ModelContext(try SpurenfreiStore.inMemoryContainer())
+        context.autosaveEnabled = false
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        _ = try spitzenCheck("Müsli", in: context)
+        XCTAssertFalse(context.keep(tells: false) { _ in throw Full() })
+        XCTAssertFalse(SaveNotice.shared.isShown)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Check>()), 0)
+        XCTAssertFalse(context.keep { _ in throw Full() })
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertEqual(SaveNotice.shared.kind, .save)
+    }
+
+    /// „Alle Daten löschen“ misslingt: gemerkt und beim nächsten Öffnen nachgeholt.
+    @MainActor
+    func testFailedWipeIsFinishedLater() throws {
+        struct Full: Error {}
+        let suite = "spurenfrei-wipe-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let context = ModelContext(try SpurenfreiStore.inMemoryContainer())
+        let old = try spitzenCheck("Müsli", in: context)
+        old.date = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertTrue(context.keep())
+        let asked = Date(timeIntervalSince1970: 2_000_000)
+        XCTAssertFalse(DataWipe.run(in: context, defaults: defaults, now: asked, temporaryStore: false) { _ in throw Full() })
+        XCTAssertNotNil(defaults.object(forKey: DataWipe.pendingKey))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Check>()), 1)
+        // Danach neu geprüft: Das bleibt.
+        let new = try spitzenCheck("Kekse", in: context)
+        new.date = Date(timeIntervalSince1970: 3_000_000)
+        XCTAssertTrue(context.keep())
+        // Notlösung nur im Speicher: nichts anfassen, der Auftrag bleibt offen.
+        DataWipe.finishPending(in: context, defaults: defaults, temporaryStore: true)
+        XCTAssertNotNil(defaults.object(forKey: DataWipe.pendingKey))
+        DataWipe.finishPending(in: context, defaults: defaults, temporaryStore: false)
+        XCTAssertNil(defaults.object(forKey: DataWipe.pendingKey))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Check>()).map(\.productName), ["Kekse"])
+    }
+
+    @MainActor
+    func testCorrectionKnowsDrafts() throws {
+        let analysis = try demo()
+        let text = analysis.ingredientText, traces = analysis.tracesForEditing
+        XCTAssertFalse(CorrectionView.hasDraft(analysis, text: text, traces: traces, checkedWhole: false))
+        XCTAssertTrue(CorrectionView.hasDraft(analysis, text: text + "x", traces: traces, checkedWhole: false))
+        XCTAssertTrue(CorrectionView.hasDraft(analysis, text: text, traces: traces, checkedWhole: true))
+    }
+
+    /// Kein Text der neuen Hinweise macht Schrift kleiner als 11 Punkt oder verspricht „sicher“.
+    @MainActor
+    func testSpitzenTextsAndSizes() throws {
+        XCTAssertGreaterThanOrEqual(ShelfView.filterWordSize, 11)
+        XCTAssertLessThan(ReceiptPrint.duration, 1)
+        let keys: [String] = SaveNotice.Kind.allCases.flatMap { [$0.rawValue + ".failed.title", $0.rawValue + ".failed.text"] }
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in keys + ["undo.action", "undo.deleted", "profile.person.remove", "profile.custom.full"] {
+                XCTAssertFalse((table[key] ?? "").isEmpty, "\(language): \(key)")
+            }
+        }
     }
 }

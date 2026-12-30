@@ -1239,7 +1239,8 @@ struct PersonPicker: View {
                             // AL15: gewählt hell und dunkel gleich (Petrol, weiße Schrift) statt Farbumkehr.
                             .foregroundStyle(selected ? Color(uiColor: AppRecipe.onButtonUI) : Palette.secondaryInk)
                             .background(Capsule().fill(selected ? Color(uiColor: AppRecipe.buttonPetrolUI) : Color.clear))
-                            .contentShape(Capsule())
+                            // Mindestens 44 Punkt hoch antippbar, die Kapsel bleibt so niedrig wie bisher.
+                            .tapArea(5)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("person.for", person.name))
@@ -1257,13 +1258,15 @@ struct FavoriteButton: View {
     @Environment(\.modelContext) private var context
     @AppStorage(Household.activeKey) private var activeID = Person.meID
     @Bindable var check: Check
+    /// Ältere Prüfungen derselben Zeile in „Produkte“.
+    var siblings: [Check] = []
 
     var body: some View {
-        let on = check.isFavorite(for: activeID)
+        let group: [Check] = [check] + siblings
+        let on = Check.isSaved(group, for: activeID)
         Button {
-            Haptics.tick()
-            check.toggleFavorite(for: activeID)
-            try? context.save()
+            Check.setSaved(!on, group: group, for: activeID)
+            if context.keep() { Haptics.tick() }
         } label: {
             // Lauf 19 (T6): Stern mit Wort „Merken“ / „Gemerkt“ (der Stern allein las sich wie „bewerten“).
             Label(FavoriteButton.title(on: on), systemImage: FavoriteButton.symbol(on: on))
@@ -1295,12 +1298,13 @@ struct PersonRow: View {
     let people: [Person]
     @Binding var activeID: String
     let check: Check?
+    var siblings: [Check] = []
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
             PersonPicker(people: people, activeID: $activeID)
             Spacer(minLength: 0)
-            if let check { FavoriteButton(check: check) }
+            if let check { FavoriteButton(check: check, siblings: siblings) }
         }
     }
 }

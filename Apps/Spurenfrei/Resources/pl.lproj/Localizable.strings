@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "14 głównych alergenów, które w UE trzeba oznaczać. Litery jak w wielu kartach dań.";
 "profile.custom.add" = "Dodaj";
-"profile.custom.footer" = "Spurenfrei szuka także tych, również w dłuższych słowach i w liczbie mnogiej. Śmiało dodaj warianty osobno (np. ziemniaki i kartofle). Przesuń w lewo, aby usunąć.";
+"profile.custom.footer" = "Spurenfrei szuka także tych, również w dłuższych słowach i w liczbie mnogiej. Śmiało dodaj warianty osobno (np. ziemniaki i kartofle). Dotknij minusa, aby usunąć.";
 "profile.custom.placeholder" = "np. kiwi, truskawka, czosnek";
 "profile.group.add" = "Dodaj: %@";
-"profile.people.footer" = "Każde sprawdzenie dotyczy wszystkich. Przesuń, aby usunąć.";
+"profile.people.footer" = "Dotyczy wszystkich. Aby usunąć, dotknij osoby.";
 "profile.person.add" = "Dodaj osobę";
 "profile.person.name" = "Imię";
 "profile.person.new" = "Osoba %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Pokaż tylko miejsce";
 "bon.severe.note" = "Przy ciężkiej alergii liczą się też ślady.";
 "shelf.row.date" = "Sprawdzono %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Cofnij";
+"undo.deleted" = "Usunięto: %@";
+"draft.title" = "Odrzucić wpis?";
+"draft.discard" = "Odrzuć";
+"draft.keep" = "Edytuj dalej";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "Nie udało się zapisać. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
+"delete.failed.title" = "Jeszcze nie usunięto";
+"delete.failed.text" = "Twoje sprawdzenia i zdjęcia są nadal na iPhonie. Zamknij aplikację i otwórz ją ponownie, a Spurenfrei spróbuje jeszcze raz.";
+"store.failed.title" = "Nie można otworzyć sprawdzeń";
+"store.failed.text" = "Spurenfrei niczego nie usunął, ale nie może teraz odczytać twoich sprawdzeń. Nowe przepadną po zamknięciu aplikacji. Zwolnij miejsce na iPhonie i uruchom go ponownie.";
+"profile.custom.remove" = "Usuń: %@";
+"profile.custom.full" = "Najwyżej %d własnych wpisów. Spurenfrei nie szuka: %@";
+"profile.person.remove" = "Usuń osobę";

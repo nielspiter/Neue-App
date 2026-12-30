@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "De 14 belangrijkste allergenen die in de EU vermeld moeten worden. Letters zoals op veel menukaarten.";
 "profile.custom.add" = "Toevoegen";
-"profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Voeg varianten gerust apart toe (bijv. courgette en zucchini). Veeg naar links om te verwijderen.";
+"profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Voeg varianten gerust apart toe (bijv. courgette en zucchini). Tik op de min om te verwijderen.";
 "profile.custom.placeholder" = "bijv. kiwi, aardbei, knoflook";
 "profile.group.add" = "%@ toevoegen";
-"profile.people.footer" = "Elke controle geldt voor iedereen. Veeg om te verwijderen.";
+"profile.people.footer" = "Geldt voor iedereen. Verwijderen: tik op een persoon.";
 "profile.person.add" = "Persoon toevoegen";
 "profile.person.name" = "Naam";
 "profile.person.new" = "Persoon %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Alleen de plek tonen";
 "bon.severe.note" = "Bij een ernstige allergie tellen sporen ook mee.";
 "shelf.row.date" = "Gecontroleerd op %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Ongedaan maken";
+"undo.deleted" = "Verwijderd: %@";
+"draft.title" = "Invoer weggooien?";
+"draft.discard" = "Weggooien";
+"draft.keep" = "Verder bewerken";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "Bewaren lukte niet. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
+"delete.failed.title" = "Nog niet verwijderd";
+"delete.failed.text" = "Je controles en foto’s staan nog op de iPhone. Sluit de app en open hem opnieuw, dan probeert Spurenfrei het nog eens.";
+"store.failed.title" = "Je controles kunnen niet worden geopend";
+"store.failed.text" = "Spurenfrei heeft niets verwijderd, maar kan nu niet bij je controles. Nieuwe controles gaan verloren als je de app sluit. Maak ruimte vrij op de iPhone en start hem opnieuw op.";
+"profile.custom.remove" = "%@ verwijderen";
+"profile.custom.full" = "Hoogstens %d eigen woorden. Spurenfrei zoekt niet naar: %@";
+"profile.person.remove" = "Persoon verwijderen";

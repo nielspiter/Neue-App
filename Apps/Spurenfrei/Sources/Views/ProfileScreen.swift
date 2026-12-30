@@ -90,6 +90,7 @@ struct ProfileScreen: View {
                 // Die Abzeichen selbst bleiben (Feier beim Freischalten, Zurücksetzen beim Löschen).
             }
             .navigationTitle(T("tab.profile"))
+            .undoBar()
         }
         .task { await syncReminderPermission() }
         .onChange(of: scenePhase) { _, phase in
@@ -112,7 +113,9 @@ struct ProfileScreen: View {
 
     private func addPerson() {
         var list = extras
-        let person = ExtraPerson(id: UUID().uuidString, name: T("profile.person.new", list.count + 2),
+        UndoCenter.shared.clear()
+        let number: Int = Household.nextNumber(names: list.map(\.name))
+        let person = ExtraPerson(id: UUID().uuidString, name: T("profile.person.new", number),
                                  profile: AllergyProfile(allergens: []))
         list.append(person)
         // Lauf 18 (G10): unlesbare Einträge bleiben erhalten.
@@ -122,11 +125,8 @@ struct ProfileScreen: View {
 
     private func deletePeople(_ offsets: IndexSet) {
         // Index 0 ist "Ich" und kann nicht gelöscht werden.
-        var list = extras
-        let ids = offsets.compactMap { $0 == 0 ? nil : people[$0].id }
-        list.removeAll { ids.contains($0.id) }
-        extrasData = Household.encode(list, keeping: extrasData)
-        if ids.contains(activeID) { activeID = Person.meID }
+        let ids: [String] = offsets.compactMap { $0 == 0 ? nil : people[$0].id }
+        for id in ids { PersonRemoval.remove(id: id) }
     }
 
     private func setReminder(_ on: Bool) {
@@ -149,7 +149,9 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         RecheckReminder.removeAll()
-        try? Check.deleteAll(in: context)
+        UndoCenter.shared.clear()
+        // Geht es nicht, holt es `RootView` beim nächsten Öffnen nach und sagt es.
+        DataWipe.run(in: context)
         badges.reset()
         for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey,
                     RecheckReminder.announcedKey, RecheckReminder.pausedKey] {
@@ -167,6 +169,9 @@ struct PersonEditor: View {
     @State private var profile = AllergyProfile(allergens: [])
     @State private var newEntry = ""
     @State private var loaded = false
+    /// Einträge, die nicht mehr hineinpassten (höchstens zwölf).
+    @State private var leftOut: [String] = []
+    @Environment(\.dismiss) private var dismiss
 
     private var isMe: Bool { personID == Person.meID }
 
@@ -196,12 +201,27 @@ struct PersonEditor: View {
             }
             Section {
                 ForEach(profile.custom, id: \.self) { entry in
-                    Label(AllergyProfile.displayName(entry), systemImage: "plus.circle.fill")
+                    HStack {
+                        Label(AllergyProfile.displayName(entry), systemImage: "plus.circle.fill")
+                        Spacer(minLength: 8)
+                        Button { removeEntry(entry) } label: {
+                            Image(systemName: "minus.circle")
+                                .foregroundStyle(Palette.redInk)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(T("profile.custom.remove", AllergyProfile.displayName(entry)))
+                    }
                 }
-                .onDelete { offsets in profile.custom.remove(atOffsets: offsets) }
+                .onDelete { offsets in
+                    let gone: [String] = offsets.map { profile.custom[$0] }
+                    for entry in gone { removeEntry(entry) }
+                }
                 if profile.custom.count < AllergyProfile.maxCustom {
                     ForEach(IntoleranceGroup.all.filter { group in !profile.custom.contains { IntoleranceGroup.group(for: $0)?.id == group.id } }) { group in
                         Button {
+                            UndoCenter.shared.leavePage()
                             profile.custom = AllergyProfile.cleanedCustom(profile.custom + [group.storageKey])
                             Haptics.tick()
                         } label: {
@@ -218,6 +238,12 @@ struct PersonEditor: View {
                         Button(T("profile.custom.add"), action: addEntry)
                             .disabled(newEntry.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                }
+                if !leftOut.isEmpty {
+                    Label(T("profile.custom.full", AllergyProfile.maxCustom, leftOut.joined(separator: ", ")),
+                          systemImage: "exclamationmark.triangle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.redInk)
                 }
             } header: {
                 Text(T("profile.section.custom"))
@@ -236,11 +262,22 @@ struct PersonEditor: View {
             } footer: {
                 Text(profile.severity.subtitle)
             }
+            if !isMe {
+                Section {
+                    Button(role: .destructive) {
+                        if PersonRemoval.remove(id: personID) { dismiss() }
+                    } label: {
+                        Label(T("profile.person.remove"), systemImage: "person.badge.minus")
+                    }
+                }
+            }
         }
+        .undoBar()
         .navigationTitle(isMe ? T("person.me") : (name.isEmpty ? T("profile.person.name") : name))
         .onAppear(perform: load)
         .onChange(of: profile) { _, _ in save() }
         .onChange(of: name) { _, _ in save() }
+        .onDisappear(perform: keepTyped)
     }
 
     private func load() {
@@ -254,7 +291,41 @@ struct PersonEditor: View {
         }
     }
 
-    private func save() {
+    private func save() { store(profile) }
+
+    /// Getippt, aber nicht „Hinzufügen“ gedrückt: Beim Verlassen kommt es trotzdem ins Profil. Vorher ging es still
+    /// verloren, und Spurenfrei suchte nie danach.
+    private func keepTyped() {
+        UndoCenter.shared.leavePage()
+        guard loaded, let next = PersonEditor.adding(newEntry, to: profile) else { return }
+        newEntry = ""
+        profile = next
+        store(next)
+    }
+
+    /// Profil mit der getippten Eingabe, `nil` = nichts Neues. Getestet.
+    static func adding(_ typed: String, to profile: AllergyProfile) -> AllergyProfile? {
+        guard !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        var next = profile
+        next.custom = AllergyProfile.cleanedCustom(profile.custom + [typed])
+        return next
+    }
+
+    private func removeEntry(_ entry: String) {
+        guard let index = profile.custom.firstIndex(of: entry) else { return }
+        let binding: Binding<AllergyProfile> = $profile
+        withAnimation { _ = profile.custom.remove(at: index) }
+        leftOut = []
+        UndoCenter.shared.propose(T("undo.deleted", AllergyProfile.displayName(entry)), onlyHere: true) {
+            var custom: [String] = binding.wrappedValue.custom
+            guard !custom.contains(entry) else { return true }
+            custom.insert(entry, at: min(index, custom.count))
+            binding.wrappedValue.custom = custom
+            return true
+        }
+    }
+
+    private func store(_ profile: AllergyProfile) {
         guard loaded else { return }
         if isMe {
             profile.save()
@@ -269,9 +340,10 @@ struct PersonEditor: View {
     }
 
     private func addEntry() {
-        let entry = newEntry.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !entry.isEmpty else { return }
-        profile.custom = AllergyProfile.cleanedCustom(profile.custom + [entry])
+        guard let next = PersonEditor.adding(newEntry, to: profile) else { return }
+        UndoCenter.shared.leavePage()
+        leftOut = AllergyProfile.leftOut(newEntry, from: next.custom)
+        profile = next
         newEntry = ""
         Haptics.tick()
     }

@@ -17,6 +17,7 @@
 3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
 3-ergebnis-stelle-im-foto -shotStage 2 -seedDemo YES -shotScan YES -shotSpot YES
 4-produkte -shotStage 2 -seedDemo YES -startTab shelf
+4-produkte-rueckgaengig -shotStage 2 -seedDemo YES -startTab shelf -shotUndo YES
 5-karte -shotStage 2 -seedDemo YES -startTab card
 5-karte-vollbild -shotStage 2 -seedDemo YES -startTab card -shotCardFull YES
 6-profil -shotStage 2 -seedDemo YES -startTab profile

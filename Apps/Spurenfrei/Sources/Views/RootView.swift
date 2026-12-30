@@ -42,7 +42,13 @@ struct RootView: View {
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if SpurenfreiStore.isTemporary { SaveNotice.shared.show(.store) }
+            DataWipe.finishPending(in: context)
         }
+        // An anderer Stelle weitergemacht: „Rückgängig“ hat ausgedient.
+        .onChange(of: tab) { _, _ in UndoCenter.shared.clear() }
+        .onChange(of: showScan) { _, open in if open { UndoCenter.shared.clear() } }
+        .saveAlert(saveNotice, kind: SaveNotice.shared.kind)
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<AllergenAnalysis, CheckResultView>(
                 config: AppRecipe.scanConfig(mode: scanMode),
@@ -80,6 +86,12 @@ struct RootView: View {
             core.wantsImmediateScan = false
             scan(.label)
         }
+    }
+
+    /// „Nicht gesichert“ erst zeigen, wenn die Kamera nicht mehr darüber liegt.
+    private var saveNotice: Binding<Bool> {
+        let isShown: Bool = SaveNotice.shared.isShown && !showScan
+        return Binding(get: { isShown }, set: { SaveNotice.shared.isShown = $0 })
     }
 
     @MainActor
@@ -153,7 +165,7 @@ enum ScreenshotSupport {
             check.readForID = Person.meID
             check.packColorRGB = PackColor.rgb(photoData: check.photo)
             // Lauf 25 (AE3): Uhrzeit fest vor der Prüfzeit der Bildschirmfotos (9:41), Tage wie bisher.
-            check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: CheckResultView.seedTime(now: .now)) ?? .now
+            check.date = TextLanguage.calendar.date(byAdding: .day, value: -sample.2, to: CheckResultView.seedTime(now: .now)) ?? .now
             context.insert(check)
         }
         try? context.save()

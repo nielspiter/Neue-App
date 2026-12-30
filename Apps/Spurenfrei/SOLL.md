@@ -2,6 +2,55 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: 84 von 100 (Selbstbewertung Runde 2 nach Messlatte 1.2; nach 2.x mit Belegfotos neu zu bewerten; Sperrpunkte A3, A19, A20 offen)
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Zutatenliste fotografieren und sofort sehen, was davon nichts für mich oder mein Kind ist, ohne je Sicherheit zu versprechen.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Prüfen | für wen, dann fotografieren | Zutatenliste fotografieren | Prüfbericht |
+| Prüfbericht | Urteil, Fundstelle, Unsicherheit | Nächstes Produkt oder neues Foto | Text berichtigen, Karte zeigen, Fertig |
+| Produkte | frühere Prüfungen, mit dem Profil von heute bewertet | Produkt antippen | neu fotografieren, merken, löschen |
+| Karte | Allergien im Restaurant zeigen | Vorzeigen | Sprache wechseln, teilen |
+| Profil | Personen, Allergene, Stärke | Person antippen | Eintrag ergänzen oder entfernen |
+
+**Signaturmoment:** Nach dem Foto läuft der Prüfbeleg mit der eigenen Zutatenliste von oben nach unten heraus, wie frisch gedruckt
+(0,45 Sekunden). Das Urteil steht vom ersten Augenblick an da. Gleich bei jedem Urteil, also nie eine Feier bei „kein Treffer“.
+**Gefühl:** Ruhig und ernst genommen: Es wurde genau hingesehen, und was offen ist, steht da.
+
+**Gefunden und behoben**
+- ✓ (K3) **Falsche Entwarnung:** „Kiwi, Erdbeere“ in einem Zug eingetippt galt als eine Wortfolge. Eine Packung mit Kiwi hieß „kein Treffer“.
+  Jetzt sind es zwei Einträge, auch bei schon gespeicherten. Passt etwas nicht mehr hinein (höchstens zwölf), nennt die Seite es rot.
+- ✓ (K6) **Eintrag getippt, „Hinzufügen“ vergessen:** ging still verloren, danach wurde nie gesucht. Kommt jetzt beim Verlassen ins Profil.
+- ✓ Erinnerung kam um 10 Uhr, „Produkte“ zeigte das Produkt aber erst am Nachmittag als fällig.
+- ✓ Gemerktes Produkt neu geprüft: Der Stern der alten Prüfung ließ sich nicht mehr wegnehmen.
+- ✓ Nicht gesichert (Speicher voll) merkte niemand. Jetzt sagt es die Seite, „Text berichtigen“ bleibt mit dem Getippten offen.
+- ✓ „Alle Daten löschen“ konnte still scheitern. Jetzt wird es beim nächsten Öffnen nachgeholt.
+- ✓ Prüfungen lassen sich nicht öffnen: sah aus wie „alles gelöscht“. Jetzt steht der Grund da.
+- ✓ Nach dem Entfernen einer Person konnten zwei „Person 3“ heißen.
+- ✓ Karte offen und App verlassen: Das iPhone blieb in voller Helligkeit.
+- ✓ (R1, R2) Prüfung, Person und eigener Eintrag: „Rückgängig“ holt alles an den alten Platz zurück. Nachfrage nur noch bei mehreren Prüfungen.
+- ✓ (T5) Person und eigener Eintrag gingen nur durch Wischen weg. Jetzt mit sichtbarer Taste.
+- ✓ (K6) „Text berichtigen“: Wischen verwirft Getipptes nicht mehr.
+- ✓ (T3, D2) Personenwahl, Sprachen und kleine Tasten haben 44 Punkt Tippfläche. Das Wort „Filter“ hat 11 statt 10 Punkt.
+
+**A-Regeln offen**
+- D2, D3: Einige Schriften haben feste Größen (Wort „Filter“). Größte Schrift auf allen Seiten am Gerät ansehen.
+- F1, D4, D18: nur am Bild und am Gerät zu belegen. E2: eingebaut, der Seitenvergleich steht noch aus.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Bedienung: Fund wird übersehen | Urteil oben, „Weitere Begründungen“ in der Leiste | Bild 3-ergebnis, größte Schrift |
+| Schutz: „Kein Treffer“ wird als Freigabe gelesen | immer mit „keine Garantie“, kein Haken, kein Grün | vorhandene Tests in 8 Sprachen |
+| KI liest falsch oder nur halb | dann „unklar“, Text berichtigen, neues Foto | verdeckter Fotosatz |
+| KI-Ausfall, kein Netz | Karte, Produkte und Suchwörter gehen ohne Netz | Flugmodus |
+| Apple-Prüfung: Gesundheit | keine Beratung, Hinweis auf Packung und Notruf | Texte |
+| Technik, Daten: Speicher voll | sichern ganz oder gar nicht, Hinweis | neue Tests |
+
+**Am echten iPhone prüfen:** Beleg läuft ruhig heraus, auch mit „Bewegung reduzieren“; VoiceOver sagt „Rückgängig“ einmal; „Kiwi, Erdbeere“
+eintippen und eine Packung mit Kiwi fotografieren; Karte offen lassen und die App verlassen.
+**Nur Niels:** Name und Marke; Support-Adresse; fachliches Gegenlesen der Suchwörter und der Karte.
+
 ## Antwort auf die Gegenprüfung (2026-11-28, Zweig 112hy2)
 
 | Mangel | Stand |

@@ -176,10 +176,10 @@
 
 "profile.allergens.footer" = "Die 14 Hauptallergene, die in der EU gekennzeichnet werden müssen. Buchstaben wie auf vielen Speisekarten.";
 "profile.custom.add" = "Hinzufügen";
-"profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Schreib Varianten ruhig einzeln dazu (z. B. Möhre und Karotte). Zum Löschen nach links wischen.";
+"profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Schreib Varianten ruhig einzeln dazu (z. B. Möhre und Karotte). Zum Entfernen auf das Minus tippen.";
 "profile.custom.placeholder" = "z. B. Kiwi, Erdbeere, Knoblauch";
 "profile.group.add" = "%@ hinzufügen";
-"profile.people.footer" = "Jede Prüfung gilt für alle. Zum Löschen nach links wischen.";
+"profile.people.footer" = "Jede Prüfung gilt für alle. Entfernen: Person antippen.";
 "profile.person.add" = "Person hinzufügen";
 "profile.person.name" = "Name";
 "profile.person.new" = "Person %d";
@@ -475,3 +475,19 @@
 "spot.crop" = "Nur die Stelle zeigen";
 "bon.severe.note" = "Bei schwerer Allergie zählen auch Spuren.";
 "shelf.row.date" = "Geprüft am %@";
+
+/* Spitzenplan 30.12.2026: Rückgängig, Entwürfe, nicht gesichert */
+"undo.action" = "Rückgängig";
+"undo.deleted" = "Gelöscht: %@";
+"draft.title" = "Eintrag verwerfen?";
+"draft.discard" = "Verwerfen";
+"draft.keep" = "Weiter bearbeiten";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Das ließ sich gerade nicht sichern. Vielleicht ist auf dem iPhone kein Platz mehr frei. Schaffe etwas Platz und versuche es noch einmal.";
+"delete.failed.title" = "Noch nicht gelöscht";
+"delete.failed.text" = "Deine Prüfungen mit Fotos sind noch auf dem iPhone. Schließe die App und öffne sie wieder, dann versucht Spurenfrei es noch einmal.";
+"store.failed.title" = "Prüfungen lassen sich nicht öffnen";
+"store.failed.text" = "Spurenfrei hat nichts gelöscht, kommt aber gerade nicht an deine Prüfungen. Neue Prüfungen gehen beim Schließen verloren. Schaffe Platz auf dem iPhone und starte es neu.";
+"profile.custom.remove" = "%@ entfernen";
+"profile.custom.full" = "Höchstens %d eigene Einträge. Danach sucht Spurenfrei nicht: %@";
+"profile.person.remove" = "Person entfernen";

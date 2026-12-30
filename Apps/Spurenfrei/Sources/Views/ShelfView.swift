@@ -53,6 +53,13 @@ struct ShelfView: View {
                 }
             }
             .linenBackground()
+            .undoBar()
+            // Nur für das Bildschirmfoto „4-produkte-rueckgaengig“ (`-shotUndo YES`): Zeile „Rückgängig“ zeigen.
+            .task {
+                guard UserDefaults.standard.bool(forKey: "shotUndo") else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                if UndoCenter.shared.offer == nil, let last = ShelfGroup.make(checks).last { delete(last) }
+            }
             .navigationTitle(T("tab.shelf"))
             // Lauf 7 (D52): keine Systemleiste mehr über dem Titel. Reihenfolge von oben: Titel (Filter, Stern, Export
             // rechts daneben) → Suche → Personen-Chips. Vorher standen die Werkzeuge über der Suche und der Titel
@@ -284,8 +291,10 @@ struct ShelfView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        // Erst nachfragen: Die Zeile steht für alle Prüfungen dieses Produkts (Lauf 3, G8).
-                        Button(role: .destructive) { pendingDelete = group } label: { Label(T("common.delete"), systemImage: "trash") }
+                        // Nur nachfragen, wenn die Zeile für mehrere Prüfungen steht (Lauf 3, G8). „Rückgängig“ gibt es immer.
+                        Button(role: .destructive) {
+                            if group.count > 1 { pendingDelete = group } else { delete(group) }
+                        } label: { Label(T("common.delete"), systemImage: "trash") }
                     }
                     Divider().padding(.leading, CheckRow.dividerInset(thumbSize: ShelfView.thumbSize))
                 }
@@ -355,11 +364,10 @@ struct ShelfView: View {
                     Label(T("shelf.recheck.scan"), systemImage: ShelfView.scanSymbol)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(theme.accent)
-                        .frame(minHeight: 32)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
@@ -383,7 +391,7 @@ struct ShelfView: View {
                     .accessibilityHidden(true)
             }
         }
-        .contentShape(Rectangle())
+        .tapArea(12)
     }
 
     /// Lauf 28 (AK13): Zeichen „springt zur Zeile“ hinter dem Titel des Hinweises.
@@ -437,14 +445,13 @@ struct ShelfView: View {
     /// Lauf 22 (Y8): nur noch das Symbol, neben der Suche (VoiceOver-Name „Filter“ bleibt).
     /// Lauf 28 (AK13): Symbol mit dem Wort klein darunter – im 44-pt-Feld neben der Suche, keine zusätzliche Zeile.
     static let filterShowsTitle = true
-    /// Lauf 28 (AK13): Symbol 17 pt, Wort 10 pt (zusammen ≈ 32 pt, passt in die 44 pt hohe Tippfläche).
+    /// Lauf 28 (AK13): Symbol 17 pt, Wort 11 pt (zusammen ≈ 33 pt, passt in die 44 pt hohe Tippfläche).
     static let filterSymbolSize: CGFloat = 17
-    static let filterWordSize: CGFloat = 10
+    static let filterWordSize: CGFloat = 11
 
     /// Löscht alle Prüfungen dieses Produkts (die Zeile steht für alle).
     private func delete(_ group: ShelfGroup) {
-        for check in group.checks { context.delete(check) }
-        try? context.save()
+        withAnimation { _ = CheckRemoval.remove(group.checks, in: context) }
     }
 }
 
@@ -629,7 +636,7 @@ struct CheckDetailView: View {
                 let previous = ShelfInsights.previous(of: check, in: all)
                 VStack(alignment: .leading, spacing: 18) {
                     // Lauf 23 (Z5): „Merken“ rechts neben der Personenwahl wie im Bericht nach dem Foto.
-                    PersonRow(people: people, activeID: $activeID, check: check)
+                    PersonRow(people: people, activeID: $activeID, check: check, siblings: olderChecks)
                     // Lauf 13 (Z1): dieselbe Ware wurde später mit anderen Zutaten geprüft: Hinweis vor dem Urteil.
                     if let later = ShelfInsights.recheckedLater(check, in: all) {
                         Label(CheckDetailView.olderRecipeText(later), systemImage: CheckRow.olderSymbol)
@@ -703,7 +710,10 @@ struct CheckDetailView: View {
         .toolbarBackground(CheckResultView.headerBackground, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
+                // Eine einzelne Prüfung geht sofort, mit „Rückgängig“; bei mehreren wählt man, welche.
+                Button(role: .destructive) {
+                    if olderChecks.isEmpty { delete([check]) } else { confirmDelete = true }
+                } label: { Image(systemName: "trash") }
                     .accessibilityLabel(T("common.delete"))
             }
         }
@@ -711,7 +721,7 @@ struct CheckDetailView: View {
             if let analysis = check.analysis {
                 CorrectionView(photo: check.photo.flatMap(UIImage.init(data:)), analysis: analysis) { new in
                     check.update(new)
-                    try? context.save()
+                    return context.keep(tells: false)
                 }
             }
         }
@@ -746,9 +756,8 @@ struct CheckDetailView: View {
     }
 
     private func delete(_ list: [Check]) {
-        for item in list { context.delete(item) }
-        try? context.save()
-        dismiss()
+        // Nicht gelöscht: Die Seite bleibt offen, `RootView` sagt es.
+        if CheckRemoval.remove(list, in: context) { dismiss() }
     }
 }
 
@@ -773,6 +782,7 @@ struct ShelfSearchField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Palette.secondaryInk)
+                        .tapArea(13)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("shelf.search.clear"))

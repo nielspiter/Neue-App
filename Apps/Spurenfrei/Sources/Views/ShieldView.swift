@@ -78,6 +78,7 @@ struct ShieldView: View {
                 .padding(.bottom, 24)
             }
             .linenBackground()
+            .undoBar()
             // Kein Leistentitel "Prüfen" (D15): der Satz ist die Überschrift. Der Titel bleibt für den Zurück-Knopf.
             .navigationTitle(T("home.title"))
             .toolbar(.hidden, for: .navigationBar)
