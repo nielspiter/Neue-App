@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotoCore
 
 /// Ein Tagebuch-Tag auf der Mondscheibe.
 struct MonthDot {
@@ -197,7 +198,7 @@ extension MonthDisc {
     static let orbitDays = 27
 
     /// Die Tage des letzten Mondumlaufs, der heutige eingeschlossen; die ältesten zuerst.
-    static func lastOrbit(_ entries: [DiaryEntry], now: Date, calendar: Calendar = .current) -> [DiaryEntry] {
+    static func lastOrbit(_ entries: [DiaryEntry], now: Date, calendar: Calendar = TextLanguage.calendar) -> [DiaryEntry] {
         guard let start = calendar.date(byAdding: .day, value: 1 - orbitDays, to: calendar.startOfDay(for: now)) else { return [] }
         return entries.filter { $0.day >= start && $0.day < calendar.startOfDay(for: now).addingTimeInterval(36 * 3600) }.sorted { $0.createdAt < $1.createdAt }
     }

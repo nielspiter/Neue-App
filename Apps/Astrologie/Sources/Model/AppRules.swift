@@ -40,7 +40,7 @@ enum DailyReminder {
     static func ids() -> [String] { (0..<days).map { "aspekta.day.\($0)" } + ["aspekta.daily"] }
 
     /// Welche Mitteilungen kommen (nur Zukunft). Der Text ist derselbe, den „Heute“ an diesem Tag zeigt.
-    static func plan(birth: BirthData, hour: Int, from now: Date = .now, calendar: Calendar = .current) -> [Note] {
+    static func plan(birth: BirthData, hour: Int, from now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> [Note] {
         let natal = NatalChart(birth: birth).reliable
         return (0..<days).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: now),

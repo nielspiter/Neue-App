@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ein Tipp für heute mit Begründung („warum“ = der Transit dahinter, SOLL P3).
 struct DailyHint: Equatable, Identifiable {
@@ -32,18 +33,18 @@ struct DailyReading: Equatable {
     static let quietCount = 3
 
     /// Mittag des Kalendertags (12 Uhr Ortszeit).
-    static func noon(of date: Date, calendar: Calendar = .current) -> Date {
+    static func noon(of date: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
     /// Alle Transite eines Kalendertags (ohne Mondknoten). Eine Quelle für „Heute“, Tagebuch, Export und Muster-Bericht.
-    static func transits(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = .current) -> [TransitHit] {
+    static func transits(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = TextLanguage.calendar) -> [TransitHit] {
         let start = calendar.startOfDay(for: date)
         let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
         return Transits.day(natal: natal.filter { $0.key != .node }, start: start, noon: noon(of: date, calendar: calendar), end: end)
     }
 
-    init(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = .current) {
+    init(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = TextLanguage.calendar) {
         let noon = Self.noon(of: date, calendar: calendar)
         reference = noon
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
@@ -164,7 +165,7 @@ struct DailyReading: Equatable {
 enum Outlook {
     static let days = 7
 
-    static func readings(natal: [Body: EclipticPosition], from now: Date, calendar: Calendar = .current) -> [DailyReading] {
+    static func readings(natal: [Body: EclipticPosition], from now: Date, calendar: Calendar = TextLanguage.calendar) -> [DailyReading] {
         // Ab Mittag gezählt: So trifft auch am Tag der Zeitumstellung jeder Schritt genau den nächsten Kalendertag.
         let noon = DailyReading.noon(of: now, calendar: calendar)
         return (1...days).compactMap { offset in
@@ -230,7 +231,7 @@ struct PatternReport: Equatable, Sendable {
     /// Mehrere Einträge an einem Tag zählen als ein Tag (Mittel der Stimmung). Die Transite werden für jeden Tag vollständig und mit dem
     /// heutigen Geburtshoroskop gerechnet (`transits`), nicht aus alten Einträgen gelesen. Dazu kommt je Tag, ob leichte oder fordernde
     /// überwogen haben.
-    static func days(from entries: [(date: Date, mood: Int)], calendar: Calendar = .current, transits: (Date) -> [String]) -> [Day] {
+    static func days(from entries: [(date: Date, mood: Int)], calendar: Calendar = TextLanguage.calendar, transits: (Date) -> [String]) -> [Day] {
         let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
         return groups.keys.sorted().map { start in
             let list = groups[start] ?? []
@@ -289,7 +290,7 @@ struct PatternReport: Equatable, Sendable {
     }
 
     /// Bericht für ein Tagebuch mit dem eigenen Horoskop.
-    static func make(entries: [(date: Date, mood: Int)], natal: [Body: EclipticPosition], calendar: Calendar = .current) -> PatternReport {
+    static func make(entries: [(date: Date, mood: Int)], natal: [Body: EclipticPosition], calendar: Calendar = TextLanguage.calendar) -> PatternReport {
         PatternReport(days: days(from: entries, calendar: calendar) { DailyReading.transits(natal: natal, date: $0, calendar: calendar).map(\.key) })
     }
 

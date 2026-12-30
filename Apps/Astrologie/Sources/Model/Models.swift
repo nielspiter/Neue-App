@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import UIKit
+import PhotoCore
 
 /// Eigene Geburtsdaten: nur auf dem Gerät (UserDefaults, Datenblatt SOLL.md 8). Nie Teil eines KI-Kontexts.
 enum BirthStore {
@@ -67,7 +68,7 @@ extension Calendar {
 /// Zu welchem Tag ein Eintrag gehört.
 enum DiaryDay {
     /// Wer nachts bis 4 Uhr schreibt, meint fast immer den Tag, der gerade zu Ende ging. Der Tag steht sichtbar im Eintrag und ist änderbar.
-    static func suggested(now: Date, calendar: Calendar = .current) -> Date {
+    static func suggested(now: Date, calendar: Calendar = TextLanguage.calendar) -> Date {
         guard calendar.component(.hour, from: now) < 4 else { return now }
         return calendar.date(byAdding: .day, value: -1, to: now) ?? now
     }
@@ -231,7 +232,7 @@ enum DiaryStore {
     }
 
     /// Alle Transite dieses Tages, der wichtigste zuerst – dieselben wie auf „Heute“.
-    nonisolated static func transitKeys(birth: BirthData, date: Date, calendar: Calendar = .current) -> [String] {
+    nonisolated static func transitKeys(birth: BirthData, date: Date, calendar: Calendar = TextLanguage.calendar) -> [String] {
         DailyReading(natal: NatalChart(birth: birth).reliable, date: date, calendar: calendar).hits.map(\.key)
     }
 
@@ -262,7 +263,7 @@ struct FitReview: Equatable {
     let no: [Date]
 
     /// Der neueste Monat mit einer Antwort; je Tag zählt die zuletzt geschriebene. nil vor `minimumEntries` Einträgen oder ohne Antwort.
-    static func make(_ entries: [(day: Date, written: Date, fits: Bool?)], calendar: Calendar = .current) -> FitReview? {
+    static func make(_ entries: [(day: Date, written: Date, fits: Bool?)], calendar: Calendar = TextLanguage.calendar) -> FitReview? {
         guard entries.count >= minimumEntries else { return nil }
         var answers: [Date: Bool] = [:]
         for entry in entries.sorted(by: { $0.written < $1.written }) {
