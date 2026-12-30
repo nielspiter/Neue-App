@@ -130,3 +130,14 @@ Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-eleme
 - **Videos wieder ansehen (Inhaber, 28.12.2026):** YouTube-Videos, in denen Apps vorgestellt und bewertet werden, über seinen Google-Zugang auswerten. **Kostengrenze am 28.12.2026 vom Inhaber von 250 auf 280 $ angehoben** (Schätzung nach kosten.csv, Stand 257,53 $) für etwa 120 Testvideos. Der Schlüssel liegt nur bei Zugang 1.
 - Ergebnis kommt schriftlich ins Soll-Konzept jeder App, in den Leitstand und in die dauerhafte Arbeitsanweisung.
 
+
+## Jeden Fortschritt sofort festhalten (30.12.2026, dauerhaft, beide Zugänge)
+- Frage des Inhabers, ob Zugang 2 jede Verbesserung und Fertigstellung laufend einträgt, dazu: „Hier gilt das Gleiche.“
+- Heißt: Jede Verbesserung, Fertigstellung und Entscheidung kommt am selben Tag hierher (Technik), Privates in Drive „Zentrale“, der Stand in den Leitstand. Zugang 1 prüft morgens und abends, ob etwas fehlt.
+
+## Nachtrag aus Zugang 1 (24. bis 27.12.2026, hier erst am 30.12. eingetragen)
+- Reihenfolge (25.12.): Apps mit den besten Verdienstchancen zuerst. „Weg 3“: erst die zehn wichtigsten auf 9 von 10, dann die übrigen auf 8, danach die übrigen auf 9. Für die Gestaltung gelten seit 28.12. zusätzlich die Abschnitte oben.
+- Vollmacht (25.12.): Was sich rückgängig machen lässt und kein Geld kostet, entscheidet Claude selbst; der Inhaber kann am nächsten Morgen widersprechen.
+- Rückfragen (25.12.): gesammelt in ein festes Zeitfenster von 20 Minuten am Tag, sonst keine Unterbrechung.
+- Samstags vier Testversionen mit je drei vorbereiteten Fragen, sobald sich Apps installieren lassen.
+- Apple: Die Support-Anfrage zum Installationsfehler ist seit 24.12. abgeschickt. Stand 30.12.: 50 geprüfte Apps mit gültiger Testversion, 0 Installationen. Eine Antwort ist nicht bekannt.
