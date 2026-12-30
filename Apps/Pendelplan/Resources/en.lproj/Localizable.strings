@@ -118,7 +118,6 @@
 "expense.footer" = "Open = not yet settled. Settled and declined do not count in the balance.";
 "expense.receipt" = "Receipt photo";
 "expense.edit" = "Expense";
-"expense.delete.confirm" = "Delete this expense?";
 "status.open" = "open";
 "status.paid" = "settled";
 "status.declined" = "declined";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Children with";
 "report.field.returnDays" = "Days back";
 "report.field.response" = "Reply";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Event deleted";
+"undo.swap" = "Swap deleted";
+"undo.note" = "Note deleted";
+"undo.expense" = "Expense deleted";
+"undo.holiday" = "Holiday period deleted";
+"undo.action" = "Undo";
+"review.discard.title" = "Discard the result?";
+"review.discard" = "Discard";

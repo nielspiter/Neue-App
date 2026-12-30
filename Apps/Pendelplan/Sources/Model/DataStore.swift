@@ -20,6 +20,15 @@ final class DataStore {
     var foundDamagedFile = false
     /// Das letzte Speichern ist fehlgeschlagen (z. B. Speicher voll).
     var saveFailed = false
+    /// Nach dem Löschen steht „Rückgängig“ da, bis es jemand nutzt, schließt oder etwas anderes ändert.
+    private(set) var undoOffer: UndoOffer?
+
+    struct UndoOffer: Identifiable {
+        let id = UUID()
+        let text: String
+        /// Der Stand vor dem Löschen.
+        let before: AppData
+    }
     /// „Jetzt“ für alle Ansichten: `tick()` stellt sie weiter, damit Heute auch über Mitternacht stimmt.
     private(set) var now = Date()
     private let folder: URL
@@ -77,6 +86,10 @@ final class DataStore {
             let copy = folder.appendingPathComponent("beschaedigt-\(CivilDay(Date()).iso)-\(UUID().uuidString.prefix(6)).json")
             try? raw.write(to: copy, options: [.atomic, .completeFileProtection])
             foundDamagedFile = true
+            // Die Belegfotos gehören zur beschädigten Datei: beiseitelegen, sonst räumt die nächste Ausgabe sie als verwaist weg.
+            let kept = folder.appendingPathComponent("Belege-zu-\(copy.deletingPathExtension().lastPathComponent)", isDirectory: true)
+            try? FileManager.default.moveItem(at: receiptFolder, to: kept)
+            DataStore.prepare(folder)
         }
         loadState = .ready
         Money2.currency = data.currency ?? "EUR"
@@ -116,11 +129,30 @@ final class DataStore {
             saveFailed = true
             return
         }
+        undoOffer = nil
         let before = data
         change(&data)
         if recordsTimes { data.recordTimes(since: before, at: isFrozen ? now : Date()) }
         Money2.currency = data.currency ?? "EUR"
         save()
+    }
+
+    /// Löschen mit „Rückgängig“ statt Nachfrage.
+    func remove(_ text: String, _ change: (inout AppData) -> Void) {
+        let before = data
+        update(change)
+        if loadState == .ready { undoOffer = UndoOffer(text: text, before: before) }
+    }
+
+    /// Holt das zuletzt Gelöschte zurück, an seinen alten Platz.
+    func undo() {
+        guard let offer = undoOffer else { return }
+        apply({ $0 = offer.before }, recordsTimes: false)
+    }
+
+    func dismissUndo() {
+        undoOffer = nil
+        removeOrphanReceipts()
     }
 
     /// Ferienaufteilung, Bundesland oder eigene Ferien ändern: gilt ab heute, vergangene Nächte bleiben.
@@ -159,6 +191,7 @@ final class DataStore {
         try? FileManager.default.removeItem(at: folder)
         DataStore.prepare(folder)
         data = AppData()
+        undoOffer = nil
         loadState = .ready
         foundDamagedFile = false
         Money2.currency = "EUR"
@@ -184,6 +217,28 @@ final class DataStore {
         return (try? Data(contentsOf: receiptFolder.appendingPathComponent(name))).flatMap(UIImage.init(data:))
     }
 
+    /// Ausgabe samt Belegfoto sichern. false = das Foto ließ sich nicht schreiben: Dann bleibt alles, wie es war,
+    /// und das Blatt bleibt offen.
+    func saveExpense(_ expense: Expense, photo: UIImage?) -> Bool {
+        var saved = expense
+        if let photo {
+            guard let name = saveReceipt(photo) else {
+                saveFailed = false // Die Meldung zeigt das offene Blatt selbst.
+                return false
+            }
+            saved.receiptFile = name
+        }
+        update { data in
+            if let index = data.expenses.firstIndex(where: { $0.id == saved.id }) {
+                data.expenses[index] = saved
+            } else {
+                data.expenses.append(saved)
+            }
+        }
+        removeOrphanReceipts()
+        return true
+    }
+
     func deleteExpense(_ id: UUID) {
         update { $0.expenses.removeAll { $0.id == id } }
         removeOrphanReceipts()
@@ -192,7 +247,8 @@ final class DataStore {
     /// Entfernt Belegfotos, zu denen es keine Ausgabe mehr gibt.
     func removeOrphanReceipts() {
         guard loadState == .ready, !saveFailed else { return }
-        let used = Set(data.expenses.compactMap(\.receiptFile))
+        // Was „Rückgängig“ zurückholen kann, behält sein Foto.
+        let used = Set((data.expenses + (undoOffer?.before.expenses ?? [])).compactMap(\.receiptFile))
         let files = (try? FileManager.default.contentsOfDirectory(at: receiptFolder, includingPropertiesForKeys: nil)) ?? []
         for file in files where !used.contains(file.lastPathComponent) {
             try? FileManager.default.removeItem(at: file)

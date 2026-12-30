@@ -76,6 +76,7 @@ enum Fmt {
     static func date(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = LanguageSettings.locale
+        formatter.calendar = CivilDay.calendar
         formatter.setLocalizedDateFormatFromTemplate("dMMM")
         return glued(formatter.string(from: date))
     }
@@ -92,6 +93,7 @@ enum Fmt {
     static func dateTime(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = LanguageSettings.locale
+        formatter.calendar = CivilDay.calendar
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
         return formatter.string(from: date)

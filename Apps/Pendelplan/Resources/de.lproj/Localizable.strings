@@ -118,7 +118,6 @@
 "expense.footer" = "Offen = noch nicht ausgeglichen. Bezahlt und abgelehnt zählen nicht im Saldo.";
 "expense.receipt" = "Belegfoto";
 "expense.edit" = "Ausgabe";
-"expense.delete.confirm" = "Diese Ausgabe löschen?";
 "status.open" = "offen";
 "status.paid" = "bezahlt";
 "status.declined" = "abgelehnt";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Kinder bei";
 "report.field.returnDays" = "Tage zurück";
 "report.field.response" = "Antwort";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Termin gelöscht";
+"undo.swap" = "Tausch gelöscht";
+"undo.note" = "Notiz gelöscht";
+"undo.expense" = "Ausgabe gelöscht";
+"undo.holiday" = "Ferienzeit gelöscht";
+"undo.action" = "Rückgängig";
+"review.discard.title" = "Ergebnis verwerfen?";
+"review.discard" = "Verwerfen";

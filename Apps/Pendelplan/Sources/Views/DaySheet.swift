@@ -63,6 +63,7 @@ struct DaySheet: View {
             .onPreferenceChange(DayContentHeight.self) { contentHeight = $0 }
         }
         .pageBackground()
+        .undoBar()
         .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(contentHeight.rounded(.up) + Style.tap + 8), .large])
         .sheet(item: $editEvent) { event in
             EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
@@ -263,6 +264,7 @@ struct EventEditor: View {
                     Button(T("common.save"), action: save).disabled(title.isEmpty)
                 }
             }
+            .keepsDraft(draftKey)
             .confirmationDialog(T("event.save.title"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                                 titleVisibility: .visible, presenting: pending) { saved in
                 Button(T("event.save.one")) {
@@ -276,6 +278,12 @@ struct EventEditor: View {
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
+    }
+
+    private var draftKey: [String] {
+        var key: [String] = [event.title, event.day.iso, end.iso, "\(hasTime)", "\(minutes)", bring, "\(who)", "\(weeks)", event.note]
+        key += (event.childIDs ?? []).map(\.uuidString)
+        return key
     }
 
     /// „Kinder bei Jana“ am gewählten Tag: Danach entscheidet sich oft, wer sich kümmert.
@@ -294,7 +302,7 @@ struct EventEditor: View {
     /// Gelöscht wird der Tag, der geöffnet wurde, auch wenn im Formular schon ein anderer steht.
     private func remove(_ change: (inout AppData, FamilyEvent) -> Void) {
         let target = event.moved(to: opened)
-        store.update { change(&$0, target) }
+        store.remove(T("undo.event")) { change(&$0, target) }
         dismiss()
     }
 

@@ -532,6 +532,7 @@ struct ChildEditor: View {
     @State private var hasBirthday = false
     @State private var birthday = CivilDay(2020, 1, 1)
     @State private var confirmDelete = false
+    @State private var loadedBirthday = false
 
     var body: some View {
         NavigationStack {
@@ -568,6 +569,7 @@ struct ChildEditor: View {
                         .disabled(child.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .keepsDraft(child, also: loadedBirthday && (hasBirthday ? birthday : nil) != child.birthday)
             .confirmationDialog(T("child.delete.confirm", child.name), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("common.delete"), role: .destructive) {
                     let id = child.id
@@ -583,6 +585,7 @@ struct ChildEditor: View {
                 } else {
                     birthday = CivilDay(store.today.year - 6, 1, 1)
                 }
+                loadedBirthday = true
             }
         }
     }

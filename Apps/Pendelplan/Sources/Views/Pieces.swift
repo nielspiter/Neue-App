@@ -33,6 +33,7 @@ struct MinutesPicker: View {
                 minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
             }
         ), displayedComponents: .hourAndMinute)
+        .environment(\.calendar, TextLanguage.calendar)
     }
 }
 
@@ -46,6 +47,8 @@ struct DayPicker: View {
             get: { day.date(minutes: 12 * 60) },
             set: { day = CivilDay($0) }
         ), displayedComponents: .date)
+        // Gregorianisch, auch wenn das iPhone (Region Saudi-Arabien) einen anderen Kalender führt.
+        .environment(\.calendar, TextLanguage.calendar)
     }
 }
 
@@ -268,5 +271,72 @@ struct SampleTag: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 5)
             .background(Style.soft, in: Capsule())
+    }
+}
+
+/// Angefangene Eingaben gehen nie durch Wegwischen verloren: Wurde etwas geändert, schließt nur noch „Abbrechen“ oder „Sichern“.
+private struct KeepsDraft<Value: Equatable>: ViewModifier {
+    let value: Value
+    let also: Bool
+    @State private var first: Value?
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(also || (first != nil && first != value))
+            .onAppear { if first == nil { first = value } }
+    }
+}
+
+extension View {
+    func keepsDraft<Value: Equatable>(_ value: Value, also: Bool = false) -> some View { modifier(KeepsDraft(value: value, also: also)) }
+    func undoBar() -> some View { safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() } }
+}
+
+/// Unter dem Inhalt: was gerade gelöscht wurde und „Rückgängig“. Läuft nicht von selbst ab; das Kreuz nimmt es weg.
+struct UndoBar: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if let offer = store.undoOffer {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                Text(offer.text)
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 12) {
+                    Button {
+                        Haptics.tick()
+                        store.undo()
+                    } label: {
+                        Text(T("undo.action"))
+                            .font(Style.text(.body, weight: .semibold))
+                            .foregroundStyle(Style.ink)
+                            .underline()
+                            .frame(minHeight: Style.tap)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button { store.dismissUndo() } label: {
+                        Image(systemName: "xmark")
+                            .font(Style.text(.subheadline, weight: .semibold))
+                            .foregroundStyle(Style.mute)
+                            .frame(width: Style.tap, height: Style.tap)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+                }
+            }
+            .padding(.leading, Style.gutter)
+            .padding(.trailing, 8)
+            .padding(.vertical, 4)
+            .background(Style.background)
+            .overlay(alignment: .top) { Rectangle().fill(Style.hairline).frame(height: 1) }
+            .onAppear { AccessibilityNotification.Announcement("\(offer.text). \(T("undo.action"))").post() }
+        }
     }
 }

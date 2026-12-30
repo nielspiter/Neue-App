@@ -334,7 +334,7 @@ struct ExpenseEditor: View {
     @State private var dropsReceipt = false
     /// Der Anteil folgt der Kategorie, bis er von Hand geändert wurde.
     @State private var shareTouched = false
-    @State private var confirmDelete = false
+    @State private var photoFailed = false
     @State private var dayChosen = false
 
     private var missesDay: Bool { needsDay && !dayChosen }
@@ -446,7 +446,12 @@ struct ExpenseEditor: View {
                 }
                 if !isNew {
                     Section {
-                        Button(T("common.delete"), role: .destructive) { confirmDelete = true }
+                        // Keine Rückfrage: Danach steht „Rückgängig“ da.
+                        Button(T("common.delete"), role: .destructive) {
+                            let id = expense.id
+                            store.remove(T("undo.expense")) { data in data.expenses.removeAll { $0.id == id } }
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -459,13 +464,12 @@ struct ExpenseEditor: View {
                         .disabled((Money2.parse(amountText) ?? 0) <= 0 || missesDay)
                 }
             }
-            .confirmationDialog(T("expense.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("common.delete"), role: .destructive) {
-                    store.deleteExpense(expense.id)
-                    dismiss()
-                }
-                Button(T("common.cancel"), role: .cancel) {}
+            .alert(T("store.failed.title"), isPresented: $photoFailed) {
+                Button(T("common.ok"), role: .cancel) {}
+            } message: {
+                Text(T("store.failed.text"))
             }
+            .keepsDraft(draftKey)
             .onChange(of: expense.category) { _, category in
                 if isNew, !shareTouched { expense.myShare = store.data.share(for: category) }
             }
@@ -486,6 +490,16 @@ struct ExpenseEditor: View {
         }
     }
 
+    /// Alles, was man selbst eingegeben hat: Ändert es sich, schließt Wischen das Blatt nicht mehr.
+    private var draftKey: [String] {
+        let cents: Int = Money2.parse(amountText) ?? expense.amountCents
+        let photo: String = pickedImage != nil ? "neu" : dropsReceipt ? "weg" : ""
+        var key: [String] = [expense.title, "\(cents)", expense.day.iso, expense.category.rawValue, "\(expense.myShare)"]
+        key += [expense.paidBy.rawValue, expense.status.rawValue, expense.note, photo]
+        key += expense.childIDs.map(\.uuidString)
+        return key
+    }
+
     /// Neu gewähltes Foto, sonst das aus der Auswertung, sonst das schon gespeicherte.
     private var shownReceipt: UIImage? {
         if let pickedImage { return pickedImage }
@@ -498,21 +512,16 @@ struct ExpenseEditor: View {
         saved.amountCents = cents
         let previous = store.data.expenses.first { $0.id == saved.id }
         if previous?.status != saved.status || previous == nil { saved.statusDay = store.today }
-        if let pickedImage {
-            saved.receiptFile = store.saveReceipt(pickedImage)
-        } else if dropsReceipt {
+        var photo = pickedImage
+        if photo == nil, dropsReceipt {
             saved.receiptFile = nil
-        } else if let receipt, saved.receiptFile == nil {
-            saved.receiptFile = store.saveReceipt(receipt)
+        } else if photo == nil, saved.receiptFile == nil {
+            photo = receipt
         }
-        store.update { data in
-            if let index = data.expenses.firstIndex(where: { $0.id == saved.id }) {
-                data.expenses[index] = saved
-            } else {
-                data.expenses.append(saved)
-            }
+        guard store.saveExpense(saved, photo: photo) else {
+            photoFailed = true
+            return
         }
-        store.removeOrphanReceipts()
         Haptics.success()
         onSaved?()
         dismiss()

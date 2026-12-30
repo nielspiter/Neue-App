@@ -118,7 +118,6 @@
 "expense.footer" = "Open = nog niet verrekend. Betaald en afgewezen tellen niet mee in het saldo.";
 "expense.receipt" = "Foto van de bon";
 "expense.edit" = "Uitgave";
-"expense.delete.confirm" = "Deze uitgave verwijderen?";
 "status.open" = "open";
 "status.paid" = "betaald";
 "status.declined" = "afgewezen";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Kinderen bij";
 "report.field.returnDays" = "Dagen terug";
 "report.field.response" = "Antwoord";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Afspraak verwijderd";
+"undo.swap" = "Ruil verwijderd";
+"undo.note" = "Notitie verwijderd";
+"undo.expense" = "Uitgave verwijderd";
+"undo.holiday" = "Vakantieperiode verwijderd";
+"undo.action" = "Herstel";
+"review.discard.title" = "Resultaat weggooien?";
+"review.discard" = "Weggooien";

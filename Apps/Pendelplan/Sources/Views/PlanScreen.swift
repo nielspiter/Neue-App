@@ -664,6 +664,7 @@ struct HolidaySheet: View {
             .font(Style.text(.body))
             .foregroundStyle(Style.ink)
             .navigationTitle(T("plan.holidays"))
+            .undoBar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
@@ -721,7 +722,10 @@ struct HolidaySheet: View {
                     Text(T("plan.own.range", Fmt.dayFull(range.start), Fmt.dayFull(range.end)))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button {
-                        store.changeHolidays { data in data.ownHolidays.removeAll { $0 == range } }
+                        let today = store.today
+                        store.remove(T("undo.holiday")) { data in
+                            data.changeHolidays(on: today) { $0.ownHolidays.removeAll { $0 == range } }
+                        }
                     } label: {
                         Image(systemName: "trash")
                             .frame(width: Style.tap, height: Style.tap)
@@ -1177,7 +1181,8 @@ struct SwapSheet: View {
                 if !isNew {
                     Section {
                         Button(T("common.delete"), role: .destructive) {
-                            store.update { data in data.swaps.removeAll { $0.id == swap.id } }
+                            let id = swap.id
+                            store.remove(T("undo.swap")) { data in data.swaps.removeAll { $0.id == id } }
                             dismiss()
                         }
                     }
@@ -1194,7 +1199,15 @@ struct SwapSheet: View {
                 end = end < new || end == old ? new : end
             }
             .onChange(of: [swap.day.ordinal, end.ordinal, swap.newCaretaker == .me ? 1 : 0]) { _, _ in suggestReturn() }
+            .keepsDraft(draftKey)
         }
+    }
+
+    /// Der Vorschlag für den Rückgabetag zählt erst, wenn man ihn selbst gewählt hat.
+    private var draftKey: [String] {
+        var key: [String] = [swap.day.iso, end.iso, "\(swap.newCaretaker)", "\(swap.requestedBy)", swap.response.rawValue, swap.note]
+        key += ["\(swap.returnDay != nil)", returnTouched ? swap.returnDay?.iso ?? "" : ""]
+        return key
     }
 
     private var houses: some View {

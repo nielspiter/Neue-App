@@ -28,6 +28,7 @@ struct DocumentReviewView: View {
     @State private var expenseDraft: ReceiptDraft?
     @State private var expenseSaved = false
     @State private var showPhoto = false
+    @State private var confirmDiscard = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +45,10 @@ struct DocumentReviewView: View {
                 .environment(store)
         }
         .sheet(isPresented: $showPhoto) { PhotoSheet(image: image, wasSent: !isDemo, onRetake: onRetake) }
+        .confirmationDialog(T("review.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("review.discard"), role: .destructive, action: onDone)
+            Button(T("common.cancel"), role: .cancel) {}
+        }
         .onAppear(perform: load)
     }
 
@@ -68,7 +73,7 @@ struct DocumentReviewView: View {
 
     private var bar: some View {
         FlowBar(leading: position > 0 ? .back : .close, title: T("review.step", "\(position + 1)", "\(questions.count)"),
-                onLeading: { if position > 0 { position -= 1 } else { onDone() } })
+                onLeading: { if position > 0 { position -= 1 } else { close() } })
     }
 
     /// Das Beispiel zeigt nur, wie es geht: Es landet nie im eigenen Plan. Bildschirmfotos zeigen den echten Ablauf.
@@ -128,6 +133,17 @@ struct DocumentReviewView: View {
         if position < questions.count { next() }
     }
 
+    /// Ginge beim Schließen etwas aus dem Foto verloren? Dann erst fragen: Das Foto müsste neu ausgewertet werden.
+    nonisolated static func losesResult(isDemo: Bool, events: Int, hasExpense: Bool, expenseSaved: Bool) -> Bool {
+        !isDemo && (events > 0 || (hasExpense && !expenseSaved))
+    }
+
+    private func close() {
+        let lost = Self.losesResult(isDemo: isDemo, events: drafts.count, hasExpense: analysis.proposedExpense(children: [], today: store.today) != nil,
+                                    expenseSaved: expenseSaved)
+        if lost { confirmDiscard = true } else { onDone() }
+    }
+
     // MARK: Übersicht
 
     private var overview: some View {
@@ -139,7 +155,7 @@ struct DocumentReviewView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     if showsSample { SampleTag() }
-                    TitleBar(title: foundTitle, onClose: onDone)
+                    TitleBar(title: foundTitle, onClose: { close() })
                     Text(T("review.check"))
                         .font(Style.text(.subheadline))
                         .foregroundStyle(Style.mute)

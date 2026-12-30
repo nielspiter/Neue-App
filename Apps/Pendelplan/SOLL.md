@@ -2,6 +2,46 @@
 
 Stand: 14.12.2026 · Leitbild: OurFamilyWizard (`LEITBILD.md`) · Code-Stand: noch kein Code · Punktzahl: keine · Vermerk: Vorsprung ungeprüft
 
+## Spitzenplan (30.12.2026)
+
+**Hauptsache:** Ein getrenntes Elternteil sieht sofort, bei wem die Kinder sind, was ansteht und wer wem was schuldet, alles nur auf dem eigenen iPhone.
+**Gewolltes Gefühl:** ruhig und fair („ich habe den Überblick, ohne Streit“).
+**Signaturmoment (vorhanden):** Die Termine aus dem Elternbrief wachsen als Fähnchen aus der eigenen Wochenstraße mit den zwei Häusern.
+
+### Hauptseiten
+| Seite | Zweck | Hauptaktion | Weiter |
+|---|---|---|---|
+| Heute | bei wem, nächste Übergabe | Foto aufnehmen | Tag, Offenes |
+| Plan | Kalender und Tausch | Tag öffnen | Termin, Tausch |
+| Ausgaben | offener Betrag und Richtung | Beleg fotografieren | Ausgabe |
+| Kinder | Angaben zum Nachsehen | Angabe eintragen | Teilen |
+| Ich | Bericht, Sicherung, Einstellungen | Bericht | Teilen |
+
+### Verstöße (A-Regeln) und Abhilfe
+- ✓ R1 (A): Termine, Tausch und Notizen wurden ohne Nachfrage und ohne Weg zurück gelöscht. Jetzt „Rückgängig“; bei Ausgaben ersetzt es die Nachfrage. Kinder löschen fragt weiter (viele Angaben).
+- ✓ K6 (A): Wischen verwarf begonnene Eingaben (Ausgabe, Termin, Tausch, Kind, Notiz, Mitgabe-Liste, Plan-Assistent). Jetzt bleibt das Blatt.
+- ✓ K6 (A): Das Kreuz nach der Foto-Auswertung verwarf das Ergebnis sofort. Jetzt fragt es einmal.
+- ✓ Fehler: Ließ sich ein neues Belegfoto nicht speichern, ging das alte still verloren.
+- ✓ Fehler: Nach einer beschädigten Datei räumte die nächste Ausgabe alle alten Belegfotos weg.
+- ✓ Fehler: Region Saudi-Arabien zeigte in der Datumsauswahl islamische Daten.
+- Übrige A-Regeln (F1, F4, S2, K1, K2, K3, K7, T2, T3, T5, B3, B6, D2, D3, D4, D15, D18, E2): kein Verstoß belegt; am Gerät zu bestätigen.
+
+### Mögliche Probleme
+| Problem | Vorbeugung | Prüfen |
+|---|---|---|
+| Brief falsch gelesen | unsichere Angaben als Frage mit Fotostelle, nichts ohne Knopf gesichert | schwierige Briefe |
+| Kein Netz bei der Auswertung | Foto-Ablauf des Kerns bietet neuen Versuch | Flugmodus |
+| iPhone verloren | verschlüsselte Sicherung (ohne Belegfotos, steht dabei) | sichern und einlesen |
+| Erinnerung abgelehnt | Schalter bleibt aus und sagt es | ablehnen |
+| Streit um Zahlen | Cent-genau, Richtung in Worten, „keine Rechtsberatung“ | Bericht gegen Handrechnung |
+| Apple 4.3 | Nur-Gerät, deutsche Ferien und Wechselmodelle im Prüfertext | Einreichungstext |
+
+### Am Gerät prüfen
+Wischen an jedem Blatt, „Rückgängig“ über der Menüleiste und im Tagesblatt (auch größte Schrift), Datumsauswahl mit Region Saudi-Arabien.
+
+### Entscheidet Niels
+Soll die verschlüsselte Sicherung künftig auch die Belegfotos enthalten?
+
 ## 1. Anspruch
 Ein Elternteil nach der Trennung hat **alles zum Kind an einem Ort, nur auf dem eigenen iPhone**: wer wann die Kinder hat (Wechselmodell-Vorlagen,
 Ferien je Bundesland), welche Ausgaben angefallen sind und wer wie viel schuldet, was abgesprochen wurde, und die Kinder-Infos. Ein Foto von

@@ -21,20 +21,20 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
-                    TodayView(onScan: scan, onOpenTab: { tab = $0 })
+                    TodayView(onScan: scan, onOpenTab: { tab = $0 }).undoBar()
                 },
                 // Die Zahl sagt, wie viele Anfragen auf eine Antwort warten.
                 ShellTab(id: "plan", title: T("tab.plan"), systemImage: "calendar", badge: store.pendingSwaps.count) {
-                    PlanScreen()
+                    PlanScreen().undoBar()
                 },
                 ShellTab(id: "expenses", title: T("tab.expenses"), systemImage: "banknote") {
-                    ExpensesScreen(onScan: scan)
+                    ExpensesScreen(onScan: scan).undoBar()
                 },
                 ShellTab(id: "children", title: T("tab.children"), systemImage: "person.text.rectangle") {
-                    ChildrenScreen()
+                    ChildrenScreen().undoBar()
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
-                    MeScreen()
+                    MeScreen().undoBar()
                 }
             ],
             selection: $tab,
@@ -128,6 +128,10 @@ enum ScreenshotSupport {
         // `-shotLetter YES`: die Termine aus dem Beispielbrief sind schon im Plan.
         if defaults.bool(forKey: "shotLetter") { data.events += letterEvents() }
         store.replace(with: data)
+        // `-shotUndo YES`: die Zeile „Rückgängig“ nach dem Löschen der ersten Ausgabe.
+        if defaults.bool(forKey: "shotUndo"), let first = data.expenses.first?.id {
+            store.remove(T("undo.expense")) { $0.expenses.removeAll { $0.id == first } }
+        }
         #endif
     }
 

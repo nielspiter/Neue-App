@@ -118,7 +118,6 @@
 "expense.footer" = "Otwarte = jeszcze nierozliczone. Opłacone i odrzucone nie liczą się do salda.";
 "expense.receipt" = "Zdjęcie paragonu";
 "expense.edit" = "Wydatek";
-"expense.delete.confirm" = "Usunąć ten wydatek?";
 "status.open" = "otwarte";
 "status.paid" = "opłacone";
 "status.declined" = "odrzucone";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Dzieci u";
 "report.field.returnDays" = "Dni w zamian";
 "report.field.response" = "Odpowiedź";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Usunięto termin";
+"undo.swap" = "Usunięto zamianę";
+"undo.note" = "Usunięto notatkę";
+"undo.expense" = "Usunięto wydatek";
+"undo.holiday" = "Usunięto okres ferii";
+"undo.action" = "Cofnij";
+"review.discard.title" = "Odrzucić wynik?";
+"review.discard" = "Odrzuć";

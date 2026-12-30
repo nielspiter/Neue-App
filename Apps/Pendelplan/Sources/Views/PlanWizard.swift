@@ -54,6 +54,8 @@ struct PlanWizard: View {
             .id(step)
         }
         .pageBackground()
+        // Ab der ersten eigenen Antwort schließt nur noch das Kreuz, nicht ein Wischen.
+        .interactiveDismissDisabled(step > firstStep)
         .onAppear(perform: load)
         .confirmationDialog(T("wizard.past.title"), isPresented: $asksPast, titleVisibility: .visible) {
             Button(T("wizard.past.confirm"), role: .destructive, action: save)

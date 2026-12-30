@@ -415,6 +415,7 @@ struct PackListSheet: View {
                     }
                 }
             }
+            .interactiveDismissDisabled(loaded && (items != store.packItems || !newTitle.isEmpty))
             .onAppear {
                 guard !loaded else { return }
                 loaded = true
@@ -470,7 +471,8 @@ struct HandoverNoteSheet: View {
                 if let existing {
                     Section {
                         Button(T("common.delete"), role: .destructive) {
-                            store.update { data in data.handoverNotes.removeAll { $0.id == existing.id } }
+                            let id = existing.id
+                            store.remove(T("undo.note")) { data in data.handoverNotes.removeAll { $0.id == id } }
                             dismiss()
                         }
                     }
@@ -482,8 +484,16 @@ struct HandoverNoteSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
             }
+            .interactiveDismissDisabled(hasInput)
             .onAppear(perform: load)
         }
+    }
+
+    private var hasInput: Bool {
+        guard loaded else { return false }
+        let late: Int = existing.map { min(max($0.minutesLate, 5), 240) } ?? 15
+        return outcome != (existing?.outcome ?? .onTime) || text != (existing?.text ?? "")
+            || (outcome == .late && existing?.outcome == .late && minutesLate != late)
     }
 
     private func load() {

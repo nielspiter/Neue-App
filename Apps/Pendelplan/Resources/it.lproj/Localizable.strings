@@ -118,7 +118,6 @@
 "expense.footer" = "In sospeso = non ancora saldata. Saldata e rifiutata non contano nel saldo.";
 "expense.receipt" = "Foto dello scontrino";
 "expense.edit" = "Spesa";
-"expense.delete.confirm" = "Eliminare questa spesa?";
 "status.open" = "in sospeso";
 "status.paid" = "saldata";
 "status.declined" = "rifiutata";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Bambini da";
 "report.field.returnDays" = "Giorni in cambio";
 "report.field.response" = "Risposta";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Appuntamento eliminato";
+"undo.swap" = "Scambio eliminato";
+"undo.note" = "Nota eliminata";
+"undo.expense" = "Spesa eliminata";
+"undo.holiday" = "Periodo di vacanza eliminato";
+"undo.action" = "Annulla";
+"review.discard.title" = "Scartare il risultato?";
+"review.discard" = "Scarta";

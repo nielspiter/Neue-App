@@ -118,7 +118,6 @@
 "expense.footer" = "Pendiente = aún no saldado. Pagado y rechazado no cuentan en el saldo.";
 "expense.receipt" = "Foto del recibo";
 "expense.edit" = "Gasto";
-"expense.delete.confirm" = "¿Eliminar este gasto?";
 "status.open" = "pendiente";
 "status.paid" = "pagado";
 "status.declined" = "rechazado";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Niños con";
 "report.field.returnDays" = "Días a cambio";
 "report.field.response" = "Respuesta";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Cita eliminada";
+"undo.swap" = "Cambio eliminado";
+"undo.note" = "Nota eliminada";
+"undo.expense" = "Gasto eliminado";
+"undo.holiday" = "Periodo de vacaciones eliminado";
+"undo.action" = "Deshacer";
+"review.discard.title" = "¿Descartar el resultado?";
+"review.discard" = "Descartar";

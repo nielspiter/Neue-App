@@ -118,7 +118,6 @@
 "expense.footer" = "Pendente = ainda não saldado. Pago e recusado não contam no saldo.";
 "expense.receipt" = "Foto do recibo";
 "expense.edit" = "Despesa";
-"expense.delete.confirm" = "Eliminar esta despesa?";
 "status.open" = "pendente";
 "status.paid" = "pago";
 "status.declined" = "recusado";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Crianças com";
 "report.field.returnDays" = "Dias em troca";
 "report.field.response" = "Resposta";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Compromisso apagado";
+"undo.swap" = "Troca apagada";
+"undo.note" = "Nota apagada";
+"undo.expense" = "Despesa apagada";
+"undo.holiday" = "Período de férias apagado";
+"undo.action" = "Anular";
+"review.discard.title" = "Descartar o resultado?";
+"review.discard" = "Descartar";

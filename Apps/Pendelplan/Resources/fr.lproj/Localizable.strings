@@ -118,7 +118,6 @@
 "expense.footer" = "En attente = pas encore réglé. Réglé et refusé ne comptent pas dans le solde.";
 "expense.receipt" = "Photo du reçu";
 "expense.edit" = "Dépense";
-"expense.delete.confirm" = "Supprimer cette dépense ?";
 "status.open" = "en attente";
 "status.paid" = "réglé";
 "status.declined" = "refusé";
@@ -692,3 +691,13 @@
 "report.field.caretaker" = "Enfants chez";
 "report.field.returnDays" = "Jours rendus";
 "report.field.response" = "Réponse";
+
+/* Rückgängig und Verwerfen */
+"undo.event" = "Rendez-vous supprimé";
+"undo.swap" = "Échange supprimé";
+"undo.note" = "Note supprimée";
+"undo.expense" = "Dépense supprimée";
+"undo.holiday" = "Période de vacances supprimée";
+"undo.action" = "Annuler la suppression";
+"review.discard.title" = "Abandonner le résultat ?";
+"review.discard" = "Abandonner";
