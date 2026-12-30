@@ -290,12 +290,12 @@ enum ColorInsights {
 
     /// Wie viele Selfies den Typ bestätigen: Es zählen nur verschiedene Fotos von verschiedenen Tagen, auf denen
     /// derselbe Typ erkannt wurde. Zwei Fotos in einer Minute haben dasselbe Licht und bestätigen nichts.
-    static func confirmations(_ readings: [TypeReading], for type: SeasonType, calendar: Calendar = .current) -> Int {
+    static func confirmations(_ readings: [TypeReading], for type: SeasonType, calendar: Calendar = TextLanguage.calendar) -> Int {
         tally(readings, calendar: calendar).count(type)
     }
 
     /// Alle Selfies nach Tagen gezählt, auch die mit einem anderen Typ. Selbst gewählte Einträge zählen nicht.
-    static func tally(_ readings: [TypeReading], calendar: Calendar = .current) -> SelfieTally {
+    static func tally(_ readings: [TypeReading], calendar: Calendar = TextLanguage.calendar) -> SelfieTally {
         SelfieTally(readings.filter { !$0.isManual }.sorted { $0.date < $1.date }.map {
             SelfieTally.Shot(day: calendar.startOfDay(for: $0.date), picture: $0.pictureKey, type: $0.detected)
         })
