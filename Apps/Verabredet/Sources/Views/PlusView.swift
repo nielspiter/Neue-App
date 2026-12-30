@@ -24,12 +24,12 @@ struct PlusOffer: Identifiable {
         #endif
         var out: [PlusOffer] = []
         if let product = purchases.yearly {
-            let month = (product.price / 12).formatted(product.priceFormatStyle)
-            out.append(PlusOffer(id: product.id, title: T("plus.year"), price: product.displayPrice, isYear: true, period: C("period.year"),
+            let month = Money.store(product.price / 12, style: product.priceFormatStyle)
+            out.append(PlusOffer(id: product.id, title: T("plus.year"), price: product.textPrice, isYear: true, period: C("period.year"),
                                  perMonth: T("plus.perMonth", month), trialDays: purchases.trialDays(for: product), product: product))
         }
         if let product = purchases.monthly {
-            out.append(PlusOffer(id: product.id, title: T("plus.month"), price: product.displayPrice, isYear: false,
+            out.append(PlusOffer(id: product.id, title: T("plus.month"), price: product.textPrice, isYear: false,
                                  period: C("period.month"), trialDays: purchases.trialDays(for: product), product: product))
         }
         return out
