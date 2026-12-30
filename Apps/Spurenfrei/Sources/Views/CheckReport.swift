@@ -1173,8 +1173,8 @@ struct CheckReport: View {
     /// Lauf 11 (H2): Datum der früheren Prüfung; am selben Tag mit Uhrzeit, sonst nur das Datum.
     static func previousDateText(_ date: Date, now: Date = Date(), calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(date, inSameDayAs: now)
-            ? date.formatted(date: .abbreviated, time: .shortened)
-            : date.formatted(date: .abbreviated, time: .omitted)
+            ? date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).inAppCalendar)
+            : date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar)
     }
 
     /// "Gleiche Allergene wie bei deiner Prüfung am …" nur, wenn diese Prüfung an einem anderen Tag war als heute
@@ -1441,7 +1441,7 @@ struct CrossCheck: Identifiable {
 /// in eine Zeile passt und alte Prüfungen eindeutig sind.
 enum CheckDate {
     static func day(_ date: Date) -> String {
-        date.formatted(date: .numeric, time: .omitted)
+        date.formatted(Date.FormatStyle(date: .numeric, time: .omitted).inAppCalendar)
     }
 }
 

@@ -517,16 +517,16 @@ struct ReadNote: View {
     /// „Gelesen für Mia · 27.12. · 08:51“ bzw. „Gelesen für dich · …“, normale Schreibung (keine Versalien).
     static func text(personName: String?, date: Date) -> String {
         let who = personName.map { T("readnote.for", $0) } ?? T("readnote.me")
-        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits))
-        let time = date.formatted(date: .omitted, time: .shortened)
+        let day = date.formatted(.appDateTime.day(.twoDigits).month(.twoDigits))
+        let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).inAppCalendar)
         return who + " · " + day + " · " + time
     }
 
     /// Lauf 12 (Y8): Vermerk einer gespeicherten Prüfung: „Gelesen für Mia · 27.12. · 08:51“, bei anderer gewählter
     /// Person dazu „· jetzt für dich bewertet“.
     static func text(readFor: ReadFor, date: Date) -> String {
-        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits))
-        let time = date.formatted(date: .omitted, time: .shortened)
+        let day = date.formatted(.appDateTime.day(.twoDigits).month(.twoDigits))
+        let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).inAppCalendar)
         let base = readFor.label + " · " + day + " · " + time
         guard let now = readFor.nowFor else { return base }
         return base + " · " + T("readnote.now", now)

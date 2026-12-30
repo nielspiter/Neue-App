@@ -25,7 +25,7 @@ enum MistakeReport {
         var lines: [String] = [T("mistake.intro"), ""]
         let product = [brand, productName].filter { !$0.isEmpty }.joined(separator: " · ")
         lines.append(T("mistake.product", product.isEmpty ? T("check.unnamed.label") : product))
-        lines.append(T("mistake.date", date.formatted(date: .abbreviated, time: .shortened)))
+        lines.append(T("mistake.date", date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).inAppCalendar)))
         let hits = verdict.hits.map { "\($0.title) (\($0.status.title))" }.joined(separator: ", ")
         lines.append(T("mistake.verdict", hits.isEmpty ? verdictTitle : verdictTitle + ": " + hits))
         if !analysis.ingredients.isEmpty {

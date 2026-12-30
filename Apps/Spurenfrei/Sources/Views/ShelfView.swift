@@ -159,11 +159,11 @@ struct ShelfView: View {
     /// Frei, ohne Abo (Daten nie eingesperrt).
     private var exportText: String {
         let theme = theme
-        var lines = [T("shelf.export.header", person.name, Date.now.formatted(date: .abbreviated, time: .omitted)), ""]
+        var lines = [T("shelf.export.header", person.name, Date.now.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar)), ""]
         for check in checks {
             guard let analysis = check.analysis, analysis.isUsable else { continue }
             let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
-            lines.append("• \(check.displayName) (\(check.date.formatted(date: .abbreviated, time: .omitted)))")
+            lines.append("• \(check.displayName) (\(check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar)))")
             lines.append("  " + ShelfView.exportVerdict(verdict, personName: person.isMe ? nil : person.name, theme: theme))
             if !analysis.ingredients.isEmpty {
                 lines.append("  " + T("report.ingredients") + ": " + analysis.ingredients.map(\.text).joined(separator: ", "))
@@ -568,7 +568,7 @@ struct ShelfGroup: Identifiable {
     /// Lauf 13 (Z1): Unterzeile einer älteren Zeile. Lauf 14 (AB4): „Gleicher Name, andere Zutaten – zuletzt am …
     /// geprüft“ statt „Ältere Rezeptur – am … neu geprüft“ (zwei echte Sorten hießen sonst „ältere Rezeptur“).
     static func olderRecipeNote(_ date: Date) -> String {
-        T("shelf.row.older", date.formatted(date: .abbreviated, time: .omitted))
+        T("shelf.row.older", date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar))
     }
 
     /// Zutaten einer Prüfung in Abgleich-Schreibung, ohne Prozentangaben.
@@ -737,7 +737,7 @@ struct CheckDetailView: View {
 
     /// Lauf 13 (Z1): Hinweis im Detail einer älteren Rezeptur.
     static func olderRecipeText(_ date: Date) -> String {
-        T("detail.older", date.formatted(date: .abbreviated, time: .omitted))
+        T("detail.older", date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppCalendar))
     }
 
     /// Text der Rückfrage: sagt, ob ältere Prüfungen bleiben.
