@@ -154,7 +154,7 @@ struct PlusScreen: View {
                 }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.bottom, Metrics.softEdge)
+            .padding(.bottom, Metrics.softEdge(isBig: isBig))
         }
         .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
