@@ -13,6 +13,7 @@ public struct OnboardingFlow: View {
     @State private var forward = true
     @State private var blockedByAge = false
     @Environment(CoreServices.self) private var core: CoreServices?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameter finishTitle: Beschriftung des letzten Knopfs; `nil` = "Meinen Plan erstellen".
     public init(questions: [OnboardingQuestion], minimumAge: Int?, initial: OnboardingAnswers = OnboardingAnswers(), finishTitle: String? = nil, onFinish: @escaping (OnboardingAnswers) -> Void) {
@@ -42,7 +43,8 @@ public struct OnboardingFlow: View {
                 }
                 .readableWidth()
             } else if let question = current {
-                QuestionPage(question: question, answers: $answers, onAutoAdvance: { next(from: question.id) })
+                QuestionPage(question: question, answers: $answers, note: typeSize.isAccessibilitySize ? shownPriceHint : nil,
+                             onAutoAdvance: { next(from: question.id) })
                     .readableWidth()
                     .id(question.id)
                     .transition(.asymmetric(
@@ -65,6 +67,8 @@ public struct OnboardingFlow: View {
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.headline)
+                    // Der Kreis wächst nicht mit, der Pfeil darf nicht herausragen.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 40, height: 40)
                     .background(Color.cardBackground, in: Circle())
             }
@@ -129,7 +133,7 @@ public struct OnboardingFlow: View {
         VStack {
             // Der kleine Satz der Begrüßung (z. B. „3 Korrekturen gratis, kein Konto") steht fest über dem Knopf,
             // nicht unten im Scrollbereich.
-            if case .showcase(_, _, let footnote?) = question.kind {
+            if case .showcase(_, _, let footnote?) = question.kind, !typeSize.isAccessibilitySize {
                 Text(footnote)
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
@@ -153,8 +157,9 @@ public struct OnboardingFlow: View {
                     .frame(minHeight: 44)
             }
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
-            if index == visible.count - 1, let core, !core.purchases.hasAccess {
-                Text(priceHint(core))
+            // Bei sehr großer Schrift steht der Satz am Ende der Seite: Fest darunter ließe er keinen Platz für die Antworten.
+            if !typeSize.isAccessibilitySize, let hint = shownPriceHint {
+                Text(hint)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -171,6 +176,12 @@ public struct OnboardingFlow: View {
     private func isBirthYear(_ question: OnboardingQuestion) -> Bool {
         if case .birthYear = question.kind { return true }
         return false
+    }
+
+    /// Der Preissatz der letzten Seite; `nil` = hier steht keiner.
+    private var shownPriceHint: String? {
+        guard index == visible.count - 1, let core, !core.purchases.hasAccess else { return nil }
+        return priceHint(core)
     }
 
     private func priceHint(_ core: CoreServices) -> String {
@@ -232,7 +243,10 @@ struct QuestionPage: View {
     @Environment(\.theme) private var theme
     let question: OnboardingQuestion
     @Binding var answers: OnboardingAnswers
+    /// Kleiner Satz am Ende der Seite, nur bei sehr großer Schrift.
+    var note: String? = nil
     let onAutoAdvance: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var centered: Bool { theme.layout.onboardingCentered }
 
@@ -255,11 +269,27 @@ struct QuestionPage: View {
                 .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
                 .padding(.top, 18)
                 content
+                if let note {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Sehr große Schrift: Die letzte Zeile läuft über dem festen Knopf weich aus, statt mitten im Wort abzubrechen.
+        .mask {
+            VStack(spacing: 0) {
+                Rectangle()
+                if typeSize.isAccessibilitySize {
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 20)
+                }
+            }
+            .ignoresSafeArea()
+        }
     }
 
     @ViewBuilder
@@ -267,9 +297,9 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
-        case .showcase(let imageName, let lines, _):
+        case .showcase(let imageName, let lines, let footnote):
             // Der kleine Satz steht im Fuß der Seite über dem Weiter-Knopf (siehe `OnboardingFlow.footer`).
-            ShowcaseContent(imageName: imageName, lines: lines, footnote: nil)
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: typeSize.isAccessibilitySize ? footnote : nil)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
