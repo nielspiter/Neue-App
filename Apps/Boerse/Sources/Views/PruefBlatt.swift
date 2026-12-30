@@ -20,6 +20,8 @@ struct EntwurfFormular: View {
     var korrektur = false
     let onSpeichern: (Entwurf, Bool) -> Void
     let onVerwerfen: () -> Void
+    /// Nur beim Korrigieren: die gespeicherte Buchung löschen.
+    var onLoeschen: (() -> Void)? = nil
 
     /// `-shotMore YES` öffnet „Weitere Angaben“ nur für ein Bildschirmfoto.
     @State private var mehrOffen = Foto.an && UserDefaults.standard.bool(forKey: "shotMore")
@@ -781,11 +783,11 @@ struct EntwurfFormular: View {
         .buttonStyle(.plain)
     }
 
-    private var verwerfbar: Bool { !korrektur && entwurf.begonnen }
+    private var verwerfbar: Bool { korrektur ? onLoeschen != nil : entwurf.begonnen }
 
     private var verwerfen: some View {
-        Button(action: onVerwerfen) {
-            Text(nochOffen > 0 ? T("capture.skip") : T("capture.discard")).font(stil.reihe).foregroundStyle(stil.minus).multilineTextAlignment(.leading)
+        Button(action: korrektur ? onLoeschen ?? onVerwerfen : onVerwerfen) {
+            Text(korrektur ? T("booking.delete") : nochOffen > 0 ? T("capture.skip") : T("capture.discard")).font(stil.reihe).foregroundStyle(stil.minus).multilineTextAlignment(.leading)
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)

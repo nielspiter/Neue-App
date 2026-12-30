@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Gestreept: mogelijke betaling op basis van vorig jaar. Een aanname, geen toezegging.";
 "plan.start.first" = "Eerste afschrift invoeren";
 "position.booking.edit" = "Transactie corrigeren";
-"position.bookings.footer" = "Tik om te corrigeren, veeg naar links om te verwijderen. De positie wordt daarna herberekend.";
+"position.bookings.footer" = "Tik om te corrigeren of te verwijderen. De positie wordt daarna herberekend.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "%d dagen gratis proberen";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Voorstellen komen uit naam en ISIN. Bij aandelen en obligaties is het land de vestigingsplaats volgens de ISIN, niet waar het geld wordt verdiend. U kunt alles wijzigen.";
 "analysis.suggested" = "Deels voorgesteld op basis van naam en ISIN. U kunt dit in de positie wijzigen.";
 "capture.statement" = "Hier staan meerdere effecten, maar Belego kon de posities niet zeker lezen. Voeg de losse afrekeningen toe of voer uw posities met de hand in.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.text" = "De iPhone kon niets opslaan, meestal omdat de opslag vol is. Er is niets gewijzigd. Maak ruimte vrij en sla opnieuw op.";
+"draft.ask.title" = "Deze gegevens weggooien?";
+"draft.ask.text" = "Ze zijn nog niet opgeslagen.";
+"draft.keep" = "Verder bewerken";
+"edit.ask.title" = "Wijzigingen weggooien?";
+"booking.delete" = "Transactie verwijderen";
+"booking.deleted" = "Transactie verwijderd";
+"position.deleted" = "Positie verwijderd";
+"undo.action" = "Herstel";
+"shared.waiting.title" = "Uw bestand wacht";
+"shared.waiting.text" = "Belego leest het zodra dit document is opgeslagen of weggegooid.";
+"shared.unread.title" = "Bestand kan niet worden geopend";
+"shared.unread.text" = "Deel het document opnieuw of maak er een foto van.";
+"other.title" = "Overige transacties";
+"other.open" = "Overige transacties (%@)";
+"other.note" = "Kosten, belastingen en effecten die niet in uw portefeuille zitten. Tik op een transactie om die te corrigeren.";
+"capture.ter.unreadable" = "Dit was niet te lezen. Vul alleen het getal in, bijv. 0,20.";

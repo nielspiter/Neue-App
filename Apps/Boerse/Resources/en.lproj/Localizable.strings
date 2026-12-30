@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Dashed: possible payment based on last year. An assumption, not a promise.";
 "plan.start.first" = "Add first statement";
 "position.booking.edit" = "Correct transaction";
-"position.bookings.footer" = "Tap to correct, swipe left to delete. Your holding is then recalculated.";
+"position.bookings.footer" = "Tap to correct or delete. Your holding is then recalculated.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Try free for %d days";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Suggestions come from the name and ISIN. For shares and bonds, the country is the registered seat according to the ISIN, not where the money is earned. You can change everything.";
 "analysis.suggested" = "Some of this is suggested from name and ISIN. You can change it in the position.";
 "capture.statement" = "There are several securities here, but Belego could not read the holdings reliably. Please add the individual confirmations or enter your holdings by hand.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Not saved";
+"save.failed.text" = "Your iPhone could not save this, usually because its storage is full. Nothing was changed. Please free up some space and save again.";
+"draft.ask.title" = "Discard these details?";
+"draft.ask.text" = "They have not been saved yet.";
+"draft.keep" = "Keep editing";
+"edit.ask.title" = "Discard your changes?";
+"booking.delete" = "Delete transaction";
+"booking.deleted" = "Transaction deleted";
+"position.deleted" = "Holding deleted";
+"undo.action" = "Undo";
+"shared.waiting.title" = "Your file is waiting";
+"shared.waiting.text" = "Belego reads it as soon as this document is saved or discarded.";
+"shared.unread.title" = "File cannot be opened";
+"shared.unread.text" = "Please share the document again or take a photo of it.";
+"other.title" = "Other transactions";
+"other.open" = "Other transactions (%@)";
+"other.note" = "Fees, taxes and securities that are not in your portfolio. Tap a transaction to correct it.";
+"capture.ter.unreadable" = "That could not be read. Please enter just the number, e.g. 0.20.";

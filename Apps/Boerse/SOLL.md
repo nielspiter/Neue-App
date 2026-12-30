@@ -1,5 +1,55 @@
 # Soll-Konzept „Depotlupe“ (Projekt boerse) – Fassung 1, 14.12.2026
 
+## Spitzenplan (30.12.2026)
+**Hauptsache:** Eine Wertpapier-Abrechnung fotografieren und jede Zahl darauf verstehen; daraus entsteht das eigene Depot, ohne Konto und ohne Bankzugang.
+
+| Seite | Wozu | Hauptaktion | Wie es weitergeht |
+| --- | --- | --- | --- |
+| Depot | was es heute wert ist, aus welchen Belegen | Nächsten Beleg erfassen | Position, Kosten und Verteilung, Steuer |
+| Erfassen | Beleg lesen lassen | Abrechnung fotografieren | Prüfen |
+| Prüfen | jede gelesene Zahl bestätigen | die eine offene Frage beantworten, dann Speichern | nächster Beleg oder Depot |
+| Position | wie der Bestand entstand, was bezahlt wurde | Zahl antippen, Beleg sehen | Angaben und Buchungen |
+| Erträge | was in welchem Monat ankam | Gutschrift antippen | Beleg, Jahr wechseln |
+| Wissen | Begriffe an eigenen Belegen | Begriff öffnen | Beleg dazu |
+| Ich | Land, Freistellung, Sperre, Export | Angabe ändern | Abo, Daten löschen |
+
+**Signaturmoment (bleibt):** Nach dem Speichern gleitet der neue Beleg unter das Depotblatt, der Textmarker läuft zu der Zeile, die sich geändert
+hat, und dort steht die Rechnung „80 + 5 = 85 Stück“ (0,6 Sekunden, jeder Tipp beendet ihn).
+**Gefühl:** Erleichterung: Endlich sehe ich, woher jede Zahl kommt.
+
+**Gefunden und behoben**
+- ✓ (K6) **Nicht gesichert, trotzdem „Gespeichert“:** War der Speicher voll, meldete die App Erfolg. Jetzt gilt überall: ganz oder gar nicht, mit
+  Hinweis, und der Entwurf bleibt offen. Auch „Alle Daten löschen“ und der Depotauszug (vorher Zeile für Zeile).
+- ✓ (K6) **Schließen warf einen gelesenen Beleg still weg**, obwohl er eine Gratis-Auslesung gekostet hatte. Jetzt fragt die App; ebenso bei
+  „Verwerfen“, „Nicht übernehmen“, beim Korrigieren einer Buchung und bei getipptem Namen, Kurs und TER.
+- ✓ (K6) **Datei geteilt, während ein Beleg offen war:** Der offene Beleg war weg. Jetzt wartet die Datei und kommt danach dran, auch mehrere.
+- ✓ (R3) Eine geteilte Datei, die sich nicht öffnen ließ, blieb ohne jedes Wort. Unlesbare TER beim Nachfragen ebenso.
+- ✓ (F4) **Falscher Verkauf eines ganzen Papiers war nie mehr zu berichtigen**, auch keine einzelne Gebühr oder Steuer, obwohl sie in Kosten und
+  Steuer mitzählt. Neu: „Weitere Buchungen“ im Depot; am Beleg steht dann „Buchung korrigieren“.
+- ✓ **Alles verkauft, dann Verkauf gelöscht oder nachgekauft:** TER, Land, Branche, Anbieter waren weg, aus dem ETF wurde eine Aktie. Bleibt jetzt erhalten.
+- ✓ **Depotauszug ohne Tag:** „Tag wählen“ setzte sofort heute ein. Jetzt gilt erst der angetippte Tag.
+- ✓ (R1, T5) Buchung löschen ging nur durch Wischen und war endgültig. Jetzt sichtbare Taste und „Rückgängig“, auch nach dem Löschen einer Position.
+- ✓ Fremder Kalender (Region Saudi-Arabien, Thailand): Steuerjahr, Freibetrag, Erträge, Datum und CSV zählen immer gregorianisch.
+
+**A-Regeln offen**
+- K6: Beendet iOS die App während der Prüfung, ist der ungespeicherte Beleg weg. Absicht: Das Belegbild wird nie abgelegt.
+- F4: Eine Datei, die während des Einstiegs geteilt wird, muss danach noch einmal geteilt werden.
+- F1, T3, D3, D4, D18: nur am Bild und am Gerät zu belegen.
+
+**Mögliche Probleme und Vorsorge**
+| Problem | Vorsorge | Wie prüfen |
+| --- | --- | --- |
+| Lesen: Zahl falsch erkannt | Unsicheres wird einzeln gefragt, Rechenprobe auf den Cent | Tests mit vielen Musterbelegen, echte Belege |
+| Bedienung: falsche Buchung | korrigieren, löschen, „Rückgängig“ | neue Tests |
+| Recht: wirkt wie Beratung | nur Feststellungen, Hinweis „Keine Anlage- oder Steuerberatung“ | alle Texte in 8 Sprachen |
+| Apple-Prüfung: Finanz-App | kein Handel, kein Konto, Beispieldepot ohne Beleg | Beispieldepot öffnen |
+| Daten: iPhone verloren | iCloud-Sicherung des iPhones, CSV mit Plus | Sicherung einspielen |
+| Daten: Fassung mit neuem Feld | Feld hat eine Vorgabe | alte Fassung mit Daten, dann neue darüber laden |
+
+**Am echten iPhone prüfen:** neue Fassung über eine alte mit Daten laden; Kaufabrechnung einer echten Bank; Datei aus Mail teilen, während ein Beleg offen
+ist; ganzes Papier verkaufen, Verkauf löschen, „Rückgängig“; Region Saudi-Arabien; größte Schrift und VoiceOver auf „Weitere Buchungen“.
+**Nur Niels:** Name „Belego“ und Marke; ob ein Rechtsberater die Steuertexte (DE, AT, CH) gegenliest; echte Belege weiterer Banken zum Testen.
+
 Arbeitsname der App: **Depotlupe** („Mein Depot, klar erklärt“). Projekt-id: boerse. Konto 2, Zweig `claude/boerse-leitbild`.
 Grundlage: Branchenreport 4.12. (Reserve, „Börse & Geldanlage-Info“, US ~95 Mio. $, DE ~61.800 Bewertungen, Schnitt 4,62),
 `Apps/Boerse/LEITBILD.md`, koordination/SOLL.md (alle Nachträge 14.12.).

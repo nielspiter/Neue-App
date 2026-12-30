@@ -19,6 +19,8 @@
 3e-position-teilverkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen position
 3e-angaben -shotStage 2 -seedDemo YES -shotOpen angaben
 3g-verkaufte -shotStage 2 -seedDemo YES -seedSale YES -shotOpen verkaufte
+3h-weitere-buchungen -shotStage 2 -seedDemo YES -seedFee YES -shotOpen weitere
+3h-rueckgaengig -shotStage 2 -seedDemo YES -shotRueckgaengig YES
 3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
 3d-auswertung-anbieter -shotStage 2 -seedDemo YES -shotOpen auswertung -shotAnbieter YES
 3d-auswertung-ohne-plus -shotStage 2 -seedDemo YES -shotOpen auswertung -shotOhnePlus YES

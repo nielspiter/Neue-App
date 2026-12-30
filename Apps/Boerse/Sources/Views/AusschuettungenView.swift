@@ -17,7 +17,7 @@ struct AusschuettungenView: View {
     /// Die große Zahl ist unter dem Titel verschwunden.
     @State private var zahlWeg = false
 
-    private var heuer: Int { Calendar.current.component(.year, from: jetzt) }
+    private var heuer: Int { Calendar.app.component(.year, from: jetzt) }
     private var jahr: Int { min(gewaehlt ?? heuer, heuer) }
 
     private var auswertung: Rechner.AusschuettungsJahr {
@@ -201,7 +201,7 @@ struct AusschuettungenView: View {
         Self.ohneAbzug(buchungen.map(\.daten), stichtag: jetzt)
     }
 
-    static func ohneAbzug(_ buchungen: [BuchungsDaten], stichtag: Date, calendar: Calendar = .current) -> Bool {
+    static func ohneAbzug(_ buchungen: [BuchungsDaten], stichtag: Date, calendar: Calendar = .app) -> Bool {
         let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
         return buchungen.filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }.allSatisfy { abs(Rechner.netto($0) - $0.betrag) < 0.005 }
     }
@@ -223,6 +223,7 @@ struct AusschuettungenView: View {
 
     private func monatsName(_ index: Int, kurz: Bool) -> String {
         let symbole = DateFormatter()
+        symbole.calendar = .app
         symbole.locale = AppSprache.locale
         let namen = (kurz ? symbole.veryShortStandaloneMonthSymbols : symbole.shortStandaloneMonthSymbols) ?? []
         return index < namen.count ? namen[index] : String(index + 1)

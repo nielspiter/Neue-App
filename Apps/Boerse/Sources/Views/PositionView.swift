@@ -85,7 +85,7 @@ struct PositionView: View {
                 // Erst nach dem Zurückgehen löschen, damit die Ansicht nichts Gelöschtes mehr liest.
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 600_000_000)
-                    Verbuchung.loesche(weg, in: context)
+                    Zuruecknahme.shared.biete(T("position.deleted"), Verbuchung.loesche(weg, in: context))
                 }
             }
         }
@@ -454,6 +454,9 @@ struct PositionAngabenView: View {
     @State private var nameText = ""
     @State private var terText = ""
     @FocusState private var landAktiv: Bool
+    @State private var verlassen = false
+    @State private var geladen = false
+    @Environment(\.dismiss) private var dismiss
 
     private var buchungen: [Buchung] { alleBuchungen.filter { $0.isin == position.isin } }
 
@@ -469,7 +472,7 @@ struct PositionAngabenView: View {
                 .merktRollen($gerollt)
                 angabe {
                     feldZeile(T("position.price")) {
-                        TextField("0", text: $kursText, prompt: blass("0")).keyboardType(.decimalPad).onSubmit(kursUebernehmen)
+                        TextField("0", text: $kursText, prompt: blass("0")).keyboardType(.decimalPad)
                     }
                 }
                 angabe {
@@ -510,7 +513,7 @@ struct PositionAngabenView: View {
                 if !kursDeutungen.isEmpty { angabe { deutung } }
                 if geaendert {
                     angabe {
-                        Button(action: speichern) {
+                        Button { speichern() } label: {
                             Text(T("common.save")).font(stil.reiheStark).foregroundStyle(speicherbar ? stil.akzent : stil.gedaempft)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                         }
@@ -559,9 +562,40 @@ struct PositionAngabenView: View {
         .sheet(item: $korrektur) { buchung in
             BuchungKorrektur(buchung: buchung, isin: position.isin, papierArt: position.art, onLeer: onLeer)
         }
+        // Name, Kurs und TER gelten erst mit „Speichern“: Wer zurückgeht, wird gefragt, statt dass das Getippte still verschwindet.
+        .navigationBarBackButtonHidden(geaendert)
+        .toolbar {
+            if geaendert {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { verlassen = true } label: { Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(stil.tinte) }
+                        .accessibilityLabel(T("pay.back"))
+                }
+            }
+        }
+        .confirmationDialog(T("edit.ask.title"), isPresented: $verlassen, titleVisibility: .visible) {
+            if speicherbar {
+                Button(T("common.save")) { if speichern() { dismiss() } }
+            }
+            Button(T("capture.discard"), role: .destructive) {
+                nameText = position.name
+                merkeStand()
+                dismiss()
+            }
+            Button(T("draft.keep"), role: .cancel) {}
+        }
         .onAppear {
+            // Nur beim ersten Mal: Nach einem Wechsel des Bereichs steht noch da, was gerade getippt wurde.
+            guard !geladen else { return }
+            geladen = true
             nameText = position.name
             merkeStand()
+        }
+        // Eine korrigierte Buchung kann Namen und Kurs ändern: Unberührte Felder gehen mit.
+        .onChange(of: position.name) { alt, neu in if nameText == alt { nameText = neu } }
+        .onChange(of: position.letzterKurs) { _, neu in
+            guard kursText == kursVorher else { return }
+            kursVorher = neu.feld(2...8)
+            kursText = kursVorher
         }
     }
 
@@ -660,7 +694,7 @@ struct PositionAngabenView: View {
 
     /// Name, Kurs und TER gelten erst mit „Speichern“; alles andere sofort.
     private var geaendert: Bool {
-        kursText != kursVorher || terText != terVorher || nameText.trimmingCharacters(in: .whitespacesAndNewlines) != position.name
+        geladen && (kursText != kursVorher || terText != terVorher || nameText.trimmingCharacters(in: .whitespacesAndNewlines) != position.name)
     }
 
     private var speicherbar: Bool { Eingabe.inOrdnung(kursText) && kursDeutungen.isEmpty && Eingabe.inOrdnung(terText) }
@@ -670,12 +704,12 @@ struct PositionAngabenView: View {
 
     private func entferne(_ weg: [Buchung]) {
         if Verbuchung.bleibtBestand(position.isin, ohne: weg, in: context) {
-            Verbuchung.loesche(weg, in: context)
+            Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche(weg, in: context))
         } else {
             onLeer()
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 600_000_000)
-                Verbuchung.loesche(weg, in: context)
+                Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche(weg, in: context))
             }
         }
     }
@@ -688,7 +722,6 @@ struct PositionAngabenView: View {
         position.letzterKurs = kurs
         position.kursStand = .now
         position.kursVonHand = true
-        merkeStand()
     }
 
     /// `nil`, wenn am Text nichts geändert wurde oder kein Kurs dasteht: „Speichern“ allein darf nie einen Kurs verändern.
@@ -704,55 +737,99 @@ struct PositionAngabenView: View {
         terText = terVorher
     }
 
-    private func speichern() {
+    /// `false`: nicht gesichert, die App hat es gesagt. Das Getippte bleibt stehen.
+    @discardableResult
+    private func speichern() -> Bool {
         if terText != terVorher {
             let ter = Eingabe.zahl(terText) ?? 0
             position.laufendeKostenProzent = ter > 0 ? ter : nil
         }
         kursUebernehmen()
-        if nameText.trimmingCharacters(in: .whitespaces) != position.name { Verbuchung.benenne(position, nameText, in: context) }
+        if nameText.trimmingCharacters(in: .whitespaces) != position.name { Verbuchung.nenne(position, nameText, in: context) }
+        guard context.sichere() else { return false }
+        // Ein geleerter Name wird nicht übernommen: Der bisherige steht dann wieder da.
+        nameText = position.name
         merkeStand()
-        try? context.save()
+        return true
     }
 }
 
-/// Gespeicherte Buchung korrigieren; der Bestand wird danach neu gerechnet.
+/// Gespeicherte Buchung korrigieren oder löschen; der Bestand wird danach neu gerechnet.
 struct BuchungKorrektur: View {
     let buchung: Buchung
     let isin: String
     let papierArt: PapierArt
     let onLeer: () -> Void
+    /// Geändert oder gelöscht, und der Bestand bleibt.
+    let onFertig: () -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var entwurf: Entwurf
+    @State private var fragt = false
+    @State private var nichtGesichert = false
+    private let vorher: [String]
 
-    init(buchung: Buchung, isin: String, papierArt: PapierArt, onLeer: @escaping () -> Void) {
+    init(buchung: Buchung, isin: String, papierArt: PapierArt, onLeer: @escaping () -> Void, onFertig: @escaping () -> Void = {}) {
         self.buchung = buchung
         self.isin = isin
         self.onLeer = onLeer
+        self.onFertig = onFertig
         self.papierArt = papierArt
-        _entwurf = State(initialValue: Entwurf(buchung: buchung, papierArt: papierArt))
+        let anfang = Entwurf(buchung: buchung, papierArt: papierArt)
+        vorher = anfang.fingerabdruck
+        _entwurf = State(initialValue: anfang)
     }
+
+    private var geaendert: Bool { entwurf.fingerabdruck != vorher }
 
     var body: some View {
         NavigationStack {
-            EntwurfFormular(entwurf: $entwurf, korrektur: true, onSpeichern: { fertig, _ in
-                let bleibt = Verbuchung.bleibtBestand(isin, ohne: [buchung], dafuer: fertig.buchung, in: context)
-                dismiss()
-                if bleibt {
-                    Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context)
-                } else {
-                    onLeer()
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 900_000_000)
-                        Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context)
-                    }
-                }
-            }, onVerwerfen: { dismiss() })
-            .grundFlaeche()
-            .navigationTitle(Text(verbatim: ""))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { SchliessenKnopf(ansage: T("common.cancel")) { dismiss() } } }
+            EntwurfFormular(entwurf: $entwurf, korrektur: true, onSpeichern: { fertig, _ in speichern(fertig) }, onVerwerfen: schliessen, onLoeschen: loeschen)
+                .grundFlaeche()
+                .navigationTitle(Text(verbatim: ""))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { SchliessenKnopf(ansage: T("common.cancel"), aktion: schliessen) } }
+        }
+        // Auch Wischen darf Geändertes nicht still verwerfen.
+        .interactiveDismissDisabled(geaendert)
+        .confirmationDialog(T("edit.ask.title"), isPresented: $fragt, titleVisibility: .visible) {
+            Button(T("capture.discard"), role: .destructive) { dismiss() }
+            Button(T("draft.keep"), role: .cancel) {}
+        }
+        .sicherungsHinweis($nichtGesichert)
+    }
+
+    private func schliessen() {
+        if geaendert { fragt = true } else { dismiss() }
+    }
+
+    private func speichern(_ fertig: Entwurf) {
+        if Verbuchung.bleibtBestand(isin, ohne: [buchung], dafuer: fertig.buchung, in: context) {
+            guard Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context, meldet: false) else {
+                nichtGesichert = true
+                return
+            }
+            dismiss()
+            onFertig()
+        } else {
+            dismiss()
+            onLeer()
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context)
+            }
+        }
+    }
+
+    /// Ohne Rückfrage: Danach steht „Rückgängig“ über der Leiste.
+    private func loeschen() {
+        let bleibt = Verbuchung.bleibtBestand(isin, ohne: [buchung], in: context)
+        dismiss()
+        if bleibt { onFertig() } else { onLeer() }
+        // Erst nach dem Schließen löschen, damit keine Ansicht etwas Gelöschtes liest.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            Zuruecknahme.shared.biete(T("booking.deleted"), Verbuchung.loesche([buchung], in: context))
         }
     }
 }

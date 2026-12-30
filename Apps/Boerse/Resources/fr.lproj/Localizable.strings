@@ -239,7 +239,7 @@
 "payouts.possible.note" = "En pointillé : paiement possible d'après l'an dernier. Une hypothèse, pas une promesse.";
 "plan.start.first" = "Ajouter le premier relevé";
 "position.booking.edit" = "Corriger l'opération";
-"position.bookings.footer" = "Touchez pour corriger, balayez à gauche pour supprimer. La position est ensuite recalculée.";
+"position.bookings.footer" = "Touchez pour corriger ou supprimer. La position est ensuite recalculée.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Essayer gratuitement pendant %d jours";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Les suggestions viennent du nom et de l’ISIN. Pour les actions et obligations, le pays est celui du siège selon l’ISIN, pas celui où l’argent est gagné. Vous pouvez tout modifier.";
 "analysis.suggested" = "En partie suggéré à partir du nom et de l’ISIN. Vous pouvez le modifier dans la position.";
 "capture.statement" = "Plusieurs titres figurent ici, mais Belego n’a pas pu lire les positions avec certitude. Ajoutez les avis individuels ou saisissez vos positions à la main.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "L’iPhone n’a rien pu enregistrer, le plus souvent parce que le stockage est plein. Rien n’a été modifié. Libérez de l’espace et enregistrez à nouveau.";
+"draft.ask.title" = "Abandonner ces informations ?";
+"draft.ask.text" = "Elles ne sont pas encore enregistrées.";
+"draft.keep" = "Continuer la saisie";
+"edit.ask.title" = "Abandonner les modifications ?";
+"booking.delete" = "Supprimer l’opération";
+"booking.deleted" = "Opération supprimée";
+"position.deleted" = "Position supprimée";
+"undo.action" = "Annuler";
+"shared.waiting.title" = "Votre fichier attend";
+"shared.waiting.text" = "Belego le lira dès que ce document sera enregistré ou abandonné.";
+"shared.unread.title" = "Impossible d’ouvrir le fichier";
+"shared.unread.text" = "Partagez à nouveau le document ou prenez-le en photo.";
+"other.title" = "Autres opérations";
+"other.open" = "Autres opérations (%@)";
+"other.note" = "Frais, impôts et titres qui ne sont pas dans votre portefeuille. Touchez une opération pour la corriger.";
+"capture.ter.unreadable" = "Cette saisie est illisible. Indiquez seulement le nombre, p. ex. 0,20.";

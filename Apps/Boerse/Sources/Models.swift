@@ -198,6 +198,8 @@ final class Buchung {
     var mitUhrzeit: Bool = false
     /// Die Zeilen des Belegs, aus denen die Zahlen stammen (nur diese, nie Name, Adresse oder IBAN). Leer bei Handeingabe.
     var belegZeilen: String = ""
+    /// Angaben zum Wertpapier (`PapierAngaben`), solange es keinen Bestand dazu gibt; sonst leer.
+    var angaben: String = ""
 
     init(datum: Date, art: BuchungsArt, isin: String, name: String, stueck: Double = 0, kurs: Double = 0, betrag: Double = 0,
          gebuehren: Double = 0, steuern: Double = 0, quellensteuer: Double = 0, quelle: Erfassung = .hand) {
@@ -249,18 +251,29 @@ final class Buchung {
 /// darum ist die Reihenfolge des Erfassens egal und Löschen wirkt wirklich.
 @MainActor
 enum Verbuchung {
-    private static func alle(_ context: ModelContext) -> [Buchung] { (try? context.fetch(FetchDescriptor<Buchung>())) ?? [] }
-    private static func positionen(_ context: ModelContext) -> [Position] { (try? context.fetch(FetchDescriptor<Position>())) ?? [] }
+    private static func alle(_ context: ModelContext) -> [Buchung] { ((try? context.fetch(FetchDescriptor<Buchung>())) ?? []).filter { !$0.isDeleted } }
+    private static func positionen(_ context: ModelContext) -> [Position] {
+        ((try? context.fetch(FetchDescriptor<Position>())) ?? []).filter { !$0.isDeleted }
+    }
 
-    /// Gibt `false` zurück, wenn ohne Plus eine elfte Position entstehen würde (dann nichts gespeichert).
+    /// Gibt `false` zurück, wenn ohne Plus eine elfte Position entstehen würde oder das Sichern misslang. Dann ist nichts gespeichert; der Aufrufer
+    /// sagt es. `sichern`: nur für Tests.
     @discardableResult
     static func speichere(_ buchung: BuchungsDaten, name: String, papierArt: PapierArt, quelle: Erfassung,
-                          belegZeilen: String = "", darfNeuePosition: Bool, in context: ModelContext) -> Bool {
+                          belegZeilen: String = "", darfNeuePosition: Bool, in context: ModelContext,
+                          sichern: ((ModelContext) throws -> Void)? = nil) -> Bool {
         let isin = buchung.isin.uppercased()
         let vorhanden = positionen(context).contains { !$0.beispiel && $0.isin.uppercased() == isin && !isin.isEmpty }
         if !vorhanden, buchung.art == .kauf || buchung.art.nenntBestand, !darfNeuePosition { return false }
         // Mit dem ersten eigenen Beleg verschwindet das Beispieldepot.
-        DemoDaten.entferne(aus: context)
+        DemoDaten.nimmWeg(aus: context)
+        trageEin(buchung, name: name, papierArt: papierArt, quelle: quelle, belegZeilen: belegZeilen, in: context)
+        return context.sichere(meldet: false, mit: sichern)
+    }
+
+    /// Noch nicht gesichert: Das tut der Aufrufer, damit mehrere Zeilen eines Auszugs ganz oder gar nicht dazukommen.
+    static func trageEin(_ buchung: BuchungsDaten, name: String, papierArt: PapierArt, quelle: Erfassung, belegZeilen: String, in context: ModelContext) {
+        let isin = buchung.isin.uppercased()
         let gebucht = Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
                               betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern,
                               quellensteuer: buchung.quellensteuer, quelle: quelle)
@@ -268,8 +281,6 @@ enum Verbuchung {
         gebucht.belegZeilen = belegZeilen
         context.insert(gebucht)
         if buchung.art.bewegtStuecke { rechneNeu(isin, papierArt: papierArt, in: context) }
-        try? context.save()
-        return true
     }
 
     static let gekuerztKey = "depot.belegzeilen.gekuerzt"
@@ -291,7 +302,7 @@ enum Verbuchung {
     }
 
     /// Ist genau dieser Beleg schon erfasst (gleiches Papier, gleiche Art, gleicher Tag, gleiche Stückzahl und gleicher Betrag)?
-    static func istDublette(_ neu: BuchungsDaten, in context: ModelContext, calendar: Calendar = .current) -> Bool {
+    static func istDublette(_ neu: BuchungsDaten, in context: ModelContext, calendar: Calendar = .app) -> Bool {
         alle(context).contains { alt in
             !alt.beispiel && alt.isin.uppercased() == neu.isin.uppercased() && alt.art == neu.art
                 && calendar.isDate(alt.datum, inSameDayAs: neu.datum)
@@ -299,48 +310,88 @@ enum Verbuchung {
         }
     }
 
-    /// Gespeicherte Buchung korrigieren und beide betroffenen Bestände neu rechnen.
-    static func aendere(_ buchung: Buchung, auf neu: BuchungsDaten, name: String, papierArt: PapierArt, in context: ModelContext) {
+    /// Gespeicherte Buchung korrigieren und beide betroffenen Bestände neu rechnen. `false`: nicht gesichert, alles steht wie davor.
+    @discardableResult
+    static func aendere(_ buchung: Buchung, auf neu: BuchungsDaten, name: String, papierArt: PapierArt, in context: ModelContext,
+                        meldet: Bool = true, sichern: ((ModelContext) throws -> Void)? = nil) -> Bool {
         let alt = buchung.isin
         let altName = buchung.name
         buchung.uebernehme(neu, name: name)
         // Falsch gelesener Name oder falsche Art: Die Korrektur gilt für das ganze Wertpapier, nicht nur für diese Buchung.
         if alt.uppercased() == buchung.isin, let position = positionen(context).first(where: { $0.isin.uppercased() == buchung.isin }) {
             let sauber = name.trimmingCharacters(in: .whitespaces)
-            if !sauber.isEmpty, sauber != altName || position.name.isEmpty { benenne(position, sauber, in: context) }
+            if !sauber.isEmpty, sauber != altName || position.name.isEmpty { nenne(position, sauber, in: context) }
             position.art = papierArt
         }
         rechneNeu(alt, papierArt: papierArt, in: context)
         if alt.uppercased() != buchung.isin { rechneNeu(buchung.isin, papierArt: papierArt, in: context) }
-        try? context.save()
+        return context.sichere(meldet: meldet, mit: sichern)
     }
 
     /// Antwort auf „Was war zuerst?“: Käufe und Verkäufe dieses Tages bekommen eine Uhrzeit in der genannten Reihenfolge.
-    static func ordne(_ offen: Rechner.OffeneReihenfolge, verkaufZuerst: Bool, in context: ModelContext, calendar: Calendar = .current) {
+    static func ordne(_ offen: Rechner.OffeneReihenfolge, verkaufZuerst: Bool, in context: ModelContext, calendar: Calendar = .app) {
         for b in alle(context) where b.isin.uppercased() == offen.isin && b.art.bewegtStuecke && b.art != .bestand && calendar.isDate(b.datum, inSameDayAs: offen.tag) {
             let stunde = b.art == .kapitalmassnahme ? 12 : (b.art == .verkauf) == verkaufZuerst ? 9 : 15
             b.datum = calendar.date(bySettingHour: stunde, minute: 0, second: 0, of: offen.tag) ?? b.datum
             b.mitUhrzeit = true
         }
         rechneNeu(offen.isin, papierArt: nil, in: context)
-        try? context.save()
+        context.sichere()
     }
 
-    /// Neuer Name für das Wertpapier und alle seine Buchungen.
     static func benenne(_ position: Position, _ name: String, in context: ModelContext) {
+        nenne(position, name, in: context)
+        context.sichere()
+    }
+
+    /// Neuer Name für das Wertpapier und alle seine Buchungen. Sichern muss der Aufrufer.
+    static func nenne(_ position: Position, _ name: String, in context: ModelContext) {
         let sauber = name.trimmingCharacters(in: .whitespaces)
         guard !sauber.isEmpty else { return }
         position.name = sauber
         for buchung in alle(context) where buchung.isin.uppercased() == position.isin.uppercased() { buchung.name = sauber }
-        try? context.save()
     }
 
-    static func loesche(_ buchungen: [Buchung], in context: ModelContext) {
-        let kennungen = Set(buchungen.map(\.isin))
+    /// Löschen und neu rechnen in einem Zug: Misslingt das Sichern, steht beides wieder wie davor. Zurück kommt, was „Rückgängig“ braucht.
+    @discardableResult
+    static func loesche(_ buchungen: [Buchung], in context: ModelContext, sichern: ((ModelContext) throws -> Void)? = nil) -> [BuchungsKopie] {
+        let kopien = Self.kopien(buchungen, in: context)
+        let weg = Set(buchungen.map(\.persistentModelID)), kennungen = Set(buchungen.map(\.isin))
         buchungen.forEach { context.delete($0) }
-        try? context.save()
-        for isin in kennungen { rechneNeu(isin, papierArt: nil, in: context) }
-        try? context.save()
+        for isin in kennungen { rechneNeu(isin, papierArt: nil, ohne: weg, in: context) }
+        return context.sichere(mit: sichern) ? kopien : []
+    }
+
+    /// Mit den Angaben des Nutzers zum Wertpapier, falls der Bestand gleich mit verschwindet.
+    private static func kopien(_ buchungen: [Buchung], in context: ModelContext) -> [BuchungsKopie] {
+        var angaben: [String: String] = [:]
+        for p in positionen(context) { angaben[p.isin.uppercased()] = PapierAngaben(p).text }
+        return buchungen.map { BuchungsKopie($0, angaben: angaben[$0.isin.uppercased()]) }
+    }
+
+    /// „Rückgängig“: Die Buchungen stehen wieder da wie vor dem Löschen, der Bestand wird neu gerechnet.
+    static func stelleWiederHer(_ kopien: [BuchungsKopie], in context: ModelContext) -> Bool {
+        kopien.forEach { context.insert($0.neu()) }
+        for isin in Set(kopien.map { $0.daten.isin.uppercased() }) { rechneNeu(isin, papierArt: nil, in: context) }
+        return context.sichere()
+    }
+
+    /// Gibt es zu dieser Buchung noch einen Bestand? Sonst lässt sie sich nur am Beleg selbst korrigieren.
+    static func hatBestand(_ isin: String, in context: ModelContext) -> Bool {
+        positionen(context).contains { $0.isin.uppercased() == isin.uppercased() }
+    }
+
+    /// Art des Wertpapiers, auch wenn es nicht mehr im Depot liegt: gemerkt, sonst aus Name und Kennung.
+    static func papierArt(zu buchung: Buchung, in context: ModelContext) -> PapierArt {
+        positionen(context).first { $0.isin.uppercased() == buchung.isin.uppercased() }?.art
+            ?? PapierAngaben(text: buchung.angaben).flatMap { PapierArt(rawValue: $0.art) } ?? vermutet(isin: buchung.isin, name: buchung.name)
+    }
+
+    private static func vermutet(isin: String, name: String) -> PapierArt {
+        var e = ErkannteAbrechnung()
+        e.isin = isin
+        e.name = name
+        return e.papierArt
     }
 
     /// Bliebe nach dem Löschen dieser Buchungen noch ein Bestand übrig?
@@ -352,25 +403,36 @@ enum Verbuchung {
     }
 
     /// Position mit allen ihren Buchungen löschen.
-    static func loesche(_ position: Position, in context: ModelContext) {
+    @discardableResult
+    static func loesche(_ position: Position, in context: ModelContext) -> [BuchungsKopie] {
         let isin = position.isin.uppercased()
-        alle(context).filter { $0.isin.uppercased() == isin }.forEach { context.delete($0) }
+        let eigene = alle(context).filter { $0.isin.uppercased() == isin }, kopien = Self.kopien(eigene, in: context)
+        eigene.forEach { context.delete($0) }
         context.delete(position)
-        try? context.save()
+        return context.sichere() ? kopien : []
     }
 
     /// Bestand, Einstand und letzter Belegkurs eines Papiers aus allen Buchungen. Angaben des Nutzers (TER, Land, Name …) bleiben.
-    static func rechneNeu(_ kennung: String, papierArt: PapierArt?, in context: ModelContext) {
+    /// `ohne`: gerade gelöschte, noch nicht gesicherte Buchungen.
+    static func rechneNeu(_ kennung: String, papierArt: PapierArt?, ohne: Set<PersistentIdentifier> = [], in context: ModelContext) {
         let isin = kennung.uppercased()
-        guard !isin.isEmpty else { return }
-        let buchungen = alle(context).filter { $0.isin.uppercased() == isin }
+        // Lässt sich der Bestand nicht lesen, bleibt alles, wie es ist: Eine leere Antwort löschte sonst die Position.
+        guard !isin.isEmpty, let gelesen = try? context.fetch(FetchDescriptor<Buchung>()) else { return }
+        let buchungen = gelesen.filter { !$0.isDeleted && !ohne.contains($0.persistentModelID) && $0.isin.uppercased() == isin }
         let vorhanden = positionen(context).first { $0.isin.uppercased() == isin }
         let name = vorhanden?.name ?? buchungen.last { !$0.name.isEmpty }?.name ?? ""
-        let art = vorhanden?.art ?? papierArt ?? .aktie
+        let gemerkt = vorhanden == nil ? buchungen.compactMap { PapierAngaben(text: $0.angaben) }.first : nil
+        let art = vorhanden?.art ?? papierArt ?? gemerkt.flatMap { PapierArt(rawValue: $0.art) } ?? vermutet(isin: isin, name: name)
         guard let neu = Rechner.position(aus: buchungen.map(\.daten), isin: isin, name: name, art: art) else {
-            if let vorhanden { context.delete(vorhanden) }
+            if let vorhanden {
+                // Der Bestand ist null (alles verkauft): Was der Nutzer eingetragen hat, wartet an den Buchungen.
+                let angaben = PapierAngaben(vorhanden).text
+                buchungen.forEach { $0.angaben = angaben }
+                context.delete(vorhanden)
+            }
             return
         }
+        for b in buchungen where !b.angaben.isEmpty { b.angaben = "" }
         if let vorhanden {
             vorhanden.stueck = neu.stueck
             vorhanden.einstand = Rechner.runde(neu.einstand)
@@ -388,6 +450,7 @@ enum Verbuchung {
                                     land: angaben.land, branche: angaben.branche, anbieter: angaben.anbieter)
             position.einstandUnbekannt = !neu.einstandBekannt
             position.vorschlaege = angaben.kennungen
+            gemerkt?.trageEin(in: position)
             context.insert(position)
         }
     }

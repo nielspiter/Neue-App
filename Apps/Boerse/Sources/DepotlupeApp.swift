@@ -29,6 +29,7 @@ struct DepotlupeApp: App {
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
+            .environment(\.calendar, .app)
             .id(language)
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
         }

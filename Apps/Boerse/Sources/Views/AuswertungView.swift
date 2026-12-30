@@ -298,7 +298,7 @@ struct AuswertungView: View {
             }
             .buttonStyle(.plain)
             if land != .de {
-                let jahr = Calendar.current.component(.year, from: jetzt)
+                let jahr = Calendar.app.component(.year, from: jetzt)
                 let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: false, buchungen: buchungen.map(\.daten), jahr: jahr),
                                               jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt, land: land))
                 Button { herkunft = steuer.herkunft } label: { DepotZeile(titel: steuer.titel, wert: steuer.wert, leise: true, hinweis: T("depot.explain")) }

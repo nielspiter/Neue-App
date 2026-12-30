@@ -155,7 +155,7 @@ enum Rechner {
     /// Kosten: laufend (Depotgebühr + Summe(Wert × laufende Kosten)) und getrennt die einmaligen Gebühren
     /// der letzten 12 Monate (Gebühren aller Buchungen und eigene Gebühren-Buchungen).
     static func kostenImJahr(positionen: [PositionsDaten], buchungen: [BuchungsDaten], depotgebuehr: Double,
-                             stichtag: Date, calendar: Calendar = .current) -> Kosten {
+                             stichtag: Date, calendar: Calendar = .app) -> Kosten {
         let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
         let order = buchungen
             .filter { $0.datum > beginn && $0.datum <= stichtag }
@@ -214,7 +214,7 @@ enum Rechner {
 
     /// Ausschüttungen eines Kalenderjahrs (Bruttobeträge). Für den Freibetrag kommen realisierte Gewinne dazu (`freibetrag`).
     /// Die Vorabpauschale folgt in einem späteren Schritt.
-    static func steuerpflichtigeErtraege(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+    static func steuerpflichtigeErtraege(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> Double {
         buchungen
             .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
             .reduce(0.0) { $0 + max(0, $1.betrag) }
@@ -226,6 +226,8 @@ enum Rechner {
         var isin: String
         var erloes: Double
         var ergebnis: Double
+        /// Die Buchung des Verkaufs.
+        var kennung: PersistentIdentifier? = nil
     }
 
     /// Spielt alle Käufe und Verkäufe je Wertpapier in zeitlicher Reihenfolge nach und liefert die Verkäufe mit Ergebnis.
@@ -257,7 +259,7 @@ enum Rechner {
                 // Mehr verkauft als erfasst: nur für den Teil mit bekanntem Kauf gibt es ein Ergebnis.
                 let gedeckt = buchung.stueck > b.stueck ? b.stueck / buchung.stueck : 1
                 let erloes = (buchung.betrag - buchung.gebuehren) * gedeckt
-                ergebnis.append(Verkauf(datum: buchung.datum, isin: isin, erloes: runde(erloes), ergebnis: runde(erloes - einstand)))
+                ergebnis.append(Verkauf(datum: buchung.datum, isin: isin, erloes: runde(erloes), ergebnis: runde(erloes - einstand), kennung: buchung.kennung))
                 b.einstand -= einstand
                 b.stueck = max(0, b.stueck - buchung.stueck)
                 bestand[isin] = b.stueck > 0.000_001 ? b : nil
@@ -285,12 +287,12 @@ enum Rechner {
     }
 
     /// Realisierte Gewinne minus Verluste eines Kalenderjahrs (kann negativ sein).
-    static func realisierteGewinne(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+    static func realisierteGewinne(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> Double {
         runde(verkaeufe(buchungen).filter { calendar.component(.year, from: $0.datum) == jahr }.reduce(0.0) { $0 + $1.ergebnis })
     }
 
     static func freibetrag(land: Steuerland, gemeinsam: Bool, buchungen: [BuchungsDaten], jahr: Int,
-                           calendar: Calendar = .current) -> Freibetrag {
+                           calendar: Calendar = .app) -> Freibetrag {
         let ausschuettungen = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
         let gewinne = max(0, realisierteGewinne(buchungen, jahr: jahr, calendar: calendar))
         // Österreich: KESt fällt auch beim Verkauf an und wird bei Verlusten gutgeschrieben. Deutschland und die Schweiz unverändert.
@@ -305,7 +307,7 @@ enum Rechner {
 
     /// Was die Belege eines Jahres an KESt nennen: einbehalten bei Ausschüttungen und Verkäufen und als eigene Steuerbuchung
     /// (etwa für thesaurierende Fonds), gutgeschrieben beim Verlustausgleich. Gerechnet wird nichts, nur zusammengezählt.
-    static func kest(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> (einbehalten: Double, gutgeschrieben: Double) {
+    static func kest(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> (einbehalten: Double, gutgeschrieben: Double) {
         let betraege = buchungen.filter { calendar.component(.year, from: $0.datum) == jahr }.map { b -> Double in
             switch b.art {
             case .ausschuettung, .verkauf: return b.steuern
@@ -405,7 +407,7 @@ enum Rechner {
     // MARK: Ausschüttungen
 
     /// Bruttobeträge der Ausschüttungen je Monat (Index 0 = Januar).
-    static func ausschuettungenProMonat(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> [Double] {
+    static func ausschuettungenProMonat(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> [Double] {
         var monate = Array(repeating: 0.0, count: 12)
         for buchung in buchungen where buchung.art == .ausschuettung && calendar.component(.year, from: buchung.datum) == jahr {
             let monat = calendar.component(.month, from: buchung.datum)
@@ -416,7 +418,7 @@ enum Rechner {
 
     /// Erwartete Ausschüttungen „wie im Vorjahr“: für das laufende Jahr die Nettobeträge des Vorjahrs in den noch kommenden Monaten
     /// (ab dem Monat nach `stichtag`), sonst null. Reine Annahme aus den eigenen Gutschriften, keine Marktdaten.
-    static func erwartetProMonat(_ buchungen: [BuchungsDaten], jahr: Int, stichtag: Date, calendar: Calendar = .current) -> [Double] {
+    static func erwartetProMonat(_ buchungen: [BuchungsDaten], jahr: Int, stichtag: Date, calendar: Calendar = .app) -> [Double] {
         guard calendar.component(.year, from: stichtag) == jahr else { return Array(repeating: 0, count: 12) }
         // Netto wie die erhaltenen Zahlungen, sonst wirkte dieselbe Zahlung im Vorjahr höher.
         let vorjahr = ausschuettungsJahr(buchungen, jahr: jahr - 1, calendar: calendar).monate.map { $0.reduce(0.0) { $0 + netto($1) } }
@@ -433,7 +435,7 @@ enum Rechner {
     }
 
     static func ausschuettungsKennzahlen(_ buchungen: [BuchungsDaten], positionen: [PositionsDaten], stichtag: Date,
-                                         calendar: Calendar = .current) -> AusschuettungsKennzahlen {
+                                         calendar: Calendar = .app) -> AusschuettungsKennzahlen {
         let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
         let summe = buchungen
             .filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }
@@ -444,7 +446,7 @@ enum Rechner {
     }
 
     /// Einbehaltene Steuern auf Ausschüttungen eines Jahres.
-    static func steuernAufAusschuettungen(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
+    static func steuernAufAusschuettungen(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> Double {
         buchungen
             .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
             .reduce(0.0) { $0 + $1.steuern }
@@ -471,7 +473,7 @@ enum Rechner {
         max(0, buchung.betrag - buchung.steuern - max(0, buchung.quellensteuer) - max(0, buchung.gebuehren))
     }
 
-    static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> AusschuettungsJahr {
+    static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .app) -> AusschuettungsJahr {
         let imJahr = buchungen
             .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
             .sorted { $0.datum < $1.datum }
@@ -612,7 +614,7 @@ enum Rechner {
     /// Buchungen in zeitlicher Reihenfolge nach Kalendertag, je Tag Wertpapier für Wertpapier. Am selben Tag zählt der Kauf vor der
     /// Kapitalmaßnahme und dem Verkauf, denn Belege nennen meist nur das Datum. Uhrzeiten zählen, sobald alle Käufe und Verkäufe
     /// dieses einen Wertpapiers an dem Tag eine haben; Ausschüttungen und andere Papiere spielen dafür keine Rolle.
-    static func zeitlich(_ buchungen: [BuchungsDaten], calendar: Calendar = .current) -> [BuchungsDaten] {
+    static func zeitlich(_ buchungen: [BuchungsDaten], calendar: Calendar = .app) -> [BuchungsDaten] {
         func rang(_ art: BuchungsArt) -> Int { art == .kauf ? 0 : art == .kapitalmassnahme ? 1 : 2 }
         typealias Eintrag = EnumeratedSequence<[BuchungsDaten]>.Element
         let tage = Dictionary(grouping: Array(buchungen.enumerated())) { calendar.startOfDay(for: $0.element.datum) }
@@ -641,7 +643,7 @@ enum Rechner {
         var id: String { isin + String(tag.timeIntervalSince1970) }
     }
 
-    static func offeneReihenfolgen(_ buchungen: [BuchungsDaten], calendar: Calendar = .current) -> [OffeneReihenfolge] {
+    static func offeneReihenfolgen(_ buchungen: [BuchungsDaten], calendar: Calendar = .app) -> [OffeneReihenfolge] {
         var ergebnis: [OffeneReihenfolge] = []
         for (isin, liste) in Dictionary(grouping: buchungen.filter { $0.art.bewegtStuecke && !$0.isin.isEmpty }, by: { $0.isin.uppercased() }) {
             for (tag, amTag) in Dictionary(grouping: liste, by: { calendar.startOfDay(for: $0.datum) }) {
@@ -738,6 +740,7 @@ enum Rechner {
         }
         func feld(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
         let datum = DateFormatter()
+        datum.calendar = .app
         datum.locale = Locale(identifier: "en_US_POSIX")
         datum.dateFormat = "yyyy-MM-dd"
         var zeilen = ["Typ;Datum;ISIN;Name;Art;Stueck;Kurs;Betrag;Gebuehren;Steuern;Quellensteuer"]

@@ -53,7 +53,7 @@ struct DepotView: View {
         /// Was sich an ihrem Bestand geändert hat: „80 + 5 = 85 Stück“.
         var rechnung: String?
     }
-    enum Weg: Hashable { case auswertung, position, belege, angaben, verkaufte }
+    enum Weg: Hashable { case auswertung, position, belege, angaben, verkaufte, weitere }
 
     static let hoechstens = 5
 
@@ -108,6 +108,7 @@ struct DepotView: View {
                     case .position: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
                     case .angaben: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionAngabenView(position: p) }
                     case .verkaufte: VerkaufteView()
+                    case .weitere: WeitereBuchungenView()
                     }
                 }
                 .onAppear { FotoZiel.shared.erreicht = true }
@@ -151,6 +152,7 @@ struct DepotView: View {
         case "belege", "belegzeile": await gehe(.belege)
         case "angaben": await gehe(.angaben)
         case "verkaufte": await gehe(.verkaufte)
+        case "weitere": await gehe(.weitere)
         case "summe": herkunft = .summe(positionen)
         case "steuer": herkunft = steuer.herkunft
         default: break
@@ -566,13 +568,18 @@ struct DepotView: View {
 
     static func zeigtSteuer(_ land: Steuerland) -> Bool { land == .de }
 
-    private var jahr: Int { Calendar.current.component(.year, from: jetzt) }
+    private var jahr: Int { Calendar.app.component(.year, from: jetzt) }
 
     @ViewBuilder
     private var verkauft: some View {
         let anzahl = Rechner.verkaeufe(buchungsDaten).count
         if anzahl > 0 {
             NavigationLink { VerkaufteView() } label: { DepotZeile(titel: T("sold.open", String(anzahl))) }.buttonStyle(.plain)
+        }
+        let weitere = WeitereBuchungenView.liste(positionen: positionen, buchungen: buchungen).count
+        if weitere > 0 {
+            NavigationLink { WeitereBuchungenView() } label: { DepotZeile(titel: T("other.open", String(weitere))) }.buttonStyle(.plain)
+                .accessibilityIdentifier("weitereBuchungen")
         }
     }
 
@@ -904,7 +911,7 @@ struct SteuerErklaerung {
     /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im Jahr (sonst heute). `buchungen`: neueste zuerst.
     static func erfasstBis(_ buchungen: [Buchung], jahr: Int, jetzt: Date, land: Steuerland) -> Date {
         buchungen.first {
-            ($0.art == .ausschuettung || $0.art == .verkauf || (land == .at && $0.art == .steuer)) && Calendar.current.component(.year, from: $0.datum) == jahr
+            ($0.art == .ausschuettung || $0.art == .verkauf || (land == .at && $0.art == .steuer)) && Calendar.app.component(.year, from: $0.datum) == jahr
         }?.datum ?? jetzt
     }
 

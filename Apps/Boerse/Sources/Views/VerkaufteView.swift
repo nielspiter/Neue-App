@@ -6,6 +6,7 @@ import SwiftData
 struct VerkaufteView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
+    @State private var herkunft: Herkunft?
 
     private var verkaeufe: [Rechner.Verkauf] { Rechner.verkaeufe(buchungen.map(\.daten)).reversed() }
 
@@ -18,7 +19,7 @@ struct VerkaufteView: View {
     }
 
     private var jahre: [Int] {
-        Array(Set(verkaeufe.map { Calendar.current.component(.year, from: $0.datum) })).sorted(by: >)
+        Array(Set(verkaeufe.map { Calendar.app.component(.year, from: $0.datum) })).sorted(by: >)
     }
 
     var body: some View {
@@ -41,15 +42,22 @@ struct VerkaufteView: View {
         }
         .grundFlaeche()
         .unterseite()
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+    }
+
+    /// Wie in jeder anderen Belegliste: Ein Tipp öffnet den Beleg; dort lässt sich ein falscher Verkauf korrigieren.
+    private func zeige(_ verkauf: Rechner.Verkauf) {
+        guard let buchung = buchungen.first(where: { $0.persistentModelID == verkauf.kennung }) else { return }
+        herkunft = .von(buchung)
     }
 
     private func jahresBlock(_ jahr: Int) -> some View {
-        let liste = verkaeufe.filter { Calendar.current.component(.year, from: $0.datum) == jahr }
+        let liste = verkaeufe.filter { Calendar.app.component(.year, from: $0.datum) == jahr }
         let summe = Rechner.runde(liste.reduce(0.0) { $0 + $1.ergebnis })
         return VStack(alignment: .leading, spacing: 0) {
             Marke(String(jahr)).padding(.bottom, 8)
             ForEach(Array(liste.enumerated()), id: \.offset) { _, verkauf in
-                zeile(verkauf)
+                zeile(verkauf).herkunftAntippbar { zeige(verkauf) }
             }
             Linie(farbe: stil.papierRand)
             FlexZeile {
@@ -68,15 +76,18 @@ struct VerkaufteView: View {
     private func zeile(_ verkauf: Rechner.Verkauf) -> some View {
         VStack(spacing: 0) {
             Linie(farbe: stil.papierRand)
-            FlexZeile(ausrichtung: .center) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text((namen[verkauf.isin] ?? verkauf.isin).festeStriche).font(stil.reihe).foregroundStyle(stil.tinte)
-                    Text(verkauf.datum.local(date: .numeric, time: .omitted) + "\u{00A0}· " + T("sold.proceeds", verkauf.erloes.geld))
-                        .font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+            HStack(spacing: 8) {
+                FlexZeile(ausrichtung: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text((namen[verkauf.isin] ?? verkauf.isin).festeStriche).font(stil.reihe).foregroundStyle(stil.tinte)
+                        Text(verkauf.datum.local(date: .numeric, time: .omitted) + "\u{00A0}· " + T("sold.proceeds", verkauf.erloes.geld))
+                            .font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    FlexLuecke()
+                    Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis)).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                FlexLuecke()
-                Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis)).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
+                Pfeil()
             }
             .padding(.vertical, 5)
             .frame(minHeight: 52)

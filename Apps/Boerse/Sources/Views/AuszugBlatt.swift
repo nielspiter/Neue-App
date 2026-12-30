@@ -16,6 +16,8 @@ struct AuszugBlatt: View {
     @Query private var positionen: [Position]
     @State private var eintraege: [Eintrag]
     @State private var tag: Date?
+    @State private var waehltTag = false
+    @Environment(\.jetzt) private var jetzt
 
     init(auszug: Depotauszug, hinweis: String?, onSpeichern: @escaping ([Auszugsposten], Date) -> Void, onVerwerfen: @escaping () -> Void) {
         self.auszug = auszug
@@ -127,7 +129,7 @@ struct AuszugBlatt: View {
                 Text(T("statement.date")).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 FlexLuecke()
                 if tag == nil {
-                    Button { tag = .now } label: {
+                    Button { waehltTag.toggle() } label: {
                         Text(T("statement.date.pick")).font(stil.reiheStark).foregroundStyle(stil.pruefen).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -137,6 +139,19 @@ struct AuszugBlatt: View {
                 }
             }
             .frame(minHeight: 52)
+            // Erst der angetippte Tag gilt: Ein falscher Stichtag verschöbe Bestand und Verkäufe.
+            if tag == nil, waehltTag {
+                DatePicker(T("statement.date"), selection: Binding(get: { jetzt }, set: { tag = $0 }), in: ...jetzt, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .tint(stil.akzent)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                Button { tag = jetzt } label: {
+                    Text(T("open.today", jetzt.local(date: .numeric, time: .omitted))).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 

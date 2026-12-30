@@ -179,7 +179,7 @@ extension Verbuchung {
         case erfasst
     }
 
-    nonisolated static func lage(isin: String, stueck: Double, tag: Date, buchungen: [BuchungsDaten], calendar: Calendar = .current) -> Auszugslage {
+    nonisolated static func lage(isin: String, stueck: Double, tag: Date, buchungen: [BuchungsDaten], calendar: Calendar = .app) -> Auszugslage {
         let eigene = buchungen.filter { $0.isin.uppercased() == isin.uppercased() && $0.art.bewegtStuecke }
         if eigene.contains(where: { $0.art == .bestand && calendar.isDate($0.datum, inSameDayAs: tag) }) { return .erfasst }
         let grenze = calendar.startOfDay(for: tag)
@@ -191,10 +191,14 @@ extension Verbuchung {
     }
 
     /// Geprüfte Zeilen als Bestand speichern: nie als Kauf, der Kaufpreis bleibt unbekannt.
-    static func uebernimm(_ posten: [Auszugsposten], tag: Date, in context: ModelContext) {
+    /// Ganz oder gar nicht: `false` heißt, dass keine Zeile gespeichert ist.
+    @discardableResult
+    static func uebernimm(_ posten: [Auszugsposten], tag: Date, in context: ModelContext, sichern: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        DemoDaten.nimmWeg(aus: context)
         for p in posten {
-            speichere(BuchungsDaten(datum: tag, art: .bestand, isin: p.isin, stueck: p.stueck, kurs: p.kurs), name: p.name, papierArt: p.art,
-                      quelle: .dokument, belegZeilen: p.beleg, darfNeuePosition: true, in: context)
+            trageEin(BuchungsDaten(datum: tag, art: .bestand, isin: p.isin, stueck: p.stueck, kurs: p.kurs), name: p.name, papierArt: p.art,
+                     quelle: .dokument, belegZeilen: p.beleg, in: context)
         }
+        return context.sichere(meldet: false, mit: sichern)
     }
 }

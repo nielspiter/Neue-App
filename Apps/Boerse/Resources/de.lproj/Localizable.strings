@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Gestrichelt: mögliche Zahlung nach dem Vorjahr. Eine Annahme, keine Zusage.";
 "plan.start.first" = "Erste Abrechnung erfassen";
 "position.booking.edit" = "Buchung korrigieren";
-"position.bookings.footer" = "Tippen zum Korrigieren, nach links wischen zum Löschen. Der Bestand wird danach neu gerechnet.";
+"position.bookings.footer" = "Tippen zum Korrigieren oder Löschen. Der Bestand wird danach neu gerechnet.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "%d Tage kostenlos testen";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Vorschläge stammen aus Name und ISIN. Bei Aktien und Anleihen ist das Land der Sitz laut ISIN, nicht wo das Geld verdient wird. Sie können alles ändern.";
 "analysis.suggested" = "Zum Teil Vorschläge aus Name und ISIN. Ändern können Sie sie in der Position.";
 "capture.statement" = "Hier stehen mehrere Wertpapiere, aber Belego konnte den Bestand nicht sicher lesen. Bitte erfassen Sie die einzelnen Abrechnungen oder geben Sie den Bestand von Hand ein.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Nicht gespeichert";
+"save.failed.text" = "Das iPhone konnte nichts sichern, meist ist der Speicher voll. Es wurde nichts geändert. Bitte Platz schaffen und noch einmal speichern.";
+"draft.ask.title" = "Diese Angaben verwerfen?";
+"draft.ask.text" = "Sie sind noch nicht gespeichert.";
+"draft.keep" = "Weiter bearbeiten";
+"edit.ask.title" = "Änderungen verwerfen?";
+"booking.delete" = "Buchung löschen";
+"booking.deleted" = "Buchung gelöscht";
+"position.deleted" = "Position gelöscht";
+"undo.action" = "Rückgängig";
+"shared.waiting.title" = "Ihre Datei wartet";
+"shared.waiting.text" = "Belego liest sie, sobald dieser Beleg gespeichert oder verworfen ist.";
+"shared.unread.title" = "Datei nicht zu öffnen";
+"shared.unread.text" = "Bitte teilen Sie den Beleg noch einmal oder fotografieren Sie ihn.";
+"other.title" = "Weitere Buchungen";
+"other.open" = "Weitere Buchungen (%@)";
+"other.note" = "Gebühren, Steuern und Wertpapiere, die nicht im Depot liegen. Tippen Sie eine Buchung an, um sie zu korrigieren.";
+"capture.ter.unreadable" = "Diese Eingabe war nicht zu lesen. Bitte nur die Zahl eintragen, z. B. 0,20.";

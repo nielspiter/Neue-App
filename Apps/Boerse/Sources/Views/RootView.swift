@@ -9,7 +9,13 @@ struct RootView: View {
     @State private var tab = Reiter.depot
     @State private var zeigeErfassen = false
     /// PDF oder Bild, das aus einer anderen App (Teilen → Belego) kam.
-    @State private var geteilt: GeteilteDatei?
+    @State private var geteilt: [GeteilteDatei] = []
+    /// Kam an, während noch ein Beleg offen war: wird danach gelesen.
+    @State private var wartend: [GeteilteDatei] = []
+    @State private var erfassenOffen = false
+    @State private var meldung: Eingangsmeldung?
+    @State private var ruecknahme = Zuruecknahme.shared
+    @State private var leistenHoehe: CGFloat = 0
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -20,7 +26,13 @@ struct RootView: View {
                 seite(.wissen) { WissenView() }
                 seite(.ich) { ProfilView() }
             }
-            Leiste(wahl: $tab) { zeigeErfassen = true }
+            VStack(spacing: 0) {
+                if let angebot = ruecknahme.angebot {
+                    ZuruecknahmeLeiste(angebot: angebot).id(angebot.id)
+                        .background { GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, neu in leistenHoehe = neu } } }
+                }
+                Leiste(wahl: $tab) { zeigeErfassen = true }
+            }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .fotoBreite()
@@ -28,25 +40,23 @@ struct RootView: View {
         .onOpenURL { url in
             guard url.isFileURL else { return }
             // Sofort in den Speicher holen und die Kopie löschen, auch wenn danach abgebrochen wird oder kein Lesen mehr frei ist.
-            geteilt = Eingang.app.hole(url)
-            guard geteilt != nil else { return }
-            if zeigeErfassen {
-                // Offenes Erfassen erst schließen, sonst bliebe die geteilte Datei liegen.
-                zeigeErfassen = false
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 700_000_000)
-                    zeigeErfassen = true
-                }
-            } else {
-                zeigeErfassen = true
+            guard let datei = Eingang.app.hole(url) else {
+                meldung = .unlesbar
+                return
             }
+            nimmAn(datei)
         }
-        .fullScreenCover(isPresented: $zeigeErfassen, onDismiss: { if !zeigeErfassen { geteilt = nil } }) {
-            ErfassenView(geteilt: geteilt, onClose: { zeigeErfassen = false })
+        .eingangsHinweis(Binding(get: { zeigeErfassen ? nil : meldung }, set: { meldung = $0 }))
+        .fullScreenCover(isPresented: $zeigeErfassen, onDismiss: nachErfassen) {
+            ErfassenView(geteilt: geteilt, meldung: $meldung, onOffen: { erfassenOffen = $0 }, onClose: { zeigeErfassen = false })
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
                 .fotoBreite()
         }
+        .meldetSicherung()
+        // Wer woanders weitermacht, braucht „Rückgängig“ nicht mehr.
+        .onChange(of: tab) { _, _ in ruecknahme.vergiss() }
+        .onChange(of: zeigeErfassen) { _, offen in if offen { ruecknahme.vergiss() } }
         .onAppear(perform: vorbereiten)
         .task {
             Eingang.app.leereExport()
@@ -57,10 +67,30 @@ struct RootView: View {
         .appSperre()
     }
 
+    /// Ein offener Beleg bleibt offen; die neue Datei wartet. Sonst wird sie sofort gelesen.
+    private func nimmAn(_ datei: GeteilteDatei) {
+        guard zeigeErfassen else {
+            geteilt = [datei]
+            zeigeErfassen = true
+            return
+        }
+        // Mehrere Dateien auf einmal kommen einzeln an: Auch die erste darf dabei nicht verloren gehen.
+        wartend.append(datei)
+        if erfassenOffen || !geteilt.isEmpty { meldung = .wartet } else { zeigeErfassen = false }
+    }
+
+    private func nachErfassen() {
+        guard !zeigeErfassen else { return }
+        erfassenOffen = false
+        geteilt = wartend
+        wartend = []
+        if !geteilt.isEmpty { zeigeErfassen = true }
+    }
+
     /// Platz für die Leiste in jedem Bereich, damit das Ende jeder Liste erreichbar bleibt.
     private func seite<Inhalt: View>(_ reiter: Reiter, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         inhalt()
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Leiste.hoehe).allowsHitTesting(false) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Leiste.hoehe + (ruecknahme.angebot == nil ? 0 : leistenHoehe)).allowsHitTesting(false) }
             .tag(reiter)
             .toolbar(.hidden, for: .tabBar)
     }
@@ -74,6 +104,7 @@ struct RootView: View {
            ((try? context.fetchCount(FetchDescriptor<Position>())) ?? 0) == 0 {
             Self.didSeed = true
             DemoDaten.insert(into: context, heute: Foto.heute ?? .now, alsBeispiel: false)
+            if Foto.an, defaults.bool(forKey: "seedFee") { DemoDaten.gebuehrOhneBestand(in: context, heute: Foto.heute ?? .now) }
             if Foto.an, defaults.bool(forKey: "seedSale") { DemoDaten.teilverkauf(in: context, heute: Foto.heute ?? .now) }
         }
         if Foto.schalter("seedBeispiel"), !Self.didSeed {
@@ -87,6 +118,10 @@ struct RootView: View {
         if defaults.bool(forKey: StartplanView.gleichErfassenKey) {
             defaults.removeObject(forKey: StartplanView.gleichErfassenKey)
             zeigeErfassen = true
+        }
+        // `-shotRueckgaengig YES` zeigt die Leiste nach dem Löschen.
+        if Foto.schalter("shotRueckgaengig"), let b = try? context.fetch(FetchDescriptor<Buchung>()).first {
+            ruecknahme.biete(T("booking.deleted"), [BuchungsKopie(b)])
         }
         if FotoZiel.erfassen.contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
     }

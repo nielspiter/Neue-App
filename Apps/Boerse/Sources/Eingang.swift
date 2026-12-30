@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UIKit
 
 /// Aus einer anderen App geteilter Beleg, nur im Arbeitsspeicher.
@@ -52,4 +52,24 @@ struct Eingang {
     }
 
     func leereExport() { try? FileManager.default.removeItem(at: export) }
+}
+
+/// Was über eine geteilte Datei zu sagen ist.
+enum Eingangsmeldung: String {
+    /// Gerade ist noch ein Beleg offen; die Datei kommt danach dran.
+    case wartet
+    /// Die Datei ließ sich nicht öffnen.
+    case unlesbar
+
+    var titel: String { self == .wartet ? T("shared.waiting.title") : T("shared.unread.title") }
+    var text: String { self == .wartet ? T("shared.waiting.text") : T("shared.unread.text") }
+}
+
+extension View {
+    func eingangsHinweis(_ meldung: Binding<Eingangsmeldung?>) -> some View {
+        alert(meldung.wrappedValue?.titel ?? "", isPresented: Binding(get: { meldung.wrappedValue != nil }, set: { if !$0 { meldung.wrappedValue = nil } }),
+              presenting: meldung.wrappedValue) { _ in
+            Button(T("common.done"), role: .cancel) {}
+        } message: { Text($0.text) }
+    }
 }

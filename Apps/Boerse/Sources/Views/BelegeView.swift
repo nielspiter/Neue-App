@@ -59,7 +59,7 @@ struct BelegeView: View {
         }
     }
 
-    static func jahre(_ belege: [Buchung], calendar: Calendar = .current) -> [(jahr: Int, belege: [Buchung])] {
+    static func jahre(_ belege: [Buchung], calendar: Calendar = .app) -> [(jahr: Int, belege: [Buchung])] {
         Dictionary(grouping: belege) { calendar.component(.year, from: $0.datum) }
             .map { (jahr: $0.key, belege: $0.value.sorted { $0.datum > $1.datum }) }
             .sorted { $0.jahr > $1.jahr }
@@ -68,7 +68,7 @@ struct BelegeView: View {
     /// „Kauf 18.11. · 5 Stück“; das Jahr steht über der Gruppe, sonst im Datum.
     static func zusatz(_ b: Buchung, mitJahr: Bool) -> String {
         let tag = mitJahr ? b.datum.local(date: .numeric, time: .omitted) : b.datum.tagMonat
-        return b.art.titel + " " + tag + "\u{00A0}· " + stueck(b)
+        return b.art.titel + " " + tag + (b.art.bewegtStuecke ? "\u{00A0}· " + stueck(b) : "")
     }
 
     static func vorgelesen(_ b: Buchung, name: String) -> String {
@@ -86,6 +86,54 @@ struct BelegeView: View {
         let tag = erste.kursStand.local(date: .numeric, time: .omitted)
         let einheitlich = vonHand.count == positionen.count && vonHand.allSatisfy { $0.kursStand.local(date: .numeric, time: .omitted) == tag }
         return einheitlich ? T("slips.prices", tag) : T("slips.prices.mixed")
+    }
+}
+
+/// Buchungen, zu denen kein Bestand gehört: Gebühren, Steuern und Käufe oder Verkäufe von Papieren, die nicht (mehr) im Depot liegen. Sie zählen in
+/// Kosten und Steuern mit; ohne diese Seite ließe sich ein Fehler darin nie finden. Ausschüttungen stehen unter „Erträge“.
+struct WeitereBuchungenView: View {
+    @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
+    @Query private var positionen: [Position]
+    @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
+    @State private var herkunft: Herkunft?
+
+    static func liste(positionen: [Position], buchungen: [Buchung]) -> [Buchung] {
+        let gehalten = Set(positionen.map { $0.isin.uppercased() })
+        return buchungen.filter { b in
+            guard !b.beispiel, b.art != .ausschuettung else { return false }
+            return !b.art.bewegtStuecke || !gehalten.contains(b.isin.uppercased())
+        }
+    }
+
+    var body: some View {
+        let namen = Depotblatt.namen(positionen, buchungen)
+        RollSeite {
+            VStack(alignment: .leading, spacing: 0) {
+                Titel(T("other.title"))
+                Text(T("other.note")).font(stil.reihe).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8).padding(.bottom, 20)
+                ForEach(Self.liste(positionen: positionen, buchungen: buchungen)) { b in
+                    BelegListenZeile(titel: Self.titel(b, namen), zusatz: BelegeView.zusatz(b, mitJahr: true),
+                                     betrag: b.art.nenntBestand && b.betrag == 0 ? nil : Depotblatt.ausmachend(b).geld)
+                        .herkunftAntippbar { herkunft = .von(b) }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .textGrenze()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, stil.rand)
+            .padding(.bottom, 24)
+        }
+        .grundFlaeche()
+        .unterseite()
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+    }
+
+    /// Eine Gebühr trägt oft keine Kennung: dann ihr Name, sonst die Art.
+    private static func titel(_ b: Buchung, _ namen: [String: String]) -> String {
+        if let name = namen[b.isin.uppercased()], !b.isin.isEmpty { return name }
+        if !b.name.isEmpty { return b.name }
+        return b.isin.isEmpty ? b.art.titel : b.isin
     }
 }
 

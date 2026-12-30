@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Woher eine Zahl stammt: die Zeilen des Belegs, die Rechnung dahinter oder „Von Ihnen eingetragen“.
 struct Herkunft: Identifiable {
@@ -25,6 +26,8 @@ struct Herkunft: Identifiable {
     /// Wie sich die markierte Zahl ergibt, Zeile für Zeile: „5 × 126,10 € = 630,50 €“, „630,50 € + 1,50 € = 632,00 €“. Die letzte Zeile endet
     /// mit der angetippten Zahl.
     var rechnungen: [String] = []
+    /// Die Buchung dahinter, wenn das Blatt genau eine zeigt.
+    var buchung: Buchung? = nil
     var rechnung: String? { rechnungen.isEmpty ? nil : rechnungen.joined(separator: "\n") }
 
     func istMarkiert(_ index: Int) -> Bool { index == markiert || weitere.contains(index) }
@@ -35,6 +38,12 @@ struct Herkunft: Identifiable {
     /// Herkunft eines Betrags aus einer Buchung. Handeingaben und alte Belege ohne gespeicherte Zeilen bekommen nie ein nachgemachtes Papier.
     /// `feld`: welcher Wert des Belegs gezeigt wird; `nil` für den Betrag, der auf dem Konto ankam.
     static func von(_ buchung: Buchung, wert: Double, feld: PruefFeld? = .betrag) -> Herkunft {
+        var h = blatt(buchung, wert: wert, feld: feld)
+        h.buchung = buchung
+        return h
+    }
+
+    private static func blatt(_ buchung: Buchung, wert: Double, feld: PruefFeld?) -> Herkunft {
         let tag = buchung.datum.local(date: .numeric, time: .omitted)
         let name: String? = buchung.name.isEmpty ? nil : buchung.name
         guard buchung.quelle == .dokument else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.hand", tag)) }
@@ -236,10 +245,20 @@ struct MarkenZug: View {
 struct BelegBlatt: View {
     let herkunft: Herkunft
     @State private var hoehe: CGFloat
+    @State private var korrektur: Buchung?
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
 
     init(herkunft: Herkunft) {
         self.herkunft = herkunft
         _hoehe = State(initialValue: herkunft.zeilen.isEmpty ? 220 : 200 + CGFloat(herkunft.zeilen.count) * 40 + CGFloat(herkunft.rechnungen.count) * 30)
+    }
+
+    /// Liegt das Wertpapier noch im Depot, stehen seine Buchungen unter „Angaben und Buchungen“. Ganz verkaufte Papiere, Gebühren und Steuern haben
+    /// keine solche Seite: Sie lassen sich hier korrigieren und löschen.
+    private var korrigierbar: Buchung? {
+        guard let b = herkunft.buchung, !b.beispiel, !b.isDeleted, !Verbuchung.hatBestand(b.isin, in: context) else { return nil }
+        return b
     }
 
     var body: some View {
@@ -279,6 +298,14 @@ struct BelegBlatt: View {
                 if !herkunft.fuss.isEmpty {
                     Text(herkunft.fuss).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 }
+                if let b = korrigierbar {
+                    Button { korrektur = b } label: {
+                        Text(T("position.booking.edit")).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                            .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("buchungKorrigieren")
+                }
             }
             .textGrenze()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -293,6 +320,9 @@ struct BelegBlatt: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(stil.blattGrund.ignoresSafeArea())
+        .sheet(item: $korrektur) { b in
+            BuchungKorrektur(buchung: b, isin: b.isin, papierArt: Verbuchung.papierArt(zu: b, in: context), onLeer: { dismiss() }, onFertig: { dismiss() })
+        }
         .presentationDetents([.height(hoehe), .large])
         .presentationDragIndicator(.visible)
     }

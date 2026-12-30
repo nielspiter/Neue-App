@@ -316,7 +316,9 @@ struct ProfilView: View {
         // Einzeln, damit offene Listen jede Löschung mitbekommen.
         for b in buchungen { context.delete(b) }
         for p in positionen { context.delete(p) }
-        try? context.save()
+        // Misslingt es, bleibt alles, auch die Einstellungen: Die App sagt es und beginnt nicht halb von vorn.
+        guard context.sichere() else { return }
+        Zuruecknahme.shared.vergiss()
         exportURL = nil
         Eingang.app.leere()
         // Land, Freistellungsauftrag, Gebühr, Sprache und Sperre gehören auch dazu. Danach beginnt die App wieder bei der Begrüßung;

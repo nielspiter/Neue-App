@@ -9,8 +9,12 @@ import PhotoCore
 /// Erfassen: Dokument fotografieren, aus Fotos oder als PDF wählen (auch mehrere auf einmal, die Bank wird nie vorher gewählt),
 /// oder von Hand eingeben. Die erkannten Angaben prüft `EntwurfFormular`; gespeichert wird erst danach.
 struct ErfassenView: View {
-    /// Datei, die aus einer anderen App an Belego geteilt wurde: wird sofort gelesen.
-    var geteilt: GeteilteDatei? = nil
+    /// Dateien, die aus einer anderen App an Belego geteilt wurden: werden sofort gelesen.
+    var geteilt: [GeteilteDatei] = []
+    /// Was über eine geteilte Datei zu sagen ist, während diese Seite offen ist.
+    var meldung: Binding<Eingangsmeldung?> = .constant(nil)
+    /// Liegt hier etwas, das beim Schließen verloren ginge? `RootView` schließt die Seite dann nicht für eine geteilte Datei.
+    var onOffen: (Bool) -> Void = { _ in }
     let onClose: () -> Void
 
     @Environment(CoreServices.self) private var core
@@ -49,12 +53,22 @@ struct ErfassenView: View {
     @State private var terText = ""
     @State private var terWeiter = false
     @State private var letzterEntwurf: Entwurf?
+    @State private var terUnlesbar = false
+    @State private var geteiltGelesen = false
+    @State private var nichtGesichert = false
+    @State private var verwirft: Verwurf?
+
+    /// Was nach der Rückfrage geschieht. Ein gelesener Beleg hat vielleicht eine Gratis-Auslesung gekostet: Er geht nie ohne Frage.
+    private enum Verwurf { case seite, beleg, auszug }
+
+    /// Gelesenes oder Getipptes, das noch nicht gespeichert ist.
+    private var offenes: Bool { liest || zeigeKamera || !auszuege.isEmpty || !warteschlange.isEmpty || entwurf?.begonnen == true }
 
     var body: some View {
         NavigationStack {
             Group {
                 if let auszug = auszuege.first {
-                    AuszugBlatt(auszug: auszug, hinweis: bestaetigung, onSpeichern: uebernimm, onVerwerfen: naechsterAuszug)
+                    AuszugBlatt(auszug: auszug, hinweis: bestaetigung, onSpeichern: uebernimm, onVerwerfen: { verwirft = .auszug })
                         .id(auszuege.count)
                 } else if let entwurf = Binding($entwurf) {
                     EntwurfFormular(entwurf: entwurf,
@@ -62,7 +76,7 @@ struct ErfassenView: View {
                                     nochOffen: warteschlange.count,
                                     bestaetigung: bestaetigung,
                                     onSpeichern: speichern,
-                                    onVerwerfen: verwerfen)
+                                    onVerwerfen: { verwirft = .beleg })
                         .id(nummer)
                 } else {
                     auswahl
@@ -73,7 +87,7 @@ struct ErfassenView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SchliessenKnopf(aktion: onClose)
+                    SchliessenKnopf { if offenes { verwirft = .seite } else { onClose() } }
                 }
             }
         }
@@ -98,8 +112,18 @@ struct ErfassenView: View {
         .task {
             fotoEntwurf()
             FotoZiel.shared.wartet = false
-            if let geteilt, pruefeZugang() { lies([Quelle(laden: { geteilt })]) }
+            if !geteilt.isEmpty, pruefeZugang() { liesGeteiltes() }
         }
+        .onChange(of: offenes, initial: true) { _, neu in onOffen(neu) }
+        .confirmationDialog(T("draft.ask.title"), isPresented: Binding(get: { verwirft != nil }, set: { if !$0 { verwirft = nil } }),
+                            titleVisibility: .visible, presenting: verwirft) { was in
+            Button(T("capture.discard"), role: .destructive) { verwerfen(was) }
+            Button(T("draft.keep"), role: .cancel) {}
+        } message: { _ in
+            Text(T("draft.ask.text"))
+        }
+        .sicherungsHinweis($nichtGesichert)
+        .eingangsHinweis(meldung)
         .alert(T("capture.duplicate.title"), isPresented: Binding(get: { dublette != nil }, set: { if !$0 { dublette = nil } }),
                presenting: dublette) { fall in
             Button(T("capture.duplicate.save")) { buche(fall.entwurf, weiter: fall.weiter) }
@@ -110,9 +134,16 @@ struct ErfassenView: View {
         .alert(T("capture.ter.title"), isPresented: Binding(get: { terFuer != nil }, set: { if !$0 { terFuer = nil } }), presenting: terFuer) { isin in
             TextField(0.2.feld(), text: $terText).keyboardType(.decimalPad)
             Button(T("common.save")) {
+                // Unlesbares nicht still verschlucken: Die Frage kommt mit dem Getippten wieder.
+                guard Eingabe.inOrdnung(terText) else {
+                    terUnlesbar = true
+                    frageTER(isin)
+                    return
+                }
                 if let ter = Eingabe.zahl(terText), ter > 0 {
                     positionen.first { $0.isin.uppercased() == isin }?.laufendeKostenProzent = ter
-                    try? context.save()
+                    // Die Buchung ist da schon gespeichert; misslingt nur dies, sagt es `RootView`.
+                    context.sichere()
                 }
                 if let letzterEntwurf { weiterNach(letzterEntwurf, weiter: terWeiter) }
             }
@@ -120,9 +151,9 @@ struct ErfassenView: View {
                 if let letzterEntwurf { weiterNach(letzterEntwurf, weiter: terWeiter) }
             }
         } message: { _ in
-            Text(T("capture.ter.text"))
+            Text(T(terUnlesbar ? "capture.ter.unreadable" : "capture.ter.text"))
         }
-        .fullScreenCover(isPresented: $zeigePaywall) {
+        .fullScreenCover(isPresented: $zeigePaywall, onDismiss: { if !geteilt.isEmpty, dokumenteFrei { liesGeteiltes() } }) {
             Bezahlseite { zeigePaywall = false }
                 .environment(core)
         }
@@ -161,7 +192,7 @@ struct ErfassenView: View {
         case "gutschrift": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.gutschriftText))
         case "pruefen-nachfrage":
             // Der Beleg nennt nur die Valuta, und die Gebühr ist verwischt.
-            let tag = Beispielbeleg.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(Locale(identifier: "de_DE")))
+            let tag = Beispielbeleg.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: Locale(identifier: "de_DE"), calendar: .app))
             entwurf = macheEntwurf(aus: Beispielbeleg.seite(verwischt: ["Ordergebühr"], ersetze: ["Schlusstag " + tag: "Valuta 20.11.2026"]))
         // Die Gebühr fehlt auf dem Beleg ganz, nur die Summe verrät sie.
         case "pruefen-gebuehr-fehlt":
@@ -444,6 +475,13 @@ struct ErfassenView: View {
         private final class Ablage { var datei: GeteilteDatei? }
     }
 
+    /// Einmal, auch wenn dafür erst Plus nötig war.
+    private func liesGeteiltes() {
+        guard !geteiltGelesen else { return }
+        geteiltGelesen = true
+        lies(geteilt.map { datei in Quelle(laden: { datei }) })
+    }
+
     /// Jede Datei ist ein eigenes Dokument (PDF mit allen Seiten oder ein Bild).
     private func liesDateien(_ urls: [URL]) {
         lies(urls.map { url in
@@ -567,7 +605,10 @@ struct ErfassenView: View {
             zeigePaywall = true
             return
         }
-        Verbuchung.uebernimm(posten, tag: tag, in: context)
+        guard Verbuchung.uebernimm(posten, tag: tag, in: context) else {
+            nichtGesichert = true
+            return
+        }
         core.notePositiveMoment()
         naechsterAuszug()
     }
@@ -596,7 +637,15 @@ struct ErfassenView: View {
         let gespeichert = Verbuchung.speichere(fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, quelle: fertig.quelle,
                                               belegZeilen: fertig.belegZeilen, darfNeuePosition: darf, in: context)
         guard gespeichert else {
-            zeigePaywall = true
+            // Kurz warten: Der Hinweis darf nicht in die Nachfrage „Schon erfasst?“ fallen. Der Entwurf bleibt offen.
+            if darf {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    nichtGesichert = true
+                }
+            } else {
+                zeigePaywall = true
+            }
             return
         }
         core.notePositiveMoment()
@@ -607,13 +656,26 @@ struct ErfassenView: View {
             letzterEntwurf = fertig
             terWeiter = weiter
             terText = ""
-            // Kurz warten: Die Nachfrage darf nicht in ein noch schließendes Fenster fallen.
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 350_000_000)
-                terFuer = isin
-            }
+            terUnlesbar = false
+            frageTER(isin)
         } else {
             weiterNach(fertig, weiter: weiter)
+        }
+    }
+
+    /// Kurz warten: Die Nachfrage darf nicht in ein noch schließendes Fenster fallen.
+    private func frageTER(_ isin: String) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            terFuer = isin
+        }
+    }
+
+    private func verwerfen(_ was: Verwurf) {
+        switch was {
+        case .seite: onClose()
+        case .beleg: verwerfen()
+        case .auszug: naechsterAuszug()
         }
     }
 
@@ -1399,6 +1461,13 @@ struct Entwurf {
     /// Von Hand: Ist schon etwas eingetragen, das sich verwerfen ließe?
     var begonnen: Bool { quelle == .dokument || datum != nil || art != .kauf || !mitWert.isEmpty }
 
+    /// Alles, was sich beim Korrigieren ändern lässt, als Text: Ist er gleich, ist nichts zu verlieren.
+    var fingerabdruck: [String] {
+        let zahlen: [String] = PruefFeld.allCases.map { feld in feld.istZahl ? zahl(feld).map { String($0) } ?? text(feld) : text(feld) }
+        let zeit = datum.map { String($0.timeIntervalSinceReferenceDate) } ?? ""
+        return zahlen + [art.rawValue, papierArt.rawValue, zeit, String(steuerGutgeschrieben), String(mitUhrzeit)]
+    }
+
     /// Gutgeschrieben wird Steuer beim Verkauf mit Verlust, bei einer Ausschüttung aus dem Verlusttopf oder als eigene Steuerbuchung.
     var kannGutschriftSein: Bool { art == .verkauf || art == .ausschuettung || art == .steuer }
 
@@ -1589,7 +1658,7 @@ struct Entwurf {
         case .art: return erkannt.art == art
         case .datum:
             guard let datum, let tag = erkannt.datum else { return false }
-            return Calendar.current.isDate(datum, inSameDayAs: tag)
+            return Calendar.app.isDate(datum, inSameDayAs: tag)
         case .name: return !name.isEmpty && name == erkannt.name
         case .isin: return !isin.isEmpty && isin == erkannt.isin
         default:

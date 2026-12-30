@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Discontinuo: posible pago según el año anterior. Un supuesto, no una promesa.";
 "plan.start.first" = "Añadir la primera liquidación";
 "position.booking.edit" = "Corregir movimiento";
-"position.bookings.footer" = "Toque para corregir, deslice a la izquierda para eliminar. La posición se recalcula después.";
+"position.bookings.footer" = "Toque para corregir o eliminar. La posición se recalcula después.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Probar gratis %d días";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Las sugerencias proceden del nombre y del ISIN. En acciones y bonos, el país es el de la sede según el ISIN, no donde se gana el dinero. Puede cambiarlo todo.";
 "analysis.suggested" = "En parte son sugerencias a partir del nombre y del ISIN. Puede cambiarlas en la posición.";
 "capture.statement" = "Aquí aparecen varios valores, pero Belego no pudo leer las posiciones con seguridad. Añada las liquidaciones individuales o introduzca sus posiciones a mano.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "No guardado";
+"save.failed.text" = "El iPhone no pudo guardar nada, casi siempre porque el almacenamiento está lleno. No se ha cambiado nada. Libere espacio y guarde de nuevo.";
+"draft.ask.title" = "¿Descartar estos datos?";
+"draft.ask.text" = "Todavía no están guardados.";
+"draft.keep" = "Seguir editando";
+"edit.ask.title" = "¿Descartar los cambios?";
+"booking.delete" = "Eliminar movimiento";
+"booking.deleted" = "Movimiento eliminado";
+"position.deleted" = "Posición eliminada";
+"undo.action" = "Deshacer";
+"shared.waiting.title" = "Su archivo espera";
+"shared.waiting.text" = "Belego lo leerá en cuanto guarde o descarte este documento.";
+"shared.unread.title" = "No se puede abrir el archivo";
+"shared.unread.text" = "Comparta el documento otra vez o hágale una foto.";
+"other.title" = "Otros movimientos";
+"other.open" = "Otros movimientos (%@)";
+"other.note" = "Comisiones, impuestos y valores que no están en su cartera. Toque un movimiento para corregirlo.";
+"capture.ter.unreadable" = "No se pudo leer. Escriba solo el número, p. ej. 0,20.";

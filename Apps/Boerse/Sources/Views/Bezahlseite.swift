@@ -78,12 +78,12 @@ struct Tarif: Identifiable {
 
     /// Wann die Mitteilung geplant wird, gerechnet ab dem Kauf.
     func erinnerung(ab kauf: Date) -> Date? {
-        erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: kauf) }
+        erinnerungsTag.flatMap { Calendar.app.date(byAdding: .day, value: $0, to: kauf) }
     }
 
     /// Tag der ersten Abbuchung.
     func ersteAbbuchung(ab heute: Date = .now) -> Date {
-        Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
+        Calendar.app.date(byAdding: .day, value: testTage, to: heute) ?? heute
     }
 }
 
@@ -338,7 +338,7 @@ struct Bezahlseite: View {
 
     /// Was wann abgebucht wird und bis wann man kündigen kann, zwei Zeilen direkt unter dem Knopf.
     static func preisZeilen(_ tarif: Tarif, heute: Date) -> [String] {
-        let tag = tarif.ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(KassenStil.locale))
+        let tag = tarif.ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: KassenStil.locale, calendar: .app))
         return [tarif.testTage > 0 ? T("pay.line.trial", tag, tarif.preis) : T("pay.line", tarif.preis, tarif.zeitraum), T("pay.cancel")]
     }
 

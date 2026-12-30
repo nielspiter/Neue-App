@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Linia przerywana: możliwa wypłata według ubiegłego roku. To założenie, nie obietnica.";
 "plan.start.first" = "Dodaj pierwsze rozliczenie";
 "position.booking.edit" = "Popraw transakcję";
-"position.bookings.footer" = "Stuknij, aby poprawić, przesuń w lewo, aby usunąć. Stan zostanie potem przeliczony.";
+"position.bookings.footer" = "Stuknij, aby poprawić lub usunąć. Stan zostanie potem przeliczony.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Wypróbuj za darmo: %d dni";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "Propozycje pochodzą z nazwy i numeru ISIN. W przypadku akcji i obligacji kraj oznacza siedzibę według ISIN, a nie miejsce zarabiania. Wszystko można zmienić.";
 "analysis.suggested" = "Częściowo propozycje na podstawie nazwy i ISIN. Można je zmienić w pozycji.";
 "capture.statement" = "Jest tu kilka papierów, ale Belego nie udało się pewnie odczytać stanu. Dodaj pojedyncze rozliczenia lub wpisz stan ręcznie.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "iPhone nie mógł nic zapisać, zwykle dlatego, że pamięć jest pełna. Nic się nie zmieniło. Proszę zwolnić miejsce i zapisać ponownie.";
+"draft.ask.title" = "Odrzucić te dane?";
+"draft.ask.text" = "Nie są jeszcze zapisane.";
+"draft.keep" = "Edytuj dalej";
+"edit.ask.title" = "Odrzucić zmiany?";
+"booking.delete" = "Usuń transakcję";
+"booking.deleted" = "Transakcja usunięta";
+"position.deleted" = "Pozycja usunięta";
+"undo.action" = "Cofnij";
+"shared.waiting.title" = "Plik czeka";
+"shared.waiting.text" = "Belego odczyta go, gdy ten dokument zostanie zapisany lub odrzucony.";
+"shared.unread.title" = "Nie można otworzyć pliku";
+"shared.unread.text" = "Proszę udostępnić dokument ponownie lub zrobić mu zdjęcie.";
+"other.title" = "Pozostałe transakcje";
+"other.open" = "Pozostałe transakcje (%@)";
+"other.note" = "Opłaty, podatki i papiery, których nie ma w portfelu. Proszę dotknąć transakcji, aby ją poprawić.";
+"capture.ter.unreadable" = "Nie można tego odczytać. Proszę wpisać samą liczbę, np. 0,20.";

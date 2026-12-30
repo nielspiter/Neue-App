@@ -15,7 +15,7 @@ enum Foto {
 
     static var heute: Date? {
         guard an else { return nil }
-        return Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))
+        return Calendar.app.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))
     }
 
     /// Weitere Schalter der Bildschirmfotos (`-shotOhnePlus YES`, `-shotOhneRest YES`, `-shotAnkunft YES`, `-shotUnten YES`, `-shotMonat YES`).
@@ -41,7 +41,7 @@ final class FotoZiel {
                                                "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "pruefen-dollar-offen", "pruefen-dollar-warnung", "gutschrift",
                                                "hand", "hand-voll", "hand-frage"]
 
-    var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
+    var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "weitere", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
         .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
@@ -72,7 +72,7 @@ enum Beispielbeleg {
     static let isin = "IE00BK5BQT80"
     static let name = "Vanguard FTSE All-World UCITS ETF (Dist)"
     static let stueck = 5.0, kurs = 126.10, kurswert = 630.50, gebuehr = 1.50
-    static var datum: Date { Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12)) ?? .now }
+    static var datum: Date { Calendar.app.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12)) ?? .now }
     static var tag: String { datum.local(date: .numeric, time: .omitted) }
 
     static var daten: BuchungsDaten {
@@ -214,8 +214,8 @@ enum DemoDaten {
 
     /// Am Wochenende gibt es keine Abrechnung: dann der Freitag davor.
     static func handelstag(vor tage: Int, _ heute: Date) -> Date {
-        var tag = Calendar.current.date(byAdding: .day, value: -tage, to: heute) ?? heute
-        while Calendar.current.isDateInWeekend(tag) { tag = Calendar.current.date(byAdding: .day, value: -1, to: tag) ?? tag }
+        var tag = Calendar.app.date(byAdding: .day, value: -tage, to: heute) ?? heute
+        while Calendar.app.isDateInWeekend(tag) { tag = Calendar.app.date(byAdding: .day, value: -1, to: tag) ?? tag }
         return tag
     }
 
@@ -234,7 +234,7 @@ enum DemoDaten {
         func zahl(_ wert: Double, _ stellen: ClosedRange<Int> = 2...2) -> String {
             wert.formatted(.number.precision(.fractionLength(stellen)).locale(Locale(identifier: "de_DE")))
         }
-        let tag = b.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(Locale(identifier: "de_DE")))
+        let tag = b.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: Locale(identifier: "de_DE"), calendar: .app))
         var liste = ["ISIN " + b.isin]
         if b.art == .ausschuettung {
             liste += ["Zahltag " + tag, "Stück " + zahl(b.stueck, 0...4), "Bruttobetrag \(waehrung) " + zahl(b.betrag)]
@@ -256,10 +256,16 @@ enum DemoDaten {
     }
 
     /// Beispieldepot entfernen (Knopf oder erster eigener Beleg).
+    @MainActor
     static func entferne(aus context: ModelContext) {
+        nimmWeg(aus: context)
+        context.sichere()
+    }
+
+    /// Ohne zu sichern: Das Beispiel geht zusammen mit dem ersten eigenen Beleg oder gar nicht.
+    static func nimmWeg(aus context: ModelContext) {
         ((try? context.fetch(FetchDescriptor<Position>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<Buchung>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
-        try? context.save()
     }
 
     /// Nur für Bildschirmfotos (`-seedOne YES`): der erste eigene Beleg, auf dem Weg des Erfassens gespeichert.
@@ -407,7 +413,15 @@ enum DemoDaten {
         Verbuchung.speichere(verkauf, name: e.name, papierArt: e.art, quelle: .dokument, belegZeilen: zeilen(verkauf), darfNeuePosition: true, in: context)
     }
 
+    /// Nur für Bildschirmfotos (`-seedFee YES`): eine Gebühr, die zu keinem Wertpapier gehört.
+    @MainActor
+    static func gebuehrOhneBestand(in context: ModelContext, heute: Date) {
+        let b = BuchungsDaten(datum: handelstag(vor: 12, heute), art: .gebuehr, isin: "", betrag: 9.90)
+        Verbuchung.speichere(b, name: "Musterbank AG", papierArt: .aktie, quelle: .hand, darfNeuePosition: true, in: context)
+    }
+
     /// `alsBeispiel: false` nur für automatische Bildschirmfotos.
+    @MainActor
     static func insert(into context: ModelContext, heute: Date = .now, alsBeispiel: Bool = true) {
         let standDatum = stand(heute)
         for e in positionen {
@@ -428,6 +442,6 @@ enum DemoDaten {
             buchung.beispiel = alsBeispiel
             context.insert(buchung)
         }
-        try? context.save()
+        context.sichere()
     }
 }

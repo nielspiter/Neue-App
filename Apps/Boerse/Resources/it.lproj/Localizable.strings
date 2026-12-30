@@ -239,7 +239,7 @@
 "payouts.possible.note" = "Tratteggiato: possibile pagamento in base all'anno scorso. Un'ipotesi, non una promessa.";
 "plan.start.first" = "Aggiungi la prima conferma";
 "position.booking.edit" = "Correggi movimento";
-"position.bookings.footer" = "Tocchi per correggere, scorra a sinistra per eliminare. La posizione viene poi ricalcolata.";
+"position.bookings.footer" = "Tocchi per correggere o eliminare. La posizione viene poi ricalcolata.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Prova gratis per %d giorni";
@@ -490,3 +490,23 @@
 "position.suggested.note" = "I suggerimenti provengono dal nome e dall’ISIN. Per azioni e obbligazioni il Paese è quello della sede secondo l’ISIN, non dove si guadagna. Può modificare tutto.";
 "analysis.suggested" = "In parte suggerito da nome e ISIN. Può modificarlo nella posizione.";
 "capture.statement" = "Qui ci sono più titoli, ma Belego non è riuscita a leggere le posizioni con sicurezza. Aggiunga le singole conferme oppure inserisca le posizioni a mano.";
+
+/* Speichern, Verwerfen, Rückgängig (30.12.2026) */
+"save.failed.title" = "Non salvato";
+"save.failed.text" = "L’iPhone non ha potuto salvare, di solito perché lo spazio è pieno. Non è cambiato nulla. Liberi spazio e salvi di nuovo.";
+"draft.ask.title" = "Scartare questi dati?";
+"draft.ask.text" = "Non sono ancora salvati.";
+"draft.keep" = "Continua a modificare";
+"edit.ask.title" = "Scartare le modifiche?";
+"booking.delete" = "Elimina movimento";
+"booking.deleted" = "Movimento eliminato";
+"position.deleted" = "Posizione eliminata";
+"undo.action" = "Annulla";
+"shared.waiting.title" = "Il file è in attesa";
+"shared.waiting.text" = "Belego lo leggerà appena questo documento sarà salvato o scartato.";
+"shared.unread.title" = "Impossibile aprire il file";
+"shared.unread.text" = "Condivida di nuovo il documento o lo fotografi.";
+"other.title" = "Altri movimenti";
+"other.open" = "Altri movimenti (%@)";
+"other.note" = "Commissioni, imposte e titoli che non sono nel portafoglio. Tocchi un movimento per correggerlo.";
+"capture.ter.unreadable" = "Non è leggibile. Inserisca solo il numero, ad es. 0,20.";

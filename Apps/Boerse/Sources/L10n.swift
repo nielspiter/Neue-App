@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum AppSprache {
@@ -109,6 +110,12 @@ extension Double {
     var oneDecimal: String { Tausender.trenne(formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale))) }
 }
 
+extension Calendar {
+    /// Jahr, Monat und Tag zählt die App immer gregorianisch, auch wenn das iPhone (z. B. Region Saudi-Arabien oder Thailand) anders zählt:
+    /// Belege, Steuerjahr und Freibetrag tun es auch. Zeitzone und erster Wochentag bleiben die des iPhones.
+    static var app: Calendar { TextLanguage.calendar }
+}
+
 extension Date {
     /// Tag und Monat ohne Jahr, z. B. „18.11.“.
     var tagMonat: String { local(.dateTime.day().month(.defaultDigits)) }
@@ -118,12 +125,14 @@ extension Date {
 
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+        var gregorianisch = style.locale(AppSprache.locale)
+        gregorianisch.calendar = .app
+        return formatted(gregorianisch)
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        local(Date.FormatStyle(date: date, time: time))
     }
 }
 
