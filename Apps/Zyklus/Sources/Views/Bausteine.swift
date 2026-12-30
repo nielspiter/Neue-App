@@ -516,6 +516,38 @@ extension ToggleRow where Icon == EmptyView {
 }
 
 /// Kleiner grauer Absatz.
+/// Antwort auf den letzten Eintrag: ein Satz aus eigenen Daten, mit „Schließen“.
+struct EchoBox: View {
+    let echo: EntryEcho
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(echo.text)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 11)
+            IconButton(systemImage: "xmark", label: T("core.common.close"), color: Palette.mute, action: onClose)
+        }
+        .padding(.leading, 14)
+        .background(Palette.soft, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
+    }
+}
+
+/// Zeigt `EchoBox`, solange es eine Antwort gibt.
+struct EchoRow: View {
+    @Environment(CycleStore.self) private var store
+
+    var body: some View {
+        if let echo = store.echo {
+            EchoBox(echo: echo) { store.echo = nil }
+                .padding(.top, 10)
+        }
+    }
+}
+
 struct NoteText: View {
     let text: String
     var font: Font = Typo.label

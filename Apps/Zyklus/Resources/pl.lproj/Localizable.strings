@@ -482,3 +482,8 @@
 "health.none" = "Nie znaleziono dni okresu. Albo nic tam nie ma, albo dostęp nie jest dozwolony w aplikacji Zdrowie.";
 "health.known" = "Nic nowego. Twoje wpisy pozostają bez zmian.";
 "health.failed" = "Apple Health teraz nie odpowiada. Spróbuj ponownie później.";
+"echo.symptom" = "%1$@: zapisane w %2$d. dniu cyklu w %3$d z %4$d cykli.";
+"echo.bleeding" = "Krwawienie w %1$d. dniu cyklu zapisane w %2$d z %3$d cykli.";
+"echo.tooFew" = "Do porównania potrzeba co najmniej %1$d cykli. Cykle z wpisami do tej pory: %2$d.";
+"echo.noDay" = "Gdy zapiszesz początek miesiączki, aplikacja porówna dni twojego cyklu.";
+"report.span" = "od %1$@ do %2$@";

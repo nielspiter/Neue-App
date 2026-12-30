@@ -482,3 +482,8 @@
 "health.none" = "No period days found. Either there are none, or access is not allowed in the Health app.";
 "health.known" = "Nothing new. Your entries stay as they are.";
 "health.failed" = "Apple Health isn’t responding right now. Try again later.";
+"echo.symptom" = "%1$@: logged on cycle day %2$d in %3$d of %4$d cycles.";
+"echo.bleeding" = "Bleeding logged on cycle day %1$d in %2$d of %3$d cycles.";
+"echo.tooFew" = "Comparing needs at least %1$d cycles. Cycles with entries so far: %2$d.";
+"echo.noDay" = "Once the start of a period is logged, the app compares your cycle days.";
+"report.span" = "%1$@ to %2$@";

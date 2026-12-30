@@ -845,8 +845,15 @@ struct ReportSheet: View {
             NoteText(csv ? csvSummary(rangeValues.count) : T("report.preview.noNotes"))
                 .padding(.vertical, 10)
             if !csv {
+                if let span = content.span { PreviewRow(title: T("report.range"), value: span) }
                 ForEach(content.figures, id: \.label) { pair in
                     PreviewRow(title: pair.label, value: pair.value)
+                }
+                if !content.common.isEmpty {
+                    SectionTitle(T("report.col.symptoms")).padding(.top, 22).padding(.bottom, 10)
+                    ForEach(content.common, id: \.label) { pair in
+                        PreviewRow(title: pair.label, value: pair.value)
+                    }
                 }
                 SectionTitle(T("report.cycles")).padding(.top, 22).padding(.bottom, 10)
                 ForEach(Array(content.lines.prefix(Self.previewLines).enumerated()), id: \.offset) { _, line in

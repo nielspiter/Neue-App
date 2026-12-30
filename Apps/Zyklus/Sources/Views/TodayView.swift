@@ -111,6 +111,7 @@ struct TodayView: View {
                 .foregroundStyle(isChosen ? Palette.ink : Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(!isChosen)
+            EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
@@ -290,6 +291,7 @@ struct TodayView: View {
             dateLine
             AppTitle(T("plan.title"))
             NoteText(T("today.first.body"), font: Typo.body)
+            EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
@@ -314,6 +316,7 @@ struct TodayView: View {
             dateLine
             AppTitle(T("await.title"))
             NoteText(T("await.body"), font: Typo.body)
+            EchoRow()
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)

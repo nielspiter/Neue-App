@@ -22,6 +22,8 @@ final class CycleStore {
     var showsSaveError = false
     /// Der Kalender soll diesen Monat zeigen (Weg zum Nachtragen), danach wieder nil.
     var calendarMonth: Date?
+    /// Antwort auf den letzten Eintrag, bis sie geschlossen wird oder sich im Tagebuch wieder etwas ändert.
+    var echo: EntryEcho?
     /// Ende-Vermerke liegen außerhalb der Datenbank; dieser Zähler zeichnet die Seiten nach einer Änderung neu.
     private(set) var endChanges = 0
 
@@ -36,7 +38,10 @@ final class CycleStore {
         CycleMath.refreshCalendar()
         Diary.realign(in: context)
         let now = CycleMath.day(.now)
-        if now != today { today = now }
+        if now != today {
+            today = now
+            echo = nil
+        }
         StoreProtection.apply()
     }
 
@@ -45,6 +50,7 @@ final class CycleStore {
     @discardableResult
     func noteChange() -> Bool {
         endChanges += 1
+        echo = nil
         if Diary.didFail { showsSaveError = true }
         return !Diary.didFail
     }

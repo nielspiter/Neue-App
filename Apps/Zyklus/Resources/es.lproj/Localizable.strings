@@ -482,3 +482,8 @@
 "health.none" = "No se han encontrado días de regla. O no hay ninguno, o el acceso no está permitido en la app Salud.";
 "health.known" = "Nada nuevo. Tus anotaciones se quedan como están.";
 "health.failed" = "Apple Health no responde ahora mismo. Inténtalo más tarde.";
+"echo.symptom" = "%1$@: anotado el día %2$d del ciclo en %3$d de %4$d ciclos.";
+"echo.bleeding" = "Sangrado anotado el día %1$d del ciclo en %2$d de %3$d ciclos.";
+"echo.tooFew" = "Para comparar hacen falta al menos %1$d ciclos. Ciclos con registro hasta ahora: %2$d.";
+"echo.noDay" = "Cuando anotes el inicio de una regla, la app comparará los días de tu ciclo.";
+"report.span" = "%1$@ a %2$@";

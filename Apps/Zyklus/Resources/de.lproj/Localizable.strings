@@ -482,3 +482,8 @@
 "health.none" = "Keine Periodentage gefunden. Entweder steht dort nichts, oder der Zugriff ist in der Health-App nicht erlaubt.";
 "health.known" = "Nichts Neues. Deine Einträge bleiben, wie sie sind.";
 "health.failed" = "Apple Health antwortet gerade nicht. Versuche es später noch einmal.";
+"echo.symptom" = "%1$@: an Zyklustag %2$d in %3$d von %4$d Zyklen notiert.";
+"echo.bleeding" = "Blutung an Zyklustag %1$d in %2$d von %3$d Zyklen eingetragen.";
+"echo.tooFew" = "Für einen Vergleich braucht es mindestens %1$d Zyklen. Bisher mit Eintrag: %2$d.";
+"echo.noDay" = "Sobald der Beginn einer Periode eingetragen ist, vergleicht die App deine Zyklustage.";
+"report.span" = "%1$@ bis %2$@";

@@ -482,3 +482,8 @@
 "health.none" = "Geen menstruatiedagen gevonden. Er staat niets, of de toegang is niet toegestaan in de Gezondheid-app.";
 "health.known" = "Niets nieuws. Je notities blijven zoals ze zijn.";
 "health.failed" = "Apple Health reageert nu niet. Probeer het later opnieuw.";
+"echo.symptom" = "%1$@: op cyclusdag %2$d genoteerd in %3$d van %4$d cycli.";
+"echo.bleeding" = "Bloeding op cyclusdag %1$d genoteerd in %2$d van %3$d cycli.";
+"echo.tooFew" = "Vergelijken kan vanaf %1$d cycli. Cycli met invoer tot nu toe: %2$d.";
+"echo.noDay" = "Zodra het begin van een menstruatie is ingevuld, vergelijkt de app je cyclusdagen.";
+"report.span" = "%1$@ tot %2$@";

@@ -185,6 +185,72 @@ struct PatternModel: Equatable, Sendable {
     }
 }
 
+/// Ein Satz nach dem Eintrag, nur aus den eigenen Einträgen: wie oft war das an diesem Zyklustag schon so notiert.
+/// Zählt nur, was eingetragen ist, und nennt nie Tests, Sex, Pille oder Ausfluss. Keine Diagnose.
+struct EntryEcho: Equatable, Sendable {
+    enum Kind: Equatable, Sendable {
+        /// `symptom` nil = Blutung. `count` von `base` Zyklen hatten es an Zyklustag `day`.
+        case often(symptom: Symptom?, day: Int, count: Int, base: Int)
+        case tooFew(base: Int)
+        case noCycleDay
+    }
+
+    var kind: Kind
+
+    /// So viele Zyklen braucht ein Vergleich, so viele zählen höchstens.
+    static let minCycles = 3
+    static let maxCycles = 12
+
+    /// nil: Der Eintrag enthält nichts, das sich vergleichen lässt. `values` enthält den gespeicherten Tag schon.
+    static func make(saved: DayValue, values: [DayValue], periods: [PeriodSpan], today: Date) -> EntryEcho? {
+        let symptoms = Symptom.allCases.filter { saved.symptoms.contains($0) && $0.isPattern }
+        guard !symptoms.isEmpty || saved.isPeriod else { return nil }
+        let sorted = periods.sorted { $0.start < $1.start }
+        guard let start = sorted.last(where: { $0.start <= saved.day })?.start else { return EntryEcho(kind: .noCycleDay) }
+        let day = CycleMath.days(from: start, to: saved.day) + 1
+        guard day <= CycleMath.validCycle.upperBound else { return EntryEcho(kind: .noCycleDay) }
+        // Am ersten Tag beginnt jede Periode: Das zu zählen, sagt nichts.
+        if symptoms.isEmpty, day == 1 { return nil }
+
+        // Je Zyklus der Eintrag an diesem Zyklustag (nil = an dem Tag nichts notiert).
+        var cycles: [DayValue?] = []
+        for (i, span) in sorted.enumerated() {
+            let next: Date? = i + 1 < sorted.count ? sorted[i + 1].start : nil
+            let target = CycleMath.add(day - 1, to: span.start)
+            // Der Zyklus war kürzer, oder der Tag kommt erst noch.
+            if let next, target >= next { continue }
+            if target > CycleMath.day(today) { continue }
+            let inside = values.filter { v in v.day >= span.start && (next.map { v.day < $0 } ?? true) }
+            // Beschwerden: nur Zyklen, in denen überhaupt welche notiert wurden.
+            if !symptoms.isEmpty, !inside.contains(where: { $0.symptoms.contains(where: \.isPattern) }) { continue }
+            cycles.append(inside.first { $0.day == target })
+        }
+        cycles = Array(cycles.suffix(maxCycles))
+        guard cycles.count >= minCycles else { return EntryEcho(kind: .tooFew(base: cycles.count)) }
+
+        var best: Symptom?
+        var count = 0
+        for symptom in symptoms {
+            let n = cycles.filter { $0?.symptoms.contains(symptom) == true }.count
+            if n > count {
+                best = symptom
+                count = n
+            }
+        }
+        if symptoms.isEmpty { count = cycles.filter { $0?.isPeriod == true }.count }
+        return EntryEcho(kind: .often(symptom: best, day: day, count: count, base: cycles.count))
+    }
+
+    var text: String {
+        switch kind {
+        case let .often(symptom?, day, count, base): return T("echo.symptom", symptom.standaloneTitle.sentenceStart, day, count, base)
+        case let .often(.none, day, count, base): return T("echo.bleeding", day, count, base)
+        case let .tooFew(base): return T("echo.tooFew", Self.minCycles, base)
+        case .noCycleDay: return T("echo.noDay")
+        }
+    }
+}
+
 /// „Wie gestern“: die Angaben, die sich oft wiederholen, mit einem Tipp übernehmen. Nie Blutung, Tests, Sex, Pille,
 /// Temperatur oder Notiz: Die gehören zu genau einem Tag.
 struct RepeatSuggestion: Equatable, Sendable {

@@ -469,6 +469,15 @@ struct EntryView: View {
         return true
     }
 
+    /// Ein Satz zum gerade gespeicherten Tag; er steht danach auf „Heute“ und im Kalender und hält nichts auf.
+    private func answer() {
+        guard !settings.paused else { return }
+        let values = Diary.all(context).map(\.value)
+        guard let saved = values.first(where: { $0.day == selectedDay }) else { return }
+        let periods = Diary.periodSpans(Diary.all(context), facts: store.facts)
+        store.echo = EntryEcho.make(saved: saved, values: values, periods: periods, today: today)
+    }
+
     private func save() {
         guard !saving, canSave else { return }
         saving = true
@@ -476,6 +485,7 @@ struct EntryView: View {
             saving = false
             return
         }
+        answer()
         core.notePositiveMoment()
         onDone()
     }

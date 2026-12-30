@@ -51,6 +51,7 @@ struct CalendarView: View {
                         .padding(.top, 12)
                         .ruled()
                 } else {
+                    EchoRow()
                     dayBlock(selected, marks)
                     upcoming
                 }

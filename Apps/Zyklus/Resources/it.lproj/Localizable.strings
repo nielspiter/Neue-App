@@ -482,3 +482,8 @@
 "health.none" = "Nessun giorno del ciclo trovato. O non ce ne sono, o l’accesso non è consentito nell’app Salute.";
 "health.known" = "Niente di nuovo. Le tue registrazioni restano come sono.";
 "health.failed" = "Apple Health non risponde al momento. Riprova più tardi.";
+"echo.symptom" = "%1$@: annotato il giorno %2$d del ciclo in %3$d cicli su %4$d.";
+"echo.bleeding" = "Flusso annotato il giorno %1$d del ciclo in %2$d cicli su %3$d.";
+"echo.tooFew" = "Per un confronto servono almeno %1$d cicli. Cicli con registrazioni finora: %2$d.";
+"echo.noDay" = "Quando annoti l’inizio di un ciclo, l’app confronta i giorni del ciclo.";
+"report.span" = "dal %1$@ al %2$@";

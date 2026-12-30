@@ -147,6 +147,26 @@ enum CycleReport {
         /// Erklärungen unter der Tabelle.
         var notes: [String]
         var temperatures: [Pair]
+        /// „3. Jan. 2026 bis 12. Juni 2026“, nil ohne Zyklen.
+        var span: String? = nil
+        /// Häufigste Beschwerden über alle gezeigten Zyklen: in wie vielen sie notiert waren.
+        var common: [Pair] = []
+    }
+
+    /// So viele Beschwerden stehen in der Übersicht (der Bericht soll auf eine Seite passen).
+    static let commonSymptoms = 4
+
+    /// Je Beschwerde die Zahl der gezeigten Zyklen, in denen sie notiert war; häufigste zuerst.
+    static func common(logs: [DayValue], rows: [Row]) -> [(symptom: Symptom, count: Int)] {
+        var counts: [Symptom: Int] = [:]
+        for row in rows {
+            let end = row.next ?? Date.distantFuture
+            var seen = Set<Symptom>()
+            for l in logs where l.day >= row.start && l.day < end { seen.formUnion(l.symptoms) }
+            for s in seen where s.isPattern && !s.isWellbeing { counts[s, default: 0] += 1 }
+        }
+        let sorted = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }
+        return sorted.prefix(commonSymptoms).map { (symptom: $0.key, count: $0.value) }
     }
 
     /// Was die Zeichen in der Tabelle heißen (Bericht und Verlauf).
@@ -173,6 +193,13 @@ enum CycleReport {
         }
         let notes = Self.notes(r)
         let shown = values(logs, limit: limit).sorted { $0.day < $1.day }
+        var span: String?
+        if let oldest = r.last?.start, let latest = shown.last?.day {
+            span = T("report.span", fullDate(oldest), fullDate(max(oldest, latest)))
+        }
+        let common = Self.common(logs: logs, rows: r).map {
+            Content.Pair(label: $0.symptom.standaloneTitle.sentenceStart, value: T("hist.patterns.in", $0.count, r.count))
+        }
         return Content(figures: [Content.Pair(label: T("report.avgCycle"), value: averageText(figures.cycles)),
                                  Content.Pair(label: T("report.avgPeriod"), value: averageText(figures.periods)),
                                  Content.Pair(label: T("report.spread"), value: spreadText),
@@ -180,7 +207,8 @@ enum CycleReport {
                        lines: lines, notes: notes,
                        temperatures: shown.compactMap { v in
                            v.temperature.map { Content.Pair(label: fullDate(v.day), value: $0.twoDecimals + " °C") }
-                       })
+                       },
+                       span: span, common: common)
     }
 
     static func pdf(logs: [DayValue], limit: Int?, facts: CycleFacts = CycleFacts(), today: Date = .now) -> Data {
@@ -195,9 +223,13 @@ enum CycleReport {
             ReportTable.Column(T("report.col.symptoms"), share: 1.7),
             ReportTable.Column(T("report.col.wellbeing"), share: 1.3)
         ]
-        var blocks: [ReportBlock] = [
-            .keyValues(content.figures.map { ($0.label, $0.value) }),
-            .spacer(8),
+        var figures: [(String, String)] = content.figures.map { ($0.label, $0.value) }
+        if let span = content.span { figures.insert((T("report.range"), span), at: 0) }
+        var blocks: [ReportBlock] = [.keyValues(figures), .spacer(8)]
+        if !content.common.isEmpty {
+            blocks += [.heading(T("report.col.symptoms")), .keyValues(content.common.map { ($0.label, $0.value) }), .spacer(8)]
+        }
+        blocks += [
             .heading(T("report.cycles")),
             .table(ReportTable(columns: columns, rows: content.lines.map { [$0.start, $0.cycle, $0.period, $0.symptoms, $0.wellbeing] }))
         ]
