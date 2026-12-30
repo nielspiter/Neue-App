@@ -79,19 +79,39 @@ struct Bildabdruck: Sendable {
         // Farbe je Punkt ohne seine Helligkeit, damit nur der Farbton zählt.
         var unterschiede: [[Double]] = [[], [], []]
         ueberlappung(dx: beste.dx, dy: beste.dy) { i, j in
-            for kanal in 0..<3 { unterschiede[kanal].append((a[i * 3 + kanal] - hellA[i]) - (b[j * 3 + kanal] - hellB[j])) }
+            for kanal in 0..<3 { 
+                let links: Double = a[i * 3 + kanal] - hellA[i]
+                let rechts: Double = b[j * 3 + kanal] - hellB[j]
+                unterschiede[kanal].append(links - rechts)
+            }
         }
         let anzahl = unterschiede[0].count
         guard anzahl > 0 else { return (beste.form, 1) }
         let stich = unterschiede.map { $0.reduce(0, +) / Double(anzahl) }
-        let weiteste = (0..<anzahl).map { stelle in
-            (0..<3).map { abs(unterschiede[$0][stelle] - stich[$0]) }.max() ?? 0
-        }.sorted()
+        var weiteste: [Double] = []
+        for stelle in 0..<anzahl {
+            var groesste: Double = 0
+            for kanal in 0..<3 {
+                let abstand: Double = abs(unterschiede[kanal][stelle] - stich[kanal])
+                groesste = max(groesste, abstand)
+            }
+            weiteste.append(groesste)
+        }
+        weiteste.sort()
         return (beste.form, weiteste[min(anzahl - 1, anzahl * 95 / 100)])
     }
 
     private static func helligkeit(_ werte: [Double]) -> [Double] {
-        (0..<(seite * seite)).map { 0.299 * werte[$0 * 3] + 0.587 * werte[$0 * 3 + 1] + 0.114 * werte[$0 * 3 + 2] }
+        var ergebnis: [Double] = []
+        let felder: Int = seite * seite
+        ergebnis.reserveCapacity(felder)
+        for feld in 0..<felder {
+            let rot: Double = 0.299 * werte[feld * 3]
+            let gruen: Double = 0.587 * werte[feld * 3 + 1]
+            let blau: Double = 0.114 * werte[feld * 3 + 2]
+            ergebnis.append(rot + gruen + blau)
+        }
+        return ergebnis
     }
 
     private static func ueberlappung(dx: Int, dy: Int, _ jeder: (Int, Int) -> Void) {
