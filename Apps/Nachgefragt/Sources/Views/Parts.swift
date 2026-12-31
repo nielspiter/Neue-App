@@ -314,30 +314,44 @@ struct FixedAdvice: View {
 /// „In Not? 112 anrufen“ und das Krisentelefon des Landes: überall, wo jemand wartet, zustimmen soll oder eine Antwort liest, in der
 /// weder App noch KI etwas gemerkt haben. Ruhige Zeilen; `isStrong` macht den Notruf zum Knopf (Meldungen, Bezahlseite).
 struct NeedLine: View {
+    enum Part { case both, emergency, crisis }
+
     var isStrong = false
+    /// Nur eine der beiden Zeilen, wo beide auf dem kleinen iPhone nicht zusammenstehen können.
+    var part = Part.both
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: isStrong ? 6 : 0) {
-            if let number = EmergencyNumber.current {
-                if isStrong {
-                    CallButton(title: T("need.call", number), url: EmergencyNumber.dialURL(number), kind: .outlined, showsPhone: true)
-                } else {
-                    link(T("need.call", number), url: EmergencyNumber.dialURL(number))
-                }
-            } else {
-                Text(T("need.local"))
-                    .font(Look.bodyStrong)
-                    .foregroundStyle(Look.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let line = CrisisLine.current {
-                link(line.needText, url: line.dialURL)
-            } else {
-                link(T("crisis.directory"), url: CrisisLine.directory)
-            }
+            if part != .crisis { emergency }
+            if part != .emergency { crisis }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var emergency: some View {
+        if let number = EmergencyNumber.current {
+            if isStrong {
+                CallButton(title: T("need.call", number), url: EmergencyNumber.dialURL(number), kind: .outlined, showsPhone: true)
+            } else {
+                link(T("need.call", number), url: EmergencyNumber.dialURL(number))
+            }
+        } else {
+            Text(T("need.local"))
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var crisis: some View {
+        if let line = CrisisLine.current {
+            link(line.needText, url: line.dialURL)
+        } else {
+            link(T("crisis.directory"), url: CrisisLine.directory)
+        }
     }
 
     private func link(_ title: String, url: URL?) -> some View {

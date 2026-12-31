@@ -93,45 +93,10 @@ struct KlariloPaywall: View {
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        PageScroll { _ in
-            VStack(alignment: .leading, spacing: 0) {
-                head
-                if let after {
-                    VStack(alignment: .leading, spacing: 12) {
-                        FixedAdvice(after: after)
-                        NeedLine(isStrong: true)
-                    }
-                    .padding(.top, 14)
-                }
-                if isLarge {
-                    // Größte Schriften: Preise zuerst; Preis und Kaufknopf stehen fest unten.
-                    plans.padding(.top, 14)
-                    if let offer = selected { terms(offer).padding(.top, 14) }
-                    freeLine.padding(.top, 20)
-                    beads.padding(.top, 18)
-                } else {
-                    beads.padding(.top, 16)
-                    freeLine.padding(.top, 14)
-                    plans.padding(.top, 16)
-                    if let offer = selected { terms(offer).padding(.top, 14) }
-                }
-                notes.padding(.top, 10)
-                links.padding(.top, 6)
-            }
-            .padding(.horizontal, Look.gutter)
-            .padding(.top, 10)
-            .padding(.bottom, 16)
-        }
-        .fixedFoot {
-            if let offer = selected {
-                VStack(spacing: 6) {
-                    if isLarge { footPrice(offer) }
-                    buyButton(offer)
-                }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, Look.gutter)
-                .padding(.vertical, 10)
-            }
+        GeometryReader { geo in
+            // Beide Abos und der Kaufknopf sind immer ohne Rollen zu sehen: Auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile),
+            // in größter Schrift und nach einer Betrugsfrage, wo oben zuerst der feste Rat steht, bleiben sie unten stehen.
+            if isLarge || after != nil || geo.size.height < 700 { compactPage } else { page }
         }
         .tint(Look.accent)
         .task {
@@ -146,29 +111,130 @@ struct KlariloPaywall: View {
         } message: { Text($0.message) }
     }
 
+    private var page: some View {
+        PageScroll { _ in
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                beads.padding(.top, 16)
+                freeLine.padding(.top, 14)
+                plans(isCompact: false).padding(.top, 16)
+                if let offer = selected { terms(offer).padding(.top, 14) }
+                notes.padding(.top, 10)
+                links.padding(.top, 6)
+            }
+            .padding(.horizontal, Look.gutter)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
+        }
+        .fixedFoot {
+            if let offer = selected {
+                buyButton(offer)
+                    .padding(.horizontal, Look.gutter)
+                    .padding(.vertical, 10)
+            }
+        }
+    }
+
+    /// Rat und Notruf in voller Größe oben, dann der Rest; darunter fest beide Abos und der Kaufknopf.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                if let after { safety(after) }
+                if after == nil {
+                    head.padding(.horizontal, Look.gutter).padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+                if after != nil || isLarge, let offer = selected {
+                    terms(offer).padding(.horizontal, Look.gutter).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+                if after != nil {
+                    headline.padding(.horizontal, Look.gutter).padding(.top, 20).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+                beads.padding(.horizontal, Look.gutter).padding(.top, 16)
+                freeLine.padding(.horizontal, Look.gutter).padding(.top, 14)
+                notes.padding(.horizontal, Look.gutter).padding(.top, 10)
+                links.padding(.horizontal, Look.gutter).padding(.top, 6).padding(.bottom, 16)
+            }
+            VStack(spacing: 8) {
+                plans(isCompact: true)
+                if let offer = selected {
+                    if after == nil, !isLarge { terms(offer).frame(maxWidth: .infinity, alignment: .leading) }
+                    buyButton(offer)
+                }
+            }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, Look.gutter)
+            .padding(.vertical, 8)
+            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.hairline).accessibilityHidden(true) }
+        }
+        .background(Look.paper.ignoresSafeArea())
+        // Beim Rollen läuft nichts unter die Uhr.
+        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Look.paper, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Notruf, fester Rat und Krisentelefon stehen vor allem Kaufen. In größter Schrift ist jeder Satz ein eigener Block.
+    @ViewBuilder
+    private func safety(_ mode: AskMode) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            NeedLine(isStrong: true, part: .emergency)
+            closeButton
+        }
+        .padding(.horizontal, Look.gutter)
+        .padding(.top, 8)
+        if isLarge {
+            ForEach(Self.advice(mode), id: \.self) { line in
+                Text(line)
+                    .font(Look.bodyStrong)
+                    .foregroundStyle(Look.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Look.gutter)
+                    .padding(.top, 12)
+            }
+        } else {
+            FixedAdvice(after: mode).padding(.horizontal, Look.gutter).padding(.top, 12)
+        }
+        NeedLine(isStrong: true, part: .crisis).padding(.horizontal, Look.gutter).padding(.top, 8)
+    }
+
+    /// Der feste Rat in einzelnen Sätzen, derselbe Wortlaut wie in `FixedAdvice`.
+    nonisolated static func advice(_ mode: AskMode) -> [String] {
+        let fixed = PlainText.sentencesWithMarks(T("scam.fixed"))
+        return mode == .question ? [T("ask.fraudHint")] + fixed : fixed
+    }
+
     // MARK: Oben
 
     private var head: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(T("paywall.headline", DailyAllowance.premiumPerDay))
-                .font(Look.screenTitle)
-                .tracking(-0.8)
-                .foregroundStyle(Look.ink)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Look.ink)
-                    .frame(width: 48, height: 48)
-                    .background(Look.card, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("common.close"))
+            headline
+            closeButton
         }
+    }
+
+    private var headline: some View {
+        Text(T("paywall.headline", DailyAllowance.premiumPerDay))
+            .font(Look.screenTitle)
+            .tracking(-0.8)
+            .foregroundStyle(Look.ink)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Look.ink)
+                .frame(width: 48, height: 48)
+                .background(Look.card, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
     }
 
     private var beads: some View {
@@ -186,10 +252,10 @@ struct KlariloPaywall: View {
     // MARK: Abos
 
     @ViewBuilder
-    private var plans: some View {
+    private func plans(isCompact: Bool) -> some View {
         if offers.isEmpty {
             if core.purchases.isLoading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+                ProgressView().frame(maxWidth: .infinity, minHeight: isCompact ? 118 : 160)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(coreText("paywall.unavailable"))
@@ -205,36 +271,28 @@ struct KlariloPaywall: View {
                 }
             }
         } else {
-            VStack(spacing: 10) {
-                ForEach(offers) { offer in card(offer) }
+            VStack(spacing: isCompact ? 6 : 10) {
+                ForEach(offers) { offer in card(offer, isCompact: isCompact) }
             }
         }
     }
 
-    private func card(_ offer: Offer) -> some View {
+    private func card(_ offer: Offer, isCompact: Bool) -> some View {
         let isOn = offer.id == selected?.id
         let shape = RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: isCompact ? 10 : 14) {
                 ChoiceMark(isOn: isOn)
-                if isLarge {
-                    VStack(alignment: .leading, spacing: 6) {
-                        name(offer, isOn: isOn)
-                        price(offer, alignment: .leading)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    name(offer, isOn: isOn)
-                    Spacer(minLength: 4)
-                    price(offer, alignment: .trailing).layoutPriority(1)
-                }
+                name(offer).lineLimit(isCompact ? 1 : nil).minimumScaleFactor(isCompact ? 0.7 : 0.8)
+                Spacer(minLength: 4)
+                price(offer, alignment: .trailing).layoutPriority(1)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 76)
+            .padding(.horizontal, isCompact ? 12 : 16)
+            .padding(.vertical, isCompact ? 4 : 10)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 56 : 76)
             .overlay(shape.strokeBorder(isOn ? Look.accent : Look.rule, lineWidth: isOn ? 2.5 : 1.5))
             .contentShape(shape)
         }
@@ -243,7 +301,7 @@ struct KlariloPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func name(_ offer: Offer, isOn: Bool) -> some View {
+    private func name(_ offer: Offer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(offer.title).font(Look.bodyStrong).foregroundStyle(Look.ink)
             Text(offer.trial)
@@ -251,7 +309,6 @@ struct KlariloPaywall: View {
                 .foregroundStyle(offer.trialDays > 0 ? Look.accentText : Look.mute)
         }
         .multilineTextAlignment(.leading)
-        .minimumScaleFactor(0.8)
     }
 
     private func price(_ offer: Offer, alignment: HorizontalAlignment) -> some View {
@@ -326,16 +383,6 @@ struct KlariloPaywall: View {
     }
 
     // MARK: Kauf
-
-    /// Bei sehr großer Schrift passen die Abos nicht ins erste Bild: Darum steht der Betrag direkt über dem Kaufknopf.
-    private func footPrice(_ offer: Offer) -> some View {
-        Text(verbatim: "\(offer.price) \(offer.period)")
-            .font(Look.bodyStrong)
-            .foregroundStyle(Look.ink)
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-    }
 
     private func buyButton(_ offer: Offer) -> some View {
         Button { buy(offer) } label: {
