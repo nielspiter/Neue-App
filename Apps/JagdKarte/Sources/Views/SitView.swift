@@ -15,6 +15,7 @@ struct SitView: View {
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @AppStorage("map.revier") private var revierRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Ein anderer Tag; `nil` = heute: Dann läuft die Uhr mit (Restzeit zählt herunter, nach Mitternacht der neue Tag).
     @State private var otherDay: Date?
     @State private var showWind = false
@@ -50,10 +51,11 @@ struct SitView: View {
     var body: some View {
         // Einmal je Zeichnung gerechnet und weitergereicht.
         let timeline = self.timeline, seats = self.seats
+        let lead = boldLead(seats, timeline)
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHead(title: T("sit.title")) {
+                    PageHead(title: T("sit.title"), size: lead == nil ? 30 : 17) {
                         if reviere.count > 1 { revierMenu }
                         dayButton
                     }
@@ -62,8 +64,12 @@ struct SitView: View {
                             .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: 23, style: .continuous))
                             .padding(.top, 8)
                     }
-                    lightPart(hasPlan: timeline.hasForecast && !seats.isEmpty)
-                    if seats.isEmpty { noSeats } else { plan(planned(seats, timeline), timeline) }
+                    if let lead {
+                        boldPlan(lead, planned(seats, timeline), timeline)
+                    } else {
+                        lightPart(hasPlan: timeline.hasForecast && !seats.isEmpty)
+                        if seats.isEmpty { noSeats } else { plan(planned(seats, timeline), timeline) }
+                    }
                     dayParts(seats)
                     weatherPart(hasCredit: !seats.isEmpty && timeline.now?.isApple == true)
                     sunPart
@@ -214,15 +220,51 @@ struct SitView: View {
             // Der Name im Knopf sagt, welcher Sitz gemeint ist.
             if !big, let start { beginButton(start).padding(.top, 14).padding(.bottom, rest.isEmpty ? 0 : 14) }
             planRows(rest, timeline)
-            if timeline.hasForecast {
-                // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
-                if let source = timeline.now.flatMap({ SeatText.source($0) }) {
-                    Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
-                }
-                if showsAppleWind { WeatherCredit().padding(.top, 10) }
-            }
+            if timeline.hasForecast { windOrigin(timeline) }
             if timeline.hasForecast || start != nil { JKLine().padding(.top, 14) }
         }
+    }
+
+    /// Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
+    @ViewBuilder private func windOrigin(_ timeline: WindTimeline) -> some View {
+        if let source = timeline.now.flatMap({ SeatText.source($0) }) {
+            Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
+        }
+        if showsAppleWind { WeatherCredit().padding(.top, 10) }
+    }
+
+    // MARK: Neue Gestaltung (nur in Testversionen)
+
+    /// Der Sitz, mit dem die Seite beginnt. `nil` = bisheriger Aufbau: Ohne Vorhersage, ohne passenden Sitz oder ohne Lichtzeit gibt es nichts,
+    /// was führen könnte.
+    private func boldLead(_ seats: [Facility], _ timeline: WindTimeline) -> Facility? {
+        guard LookVariant.shown(lookRaw) == .bold, timeline.now != nil, timeline.hasForecast, lightTime != nil else { return nil }
+        return SeatRanking.best(seats.filter { !isLocked($0) }, timeline: timeline, near: location.last)
+    }
+
+    /// Welcher Sitz, bis wann: der Name, sein Satz, das Licht als leise Zeile, die Zeitleiste und gleich der Knopf. Danach alle übrigen Sitze ohne
+    /// Unterbrechung und erst unter ihnen, was die Farben heißen.
+    private func boldPlan(_ lead: Facility, _ seats: [Facility], _ timeline: WindTimeline) -> some View {
+        let open = seats.filter { !isLocked($0) }, others = seats.filter { $0.id != lead.id }
+        let fits = Set(open.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()
+        return VStack(alignment: .leading, spacing: 0) {
+            SeatPlanRow(name: lead.name, good: winds(lead), timeline: timeline, isBest: true, light: lightLine, action: { show(lead) }) {
+                axisButton(timeline)
+            }
+            .padding(.top, 12)
+            if let start = startSeat(seats, timeline) { beginButton(start).padding(.top, 20) }
+            VStack(alignment: .leading, spacing: 0) { planRows(others, timeline) }
+                .padding(.top, others.isEmpty ? 0 : 20)
+            PlanLegend(fits: fits).padding(.top, 8)
+            windOrigin(timeline)
+            JKLine().padding(.top, 20)
+        }
+    }
+
+    /// „Büchsenlicht bis 16:59, noch 7 Std. 18 Min., Richtwert“.
+    private var lightLine: String? {
+        guard let lightTime else { return nil }
+        return [lightTitle + " " + lightTime.clock, remaining, T("sit.guide")].compactMap { $0 }.joined(separator: ", ")
     }
 
     private func planRows(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
@@ -611,6 +653,8 @@ private struct SeatPlanRow<Axis: View>: View {
     let timeline: WindTimeline
     var isBest = false
     var isLocked = false
+    /// Neue Gestaltung: Der Sitz führt die Seite an, und die Zeile zum Büchsenlicht steht unter seinem Satz. `nil` = sie steht schon über ihm.
+    var light: String?
     let action: () -> Void
     @ViewBuilder let axis: () -> Axis
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -628,8 +672,10 @@ private struct SeatPlanRow<Axis: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: action) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
+                    // Bei sehr großer Schrift bleibt der Name kleiner, damit er nicht mitten im Wort bricht.
+                    Text(name).jk(light == nil || big ? 22 : 30, .semibold).foregroundStyle(AppRecipe.ink)
                     verdict(outlook, big)
+                    if let light { Text(light).jk(15).foregroundStyle(AppRecipe.muted).padding(.top, 4) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -638,7 +684,7 @@ private struct SeatPlanRow<Axis: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken(outlook))
+            .accessibilityLabel([spoken(outlook), light].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
             axis()
             if !timeline.spans(good: good).isEmpty {
@@ -689,7 +735,7 @@ private struct SeatPlanRow<Axis: View>: View {
     @ViewBuilder private func verdict(_ outlook: SeatOutlook, _ big: Bool) -> some View {
         if isLocked {
             Text(T("share.lockedShort")).jk(15).foregroundStyle(AppRecipe.muted)
-        } else if isBest, outlook.fit == .good, outlook.fitsToTheEnd {
+        } else if isBest, light == nil, outlook.fit == .good, outlook.fitsToTheEnd {
             // Die Uhrzeit des Lichtendes steht schon gleich darüber.
             FitLabel(fit: outlook.fit, text: SeatText.headline(outlook), size: 17)
         } else if outlook.fit != .unknown, let line = SeatText.mapLine(outlook, good: good, wind: timeline.now?.direction) {

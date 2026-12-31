@@ -17,7 +17,7 @@ enum BoldTerrain {
     /// Dach der Kanzel: Links darüber steht der Name des eigenen Reviers.
     static let roof = CGPoint(x: 430, y: 234)
     /// Freie Fläche unter dem zweiten Revier: Dort steht dessen Name.
-    static let corner = CGPoint(x: 925, y: 424)
+    static let corner = CGPoint(x: 900, y: 424)
     /// So weit reicht der Himmel unter die Statusleiste: mehr als die höchste Statusleiste (iPhone Air: 68), sonst bleibt am Bildrand ein Streifen.
     static let above: CGFloat = 120
     /// Linke Ecke dieses Dachs und des zweiten Reviers: So weit nach rechts darf der Name reichen.
@@ -259,14 +259,14 @@ struct BoldGrounds: View {
         .offset(x: label.frame.minX, y: label.frame.minY)
     }
 
-    /// Rechts unten neben dem zweiten Gelände, ebenso linksbündig und bis zum Seitenrand. Das Urteil darf dort zwei Zeilen haben.
+    /// Rechts unten neben dem zweiten Gelände, ebenso linksbündig und bis zum Seitenrand. Nur in den längsten Sprachen darf das Urteil dort zwei Zeilen haben.
     private func exampleName(_ size: CGSize) -> some View {
         let at = BoldTerrain.place(BoldTerrain.corner, in: size)
         let room = max(size.width - BoldTerrain.gutter - at.x, 60)
         return VStack(alignment: .leading, spacing: 0) {
             title(T("demo.revier2"))
             exampleTag
-            verdict(other.fit, other.count).lineLimit(2)
+            verdict(other.fit, other.count, lines: 2)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
@@ -277,11 +277,18 @@ struct BoldGrounds: View {
 
     private func title(_ text: String) -> some View { Text(text).jk(15, .semibold).foregroundStyle(AppRecipe.ink) }
 
-    /// Was die Fahne heißt: „2 Sitze passen“. Ohne Wind oder ohne Sitze gibt es kein Urteil.
-    @ViewBuilder private func verdict(_ fit: WindFit, _ count: Int) -> some View {
+    /// Was die Fahne heißt: „2 Sitze passen“. Ohne Wind oder ohne Sitze gibt es kein Urteil. Ohne Zeichen davor, das sagt der Satz schon: So passt er
+    /// neben „Erlengrund“ in eine Zeile, in langen Sprachen etwas kleiner.
+    @ViewBuilder private func verdict(_ fit: WindFit, _ count: Int, lines: Int = 1) -> some View {
         if fit != .unknown {
             let text = count == 0 ? T("map.fit.now.none") : count == 1 ? T("map.fit.now.one") : T("map.fit.now", count)
-            FitLabel(fit: fit, text: text, size: 15)
+            ViewThatFits(in: .horizontal) {
+                Text(text).jk(15, .semibold).lineLimit(1)
+                Text(text).jk(14, .semibold).lineLimit(1)
+                Text(text).jk(13, .semibold).lineLimit(1)
+                Text(text).jk(13, .semibold).lineLimit(lines).fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(AppRecipe.color(fit))
         }
     }
 

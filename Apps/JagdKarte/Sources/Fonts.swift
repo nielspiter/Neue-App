@@ -151,11 +151,13 @@ struct JKLine: View {
 /// Kopf jeder Hauptseite: Titel links 20, Oberkante 60, rechts die Knöpfe.
 struct PageHead<Trailing: View>: View {
     let title: String
+    /// Kleiner, wo gleich darunter die eigentliche Antwort groß steht.
+    var size: CGFloat = 30
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(title).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+            Text(title).jk(size, .semibold).foregroundStyle(AppRecipe.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)

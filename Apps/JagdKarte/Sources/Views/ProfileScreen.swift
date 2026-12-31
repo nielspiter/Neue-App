@@ -141,7 +141,8 @@ struct ProfileScreen: View {
                 MapCredit().padding(.top, 8)
                 emptyWins.padding(.top, 12)
             } else {
-                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, days: seats.map { Tally.winDays(entries, at: $0.id) }) { openLog(r) }
+                SeatWins(seats: seats.map { SeatMark($0) }, wins: wins, days: seats.map { Tally.winDays(entries, at: $0.id) },
+                         isBold: LookVariant.shown(lookRaw) == .bold) { openLog(r) }
                     // Eigene Gruppe: oben das Revier, hier der Sitz.
                     .padding(.top, 16)
                 if wins.allSatisfy(\.isEmpty) { emptyWins.padding(.top, 12) }
@@ -241,12 +242,15 @@ struct SeatWins: View {
     let wins: [[WindWin]]
     /// Tage mit Erfolg je Sitz, in derselben Reihenfolge.
     let days: [Int]
+    /// Neue Gestaltung: Der Ergebnissatz führt, Name und Satz stehen links, beide Pfeile rechts, der Kranz ist kleiner.
+    var isBold = false
     let onLog: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
     @State private var picked: Int?
 
-    private static let ring: CGFloat = 108
+    /// Mitte des Bogens; mit seiner Breite misst der Kranz 228, in der neuen Gestaltung 200 Punkte.
+    private var ring: CGFloat { isBold ? 94 : 108 }
     private var big: Bool { typeSize.isAccessibilitySize }
     private var index: Int { picked.map { min($0, seats.count - 1) } ?? Self.first(wins) }
 
@@ -270,21 +274,14 @@ struct SeatWins: View {
         if seats.indices.contains(index), wins.count == seats.count, days.count == seats.count {
             let seat = seats[index], won = wins[index]
             VStack(spacing: 0) {
-                // Name, Satz, Kranz und Legende stehen auf einer Achse, die Pfeile zu beiden Seiten.
-                HStack(spacing: 0) {
-                    arrow("chevron.left", -1)
-                    Text(seat.name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-                        .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                    arrow("chevron.right", 1)
-                }
-                .accessibilityHidden(true)
+                if isBold { boldName(seat.name) } else { classicName(seat.name) }
                 if wins.contains(where: { !$0.isEmpty }) {
                     Button(action: onLog) {
-                        Text(Self.sentence(won)).jk(17).foregroundStyle(AppRecipe.muted)
-                            .multilineTextAlignment(.center)
+                        Text(Self.sentence(won)).jk(isBold ? 20 : 17, isBold ? .semibold : .regular)
+                            .foregroundStyle(isBold ? AppRecipe.ink : AppRecipe.muted)
+                            .multilineTextAlignment(isBold ? .leading : .center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: isBold ? .topLeading : .center)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -296,28 +293,54 @@ struct SeatWins: View {
         }
     }
 
+    /// Name, Satz, Kranz und Legende stehen auf einer Achse, die Pfeile zu beiden Seiten.
+    private func classicName(_ name: String) -> some View {
+        HStack(spacing: 0) {
+            arrow("chevron.left", -1)
+            Text(name).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+                .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 44)
+            arrow("chevron.right", 1)
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Der Name ist hier nur die Zeile über dem Satz.
+    private func boldName(_ name: String) -> some View {
+        HStack(spacing: 0) {
+            Text(name).jk(17).foregroundStyle(AppRecipe.ink)
+                .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            arrow("chevron.left", -1)
+            arrow("chevron.right", 1)
+        }
+        // Der rechte Pfeil endet am Seitenrand, seine Tippfläche reicht darüber hinaus.
+        .padding(.trailing, seats.count > 1 ? -17 : 0)
+        .accessibilityHidden(true)
+    }
+
     private func ringButton(_ seat: SeatMark, _ won: [WindWin], _ total: Int) -> some View {
         Button { step(1) } label: {
             ZStack {
                 // Ohne Kartenstück: Es sagte hier nichts, und Apples Flussnamen brachen darin ab („dder“).
                 Circle()
-                    .fill(RadialGradient(colors: [AppRecipe.page, AppRecipe.soft], center: .topLeading, startRadius: 0, endRadius: 2 * Self.ring))
-                    .frame(width: 2 * Self.ring - 24, height: 2 * Self.ring - 24)
+                    .fill(RadialGradient(colors: [AppRecipe.page, AppRecipe.soft], center: .topLeading, startRadius: 0, endRadius: 2 * ring))
+                    .frame(width: 2 * ring - 24, height: 2 * ring - 24)
                     .shadow(color: Color.black.opacity(0.12), radius: 14, y: 8)
                 if total > 0 {
                     VStack(spacing: 0) {
-                        Text("\(total)").jk(44, .semibold).monospacedDigit().foregroundStyle(AppRecipe.ink)
+                        Text("\(total)").jk(isBold ? 34 : 44, .semibold).monospacedDigit().foregroundStyle(AppRecipe.ink)
                         Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
                     }
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
-                    .frame(width: 2 * Self.ring - 56, height: 2 * Self.ring - 56)
+                    .frame(width: 2 * ring - 56, height: 2 * ring - 56)
                 } else {
                     SeatPin(fit: .unknown, radius: 30)
                 }
-                WindRing(good: seat.goodWinds, wind: nil, radius: Self.ring, width: 12, labelSize: 15)
+                WindRing(good: seat.goodWinds, wind: nil, radius: ring, width: 12, labelSize: 15)
                 ForEach(won, id: \.wind) { win in
-                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: Self.ring, bearing: win.wind.degrees)
+                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: ring, bearing: win.wind.degrees)
                     Text("\(win.days)").font(.system(size: win.days > 9 ? 13 : 16, weight: .bold)).monospacedDigit().foregroundStyle(AppRecipe.onInk)
                         .frame(width: 27, height: 27)
                         .background(AppRecipe.ink, in: Circle())

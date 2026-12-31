@@ -18,7 +18,7 @@ final class LookVariantTests: XCTestCase {
     /// Bei jeder Stufe der Bezahlseite ist das Gelände ganz zu sehen und nie unter dem Schließen-Knopf.
     func testLandStaysOnScreenAndClearOfClose() {
         for width in [320, 375, 393, 440] as [CGFloat] {
-            for height in [150, 180, 206, 246, 300, 340] as [CGFloat] {
+            for height in [150, 180, 206, 246, 310, 340] as [CGFloat] {
                 let size = CGSize(width: width, height: height), land = BoldTerrain.land
                 let low = BoldTerrain.place(CGPoint(x: land.minX, y: land.minY), in: size)
                 let high = BoldTerrain.place(CGPoint(x: land.maxX, y: land.maxY), in: size)
@@ -34,7 +34,7 @@ final class LookVariantTests: XCTestCase {
     /// Das Gelände hat links und rechts gleich viel Rand, der Schatten endet im Bild.
     func testShadowEndsInsideTheScreen() {
         for width in [320, 375, 393, 420, 440] as [CGFloat] {
-            let size = CGSize(width: width, height: 340)
+            let size = CGSize(width: width, height: 310)
             XCTAssertGreaterThanOrEqual(BoldTerrain.place(CGPoint(x: 13, y: 500), in: size).x, -0.01, "\(width)")
             XCTAssertGreaterThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.minX, y: 500), in: size).x, 23.9, "\(width)")
             XCTAssertLessThanOrEqual(BoldTerrain.place(CGPoint(x: BoldTerrain.land.maxX, y: 300), in: size).x, width - 23.9, "\(width)")
@@ -56,7 +56,7 @@ final class LookVariantTests: XCTestCase {
     /// Der Name steht immer am Seitenrand, im Bild, links vom Schließen-Knopf und nie auf der Kanzel.
     func testNameStandsBesideTheLand() {
         for width in [375, 393, 440] as [CGFloat] {
-            for height in [150, 180, 206, 246, 300, 340] as [CGFloat] {
+            for height in [150, 180, 206, 246, 310, 340] as [CGFloat] {
                 let size = CGSize(width: width, height: height)
                 let roof = BoldTerrain.place(BoldTerrain.roof, in: size)
                 for wind in WindDir.allCases {

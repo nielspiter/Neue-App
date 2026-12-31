@@ -188,18 +188,19 @@ struct PremiumView: View {
             Group {
                 if big {
                     scrolling { largeContent }
-                } else if LookVariant.shown(lookRaw) == .bold {
+                } else if isBold {
                     ViewThatFits(in: .vertical) {
-                        page { boldContent(340) }
-                        page { boldContent(320) }
-                        page { boldContent(300) }
-                        page { boldContent(280) }
-                        page { boldContent(262) }
-                        page { boldContent(246) }
-                        page { boldContent(228) }
-                        page { boldContent(206) }
-                        page { boldContent(180) }
+                        page { boldContent(310) }
+                        page { boldContent(290) }
+                        page { boldContent(270) }
+                        page { boldContent(250) }
+                        page { boldContent(232) }
+                        page { boldContent(214) }
+                        page { boldContent(196) }
+                        page { boldContent(178) }
                         page { boldContent(150) }
+                        // Kleines iPhone: lieber engere Abstände als eine Seite, die rollt.
+                        page { boldContent(150, isTight: true) }
                         scrolling { boldCompact }
                     }
                 } else {
@@ -293,16 +294,20 @@ struct PremiumView: View {
 
     // MARK: Neue Gestaltung (nur in Testversionen)
 
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
     /// Die Geländestücke zeigen „Mehr als ein Revier“, darunter beide Preise nebeneinander auf einer Linie.
-    @ViewBuilder private func boldContent(_ height: CGFloat) -> some View {
+    /// Zwischen Bild, Text, Preisen und Fuß überall 20 bis 24 Punkte (unter dem Gelände sind schon 6 frei), innerhalb des Texts 8.
+    @ViewBuilder private func boldContent(_ height: CGFloat, isTight: Bool = false) -> some View {
+        let within: CGFloat = isTight ? 4 : 8
         boldPicture(height).padding(.horizontal, -20)
-        boldHeadline.padding(.top, 4)
+        boldHeadline.padding(.top, isTight ? 4 : 16)
         Text(T("paywall.sub")).jk(17).lineSpacing(3).foregroundStyle(AppRecipe.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-        guestLine.padding(.top, 6)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, within)
+        guestLine.padding(.top, within)
         Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.muted)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-        boldPlans.padding(.top, 14)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, within)
+        boldPlans.padding(.top, isTight ? 14 : 20)
     }
 
     /// Kleines iPhone in langen Sprachen: Beide Preise stehen gleich unter der Überschrift, der Rest rollt. Mit größerer Schrift entfällt das Bild.
@@ -405,7 +410,7 @@ struct PremiumView: View {
 
     private var foot: some View {
         VStack(spacing: 0) {
-            terms.padding(.bottom, 16)
+            terms.padding(.bottom, isBold ? 20 : 16)
             buyButton
             renewal
             ViewThatFits(in: .horizontal) {
@@ -692,23 +697,20 @@ private struct TrialLine: View {
             }
             .frame(height: 12)
             .accessibilityHidden(true)
-            // Die Punkte stehen maßstäblich; reicht der Platz nicht, rückt nur die Beschriftung der Erinnerung nach links.
-            TrialLabels(shares: points.map(\.share)) {
-                ForEach(points, id: \.share) { p in
-                    label(p, p.share == 0 ? .leading : p.share == 1 ? .trailing : .center)
+            // Die Punkte stehen maßstäblich. Tage und Folgen sind zwei eigene Reihen: So steht jeder Tag unter seinem Punkt, auch wenn das längere
+            // „Erinnerung auf Wunsch“ darunter etwas nach links rücken muss.
+            VStack(spacing: 2) {
+                TrialLabels(shares: points.map(\.share)) {
+                    ForEach(points, id: \.share) { Text($0.day).jk(15, .semibold).foregroundStyle(AppRecipe.ink).fixedSize() }
+                }
+                .accessibilityHidden(true)
+                TrialLabels(shares: points.map(\.share)) {
+                    ForEach(points, id: \.share) { p in
+                        Text(p.text).jk(13).foregroundStyle(AppRecipe.muted).fixedSize().accessibilityLabel(p.day + ", " + p.text)
+                    }
                 }
             }
         }
-    }
-
-    private func label(_ p: PremiumPlan.TrialPoint, _ side: HorizontalAlignment) -> some View {
-        VStack(alignment: side, spacing: 2) {
-            Text(p.day).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-            // Eine Zeile: Wird es eng, rückt „Erinnerung auf Wunsch“ etwas nach links (`TrialLabels`); die Zeile kommt der Karte zugute.
-            Text(p.text).jk(13).foregroundStyle(AppRecipe.muted)
-        }
-        .fixedSize()
-        .accessibilityElement(children: .combine)
     }
 }
 
