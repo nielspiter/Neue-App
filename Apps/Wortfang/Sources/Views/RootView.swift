@@ -48,7 +48,7 @@ struct RootView: View {
             ZStack {
                 switch tab {
                 case "scenes": ScenesView(onCatch: { showScan = true })
-                case "words": WordsView()
+                case "words": WordsView(onRound: { runde = RundenStart(freiwillig: false) }, onCatch: { showScan = true })
                 case "me": ProfileView()
                 default: TodayView(onRound: { runde = RundenStart(freiwillig: $0) }, onCatch: { showScan = true },
                                    onOpenScene: { openScene = $0 })

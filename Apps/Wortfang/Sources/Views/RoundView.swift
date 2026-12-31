@@ -55,6 +55,7 @@ struct RoundView: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     var einzelWort: WordCard? = nil
     /// Gerade gesicherte Wörter: eine freiwillige Übung nur mit ihnen, ohne Einfluss auf Plan und Serie.
     var neueWoerter: [UUID] = []
@@ -74,11 +75,19 @@ struct RoundView: View {
     @State private var beginn = CoreClock.now
 
     private var nurUeben: Bool { einzelWort != nil || !neueWoerter.isEmpty }
+    /// Neue Gestaltung: höchstens die Hälfte gewusst, und der Extra-Block steht noch offen.
+    private var schwach: Bool {
+        guard LookVariant.shown(lookRaw) == .bold, !nurUeben, !extraGemacht, !wertung.fehler.isEmpty else { return false }
+        return SchwacheRunde.gilt(richtig: wertung.richtig, gesamt: wertung.bewertet.count)
+    }
     private var modus: RundenModus { nurUeben ? .einzel : (extraModus ? .extra : .tag) }
 
     var body: some View {
         VStack(spacing: 0) {
-            if fertig {
+            if fertig && schwach {
+                SchwacheRunde(fehler: wertung.fehler, neuSitzend: wertung.neuSitzend.count, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
+                              stand: store.stand(language: target, minuten: minuten), onExtra: extraStarten, onClose: onClose)
+            } else if fertig {
                 RundenAbschluss(
                     szene: abschlussSzene, neuSitzend: wertung.neuSitzend, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
                     stand: store.stand(language: target, minuten: minuten), einzeln: nurUeben, neu: !neueWoerter.isEmpty,
@@ -204,13 +213,17 @@ struct RoundView: View {
 
     #if DEBUG
     /// Nur Bildschirmfotos: `-shotTask tippen` beginnt mit dieser Aufgabe, `-shotIndex 2` mit der dritten,
-    /// `-shotTask fertig` beantwortet alle Wörter (das dritte falsch) und zeigt den Abschluss.
+    /// `-shotTask fertig` beantwortet alle Wörter (das dritte falsch) und zeigt den Abschluss,
+    /// `-shotTask schwach` dasselbe mit nur zwei richtigen.
     private func fuerBildschirmfoto() {
         let defaults = UserDefaults.standard
         if let stelle = defaults.string(forKey: "shotIndex").flatMap({ Int($0) }), aufgaben.indices.contains(stelle) { index = stelle }
         guard let art = defaults.string(forKey: "shotTask") else { return }
-        if art == "fertig" {
-            for (stelle, aufgabe) in aufgaben.enumerated() { wertung.werte(aufgabe, Antwort(korrekt: stelle != 2), store: store) }
+        if art == "fertig" || art == "schwach" {
+            for (stelle, aufgabe) in aufgaben.enumerated() {
+                let korrekt: Bool = art == "schwach" ? stelle < 2 : stelle != 2
+                wertung.werte(aufgabe, Antwort(korrekt: korrekt), store: store)
+            }
             store.finishRound(language: target, now: beginn)
             abgeschlossen = true
             fertig = true

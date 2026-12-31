@@ -25,6 +25,12 @@ Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto, höc
 Ist das Tagesziel erreicht, zeigt „Heute“ alle Fotos der heutigen Runden mit einem Haken an jedem geübten Wort (`HeuteGeschafft.swift`); Bildschirmfoto mit `-shotHeute fertig`.
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 
+## Gestaltung zum Testen (31.12.2026)
+In Entwicklungsfassungen und TestFlight steht unter „Mehr“ der Schalter „Bisher / Neu“ (`LookVariant`), im App Store gilt immer „Bisher“. „Neu“ ändert zwei Zustände:
+„Wörter“ am ersten Tag zeigt die Wörter der ersten Runde als Ausschnitte mit rotem Punkt und beide Knöpfe (`ErsteWoerter`); der Abschluss einer Runde, in der
+höchstens die Hälfte saß, zeigt genau die Wörter, die morgen wiederkommen, zum Anhören (`SchwacheRunde`, Bildschirmfoto mit `-shotTask schwach`).
+Noch nicht gebaut oder blind verglichen. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen oder entscheiden, welche Fassung bleibt.
+
 ## Abstand zu Schwester-Apps (Apple 4.3, Stand 24.12.2026)
 - **Zeilenweise** liest alte Handschrift (Kurrent, Sütterlin) und übersetzt sie: Familienforschung, ein Dokument, eine Mappe. Kein Lernen, kein Plan.
   Pictolex liest zwar auch Schilder und Speisekarten, aber nur gedruckten Text von heute und immer mit dem Ziel, daraus Lernwörter zu machen.

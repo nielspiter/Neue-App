@@ -8,6 +8,9 @@ struct WordsView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
     @AppStorage(AppRecipe.minutesKey) private var minuten = 10
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    let onRound: () -> Void
+    let onCatch: () -> Void
     @State private var ansicht = "az"
     @State private var sucht = false
     @State private var suche = ""
@@ -26,6 +29,9 @@ struct WordsView: View {
         let stand = store.stand(language: target, minuten: minuten)
         let pruefen = alle.filter(\.needsReview)
         let teile = abschnitte(szenen: szenen, alle: alle, meine: meine, stand: stand, pruefen: pruefen)
+        // Neue Gestaltung: Noch kein eigenes und kein geübtes Wort, dann stehen hier die Wörter der ersten Runde.
+        let leer: Bool = LookVariant.shown(lookRaw) == .bold && !sucht && ansicht == "az" && meine.isEmpty
+        let erste: [WordCard] = leer && !stand.fertig ? stand.runde : []
         return NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -40,7 +46,9 @@ struct WordsView: View {
                     } else {
                         TextReiter(reiter: reiter(pruefen: pruefen.count), wahl: $ansicht).padding(.top, -6)
                     }
-                    if teile.isEmpty {
+                    if !erste.isEmpty {
+                        ErsteWoerter(runde: erste)
+                    } else if teile.isEmpty {
                         Text(leerText).schrift(.text).foregroundStyle(Stil.leise)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 12)
@@ -66,6 +74,9 @@ struct WordsView: View {
                 .padding(.bottom, 20)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if leer { ersterFuss(runde: !erste.isEmpty) }
+            }
             .wortGrund()
             .unterUhr()
             .navigationDestination(for: UUID.self) { id in SceneDetailView(sceneID: id) }
@@ -73,6 +84,20 @@ struct WordsView: View {
         }
         // Der letzte Vorschlag ist geprüft: Der Reiter verschwindet, also zurück zur Liste.
         .onChange(of: pruefen.isEmpty) { _, leer in if leer && ansicht == "review" { ansicht = "az" } }
+    }
+
+    /// Erster Tag: Runde starten oder ein Foto machen; ohne Runde bleibt das Foto.
+    private func ersterFuss(runde: Bool) -> some View {
+        VStack(spacing: 2) {
+            if runde {
+                Button(T("today.round.start"), action: onRound).buttonStyle(WortTaste())
+                Button(T("today.catch.title"), action: onCatch).buttonStyle(WortLinkTaste())
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            } else {
+                Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
+            }
+        }
+        .festerFuss()
     }
 
     private var suchHinweis: String { T("words.search.both", Lernsprache.name(Erklaersprache.code), Lernsprache.name(target)) }

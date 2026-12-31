@@ -414,3 +414,15 @@
 "scene.practised" = "%d ripassate";
 "scene.practised.one" = "%d ripassata";
 "scene.practised.few" = "%d ripassate";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"words.first.title" = "Le tue prime %d parole ti aspettano.";
+"words.first.title.one" = "La tua prima parola ti aspetta.";
+"words.first.title.few" = "Le tue prime %d parole ti aspettano.";
+"words.first.body" = "Dopo il giro le trovi qui.";
+"words.first.body.one" = "Dopo il giro la trovi qui.";
+"words.first.body.few" = "Dopo il giro le trovi qui.";
+"round.weak.title" = "%d parole tornano domani.";
+"round.weak.title.one" = "%d parola torna domani.";
+"round.weak.title.few" = "%d parole tornano domani.";

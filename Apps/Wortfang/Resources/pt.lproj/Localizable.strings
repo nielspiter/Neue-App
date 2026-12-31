@@ -414,3 +414,15 @@
 "scene.practised" = "%d praticadas";
 "scene.practised.one" = "%d praticada";
 "scene.practised.few" = "%d praticadas";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"words.first.title" = "As tuas primeiras %d palavras estão à espera.";
+"words.first.title.one" = "A tua primeira palavra está à espera.";
+"words.first.title.few" = "As tuas primeiras %d palavras estão à espera.";
+"words.first.body" = "Depois da ronda ficam aqui.";
+"words.first.body.one" = "Depois da ronda fica aqui.";
+"words.first.body.few" = "Depois da ronda ficam aqui.";
+"round.weak.title" = "%d palavras voltam amanhã.";
+"round.weak.title.one" = "%d palavra volta amanhã.";
+"round.weak.title.few" = "%d palavras voltam amanhã.";

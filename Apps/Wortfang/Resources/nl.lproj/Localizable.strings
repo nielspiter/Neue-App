@@ -414,3 +414,15 @@
 "scene.practised" = "%d geoefend";
 "scene.practised.one" = "%d geoefend";
 "scene.practised.few" = "%d geoefend";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"words.first.title" = "Je eerste %d woorden wachten.";
+"words.first.title.one" = "Je eerste woord wacht.";
+"words.first.title.few" = "Je eerste %d woorden wachten.";
+"words.first.body" = "Na de ronde staan ze hier.";
+"words.first.body.one" = "Na de ronde staat het hier.";
+"words.first.body.few" = "Na de ronde staan ze hier.";
+"round.weak.title" = "%d woorden komen morgen terug.";
+"round.weak.title.one" = "%d woord komt morgen terug.";
+"round.weak.title.few" = "%d woorden komen morgen terug.";

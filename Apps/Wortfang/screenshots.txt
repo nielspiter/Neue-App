@@ -8,6 +8,13 @@ light
 00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-woerter -shotStage 2 -learn.language es -startTab words
+# Neue Gestaltung des leeren Zustands (heute: 00-erster-tag-woerter), auch hier vor den Beispieldaten.
+00-erster-tag-woerter-neu -shotStage 2 -learn.language es -startTab words -lookVariant bold
+00-erster-tag-woerter-neu-gross -shotStage 2 -learn.language es -startTab words -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+00-erster-tag-woerter-neu-pl -shotStage 2 -learn.language es -startTab words -lookVariant bold -app.language pl -AppleLanguages (pl)
+dark
+00-erster-tag-woerter-neu-dunkel -shotStage 2 -learn.language es -startTab words -lookVariant bold
+light
 00-erster-tag-ich -shotStage 2 -learn.language es -startTab me
 # Der Reihe nach wie im Entwurf.
 01-einstieg -shotStage 0
@@ -32,6 +39,14 @@ light
 09-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words -shotWort bicchiere
 10-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -reminder.enabled YES
 11-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig
+# Schwache Runde, zwei von acht gewusst: heute und neue Gestaltung.
+11b-schwach -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask schwach
+11b-schwach-neu -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask schwach -lookVariant bold
+11b-schwach-neu-gross -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask schwach -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11b-schwach-neu-pl -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask schwach -lookVariant bold -app.language pl -AppleLanguages (pl)
+dark
+11b-schwach-neu-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask schwach -lookVariant bold
+light
 # Paare gibt es erst ab 10 Wörtern je Runde, die Beispielrunde hat 8.
 # Größte Schrift.
 g-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

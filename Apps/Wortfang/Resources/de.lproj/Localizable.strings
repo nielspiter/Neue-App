@@ -414,3 +414,15 @@
 "scene.practised" = "%d geübt";
 "scene.practised.one" = "%d geübt";
 "scene.practised.few" = "%d geübt";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"words.first.title" = "Deine ersten %d Wörter warten.";
+"words.first.title.one" = "Dein erstes Wort wartet.";
+"words.first.title.few" = "Deine ersten %d Wörter warten.";
+"words.first.body" = "Nach der Runde stehen sie hier.";
+"words.first.body.one" = "Nach der Runde steht es hier.";
+"words.first.body.few" = "Nach der Runde stehen sie hier.";
+"round.weak.title" = "%d Wörter kommen morgen wieder.";
+"round.weak.title.one" = "%d Wort kommt morgen wieder.";
+"round.weak.title.few" = "%d Wörter kommen morgen wieder.";

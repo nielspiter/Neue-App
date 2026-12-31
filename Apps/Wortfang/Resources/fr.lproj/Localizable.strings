@@ -414,3 +414,15 @@
 "scene.practised" = "%d travaillés";
 "scene.practised.one" = "%d travaillé";
 "scene.practised.few" = "%d travaillés";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"words.first.title" = "Tes %d premiers mots t’attendent.";
+"words.first.title.one" = "Ton premier mot t’attend.";
+"words.first.title.few" = "Tes %d premiers mots t’attendent.";
+"words.first.body" = "Après la session, tu les trouveras ici.";
+"words.first.body.one" = "Après la session, tu le trouveras ici.";
+"words.first.body.few" = "Après la session, tu les trouveras ici.";
+"round.weak.title" = "%d mots reviennent demain.";
+"round.weak.title.one" = "%d mot revient demain.";
+"round.weak.title.few" = "%d mots reviennent demain.";

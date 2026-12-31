@@ -414,3 +414,15 @@
 "scene.practised" = "%d przećwiczonych";
 "scene.practised.one" = "%d przećwiczone";
 "scene.practised.few" = "%d przećwiczone";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"words.first.title" = "Czeka twoje pierwsze %d słów.";
+"words.first.title.one" = "Czeka twoje pierwsze słowo.";
+"words.first.title.few" = "Czekają twoje pierwsze %d słowa.";
+"words.first.body" = "Po rundzie znajdziesz je tutaj.";
+"words.first.body.one" = "Po rundzie znajdziesz je tutaj.";
+"words.first.body.few" = "Po rundzie znajdziesz je tutaj.";
+"round.weak.title" = "%d słów wróci jutro.";
+"round.weak.title.one" = "%d słowo wróci jutro.";
+"round.weak.title.few" = "%d słowa wrócą jutro.";

@@ -185,6 +185,7 @@ struct MehrView: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(Erklaersprache.key) private var native = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         ScrollView {
@@ -204,6 +205,7 @@ struct MehrView: View {
                 }
                 NavigationLink(value: IchZiel.datenblatt) { EinstellZeile(titel: T("me.row.data"), wert: nil) }
                 NavigationLink(value: IchZiel.einstellungen) { EinstellZeile(titel: T("profile.settings"), wert: nil) }
+                if LookVariant.isTestBuild { gestaltung }
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Stil.rand)
@@ -212,6 +214,20 @@ struct MehrView: View {
         .wortGrund()
         .navigationTitle(T("me.more"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private extension MehrView {
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    var gestaltung: some View {
+        let gewaehlt: LookVariant = LookVariant.shown(lookRaw)
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            EinstellZeile(titel: T("look.title"), wert: gewaehlt.title)
+        }
     }
 }
 

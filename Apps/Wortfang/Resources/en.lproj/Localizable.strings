@@ -414,3 +414,15 @@
 "scene.practised" = "%d practised";
 "scene.practised.one" = "%d practised";
 "scene.practised.few" = "%d practised";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"words.first.title" = "Your first %d words are waiting.";
+"words.first.title.one" = "Your first word is waiting.";
+"words.first.title.few" = "Your first %d words are waiting.";
+"words.first.body" = "After the round you’ll find them here.";
+"words.first.body.one" = "After the round you’ll find it here.";
+"words.first.body.few" = "After the round you’ll find them here.";
+"round.weak.title" = "%d words come back tomorrow.";
+"round.weak.title.one" = "%d word comes back tomorrow.";
+"round.weak.title.few" = "%d words come back tomorrow.";
