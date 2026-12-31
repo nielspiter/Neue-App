@@ -276,6 +276,7 @@
 "paywall.free" = "Gratis: %1$d eigen plan en %2$d verzoeken per week, echtheidscheck altijd.";
 "paywall.headline" = "%@ Plus";
 "paywall.preview" = "Preview: er zijn nog geen echte leden, alleen voorbeelden.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "person.jan.1" = "Ik sleutel aan oude fietsen.";
 "person.jan.2" = "Op zondag ben ik in het Mauerpark.";
 "person.jan.3" = "Ik luister liever dan dat ik praat.";

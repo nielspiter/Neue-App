@@ -276,6 +276,7 @@
 "paywall.free" = "Gratis: %1$d eigener Plan und %2$d Anfragen pro Woche, Echtheits-Prüfung immer.";
 "paywall.headline" = "%@ Plus";
 "paywall.preview" = "Vorschau: Es gibt noch keine echten Mitglieder, nur Beispiele.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "person.jan.1" = "Ich schraube an alten Rädern.";
 "person.jan.2" = "Sonntags bin ich im Mauerpark.";
 "person.jan.3" = "Ich höre lieber zu, als zu reden.";

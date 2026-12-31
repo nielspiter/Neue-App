@@ -276,6 +276,7 @@
 "paywall.free" = "Grátis: %1$d plano e %2$d pedidos por semana, verificação sempre.";
 "paywall.headline" = "%@ Plus";
 "paywall.preview" = "Pré-visualização: ainda não há membros reais, só exemplos.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "person.jan.1" = "Arranjo bicicletas antigas.";
 "person.jan.2" = "Ao domingo estou no Mauerpark.";
 "person.jan.3" = "Prefiro ouvir a falar.";

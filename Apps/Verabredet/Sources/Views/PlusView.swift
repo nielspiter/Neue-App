@@ -16,6 +16,13 @@ struct PlusOffer: Identifiable {
     /// `nil` bei den geplanten Preisen (Verkauf noch gesperrt) und den Beispielpreisen der Bildschirmfotos.
     var product: Product?
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = period
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     @MainActor
     static func list(_ purchases: Purchases) -> [PlusOffer] {
         guard AppRecipe.sellsPlus else { return planned(purchases.config) }
@@ -157,6 +164,8 @@ struct PlusView: View {
                         ForEach(offers) { offer in choice(offer, isOn: offer.id == selected.id) }
                     }
                     buyButton(selected)
+                    // Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                    FootLine(text: selected.renewalLine, centered: true).accessibilityIdentifier("paywall.renewal")
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)
