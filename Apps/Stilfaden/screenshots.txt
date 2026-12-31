@@ -8,6 +8,12 @@ light
 11d-fragebogen-ziel -shotStage 0 -shotQuestion 3 -app.language de
 12-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -app.language de
 12n-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -app.language de
+12n-heute-leer-pl -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -app.language pl
+12n-heute-leer-groesste-schrift -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+klein-12n-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -app.language de
+dark
+12n-heute-leer-dunkel -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -app.language de
+light
 13-schrank-leer -shotStage 2 -startTab closet -app.language de
 13b-schrank-fuellen -shotStage 2 -startTab closet -stilfaden.starter starter.jeans:starter.white.tee:starter.knit:starter.sneakers -app.language de
 14-bilanz-leer -shotStage 2 -startTab balance -app.language de
@@ -138,10 +144,24 @@ klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryN
 80n-heute-altes-wetter -shotStage 2 -seedDemo YES -seedExtra oldweather -lookVariant bold -app.language de
 80n-heute-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
 80n-heute-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+80n-heute-drei -shotStage 2 -seedDemo YES -seedExtra three -lookVariant bold -app.language de
+80n-heute-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -lookVariant bold -app.language de
+80n-heute-kleid -shotStage 2 -seedDemo YES -stilfaden.weather warm -stilfaden.occasion date -lookVariant bold -app.language de
+80n-heute-getragen -shotStage 2 -seedDemo YES -seedWorn YES -lookVariant bold -app.language de
+80n-heute-unsicher -shotStage 2 -seedDemo YES -seedExtra unsure -lookVariant bold -app.language de
+80n-heute-lange-namen -shotStage 2 -seedDemo YES -seedExtra longnames -lookVariant bold -app.language de
+80n-heute-ein-teil-mehr -shotStage 2 -seedDemo YES -seedExtra shoes:small -lookVariant bold -app.language de
+80n-heute-meldung -shotStage 2 -seedDemo YES -shotOpen planned -lookVariant bold -app.language de
+80n-heute-sechs-pl -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language pl
+80n-heute-sechs-groesste-schrift -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+80n-heute-erste-wetterfrage-pl -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language pl
+80n-heute-erste-wetterfrage-groesste-schrift -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+80n-heute-kalt-jacke-da-groesste-schrift -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 80n-fr-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
 80n-pl-heute -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language pl
 dark
 80n-dunkel-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+80n-heute-sechs-dunkel -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
 80n-dunkel-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
 light
 klein-80n-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
@@ -151,6 +171,11 @@ klein-80n-vier -shotStage 2 -seedDemo YES -seedExtra four -lookVariant bold -app
 klein-80n-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
 klein-80n-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
 klein-80n-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
+klein-80n-drei -shotStage 2 -seedDemo YES -seedExtra three -lookVariant bold -app.language de
+klein-80n-kalt-jacke-da -shotStage 2 -seedDemo YES -stilfaden.weather cold -seedExtra coat:shoes:own -lookVariant bold -app.language de
+klein-80n-sechs-pl -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language pl
+klein-80n-lange-namen -shotStage 2 -seedDemo YES -seedExtra longnames -lookVariant bold -app.language de
+klein-80n-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 # Schwache Zustände, heute und neu (31.12.2026): Schrank ohne Hose, Foto mit mehreren Personen, Hose passt nicht zum Wetter
 90-hose-fehlt -shotStage 2 -seedDemo YES -seedExtra tops -app.language de
 90-hose-fehlt-neu -shotStage 2 -seedDemo YES -seedExtra tops -lookVariant bold -app.language de

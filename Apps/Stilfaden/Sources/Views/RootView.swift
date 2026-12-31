@@ -158,8 +158,10 @@ enum DayChoice {
 }
 
 /// Das Plus oben rechts: alles, was neu dazukommt.
-struct PlusMenu: View {
+struct PlusMenu<Extra: View>: View {
     let start: (StartAction) -> Void
+    /// Was eine Seite darunter noch anbietet („Heute“ in der neuen Gestaltung).
+    @ViewBuilder var extra: () -> Extra
 
     var body: some View {
         Menu {
@@ -172,9 +174,14 @@ struct PlusMenu: View {
                 Button { start(.series) } label: { Label(T("add.series"), systemImage: "square.stack") }
                 Button { start(.manual) } label: { Label(T("add.manual"), systemImage: "square.and.pencil") }
             }
+            extra()
         } label: {
             RoundSymbol(systemImage: "plus")
         }
         .accessibilityLabel(T("add.title"))
     }
+}
+
+extension PlusMenu where Extra == EmptyView {
+    init(start: @escaping (StartAction) -> Void) { self.init(start: start) { EmptyView() } }
 }

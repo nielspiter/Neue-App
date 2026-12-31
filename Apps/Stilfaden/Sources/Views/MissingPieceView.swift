@@ -27,9 +27,7 @@ struct MissingPieceView: View {
     var body: some View {
         let isWeather: Bool = missing.isWeather(closet, weather: weather)
         VStack(alignment: .leading, spacing: 0) {
-            Text(T(missing.titleKey)).font(.system(.title2, weight: .semibold)).tracking(-0.4).foregroundStyle(Tone.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            Headline(text: T(missing.titleKey))
             Text(isWeather ? T("gap.weather", weather.title) : T("gap.then")).font(Face.body).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             if isWeather {
@@ -47,7 +45,7 @@ struct MissingPieceView: View {
                 ForEach(missing.starters(weather: weather)) { piece in tile(piece) }
             }
         }
-        .padding(.top, 16).padding(.bottom, 24)
+        .padding(.bottom, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

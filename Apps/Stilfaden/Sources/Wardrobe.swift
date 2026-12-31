@@ -427,6 +427,13 @@ extension Wardrobe {
             }
             PlanStore.set([], for: now, defaults: defaults)
         }
+        // Drei Teile für heute vorgemerkt.
+        if wanted.contains("three") {
+            add("starter.leather.shoes", .shoes, "#6B4428", 3, .medium)
+            let all = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            let shoes: [UUID] = all.filter { $0.category == .shoes }.prefix(1).map(\.uid)
+            PlanStore.set(PlanStore.ids(for: now, defaults: defaults) + shoes, for: now, defaults: defaults)
+        }
         // Vier oder sechs Teile für heute vorgemerkt.
         if wanted.contains("four") || wanted.contains("six") {
             add("starter.leather.shoes", .shoes, "#6B4428", 3, .medium)
@@ -448,6 +455,15 @@ extension Wardrobe {
                 } else {
                     garment.wearCount = garment.category == .top ? 128 : 214
                 }
+            }
+        }
+        if wanted.contains("unsure") || wanted.contains("longnames") {
+            let ids = PlanStore.ids(for: now, defaults: defaults)
+            let all = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            for garment in all where ids.contains(garment.uid) && garment.category == .top {
+                if wanted.contains("unsure") { garment.needsCheck = true }
+                // Nur für das Foto: ein selbst eingetippter, sehr langer Name.
+                if wanted.contains("longnames") { garment.name = "Freizeithemd Baumwollmischgewebe Lieblingsstück" }
             }
         }
         if wanted.contains("noweather") { defaults.removeObject(forKey: DayChoice.weatherDayKey) }

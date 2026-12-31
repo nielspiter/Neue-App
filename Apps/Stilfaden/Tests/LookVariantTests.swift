@@ -4,7 +4,7 @@ import SwiftUI
 import XCTest
 @testable import Stilfaden
 
-/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): Schalter, Wetterfrage und Platz für die Tragetage neben den Namen.
+/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): Schalter, Wetterfrage, Überschrift und Platz der Namen.
 @MainActor
 final class LookVariantTests: XCTestCase {
     // MARK: Schalter
@@ -36,47 +36,6 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Platz der Namen
 
-    /// iPhone Air und iPhone SE: Oberteil und Hose, auch mit Schuhen, zeigen, wie oft sie getragen sind.
-    func testWearLineFitsTheUsualOutfits() {
-        for area in [CGSize(width: 420, height: 560), CGSize(width: 375, height: 390)] {
-            for kinds in [[GarmentCategory.top, .bottom], [.top, .bottom, .shoes]] {
-                XCTAssertTrue(StagePlan.fitsWearLine(kinds, height: high(kinds, in: area), line: 20), "\(area) \(kinds)")
-            }
-        }
-    }
-
-    /// Sechs Teile oder wenig Höhe: Dann fehlt die Zeile, statt dass sich etwas drängt.
-    func testWearLineIsLeftOutWithoutRoom() {
-        let six: [GarmentCategory] = [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
-        XCTAssertFalse(StagePlan.fitsWearLine(six, height: 380, line: 20))
-        XCTAssertFalse(StagePlan.fitsWearLine([.top, .bottom, .shoes], height: 300, line: 20))
-    }
-
-    /// Wo die Zeile steht, liegt kein Name auf einem anderen, keiner ragt hinaus und keiner reicht weiter in die Nadel als ohne sie.
-    func testWearLineNeverCrowdsNamesOrNeedle() {
-        let sets: [[GarmentCategory]] = [[.dress], [.dress, .shoes], [.top, .bottom], [.top, .bottom, .shoes], [.top, .bottom, .bag],
-                                         [.outerwear, .top, .bottom], [.outerwear, .top, .bottom, .shoes]]
-        for kinds in sets {
-            for hem in [CGFloat(330), 425, 504] {
-                for height in stride(from: CGFloat(280), through: 620, by: 20) {
-                    guard StagePlan.fitsWearLine(kinds, height: height, hem: hem, line: 20) else { continue }
-                    let compact: Bool = StagePlan.isCompact(kinds)
-                    let plain: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem)
-                    let tops: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem, extra: 20)
-                    let needle: CGFloat = StagePlan.needleTop(kinds, height: height, hem: hem)
-                    var free: CGFloat = 0
-                    for index in tops.indices {
-                        let block: CGFloat = StagePlan.block(kinds[index], compact: compact)
-                        XCTAssertGreaterThanOrEqual(tops[index], free - 0.01)
-                        free = tops[index] + block + 20
-                        XCTAssertLessThanOrEqual(free, max(needle, plain[index] + block) + 0.51)
-                    }
-                    XCTAssertLessThanOrEqual(free, height + 0.01)
-                }
-            }
-        }
-    }
-
     /// Größere Schrift auf dem iPhone SE: Figur und Nadel enden über dem Verlauf der Knöpfe. In normaler Schrift ändert sich nichts.
     func testNeedleStaysAboveTheButtons() {
         for visible in [CGFloat(430), 470, 500, 640] {
@@ -87,16 +46,81 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// iPhone Air: „24-mal getragen“ passt in normaler Schrift neben die Figur, in größerer ragte die Zeile über den Rand und entfällt.
-    func testWearLineKeepsTheMargin() {
-        let garment = Garment(name: "Hemd", category: .top, colorName: "", colorHex: "#A4B9DA")
-        // Rechts der Figur bleiben mindestens 118 Punkte.
-        let room: CGFloat = 118 - PieceLabel.wearInset
-        garment.wearCount = 24
-        XCTAssertLessThanOrEqual(PieceLabel.wearWidth(garment, scale: 1) * PieceLabel.wearShrink, room)
-        XCTAssertGreaterThan(PieceLabel.wearWidth(garment, scale: 2) * PieceLabel.wearShrink, room)
-        garment.wearCount = 0
-        XCTAssertLessThanOrEqual(PieceLabel.wearWidth(garment, scale: 1) * PieceLabel.wearShrink, room)
+    /// Neue Gestaltung, übliche und volle Kombis auf iPhone Air und SE in allen normalen Schriftgrößen: Kein Wort ist breiter als seine
+    /// Spalte, kein Name liegt auf einem anderen oder auf der Nadel, alle enden in der Fläche.
+    func testCalmNamesHaveRoom() {
+        let names: [GarmentCategory: String] = [
+            .outerwear: "Wollmantel", .top: "Hellblaues Hemd", .dress: "Gelbes Sommerkleid", .bottom: "Dunkelblaue Chino",
+            .shoes: "Lederschuhe", .bag: "Schwarze Tasche", .accessory: "Strickschal"
+        ]
+        let sets: [[GarmentCategory]] = [
+            [.top, .bottom], [.dress], [.dress, .shoes], [.top, .bottom, .shoes], [.outerwear, .top, .bottom], [.top, .bottom, .bag],
+            [.top, .bottom, .shoes, .bag], [.outerwear, .top, .bottom, .shoes, .bag], [.outerwear, .top, .bottom, .shoes, .bag, .accessory]
+        ]
+        let sizes: [DynamicTypeSize] = [.xSmall, .large, .xLarge, .xxxLarge]
+        for area in [CGSize(width: 420, height: 560), CGSize(width: 402, height: 520), CGSize(width: 375, height: 390)] {
+            for kinds in sets {
+                for size in sizes {
+                    for hem in [CGFloat(363), 425, 503] {
+                        let items: [StageName] = kinds.map { StageName(kind: $0, name: names[$0] ?? "", only: $0 == .shoes ? "deine einzigen Schuhe" : nil) }
+                        checkCalm(items, area: area, typeSize: size, hem: hem)
+                    }
+                }
+            }
+        }
+    }
+
+    private func checkCalm(_ items: [StageName], area: CGSize, typeSize: DynamicTypeSize, hem: CGFloat) {
+        let fit = NameFit(items, swap: "Tauschen", width: area.width, typeSize: typeSize)
+        let least: CGFloat = max(fit.least(items), CalmPlan.least)
+        let size = CGSize(width: area.width, height: max(area.height, least))
+        let plan = CalmPlan(items, hem: hem, size: size, fit: fit)
+        let note: String = "\(items.map(\.kind.rawValue)) \(area) \(typeSize) \(hem)"
+        XCTAssertLessThanOrEqual(NameFit.widest(items.map(\.name), fit.name), plan.labelWidth, note)
+        XCTAssertLessThanOrEqual(plan.labelX + plan.labelWidth, area.width - CalmPlan.right + 0.01, note)
+        XCTAssertGreaterThanOrEqual(fit.name.pointSize, 11, note)
+        var free: CGFloat = 0
+        for index in plan.tops.indices {
+            XCTAssertGreaterThanOrEqual(plan.tops[index], free - 0.01, note)
+            free = plan.tops[index] + plan.heights[index]
+        }
+        XCTAssertLessThanOrEqual(free, size.height + 0.01, note)
+        let turn = CGFloat(plan.angle * Double.pi / 180)
+        let tipX: CGFloat = plan.x + plan.eye.x * plan.scale + plan.length * cos(turn)
+        let tipY: CGFloat = plan.eye.y * plan.scale + plan.length * sin(turn)
+        XCTAssertGreaterThan(plan.length, 20, note)
+        XCTAssertLessThan(plan.eye.y * plan.scale, size.height, note)
+        XCTAssertLessThan(tipX, plan.isAside ? plan.labelX : area.width, note)
+        if !plan.isAside { XCTAssertLessThanOrEqual(free, tipY, note) }
+    }
+
+    /// Ein sehr langes Wort macht die Schrift kleiner, statt mittendrin zu brechen; „T-Shirt“ bleibt ganz.
+    func testLongWordsNeverBreak() {
+        let long = StageName(kind: .top, name: "Freizeithemd Baumwollmischgewebe Lieblingsstück")
+        let items: [StageName] = [long, StageName(kind: .bottom, name: "Jeans")]
+        let fit = NameFit(items, swap: "Tauschen", width: 375, typeSize: .xxxLarge)
+        XCTAssertLessThanOrEqual(NameFit.widest(items.map(\.name), fit.name), fit.column)
+        XCTAssertLessThanOrEqual(fit.column, 375 * 0.36 + 0.01)
+        XCTAssertFalse(StageName.whole("Weißes T-Shirt").contains("-"))
+    }
+
+    func testStageTakesTheRestOfThePage() {
+        XCTAssertEqual(HeadOverStage.stage(page: 600, head: 100, least: 320), 500)
+        XCTAssertEqual(HeadOverStage.stage(page: 400, head: 150, least: 320), 320, "dann rollt die Seite")
+    }
+
+    // MARK: Kopf
+
+    func testHeadlineDropsOnlyASingleFullStop() {
+        XCTAssertEqual(Headline.plain("Warm genug für heute."), "Warm genug für heute")
+        XCTAssertEqual(Headline.plain("Für heute vorgemerkt"), "Für heute vorgemerkt")
+        XCTAssertEqual(Headline.plain("Es ist kalt. Nimm eine Jacke dazu."), "Es ist kalt. Nimm eine Jacke dazu.")
+    }
+
+    func testDayLine() {
+        XCTAssertEqual(DayLine.text(day: "Freitag", weather: "Mild", occasion: "Alltag", language: "de"), "Freitag, mild, Alltag")
+        XCTAssertEqual(DayLine.text(day: "Friday", weather: "Mild", occasion: "Everyday", language: "en"), "Friday, mild, everyday")
+        XCTAssertEqual(DayLine.text(day: "Freitag", weather: nil, occasion: "Alltag", language: "de"), "Freitag, Alltag", "noch nie gewählt")
     }
 
     /// Höhe der Figur, wie die Ansicht sie rechnet.
@@ -126,15 +150,15 @@ final class LookVariantTests: XCTestCase {
             guard kinds.count <= StagePlan.maxPieces else { continue }
             for hem in [CGFloat(330), 425, 504] {
                 for height in stride(from: CGFloat(200), through: 700, by: 10) {
-                    for extra in [CGFloat(0), 20] { checkNeedle(kinds, height: height, hem: hem, extra: extra) }
+                    checkNeedle(kinds, height: height, hem: hem)
                 }
             }
         }
     }
 
-    private func checkNeedle(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat, extra: CGFloat) {
+    private func checkNeedle(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat) {
         let scale: CGFloat = height / StagePlan.tall(kinds, hem: hem)
-        let isAside: Bool = StagePlan.needleDodges(kinds, height: height, hem: hem, extra: extra)
+        let isAside: Bool = StagePlan.needleDodges(kinds, height: height, hem: hem)
         let eye: CGPoint = StagePlan.needle(kinds, hem: hem, aside: isAside)
         let length: CGFloat = StagePlan.needleLength(kinds, hem: hem, scale: scale, aside: isAside) + 3
         let turn = CGFloat(StagePlan.needleAngle(aside: isAside) * Double.pi / 180)
@@ -146,9 +170,9 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThanOrEqual(tip, StagePlan.size.width * scale + StagePlan.labelGap - 7, note)
             XCTAssertGreaterThan(eye.y * scale + length * sin(turn), 0, note)
         } else {
-            let tops: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem, extra: extra)
+            let tops: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem)
             let compact: Bool = StagePlan.isCompact(kinds)
-            let last: CGFloat = (tops.last ?? 0) + StagePlan.block(kinds[kinds.count - 1], compact: compact) + extra
+            let last: CGFloat = (tops.last ?? 0) + StagePlan.block(kinds[kinds.count - 1], compact: compact)
             let highest: CGFloat = eye.y * scale + length * sin(turn)
             XCTAssertLessThanOrEqual(last, highest, note)
         }
@@ -158,7 +182,7 @@ final class LookVariantTests: XCTestCase {
     func testNeedleDodgesOnlyWhenItMust() {
         let area = CGSize(width: 420, height: 560)
         for kinds in [[GarmentCategory.top, .bottom], [.top, .bottom, .shoes], [.dress, .shoes]] {
-            XCTAssertFalse(StagePlan.needleDodges(kinds, height: high(kinds, in: area), extra: 20), "\(kinds)")
+            XCTAssertFalse(StagePlan.needleDodges(kinds, height: high(kinds, in: area)), "\(kinds)")
         }
         XCTAssertTrue(StagePlan.needleDodges([.top, .bottom, .shoes, .bag], height: 550))
         XCTAssertTrue(StagePlan.needleDodges([.outerwear, .top, .bottom, .shoes, .bag, .accessory], height: 550))
@@ -188,6 +212,8 @@ final class LookVariantTests: XCTestCase {
         let chosen = all.filter { planned.contains($0.uid) }
         XCTAssertEqual(chosen.count, 5)
         XCTAssertTrue(chosen.allSatisfy { $0.wearCount == 0 && $0.lastWorn == nil })
+        Wardrobe.seedExtras("unsure", context: context, defaults: defaults)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Garment>()).filter(\.needsCheck).map(\.category), [.top])
     }
     #endif
 }

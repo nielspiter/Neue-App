@@ -78,14 +78,18 @@ Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-S
 
 ## Neue Gestaltung zum Testen
 Unter „Ich“ lässt sich in Debug- und TestFlight-Fassungen zwischen „Bisher“ und „Neu“ wählen (`Sources/LookVariant.swift`, Startargument
-`-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. „Neu“ ist die bisherige Heute-Seite mit zwei Unterschieden:
-Unter jedem Namen steht leise, wie oft das Teil getragen ist („46-mal getragen“), aber nur, wenn die Zeile bei allen Teilen passt und nichts an die
-Nadel drückt (`StagePlan.fitsWearLine`) und rechts 24 Punkte frei bleiben (`PieceLabel.wearWidth`). In beiden Fassungen gilt: Der letzte Name endet über der Nadel; ab vier Teilen, bei wenig Höhe oder größerer Schrift steht sie steil zwischen Figur und Namen (`StagePlan.needleDodges`). Nach dem Wetter fragt die Seite nur, wenn es noch nie gewählt wurde, mit Tasten statt Text.
+`-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. Seit Runde 21 (31.12.2026) hat „Neu“
+eine eigene Heute-Seite (`Sources/Views/TodayStage.swift`): oben grau „Freitag, mild, Alltag“ (Antippen ändert Wetter und Anlass), darunter als Überschrift
+der Grund für die Kombi, dann die Kombi groß, rechts Name und leises „Tauschen“, unten „Andere Kombi“ als Wort neben „Trage ich heute“.
+Den Knopf „…“ gibt es dort nicht mehr; sein Inhalt steht im Plus („Mehr zu dieser Kombi“, „Deine Kombis“, Woche, Reise, Kombi bauen). Wie oft ein Teil getragen
+ist, steht im Schrank beim Teil. Schrift und Höhe der Namen werden gemessen (`NameFit`, `CalmPlan`); reicht die Höhe nicht, rollt die Seite (`HeadOverStage`).
+Nach dem Wetter fragt sie nur, wenn es noch nie gewählt wurde: als Überschrift mit drei Tasten.
+In „Bisher“ gilt: Der letzte Name endet über der Nadel; ab vier Teilen, bei wenig Höhe oder größerer Schrift steht sie steil zwischen Figur und Namen (`StagePlan.needleDodges`).
 Eine Fassung mit Nähten aus Stichen neben den Namen verlor den blinden Vergleich am Gerät 0:3 (zu gedrängt, 31.12.2026) und ist entfernt.
 Seit 31.12.2026 zeigt „Neu“ auch zwei Zustände anders: Liegt etwas im Schrank, aber keine Kombi geht, nennt „Heute“ das fehlende Teil, und ein Tipp auf ein
 Grundteil ergänzt es, mit „Zurücknehmen“ (`MissingPiece`, `MissingPieceView`). Ein Foto ohne auswertbare Kleidung steht neben einem, das klappt, dazu drei
 kurze Punkte (`RetakeView`). Noch nicht gebaut oder blind verglichen. Bilder: `90-…`, `91-…`, `92-…`.
-Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen. Bilder: `80n-…`, `klein-80n-…`; Sonderfälle über `-seedExtra never|many|four|six`.
+Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen. Bilder: `80n-…`, `klein-80n-…`; Sonderfälle über `-seedExtra never|many|three|four|six|unsure|longnames`.
 
 ## Haken im Kern
 `paywallPage` (`Theme.swift`): Eine App kann ihre eigene Bezahlseite liefern; ohne Angabe bleibt die des Kerns. Test: `PaywallPageTests`.
