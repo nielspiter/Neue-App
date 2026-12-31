@@ -383,7 +383,7 @@ struct ManualEntryView: View {
         if isHere, CatchMoment.isNow(hereSince, FangClock.now) {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
-                try? context.save()
+                CatchStore.keepChanges(in: context)
             }
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)

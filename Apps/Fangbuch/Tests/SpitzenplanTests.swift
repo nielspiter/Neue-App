@@ -153,6 +153,25 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertFalse(defaults.bool(forKey: LocalData.saveFailedKey))
     }
 
+    /// Löschen misslingt, während an einem Fang noch Getipptes aussteht: Beides bleibt stehen.
+    func testFailedDeleteKeepsTypedText() throws {
+        struct Full: Error {}
+        let phone = try memory()
+        let item = try pike()
+        try CatchStore.add(item, to: phone.mainContext)
+        item.note = "am Steg"
+        XCTAssertThrowsError(try CatchStore.delete([item], from: phone.mainContext) { _ in throw Full() })
+        XCTAssertEqual(try phone.mainContext.fetch(FetchDescriptor<Catch>()).map(\.note), ["am Steg"])
+        // Erst beim Löschen selbst scheitert es: Das Getippte ist da schon gesichert.
+        var calls = 0
+        XCTAssertThrowsError(try CatchStore.delete([item], from: phone.mainContext) { context in
+            calls += 1
+            if calls > 1 { throw Full() }
+            try context.save()
+        })
+        XCTAssertEqual(try phone.mainContext.fetch(FetchDescriptor<Catch>()).map(\.note), ["am Steg"])
+    }
+
     /// Der eine Moment der App dauert höchstens eine Sekunde.
     func testRecordMomentIsShort() {
         XCTAssertLessThanOrEqual(TapeMath.duration + 0.04, 1)

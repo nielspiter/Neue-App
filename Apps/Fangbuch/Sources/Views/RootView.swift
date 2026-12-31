@@ -142,7 +142,12 @@ struct RootView: View {
                 ManualEntryView(start: start) { manualSaved = true }
             }
         }
-        .onChange(of: scenePhase) { _, new in if new != .active { shotClock.leftApp() } }
+        .onChange(of: scenePhase) { _, new in
+            guard new != .active else { return }
+            shotClock.leftApp()
+            // Auf der Seite eines Fangs Getipptes: jetzt sichern, falls iOS die App im Hintergrund beendet.
+            CatchStore.keepChanges(in: context)
+        }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }

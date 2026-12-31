@@ -66,6 +66,8 @@ enum CatchStore {
     }
 
     static func delete(_ items: [Catch], from context: ModelContext, commit: (ModelContext) throws -> Void = { try $0.save() }) throws {
+        // Was noch aussteht, zuerst: Sonst nähme das Zurücknehmen unten getippte Angaben mit.
+        if context.hasChanges { try commit(context) }
         for item in items { context.delete(item) }
         do {
             try commit(context)

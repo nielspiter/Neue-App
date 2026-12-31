@@ -756,7 +756,7 @@ struct CatchResultView: View {
         if withWeather, moment.isHere(at: FangClock.now) {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
-                try? context.save()
+                CatchStore.keepChanges(in: context)
             }
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
