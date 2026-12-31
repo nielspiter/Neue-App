@@ -58,12 +58,17 @@ struct PlantResultView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private static let careID = "care"
-    /// Neue Gestaltung nur für die noch unsichere Bestimmung.
-    private var showsUnsurePage: Bool { analysis.asksForMorePhotos && LookVariant.shown(lookRaw) == .bold }
+    private static let boldCareID = "care-bold"
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Neue Gestaltung: gemessene Höhe von Gift-Angabe und Rat; den Rest des ersten Bildes füllt das Foto.
+    @State private var blockHeight: CGFloat = 240
+    /// Oberkante der festen Knöpfe und ob gerade Inhalt darunter durchläuft.
+    @State private var barTop: CGFloat = 0
+    @State private var fadesBar = false
 
     var body: some View {
         Group {
-            if showsUnsurePage { unsurePage } else { classicPage }
+            if isBold { boldPage } else { classicPage }
         }
         .onAppear(perform: onShown)
         .modifier(LastWateredQuestion(isPresented: $asksWatered) { save(inGarden: true, wateredDaysAgo: $0) })
@@ -122,61 +127,31 @@ struct PlantResultView: View {
         }
     }
 
-    // MARK: Noch unsicher (neue Gestaltung)
+    // MARK: Neue Gestaltung
 
-    /// Überschrift ist die Unsicherheit, nicht der vermutete Name. Neben dem eigenen Foto steht leer der Platz für das Foto, das fehlt:
-    /// Ein Tipp darauf nimmt es auf, wie der Hauptknopf.
-    private var unsurePage: some View {
+    /// Ein Bild, eine Warnung, eine Handlung: Das Foto füllt alles, was Gift-Angabe und Knöpfe übrig lassen, und trägt den Namen.
+    /// Pflege, Doppelgänger, Quelle und Haftungssatz folgen beim Rollen („Pflege ansehen“).
+    private var boldPage: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: isLarge ? 230 : 206, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 430) { top in
-                unsurePhotos(top: top)
+            PhotoPage(headerHeight: isLarge ? 340 : 200, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : blockHeight) { top in
+                hero(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    FirstBlock {
-                        unsureTitle
-                        if UnsurePlant.showsOneWarning(analysis.toxicity) { UnsureWarning(toxicity: analysis.toxicity) } else { ToxicBand(raw) }
-                        VStack(alignment: .leading, spacing: 16) {
-                            if let note { quiet(note) }
-                            if isLarge { SectionTitle(T("more.title", partName(analysis.needMore))) }
-                            quiet(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
-                            if isLarge { unsureActions }
-                            careLink(reader)
-                            if Keep.canSave(isDemo: isDemo) && savedNumber == nil { quiet(T("result.kept")) }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 14)
-                    }
-                    details
-                        .id(Self.careID)
+                    FirstBlock { boldFirst(reader) }
+                    Color.clear.frame(height: 1).id(Self.boldCareID).accessibilityHidden(true)
+                    boldDetails
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
                 }
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge {
-                unsureActions
-                    .padding(.horizontal, 20)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
-                    .bottomBarBackground()
-            } else if !isScrolled {
-                moreBelow
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { boldBar(reader) }
         }
     }
 
-    private func unsurePhotos(top: CGFloat) -> some View {
+    private func hero(top: CGFloat) -> some View {
         GeometryReader { proxy in
-            let own: CGFloat = ((proxy.size.width - 2) * 0.62).rounded()
-            HStack(spacing: 2) {
-                WaterPhoto(image: image, level: nil, shade: 0)
-                    .frame(width: own)
-                    .overlay(alignment: .bottomLeading) {
-                        if isDemo { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.leading, 20).padding(.bottom, 14) }
-                    }
-                MissingPhotoTile(part: partName(analysis.needMore).sentenceStart, top: top + 60, action: takeMissingPhoto)
-            }
+            WaterPhoto(image: image, level: nil, shade: 0)
+                .overlay(alignment: .bottom) { heroCaption(size: proxy.size, top: top) }
         }
         .overlay(alignment: .topTrailing) {
             CloseCircle(onPhoto: true) { close() }
@@ -185,53 +160,195 @@ struct PlantResultView: View {
         }
     }
 
-    private var unsureTitle: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            PageTitle(UnsurePlant.headline(analysis))
-            if let line = UnsurePlant.guesses(analysis) {
-                Text(line)
-                    .font(HerbFont.scaled(17))
-                    .foregroundStyle(Herb.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    /// Bleibt immer unter Uhr und Schließen-Knopf; ein langer Name wird dafür kleiner.
+    private func heroCaption(size: CGSize, top: CGFloat) -> some View {
+        let room: CGFloat = max(130, size.height - top - 56)
+        let wanted: CGFloat = size.height < 400 && !isLarge ? 38 : 46
+        return VStack(alignment: .leading, spacing: 4) {
+            if isDemo { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.bottom, 5) }
+            HeroName(text: UnsurePlant.headline(analysis), wanted: wanted, width: size.width - 40)
+            heroLine
         }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
+        .background {
+            LinearGradient(stops: Self.heroShade, startPoint: .top, endPoint: .bottom)
+                .padding(.top, -90)
+                .allowsHitTesting(false)
+        }
+        .frame(maxHeight: room, alignment: .bottom)
     }
 
-    private var unsureActions: some View {
-        VStack(spacing: 4) {
-            Button(action: takeMissingPhoto) {
-                Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
+    /// Dunkelt unabhängig vom Foto so weit ab, dass Weiß auch auf hellen Blättern lesbar bleibt.
+    private static let heroShade: [Gradient.Stop] = [
+        .init(color: Herb.shade.opacity(0), location: 0),
+        .init(color: Herb.shade.opacity(0.58), location: 0.4),
+        .init(color: Herb.shade.opacity(0.85), location: 1)
+    ]
+
+    @ViewBuilder private var heroLine: some View {
+        let botanical = analysis.botanicalName
+        if analysis.isCertain {
+            let label = Certainty.label(analysis.confidenceLevel)
+            let name = Text(botanical).italic()
+            let line = botanical.isEmpty ? Text(label) : name + Text(", " + label)
+            heroText(line)
+                .accessibilityLabel((botanical.isEmpty ? "" : botanical + ". ") + T("conf.a11y", label))
+        } else if let others = UnsurePlant.others(analysis) {
+            heroText(Text(others))
+        } else if !botanical.isEmpty {
+            heroText(Text(botanical).italic())
+        }
+    }
+
+    private func heroText(_ text: Text) -> some View {
+        text.font(HerbFont.scaled(17))
+            .lineLimit(3)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func boldFirst(_ reader: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if UnsurePlant.showsOneWarning(analysis) {
+                UnsureWarning(toxicity: analysis.toxicity)
+            } else {
+                ToxicBand(raw, fitted: true)
             }
-            .buttonStyle(BlockButtonStyle())
+            if let note {
+                quiet(note).padding(.horizontal, 20).padding(.top, 12)
+            }
+            if isLarge {
+                boldActions(reader).padding(.horizontal, 20).padding(.top, 16)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { box in
+                let frame: CGRect = box.frame(in: .global)
+                // Der Block endet genau über den Knöpfen. Nur wenn dort etwas darunter durchläuft, läuft der Inhalt weich aus.
+                let runsUnder: Bool = abs(frame.maxY - barTop) > 2
+                Color.clear
+                    .onChange(of: frame.height, initial: true) { _, now in blockHeight = now }
+                    .onChange(of: runsUnder, initial: true) { _, now in fadesBar = now }
+            }
+        }
+    }
+
+    @ViewBuilder private func boldBar(_ reader: ScrollViewProxy) -> some View {
+        if !isLarge {
+            boldActions(reader)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+                .padding(.bottom, 4)
+                .background {
+                    GeometryReader { box in
+                        Color.clear.onChange(of: box.frame(in: .global).minY, initial: true) { _, now in barTop = now }
+                    }
+                }
+                .bottomBarBackground(fades: fadesBar)
+        } else if !isScrolled {
+            moreBelow
+        }
+    }
+
+    /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt.
+    private func boldActions(_ reader: ScrollViewProxy) -> some View {
+        VStack(spacing: 0) {
+            if analysis.asksForMorePhotos {
+                Button(action: takeMissingPhoto) {
+                    Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
+                }
+                .buttonStyle(BlockButtonStyle())
+                Text(photoNote)
+                    .font(HerbFont.scaled(15))
+                    .foregroundStyle(Herb.mute)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.top, 8)
+            } else {
+                Button(action: addToGarden) { Text(T("result.garden")) }
+                    .buttonStyle(BlockButtonStyle())
+            }
             // Passen beide Wörter nicht nebeneinander, stehen sie untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    quietButton("result.garden", oneLine: true, action: addToGarden)
-                    quietButton("result.herbar", oneLine: true) { save(inGarden: false) }
+                HStack(spacing: 0) {
+                    saveLink.fixedSize()
+                    Spacer(minLength: 16)
+                    careJump(reader).fixedSize()
                 }
                 VStack(spacing: 0) {
-                    quietButton("result.garden", oneLine: false, action: addToGarden)
-                    quietButton("result.herbar", oneLine: false) { save(inGarden: false) }
+                    saveLink
+                    careJump(reader)
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.top, 4)
         }
     }
 
-    private func quietButton(_ key: String, oneLine: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(T(key))
-                .font(HerbFont.scaled(17, weight: .semibold))
-                .foregroundStyle(Herb.jade)
-                .multilineTextAlignment(.center)
-                .lineLimit(oneLine ? 1 : nil)
-                .fixedSize(horizontal: oneLine, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+    /// Ergänzen ist frei; „Neu aufnehmen“ zählt, und der Knopf nennt den fehlenden Teil dann nicht.
+    private var photoNote: String {
+        guard onAddPhoto == nil else { return T("unsure.free") }
+        return T("more.title", partName(analysis.needMore)) + ". " + T("unsure.counts")
+    }
+
+    /// Sicher bestimmt: „Nur ins Herbar“. Sonst öffnet sich die Wahl zwischen Garten und Herbar.
+    @ViewBuilder private var saveLink: some View {
+        if analysis.asksForMorePhotos {
+            Menu {
+                Button { addToGarden() } label: { Label(T("result.garden"), systemImage: "drop") }
+                Button { save(inGarden: false) } label: { Label(T("result.herbar"), systemImage: "leaf") }
+            } label: {
+                linkLabel(T("unsure.save"))
+            }
+            .menuOrder(.fixed)
+        } else {
+            Button { save(inGarden: false) } label: { linkLabel(T("result.herbar")) }
+                .buttonStyle(.plain)
+        }
+    }
+
+    private func careJump(_ reader: ScrollViewProxy) -> some View {
+        Button {
+            // Etwas unter dem oberen Rand, damit die Uhr nichts verdeckt.
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+                reader.scrollTo(Self.boldCareID, anchor: UnitPoint(x: 0.5, y: 0.11))
+            }
+        } label: {
+            linkLabel(T("result.more.care"), symbol: "chevron.down")
         }
         .buttonStyle(.plain)
+    }
+
+    private func linkLabel(_ title: String, symbol: String? = nil) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(HerbFont.scaled(17, weight: .semibold)).multilineTextAlignment(.center)
+            if let symbol {
+                Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(Herb.jade)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    /// Was früher im ersten Bild stand und hier keinen Platz hat, beginnt den unteren Teil: Gießabstand und botanischer Name der Vermutung.
+    private var boldDetails: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if interval > 0 { SectionTitle(TN("result.water", interval, interval)) }
+            if UnsurePlant.others(analysis) != nil, !analysis.botanicalName.isEmpty {
+                Text(analysis.commonName + ": ").font(HerbFont.scaled(17)) + Text(analysis.botanicalName).font(HerbFont.botanical(17))
+            }
+            details
+            if Keep.canSave(isDemo: isDemo) && savedNumber == nil { quiet(T("result.kept")) }
+        }
+        .foregroundStyle(Herb.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 16)
     }
 
     private func takeMissingPhoto() {
@@ -490,11 +607,13 @@ struct PlantResultView: View {
 
 extension View {
     /// Ruhige Fläche unter festen Knöpfen mit kurzem weichem Übergang nach oben: Inhalt läuft aus, statt als halbe Zeile abzubrechen.
-    func bottomBarBackground() -> some View {
+    /// `fades: false` = darüber endet eine Fläche genau an den Knöpfen, nichts läuft darunter durch.
+    func bottomBarBackground(fades: Bool = true) -> some View {
         background {
             VStack(spacing: 0) {
                 LinearGradient(colors: [Herb.sheet.opacity(0), Herb.sheet], startPoint: .top, endPoint: .bottom)
                     .frame(height: 24)
+                    .opacity(fades ? 1 : 0)
                 Herb.sheet
             }
             .padding(.top, -24)

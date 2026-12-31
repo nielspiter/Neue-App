@@ -54,6 +54,7 @@ enum AppRecipe {
             ?? Bundle.main.url(forResource: "DemoPlant", withExtension: "json")
         let data = file.flatMap { try? Data(contentsOf: $0) }
         #if DEBUG
+        if let kind = defaults.string(forKey: "shotPlant"), let data { return example(kind, from: data) }
         if defaults.bool(forKey: "shotUnsure") { return data.flatMap(unsure) }
         #endif
         return data
@@ -66,6 +67,37 @@ enum AppRecipe {
         fields["confidence"] = "low"
         fields["need_more"] = "leaf_underside"
         fields["toxicity"] = ["humans": "unknown", "dogs": "unknown", "cats": "unknown", "note": "", "source": ""]
+        return try? JSONSerialization.data(withJSONObject: fields)
+    }
+    #endif
+
+    #if DEBUG
+    /// `-shotPlant <Art>`: weitere Zustände des Ergebnisses für Bildschirmfotos. `safe` ungiftig (dazu `-qaPhoto garden-1`), `long` langer
+    /// Name, `longUnsure` langer Name und unsicher, `unsureToxic` unsicher, aber eine Stufe warnt, `none` keine Pflanze erkannt.
+    static func example(_ kind: String, from data: Data) -> Data? {
+        let base: Data? = kind == "longUnsure" || kind == "unsureToxic" ? unsure(data) : data
+        guard let base, var fields = (try? JSONSerialization.jsonObject(with: base)) as? [String: Any] else { return nil }
+        switch kind {
+        case "safe":
+            fields["common_name"] = "Basilikum"
+            fields["botanical_name"] = "Ocimum basilicum"
+            fields["family"] = "Lamiaceae"
+            fields["features"] = [String]()
+            fields["lookalikes"] = [String]()
+            fields["tip"] = ""
+            fields["toxicity"] = ["humans": "safe", "dogs": "safe", "cats": "safe", "note": "", "source": "ASPCA"]
+        case "long", "longUnsure":
+            fields["common_name"] = "Drüsenblättrige Kugeldistel"
+            fields["botanical_name"] = "Echinops sphaerocephalus"
+        case "unsureToxic":
+            fields["toxicity"] = ["humans": "unknown", "dogs": "toxic", "cats": "toxic", "note": "", "source": ""]
+        case "none":
+            fields["is_plant"] = false
+            fields["common_name"] = ""
+            fields["tip"] = ""
+        default:
+            return nil
+        }
         return try? JSONSerialization.data(withJSONObject: fields)
     }
     #endif

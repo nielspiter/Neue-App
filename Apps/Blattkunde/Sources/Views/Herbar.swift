@@ -134,6 +134,35 @@ struct PageTitle: View {
     }
 }
 
+/// Name groß auf dem Foto. Passt das längste Wort nicht in die Breite, wird der ganze Name kleiner, statt mitten im Wort umzubrechen.
+struct HeroName: View {
+    let text: String
+    let wanted: CGFloat
+    let width: CGFloat
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+
+    var body: some View {
+        let size = Self.size(for: text, wanted: min(wanted * scale, 56), width: width)
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.025 * size)
+            .lineLimit(4)
+            .minimumScaleFactor(0.5)
+            .modifier(WholeWords(always: true))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Größte Schrift bis `wanted`, in der jedes Wort mit 6 % Luft in eine Zeile passt.
+    static func size(for text: String, wanted: CGFloat, width: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: 100, weight: .semibold)
+        let words: [String] = text.split(whereSeparator: { $0.isWhitespace }).map { String($0) }
+        let widest: CGFloat = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard widest > 0, width > 0 else { return wanted }
+        let fitting: CGFloat = width / (widest * 1.06) * 100
+        return min(wanted, fitting)
+    }
+}
+
 /// Heutiger Tag, vom Hauptbereich gesetzt: springt um Mitternacht und bei der Rückkehr in die App mit.
 private struct HerbTodayKey: EnvironmentKey {
     static var defaultValue: Date { .now }
@@ -362,8 +391,12 @@ struct ToxicBand: View {
     @AppStorage(Household.revisionKey) private var householdRevision = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Neue Gestaltung: niedrigere Felder, deren Breite sich nach dem Wort richtet.
+    private let fitted: Bool
+
     /// Nur über die geprüfte Angabe (`shownToxicity`), nie direkt mit der Antwort der KI.
-    init(_ analysis: PlantID) {
+    init(_ analysis: PlantID, fitted: Bool = false) {
+        self.fitted = fitted
         toxicity = analysis.shownToxicity
         caution = analysis.cautionKey.map { T($0) }
     }
@@ -390,6 +423,12 @@ struct ToxicBand: View {
         VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 2) { ForEach(groups) { cell($0, leading: 20) } }
+            } else if fitted {
+                ViewThatFits(in: .horizontal) {
+                    fittedRow(splitsWords: false)
+                    fittedRow(splitsWords: true)
+                    VStack(spacing: 2) { ForEach(groups) { cell($0, leading: 20) } }
+                }
             } else {
                 // Nur das erste Feld beginnt am Seitenrand: So behält „leicht giftig“ rechts Luft.
                 HStack(spacing: 0) { ForEach(groups) { cell($0, leading: $0.id == groups.first?.id ? 20 : 12) } }
@@ -438,6 +477,38 @@ struct ToxicBand: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Drei Felder nebeneinander, jede Stufe in einer Zeile oder, wenn das zu breit ist, ein Wort je Zeile. Nie bricht ein Wort.
+    private func fittedRow(splitsWords: Bool) -> some View {
+        let shown = groups
+        return FairRow {
+            ForEach(shown) { fittedCell($0, leading: $0.id == shown.first?.id ? 20 : 12, splitsWords: splitsWords) }
+        }
+    }
+
+    private func fittedCell(_ group: Group, leading: CGFloat, splitsWords: Bool) -> some View {
+        let colors = palette(group.level)
+        let label = group.level.label
+        let lines: [String] = splitsWords ? label.split(separator: " ").map { String($0) } : [label]
+        return VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 5) {
+                Text(group.name).font(HerbFont.scaled(15))
+                if group.isHome {
+                    Image(systemName: "house").font(HerbFont.scaled(13, weight: .semibold)).accessibilityLabel(T("tox.household.mark"))
+                }
+            }
+            ForEach(lines, id: \.self) { Text($0).font(HerbFont.scaled(20, weight: .semibold)) }
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .foregroundStyle(colors.text)
+        .padding(.leading, leading)
+        .padding(.trailing, 8)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(colors.ground)
+        .accessibilityElement(children: .combine)
+    }
+
     private func palette(_ level: ToxicLevel) -> (ground: Color, text: Color) {
         switch level {
         case .toxic: return (Herb.toxic, .white)
@@ -453,6 +524,41 @@ struct ToxicBand: View {
         let note = toxicity.note.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let last = note.last else { return help }
         return (".!?".contains(last) ? note : note + ".") + " " + help
+    }
+}
+
+/// Felder nebeneinander, gleich breit. Braucht eines mehr, bekommt es seine Breite, und die übrigen teilen sich den Rest.
+struct FairRow: Layout {
+    static func widths(ideals: [CGFloat], total: CGFloat) -> [CGFloat] {
+        var wide: Set<Int> = []
+        while wide.count < ideals.count {
+            let used: CGFloat = wide.reduce(0) { $0 + ideals[$1] }
+            let share: CGFloat = max(0, total - used) / CGFloat(ideals.count - wide.count)
+            let more = ideals.indices.filter { !wide.contains($0) && ideals[$0] > share }
+            if more.isEmpty { return ideals.indices.map { wide.contains($0) ? ideals[$0] : share } }
+            wide.formUnion(more)
+        }
+        return ideals
+    }
+
+    private func shares(_ subviews: Subviews, _ width: CGFloat?) -> [CGFloat] {
+        let ideals: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).width }
+        guard let width, width.isFinite else { return ideals }
+        return Self.widths(ideals: ideals, total: width)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widths: [CGFloat] = shares(subviews, proposal.width)
+        let heights: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).height }
+        return CGSize(width: widths.reduce(0, +), height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x: CGFloat = bounds.minX
+        for (view, width) in zip(subviews, shares(subviews, bounds.width)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width
+        }
     }
 }
 

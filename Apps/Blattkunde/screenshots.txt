@@ -83,3 +83,25 @@ dark
 v1-unsicher-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -lookVariant bold
 v2-vergiftung-dunkel-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE -lookVariant bold
 light
+# Ergebnis in der neuen Gestaltung: jeder Zustand einzeln (v1 = unsicher, v3 = sicher bestimmt oder nicht erkannt). SE: dieselben Zeilen auf dem kleinen Gerät.
+v3-giftig-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -lookVariant bold
+v3-giftig-pl-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+v3-giftig-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v3-ungiftig-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant safe -qaPhoto garden-1 -lookVariant bold
+v3-ungiftig-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant safe -qaPhoto garden-1 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v3-lang-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant long -lookVariant bold
+v3-lang-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant long -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v1-unsicher-lang-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant longUnsure -lookVariant bold
+v1-unsicher-lang-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant longUnsure -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v1-unsicher-giftig-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant unsureToxic -lookVariant bold
+v1-unsicher-giftig-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant unsureToxic -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v1-unsicher-ohne-tiere-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -shotNoPets YES -lookVariant bold
+v3-giftig-ohne-tiere-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotNoPets YES -lookVariant bold
+v3-nicht-erkannt-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant none -lookVariant bold
+v3-nicht-erkannt-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+v3-giftig-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -lookVariant bold
+v3-ungiftig-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant safe -qaPhoto garden-1 -lookVariant bold
+v1-unsicher-giftig-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant unsureToxic -lookVariant bold
+v3-nicht-erkannt-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotPlant none -lookVariant bold
+light

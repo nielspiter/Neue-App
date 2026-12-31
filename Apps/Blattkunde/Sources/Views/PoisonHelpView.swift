@@ -3,13 +3,15 @@ import PhotoCore
 
 /// Zeile mit Hörer: öffnet die Nummern für das eigene Land.
 struct PoisonHelpRow: View {
+    /// Weiß auf dem orangeroten Warnfeld, sonst Warnschrift.
+    var color: Color = Herb.warn
     @State private var showsHelp = false
 
     var body: some View {
         Button { showsHelp = true } label: {
             Label(T("poison.open"), systemImage: "phone")
                 .font(HerbFont.scaled(17, weight: .semibold))
-                .foregroundStyle(Herb.warn)
+                .foregroundStyle(color)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

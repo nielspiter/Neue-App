@@ -1,88 +1,86 @@
 import SwiftUI
 import PhotoCore
 
-/// Texte und Regel der Seite „Noch nicht sicher“ (neue Gestaltung). Bekommt immer die schon geprüfte Antwort (`PlantID.shown`).
+/// Texte und Regel des Ergebnisses in der neuen Gestaltung. Bekommt immer die schon geprüfte Antwort (`PlantID.shown`).
 enum UnsurePlant {
-    /// Unsicher: nie ein Name als Überschrift. Bei „wahrscheinlich“ steht dieses Wort vor dem Namen.
+    /// Unsicher steht der Name nie allein: „Vielleicht“ oder „Wahrscheinlich“ gehört zur Überschrift.
     static func headline(_ analysis: PlantID) -> String {
-        analysis.confidenceLevel >= 2 ? T("unsure.likely", analysis.commonName) : T("unsure.title")
-    }
-
-    /// „Vielleicht: Fensterblatt, Baumfreund“; bei „wahrscheinlich“ der botanische Name.
-    static func guesses(_ analysis: PlantID) -> String? {
-        if analysis.confidenceLevel >= 2 { return analysis.botanicalName.isEmpty ? nil : analysis.botanicalName }
-        return T("unsure.maybe", ([analysis.commonName] + analysis.otherCandidates).joined(separator: ", "))
-    }
-
-    /// Warnt keine Stufe, sagt ein Satz mehr als dreimal „unbekannt“. Ist etwas giftig oder leicht giftig, bleibt das Giftfeld stehen.
-    static func showsOneWarning(_ toxicity: Toxicity) -> Bool {
-        ![toxicity.humans, toxicity.dogs, toxicity.cats].contains { $0.isHarmful }
-    }
-}
-
-/// Der leere Platz neben dem eigenen Foto: welcher Teil der Pflanze noch fehlt. Bei sehr großer Schrift nur die Kamera, der Teil steht
-/// dann als Überschrift darunter.
-struct MissingPhotoTile: View {
-    let part: String
-    /// Platz für Uhr und Schließen-Knopf.
-    let top: CGFloat
-    let action: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: "camera").font(.system(size: 26, weight: .medium)).padding(.bottom, 2)
-                if !typeSize.isAccessibilitySize {
-                    Text(T("unsure.missing")).font(HerbFont.scaled(13))
-                    Text(part).font(HerbFont.scaled(15, weight: .semibold)).lineLimit(3)
-                }
-            }
-            .multilineTextAlignment(.center)
-            .minimumScaleFactor(0.65)
-            .foregroundStyle(Herb.jade)
-            .padding(6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Herb.jade.opacity(0.75), style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
-            }
-            .padding(.top, top)
-            .padding([.horizontal, .bottom], 10)
-            .background(Herb.tint)
-            .contentShape(Rectangle())
+        switch analysis.confidenceLevel {
+        case 3: return analysis.commonName
+        case 2: return T("unsure.likely", analysis.commonName)
+        default: return T("unsure.maybe", analysis.commonName)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("more.title", part))
-        .accessibilityAddTraits(.isButton)
+    }
+
+    /// „Auch möglich: Baumfreund“; `nil` = kein weiterer Kandidat.
+    static func others(_ analysis: PlantID) -> String? {
+        let names = analysis.otherCandidates
+        return names.isEmpty ? nil : T("result.candidates", names.joined(separator: ", "))
+    }
+
+    /// Unsicher, und keine Stufe warnt: Ein Feld sagt mehr als dreimal „unbekannt“. Ist etwas giftig oder leicht giftig, bleibt das
+    /// Giftfeld mit allen Stufen stehen, ebenso bei sicherer Bestimmung.
+    static func showsOneWarning(_ analysis: PlantID) -> Bool {
+        let tox = analysis.toxicity
+        return !analysis.isCertain && ![tox.humans, tox.dogs, tox.cats].contains { $0.isHarmful }
+    }
+
+    /// Für wen nichts bekannt ist, zuerst wer im Haushalt lebt, und dass man die Pflanze fernhält.
+    static func unknownLine(_ toxicity: Toxicity, members: [String] = Household.members) -> String? {
+        let all: [(id: String, name: String, level: ToxicLevel)] = [
+            ("cat", T("tox.cat"), toxicity.cats), ("dog", T("tox.dog"), toxicity.dogs), ("kids", T("tox.humans"), toxicity.humans)
+        ]
+        let unknown = all.filter { $0.level == .unknown }
+        guard !unknown.isEmpty else { return nil }
+        let home: [String] = unknown.filter { members.contains($0.id) }.map { $0.name }
+        let other: [String] = unknown.filter { !members.contains($0.id) }.map { $0.name }
+        if home.isEmpty { return T("unsure.unknown", PlantLanguage.list(other)) }
+        if other.isEmpty { return T("unsure.unknown.home", PlantLanguage.list(home)) }
+        return T("unsure.unknown.both", PlantLanguage.list(home), PlantLanguage.list(other))
+    }
+
+    /// Der Hauptknopf nennt gleich den Teil, der fehlt; ohne Angabe hilft die ganze Pflanze.
+    static func photoButton(_ part: String) -> String {
+        switch part {
+        case "flower": return T("unsure.photo.flower")
+        case "leaf_underside": return T("unsure.photo.leaf_underside")
+        case "bark": return T("unsure.photo.bark")
+        case "fruit": return T("unsure.photo.fruit")
+        default: return T("unsure.photo.whole_plant")
+        }
     }
 }
 
-/// Ein Warnfeld über die ganze Breite: behandeln wie giftig, fernhalten, und wo man anruft.
+/// Ein Warnfeld über die ganze Breite: wie giftig behandeln, für wen nichts bekannt ist, fernhalten, und wo man anruft.
+/// Weiß auf Orangerot, hell wie dunkel gleich, wie „giftig“ im Giftfeld.
 struct UnsureWarning: View {
     let toxicity: Toxicity
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
 
+    private var advice: String {
+        let help = T("tox.band.help")
+        guard let unknown = UnsurePlant.unknownLine(toxicity) else { return help }
+        return unknown + " " + help
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle").font(HerbFont.scaled(20, weight: .semibold)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(T("tox.unsure")).font(HerbFont.scaled(17, weight: .semibold))
-                Text(T("unsure.keepAway") + " " + T("tox.band.help")).font(HerbFont.scaled(17))
-                if let line = Household.householdLine(toxicity) { Text(line).font(HerbFont.scaled(17)).padding(.top, 3) }
-                PoisonHelpRow()
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "exclamationmark.triangle").font(HerbFont.scaled(20, weight: .semibold)).accessibilityHidden(true)
+                Text(T("unsure.treat")).font(HerbFont.scaled(24, weight: .semibold)).accessibilityAddTraits(.isHeader)
             }
-            .modifier(WholeWords(always: true))
-            .fixedSize(horizontal: false, vertical: true)
+            Text(advice).font(HerbFont.scaled(17))
+            PoisonHelpRow(color: .white)
         }
-        .foregroundStyle(Herb.onMildField)
+        .modifier(WholeWords(always: true))
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .padding(.top, 14)
         .padding(.bottom, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Herb.mildField)
+        .background(Herb.toxic)
         .id(householdRevision)
     }
 }

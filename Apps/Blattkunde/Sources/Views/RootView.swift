@@ -270,7 +270,8 @@ struct RootView: View {
         Self.didSeed = true
         // Im Beispielhaushalt lebt eine Katze: Profil und Gift-Hinweise zeigen, wen es betrifft.
         var answers = OnboardingStore.load()
-        answers.values["household"] = "cat"
+        // `-shotNoPets YES`: ein Haushalt ohne Tiere und Kinder.
+        answers.values["household"] = defaults.bool(forKey: "shotNoPets") ? "none" : "cat"
         OnboardingStore.save(answers)
         DemoGarden.seed(context: context)
         let specimens = (try? context.fetch(FetchDescriptor<Specimen>())) ?? []
