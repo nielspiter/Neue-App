@@ -81,19 +81,26 @@ struct HabgutPaywall: View {
 
     var body: some View {
         GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    if big { bigPage } else { page }
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
+            let isShort = geo.size.height < 700
+            if big {
+                bigScroll(isShort: isShort)
+                    // Größte Schrift: Der Kaufknopf bleibt sichtbar, Preise und Bedingungen rollen darüber.
+                    .bottomAction(isShown: choice != nil) { buy.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+            } else {
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        head
+                        page
+                    }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .padding(.horizontal, PageGrid.side)
+                    .padding(.top, PageGrid.top)
+                    .padding(.bottom, 4)
+                    shortPage
                 }
-                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 16), alignment: .topLeading)
-                .padding(.horizontal, PageGrid.side)
-                .padding(.top, PageGrid.top)
-                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            // Größte Schrift: Der Kaufknopf bleibt sichtbar, Preise und Bedingungen rollen darüber.
-            .bottomAction(isShown: big && choice != nil) { buy.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
         }
         .background(Tone.page.ignoresSafeArea())
         .tint(Tone.line)
@@ -109,6 +116,56 @@ struct HabgutPaywall: View {
         }
     }
 
+    /// Größte Schrift. Auf dem kleinen iPhone wachsen Titel und Preise nur so weit, dass beide Preise über dem Knopf stehen.
+    private func bigScroll(isShort: Bool) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: isShort ? geo.size.height - PageGrid.top - 20 : nil, maxGap: .greatestFiniteMagnitude) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        head
+                        plans.padding(.top, 12)
+                    }
+                    .dynamicTypeSize(...(isShort ? DynamicTypeSize.accessibility2 : .accessibility5))
+                    fineprint.padding(.top, 16)
+                    benefit.padding(.top, 24)
+                    links.padding(.top, 12)
+                    PlanPicture().padding(.top, 16)
+                }
+                .padding(.horizontal, PageGrid.side)
+                .padding(.top, PageGrid.top)
+                .padding(.bottom, 4)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest. Im ersten Ausschnitt stehen nur ganze Teile.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                ScrollView {
+                    FoldStack(fold: geo.size.height - PageGrid.top, maxGap: .greatestFiniteMagnitude) {
+                        head
+                        PlanPicture().frame(maxWidth: 250).frame(maxWidth: .infinity).padding(.top, 12)
+                        benefit.padding(.top, 12)
+                        fineprint.padding(.top, 12)
+                    }
+                    .padding(.horizontal, PageGrid.side)
+                    .padding(.top, PageGrid.top)
+                    .padding(.bottom, 16)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicatorsFlash(onAppear: true)
+            }
+            VStack(spacing: 0) {
+                plans
+                buy.padding(.top, 8)
+                links
+            }
+            .padding(.horizontal, PageGrid.side)
+        }
+    }
+
     @ViewBuilder private var page: some View {
         PlanPicture().padding(.top, 18)
         benefit.padding(.top, 20)
@@ -117,15 +174,6 @@ struct HabgutPaywall: View {
         fineprint
         buy.padding(.top, 14)
         links.padding(.top, 2)
-    }
-
-    /// Größte Schrift: Preise und Bedingungen zuerst, das Bild am Ende; der Knopf steht fest unten.
-    @ViewBuilder private var bigPage: some View {
-        plans.padding(.top, 12)
-        fineprint.padding(.top, 16)
-        benefit.padding(.top, 24)
-        links.padding(.top, 12)
-        PlanPicture().padding(.top, 16)
     }
 
     private var head: some View {

@@ -32,28 +32,43 @@ struct WelcomeView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        GeometryReader { geo in
-            let screen = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    picture(top: geo.safeAreaInsets.top, height: screen * (big ? 0.38 : 0.54))
-                    VStack(alignment: .leading, spacing: 10) {
+        GeometryReader { outer in
+            let top = outer.safeAreaInsets.top
+            let screen = outer.size.height + top + outer.safeAreaInsets.bottom
+            // Kleines iPhone: flacheres Bild, und der Satz zum Datenschutz rollt mit, damit Frage und Text ganz zu sehen sind.
+            let isShort = screen < 700
+            GeometryReader { geo in
+                ScrollView {
+                    // Der weiche Rand über dem Knopf ist 24 hoch: Was dort hineinliefe, beginnt erst darunter.
+                    FoldStack(fold: isShort ? geo.size.height + top - 20 : nil, maxGap: .greatestFiniteMagnitude) {
+                        picture(top: top, height: screen * share(isShort: isShort))
                         Text(T("q.welcome.title"))
                             .font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                            .dynamicTypeSize(...(isShort ? DynamicTypeSize.accessibility2 : .accessibility5))
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 18)
                         Text(T("q.welcome.sub")).font(.body).foregroundStyle(Tone.mute)
-                        if big { start.padding(.top, 14) }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                        if big { restoreButton.padding(.horizontal, 20).padding(.top, 24) }
+                        if isShort || big { privacy.padding(.horizontal, 20).padding(.top, 14) }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 18)
                     .padding(.bottom, 24)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .ignoresSafeArea(edges: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
+            .bottomAction {
+                VStack(alignment: .leading, spacing: isShort ? 4 : 14) {
+                    if !isShort && !big { privacy }
+                    startButton
+                    if !big { restoreButton }
+                }
+            }
         }
-        .bottomAction(isShown: !big) { start }
         .background(Tone.page.ignoresSafeArea())
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -84,22 +99,33 @@ struct WelcomeView: View {
         return true
     }
 
-    private var start: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("welcome.privacy")).font(.footnote).foregroundStyle(Tone.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button(T("welcome.start"), action: onNext).buttonStyle(MainButton())
-                .accessibilityIdentifier("welcome.start")
-            Button { importing = true } label: {
-                Text(T("welcome.restore")).font(.body.weight(.semibold)).foregroundStyle(Tone.line)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressDim())
-            .accessibilityIdentifier("welcome.restore")
+    private func share(isShort: Bool) -> CGFloat {
+        if big { return isShort ? 0.3 : 0.38 }
+        return isShort ? 0.45 : 0.54
+    }
+
+    private var privacy: some View {
+        Text(T("welcome.privacy")).font(.footnote).foregroundStyle(Tone.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Steht immer fest unten; in größter Schrift nur so groß, dass für den Text darüber Platz bleibt.
+    private var startButton: some View {
+        Button(T("welcome.start"), action: onNext).buttonStyle(MainButton())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .accessibilityIdentifier("welcome.start")
+    }
+
+    private var restoreButton: some View {
+        Button { importing = true } label: {
+            Text(T("welcome.restore")).font(.body.weight(.semibold)).foregroundStyle(Tone.line)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(PressDim())
+        .accessibilityIdentifier("welcome.restore")
     }
 
     /// Die Wand reicht bis unter Uhr und Akku; auf kleinen iPhones wird unten etwas Boden abgeschnitten.
