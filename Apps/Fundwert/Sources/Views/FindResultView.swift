@@ -79,6 +79,10 @@ struct FindResultView: View {
     /// Neue Gestaltung: ruhigerer Kopf, großes Stück auf dem Brett, das fehlende Foto als eigene Zeile. Am Stand, ohne Bestimmung und in
     /// größter Schrift bleibt die bisherige Seite.
     private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold && !gross && !isFlea && !undetermined }
+    /// Neue Gestaltung ohne Bestimmung: sagt, welches Foto fehlt, und dass beide zusammengehören. Bei „Marke“ bleibt die bisherige Seite.
+    private var offenNeu: Bool {
+        LookVariant.shown(lookRaw) == .bold && undetermined && !isFlea && !markLookup && !analysis.isMarkOnly
+    }
     private var priceCall: Valuation.PriceCall {
         savedFind.flatMap { Valuation.priceCall(for: $0) } ?? Valuation.priceCall(for: analysis, price: askingPrice, klaerung: klaerung)
     }
@@ -187,7 +191,9 @@ struct FindResultView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isFlea { fleaBlock } else if undetermined { openBlock } else if istNeu {
+                    if isFlea { fleaBlock } else if offenNeu {
+                        OffenerKopf(foto: StueckFoto(image: image), stueck: analysis.object.title, offen: OffenesErgebnis(analysis))
+                    } else if undetermined { openBlock } else if istNeu {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image), titel: analysis.object.title, stage: $stage,
                                   waechst: true, zeigtSchaeden: false, grossesStueck: true) { EmptyView() }
                     } else {
@@ -205,7 +211,12 @@ struct FindResultView: View {
                         Button { showBekannt = true } label: { InvZeile(title: T("known.row", bekannt.titel), detail: bekannt.wert) }
                             .buttonStyle(.plain).padding(.top, 12)
                     }
-                    Group { if istNeu { ruhigeZeilen } else { rows } }
+                    Group {
+                        if offenNeu {
+                            // Welches Foto fehlt, steht schon oben: Die Zeile zum Nachbau sagte es noch einmal.
+                            warumZeile.nurGanz(bis: gross || liestVor ? 0 : unten)
+                        } else if istNeu { ruhigeZeilen } else { rows }
+                    }
                         .padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
                     if isDemo {
@@ -421,7 +432,11 @@ struct FindResultView: View {
                 .buttonStyle(.leise)
             }
         } else if undetermined {
-            Button(T("result.undetermined.retake"), action: retake).buttonStyle(.haupt)
+            if offenNeu {
+                Button(action: retake) { Label(T("open.button"), systemImage: "camera") }.buttonStyle(.haupt)
+            } else {
+                Button(T("result.undetermined.retake"), action: retake).buttonStyle(.haupt)
+            }
             Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.leise)
         } else {
             Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.haupt)

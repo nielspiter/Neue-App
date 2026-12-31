@@ -207,7 +207,7 @@ struct RootView: View {
         ) { (scan: ScanResult<AntiqueAnalysis>) in
             let stand = scan.isDemo && askingPrice > 0 ? ScreenshotSupport.standbeispiel : nil
             FindResultView(
-                images: stand.map { [$0.image] } ?? scan.images, analysis: stand?.analysis ?? ScreenshotSupport.mitKlaerung(Valuation.stabilized(scan.output), isDemo: scan.isDemo),
+                images: stand.map { [$0.image] } ?? scan.images, analysis: stand?.analysis ?? ScreenshotSupport.ergebnis(Valuation.stabilized(scan.output), isDemo: scan.isDemo),
                 isDemo: scan.isDemo,
                 askingPrice: askingPrice,
                 markLookup: marke,
@@ -390,6 +390,14 @@ enum ScreenshotSupport {
     /// `-shotCase clear`: Ergebnis und Stück mit dem Hinweis „Vor dem Verkauf klären“, `cleared`: im Stück aufgehoben; `open`: ein zugeteiltes Stück ohne Wert;
     /// `example`: gesichertes Beispiel einer früheren Fassung.
     private static var shotCase: String { UserDefaults.standard.string(forKey: "shotCase") ?? "" }
+
+    /// `-shotCase undetermined`: das Beispiel als „noch nicht bestimmt“, sonst wie `mitKlaerung`. Nur für das Ergebnis, nicht für die Sammlung.
+    static func ergebnis(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
+        guard isDemo, shotCase == "undetermined" else { return mitKlaerung(analysis, isDemo: isDemo) }
+        var result = analysis
+        result.identification = Identification(confidence: Certainty.low.rawValue, reason: analysis.identification?.reason ?? "")
+        return result
+    }
 
     static func mitKlaerung(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
         guard isDemo, ["clear", "cleared"].contains(shotCase) else { return analysis }

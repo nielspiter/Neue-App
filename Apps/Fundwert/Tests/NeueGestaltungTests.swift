@@ -74,4 +74,47 @@ final class NeueGestaltungTests: XCTestCase {
         item.place = ""
         XCTAssertEqual(Valuation.fotohinweis(item), .takePhoto(item.title))
     }
+
+    // MARK: Seiten, auf denen noch etwas fehlt
+
+    /// Die Überschrift nennt das fehlende Foto, die Zeile den Ort, und der Grund behauptet nur, was bekannt ist.
+    func testOpenResultNamesTheMissingPhoto() throws {
+        var analysis = try demo()
+        analysis.identification = Identification(confidence: Certainty.low.rawValue, reason: "")
+        let offen = OffenesErgebnis(analysis)
+        XCTAssertEqual(offen.titel, T("open.title.maker_mark"))
+        XCTAssertEqual(offen.grund, T("open.why.unsure"))
+        XCTAssertEqual(offen.foto, Valuation.fotowunsch(for: analysis))
+
+        analysis.identification = Identification(confidence: Certainty.high.rawValue, reason: "")
+        XCTAssertEqual(OffenesErgebnis(analysis).grund, T("open.why.value"), "gut erkannt, nur ohne Preis")
+    }
+
+    func testOpenResultWithoutChecklistStillNamesAPlace() throws {
+        var analysis = try demo()
+        analysis.checklist = []
+        let offen = OffenesErgebnis(analysis)
+        XCTAssertEqual(offen.titel, T("open.title.other"))
+        XCTAssertEqual(offen.foto.ort, T("open.place"))
+    }
+
+    func testOpenResultFitsEveryScreen() {
+        XCTAssertEqual(OffenerKopf.hoehe(bildschirm: 667), 130)
+        for schirm in [812, 852, 912, 956] as [CGFloat] {
+            let hoehe: CGFloat = OffenerKopf.hoehe(bildschirm: schirm)
+            XCTAssertGreaterThanOrEqual(hoehe, 180, "\(schirm)")
+            XCTAssertLessThanOrEqual(hoehe, 300, "\(schirm)")
+        }
+    }
+
+    /// Einzahl, Mehrzahl und leer; wo die Namen bleiben, steht immer dabei.
+    func testEmptySplitCountsThePieces() {
+        for anzahl in [0, 1, 6] {
+            XCTAssertTrue(TeilungAnfang.satz(anzahl: anzahl).hasSuffix(T("split.names.private")), "\(anzahl)")
+        }
+        XCTAssertTrue(TeilungAnfang.satz(anzahl: 0).hasPrefix(T("split.empty")))
+        XCTAssertTrue(TeilungAnfang.satz(anzahl: 1).hasPrefix(TZ("split.open.count", 1, 1)))
+        XCTAssertTrue(TeilungAnfang.satz(anzahl: 6).contains("6"))
+        XCTAssertNotEqual(TZ("split.open.count", 1, 1), "split.open.count.one", "Text fehlt")
+    }
 }

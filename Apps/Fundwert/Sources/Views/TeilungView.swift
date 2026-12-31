@@ -13,6 +13,7 @@ struct TeilungView: View {
     @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
     let onScan: () -> Void
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var editing: HeirDraft?
     @State private var assigning: Teilung.Item?
     @State private var confirmReset = false
@@ -25,6 +26,7 @@ struct TeilungView: View {
     private var people: [Teilung.Person] { Teilung.people(heirs) }
     private var items: [Teilung.Item] { Teilung.items(finds: finds, pieces: pieces) }
     private var currency: String { Teilung.currency(finds: finds, pieces: pieces) }
+    private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         let items = self.items
@@ -34,7 +36,9 @@ struct TeilungView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    if people.isEmpty { intro } else { overview(lines, Teilung.ohneWert(items, people), currency) }
+                    if people.isEmpty, istNeu {
+                        TeilungAnfang(stuecke: items.compactMap { stueck($0.id) }, anzahl: items.count) { editing = HeirDraft() }
+                    } else if people.isEmpty { intro } else { overview(lines, Teilung.ohneWert(items, people), currency) }
                     if !people.isEmpty {
                         balance(Teilung.transfers(lines), items: items, people: people, currency: currency)
                         list(items, people)
@@ -178,7 +182,11 @@ struct TeilungView: View {
     @ViewBuilder
     private func mainButton(_ items: [Teilung.Item], _ people: [Teilung.Person], _ currency: String) -> some View {
         let proposal = Teilung.suggestion(items, people)
-        if people.count < 2 {
+        if istNeu, people.isEmpty, items.isEmpty {
+            // Ohne Stücke gibt es nichts aufzuteilen: Dann führt der Hauptknopf zur Kamera.
+            Button(T("inv.start.capture")) { dismiss(); onScan() }.buttonStyle(.haupt)
+            Button(T("split.person.add")) { editing = HeirDraft() }.buttonStyle(.leise)
+        } else if people.count < 2 {
             Button(T("split.person.add")) { editing = HeirDraft() }.buttonStyle(.haupt)
         } else if items.isEmpty {
             Button(T("inv.start.capture")) { dismiss(); onScan() }.buttonStyle(.haupt)
