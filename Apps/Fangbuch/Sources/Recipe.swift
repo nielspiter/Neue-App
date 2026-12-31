@@ -129,7 +129,9 @@ enum AppRecipe {
 
     /// `onLibrary`: eigener Weg zur Mediathek, der die Aufnahmezeit des Fotos behält.
     /// `onStart`: jede Auswertung beginnt damit (für die Aufnahmezeit, `ShotClock`).
-    static func scanConfig(profile: AnglerProfile, onLibrary: (() -> Void)? = nil, onStart: @escaping () -> Void = {}) -> ScanFlowConfig {
+    /// `note`: eigene Worte aus einem Versuch ohne Netz, die der neue Ablauf des Kerns nicht mehr kennt; `nil` = keine.
+    static func scanConfig(profile: AnglerProfile, onLibrary: (() -> Void)? = nil, onStart: @escaping () -> Void = {},
+                           note: @escaping () -> String? = { nil }) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             // Das Maßband zuerst: Ohne es gibt es keine Länge.
@@ -146,7 +148,9 @@ enum AppRecipe {
             alternateEntry: onLibrary.map { AlternateEntry(title: T("scan.library"), action: $0) },
             context: {
                 onStart()
-                return profile.context()
+                var context: [String: String] = profile.context()
+                if let words = note(), !words.isEmpty { context["description"] = words }
+                return context
             }
         )
     }

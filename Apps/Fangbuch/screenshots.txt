@@ -86,6 +86,16 @@ light
 86-beisszeit-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 87-klein-fr-beisszeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -shotSmall YES -lookVariant bold -app.language fr -AppleLanguages (fr)
 88-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# „Kein Netz“ und „Kein Fisch erkannt“, neu (heute: 34 und 39); 98 am 10. März mit laufender Schonzeit
+90-ohne-netz-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
+91-ergebnis-kein-fisch-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold
+92-klein-ohne-netz-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold
+93-klein-ergebnis-kein-fisch-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -shotSmall YES -lookVariant bold
+94-klein-pl-ohne-netz-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold -app.language pl -AppleLanguages (pl)
+95-klein-pl-ergebnis-kein-fisch-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -shotSmall YES -lookVariant bold -app.language pl -AppleLanguages (pl)
+96-ohne-netz-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+97-ergebnis-kein-fisch-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+98-ohne-netz-schonzeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-03-10 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
@@ -100,3 +110,5 @@ dark
 77-ergebnis-geschaetzt-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold
 83-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold
 89-beisszeit-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold
+99-ohne-netz-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES -qaPhoto demo-forelle.jpg -lookVariant bold
+100-ergebnis-kein-fisch-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-see.jpg -lookVariant bold

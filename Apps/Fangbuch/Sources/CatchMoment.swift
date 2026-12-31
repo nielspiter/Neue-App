@@ -110,9 +110,27 @@ final class ShotClock {
     private var started: Time?
     private var wasAway = false
     private var times: [UUID: Time] = [:]
+    /// Zeit und eigene Worte einer Aufnahme, die ohne Netz scheiterte und jetzt in einem neuen Ablauf noch einmal ausgewertet wird.
+    private var carried: Time?
+    private var carriedNote: String?
+
+    /// Der nächste Versuch gilt derselben Aufnahme, auch wenn der Kern ihr eine neue Kennung gibt.
+    func repeats(_ time: Time?, note: String) {
+        carried = time
+        carriedNote = note
+    }
+
+    /// Die Worte gehen nur mit diesem einen Versuch mit, nie mit einem späteren anderen Foto.
+    func takeNote() -> String? {
+        defer { carriedNote = nil }
+        return carriedNote
+    }
 
     func analysisStarts(_ now: Date) {
-        if wasAway, let started {
+        if let carried {
+            started = carried
+            self.carried = nil
+        } else if wasAway, let started {
             // Der Kern wiederholt nach der Rückkehr still: Die Zeit des ersten Versuchs zählt.
             if case .at(let first) = started, CatchMoment.isNow(first, now) { self.started = .at(first) } else { self.started = .unsure }
         } else {

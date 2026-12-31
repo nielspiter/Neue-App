@@ -3,8 +3,9 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Womit der Eintrag von Hand nach einer gescheiterten Bestimmung beginnt: Foto, Fangzeit und eigene Worte. Eine Art gehört
-/// mit Absicht nicht dazu: Ohne gewählte Art gibt es kein Urteil und kein Speichern. Reine Logik, getestet.
+/// Womit der Eintrag von Hand nach einer gescheiterten Bestimmung beginnt: Foto, Fangzeit und eigene Worte. Eine Art steht nur
+/// dabei, wenn der Nutzer sie selbst angetippt hat („Kein Netz“, `BoldOffline`), nie als Vorschlag: Ohne gewählte Art gibt es
+/// kein Urteil und kein Speichern. Reine Logik, getestet.
 struct ManualStart: Identifiable {
     let id = UUID()
     let photo: Data?
@@ -15,8 +16,10 @@ struct ManualStart: Identifiable {
     /// Aufnahmezeit unbekannt: Die App fragt, bis dahin lässt sich nichts speichern.
     let asksWhen: Bool
     let note: String
+    /// Vom Nutzer schon gewählt; `nil` = noch keine.
+    let species: FishSpecies?
 
-    init(image: UIImage, note: String, origin: PhotoOrigin, now: Date, shot: ShotClock.Time? = nil) {
+    init(image: UIImage, note: String, origin: PhotoOrigin, now: Date, shot: ShotClock.Time? = nil, species: FishSpecies? = nil) {
         let known = CatchMoment.known(origin, now: now, shot: shot)
         photo = ImagePrep.thumbnailJPEG(image)
         if case .library(let read) = origin { stamp = read } else { stamp = nil }
@@ -24,6 +27,7 @@ struct ManualStart: Identifiable {
         isHere = known?.isHere ?? false
         asksWhen = known == nil
         self.note = note
+        self.species = species
     }
 }
 
@@ -92,7 +96,9 @@ struct ManualEntryView: View {
         let hasPhoto: Bool = pickedPhoto != nil || (photo != nil && start == nil)
         let chose: Bool = dateTouched || releaseTouched || bait != startBait
         let typed: [String] = [rig, note == start?.note ? "" : note, water == defaultWater ? "" : water]
-        return Self.hasInput(species: species, lengthCm: length, hasPhoto: hasPhoto, dateTouched: chose, texts: typed)
+        // Die eben angetippte Art lässt sich auf der Seite dahinter mit einem Tipp wieder wählen.
+        let chosen: FishSpecies? = species == start?.species ? nil : species
+        return Self.hasInput(species: chosen, lengthCm: length, hasPhoto: hasPhoto, dateTouched: chose, texts: typed)
     }
     private func outcome(for species: FishSpecies) -> RuleOutcome {
         RuleCheck.evaluate(species: species, region: region, date: date, length: lengthInfo,
@@ -309,7 +315,9 @@ struct ManualEntryView: View {
             if !start.isHere { water = "" }
             asksWhen = start.asksWhen
             note = start.note
-            showsExtras = true
+            species = start.species
+            // Mit gewählter Art steht das Urteil im Bild, Datum und Foto bleiben unter „Datum und Foto“.
+            showsExtras = start.species == nil
         }
         let shot: String = ScreenshotSupport.shotOpen ?? ""
         if shot == "manual" || shot == "discard" {

@@ -29,6 +29,11 @@ struct RootView: View {
     @State private var manualSaved = false
     /// Wann die Fotos dieses Ablaufs aufgenommen wurden.
     @State private var shotClock = ShotClock()
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Ohne Netz liegt die eigene Seite `BoldOffline` über der Fehlerseite des Kerns.
+    @State private var offline: OfflineScan?
+    /// Aufnahme, die gerade noch einmal ausgewertet wird: Ihre Fotos beginnen den Ablauf von vorn.
+    @State private var retried: OfflineScan?
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
 
@@ -98,18 +103,16 @@ struct RootView: View {
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
-                config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load()),
-                                             onLibrary: { pickingLibrary = true },
-                                             onStart: { shotClock.analysisStarts(FangClock.now) }),
-                presetImages: library.map { [$0.image] } ?? [],
+                config: scanConfig,
+                presetImages: startImages,
                 // Als Gratis-Fang zählt nur ein brauchbares, echtes Ergebnis (ein Fisch mit Namen). Bei Netz- oder Dienstfehlern
                 // zeigt der Kern die Fehlerseite und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Bestimmung für dieses iPhone (`FairCap.noteResult`).
                 countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: FangbuchTrial.isInTrial) },
                 // Zeit gleich beim ersten Fehler festhalten, nicht erst beim Eintragen.
-                onFailure: { _ = shotClock.time(of: $0.captureID) },
+                onFailure: { failed($0) },
                 fallback: ScanFallback(title: T("manual.fromPhoto")) { failure in
-                    startManual(failure.image, note: failure.userDescription, capture: failure.captureID)
+                    startManual(failure.image, note: ownNote(failure.userDescription, failure.image), capture: failure.captureID)
                 },
                 onClose: { showScan = false }
             ) { scan in
@@ -118,7 +121,7 @@ struct RootView: View {
                     origin: PhotoOrigin.of(scan.image, picked: library, isShot: ScreenshotSupport.showsExample),
                     shotTime: shotClock.time(of: scan.captureID),
                     onRetake: { retake(scan.retake, close: scan.close) },
-                    onManual: { startManual(scan.image, note: scan.userDescription ?? "", capture: scan.captureID) },
+                    onManual: { startManual(scan.image, note: ownNote(scan.userDescription ?? "", scan.image), capture: scan.captureID) },
                     onDone: { saved in
                         if saved { tab = "today" }
                         scan.close()
@@ -126,7 +129,10 @@ struct RootView: View {
                 )
             }
             // Ein neues Foto aus der Mediathek beginnt den Ablauf von vorn, sofort mit der Auswertung.
-            .id(library?.id)
+            .id(retried?.id ?? library?.id)
+            .accessibilityHidden(offline != nil)
+            .overlay { offlinePage }
+            .onAppear(perform: showOfflineShot)
             .overlay { if libraryLoad != nil { PhotoLoadingPage { libraryLoad = nil } } }
             .photosPicker(isPresented: $pickingLibrary, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
             .onChange(of: pickedItem) { _, item in loadLibrary(item) }
@@ -145,6 +151,32 @@ struct RootView: View {
         }
     }
 
+    private var scanConfig: ScanFlowConfig {
+        var config = AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load()),
+                                          onLibrary: { pickingLibrary = true },
+                                          onStart: { shotClock.analysisStarts(FangClock.now) },
+                                          note: { shotClock.takeNote() })
+        // Dasselbe Foto wurde schon geprüft oder trotz Hinweis gewählt: Es geht ohne zweite Rückfrage in die Auswertung.
+        if retried != nil { config.checksPhotoQuality = false }
+        return config
+    }
+
+    /// Fotos, mit denen der Ablauf ohne Kamera beginnt: ein neuer Versuch oder das Bild aus der Mediathek.
+    private var startImages: [UIImage] {
+        if let retried { return retried.images }
+        if let library { return [library.image] }
+        return []
+    }
+
+    @ViewBuilder private var offlinePage: some View {
+        if let offline {
+            BoldOffline(scan: offline,
+                        onPick: { startManual(offline.image, note: offline.note, capture: offline.capture, species: $0) },
+                        onRetry: { retryOffline(offline) },
+                        onClose: { showScan = false })
+        }
+    }
+
     private static func entryPath(_ item: Catch?) -> [FangStep] { item.map { [FangStep.entry($0)] } ?? [] }
 
     /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
@@ -158,18 +190,52 @@ struct RootView: View {
         library = nil
         pickedItem = nil
         libraryLoad = nil
+        offline = nil
+        retried = nil
         shotClock = ShotClock()
         showScan = true
     }
 
     /// Eintrag von Hand mit genau diesem Foto, seiner Aufnahmezeit und den eigenen Worten.
-    private func startManual(_ image: UIImage, note: String, capture: UUID) {
+    private func startManual(_ image: UIImage, note: String, capture: UUID, species: FishSpecies? = nil) {
         manualSaved = false
         manualStart = ManualStart(
             image: image, note: note,
             origin: PhotoOrigin.of(image, picked: library, isShot: ScreenshotSupport.showsExample), now: FangClock.now,
-            shot: shotClock.time(of: capture)
+            shot: shotClock.time(of: capture), species: species
         )
+    }
+
+    private func ownNote(_ typed: String, _ image: UIImage) -> String {
+        OfflineScan.note(typed: typed, image: image, retried: retried)
+    }
+
+    /// Jeder gescheiterte Versuch: Zeit festhalten. Ohne Netz zeigt die neue Gestaltung ihre eigene Seite, alles andere bleibt beim Kern.
+    private func failed(_ failure: ScanFailure) {
+        let time: ShotClock.Time? = shotClock.time(of: failure.captureID)
+        guard LookVariant.shown(lookRaw) == .bold, failure.reason == .analysis(.offline) else { return }
+        offline = OfflineScan(images: failure.images, note: ownNote(failure.userDescription, failure.image), capture: failure.captureID,
+                              origin: PhotoOrigin.of(failure.image, picked: library, isShot: ScreenshotSupport.showsExample), shot: time)
+    }
+
+    /// „Erneut versuchen“: Der Kern bietet seinen eigenen Knopf nicht nach außen an, darum beginnt der Ablauf mit denselben Fotos von vorn.
+    /// Aufnahmezeit und eigene Worte kommen mit.
+    private func retryOffline(_ scan: OfflineScan) {
+        shotClock.repeats(scan.shot, note: scan.note)
+        retried = scan
+        offline = nil
+    }
+
+    /// Bildschirmfoto `-shotScan YES -shotOffline YES`: Der Kern zeigt die Fehlerseite dann, ohne einen Fehler zu melden.
+    private func showOfflineShot() {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "shotScan"), defaults.bool(forKey: "shotOffline"), LookVariant.shown(lookRaw) == .bold else { return }
+        guard offline == nil, retried == nil else { return }
+        let name = ((defaults.string(forKey: "qaPhoto") ?? "demo-forelle.jpg") as NSString).deletingPathExtension
+        guard let image = ScreenshotSupport.demoFile(name).flatMap({ UIImage(data: $0) }) else { return }
+        offline = OfflineScan(images: [image], note: "", capture: UUID(), origin: .camera, shot: nil)
+        #endif
     }
 
     /// Von Hand gespeichert: weiter zu „Heute“, wo der Fang steht. Abgebrochen: zurück auf der Fehlerseite.
@@ -195,6 +261,8 @@ struct RootView: View {
                 libraryFailed = true
                 return
             }
+            offline = nil
+            retried = nil
             library = LibraryPhoto(image: image, stamp: PhotoStamp.read(from: data))
         }
     }

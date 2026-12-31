@@ -122,7 +122,15 @@ struct CatchResultView: View {
         .sheet(isPresented: $showsRule) { RuleSheet(species: outcome.lookalike ?? species, region: $region, water: water) }
     }
 
-    private var nothingFound: some View {
+    @ViewBuilder private var nothingFound: some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            BoldNoFish(image: image, tip: analysis.tip, region: region, onRetake: onRetake, onManual: onManual) { onDone(false) }
+        } else {
+            classicNothingFound
+        }
+    }
+
+    private var classicNothingFound: some View {
         VStack(spacing: 0) {
             FangHeader(title: T("result.title"), symbol: "xmark", label: T("common.close")) { onDone(false) }
             ScrollView {
