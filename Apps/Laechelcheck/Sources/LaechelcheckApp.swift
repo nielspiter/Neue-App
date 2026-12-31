@@ -37,6 +37,12 @@ struct EntryView: View {
     @AppStorage(EntryView.welcomeKey) private var isWelcomeSeen = false
     @State private var isGoalKnown = ScreenshotSupport.showsGoal ? false : OnboardingStore.load()["goal"] != nil
 
+    /// „Aufhellen erst ab 18“ gelesen, danach folgt der Plan.
+    @State private var isMinorRead = false
+    /// Von dort zurück zum Geburtsjahr: Der Fragebogen beginnt dann nicht wieder ganz vorn.
+    @State private var returnsToYear = false
+    @State private var isMinorShot = ScreenshotSupport.showsMinor
+
     var body: some View {
         Group {
             if stage == 0 && !isWelcomeSeen && !ScreenshotSupport.skipsWelcome {
@@ -44,6 +50,8 @@ struct EntryView: View {
                     .transition(.opacity)
             } else if stage == 0 && !isGoalKnown && !ScreenshotSupport.skipsGoal {
                 GoalView(onChoose: choose).transition(.opacity)
+            } else if stage == 0 && isMinorShot {
+                MinorView(onBack: { isMinorShot = false }, onContinue: { isMinorShot = false })
             } else {
                 root.transition(.opacity)
             }
@@ -51,6 +59,11 @@ struct EntryView: View {
         // „Begrüßung noch einmal zeigen“, „Fragebogen neu“ und „Alles löschen“ beginnen wieder ganz vorn.
         .onChange(of: stage) { old, new in
             if new == 0, old != 0 {
+                isMinorRead = false
+                if returnsToYear {
+                    returnsToYear = false
+                    return
+                }
                 isWelcomeSeen = false
                 isGoalKnown = false
             }
@@ -66,20 +79,34 @@ struct EntryView: View {
         withAnimation(.easeInOut) { isGoalKnown = true }
     }
 
+    /// Vom Hinweis „Aufhellen erst ab 18“ zurück zur Frage nach dem Geburtsjahr.
+    private func backToYear() {
+        let index = AppRecipe.flowQuestions.firstIndex { $0.id == "birthYear" } ?? 0
+        UserDefaults.standard.set(index, forKey: Self.questionKey)
+        returnsToYear = true
+        withAnimation(.easeInOut) { stage = 0 }
+    }
+
     private var root: some View {
-        CoreRoot(
-            questions: AppRecipe.questions,
-            finishTitle: T("q.finish"),
+        let isRead = isMinorRead
+        return CoreRoot(
+            questions: AppRecipe.flowQuestions,
+            // Nach dem Geburtsjahr kommt je nach Ziel noch ein Hinweis vor dem Plan, darum „Weiter“ statt „Plan ansehen“.
+            finishTitle: CoreText.current("common.continue"),
             onAnswers: { answers in
                 DentistPlan.seedFromAnswers(answers)
                 WhiteningPlan.seedFromAnswers(answers)
                 PhotoRhythm.applyDefault(for: WhiteningPlan.method)
             },
             plan: { answers, next in
-                PlanView(answers: answers) {
-                    // Nennt der Plan einen Termin beim Zahnarzt, ist hier klar, wofür die Mitteilung ist.
-                    if DentistPlan.lastVisit != nil { Task { await DentistPlan.scheduleReminder(asks: true) } }
-                    next()
+                if WhiteningPlan.losesGoal(answers), !isRead {
+                    MinorView(onBack: backToYear, onContinue: { withAnimation(.easeInOut) { isMinorRead = true } })
+                } else {
+                    PlanView(answers: answers) {
+                        // Nennt der Plan einen Termin beim Zahnarzt, ist hier klar, wofür die Mitteilung ist.
+                        if DentistPlan.lastVisit != nil { Task { await DentistPlan.scheduleReminder(asks: true) } }
+                        next()
+                    }
                 }
             },
             main: { RootView() }

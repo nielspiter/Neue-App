@@ -17,6 +17,11 @@ enum ScreenshotSupport {
     nonisolated static var skipsGoal: Bool { UserDefaults.standard.integer(forKey: "shotQuestion") > 0 }
     nonisolated static var showsGoal: Bool { UserDefaults.standard.bool(forKey: "shotSkipWelcome") }
 
+    /// `-seedDemo YES -seedMinor YES -shotQuestion 3`: die Seite „Aufhellen erst ab 18“.
+    nonisolated static var showsMinor: Bool {
+        UserDefaults.standard.integer(forKey: "shotQuestion") >= 3 && WhiteningPlan.losesGoal(OnboardingStore.load())
+    }
+
     private static var isSeeded = false
 
     nonisolated static func seedAnswersIfRequested() {

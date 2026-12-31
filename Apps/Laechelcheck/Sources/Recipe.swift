@@ -115,6 +115,10 @@ enum AppRecipe {
         Badge(id: "dentist_set", title: T("badge.dentist_set"), detail: T("badge.dentist_set.d"), systemImage: "calendar.badge.clock")
     ]
 
+    /// Was der Kern fragt: alles außer dem Hinweis „Aufhellen erst ab 18“. Den zeigt die eigene Seite `MinorView`, dort steht die Begründung
+    /// auch in größter Schrift ganz da.
+    static var flowQuestions: [OnboardingQuestion] { questions.filter { $0.id != "minor" } }
+
     /// Ziel, Gewohnheiten, Geburtsjahr, Aufhellung (ab 18). Jede Antwort ändert Plan oder Tipps. Den letzten Zahnarzt-Termin
     /// trägt man auf seiner Seite im Profil ein; „Heute“ bietet das nach dem ersten gesicherten Foto an.
     static var questions: [OnboardingQuestion] {

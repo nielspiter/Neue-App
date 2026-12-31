@@ -545,6 +545,11 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertFalse(page.isVisible(answer(birthYear: 1992, ["goal": "whitening"])))
         XCTAssertFalse(page.isVisible(answer(birthYear: year - 17, ["goal": "care"])))
         XCTAssertFalse(page.isVisible(OnboardingAnswers(values: ["goal": "whitening"])), "vor dem Geburtsjahr")
+        // Den Hinweis zeigt die eigene Seite nach dem Fragebogen, dort endet er für unter 18 mit dem Geburtsjahr.
+        let asked = AppRecipe.flowQuestions.filter { $0.isVisible(minor) }.map(\.id)
+        XCTAssertEqual(asked, ["goal", "habits", "birthYear"])
+        XCTAssertTrue(WhiteningPlan.losesGoal(minor))
+        XCTAssertFalse(WhiteningPlan.losesGoal(answer(birthYear: 1992, ["goal": "whitening"])))
     }
 
     /// Eine andere Methode bekommt nicht die Zeit der alten gutgeschrieben, außer der Nutzer will es so.
