@@ -1,5 +1,40 @@
 [
  {
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-ein-check,02n-heute-neu-deutlich-lichter,02n-heute-neu-foto-zaehlt-nicht,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter,09n-dunkel-heute-neu-deutlich-lichter"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-licht-taeuscht,02n-heute-neu-ein-foto,02n-heute-neu-nicht-dran,09n-tagebuch-neu,07n-heute-gross-neu,19n-pl-heute-neu,04n-ergebnis-erstes-neu,08n-heute-dunkel-neu"
+ },
+ {
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-alle-allergene,3n-ergebnis-neu-unlesbar,3n-ergebnis-neu-zutaten,3n-ergebnis-neu-moeglich,9n-pl-kein-treffer-neu,9n-xxxl-ergebnis-neu,8n-dunkel-ergebnis-neu"
+ },
+ {
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "n01-pult-neu,n03-pult-neu-alles-sauber,n18-pult-neu-sechs,n20-pult-neu-kurz-vor-dem-ziel,n22-pult-neu-langer-abschnitt,n23-pult-neu-franzoesisch,n15-pult-neu-alles-sauber-polnisch,n14-pult-neu-alles-sauber-gross"
+ },
+ {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-woche-neu,60n-woche-wochendosis-neu,25n-woche-vier-frei-neu,20n-woche-leer-neu,111n-woche-pl-neu,06n-woche-schrift-xxl-neu,07n-woche-gross-neu,08n-woche-dunkel-neu"
+ },
+ {
   "app": "Habgut",
   "zweig": "claude/pruef2-habgut",
   "fotos": true,
@@ -187,12 +222,6 @@
   "tests": "ja"
  },
  {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
-  "fotos": false,
-  "tests": "ja"
- },
- {
   "app": "Haltungscheck",
   "zweig": "claude/pruef2-haltungscheck",
   "fotos": false,
@@ -217,12 +246,6 @@
   "tests": "ja"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": false,
-  "tests": "ja"
- },
- {
   "app": "Leichtraum",
   "zweig": "claude/pruef2-leichtraum",
   "fotos": false,
@@ -243,12 +266,6 @@
  {
   "app": "Rezeptheft",
   "zweig": "claude/pruef2-rezeptheft",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
   "fotos": false,
   "tests": "ja"
  },
@@ -297,12 +314,6 @@
  {
   "app": "Paketlotse",
   "zweig": "claude/pruef2-paketlotse",
-  "fotos": false,
-  "tests": "ja"
- },
- {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
   "fotos": false,
   "tests": "ja"
  }
