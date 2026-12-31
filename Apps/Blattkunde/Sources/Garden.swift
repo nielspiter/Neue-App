@@ -493,7 +493,7 @@ enum Household {
 
     /// Alle eigenen Einstellungen löschen („Alle Daten löschen“). Die Sprache bleibt: Sie ist keine Angabe über den Haushalt.
     static func eraseSettings(defaults: UserDefaults = .standard) {
-        for key in [remindersKey, reminderHourKey, blockedKey, wantedKey, revisionKey] { defaults.removeObject(forKey: key) }
+        for key in [remindersKey, reminderHourKey, blockedKey, wantedKey, revisionKey, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
     }
 
     /// „Alle Daten löschen“: Pflanzen, Fälle, Einstellungen der App und alle Mitteilungen, geplante wie schon angezeigte (Blattkunde-P5).

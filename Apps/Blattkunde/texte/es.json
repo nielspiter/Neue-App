@@ -389,5 +389,15 @@
  "add.photo": "Hacer una foto",
  "add.photo.library": "Elegir de Fotos",
  "plant.unidentified": "Sin identificar",
- "plant.unidentified.body": "La app no sabe si esta planta es tóxica ni qué cuidados necesita."
+ "plant.unidentified.body": "La app no sabe si esta planta es tóxica ni qué cuidados necesita.",
+ "look.title": "Diseño de prueba",
+ "look.classic": "Actual",
+ "look.bold": "Nuevo",
+ "unsure.title": "Aún no es seguro",
+ "unsure.likely": "Probablemente: %@",
+ "unsure.maybe": "Quizá: %@",
+ "unsure.missing": "Aún falta",
+ "unsure.keepAway": "Manténgala lejos de niños, perros y gatos.",
+ "poison.say": "Por teléfono, diga qué planta, cuánto, cuándo, la edad y el peso.",
+ "paywall.renewsLine": "%@, se renueva automáticamente"
 }

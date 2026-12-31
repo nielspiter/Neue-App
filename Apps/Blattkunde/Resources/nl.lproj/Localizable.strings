@@ -201,6 +201,9 @@
 "light.title" = "Lichtmeter";
 "light.waiting" = "Bezig met meten";
 "light.waiting.body" = "Zo meteen ziet u welke planten bij dit licht passen.";
+"look.bold" = "Nieuw";
+"look.classic" = "Huidig";
+"look.title" = "Vormgeving om te testen";
 "more.add.body" = "De nieuwe foto komt bij de bestaande. Ze telt niet als extra analyse.";
 "more.add.button" = "Foto toevoegen";
 "more.body" = "Maak opnieuw foto's van de plant, nu met dat deel in beeld. Dit telt als een nieuwe bepaling.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "zonder gratis dagen";
 "paywall.per.month" = "per maand";
 "paywall.per.year" = "per jaar";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "paywall.sub" = "Geldt voor herkennen en de dokter. Giftigheid, verzorging, tuin en herbarium blijven altijd gratis.";
 "paywall.then" = "met Premium onbeperkt";
 "paywall.title" = "Elke plant\nherkennen";
-"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "plant.generic" = "Uw plant";
 "plant.unidentified" = "Niet herkend";
 "plant.unidentified.body" = "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "De gifdienst helpt hier alleen professionals. Voor alle anderen is dit nummer er. In Noord-Ierland: de huisarts of de huisartsenpost; krijgt u niet snel advies, ga dan naar de spoedeisende hulp.";
 "poison.people.regional" = "Bel meteen, ook zonder klachten. Kies het centrum voor uw regio.";
 "poison.people.unknown" = "Voor dit land hebben we geen bevestigd nummer. Bel het plaatselijke alarmnummer of een arts.";
+"poison.say" = "Vertel aan de telefoon: welke plant, hoeveel, wanneer, leeftijd en gewicht.";
 "poison.title" = "Mogelijke vergiftiging";
 "profile.badges" = "Badges";
 "profile.clear" = "Niets in de tuin staat als giftig bekend";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Niet zeker herkend: behandel hem als giftig.";
 "undo" = "Ongedaan maken";
 "undo.name" = "Ongedaan maken: %@";
+"unsure.keepAway" = "Uit de buurt houden van kinderen, honden en katten.";
+"unsure.likely" = "Waarschijnlijk %@";
+"unsure.maybe" = "Misschien: %@";
+"unsure.missing" = "Ontbreekt nog";
+"unsure.title" = "Nog niet zeker";
 "water.a11y" = "%@, water geven: %@";
 "water.check" = "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
 "water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.";

@@ -201,6 +201,9 @@
 "light.title" = "Medidor de luz";
 "light.waiting" = "Midiendo";
 "light.waiting.body" = "Enseguida verá qué plantas van bien con esta luz.";
+"look.bold" = "Nuevo";
+"look.classic" = "Actual";
+"look.title" = "Diseño de prueba";
 "more.add.body" = "La foto nueva se añade a las que ya hay. No cuenta como otro análisis.";
 "more.add.button" = "Añadir foto";
 "more.body" = "Vuelva a fotografiar la planta, esta vez con esa parte visible. Cuenta como una nueva identificación.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "sin días gratis";
 "paywall.per.month" = "al mes";
 "paywall.per.year" = "al año";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "paywall.sub" = "Vale para identificar y para el doctor. Toxicidad, cuidados, jardín y herbario siempre son gratis.";
 "paywall.then" = "con Premium, sin límite";
 "paywall.title" = "Identificar\ncada planta";
-"paywall.renewsLine" = "%@, se renueva automáticamente";
 "plant.generic" = "Su planta";
 "plant.unidentified" = "Sin identificar";
 "plant.unidentified.body" = "La app no sabe si esta planta es tóxica ni qué cuidados necesita.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "Aquí el servicio de toxicología solo atiende a profesionales. Para los demás está este número. En Irlanda del Norte: el médico de cabecera o el servicio de guardia; si no responden pronto, vaya a urgencias.";
 "poison.people.regional" = "Llame enseguida, aunque no haya síntomas. Elija el centro de su zona.";
 "poison.people.unknown" = "No tenemos ningún número verificado para este país. Llame a emergencias o a un médico.";
+"poison.say" = "Por teléfono, diga qué planta, cuánto, cuándo, la edad y el peso.";
 "poison.title" = "Posible intoxicación";
 "profile.badges" = "Insignias";
 "profile.clear" = "Nada en el jardín consta como tóxico";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Identificación no segura: trátela como tóxica.";
 "undo" = "Deshacer";
 "undo.name" = "Deshacer: %@";
+"unsure.keepAway" = "Manténgala lejos de niños, perros y gatos.";
+"unsure.likely" = "Probablemente: %@";
+"unsure.maybe" = "Quizá: %@";
+"unsure.missing" = "Aún falta";
+"unsure.title" = "Aún no es seguro";
 "water.a11y" = "%@, riego: %@";
 "water.check" = "Es solo orientativo: primero meta un dedo en la tierra. Si aún está húmeda, espere.";
 "water.check.winter" = "En invierno la app calcula intervalos más largos. Es solo orientativo: primero meta un dedo en la tierra, antes si la calefacción reseca el aire. Si aún está húmeda, espere.";

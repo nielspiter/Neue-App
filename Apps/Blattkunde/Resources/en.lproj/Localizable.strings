@@ -201,6 +201,9 @@
 "light.title" = "Light meter";
 "light.waiting" = "Measuring";
 "light.waiting.body" = "You'll see in a moment which plants suit this light.";
+"look.bold" = "New";
+"look.classic" = "Current";
+"look.title" = "Design for testing";
 "more.add.body" = "The new photo is added to the ones you already took. It doesn't count as another analysis.";
 "more.add.button" = "Add a photo";
 "more.body" = "Retake the plant, this time with that part in view. This counts as a new identification.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "no free days";
 "paywall.per.month" = "per month";
 "paywall.per.year" = "per year";
+"paywall.renewsLine" = "%@, renews automatically";
 "paywall.sub" = "Covers identifying and the doctor. Toxicity, care, garden and herbarium always stay free.";
 "paywall.then" = "unlimited with Premium";
 "paywall.title" = "Identify\nevery plant";
-"paywall.renewsLine" = "%@, renews automatically";
 "plant.generic" = "Your plant";
 "plant.unidentified" = "Not identified";
 "plant.unidentified.body" = "The app does not know whether this plant is toxic or what care it needs.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "The poisons service here only advises professionals. Everyone else calls this number. In Northern Ireland: your GP or the out-of-hours service; if you can't get advice quickly, go to an emergency department.";
 "poison.people.regional" = "Call right away, even without symptoms. Choose the center for your area.";
 "poison.people.unknown" = "We have no confirmed number for this country. Call the local emergency number or a doctor.";
+"poison.say" = "On the phone, say which plant, how much, when, age and weight.";
 "poison.title" = "Suspected poisoning";
 "profile.badges" = "Badges";
 "profile.clear" = "Nothing in the garden is known to be toxic";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Not identified for certain: treat it as toxic.";
 "undo" = "Undo";
 "undo.name" = "Undo: %@";
+"unsure.keepAway" = "Keep away from children, dogs and cats.";
+"unsure.likely" = "Probably %@";
+"unsure.maybe" = "Possibly: %@";
+"unsure.missing" = "Still missing";
+"unsure.title" = "Not certain yet";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
 "water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";

@@ -52,8 +52,23 @@ enum AppRecipe {
         guard defaults.bool(forKey: "shotScan") else { return nil }
         let file = Bundle.main.url(forResource: "DemoPlant-\(PlantLanguage.effective)", withExtension: "json")
             ?? Bundle.main.url(forResource: "DemoPlant", withExtension: "json")
-        return file.flatMap { try? Data(contentsOf: $0) }
+        let data = file.flatMap { try? Data(contentsOf: $0) }
+        #if DEBUG
+        if defaults.bool(forKey: "shotUnsure") { return data.flatMap(unsure) }
+        #endif
+        return data
     }
+
+    #if DEBUG
+    /// `-shotUnsure YES`: dieselbe Beispiel-Antwort, aber unsicher bestimmt und ohne bekannte Gift-Einstufung.
+    static func unsure(_ data: Data) -> Data? {
+        guard var fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        fields["confidence"] = "low"
+        fields["need_more"] = "leaf_underside"
+        fields["toxicity"] = ["humans": "unknown", "dogs": "unknown", "cats": "unknown", "note": "", "source": ""]
+        return try? JSONSerialization.data(withJSONObject: fields)
+    }
+    #endif
 
     static var config: AppConfig { AppConfig(
         id: appID,

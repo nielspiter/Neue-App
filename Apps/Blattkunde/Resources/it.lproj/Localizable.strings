@@ -201,6 +201,9 @@
 "light.title" = "Luxmetro";
 "light.waiting" = "Misurazione in corso";
 "light.waiting.body" = "Tra un attimo vedrà quali piante sono adatte a questa luce.";
+"look.bold" = "Nuovo";
+"look.classic" = "Attuale";
+"look.title" = "Aspetto di prova";
 "more.add.body" = "La nuova foto si aggiunge a quelle già presenti. Non conta come un'altra analisi.";
 "more.add.button" = "Aggiungi foto";
 "more.body" = "Rifotografi la pianta, questa volta con quella parte in vista. Conta come una nuova identificazione.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "senza giorni gratis";
 "paywall.per.month" = "al mese";
 "paywall.per.year" = "all'anno";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "paywall.sub" = "Vale per l'identificazione e il dottore. Tossicità, cure, giardino ed erbario restano sempre gratuiti.";
 "paywall.then" = "con Premium senza limiti";
 "paywall.title" = "Identificare\nogni pianta";
-"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "plant.generic" = "La Sua pianta";
 "plant.unidentified" = "Non identificata";
 "plant.unidentified.body" = "L'app non sa se questa pianta è tossica né di quali cure ha bisogno.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "Qui il servizio antiveleni risponde solo ai professionisti. Per tutti gli altri c'è questo numero. In Irlanda del Nord: il medico di base o la guardia medica; se non rispondono presto, vada al pronto soccorso.";
 "poison.people.regional" = "Chiami subito, anche senza sintomi. Scelga il centro più vicino.";
 "poison.people.unknown" = "Per questo Paese non abbiamo un numero verificato. Chiami i soccorsi locali o un medico.";
+"poison.say" = "Al telefono dica quale pianta, quanta, quando, l’età e il peso.";
 "poison.title" = "Sospetto avvelenamento";
 "profile.badges" = "Distintivi";
 "profile.clear" = "In giardino nulla risulta tossico";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Identificazione non certa: la tratti come tossica.";
 "undo" = "Annulla";
 "undo.name" = "Annulla: %@";
+"unsure.keepAway" = "Tenere lontano da bambini, cani e gatti.";
+"unsure.likely" = "Probabilmente: %@";
+"unsure.maybe" = "Forse: %@";
+"unsure.missing" = "Manca ancora";
+"unsure.title" = "Non ancora sicuro";
 "water.a11y" = "%@, annaffiatura: %@";
 "water.check" = "È solo indicativo: prima infili un dito nel terreno. Se è ancora umido, aspetti.";
 "water.check.winter" = "In inverno l'app calcola intervalli più lunghi. È solo indicativo: prima infili un dito nel terreno, anche prima se il riscaldamento secca l'aria. Se è ancora umido, aspetti.";

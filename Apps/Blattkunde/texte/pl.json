@@ -395,5 +395,15 @@
  "add.photo": "Zrób zdjęcie",
  "add.photo.library": "Wybierz ze Zdjęć",
  "plant.unidentified": "Nierozpoznana",
- "plant.unidentified.body": "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje."
+ "plant.unidentified.body": "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje.",
+ "look.title": "Wygląd do testów",
+ "look.classic": "Dotychczasowy",
+ "look.bold": "Nowy",
+ "unsure.title": "Jeszcze niepewne",
+ "unsure.likely": "Prawdopodobnie: %@",
+ "unsure.maybe": "Może to: %@",
+ "unsure.missing": "Brakuje jeszcze",
+ "unsure.keepAway": "Trzymać z dala od dzieci, psów i kotów.",
+ "poison.say": "Przez telefon podać: jaka roślina, ile, kiedy, wiek i waga.",
+ "paywall.renewsLine": "%@, odnawia się automatycznie"
 }

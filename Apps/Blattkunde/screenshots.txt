@@ -68,3 +68,18 @@ light
 # Zuletzt: Pflanzenseite mit eigenem Namen.
 d4-pflanze -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES
 gross-pflanze -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung (-lookVariant bold) im Vergleich: noch nicht sicher bestimmt, Verdacht auf Vergiftung. „light“ gilt ausdrücklich für die heutige Seite.
+light
+v1-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES
+v2-vergiftung -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE
+v1-unsicher-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -lookVariant bold
+v2-vergiftung-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE -lookVariant bold
+v2-vergiftung-tier-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -shotPoisonAnimal YES -AppleLanguages (de) -AppleLocale de_DE -lookVariant bold
+v1-unsicher-gross-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v2-vergiftung-gross-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+v1-unsicher-pl-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+v2-vergiftung-pl-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+dark
+v1-unsicher-dunkel-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotUnsure YES -lookVariant bold
+v2-vergiftung-dunkel-neu -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE -lookVariant bold
+light

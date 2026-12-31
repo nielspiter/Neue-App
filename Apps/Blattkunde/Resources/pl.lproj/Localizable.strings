@@ -201,6 +201,9 @@
 "light.title" = "Miernik światła";
 "light.waiting" = "Trwa pomiar";
 "light.waiting.body" = "Za chwilę zobaczysz, jakie rośliny pasują do tego światła.";
+"look.bold" = "Nowy";
+"look.classic" = "Dotychczasowy";
+"look.title" = "Wygląd do testów";
 "more.add.body" = "Nowe zdjęcie dołączy do już zrobionych. Nie liczy się jako kolejna analiza.";
 "more.add.button" = "Dodaj zdjęcie";
 "more.body" = "Zrób zdjęcia rośliny jeszcze raz, tym razem z tą częścią w kadrze. Liczy się jako nowe rozpoznanie.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "bez darmowych dni";
 "paywall.per.month" = "miesięcznie";
 "paywall.per.year" = "rocznie";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "paywall.sub" = "Dotyczy rozpoznawania i doktora. Toksyczność, pielęgnacja, ogród i zielnik zawsze pozostają bezpłatne.";
 "paywall.then" = "z Premium bez limitu";
 "paywall.title" = "Rozpoznaj\nkażdą roślinę";
-"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "plant.generic" = "Twoja roślina";
 "plant.unidentified" = "Nierozpoznana";
 "plant.unidentified.body" = "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "Służba toksykologiczna doradza tu tylko specjalistom. Dla pozostałych osób jest ten numer. W Irlandii Północnej: lekarz rodzinny lub dyżur lekarski; bez szybkiej porady jechać na oddział ratunkowy.";
 "poison.people.regional" = "Dzwonić od razu, nawet bez objawów. Wybrać ośrodek dla swojego regionu.";
 "poison.people.unknown" = "Dla tego kraju nie mamy potwierdzonego numeru. Dzwonić na miejscowy numer alarmowy lub do lekarza.";
+"poison.say" = "Przez telefon podać: jaka roślina, ile, kiedy, wiek i waga.";
 "poison.title" = "Podejrzenie zatrucia";
 "profile.badges" = "Odznaki";
 "profile.clear" = "W ogrodzie nic nie jest znane jako trujące";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Rozpoznanie niepewne: traktować jak trującą.";
 "undo" = "Cofnij";
 "undo.name" = "Cofnij: %@";
+"unsure.keepAway" = "Trzymać z dala od dzieci, psów i kotów.";
+"unsure.likely" = "Prawdopodobnie: %@";
+"unsure.maybe" = "Może to: %@";
+"unsure.missing" = "Brakuje jeszcze";
+"unsure.title" = "Jeszcze niepewne";
 "water.a11y" = "%@, podlewanie: %@";
 "water.check" = "To tylko wskazówka: najpierw włożyć palec w ziemię. Jeśli jest jeszcze wilgotna, poczekać.";
 "water.check.winter" = "Zimą aplikacja przyjmuje dłuższe odstępy. To tylko wskazówka: najpierw włożyć palec w ziemię, wcześniej przy suchym powietrzu z ogrzewania. Jeśli jest jeszcze wilgotna, poczekać.";

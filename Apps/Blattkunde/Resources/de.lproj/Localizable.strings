@@ -201,6 +201,9 @@
 "light.title" = "Lichtmesser";
 "light.waiting" = "Messung läuft";
 "light.waiting.body" = "Gleich sehen Sie, welche Pflanzen zu diesem Licht passen.";
+"look.bold" = "Neu";
+"look.classic" = "Bisher";
+"look.title" = "Gestaltung zum Testen";
 "more.add.body" = "Das neue Foto kommt zu den vorhandenen dazu. Es zählt nicht als weitere Auswertung.";
 "more.add.button" = "Foto ergänzen";
 "more.body" = "Nehmen Sie die Pflanze neu auf, diesmal mit diesem Teil im Bild. Das zählt als neue Bestimmung.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "ohne Gratis-Tage";
 "paywall.per.month" = "im Monat";
 "paywall.per.year" = "im Jahr";
+"paywall.renewsLine" = "%@, verlängert sich";
 "paywall.sub" = "Gilt für Bestimmen und Doktor. Gift-Einstufung, Pflege, Garten und Herbar bleiben immer gratis.";
 "paywall.then" = "mit Premium unbegrenzt";
 "paywall.title" = "Jede Pflanze\nbestimmen";
-"paywall.renewsLine" = "%@, verlängert sich";
 "plant.generic" = "Ihre Pflanze";
 "plant.unidentified" = "Nicht bestimmt";
 "plant.unidentified.body" = "Ob diese Pflanze giftig ist und welche Pflege sie braucht, weiß die App nicht.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "Der Giftdienst berät hier nur Fachleute. Für alle anderen ist diese Nummer da. In Nordirland: Hausarzt oder dessen Notdienst; kommt dort nicht schnell Rat, in die Notaufnahme.";
 "poison.people.regional" = "Auch ohne Beschwerden gleich anrufen. Wählen Sie die Stelle für Ihre Gegend.";
 "poison.people.unknown" = "Für dieses Land kennen wir keine belegte Nummer. Rufen Sie den örtlichen Notruf oder einen Arzt an.";
+"poison.say" = "Sagen Sie am Telefon: welche Pflanze, wie viel, wann, Alter und Gewicht.";
 "poison.title" = "Verdacht auf Vergiftung";
 "profile.badges" = "Abzeichen";
 "profile.clear" = "Im Garten ist nichts als giftig bekannt";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Nicht sicher bestimmt: wie giftig behandeln.";
 "undo" = "Rückgängig";
 "undo.name" = "Rückgängig: %@";
+"unsure.keepAway" = "Von Kindern, Hund und Katze fernhalten.";
+"unsure.likely" = "Wahrscheinlich %@";
+"unsure.maybe" = "Vielleicht: %@";
+"unsure.missing" = "Hier fehlt noch";
+"unsure.title" = "Noch nicht sicher";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
 "water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher. Ist sie noch feucht, warten Sie.";

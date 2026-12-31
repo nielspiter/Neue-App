@@ -54,10 +54,37 @@ struct PlantResultView: View {
 
     private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: specimens.map(\.number)) }
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private static let careID = "care"
+    /// Neue Gestaltung nur für die noch unsichere Bestimmung.
+    private var showsUnsurePage: Bool { analysis.asksForMorePhotos && LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
+        Group {
+            if showsUnsurePage { unsurePage } else { classicPage }
+        }
+        .onAppear(perform: onShown)
+        .modifier(LastWateredQuestion(isPresented: $asksWatered) { save(inGarden: true, wateredDaysAgo: $0) })
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(coreText("common.ok")) {}
+        } message: { Text(T("save.failed.body")) }
+        .fullScreenCover(isPresented: $showsCamera, onDismiss: {
+            // Erst nach dem Schließen der Kamera weiter: Die neue Auswertung ersetzt diese Seite.
+            guard let photo = addedPhoto else { return }
+            addedPhoto = nil
+            onAddPhoto?(photo)
+        }) {
+            PhotoCapture { image in
+                addedPhoto = image
+                showsCamera = false
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    private var classicPage: some View {
         ScrollViewReader { reader in
             PhotoPage(headerHeight: isLarge ? 316 : 356, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 340) { top in
                 photo(top: top)
@@ -93,23 +120,122 @@ struct PlantResultView: View {
                 moreBelow
             }
         }
-        .onAppear(perform: onShown)
-        .modifier(LastWateredQuestion(isPresented: $asksWatered) { save(inGarden: true, wateredDaysAgo: $0) })
-        .alert(T("save.failed.title"), isPresented: $saveFailed) {
-            Button(coreText("common.ok")) {}
-        } message: { Text(T("save.failed.body")) }
-        .fullScreenCover(isPresented: $showsCamera, onDismiss: {
-            // Erst nach dem Schließen der Kamera weiter: Die neue Auswertung ersetzt diese Seite.
-            guard let photo = addedPhoto else { return }
-            addedPhoto = nil
-            onAddPhoto?(photo)
-        }) {
-            PhotoCapture { image in
-                addedPhoto = image
-                showsCamera = false
+    }
+
+    // MARK: Noch unsicher (neue Gestaltung)
+
+    /// Überschrift ist die Unsicherheit, nicht der vermutete Name. Neben dem eigenen Foto steht leer der Platz für das Foto, das fehlt:
+    /// Ein Tipp darauf nimmt es auf, wie der Hauptknopf.
+    private var unsurePage: some View {
+        ScrollViewReader { reader in
+            PhotoPage(headerHeight: isLarge ? 230 : 206, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 430) { top in
+                unsurePhotos(top: top)
+            } content: {
+                VStack(alignment: .leading, spacing: 0) {
+                    FirstBlock {
+                        unsureTitle
+                        if UnsurePlant.showsOneWarning(analysis.toxicity) { UnsureWarning(toxicity: analysis.toxicity) } else { ToxicBand(raw) }
+                        VStack(alignment: .leading, spacing: 16) {
+                            if let note { quiet(note) }
+                            if isLarge { SectionTitle(T("more.title", partName(analysis.needMore))) }
+                            quiet(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
+                            if isLarge { unsureActions }
+                            careLink(reader)
+                            if Keep.canSave(isDemo: isDemo) && savedNumber == nil { quiet(T("result.kept")) }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 14)
+                    }
+                    details
+                        .id(Self.careID)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
             }
-            .ignoresSafeArea()
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                unsureActions
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
+                    .bottomBarBackground()
+            } else if !isScrolled {
+                moreBelow
+            }
+        }
+    }
+
+    private func unsurePhotos(top: CGFloat) -> some View {
+        GeometryReader { proxy in
+            let own: CGFloat = ((proxy.size.width - 2) * 0.62).rounded()
+            HStack(spacing: 2) {
+                WaterPhoto(image: image, level: nil, shade: 0)
+                    .frame(width: own)
+                    .overlay(alignment: .bottomLeading) {
+                        if isDemo { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.leading, 20).padding(.bottom, 14) }
+                    }
+                MissingPhotoTile(part: partName(analysis.needMore).sentenceStart, top: top + 60, action: takeMissingPhoto)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            CloseCircle(onPhoto: true) { close() }
+                .padding(.trailing, 16)
+                .padding(.top, top + 8)
+        }
+    }
+
+    private var unsureTitle: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            PageTitle(UnsurePlant.headline(analysis))
+            if let line = UnsurePlant.guesses(analysis) {
+                Text(line)
+                    .font(HerbFont.scaled(17))
+                    .foregroundStyle(Herb.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
+    }
+
+    private var unsureActions: some View {
+        VStack(spacing: 4) {
+            Button(action: takeMissingPhoto) {
+                Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
+            }
+            .buttonStyle(BlockButtonStyle())
+            // Passen beide Wörter nicht nebeneinander, stehen sie untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    quietButton("result.garden", oneLine: true, action: addToGarden)
+                    quietButton("result.herbar", oneLine: true) { save(inGarden: false) }
+                }
+                VStack(spacing: 0) {
+                    quietButton("result.garden", oneLine: false, action: addToGarden)
+                    quietButton("result.herbar", oneLine: false) { save(inGarden: false) }
+                }
+            }
+        }
+    }
+
+    private func quietButton(_ key: String, oneLine: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(T(key))
+                .font(HerbFont.scaled(17, weight: .semibold))
+                .foregroundStyle(Herb.jade)
+                .multilineTextAlignment(.center)
+                .lineLimit(oneLine ? 1 : nil)
+                .fixedSize(horizontal: oneLine, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func takeMissingPhoto() {
+        if onAddPhoto == nil { retake() } else { showsCamera = true }
     }
 
     // MARK: Foto

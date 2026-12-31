@@ -389,5 +389,15 @@
  "add.photo": "Foto maken",
  "add.photo.library": "Kies uit Foto's",
  "plant.unidentified": "Niet herkend",
- "plant.unidentified.body": "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft."
+ "plant.unidentified.body": "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft.",
+ "look.title": "Vormgeving om te testen",
+ "look.classic": "Huidig",
+ "look.bold": "Nieuw",
+ "unsure.title": "Nog niet zeker",
+ "unsure.likely": "Waarschijnlijk %@",
+ "unsure.maybe": "Misschien: %@",
+ "unsure.missing": "Ontbreekt nog",
+ "unsure.keepAway": "Uit de buurt houden van kinderen, honden en katten.",
+ "poison.say": "Vertel aan de telefoon: welke plant, hoeveel, wanneer, leeftijd en gewicht.",
+ "paywall.renewsLine": "%@, wordt automatisch verlengd"
 }

@@ -22,6 +22,7 @@ struct ProfileScreen: View {
     /// Nur für Bildschirmfotos (`-shotPoison YES`): öffnet die Nummern bei Vergiftung.
     @State private var shotPoison = UserDefaults.standard.bool(forKey: "shotPoison")
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Linker Rand der Listenzeilen, gemessen am Titel (je nach iPhone 16 oder 20): Fotos und Hinweis halten denselben.
     @State private var edge: CGFloat = 20
 
@@ -89,6 +90,12 @@ struct ProfileScreen: View {
                 .listRowBackground(Herb.sheet)
                 Section {
                     LanguagePicker()
+                    // Nur in Testversionen.
+                    if LookVariant.isTestBuild {
+                        Picker(T("look.title"), selection: $lookRaw) {
+                            ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                    }
                 }
                 .listRowBackground(Herb.sheet)
                 Section {

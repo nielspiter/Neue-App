@@ -26,10 +26,15 @@ struct PoisonHelpView: View {
     /// Land laut iPhone, für unterwegs umstellbar. Wird nicht gespeichert.
     @State private var region = PoisonHelp.deviceRegion ?? ""
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var help: PoisonHelp { PoisonHelp.forRegion(region) }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold { PoisonHelpQuickView() } else { classic }
+    }
+
+    private var classic: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -83,24 +88,13 @@ struct PoisonHelpView: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
             Picker(T("poison.country"), selection: $region) {
-                ForEach(choices, id: \.self) { code in Text(name(code)).tag(code) }
+                ForEach(PoisonHelp.countryChoices, id: \.self) { code in Text(PoisonHelp.countryName(code)).tag(code) }
             }
             .pickerStyle(.menu)
             .tint(Herb.jade)
             .frame(minHeight: 44)
             .padding(.leading, -12)
         }
-    }
-
-    /// Das Land des iPhones steht immer in der Liste, auch ohne eigenen Eintrag.
-    private var choices: [String] {
-        let own = PoisonHelp.deviceRegion ?? ""
-        let sorted = PoisonHelp.listed.sorted { name($0).localizedCompare(name($1)) == .orderedAscending }
-        return sorted.contains(own) ? sorted : [own] + sorted
-    }
-
-    private func name(_ code: String) -> String {
-        code.isEmpty ? T("poison.country.none") : (PlantLanguage.locale.localizedString(forRegionCode: code) ?? code)
     }
 
     private func block(_ title: String, _ body: String) -> some View {
@@ -112,6 +106,19 @@ struct PoisonHelpView: View {
 
     private func text(_ body: String) -> some View {
         Text(body).font(HerbFont.scaled(17)).foregroundStyle(Herb.ink).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension PoisonHelp {
+    /// Das Land des iPhones steht immer in der Liste, auch ohne eigenen Eintrag.
+    static var countryChoices: [String] {
+        let own = deviceRegion ?? ""
+        let sorted = listed.sorted { countryName($0).localizedCompare(countryName($1)) == .orderedAscending }
+        return sorted.contains(own) ? sorted : [own] + sorted
+    }
+
+    static func countryName(_ code: String) -> String {
+        code.isEmpty ? T("poison.country.none") : (PlantLanguage.locale.localizedString(forRegionCode: code) ?? code)
     }
 }
 

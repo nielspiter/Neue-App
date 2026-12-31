@@ -201,6 +201,9 @@
 "light.title" = "Luxmètre";
 "light.waiting" = "Mesure en cours";
 "light.waiting.body" = "Vous verrez dans un instant quelles plantes conviennent à cette lumière.";
+"look.bold" = "Nouvelle";
+"look.classic" = "Actuelle";
+"look.title" = "Présentation à tester";
 "more.add.body" = "La nouvelle photo s'ajoute aux photos existantes. Elle ne compte pas comme une analyse de plus.";
 "more.add.button" = "Ajouter une photo";
 "more.body" = "Reprenez la plante en photo, cette fois avec cette partie visible. Cela compte comme une nouvelle identification.";
@@ -223,10 +226,10 @@
 "paywall.notrial" = "sans jours gratuits";
 "paywall.per.month" = "par mois";
 "paywall.per.year" = "par an";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "paywall.sub" = "Vaut pour l'identification et le docteur. Toxicité, entretien, jardin et herbier restent toujours gratuits.";
 "paywall.then" = "illimitées avec Premium";
 "paywall.title" = "Identifier\nchaque plante";
-"paywall.renewsLine" = "%@, renouvellement automatique";
 "plant.generic" = "Votre plante";
 "plant.unidentified" = "Non identifiée";
 "plant.unidentified.body" = "L'app ne sait pas si cette plante est toxique ni de quels soins elle a besoin.";
@@ -247,6 +250,7 @@
 "poison.people.healthline" = "Ici, le service antipoison ne conseille que les professionnels. Pour toute autre personne, c'est ce numéro. En Irlande du Nord : le médecin traitant ou la garde médicale ; sans réponse rapide, allez aux urgences.";
 "poison.people.regional" = "Appelez tout de suite, même sans symptômes. Choisissez le centre le plus proche.";
 "poison.people.unknown" = "Nous n'avons pas de numéro vérifié pour ce pays. Appelez les secours locaux ou un médecin.";
+"poison.say" = "Au téléphone, indiquez la plante, la quantité, l’heure, l’âge et le poids.";
 "poison.title" = "Suspicion d'intoxication";
 "profile.badges" = "Badges";
 "profile.clear" = "Rien au jardin n'est connu comme toxique";
@@ -370,6 +374,11 @@
 "tox.unsure" = "Identification incertaine : à traiter comme toxique.";
 "undo" = "Annuler";
 "undo.name" = "Annuler : %@";
+"unsure.keepAway" = "Tenir hors de portée des enfants, des chiens et des chats.";
+"unsure.likely" = "Probablement : %@";
+"unsure.maybe" = "Peut-être : %@";
+"unsure.missing" = "Il manque encore";
+"unsure.title" = "Pas encore sûr";
 "water.a11y" = "%@, arrosage : %@";
 "water.check" = "Simple repère : enfoncez d'abord un doigt dans la terre. Si elle est encore humide, attendez.";
 "water.check.winter" = "En hiver, l'app compte des intervalles plus longs. Simple repère : enfoncez d'abord un doigt dans la terre, plus tôt si le chauffage assèche l'air. Si elle est encore humide, attendez.";
