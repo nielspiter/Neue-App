@@ -428,6 +428,7 @@ enum Library {
         guard context.keep(by: write) else { return false }
         HealthLink.ignore(healthIDs)
         if !keepsDraft { RunDraft.clear() }
+        RunDraft.removeDamaged()
         Export.removeFiles()
         // Die Gestaltung zum Testen beginnt wieder bei „Bisher“.
         UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)

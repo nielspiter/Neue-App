@@ -11,6 +11,9 @@ enum RunDraft {
         return dir.appendingPathComponent("laufende-einheit.json")
     }()
 
+    /// Eine Sicherung, die sich nicht lesen lässt. Sie liegt beiseite, denn der nächste Start überschreibt die eigentliche Datei.
+    static let damagedURL = url.appendingPathExtension("defekt")
+
     static func save(_ recording: Recording) {
         queue.async {
             guard let data = try? JSONEncoder().encode(recording) else { return }
@@ -21,9 +24,15 @@ enum RunDraft {
     static func load() -> Recording? {
         queue.sync {
             guard let data = try? Data(contentsOf: url) else { return nil }
-            return try? JSONDecoder().decode(Recording.self, from: data)
+            if let recording = try? JSONDecoder().decode(Recording.self, from: data) { return recording }
+            try? FileManager.default.removeItem(at: damagedURL)
+            try? FileManager.default.moveItem(at: url, to: damagedURL)
+            return nil
         }
     }
 
     static func clear() { queue.async { try? FileManager.default.removeItem(at: url) } }
+
+    /// „Alle Einheiten löschen“: Auch eine beiseitegelegte Sicherung enthält Orte.
+    static func removeDamaged() { queue.sync { try? FileManager.default.removeItem(at: damagedURL) } }
 }

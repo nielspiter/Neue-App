@@ -152,7 +152,7 @@ struct RootView: View {
     private func importFromHealth() {
         // Wartet noch eine eigene Aufzeichnung auf „Speichern“, käme derselbe Lauf der Uhr vor ihr an und stünde doppelt da (`HealthLink.isTwin`).
         guard HealthLink.isOn, !DemoData.requested, !recorder.isActive, finished == nil, interrupted == nil, !showRecord else { return }
-        Task { await HealthLink.importNew(context: context) }
+        Task { await HealthLink.importNew(context: context, tells: false) }
     }
 
     private func prepare() {

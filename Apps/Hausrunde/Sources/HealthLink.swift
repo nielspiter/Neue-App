@@ -299,9 +299,10 @@ enum HealthLink {
     }
 
     /// Übernimmt neue Trainings anderer Quellen (nicht die eigenen) seit der letzten Übernahme. Gibt die Anzahl zurück.
+    /// Lässt sich nichts sichern, ist es 0, und beim nächsten Mal wird es noch einmal versucht. `tells`: Lapio sagt es dann.
     @MainActor
     @discardableResult
-    static func importNew(context: ModelContext, now: Date = .now) async -> Int {
+    static func importNew(context: ModelContext, now: Date = .now, tells: Bool = true) async -> Int {
         // Start der App und Rückkehr in den Vordergrund fallen oft zusammen: nur eine Übernahme zur Zeit (keine Doppelten).
         guard isOn, isAvailable, !isImporting else { return 0 }
         isImporting = true
@@ -350,9 +351,7 @@ enum HealthLink {
             added += 1
         }
         // Erst merken, bis wann übernommen ist, wenn es auch gespeichert ist.
-        if added > 0 {
-            do { try context.save() } catch { return added }
-        }
+        if added > 0, !context.keep(tells: tells) { return 0 }
         // Gemerkt wie Gelöschtes: Wer die eigene Aufzeichnung später löscht, bekommt nicht plötzlich die zweite.
         ignore(twins)
         if let newest { UserDefaults.standard.set(newest, forKey: lastImportKey) }

@@ -211,6 +211,21 @@ final class Runde8Tests: XCTestCase {
         XCTAssertNil(Library.stored(recording(rec.points, day: 2), context: context))
     }
 
+    /// Eine beschädigte Sicherung wird beiseitegelegt, statt vom nächsten Start überschrieben zu werden. „Alle Einheiten löschen“ nimmt sie mit.
+    func testBeschaedigteSicherungLiegtBeiseite() throws {
+        defer { RunDraft.removeDamaged() }
+        let broken = Data("kaputt".utf8)
+        try broken.write(to: RunDraft.url)
+        XCTAssertNil(RunDraft.load())
+        RunDraft.save(recording(track(line(block)), day: 1))
+        XCTAssertNotNil(RunDraft.load())
+        RunDraft.clear()
+        XCTAssertNil(RunDraft.load())
+        XCTAssertEqual(try Data(contentsOf: RunDraft.damagedURL), broken)
+        XCTAssertTrue(Library.deleteAll(context: context))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: RunDraft.damagedURL.path))
+    }
+
     func testVerwerfenNachGescheitertemSpeichern() throws {
         let first = try save(track(line(block)), day: 1)
         let rec = recording(track(line(block), pace: 0.29), day: 2)
