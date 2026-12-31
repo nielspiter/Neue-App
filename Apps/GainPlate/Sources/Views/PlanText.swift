@@ -268,20 +268,56 @@ struct PlanMacroTile: View {
     }
 }
 
-/// Vier Nährwerte nebeneinander.
+/// Vier Nährwerte nebeneinander; ab den Bedienungshilfen-Größen untereinander, damit jede Zahl ganz zu lesen ist.
 struct PlanMacroRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let kcal: Double
     let protein: Double
     let carbs: Double
     let fat: Double
 
     var body: some View {
-        HStack(spacing: 8) {
-            PlanMacroTile(value: kcal.whole, label: "kcal", highlighted: true)
-            PlanMacroTile(value: "\(protein.whole) g", label: T("macro.protein"))
-            PlanMacroTile(value: "\(carbs.whole) g", label: T("macro.carbsShort"))
-            PlanMacroTile(value: "\(fat.whole) g", label: T("macro.fat"))
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                line("\(kcal.whole) kcal", T("macro.kcal"), isMain: true)
+                line("\(protein.whole) g", T("macro.protein"))
+                line("\(carbs.whole) g", T("macro.carbs"))
+                line("\(fat.whole) g", T("macro.fat"))
+            }
+        } else {
+            HStack(spacing: 8) {
+                PlanMacroTile(value: kcal.whole, label: "kcal", highlighted: true)
+                PlanMacroTile(value: "\(protein.whole) g", label: T("macro.protein"))
+                PlanMacroTile(value: "\(carbs.whole) g", label: T("macro.carbsShort"))
+                PlanMacroTile(value: "\(fat.whole) g", label: T("macro.fat"))
+            }
         }
+    }
+
+    /// Bezeichnung links, Zahl rechts; passt beides nicht nebeneinander, steht die Zahl darunter.
+    private func line(_ value: String, _ label: String, isMain: Bool = false) -> some View {
+        let number = Text(value)
+            .font(GPText.section.font.monospacedDigit())
+            .fontWeight(isMain ? .bold : nil)
+            .foregroundStyle(Color.primary)
+        // „Kohlenhydrate“ ist in größter Schrift breiter als das kleine iPhone: Es wird etwas kleiner, statt mitten im Wort umzubrechen.
+        let name = Text(label)
+            .font(GPText.caption.font)
+            .foregroundStyle(Color.surfaceSecondary)
+            .lineLimit(1)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                name
+                Spacer(minLength: 0)
+                number.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                name.minimumScaleFactor(0.5)
+                number.fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
