@@ -623,3 +623,6 @@
 "undo.photo" = "Foto vom %@ gelöscht.";
 "undo.reading" = "Messwert gelöscht.";
 "letter.pdf.failed" = "Das PDF ließ sich nicht erstellen. Mach etwas Platz auf dem iPhone frei und versuch es noch einmal. Der Brief bleibt erhalten.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

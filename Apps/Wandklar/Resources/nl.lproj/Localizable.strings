@@ -623,3 +623,6 @@
 "undo.photo" = "Foto van %@ verwijderd.";
 "undo.reading" = "Meting verwijderd.";
 "letter.pdf.failed" = "De pdf kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw. Je brief blijft bewaard.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

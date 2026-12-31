@@ -21,6 +21,7 @@ enum LocalData {
         badges.reset()
         let hadLanguage = AppLanguage.selected(defaults: defaults) != nil
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) { defaults.removeObject(forKey: key) }
+        defaults.removeObject(forKey: LookVariant.storageKey)
         if hadLanguage { defaults.removeObject(forKey: "AppleLanguages") }
         if defaults === UserDefaults.standard { AppLanguage.applyToCore() }
         DefectPDF.removeFiles()

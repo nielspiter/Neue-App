@@ -14,6 +14,7 @@ struct ProfileScreen: View {
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @AppStorage(AppLanguage.key) private var language = ""
     @AppStorage(AiringLog.activeKey) private var airingActive = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neu gelesen, sobald eine Unterseite geschlossen wird.
     @State private var answers = OnboardingStore.load()
     @State private var path: [Page] = []
@@ -37,6 +38,7 @@ struct ProfileScreen: View {
                     group {
                         row(.reminders, T("profile.reminders"), remindersOn ? T("common.on") : T("common.off"))
                         row(.language, T("lang.title"), language.isEmpty ? T("lang.system") : AppLanguage.nativeName(language))
+                        if LookVariant.isTestBuild { lookMenu }
                         row(.badges, T("profile.badges.row"), T("profile.badges.value", "\(badges.unlocked.count)", "\(badges.all.count)"), last: true)
                     }
                     .padding(.bottom, 18)
@@ -127,6 +129,21 @@ struct ProfileScreen: View {
     private func row(_ page: Page, _ title: String, _ value: String, last: Bool = false) -> some View {
         NavigationLink(value: page) { LinkRow(title: title, value: value, last: last) }
             .buttonStyle(.plain)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Prüfen“.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            LinkRow(title: T("look.title"), value: chosen.title)
+        }
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     @ViewBuilder private func destination(_ page: Page) -> some View {

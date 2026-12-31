@@ -623,3 +623,6 @@
 "undo.photo" = "Usunięto zdjęcie z dnia %@.";
 "undo.reading" = "Usunięto pomiar.";
 "letter.pdf.failed" = "Nie udało się utworzyć pliku PDF. Zwolnij trochę miejsca na iPhonie i spróbuj ponownie. Twoje pismo zostaje.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

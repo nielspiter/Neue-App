@@ -16,6 +16,11 @@ enum SpotPlanner {
         /// Kontrollfoto fällig oder die Stelle wirkt größer: Dann ist die Nachkontrolle nicht erledigt.
         var checkDue = false
         var growing = false
+
+        /// Zur Miete, Fachleute nötig und noch nicht gemeldet: Dann ist die Mängelanzeige der nächste Schritt.
+        var letterIsNext: Bool {
+            isTenant && needsPro && !manualDone.contains("pro") && !landlordNotified && !isResolved
+        }
     }
 
     /// Schritte in Reihenfolge (Kennungen).

@@ -16,32 +16,30 @@ struct HomeView: View {
     /// Der eben angetippte Raum: Der Kringel zieht sich darum, dann öffnet sich die Kamera.
     @State private var ringed: Room?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Erster Start: Prüfung mit gewähltem Raum (der Raum geht als Angabe mit zur Einschätzung, wie bei Kontrollfotos).
     let onScanRoom: (Room) -> Void
     let onRecheck: (Spot) -> Void
     let onOpen: (Spot) -> Void
+    /// Neue Gestaltung: gleich zur Mängelanzeige dieser Stelle.
+    let onLetter: (Spot) -> Void
     /// Foto aus der Mediathek: startet die Prüfung direkt mit diesem Bild.
     let onPhoto: (UIImage, PhotoDate?) -> Void
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var hero: Spot? { HomeHero.pick(spots, sensitive: AppRecipe.isSensitive) }
 
+    /// Neue Gestaltung (`WandStart`); in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
+    private var showsBold: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
+
     var body: some View {
         let _ = day
         let hero = self.hero
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if spots.isEmpty { firstStart } else if let hero { wall(hero) } else { allDone }
-                }
-                .padding(.horizontal, Style.gutter)
-                .padding(.bottom, 24)
+            Group {
+                if showsBold, let hero { bold(hero) } else { classic(hero) }
             }
-            .softBottomEdge()
-            .statusBarShield()
-            .safeAreaInset(edge: .bottom, spacing: 0) { if let hero { recheckBar(hero) } }
-            .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
             .onNewDay { day = .now }
             .onChange(of: pickerItem) { _, item in
@@ -56,6 +54,30 @@ struct HomeView: View {
                 }
             }
             .alert(T("home.photoFailed"), isPresented: $photoFailed) { Button(T("common.ok"), role: .cancel) {} }
+        }
+    }
+
+    private func classic(_ hero: Spot?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if spots.isEmpty { firstStart } else if let hero { wall(hero) } else { allDone }
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.bottom, 24)
+        }
+        .softBottomEdge()
+        .statusBarShield()
+        .safeAreaInset(edge: .bottom, spacing: 0) { if let hero { recheckBar(hero) } }
+        .wandBackground()
+    }
+
+    private func bold(_ spot: Spot) -> some View {
+        WandStart(spot: spot, others: open.filter { $0.id != spot.id },
+                  headline: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive),
+                  status: status(spot), onOpen: onOpen, onRecheck: onRecheck, onLetter: onLetter) {
+            if reminders.isDenied, open.contains(where: \.remindsMe) { ReminderHint().padding(.top, 14) }
+            library
+            privacy
         }
     }
 

@@ -238,10 +238,7 @@ struct SpotDetailView: View {
     }
 
     /// Zur Miete, Fachleute nötig und noch nicht gemeldet: Dann steht die Mängelanzeige als Knopf unter der Warnung statt oben in der Leiste.
-    private var letterIsNext: Bool {
-        let facts = self.facts
-        return facts.isTenant && facts.needsPro && !facts.manualDone.contains("pro") && !facts.landlordNotified && !facts.isResolved
-    }
+    private var letterIsNext: Bool { facts.letterIsNext }
 
     /// Fotos des Vergleichs: Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das vorige mit dem neuesten.
     private var comparePair: (base: SpotCheck, last: SpotCheck)? {

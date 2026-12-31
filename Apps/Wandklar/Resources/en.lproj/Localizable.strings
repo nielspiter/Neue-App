@@ -623,3 +623,6 @@
 "undo.photo" = "Photo from %@ deleted.";
 "undo.reading" = "Reading deleted.";
 "letter.pdf.failed" = "The PDF could not be created. Free up some space on your iPhone and try again. Your letter is kept.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

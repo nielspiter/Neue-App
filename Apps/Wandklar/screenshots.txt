@@ -61,7 +61,17 @@ f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotificati
 p2-pruefen-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p3-einkreisen-polnisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openSheet outline -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+# Neue Gestaltung (Kringel mit Daten bis unter die Uhr); „sonder“ = Ernstfall mit drittem Foto von heute (-seedToday YES).
+02n-pruefen-neu -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold
+02n-pruefen-neu-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold
+02n-pruefen-neu-sonder-unten -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -shotScroll bottom -lookVariant bold
+02-pruefen-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on
+07n-pruefen-neu-gross -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p2n-pruefen-neu-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+p2n-pruefen-neu-polnisch-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
+08n-pruefen-neu-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold
+08n-pruefen-neu-dunkel-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold
 08-pruefen-dunkel -shotStage 2 -seedDemo YES -shotNotifications on
 d1-einstieg-dunkel -shotStage 0 -wandklar.welcomed NO
 d4-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3

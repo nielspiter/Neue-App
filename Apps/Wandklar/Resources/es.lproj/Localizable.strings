@@ -623,3 +623,6 @@
 "undo.photo" = "Foto del %@ eliminada.";
 "undo.reading" = "Medición eliminada.";
 "letter.pdf.failed" = "No se pudo crear el PDF. Libera espacio en el iPhone e inténtalo otra vez. Tu carta se conserva.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

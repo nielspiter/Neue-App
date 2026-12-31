@@ -23,7 +23,8 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0, date: $1) })
+                HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onLetter: openLetter,
+                         onPhoto: { startScan(nil, photo: $0, date: $1) })
                     .tag("home")
                     .toolbar(.hidden, for: .tabBar)
                 SpotsView(openSpot: $openSpot, letterFor: $letterFor, onScan: { startScan(nil) }, onRecheck: { startScan($0) }, onRate: rate)
@@ -124,6 +125,12 @@ struct RootView: View {
         } else if AiringLog.reminderIDs.contains(identifier) {
             tab = "air"
         }
+    }
+
+    /// Neue Gestaltung von „Prüfen“: die Stelle öffnen und darüber gleich ihre Mängelanzeige.
+    private func openLetter(_ spot: Spot) {
+        letterFor = spot.id
+        open(spot)
     }
 
     private func open(_ spot: Spot) {
