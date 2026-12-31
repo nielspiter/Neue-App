@@ -85,10 +85,12 @@ struct PlateView: View {
     /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
     var words: [Nutrient: String] = [:]
     var onTap: ((Nutrient) -> Void)?
-    /// Neue Gestaltung: Einzelne Dinge rücken zur Mitte und Namen bleiben weg, die Schrift legt `SetPlate` darüber.
-    var leavesRoom = false
+    /// Essfläche als Anteil des Radius. Die neue Gestaltung (`SetPlate`) braucht einen breiteren Rand für die Namen.
+    var wellShare: CGFloat = 0.84
 
-    private var well: CGFloat { radius * 0.84 }
+    private var well: CGFloat { radius * wellShare }
+    /// Heller Spiegel: ragt etwas über die Felder hinaus.
+    private var mirror: CGFloat { radius * (wellShare == 0.84 ? 0.885 : wellShare + 0.02) }
 
     var body: some View {
         ZStack {
@@ -148,8 +150,8 @@ struct PlateView: View {
             Circle().strokeBorder(Gruen.outline, lineWidth: 1.2)
             Circle()
                 .fill(RadialGradient(stops: [.init(color: Gruen.wellLight, location: 0.9), .init(color: Gruen.wellShade, location: 1)],
-                                     center: .center, startRadius: 0, endRadius: radius * 0.885))
-                .frame(width: radius * 1.77, height: radius * 1.77)
+                                     center: .center, startRadius: 0, endRadius: mirror))
+                .frame(width: mirror * 2, height: mirror * 2)
         }
         .accessibilityHidden(true)
     }
@@ -199,7 +201,7 @@ struct PlateView: View {
         if state.level > 0 {
             if isOwn {
                 FieldMotifView(motif: motifs[nutrient], index: index, radius: well, reach: target, gap: gap,
-                               showsNames: radius >= 80 && !plus.contains(nutrient), leavesRoom: leavesRoom)
+                               showsNames: radius >= 80 && !plus.contains(nutrient))
                     .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {

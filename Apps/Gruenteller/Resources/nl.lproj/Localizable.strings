@@ -56,6 +56,7 @@
 "food.sesame.d" = "tot 140 mg calcium per eetlepel";
 "food.iodsalt" = "Gejodeerd zout";
 "food.iodsalt.d" = "ca. 20 µg jodium per gram, gebruik toch weinig zout";
+"food.iodsalt.week" = "voor de lege plek, gebruik toch weinig zout";
 "food.iodbread" = "Brood met gejodeerd zout";
 "food.iodbread.d" = "vraag het de bakker, dekt een deel";
 "food.iodtablet" = "Jodiumtablet";
@@ -499,6 +500,7 @@
 "detail.change" = "Tijd en hoeveelheid wijzigen";
 "result.reason.unclear" = "hoeveelheid onduidelijk, misschien heel veel";
 "supp.weekly.until" = "geldt tot %@";
+"supp.weekly.title" = "Weekdosis B12";
 "q.pregnant.pregnant" = "Ik ben zwanger";
 "q.pregnant.breastfeeding" = "Ik geef borstvoeding";
 "quick.unknown" = "Niet gevonden: %@. Dat telt niet mee, je kunt in de tabel zoeken.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "Meldingen staan uit, dus er komt geen herinnering. Je kunt ze toestaan in de instellingen van je iPhone.";
 "me.rem.settings" = "Open Instellingen";
 "week.estimate" = "Schatting, geen diagnose.";
+"week.estimate.days" = "Schatting uit %d dagen, geen diagnose.";
+"week.estimate.one" = "Schatting uit één dag, geen diagnose.";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

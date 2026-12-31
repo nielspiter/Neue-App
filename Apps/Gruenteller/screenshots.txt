@@ -29,7 +29,8 @@ light
 43-omega-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail omega3
 06-premium -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
 32-woche-englisch -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (en) -AppleLocale en_US
-# Neue Gestaltung (großer Teller, nur Testversionen); „morgen“ = vier Plätze frei
+# Neue Gestaltung (Namen auf dem Tellerrand, nur Testversionen); „morgen“ = vier Plätze frei
+20n-woche-leer-neu -shotStage 2 -seedDemo YES -seedStand leer -startTab week -lookVariant bold
 02n-woche-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
 25n-woche-vier-frei-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold
 60n-woche-wochendosis-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold
@@ -38,6 +39,14 @@ light
 111n-woche-pl-vier-frei-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 74n-woche-klein-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -shotBreite 320
 07n-woche-gross-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06n-woche-schrift-xxl-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXL
+114n-woche-wochendosis-gross-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12n-woche-gross-weiter-neu -shotStage 2 -seedDemo YES -startTab week -scrollTo nutrients -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+89n-woche-wochendosis-klein-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold -shotBreite 320
+65n-woche-algen-neu -shotStage 2 -seedDemo YES -seedStand algen -startTab week -lookVariant bold
+63n-woche-schwanger-neu -shotStage 2 -seedDemo YES -seedStand schwanger -startTab week -lookVariant bold
+91n-woche-fr-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
+111n-woche-pl-wochendosis-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 # Größte Schrift
 07-woche-gross -shotStage 2 -seedDemo YES -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 12-woche-gross-weiter -shotStage 2 -seedDemo YES -startTab week -scrollTo nutrients -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -48,6 +57,8 @@ light
 dark
 08n-woche-dunkel-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
 25n-woche-vier-frei-dunkel-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold
+60n-woche-wochendosis-dunkel-neu -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -lookVariant bold
+20n-woche-leer-dunkel-neu -shotStage 2 -seedDemo YES -seedStand leer -startTab week -lookVariant bold
 08-woche-dunkel -shotStage 2 -seedDemo YES -startTab week
 37-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg
 38-premium-dunkel -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES

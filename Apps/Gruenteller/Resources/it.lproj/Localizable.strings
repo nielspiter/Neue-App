@@ -56,6 +56,7 @@
 "food.sesame.d" = "fino a 140 mg di calcio per cucchiaio";
 "food.iodsalt" = "Sale iodato";
 "food.iodsalt.d" = "circa 20 µg di iodio per grammo; usa comunque poco sale";
+"food.iodsalt.week" = "per il posto libero; usa comunque poco sale";
 "food.iodbread" = "Pane con sale iodato";
 "food.iodbread.d" = "chiedi al panificio, copre una parte";
 "food.iodtablet" = "Compressa di iodio";
@@ -499,6 +500,7 @@
 "detail.change" = "Cambia ora e quantità";
 "result.reason.unclear" = "quantità non chiara, forse molto alta";
 "supp.weekly.until" = "vale fino al %@";
+"supp.weekly.title" = "Dose settimanale di B12";
 "q.pregnant.pregnant" = "Sono in gravidanza";
 "q.pregnant.breastfeeding" = "Allatto";
 "quick.unknown" = "Non trovato: %@. Non viene contato, puoi cercarlo nella tabella.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "Le notifiche sono disattivate, quindi non arriverà alcun promemoria. Puoi consentirle nelle impostazioni dell’iPhone.";
 "me.rem.settings" = "Apri Impostazioni";
 "week.estimate" = "Stima, non una diagnosi.";
+"week.estimate.days" = "Stima su %d giorni, non una diagnosi.";
+"week.estimate.one" = "Stima su un giorno, non una diagnosi.";
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";

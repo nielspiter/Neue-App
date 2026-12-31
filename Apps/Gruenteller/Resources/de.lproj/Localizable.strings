@@ -57,6 +57,7 @@
 "food.sesame.d" = "bis 140 mg Calcium je Esslöffel";
 "food.iodsalt" = "Jodsalz";
 "food.iodsalt.d" = "ca. 20 µg Jod je Gramm, trotzdem sparsam salzen";
+"food.iodsalt.week" = "für den leeren Platz, sparsam salzen";
 "food.iodbread" = "Brot mit Jodsalz";
 "food.iodbread.d" = "beim Bäcker nachfragen, deckt einen Teil";
 "food.iodtablet" = "Jod-Tablette";
@@ -500,6 +501,7 @@
 "detail.change" = "Zeit und Menge ändern";
 "result.reason.unclear" = "Menge unklar, vielleicht sehr viel";
 "supp.weekly.until" = "gilt bis %@";
+"supp.weekly.title" = "B12-Wochendosis";
 "q.pregnant.pregnant" = "Ich bin schwanger";
 "q.pregnant.breastfeeding" = "Ich stille";
 "quick.unknown" = "Nicht gefunden: %@. Das zählt nicht mit, du kannst in der Tabelle suchen.";
@@ -550,6 +552,8 @@
 "me.rem.denied" = "Mitteilungen sind ausgeschaltet. Ohne sie kommt keine Erinnerung. Du kannst sie in den Einstellungen des iPhones erlauben.";
 "me.rem.settings" = "Einstellungen öffnen";
 "week.estimate" = "Schätzung, keine Diagnose.";
+"week.estimate.days" = "Schätzung aus %d Tagen, keine Diagnose.";
+"week.estimate.one" = "Schätzung aus einem Tag, keine Diagnose.";
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";

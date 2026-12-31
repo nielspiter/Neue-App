@@ -57,6 +57,7 @@
 "food.sesame.d" = "up to 140 mg calcium per tablespoon";
 "food.iodsalt" = "Iodised salt";
 "food.iodsalt.d" = "about 20 µg iodine per gram, still salt sparingly";
+"food.iodsalt.week" = "for the empty spot, still salt sparingly";
 "food.iodbread" = "Bread made with iodised salt";
 "food.iodbread.d" = "ask your baker, covers part of it";
 "food.iodtablet" = "Iodine tablet";
@@ -500,6 +501,7 @@
 "detail.change" = "Change time and amount";
 "result.reason.unclear" = "amount unclear, possibly very high";
 "supp.weekly.until" = "counts until %@";
+"supp.weekly.title" = "Weekly B12 dose";
 "q.pregnant.pregnant" = "I am pregnant";
 "q.pregnant.breastfeeding" = "I am breastfeeding";
 "quick.unknown" = "Not found: %@. It is not counted; you can search the table.";
@@ -550,6 +552,8 @@
 "me.rem.denied" = "Notifications are off, so no reminder will arrive. You can allow them in your iPhone settings.";
 "me.rem.settings" = "Open Settings";
 "week.estimate" = "An estimate, not a diagnosis.";
+"week.estimate.days" = "Estimated from %d days, not a diagnosis.";
+"week.estimate.one" = "Estimated from one day, not a diagnosis.";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

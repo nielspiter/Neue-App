@@ -56,6 +56,7 @@
 "food.sesame.d" = "jusqu’à 140 mg de calcium par cuillère à soupe";
 "food.iodsalt" = "Sel iodé";
 "food.iodsalt.d" = "env. 20 µg d’iode par gramme, mais sale quand même peu";
+"food.iodsalt.week" = "pour la place libre, sale quand même peu";
 "food.iodbread" = "Pain au sel iodé";
 "food.iodbread.d" = "demande à ta boulangerie, couvre une partie";
 "food.iodtablet" = "Comprimé d’iode";
@@ -499,6 +500,7 @@
 "detail.change" = "Modifier l’heure et la quantité";
 "result.reason.unclear" = "quantité incertaine, peut-être très élevée";
 "supp.weekly.until" = "valable jusqu’au %@";
+"supp.weekly.title" = "Dose hebdomadaire de B12";
 "q.pregnant.pregnant" = "Je suis enceinte";
 "q.pregnant.breastfeeding" = "J’allaite";
 "quick.unknown" = "Non trouvé : %@. Cela ne compte pas, tu peux chercher dans le tableau.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "Les notifications sont désactivées, aucun rappel n’arrivera. Tu peux les autoriser dans les réglages de l’iPhone.";
 "me.rem.settings" = "Ouvrir les réglages";
 "week.estimate" = "Estimation, pas un diagnostic.";
+"week.estimate.days" = "Estimation sur %d jours, pas un diagnostic.";
+"week.estimate.one" = "Estimation sur un jour, pas un diagnostic.";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";

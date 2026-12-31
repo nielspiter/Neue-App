@@ -56,6 +56,7 @@
 "food.sesame.d" = "até 140 mg de cálcio por colher de sopa";
 "food.iodsalt" = "Sal iodado";
 "food.iodsalt.d" = "cerca de 20 µg de iodo por grama; mesmo assim, usa pouco sal";
+"food.iodsalt.week" = "para o lugar livre; mesmo assim, usa pouco sal";
 "food.iodbread" = "Pão com sal iodado";
 "food.iodbread.d" = "pergunta na padaria, cobre uma parte";
 "food.iodtablet" = "Comprimido de iodo";
@@ -499,6 +500,7 @@
 "detail.change" = "Alterar hora e quantidade";
 "result.reason.unclear" = "quantidade pouco clara, talvez muito alta";
 "supp.weekly.until" = "conta até %@";
+"supp.weekly.title" = "Dose semanal de B12";
 "q.pregnant.pregnant" = "Estou grávida";
 "q.pregnant.breastfeeding" = "Estou a amamentar";
 "quick.unknown" = "Não encontrado: %@. Isto não conta; podes procurar na tabela.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "As notificações estão desligadas, por isso não chega nenhum lembrete. Podes permiti-las nas definições do iPhone.";
 "me.rem.settings" = "Abrir Definições";
 "week.estimate" = "Estimativa, não é um diagnóstico.";
+"week.estimate.days" = "Estimativa de %d dias, não é um diagnóstico.";
+"week.estimate.one" = "Estimativa de um dia, não é um diagnóstico.";
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";

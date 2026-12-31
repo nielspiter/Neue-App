@@ -3,7 +3,7 @@ import XCTest
 import PhotoCore
 @testable import Gruenteller
 
-/// Neue Gestaltung der Woche (`LookVariant.bold`): der Schalter und die Schrift im Teller.
+/// Neue Gestaltung der Woche (`LookVariant.bold`): der Schalter und die Namen auf dem Tellerrand.
 @MainActor
 final class LookVariantTests: XCTestCase {
     func testNewLookOnlyInTestBuilds() {
@@ -25,142 +25,156 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
     }
 
-    // MARK: Schrift im Teller
+    // MARK: Namen auf dem Tellerrand
 
     /// Feste Breite je Zeichen, damit das Ergebnis nicht an der Schrift des Geräts hängt.
     nonisolated private func rough(_ text: String, _ size: CGFloat, _ isBold: Bool) -> CGFloat {
         CGFloat(text.count) * size * (isBold ? 0.54 : 0.5)
     }
 
-    private func need(_ nutrient: Nutrient, _ level: Int, _ content: PlateLabelNeed.Content, language: String = "de", note: String? = nil,
-                      plus: Bool = false) throws -> PlateLabelNeed {
+    private func need(_ nutrient: Nutrient, _ level: Int, _ language: String, plus: Bool = false) throws -> PlateLabelNeed {
         let key: String = level == 2 ? "light.green" : level == 1 ? "light.yellow" : "light.red"
         let name: String = try LanguageTests.text("nut.\(nutrient.rawValue)", language)
         let word: String = try LanguageTests.text(key, language)
-        return PlateLabelNeed(nutrient: nutrient, level: level, content: content, name: name, word: word, note: note, hasPlus: plus)
+        return PlateLabelNeed(nutrient: nutrient, level: level, name: name, word: word, hasPlus: plus)
     }
 
-    /// Wie im Entwurf: Jod leer, Calcium etwas, B12 als Fläschchen, der Rest mit Fotos.
-    private func usual(_ language: String) throws -> [PlateLabelNeed] {
-        [try need(.protein, 2, .food, language: language), try need(.b12, 2, .single, language: language),
-         try need(.iodine, 0, .empty, language: language, plus: true), try need(.calcium, 1, .food, language: language),
-         try need(.omega3, 2, .food, language: language), try need(.iron, 2, .food, language: language)]
+    private func needs(_ levels: [Int], _ language: String, plus: Nutrient? = .iodine) throws -> [PlateLabelNeed] {
+        try zip(Nutrient.plateOrder, levels).map { try need($0, $1, language, plus: $0 == plus) }
     }
 
+    /// Reihenfolge Protein, B12, Jod, Calcium, Omega-3, Eisen. Wie im Entwurf: Jod leer, Calcium etwas.
+    private func usual(_ language: String) throws -> [PlateLabelNeed] { try needs([2, 2, 0, 1, 2, 2], language) }
     /// Sonderzustand: vier Plätze frei.
-    private func fourOpen(_ language: String) throws -> [PlateLabelNeed] {
-        [try need(.protein, 0, .empty, language: language), try need(.b12, 2, .single, language: language),
-         try need(.iodine, 0, .empty, language: language, plus: true), try need(.calcium, 0, .empty, language: language),
-         try need(.omega3, 2, .food, language: language), try need(.iron, 0, .empty, language: language)]
-    }
+    private func fourOpen(_ language: String) throws -> [PlateLabelNeed] { try needs([0, 2, 0, 0, 2, 0], language) }
 
-    private func check(_ labels: [Nutrient: PlateLabel], radius: CGFloat, hasBowl: Bool, _ name: String) {
+    private func degrees(_ angle: CGFloat) -> CGFloat { angle * 180 / .pi }
+
+    private func check(_ needs: [PlateLabelNeed], radius: CGFloat, _ name: String, measure: (String, CGFloat, Bool) -> CGFloat) throws {
+        let labels = try XCTUnwrap(PlateLabels.plan(needs, radius: radius, measure: measure), name)
         XCTAssertEqual(labels.count, 6, name)
+        XCTAssertEqual(Set(labels.values.map(\.nameSize)).count, 1, "\(name): alle Namen gleich groß")
         let well: CGFloat = radius * PlateLabels.wellShare
-        let bowl = PlateLabels.bowl(radius: radius)
-        for (index, nutrient) in Nutrient.plateOrder.enumerated() {
-            guard let label = labels[nutrient] else { continue }
-            XCTAssertGreaterThanOrEqual(label.wordSize, 12, name)
-            for corner in PlateLabels.corners(label.box) where label.isBadge {
-                XCTAssertLessThanOrEqual(hypot(corner.x, corner.y), radius, "\(name): Schild \(nutrient) ragt über den Teller")
+        for (index, need) in needs.enumerated() {
+            let label = try XCTUnwrap(labels[need.nutrient], name)
+            let spot = "\(name): \(need.nutrient)"
+            XCTAssertGreaterThanOrEqual(label.wordSize, 12, spot)
+            // „gut“ und „etwas“ stehen immer am Rand, bei „noch Platz“ steht das Wort am Rand oder im Feld.
+            if need.level > 0 { XCTAssertTrue(label.hasWordOnRim, spot) }
+            if need.level == 0 { XCTAssertTrue(label.hasWordOnRim || label.note != nil, spot) }
+            let shown: String = label.glyphs.map(\.text).joined()
+            let wanted: String = need.name + (label.hasWordOnRim ? need.word : "")
+            XCTAssertEqual(shown, wanted.replacingOccurrences(of: " ", with: ""), spot)
+            for glyph in label.glyphs {
+                // Nichts steht auf dem Kopf oder senkrecht, und jedes Zeichen bleibt über seinem Feld.
+                XCTAssertLessThan(abs(degrees(glyph.turn)), 86, spot)
+                var away: CGFloat = abs(degrees(glyph.angle) - CGFloat(index) * 60)
+                away = min(away, abs(away - 360))
+                XCTAssertLessThan(away, 29, spot)
             }
-            for row in label.rows where !label.isBadge {
-                XCTAssertTrue(PlateLabels.corners(row).allSatisfy { PlateLabels.isInField($0, index: index, well: well) }, "\(name): \(nutrient)")
-                if hasBowl { XCTAssertGreaterThan(PlateLabels.distance(row, bowl.center), bowl.radius + 7, "\(name): \(nutrient) am Schälchen") }
+            guard let note = label.note else { continue }
+            XCTAssertEqual(note.lines.joined(separator: " "), need.word, spot)
+            XCTAssertEqual(note.plus != nil, need.hasPlus, spot)
+            for row in note.rows {
+                XCTAssertTrue(PlateLabels.corners(row).allSatisfy { PlateLabels.isInField($0, index: index, well: well) }, spot)
+                if let plus = note.plus { XCTAssertFalse(plus.intersects(row), "\(spot): Plus und Wort") }
             }
-            for other in Nutrient.plateOrder where other != nutrient {
-                for row in labels[other]?.rows ?? [] {
-                    XCTAssertFalse(label.rows.contains { $0.intersects(row) }, "\(name): \(nutrient) und \(other)")
-                }
-            }
+            if let plus = note.plus { XCTAssertGreaterThanOrEqual(plus.width, 18, spot) }
         }
     }
 
-    /// Air (171 bis 178) und SE (134): Deutsch, Englisch und Niederländisch stehen im Teller.
-    func testLabelsStandInsideThePlate() throws {
-        for radius in [CGFloat(134), 150, 170, 178] {
-            for language in ["de", "en", "nl"] {
-                for needs in [try usual(language), try fourOpen(language)] {
-                    let found = PlateLabels.plan(needs, radius: radius, hasBowl: true, measure: rough)
-                    let labels = try XCTUnwrap(found, "\(language) \(radius)")
-                    check(labels, radius: radius, hasBowl: true, "\(language) \(radius)")
-                }
-            }
-        }
-    }
-
-    /// Schilder nur über Essen; leere und ruhige Felder tragen freie Schrift.
-    func testBadgesOnlyOverFood() throws {
-        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 178, hasBowl: true, measure: rough))
-        for nutrient in [Nutrient.protein, .iron, .omega3] { XCTAssertEqual(labels[nutrient]?.isBadge, true) }
-        for nutrient in [Nutrient.b12, .iodine, .calcium] { XCTAssertEqual(labels[nutrient]?.isBadge, false) }
-        XCTAssertEqual(labels[.iodine]?.plus, .above)
-        // Das Schild liegt zum größeren Teil am Rand, nicht mitten auf dem Essen.
-        let protein: CGRect = try XCTUnwrap(labels[.protein]?.box)
-        XCTAssertGreaterThan(-protein.midY, 178 * PlateLabels.wellShare)
-    }
-
-    /// Ob es passt oder nicht: Was im Teller steht, stößt in keiner Sprache an.
-    func testNoLanguageOverlaps() throws {
+    /// Mit der echten Schrift: alle Sprachen, vom kleinsten bis zum größten Teller, auch wenn alles „etwas“ heißt.
+    func testNamesFitOnTheRimInEveryLanguage() throws {
         for language in LanguageTests.all {
-            for radius in stride(from: CGFloat(110), through: 180, by: 10) {
-                for needs in [try usual(language), try fourOpen(language)] {
-                    for hasBowl in [true, false] {
-                        guard let labels = PlateLabels.plan(needs, radius: radius, hasBowl: hasBowl, measure: SetPlate.measure) else { continue }
-                        check(labels, radius: radius, hasBowl: hasBowl, "\(language) \(radius)")
-                    }
-                }
+            for radius in stride(from: PlateLabels.smallest, through: 200, by: 10) {
+                let name = "\(language) \(radius)"
+                try check(try usual(language), radius: radius, name, measure: SetPlate.advance)
+                try check(try fourOpen(language), radius: radius, name + " vier frei", measure: SetPlate.advance)
+                try check(try needs([1, 1, 1, 1, 1, 1], language, plus: .calcium), radius: radius, name + " etwas", measure: SetPlate.advance)
             }
         }
+    }
+
+    /// Auf dem großen iPhone stehen die deutschen Namen groß und höchstens mäßig gedreht.
+    func testGermanNamesAreLargeAndCalm() throws {
+        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 190, measure: SetPlate.advance))
+        for label in labels.values {
+            XCTAssertGreaterThanOrEqual(label.nameSize, 15)
+            XCTAssertTrue(label.glyphs.allSatisfy { abs(degrees($0.turn)) < 72 })
+        }
+        for nutrient in [Nutrient.protein, .calcium] {
+            XCTAssertTrue(labels[nutrient]?.glyphs.allSatisfy { abs(degrees($0.turn)) < 28 } ?? false)
+        }
+    }
+
+    /// Unter dem Pluszeichen steht „noch Platz“, auch wenn es schon auf dem Rand steht.
+    func testPlusAlwaysHasItsWord() throws {
+        for language in LanguageTests.all {
+            let labels = try XCTUnwrap(PlateLabels.plan(try usual(language), radius: 190, measure: SetPlate.advance), language)
+            let note = try XCTUnwrap(labels[.iodine]?.note, language)
+            let plus: CGRect = try XCTUnwrap(note.plus, language)
+            XCTAssertTrue(note.rows.allSatisfy { $0.minY >= plus.maxY }, language)
+            XCTAssertNil(labels[.calcium]?.note, "„etwas“ steht am Rand")
+        }
+    }
+
+    /// Unten läuft die Schrift von links nach rechts und steht aufrecht.
+    func testLowerNamesReadFromLeftToRight() throws {
+        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 170, measure: rough))
+        for nutrient in Nutrient.plateOrder {
+            let places: [CGFloat] = (labels[nutrient]?.glyphs ?? []).map { sin($0.angle) }
+            XCTAssertFalse(places.isEmpty)
+            XCTAssertEqual(places, places.sorted(), "\(nutrient)")
+        }
+    }
+
+    /// Der Beispielteller trägt nur Namen; passt ein Wort gar nicht, gibt es keine Beschriftung, sondern die Liste.
+    func testExampleHasOnlyNamesAndTooLongFallsBack() throws {
+        var bare = try usual("de")
+        for index in bare.indices {
+            bare[index].word = ""
+            bare[index].hasPlus = false
+        }
+        let labels = try XCTUnwrap(PlateLabels.plan(bare, radius: 150, measure: rough))
+        XCTAssertTrue(labels.values.allSatisfy { $0.note == nil && $0.glyphs.allSatisfy(\.isName) })
         var long = try usual("de")
-        long[2].word = "noch sehr viel freier Platz im Feld"
-        XCTAssertNil(PlateLabels.plan(long, radius: 178, hasBowl: true, measure: rough), "zu lang: Namen nach außen")
+        long[3].word = "schon ein ganz kleines bisschen davon"
+        XCTAssertNil(PlateLabels.plan(long, radius: 190, measure: rough))
     }
 
-    /// Ist auch der größte leere Platz schon halb gefüllt, steht das kleine Pluszeichen am Namen.
-    func testPlusOverFoodStaysSmall() throws {
-        var needs = try usual("de")
-        needs[2] = try need(.iodine, 2, .single)
-        needs[3] = try need(.calcium, 1, .food, plus: true)
-        let labels = try XCTUnwrap(PlateLabels.plan(needs, radius: 170, hasBowl: false, measure: rough))
-        XCTAssertEqual(labels[.calcium]?.plus, .beside)
-        check(labels, radius: 170, hasBowl: false, "Calcium etwas")
+    func testWordsAreSplitEvenly() {
+        XCTAssertEqual(PlateLabels.splits("noch Platz"), [["noch Platz"], ["noch", "Platz"]])
+        XCTAssertEqual(PlateLabels.splits("encore de la place")[1], ["encore de", "la place"])
+        XCTAssertTrue(PlateLabels.splits("").isEmpty)
     }
 
-    /// Der Teller ist ganz im Bild, das Schälchen ragt höchstens in den Seitenrand.
-    func testPlateAndBowlStayOnThePage() {
-        let pages: [(CGFloat, CGFloat)] = [(380, 671), (362, 644), (335, 508), (335, 589), (280, 508)]
-        for (width, viewport) in pages {
-            let radius = PlateLabels.radius(width: width, viewport: viewport)
-            let left: CGFloat = max((width - radius * 2.207) / 2, 0)
-            XCTAssertLessThanOrEqual(left + radius * 2, width)
-            XCTAssertLessThanOrEqual(left + radius + PlateLabels.bowlImage(radius: radius).maxX, width + 15)
-            XCTAssertLessThanOrEqual(radius * 2.14 + 232, viewport + 14, "Vorschlag und Ergänzung im ersten Bild")
+    /// Vorschlag und Ergänzungen (auch mit laufender Wochendosis) enden 10 Punkte über dem Knopf, der Teller ist ganz im Bild.
+    func testRowsEndAboveTheButton() {
+        // Breite und Höhe der Seite, gemessene Überschrift, gemessene Zeilen.
+        let pages: [(CGSize, CGFloat, CGFloat, Bool)] = [
+            (CGSize(width: 420, height: 671), 63, 143, false), (CGSize(width: 402, height: 633), 63, 143, false),
+            (CGSize(width: 420, height: 671), 90, 143, false), (CGSize(width: 375, height: 508), 34, 127, true),
+            (CGSize(width: 375, height: 493), 34, 135, true)
+        ]
+        for (page, head, rows, isLow) in pages {
+            let radius: CGFloat = PlateLabels.radius(page: page, head: head, rows: rows, isLow: isLow, margin: 20)
+            let slack: CGFloat = PlateLabels.slack(page: page, head: head, rows: rows, radius: radius, isLow: isLow)
+            XCTAssertLessThanOrEqual(radius * 2, page.width - 40)
+            XCTAssertGreaterThanOrEqual(radius, PlateLabels.smallest)
+            XCTAssertLessThanOrEqual(head + rows + PlateLabels.fixed(isLow: isLow) + radius * 2.06 + slack, page.height, "\(page)")
         }
-        XCTAssertGreaterThan(PlateLabels.radius(width: 380, viewport: 0), 100)
+        XCTAssertEqual(PlateLabels.radius(page: .zero, head: 0, rows: 0, isLow: false, margin: 20), 150, "noch nicht gemessen")
     }
 
-    /// Das Schälchen bleibt samt Löffel in der Breite und Höhe des Tellers und ist deutlich kleiner als er.
-    func testBowlStaysWithinThePlate() {
-        for radius in [CGFloat(110), 130, 150, 178] {
-            let image: CGRect = PlateLabels.bowlImage(radius: radius)
-            XCTAssertLessThanOrEqual(image.maxX, radius)
-            XCTAssertLessThanOrEqual(image.maxY, radius)
-            XCTAssertLessThan(image.width, radius * 0.45)
+    /// Die Menge Jod je Gramm steht nicht mehr in der Woche, aber im Blatt zu Jod; „sparsam“ steht an beiden Stellen.
+    func testSaltAmountStaysInTheIodineSheet() throws {
+        let salt = try XCTUnwrap(GapFoods.foods(for: .iodine).first { $0.id == "iodsalt" })
+        XCTAssertTrue(salt.shortDetail.contains("20 µg"))
+        for language in LanguageTests.all {
+            XCTAssertTrue(try LanguageTests.text("food.iodsalt.d", language).contains("20 µg"), language)
+            XCTAssertFalse(try LanguageTests.text("food.iodsalt.week", language).contains("µg"), language)
         }
-    }
-
-    /// Größere Schrift als bisher: auf dem kleinen iPhone Namen mit 14 Punkten, sonst mit 15.
-    func testNamesAreLargeEnough() throws {
-        for language in ["de", "en", "nl"] {
-            for needs in [try usual(language), try fourOpen(language)] {
-                let small = try XCTUnwrap(PlateLabels.plan(needs, radius: 134, hasBowl: true, measure: rough), language)
-                let large = try XCTUnwrap(PlateLabels.plan(needs, radius: 178, hasBowl: true, measure: rough), language)
-                XCTAssertTrue(small.values.allSatisfy { $0.nameSize >= 14 }, language)
-                XCTAssertTrue(large.values.allSatisfy { $0.nameSize >= 15 }, language)
-                XCTAssertEqual(Set(small.values.map(\.nameSize)).count, 1, "alle Namen gleich groß")
-            }
-        }
+        XCTAssertTrue(try LanguageTests.text("food.iodsalt.week", "de").contains("sparsam salzen"))
     }
 
     // MARK: Leere Seiten

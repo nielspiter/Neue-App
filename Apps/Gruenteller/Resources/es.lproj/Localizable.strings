@@ -56,6 +56,7 @@
 "food.sesame.d" = "hasta 140 mg de calcio por cucharada";
 "food.iodsalt" = "Sal yodada";
 "food.iodsalt.d" = "unos 20 µg de yodo por gramo; aun así, usa poca sal";
+"food.iodsalt.week" = "para el sitio libre; aun así, usa poca sal";
 "food.iodbread" = "Pan con sal yodada";
 "food.iodbread.d" = "pregunta en tu panadería, cubre una parte";
 "food.iodtablet" = "Pastilla de yodo";
@@ -499,6 +500,7 @@
 "detail.change" = "Cambiar hora y cantidad";
 "result.reason.unclear" = "cantidad incierta, quizá muy alta";
 "supp.weekly.until" = "cuenta hasta el %@";
+"supp.weekly.title" = "Dosis semanal de B12";
 "q.pregnant.pregnant" = "Estoy embarazada";
 "q.pregnant.breastfeeding" = "Doy el pecho";
 "quick.unknown" = "No encontrado: %@. No cuenta; puedes buscarlo en la tabla.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "Las notificaciones están desactivadas, así que no llegará ningún aviso. Puedes permitirlas en los ajustes del iPhone.";
 "me.rem.settings" = "Abrir ajustes";
 "week.estimate" = "Estimación, no es un diagnóstico.";
+"week.estimate.days" = "Estimación de %d días, no es un diagnóstico.";
+"week.estimate.one" = "Estimación de un día, no es un diagnóstico.";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";

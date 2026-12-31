@@ -56,6 +56,7 @@
 "food.sesame.d" = "wapń: do 140 mg na łyżkę";
 "food.iodsalt" = "Sól jodowana";
 "food.iodsalt.d" = "jod: ok. 20 µg na gram, ale i tak sól oszczędnie";
+"food.iodsalt.week" = "na wolne miejsce, ale i tak sól oszczędnie";
 "food.iodbread" = "Chleb z solą jodowaną";
 "food.iodbread.d" = "zapytaj w piekarni, pokrywa część potrzeb";
 "food.iodtablet" = "Tabletka z jodem";
@@ -499,6 +500,7 @@
 "detail.change" = "Zmień czas i ilość";
 "result.reason.unclear" = "ilość niejasna, może bardzo duża";
 "supp.weekly.until" = "liczy się do %@";
+"supp.weekly.title" = "Tygodniowa dawka B12";
 "q.pregnant.pregnant" = "Jestem w ciąży";
 "q.pregnant.breastfeeding" = "Karmię piersią";
 "quick.unknown" = "Nie znaleziono: %@. To się nie liczy, możesz poszukać w tabeli.";
@@ -549,6 +551,8 @@
 "me.rem.denied" = "Powiadomienia są wyłączone, więc przypomnienie nie przyjdzie. Możesz je włączyć w ustawieniach iPhone’a.";
 "me.rem.settings" = "Otwórz Ustawienia";
 "week.estimate" = "Szacunek, nie diagnoza.";
+"week.estimate.days" = "Szacunek z %d dni, nie diagnoza.";
+"week.estimate.one" = "Szacunek z jednego dnia, nie diagnoza.";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
