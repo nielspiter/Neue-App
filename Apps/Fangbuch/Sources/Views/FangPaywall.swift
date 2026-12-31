@@ -228,9 +228,10 @@ struct FangPaywall: View {
             boldHead(size)
             boldScene(size)
             VStack(alignment: .leading, spacing: 0) {
-                boldFree.padding(.top, isSlim ? 10 : 14)
-                planList(plans, selected, isCompact: true, isRuled: false).padding(.top, 4)
-                Spacer(minLength: isSlim ? 8 : 12)
+                boldFree.padding(.top, isSlim ? 8 : 14)
+                // Eigener Satz, kein Teil von „Jährlich“: deutlich Luft bis zu den Preisen.
+                planList(plans, selected, isCompact: true, isRuled: false).padding(.top, isSlim ? 8 : 14)
+                Spacer(minLength: isSlim ? 6 : 12)
                 boldCondition(plans, selected, hasAmount: hasButton)
                 if hasButton { buyButton(selected).padding(.top, 12) }
                 Spacer(minLength: isSlim ? 6 : 10)
@@ -325,7 +326,7 @@ struct FangPaywall: View {
     /// Die eine fette Zeile: Gratis-Tage, Betrag, Verlängerung, Kündigung, Tag der ersten Abbuchung.
     private func boldCondition(_ plans: [FangPlan], _ selected: FangPlan?, hasAmount: Bool) -> some View {
         steady(plans, selected) { plan in
-            Text(plan.condition(hasAmount: hasAmount))
+            Text(plan.condition(hasAmount: hasAmount, keepsDate: !large))
                 .font(FangStyle.font(large ? 13 : 16, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)

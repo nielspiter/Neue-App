@@ -3,90 +3,97 @@ import UIKit
 import PhotoCore
 
 // „Beißzeit“ in der neuen Gestaltung (`LookVariant.bold`): oben auf klarem Himmel die beste eigene Zeit, darunter der Tag als Lineal an der
-// Wasserlinie. Je Art eine Zeile über die ganze Breite, je Fang ein Punkt genau auf seiner Uhrzeit mit einem kleinen Fisch daran.
+// Wasserlinie. Je Art eine Zeile: links eine ruhige Spalte mit Bild und Name, rechts davon je Fang ein Punkt genau auf seiner Uhrzeit.
 
-/// Wo Punkte und Fische liegen. Reine Rechnung, getestet.
+/// Wo Spalte, Skala und Punkte liegen. Reine Rechnung, getestet.
 enum BoldBiteMath {
     /// Halber Durchmesser des Punkts auf der Uhrzeit und des Kreises mit Zahl.
     static let dot: CGFloat = 5
     static let badge: CGFloat = 9
-    /// Freier Rand zwischen zwei Zeichen, trägt auch den dunklen Rand der Punkte.
+    /// Dunkler Rand um jeden Punkt.
+    static let rim: CGFloat = 1.5
+    /// Freier Rand zwischen zwei Zeichen.
     static let gap: CGFloat = 2
-    /// Ein Fisch ist so lang wie 45 Minuten: Er soll nicht wie eine Zeitspanne wirken.
-    static let body: Double = 0.75
     /// Ab so vielen Fängen innerhalb einer Stunde steht ein Kreis mit Zahl da.
     static let crowd = 5
-    /// Himmel über der Linie, darin die Sonnen; darunter Balken, Striche und Zahlen.
+    /// Himmel über der Linie, darin die Sonnen.
     static let sky: CGFloat = 18
-    static let ruler: CGFloat = 56
-    /// Name der Art über ihren Punkten.
-    static let label: CGFloat = 26
-    static let foot: CGFloat = 8
-    /// Zeile unter dem Bild: „Jetzt“.
-    static let caption: CGFloat = 26
-
-    /// Der Fisch hängt mit dem Maul am Punkt: `right` = Schwanz nach rechts, `left` = gespiegelt.
-    enum Side { case right, left, none }
+    /// So weit reichen die Sonnen unter die Linie. Die Wellen schwanken um höchstens 5 und decken bis 10 darunter: Nie schaut Gelb hervor.
+    static let sunEnd: CGFloat = sky + 7
+    /// Balken, Striche und Zahlen, darunter die Zeile mit dem Wort „Jetzt“: So steht es auch bei vielen Arten ohne Rollen da.
+    static let ruler: CGFloat = 72
+    /// Spalte links für Bild und Name; die Skala beginnt erst rechts davon.
+    static let column: CGFloat = 92
+    static let columnGap: CGFloat = 14
+    /// Höhe einer Zeile mit Bild und Name; gestapelte Punkte machen sie höher.
+    static let row: CGFloat = 46
+    static let foot: CGFloat = 10
 
     struct Mark: Equatable {
         let x: CGFloat
         let count: Int
+        /// 0 = auf der Mitte der Zeile, dann abwechselnd eine Etage darunter und darüber.
         let level: Int
-        let side: Side
         var radius: CGFloat { count > 1 ? BoldBiteMath.badge : BoldBiteMath.dot }
+        var step: Int { level % 2 == 1 ? (level + 1) / 2 : -level / 2 }
     }
 
     struct Lane: Equatable {
         let top: CGFloat
+        let height: CGFloat
         /// Abstand der Etagen.
         let pitch: CGFloat
         let marks: [Mark]
 
-        func y(_ mark: Mark) -> CGFloat { top + BoldBiteMath.label + pitch * (CGFloat(mark.level) + 0.5) }
-        var bottom: CGFloat {
-            let levels: Int = (marks.map(\.level).max() ?? 0) + 1
-            return top + BoldBiteMath.label + pitch * CGFloat(levels) + BoldBiteMath.foot
-        }
+        func y(_ mark: Mark) -> CGFloat { top + height / 2 + pitch * CGFloat(mark.step) }
+        var bottom: CGFloat { top + height }
     }
 
     struct Plan: Equatable {
         let axis: ClosedRange<CGFloat>
         let nowX: CGFloat
         let lanes: [Lane]
-        /// Stücke der Linie „Jetzt“; Namen und Punkte lässt sie frei.
+        /// Stücke der Linie „Jetzt“; Punkte lässt sie frei.
         let nowLine: [ClosedRange<CGFloat>]
         let bottom: CGFloat
 
-        var height: CGFloat { bottom + BoldBiteMath.caption }
+        /// Hier beginnen die Zeilen und der helle Streifen.
+        var first: CGFloat { BoldBiteMath.sky + BoldBiteMath.ruler }
+        var height: CGFloat { bottom + BoldBiteMath.foot }
         var hour: CGFloat { (axis.upperBound - axis.lowerBound) / 24 }
-        var fish: CGFloat { hour * CGFloat(BoldBiteMath.body) }
         var hasCrowd: Bool { lanes.contains { lane in lane.marks.contains { $0.count > 1 } } }
         func x(_ hour: Double) -> CGFloat { axis.lowerBound + CGFloat(min(max(hour, 0), 24)) * self.hour }
     }
 
-    /// `names` = rechtes Ende des Namens je Zeile.
-    static func plan(lanes: [[Double]], names: [CGFloat], width: CGFloat, now: Double) -> Plan {
-        let axis: ClosedRange<CGFloat> = FangStyle.gutter...max(width - FangStyle.gutter, FangStyle.gutter + 24)
+    static func plan(lanes: [[Double]], width: CGFloat, now: Double) -> Plan {
+        let left: CGFloat = FangStyle.gutter + column + columnGap
+        let axis: ClosedRange<CGFloat> = left...max(width - FangStyle.gutter, left + 24)
         let hour: CGFloat = (axis.upperBound - axis.lowerBound) / 24
         let nowX: CGFloat = axis.lowerBound + CGFloat(min(max(now, 0), 24)) * hour
         let first: CGFloat = sky + ruler
         var top: CGFloat = first
         var placed: [Lane] = []
         var free: [ClosedRange<CGFloat>] = []
-        for (index, hours) in lanes.enumerated() {
-            let found = marks(hours, axis: axis, nowX: nowX)
-            let isCrowded: Bool = found.contains { $0.count > 1 }
-            let lane = Lane(top: top, pitch: isCrowded ? 22 : 14, marks: found)
-            let name: CGFloat = names.indices.contains(index) ? names[index] : 0
-            if nowX < name + 4 { free.append(top...(top + label)) }
-            for mark in found where abs(mark.x - nowX) < mark.radius + 3 {
+        for hours in lanes {
+            let lane = self.lane(marks(hours, axis: axis), top: top)
+            for mark in lane.marks where abs(mark.x - nowX) < mark.radius + 3 {
                 let y: CGFloat = lane.y(mark)
                 free.append((y - mark.radius - 3)...(y + mark.radius + 3))
             }
             placed.append(lane)
             top = lane.bottom
         }
-        return Plan(axis: axis, nowX: nowX, lanes: placed, nowLine: pieces(from: first, to: top + 4, without: free), bottom: top)
+        return Plan(axis: axis, nowX: nowX, lanes: placed, nowLine: pieces(from: first, to: top, without: free), bottom: top)
+    }
+
+    /// Die Zeile ist so hoch, dass auch die äußerste Etage ganz darin liegt.
+    static func lane(_ marks: [Mark], top: CGFloat) -> Lane {
+        let isCrowded: Bool = marks.contains { $0.count > 1 }
+        let pitch: CGFloat = isCrowded ? 22 : 14
+        let radius: CGFloat = isCrowded ? badge : dot
+        let steps: Int = marks.map { abs($0.step) }.max() ?? 0
+        let reach: CGFloat = CGFloat(steps) * pitch + radius + rim + gap
+        return Lane(top: top, height: max(row, reach * 2), pitch: pitch, marks: marks)
     }
 
     /// Ab `crowd` Fängen innerhalb einer Stunde ein Kreis in ihrer Mitte, sonst jeder Fang für sich. `hours` aufsteigend.
@@ -107,11 +114,9 @@ enum BoldBiteMath {
         return result
     }
 
-    /// Nichts überdeckt sich: Zuerst zeigt der Fisch nach rechts, sonst nach links, sonst rückt er eine Etage tiefer. Über 24 Uhr und
-    /// über „Jetzt“ ragt er nie. Reicht der Platz nicht, steht nur der Punkt da. Die Uhrzeit bleibt immer genau.
-    static func marks(_ hours: [Double], axis: ClosedRange<CGFloat>, nowX: CGFloat) -> [Mark] {
+    /// Nichts überdeckt sich: Wer keinen Platz hat, rückt auf die nächste Etage. Die Uhrzeit bleibt immer genau.
+    static func marks(_ hours: [Double], axis: ClosedRange<CGFloat>) -> [Mark] {
         let hour: CGFloat = (axis.upperBound - axis.lowerBound) / 24
-        let fish: CGFloat = hour * CGFloat(body)
         var taken: [Int: [ClosedRange<CGFloat>]] = [:]
         func isFree(_ range: ClosedRange<CGFloat>, _ level: Int) -> Bool {
             let used = taken[level] ?? []
@@ -121,36 +126,13 @@ enum BoldBiteMath {
         for group in groups(hours) {
             let x: CGFloat = axis.lowerBound + CGFloat(min(max(group.hour, 0), 24)) * hour
             let radius: CGFloat = group.count > 1 ? badge : dot
-            var range: ClosedRange<CGFloat> = (x - radius)...(x + radius)
-            var side = Side.none
+            let range: ClosedRange<CGFloat> = (x - radius)...(x + radius)
             var level = 0
-            if group.count == 1, let spot = fishSpot(x: x, fish: fish, axis: axis, nowX: nowX, isFree: isFree) {
-                range = spot.range
-                side = spot.side
-                level = spot.level
-            } else {
-                while !isFree(range, level) { level += 1 }
-            }
+            while !isFree(range, level) { level += 1 }
             taken[level, default: []].append(range)
-            result.append(Mark(x: x, count: group.count, level: level, side: side))
+            result.append(Mark(x: x, count: group.count, level: level))
         }
         return result
-    }
-
-    private static func fishSpot(x: CGFloat, fish: CGFloat, axis: ClosedRange<CGFloat>, nowX: CGFloat,
-                                 isFree: (ClosedRange<CGFloat>, Int) -> Bool) -> (range: ClosedRange<CGFloat>, side: Side, level: Int)? {
-        for level in 0..<3 {
-            for side in [Side.right, .left] {
-                let start: CGFloat = side == .right ? x + dot : x - dot - fish
-                let end: CGFloat = start + fish
-                let isInside: Bool = start >= axis.lowerBound && end <= axis.upperBound
-                let hitsNow: Bool = start - 1.5 < nowX && nowX < end + 1.5
-                guard isInside, !hitsNow else { continue }
-                let range: ClosedRange<CGFloat> = min(start, x - dot)...max(end, x + dot)
-                if isFree(range, level) { return (range, side, level) }
-            }
-        }
-        return nil
     }
 
     /// Was von einer senkrechten Linie bleibt, wenn sie die Bereiche in `without` frei lässt. Reste unter 3 Punkten entfallen.
@@ -172,6 +154,11 @@ enum BoldBiteMath {
         case .pike, .perch, .zander, .brown_trout, .carp, .bream, .roach, .eel, .burbot, .catfish, .sturgeon: return true
         default: return false
         }
+    }
+
+    /// „18–21 Uhr“ bricht auch am Strich nie um: unsichtbare Klammern (U+2060) halten die Zahlen zusammen.
+    static func unbroken(_ text: String) -> String {
+        text.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}")
     }
 
     /// Uhrzeiten einer Art in Worten, für VoiceOver und die Liste bei großer Schrift. Viele Fänge fasst die Zeile zu Zeitfenstern zusammen.
@@ -206,8 +193,7 @@ struct BoldBite<Seasons: View>: View {
 
     var body: some View {
         let nowHour: Double = DayLine.position(now, calendar: clock) * 24
-        let names: [CGFloat] = lanes.map { BoldBiteLabel.end($0.species.title) }
-        let plan = BoldBiteMath.plan(lanes: lanes.map(\.hours), names: names, width: FangScreen.bounds.width, now: nowHour)
+        let plan = BoldBiteMath.plan(lanes: lanes.map(\.hours), width: FangScreen.bounds.width, now: nowHour)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head
@@ -257,10 +243,11 @@ struct BoldBite<Seasons: View>: View {
                 if let best {
                     BigNumber(number: T("result.range.short", best.startLabel, best.endLabel), unit: T("bite.hour.unit"), size: large ? 68 : 84)
                 }
-                Text(words)
+                Text(BoldBiteMath.unbroken(words))
                     .font(FangStyle.font(17, .medium))
                     .foregroundStyle(FangStyle.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(words)
             }
             .padding(.top, best == nil ? 14 : 6)
             .accessibilityElement(children: .combine)
@@ -312,32 +299,22 @@ struct BoldBite<Seasons: View>: View {
     private func time(_ hour: Double) -> String { SunTimes.label(hour, on: now, calendar: clock) }
 }
 
-/// Bild und Name einer Art über ihrer Zeile.
+/// Bild und darunter der Name einer Art in der Spalte links.
 private struct BoldBiteLabel: View {
     let species: FishSpecies
-    /// Platz für das Bild, danach beginnen alle Namen.
-    private static let picture: CGFloat = 46
-    private static let space: CGFloat = 8
-
-    /// Rechtes Ende des Namens auf der Seite.
-    static func end(_ name: String) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: 14, weight: .medium)
-        let wide: CGFloat = (name as NSString).size(withAttributes: [.font: font]).width
-        return FangStyle.gutter + picture + space + wide.rounded(.up)
-    }
 
     var body: some View {
         let ratio: CGFloat = FishFigure.of(species).ratio
-        HStack(spacing: Self.space) {
-            BoldBiteFish(species: species, width: min(Self.picture, 22 / ratio)).frame(width: Self.picture, alignment: .leading)
+        VStack(alignment: .leading, spacing: 1) {
+            BoldBiteFish(species: species, width: min(56, 24 / ratio)).frame(height: 24)
             // Feste Größe wie die Zahlen am Lineal; bei großer Schrift ersetzt die Liste das Bild.
             Text(species.title)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Color.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
-        .frame(height: BoldBiteMath.label)
+        .frame(width: BoldBiteMath.column, alignment: .leading)
     }
 }
 
@@ -361,8 +338,8 @@ private struct BoldBiteFish: View {
     }
 }
 
-/// Der Tag unter Wasser: Balken über der besten Zeit, Stunden, je Art eine Zeile, gestrichelt „Jetzt“. Dunkles Wasser ist Nacht, die
-/// Sonnen an der Linie zeigen Auf- und Untergang.
+/// Der Tag unter Wasser: links Bild und Name je Art, rechts davon die Skala mit dem Balken der besten Zeit, die Punkte und gestrichelt
+/// „Jetzt“. Dunkles Wasser ist Nacht, die Sonnen an der Linie zeigen Auf- und Untergang.
 private struct BoldBiteChart: View {
     let plan: BoldBiteMath.Plan
     let lanes: [BiteLanes.Lane]
@@ -400,6 +377,7 @@ private struct BoldBiteChart: View {
     }
 
     /// Dunkler vor Sonnenaufgang und nach Sonnenuntergang, mit einer Stunde Dämmerung; an der Wasserlinie beginnt es weich.
+    /// Das Dunkel vor Sonnenaufgang läuft unter der Spalte links weiter: Sie bleibt gleichmäßig, ohne Kante neben der Skala.
     @ViewBuilder private var night: some View {
         if let sun {
             Canvas { context, size in
@@ -420,6 +398,7 @@ private struct BoldBiteChart: View {
 
     private func drawSuns(_ context: inout GraphicsContext) {
         guard let sun else { return }
+        context.clip(to: Path(CGRect(x: 0, y: 0, width: plan.axis.upperBound + 20, height: BoldBiteMath.sunEnd)))
         for hour in [sun.rise, sun.set] {
             let circle = CGRect(x: plan.x(hour) - 11, y: BoldBiteMath.sky - 11, width: 22, height: 22)
             context.fill(Path(ellipseIn: circle), with: .color(BoldWater.sun))
@@ -427,9 +406,10 @@ private struct BoldBiteChart: View {
     }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
+        // Balken am Lineal, heller Streifen nur hinter den Punkten: Seine Kante läuft nie durch „Jetzt“ oder einen Namen.
         for span in BiteLanes.spans(best) {
             let left: CGFloat = plan.x(span.lowerBound), wide: CGFloat = plan.x(span.upperBound) - left
-            let light = CGRect(x: left, y: Self.ticks, width: wide, height: plan.bottom - Self.ticks)
+            let light = CGRect(x: left, y: plan.first, width: wide, height: plan.bottom - plan.first)
             context.fill(Path(light), with: .color(Color.white.opacity(0.12)))
             context.fill(Path(CGRect(x: left, y: Self.ticks - Self.bar, width: wide, height: Self.bar)), with: .color(FangStyle.ink))
         }
@@ -450,7 +430,7 @@ private struct BoldBiteChart: View {
         }
         context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
         let word = context.resolve(Text(T("bite.now")).font(.system(size: 14, weight: .semibold)).foregroundColor(.white))
-        draw(word, x: plan.nowX, y: plan.bottom + 14, edge: 8, &context, size)
+        draw(word, x: plan.nowX, y: plan.first - 12, edge: 8, &context, size)
     }
 
     /// Ein Wort mittig auf `x`, am Rand ganz im Bild.
@@ -464,10 +444,10 @@ private struct BoldBiteChart: View {
     private func row(_ lane: BiteLanes.Lane, _ place: BoldBiteMath.Lane) -> some View {
         ZStack(alignment: .topLeading) {
             BoldBiteLabel(species: lane.species)
-                .padding(.trailing, FangStyle.gutter)
+                .frame(height: place.height)
                 .offset(x: FangStyle.gutter, y: place.top)
             ForEach(Array(place.marks.enumerated()), id: \.offset) { _, mark in
-                sign(mark, lane.species, y: place.y(mark))
+                sign(mark, y: place.y(mark))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -476,18 +456,12 @@ private struct BoldBiteChart: View {
         .accessibilityLabel(CatchTable.list(lane.species.title, BoldBiteMath.times(lane.hours, label: time)))
     }
 
-    /// Fisch mit dem Maul am Punkt; viele auf einmal sind ein Kreis mit Zahl.
-    @ViewBuilder private func sign(_ mark: BoldBiteMath.Mark, _ species: FishSpecies, y: CGFloat) -> some View {
-        let reach: CGFloat = BoldBiteMath.dot + plan.fish / 2
-        switch mark.side {
-        case .right: BoldBiteFish(species: species, width: plan.fish).position(x: mark.x + reach, y: y)
-        case .left: BoldBiteFish(species: species, width: plan.fish).scaleEffect(x: -1, y: 1).position(x: mark.x - reach, y: y)
-        case .none: EmptyView()
-        }
+    /// Ein Punkt je Fang; viele auf einmal sind ein Kreis mit Zahl.
+    private func sign(_ mark: BoldBiteMath.Mark, y: CGFloat) -> some View {
         Circle()
             .fill(Color.white)
             .frame(width: mark.radius * 2, height: mark.radius * 2)
-            .background { Circle().fill(BoldWater.deep).padding(-1.5) }
+            .background { Circle().fill(BoldWater.deep).padding(-BoldBiteMath.rim) }
             .overlay {
                 if mark.count > 1 {
                     Text(verbatim: String(mark.count))
