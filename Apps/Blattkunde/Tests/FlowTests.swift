@@ -216,6 +216,23 @@ final class FlowTests: XCTestCase {
         for key in [Household.remindersKey, Household.reminderHourKey, Household.wantedKey] { XCTAssertNil(defaults.object(forKey: key), key) }
     }
 
+    /// Lässt sich das Löschen nicht sichern, bleibt alles stehen: Pflanzen, Einstellungen und Mitteilungen.
+    func testEraseAllThatFailsKeepsEverything() async throws {
+        struct Full: Error {}
+        let context = try memory(), defaults = try settings(), center = FakeCenter(.sure)
+        defaults.set(true, forKey: Household.remindersKey)
+        context.insert(try specimen(1))
+        try context.save()
+        await Watering.refresh(context: context, center: center, defaults: defaults)
+        let planned = center.pending.count
+        XCTAssertGreaterThan(planned, 0)
+        let isGone = Household.eraseAll(context: context, cases: [], center: center, defaults: defaults, write: { _ in throw Full() })
+        XCTAssertFalse(isGone)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Specimen>()).map(\.number), [1])
+        XCTAssertEqual(center.pending.count, planned)
+        XCTAssertTrue(defaults.bool(forKey: Household.remindersKey))
+    }
+
     /// K4: Fall anlegen, schließen, wieder öffnen, löschen: Die Nachkontrolle geht mit, auch die schon angezeigte.
     func testCaseLifeTakesItsReminderAlong() async throws {
         let center = FakeCenter(.sure), id = DoctorCase.reminderID(9)

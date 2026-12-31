@@ -317,6 +317,7 @@
 "result.water.one" = "Annaffiare ogni giorno";
 "save.failed.body" = "Forse lo spazio è esaurito. Liberi un po' di spazio e riprovi.";
 "save.failed.title" = "Non salvato";
+"delete.failed" = "Eliminazione non riuscita. È ancora tutto al suo posto. Riprovi.";
 "scan.button" = "Identifica";
 "scan.extra.bark" = "Corteccia, frutto";
 "scan.extra.bark.hint" = "Per alberi e arbusti: corteccia o frutto da vicino.";

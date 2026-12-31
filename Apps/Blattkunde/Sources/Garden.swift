@@ -497,14 +497,24 @@ enum Household {
     }
 
     /// „Alle Daten löschen“: Pflanzen, Fälle, Einstellungen der App und alle Mitteilungen, geplante wie schon angezeigte (Blattkunde-P5).
-    @MainActor
+    /// `false` = ließ sich nicht löschen, dann bleibt alles stehen. `write` gibt es nur für Tests.
+    @MainActor @discardableResult
     static func eraseAll(context: ModelContext, cases: [DoctorCase], center: ReminderCenter = SystemReminders(),
-                         defaults: UserDefaults = .standard) {
-        Watering.cancelAllReminders(cases: cases, center: center)
+                         defaults: UserDefaults = .standard, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        // Nach dem Löschen lässt sich kein Fall mehr lesen: die Kennungen vorher merken.
+        let rechecks: [String] = cases.map { DoctorCase.reminderID($0.number) }
+        do {
+            try context.deleteEach(Specimen.self)
+            try context.deleteEach(DoctorCase.self)
+        } catch {
+            context.rollback()
+            return false
+        }
+        guard context.sichern(write) else { return false }
+        Watering.cancelAllReminders(center: center)
+        center.remove(rechecks)
         eraseSettings(defaults: defaults)
-        try? context.deleteEach(Specimen.self)
-        try? context.deleteEach(DoctorCase.self)
-        try? context.save()
+        return true
     }
 
     /// Lebt jemand im Haushalt, für den Gift-Hinweise zählen?

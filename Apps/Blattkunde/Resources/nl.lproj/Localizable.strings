@@ -317,6 +317,7 @@
 "result.water.one" = "Elke dag water geven";
 "save.failed.body" = "Misschien is de opslag vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "save.failed.title" = "Niet bewaard";
+"delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Probeer het opnieuw.";
 "scan.button" = "Herkennen";
 "scan.extra.bark" = "Schors, vrucht";
 "scan.extra.bark.hint" = "Bij bomen en struiken: schors of vrucht van dichtbij.";

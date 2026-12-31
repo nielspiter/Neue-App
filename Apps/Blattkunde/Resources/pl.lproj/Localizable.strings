@@ -317,6 +317,7 @@
 "result.water.one" = "Podlewać codziennie";
 "save.failed.body" = "Być może brakuje miejsca. Zwolnić trochę pamięci i spróbować ponownie.";
 "save.failed.title" = "Nie zapisano";
+"delete.failed" = "Nie udało się usunąć. Wszystko nadal jest na miejscu. Spróbować ponownie.";
 "scan.button" = "Rozpoznaj";
 "scan.extra.bark" = "Kora, owoc";
 "scan.extra.bark.hint" = "Przy drzewach i krzewach: kora lub owoc z bliska.";

@@ -317,6 +317,7 @@
 "result.water.one" = "Arroser tous les jours";
 "save.failed.body" = "L'espace de stockage est peut-être plein. Libérez de la place et réessayez.";
 "save.failed.title" = "Non enregistré";
+"delete.failed" = "La suppression a échoué. Tout est encore là. Réessayez.";
 "scan.button" = "Identifier";
 "scan.extra.bark" = "Écorce, fruit";
 "scan.extra.bark.hint" = "Pour les arbres et arbustes : l'écorce ou le fruit de près.";

@@ -317,6 +317,7 @@
 "result.water.one" = "Jeden Tag gießen";
 "save.failed.body" = "Vielleicht ist der Speicher voll. Schaffen Sie etwas Platz und versuchen Sie es noch einmal.";
 "save.failed.title" = "Nicht gesichert";
+"delete.failed" = "Löschen hat nicht geklappt. Es ist noch alles da. Versuchen Sie es noch einmal.";
 "scan.button" = "Bestimmen";
 "scan.extra.bark" = "Rinde, Frucht";
 "scan.extra.bark.hint" = "Bei Bäumen und Sträuchern: Rinde oder Frucht aus der Nähe.";

@@ -317,6 +317,7 @@
 "result.water.one" = "Regar cada día";
 "save.failed.body" = "Puede que el almacenamiento esté lleno. Libere espacio e inténtelo de nuevo.";
 "save.failed.title" = "No se ha guardado";
+"delete.failed" = "No se ha podido borrar. Todo sigue ahí. Inténtelo otra vez.";
 "scan.button" = "Identificar";
 "scan.extra.bark" = "Corteza, fruto";
 "scan.extra.bark.hint" = "En árboles y arbustos: corteza o fruto de cerca.";

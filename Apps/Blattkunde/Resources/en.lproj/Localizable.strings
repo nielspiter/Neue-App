@@ -317,6 +317,7 @@
 "result.water.one" = "Water every day";
 "save.failed.body" = "Your storage may be full. Free up some space and try again.";
 "save.failed.title" = "Not saved";
+"delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
 "scan.button" = "Identify";
 "scan.extra.bark" = "Bark, fruit";
 "scan.extra.bark.hint" = "For trees and shrubs: bark or fruit up close.";

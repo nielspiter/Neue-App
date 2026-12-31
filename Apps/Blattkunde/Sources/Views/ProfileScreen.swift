@@ -246,7 +246,10 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        Household.eraseAll(context: context, cases: cases)
+        guard Household.eraseAll(context: context, cases: cases) else {
+            Sicherungsfehler.zeigenNichtGeloescht()
+            return
+        }
         badges.reset()
     }
 

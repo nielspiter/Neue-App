@@ -554,7 +554,7 @@ struct CaseDetailView: View {
                 if doctorCase.isOpen { followUpAction }
                 if let diagnosis = doctorCase.diagnosis?.shown {
                     CaseSheet(diagnosis: diagnosis,
-                              doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }),
+                              doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; context.sichernOderMelden() }),
                               caution: doctorCase.diagnosis?.cautionKey.map { T($0) },
                               showsQuickFix: false)
                 }
@@ -587,7 +587,7 @@ struct CaseDetailView: View {
                 showsCamera = false
                 guard let image, let photo = PhotoStore.jpeg(image) else { return }
                 doctorCase.addFollowUp(photo: photo)
-                try? context.save()
+                context.sichernOderMelden()
                 reschedule()
                 hasNewPhoto = true
             }
@@ -597,7 +597,7 @@ struct CaseDetailView: View {
             TextField(T("doc.progress.hint"), text: $change)
             Button(coreText("common.ok")) {
                 doctorCase.describeLatest(change)
-                try? context.save()
+                context.sichernOderMelden()
             }
         } message: { Text(T("doc.progress.body")) }
     }
@@ -643,7 +643,7 @@ struct CaseDetailView: View {
     private var healedButton: some View {
         Button {
             doctorCase.closedAt = .now
-            try? context.save()
+            context.sichernOderMelden()
             reschedule()
             Achievements.evaluate(specimens: specimens, cases: cases, badges: badges)
         } label: {
@@ -660,7 +660,7 @@ struct CaseDetailView: View {
         }
         Button {
             doctorCase.closedAt = nil
-            try? context.save()
+            context.sichernOderMelden()
             reschedule()
         } label: {
             Label(T("doc.reopen"), systemImage: "arrow.uturn.backward")
@@ -675,14 +675,18 @@ struct CaseDetailView: View {
 
     /// Erst die Seite schließen, dann löschen: Auf der Seite darf kein gelöschter Fall mehr stehen.
     private func delete() {
-        Watering.cancelRecheck(number: doctorCase.number)
         let store = context
+        let number = doctorCase.number
         let item = doctorCase
         dismiss()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
             store.delete(item)
-            try? store.save()
+            guard store.sichern() else {
+                Sicherungsfehler.zeigenNichtGeloescht()
+                return
+            }
+            Watering.cancelRecheck(number: number)
         }
     }
 

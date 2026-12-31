@@ -152,8 +152,7 @@ final class WaterDesk {
             Watering.markWatered(plant)
             recent.append(id)
         }
-        try? context.save()
-        Haptics.success()
+        if context.sichernOderMelden() { Haptics.success() }
         Task {
             await Watering.scheduleAll(context: context)
             guard !stays else { return }
@@ -169,7 +168,7 @@ final class WaterDesk {
             if let plant = plants.first(where: { $0.id == id }) { Watering.undoLast(.water, plant) }
             recent.removeAll { $0 == id }
         }
-        try? context.save()
+        context.sichernOderMelden()
         Task { await Watering.scheduleAll(context: context) }
     }
 

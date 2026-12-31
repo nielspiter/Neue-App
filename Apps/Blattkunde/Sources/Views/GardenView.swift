@@ -516,7 +516,10 @@ struct SpecimenDetailView: View {
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(450))
                         store.delete(item)
-                        try? store.save()
+                        guard store.sichern() else {
+                            Sicherungsfehler.zeigenNichtGeloescht()
+                            return
+                        }
                         await Watering.scheduleAll(context: store)
                     }
                 }
@@ -582,9 +585,11 @@ struct SpecimenDetailView: View {
             .accessibilityIdentifier(identifier)
     }
 
-    private func save() {
-        try? context.save()
+    @discardableResult
+    private func save() -> Bool {
+        let isSaved = context.sichernOderMelden()
         Task { await Watering.scheduleAll(context: context) }
+        return isSaved
     }
 
     /// Pflegeverlauf (Blattkunde-P7): bleibt nach Neustart erhalten. Jeder Eintrag lässt sich entfernen, falls er falsch abgehakt wurde.
@@ -648,8 +653,8 @@ struct SpecimenDetailView: View {
     private var waterAction: some View {
         Button {
             withAnimation(WaterDesk.rise(reduceMotion: reduceMotion)) { Watering.markWatered(specimen) }
+            guard save() else { return }
             Haptics.success()
-            save()
             flash(.water)
         } label: {
             Label(confirmed == .water ? T("watered.done") : T("watered.mark"), systemImage: confirmed == .water ? "checkmark" : "drop")
@@ -705,8 +710,7 @@ struct SpecimenDetailView: View {
             if specimen.fertilizeEveryDays > 0 {
                 Button {
                     Watering.markFertilized(specimen)
-                    save()
-                    flash(.fertilize)
+                    if save() { flash(.fertilize) }
                 } label: {
                     Label(confirmed == .fertilize ? T("fertilized.done") : T("fertilized.mark"),
                           systemImage: confirmed == .fertilize ? "checkmark" : "leaf")
