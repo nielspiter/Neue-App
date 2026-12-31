@@ -7,7 +7,7 @@ enum BoldTerrain {
     /// Nur das Gelände, ohne die weichen Schatten am Rand.
     static let land = CGRect(x: 86, y: 74, width: 1158, height: 792)
     /// Rand zwischen Gelände und Bildschirm, links wie rechts. Der weiche Schatten läuft darin aus.
-    static let margin: CGFloat = 24
+    static let margin: CGFloat = 26
     /// Seitenrand der Seite: Hier beginnen und enden die Beschriftungen.
     static let gutter: CGFloat = 20
     /// Fenster der Kanzel auf dem eigenen Revier: Dort beginnt die Windfahne.
