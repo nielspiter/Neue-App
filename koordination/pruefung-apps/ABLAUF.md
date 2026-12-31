@@ -444,3 +444,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Getestet, 0 Fehler, auf dem App-Zweig:** Pfotencheck, Haarbild, Habgut, Leichtraum, Formwerk, BibelGlaube, Nachgefragt, MedizinWissen, Laechelcheck, Restlos 391, Paketlotse 175, Startbahn 263, Wortlaut 246, Kartenwert 232, Preiswacht 183.
 - Lehre: Immer auch SE und Dunkel ansehen. Nachgefragt hatte auf dem SE den Anruf-Knopf nicht im ersten Bild, MedizinWissen im Dunkeln kein Skript, trotz grüner Tests.
 - Falle: Astrologie `texte/build.py` nicht laufen lassen (löscht den Foto-Sichern-Text).
+
+## Nachtrag 1.1.2027, 0:45 Uhr Wien
+
+- Blindvergleich r22 am Gerät: Pulsbuch-Verlauf 7,4:6,9 (3:0) und GainPlate-Mahlzeiten 7,3:6,4 (3:0) gewinnen. Damit 24 Apps mit gewonnener neuer Seite.
+- Neu streng benotet: Boerse 7,25, Heimtunnel 7,2, Schaltpult 7,45. Alle drei auf App-Zweig befördert (302, 280, 259 Tests, 0 Fehler), danach nachgebessert.
+- Nachgebessert, UNGETESTET, eingereiht: Runde 27 Haarbild, Laechelcheck, Spurenfrei; Runde 28 GainPlate (SE-Grenze 660 statt 640), Boerse; Runde 29 Heimtunnel, Schaltpult (ohne Umschalter, Änderung gilt direkt).
+- Runde 26 (ungetestet): Preiswacht, Startbahn, Entdeckerfuchs mit neuer Hauptseite; Entwürfe auf claude/entwuerfe-spitze, runde21. Entdeckerfuchs: Text „oft richtig“ über die KI in 8 Sprachen entfernt.
+- Heimtunnel `texte/gen_strings.py` nicht laufen lassen: vier neue Texte stehen nur in den .strings.
+- Gesperrt fürs Hochladen: Lichtung, Laechelcheck (möglicher Startabsturz; Prüflauf mit Absturzbericht wartet).
