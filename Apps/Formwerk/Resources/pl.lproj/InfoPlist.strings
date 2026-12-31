@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Formwerk";
 "NSCameraUsageDescription" = "Formwerk używa aparatu do zdjęć check-inów. Są zapisywane w aplikacji i wysyłane tylko, gdy zlecisz analizę.";
 "NSFaceIDUsageDescription" = "Face ID blokuje zdjęcia twojego ciała, jeśli włączysz to w profilu.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

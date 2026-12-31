@@ -37,6 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Formwerk nutzt die Kamera für deine Check-in-Fotos. Sie werden in der App gespeichert und nur übertragen, wenn du sie auswerten lässt."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: "Mit Face ID sperrst du deine Körperfotos, wenn du das im Profil einschaltest."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

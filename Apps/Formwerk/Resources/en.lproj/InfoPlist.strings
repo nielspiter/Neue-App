@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Formwerk";
 "NSCameraUsageDescription" = "Formwerk uses the camera for your check-in photos. They are saved in the app and only sent if you have them analysed.";
 "NSFaceIDUsageDescription" = "Face ID locks your body photos if you turn this on in your profile.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

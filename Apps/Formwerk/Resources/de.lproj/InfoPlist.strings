@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Formwerk";
 "NSCameraUsageDescription" = "Formwerk nutzt die Kamera für deine Check-in-Fotos. Sie werden in der App gespeichert und nur übertragen, wenn du sie auswerten lässt.";
 "NSFaceIDUsageDescription" = "Mit Face ID sperrst du deine Körperfotos, wenn du das im Profil einschaltest.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";
