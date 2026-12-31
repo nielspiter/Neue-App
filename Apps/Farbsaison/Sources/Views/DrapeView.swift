@@ -9,6 +9,7 @@ struct DrapeScreen: View {
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     let onScan: () -> Void
     let onTest: () -> Void
+    @State private var saveFailed = false
 
     var body: some View {
         if let reading = readings.first {
@@ -16,8 +17,9 @@ struct DrapeScreen: View {
             let selfie = SelfieMemory.shared.data
             DrapeView(type: reading.type, neighbour: ColorInsights.companion(readings)?.type, photoData: kept ?? selfie,
                       isUnsaved: kept == nil && selfie != nil, onTest: onTest) { image in
-                DrapePhoto.store(image, readings: readings, context: context)
+                if !DrapePhoto.store(image, readings: readings, context: context) { afterClosing { saveFailed = true } }
             }
+            .saveFailedAlert($saveFailed)
         } else {
             StartScreen(title: T("drape.empty.title"), text: T("drape.empty.body"), onScan: onScan, onTest: onTest)
         }
@@ -45,14 +47,25 @@ final class SelfieMemory {
 /// Genau ein Tücher-Foto wird behalten, verkleinert und neu gezeichnet (ohne Ort und Kameradaten).
 @MainActor
 enum DrapePhoto {
-    static func store(_ image: UIImage?, readings: [TypeReading], context: ModelContext) {
+    /// `false`: Es ließ sich nicht sichern, das bisherige Foto ist noch da. `write` nur für Tests.
+    static func store(_ image: UIImage?, readings: [TypeReading], context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         readings.forEach { $0.photo = nil }
-        // Ein neues Foto ersetzt das letzte Selfie, „löschen“ entfernt es mit.
-        SelfieMemory.shared.forget()
         if let image {
             readings.first?.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
         }
-        try? context.save()
+        guard context.keep(by: write) else { return false }
+        // Ein neues Foto ersetzt das letzte Selfie, „löschen“ entfernt es mit.
+        SelfieMemory.shared.forget()
+        return true
+    }
+}
+
+/// Ein Hinweis, der schon während des Schließens von Kamera oder Test aufgehen soll, ginge unter: kurz warten.
+@MainActor
+func afterClosing(_ action: @escaping @MainActor () -> Void) {
+    Task { @MainActor in
+        try? await Task.sleep(for: .milliseconds(700))
+        action()
     }
 }
 

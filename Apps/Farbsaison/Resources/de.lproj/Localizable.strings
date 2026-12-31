@@ -586,6 +586,7 @@
 "undo.action" = "Rückgängig";
 "save.failed.title" = "Nicht gesichert";
 "save.failed.text" = "Das Teil wurde nicht gemerkt. Schaff auf dem iPhone etwas Speicherplatz und tipp noch einmal auf Merken.";
+"save.failed.change" = "Es wurde nichts geändert. Schaff auf dem iPhone etwas Speicherplatz und versuch es noch einmal.";
 "test.quit.title" = "Test abbrechen?";
 "test.quit.confirm" = "Abbrechen und Auswahl verwerfen";
 "test.quit.keep" = "Weitermachen";

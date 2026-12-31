@@ -586,6 +586,7 @@
 "undo.action" = "Herstel";
 "save.failed.title" = "Niet bewaard";
 "save.failed.text" = "Het kledingstuk is niet bewaard. Maak ruimte vrij op je iPhone en tik nog eens op Bewaar.";
+"save.failed.change" = "Er is niets gewijzigd. Maak ruimte vrij op je iPhone en probeer het nog eens.";
 "test.quit.title" = "Test stoppen?";
 "test.quit.confirm" = "Stop en wis je keuzes";
 "test.quit.keep" = "Ga door";

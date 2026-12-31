@@ -18,6 +18,7 @@ struct ProfileScreen: View {
     @State private var restoreNotice: RestoreNotice?
     @State private var isRestoring = false
     @State private var versionTaps = 0
+    @State private var saveFailed = false
     let onScan: () -> Void
 
     /// Breite der Liste: Bis dorthin laufen die Trennlinien, also bis unter Pfeile und Werte.
@@ -74,6 +75,7 @@ struct ProfileScreen: View {
                presenting: restoreNotice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
+        .saveFailedAlert($saveFailed)
     }
 
     // MARK: Farbtyp
@@ -103,16 +105,14 @@ struct ProfileScreen: View {
                 if reading.differs {
                     Button(T("profile.type.detected", reading.detected.title)) {
                         reading.chosenRaw = ""
-                        try? context.save()
+                        keep()
                     }
                 }
             }
             Button(T("profile.redo"), action: onScan)
             if SelfieMemory.shared.data != nil || readings.contains(where: { $0.photo != nil }) {
                 Button(T("drape.delete"), role: .destructive) {
-                    SelfieMemory.shared.forget()
-                    readings.forEach { $0.photo = nil }
-                    try? context.save()
+                    if !DrapePhoto.store(nil, readings: readings, context: context) { saveFailed = true }
                 }
             }
         }
@@ -233,9 +233,14 @@ struct ProfileScreen: View {
             get: { reading.type },
             set: { type in
                 reading.choose(type)
-                try? context.save()
+                keep()
             }
         )
+    }
+
+    /// Sichern oder sagen, dass es nicht ging; dann steht alles wieder wie davor.
+    private func keep() {
+        if !context.keep() { saveFailed = true }
     }
 
     /// Zeigt die Begrüßung noch einmal; Antworten und Ergebnisse bleiben.
@@ -249,7 +254,10 @@ struct ProfileScreen: View {
     /// Alles, was `delete.message` nennt: Ergebnisse, Tücher-Foto, gemerkte Teile und Farben, Angaben, Erinnerung,
     /// Zwischenspeicher der Auswertung (Kern), Zwischendateien und die Zustimmung.
     private func deleteAll() {
-        LocalData.deleteAll(context: context)
+        guard LocalData.deleteAll(context: context) else {
+            saveFailed = true
+            return
+        }
         badges.reset()
         core.resetOnboarding()
         UserDefaults.standard.set(0, forKey: SeasonRoot.stageKey)
@@ -323,17 +331,22 @@ enum LocalData {
     static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey,
                        SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey, LightHint.key, LookVariant.storageKey]
 
-    static func deleteAll(context: ModelContext) {
-        SelfieMemory.shared.forget()
+    /// `false`: Es ließ sich nicht löschen, alles ist noch da. `write` nur für Tests.
+    @discardableResult
+    static func deleteAll(context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        guard let readings = try? context.fetch(FetchDescriptor<TypeReading>()),
+              let items = try? context.fetch(FetchDescriptor<CheckedItem>()) else { return false }
         // Einzeln löschen, damit auch die ausgelagerten Bilder verschwinden.
-        ((try? context.fetch(FetchDescriptor<TypeReading>())) ?? []).forEach { context.delete($0) }
-        ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }
-        try? context.save()
+        readings.forEach { context.delete($0) }
+        items.forEach { context.delete($0) }
+        guard context.keep(by: write) else { return false }
+        SelfieMemory.shared.forget()
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         SeasonLanguage.choose("")
         Reminders.cancel([ConfirmReminder.id])
         let folder = FileManager.default.temporaryDirectory
         ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
             .forEach { try? FileManager.default.removeItem(at: $0) }
+        return true
     }
 }

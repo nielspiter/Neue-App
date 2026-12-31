@@ -586,6 +586,7 @@
 "undo.action" = "Deshacer";
 "save.failed.title" = "No guardado";
 "save.failed.text" = "La prenda no se ha guardado. Libera espacio en el iPhone y vuelve a tocar Guardar.";
+"save.failed.change" = "No se ha cambiado nada. Libera espacio en el iPhone y vuelve a intentarlo.";
 "test.quit.title" = "¿Dejar la prueba?";
 "test.quit.confirm" = "Dejarla y descartar las respuestas";
 "test.quit.keep" = "Seguir";

@@ -14,6 +14,9 @@ struct TypeView: View {
     @AppStorage(FavoriteColors.key) private var favorites = ""
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showManual = false
+    @State private var saveFailed = false
+    /// Dasselbe auf dem Blatt „Typ von Hand wählen“.
+    @State private var manualFailed = false
     @State private var shown: NamedColor?
 
     let onScan: () -> Void
@@ -37,13 +40,18 @@ struct TypeView: View {
         }
         .inkGround()
         .fullScreenCover(item: $shown) { ColorShowView(colors: shownPalette($0), start: $0) }
+        .saveFailedAlert($saveFailed)
         .sheet(isPresented: $showManual) {
             ManualTypePicker { type in
                 context.insert(TypeReading(manual: type))
-                try? context.save()
+                guard context.keep() else {
+                    manualFailed = true
+                    return
+                }
                 Achievements.evaluate(context: context, badges: badges)
                 showManual = false
             }
+            .saveFailedAlert($manualFailed)
         }
     }
 
@@ -267,7 +275,10 @@ struct TypeView: View {
 
     private func take(_ majority: ColorInsights.Majority, for reading: TypeReading) {
         reading.choose(majority.type)
-        try? context.save()
+        guard context.keep() else {
+            saveFailed = true
+            return
+        }
         Achievements.evaluate(context: context, badges: badges)
         Haptics.tick()
     }

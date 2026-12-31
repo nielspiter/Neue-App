@@ -9,6 +9,7 @@ struct HistoryView: View {
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @State private var toDelete: TypeReading?
     @State private var payload: SharePayload?
+    @State private var saveFailed = false
 
     var body: some View {
         List {
@@ -46,6 +47,7 @@ struct HistoryView: View {
         }
         .listStyle(.plain)
         .navigationTitle(T("history.title"))
+        .saveFailedAlert($saveFailed)
         .toolbar {
             if !readings.isEmpty {
                 Button(T("history.export"), systemImage: "square.and.arrow.up", action: export)
@@ -90,9 +92,12 @@ struct HistoryView: View {
         ColorInsights.prepareDeletion(of: reading, in: readings)
         let isLast = readings.count == 1
         context.delete(reading)
+        guard context.keep() else {
+            saveFailed = true
+            return
+        }
         // Das letzte Selfie im Arbeitsspeicher könnte zu diesem Eintrag gehören.
         SelfieMemory.shared.forget()
-        try? context.save()
         if isLast { ConfirmReminder.cancel() }
         Achievements.evaluate(context: context, badges: badges)
     }

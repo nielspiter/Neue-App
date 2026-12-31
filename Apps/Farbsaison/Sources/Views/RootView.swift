@@ -167,6 +167,7 @@ struct RootView: View {
     @State private var showTest = false
     @State private var paywallAfterScan = false
     @State private var showsNoService = false
+    @State private var saveFailed = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -222,6 +223,7 @@ struct RootView: View {
         .alert(T("service.title"), isPresented: $showsNoService) {
             Button(T("common.close"), role: .cancel) {}
         } message: { Text(T("service.text")) }
+        .saveFailedAlert($saveFailed)
         .reviewPrompt(core: core, isBusy: showScan || showTest)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -266,10 +268,10 @@ struct RootView: View {
     private func adopt(_ type: SeasonType, photo: UIImage?) {
         let new = TypeReading(manual: type)
         context.insert(new)
-        if let photo {
-            DrapePhoto.store(photo, readings: [new] + readings, context: context)
-        } else {
-            try? context.save()
+        let isKept = photo.map { DrapePhoto.store($0, readings: [new] + readings, context: context) } ?? context.keep()
+        guard isKept else {
+            afterClosing { saveFailed = true }
+            return
         }
         Achievements.evaluate(context: context, badges: badges)
         tab = .type
@@ -278,7 +280,7 @@ struct RootView: View {
     /// Ein im Test gemachtes Foto wird das Tücher-Foto, sobald es einen Farbtyp gibt.
     private func keepPhoto(_ photo: UIImage?) {
         guard let photo, !readings.isEmpty else { return }
-        DrapePhoto.store(photo, readings: readings, context: context)
+        if !DrapePhoto.store(photo, readings: readings, context: context) { afterClosing { saveFailed = true } }
     }
 
     /// Vor dem ersten Selfie und nach einem abgelehnten Foto der Licht-Check, sonst direkt die Kamera;

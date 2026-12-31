@@ -217,6 +217,19 @@ private struct PhotoSource: ViewModifier {
 }
 
 extension View {
+    /// Eine Änderung ließ sich nicht sichern, meist weil der Speicher voll ist. `retry` nur, wo sonst etwas verloren wäre.
+    func saveFailedAlert(_ isPresented: Binding<Bool>, retry: (() -> Void)? = nil, onClose: @escaping () -> Void = {}) -> some View {
+        // Eigene Ansicht dahinter: Mehrere Hinweise an derselben Ansicht könnten sich verdecken.
+        background {
+            Color.clear.alert(T("save.failed.title"), isPresented: isPresented) {
+                if let retry { Button(coreText("common.retry"), action: retry) }
+                Button(T("common.close"), role: .cancel, action: onClose)
+            } message: {
+                Text(T("save.failed.change"))
+            }
+        }
+    }
+
     func photoSource(picker: Binding<Bool>, camera: Binding<Bool>, front: Bool = false, onPhoto: @escaping (UIImage) -> Void) -> some View {
         modifier(PhotoSource(picker: picker, camera: camera, front: front, onPhoto: onPhoto))
     }

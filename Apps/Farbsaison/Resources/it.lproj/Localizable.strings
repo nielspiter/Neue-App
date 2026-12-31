@@ -586,6 +586,7 @@
 "undo.action" = "Annulla";
 "save.failed.title" = "Non salvato";
 "save.failed.text" = "Il capo non è stato salvato. Libera spazio sull’iPhone e tocca di nuovo Salva.";
+"save.failed.change" = "Non è stato modificato nulla. Libera spazio sull’iPhone e riprova.";
 "test.quit.title" = "Interrompere il test?";
 "test.quit.confirm" = "Interrompi e scarta le scelte";
 "test.quit.keep" = "Continua";

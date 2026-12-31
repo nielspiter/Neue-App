@@ -31,6 +31,9 @@ struct ReadingResultView: View {
     /// Stand des Schalters beim Öffnen.
     @State private var wasKept = false
     @State private var isFinished = false
+    /// Das Ergebnis selbst ließ sich nicht sichern, oder nur eine Änderung daran.
+    @State private var resultUnsaved = false
+    @State private var saveFailed = false
     /// Dasselbe Foto mit denselben Angaben wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
@@ -83,6 +86,9 @@ struct ReadingResultView: View {
             withAnimation(.easeInOut(duration: 0.25)) { face = found }
         }
         .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
+        .saveFailedAlert($saveFailed)
+        // Ohne Sichern zählt das Selfie nicht zum eigenen Typ; die Seite zeigt es dann wie ein herausgenommenes.
+        .saveFailedAlert($resultUnsaved, retry: { afterClosing { save(again: true) } }, onClose: { isRemoved = true })
         .sheet(isPresented: $showCorrection) {
             HintCorrectionSheet {
                 settle()
@@ -111,31 +117,48 @@ struct ReadingResultView: View {
     // MARK: Schließen
 
     /// Erst jetzt wirkt das Selfie nach außen: Tücher-Foto, Abzeichen, Erinnerung. Vorher lässt es sich folgenlos herausnehmen.
-    private func settle() {
-        guard !isFinished else { return }
-        isFinished = true
-        guard let reading else { return }
-        if keepPhoto != wasKept {
-            SelfieLog.keep(keepPhoto, wasKept: wasKept, photo: photoData, on: reading, readings: readings, context: context)
+    /// `false`: Der Schalter für das Tücher-Foto ließ sich nicht sichern und steht wieder wie vorher.
+    @discardableResult
+    private func settle() -> Bool {
+        guard !isFinished else { return true }
+        guard let reading else {
+            isFinished = true
+            return true
         }
+        if keepPhoto != wasKept,
+           !SelfieLog.keep(keepPhoto, wasKept: wasKept, photo: photoData, on: reading, readings: readings, context: context) {
+            keepPhoto = wasKept
+            return false
+        }
+        isFinished = true
         let all = (try? context.fetch(FetchDescriptor<TypeReading>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         if let current = all.first?.type, ColorInsights.confirmations(all, for: current) >= 2 { ConfirmReminder.cancel() }
         Achievements.evaluate(readings: all, badges: badges)
+        return true
     }
 
     private func finish(_ next: SeasonTab?) {
-        settle()
+        guard settle() else {
+            saveFailed = true
+            return
+        }
         onDone(next)
     }
 
     /// „Das bin nicht ich“: alles wie vor diesem Selfie.
     private func removeFromMine() {
         guard let entry else { return }
-        let all = readings
+        let all = readings, keptBefore = keepPhoto
         self.entry = nil
         isRemoved = true
         keepPhoto = false
-        SelfieLog.remove(entry, selfie: photoData, readings: all, context: context)
+        guard SelfieLog.remove(entry, selfie: photoData, readings: all, context: context) else {
+            self.entry = entry
+            isRemoved = false
+            keepPhoto = keptBefore
+            saveFailed = true
+            return
+        }
         // Ein schon bekanntes Foto kann selbst das „frühere“ sein: dann lieber keines als das falsche.
         SelfieMemory.shared.restore(entry.isNew ? earlierSelfie : nil)
         Haptics.tick()
@@ -242,7 +265,10 @@ struct ReadingResultView: View {
     private func choose(_ new: SeasonType) {
         guard let valid else { return }
         valid.choose(new)
-        try? context.save()
+        guard context.keep() else {
+            saveFailed = true
+            return
+        }
         Haptics.tick()
     }
 
@@ -382,14 +408,20 @@ struct ReadingResultView: View {
 
     // MARK: Speichern (nur das Ergebnis; das Foto nur auf Wunsch)
 
-    private func save() {
+    private func save(again: Bool = false) {
         // Ein Beispiel ist nie das eigene Ergebnis; gespeichert wird es nur für Bildschirmfotos.
         guard entry == nil, !isDetached, !isDemo || ScreenshotSupport.isShot else { return }
-        earlierSelfie = SelfieMemory.shared.data
-        if analysis.isUsable && !isDemo { SelfieMemory.shared.remember(image) }
+        if !again {
+            earlierSelfie = SelfieMemory.shared.data
+            if analysis.isUsable && !isDemo { SelfieMemory.shared.remember(image) }
+        }
         let hash = ColorInsights.fingerprint(image, hints: SelfHints(answers: OnboardingStore.load()).promptValue)
         guard let new = SelfieLog.record(analysis, photoHash: hash, imageHash: ColorInsights.fingerprint(image),
-                                         readings: readings, context: context) else { return }
+                                         readings: readings, context: context) else {
+            // Ein brauchbares Selfie ohne Eintrag: Das Sichern ist gescheitert.
+            resultUnsaved = analysis.isUsable && analysis.type != nil
+            return
+        }
         entry = new
         stored = new.stored
         wasKept = new.reading.photo != nil

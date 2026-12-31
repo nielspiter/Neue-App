@@ -586,6 +586,7 @@
 "undo.action" = "Undo";
 "save.failed.title" = "Not saved";
 "save.failed.text" = "The item was not saved. Free up some space on your iPhone and tap save again.";
+"save.failed.change" = "Nothing was changed. Free up some space on your iPhone and try again.";
 "test.quit.title" = "Stop the test?";
 "test.quit.confirm" = "Stop and discard choices";
 "test.quit.keep" = "Keep going";

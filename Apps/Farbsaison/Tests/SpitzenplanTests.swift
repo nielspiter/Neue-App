@@ -29,6 +29,25 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertTrue(try items().isEmpty)
     }
 
+    /// Speicher voll: Ein Selfie sieht nicht gemerkt aus, ein vorhandenes bleibt samt Tücher-Foto.
+    func testFailedSaveNeverLooksSavedAndLosesNothing() throws {
+        struct Full: Error {}
+        let full: (ModelContext) throws -> Void = { _ in throw Full() }
+        func all() throws -> [TypeReading] { try context.fetch(FetchDescriptor<TypeReading>()) }
+        XCTAssertNil(SelfieLog.record(.example, photoHash: "a", imageHash: "a", readings: [], context: context, write: full))
+        XCTAssertTrue(try all().isEmpty)
+
+        let entry = try XCTUnwrap(SelfieLog.record(.example, photoHash: "a", imageHash: "a", readings: [], context: context))
+        XCTAssertTrue(SelfieLog.keep(true, wasKept: false, photo: Data([7]), on: entry.reading, readings: try all(), context: context))
+        XCTAssertFalse(SelfieLog.keep(false, wasKept: true, photo: nil, on: entry.reading, readings: try all(), context: context, write: full))
+        XCTAssertFalse(DrapePhoto.store(nil, readings: try all(), context: context, write: full))
+        XCTAssertFalse(SelfieLog.remove(entry, selfie: nil, readings: try all(), context: context, write: full))
+        XCTAssertFalse(LocalData.deleteAll(context: context, write: full))
+        let left = try all()
+        XCTAssertEqual(left.count, 1)
+        XCTAssertEqual(left.first?.photo, Data([7]))
+    }
+
     func testDeletedItemComesBackToItsPlace() throws {
         for (back, color) in [(0, 0x111111), (1, 0x222222), (2, 0x333333)] {
             let item = CheckedItem(color: UInt32(color), thumbnail: Data([UInt8(back)]))
