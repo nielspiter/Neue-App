@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "Try %d days free";
 "paywall.cta.start" = "Start subscription";
 "paywall.terms.link" = "Terms";
+"paywall.renewsLine" = "%@, renews automatically";
 "profile.shelf.title" = "How to read a shelf";
 "profile.shelf.body" = "The white shelf starts at 0. The blue part runs from the lowest to the highest price the AI considers possible. The real price usually lies in between.";
 "profile.free" = "Free estimates";

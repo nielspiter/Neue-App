@@ -12,6 +12,13 @@ struct PlanZeile: Identifiable, Equatable {
     let jeMonat: String?
     let gratisTage: Int
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(jaehrlich ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(gratisTage > 0 ? "paywall.cta.then" : "paywall.cta.price"), preis, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erste Abbuchung mit Tag und Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func bedingungen(ab jetzt: Date) -> String {
         let betrag = T(jaehrlich ? "paywall.amount.year" : "paywall.amount.month", preis)
@@ -123,11 +130,17 @@ struct FundPaywall: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if gross {
-                // Nur der Knopf steht fest: Preise und Bedingungen rollen darüber, die Verweise folgen am Ende der Seite.
-                if angebot != nil { KnopfLeiste(linie: false) { kaufknopf } }
+                // Knopf, Betrag und Verlängerung stehen fest: Preise und Bedingungen rollen darüber, die Verweise folgen am Ende der Seite.
+                if angebot != nil {
+                    KnopfLeiste(linie: false) {
+                        kaufknopf
+                        renewalLine.dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    }
+                }
             } else {
                 VStack(spacing: 4) {
                     kaufknopf
+                    renewalLine.padding(.top, 2)
                     verweise
                 }
                 .padding(.horizontal, Inv.edge)
@@ -232,6 +245,19 @@ struct FundPaywall: View {
 
     private func neben(_ text: String) -> some View {
         Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = angebot {
+            Text(offer.renewalLine)
+                .font(InvFont.text(13, relativeTo: .footnote))
+                .foregroundStyle(Inv.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
+        }
     }
 
     @ViewBuilder

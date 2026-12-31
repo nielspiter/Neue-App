@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "%d Tage gratis testen";
 "paywall.cta.start" = "Abo starten";
 "paywall.terms.link" = "Bedingungen";
+"paywall.renewsLine" = "%@, verlängert sich";
 "profile.shelf.title" = "So liest du ein Brett";
 "profile.shelf.body" = "Das weiße Brett beginnt bei 0. Der blaue Teil reicht vom kleinsten bis zum größten Preis, den die KI für möglich hält. Der echte Preis liegt meist dazwischen.";
 "profile.free" = "Gratis-Einschätzungen";

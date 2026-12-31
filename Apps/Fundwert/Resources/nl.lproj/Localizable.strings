@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "%d dagen gratis proberen";
 "paywall.cta.start" = "Abonnement starten";
 "paywall.terms.link" = "Voorwaarden";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "profile.shelf.title" = "Zo lees je een plank";
 "profile.shelf.body" = "De witte plank begint bij 0. Het blauwe deel loopt van de laagste tot de hoogste prijs die de AI mogelijk acht. De echte prijs ligt er meestal tussenin.";
 "profile.free" = "Gratis schattingen";

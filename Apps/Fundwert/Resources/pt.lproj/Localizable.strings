@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "Experimentar %d dias grátis";
 "paywall.cta.start" = "Iniciar subscrição";
 "paywall.terms.link" = "Condições";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "profile.shelf.title" = "Como ler uma prateleira";
 "profile.shelf.body" = "A prateleira branca começa em 0. A parte azul vai do preço mais baixo ao mais alto que a IA considera possível. O preço real fica quase sempre no meio.";
 "profile.free" = "Estimativas grátis";

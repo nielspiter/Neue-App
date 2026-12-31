@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "Probar %d días gratis";
 "paywall.cta.start" = "Empezar suscripción";
 "paywall.terms.link" = "Condiciones";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "profile.shelf.title" = "Cómo leer un estante";
 "profile.shelf.body" = "El estante blanco empieza en 0. La parte azul va del precio más bajo al más alto que la IA ve posible. El precio real suele estar en medio.";
 "profile.free" = "Estimaciones gratis";

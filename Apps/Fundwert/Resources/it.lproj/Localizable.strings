@@ -1109,6 +1109,7 @@
 "paywall.cta.trial" = "Prova %d giorni gratis";
 "paywall.cta.start" = "Avvia abbonamento";
 "paywall.terms.link" = "Condizioni";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "profile.shelf.title" = "Come leggere una mensola";
 "profile.shelf.body" = "La mensola bianca parte da 0. La parte blu va dal prezzo più basso al più alto che l'IA ritiene possibile. Il prezzo reale di solito sta nel mezzo.";
 "profile.free" = "Stime gratuite";
