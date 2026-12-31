@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Lucevia";
 "NSCameraUsageDescription" = "The camera is used only for photos taken in the app.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
