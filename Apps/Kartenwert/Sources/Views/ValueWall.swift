@@ -106,14 +106,14 @@ enum ValueSize {
 }
 
 /// Start: die eigenen Stücke als Bilder, das wertvollste zuerst. Darunter Name und Betrag; bei Mehrfachen steht die Anzahl vor dem Namen.
-struct ValueWall<Destination: View>: View {
+struct ValueWall: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Absteigend nach Betrag.
     let pieces: [ValuePiece]
     let currency: String
     /// Größtes Bild, wenn der Platz reicht.
     var wanted: CGFloat = ValueSize.highest
-    @ViewBuilder let destination: (UUID) -> Destination
+    let destination: (UUID) -> CardStep?
     @State private var width: CGFloat = 353
 
     /// Einzeln stehen höchstens fünf Stücke; sind es mehr, vier und eine Gruppe für den Rest.
@@ -168,7 +168,7 @@ struct ValueWall<Destination: View>: View {
         let gap = isFull ? ValueSize.spread(columns, available: width) : ValueSize.topGap
         return HStack(alignment: .top, spacing: gap) {
             ForEach(Array(row.enumerated()), id: \.element.id) { index, piece in
-                NavigationLink { destination(piece.id) } label: {
+                NavigationLink(value: destination(piece.id)) {
                     VStack(alignment: .leading, spacing: 9) {
                         picture(piece, sizes[index]).frame(height: height, alignment: .bottomLeading)
                         caption(piece)
@@ -202,7 +202,7 @@ struct ValueWall<Destination: View>: View {
     }
 
     private func restLink(height: CGFloat) -> some View {
-        NavigationLink { PieceListPage(kind: .afterFirst(single.count)) } label: {
+        NavigationLink(value: CardStep.pieces(.afterFirst(single.count))) {
             VStack(alignment: .leading, spacing: 9) {
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(rest.prefix(3)) { piece in
@@ -258,14 +258,14 @@ struct ValueWall<Destination: View>: View {
     private var column: some View {
         VStack(alignment: .leading, spacing: 28) {
             ForEach(single) { piece in
-                NavigationLink { destination(piece.id) } label: { largeRow(piece) }
+                NavigationLink(value: destination(piece.id)) { largeRow(piece) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(piece.spoken(currency: currency))
                     .accessibilityAddTraits(.isButton)
             }
             if !rest.isEmpty {
-                NavigationLink { PieceListPage(kind: .afterFirst(single.count)) } label: {
+                NavigationLink(value: CardStep.pieces(.afterFirst(single.count))) {
                     KWListLabel(title: restTitle, value: restAmount)
                 }
                 .buttonStyle(.plain)
@@ -328,7 +328,7 @@ struct CardStack: View {
 
 /// Liste hinter dem Start: Stücke ohne Preis oder die, die dort nicht einzeln stehen.
 struct PieceListPage: View {
-    enum Kind: Equatable {
+    enum Kind: Hashable {
         case unpriced
         /// Alle nach den ersten Stücken, nach Betrag geordnet.
         case afterFirst(Int)
@@ -363,9 +363,9 @@ struct PieceListPage: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(entries) { entry in
                     if let card = entry.card {
-                        NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card) }.buttonStyle(.plain)
+                        NavigationLink(value: CardStep.card(card)) { PieceRow(card: card) }.buttonStyle(.plain)
                     } else if let coin = entry.coin {
-                        NavigationLink { CoinDetailView(coin: coin) } label: { PieceRow(coin: coin) }.buttonStyle(.plain)
+                        NavigationLink(value: CardStep.coin(coin)) { PieceRow(coin: coin) }.buttonStyle(.plain)
                     }
                     KWHairline()
                 }

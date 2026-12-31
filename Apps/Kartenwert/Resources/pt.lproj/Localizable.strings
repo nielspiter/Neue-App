@@ -675,6 +675,6 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
-"paywall.day.free" = "Hoje grátis";
+"paywall.day.today" = "Hoje";
 "paywall.day.pay" = "Hoje %@";
 "paywall.remind.date" = "Se quiseres, lembrete a %@.";

@@ -106,9 +106,8 @@ enum CardTable {
         let left = spot(items[0], x: margin, y: floor - items[0].box.height, caption: caption)
         let right = spot(items[1], x: width - margin - items[1].cell, y: floor - items[1].box.height, caption: caption)
 
-        // Untere Reihe von links nach rechts; das dritte Stück liegt rechts, dort ist über ihm mehr Platz.
-        let orders: [[Int]] = [[], [2], [3, 2], [3, 4, 2]]
-        let order = orders[items.count - 2]
+        // Untere Reihe von links nach rechts, das wertvollere zuerst; ein einzelnes drittes Stück liegt rechts.
+        let order: [Int] = Array(items.indices.dropFirst(2))
         var starts: [Int: CGFloat] = [:]
         if let last = order.last {
             starts[last] = width - margin - items[last].cell
@@ -145,17 +144,17 @@ enum CardTable {
 }
 
 /// Die Stücke auf dem Tisch. Beim ersten Erscheinen drehen sie sich einmal ruhig in ihre Lage.
-struct CardTableView<Destination: View>: View {
+struct CardTableView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Absteigend nach Betrag.
     let pieces: [ValuePiece]
     let currency: String
     let width: CGFloat
     let wanted: CGFloat
-    @ViewBuilder let destination: (UUID) -> Destination
+    let destination: (UUID) -> CardStep?
     @State private var lies = false
 
-    private var single: [ValuePiece] { Array(pieces.prefix(ValueWall<EmptyView>.shown(pieces.count))) }
+    private var single: [ValuePiece] { Array(pieces.prefix(ValueWall.shown(pieces.count))) }
     private var rest: [ValuePiece] { Array(pieces.dropFirst(single.count)) }
 
     var body: some View {
@@ -167,7 +166,7 @@ struct CardTableView<Destination: View>: View {
         return ZStack(alignment: .topLeading) {
             ForEach(Array(single.enumerated()), id: \.element.id) { index, piece in
                 let spot = plan.spots[index]
-                NavigationLink { destination(piece.id) } label: { label(piece, spot, size) }
+                NavigationLink(value: destination(piece.id)) { label(piece, spot, size) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(piece.spoken(currency: currency))
@@ -187,7 +186,7 @@ struct CardTableView<Destination: View>: View {
     /// Alle Namen auf dem Tisch sind gleich groß.
     private func nameSize(_ plan: CardTable.Plan) -> CGFloat {
         let size = KWStyle.scaled(13, .footnote)
-        var titles = zip(single, plan.spots).map { (text: ValueWall<EmptyView>.title($0), width: $1.caption.width) }
+        var titles = zip(single, plan.spots).map { (text: ValueWall.title($0), width: $1.caption.width) }
         if !rest.isEmpty, let spot = plan.spots.last { titles.append((text: restTitle, width: spot.caption.width)) }
         return size * CardTable.titleScale(titles, size: size)
     }
@@ -200,7 +199,7 @@ struct CardTableView<Destination: View>: View {
             picture(piece, spot)
                 .rotationEffect(.degrees(lies ? spot.angle : 0))
                 .position(x: spot.box.midX - frame.minX, y: spot.box.midY - frame.minY)
-            caption(ValueWall<EmptyView>.title(piece), valueText(shownAmount(piece.value), currency: currency), size)
+            caption(ValueWall.title(piece), valueText(shownAmount(piece.value), currency: currency), size)
                 .frame(width: spot.caption.width, height: spot.caption.height, alignment: .topLeading)
                 .offset(x: spot.caption.minX - frame.minX, y: spot.caption.minY - frame.minY)
         }
@@ -231,7 +230,7 @@ struct CardTableView<Destination: View>: View {
     private func restLink(_ spot: CardTable.Spot, _ size: CGFloat) -> some View {
         let title = restTitle
         let amount = valueText(shownAmount(rest.reduce(0) { $0 + $1.value }), currency: currency)
-        return NavigationLink { PieceListPage(kind: .afterFirst(single.count)) } label: {
+        return NavigationLink(value: CardStep.pieces(.afterFirst(single.count))) {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(rest.prefix(3)) { piece in
@@ -267,21 +266,31 @@ private struct TableLight: View {
     }
 }
 
-/// Der Tisch unter den Stücken: eine helle Stelle links oben, zu den Rändern kühler. Oben und unten geht er in den Bildschirmgrund über,
-/// damit Uhrzeit und Menüleiste keine Kante bekommen.
+/// Der Tisch unter den Stücken: eine helle Stelle links oben, zu den Rändern kühler. Oben und unten geht er weich in den Bildschirmgrund über.
+/// Hinter der Uhr deckt `kwScreen` mit der Grundfarbe; der Tisch beginnt darum erst darunter, sonst stünde dort eine Kante.
 struct TableTop: View {
+    /// Weicher Anfang und weiches Ende, ohne sichtbaren Knick wie bei einem gleichmäßigen Verlauf.
+    static let fade: Gradient = {
+        let steps = 12
+        return Gradient(stops: (0...steps).map { step in
+            let place = Double(step) / Double(steps)
+            return Gradient.Stop(color: .black.opacity(CardRoom.eased(place)), location: CGFloat(place))
+        })
+    }()
+
     var body: some View {
         RadialGradient(colors: [KWStyle.dynamic(0xFFFFFF, 0x2C313D), KWStyle.dynamic(0xE6EAF1, 0x181B22), KWStyle.dynamic(0xD3DAE4, 0x0B0B0F)],
                        center: UnitPoint(x: 0.28, y: 0.38), startRadius: 0, endRadius: 620)
             .mask {
-                LinearGradient(stops: [
-                    Gradient.Stop(color: .clear, location: 0.06),
-                    Gradient.Stop(color: .black, location: 0.32),
-                    Gradient.Stop(color: .black, location: 0.72),
-                    Gradient.Stop(color: .clear, location: 0.92)
-                ], startPoint: .top, endPoint: .bottom)
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 1)
+                    LinearGradient(gradient: Self.fade, startPoint: .top, endPoint: .bottom).frame(height: 220)
+                    Color.black
+                    LinearGradient(gradient: Self.fade, startPoint: .bottom, endPoint: .top).frame(height: 170)
+                    Color.clear.frame(height: 50)
+                }
             }
-            .ignoresSafeArea()
+            .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

@@ -35,7 +35,7 @@ struct CardResultView: View {
     @State private var angle: Double = 0
     @State private var isTurned = false
     @State private var saved: CollectedCard?
-    @State private var showDetail = false
+    @State private var steps = CardSteps()
     @State private var showEdit = false
     @State private var confirmDiscard = false
     @State private var inspected: InspectionPart?
@@ -83,7 +83,7 @@ struct CardResultView: View {
     private var barColor: Color { showsRoom ? .white : KWStyle.fg }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             page
                 .navigationTitle(analysis.isUsable && !confirmed ? T("choose.navTitle") : "")
                 .navigationBarTitleDisplayMode(.inline)
@@ -107,14 +107,10 @@ struct CardResultView: View {
                     }
                     Button(T("result.discard"), role: .destructive) { onDone(false) }
                 }
-                .navigationDestination(isPresented: $showDetail) {
-                    if let saved {
-                        CardDetailView(card: saved) {
-                            // Aus der Ansicht heraus entfernt: Dieses Ergebnis ist damit erledigt.
-                            self.saved = nil
-                            onDone(false)
-                        }
-                    }
+                .cardSteps {
+                    // Aus der Ansicht heraus entfernt: Dieses Ergebnis ist damit erledigt.
+                    saved = nil
+                    onDone(false)
                 }
                 .navigationDestination(item: $inspected) { part in
                     InspectionPage(image: picture, name: analysis.card.name, isCut: cut != nil, corners: cut?.corners ?? [],
@@ -125,6 +121,7 @@ struct CardResultView: View {
                     CardEditSheet(analysis: analysis) { apply($0) }
                 }
         }
+        .environment(steps)
         .tint(KWStyle.fg)
         .task { await prepare() }
         .task(id: confirmed) { await turnOver() }
@@ -232,15 +229,14 @@ struct CardResultView: View {
             if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
             // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
             if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-            // Der Weg zu den Verkäufen steht hier unter dem Zustand, neben „Mehr“.
             PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                        unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
-                       isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
+                       soldURL: Valuation.soldItemsURL(analysis), isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
                        onRetry: isOffline ? { retries += 1 } : nil)
                 .padding(.top, typeSize.isAccessibilitySize ? 24 : 10)
             KWHairline().padding(.bottom, 8)
             conditionRow
-            roomLinks.padding(.top, 8)
+            KWJump(title: T("detail.more"), target: "more")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // In sehr großer Schrift ist schon der ganze Hintergrund tief; der Übergang würde dort Bild und Namen darüber verdecken.
@@ -261,22 +257,6 @@ struct CardResultView: View {
                 parts.opacity(0.85)
             }
             .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Verkaufte Karten und der Weg zum Rest der Seite.
-    private var roomLinks: some View {
-        let sold = basis.isProven ? Valuation.soldItemsURL(analysis) : nil
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) {
-                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold, isPill: true).fixedSize() }
-                Spacer(minLength: 0)
-                KWJump(title: T("detail.more"), target: "more").fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold, isPill: true) }
-                KWJump(title: T("detail.more"), target: "more")
-            }
         }
     }
 
@@ -363,7 +343,7 @@ struct CardResultView: View {
             FiledMoment(card: card, cards: allCards.contains { $0.id == card.id } ? allCards : allCards + [card], rank: rank(card))
         } dock: {
             KWButtonPair {
-                Button(T("result.open")) { showDetail = true }.buttonStyle(.kwSoft)
+                Button(T("result.open")) { steps.open(.card(card)) }.buttonStyle(.kwSoft)
             } second: {
                 Button(T("result.next"), action: onRetake).buttonStyle(.kwFilled)
             }

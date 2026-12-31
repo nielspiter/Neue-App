@@ -147,24 +147,31 @@ struct RootView: View {
         case "bundle": BundleListingSheet(cards: shotCards)
         case "lookup": PriceLookupView()
         case "listing": if let card = shotCards.first { SingleListingSheet(card: card) }
-        case "detail": if let card = shotCards.first(where: { $0.centering != nil }) ?? shotCards.first { ShotPage { CardDetailView(card: card) } }
-        case "edition": if let card = shotCards.first(where: { !$0.identityConfirmed }) { ShotPage { CardDetailView(card: card) } }
-        case "coin": if let coin = shotCoins.first { ShotPage { CoinDetailView(coin: coin) } }
+        case "detail": if let card = shotCards.first(where: { $0.centering != nil }) ?? shotCards.first { ShotPage(.card(card)) }
+        case "edition": if let card = shotCards.first(where: { !$0.identityConfirmed }) { ShotPage(.card(card)) }
+        case "coin": if let coin = shotCoins.first { ShotPage(.coin(coin)) }
         default: EmptyView()
         }
     }
 }
 
 /// Eine Unterseite für Bildschirmfotos, mit demselben Zurück-Pfeil wie in der App.
-private struct ShotPage<Content: View>: View {
+private struct ShotPage: View {
     /// Die Unterseite liegt von Anfang an oben; die leere Seite darunter ist nie zu sehen.
-    @State private var path = ["page"]
-    @ViewBuilder let content: Content
+    @State private var steps: CardSteps
+
+    @MainActor
+    init(_ step: CardStep) {
+        let steps = CardSteps()
+        steps.path = [step]
+        _steps = State(initialValue: steps)
+    }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            KWStyle.bg.ignoresSafeArea().navigationDestination(for: String.self) { _ in content }
+        NavigationStack(path: $steps.path) {
+            KWStyle.bg.ignoresSafeArea().cardSteps()
         }
+        .environment(steps)
         .tint(KWStyle.fg)
     }
 }

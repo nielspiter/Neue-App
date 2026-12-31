@@ -825,7 +825,7 @@ struct ValueMovers: View {
                     .accessibilityAddTraits(.isHeader)
                 layout {
                     ForEach(shown) { move in
-                        NavigationLink { CardDetailView(card: move.card) } label: { mover(move, highest: highest, largest: largest) }
+                        NavigationLink(value: CardStep.card(move.card)) { mover(move, highest: highest, largest: largest) }
                             .buttonStyle(.plain)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(ValueHistoryChart.names([move.card]) + ", " + signedMoney(move.change, currency: "EUR"))

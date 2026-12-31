@@ -85,6 +85,14 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Untere Reihe nach Wert: 42, 27, 6 von links nach rechts.
+    func testLowerRowIsSortedByValue() {
+        for width: CGFloat in [375, 402, 440] {
+            let left = CardTable.plan(examples[4], width: width, wanted: 200, caption: 40).spots.dropFirst(2).map(\.box.minX)
+            XCTAssertEqual(left, left.sorted())
+        }
+    }
+
     func testAllNamesShareOneSize() {
         XCTAssertEqual(CardTable.titleScale([], size: 13), 1)
         XCTAssertEqual(CardTable.titleScale([(text: "Ada", width: 200)], size: 13), 1)
@@ -154,6 +162,14 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Wo das Feld in den hellen Grund übergeht, zeigen die Rückseiten keinen hellen Kreis; die offenen Karten liegen davor.
+    func testFadingCardsHaveNoLightCircle() {
+        XCTAssertTrue(CardField.fades(column: 2, row: 4))
+        XCTAssertTrue((0..<CardField.columns).allSatisfy { CardField.fades(column: $0, row: 5) })
+        XCTAssertFalse(CardField.places.contains { CardField.fades(column: $0.column, row: $0.row) })
+        XCTAssertNotNil(CardTile.quietBack)
+    }
+
     func testPayDaysMatchTheCharge() throws {
         let offer = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: nil, trialDays: 7)
         let now = Date(timeIntervalSince1970: 1_798_632_000)
@@ -170,11 +186,11 @@ final class LookVariantTests: XCTestCase {
             let step = PayDays.center(day: 1, count: count, available: 335) - PayDays.center(day: 0, count: count, available: 335)
             XCTAssertGreaterThanOrEqual(step + 0.01, width, "\(count) Karten überlappen")
         }
-        // Von heute an gezählt liegt die Glocke auf der fünften Karte, zwei Tage vor der Abbuchung.
+        // Die Glocke liegt fünf Tage nach heute, zwei Tage vor der Abbuchung.
         XCTAssertEqual(Calendar.current.dateComponents([.day], from: now, to: offer.reminder(now: now)).day, 5)
         let first = PayDays.center(day: 1, count: 8, available: 335) - PayDays.center(day: 0, count: 8, available: 335)
         let next = PayDays.center(day: 2, count: 8, available: 335) - PayDays.center(day: 1, count: 8, available: 335)
-        XCTAssertEqual(first - next, PayDays.apart, accuracy: 0.01, "Heute liegt abseits")
+        XCTAssertEqual(first, next, accuracy: 0.01, "Alle Karten haben denselben Abstand")
         XCTAssertFalse(PayDays.isShown(trialDays: 30))
         XCTAssertEqual(PayDays.sign("29,99\u{00A0}€"), "€")
         XCTAssertEqual(PayDays.sign("US$29.99"), "US$")

@@ -675,6 +675,6 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
-"paywall.day.free" = "Vandaag gratis";
+"paywall.day.today" = "Vandaag";
 "paywall.day.pay" = "Vandaag %@";
 "paywall.remind.date" = "Als je wilt een herinnering op %@.";

@@ -16,12 +16,13 @@ struct StartView: View {
     @State private var showSum = false
     @State private var showLookup = false
     @State private var flip: Double = 0
+    @State private var steps = CardSteps()
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     let onScan: () -> Void
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -40,7 +41,9 @@ struct StartView: View {
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showLookup) { PriceLookupView() }
+            .cardSteps()
         }
+        .environment(steps)
     }
 
     /// Summe und Bilder füllen das erste Bild, darunter folgt der nächste Schritt (`StartLayout`: nie steht eine halbe Zeile über der Leiste).
@@ -103,16 +106,12 @@ struct StartView: View {
 
     /// Stehen alle Stücke schon oben, braucht es die Reihe „Zuletzt bestimmt“ nicht.
     private func showsRecent(_ pieces: [ValuePiece]) -> Bool {
-        pieces.count < cards.count + coins.count || ValueWall<EmptyView>.shown(pieces.count) < pieces.count
+        pieces.count < cards.count + coins.count || ValueWall.shown(pieces.count) < pieces.count
     }
 
-    @ViewBuilder
-    private func detail(_ id: UUID) -> some View {
-        if let card = cards.first(where: { $0.id == id }) {
-            CardDetailView(card: card)
-        } else if let coin = coins.first(where: { $0.id == id }) {
-            CoinDetailView(coin: coin)
-        }
+    private func detail(_ id: UUID) -> CardStep? {
+        if let card = cards.first(where: { $0.id == id }) { return .card(card) }
+        return coins.first { $0.id == id }.map { CardStep.coin($0) }
     }
 
     // MARK: Summe
@@ -153,22 +152,22 @@ struct StartView: View {
     @ViewBuilder
     private var nextStep: some View {
         if let card = cards.first(where: { !$0.identityConfirmed }) {
-            NavigationLink { CardDetailView(card: card) } label: {
+            NavigationLink(value: CardStep.card(card)) {
                 step(T("next.confirm.title", card.name), T("next.confirm.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
         } else if let coin = coins.first(where: { !$0.identityConfirmed }) {
-            NavigationLink { CoinDetailView(coin: coin) } label: {
+            NavigationLink(value: CardStep.coin(coin)) {
                 step(T("next.confirm.title", coin.name), T("next.confirm.body")) { CoinPicture(data: coin.photo, size: stepWidth + 6) }
             }
             .buttonStyle(.plain)
         } else if let card = cards.first(where: { !$0.priceBasis.isProven && Valuation.deservesLook($0.analysis) }) {
-            NavigationLink { CardDetailView(card: card) } label: {
+            NavigationLink(value: CardStep.card(card)) {
                 step(T("next.price.title", card.name), T("next.price.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
         } else if let card = Valuation.unprotectedValuable(cards) {
-            NavigationLink { CardDetailView(card: card) } label: {
+            NavigationLink(value: CardStep.card(card)) {
                 step(T("next.protect.title", card.name), T("next.protect.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
@@ -253,11 +252,11 @@ struct StartView: View {
             HStack(spacing: 9) {
                 ForEach(recentItems) { item in
                     if let card = item.card {
-                        NavigationLink { CardDetailView(card: card) } label: { CardThumb(data: card.photo, name: card.name, width: width) }
+                        NavigationLink(value: CardStep.card(card)) { CardThumb(data: card.photo, name: card.name, width: width) }
                             .buttonStyle(.plain)
                             .accessibilityLabel(card.name + ", " + PriceWords.short(card.priceBasis, currency: card.currencyCode))
                     } else if let coin = item.coin {
-                        NavigationLink { CoinDetailView(coin: coin) } label: { CoinPicture(data: coin.photo, size: width) }
+                        NavigationLink(value: CardStep.coin(coin)) { CoinPicture(data: coin.photo, size: width) }
                             .buttonStyle(.plain)
                             .accessibilityLabel(coin.name + ", " + PriceWords.short(coin.priceBasis, currency: coin.currencyCode))
                     }
@@ -396,6 +395,7 @@ struct SumSheet: View {
     @Environment(\.dismiss) private var dismiss
     let summary: Valuation.Summary
     let showsSizes: Bool
+    @State private var steps = CardSteps()
 
     /// Die eine Zeile unter der Summe. Fehlen Preise, ist das die wichtigste Angabe; sonst, was die Zahl heißt.
     static func line(_ summary: Valuation.Summary) -> String {
@@ -414,13 +414,13 @@ struct SumSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Self.notes(summary, showsSizes: showsSizes), id: \.self) { Text($0).font(KWStyle.body(17)) }
                     if Self.unpriced(summary) > 0 {
                         KWHairline()
-                        NavigationLink { PieceListPage(kind: .unpriced) } label: {
+                        NavigationLink(value: CardStep.pieces(.unpriced)) {
                             KWListLabel(title: T("start.withoutPrice"), value: TN("count.pieces", Self.unpriced(summary)))
                         }
                         .buttonStyle(.plain)
@@ -435,7 +435,9 @@ struct SumSheet: View {
             .navigationTitle(TN("count.pieces", summary.pieceCount))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+            .cardSteps()
         }
+        .environment(steps)
         .tint(KWStyle.fg)
         .kwRemovedBar()
         .presentationDetents([.medium, .large])

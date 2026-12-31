@@ -8,10 +8,11 @@ struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
+    @State private var steps = CardSteps()
     let onScan: () -> Void
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             GeometryReader { proxy in
                 ScrollViewReader { reader in
                     ScrollView {
@@ -30,7 +31,9 @@ struct ValueView: View {
             }
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
+            .cardSteps()
         }
+        .environment(steps)
     }
 
     @ViewBuilder
@@ -71,7 +74,7 @@ struct ValueView: View {
             let gain = summary.shownGain
             VStack(spacing: 0) {
                 KWHairline()
-                NavigationLink { PaidPage(cards: cards, currency: summary.currency, gain: gain) } label: {
+                NavigationLink(value: CardStep.value(.paid)) {
                     ValueRow(title: T(gain > 0 ? "value.paid.more" : "value.paid.less"),
                              detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)),
                              value: signedMoney(gain, currency: summary.currency))
@@ -88,7 +91,7 @@ struct ValueView: View {
         if !offered.isEmpty {
             let summary = Valuation.summary(of: offered)
             KWHairline()
-            NavigationLink { SalePage(cards: cards) } label: {
+            NavigationLink(value: CardStep.value(.sale)) {
                 ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }),
                          value: summary.offeredPricedCount > 0 ? valueText(shownAmount(summary.offeredValue), currency: summary.currency) : "")
             }
@@ -100,7 +103,7 @@ struct ValueView: View {
         let next = badges.all.first { !badges.isUnlocked($0.id) }
         return VStack(spacing: 0) {
             KWHairline()
-            NavigationLink { BadgesPage(cards: cards) } label: {
+            NavigationLink(value: CardStep.value(.badges)) {
                 ValueRow(title: T("value.badges"), detail: next.map { T("road.next", $0.title) } ?? "",
                          value: T("value.badges.count", badges.unlocked.count, badges.all.count))
             }
@@ -206,6 +209,25 @@ private struct ValueRow: View {
     }
 }
 
+/// Seiten hinter den Zeilen der Wertseite.
+struct ValuePages: View {
+    enum Page: Hashable { case paid, sale, badges }
+
+    @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
+    @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
+    let page: Page
+
+    var body: some View {
+        switch page {
+        case .paid:
+            let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+            PaidPage(cards: cards, currency: summary.currency, gain: summary.shownGain)
+        case .sale: SalePage(cards: cards)
+        case .badges: BadgesPage(cards: cards)
+        }
+    }
+}
+
 /// Zum Verkaufen vorgemerkte Karten, mit dem Weg zum Paket-Inserat.
 private struct SalePage: View {
     let cards: [CollectedCard]
@@ -226,7 +248,7 @@ private struct SalePage: View {
                     }
                 }
                 ForEach(offered) { card in
-                    NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)
+                    NavigationLink(value: CardStep.card(card)) { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)
                     KWHairline()
                 }
                 if offered.count > 1 {
@@ -334,7 +356,7 @@ private struct PaidPage: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 BigNumber(text: signedMoney(gain, currency: currency)).padding(.bottom, 8)
                 ForEach(Valuation.paidCards(cards, currency: currency)) { card in
-                    NavigationLink { CardDetailView(card: card) } label: { row(card) }.buttonStyle(.plain)
+                    NavigationLink(value: CardStep.card(card)) { row(card) }.buttonStyle(.plain)
                     KWHairline()
                 }
             }

@@ -172,8 +172,8 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(ValueSize.largest(rows: [examples[0][1]], available: 353, wanted: first, highest: 96), first, "Die zweite Reihe passt im selben Maß")
         XCTAssertEqual(ValueSize.spread([100, 100, 93], available: 353), 30, accuracy: 0.01)
         XCTAssertEqual(ValueSize.spread([180, 180], available: 353), ValueSize.gap)
-        XCTAssertEqual(ValueWall<EmptyView>.shown(5), 5)
-        XCTAssertEqual(ValueWall<EmptyView>.shown(6), 4, "Vier Stücke und eine Gruppe für den Rest")
+        XCTAssertEqual(ValueWall.shown(5), 5)
+        XCTAssertEqual(ValueWall.shown(6), 4, "Vier Stücke und eine Gruppe für den Rest")
     }
 
     /// Nie eine halbe Zeile über der Leiste: Jeder Block endet über dem Auslauf oder beginnt erst unter dem sichtbaren Teil.
@@ -211,8 +211,8 @@ final class InspectionTests: XCTestCase {
     /// Die Anzahl steht bei jeder Bildgröße gleich vor dem Namen.
     func testCountIsAlwaysVisible() {
         func piece(_ count: Int) -> ValuePiece { ValuePiece(id: UUID(), name: "Lepus", photo: nil, isCoin: false, count: count, unit: 1, isOwnPrice: false) }
-        XCTAssertEqual(ValueWall<EmptyView>.title(piece(1)), "Lepus")
-        XCTAssertEqual(ValueWall<EmptyView>.title(piece(3)), "3\u{00A0}×\u{00A0}Lepus")
+        XCTAssertEqual(ValueWall.title(piece(1)), "Lepus")
+        XCTAssertEqual(ValueWall.title(piece(3)), "3\u{00A0}×\u{00A0}Lepus")
     }
 
     /// Beim Lesen steht das eigene Foto scharf und hell da.

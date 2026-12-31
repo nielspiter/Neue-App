@@ -10,6 +10,8 @@ struct CardDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(BadgeStore.self) private var badges
+    /// Pfad des Stapels, in dem diese Seite liegt; die Nahansicht ist darin ein eigener Schritt.
+    @Environment(CardSteps.self) private var steps: CardSteps?
     @Bindable var card: CollectedCard
     /// Karte entfernt; wer sie noch in der Hand hat, räumt auf.
     var onDeleted: () -> Void = {}
@@ -19,8 +21,6 @@ struct CardDetailView: View {
     @State private var isAsking = false
     @State private var isOffline = false
     @State private var image: UIImage?
-    @State private var corners: [UIImage] = []
-    @State private var inspected: InspectionPart?
     @State private var showListing = false
     @State private var showEdit = false
     @State private var showDoubt = false
@@ -51,13 +51,13 @@ struct CardDetailView: View {
             }
             ToolbarItem(placement: .topBarTrailing) { menu }
         }
-        .navigationDestination(item: $inspected) { part in
-            if let analysis = card.analysis {
-                InspectionPage(image: image, name: card.name, isCut: card.largePhoto != nil, corners: corners, condition: analysis.condition,
-                               guides: card.centering, part: part, onMeasure: { measured in
-                    card.centering = measured
-                    save()
-                }, analysis: analysis, onEdit: { apply($0) }) { menu }
+        .onChange(of: steps?.wish) { _, wish in
+            guard let wish, wish.card == card.id else { return }
+            steps?.wish = nil
+            switch wish.action {
+            case .edit: showEdit = true
+            case .remove: remove()
+            case .refresh: Task { await refresh() }
             }
         }
         .sheet(isPresented: $showListing) { SingleListingSheet(card: card) }
@@ -73,19 +73,15 @@ struct CardDetailView: View {
             }
         }
         .task {
-            image = (card.largePhoto ?? card.photo).flatMap { UIImage(data: $0) }
-            corners = card.cornerPhotos.compactMap { UIImage(data: $0) }
-            if inspected == nil, let part = ScreenshotSupport.inspectionPart { inspected = part }
+            image = card.pageImage
+            if let part = ScreenshotSupport.inspectionPart { inspect(part) }
             if Valuation.isStale(card.marketTriedAt ?? card.marketCheckedAt) { await refresh() }
         }
     }
 
     private var star: some View {
-        KWBarButton(symbol: starSymbol, label: starLabel, action: toggleFavorite)
+        KWBarButton(symbol: card.starSymbol, label: card.starLabel, action: toggleFavorite)
     }
-
-    private var starSymbol: String { card.isFavorite ? "star.fill" : "star" }
-    private var starLabel: String { T(card.isFavorite ? "detail.unfavorite" : "detail.favorite") }
 
     private func toggleFavorite() {
         Haptics.tick()
@@ -101,32 +97,17 @@ struct CardDetailView: View {
 
     private var menu: some View {
         Menu {
-            // In der Nahansicht steht der Stern hier, damit der Titel mittig sitzt.
-            if inspected != nil {
-                Button(action: toggleFavorite) { Label(starLabel, systemImage: starSymbol) }
-            }
             if card.identityConfirmed, card.analysis != nil {
-                Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
+                Button { showEdit = true } label: { Label(T("fix.title"), systemImage: "pencil") }
             }
-            Button(role: .destructive) { fromHere { remove() } } label: { Label(T("detail.delete"), systemImage: "trash") }
+            Button(role: .destructive) { remove() } label: { Label(T("detail.delete"), systemImage: "trash") }
         } label: {
             KWBarSymbol(name: "ellipsis")
         }
         .accessibilityLabel(T("detail.more"))
     }
 
-    /// Blätter gehören zu dieser Seite: Ist die Nahansicht offen, schließt sie sich zuerst.
-    private func fromHere(_ action: @escaping () -> Void) {
-        guard inspected != nil else {
-            action()
-            return
-        }
-        inspected = nil
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 600_000_000)
-            action()
-        }
-    }
+    private func inspect(_ part: InspectionPart) { steps?.open(.inspect(card, part)) }
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
@@ -240,7 +221,7 @@ struct CardDetailView: View {
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
                          onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
-                InspectionScores(condition: analysis.condition, guides: card.centering, isSpread: true) { inspected = $0 }
+                InspectionScores(condition: analysis.condition, guides: card.centering, isSpread: true) { inspect($0) }
                     .padding(.top, 6)
             }
         }
@@ -251,12 +232,12 @@ struct CardDetailView: View {
 
     /// Nahansicht und Noten gibt es nur mit Foto; sonst führt die Zustandszeile zum Ändern.
     private func inspect(_ analysis: CardAnalysis) {
-        if analysis.condition.hasScores { inspected = InspectionPart.weakest(analysis.condition) } else { showEdit = true }
+        if analysis.condition.hasScores { inspect(InspectionPart.weakest(analysis.condition)) } else { showEdit = true }
     }
 
     private func closerLook(_ analysis: CardAnalysis) -> (() -> Void)? {
         guard analysis.condition.hasScores else { return nil }
-        return { inspected = .surface }
+        return { inspect(.surface) }
     }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {
@@ -270,7 +251,7 @@ struct CardDetailView: View {
             if card.hasDoubt { conditionBlock(analysis) }
             if analysis.condition.hasScores {
                 if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
-                    PhotoScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+                    PhotoScores(condition: analysis.condition, guides: card.centering) { inspect($0) }
                 }
                 ConditionNotes(condition: analysis.condition)
             }
@@ -356,11 +337,7 @@ struct CardDetailView: View {
         context.removeAfterClosing(card)
     }
 
-    private func save() {
-        try? context.save()
-        let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
-        Achievements.evaluate(cards: all, badges: badges)
-    }
+    private func save() { card.saveChange(in: context, badges: badges) }
 
     private func refresh() async {
         guard !isAsking, Valuation.canAskMarket(card) else { return }

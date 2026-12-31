@@ -8,6 +8,19 @@ import PhotoCore
 @MainActor
 enum CardTile {
     static let back: UIImage? = ScreenshotSupport.photo("sample-back").flatMap { make($0, width: 94, bleed: 1.03) }
+    /// Rückseite ohne den hellen Kreis: Wo das Feld in den hellen Grund übergeht, blieben sonst helle Flecken stehen.
+    static let quietBack: UIImage? = back.map { image in
+        let size = image.size, radius = size.width * 0.14
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            image.draw(at: .zero)
+            // Farbe der Karte rund um den Kreis.
+            context.cgContext.setFillColor(UIColor(red: 0.325, green: 0.365, blue: 0.915, alpha: 1).cgColor)
+            context.cgContext.fillEllipse(in: CGRect(x: size.width / 2 - radius, y: size.height / 2 - radius, width: 2 * radius, height: 2 * radius))
+        }
+    }
 
     /// `bleed`: So viel größer als der Umriss wird das Bild gezeichnet; der abgegriffene Rand der Rückseite fällt dann weg.
     static func make(_ data: Data, width: CGFloat, bleed: CGFloat = 1) -> UIImage? {
@@ -59,6 +72,9 @@ struct CardField: View {
         return [stop(0, 0.97), stop(top - bar, 0.95), stop(top, 0.55), stop(top + 90, 0)]
     }
 
+    /// Karten im Übergang zum Grund (unterer Rand und links unten, das Feld liegt schräg).
+    static func fades(column: Int, row: Int) -> Bool { row > 4 || (row == 4 && column < 3) }
+
     static func scale(height: CGFloat) -> CGFloat { min(max(height / 300, 0.72), 1.15) }
 
     var body: some View {
@@ -97,12 +113,12 @@ struct CardField: View {
 
     private var table: some View {
         let shown = open
-        let back = CardTile.back
+        let back = CardTile.back, quiet = CardTile.quietBack
         return Canvas { context, _ in
             for row in 0..<Self.rows {
                 for column in 0..<Self.columns {
                     let isOpen = Self.places.prefix(shown.count).contains { $0.column == column && $0.row == row }
-                    if !isOpen, let back { context.draw(Image(uiImage: back), in: Self.rect(column: column, row: row)) }
+                    if !isOpen, let back = Self.fades(column: column, row: row) ? quiet : back { context.draw(Image(uiImage: back), in: Self.rect(column: column, row: row)) }
                 }
             }
             for (index, picture) in shown.enumerated() {
@@ -118,8 +134,8 @@ struct CardField: View {
     }
 }
 
-/// Je Tag bis zur ersten Abbuchung eine verdeckte Karte, zuletzt der Zahltag mit dem Zeichen der Währung. Ohne Gratis-Tage steht nur der
-/// heutige Zahltag da. Heute liegt etwas abseits: Von dort gezählt ist die fünfte Karte der fünfte Tag danach und die letzte der Zahltag.
+/// Je Gratis-Tag eine verdeckte Karte, heute zuerst, zuletzt der Zahltag mit dem Zeichen der Währung. Ohne Gratis-Tage steht nur der
+/// heutige Zahltag da. Darunter klein „Heute“, die Zahl der Gratis-Tage und der Tag der Abbuchung: Die Karten davor sind genau diese Tage.
 /// Der Tag der Erinnerung trägt eine Glocke, wenn sie möglich ist; sein Datum steht neben derselben Glocke über dem Knopf.
 struct PayDays: View {
     let trialDays: Int
@@ -128,8 +144,6 @@ struct PayDays: View {
     let charge: Date
     /// `nil`, wenn keine Erinnerung möglich ist.
     let reminderDay: Int?
-    /// Zusätzliche Lücke zwischen heute und den Tagen danach.
-    static let apart: CGFloat = 10
 
     static let most = 14
     private static let tile = CGSize(width: 26, height: 36)
@@ -140,15 +154,14 @@ struct PayDays: View {
     /// Breite einer Karte: höchstens 26, sonst so, dass alle mit kleiner Lücke in die Zeile passen.
     static func tileWidth(count: Int, available: CGFloat) -> CGFloat {
         guard count > 1 else { return tile.width }
-        return max(min(tile.width, (available - apart - CGFloat(count - 1) * 4) / CGFloat(count)), 4)
+        return max(min(tile.width, (available - CGFloat(count - 1) * 4) / CGFloat(count)), 4)
     }
 
     /// Mitte der Karte eines Tages; 0 = heute, der letzte = Zahltag.
     static func center(day: Int, count: Int, available: CGFloat) -> CGFloat {
         let width = tileWidth(count: count, available: available)
         guard count > 1 else { return width / 2 }
-        guard day > 0 else { return width / 2 }
-        return width / 2 + apart + CGFloat(day) * (available - apart - width) / CGFloat(count - 1)
+        return width / 2 + CGFloat(day) * (available - width) / CGFloat(count - 1)
     }
 
     /// „€“, „US$“ oder „zł“ aus dem Preis.
@@ -178,7 +191,11 @@ struct PayDays: View {
         HStack(spacing: 8) {
             Text(today)
             Spacer(minLength: 0)
-            if trialDays > 0 { Text(day) }
+            if trialDays > 0 {
+                Text(free).foregroundStyle(KWStyle.mute)
+                Spacer(minLength: 0)
+                Text(day)
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -186,9 +203,10 @@ struct PayDays: View {
         .foregroundStyle(KWStyle.fg)
     }
 
-    private var today: String { trialDays > 0 ? T("paywall.day.free") : T("paywall.day.pay", price) }
+    private var today: String { trialDays > 0 ? T("paywall.day.today") : T("paywall.day.pay", price) }
+    private var free: String { TN("paywall.trialDays", trialDays) }
     private var day: String { charge.text(Date.FormatStyle().day().month(.abbreviated)) }
-    private var spoken: String { trialDays > 0 ? today + ", " + longDateText(charge) + ": " + price : today }
+    private var spoken: String { trialDays > 0 ? free + ", " + longDateText(charge) + ": " + price : today }
 
     @ViewBuilder
     private func card(isPayday: Bool, isReminder: Bool, width: CGFloat) -> some View {

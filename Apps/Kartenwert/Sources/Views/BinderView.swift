@@ -15,6 +15,7 @@ struct BinderView: View {
 
     @AppStorage("kartenwert.binderLayout") private var layoutRaw = Layout.pages.rawValue
     @AppStorage("kartenwert.sort") private var sortRaw = Sort.newest.rawValue
+    @State private var steps = CardSteps()
     @State private var query = ""
     @State private var sheetID: String?
     @State private var refreshing = false
@@ -39,7 +40,7 @@ struct BinderView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             Group {
                 if cards.isEmpty && coins.isEmpty {
                     empty
@@ -63,7 +64,9 @@ struct BinderView: View {
             .sheet(item: $exportFile, onDismiss: CollectionExport.removeFiles) { ShareSheet(items: [$0.url]) }
             .overlay(alignment: .bottom) { toast }
             .animation(.easeOut(duration: 0.25), value: message)
+            .cardSteps()
         }
+        .environment(steps)
     }
 
     // MARK: Leiste
@@ -198,7 +201,7 @@ struct BinderView: View {
                         .frame(maxWidth: .infinity).padding(.vertical, 40)
                 }
                 ForEach(found) { card in
-                    NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card) }.buttonStyle(.plain)
+                    NavigationLink(value: CardStep.card(card)) { PieceRow(card: card) }.buttonStyle(.plain)
                     KWHairline()
                 }
             }
@@ -255,7 +258,7 @@ struct BinderView: View {
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 13, alignment: .top)], alignment: .leading, spacing: 24) {
                     ForEach(coins) { coin in
-                        NavigationLink { CoinDetailView(coin: coin) } label: { CoinCell(coin: coin) }.buttonStyle(.plain)
+                        NavigationLink(value: CardStep.coin(coin)) { CoinCell(coin: coin) }.buttonStyle(.plain)
                     }
                 }
             }
@@ -622,7 +625,7 @@ private struct PocketCard: View {
     let gap: CGFloat
 
     var body: some View {
-        NavigationLink { CardDetailView(card: card) } label: {
+        NavigationLink(value: CardStep.card(card)) {
             VStack(alignment: .leading, spacing: gap) {
                 FilledPocket(card: card, width: width)
                 Text(BinderBook.caption(card))
