@@ -428,3 +428,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - BibelGlaube fragt bewusst nie nach Fotos („Bild sichern“ ist ausgeblendet); der Text `NSPhotoLibraryAddUsageDescription` ist dort wieder entfernt.
 - Kartenwert: Test für „Alles löschen“ liest den Speicher direkt, weil `AppleLanguages` von der Startsprache überdeckt wird.
 - Falle: Nachgefragt `texte/texte.py` löscht Einträge aus `InfoPlist.strings`, nicht laufen lassen.
+
+## Nachtrag 31.12., 23:15 Uhr Wien: Runde 17 bis 21 am Gerät
+- **Neu zu heute, je drei Prüfer, alle 3:0:** Fundwert 7,8:6,9 · Wohnidee 7,3:6,8 · Restlos 7,4:7,1 · JagdKarte Strecke 7,2:7,0 (knapp) · Wortfang 7,5:6,7 · Bauchgefuehl 7,1:4,8. Verloren: Pulsbuch Verlauf 6,6:7,4 (0:3), danach auf die heutige Tabelle mit Urteil als Überschrift zurückgebaut, UNGETESTET.
+- **Getestet, 0 Fehler, auf dem App-Zweig:** Leichtraum 839ddb75c (132), Pulsbuch 9df8cebef (177), Wohnidee 193871a9c (169), Fundwert 0a5e3cbb3 (213), JagdKarte a7d396571 (217), Wortfang 9ceb3a88c (148), Bauchgefuehl 158797b1c (213), Wiederwert 7f8690b80 (1299, 1 übersprungen).
+- **Weitere neue Hauptseiten „Neu“, UNGETESTET, ohne Blindvergleich:** Blattkunde, Menuewahl, Autolupe, Lichtprobe (Entwürfe `entwuerfe/runde21`).
+- Lehre Leichtraum: Größen, die erst nach dem Aufbau gemessen werden, blieben am Gerät hängen (Bild winzig). Besser `GeometryReader` mit `frame(minHeight:)`.
+- Falle: Blattkunde `texte/build.py` löscht je Sprache Einträge in InfoPlist und Localizable, nicht laufen lassen.
