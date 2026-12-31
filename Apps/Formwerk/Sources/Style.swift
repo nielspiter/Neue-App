@@ -186,12 +186,18 @@ enum FormLayout {
 /// Große Überschrift einer Seite.
 struct PageTitle: View {
     let text: String
+    /// Kleiner auf niedrigen Geräten, wo darunter viel Platz finden muss.
+    private let isCompact: Bool
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, isCompact: Bool = false) {
+        self.text = text
+        self.isCompact = isCompact
+    }
 
     var body: some View {
+        let font: Font = isCompact ? .title : .largeTitle
         Text(text)
-            .font(.largeTitle.weight(.semibold))
+            .font(font.weight(.semibold))
             .tracking(-0.5)
             .foregroundStyle(Ink.text)
             .minimumScaleFactor(0.7)

@@ -94,31 +94,40 @@ struct HomeView: View {
     private func boldPage(_ story: LineStory?, size: CGSize) -> some View {
         let reading = BoldHomeReading(comparison: story?.comparison, isProtected: care != nil,
                                       hidesNumbers: plan?.hidesNumbers == true, photos: checkIns.count)
-        // Kein Block steht halb im Auslauf über den Knöpfen: Was nicht mehr ganz passt, beginnt darunter.
-        FoldStack(fold: max(size.height - Self.boldTop - Self.buttonBar - FoldStack.edge, 0), spacing: 8) {
+        let fold: CGFloat = max(size.height - Self.boldTop - Self.buttonBar - FoldStack.edge, 0)
+        // Der Gesundheitshinweis steht immer ganz über den Knöpfen; die Figur bekommt den Platz, der bleibt.
+        StageStack(fold: fold, least: BoldHomeMath.leastHeight(reading)) {
             VStack(alignment: .leading, spacing: 16) {
-                header
+                heading(isCompact: size.height < 640)
                 // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
                 if let careText { CareNote(text: careText) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FormLayout.margin)
-            // So hoch, dass Übungen, Trainingswoche und der Hinweis auf dem iPhone Air noch über den Knöpfen stehen.
-            BoldHomeStage(story: story, reading: reading, photoID: latest?.id.uuidString ?? "",
-                          size: CGSize(width: size.width, height: min(max(size.height - 500, 300), 440)), headroom: loupeRoom)
+            boldFigure(story, reading)
                 .contentShape(Rectangle())
                 .onTapGesture { if checkIns.count >= 2 { onCompare() } }
                 .accessibilityElement(children: .contain)
                 .accessibilityAction(named: T("tab.compare")) { if checkIns.count >= 2 { onCompare() } }
                 // Luft zwischen Datum und Hals.
                 .foldGap(Self.neckGap)
+                .stageRole(.figure)
             boldCaption(story, reading).foldGap(4)
-            exercises.padding(.horizontal, FormLayout.margin)
-            training.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin)
-            planOver.padding(.horizontal, FormLayout.margin)
-            disclaimer.padding(.horizontal, FormLayout.margin).foldGap(20)
+            if !focus.isEmpty {
+                exerciseRow.padding(.horizontal, FormLayout.margin).stageRole(.extra)
+                if showsExercises { exerciseList.padding(.horizontal, FormLayout.margin).stageRole(.unfolded) }
+            }
+            training.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin).stageRole(.extra)
+            planOver.padding(.horizontal, FormLayout.margin).stageRole(.extra)
+            disclaimer.padding(.horizontal, FormLayout.margin).foldGap(12)
         }
         .padding(.top, Self.boldTop)
+    }
+
+    private func boldFigure(_ story: LineStory?, _ reading: BoldHomeReading) -> some View {
+        GeometryReader { area in
+            BoldHomeStage(story: story, reading: reading, photoID: latest?.id.uuidString ?? "", size: area.size, headroom: loupeRoom)
+        }
     }
 
     private static let boldTop: CGFloat = 20
@@ -187,9 +196,11 @@ struct HomeView: View {
         return isDue ? T("home.due.d") : next.weekdayDay
     }
 
-    private var header: some View {
+    private var header: some View { heading(isCompact: false) }
+
+    private func heading(isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            PageTitle(headline)
+            PageTitle(headline, isCompact: isCompact)
             Text(subline).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 // Am ersten Tag steht hier ein ganzer Satz: Er bricht um, bevor er die gestrichelte Linie berührt.
                 .frame(maxWidth: latest == nil && !isLarge ? 210 : nil, alignment: .leading)
@@ -334,17 +345,22 @@ struct HomeView: View {
     @ViewBuilder
     private var exercises: some View {
         if !focus.isEmpty {
-            let hasDetails = focus.contains { !$0.exercises.isEmpty }
             VStack(alignment: .leading, spacing: 8) {
-                if hasDetails {
-                    Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { focusRow(hasDetails: true) }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(showsExercises ? T("a11y.open") : T("a11y.closed"))
-                } else {
-                    focusRow(hasDetails: false)
-                }
+                exerciseRow
                 if showsExercises { exerciseList }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var exerciseRow: some View {
+        let hasDetails: Bool = focus.contains { !$0.exercises.isEmpty }
+        if hasDetails {
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { focusRow(hasDetails: true) }
+                .buttonStyle(.plain)
+                .accessibilityValue(showsExercises ? T("a11y.open") : T("a11y.closed"))
+        } else {
+            focusRow(hasDetails: false)
         }
     }
 
