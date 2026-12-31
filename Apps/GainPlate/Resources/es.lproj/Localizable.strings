@@ -2246,6 +2246,7 @@
 "bk9.error.damaged" = "No se ha podido leer la copia de seguridad. No se ha cambiado nada en este iPhone.";
 "bk9.error.weak" = "La contraseña debe tener al menos %d caracteres.";
 "bk9.error.read" = "No se ha podido abrir el archivo.";
+"bk9.error.notReadable" = "No se pudieron leer todas las entradas o fotos, así que no se ha creado ninguna copia. Inténtalo de nuevo.";
 "care9.rem.dinner.gentle" = "¿Qué tal la cena? Una ración pequeña también cuenta.";
 "care9.siri.empty" = "Aún no hay registros de hoy. Abre Kalorama para añadir uno.";
 "care9.siri.span" = "entre %1$@ y %2$@ kcal aprox.";

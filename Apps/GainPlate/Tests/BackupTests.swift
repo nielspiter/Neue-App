@@ -51,6 +51,21 @@ final class BackupTests: XCTestCase {
         XCTAssertNotEqual(try BackupCrypto.seal(plain, password: "richtig-geheim", rounds: 1_000), file)
     }
 
+    /// Liegt ein Foto da, lässt sich aber nicht lesen, gibt es keine Sicherung mit Lücken; ein schon fehlendes hält sie nicht auf.
+    func testUnreadablePhotoStopsTheBackup() throws {
+        let source = try context("unreadable")
+        let files = photos()
+        source.insert(ProgressPhoto(date: .now, fileName: "da.jpg"))
+        try source.save()
+        _ = try BackupArchive.make(context: source, password: "neues-iphone-2026", rounds: 1_000, photos: files, defaults: defaults())
+        // Ein Ordner unter dem Namen des Fotos: vorhanden, aber nicht als Datei lesbar.
+        try FileManager.default.createDirectory(at: files.folder.appendingPathComponent("da.jpg"), withIntermediateDirectories: true)
+        XCTAssertThrowsError(try BackupArchive.make(context: source, password: "neues-iphone-2026", rounds: 1_000,
+                                                    photos: files, defaults: defaults())) { error in
+            XCTAssertEqual(error as? BackupError, .notReadable)
+        }
+    }
+
     func testDefaultRoundsAreStrongAndStillOpen() throws {
         XCTAssertGreaterThanOrEqual(BackupCrypto.defaultRounds, 300_000)
         let file = try BackupCrypto.seal(Data("x".utf8), password: "langes-passwort")

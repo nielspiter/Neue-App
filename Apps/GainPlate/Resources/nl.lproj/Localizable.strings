@@ -2246,6 +2246,7 @@
 "bk9.error.damaged" = "De back-up kon niet worden gelezen. Er is niets gewijzigd op deze iPhone.";
 "bk9.error.weak" = "Je wachtwoord moet minstens %d tekens lang zijn.";
 "bk9.error.read" = "Het bestand kon niet worden geopend.";
+"bk9.error.notReadable" = "Niet alle gegevens of foto’s konden worden gelezen. Daarom is er geen back-up gemaakt. Probeer het opnieuw.";
 "care9.rem.dinner.gentle" = "Hoe was je avondeten? Ook een kleine portie telt mee.";
 "care9.siri.empty" = "Je hebt vandaag nog niets ingevoerd. Open Kalorama om iets toe te voegen.";
 "care9.siri.span" = "ongeveer %1$@ tot %2$@ kcal";

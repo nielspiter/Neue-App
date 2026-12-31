@@ -2245,6 +2245,7 @@
 "bk9.error.damaged" = "The backup could not be read. Nothing on this iPhone was changed.";
 "bk9.error.weak" = "The password needs at least %d characters.";
 "bk9.error.read" = "The file could not be opened.";
+"bk9.error.notReadable" = "Not all entries or photos could be read, so no backup was created. Please try again.";
 "care9.rem.dinner.gentle" = "How was your dinner? A small portion counts too.";
 "care9.siri.empty" = "There are no values for today yet. Open Kalorama to log.";
 "care9.siri.span" = "about %1$@ to %2$@ kcal";

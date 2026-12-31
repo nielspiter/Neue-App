@@ -56,6 +56,8 @@ enum BackupError: Error, Equatable {
     case weakPassword
     /// Sicherung in Ordnung, aber auf diesem iPhone ließ sie sich nicht ablegen (Speicher voll).
     case notSaved
+    /// Ein Teil der Daten ließ sich nicht lesen. Eine Sicherung mit Lücken würde beim Einlesen das Fehlende löschen.
+    case notReadable
 
     var message: String {
         switch self {
@@ -65,6 +67,7 @@ enum BackupError: Error, Equatable {
         case .damaged: return T("bk9.error.damaged")
         case .weakPassword: return T("bk9.error.weak", BackupCrypto.minPasswordLength)
         case .notSaved: return T(Z2SaveGuard.bodyKey)
+        case .notReadable: return T("bk9.error.notReadable")
         }
     }
 }
@@ -747,24 +750,30 @@ enum BackupArchive {
     }
 
     static func collect(context: ModelContext, photos: ProgressPhotoFiles = .standard,
-                        defaults: UserDefaults = .standard, now: Date = .now) -> BackupPayload {
-        func all<M: PersistentModel>(_ type: M.Type) -> [M] { (try? context.fetch(FetchDescriptor<M>())) ?? [] }
+                        defaults: UserDefaults = .standard, now: Date = .now) throws -> BackupPayload {
+        func all<M: PersistentModel>(_ type: M.Type) throws -> [M] {
+            do { return try context.fetch(FetchDescriptor<M>()) } catch { throw BackupError.notReadable }
+        }
         var p = BackupPayload()
         p.created = now
         p.appVersion = HelpCenter.appVersion
-        p.meals = all(Meal.self).map { MealRecord($0) }
-        p.weights = all(WeightEntry.self).map { WeightRecord($0) }
-        p.measures = all(BodyMeasure.self).map { BodyMeasureRecord($0) }
-        p.progressPhotos = all(ProgressPhoto.self).map { ProgressPhotoRecord($0, files: photos) }
-        p.ownDishes = all(OwnDish.self).map { OwnDishRecord($0) }
-        p.favorites = all(FavoriteMeal.self).map { FavoriteRecord($0) }
-        p.bodyFat = all(BodyFatEntry.self).map { BodyFatRecord($0) }
-        p.cycleDays = all(CycleDay.self).map { CycleDayRecord($0) }
-        p.ownFoods = all(OwnFood.self).map { OwnFoodRecord($0) }
-        p.plannedMeals = all(PlannedMeal.self).map { PlannedMealRecord($0) }
-        p.replacedMeals = all(ReplacedMeal.self).map { ReplacedMealRecord($0) }
-        p.productCorrections = all(ProductCorrection.self).map { ProductCorrectionRecord($0) }
-        p.exercises = all(ExerciseEntry.self).map { ExerciseRecord($0) }
+        p.meals = try all(Meal.self).map { MealRecord($0) }
+        p.weights = try all(WeightEntry.self).map { WeightRecord($0) }
+        p.measures = try all(BodyMeasure.self).map { BodyMeasureRecord($0) }
+        p.progressPhotos = try all(ProgressPhoto.self).map { ProgressPhotoRecord($0, files: photos) }
+        p.ownDishes = try all(OwnDish.self).map { OwnDishRecord($0) }
+        p.favorites = try all(FavoriteMeal.self).map { FavoriteRecord($0) }
+        p.bodyFat = try all(BodyFatEntry.self).map { BodyFatRecord($0) }
+        p.cycleDays = try all(CycleDay.self).map { CycleDayRecord($0) }
+        p.ownFoods = try all(OwnFood.self).map { OwnFoodRecord($0) }
+        p.plannedMeals = try all(PlannedMeal.self).map { PlannedMealRecord($0) }
+        p.replacedMeals = try all(ReplacedMeal.self).map { ReplacedMealRecord($0) }
+        p.productCorrections = try all(ProductCorrection.self).map { ProductCorrectionRecord($0) }
+        p.exercises = try all(ExerciseEntry.self).map { ExerciseRecord($0) }
+        // Liegt das Foto da, ist aber nicht lesbar, gibt es keine Sicherung statt einer mit Lücken.
+        let present: Set<String> = photos.names()
+        let unread: Bool = p.progressPhotos.contains { $0.fileData == nil && present.contains($0.fileName ?? "") }
+        if unread { throw BackupError.notReadable }
         p.settings = BackupSettings.collect(defaults)
         return p
     }

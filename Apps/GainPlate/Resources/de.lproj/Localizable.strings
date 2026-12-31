@@ -2245,6 +2245,7 @@
 "bk9.error.damaged" = "Die Sicherung ließ sich nicht lesen. Auf diesem iPhone wurde nichts geändert.";
 "bk9.error.weak" = "Das Passwort braucht mindestens %d Zeichen.";
 "bk9.error.read" = "Die Datei ließ sich nicht öffnen.";
+"bk9.error.notReadable" = "Nicht alle Einträge oder Fotos ließen sich lesen. Darum wurde keine Sicherung erstellt. Bitte versuche es noch einmal.";
 "care9.rem.dinner.gentle" = "Wie war dein Abendessen? Auch eine kleine Portion zählt.";
 "care9.siri.empty" = "Für heute liegen noch keine Werte vor. Öffne Kalorama, um einzutragen.";
 "care9.siri.span" = "etwa %1$@ bis %2$@ kcal";

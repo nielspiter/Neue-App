@@ -2246,6 +2246,7 @@
 "bk9.error.damaged" = "Impossible de lire la sauvegarde. Rien n’a été modifié sur cet iPhone.";
 "bk9.error.weak" = "Le mot de passe doit contenir au moins %d caractères.";
 "bk9.error.read" = "Impossible d’ouvrir le fichier.";
+"bk9.error.notReadable" = "Certaines entrées ou photos n’ont pas pu être lues. Aucune sauvegarde n’a donc été créée. Réessaie.";
 "care9.rem.dinner.gentle" = "Comment était ton dîner ? Même une petite portion compte.";
 "care9.siri.empty" = "Tu n’as encore rien noté aujourd’hui. Ouvre Kalorama pour remplir ton journal.";
 "care9.siri.span" = "environ %1$@ à %2$@ kcal";
