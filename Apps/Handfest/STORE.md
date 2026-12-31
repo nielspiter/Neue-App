@@ -361,3 +361,11 @@ Sprache des Stores; keine Marken- oder Konkurrenznamen.
    eine Testzeit hat, muss in App Store Connect so eingerichtet werden (sonst Abo-Absatz in allen Sprachen anpassen).
 6. In welchen Ländern soll Metriva erscheinen? Außerhalb Deutschlands (auch Österreich und Schweiz) passen Steuersätze und Pflichtangaben nicht.
    Vorschlag: zuerst nur Deutschland. Die sieben anderen Sprachen helfen dort Betrieben, die nicht auf Deutsch arbeiten.
+
+## Datenschutz-Angaben für Apple
+
+Kein Tracking. Zweck überall „App-Funktionalität“, nicht mit der Person verknüpft. Muss zu `Resources/PrivacyInfo.xcprivacy` passen.
+
+- Fotos oder Videos (Fotos der Arbeit, nur bei „Aus Foto“)
+- Andere Nutzerinhalte (freiwillige Beschreibung, Gewerk)
+- Geräte-ID (zufällige Kennung zur Begrenzung der Anfragen)
