@@ -26,8 +26,9 @@ struct WelcomeView: View {
     private var anfang: some View {
         GeometryReader { geo in
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Beispielbrett(stueck: .stuhl, hoehe: gross ? 200 : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 14)
+                // Größte Schrift: Der weiche Rand über dem Knopf ist 24 hoch. Was dort hineinliefe, beginnt erst darunter.
+                WholeBlocks(viewport: gross ? geo.size.height - 20 : .infinity) {
+                    Beispielbrett(stueck: .stuhl, hoehe: gross ? min(200, geo.size.height * 0.3) : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 14)
                         .padding(.top, gross ? 12 : max(12, min(36, geo.size.height - 660)))
                     Text(T("welcome.title")).font(InvFont.head(34, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -36,16 +37,14 @@ struct WelcomeView: View {
                     Text(T("welcome.text")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)
-                    if gross { weiter.padding(.top, 24) }
                 }
                 .padding(.horizontal, Inv.edge)
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross { KnopfLeiste(linie: false) { weiter } }
-        }
+        // Der Knopf steht in jeder Schriftgröße fest unten.
+        .safeAreaInset(edge: .bottom, spacing: 0) { KnopfLeiste(linie: false) { weiter } }
     }
 
     private var weiter: some View {
@@ -73,7 +72,7 @@ struct WelcomeView: View {
                     ForEach(Self.lagen, id: \.self) { zeile($0) }
                 }
                 .padding(.top, 20)
-                if gross { abschluss.padding(.top, 24) }
+                if gross { preishinweis.padding(.top, 24) }
             }
             .padding(.horizontal, Inv.edge)
             .padding(.top, 3)
@@ -81,7 +80,10 @@ struct WelcomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross { KnopfLeiste(linie: false) { abschluss } }
+            KnopfLeiste(linie: false) {
+                if !gross { preishinweis }
+                losgehen
+            }
         }
     }
 
@@ -110,20 +112,20 @@ struct WelcomeView: View {
     }
 
     /// Kosten stehen vor dem ersten Foto da, nicht erst auf der Bezahlseite.
-    @ViewBuilder
-    private var abschluss: some View {
-        VStack(spacing: 12) {
-            Text(preissatz).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                .multilineTextAlignment(gross ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
-            Button(T("q.finish")) {
-                OnboardingStore.save(antworten)
-                Haptics.tap()
-                onFinish()
-            }
-            .buttonStyle(.haupt)
+    private var preishinweis: some View {
+        Text(preissatz).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            .multilineTextAlignment(gross ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
+    }
+
+    private var losgehen: some View {
+        Button(T("q.finish")) {
+            OnboardingStore.save(antworten)
+            Haptics.tap()
+            onFinish()
         }
+        .buttonStyle(.haupt)
     }
 
     private var preissatz: String {
