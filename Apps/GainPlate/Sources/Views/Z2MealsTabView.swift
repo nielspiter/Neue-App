@@ -437,10 +437,10 @@ struct Z2MealsTabView: View {
                 mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
                                                  slots: MealSlots.decode(slotsRaw))
             } label: {
-                // Leiser als das Plus jeder Zeile: Das Plus wiederholt ein Gericht, hier öffnet sich nur das Blatt.
+                // Blau und halbfett: Grau liest es sich wie eine Beschriftung (blind 0:3 verloren).
                 Text(T("gp355b.meals.add"))
-                    .font(.subheadline)
-                    .foregroundColor(style.secondaryText.color)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.kcalAccent.color)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }

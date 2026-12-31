@@ -143,23 +143,36 @@ struct Z2PlateStackChart: View {
     /// Die geglättete Kurve zwischen den ersten beiden Stapeln, Anfang und Ende auf den Punkten.
     private func trend(_ layout: Z2PlateStackLayout, start: CGPoint, now: CGPoint) -> [CGPoint] {
         guard path.trend.count >= 2, let last = path.trend.last, last.x > 0 else { return [start, now] }
-        var points: [CGPoint] = path.trend.map { place($0, layout: layout, share: $0.x / last.x, from: layout.startX, to: layout.todayX) }
-        points[0] = start
-        points[points.count - 1] = now
+        let span = Self.span(from: layout.startX, to: layout.todayX, reach: layout.plate / 2 + 5, isRising: now.y <= start.y)
+        var points: [CGPoint] = path.trend.map { place($0, layout: layout, share: $0.x / last.x, from: span.from, to: span.to) }
+        points[0] = CGPoint(x: span.from, y: start.y)
+        points[points.count - 1] = CGPoint(x: span.to, y: now.y)
+        if span.from > start.x { points.insert(start, at: 0) }
+        if span.to < now.x { points.append(now) }
         return points
     }
 
-    /// Der Weg nach Plan: Er beginnt neben dem Punkt von heute und endet vor dem Zielstapel.
+    /// Zwischen zwei Stapeln liegt die Linie frei: Zum höheren kommt sie schon vor dessen Rand auf die Höhe seines Punkts und läuft
+    /// dann waagerecht über die Teller. So endet sie am Punkt und stößt nie an einen Stapel.
+    static func span(from: CGFloat, to: CGFloat, reach: CGFloat, isRising: Bool) -> (from: CGFloat, to: CGFloat) {
+        guard to - from > reach * 1.2 else { return (from, to) }
+        return isRising ? (from, to - reach) : (from + reach, to)
+    }
+
+    /// Der Weg nach Plan vom Punkt von heute bis zum Punkt des Ziels.
     private func plannedDots(_ layout: Z2PlateStackLayout, now: CGPoint, goal: CGPoint) -> some View {
         let from: CGFloat = path.plan.first?.x ?? 0
         let length: CGFloat = max(path.goal.x - from, 0.0001)
-        let all: [CGPoint] = path.plan.map {
-            place($0, layout: layout, share: ($0.x - from) / length, from: layout.todayX, to: layout.goalX)
+        let span = Self.span(from: layout.todayX, to: layout.goalX, reach: layout.plate / 2 + 5, isRising: goal.y <= now.y)
+        var all: [CGPoint] = path.plan.map {
+            place($0, layout: layout, share: ($0.x - from) / length, from: span.from, to: span.to)
         }
-        let edge: CGFloat = layout.goalX - layout.plate / 2 - 4
-        // Viele Stützstellen, damit die Reihe knapp vor dem Stapel endet.
-        let kept: [CGPoint] = Self.dense(all).filter { $0.x <= edge }
-        return Z2WeightDots(points: kept, from: now, to: goal)
+        if span.from > now.x { all.insert(CGPoint(x: now.x, y: now.y), at: 0) }
+        if span.to < goal.x {
+            all.append(CGPoint(x: span.to, y: goal.y))
+            all.append(goal)
+        }
+        return Z2WeightDots(points: Self.dense(all), from: now, to: goal)
             .stroke(Z2PlateTone.dash.color, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 8]))
     }
 
