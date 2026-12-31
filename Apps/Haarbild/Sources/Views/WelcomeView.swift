@@ -129,6 +129,6 @@ struct ExampleNote: View {
 /// Derselbe Hinweis auf Seiten, die sonst eigene Fotos zeigen: nur, solange dort Beispieldaten liegen (Test-Builds).
 struct SampleNote: View {
     var body: some View {
-        if ScreenshotSupport.showsSamples { ExampleNote() }
+        if ScreenshotSupport.showsSamples { ExampleNote().dynamicTypeSize(...DynamicTypeSize.xxLarge) }
     }
 }

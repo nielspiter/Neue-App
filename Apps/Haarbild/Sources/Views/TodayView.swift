@@ -440,8 +440,10 @@ struct TodayView: View {
         .padding(.top, 12)
         if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
         if hasDoctorNote { doctorNote.padding(.horizontal, Ink.margin).padding(.top, 14) }
-        if !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
+        // Bei sehr großer Schrift kommt der Rat vor den anderen Bereichen.
+        if !isLarge, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
         montageWords(story, reading.lines)
+        if isLarge, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 14) }
         if reading.showsSlowRow {
             SlowNoteRow().padding(.horizontal, Ink.margin).padding(.top, 14)
         }
