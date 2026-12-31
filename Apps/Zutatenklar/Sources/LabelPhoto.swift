@@ -4,7 +4,7 @@ import UIKit
 import Vision
 
 // „Ergebnis“ in der neuen Gestaltung (`LookVariant.bold`): Wo stehen die auffälligen Zutaten auf dem eigenen Foto? Die Texterkennung läuft
-// nur auf dem iPhone. Schutzregel: Fehlt im Foto auch nur ein Strich, gibt es keine Fotoansicht, sondern die bisherige Seite.
+// nur auf dem iPhone. Schutzregel: Ist die Stelle einer Zutat nicht sicher, steht ihre Zeile als gesetzter Text da, nie ein falscher Ausschnitt.
 
 /// Ein erkanntes Wort mit seiner Lage im Foto.
 struct LabelWord: Codable, Equatable {
@@ -61,30 +61,6 @@ enum LabelFinder {
     struct Item: Equatable {
         let index: Int
         let text: String
-        /// Muss im Foto angestrichen werden.
-        let isNeeded: Bool
-    }
-
-    /// Ein Strich: eine Zutat (oder ein Teil davon) in einer Zeile.
-    struct Mark: Identifiable, Equatable {
-        let id: Int
-        /// `IngredientResult.index`
-        let owner: Int
-        /// Ecken wie bei `LabelWord`.
-        let corners: [CGPoint]
-        /// Lücke zum Nachbarwort links und rechts, in Anteilen der Fotobreite; `nil` = dort steht keines.
-        var before: CGFloat?
-        var after: CGFloat?
-    }
-
-    struct Found: Equatable {
-        let marks: [Mark]
-        /// Fläche der ganzen Zutatenliste, in Anteilen des Fotos.
-        let area: CGRect
-        /// Übliche Höhe eines Wortes, in Anteilen der Fotohöhe.
-        let wordHeight: CGFloat
-        /// Wörter der Liste, für die Neigung.
-        let listWords: [LabelWord]
     }
 
     /// Buchstaben und Ziffern des Fotos hintereinander, je mit ihrem Wort.
@@ -134,10 +110,11 @@ enum LabelFinder {
     /// So viele Zeichen dürfen zwischen zwei Zutaten stehen („Säuerungsmittel:“, Prozente).
     static let slack = 60
 
-    /// `nil`, sobald eine gesuchte Zutat nicht sicher an ihrer Stelle in der Liste gefunden ist.
-    static func find(_ items: [Item], in words: [LabelWord]) -> Found? {
+    /// Je sicher gefundener Zutat (`Item.index`) ihre Wörter im Foto, eine Spanne je Zeile. Leer, wenn das Foto nicht zur Liste passt:
+    /// Mindestens sechs von zehn Zutaten müssen in ihrer Reihenfolge darauf stehen.
+    static func find(_ items: [Item], in words: [LabelWord]) -> [Int: [ClosedRange<Int>]] {
         let letters = Letters(words)
-        guard !items.isEmpty, !letters.all.isEmpty else { return nil }
+        guard !items.isEmpty, !letters.all.isEmpty else { return [:] }
         let wanted: [[Character]] = items.map { item in Array(Lexicon.fold(item.text).filter { $0.isLetter || $0.isNumber }) }
         // Der Name des Produkts oder eine zweite Sprache kann dasselbe Wort tragen: Es zählt der Anfang, von dem aus am meisten passt.
         var best: [Int: Range<Int>] = [:]
@@ -147,26 +124,12 @@ enum LabelFinder {
                 if chain.count > best.count { best = chain }
             }
         }
-        let needed = items.indices.filter { items[$0].isNeeded }
-        guard needed.allSatisfy({ best[$0] != nil }), best.count * 10 >= items.count * 6 else { return nil }
-        guard let start = best.values.map(\.lowerBound).min(), let end = best.values.map(\.upperBound).max() else { return nil }
-
-        let calm: [Range<Int>] = best.filter { !items[$0.key].isNeeded }.map(\.value)
-        var marks: [Mark] = []
-        for number in needed {
-            // Steht die Zutat zweimal in der Liste, ist sie auch zweimal angestrichen.
-            var places = letters.places(wanted[number], in: start..<end).filter { place in !calm.contains { $0.overlaps(place) } }
-            if let own = best[number], !places.contains(own) { places.append(own) }
-            for place in places {
-                for piece in pieces(place, letters: letters, words: words) {
-                    marks.append(Mark(id: marks.count, owner: items[number].index, corners: piece.corners, before: piece.before, after: piece.after))
-                }
-            }
+        guard best.count * 10 >= items.count * 6 else { return [:] }
+        var found: [Int: [ClosedRange<Int>]] = [:]
+        for (number, place) in best {
+            found[items[number].index] = rows(letters.owner[place.lowerBound]...letters.owner[place.upperBound - 1], words: words)
         }
-        let listWords = Array(words[letters.owner[start]...letters.owner[end - 1]])
-        let points: [CGPoint] = listWords.flatMap { word in (0..<4).map { word.corner($0) } }
-        let heights: [CGFloat] = listWords.map { abs($0.corner(3).y - $0.corner(0).y) }.sorted()
-        return Found(marks: marks, area: box(points), wordHeight: heights[heights.count / 2], listWords: listWords)
+        return found
     }
 
     private static func follow(_ wanted: [[Character]], from first: Int, at place: Range<Int>, in letters: Letters) -> [Int: Range<Int>] {
@@ -186,195 +149,161 @@ enum LabelFinder {
         return chain
     }
 
-    private struct Piece {
-        let corners: [CGPoint]
-        let before: CGFloat?
-        let after: CGFloat?
-    }
-
-    /// Je Zeile eine Form vom ersten bis zum letzten Wort, mit dem freien Platz daneben.
-    private static func pieces(_ place: Range<Int>, letters: Letters, words: [LabelWord]) -> [Piece] {
+    /// Teilt eine Zutat in ihre Zeilen.
+    private static func rows(_ place: ClosedRange<Int>, words: [LabelWord]) -> [ClosedRange<Int>] {
         var rows: [ClosedRange<Int>] = []
-        for number in letters.owner[place.lowerBound]...letters.owner[place.upperBound - 1] {
+        for number in place {
             if let row = rows.last, words[row.upperBound].line == words[number].line {
                 rows[rows.count - 1] = row.lowerBound...number
             } else {
                 rows.append(number...number)
             }
         }
-        return rows.map { row in
-            let first = words[row.lowerBound]
-            let last = words[row.upperBound]
-            var before: CGFloat?
-            var after: CGFloat?
-            if row.lowerBound > 0, words[row.lowerBound - 1].line == first.line {
-                before = max(0, first.corner(0).x - words[row.lowerBound - 1].corner(1).x)
-            }
-            if row.upperBound + 1 < words.count, words[row.upperBound + 1].line == last.line {
-                after = max(0, words[row.upperBound + 1].corner(0).x - last.corner(1).x)
-            }
-            return Piece(corners: [first.corner(0), last.corner(1), last.corner(2), first.corner(3)], before: before, after: after)
+        return rows
+    }
+}
+
+/// Die Zeile einer Zutat, aus dem Foto geschnitten, gerade gedreht und vergrößert. Es werden nie Wörter angeschnitten. Reine Rechnung, getestet.
+struct LabelStrip: Equatable {
+    /// Größe auf dem Bildschirm.
+    let size: CGSize
+    /// Punkte je Bildpunkt.
+    let scale: CGFloat
+    /// Neigung der Zeile im Foto, im Bogenmaß.
+    let angle: CGFloat
+    /// Linke obere Ecke im gerade gedrehten Foto, in Bildpunkten.
+    let origin: CGPoint
+    /// Striche, in Punkten auf dem Ausschnitt.
+    let marks: [CGRect]
+    /// Lage der Zutat im ungedrehten Foto, in Bildpunkten.
+    let area: CGRect
+
+    /// Kleiner ist ein Wort hier nicht mehr „vergrößert“: Dann ist der gesetzte Text besser.
+    static let leastWord: CGFloat = 14
+    /// Stärker geneigt oder gedreht: gesetzter Text.
+    static let mostTilt: CGFloat = 12
+    /// Eine Zutat über mehr Zeilen (lange Klammer) steht als Text da.
+    static let mostRows = 3
+
+    /// - Parameter word: größte Höhe eines Wortes auf dem Bildschirm.
+    static func make(_ rows: [ClosedRange<Int>], words: [LabelWord], image: CGSize, width: CGFloat, word: CGFloat) -> LabelStrip? {
+        guard let first = rows.first, rows.count <= mostRows, image.width > 0, image.height > 0, width > 0 else { return nil }
+        let line = words.filter { $0.line == words[first.lowerBound].line }
+        guard let start = line.first?.corner(0), let end = line.last?.corner(1) else { return nil }
+        let angle: CGFloat = atan2((end.y - start.y) * image.height, (end.x - start.x) * image.width)
+        guard abs(angle) * 180 / .pi <= mostTilt else { return nil }
+
+        let boxes: [CGRect] = words.map { box($0, image: image, angle: angle) }
+        let marked: [CGRect] = rows.map { row in row.map { boxes[$0] }.reduce(CGRect.null) { $0.union($1) } }
+        let own: CGRect = marked.reduce(CGRect.null) { $0.union($1) }
+        let heights: [CGFloat] = rows.flatMap { $0 }.map { boxes[$0].height }.sorted()
+        let high: CGFloat = heights[heights.count / 2]
+        guard high > 0, own.width > 0 else { return nil }
+        // Mehr als ein Punkt je Bildpunkt wäre unscharf.
+        let most: CGFloat = min(1, word / high)
+        guard high * most >= leastWord else { return nil }
+
+        let near: [CGRect] = boxes.filter { $0.midY >= own.minY && $0.midY <= own.maxY }
+        let window = across(near, own: own, high: high, most: most, width: width)
+        let scale: CGFloat = min(most, width / (window.range.upperBound - window.range.lowerBound))
+        guard high * scale >= leastWord else { return nil }
+        let left: CGFloat = window.range.lowerBound
+        // Steht rechts nichts mehr, läuft das Foto bis zum Rand weiter.
+        let right: CGFloat = window.isWhole ? left + width / scale : window.range.upperBound
+
+        let inside: [CGRect] = near.filter { $0.maxX > left && $0.minX < right }
+        let text: CGRect = inside.reduce(own) { $0.union($1) }
+        let others: [CGRect] = boxes.filter { box in box.maxX > left && box.minX < right && !near.contains(box) }
+        let above: CGFloat? = others.filter { $0.midY < text.midY }.map(\.maxY).max()
+        let below: CGFloat? = others.filter { $0.midY > text.midY }.map(\.minY).min()
+        let rim: CGFloat = high * 0.15
+        // Zur Nachbarzeile hin nur bis zur Mitte der Lücke.
+        let top: CGFloat = max(text.minY - rim, min(text.minY, ((above ?? -.infinity) + text.minY) / 2))
+        let bottom: CGFloat = min(text.maxY + rim, max(text.maxY, ((below ?? .infinity) + text.maxY) / 2))
+
+        let over: CGFloat = high * scale * 0.1
+        let marks: [CGRect] = marked.map { box in
+            CGRect(x: (box.minX - left) * scale - over, y: (box.minY - top) * scale - 1, width: box.width * scale + 2 * over,
+                   height: box.height * scale + 2)
         }
+        return LabelStrip(size: CGSize(width: (right - left) * scale, height: (bottom - top) * scale), scale: scale, angle: angle,
+                          origin: CGPoint(x: left, y: top), marks: marks, area: flatBox(rows.flatMap { $0 }.map { words[$0] }, image: image))
     }
 
-    static func box(_ points: [CGPoint]) -> CGRect {
+    /// Links und rechts kommen Nachbarwörter dazu, bis die Breite gefüllt ist, immer ganze Wörter. `isWhole`: Daneben steht nichts mehr.
+    private static func across(_ near: [CGRect], own: CGRect, high: CGFloat, most: CGFloat,
+                               width: CGFloat) -> (range: ClosedRange<CGFloat>, isWhole: Bool) {
+        func whole(_ left: CGFloat, _ right: CGFloat) -> (left: CGFloat, right: CGFloat) {
+            var range = (left: left, right: right)
+            var isChanged = true
+            while isChanged {
+                isChanged = false
+                for box in near where box.minX < range.right - 1 && box.maxX > range.left + 1 {
+                    if box.minX < range.left { range.left = box.minX; isChanged = true }
+                    if box.maxX > range.right { range.right = box.maxX; isChanged = true }
+                }
+            }
+            return range
+        }
+        let pad: CGFloat = high * 0.25
+        var range = whole(own.minX, own.maxX)
+        var isLeftNext = true
+        var isWhole = false
+        while (range.right - range.left + 2 * pad) * most < width {
+            let before: CGRect? = near.filter { $0.maxX <= range.left + 1 }.max { $0.maxX < $1.maxX }
+            let after: CGRect? = near.filter { $0.minX >= range.right - 1 }.min { $0.minX < $1.minX }
+            guard let more = isLeftNext ? before ?? after : after ?? before else {
+                isWhole = true
+                break
+            }
+            let wider = whole(min(range.left, more.minX), max(range.right, more.maxX))
+            // Ein sehr langes Nachbarwort würde alles zu klein machen: Dann bleibt der Ausschnitt schmaler.
+            guard high * width / (wider.right - wider.left + 2 * pad) >= leastWord else { break }
+            range = wider
+            isLeftNext.toggle()
+        }
+        let before: CGFloat? = near.filter { $0.maxX <= range.left + 1 }.map(\.maxX).max()
+        let after: CGFloat? = near.filter { $0.minX >= range.right - 1 }.map(\.minX).min()
+        let left: CGFloat = max(range.left - pad, min(range.left, ((before ?? -.infinity) + range.left) / 2))
+        let right: CGFloat = min(range.right + pad, max(range.right, ((after ?? .infinity) + range.right) / 2))
+        return (left...right, isWhole)
+    }
+
+    /// Ein Punkt des Fotos (Anteile) im gerade gedrehten Foto, in Bildpunkten.
+    static func turned(_ share: CGPoint, image: CGSize, angle: CGFloat) -> CGPoint {
+        let x: CGFloat = share.x * image.width
+        let y: CGFloat = share.y * image.height
+        return CGPoint(x: x * cos(angle) + y * sin(angle), y: y * cos(angle) - x * sin(angle))
+    }
+
+    /// Kasten eines Wortes im gerade gedrehten Foto.
+    static func box(_ word: LabelWord, image: CGSize, angle: CGFloat) -> CGRect {
+        around((0..<4).map { turned(word.corner($0), image: image, angle: angle) })
+    }
+
+    private static func flatBox(_ words: [LabelWord], image: CGSize) -> CGRect {
+        around(words.flatMap { word in (0..<4).map { turned(word.corner($0), image: image, angle: 0) } })
+    }
+
+    private static func around(_ points: [CGPoint]) -> CGRect {
         guard let left = points.map(\.x).min(), let right = points.map(\.x).max(),
               let top = points.map(\.y).min(), let bottom = points.map(\.y).max() else { return .zero }
         return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
-}
 
-/// Der Ausschnitt des Fotos: die ganze Zutatenliste, so groß wie möglich. Reine Rechnung, getestet.
-struct LabelCrop: Equatable {
-    let size: CGSize
-    /// Punkte je Bildpunkt.
-    let scale: CGFloat
-    /// Linke obere Ecke des ganzen Fotos im Ausschnitt.
-    let origin: CGPoint
-
-    static let margin: CGFloat = 14
-    /// Kleiner sind die Wörter auf dem Foto nicht mehr zu lesen.
-    static let leastWord: CGFloat = 9
-    /// Stärker geneigt oder gedreht: bisherige Ansicht.
-    static let mostTilt: Double = 12
-    /// Rand oben und unten, wenn das Foto dem Allergie-Hinweis Platz macht.
-    static let tightRim: CGFloat = 6
-
-    static func height(screen: CGSize) -> CGFloat { min(max(screen.height * 0.3, 170), 300) }
-
-    /// - Parameter words: alle Wörter des Fotos, damit oben und unten keine Zeile durchgeschnitten wird.
-    /// - Parameter limit: höchstens so hoch, damit der Allergie-Hinweis darunter ganz ins erste Bild passt.
-    static func fit(_ found: LabelFinder.Found, image: CGSize, screen: CGSize, words: [LabelWord] = [], limit: CGFloat? = nil) -> LabelCrop? {
-        guard image.width > 0, image.height > 0, found.area.width > 0, found.area.height > 0 else { return nil }
-        guard tilt(found.listWords, image: image) <= mostTilt else { return nil }
-        let usual: CGFloat = height(screen: screen)
-        let most: CGFloat = min(usual, limit ?? usual)
-        let rim: CGFloat = most < usual ? tightRim : margin
-        guard most > 2 * rim else { return nil }
-        let list = CGRect(x: found.area.minX * image.width, y: found.area.minY * image.height,
-                          width: found.area.width * image.width, height: found.area.height * image.height)
-        let across: CGFloat = (screen.width - 2 * margin) / list.width
-        let down: CGFloat = (most - 2 * rim) / list.height
-        // Mehr als ein Punkt je Bildpunkt wäre unscharf.
-        let scale: CGFloat = min(across, down, 1)
-        guard found.wordHeight * image.height * scale >= leastWord else { return nil }
-        let height: CGFloat = min(most, max(list.height * scale + 2 * rim, 110))
-        let x = edge(center: list.midX * scale, whole: image.width * scale, window: screen.width)
-        let y = edge(center: list.midY * scale, whole: image.height * scale, window: height)
-        // Ein kleineres Foto steht ganz da, dort gibt es keinen Schnitt.
-        guard image.height * scale > height else {
-            return LabelCrop(size: CGSize(width: screen.width, height: height), scale: scale, origin: CGPoint(x: x, y: y))
-        }
-        let from: CGFloat = -y / scale
-        let window = betweenLines(from...(from + height / scale), words: words, found: found, image: image, most: most / scale)
-        let tall: CGFloat = (window.upperBound - window.lowerBound) * scale
-        return LabelCrop(size: CGSize(width: screen.width, height: tall), scale: scale, origin: CGPoint(x: x, y: -window.lowerBound * scale))
-    }
-
-    /// Verschiebt Ober- und Unterkante in die nächste Lücke zwischen zwei Textzeilen, lieber zur Liste hin. Reicht das bei schräger Schrift
-    /// nicht, kommt die angeschnittene Zeile ganz dazu, solange `most` es erlaubt. Alles in Bildpunkten.
-    static func betweenLines(_ window: ClosedRange<CGFloat>, words: [LabelWord], found: LabelFinder.Found, image: CGSize,
-                             most: CGFloat) -> ClosedRange<CGFloat> {
-        let own: Set<Int> = Set(found.listWords.map(\.line))
-        var spans: [Int: ClosedRange<CGFloat>] = [:]
-        for word in words + found.listWords {
-            let ys: [CGFloat] = (0..<4).map { word.corner($0).y * image.height }
-            guard let top = ys.min(), let bottom = ys.max() else { continue }
-            let old = spans[word.line] ?? top...bottom
-            spans[word.line] = min(old.lowerBound, top)...max(old.upperBound, bottom)
-        }
-        let list: [ClosedRange<CGFloat>] = spans.filter { own.contains($0.key) }.map(\.value)
-        let others: [ClosedRange<CGFloat>] = spans.filter { !own.contains($0.key) }.map(\.value)
-        guard let listTop = list.map(\.lowerBound).min(), let listBottom = list.map(\.upperBound).max() else { return window }
-        // So weit dürfen sich die Kästen zweier Zeilen überschneiden, ohne dass sich die Schrift berührt.
-        let slack: CGFloat = found.wordHeight * image.height * 0.3
-
-        func cut(_ y: CGFloat) -> [ClosedRange<CGFloat>] { others.filter { $0.lowerBound < y && $0.upperBound > y } }
-
-        var top = window.lowerBound
-        if let near = cut(top).map(\.upperBound).max() {
-            if near <= listTop + slack {
-                top = min(listTop, (near + listTop) / 2)
-            } else {
-                while let far = cut(top).map(\.lowerBound).min() { top = far }
-            }
-        }
-        var bottom = window.upperBound
-        if let near = cut(bottom).map(\.lowerBound).min() {
-            if near >= listBottom - slack {
-                bottom = max(listBottom, (near + listBottom) / 2)
-            } else {
-                while let far = cut(bottom).map(\.upperBound).max() { bottom = far }
-            }
-        }
-        top = max(0, top)
-        bottom = min(image.height, bottom)
-        return bottom > top && bottom - top <= most + 0.5 ? top...bottom : window
-    }
-
-    /// Mitte der Liste in die Mitte, ohne dass am Rand das Foto aufhört; ein kleineres Foto steht mittig.
-    private static func edge(center: CGFloat, whole: CGFloat, window: CGFloat) -> CGFloat {
-        guard whole > window else { return (window - whole) / 2 }
-        return min(0, max(window - whole, window / 2 - center))
-    }
-
-    /// Neigung der Zeilen in Grad, die mittlere aller Wörter.
-    static func tilt(_ words: [LabelWord], image: CGSize) -> Double {
-        let angles: [Double] = words.filter { $0.text.count > 3 }.map { word in
-            let left = word.corner(0)
-            let right = word.corner(1)
-            let x = Double((right.x - left.x) * image.width)
-            let y = Double((right.y - left.y) * image.height)
-            return abs(atan2(y, x)) * 180 / .pi
-        }.sorted()
-        return angles.isEmpty ? 0 : angles[angles.count / 2]
-    }
-
-    func point(_ share: CGPoint, image: CGSize) -> CGPoint {
-        CGPoint(x: origin.x + share.x * image.width * scale, y: origin.y + share.y * image.height * scale)
-    }
-}
-
-/// Alles für die Fotoansicht; `nil` heißt: bisherige Ansicht.
-struct LabelPhotoPlan: Equatable {
-    let found: LabelFinder.Found
-    let crop: LabelCrop
-
-    /// Platz unter dem Allergie-Hinweis: So hoch blendet die Seite über den festen Knöpfen aus, dazu etwas Luft.
-    static let fade: CGFloat = 20
-
-    /// Wie das erste Bild aufgeteilt ist.
-    struct FirstScreen: Equatable {
-        let plan: LabelPhotoPlan
-        /// Das Foto lässt sich nicht so weit verkleinern, dass es lesbar bleibt: Der Allergie-Hinweis steht dann über dem Foto.
-        let isBoxOnTop: Bool
-    }
-
-    /// Der Allergie-Hinweis ist das Wichtigste und steht ganz im ersten Bild: Das Foto gibt dafür nach.
-    /// - Parameter rest: Höhe von allem im ersten Bild außer dem Foto, samt Hinweis; 0 = noch nicht gemessen.
-    func fitting(viewport: CGFloat, rest: CGFloat, image: CGSize, screen: CGSize, words: [LabelWord]) -> FirstScreen {
-        guard rest > 0 else { return FirstScreen(plan: self, isBoxOnTop: false) }
-        let room: CGFloat = viewport - rest - Self.fade
-        if crop.size.height <= room { return FirstScreen(plan: self, isBoxOnTop: false) }
-        guard let lower = LabelCrop.fit(found, image: image, screen: screen, words: words, limit: room), lower.size.height <= room + 0.5 else {
-            return FirstScreen(plan: self, isBoxOnTop: true)
-        }
-        return FirstScreen(plan: LabelPhotoPlan(found: found, crop: lower), isBoxOnTop: false)
-    }
-
-    static func make(reading: LabelReading, results: [IngredientResult], status: CheckStatus, words: [LabelWord], image: CGSize,
-                     screen: CGSize) -> LabelPhotoPlan? {
-        // Ohne Auffälliges oder mit offenen Stellen könnte das Foto wie eine Entwarnung wirken.
-        guard status == .unclear || status == .conflicts, results.contains(where: { $0.worst != .fits }) else { return nil }
-        // Zweites Foto derselben Liste: Das erste zeigt nicht alles.
-        guard Rules.isComplete(reading), (reading.restPhotos ?? 0) == 0 else { return nil }
+    /// Ausschnitte für alle auffälligen Zutaten, soweit ihre Stelle sicher ist (Schlüssel: `IngredientResult.index`).
+    static func all(_ results: [IngredientResult], words: [LabelWord], image: CGSize, width: CGFloat, word: CGFloat) -> [Int: LabelStrip] {
+        guard results.contains(where: { $0.worst != .fits }), !words.isEmpty else { return [:] }
         let items: [LabelFinder.Item] = results.map { result in
             let printed = result.ingredient.printed
-            return LabelFinder.Item(index: result.index, text: printed.isEmpty ? result.ingredient.name : printed,
-                                    isNeeded: result.worst != .fits || result.isHint)
+            return LabelFinder.Item(index: result.index, text: printed.isEmpty ? result.ingredient.name : printed)
         }
-        guard let found = LabelFinder.find(items, in: words) else { return nil }
-        guard let crop = LabelCrop.fit(found, image: image, screen: screen, words: words) else { return nil }
-        return LabelPhotoPlan(found: found, crop: crop)
+        let found = LabelFinder.find(items, in: words)
+        var strips: [Int: LabelStrip] = [:]
+        for result in results where result.worst != .fits {
+            guard let rows = found[result.index] else { continue }
+            strips[result.index] = make(rows, words: words, image: image, width: width, word: word)
+        }
+        return strips
     }
 }

@@ -413,7 +413,6 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "result.astext" = "Ingrediënten als tekst (%d)";
-"result.photo.spoken" = "Je foto van de ingrediëntenlijst. Gemarkeerd: %@";
 "none.own" = "Je foto";
 "none.own.d" = "Er is geen ingrediëntenlijst op te lezen.";
 "none.example" = "Zo ziet een ingrediëntenlijst eruit (voorbeeld)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Niets gevonden in deze selectie, wel onder “Alle”.";
 "lex.empty.filter.show" = "Bekijken onder “Alle”";
 "lex.empty.plain" = "Hier is geen eigen vermelding voor. Bij een controle geldt het als gewoon voedingsmiddel en wordt het niet gemarkeerd.";
+"bold.count.unclear.one" = "1 ingrediënt twijfelachtig";
+"bold.count.unclear.few" = "%d ingrediënten twijfelachtig";
+"bold.count.unclear.many" = "%d ingrediënten twijfelachtig";
+"bold.count.conflicts.one" = "1 ingrediënt past niet";
+"bold.count.conflicts.few" = "%d ingrediënten passen niet";
+"bold.count.conflicts.many" = "%d ingrediënten passen niet";
+"bold.why.gelatine" = "Meestal van varken of rund, minder vaak van vis.";
+"bold.why.carmine" = "Rode kleurstof uit schildluizen.";
+"bold.why.fat" = "Plantaardig of dierlijk, ook van varken.";

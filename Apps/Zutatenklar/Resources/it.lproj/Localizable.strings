@@ -413,7 +413,6 @@
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
 "result.astext" = "Ingredienti come testo (%d)";
-"result.photo.spoken" = "La tua foto della lista degli ingredienti. Evidenziato: %@";
 "none.own" = "La tua foto";
 "none.own.d" = "Non si legge nessun elenco degli ingredienti.";
 "none.example" = "Un elenco degli ingredienti è così (esempio)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Nessun risultato in questa selezione, ma ce ne sono in «Tutti».";
 "lex.empty.filter.show" = "Vedi in «Tutti»";
 "lex.empty.plain" = "Non ha una voce propria. In una verifica vale come alimento semplice e non viene evidenziato.";
+"bold.count.unclear.one" = "1 ingrediente dubbio";
+"bold.count.unclear.few" = "%d ingredienti dubbi";
+"bold.count.unclear.many" = "%d ingredienti dubbi";
+"bold.count.conflicts.one" = "1 ingrediente non adatto";
+"bold.count.conflicts.few" = "%d ingredienti non adatti";
+"bold.count.conflicts.many" = "%d ingredienti non adatti";
+"bold.why.gelatine" = "Di solito da maiale o bovino, più di rado da pesce.";
+"bold.why.carmine" = "Colorante rosso ricavato da cocciniglie (insetti).";
+"bold.why.fat" = "Vegetale o animale, anche da maiale.";

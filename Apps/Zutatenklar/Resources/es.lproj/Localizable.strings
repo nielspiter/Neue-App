@@ -413,7 +413,6 @@
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
 "result.astext" = "Ingredientes en texto (%d)";
-"result.photo.spoken" = "Tu foto de la lista de ingredientes. Marcado: %@";
 "none.own" = "Tu foto";
 "none.own.d" = "No se lee ninguna lista de ingredientes.";
 "none.example" = "Así es una lista de ingredientes (ejemplo)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Nada en esta selección, pero sí en «Todos».";
 "lex.empty.filter.show" = "Ver en «Todos»";
 "lex.empty.plain" = "No tiene entrada propia. Al revisar cuenta como alimento sencillo y no se marca.";
+"bold.count.unclear.one" = "1 ingrediente dudoso";
+"bold.count.unclear.few" = "%d ingredientes dudosos";
+"bold.count.unclear.many" = "%d ingredientes dudosos";
+"bold.count.conflicts.one" = "1 ingrediente no encaja";
+"bold.count.conflicts.few" = "%d ingredientes no encajan";
+"bold.count.conflicts.many" = "%d ingredientes no encajan";
+"bold.why.gelatine" = "Casi siempre de cerdo o vacuno, menos a menudo de pescado.";
+"bold.why.carmine" = "Colorante rojo hecho de insectos cochinilla.";
+"bold.why.fat" = "De origen vegetal o animal, también de cerdo.";

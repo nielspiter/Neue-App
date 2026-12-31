@@ -413,7 +413,6 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "result.astext" = "Składniki jako tekst (%d)";
-"result.photo.spoken" = "Twoje zdjęcie listy składników. Zaznaczone: %@";
 "none.own" = "Twoje zdjęcie";
 "none.own.d" = "Nie da się na nim odczytać listy składników.";
 "none.example" = "Tak wygląda lista składników (przykład)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "W tym wyborze nic nie ma, ale są wyniki w „Wszystkie”.";
 "lex.empty.filter.show" = "Pokaż w „Wszystkie”";
 "lex.empty.plain" = "Nie ma osobnego hasła. Podczas sprawdzania to zwykły produkt i nie jest zaznaczany.";
+"bold.count.unclear.one" = "1 składnik wątpliwy";
+"bold.count.unclear.few" = "%d składniki wątpliwe";
+"bold.count.unclear.many" = "%d składników wątpliwych";
+"bold.count.conflicts.one" = "1 składnik nie pasuje";
+"bold.count.conflicts.few" = "%d składniki nie pasują";
+"bold.count.conflicts.many" = "%d składników nie pasuje";
+"bold.why.gelatine" = "Zwykle z wieprzowiny lub wołowiny, rzadziej z ryb.";
+"bold.why.carmine" = "Czerwony barwnik z czerwców (owadów).";
+"bold.why.fat" = "Roślinne lub zwierzęce, także wieprzowe.";

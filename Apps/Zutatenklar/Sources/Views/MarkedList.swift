@@ -521,13 +521,15 @@ struct VerdictHeadline: View {
     var showsSymbol = true
     /// Kleiner, wenn das Wort neben dem Produktfoto sonst keinen Platz hat.
     var scale: CGFloat = 1
+    /// Neue Gestaltung: schon ausgerechnete Schriftgröße.
+    var pointSize: CGFloat? = nil
 
     var body: some View {
         let width = ZKStyle.contentWidth
         let long = text.count > 22
         let full = ZKStyle.fitting(text, size: long ? 34 : 46, largest: long ? 48 : 64, width: width * 0.8)
-        let size = full * scale
-        let lines = HeroLines.wrap(text, size: size, width: width * 0.8)
+        let size = pointSize ?? full * scale
+        let lines = HeroLines.wrap(text, size: size, width: width * (pointSize == nil ? 0.8 : 0.96))
         let symbol = Image(systemName: verdict.symbol)
             .symbolRenderingMode(.palette)
             .foregroundStyle(verdict.stroke, ZKStyle.onMark)

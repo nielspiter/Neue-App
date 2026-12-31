@@ -413,7 +413,6 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "result.astext" = "Ingrédients en texte (%d)";
-"result.photo.spoken" = "Ta photo de la liste d’ingrédients. Surligné : %@";
 "none.own" = "Ta photo";
 "none.own.d" = "On n’y lit aucune liste d’ingrédients.";
 "none.example" = "Voici une liste d’ingrédients (exemple)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Rien trouvé dans cette sélection, mais il y a des résultats sous « Tous ».";
 "lex.empty.filter.show" = "Voir sous « Tous »";
 "lex.empty.plain" = "Pas d’entrée à part. Lors d’une vérification, c’est un aliment simple et il n’est pas surligné.";
+"bold.count.unclear.one" = "1 ingrédient douteux";
+"bold.count.unclear.few" = "%d ingrédients douteux";
+"bold.count.unclear.many" = "%d ingrédients douteux";
+"bold.count.conflicts.one" = "1 ingrédient ne convient pas";
+"bold.count.conflicts.few" = "%d ingrédients ne conviennent pas";
+"bold.count.conflicts.many" = "%d ingrédients ne conviennent pas";
+"bold.why.gelatine" = "Le plus souvent porc ou bœuf, plus rarement poisson.";
+"bold.why.carmine" = "Colorant rouge tiré de cochenilles (insectes).";
+"bold.why.fat" = "Végétal ou animal, y compris du porc.";

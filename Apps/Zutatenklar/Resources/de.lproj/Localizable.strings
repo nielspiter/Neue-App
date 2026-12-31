@@ -413,7 +413,6 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "result.astext" = "Zutaten als Text (%d)";
-"result.photo.spoken" = "Dein Foto der Zutatenliste. Angestrichen: %@";
 "none.own" = "Dein Foto";
 "none.own.d" = "Darauf ist keine Zutatenliste zu lesen.";
 "none.example" = "So sieht eine Zutatenliste aus (Beispiel)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "In dieser Auswahl nichts gefunden, unter „Alle“ schon.";
 "lex.empty.filter.show" = "Unter „Alle“ ansehen";
 "lex.empty.plain" = "Dazu gibt es keinen eigenen Eintrag. Beim Prüfen gilt es als schlichtes Lebensmittel und wird nicht angestrichen.";
+"bold.count.unclear.one" = "1 Zutat fraglich";
+"bold.count.unclear.few" = "%d Zutaten fraglich";
+"bold.count.unclear.many" = "%d Zutaten fraglich";
+"bold.count.conflicts.one" = "1 Zutat passt nicht";
+"bold.count.conflicts.few" = "%d Zutaten passen nicht";
+"bold.count.conflicts.many" = "%d Zutaten passen nicht";
+"bold.why.gelatine" = "Meist Schwein oder Rind, seltener Fisch.";
+"bold.why.carmine" = "Roter Farbstoff aus Schildläusen.";
+"bold.why.fat" = "Pflanzlich oder tierisch, auch vom Schwein.";

@@ -413,7 +413,6 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "result.astext" = "Ingredientes em texto (%d)";
-"result.photo.spoken" = "A tua foto da lista de ingredientes. Assinalado: %@";
 "none.own" = "A tua foto";
 "none.own.d" = "Não se lê nenhuma lista de ingredientes.";
 "none.example" = "Uma lista de ingredientes é assim (exemplo)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Nada nesta seleção, mas há resultados em “Todos”.";
 "lex.empty.filter.show" = "Ver em “Todos”";
 "lex.empty.plain" = "Não tem entrada própria. Numa verificação conta como alimento simples e não é marcado.";
+"bold.count.unclear.one" = "1 ingrediente duvidoso";
+"bold.count.unclear.few" = "%d ingredientes duvidosos";
+"bold.count.unclear.many" = "%d ingredientes duvidosos";
+"bold.count.conflicts.one" = "1 ingrediente não se adequa";
+"bold.count.conflicts.few" = "%d ingredientes não se adequam";
+"bold.count.conflicts.many" = "%d ingredientes não se adequam";
+"bold.why.gelatine" = "Quase sempre de porco ou vaca, mais raramente de peixe.";
+"bold.why.carmine" = "Corante vermelho feito de cochonilhas (insetos).";
+"bold.why.fat" = "De origem vegetal ou animal, também de porco.";

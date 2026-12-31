@@ -50,6 +50,13 @@ enum ZKStyle {
     static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
         system(size, relativeTo: style, weight: weight)
     }
+    /// Nebentext: wächst nur bis „Bedienungshilfen 2“ mit, damit der Rat darüber Platz behält. Nie für Schutzhinweise.
+    static func sideText(_ size: CGFloat = 15) -> Font {
+        let current = UITraitCollection.current.preferredContentSizeCategory
+        let category: UIContentSizeCategory = current > .accessibilityLarge ? .accessibilityLarge : current
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        return .system(size: UIFontMetrics(forTextStyle: .body).scaledValue(for: size, compatibleWith: traits))
+    }
     /// Größe für große Wörter: wächst mit, wird aber kleiner, sobald das längste Wort nicht in eine Zeile passt.
     static func fitting(_ text: String, size: CGFloat, largest: CGFloat, width: CGFloat) -> CGFloat {
         let wanted = min(scaled(size, .largeTitle), largest)

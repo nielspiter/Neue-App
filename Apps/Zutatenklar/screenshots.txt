@@ -19,11 +19,21 @@ light
 04-geklaert -shotStage 2 -seedDemo YES -openCheck riegel -shotExpect ergebnis-riegel/de
 04-nichts-fragliches -shotStage 2 -seedDemo YES -openCheck kekse -shotExpect ergebnis-kekse/de
 04-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli -shotExpect ergebnis-muesli/de
-# Neue Gestaltung (`-lookVariant bold`): eigenes Foto mit Strichen; ohne ausreichendes Foto bleibt die bisherige Ansicht
+# Neue Gestaltung (`-lookVariant bold`): je auffälliger Zutat ein Ausschnitt aus dem eigenen Foto; ohne sichere Stelle dieselbe Zeile als Text
 n-04-ergebnis-foto -shotStage 2 -seedDemo YES -openCheck fruchtgummi -lookVariant bold -shotExpect ergebnis-foto-fruchtgummi/de
 n-04-aufgeklappt-foto -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES -lookVariant bold -shotExpect aufgeklappt-foto-fruchtgummi/de
 n-04-ohne-foto -shotStage 2 -seedDemo YES -openCheck pizza -lookVariant bold -shotExpect ergebnis-pizza/de
 n-04-gross -shotStage 2 -seedDemo YES -openCheck fruchtgummi -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect ergebnis-fruchtgummi/de
+n-04-nichts-fragliches -shotStage 2 -seedDemo YES -openCheck kekse -lookVariant bold -shotExpect ergebnis-kekse/de
+n-04-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli -lookVariant bold -shotExpect ergebnis-muesli/de
+n-04-ein-treffer -shotStage 2 -seedDemo YES -openCheck joghurt -lookVariant bold -shotExpect ergebnis-joghurt/de
+n-04-geklaert -shotStage 2 -seedDemo YES -openCheck riegel -lookVariant bold -shotExpect ergebnis-riegel/de
+n-04-ergebnis-pl -shotStage 2 -seedDemo YES -openCheck fruchtgummi -lookVariant bold -appLanguage pl -AppleLanguages (pl) -shotExpect ergebnis-fruchtgummi/pl
+n-04-passt-nicht-pl -shotStage 2 -seedDemo YES -openCheck pizza -lookVariant bold -appLanguage pl -AppleLanguages (pl) -shotExpect ergebnis-pizza/pl
+n-04-unvollstaendig-pl -shotStage 2 -seedDemo YES -openCheck muesli -lookVariant bold -appLanguage pl -AppleLanguages (pl) -shotExpect ergebnis-muesli/pl
+n-04-passt-nicht-groesste-schrift -shotStage 2 -seedDemo YES -openCheck pizza -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect ergebnis-pizza/de
+n-04-nichts-fragliches-groesste-schrift -shotStage 2 -seedDemo YES -openCheck kekse -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect ergebnis-kekse/de
+n-04-unvollstaendig-groesste-schrift -shotStage 2 -seedDemo YES -openCheck muesli -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotExpect ergebnis-muesli/de
 04-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi -shotExpect karte-fruchtgummi/de
 05-verlauf -shotStage 2 -seedDemo YES -startTab shelf -shotExpect verlauf/de
 05-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES -shotExpect einkaufsliste/de
@@ -97,3 +107,6 @@ d-profil -shotStage 2 -seedDemo YES -startTab profile -shotExpect profil/de
 d-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotExpect bezahlseite/de
 keine-liste-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -lookVariant bold -shotExpect keine-liste-neu/de
 lexikon-nichts-neu-dunkel -shotStage 2 -seedDemo YES -startTab lexicon -shotLexicon Baobab -lookVariant bold -shotExpect lexikon-nichts/de
+n-04-passt-nicht-dunkel -shotStage 2 -seedDemo YES -openCheck pizza -lookVariant bold -shotExpect ergebnis-pizza/de
+n-04-nichts-fragliches-dunkel -shotStage 2 -seedDemo YES -openCheck kekse -lookVariant bold -shotExpect ergebnis-kekse/de
+n-04-unvollstaendig-dunkel -shotStage 2 -seedDemo YES -openCheck muesli -lookVariant bold -shotExpect ergebnis-muesli/de

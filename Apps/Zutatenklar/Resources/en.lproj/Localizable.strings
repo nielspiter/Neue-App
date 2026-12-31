@@ -413,7 +413,6 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "result.astext" = "Ingredients as text (%d)";
-"result.photo.spoken" = "Your photo of the ingredient list. Highlighted: %@";
 "none.own" = "Your photo";
 "none.own.d" = "There is no readable ingredient list on it.";
 "none.example" = "What an ingredient list looks like (example)";
@@ -427,3 +426,12 @@
 "lex.empty.filter" = "Nothing found in this selection, but there is under “All”.";
 "lex.empty.filter.show" = "Show under “All”";
 "lex.empty.plain" = "There is no separate entry for this. In a check it counts as a plain food and is not highlighted.";
+"bold.count.unclear.one" = "1 ingredient unclear";
+"bold.count.unclear.few" = "%d ingredients unclear";
+"bold.count.unclear.many" = "%d ingredients unclear";
+"bold.count.conflicts.one" = "1 ingredient does not fit";
+"bold.count.conflicts.few" = "%d ingredients do not fit";
+"bold.count.conflicts.many" = "%d ingredients do not fit";
+"bold.why.gelatine" = "Mostly pork or beef, less often fish.";
+"bold.why.carmine" = "Red colour made from scale insects.";
+"bold.why.fat" = "From plants or animals, including pork.";
