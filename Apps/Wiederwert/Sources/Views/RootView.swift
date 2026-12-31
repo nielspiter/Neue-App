@@ -63,8 +63,8 @@ struct RootView: View {
     /// Gratis-Teile verbraucht: Die Bezahlseite kommt, sobald die Kamera zu ist; nach dem Kauf geht es dort weiter, wo der Nutzer hinwollte.
     @State private var pendingPay = false
     @State private var payingFor: PaidWay?
-    /// Neue Oberfläche: eigene Bezahlseite vor der Kamera (der Kern zeigte sonst in der Kamera seine).
-    private var paysFirst: Bool { NewSurface.isOn && !core.gate.canScan }
+    /// Die Bezahlseite der App kommt vor der Kamera (der Kern zeigte sonst in der Kamera seine).
+    private var paysFirst: Bool { !core.gate.canScan }
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()

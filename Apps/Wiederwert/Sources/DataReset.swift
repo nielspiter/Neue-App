@@ -38,6 +38,9 @@ enum DataReset {
     /// Stand des Einstiegs (Fragebogen oder Hauptbereich). Gehört dem Kern; „Alle Daten löschen“ setzt ihn dort zurück (`OnboardingStore.reset`).
     static let stageOfCore = "core.stage"
 
+    /// Bei welcher Frage der Einstieg steht. Gehört ebenso dem Kern, hier nur gelesen.
+    static let questionOfCore = "core.onboarding.index"
+
     /// Schalter der Test-Fassungen (Vorschau, neue Oberfläche): Angaben zur Fassung, nicht zum Nutzer. Sie bleiben, damit nach dem
     /// Löschen nicht plötzlich eine andere Oberfläche erscheint. Dazu gehört auch der Schalter in `NewSurface.swift`.
     static let testSwitches: Set<String> = ["newFlow", "areaNameChoice", "profileOrder", "earningsRingChoice", "photoChangeReanalyzeChoice",

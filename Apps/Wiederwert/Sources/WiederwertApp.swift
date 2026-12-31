@@ -27,22 +27,10 @@ struct WiederwertApp: App {
         WindowGroup {
             // Vor dem Zeichnen und nach jedem Wechsel: Auch Kamera, Zustimmung und Fragebogen sprechen die gewählte Sprache.
             let _ = AppRecipe.speak(languageRaw)
-            Group {
-                if NewSurface.isOn {
-                    // Eigene Wurzel, damit überall die eigene Bezahlseite erscheint.
-                    ShowcaseRoot(questions: AppRecipe.questions, finishTitle: T("q.finish"), onAnswers: { MonthGoal.apply($0) }) {
-                        RootView().id(languageRaw)
-                    }
-                } else {
-                    CoreRoot(
-                        questions: AppRecipe.questions,
-                        finishTitle: T("q.finish"),
-                        onAnswers: { _ in },
-                        // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
-                        plan: { _, next in Color.clear.onAppear(perform: next) },
-                        main: { RootView().id(languageRaw) }
-                    )
-                }
+            // Eigene Wurzel statt der des Kerns, damit überall die Bezahlseite der App erscheint (`AppPaywall`).
+            // Eine Plan-Seite gibt es nicht: Nach der Begrüßung kommt sofort das erste Foto.
+            ShowcaseRoot(questions: AppRecipe.questions, finishTitle: T("q.finish"), onAnswers: { if NewSurface.isOn { MonthGoal.apply($0) } }) {
+                RootView().id(languageRaw)
             }
             .environment(\.locale, AppLanguage.locale)
             .environment(\.calendar, .app)

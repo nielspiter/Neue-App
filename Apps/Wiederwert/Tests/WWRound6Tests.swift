@@ -196,11 +196,33 @@ final class WWRound6Tests: XCTestCase {
         XCTAssertNil(plain.reminderDay)
     }
 
-    func testOwnPaywallOnlyOnTheNewSurface() throws {
-        let app = try source("Sources/WiederwertApp.swift")
-        XCTAssertTrue(app.contains("ShowcaseRoot("))
-        XCTAssertTrue(app.contains("CoreRoot("), "die alte Oberfläche behält die Seite des Kerns")
+    func testOwnPaywallOnlyWhereTheCoreOneDoesNotFit() throws {
+        let page = try source("Sources/Showcase/Bezahlseite.swift")
+        XCTAssertTrue(page.contains("NewSurface.isOn || PhoneSize.isShort || typeSize.isAccessibilitySize"))
+        XCTAssertTrue(page.contains("PaywallView(content: core.paywall"), "die alte Oberfläche behält auf großen iPhones die Seite des Kerns")
         XCTAssertFalse(NewSurface.released)
+    }
+
+    /// Sehr große Schrift: Preis und Zeitraum in einer Zeile, darunter Name und nur beim Jahresabo die Gratis-Tage.
+    func testLargePlanLinesNamePriceAndTrial() throws {
+        let plans = PayPlan.samples(AppRecipe.config.subscriptions)
+        let year = try XCTUnwrap(plans.first), month = try XCTUnwrap(plans.last)
+        XCTAssertEqual(year.priceLine, year.price + " " + T("pay.peryear"))
+        XCTAssertTrue(year.shortDetail.contains(T("pay.trialdays", year.trialDays)))
+        XCTAssertEqual(month.shortDetail, T("pay.month"))
+    }
+
+    /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
+    func testNoBlockIsCutAboveTheFixedButton() {
+        XCTAssertEqual(WholeBlocks.tops([400, 60, 60, 80], viewport: 500).tops, [0, 400, 500, 560])
+        XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "passt genau")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "höher als der Ausschnitt")
+    }
+
+    /// Der Merker für die laufende Frage heißt wie im Kern, sonst käme die Begrüßung mitten im Fragebogen wieder.
+    func testQuestionKeyMatchesTheCore() throws {
+        let core = try source("../../Packages/PhotoCore/Sources/PhotoCore/Onboarding/OnboardingModel.swift")
+        XCTAssertTrue(core.contains("indexKey = \"\(DataReset.questionOfCore)\""))
     }
 
     // MARK: Eine Zahl fehlender Angaben
