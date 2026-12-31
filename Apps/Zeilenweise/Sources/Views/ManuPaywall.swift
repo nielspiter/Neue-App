@@ -3,7 +3,7 @@ import StoreKit
 import PhotoCore
 
 /// Bezahlseite: ein Beispiel für das, was man bekommt, drei Preiszeilen, ein Knopf. Preise und Testzeit kommen immer von Apple; ohne
-/// Antwort steht keiner da. Bei sehr großer Schrift stehen die Preise zuerst und der Knopf rollt mit.
+/// Antwort steht keiner da. Bei sehr großer Schrift stehen Preise und Knopf fest am unteren Rand.
 struct ManuPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -35,6 +35,12 @@ struct ManuPaywall: View {
 
         /// Testzeit dieses Abos. Sie kommt von Apple und kann für Jahr und Monat gelten.
         var trial: String? { trialDays > 0 ? T("paywall.trial", trialDays) : nil }
+
+        /// Sehr große Schrift, erste Zeile: „39,99 € pro Jahr“, beim Paket „10 Seiten, 4,99 € einmalig“.
+        var largePrice: String { (kind == .pack ? title + ", " : "") + price + " " + period }
+
+        /// Sehr große Schrift, zweite Zeile: was man dafür bekommt.
+        var largeDetail: String { kind == .pack ? amount : title + ", " + amount }
 
         /// „3,33 € im Monat“.
         var extra: String? { perMonth.map { T("paywall.inMonth", $0) } }
@@ -98,19 +104,9 @@ struct ManuPaywall: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    if !isLarge { example.padding(.top, 14) }
-                    plans.padding(.horizontal, StyleMetrics.margin).padding(.top, isLarge ? 10 : 18)
-                    buyArea.padding(.horizontal, StyleMetrics.margin).padding(.top, 20)
-                    if isLarge { example.padding(.top, 32) }
-                    links.padding(.horizontal, StyleMetrics.margin).padding(.top, isLarge ? 28 : 16).id("end")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 16)
+            Group {
+                if isLarge { largePage } else { page }
             }
-            .scrollBounceBehavior(.basedOnSize)
             .task {
                 guard ScreenshotSupport.scrollsToEnd else { return }
                 try? await Task.sleep(for: .milliseconds(900))
@@ -129,9 +125,59 @@ struct ManuPaywall: View {
         } message: { Text($0.message) }
     }
 
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                example.padding(.top, 14)
+                plans.padding(.horizontal, StyleMetrics.margin).padding(.top, 18)
+                if let offer = selected {
+                    VStack(alignment: .leading, spacing: 14) {
+                        buyButton(offer)
+                        fineText(terms(offer))
+                        sampleNote
+                    }
+                    .padding(.horizontal, StyleMetrics.margin).padding(.top, 20)
+                }
+                links.padding(.horizontal, StyleMetrics.margin).padding(.top, 16).id("end")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Sehr große Schrift: Alle Preise und der Knopf stehen fest, darüber rollt der Rest. Die Bedingungen kommen vor dem Beispiel.
+    private var largePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                head
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if offers.isEmpty { plans.padding(.horizontal, StyleMetrics.margin).padding(.top, 10) }
+                if let offer = selected {
+                    fineText(terms(offer)).padding(.horizontal, StyleMetrics.margin).padding(.top, 8)
+                    if let note = reminder(offer) { fineText(note).padding(.horizontal, StyleMetrics.margin).padding(.top, 8) }
+                    sampleNote.padding(.horizontal, StyleMetrics.margin).padding(.top, 8)
+                }
+                example.padding(.top, 24)
+                links.padding(.horizontal, StyleMetrics.margin).padding(.top, 28).padding(.bottom, 16).id("end")
+            }
+            if let offer = selected {
+                VStack(spacing: 0) {
+                    Hairline()
+                    plans.padding(.horizontal, StyleMetrics.margin)
+                    buyButton(offer).padding(.horizontal, StyleMetrics.margin).padding(.top, 6).padding(.bottom, 8)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+        }
+    }
+
     private var head: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(T("paywall.headline")).font(Typo.screenTitle).foregroundStyle(Ink.text)
+            Text(T("paywall.headline")).font(isLarge ? .system(size: 30, weight: .semibold) : Typo.screenTitle).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
@@ -189,12 +235,13 @@ struct ManuPaywall: View {
         } label: {
             HStack(spacing: 14) {
                 if isLarge {
+                    // Zwei Zeilen je Preis: So passen alle drei und der Knopf auf jedes iPhone.
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(offer.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
-                        Text("\(Text(offer.price).foregroundStyle(Ink.text)) \(Text(offer.period).foregroundStyle(Ink.muted))").font(Typo.sans(17))
-                        Text(offer.amount).font(Typo.small).foregroundStyle(Ink.muted)
+                        Text(offer.largePrice).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                        Text(offer.largeDetail).font(.footnote).foregroundStyle(Ink.muted)
                     }
-                    .multilineTextAlignment(.leading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 1) {
@@ -213,7 +260,7 @@ struct ManuPaywall: View {
                 }
                 ChoiceMark(isOn: isOn)
             }
-            .padding(.vertical, isLarge ? 12 : 11)
+            .padding(.vertical, isLarge ? 5 : 11)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -223,19 +270,30 @@ struct ManuPaywall: View {
 
     // MARK: Kauf
 
-    @ViewBuilder private var buyArea: some View {
-        if let offer = selected {
-            VStack(alignment: .leading, spacing: 14) {
-                Button { buy(offer) } label: {
-                    Group { if isBuying { ProgressView().tint(.white) } else { Text(buttonTitle(offer)) } }.frame(maxWidth: .infinity)
+    private func buyButton(_ offer: Offer) -> some View {
+        Button { buy(offer) } label: {
+            Group {
+                if isBuying {
+                    ProgressView().tint(.white)
+                } else {
+                    Text(buttonTitle(offer)).lineLimit(isLarge ? 1 : nil).minimumScaleFactor(isLarge ? 0.6 : 1)
                 }
-                .buttonStyle(BlockButtonStyle(filled: true))
-                .disabled(isBuying)
-                Text(terms(offer)).font(isLarge ? Typo.small : Typo.sans(14, .footnote)).foregroundStyle(Ink.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if showsSamplePrices { Text(coreText("paywall.fine.sample")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
+            .frame(maxWidth: .infinity)
         }
+        .buttonStyle(BlockButtonStyle(filled: true))
+        .disabled(isBuying)
+    }
+
+    private func fineText(_ text: String) -> some View {
+        Text(text).font(isLarge ? .footnote : Typo.sans(14, .footnote)).foregroundStyle(Ink.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    @ViewBuilder private var sampleNote: some View {
+        if showsSamplePrices { Text(coreText("paywall.fine.sample")).font(Typo.tiny).foregroundStyle(Ink.muted) }
     }
 
     /// „Gratis“ steht nur da, wenn Apple für dieses Abo die Testzeit meldet.
@@ -252,13 +310,18 @@ struct ManuPaywall: View {
         guard offer.trialDays > 0 else { return T("paywall.terms.plain", price) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
         // In sehr großer Schrift steht am Knopf nur „Gratis testen“, dann nennt dieser Satz die Tage.
-        let text = (isLarge ? T("paywall.trial", offer.trialDays) + ". " : "") + T("paywall.terms.trial", price, charge.longDay)
-        guard offer.trialDays > 1 else { return text }
+        if isLarge { return T("paywall.trial", offer.trialDays) + ". " + T("paywall.terms.trial", price, charge.longDay) }
+        return [T("paywall.terms.trial", price, charge.longDay), reminder(offer)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Erinnerung nur versprechen, wenn sie kommen kann.
+    private func reminder(_ offer: Offer) -> String? {
+        guard offer.kind != .pack, offer.trialDays > 1 else { return nil }
         let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
         switch promise {
-        case .sure: return text + " " + coreText("paywall.trialNote", day)
-        case .ifAllowed: return text + " " + coreText("paywall.trialNote.ask", day)
-        case .none: return text
+        case .sure: return coreText("paywall.trialNote", day)
+        case .ifAllowed: return coreText("paywall.trialNote.ask", day)
+        case .none: return nil
         }
     }
 
