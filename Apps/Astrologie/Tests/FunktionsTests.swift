@@ -290,6 +290,18 @@ final class FunktionsTests: XCTestCase {
         if DeviceID.value == DeviceID.value { XCTAssertEqual(AppData.forgetDeviceID(), errSecSuccess) }
     }
 
+    func testFailedWipeKeepsEverythingAndIsSaid() throws {
+        struct Full: Error {}
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        try DiaryStore.add(mood: 3, text: "a", photo: nil, reading: nil, birth: .demo, context: context)
+        defaults.set(Data([1]), forKey: BirthStore.key)
+        XCTAssertFalse(AppData.wipe(context: context, defaults: defaults, by: { _ in throw Full() }))
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DiaryEntry>()), 1)
+        XCTAssertNotNil(defaults.data(forKey: BirthStore.key))
+    }
+
     func testExportKeepsSeparatorsQuotesAndUmlauts() throws {
         let entry = DiaryEntry(mood: 4, text: "Müde; aber \"gut\"\nzweite Zeile", keywords: ["See"], transitKeys: [])
         let text = DiaryExport.text([entry], birth: nil)

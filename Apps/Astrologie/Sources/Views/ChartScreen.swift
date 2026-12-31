@@ -312,9 +312,9 @@ struct CompareSection: View {
             CompanionForm { birth in
                 let person = Companion(name: birth.name, birth: birth)
                 context.insert(person)
-                adding = false
                 do {
                     try context.save()
+                    adding = false
                     Achievements.evaluate(days: 0, companions: companions.count + 1, badges: badges)
                 } catch {
                     context.delete(person)
@@ -323,8 +323,9 @@ struct CompareSection: View {
             } onCancel: {
                 adding = false
             }
+            // Im Blatt: Klappt das Sichern nicht, bleibt es mit allen Angaben offen.
+            .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
         }
-        .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
     }
 }
 
@@ -430,6 +431,7 @@ struct CompareDetail: View {
     @State private var picked = 0
     @State private var editing = UserDefaults.standard.bool(forKey: "shotEditPerson")
     @State private var saveFailed = false
+    @State private var editFailed = false
     @State private var isGone = false
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotAllLinks")
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -465,14 +467,19 @@ struct CompareDetail: View {
         }
         .sheet(isPresented: $editing) {
             CompanionForm(existing: companion.birth) { birth in
+                do { try companion.update(birth, context: context) } catch {
+                    editFailed = true
+                    return
+                }
                 editing = false
                 // Andere Angaben, andere Verbindungen: Die Auswahl von vorher passt nicht mehr.
                 picked = 0
                 selected = nil
-                do { try companion.update(birth, context: context) } catch { saveFailed = true }
             } onCancel: {
                 editing = false
             }
+            // Im Blatt: Klappt das Sichern nicht, bleibt es mit allen Angaben offen.
+            .alert(T("diary.save.failed"), isPresented: $editFailed) { Button("OK", role: .cancel) {} }
         }
         .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
     }

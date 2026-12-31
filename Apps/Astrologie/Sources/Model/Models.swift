@@ -207,6 +207,7 @@ enum DiaryStore {
 
     /// `date`: neuer Tag; nil = der Tag bleibt.
     static func update(_ entry: DiaryEntry, mood: Int, text: String, date: Date? = nil, fits: Bool? = nil, context: ModelContext) throws {
+        let before = (date: entry.createdAt, zone: entry.zoneID, mood: entry.mood, fits: entry.fits, text: entry.text)
         if let date {
             entry.createdAt = date
             entry.zoneID = TimeZone.current.identifier
@@ -214,7 +215,15 @@ enum DiaryStore {
         entry.mood = mood
         entry.fits = fits
         entry.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        try context.save()
+        do { try context.save() } catch {
+            // Nichts sieht geändert aus, das nicht gesichert ist. Das Getippte bleibt im offenen Blatt.
+            entry.createdAt = before.date
+            entry.zoneID = before.zone
+            entry.mood = before.mood
+            entry.fits = before.fits
+            entry.text = before.text
+            throw error
+        }
     }
 
     /// Tage mit mindestens einem Eintrag.

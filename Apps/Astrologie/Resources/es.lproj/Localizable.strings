@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Tú decides";
 "core.consent.local.detail" = "Sin cuenta. Tu carta se calcula en el dispositivo.";
 "core.consent.local.title" = "Nombre, fecha de nacimiento, frases y estado de ánimo se quedan en este iPhone";
-"core.consent.send.detail" = "Solo la foto se envía cifrada a un servicio de IA. No la guardamos y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. La ubicación y los datos de la cámara se eliminan.";
+"core.consent.send.detail" = "La foto se envía cifrada a un servicio de IA, solo con el idioma, el país y un identificador aleatorio. No la guardamos y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. La ubicación y los datos de la cámara se eliminan.";
 "core.consent.send.title" = "%@ extrae palabras clave de la foto de tu diario";
 "core.consent.title" = "Antes de mirar tu foto";
 "core.error.notConfigured" = "El análisis de fotos no está disponible por ahora. No se ha enviado nada. Puedes anotar el día sin foto.";

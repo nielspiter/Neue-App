@@ -258,7 +258,7 @@ final class NachbesserungTests: XCTestCase {
             used.first { $0["NSPrivacyAccessedAPIType"] as? String == type }?["NSPrivacyAccessedAPITypeReasons"] as? [String]
         }
         XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
-        XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
+        XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1", "1C8F.1"])
         // Mit dem Foto geht die zufällige Geräte-Kennung mit (Grenze je Gerät am Vermittler): nicht verknüpft, kein Verfolgen.
         let collected = try XCTUnwrap(list["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let device = try XCTUnwrap(collected.first { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })

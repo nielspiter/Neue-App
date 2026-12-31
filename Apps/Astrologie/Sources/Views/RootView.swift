@@ -17,6 +17,14 @@ struct RootContainer: View {
     }
 }
 
+private struct SaveNoticeAlert: ViewModifier {
+    @Bindable var notice: SaveNotice
+
+    func body(content: Content) -> some View {
+        content.alert(T("diary.save.failed"), isPresented: $notice.isShown) { Button("OK", role: .cancel) {} }
+    }
+}
+
 /// Menüleiste: Heute · Horoskop · Tagebuch · Himmel · Profil (D2: kein Mittelknopf).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -61,6 +69,7 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .environment(undo)
+        .modifier(SaveNoticeAlert(notice: SaveNotice.shared))
         // An anderer Stelle weitergemacht: Das Angebot „Rückgängig“ hat ausgedient.
         .onChange(of: tab) { _, _ in undo.clear() }
         .badgeCelebration(store: badges)

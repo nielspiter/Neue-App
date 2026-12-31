@@ -81,10 +81,19 @@ enum DailyReminder {
 
 /// „Alle Daten löschen“: alles, was Aspekta auf dem iPhone abgelegt hat. Die Sprache bleibt (Einstellung, keine Angabe zur Person).
 enum AppData {
-    @MainActor static func wipe(context: ModelContext, defaults: UserDefaults = .standard) {
-        for entry in (try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? [] { context.delete(entry) }
-        for person in (try? context.fetch(FetchDescriptor<Companion>())) ?? [] { context.delete(person) }
-        try? context.save()
+    /// `false`: Es ließ sich nicht löschen. Dann ist alles noch da, und die App sagt es (`SaveNotice`). `write` nur für Tests.
+    @discardableResult
+    @MainActor static func wipe(context: ModelContext, defaults: UserDefaults = .standard,
+                                by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            for entry in try context.fetch(FetchDescriptor<DiaryEntry>()) { context.delete(entry) }
+            for person in try context.fetch(FetchDescriptor<Companion>()) { context.delete(person) }
+            if let write { try write(context) } else { try context.save() }
+        } catch {
+            context.rollback()
+            SaveNotice.shared.isShown = true
+            return false
+        }
         Reminders.cancel(DailyReminder.ids())
         for key in SkyPlace.keys + [BirthStore.key, DailyReminder.enabledKey, DailyReminder.hourKey,
                     StartPage.key, HouseChoice.key, LookVariant.storageKey] {
@@ -94,6 +103,7 @@ enum AppData {
         Thumbnails.clear()
         AnalysisCache.clear()
         forgetDeviceID()
+        return true
     }
 
     /// Die zufällige Geräte-Kennung des Kerns (`DeviceID`) liegt im Schlüsselbund und überlebt dort sogar das Löschen der App.

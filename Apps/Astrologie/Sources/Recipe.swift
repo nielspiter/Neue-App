@@ -126,6 +126,8 @@ enum AppRecipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
             checksPhotoQuality: false,
+            // Der Kern zeigt „consent.send.detail“ nicht mehr an; als Hinweis steht der Text wieder auf der Zustimmungsseite.
+            consentNote: T("core.consent.send.detail"),
             context: { [:] },
             capturePrivacyLine: T("core.capture.private")
         )

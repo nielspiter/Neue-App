@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Jij hebt de regie";
 "core.consent.local.detail" = "Zonder account. Je horoscoop wordt op het apparaat berekend.";
 "core.consent.local.title" = "Naam, geboortedatum, zinnen en stemming blijven op deze iPhone";
-"core.consent.send.detail" = "Alleen de foto gaat versleuteld naar een AI-dienst. Wij bewaren hem niet en hij wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens worden verwijderd.";
+"core.consent.send.detail" = "De foto gaat versleuteld naar een AI-dienst, met alleen je taal, je land en een willekeurige code. Wij bewaren hem niet en hij wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens worden verwijderd.";
 "core.consent.send.title" = "%@ haalt trefwoorden uit je dagboekfoto";
 "core.consent.title" = "Voordat we je foto bekijken";
 "core.error.notConfigured" = "De foto-analyse is nu niet beschikbaar. Er is niets verstuurd. Je kunt de dag zonder foto noteren.";

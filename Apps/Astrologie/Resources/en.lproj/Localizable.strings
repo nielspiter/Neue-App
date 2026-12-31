@@ -137,7 +137,7 @@
 "core.consent.control.title" = "You're in control";
 "core.consent.local.detail" = "No account. Your chart is calculated on the device.";
 "core.consent.local.title" = "Name, date of birth, sentences and mood stay on this iPhone";
-"core.consent.send.detail" = "Only the photo is sent encrypted to an AI service. We don't store it and it isn't used for training; the AI service may keep requests briefly. Location and camera data are removed.";
+"core.consent.send.detail" = "The photo is sent encrypted to an AI service, along with only your language, country and a random ID. We don't store it and it isn't used for training; the AI service may keep requests briefly. Location and camera data are removed.";
 "core.consent.send.title" = "%@ reads keywords from your journal photo";
 "core.consent.title" = "Before we look at your photo";
 "core.error.notConfigured" = "Photo analysis isn't available right now. Nothing was sent. You can log the day without a photo.";

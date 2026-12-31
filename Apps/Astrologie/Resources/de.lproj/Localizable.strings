@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Du hast es in der Hand";
 "core.consent.local.detail" = "Ohne Konto. Dein Horoskop wird auf dem Gerät berechnet.";
 "core.consent.local.title" = "Name, Geburtsdatum, Sätze und Stimmung bleiben auf diesem iPhone";
-"core.consent.send.detail" = "Nur das Foto geht verschlüsselt an einen KI-Dienst. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
+"core.consent.send.detail" = "Das Foto geht verschlüsselt an einen KI-Dienst, dazu nur Sprache, Land und eine zufällige Kennung. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
 "core.consent.send.title" = "%@ liest Stichworte aus deinem Tagebuch-Foto";
 "core.consent.title" = "Kurz bevor wir dein Foto ansehen";
 "core.error.notConfigured" = "Die Foto-Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt. Du kannst den Tag ohne Foto eintragen.";

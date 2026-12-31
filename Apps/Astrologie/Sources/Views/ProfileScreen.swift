@@ -269,7 +269,7 @@ struct ProfileScreen: View {
     // MARK: Abo, Datenschutz, Hilfe
 
     private var settings: some View {
-        CoreSettingsView(onDeleteAllData: { AppData.wipe(context: context); badges.reset() }) { EmptyView() }
+        CoreSettingsView(onDeleteAllData: { if AppData.wipe(context: context) { badges.reset() } }) { EmptyView() }
             .scrollContentBackground(.hidden)
             .background(Ink.sheet.ignoresSafeArea())
             .dynamicTypeSize(...InkFont.largest)

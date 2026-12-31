@@ -137,7 +137,7 @@
 "core.consent.control.title" = "Decyzja należy do ciebie";
 "core.consent.local.detail" = "Bez konta. Twój horoskop jest obliczany na urządzeniu.";
 "core.consent.local.title" = "Imię, data urodzenia, zdania i nastrój zostają na tym iPhonie";
-"core.consent.send.detail" = "Tylko zdjęcie trafia w formie zaszyfrowanej do usługi AI. Nie zapisujemy go i nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu są usuwane.";
+"core.consent.send.detail" = "Zdjęcie trafia w formie zaszyfrowanej do usługi AI, wraz z językiem, krajem i losowym identyfikatorem. Nie zapisujemy go i nie służy do trenowania; usługa AI może krótko przechowywać zapytania. Lokalizacja i dane aparatu są usuwane.";
 "core.consent.send.title" = "%@ odczytuje słowa kluczowe ze zdjęcia w dzienniku";
 "core.consent.title" = "Zanim obejrzymy twoje zdjęcie";
 "core.error.notConfigured" = "Analiza zdjęć jest teraz niedostępna. Nic nie zostało wysłane. Możesz zapisać dzień bez zdjęcia.";

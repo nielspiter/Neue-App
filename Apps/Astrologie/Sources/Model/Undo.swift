@@ -38,6 +38,14 @@ final class UndoCenter {
     }
 }
 
+/// Löschen hat nicht geklappt, und die Seite dazu ist schon zu. `RootView` sagt es, sobald sie wieder zu sehen ist.
+@MainActor
+@Observable
+final class SaveNotice {
+    static let shared = SaveNotice()
+    var isShown = false
+}
+
 /// Alles, was einen gelöschten Tagebuch-Eintrag ausmachte.
 struct EntryBackup {
     let createdAt: Date
