@@ -237,6 +237,11 @@ struct NewProfileView: View {
     @AppStorage(Z2Archive.Item.settingsExtras.key) private var archiveSettingsExtras = false
     @AppStorage(Z2Archive.Item.ringsExplained.key) private var archiveRings = false
 
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen: leisere Gruppentitel, größere Zahl im Kopf; Reihenfolge gleich.
+    @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.isBold(lookVariant) }
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 40
+
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -404,8 +409,8 @@ struct NewProfileView: View {
         ForEach(sections, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(entry.group.titleKey))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(style.primaryText.color)
+                    .font(isBold ? .subheadline : .title3.weight(.semibold))
+                    .foregroundStyle(isBold ? style.secondaryText.color : style.primaryText.color)
                     .padding(.top, style.spacing.s)
                     .accessibilityAddTraits(.isHeader)
                 let items: [Z2ProfileTen.Entry] = Z2ProfileTen.merged(entry.entries)
@@ -491,7 +496,7 @@ struct NewProfileView: View {
                         Text(info.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
                     }
                     Text(big)
-                        .font(.largeTitle.weight(.semibold))
+                        .font(isBold && info.value != nil ? .system(size: heroSize, weight: .semibold) : .largeTitle.weight(.semibold))
                         .foregroundStyle(style.primaryText.color)
                         .minimumScaleFactor(0.7)
                     if let small {

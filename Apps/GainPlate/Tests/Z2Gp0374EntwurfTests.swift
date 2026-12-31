@@ -209,6 +209,7 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(long.side + 290, 560, accuracy: 0.001)
         XCTAssertEqual(Z2WelcomeFit.make(room: 200, texts: 290, details: 140, width: 353).side, Z2WelcomeFit.smallest)
         XCTAssertEqual(Z2WelcomeFit.make(room: 1_200, texts: 200, details: 120, width: 980).side, Z2WelcomeFit.largest)
+        XCTAssertEqual(Z2WelcomeFit.make(room: 1_200, texts: 200, details: 120, width: 980, largest: Z2WelcomeFit.boldLargest).side, 300)
     }
 
     // MARK: Farben

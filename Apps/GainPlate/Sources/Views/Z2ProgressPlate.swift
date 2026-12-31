@@ -19,12 +19,19 @@ struct Z2WeekPlates: View {
     let days: [Z2PlateDate]
     let inside: Int
     let rated: Int
+    /// Neue Gestaltung: Oben führt das Gewicht, darum steht der Satz zur Woche ohne große Zahl.
+    var isQuiet: Bool = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
-            if rated > 0 {
+            if rated > 0, isQuiet {
+                quietTitle
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if rated > 0 {
                 Z2BigNumber(number: "\(inside)", words: T(rated == 1 ? "gp375.week.of.one" : "gp375.week.of", rated),
                             good: T("gp300.word.inside"))
                     .accessibilityElement(children: .combine)
@@ -48,6 +55,12 @@ struct Z2WeekPlates: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „2 von 4 Tagen im Zielbereich“ in einer Schriftgröße.
+    private var quietTitle: Text {
+        let words: String = "\(inside) " + T(rated == 1 ? "gp375.week.of.one" : "gp375.week.of", rated) + " "
+        return Text(words) + Text(T("gp300.word.inside")).foregroundColor(style.balanceGood.color)
     }
 
     private func title(_ day: Z2PlateDate) -> String {
@@ -80,6 +93,8 @@ struct Z2WeightHeadline: View {
     let changeKg: Double?
     var plan: GainPlan? = nil
     var showsForecast: Bool = false
+    /// Neue Gestaltung: „3,2 kg zugenommen“ führt die Seite mit einer großen Zahl.
+    var isLead: Bool = false
     let onAdd: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -89,17 +104,30 @@ struct Z2WeightHeadline: View {
         let way: Z2WeightPath? = Z2WeightPath.make(points: points, plan: plan, showsForecast: showsForecast,
                                                    hasMonth: data.targetMonth != nil)
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-                Text(changeKg.map { Self.title(changeKg: $0) } ?? T("gp355c.weight.title"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
+            if isLead, let changeKg, let lead = Self.lead(changeKg: changeKg) {
+                Z2BigNumber(number: lead.number, words: lead.words, wordsFont: .title3.weight(.semibold))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Self.title(changeKg: changeKg))
                     .accessibilityAddTraits(.isHeader)
-            } trailing: {
                 if way == nil, let left = Self.left(changeKg: changeKg, currentKg: data.currentKg, goalKg: data.goalKg) {
-                    Text(left).font(.body).foregroundColor(style.secondaryText.color)
+                    Text(left)
+                        .font(.body)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+            } else {
+                Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                    Text(changeKg.map { Self.title(changeKg: $0) } ?? T("gp355c.weight.title"))
+                        .font(.title3.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                } trailing: {
+                    if way == nil, let left = Self.left(changeKg: changeKg, currentKg: data.currentKg, goalKg: data.goalKg) {
+                        Text(left).font(.body).foregroundColor(style.secondaryText.color)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
             if let way {
                 Text(T("gp376.weight.month", Z2WeightPath.month(way.goalDate)))
                     .font(.body)
@@ -122,6 +150,8 @@ struct Z2WeightHeadline: View {
             }
             Button(action: onAdd) { Text(T("weight.add")).frame(maxWidth: .infinity) }
                 .buttonStyle(SurfaceSecondaryButtonStyle())
+                // Mit dem Abstand des Stapels mindestens 20 Punkt unter der Zeitachse.
+                .padding(.top, style.spacing.m)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -134,6 +164,16 @@ struct Z2WeightHeadline: View {
         let amount: String = Units.massText(abs(changeKg))
         if abs(changeKg) < 0.05 { return T("gp375.weight.same") }
         return T(changeKg > 0 ? "gp375.weight.up" : "gp375.weight.down", amount)
+    }
+
+    /// Große Zahl und ihre Worte: „3,2“ und „kg zugenommen“. Beginnt der Satz nicht mit der Zahl („Mais 3,2 kg“), steht er ganz groß da;
+    /// ohne Veränderung gibt es keine Zahl.
+    static func lead(changeKg: Double) -> (number: String, words: String)? {
+        guard abs(changeKg) >= 0.05 else { return nil }
+        let full: String = title(changeKg: changeKg)
+        let number: String = Units.number(Units.displayMass(abs(changeKg)), decimals: 1, signed: false)
+        guard full.hasPrefix(number) else { return (number: full, words: "") }
+        return (number: number, words: String(full.dropFirst(number.count)).trimmingCharacters(in: .whitespaces))
     }
 
     /// „noch 6,2 bis 74 kg“; ohne Ziel und am Ziel nichts.

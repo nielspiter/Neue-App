@@ -107,10 +107,14 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
         let end = try XCTUnwrap(progress.range(of: "/// Gerechneter Verbrauch (Mitte der Spanne)", range: start.upperBound..<progress.endIndex))
         let body = String(progress[start.upperBound..<end.lowerBound])
         // GP-0376: Woche, Gewicht, Tage im Zielbereich, Durchschnitt, alle Zahlen; die Karten davor zeigten dasselbe mehrmals.
-        let places = try ["Z2WeekPlates(", "Z2WeightHeadline(", "Z2DaysInBand(", "Z2WeekAverageRows(", "Z2AllNumbersCard("].map {
+        let places = try ["if !isBold { weekPlates(data) }", "Z2WeightHeadline(", "Z2DaysInBand(", "Z2WeekAverageRows(", "Z2AllNumbersCard("].map {
             try XCTUnwrap(body.range(of: $0), $0).lowerBound
         }
         XCTAssertEqual(places, places.sorted())
+        XCTAssertTrue(body.contains("Z2WeekPlates("))
+        // Neue Gestaltung: das Gewicht führt, die Woche folgt direkt darunter.
+        let boldWeek = try XCTUnwrap(body.range(of: "if isBold { weekPlates(data) }")).lowerBound
+        XCTAssertTrue(places[1] < boldWeek && boldWeek < places[2])
         for old in ["Z2EarlierWeeks(", "Z2GoalRangeSummaryCard(", "Z2KcalBandWeekCard(", "Z2MonthLevelsCard(", "Z2MeasureStripsCard("] {
             XCTAssertFalse(body.contains(old), old)
         }

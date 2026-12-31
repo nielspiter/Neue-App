@@ -116,10 +116,16 @@ final class Z2Gp0375MeisterTests: XCTestCase {
 
     // MARK: Fortschritt
 
-    func testWeightTitleNamesTheDirection() {
+    func testWeightTitleNamesTheDirection() throws {
         XCTAssertEqual(Z2WeightHeadline.title(changeKg: 3.2), T("gp375.weight.up", Units.massText(3.2)))
         XCTAssertEqual(Z2WeightHeadline.title(changeKg: -3.2), T("gp375.weight.down", Units.massText(3.2)))
         XCTAssertEqual(Z2WeightHeadline.title(changeKg: 0), T("gp375.weight.same"))
+        XCTAssertNil(Z2WeightHeadline.lead(changeKg: 0), "ohne Veränderung keine große Zahl")
+        for change in [3.2, -3.2] {
+            let lead = try XCTUnwrap(Z2WeightHeadline.lead(changeKg: change))
+            let shown: String = [lead.number, lead.words].filter { !$0.isEmpty }.joined(separator: " ")
+            XCTAssertEqual(shown, Z2WeightHeadline.title(changeKg: change).replacingOccurrences(of: "\u{00A0}", with: " "))
+        }
     }
 
     func testWhatIsLeftDisappearsAtTheGoal() {

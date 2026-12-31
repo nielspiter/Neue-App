@@ -97,13 +97,16 @@ struct Z2WelcomeFit: Equatable {
     var showsAll: Bool
 
     static let largest: CGFloat = 327
+    /// Neue Gestaltung: 280 bis 300, wo die Höhe reicht.
+    static let boldLargest: CGFloat = 300
     static let smallest: CGFloat = 140
     /// Lieber ein großer Teller und unten etwas zum Rollen als ein kleiner Teller mit allem.
     static let stillLarge: CGFloat = 240
 
     /// `room`: Höhe zwischen Uhrzeit und Fuß ohne Ränder; `texts`: Kopf, Titel, Satz und ihre Abstände; `details`: was darunter
-    /// folgt, mit Abstand; `width`: nutzbare Breite.
-    static func make(room: CGFloat, texts: CGFloat, details: CGFloat, width: CGFloat) -> Z2WelcomeFit {
+    /// folgt, mit Abstand; `width`: nutzbare Breite; `largest`: Obergrenze des Tellers.
+    static func make(room: CGFloat, texts: CGFloat, details: CGFloat, width: CGFloat,
+                     largest: CGFloat = Z2WelcomeFit.largest) -> Z2WelcomeFit {
         let limit: CGFloat = max(min(largest, width), smallest)
         let withAll: CGFloat = room - texts - details
         if withAll >= min(stillLarge, limit) { return Z2WelcomeFit(side: min(withAll, limit), showsAll: true) }

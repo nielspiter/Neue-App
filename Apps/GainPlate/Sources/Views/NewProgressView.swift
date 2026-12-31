@@ -39,6 +39,10 @@ struct NewProgressView: View {
     /// GP-0356: Fortschritt in der Reihenfolge aus Video 10 (Testversion 139) nur noch über das Archiv.
     @AppStorage(Z2Archive.Item.progressTen.key) private var archiveProgressTen = false
 
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen.
+    @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.isBold(lookVariant) }
+
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     /// GP-0370: Wochen-Abgleich aufgeklappt.
@@ -332,19 +336,15 @@ struct NewProgressView: View {
     /// geändert wird er unter Profil und auf „Heute“. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
     @ViewBuilder
     private func auswahlContent(_ data: NewProgressSummary) -> some View {
-        // GP-0375: zuerst die Woche in Tellern, dann das Gewicht.
-        if data.showsWeekNumbers, let range = targetRange {
-            let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
-            let week: [Z2ProgressBoard.MonthDay] = days.filter { isThisWeek($0.date) }
-            let count: (inside: Int, rated: Int) = Z2ProgressBoard.monthSummary(week)
-            Z2WeekPlates(days: plateDates(week, range: range, fillsWeek: true), inside: count.inside, rated: count.rated)
-                .padding(.bottom, style.spacing.m)
-        }
+        // GP-0375: zuerst die Woche in Tellern, dann das Gewicht. Neue Gestaltung: Das Gewicht führt, die Woche folgt leiser.
+        if !isBold { weekPlates(data) }
         if data.showsWeightNumbers {
             Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), plan: planStore.plan,
-                             showsForecast: ProtectionGate.showsNumbers(.forecast, gate), onAdd: { showWeight = true })
+                             showsForecast: ProtectionGate.showsNumbers(.forecast, gate), isLead: isBold,
+                             onAdd: { showWeight = true })
                 .padding(.bottom, style.spacing.m)
         }
+        if isBold { weekPlates(data) }
         if data.showsWeekNumbers, let range = targetRange {
             let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
             if days.contains(where: { $0.position != nil }) {
@@ -413,6 +413,17 @@ struct NewProgressView: View {
     }
 
     // MARK: GP-0375 Tage als Teller
+
+    @ViewBuilder
+    private func weekPlates(_ data: NewProgressSummary) -> some View {
+        if data.showsWeekNumbers, let range = targetRange {
+            let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
+            let week: [Z2ProgressBoard.MonthDay] = days.filter { isThisWeek($0.date) }
+            let count: (inside: Int, rated: Int) = Z2ProgressBoard.monthSummary(week)
+            Z2WeekPlates(days: plateDates(week, range: range, fillsWeek: true), inside: count.inside, rated: count.rated, isQuiet: isBold)
+                .padding(.bottom, style.spacing.m)
+        }
+    }
 
     private var plateCalendar: Calendar { Z2CalendarZoom.calendar() }
 

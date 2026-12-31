@@ -26,6 +26,7 @@ struct Z2BigNumber: View {
     let words: String
     /// Letzte Worte in Grün und halbfett („im Zielbereich“).
     var good: String? = nil
+    var wordsFont: Font = .body
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 64
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -45,7 +46,7 @@ struct Z2BigNumber: View {
                 label.fixedSize(horizontal: false, vertical: true)
             }
         }
-        .font(.body)
+        .font(wordsFont)
         .foregroundColor(style.primaryText.color)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
