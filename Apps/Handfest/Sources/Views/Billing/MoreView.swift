@@ -364,17 +364,21 @@ struct ArticlesView: View {
     }
 }
 
-/// Übersicht: groß, was noch offen ist, darunter als Maßband der überfällige Teil davon (ein Strich sind 5 %). Dann das Jahr: das
-/// eingegangene Geld als Zeile, der gewährte Skonto leise darunter. Zuletzt die Zahlen und die Dateien für den Steuerberater.
+/// Übersicht: groß, was dieses Jahr eingegangen ist (die offene Summe führt schon die Seite „Rechnungen“). Darunter, was noch offen ist, am
+/// Maßstab der überfällige Teil davon (ein Strich sind 5 %), dann Rechnungen, Angebote und Zusagen als drei Spalten. Der gewährte Skonto
+/// steht leise darunter, zuletzt die Dateien für den Steuerberater.
 struct OverviewView: View {
     @Environment(BillingStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 lead
-                year
-                counts
+                outstanding.padding(.top, Self.gap)
+                counts.padding(.vertical, Self.gap)
+                skonto
+                Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted)
                 CSVExportSection()
                 InvoiceArchiveSection(isInForm: false)
             }
@@ -387,87 +391,96 @@ struct OverviewView: View {
         .subpage(T("overview.title"))
     }
 
-    @ViewBuilder
+    /// Abstand zwischen den Gruppen der Seite.
+    private static let gap: CGFloat = 24
+
+    /// Das Geld des Jahres, gezählt nach Zahltag: die eine führende Zahl der Seite.
     private var lead: some View {
-        let summary = store.openSummary()
-        BigAmount(text: summary.open.euro)
-        Text(T("overview.open")).font(.app(.body)).foregroundStyle(Palette.muted)
-        if summary.open > 0 {
-            let late = Double(summary.overdue) / Double(summary.open)
-            JobShareScale(share: JobShare(paid: 0, open: late, isOverdue: true)).padding(.top, 14)
-        }
-        if summary.overdue > 0 {
-            line(T("overview.overdue"), summary.overdue.euro)
-                .font(.app(.body, .medium))
-                .foregroundStyle(Palette.alert)
-                .padding(.top, 8)
-        }
-    }
-
-    @ViewBuilder
-    private var year: some View {
-        let skonto = store.skontoThisYear()
         VStack(alignment: .leading, spacing: 0) {
-            Hairline()
-            paid.padding(.vertical, 12)
-            if !skonto.isEmpty {
-                // Eigene Gruppe: Die Teile gehören zum Skonto, nicht zum Jahreseingang darüber.
-                Hairline()
-                VStack(alignment: .leading, spacing: 8) {
-                    line(T("overview.skonto"), skonto.reduce(0) { $0 + $1.netCents + $1.taxCents }.euro)
-                        .foregroundStyle(Palette.ink)
-                    ForEach(skonto, id: \.rate) { part in
-                        Group {
-                            line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
-                            if part.taxCents != 0 { line(T("overview.skonto.tax", part.rate.shortText), part.taxCents.euro) }
-                        }
-                        .padding(.leading, 14)
-                    }
-                }
-                .font(.app(.subheadline))
+            BigAmount(text: store.paidThisYear().euro)
+            Text(T("overview.paidYear") + ", " + T("overview.byPayday"))
+                .font(.app(.body))
                 .foregroundStyle(Palette.muted)
-                .padding(.top, 12)
-                .padding(.bottom, 12)
-            }
-            Hairline()
-            Text(T("overview.footer")).font(.app(.footnote)).foregroundStyle(Palette.muted).padding(.top, 8)
-        }
-        .padding(.top, 32)
-    }
-
-    /// Das Geld des Jahres, nach der offenen Summe die wichtigste Zahl der Seite.
-    private var paid: some View {
-        SideBySide {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("overview.paidYear")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-                Text(T("overview.byPayday")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        } trailing: {
-            Text(store.paidThisYear().euro)
-                .font(.appSize(30, .medium, relativeTo: .title))
-                .foregroundStyle(Palette.ink)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .layoutPriority(1)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
+    /// Noch offen, am Maßstab der überfällige Teil davon.
+    private var outstanding: some View {
+        let summary = store.openSummary()
+        return VStack(alignment: .leading, spacing: 8) {
+            line(T("overview.open"), summary.open.euro).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+            if summary.open > 0 {
+                let late = Double(summary.overdue) / Double(summary.open)
+                JobShareScale(share: JobShare(paid: 0, open: late, isOverdue: true))
+            }
+            if summary.overdue > 0 {
+                line(T("overview.overdue"), summary.overdue.euro).font(.app(.body, .medium)).foregroundStyle(Palette.alert)
+            }
+        }
+    }
+
+    /// Eigene Gruppe: Die Teile gehören zum Skonto, nicht zum Jahreseingang.
     @ViewBuilder
+    private var skonto: some View {
+        let parts = store.skontoThisYear()
+        if !parts.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                line(T("overview.skonto"), parts.reduce(0) { $0 + $1.netCents + $1.taxCents }.euro)
+                    .foregroundStyle(Palette.ink)
+                ForEach(parts, id: \.rate) { part in
+                    Group {
+                        line(T("overview.skonto.net", part.rate.shortText), part.netCents.euro)
+                        if part.taxCents != 0 { line(T("overview.skonto.tax", part.rate.shortText), part.taxCents.euro) }
+                    }
+                    .padding(.leading, 14)
+                }
+            }
+            .font(.app(.subheadline))
+            .foregroundStyle(Palette.muted)
+            .padding(.bottom, Self.gap)
+        }
+    }
+
+    /// Drei gleich breite Spalten zwischen zwei Linien, bei sehr großer Schrift untereinander. Der Anteil der Zusagen steht erst da, wenn
+    /// ein Angebot beantwortet ist.
     private var counts: some View {
         let offers = store.offers
         let accepted = offers.filter { $0.decision == .accepted }.count
         let decided = offers.filter { $0.decision != nil }.count
-        VStack(alignment: .leading, spacing: 10) {
-            line(T("overview.invoices"), "\(store.invoices.count)")
-            line(T("overview.offers"), "\(offers.count)")
-            if decided > 0 { line(T("overview.acceptRate"), "\(accepted * 100 / decided) %") }
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return VStack(spacing: 0) {
+            Hairline()
+            layout {
+                column(T("overview.invoices"), "\(store.invoices.count)")
+                column(T("overview.offers"), "\(offers.count)")
+                if decided > 0 { column(T("overview.accepted"), "\(accepted * 100 / decided)\u{00A0}%", spoken: T("overview.acceptRate")) }
+            }
+            .padding(.vertical, 16)
+            Hairline()
         }
-        .font(.app(.body))
-        .foregroundStyle(Palette.ink)
-        .padding(.top, 32)
+    }
+
+    private func column(_ title: String, _ value: String, spoken: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.app(.title, .medium))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+            Text(title)
+                .font(.app(.subheadline))
+                .foregroundStyle(Palette.muted)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken ?? title)
+        .accessibilityValue(value)
     }
 
     /// Name links, Wert rechts, in der Schrift und Farbe der Gruppe.

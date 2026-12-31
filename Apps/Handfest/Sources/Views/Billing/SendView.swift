@@ -1,9 +1,8 @@
 import SwiftUI
-import PDFKit
 import PhotoCore
 
-/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter über die ganze Breite der Anfang des echten PDFs mit Nummer und
-/// Positionen (ein Tipp zeigt es ganz) und das Zahlungsziel als Maßband. Pflichtangaben stehen nur da, wenn etwas fehlt (rot, mit dem
+/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter über die ganze Breite ein lesbarer Auszug des Blatts mit Nummer,
+/// Positionen und Summen (ein Tipp zeigt das ganze PDF) und das Zahlungsziel als Maßband. Pflichtangaben stehen nur da, wenn etwas fehlt (rot, mit dem
 /// Weg dorthin); sonst liegt die Liste im „…“-Menü. Dann der Schalter für die XRechnung. Unten die E-Mail und direkt darunter EIN
 /// Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
@@ -29,10 +28,6 @@ struct SendView: View {
     @State private var pdfOnly: [URL] = []
     /// PDF oder XRechnung ließ sich nicht schreiben (voller Speicher): Dann geht nichts Halbes hinaus.
     @State private var hasFailed = false
-    /// Erste Seite genau der PDF-Datei, die verschickt wird.
-    @State private var sheetImage: UIImage?
-    /// Das Bild ist der Ausschnitt vom Titel bis zur Endsumme; sonst die ganze erste Seite.
-    @State private var isExcerpt = false
     @State private var showPreview = false
     @State private var showAllChecks = false
     @State private var showItems = false
@@ -86,13 +81,6 @@ struct SendView: View {
         .modifier(SendHeader(title: now.step == .remind ? T("job.sendReminder") : sendTitle(doc), isSheet: isSheet, close: { wantsClose = true }, menu: menu(doc, now)))
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
             makeFiles(doc, xml: now.shareXML)
-            if let pdf = pdfOnly.first {
-                let page = Self.firstPage(pdf)
-                let area = LetterPDF.excerptArea(doc: doc.asIssued, company: company)
-                let cut = page.flatMap { image in area.flatMap { Self.crop(image, to: $0) } }
-                isExcerpt = cut != nil
-                sheetImage = cut ?? page
-            }
         }
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
@@ -194,16 +182,16 @@ struct SendView: View {
                 largeSheetRow(doc, isReminder: isReminder).padding(.top, 10)
             } else {
                 dueLine(doc, isReminder: isReminder)
-                // Das Blatt ragt in die Seitenränder: So steht seine Schrift größer da.
-                sheet(doc, content).padding(.horizontal, -Self.sheetReach).padding(.top, 20)
+                sheet(doc, content).padding(.top, 20)
             }
             if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 20) }
             if !isReminder { serviceLine(issued) }
-            positions(content, received: received).padding(.top, 6)
+            if typeSize.isAccessibilitySize { positions(content, received: received).padding(.top, 6) }
         }
+        .padding(.bottom, typeSize.isAccessibilitySize ? 0 : 20)
     }
 
-    /// Die Anschrift lesbar unter dem Namen: Im Auszug des Blatts ist sie zum Prüfen zu klein.
+    /// Die Anschrift unter dem Namen; im Auszug des Blatts steht sie nicht.
     @ViewBuilder
     private func address(_ doc: BillingDocument, isReminder: Bool) -> some View {
         let lines = DocumentPDF.lines(doc.customer).components(separatedBy: "\n").filter { !$0.isEmpty }
@@ -232,12 +220,12 @@ struct SendView: View {
         }
     }
 
-    /// Die Positionen stehen im Blatt; nur bei sehr großer Schrift, wo es fehlt, in einer Zeile zum Aufklappen. Ist die große Zahl nicht
-    /// einfach Netto plus Steuer (Abschläge, Storno, Zahlungen), stehen die Summen immer da.
+    /// Nur bei sehr großer Schrift, wo das Blatt mit Positionen und Summen fehlt: die Positionen in einer Zeile zum Aufklappen. Ist die
+    /// große Zahl nicht einfach Netto plus Steuer (Abschläge, Storno, Zahlungen), stehen die Summen immer da.
     @ViewBuilder
     private func positions(_ content: SendExcerpt, received: Int) -> some View {
         let showsTotal = content.showsTotal || received > 0
-        let summary = typeSize.isAccessibilitySize ? content.summary : ""
+        let summary = content.summary
         let isOpen = showItems && !summary.isEmpty
         VStack(alignment: .leading, spacing: 0) {
             if !summary.isEmpty {
@@ -297,65 +285,45 @@ struct SendView: View {
         }
     }
 
-    /// So hoch wie der Ausschnitt vom Titel bis zur Endsumme einer kurzen Rechnung; darunter bleibt in jeder Sprache der Schalter für die
-    /// XRechnung ganz über dem festen Knopf.
-    private static let sheetHeight: CGFloat = 220
-    /// So weit ragt das Blatt links und rechts in den Seitenrand von 20.
-    private static let sheetReach: CGFloat = 14
-    /// So viel vom leeren oberen Rand des Papiers bleibt weg, wenn die ganze Seite gezeigt wird.
-    private static let sheetLift: CGFloat = 22
-
-    /// Schneidet `area` (in Punkten eines A4-Blatts) aus dem Bild der ganzen Seite.
-    private static func crop(_ image: UIImage, to area: CGRect) -> UIImage? {
-        guard let full = image.cgImage else { return nil }
-        let factor = CGFloat(full.width) / ReportPDF.pageSize.width
-        let pixels = area.applying(CGAffineTransform(scaleX: factor, y: factor))
-        return full.cropping(to: pixels).map { UIImage(cgImage: $0) }
-    }
-
-    private static func firstPage(_ url: URL) -> UIImage? {
-        guard let page = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_428, height: 2_021), for: .mediaBox) else { return nil }
-        // Falz- und Lochmarke am linken Rand helfen nur auf dem gedruckten Blatt; im kleinen Auszug sähen sie wie Schmutz aus.
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = page.scale
-        return UIGraphicsImageRenderer(size: page.size, format: format).image { context in
-            page.draw(at: .zero)
-            UIColor.white.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: page.size.width * markMargin, height: page.size.height))
-        }
-    }
-
-    /// Anteil der Seitenbreite, in dem nur die Marken stehen; die Schrift beginnt weiter rechts.
-    private static let markMargin: CGFloat = 36 / 595
-
-    /// Das echte Blatt vom Titel bis zur Endsumme, immer weiß, auch dunkel, mit einer Kante rundum. Steht die Summe erst auf einer
-    /// Folgeseite, der Anfang des Blatts, unten kurz auslaufend: Es geht weiter.
+    /// Auszug des Blatts in lesbarer Größe: Titel mit Nummer, Positionen mit Menge und Preis, Summen. Alles aus genau dem Dokument, das
+    /// verschickt wird (`SendExcerpt`). Immer weiß, auch dunkel, mit einer Kante rundum. Ein Tipp öffnet das ganze PDF.
     private func sheet(_ doc: BillingDocument, _ content: SendExcerpt) -> some View {
         let paper = RoundedRectangle(cornerRadius: 6)
         return Button { showPreview = true } label: {
-            Color.white
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.sheetHeight)
-                .overlay(alignment: isExcerpt ? .center : .top) {
-                    if let sheetImage {
-                        Image(uiImage: sheetImage)
-                            .resizable()
-                            .aspectRatio(contentMode: isExcerpt ? .fit : .fill)
-                            .padding(.vertical, isExcerpt ? 6 : 0)
-                            .padding(.horizontal, isExcerpt ? 4 : 0)
-                            .offset(y: isExcerpt ? 0 : -Self.sheetLift)
-                            .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    Text(DocumentPDF.title(doc) + " " + doc.number)
+                        .font(.app(.body, .semibold))
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    magnifier
+                }
+                Rectangle().fill(Palette.onLime).frame(height: 1)
+                ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in
+                    VStack(alignment: .leading, spacing: 0) {
+                        paperRow(line.title, line.cents.euro).font(.app(.subheadline, .medium))
+                        if !line.detail.isEmpty { Text(line.detail).monospacedDigit().foregroundStyle(Self.paperMuted) }
                     }
                 }
-                .overlay(alignment: .bottom) {
-                    if !isExcerpt {
-                        LinearGradient(colors: [Color.white.opacity(0), Color.white], startPoint: .top, endPoint: .bottom).frame(height: 8)
+                if content.hidden > 0 { Text(T("send.more", content.hidden)).foregroundStyle(Self.paperMuted) }
+                Rectangle().fill(Palette.onLime.opacity(0.2)).frame(height: 1)
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in
+                        paperRow(row.title, row.cents.euro)
+                            .font(.app(.subheadline, row.strong ? .medium : .regular))
+                            .foregroundStyle(row.strong ? Palette.onLime : Self.paperMuted)
                     }
+                    paperRow(content.total.title, content.total.cents.euro).font(.app(.body, .semibold))
                 }
-                .overlay(alignment: .bottomLeading) { magnifier }
-                .clipShape(paper)
-                .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }
-                .contentShape(Rectangle())
+            }
+            .font(.app(.subheadline))
+            .foregroundStyle(Palette.onLime)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color.white, in: paper)
+            .overlay { paper.strokeBorder(Palette.tick, lineWidth: 1) }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -366,15 +334,20 @@ struct SendView: View {
         .accessibilityAction { showPreview = true }
     }
 
-    /// Zeigt, dass ein Tipp das Blatt groß öffnet. Links unten, denn rechts stehen die Beträge; das Papier ist immer weiß.
+    /// Leise Schrift auf dem immer weißen Papier.
+    private static let paperMuted = Palette.onLime.opacity(0.66)
+
+    private func paperRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(value).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
+        }
+    }
+
+    /// Zeigt, dass ein Tipp das ganze Blatt öffnet.
     private var magnifier: some View {
-        Image(systemName: "plus.magnifyingglass")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Palette.onLime)
-            .frame(width: 36, height: 36)
-            .background(Color.white, in: Circle())
-            .overlay { Circle().strokeBorder(Color.black.opacity(0.25), lineWidth: 1) }
-            .padding(8)
+        Image(systemName: "plus.magnifyingglass").font(.system(size: 17, weight: .semibold))
     }
 
     /// Bei der Erinnerung der Verzug; sonst die Frist in Worten, wenn es keine Strecke gibt.

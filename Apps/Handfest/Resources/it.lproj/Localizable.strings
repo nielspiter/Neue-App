@@ -159,6 +159,7 @@
 "overview.invoices" = "Fatture";
 "overview.offers" = "Preventivi";
 "overview.acceptRate" = "Preventivi accettati";
+"overview.accepted" = "Accettati";
 "send.title" = "Invia";
 "send.missing" = "Documento non trovato";
 "send.preview.hint" = "Mostra il PDF";

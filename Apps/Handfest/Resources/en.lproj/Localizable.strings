@@ -159,6 +159,7 @@
 "overview.invoices" = "Invoices";
 "overview.offers" = "Quotes";
 "overview.acceptRate" = "Quotes accepted";
+"overview.accepted" = "Accepted";
 "send.title" = "Send";
 "send.missing" = "Document not found";
 "send.preview.hint" = "Shows the PDF";

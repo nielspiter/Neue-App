@@ -159,6 +159,7 @@
 "overview.invoices" = "Faturas";
 "overview.offers" = "Orçamentos";
 "overview.acceptRate" = "Orçamentos aceites";
+"overview.accepted" = "Aceites";
 "send.title" = "Enviar";
 "send.missing" = "Documento não encontrado";
 "send.preview.hint" = "Mostra o PDF";

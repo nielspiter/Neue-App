@@ -159,6 +159,7 @@
 "overview.invoices" = "Factures";
 "overview.offers" = "Devis";
 "overview.acceptRate" = "Devis acceptés";
+"overview.accepted" = "Acceptés";
 "send.title" = "Envoyer";
 "send.missing" = "Document introuvable";
 "send.preview.hint" = "Affiche le PDF";

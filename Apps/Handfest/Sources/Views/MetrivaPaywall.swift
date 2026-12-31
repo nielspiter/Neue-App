@@ -104,10 +104,10 @@ struct MetrivaPaywall: View {
     /// Ab dieser freien Höhe passt alles samt Bedingungen auf einen Blick; darunter rollen die Bedingungen mit.
     private static let roomyHeight: CGFloat = 755
 
-    /// Das Foto füllt, was Text und Fuß übrig lassen, damit in keiner Sprache eine Preiszeile angeschnitten ist. `below`: beide zusammen;
+    /// Das Foto füllt bis 280 Punkte, was Text und Fuß übrig lassen, damit in keiner Sprache eine Preiszeile angeschnitten ist. `below`: beide zusammen;
     /// 0, solange sie noch nicht gemessen sind.
     static func photoHeight(page height: CGFloat, below: CGFloat) -> CGFloat {
-        below > 0 ? min(340, max(200, height - below - 8)) : 272
+        below > 0 ? min(280, max(200, height - below - 8)) : 272
     }
 
     var body: some View {
@@ -397,15 +397,15 @@ struct MetrivaPaywall: View {
     }
 
     private var smallPrint: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             if let offer = selected {
                 // Erster Abbuchungstag und Betrag kräftig, darunter leiser Verlängerung und Erinnerung, je in eigener Zeile.
                 let lines: [String] = terms(offer).components(separatedBy: "\n")
-                VStack(spacing: 3) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(lines[0]).font(.app(.footnote, .semibold)).foregroundStyle(Palette.ink)
                     ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in Text(line) }
                 }
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
             }
@@ -418,7 +418,7 @@ struct MetrivaPaywall: View {
                     Spacer(minLength: 16)
                     privacyLink
                 }
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     restoreLink
                     termsLink
                     privacyLink
@@ -427,7 +427,7 @@ struct MetrivaPaywall: View {
         }
         .font(.app(.footnote))
         .foregroundStyle(Palette.muted)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Erster Abbuchungstag, Betrag, Verlängerung und Kündigung, genau einmal.

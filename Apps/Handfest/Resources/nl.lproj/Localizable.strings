@@ -159,6 +159,7 @@
 "overview.invoices" = "Facturen";
 "overview.offers" = "Offertes";
 "overview.acceptRate" = "Offertes geaccepteerd";
+"overview.accepted" = "Geaccepteerd";
 "send.title" = "Versturen";
 "send.missing" = "Document niet gevonden";
 "send.preview.hint" = "Toont de PDF";
