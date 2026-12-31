@@ -1,3 +1,4 @@
+import PhotoCore
 import SwiftData
 import XCTest
 @testable import Zeilenweise
