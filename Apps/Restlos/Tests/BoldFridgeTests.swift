@@ -223,6 +223,18 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertTrue(over.isAlert)
     }
 
+    /// Voller Vorrat: „Reispfanne mit Spinat“ steht unter dem Boden, also stehen Reis und Spinat darauf und nicht hinter „+2“.
+    func testFoodOfTheShownRecipeStandsFirst() throws {
+        let all: [PantryItem] = [item("Brot", 0), item("Joghurt", -2), item("Milch", 0), item("Reis vom Vortag", 0), item("Spinat", 0)]
+        let day = try XCTUnwrap(TimelineDays.pantry(all, now: now).first)
+        XCTAssertEqual(day.items.map(\.name), ["Joghurt", "Brot", "Milch", "Reis vom Vortag", "Spinat"])
+        let sorted = BoldOrder.usedFirst(day, uses: ["Reis", "Spinat"], language: "de", now: now)
+        XCTAssertEqual(sorted.items.map(\.name), ["Joghurt", "Reis vom Vortag", "Spinat", "Brot", "Milch"])
+        XCTAssertEqual(sorted.title, day.title)
+        let plain = BoldOrder.usedFirst(day, uses: [], language: "de", now: now)
+        XCTAssertEqual(plain.items.map(\.name), day.items.map(\.name))
+    }
+
     func testScreenshotStoriesSaveNothingAndCoverTheCases() throws {
         let real: [PantryItem] = [item("Reis", 0), item("Feta", 1), item("Eier", 13)]
         let later = BoldFridgeShot.items(real, story: "later", now: now)

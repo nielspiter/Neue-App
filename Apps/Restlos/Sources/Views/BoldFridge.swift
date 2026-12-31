@@ -461,6 +461,26 @@ private struct BoldShelf<Content: View>: View {
     }
 }
 
+/// Reihenfolge auf einem Boden: Abgelaufenes zuerst, dann, was das gezeigte Rezept verbraucht, dann der Rest. Sonst steckten „Reis“ und
+/// „Spinat“ hinter „+2“, während darunter „Reispfanne mit Spinat“ steht.
+enum BoldOrder {
+    static func usedFirst(_ day: TimelineDay<PantryItem>, uses: [String], language: String, now: Date = .now) -> TimelineDay<PantryItem> {
+        guard !uses.isEmpty else { return day }
+        var groups: [[PantryItem]] = [[], [], []]
+        for item in day.items {
+            if item.daysLeft(now: now, calendar: TextLanguage.calendar) < 0 {
+                groups[0].append(item)
+            } else if uses.contains(where: { Pantry.usesItem($0, item.name, language: language) }) {
+                groups[1].append(item)
+            } else {
+                groups[2].append(item)
+            }
+        }
+        let items: [PantryItem] = groups[0] + groups[1] + groups[2]
+        return TimelineDay(id: day.id, kind: day.kind, title: day.title, sub: day.sub, items: items, showsItemDays: day.showsItemDays)
+    }
+}
+
 /// Der Vorrat auf Böden. Das Rezept steht direkt unter dem Tag, dessen Sachen es verbraucht.
 struct BoldFridge: View {
     let items: [PantryItem]
@@ -490,12 +510,13 @@ struct BoldFridge: View {
     }
 
     var body: some View {
-        let days: [TimelineDay<PantryItem>] = TimelineDays.pantry(items)
+        let sorted: [TimelineDay<PantryItem>] = TimelineDays.pantry(items)
         let attached: [TimelineAttachment?] = TimelineRecipes.attach(
-            days: days.map { $0.items.map(\.name) },
+            days: sorted.map { $0.items.map(\.name) },
             recipes: recipes.map { (uses: $0.idea?.uses ?? [], language: $0.recipeLanguage) })
         // Nur ein Rezept: das zum frühesten Tag. Alle anderen stehen unter „Rezepte“.
         let recipeDay: Int? = attached.firstIndex { $0 != nil }
+        let days: [TimelineDay<PantryItem>] = usedFirst(sorted, recipe: recipeDay.flatMap { attached[$0]?.recipe })
         let isTodayEmpty: Bool = days.first?.kind != .today
         let counts: [Int] = days.map { $0.items.count }
         let page: CGFloat = BoldFridgeMath.frame(hasNote: SampleDataNote.isShown, isShort: isShort)
@@ -514,6 +535,14 @@ struct BoldFridge: View {
                 }
             }
         }
+    }
+
+    /// Was das gezeigte Rezept verbraucht, steht auf jedem Boden vorn.
+    private func usedFirst(_ days: [TimelineDay<PantryItem>], recipe: Int?) -> [TimelineDay<PantryItem>] {
+        guard let recipe, recipes.indices.contains(recipe) else { return days }
+        let shown: SavedRecipe = recipes[recipe]
+        let uses: [String] = shown.idea?.uses ?? []
+        return days.map { BoldOrder.usedFirst($0, uses: uses, language: shown.recipeLanguage) }
     }
 
     private var isShort: Bool { BoldFridgeMath.isShort(viewport.height) }
