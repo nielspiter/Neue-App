@@ -351,7 +351,13 @@
 "demo.s5" = "Cuota ajustada";
 "home.title" = "Tu correo";
 "home.at" = "a las %@";
-"hero.weekday" = "El %@";
+"hero.weekday.1" = "El domingo";
+"hero.weekday.2" = "El lunes";
+"hero.weekday.3" = "El martes";
+"hero.weekday.4" = "El miércoles";
+"hero.weekday.5" = "El jueves";
+"hero.weekday.6" = "El viernes";
+"hero.weekday.7" = "El sábado";
 "list.by" = "%@";
 "list.on" = "%@";
 "list.estimated" = "estimado";
@@ -532,3 +538,5 @@
 "day.documents" = "papeles";
 "day.other" = "plazo";
 "day.count" = "Cartas: %d";
+"over.today" = "Acláralo hoy";
+"over.day" = "El día seguro (%@) ya pasó.";

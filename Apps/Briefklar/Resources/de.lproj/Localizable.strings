@@ -351,7 +351,13 @@
 "demo.s5" = "Abschlag angepasst";
 "home.title" = "Deine Post";
 "home.at" = "um %@";
-"hero.weekday" = "Am %@";
+"hero.weekday.1" = "Am Sonntag";
+"hero.weekday.2" = "Am Montag";
+"hero.weekday.3" = "Am Dienstag";
+"hero.weekday.4" = "Am Mittwoch";
+"hero.weekday.5" = "Am Donnerstag";
+"hero.weekday.6" = "Am Freitag";
+"hero.weekday.7" = "Am Samstag";
 "list.by" = "bis %@";
 "list.on" = "am %@";
 "list.estimated" = "geschätzt";
@@ -532,3 +538,5 @@
 "day.documents" = "Unterlagen";
 "day.other" = "Frist";
 "day.count" = "Briefe: %d";
+"over.today" = "Heute klären";
+"over.day" = "Der sichere Tag (%@) ist vorbei.";

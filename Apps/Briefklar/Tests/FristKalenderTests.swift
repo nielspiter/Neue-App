@@ -183,6 +183,102 @@ final class FristKalenderTests: XCTestCase {
         }
     }
 
+    /// iPhone SE: vier Wochen, spätere Fristen stehen nur in der Liste.
+    func testFewerWeeksLeaveRoomForLetters() throws {
+        let first = letter(day(2026, 12, 4), "10:30")
+        let all = [first, letter(day(2026, 12, 21)), letter(day(2027, 1, 8), "96 €")]
+        let tight = try XCTUnwrap(FristKalender(letters: all, leadID: first.id, today: day(2026, 11, 30), calendar: gregorian(), maxWeeks: FristKalender.shownWeeksTight))
+        XCTAssertEqual(tight.weeks.count, 4)
+        XCTAssertEqual(tight.letters.count, 2)
+        XCTAssertLessThanOrEqual(FristKalender.shownWeeksTight, 4)
+        XCTAssertLessThanOrEqual(FristKalender.shownWeeks, FristKalender.maxWeeks)
+    }
+
+    // MARK: Aussehen der Tage
+
+    private func style(_ board: FristKalender, _ date: Date) -> FristKalender.DayStyle? {
+        for week in board.weeks.indices {
+            for column in 0..<7 where Letters.dayString(board.weeks[week][column], calendar: gregorian()) == Letters.dayString(date, calendar: gregorian()) {
+                return board.style(week: week, column: column)
+            }
+        }
+        return nil
+    }
+
+    /// Vorbei ist nie gelb, heute hat einen Ring, und leere Tage sehen alle gleich aus.
+    func testPastAndTodayLookDifferent() throws {
+        let over = letter(day(2026, 12, 24)), near = letter(day(2027, 1, 8))
+        let board = try XCTUnwrap(FristKalender(letters: [over, near], leadID: over.id, today: day(2026, 12, 31), calendar: gregorian()))
+        XCTAssertEqual(style(board, day(2026, 12, 24)), FristKalender.DayStyle(isPast: true, line: .past))
+        XCTAssertEqual(style(board, day(2026, 12, 31)), FristKalender.DayStyle(hasRing: true))
+        XCTAssertEqual(style(board, day(2027, 1, 8)), FristKalender.DayStyle(line: .marker))
+        for date in [day(2027, 1, 1), day(2027, 1, 2), day(2027, 1, 3), day(2027, 1, 5)] {
+            XCTAssertEqual(style(board, date), FristKalender.DayStyle())
+        }
+    }
+
+    func testTodayIsYellowOnlyWithItsOwnDeadline() throws {
+        let now = day(2026, 11, 30)
+        let due = letter(now), friday = letter(day(2026, 12, 4))
+        let own = try XCTUnwrap(FristKalender(letters: [due], leadID: due.id, today: now, calendar: gregorian()))
+        XCTAssertEqual(style(own, now), FristKalender.DayStyle(isFilled: true, hasRing: true))
+        let band = try XCTUnwrap(FristKalender(letters: [friday], leadID: friday.id, today: now, calendar: gregorian()))
+        XCTAssertEqual(style(band, now), FristKalender.DayStyle(isOnBand: true, hasRing: true))
+        XCTAssertEqual(style(band, day(2026, 12, 4)), FristKalender.DayStyle(isOnBand: true))
+    }
+
+    // MARK: Überschrift
+
+    private func inLanguage(_ code: String, _ body: () throws -> Void) rethrows {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set(code, forKey: AppLang.key)
+        try body()
+    }
+
+    /// Nach dem sicheren Tag klingt nichts mehr offen, und nichts heißt „zu spät“.
+    func testSafeDayOverSaysTodayFirst() throws {
+        let over = LetterCase(analysis: ScreenshotSupport.variant("payover", of: try demo()), pages: [], country: "DE")
+        let due = try XCTUnwrap(over.nextDue())
+        try inLanguage("de") {
+            let text = try XCTUnwrap(SafeDayOver(over, now: .now))
+            XCTAssertEqual(text.today, "Heute klären")
+            XCTAssertEqual(text.day, "Der sichere Tag (\(due.date.dayMonth)) ist vorbei.")
+            XCTAssertEqual(text.what, Headline(over, now: .now).what)
+            let spoken = try XCTUnwrap(KalenderBrief(over, now: .now)).spoken
+            XCTAssertTrue(spoken.hasPrefix("Heute klären."), spoken)
+            XCTAssertFalse(spoken.contains("Bis "), spoken)
+            for word in ["zu spät", "abgelaufen", "verpasst"] { XCTAssertFalse(spoken.contains(word), spoken) }
+        }
+        XCTAssertNil(SafeDayOver(try fixed("pay", inDays: 3), now: .now), "noch offen")
+        XCTAssertNil(SafeDayOver(try fixed("pay", inDays: -3), now: .now), "festes Datum: kein sicherer Tag")
+    }
+
+    /// Alle sieben Wochentage mit dem richtigen Vorwort, Sonntag (29. November 2026) zuerst.
+    func testWeekdayHeadlineIsRightInEveryLanguage() {
+        let wanted: [String: [String]] = [
+            "de": ["Am Sonntag", "Am Montag", "Am Dienstag", "Am Mittwoch", "Am Donnerstag", "Am Freitag", "Am Samstag"],
+            "en": ["On Sunday", "On Monday", "On Tuesday", "On Wednesday", "On Thursday", "On Friday", "On Saturday"],
+            "fr": ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"],
+            "es": ["El domingo", "El lunes", "El martes", "El miércoles", "El jueves", "El viernes", "El sábado"],
+            "it": ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"],
+            "pt": ["No domingo", "Na segunda-feira", "Na terça-feira", "Na quarta-feira", "Na quinta-feira", "Na sexta-feira", "No sábado"],
+            "nl": ["Op zondag", "Op maandag", "Op dinsdag", "Op woensdag", "Op donderdag", "Op vrijdag", "Op zaterdag"],
+            "pl": ["W niedzielę", "W poniedziałek", "We wtorek", "W środę", "W czwartek", "W piątek", "W sobotę"]
+        ]
+        let calendar = gregorian()
+        for (language, names) in wanted {
+            inLanguage(language) {
+                for (index, name) in names.enumerated() {
+                    let date: Date = calendar.date(byAdding: .day, value: index, to: day(2026, 11, 29))!
+                    let now: Date = calendar.date(byAdding: .day, value: -3, to: date)!
+                    let due = DueDate(kind: "appear", date: date, isOpen: false)
+                    XCTAssertEqual(Headline.when(due, now: now, calendar: calendar), name, language)
+                }
+            }
+        }
+    }
+
     // MARK: Wort unter dem Tag
 
     func testWordShowsAmountOnlyWhenCertain() throws {

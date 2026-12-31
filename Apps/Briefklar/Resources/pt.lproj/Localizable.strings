@@ -68,7 +68,7 @@
 "result.retry" = "Guardar de novo";
 "letter.dated" = "de %@";
 "hero.by" = "Até %@";
-"hero.on" = "Em %@";
+"hero.on" = "No dia %@";
 "hero.unclear" = "Prazo incerto";
 "hero.photo.marked" = "Foto da carta com a frase do prazo marcada";
 "hero.photo.hint" = "Abre todas as páginas";
@@ -351,7 +351,13 @@
 "demo.s5" = "Prestação ajustada";
 "home.title" = "O seu correio";
 "home.at" = "às %@";
-"hero.weekday" = "%@";
+"hero.weekday.1" = "No domingo";
+"hero.weekday.2" = "Na segunda-feira";
+"hero.weekday.3" = "Na terça-feira";
+"hero.weekday.4" = "Na quarta-feira";
+"hero.weekday.5" = "Na quinta-feira";
+"hero.weekday.6" = "Na sexta-feira";
+"hero.weekday.7" = "No sábado";
 "list.by" = "até %@";
 "list.on" = "%@";
 "list.estimated" = "estimado";
@@ -532,3 +538,5 @@
 "day.documents" = "papéis";
 "day.other" = "prazo";
 "day.count" = "Cartas: %d";
+"over.today" = "Trate disto hoje";
+"over.day" = "O dia seguro (%@) já passou.";

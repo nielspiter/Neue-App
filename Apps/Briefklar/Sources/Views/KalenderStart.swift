@@ -14,15 +14,18 @@ struct KalenderStart: View {
 
     private static let limit = 5
     /// iPhone SE: kleinere Überschrift, flachere Wochen.
-    private var isTight: Bool { UIScreen.main.bounds.height < 700 }
+    static var isTight: Bool { UIScreen.main.bounds.height < 700 }
+    static var weeks: Int { isTight ? FristKalender.shownWeeksTight : FristKalender.shownWeeks }
 
     var body: some View {
+        let isTight: Bool = Self.isTight
         VStack(alignment: .leading, spacing: 0) {
             if let first = items.first {
                 DringendLetter(item: first, isTight: isTight) { onOpen([.letter(first)]) }
                 if asksArrival(first) {
-                    Button { onOpen([.letter(first), .part(.receipt)]) } label: { ArrivalLabel() }
-                        .buttonStyle(.plain)
+                    // Der eine Schritt, der jetzt zählt: Hauptknopf, nicht nur eine graue Fläche.
+                    Button(NextMove.askArrival.title) { onOpen([.letter(first), .part(.receipt)]) }
+                        .buttonStyle(.ink)
                         .padding(.top, 12)
                 }
             }
@@ -31,7 +34,7 @@ struct KalenderStart: View {
             }
             .padding(.top, isTight ? 12 : 18)
             others.padding(.top, 10)
-            footer.padding(.top, 24)
+            if isTight { KalenderFooter(freeText: freeText).padding(.top, 24) }
         }
     }
 
@@ -51,8 +54,13 @@ struct KalenderStart: View {
             }
         }
     }
+}
 
-    private var footer: some View {
+/// „Gratis-Briefe übrig“ und „Keine Rechtsberatung“, nebeneinander oder untereinander.
+struct KalenderFooter: View {
+    let freeText: String?
+
+    var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 if let freeText {
@@ -72,22 +80,7 @@ struct KalenderStart: View {
     }
 }
 
-/// „Ankunftstag angeben“ direkt unter der Überschrift, wenn der sichere Tag vorbei ist.
-private struct ArrivalLabel: View {
-    var body: some View {
-        Text(NextMove.askArrival.title)
-            .font(.post(.body, strong: true))
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Palette.field, in: Capsule())
-            .contentShape(Capsule())
-    }
-}
-
-/// Überschrift der neuen Gestaltung: wie `NextLetter`, dazu fett, wenn der sichere Tag vorbei ist.
+/// Überschrift der neuen Gestaltung: wie `NextLetter`. Ist der sichere Tag vorbei, steht „Heute klären“ vorn statt „Bis 24. Dezember“.
 private struct DringendLetter: View {
     @Environment(\.today) private var today
     @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = 40
@@ -97,20 +90,25 @@ private struct DringendLetter: View {
 
     var body: some View {
         let headline = Headline(item, now: today)
+        let over: SafeDayOver? = SafeDayOver(item, now: today)
         let size: CGFloat = min(bigSize, 50) * (isTight ? 0.85 : 1)
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: isTight ? 2 : 4) {
-                    if let when = headline.when {
+                    if let when = over?.today ?? headline.when {
                         Text(when).lineLimit(1).minimumScaleFactor(0.5).marked(tail: 26).padding(.bottom, 2)
                     }
-                    if let time = headline.time { Text(time) }
-                    Text(headline.what).lineLimit(3).minimumScaleFactor(0.7)
+                    if let over {
+                        Text(over.day).font(.post(fixed: size * 0.6)).lineLimit(3).minimumScaleFactor(0.8)
+                    } else {
+                        if let time = headline.time { Text(time) }
+                        Text(headline.what).lineLimit(3).minimumScaleFactor(0.7)
+                    }
                 }
                 .font(.post(fixed: size))
                 .foregroundStyle(Palette.ink)
                 HStack(spacing: 10) {
-                    note(headline)
+                    note(headline, over)
                     Spacer(minLength: 0)
                     Chevron()
                 }
@@ -127,18 +125,12 @@ private struct DringendLetter: View {
         .accessibilityHint(item.title)
     }
 
-    /// Der sichere Tag ist vorbei, und das Datum ist nicht nur geschätzt.
-    private var isOver: Bool {
-        guard let due = item.nextDue(now: today) else { return false }
-        return due.isSafeDayOver(now: today) && !due.isOpen
-    }
-
     @ViewBuilder
-    private func note(_ headline: Headline) -> some View {
-        if isOver {
+    private func note(_ headline: Headline, _ over: SafeDayOver?) -> some View {
+        if let over {
             VStack(alignment: .leading, spacing: 2) {
                 if !item.sender.isEmpty { Text(item.sender).foregroundStyle(Palette.soft) }
-                Text(T("safe.over.short").sentenceStart).font(.post(.body, strong: true)).foregroundStyle(Palette.ink)
+                Text(over.what).font(.post(.body, strong: true)).foregroundStyle(Palette.ink)
             }
             .font(.post(.body))
         } else {
@@ -149,16 +141,16 @@ private struct DringendLetter: View {
 
 /// Wochen mit den Tagen der Briefe. Tage mit Brief lassen sich antippen, die übrigen überspringt VoiceOver.
 private struct FristKalenderView: View {
-    @ScaledMetric(relativeTo: .body) private var numberSize: CGFloat = 20
-    @ScaledMetric(relativeTo: .caption) private var wordSize: CGFloat = 12.5
+    @ScaledMetric(relativeTo: .body) private var numberSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .caption) private var wordSize: CGFloat = 13.5
     let board: FristKalender
     let isTight: Bool
     let onOpen: (UUID) -> Void
 
-    /// Bis vier Wochen wie im Entwurf 50 Punkt je Woche, darüber und auf dem SE 44.
+    /// Bis vier Wochen 52 Punkt je Woche, darüber 48, auf dem SE 46.
     private var rowHeight: CGFloat {
-        let base: CGFloat = isTight || board.weeks.count > 4 ? 44 : 50
-        let growth: CGFloat = max(0, min(numberSize, 26) - 20) + max(0, min(wordSize, 17) - 12.5)
+        let base: CGFloat = isTight ? 46 : board.weeks.count > 4 ? 48 : 52
+        let growth: CGFloat = max(0, min(numberSize, 28) - 22) + max(0, min(wordSize, 18) - 13.5)
         return base + growth * 1.2
     }
 
@@ -169,7 +161,7 @@ private struct FristKalenderView: View {
                     Text(name).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
             }
-            .font(.post(fixed: min(wordSize, 17) + 0.5, strong: false))
+            .font(.post(fixed: min(wordSize, 18), strong: false))
             .foregroundStyle(Palette.soft)
             .padding(.bottom, 4)
             .accessibilityHidden(true)
@@ -181,7 +173,7 @@ private struct FristKalenderView: View {
     private func row(_ index: Int) -> some View {
         HStack(spacing: 0) {
             ForEach(board.weeks[index].indices, id: \.self) { column in
-                cell(board.weeks[index][column], board.mark(week: index, column: column))
+                cell(board.weeks[index][column], board.style(week: index, column: column))
             }
         }
         .background {
@@ -203,12 +195,12 @@ private struct FristKalenderView: View {
     }
 
     @ViewBuilder
-    private func cell(_ day: Date, _ mark: FristKalender.Mark) -> some View {
+    private func cell(_ day: Date, _ style: FristKalender.DayStyle) -> some View {
         let here: [KalenderBrief] = board.letters(on: day)
         if here.isEmpty {
-            face(day, mark, here).accessibilityHidden(true)
+            face(day, style, here).accessibilityHidden(true)
         } else if here.count == 1, let only = here.first {
-            Button { onOpen(only.id) } label: { face(day, mark, here) }
+            Button { onOpen(only.id) } label: { face(day, style, here) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(spoken(day, here))
         } else {
@@ -216,7 +208,7 @@ private struct FristKalenderView: View {
                 ForEach(here) { letter in
                     Button(letter.spoken) { onOpen(letter.id) }
                 }
-            } label: { face(day, mark, here) }
+            } label: { face(day, style, here) }
                 .accessibilityLabel(spoken(day, here))
         }
     }
@@ -235,44 +227,53 @@ private struct FristKalenderView: View {
         return TextLanguage.calendar.component(.day, from: day) == 1 ? day.formatted(AppLang.dateStyle().month(.abbreviated)) : nil
     }
 
-    private func color(_ day: Date, _ mark: FristKalender.Mark) -> Color {
-        switch mark {
-        case .band, .block: return Palette.markerInk
-        case .line, .dashed: return Palette.ink
-        case .none: return board.isBeforeLead(day) ? Palette.ink : Palette.soft
-        }
+    /// Kräftig sind nur heute und Tage mit Brief; alle übrigen Tage sind gleich grau.
+    private func color(_ style: FristKalender.DayStyle, hasLetter: Bool) -> Color {
+        if style.isFilled || style.isOnBand { return Palette.markerInk }
+        if style.isPast { return Palette.soft }
+        return hasLetter || style.hasRing ? Palette.ink : Palette.soft
     }
 
-    private func face(_ day: Date, _ mark: FristKalender.Mark, _ here: [KalenderBrief]) -> some View {
-        let isStrong: Bool = !here.isEmpty || board.isToday(day)
+    private func face(_ day: Date, _ style: FristKalender.DayStyle, _ here: [KalenderBrief]) -> some View {
+        let isStrong: Bool = style.hasRing || (!here.isEmpty && !style.isPast)
         return VStack(spacing: -2) {
             Text(String(TextLanguage.calendar.component(.day, from: day)))
-                .font(.post(fixed: min(numberSize, 26), strong: isStrong))
+                .font(.post(fixed: min(numberSize, 28), strong: isStrong))
                 .lineLimit(1)
             if let small = word(day, here) {
-                Text(small).font(.post(fixed: min(wordSize, 17), strong: !here.isEmpty))
+                Text(small).font(.post(fixed: min(wordSize, 18), strong: isStrong))
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    .padding(.horizontal, 3)
+                    .padding(.horizontal, 4)
             }
         }
-        .foregroundStyle(color(day, mark))
+        .foregroundStyle(color(style, hasLetter: !here.isEmpty))
         .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight)
         .background {
-            if mark == .block { MarkerBand(seed: 5).fill(Palette.marker).padding(.horizontal, 2).padding(.vertical, 4) }
+            if style.isFilled { MarkerBand(seed: 5).fill(Palette.marker).padding(.horizontal, 2).padding(.vertical, 4) }
         }
-        .overlay(alignment: .bottom) { underline(mark) }
+        .overlay(alignment: .bottom) { underline(style.line) }
+        .overlay {
+            if style.hasRing {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(style.isFilled || style.isOnBand ? Palette.markerInk : Palette.ink, lineWidth: 2)
+                    .padding(.horizontal, 1)
+                    .padding(.vertical, 2)
+            }
+        }
         .contentShape(Rectangle())
     }
 
     @ViewBuilder
-    private func underline(_ mark: FristKalender.Mark) -> some View {
-        switch mark {
-        case .line:
+    private func underline(_ line: FristKalender.DayStyle.Line) -> some View {
+        switch line {
+        case .marker:
             MarkerBand(seed: 5).fill(Palette.marker).frame(width: 41, height: 4)
         case .dashed:
             DashedMark().stroke(Palette.marker, style: StrokeStyle(lineWidth: 4, dash: [8, 5])).frame(width: 41, height: 4)
-        case .none, .band, .block:
+        case .past:
+            Capsule().fill(Palette.ring).frame(width: 28, height: 2).padding(.bottom, 2)
+        case .none:
             EmptyView()
         }
     }

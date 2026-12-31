@@ -351,7 +351,13 @@
 "demo.s5" = "Instalment adjusted";
 "home.title" = "Your letters";
 "home.at" = "at %@";
-"hero.weekday" = "On %@";
+"hero.weekday.1" = "On Sunday";
+"hero.weekday.2" = "On Monday";
+"hero.weekday.3" = "On Tuesday";
+"hero.weekday.4" = "On Wednesday";
+"hero.weekday.5" = "On Thursday";
+"hero.weekday.6" = "On Friday";
+"hero.weekday.7" = "On Saturday";
 "list.by" = "by %@";
 "list.on" = "on %@";
 "list.estimated" = "estimated";
@@ -532,3 +538,5 @@
 "day.documents" = "papers";
 "day.other" = "deadline";
 "day.count" = "Letters: %d";
+"over.today" = "Sort it out today";
+"over.day" = "The safe day (%@) has passed.";

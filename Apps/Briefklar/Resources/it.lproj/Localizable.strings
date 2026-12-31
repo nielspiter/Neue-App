@@ -351,7 +351,13 @@
 "demo.s5" = "Rata aggiornata";
 "home.title" = "La tua posta";
 "home.at" = "alle %@";
-"hero.weekday" = "%@";
+"hero.weekday.1" = "Domenica";
+"hero.weekday.2" = "Lunedì";
+"hero.weekday.3" = "Martedì";
+"hero.weekday.4" = "Mercoledì";
+"hero.weekday.5" = "Giovedì";
+"hero.weekday.6" = "Venerdì";
+"hero.weekday.7" = "Sabato";
 "list.by" = "entro %@";
 "list.on" = "%@";
 "list.estimated" = "stimata";
@@ -532,3 +538,5 @@
 "day.documents" = "documenti";
 "day.other" = "scadenza";
 "day.count" = "Lettere: %d";
+"over.today" = "Chiarisci oggi";
+"over.day" = "Il giorno sicuro (%@) è passato.";

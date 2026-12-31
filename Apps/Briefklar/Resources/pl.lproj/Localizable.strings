@@ -351,7 +351,13 @@
 "demo.s5" = "Zmiana zaliczki";
 "home.title" = "Twoja poczta";
 "home.at" = "o %@";
-"hero.weekday" = "%@";
+"hero.weekday.1" = "W niedzielę";
+"hero.weekday.2" = "W poniedziałek";
+"hero.weekday.3" = "We wtorek";
+"hero.weekday.4" = "W środę";
+"hero.weekday.5" = "W czwartek";
+"hero.weekday.6" = "W piątek";
+"hero.weekday.7" = "W sobotę";
 "list.by" = "do %@";
 "list.on" = "%@";
 "list.estimated" = "szacowany";
@@ -532,3 +538,5 @@
 "day.documents" = "dokumenty";
 "day.other" = "termin";
 "day.count" = "Pisma: %d";
+"over.today" = "Wyjaśnij dzisiaj";
+"over.day" = "Bezpieczny dzień (%@) minął.";

@@ -26,6 +26,25 @@ enum Dringlichkeit {
     }
 }
 
+/// Der sichere Tag ist vorbei: Was heute zu tun ist, steht vorn. „Bis 24. Dezember zahlen“ klänge noch offen. Ob die Frist wirklich vorbei
+/// ist, sagt die App nie.
+struct SafeDayOver: Equatable {
+    /// „Heute klären“
+    let today: String
+    /// „Der sichere Tag (24. Dezember) ist vorbei.“
+    let day: String
+    /// „412 € zahlen.“
+    let what: String
+
+    /// `nil`, solange der Tag nicht vorbei oder nur geschätzt ist.
+    init?(_ item: LetterCase, now: Date) {
+        guard let due = item.nextDue(now: now), due.isSafeDayOver(now: now), !due.isOpen else { return nil }
+        today = T("over.today")
+        day = T("over.day", due.date.dayMonth)
+        what = Headline(item, now: now).what
+    }
+}
+
 /// Ein Brief im Kalender: sein Tag und ein kurzes Wort darunter.
 struct KalenderBrief: Equatable, Identifiable {
     let id: UUID
@@ -48,7 +67,11 @@ struct KalenderBrief: Equatable, Identifiable {
     init?(_ item: LetterCase, now: Date) {
         guard let due = item.nextDue(now: now) else { return nil }
         let headline = Headline(item, now: now)
-        let parts: [String] = [headline.when, headline.time, headline.what, headline.note].compactMap { $0 }
+        var parts: [String] = [headline.when, headline.time, headline.what, headline.note].compactMap { $0 }
+        if let over = SafeDayOver(item, now: now) {
+            let what: String = item.sender.isEmpty ? over.what : item.sender + ": " + over.what
+            parts = [over.today + ".", what, over.day]
+        }
         self.init(id: item.id, day: due.date, text: Self.word(due, item), isEstimated: due.isOpen, spoken: parts.joined(separator: " "))
     }
 
@@ -80,6 +103,9 @@ struct KalenderBrief: Equatable, Identifiable {
 /// Der Kalender auf dem Start: höchstens sechs ganze Wochen mit allen datierten Briefen, die hineinpassen.
 struct FristKalender: Equatable {
     static let maxWeeks = 6
+    /// So viele Wochen zeigt der Start, damit darunter noch Briefe stehen; auf dem iPhone SE eine weniger. Spätere Fristen stehen in der Liste.
+    static let shownWeeks = 5
+    static let shownWeeksTight = 4
     static let minWeeks = 2
 
     enum Mark: Equatable {
@@ -94,6 +120,17 @@ struct FristKalender: Equatable {
         case dashed
     }
 
+    /// Wie ein Tag aussieht. Vorbei und heute sind nie gleich: Gelb heißt „bis wann“, der Ring heißt heute, Vergangenes ist grau.
+    struct DayStyle: Equatable {
+        enum Line: Equatable { case none, marker, dashed, past }
+        /// Eigene gelbe Fläche; der durchgehende Strich liegt unter der ganzen Woche.
+        var isFilled = false
+        var isOnBand = false
+        var hasRing = false
+        var isPast = false
+        var line = Line.none
+    }
+
     let weeks: [[Date]]
     let today: Date
     /// Briefe, deren Tag im gezeigten Zeitraum liegt.
@@ -106,7 +143,7 @@ struct FristKalender: Equatable {
     /// - Parameter letters: alle datierten offenen Briefe.
     /// - Parameter leadID: der Brief in der Überschrift.
     /// `nil`, wenn kein Tag in den Zeitraum fällt: Dann bleibt die Seite ohne Kalender.
-    init?(letters all: [KalenderBrief], leadID: UUID?, today now: Date, calendar: Calendar = TextLanguage.calendar) {
+    init?(letters all: [KalenderBrief], leadID: UUID?, today now: Date, calendar: Calendar = TextLanguage.calendar, maxWeeks: Int = FristKalender.maxWeeks) {
         let today = calendar.startOfDay(for: now)
         let rows: [(day: Date, letter: KalenderBrief)] = all.map { (day: calendar.startOfDay(for: $0.day), letter: $0) }
         let leadDay: Date? = rows.first { $0.letter.id == leadID }?.day
@@ -115,12 +152,12 @@ struct FristKalender: Equatable {
         if let leadDay, leadDay < first {
             let earlier = Self.weekStart(leadDay, calendar)
             let coming: Date = rows.map { $0.day }.filter { $0 >= today }.min() ?? today
-            if Self.weekIndex(coming, from: first, calendar) >= Self.maxWeeks || Self.weekIndex(coming, from: earlier, calendar) < Self.maxWeeks,
-               Self.weekIndex(today, from: earlier, calendar) < Self.maxWeeks {
+            if Self.weekIndex(coming, from: first, calendar) >= maxWeeks || Self.weekIndex(coming, from: earlier, calendar) < maxWeeks,
+               Self.weekIndex(today, from: earlier, calendar) < maxWeeks {
                 first = earlier
             }
         }
-        let shown = rows.filter { $0.day >= first && Self.weekIndex($0.day, from: first, calendar) < Self.maxWeeks }
+        let shown = rows.filter { $0.day >= first && Self.weekIndex($0.day, from: first, calendar) < maxWeeks }
         guard !shown.isEmpty else { return nil }
         let last: Date = max(shown.map { $0.day }.max() ?? today, today)
         let count: Int = max(Self.minWeeks, Self.weekIndex(last, from: first, calendar) + 1)
@@ -136,8 +173,8 @@ struct FristKalender: Equatable {
     }
 
     /// Kalender zu den sortierten offenen Briefen; der erste steht in der Überschrift.
-    static func board(_ open: [LetterCase], now: Date) -> FristKalender? {
-        FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now)
+    static func board(_ open: [LetterCase], now: Date, maxWeeks: Int = FristKalender.maxWeeks) -> FristKalender? {
+        FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now, maxWeeks: maxWeeks)
     }
 
     /// Erster Tag der Woche nach der Einstellung des iPhones (Region), nicht fest Montag.
@@ -181,6 +218,22 @@ struct FristKalender: Equatable {
         if here.isEmpty { return .none }
         if here.contains(where: \.isEstimated) { return .dashed }
         return lead.map { calendar.isDate($0, inSameDayAs: day) } == true ? .block : .line
+    }
+
+    func style(week index: Int, column: Int) -> DayStyle {
+        guard weeks.indices.contains(index), weeks[index].indices.contains(column) else { return DayStyle() }
+        let day = weeks[index][column]
+        let hasLetter: Bool = !letters(on: day).isEmpty
+        if day < today { return DayStyle(isPast: true, line: hasLetter ? .past : .none) }
+        let kind: Mark = mark(week: index, column: column)
+        if isToday(day) { return DayStyle(isFilled: hasLetter && kind != .band, isOnBand: kind == .band, hasRing: true) }
+        switch kind {
+        case .none: return DayStyle()
+        case .band: return DayStyle(isOnBand: true)
+        case .block: return DayStyle(isFilled: true)
+        case .line: return DayStyle(line: .marker)
+        case .dashed: return DayStyle(line: .dashed)
+        }
     }
 
     /// Kurze Wochentage („Mo“, „Di“), beginnend wie die Wochen.

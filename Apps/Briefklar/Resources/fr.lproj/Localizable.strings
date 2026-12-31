@@ -351,7 +351,13 @@
 "demo.s5" = "Mensualité modifiée";
 "home.title" = "Votre courrier";
 "home.at" = "à %@";
-"hero.weekday" = "%@";
+"hero.weekday.1" = "Dimanche";
+"hero.weekday.2" = "Lundi";
+"hero.weekday.3" = "Mardi";
+"hero.weekday.4" = "Mercredi";
+"hero.weekday.5" = "Jeudi";
+"hero.weekday.6" = "Vendredi";
+"hero.weekday.7" = "Samedi";
 "list.by" = "%@";
 "list.on" = "%@";
 "list.estimated" = "estimé";
@@ -532,3 +538,5 @@
 "day.documents" = "papiers";
 "day.other" = "délai";
 "day.count" = "Lettres : %d";
+"over.today" = "À régler aujourd’hui";
+"over.day" = "Le jour sûr (%@) est passé.";

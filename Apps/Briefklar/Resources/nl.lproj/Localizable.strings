@@ -351,7 +351,13 @@
 "demo.s5" = "Termijnbedrag aangepast";
 "home.title" = "Je post";
 "home.at" = "om %@";
-"hero.weekday" = "Op %@";
+"hero.weekday.1" = "Op zondag";
+"hero.weekday.2" = "Op maandag";
+"hero.weekday.3" = "Op dinsdag";
+"hero.weekday.4" = "Op woensdag";
+"hero.weekday.5" = "Op donderdag";
+"hero.weekday.6" = "Op vrijdag";
+"hero.weekday.7" = "Op zaterdag";
 "list.by" = "t/m %@";
 "list.on" = "%@";
 "list.estimated" = "geschat";
@@ -532,3 +538,5 @@
 "day.documents" = "papieren";
 "day.other" = "termijn";
 "day.count" = "Brieven: %d";
+"over.today" = "Vandaag regelen";
+"over.day" = "De veilige dag (%@) is voorbij.";

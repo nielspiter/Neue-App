@@ -23,7 +23,7 @@ struct HomeView: View {
     var body: some View {
         let open: [LetterCase] = isBold ? Dringlichkeit.sorted(cases, now: today) : Letters.sortedOpen(cases, now: today)
         // Ohne einen einzigen Tag im Zeitraum gibt es keinen Kalender, dann steht hier die bisherige Seite.
-        let board: FristKalender? = isBold ? FristKalender.board(open, now: today) : nil
+        let board: FristKalender? = isBold ? FristKalender.board(open, now: today, maxWeeks: KalenderStart.weeks) : nil
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -50,6 +50,16 @@ struct HomeView: View {
                 .padding(.horizontal, Post.margin)
                 .padding(.top, 12)
                 .padding(.bottom, 24)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                // Neue Gestaltung: Die Fußzeile steht immer ganz über der Leiste. Auf dem iPhone SE kommt sie nach den Briefen.
+                if board != nil, !KalenderStart.isTight {
+                    KalenderFooter(freeText: freeText)
+                        .padding(.horizontal, Post.margin)
+                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.surface)
+                }
             }
             .coversStatusBar()
             .background(Palette.surface)

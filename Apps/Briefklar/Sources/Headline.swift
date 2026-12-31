@@ -56,7 +56,10 @@ struct Headline: Equatable {
         guard due.isAppointment else { return T("hero.by", day) }
         switch days {
         case 0, 1: return Letters.countdownText(days, isAppointment: true).sentenceStart
-        case 2...6: return T("hero.weekday", due.date.weekdayName).sentenceStart
+        case 2...6:
+            // Je Tag ein fester Text: „W poniedziałek“, aber „We wtorek“; „Na segunda-feira“, aber „No sábado“.
+            let weekday: Int = calendar.component(.weekday, from: due.date)
+            return T("hero.weekday.\(weekday)")
         default: return T("hero.on", day)
         }
     }
