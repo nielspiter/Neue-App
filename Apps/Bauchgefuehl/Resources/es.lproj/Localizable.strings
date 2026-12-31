@@ -943,6 +943,7 @@
 "paywall.renews" = "Se renueva automáticamente; puedes cancelar hasta 24 horas antes del final.";
 "paywall.remind" = "Si quieres, aviso el día %d.";
 "paywall.link.terms" = "Condiciones";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "lex.friedegg" = "Huevo frito";
 "lex.friedegg.d" = "Con la yema líquida puede haber salmonela. Fríe los huevos hasta que clara y yema estén cuajadas.";
 "lexq.friedegg" = "¿Están cuajadas la clara y la yema?";

@@ -943,6 +943,7 @@
 "paywall.renews" = "Renouvellement automatique, résiliable jusqu’à 24 heures avant la fin.";
 "paywall.remind" = "Rappel au jour %d si tu veux.";
 "paywall.link.terms" = "Conditions";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "lex.friedegg" = "Œuf au plat";
 "lex.friedegg.d" = "Avec un jaune coulant, des salmonelles sont possibles. Cuis les œufs jusqu’à ce que le blanc et le jaune soient fermes.";
 "lexq.friedegg" = "Le blanc et le jaune sont-ils fermes ?";

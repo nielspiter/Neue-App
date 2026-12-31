@@ -943,6 +943,7 @@
 "paywall.renews" = "Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
 "paywall.link.terms" = "Bedingungen";
+"paywall.renewsLine" = "%@, verlängert sich";
 "lex.friedegg" = "Spiegelei";
 "lex.friedegg.d" = "Bei flüssigem Dotter sind Salmonellen möglich. Eier braten, bis Eiweiß und Dotter fest sind.";
 "lexq.friedegg" = "Sind Eiweiß und Dotter fest?";

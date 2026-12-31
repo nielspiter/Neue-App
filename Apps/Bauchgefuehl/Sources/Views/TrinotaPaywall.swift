@@ -21,6 +21,13 @@ struct TrinotaPaywall: View {
         var title: String { T(isYearly ? "paywall.year" : "paywall.month") }
         var priceLine: String { T(isYearly ? "paywall.price.year" : "paywall.price.month", price) }
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+            let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Erster Abbuchungstag, Betrag und Zeitraum. Ohne Gratis-Tage gilt der Betrag ab sofort.
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return priceLine + ". " + T("paywall.renews") }
@@ -119,7 +126,8 @@ struct TrinotaPaywall: View {
                 if let offer = selected, !isLarge || isShort {
                     VStack(spacing: 0) {
                         if !isLarge { terms(offer).padding(.bottom, 10) }
-                        buyButton(offer).padding(.bottom, isLarge ? 12 : 0)
+                        buyButton(offer)
+                        if isLarge { renewalLine.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 6).padding(.bottom, 12) }
                         if !isLarge { links }
                     }
                     .padding(.horizontal, Pass.side).padding(.top, 8)
@@ -256,6 +264,19 @@ struct TrinotaPaywall: View {
     private var reminderLine: String? {
         guard let offer = selected, offer.trialDays > 1, promise != .none else { return nil }
         return T("paywall.remind", Reminders.trialReminderDay(trialDays: offer.trialDays))
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(Pass.body(14, relativeTo: .footnote))
+                .foregroundStyle(Pass.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
+        }
     }
 
     private func terms(_ offer: Offer) -> some View {

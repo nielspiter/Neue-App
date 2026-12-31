@@ -943,6 +943,7 @@
 "paywall.renews" = "Renews automatically; cancel up to 24 hours before it ends.";
 "paywall.remind" = "Optional reminder on day %d.";
 "paywall.link.terms" = "Terms";
+"paywall.renewsLine" = "%@, renews automatically";
 "lex.friedegg" = "Fried egg";
 "lex.friedegg.d" = "With a runny yolk, salmonella is possible. Fry eggs until white and yolk are firm.";
 "lexq.friedegg" = "Are the white and yolk firm?";

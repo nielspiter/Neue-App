@@ -943,6 +943,7 @@
 "paywall.renews" = "Odnawia się automatycznie; możesz anulować do 24 godzin przed końcem.";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
 "paywall.link.terms" = "Warunki";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "lex.friedegg" = "Jajko sadzone";
 "lex.friedegg.d" = "Przy płynnym żółtku możliwe są salmonelle. Smaż jajka, aż białko i żółtko się zetną.";
 "lexq.friedegg" = "Czy białko i żółtko są ścięte?";

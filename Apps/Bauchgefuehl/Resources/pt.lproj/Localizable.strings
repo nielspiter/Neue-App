@@ -943,6 +943,7 @@
 "paywall.renews" = "Renova-se automaticamente; podes cancelar até 24 horas antes do fim.";
 "paywall.remind" = "Se quiseres, lembrete no dia %d.";
 "paywall.link.terms" = "Condições";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "lex.friedegg" = "Ovo estrelado";
 "lex.friedegg.d" = "Com a gema líquida pode haver salmonelas. Frita os ovos até a clara e a gema estarem firmes.";
 "lexq.friedegg" = "A clara e a gema estão firmes?";

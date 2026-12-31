@@ -943,6 +943,7 @@
 "paywall.renews" = "Si rinnova in automatico; puoi disdire fino a 24 ore prima della scadenza.";
 "paywall.remind" = "Se vuoi, promemoria il giorno %d.";
 "paywall.link.terms" = "Condizioni";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "lex.friedegg" = "Uovo al tegamino";
 "lex.friedegg.d" = "Con il tuorlo liquido sono possibili salmonelle. Cuoci le uova finché albume e tuorlo sono sodi.";
 "lexq.friedegg" = "Albume e tuorlo sono sodi?";

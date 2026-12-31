@@ -133,6 +133,8 @@ final class BauchlinieTests: XCTestCase {
             XCTAssertFalse(terms.contains("2,50 €"), "\(code): abgebucht wird der Jahresbetrag")
             let monthly = TrinotaPaywall.Offer(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
             XCTAssertTrue(monthly.terms(now: now).contains("5,99 €"), code)
+            XCTAssertTrue(monthly.renewalLine.contains("5,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+            XCTAssertNotEqual(monthly.renewalLine, T("paywall.renewsLine"))
             XCTAssertFalse(monthly.terms(now: now).contains("2027"), code)
         }
         XCTAssertEqual(TrinotaPaywall.freeDays(1), T("paywall.trial.one"))

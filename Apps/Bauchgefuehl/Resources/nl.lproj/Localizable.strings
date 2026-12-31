@@ -943,6 +943,7 @@
 "paywall.renews" = "Wordt automatisch verlengd; opzegbaar tot 24 uur voor het einde.";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.link.terms" = "Voorwaarden";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "lex.friedegg" = "Spiegelei";
 "lex.friedegg.d" = "Bij een vloeibare dooier is salmonella mogelijk. Bak eieren tot eiwit en dooier gestold zijn.";
 "lexq.friedegg" = "Zijn eiwit en dooier gestold?";
