@@ -196,7 +196,7 @@ struct WatchListView: View {
 
     @ViewBuilder private func trefferBild(_ top: Watch) -> some View {
         if let target = top.targetPrice {
-            RingingStairs(steps: top.steps, target: target, key: PlayedHits.key(top.uuid, price: top.steps.last?.price ?? 0))
+            RingingStairs(steps: top.steps, target: target, key: PlayedHits.key(top.uuid, price: top.steps.last?.price ?? 0), wunsch: top.zielText)
                 .frame(height: (big ? 98 : Screen.isSmall ? 88 : 104) + StringGeometry.below)
                 // Die Linie läuft von Bildkante zu Bildkante.
                 .padding(.horizontal, -20)

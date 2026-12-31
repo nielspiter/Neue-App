@@ -330,6 +330,15 @@ struct StringGeometry: Equatable {
         return (frei - Self.reach * mal / 2, mal)
     }
 
+    /// Beim Treffer steht der Wunschpreis unter der Linie, links der Mulde: Über der Linie käme er tiefen Stufen in die Quere.
+    /// So breit darf er dort sein.
+    func breiteUnterDerLinie(ab links: CGFloat) -> CGFloat {
+        max(0, hitX - Self.reach * mal / 2 - 8 - links)
+    }
+
+    /// Oberkante dieser Beschriftung.
+    var unterDerLinie: CGFloat { line + Self.thick / 2 + 5 }
+
     /// Die Zeitachse endet mit dem Preis, der den Treffer brachte. `top` ist die Höhe des höchsten Preises.
     init(steps: [StairGeometry.Step], target: Double, line: CGFloat, hitX: CGFloat, mal: CGFloat = 1, start: CGFloat, top: CGFloat) {
         self.line = line
@@ -435,6 +444,8 @@ struct RingingStairs: View {
     /// Beschriftung über der obersten Stufe und über der gelben Linie (nur Begrüßung).
     let hoch: String?
     let ziel: String?
+    /// Beschriftung unter der gelben Linie (echter Treffer).
+    let wunsch: String?
     var mass = Mass()
     @State private var drawn: CGFloat
     @State private var fall: CGFloat
@@ -442,13 +453,15 @@ struct RingingStairs: View {
     @State private var dot: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(steps: [StairGeometry.Step], target: Double, key: String, start: CGFloat = 20, hoch: String? = nil, ziel: String? = nil) {
+    init(steps: [StairGeometry.Step], target: Double, key: String, start: CGFloat = 20, hoch: String? = nil, ziel: String? = nil,
+         wunsch: String? = nil) {
         self.steps = steps
         self.target = target
         self.key = key
         self.start = start
         self.hoch = hoch
         self.ziel = ziel
+        self.wunsch = wunsch
         // Schwingt sie gleich, ist das erste Bild leer; sonst blitzte kurz das Ende auf.
         let waits = !ShotDemo.isShot && !ShotDemo.isOn && !UIAccessibility.isReduceMotionEnabled && !PlayedHits.known(key)
         _drawn = State(initialValue: waits ? 0 : 1)
@@ -477,6 +490,11 @@ struct RingingStairs: View {
             if let ziel {
                 Text(ziel).schrift(.bildBetrag, .semibold).foregroundStyle(Palette.markInk).fixedSize()
                     .offset(x: 20, y: g.line - StringGeometry.thick / 2 - 8 - zeile)
+            }
+            if let wunsch {
+                Text(wunsch).schrift(.bild, .semibold).foregroundStyle(Palette.markInk).lineLimit(1).minimumScaleFactor(0.5)
+                    .frame(width: g.breiteUnterDerLinie(ab: 20), height: mass.line(.bild), alignment: .leading)
+                    .offset(x: 20, y: g.unterDerLinie)
             }
         }
         .accessibilityHidden(true)

@@ -827,6 +827,28 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(StringGeometry(steps: stufen([70], now: now), target: 75, size: CGSize(width: 393, height: 170)).stairs.isEmpty)
     }
 
+    /// Auch beim Treffer steht der Wunschpreis an der gelben Linie: darunter, links der Mulde und ganz im Bild.
+    func testReachedLineNamesTheTarget() {
+        let now = Date()
+        for breite in [CGFloat(320), 375, 393, 420] {
+            for hoehe in [CGFloat(88), 98, 104] {
+                let size = CGSize(width: breite, height: hoehe + StringGeometry.below)
+                let g = StringGeometry(steps: leuchte(now, heute: 75), target: 75, size: size)
+                let frei = g.breiteUnterDerLinie(ab: 20)
+                XCTAssertLessThanOrEqual(20 + frei, g.hitX - StringGeometry.reach / 2)
+                XCTAssertGreaterThan(g.unterDerLinie, g.line + StringGeometry.thick / 2)
+                XCTAssertLessThanOrEqual(g.unterDerLinie + Stil.bild.most.line, size.height)
+                for betrag in ["75 €", "1.249,90 €"] {
+                    let wort = T("empty.yours") + " " + betrag
+                    guard breite >= 375 else { continue }
+                    // Übliche Schrift passt ganz, die größte wird höchstens halb so klein.
+                    XCTAssertGreaterThanOrEqual(frei, Typo.width(wort, Stil.bild.normal.size, .semibold), "\(breite) \(wort)")
+                    XCTAssertGreaterThanOrEqual(frei, Typo.width(wort, Stil.bild.most.size, .semibold) * 0.5, "\(breite) \(wort)")
+                }
+            }
+        }
+    }
+
     // Die Liste nennt den Vergleichspreis und sagt, wenn Versand darin steckt.
     func testRowPriceSaysWhenShippingIsIncluded() {
         let w = Watch(title: "Ware", shop: "x", price: 72, source: .manual, targetPrice: 60, shipping: 4.9)
