@@ -17,11 +17,11 @@ struct MoneyScale: Equatable {
     /// Ende der Skala.
     var total: Int { self.open }
 
-    /// Beträge an der Skala: 1, 2 oder 5 mal eine Zehnerstufe, höchstens fünf Zahlen, mindestens ganze Euro.
+    /// Beträge an der Skala: 1, 2 oder 5 mal eine Zehnerstufe, höchstens vier Zahlen, mindestens ganze Euro.
     var step: Int {
         var size = 100
         while true {
-            for factor in [1, 2, 5] where total / (size * factor) <= 5 { return size * factor }
+            for factor in [1, 2, 5] where total / (size * factor) <= 4 { return size * factor }
             size *= 10
         }
     }
