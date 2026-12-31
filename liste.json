@@ -1,9 +1,30 @@
 [
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-verlauf,05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-polnisch-neu,05-verlauf-groesste-schrift-neu,05-verlauf-dunkel-neu"
+  "namen": "v1-unsicher,v1-unsicher-neu,04-ergebnis,v3-giftig-neu,v3-ungiftig-neu,v1-unsicher-gross-neu,v1-unsicher-pl-neu,v3-giftig-dunkel-neu"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-am-tisch,02-am-tisch-neu,02-am-tisch-gross-neu,02-am-tisch-leer-neu,l-pl-1-am-tisch-neu-pl,07-am-tisch-neu-groesste-schrift,08-am-tisch-neu-dunkel"
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-garage,02n-garage-neu,02cn-garage-stopp-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,pl2n-garage-neu-polnisch,08n-garage-gross-neu,d2n-garage-neu-dunkel"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-befund-ergebnis,02n-befund-neu-ergebnis,50n-befund-neu-nur-dunkel-ergebnis,50n-befund-neu-quer-ergebnis,50n-befund-neu-verluste-ergebnis,50n-befund-neu-pl-ergebnis,50n-befund-neu-groesste-schrift-ergebnis,52n-befund-neu-dunkel-ergebnis"
  }
 ]
