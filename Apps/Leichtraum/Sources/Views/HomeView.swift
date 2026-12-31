@@ -65,7 +65,10 @@ struct HomeView: View {
                 if large {
                     VStack(alignment: .leading, spacing: 16) {
                         SectionTitle(task.title)
-                        startButton(space, task)
+                        VStack(spacing: 4) {
+                            startButton(space, task)
+                            LimitMenu { LimitLine(minutes: $0) }
+                        }
                     }
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 12)
@@ -91,9 +94,6 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 20)
-                    LimitMenu { ValueRow(title: T("limit.title"), value: TimeText.limit($0), symbol: "chevron.down") }
-                        .padding(.horizontal, Style.gutter)
-                        .padding(.top, 20)
                     Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }
                         .buttonStyle(.soft)
                         .padding(.horizontal, Style.gutter)

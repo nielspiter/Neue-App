@@ -227,48 +227,12 @@ struct DoneMark: View {
     }
 }
 
-/// Ein leeres Fach: Haken und Name, rechts „wieder Platz“. Zeigt den Erfolg statt einer Lücke.
-struct FreeShelf: View {
+/// „Regal, wieder Platz“: Haken und Worte, ohne Fläche und ohne Rand. So sieht es nirgends wie ein Knopf aus.
+struct FreeCaption: View {
     let name: String
-    /// Schmale Kachel in „Räume“: nur Haken und Name.
-    var isNarrow = false
-    var inset: CGFloat = Style.gutter
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var showsFree = true
 
     var body: some View {
-        HStack(spacing: 8) {
-            DoneMark()
-            Text(name).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
-            if !isNarrow, !typeSize.isAccessibilitySize {
-                Text(T("shelf.free")).lineLimit(1).minimumScaleFactor(0.7)
-            }
-        }
-        .font(.subheadline)
-        .foregroundStyle(Style.ink)
-        .padding(.leading, inset)
-        .padding(.trailing, isNarrow ? 8 : Style.gutter)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Style.soft)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Dasselbe als Schild im Foto: „Boden, wieder Platz“ liegt auf dem freien Boden. Immer weiß mit dunkler Schrift wie die anderen Schilder im Foto.
-struct FreeTag: View {
-    let name: String
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            face(showsFree: true).fixedSize()
-            face(showsFree: false)
-        }
-        .environment(\.colorScheme, .light)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .allowsHitTesting(false)
-    }
-
-    private func face(showsFree: Bool) -> some View {
         HStack(spacing: 8) {
             DoneMark()
             Text(name).fontWeight(.semibold)
@@ -277,11 +241,43 @@ struct FreeTag: View {
         .font(.subheadline)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
+    }
+}
+
+/// Ein leeres Fach: über die ganze Breite nur die Beschriftung, als schmale Kachel in „Räume“ eine leere Fläche mit Haken und Name.
+struct FreeShelf: View {
+    let name: String
+    var isNarrow = false
+    var inset: CGFloat = Style.gutter
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        FreeCaption(name: name, showsFree: !isNarrow && !typeSize.isAccessibilitySize)
+            .foregroundStyle(Style.ink)
+            .padding(.leading, inset)
+            .padding(.trailing, isNarrow ? 8 : Style.gutter)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(isNarrow ? Style.soft : Color.clear)
+            .accessibilityElement(children: .combine)
+    }
+}
+
+/// Dieselbe Beschriftung im Foto: „Boden, wieder Platz“ steht auf dem freien Boden. Immer dunkle Schrift, ein weicher heller Schein hält sie
+/// auf der Maserung lesbar.
+struct FreeTag: View {
+    let name: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            FreeCaption(name: name).fixedSize()
+            FreeCaption(name: name, showsFree: false)
+        }
         .foregroundStyle(Style.onYellow)
-        .padding(.leading, 8)
-        .padding(.trailing, 14)
-        .frame(minHeight: 34)
-        .background(.white, in: Capsule())
+        .shadow(color: .white.opacity(0.8), radius: 3)
+        .shadow(color: .white.opacity(0.5), radius: 8)
+        .environment(\.colorScheme, .light)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .allowsHitTesting(false)
     }
 }
 

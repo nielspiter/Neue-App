@@ -256,7 +256,7 @@ struct ZonePhoto: View {
                         .background(Style.soft)
                         .transition(.opacity)
                 } else if last?.label?.zone == band.zone {
-                    // Das Schild steht im Foto.
+                    // Die Beschriftung steht im Foto.
                     EmptyView()
                 } else if part.height > 0.01 {
                     bandView(image, band.zone, part.top, part.height, CGFloat(1 / (crop.ratio * part.height)))
@@ -862,15 +862,18 @@ enum TimeText {
     static func limit(_ minutes: Int) -> String {
         minutes == 60 ? T("limit.hour") : T("limit.minutes", minutes)
     }
+
+    /// „höchstens 15 Min.“: das Limit neben der Zeit der Aufgabe.
+    static func most(_ minutes: Int) -> String { T("limit.most") + " " + limit(minutes) }
 }
 
-/// „Mein Limit, 15 Min.“ neben dem gelben Knopf: öffnet die Wahl. Das Wort trennt es von der Zeit der Aufgabe auf dem Knopf.
+/// „höchstens 15 Min.“ neben dem gelben Knopf: öffnet die Wahl. Das Wort trennt es von der Zeit der Aufgabe auf dem Knopf.
 struct LimitFace: View {
     let minutes: Int
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(T("limit.title")).font(.caption)
+            Text(T("limit.most")).font(.caption)
             HStack(spacing: 4) {
                 Text(TimeText.limit(minutes)).font(.subheadline.weight(.semibold))
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
@@ -884,6 +887,21 @@ struct LimitFace: View {
         .frame(minWidth: 88, maxWidth: 104, minHeight: 56, maxHeight: 56)
         .background(Style.soft, in: Capsule())
         .contentShape(Capsule())
+    }
+}
+
+/// Dasselbe in größter Schrift als eine Zeile unter dem gelben Knopf.
+struct LimitLine: View {
+    let minutes: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(TimeText.most(minutes)).font(.body).lineLimit(1).minimumScaleFactor(0.5)
+            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+        }
+        .foregroundStyle(Style.ink)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
@@ -902,6 +920,6 @@ struct LimitMenu<Face: View>: View {
             }
         } label: { face(current) }
         .accessibilityLabel(T("limit.title"))
-        .accessibilityValue(TimeText.limit(current))
+        .accessibilityValue(TimeText.most(current))
     }
 }

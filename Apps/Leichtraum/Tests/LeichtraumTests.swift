@@ -36,6 +36,17 @@ final class LeichtraumTests: XCTestCase {
         XCTAssertEqual(plan.photoProblem, "too_dark")
     }
 
+    /// Neben „10 Minuten starten“ steht das Limit immer als „höchstens …“, in jeder Sprache mit eigenem Wort.
+    func testLimitSaysAtMost() throws {
+        XCTAssertEqual(TimeText.most(15), T("limit.most") + " " + TimeText.limit(15))
+        XCTAssertTrue(TimeText.most(60).hasSuffix(T("limit.hour")))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let folder = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: folder), language)
+            XCTAssertNotEqual(bundle.localizedString(forKey: "limit.most", value: nil, table: nil), "limit.most", language)
+        }
+    }
+
     // MARK: Geschaffte Zonen
 
     func testZoneIsGoneOnlyWhenAllItsTasksAreDone() {

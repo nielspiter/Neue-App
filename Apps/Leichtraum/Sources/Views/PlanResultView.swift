@@ -118,7 +118,7 @@ struct PlanResultView: View {
                     summary(plan, tasks)
                     // In größter Schrift ist unten nur Platz für den Knopf.
                     if large, space?.nextTask != nil {
-                        LimitMenu { ValueRow(title: T("limit.title"), value: TimeText.limit($0), symbol: "chevron.down") }.padding(.top, 20)
+                        LimitMenu { ValueRow(title: T("limit.title"), value: TimeText.most($0), symbol: "chevron.down") }.padding(.top, 20)
                     }
                     rest(plan, order, tasks)
                     things

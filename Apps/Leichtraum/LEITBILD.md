@@ -4,7 +4,7 @@
 noch zu tun ist. Darum braucht die App keinen Ring, keinen Balken und keine Prozentzahl.
 
 **Bild:** Das eigene Foto läuft über die volle Breite, ohne Rahmen und ohne runde Ecken. Im Plan folgen Zonen den Gegenständen: das Regal als Spalte,
-der Stuhl, der Boden. Auf „Heute“ und in „Räume“ sind es gerade Streifen (`band`) mit „Regal, wieder Platz“. Eine geschaffte Zone verblasst, an ihrer Stelle bleibt eine leere Fläche mit Haken und Name. Kennt die KI nur
+der Stuhl, der Boden. Auf „Heute“ und in „Räume“ sind es gerade Streifen (`band`). Eine geschaffte Zone verblasst, an ihrer Stelle steht „Regal, wieder Platz“ mit Haken, ohne Fläche und ohne Rand, damit es nicht wie ein Knopf aussieht; in den Kacheln von „Räume“ bleibt eine leere Fläche. Kennt die KI nur
 Streifen oder Rechtecke, sind es Streifen oder Rechtecke. Leer heißt Erfolg, nie Lücke. Kennt die App die Lage nicht, bleibt das ganze Foto stehen.
 
 Im Plan ist die erste Zone klar, der Rest des Fotos tritt leicht zurück. In „Räume“ sind geschaffte Zonen flache Fächer, sobald nur noch
@@ -20,7 +20,7 @@ Je Liste gibt es nur eine Art: Lässt sich ein Ding nicht sauber lösen, sind al
 Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens gut zweifach vergrößert.
 
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie ganz und so groß, wie über dem Knopf Platz ist. Die geschafften stehen als leere Fächer
-dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ auf dem freien Boden selbst.
+dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ in derselben Schrift, ohne Schild, auf dem freien Boden selbst.
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
@@ -40,8 +40,8 @@ Haken (kein Pfeil, der gehört zum Teilen), Ich eine Person. Das App-Zeichen zei
 **Ton:** du, kurz, ruhig. Die App sagt, womit du anfängst, und wann du aufhören darfst. Entscheiden tut immer der Mensch.
 
 **Verboten**
-- Eine zweite Zeitangabe auf „Heute“ ohne Wort dazu: Die Zeit der Aufgabe steht auf dem Knopf, daneben „Mein Limit“ mit seinen Minuten; in
-  größter Schrift steht das Limit als Zeile weiter unten.
+- Eine zweite Zeitangabe auf „Heute“ ohne Wort dazu: Die Zeit der Aufgabe steht auf dem Knopf, daneben „höchstens 15 Min.“; in
+  größter Schrift steht das Limit als Zeile unter dem Knopf.
 - Ringe, Fortschrittsbalken, Prozent, Konfetti, Karten mit Kennzahlen, Schatten.
 - Serien auf „Heute“ und jeder Satz, der ein schlechtes Gewissen macht.
 - Noten oder Urteile über den Raum, Geldbeträge zu Dingen.

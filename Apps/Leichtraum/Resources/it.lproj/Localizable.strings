@@ -6,6 +6,7 @@
 "minutes.one" = "1 minuto";
 "minutes.many" = "%d minuti";
 "limit.title" = "Il mio limite";
+"limit.most" = "al massimo";
 "limit.hour" = "1 ora";
 "limit.minutes" = "%d min";
 "time.range" = "da %d a %d min";
