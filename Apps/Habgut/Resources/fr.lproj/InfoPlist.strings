@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Habgut";
 "NSCameraUsageDescription" = "Pour photographier les pièces, les objets et les factures de votre inventaire.";
 "NSFaceIDUsageDescription" = "Pour que vous seul puissiez ouvrir votre inventaire.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

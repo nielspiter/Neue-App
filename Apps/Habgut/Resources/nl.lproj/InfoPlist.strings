@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Habgut";
 "NSCameraUsageDescription" = "Zodat je kamers, spullen en bonnen voor je inboedellijst kunt fotograferen.";
 "NSFaceIDUsageDescription" = "Zodat alleen jij je inboedellijst kunt openen.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

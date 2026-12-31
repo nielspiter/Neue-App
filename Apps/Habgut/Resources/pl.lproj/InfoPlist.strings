@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Habgut";
 "NSCameraUsageDescription" = "Aby można było fotografować pokoje, rzeczy i paragony do listy inwentarza.";
 "NSFaceIDUsageDescription" = "Aby tylko właściciel mógł otworzyć listę inwentarza.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

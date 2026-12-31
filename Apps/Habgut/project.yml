@@ -37,6 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Damit du Räume, Sachen und Belege für deine Inventarliste fotografieren kannst."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: "Damit nur du deine Inventarliste öffnen kannst."
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true
