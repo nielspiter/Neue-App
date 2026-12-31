@@ -84,18 +84,9 @@ struct PaywallPage: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 8)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        // Bei großer Schrift bleibt nur der Knopf unten stehen; Preise und Bedingungen rollen darüber.
-        .bottomAction(when: isLarge && selected != nil) {
-            buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if isLarge || geo.size.height < 700 { compactPage } else { page }
         }
         .paper()
         .task {
@@ -110,22 +101,79 @@ struct PaywallPage: View {
 
     // MARK: Aufbau
 
-    @ViewBuilder
     private var page: some View {
-        HStack(alignment: .top, spacing: 12) {
-            headline
-            Spacer(minLength: 0)
-            closeButton
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    headline(AppFont.title)
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.top, 4)
+                PaywallExamples().padding(.top, 24)
+                sub.padding(.top, 18)
+                plans.padding(.top, 12)
+                free.padding(.top, 10)
+                buyButton.padding(.top, 14)
+                finePrint.padding(.top, 10)
+                links.padding(.top, 4)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
         }
-        .padding(.top, 4)
-        PaywallExamples().padding(.top, 24)
-        Text(T("paywall.sub")).font(AppFont.small).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 18)
-        plans.padding(.top, 12)
-        free.padding(.top, 10)
-        buyButton.padding(.top, 14)
-        finePrint.padding(.top, 10)
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Beide Abos und der Kaufknopf stehen fest, darüber rollt der Rest. In größter Schrift stehen die Bedingungen vor den Beispielen.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                HStack(alignment: .top, spacing: 12) {
+                    headline(AppFont.text(.title2, .semibold)).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if offers.isEmpty { plans.padding(.horizontal, 24).padding(.top, 14) }
+                if isLarge {
+                    finePrint.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.horizontal, 24).padding(.top, 12)
+                    sub.padding(.horizontal, 24).padding(.top, 20)
+                    free.padding(.horizontal, 24).padding(.top, 14)
+                    PaywallExamples().padding(.horizontal, 24).padding(.top, 24)
+                    VStack(alignment: .leading, spacing: 0) {
+                        restoreLink
+                        termsLink
+                        privacyLink
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                } else {
+                    PaywallExamples(diameter: 88).padding(.horizontal, 24).padding(.top, 12)
+                    sub.padding(.horizontal, 24).padding(.top, 10)
+                    free.padding(.horizontal, 24).padding(.top, 6)
+                    links.padding(.horizontal, 24)
+                }
+            }
+            if !offers.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    Hairline()
+                    plans
+                    if !isLarge { finePrint.padding(.top, 2) }
+                    buyButton.padding(.top, 10)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 10)
+            }
+        }
+    }
+
+    private var links: some View {
         HStack(spacing: 8) {
             restoreLink
             Spacer(minLength: 0)
@@ -133,34 +181,17 @@ struct PaywallPage: View {
             Spacer(minLength: 0)
             privacyLink
         }
-        .padding(.top, 4)
     }
 
-    /// Größte Schrift: Preise und erste Abbuchung zuerst, die Beispiele darunter. Der Kaufknopf steht unten fest.
-    @ViewBuilder
-    private var largePage: some View {
-        closeButton
-        headline.padding(.top, 8)
-        plans.padding(.top, 10)
-        finePrint.padding(.top, 14)
-        Text(T("paywall.sub")).font(AppFont.body).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 20)
-        free.padding(.top, 14)
-        PaywallExamples().padding(.top, 24)
-        VStack(alignment: .leading, spacing: 0) {
-            restoreLink
-            termsLink
-            privacyLink
-        }
-        .padding(.top, 12)
-    }
-
-    private var headline: some View {
-        Text(T("paywall.headline")).font(AppFont.title).foregroundStyle(Palette.ink)
+    private func headline(_ font: Font) -> some View {
+        Text(T("paywall.headline")).font(font).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var sub: some View {
+        Text(T("paywall.sub")).font(isLarge ? AppFont.body : AppFont.small).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {
@@ -202,21 +233,23 @@ struct PaywallPage: View {
         }
     }
 
-    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift alles untereinander.
+    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift Preis und Name untereinander.
     private func row(_ offer: PlanLine) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ChoiceRing(isOn: isOn).padding(.top, isLarge ? 10 : 0)
+            HStack(spacing: 12) {
+                ChoiceRing(isOn: isOn)
                 if isLarge {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name(offer)
+                    // Der volle Preis, darunter Name und Gratis-Tage: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(priceLine(offer)).font(AppFont.body)
-                        details(offer)
+                        Text(largeDetail(offer)).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 1) {
@@ -235,7 +268,7 @@ struct PaywallPage: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(Palette.ink)
-            .padding(.vertical, 12)
+            .padding(.vertical, isLarge ? 8 : 12)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -252,12 +285,10 @@ struct PaywallPage: View {
         Text(offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.noTrial")).font(AppFont.small).foregroundStyle(Palette.muted)
     }
 
-    @ViewBuilder
-    private func details(_ offer: PlanLine) -> some View {
-        if let perMonth = offer.perMonth {
-            Text(T("paywall.rateMonth", perMonth)).font(AppFont.small).foregroundStyle(Palette.muted)
-        }
-        trial(offer)
+    /// Größte Schrift: Name und Gratis-Tage in einer Zeile.
+    private func largeDetail(_ offer: PlanLine) -> String {
+        let trial: String = offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.noTrial")
+        return T(offer.isYearly ? "paywall.year" : "paywall.month") + ", " + trial
     }
 
     /// „35,99 € pro Jahr“, der Betrag halbfett.
@@ -272,7 +303,13 @@ struct PaywallPage: View {
     private var buyButton: some View {
         if let offer = selected {
             Button { buy(offer) } label: {
-                if isBuying { ProgressView() } else { Text(offer.action) }
+                if isBuying {
+                    ProgressView()
+                } else if isLarge {
+                    Text(offer.action).lineLimit(1).minimumScaleFactor(0.6)
+                } else {
+                    Text(offer.action)
+                }
             }
             .buttonStyle(.primary)
             .disabled(isBuying)
@@ -286,7 +323,7 @@ struct PaywallPage: View {
     private var finePrint: some View {
         if let offer = selected {
             Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
-                .font(isLarge ? AppFont.small : AppFont.text(.footnote))
+                .font(AppFont.text(.footnote))
                 .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -363,6 +400,7 @@ struct PaywallPage: View {
 /// Zwei Stellen, zwei Dringlichkeiten. Immer als Beispiel beschriftet.
 private struct PaywallExamples: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    var diameter: CGFloat = 154
     @State private var paw = DemoPet.image("demo-pfote")
     @State private var eye = DemoPet.image("demo-auge")
 
@@ -378,7 +416,7 @@ private struct PaywallExamples: View {
 
     private func example(_ image: UIImage?, _ level: Urgency, _ title: String) -> some View {
         VStack(spacing: 3) {
-            SpotPhoto(image: image, color: level.color, diameter: 154, width: 5).padding(.bottom, 10)
+            SpotPhoto(image: image, color: level.color, diameter: diameter, width: diameter < 120 ? 4 : 5).padding(.bottom, diameter < 120 ? 6 : 10)
             Text(title).font(AppFont.small).foregroundStyle(Palette.muted)
             Text(level.title).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
         }
