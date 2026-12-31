@@ -84,15 +84,20 @@ struct PaywallPage: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScreenReader {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if isLarge { largePage } else { page }
+            GeometryReader { geo in
+                // Kleines iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
+                let isShort = geo.size.height < 700
+                if isLarge {
+                    if isShort { shortLargePage } else { largeScroll }
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        VStack(alignment: .leading, spacing: 0) { page }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 8)
+                        shortPage
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
             StatusCover()
             if isLarge { HomeCover() }
@@ -111,6 +116,70 @@ struct PaywallPage: View {
 
     // MARK: Aufbau
 
+    private var largeScroll: some View {
+        ScreenReader {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { largePage }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                HStack(alignment: .top, spacing: 12) {
+                    TitleText(T("paywall.headline"))
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, 8)
+                example(height: 128).padding(.top, 12)
+                claim(isLarge: false).padding(.horizontal, Smile.margin).padding(.top, 10)
+                limits.padding(.horizontal, Smile.margin).padding(.top, 4)
+                finePrint.padding(.horizontal, Smile.margin).padding(.top, 10).padding(.bottom, 16)
+            }
+            VStack(spacing: 0) {
+                Rule()
+                VStack(alignment: .leading, spacing: 0) {
+                    plans
+                    buyButton.padding(.top, 6)
+                    linkLine
+                }
+                .padding(.horizontal, Smile.margin)
+            }
+        }
+    }
+
+    /// Größte Schrift auf dem kleinen iPhone: Titel und beide Preise passen über den festen Knopf, der Rest rollt.
+    private var shortLargePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                VStack(alignment: .leading, spacing: 0) {
+                    largeHead
+                    plans.padding(.top, 6)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, 8)
+                limits.padding(.horizontal, Smile.margin).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                finePrint.padding(.horizontal, Smile.margin).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                claim(isLarge: true).padding(.horizontal, Smile.margin).padding(.top, 16)
+                example().padding(.top, 20)
+                largeLinks
+            }
+            VStack(spacing: 0) {
+                Rule()
+                buyButton.padding(.horizontal, Smile.margin).padding(.top, 10).padding(.bottom, 12)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
     @ViewBuilder
     private var page: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -120,20 +189,13 @@ struct PaywallPage: View {
         }
         .padding(.horizontal, Smile.margin)
         .padding(.top, 4)
-        example.padding(.top, 14)
+        example().padding(.top, 14)
         VStack(alignment: .leading, spacing: 0) {
             offerText(isLarge: false).padding(.top, 12)
             plans.padding(.top, 8)
             buyButton.padding(.top, 14)
             finePrint.padding(.top, 10)
-            HStack(spacing: 8) {
-                restoreLink
-                Spacer(minLength: 0)
-                termsLink
-                Spacer(minLength: 0)
-                privacyLink
-            }
-            .padding(.top, 2)
+            linkLine.padding(.top, 2)
         }
         .padding(.horizontal, Smile.margin)
     }
@@ -142,14 +204,7 @@ struct PaywallPage: View {
     @ViewBuilder
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                Text(T("paywall.headline")).font(.system(size: 44, weight: .semibold)).tracking(-0.8)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                closeButton
-            }
+            largeHead
             limits.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Zwei Abos mit vollem Preis und der Knopf müssen zusammen auf eine Seite passen.
             plans.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -162,7 +217,11 @@ struct PaywallPage: View {
         // Preise, Knopf und die ganze Abbuchung stehen allein im ersten Bild, frei vom Home-Balken.
         .firstScreen()
         offerText(isLarge: true).padding(.top, 16).padding(.horizontal, Smile.margin)
-        example.padding(.top, 20)
+        example().padding(.top, 20)
+        largeLinks
+    }
+
+    private var largeLinks: some View {
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
@@ -170,6 +229,27 @@ struct PaywallPage: View {
         }
         .padding(.horizontal, Smile.margin)
         .padding(.top, 12)
+    }
+
+    private var linkLine: some View {
+        HStack(spacing: 8) {
+            restoreLink
+            Spacer(minLength: 0)
+            termsLink
+            Spacer(minLength: 0)
+            privacyLink
+        }
+    }
+
+    private var largeHead: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(T("paywall.headline")).font(.system(size: 44, weight: .semibold)).tracking(-0.8)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            closeButton
+        }
     }
 
     private var closeButton: some View {
@@ -181,12 +261,12 @@ struct PaywallPage: View {
     private var own: SmileCheck? { checks.first(where: \.countsInTrend) }
 
     @ViewBuilder
-    private var example: some View {
+    private func example(height: CGFloat = 208) -> some View {
         if let own {
-            CheckStrip(check: own, height: 208)
+            CheckStrip(check: own, height: height)
         } else {
             SamplePair(top: .first, bottom: .today, topLabel: T("paywall.sample.first"), bottomLabel: T("paywall.sample.last"),
-                       topHeight: 104, bottomHeight: 104, isSmall: true)
+                       topHeight: height / 2, bottomHeight: height / 2, isSmall: true)
         }
     }
 
@@ -197,10 +277,16 @@ struct PaywallPage: View {
 
     private func offerText(isLarge: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            claim(isLarge: isLarge)
+            if !isLarge { limits }
+        }
+    }
+
+    private func claim(isLarge: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(exampleCaption).font(.footnote).foregroundStyle(Smile.mute)
             SubTitle(T("paywall.claim"))
             Text(T("paywall.sub", core.gate.freeScans)).font(isLarge ? .body : .subheadline)
-            if !isLarge { limits }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
