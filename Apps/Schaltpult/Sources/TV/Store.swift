@@ -242,6 +242,23 @@ final class TVStore {
     var needsTurnOn: Bool { link == .ready && power.face == .atTV }
     /// Farbig nur, wenn Tasten gerade etwas bewirken.
     var isLit: Bool { link == .ready && !looksOff }
+    /// Kann „Ein / Aus“ gerade etwas bewirken? Ohne Antwort nur bei Marken, deren Befehl auch einschalten kann.
+    var powerMayHelp: Bool { link == .ready || (link == .silent && current?.brand.canPowerOn == true) }
+    /// So oft fragt das Pult einen stummen Fernseher, solange „Keine Verbindung“ dasteht.
+    @ObservationIgnored var silentHold: Double = 5
+
+    /// Läuft, solange die Meldung zu sehen ist: Antwortet er wieder, verschwindet sie von selbst.
+    func awaitReply() async {
+        guard !ShotArgs.isActive else { return }
+        while !Task.isCancelled, link == .silent {
+            try? await Task.sleep(for: .seconds(silentHold))
+            // Im Hintergrund nicht; bei der Rückkehr fragt `resume`.
+            guard !Task.isCancelled, link == .silent else { return }
+            // Eigene Aufgabe: Geht die Meldung mitten in der Frage weg, darf deren Abbruch nicht als „antwortet nicht“ gelten.
+            if !isPaused { await Task { await probe(searching: false) }.value }
+        }
+    }
+
     /// Stumm, weil der Fernseher es gemeldet hat. Marken ohne Rückmeldung zeigen nur kurz, dass die Taste gesendet wurde.
     var isMuted: Bool { isLit && volume?.muted == true }
     /// Marken ohne Rückmeldung: Zapuno hat „Stumm“ gesendet, und seither kam keine Taste, die den Ton zurückbringt.

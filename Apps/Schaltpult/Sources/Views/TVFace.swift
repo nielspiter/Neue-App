@@ -15,6 +15,8 @@ struct TVFace: View {
     var showsNote = false
     /// VoiceOver: Der Fernseher sagt „Am Fernseher einschalten“ mit. Nur wo der Satz nicht daneben schon vorgelesen wird.
     var saysTurnOn = false
+    /// Pult: „Keine Verbindung“ und „Bitte neu koppeln“ stehen groß darunter (`ConnectionNotice`), hier nur das Zeichen dazu.
+    var onlyMarksFault = false
     /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
     var incoming = false
 
@@ -90,8 +92,8 @@ struct TVFace: View {
     @ViewBuilder private var content: some View {
         if isWaiting { small(T("tv.waiting")) } else {
             switch link {
-            case .silent: small(T("tv.silent"))
-            case .unpaired: small(T("tv.repair"))
+            case .silent: if onlyMarksFault { fault("wifi.slash") } else { small(T("tv.silent")) }
+            case .unpaired: if onlyMarksFault { fault("link") } else { small(T("tv.repair")) }
             case .ready: answer
             }
         }
@@ -138,6 +140,10 @@ struct TVFace: View {
         Text(text).font(.system(size: echo >= 40 ? 20 : (echo >= 32 ? 17 : 16), weight: .semibold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6)
+    }
+
+    private func fault(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(Palette.sub)
     }
 
     private func arrow(_ key: TVKey) -> some View {

@@ -402,6 +402,9 @@ final class ErlaubnisTests: XCTestCase {
         await s.probe()
         XCTAssertEqual(s.link, .silent)
         XCTAssertEqual(s.silentSub, T("tv.access.sub"))
+        // Die große Meldung auf dem Pult nennt denselben Grund und führt gleich in die Einstellungen.
+        XCTAssertEqual(NoticeWords(s)?.action, .settings)
+        XCTAssertEqual(NoticeWords(s)?.text, T("err.access"))
         let zu = await s.check()
         XCTAssertTrue(zu.needsSettings)
         XCTAssertEqual(zu.nextStepKey, "err.access")

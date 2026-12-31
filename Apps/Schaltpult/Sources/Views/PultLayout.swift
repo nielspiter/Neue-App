@@ -117,6 +117,8 @@ struct PultLayout: Equatable {
         let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
         return CGRect(x: (width - gap + 14) / 2, y: top, width: gap - 14, height: pillarTop + pillarHeight - top)
     }
+    /// Ohne Verbindung: die Meldung an der Stelle von Ring und Ecktasten, so groß wie Ziffern und Farbtasten zusammen.
+    var notice: CGRect { CGRect(x: digits.minX, y: digits.minY, width: digits.width, height: colorsY + Self.colorHeight - digits.minY) }
     /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
     var rowHeight: CGFloat { large && rowY + 44 <= height ? 76 : 60 }
     static let colorHeight: CGFloat = 44

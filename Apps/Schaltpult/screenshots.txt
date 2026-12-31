@@ -15,6 +15,11 @@
 05-suche -shotStage 2
 06-pult-aus -shotStage 2 -seedDemo YES -shotState off
 06a-pult-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState off,noaccess
+06b-klein-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotSmall YES
+06c-pult-aus-ein-aus-weckt -shotStage 2 -seedDemo YES -shotState off,google
+06d-pult-aus-pl -shotStage 2 -seedDemo YES -shotState off -AppleLanguages (pl) -AppleLocale pl_PL
+06e-klein-pult-aus-gross -shotStage 2 -seedDemo YES -shotState off -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06f-320-pult-ohne-erlaubnis-gross -shotStage 2 -seedDemo YES -shotState off,noaccess -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-bezahlseite -shotStage 2 -seedDemo YES -startPage full
 08-begruessung -shotStage 0
 09-zulassen -shotStage 2 -seedDemo YES -shotState allow
@@ -239,6 +244,7 @@ dark
 90f-dunkel-neue-adresse -shotStage 2 -seedDemo YES -shotState ask
 90g-dunkel-tafel-schloss-haelt -shotStage 2 -seedDemo YES -startPage tafel -shotState holding
 93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
+93a-dunkel-koppeln -shotStage 2 -seedDemo YES -shotState pair
 93a-dunkel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
 93d-dunkel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark
 93e-dunkel-beispiel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState demo,dark

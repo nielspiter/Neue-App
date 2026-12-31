@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Das Pult ist die App: Sender links, Ton rechts, Steuern unten, dazwischen der gezeichnete Fernseher.
-/// Alles steht fest an seinem Platz (`PultLayout`); in keinem Zustand verschiebt sich etwas.
+/// Alles steht fest an seinem Platz (`PultLayout`); in keinem Zustand verschiebt sich etwas. Ohne Verbindung steht statt des Rings eine
+/// Meldung mit dem nächsten Schritt (`ConnectionNotice`), und die übrigen Tasten sind blass.
 struct PultView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var size
@@ -31,23 +32,28 @@ private struct PultCanvas: View {
     @Binding var digits: Bool
 
     /// Offen nur, wo Ziffern auch Sender wählen.
-    private var showsDigits: Bool { digits && store.current?.brand.hasDigits != false }
+    private var showsDigits: Bool { digits && !isCut && store.current?.brand.hasDigits != false }
+    /// Keine Verbindung, keine Erlaubnis oder keine Kopplung.
+    private var isCut: Bool { store.link != .ready }
 
     var body: some View {
         ZStack {
             PultHead(layout: layout)
             PultMiddle(layout: layout)
-            ChannelPillar(size: layout.pillarSize, large: layout.large)
+            ChannelPillar(size: layout.pillarSize, large: layout.large).modifier(Dormant(on: isCut))
                 .position(x: layout.channel.midX, y: layout.channel.midY).accessibilitySortPriority(17)
-            VolumePillar(size: layout.pillarSize, large: layout.large)
+            VolumePillar(size: layout.pillarSize, large: layout.large).modifier(Dormant(on: isCut))
                 .position(x: layout.volume.midX, y: layout.volume.midY).accessibilitySortPriority(16)
             Group {
-                if showsDigits { DigitPad(layout: layout) } else { SteerPad(layout: layout, digits: $digits) }
+                if let words = NoticeWords(store) {
+                    ConnectionNotice(words: words, layout: layout)
+                } else if showsDigits { DigitPad(layout: layout) } else { SteerPad(layout: layout, digits: $digits) }
             }
             .transition(.opacity)
             PultRow(layout: layout, digits: showsDigits) { digits = false }
         }
         .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: showsDigits)
+        .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: isCut)
         // Ausgeschaltet verlieren die Tasten ihre Farbe weich; tippen lassen sie sich dabei sofort weiter.
         .animation(.easeInOut(duration: still ? 0.2 : 0.3), value: store.isLit)
         .accessibilityElement(children: .contain)
@@ -104,7 +110,8 @@ private struct PultHead: View {
         .position(x: edge + nameWidth / 2, y: layout.headY)
 
         if !store.turnsOn && !store.needsTurnOn {
-            key.position(x: layout.width - edge - powerWidth / 2, y: layout.headY)
+            key.modifier(Dormant(on: !store.powerMayHelp))
+                .position(x: layout.width - edge - powerWidth / 2, y: layout.headY)
                 .accessibilitySortPriority(19)
                 .transition(.opacity)
         }
@@ -136,11 +143,13 @@ struct PowerKey: View {
 
     var body: some View {
         let title = store.powerTitle
+        // Ohne Verbindung bleibt sie kräftig, wo ihr Befehl den Fernseher wecken kann.
+        let isStrong = store.isLit || (store.link == .silent && store.powerMayHelp)
         Button { store.press(.power) } label: {
             HStack(spacing: 6) {
-                Image(systemName: "power").font(.system(size: 18, weight: .semibold)).foregroundStyle(store.isLit ? Palette.bad : Palette.sub).frame(width: 22)
+                Image(systemName: "power").font(.system(size: 18, weight: .semibold)).foregroundStyle(isStrong ? Palette.bad : Palette.sub).frame(width: 22)
                 if hasWord {
-                    Text(title).font(.system(size: size, weight: large ? .semibold : .medium)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub).lineLimit(1).fixedSize()
+                    Text(title).font(.system(size: size, weight: large ? .semibold : .medium)).foregroundStyle(isStrong ? Palette.ink : Palette.sub).lineLimit(1).fixedSize()
                 }
             }
             .frame(width: width(title), height: 44)
@@ -159,29 +168,28 @@ struct PultMiddle: View {
     let layout: PultLayout
 
     private var line: String? {
-        if store.isWaiting { return nil }
-        switch store.link {
-        case .silent: return store.silentSub
-        case .unpaired: return T("tv.repair.sub")
-        case .ready: return store.note.map { T($0.messageKey) }
-        }
+        // Fehlt die Verbindung, steht alles in der Meldung darunter.
+        guard !store.isWaiting, store.link == .ready else { return nil }
+        return store.note.map { T($0.messageKey) }
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, saysTurnOn: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, saysTurnOn: true, onlyMarksFault: true)
+            // VoiceOver hört es in der Meldung.
+            .accessibilityHidden(store.link != .ready && !store.isWaiting)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
         if store.needsTurnOn { turnOn.transition(.opacity) } else {
             if let line, !layout.small {
                 // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
                 Text(line).font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                    .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     .frame(width: layout.gap - 6, height: 40)
                     .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
                     .accessibilityHidden(true)
             }
-            MuteKey(size: layout.mute.size, large: layout.large)
+            MuteKey(size: layout.mute.size, large: layout.large).modifier(Dormant(on: store.link != .ready))
                 .position(x: layout.mute.midX, y: layout.mute.midY)
                 .accessibilitySortPriority(15)
                 .transition(.opacity)
@@ -356,41 +364,23 @@ private struct SteerRing: View {
     }
 }
 
-/// Die Mitte: OK, ohne Verbindung „Prüfen“, ohne Kopplung „Koppeln“, ausgeschaltet „Ein“ – immer der nächste richtige Schritt.
+/// Die Mitte: OK, ausgeschaltet „Ein“. Ohne Verbindung oder Kopplung steht statt des Rings die Meldung (`ConnectionNotice`).
 /// Kann nur der Fernseher selbst sich einschalten, bleibt „OK“ grau stehen und lässt sich nicht tippen.
 private struct CoreKey: View {
     @Environment(TVStore.self) private var store
-    @Environment(AppNav.self) private var nav
-    @Environment(Connector.self) private var connector
     let size: CGFloat
     let large: Bool
-
-    private var word: String {
-        switch store.link {
-        case .ready: T(store.turnsOn ? "key.powerOn" : "key.ok")
-        case .silent: T("check.open")
-        case .unpaired: T("pult.pair")
-        }
-    }
 
     var body: some View {
         key.disabled(store.needsTurnOn)
     }
 
     private var key: some View {
-        let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17), off = store.needsTurnOn
-        return Button(action: act) {
+        let base: CGFloat = large ? 34 : 24, off = store.needsTurnOn, word = T(store.turnsOn ? "key.powerOn" : "key.ok")
+        return Button { store.press(store.turnsOn ? .power : .ok) } label: {
             CoreDisc(word: word, size: size, base: base, off: off).contentShape(Circle())
         }
         .buttonStyle(PressShrink())
-    }
-
-    private func act() {
-        switch store.link {
-        case .ready: store.press(store.turnsOn ? .power : .ok)
-        case .silent: nav.open(.check)
-        case .unpaired: connector.repair(store.current)
-        }
     }
 }
 
