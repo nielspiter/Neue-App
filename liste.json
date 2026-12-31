@@ -1,44 +1,44 @@
 [
  {
-  "app": "Ketoblick",
-  "zweig": "claude/pruef2-ketoblick",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,11-heute-fast-voll"
+  "namen": "02-rasen,gift-start,k-rasen,gift-k-start"
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
   "fotos": true,
   "tests": false,
-  "namen": "06-heute-los-in-30-min,10-verspaetet-umstieg-zu-kurz"
+  "namen": "02-heute,04-rueckmeldung,03-frage-kreuzung"
  },
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Pendelplan",
+  "zweig": "claude/pruef2-pendelplan",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute"
+  "namen": "02-heute,02b-heute-wechseltag,05c-anfrage"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,13-wehen"
+  "namen": "02-woche,05d-treffen"
  },
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,heute-kein-vergleich"
+  "namen": "02-start,3f-ergebnis-gefahr"
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,03-karte-verdeckt,10b-fallfrage-falsch"
+  "namen": "02-fragen,04f-kein-klares-zeichen"
  }
 ]
