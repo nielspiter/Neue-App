@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ansitz: der Zeitplan für heute. Oben groß das Ende des Büchsenlichts, darunter der beste Sitz mit Tagesachse, Balken und Knopf, dann die übrigen
-/// Sitze als schmale Zeilen über derselben Achse. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
+/// Ansitz: der Zeitplan für heute. Oben groß das Ende des Büchsenlichts, darunter der beste Sitz mit Tagesachse und Balken, die nächsten zwei
+/// Sitze als schmale Zeilen über derselben Achse, dann der Knopf und die übrigen Sitze. Die Karte sagt, wo es jetzt passt; hier steht, wann. Weiter unten Tageszeiten (aufklappbar), Sonne, Mond und Strecke je Sitz.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
@@ -179,12 +179,14 @@ struct SitView: View {
         return seats.filter { $0.id == best?.id } + seats.filter { $0.id != best?.id }
     }
 
-    /// Zuerst der beste Sitz groß, mit Tagesachse, Balken und Knopf; darunter die übrigen. Ohne Vorhersage nur das Urteil für jetzt.
+    /// Zuerst der beste Sitz groß, mit Tagesachse und Balken; darunter die übrigen und der Knopf. Ohne Vorhersage nur das Urteil für jetzt.
     private func plan(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
         let open = seats.filter { !isLocked($0) }
         let start = startSeat(seats, timeline), best = SeatRanking.best(open, timeline: timeline, near: location.last)
         let lead = seats.first { $0.id == best?.id }
         let others = seats.filter { $0.id != lead?.id }
+        // Uhrzeiten und Balken gehören zusammen, der Knopf steht darunter. Mehr als zwei weitere Sitze folgen erst nach ihm, sonst rutschte er aus dem Bild.
+        let near = Array(others.prefix(2)), rest = Array(others.dropFirst(2))
         return VStack(alignment: .leading, spacing: 0) {
             if timeline.now == nil {
                 missingWind
@@ -200,17 +202,19 @@ struct SitView: View {
                 SeatPlanRow(name: lead.name, good: winds(lead), timeline: timeline, isBest: true, isLocked: false, action: { show(lead) }) {
                     if timeline.now != nil, timeline.hasForecast { axisButton(timeline) }
                 }
-                // Die Tat steht gleich bei der Empfehlung; der Name im Knopf sagt, welcher Sitz gemeint ist.
-                if let start { beginButton(start).padding(.top, 8) }
-                if !others.isEmpty { Color.clear.frame(height: 24).accessibilityHidden(true) }
+                // Bei sehr großer Schrift sind die Zeilen hoch: Dort steht der Knopf gleich bei der Empfehlung.
+                if big, let start { beginButton(start).padding(.top, 8) }
+                if !others.isEmpty { Color.clear.frame(height: big ? 24 : 12).accessibilityHidden(true) }
                 if !timeline.hasForecast { JKLine() }
             }
-            ForEach(others) { f in
-                SeatPlanRow(name: f.name, good: winds(f), timeline: timeline, isLocked: isLocked(f), action: { show(f) }) { EmptyView() }
-                if !timeline.hasForecast { JKLine() }
-            }
+            planRows(near, timeline)
             if timeline.hasForecast {
                 PlanLegend(fits: Set(open.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
+            }
+            // Der Name im Knopf sagt, welcher Sitz gemeint ist.
+            if !big, let start { beginButton(start).padding(.top, 14).padding(.bottom, rest.isEmpty ? 0 : 14) }
+            planRows(rest, timeline)
+            if timeline.hasForecast {
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
                 if let source = timeline.now.flatMap({ SeatText.source($0) }) {
                     Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
@@ -218,6 +222,13 @@ struct SitView: View {
                 if showsAppleWind { WeatherCredit().padding(.top, 10) }
             }
             if timeline.hasForecast || start != nil { JKLine().padding(.top, 14) }
+        }
+    }
+
+    private func planRows(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
+        ForEach(seats) { f in
+            SeatPlanRow(name: f.name, good: winds(f), timeline: timeline, isLocked: isLocked(f), action: { show(f) }) { EmptyView() }
+            if !timeline.hasForecast { JKLine() }
         }
     }
 
@@ -397,7 +408,8 @@ struct SitView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
+            // Abstand zum Titel, damit „Büchsenlicht bis“ als eigene Gruppe steht.
+            .padding(.top, 14)
             .padding(.bottom, 14)
         } else {
             VStack(alignment: .leading, spacing: 4) {

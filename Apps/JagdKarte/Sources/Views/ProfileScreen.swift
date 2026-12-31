@@ -123,8 +123,9 @@ struct ProfileScreen: View {
         let entries = here.map { (seat: $0.facilityID, wind: $0.wind, date: $0.date) }
         let wins: [[WindWin]] = seats.map { Tally.wins(entries, at: $0.id) }
         return VStack(alignment: .leading, spacing: 0) {
-            nameMenu(r)
-            Text(r.summary(facilities, known: reviere)).jk(15).foregroundStyle(AppRecipe.muted)
+            // Zwei Stufen: Groß steht nur der Sitz über seinem Kranz, Revier, Größe und Ergebnissatz sind leise.
+            nameMenu(r, isQuiet: !seats.isEmpty)
+            Text(r.summary(facilities, known: reviere)).jk(seats.isEmpty ? 15 : 17).foregroundStyle(AppRecipe.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 8)
             if seats.isEmpty {
@@ -167,16 +168,16 @@ struct ProfileScreen: View {
         open(r, "log")
     }
 
-    private func nameMenu(_ r: Revier) -> some View {
+    private func nameMenu(_ r: Revier, isQuiet: Bool) -> some View {
         Menu {
             Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
             Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
         } label: {
             HStack(spacing: 6) {
-                Text(r.name).jk(20, .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                Text(r.name).jk(isQuiet ? 17 : 20, isQuiet ? .regular : .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.down").jk(12, .semibold).foregroundStyle(AppRecipe.muted)
             }
-            .foregroundStyle(AppRecipe.ink)
+            .foregroundStyle(isQuiet ? AppRecipe.muted : AppRecipe.ink)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -280,7 +281,7 @@ struct SeatWins: View {
                 .accessibilityHidden(true)
                 if wins.contains(where: { !$0.isEmpty }) {
                     Button(action: onLog) {
-                        Text(Self.sentence(won)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                        Text(Self.sentence(won)).jk(17).foregroundStyle(AppRecipe.muted)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, minHeight: 44)

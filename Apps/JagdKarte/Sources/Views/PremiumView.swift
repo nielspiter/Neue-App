@@ -206,6 +206,8 @@ struct PremiumView: View {
                     // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
                         // Enge Stufen: Die Karte bekommt so viel Höhe, wie Preise und Bedingungen übrig lassen.
+                        page { content(332) }
+                        page { content(316) }
                         page { content(300) }
                         page { content(284) }
                         page { content(268) }
@@ -699,18 +701,11 @@ private struct TrialLine: View {
         }
     }
 
-    /// Umbruch nach dem ersten Wort; ein einzelnes Wort bleibt, wie es ist.
-    private static func stacked(_ text: String) -> String {
-        guard let space = text.firstIndex(of: " ") else { return text }
-        return text.replacingCharacters(in: space...space, with: "\n")
-    }
-
     private func label(_ p: PremiumPlan.TrialPoint, _ side: HorizontalAlignment) -> some View {
         VStack(alignment: side, spacing: 2) {
             Text(p.day).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-            // In der Mitte auf zwei schmalen Zeilen: „Erinnerung auf Wunsch“ bleibt so unter ihrem Punkt, statt nach links zu rücken.
-            Text(side == .center ? Self.stacked(p.text) : p.text).jk(13).foregroundStyle(AppRecipe.muted)
-                .multilineTextAlignment(side == .center ? .center : .leading)
+            // Eine Zeile: Wird es eng, rückt „Erinnerung auf Wunsch“ etwas nach links (`TrialLabels`); die Zeile kommt der Karte zugute.
+            Text(p.text).jk(13).foregroundStyle(AppRecipe.muted)
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -795,13 +790,17 @@ private struct TwoGrounds: View {
     }
 
     private func draw(_ ctx: GraphicsContext, _ fit: RevierFit, _ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?) {
-        ctx.stroke(fit.path(boundary), with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+        let border = fit.path(boundary)
         if let wind {
+            // Jede Fahne endet an der Grenze ihres Reviers: Hier geht es um zwei Reviere, nicht um den Geruch beim Nachbarn.
+            var inside = ctx
+            inside.clip(to: border)
             for s in seats {
-                WindArt.plume(ctx, at: fit.point(s.coord), length: fit.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
+                WindArt.plume(inside, at: fit.point(s.coord), length: fit.length(meters: ScentFlag.length(strength)), bearing: wind.scentDegrees,
                               color: AppRecipe.flagColor(WindFit.rate(wind: wind, good: s.goodWinds)))
             }
         }
+        ctx.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
         for s in seats { WindArt.seat(ctx, at: fit.point(s.coord), radius: 9, fit: WindFit.rate(wind: wind, good: s.goodWinds)) }
     }
 
