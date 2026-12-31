@@ -14,7 +14,7 @@ struct ShowcaseEarnings: View {
     let onScan: () -> Void
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @State private var period: EarningsPeriod = .month
-    @State private var showSellable = false
+    @Environment(ItemSteps.self) private var steps: ItemSteps?
     @State private var showNotes = false
     @State private var picksGoal = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -52,7 +52,7 @@ struct ShowcaseEarnings: View {
                     }
                     VStack(spacing: 0) {
                         ForEach(sales) { item in
-                            NavigationLink { SellPlanView(item: item) } label: {
+                            NavigationLink(value: ItemStep.plan(item, sell: false)) {
                                 WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice), plainPrice: true)
                             }
                             .buttonStyle(.plain)
@@ -73,7 +73,7 @@ struct ShowcaseEarnings: View {
             }
             .onAppear {
                 // Nur für Belegbilder: `-shotSellable YES` öffnet „Was hast du verkauft?“, `-shotScrollTo accuracy | months` rollt.
-                if UserDefaults.standard.bool(forKey: "shotSellable") { showSellable = true }
+                if UserDefaults.standard.bool(forKey: "shotSellable") { steps?.open(.sellable(newestFirst: false)) }
                 guard let target = UserDefaults.standard.string(forKey: "shotScrollTo") else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .top) }
             }
@@ -84,7 +84,7 @@ struct ShowcaseEarnings: View {
                 if EarningsOne.sellable(items).isEmpty {
                     Button(action: onScan) { ButtonText(NewSurface.isOn ? T("scan.button.new") : T("scan.button")) }.buttonStyle(SurfaceSecondaryButtonStyle())
                 } else {
-                    Button { showSellable = true } label: { ButtonText(T("earn3.sell"), short: T("ads.fill")) }
+                    Button { steps?.open(.sellable(newestFirst: false)) } label: { ButtonText(T("earn3.sell"), short: T("ads.fill")) }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                         .accessibilityIdentifier("enterSale")
                 }
@@ -92,7 +92,6 @@ struct ShowcaseEarnings: View {
         }
         .navigationTitle(T("tab.earnings"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
         // FM3: Das Monatsziel steht hier, wo es wirkt, nicht mehr im Erststart.
         .confirmationDialog(T("q.month.title"), isPresented: $picksGoal, titleVisibility: .visible) {
             ForEach(MonthGoal.amounts, id: \.self) { amount in
@@ -348,7 +347,7 @@ struct ShowcaseSellables: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 9)
                 ForEach(items) { item in
-                    NavigationLink { SellPlanView(item: item, asksSold: true) } label: {
+                    NavigationLink(value: ItemStep.plan(item, sell: true)) {
                         WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice))
                     }
                     .buttonStyle(.plain)

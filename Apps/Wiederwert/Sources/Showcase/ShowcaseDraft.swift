@@ -108,6 +108,8 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     let onSize: (String?) -> Void
     let onWorks: (ItemFunction) -> Void
     @Binding var route: DraftRoute?
+    /// `false`: Die Seite liegt selbst schon über einer anderen; ihre Unterseiten öffnet dann der Pfad des Stapels (`ItemSteps`).
+    var ownsPages = true
     @ViewBuilder let menu: () -> Menu
     /// Direkt unter dem Namen: wie viele Angaben fehlen, wo verkauft wurde.
     @ViewBuilder let head: () -> Head
@@ -206,7 +208,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         .background { SwipeBack().accessibilityHidden(true) }
         // Auch die Menüleiste: Einmal erschien sie auf einem kleinen iPhone unter dem Hauptknopf (26.12.2026).
         .toolbar(.hidden, for: .navigationBar, .tabBar)
-        .navigationDestination(item: $route) { destination($0) }
+        .modifier(DraftOwnPages(isOn: ownsPages, route: $route, destination: destination))
         .fullScreenCover(isPresented: $enlarged) { OriginalPhotoSheet(photos: photos) }
         .alert(T("check.size"), isPresented: $typesSize) {
             TextField("M, 38, W32/L34", text: $sizeText)
@@ -681,6 +683,18 @@ struct DraftSubpage<Content: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .pageGround()
         .pageBar(title) { dismiss() }
+    }
+}
+
+/// Unterseiten, die die Seite selbst öffnet: nur an der Wurzel ihres Stapels.
+private struct DraftOwnPages<Destination: View>: ViewModifier {
+    let isOn: Bool
+    @Binding var route: DraftRoute?
+    let destination: (DraftRoute) -> Destination
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn { content.navigationDestination(item: $route) { destination($0) } } else { content }
     }
 }
 

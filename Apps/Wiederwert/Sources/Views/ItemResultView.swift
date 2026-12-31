@@ -91,8 +91,8 @@ struct ItemResultView: View {
     @State private var showBoerseSetup = false
     /// WW-0070: Einrichtung abgeschlossen; nach dem Schließen des Blatts geht das Weitergeben weiter.
     @State private var boerseSetupFinished = false
-    /// WW-0007: „Nächstes offenes Teil“ von der Seite nach der Übergabe.
-    @State private var nextOpenItem: ClosetItem?
+    /// Offene Unterseiten; WW-0007: „Nächstes offenes Teil“ von der Seite nach der Übergabe.
+    @State private var steps = ItemSteps()
     @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
@@ -152,7 +152,7 @@ struct ItemResultView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             Group {
                 if analysis.isUsable {
                     if showsShowcase, !showsAfterSharePage {
@@ -234,9 +234,7 @@ struct ItemResultView: View {
                     }
                 }
             }
-            .navigationDestination(item: $nextOpenItem) { next in
-                StackItemView(item: next).id(next.id)
-            }
+            .itemSteps()
             .navigationDestination(item: $directBoerse) { id in
                 if let savedItem {
                     BoerseAssistantView(boerse: Boerse.find(id), item: savedItem, confirmed: confirmed, edits: edits,
@@ -272,6 +270,7 @@ struct ItemResultView: View {
                 }
             }
         }
+        .environment(steps)
     }
 
     /// Neu auswerten mit dem, was der Verkäufer hier selbst gewählt oder bestätigt hat (Zustand, Größe, Text vom Etikett). Neben dem
@@ -321,7 +320,7 @@ struct ItemResultView: View {
             canUndo: savedItem.map { ResultUndo.allowed(stage: $0.stage) } ?? false,
             // „Online“ setzt nur dieser Tipp des Nutzers, nie etwas von selbst.
             onOnline: { if let savedItem { markOnline(savedItem, on: platform, context: context) } },  // WW-0178
-            onNextOpen: { nextOpenItem = next },
+            onNextOpen: { if let next { steps.open(.item(next)) } },
             onKeepScanning: { (onPutAway ?? onRetake)() },
             onUndo: { undoHandover() },
             onBack: { afterShareBack = true },

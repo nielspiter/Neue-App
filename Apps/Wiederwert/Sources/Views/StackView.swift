@@ -81,9 +81,8 @@ struct StackView: View {
     @State private var showBulkPrice = false
     /// WW-0277 (C13): Blatt „Deine Inserate je Börse“.
     @State private var showOffers = false
-    /// „Schaufenster“: Zeitraum der Einnahmen in der Gruppe „Verkauft“, Liste zum Eintragen eines Verkaufs, Wechsel zum Profil.
+    /// „Schaufenster“: Zeitraum der Einnahmen in der Gruppe „Verkauft“, Wechsel zum Profil.
     @State private var soldPeriod: EarningsPeriod = .month
-    @State private var showSellable = false
     @Environment(\.showcaseGo) private var go
     /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
     @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
@@ -125,11 +124,12 @@ struct StackView: View {
     /// Teile, bei denen jetzt etwas zu tun ist, in der Reihenfolge der Liste.
     private var needing: [ClosetItem] { newSurface ? cache.current.needing : Selling.needingYou(items, showPrice: showPrice) }
     /// Geöffnetes Teil: über die Kopfzeile „… brauchen dich“ oder für Belegbilder.
-    @State private var opened: ClosetItem?
-    /// Nur für die Bildfolgen echter Aufgaben (`-taskShot c-plan | c-sheet | c-sold`): Fahrplan dieses Teils direkt öffnen.
-    @State private var openedPlan: ClosetItem?
-    /// WW-0008: „Als verkauft eintragen“ aus dem Zeilenmenü öffnet den Fahrplan dieses Teils mit dem Blatt „Für wie viel …“.
-    @State private var soldPlan: ClosetItem?
+    private var opened: ClosetItem? {
+        get { if case .item(let item)? = steps.path.first { return item } else { return nil } }
+        nonmutating set { steps.path = newValue.map { [ItemStep.item($0)] } ?? [] }
+    }
+    /// Offene Unterseiten dieses Stapels.
+    @State private var steps = ItemSteps()
     /// Nahe Fassung (WW-0008): Stapel-Zeilen wie „meine Inserate“. Aus: alte Zeilen unverändert.
     private var newSurface: Bool { NewSurface.isOn }
 
@@ -169,7 +169,7 @@ struct StackView: View {
         let _ = previewWatch.signature
         // WW-0032: einmal je Neuzeichnen die gemerkten Werte auffrischen; nur geänderte Teile werden neu gerechnet.
         let _ = newSurface ? cache.refresh(items, showPrice: showPrice) : nil
-        NavigationStack {
+        NavigationStack(path: $steps.path) {
             Group {
             if usesShowcase {
                 showcasePage
@@ -213,7 +213,7 @@ struct StackView: View {
                             QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in opened = item })
                         }
                     } else if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
-                        NavigationLink { StackItemView(item: item).id(item.id) } label: {
+                        NavigationLink(value: ItemStep.item(item)) {
                             Card(padding: 16) {
                                 HStack(spacing: 12) {
                                     ItemThumb(data: item.photo, size: 44)
@@ -297,7 +297,7 @@ struct StackView: View {
             }
             }
             }
-            .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            .itemSteps()
             // Eben selbst ausgefüllt: gleich öffnen, dort geht es mit „Angebot erstellen“ weiter.
             .onChange(of: openRequest) { _, wanted in
                 guard let wanted else { return }
@@ -350,16 +350,14 @@ struct StackView: View {
             .sheet(isPresented: $showOffers) {
                 OfferListSheet(items: items)
             }
-            .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
-            .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
             .onChange(of: items.map(\.id), initial: true) { _, _ in
                 // Belegbilder „Schaufenster“ (`-shotStock … -shotStackItem YES`): erst öffnen, wenn der Bestand steht.
                 if TaskShots.stock != nil, UserDefaults.standard.bool(forKey: "shotStackItem"), opened == nil {
                     opened = items.max { $0.createdAt < $1.createdAt }
                 }
-                guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
-                if TaskShots.opensPlan { openedPlan = target } else { opened = target }
+                guard steps.path.isEmpty, let target = TaskShots.target(in: items) else { return }
+                if TaskShots.opensPlan { steps.path = [.plan(target, sell: false)] } else { opened = target }
             }
             .task {
                 // Nur für Belegbilder (`-shotOffers …`): Inserate je Börse gleich öffnen.
@@ -400,6 +398,7 @@ struct StackView: View {
                 }
             }
         }
+        .environment(steps)
     }
 
     /// Inhalt des Menüs „Mehr“ (alte Kopfzeile und „…“ der Startseite „Schaufenster“).
@@ -536,11 +535,10 @@ struct StackView: View {
                 EmptyStartBar(freeLeft: core.purchases.hasAccess ? nil : core.gate.freeScansLeft, onScan: onScan)
             } else {
                 StartBar(search: $search, searches: true,
-                         onSell: sold && !EarningsOne.sellable(items).isEmpty ? { showSellable = true } : nil, onScan: onScan)
+                         onSell: sold && !EarningsOne.sellable(items).isEmpty ? { steps.open(.sellable(newestFirst: true)) } : nil, onScan: onScan)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
         .onAppear {
             // Nur für Belegbilder (`-shotFilter sold`): Gruppe gleich wählen.
             if let shot = UserDefaults.standard.string(forKey: "shotFilter"),
@@ -617,7 +615,7 @@ struct StackView: View {
     }
 
     private func showcaseLink<Label: View>(_ item: ClosetItem, @ViewBuilder label: (StackRowContent) -> Label) -> some View {
-        NavigationLink { StackItemView(item: item).id(item.id) } label: { label(cache.content(for: item, showPrice: showPrice)) }
+        NavigationLink(value: ItemStep.item(item)) { label(cache.content(for: item, showPrice: showPrice)) }
             .buttonStyle(.plain)
             .contextMenu { surfaceMenu(item) }
             .accessibilityActions { surfaceMenu(item) }
@@ -677,7 +675,7 @@ struct StackView: View {
     @ViewBuilder
     private func stackRow(_ item: ClosetItem) -> some View {
         if newSurface {
-            NavigationLink { StackItemView(item: item).id(item.id) } label: {
+            NavigationLink(value: ItemStep.item(item)) {
                 SurfaceStackRow(content: cache.content(for: item, showPrice: showPrice))
             }
             .buttonStyle(.plain)
@@ -685,7 +683,7 @@ struct StackView: View {
             // WW-0104: Bearbeiten, Als verkauft und Löschen auch ohne langes Drücken (VoiceOver-Aktionen).
             .accessibilityActions { surfaceMenu(item) }
         } else {
-            NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
+            NavigationLink(value: ItemStep.item(item)) { StackRow(item: item, showPrice: showPrice) }
                 .buttonStyle(.plain)
                 .contextMenu {
                     Button(role: .destructive) {
@@ -708,7 +706,7 @@ struct StackView: View {
         }
         if StackRowContent.canMarkSold(item) {
             Button {
-                soldPlan = item
+                steps.open(.plan(item, sell: true))
             } label: {
                 Label(T("stack.row.sold"), systemImage: "banknote")
             }
@@ -1202,7 +1200,7 @@ struct StackItemView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint(T("repeat.hint"))
-                        NavigationLink { SellPlanView(item: item) } label: {
+                        NavigationLink(value: ItemStep.plan(item, sell: false)) {
                             QuietRowLabel(title: T("stack.plan"), systemImage: "list.bullet.clipboard")
                         }
                         .buttonStyle(.plain)
@@ -1252,6 +1250,10 @@ struct StackItemView: View {
             item.confirmedFacts = now
             context.keep()
         }
+        // Auf einer Unterseite (`StackItemPage`) geändert: hier übernehmen, sonst schriebe die nächste Antwort den alten Stand zurück.
+        .onChange(of: item.confirmedFacts) { _, now in
+            if confirmed != now { confirmed = now }
+        }
         // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
         .onChange(of: platform) { _, _ in
             shareItems = nil
@@ -1286,7 +1288,11 @@ struct StackItemView: View {
     // MARK: Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026)
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var route: DraftRoute?
+    @Environment(ItemSteps.self) private var steps: ItemSteps?
+    /// Unterseiten liegen als Schritte im Pfad des Stapels, nicht auf dieser schon geöffneten Seite.
+    private var route: Binding<DraftRoute?> {
+        Binding(get: { nil }, set: { if let page = $0 { steps?.open(.page(item, page)) } })
+    }
     @State private var deselected: Set<BoardCell> = []
     /// Weitere Börsen, die der Nutzer hier antippt („Auch einstellen bei“); anfangs keine.
     @State private var also: Set<Boerse.ID> = []
@@ -1294,15 +1300,11 @@ struct StackItemView: View {
     @State private var completing: MissingRun?
     @State private var showsRetake = false
     @State private var confirmDelete = false
-    @State private var toPlan: PlanTarget?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(Video12Offer.checkedKey) private var checkedRaw = ""
 
-    private enum PlanTarget: String, Identifiable, Hashable {
-        case plan, sell
-        var id: String { rawValue }
-    }
+    private func openPlan(sell: Bool) { steps?.open(.plan(item, sell: sell)) }
 
     /// Neue Seite ab Werk. Holt der Inhaber im Archiv (oder in der Vorschau) einen der alten Abschnitte zurück, erscheint die
     /// Seite, zu der er gehört.
@@ -1324,13 +1326,13 @@ struct StackItemView: View {
             price: showcaseCorner(analysis, online: online), shape: ItemShape.of(analysis),
             missing: asksHere ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
             rows: rows, closes: false, onClose: { dismiss() },
-            onRetake: { if RetakeCamera.isAvailable { showsRetake = true } else { route = .photos } },
+            onRetake: { if RetakeCamera.isAvailable { showsRetake = true } else { route.wrappedValue = .photos } },
             asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
             onSize: { size in
                 if let size { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) } else { confirmed.insert("size.none") }
                 context.keep()
             },
-            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
+            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: route, ownsPages: false,
             menu: { showcaseMenu },
             head: {
                 let left = MissingFlow.open(item, deselected: deselected, showPrice: showPrice).map(\.field)
@@ -1346,12 +1348,12 @@ struct StackItemView: View {
             },
             markets: { if item.stage < .sold { showcaseMarkets(cells) } },
             notes: { showcaseNotes(cells) },
-            destination: { showcaseSubpage($0, analysis: analysis) },
+            destination: { _ in EmptyView() },
             bottom: { showcaseButton })
         .onAppear {
             // Nur für Belegbilder (`-shotRoute price`): Unterseite gleich öffnen.
-            if let shot = UserDefaults.standard.string(forKey: "shotRoute").flatMap(DraftRoute.init(rawValue:)), route == nil {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { route = shot }
+            if let shot = UserDefaults.standard.string(forKey: "shotRoute").flatMap(DraftRoute.init(rawValue:)) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { route.wrappedValue = shot }
             }
             // Nur für Belegbilder (`-shotAlso YES`): eine weitere Börse ist schon angehakt.
             if UserDefaults.standard.bool(forKey: "shotAlso"), let first = newMarkets.first { also = [first] }
@@ -1361,7 +1363,6 @@ struct StackItemView: View {
         .fullScreenCover(isPresented: $showsRetake) {
             RetakeCamera { image in replaceMainPhoto(image) }.ignoresSafeArea()
         }
-        .navigationDestination(item: $toPlan) { SellPlanView(item: item, asksSold: $0 == .sell) }
         .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("plan.delete"), role: .destructive) {
                 ResultDrafts.forget(item: item.id)
@@ -1481,7 +1482,7 @@ struct StackItemView: View {
         let waiting = Video12Offer.publishOrder(Video12Offer.resumable(item))
         let step = Self.mainStep(stage: item.stage, create: !create.isEmpty, action: offerAction, waiting: waiting.count, ready: item.listingReadyAt != nil)
         switch step {
-        case .ship: Button { toPlan = .plan } label: { ButtonText(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        case .ship: Button { openPlan(sell: false) } label: { ButtonText(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
         case .scan: Button { core.wantsImmediateScan = true } label: { ButtonText(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
         case .create:
             CreateButton(missing: createQuestions.count) { createOffers(create) }.disabled(create.isEmpty)
@@ -1498,7 +1499,7 @@ struct StackItemView: View {
     }
 
     private var sellButton: some View {
-        Button { toPlan = .sell } label: { ButtonText(T("plan.s3.action"), short: T("ads.fill")) }.accessibilityIdentifier("sellItem")
+        Button { openPlan(sell: true) } label: { ButtonText(T("plan.s3.action"), short: T("ads.fill")) }.accessibilityIdentifier("sellItem")
     }
 
     /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
@@ -1524,13 +1525,13 @@ struct StackItemView: View {
         // „Als verkauft eintragen“ fehlt unten, solange dort etwas anderes ansteht (z. B. nach „Doch nicht online“). Das Blatt ändert den
         // Stand erst mit „Verkauft“; Abbrechen lässt ihn, wie er war (P3).
         if item.stage < .listed, item.listingReadyAt != nil {
-            Button { toPlan = .sell } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
+            Button { openPlan(sell: true) } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
                 .accessibilityIdentifier("sellFromMenu")
         } else if item.stage == .listed, offerAction != .nothing {
-            Button { toPlan = .sell } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
+            Button { openPlan(sell: true) } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
                 .accessibilityIdentifier("sellFromMenu")
         }
-        Button { toPlan = .plan } label: { Label(T("stack.plan"), systemImage: "list.bullet.clipboard") }
+        Button { openPlan(sell: false) } label: { Label(T("stack.plan"), systemImage: "list.bullet.clipboard") }
         Button {
             RepeatStore.pending = RepeatTemplate.make(title: Selling.safeTitle(of: item), marketplace: platform.rawValue,
                                                      shipping: item.shippingSelection, strategy: item.strategy)
@@ -1554,56 +1555,6 @@ struct StackItemView: View {
         item.croppedPhoto = nil
         item.useStudioPhoto = false
         context.keep()
-    }
-
-    @ViewBuilder
-    private func showcaseSubpage(_ route: DraftRoute, analysis: ResaleAnalysis) -> some View {
-        switch route {
-        case .price:
-            if item.stage < .listed { showcasePrice(analysis) } else { SellPlanView(item: item) }
-        case .facts:
-            DraftSubpage(title: T("show.row.facts")) {
-                if ItemShape.of(analysis) == .furniture {
-                    Text(T("show.dims.title")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                    DimensionsCard(item: item)
-                    RowLine()
-                }
-                FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
-                                  pickCondition: { grade in
-                                      item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
-                                      context.keep()
-                                  }, platform: platform)
-                StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
-            }
-        case .shipping:
-            DraftSubpage(title: T("boerse.field.shipping")) {
-                Card { ShippingSection(selection: $item.shippingSelection, suggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping), platform: platform) }
-            }
-        case .photos:
-            DraftSubpage(title: T("boerse.field.photos")) { ItemPhotosCard(item: item) }
-        case .notes:
-            EmptyView()
-        }
-    }
-
-    private func showcasePrice(_ analysis: ResaleAnalysis) -> some View {
-        let range = analysis.price.normalized
-        let suggestion = Selling.orientationPrice(analysis)
-        let own = Selling.stackPrice(of: item)?.price
-        return PricePage(
-            input: PricePageInput(photo: item.showcasePhoto, shape: ItemShape.of(analysis), currency: range.currency, low: range.low, high: range.high,
-                                  value: own ?? suggestion ?? 0, kind: item.priceKind, suggestion: suggestion, lastSale: nil,
-                                  soldSearch: Selling.soldSearchQuery(analysis, confirmed: item.confirmedFacts),
-                                  details: analysis.isOwnEntry ? [] : DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
-                                  keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) },
-                                  graded: analysis),
-            onTake: { value, origin, kind in
-                setPrice(value, origin: origin)
-                item.priceKind = kind
-                context.keep()
-            },
-            onNoPrice: { PriceStep.apply(PriceStep.withoutPrice(), to: item); context.keep() },
-            onGiveaway: { PriceStep.apply(PriceStep.giveaway(), to: item); context.keep() })
     }
 
     // MARK: Preis: eine bewusste Wahl (Astra 4, E5)
@@ -1687,9 +1638,7 @@ struct StackItemView: View {
     /// Eigener Preis oder bewusst gewählte Mitte der Orientierung: ab jetzt bestätigt, zählt in Inserat, „Dir bleiben“ und Summe.
     private func setPrice(_ value: Double, origin: PriceOrigin) {
         Haptics.tick()
-        item.askingPrice = value
-        item.priceOrigin = origin.rawValue
-        if item.stage < .priced { item.stage = .priced }
+        item.takePrice(value, origin: origin)
         editingPrice = false
         priceFocused = false
         priceText = ""
@@ -1980,6 +1929,86 @@ struct HandoverSteps: View {
     }
 }
 
+/// Unterseite eines Teils (Preis, Angaben, Versand, Fotos). Steht für sich im Pfad (`ItemStep.page`) und liest alles aus dem Teil.
+struct StackItemPage: View {
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
+    @Environment(\.modelContext) private var context
+    @Bindable var item: ClosetItem
+    let route: DraftRoute
+    @State private var confirmed: Set<String>
+
+    init(item: ClosetItem, route: DraftRoute) {
+        _item = Bindable(wrappedValue: item)
+        self.route = route
+        _confirmed = State(initialValue: item.confirmedFacts)
+    }
+
+    private var platform: ListingPlatform { Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace) }
+
+    var body: some View {
+        Group {
+            if let analysis = item.analysis { page(analysis) }
+        }
+        .onChange(of: confirmed) { _, now in
+            guard item.confirmedFacts != now else { return }
+            item.confirmedFacts = now
+            context.keep()
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ analysis: ResaleAnalysis) -> some View {
+        switch route {
+        case .price:
+            if item.stage < .listed { price(analysis) } else { SellPlanView(item: item) }
+        case .facts:
+            DraftSubpage(title: T("show.row.facts")) {
+                if ItemShape.of(analysis) == .furniture {
+                    Text(T("show.dims.title")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    DimensionsCard(item: item)
+                    RowLine()
+                }
+                FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
+                                  pickCondition: { grade in
+                                      item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
+                                      context.keep()
+                                  }, platform: platform)
+                StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
+            }
+        case .shipping:
+            DraftSubpage(title: T("boerse.field.shipping")) {
+                Card { ShippingSection(selection: $item.shippingSelection, suggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping), platform: platform) }
+            }
+        case .photos:
+            DraftSubpage(title: T("boerse.field.photos")) { ItemPhotosCard(item: item) }
+        case .notes:
+            EmptyView()
+        }
+    }
+
+    private func price(_ analysis: ResaleAnalysis) -> some View {
+        let range = analysis.price.normalized
+        let suggestion = Selling.orientationPrice(analysis)
+        let own = Selling.stackPrice(of: item)?.price
+        return PricePage(
+            input: PricePageInput(photo: item.showcasePhoto, shape: ItemShape.of(analysis), currency: range.currency, low: range.low, high: range.high,
+                                  value: own ?? suggestion ?? 0, kind: item.priceKind, suggestion: suggestion, lastSale: nil,
+                                  soldSearch: Selling.soldSearchQuery(analysis, confirmed: item.confirmedFacts),
+                                  details: analysis.isOwnEntry ? [] : DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
+                                  keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) },
+                                  graded: analysis),
+            onTake: { value, origin, kind in
+                Haptics.tick()
+                item.takePrice(value, origin: origin)
+                item.priceKind = kind
+                context.keep()
+            },
+            onNoPrice: { PriceStep.apply(PriceStep.withoutPrice(), to: item); context.keep() },
+            onGiveaway: { PriceStep.apply(PriceStep.giveaway(), to: item); context.keep() })
+    }
+}
+
 /// Nach Speichern oder Übergabe: „Nächstes offenes Teil“ und „Weiter fotografieren“ (Astra 4, E9).
 struct NextUpCard: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
@@ -2007,7 +2036,7 @@ struct NextUpCard: View {
     @ViewBuilder
     private var rows: some View {
         if let next = Selling.nextOpen(items, after: current, showPrice: showPrice) {
-            NavigationLink { StackItemView(item: next).id(next.id) } label: {
+            NavigationLink(value: ItemStep.item(next)) {
                 QuietRowLabel(title: T("stack.nextOpen"), systemImage: "arrow.right.circle")
             }
             .buttonStyle(.plain)

@@ -30,8 +30,8 @@ struct EarningsView: View {
     @State private var digestCache = EarningsDigestCache()
     /// DA-Z2-0011 (nahe Fassung): gewählter Zeitraum der Einnahmen-Karte.
     @State private var period: EarningsPeriod = .month
-    /// WW-0263 (N1, nur Vorschau „Einnahmen neu“): Liste der Sachen, die online sind, zum Eintragen eines Verkaufs.
-    @State private var showSellable = false
+    /// Offene Unterseiten; WW-0263 (N1): „Verkauf eintragen“ führt zu den Sachen, die online sind (`.sellable`).
+    @State private var steps = ItemSteps()
     private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
     /// WW-0256 (Ehrlichkeit, ab Werk): Ein Ziel gibt es nur, wenn der Nutzer eines gespeichert hat. Vorher nahm die Seite
     /// 100 € an („Noch 100 € bis zu deinem Ziel“), auch nach „kein Ziel“ im Fragebogen.
@@ -73,15 +73,19 @@ struct EarningsView: View {
     var body: some View {
         let _ = previewWatch.signature
         let _ = NewSurface.isOn ? digestCache.refresh(items) : nil
-        NavigationStack {
-            if usesShowcase {
-                ShowcaseEarnings(items: items, months: digestCache.current.months, accuracy: digestCache.current.accuracy,
-                                 goal: goal, onScan: onScan)
-                    .backHome(T("tab.earnings"))
-            } else {
-                fullPage
+        NavigationStack(path: $steps.path) {
+            Group {
+                if usesShowcase {
+                    ShowcaseEarnings(items: items, months: digestCache.current.months, accuracy: digestCache.current.accuracy,
+                                     goal: goal, onScan: onScan)
+                        .backHome(T("tab.earnings"))
+                } else {
+                    fullPage
+                }
             }
+            .itemSteps()
         }
+        .environment(steps)
     }
 
     /// „Schaufenster“ ab Werk; die Vorschau „Einnahmen neu“ und ihre Wahl zum Ring zeigen weiter die ausführliche Seite.
@@ -238,7 +242,7 @@ struct EarningsView: View {
                     // WW-0263 (N1, nur Vorschau): Ist etwas online, führt ein Knopf zur Liste dieser Sachen (auch nach dem
                     // ersten Verkauf).
                     if earningsOn, !EarningsOne.sellable(items).isEmpty {
-                        Button { showSellable = true } label: {
+                        Button { steps.open(.sellable(newestFirst: false)) } label: {
                             Label(T("earn3.sell"), systemImage: "checkmark.seal")
                         }
                         .planSecondaryButton()
@@ -340,8 +344,6 @@ struct EarningsView: View {
             .pageGround()
             .navigationTitle(T("tab.earnings"))
             .backHome(T("tab.earnings"))
-            // WW-0263 (N1): „Verkauf eintragen“ führt zu den Sachen, die online sind (nur Vorschau).
-            .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
             // Beim Scrollen darf unter dem Titel kein Inhalt durchschimmern (Bild 16a, 4.12.).
             .toolbarBackground(.visible, for: .navigationBar)
             .solidTopEdge()

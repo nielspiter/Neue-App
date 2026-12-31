@@ -67,7 +67,7 @@ struct SellableListView: View {
                 Text(T("earn3.sell.none")).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(sellable) { item in
-                    NavigationLink { SellPlanView(item: item, asksSold: true) } label: {
+                    NavigationLink(value: ItemStep.plan(item, sell: true)) {
                         HStack(spacing: 12) {
                             ItemThumb(data: item.photo, size: 40)
                                 .accessibilityHidden(true)
