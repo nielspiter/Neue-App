@@ -509,6 +509,8 @@ struct CatchHeadline: View {
     var showsPlace = true
     /// Schriftgröße der Art.
     var size: CGFloat = 17
+    /// Antippen ändert die Art: Der Stift steht neben dem Namen.
+    var isEditable = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -520,11 +522,14 @@ struct CatchHeadline: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 4)
             }
-            Text(item.displaySpecies)
-                .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : size, .semibold))
-                .foregroundStyle(FangStyle.ink)
-                .wholeWords(item.displaySpecies)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(item.displaySpecies)
+                    .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : size, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .wholeWords(item.displaySpecies)
+                    .fixedSize(horizontal: false, vertical: true)
+                if isEditable { EditMark() }
+            }
             if isRecord {
                 // Eine Auszeichnung, kein Verweis: darum in Schriftfarbe.
                 Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.ink)

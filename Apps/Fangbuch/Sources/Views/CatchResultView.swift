@@ -183,12 +183,15 @@ struct CatchResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             BoldHero(image: image, ends: ends, reach: boldReach(ends) ?? BoldPhotoMath.Reach(), info: lengthInfo, minSize: minSize, below: boldHeight)
             VStack(alignment: .leading, spacing: 0) {
-                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
+                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: boldTapsNumber) { speciesHead }
                 facts.padding(.horizontal, FangStyle.gutter)
             }
             .readsHeight($boldHeight)
         }
     }
+
+    /// Ist erst die Art zu bestätigen, führt nur dieser Knopf. „Nachmessen“ steht dann als Stift an der Zahl, danach wieder als Knopf.
+    private var boldTapsNumber: Bool { tapsNumber || Self.asksForSpecies(outcome) }
 
     /// Gewässer und Köder links, der Umschalter „Zurückgesetzt / Entnommen“ rechts: So bleibt darüber Platz für das Foto.
     private var boldEntry: some View {
@@ -210,23 +213,6 @@ struct CatchResultView: View {
             .buttonStyle(.plain)
             .accessibilityHint(T("water.at.change"))
             FateSwitch(released: fate).frame(width: 224)
-        }
-    }
-
-    /// Zwei Knöpfe stehen nebeneinander, der volle rechts.
-    @ViewBuilder private var boldActions: some View {
-        if Self.asksForSpecies(outcome) {
-            HStack(spacing: 10) {
-                Button(T("result.save.short"), action: save).buttonStyle(FangSoftButtonStyle())
-                Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
-            }
-        } else if Self.asksForMeasure(outcome, length: lengthInfo) {
-            HStack(spacing: 10) {
-                Button(T("result.save.short"), action: save).buttonStyle(FangSoftButtonStyle())
-                Button(T("result.measure.action"), action: openMeasure).buttonStyle(FangPrimaryButtonStyle())
-            }
-        } else {
-            actions
         }
     }
 
@@ -257,7 +243,7 @@ struct CatchResultView: View {
                     }
                 }
             } actions: {
-                if boldEnds == nil { actions } else { boldActions }
+                actions
             } more: {
                 EmptyView()
             }
@@ -490,12 +476,15 @@ struct CatchResultView: View {
     /// Schonzeit mit Datum und der Weg zum Amt, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
         let isBold: Bool = boldEnds != nil
+        // Auf dem kleinsten iPhone rückt alles etwas zusammen, damit es über den beiden Knöpfen steht.
+        let isSmall: Bool = FangScreen.bounds.height < 700
+        let boldGap: CGFloat = isSmall ? 10 : 16
         return VStack(alignment: .leading, spacing: 0) {
             if isDoubtful { speciesChoices }
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, isAiry: isBold) { showsRule = true }
-                .padding(.top, large ? 0 : (isBold ? 16 : 8))
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? 14 : 4)
-            if isBold { boldEntry.padding(.top, 10) } else { entryRow }
+                .padding(.top, large ? 0 : (isBold ? boldGap : 8))
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? boldGap : 4)
+            if isBold { boldEntry.padding(.top, isSmall ? 6 : 10) } else { entryRow }
             if origin != .camera || !moment.isHere { whenRow }
             if !isBold { FateSwitch(released: fate).padding(.top, 12) }
             keepWarning

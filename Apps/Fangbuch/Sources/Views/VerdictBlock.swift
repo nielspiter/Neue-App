@@ -261,8 +261,10 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen, die Quelle und der Weg zum Amt in einem Absatz.
+    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen; Schonzeit, Quelle und der Weg zum Amt in einem Absatz.
     var isAiry = false
+    /// Im eigenen Fang: Spricht nichts dagegen, tritt die Antwort hinter den Fang zurück. Warnungen und Verbote bleiben, wie sie sind.
+    var isQuiet = false
     let onOpen: () -> Void
     /// Schonmaß und Schonzeit sind aufgeklappt.
     @State private var isOpen = false
@@ -295,6 +297,8 @@ struct VerdictBlock: View {
                             if namesSize { line(text.detail, 15) }
                             if let today = text.today { line(today, 15) }
                             sourceAndLink
+                        } else if isAiry, !large {
+                            airyFacts
                         } else {
                             facts
                             if !large { flowing(nil, 15) } else { sourceAndLink }
@@ -426,16 +430,17 @@ struct VerdictBlock: View {
     /// Kleiner als der Name des Fischs, mit demselben Zeichen wie auf der Fangkarte.
     @ViewBuilder private var answer: some View {
         let title = text.compact.isEmpty ? text.title : text.compact
+        let steps: Bool = isQuiet && text.mark == .passes
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if !large {
                 Image(systemName: text.mark.rawValue)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: steps ? 15 : 18, weight: .semibold))
                     .foregroundStyle(text.color)
                     .accessibilityHidden(true)
             }
             Text(title)
-                .font(FangStyle.font(17, .semibold))
-                .foregroundStyle(text.color)
+                .font(FangStyle.font(steps ? 15 : 17, .semibold))
+                .foregroundStyle(steps ? FangStyle.ink : text.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
@@ -452,12 +457,19 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
+    /// Neue Gestaltung: erst Schonmaß und Hinweise, dann Schonzeit und Quelle als ein Absatz, die Schonzeit halbfett.
+    @ViewBuilder private var airyFacts: some View {
+        if namesSize { line(text.detail, 15) }
+        ForEach(text.notes.filter { $0 != text.under }, id: \.self) { note in line(note, 15) }
+        flowing(text.season, 15, weight: .semibold)
+    }
+
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
     private var paragraph: some View { flowing(text.today, 15) }
 
-    private func flowing(_ first: String?, _ size: CGFloat) -> some View {
+    private func flowing(_ first: String?, _ size: CGFloat, weight: Font.Weight = .regular) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
-        let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
+        let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink).fontWeight(weight)
         let origin: Text = Text(verbatim: source + " ").foregroundColor(isAiry ? FangStyle.sub : FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)

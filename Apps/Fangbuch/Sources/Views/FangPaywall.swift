@@ -12,6 +12,8 @@ struct FangPaywall: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -51,10 +53,13 @@ struct FangPaywall: View {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner, dann legt sich der Fisch
                 // flach, auf dem kleinsten iPhone steht ein kleines Beispiel in einer Zeile. Reicht es auch so nicht, rollt der Text und der
                 // Knopf steht fest.
+                // In der neuen Gestaltung ist das Bild von Anfang an kleiner, der freie Platz trennt Bild, Gratis-Umfang und Preise.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, picture: .hanging(270))
-                    page(plans, selected, picture: .hanging(240))
-                    page(plans, selected, picture: .hanging(210))
+                    if LookVariant.shown(lookRaw) != .bold {
+                        page(plans, selected, picture: .hanging(270))
+                        page(plans, selected, picture: .hanging(240))
+                        page(plans, selected, picture: .hanging(210))
+                    }
                     page(plans, selected, picture: .hanging(180))
                     page(plans, selected, picture: .lying(96))
                     page(plans, selected, picture: .lying(64))
@@ -76,6 +81,14 @@ struct FangPaywall: View {
     /// Wie viel Platz das Bild bekommt: der Fisch am hängenden Lineal, flach am liegenden, oder keins.
     private enum Picture {
         case hanging(CGFloat), lying(CGFloat), small, none
+
+        /// Kleinstes iPhone: Die Abstände geben nach, bevor Preise oder Knopf rollen.
+        var isTight: Bool {
+            switch self {
+            case .hanging, .lying: return false
+            case .small, .none: return true
+            }
+        }
     }
 
     /// Der Knopf steht fest am unteren Rand, der Text rollt darüber.
@@ -90,16 +103,16 @@ struct FangPaywall: View {
     private func page(_ plans: [FangPlan], _ selected: FangPlan?, picture: Picture, hasButton: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
-            // Übriger Platz verteilt sich gleich über und unter dem Bild. Die Mengen gehören zu den Tarifen und stehen direkt darunter,
+            // Übriger Platz verteilt sich gleich über und unter dem Bild. Die Mengen gehören zum Gratis-Umfang und stehen direkt darunter,
             // Abbuchung und Kündigung gehören zum Knopf.
             Spacer(minLength: 0)
             hero(picture)
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 16)
                 sentence(T("paywall.free"))
-                planList(plans, selected).padding(.top, 16)
-                limits(selected).padding(.top, 8)
-                charge(selected).padding(.top, 12)
+                steadyLimits(plans, selected).padding(.top, 4)
+                planList(plans, selected).padding(.top, picture.isTight ? 14 : 20)
+                charge(selected).padding(.top, picture.isTight ? 14 : 24)
                 if hasButton { buyButton(selected).padding(.top, 14) }
                 links
             }
@@ -147,8 +160,8 @@ struct FangPaywall: View {
                         .wholeText(15)
                         .padding(.top, 8)
                 }
-                limits(selected).padding(.top, 8)
                 sentence(T("paywall.free")).padding(.top, 12)
+                limits(selected).padding(.top, 8)
             }
             .padding(.horizontal, FangStyle.gutter)
         }
@@ -272,6 +285,15 @@ struct FangPaywall: View {
             .foregroundStyle(FangStyle.sub)
             .fixedSize(horizontal: false, vertical: true)
             .wholeText(13)
+    }
+
+    /// Hält den Platz des längeren Satzes frei, damit die Preise darunter beim Umschalten nicht springen.
+    private func steadyLimits(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
+        let longest: FangPlan? = plans.first { $0.trialDays > 0 } ?? selected
+        return ZStack(alignment: .topLeading) {
+            limits(longest).hidden().accessibilityHidden(true)
+            limits(selected)
+        }
     }
 
     /// „25 Fänge am Tag, 150 im Monat. In der Testzeit 10 am Tag, zusammen 30.“ (reine Logik, getestet).

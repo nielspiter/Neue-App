@@ -176,7 +176,7 @@ struct MeasuredPhoto: View {
     var span: ClosedRange<CGFloat>? = nil
     /// Feste Lage des Bilds (neue Gestaltung); `nil` = es füllt die Fläche, der Fisch in der Mitte.
     var frame: CGRect? = nil
-    /// Neue Gestaltung: Das Schild des Schonmaßes steht unter dem Maßband statt über der Hand, seine Linie ist kräftiger.
+    /// Neue Gestaltung: Das Schild des Schonmaßes steht unter dem Maßband statt über der Hand.
     var isBold = false
 
     var body: some View {
@@ -281,7 +281,7 @@ struct MinimumMark: View {
     let minimum: PhotoMinimum
     let rect: CGRect
     let box: CGSize
-    /// Schild unter dem Maßband auch bei üblicher Schrift, kräftigere Linie (neue Gestaltung).
+    /// Schild unter dem Maßband auch bei üblicher Schrift (neue Gestaltung).
     var isBold = false
 
     /// Auf dem Foto immer das kräftige Rot, auch im Dunkelmodus.
@@ -312,8 +312,8 @@ struct MinimumMark: View {
                     var line = Path()
                     line.move(to: place.from)
                     line.addLine(to: place.to)
-                    context.stroke(line, with: .color(edge), lineWidth: isBold ? 7 : 4)
-                    context.stroke(line, with: .color(tint), lineWidth: isBold ? 4 : 2)
+                    context.stroke(line, with: .color(edge), lineWidth: 4)
+                    context.stroke(line, with: .color(tint), lineWidth: 2)
                 }
                 Text(T("board.a11y.min", CatchInsights.cm(minimum.cm).glued))
                     .font(.system(size: size, weight: .semibold))

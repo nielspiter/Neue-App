@@ -74,7 +74,7 @@ final class LookVariantTests: XCTestCase {
             for screen in phones {
                 XCTAssertTrue(BoldPhotoMath.fits(image: landscape, ends: value, reach: BoldPhotoMath.Reach(), screen: screen), name)
                 let most = BoldPhotoMath.usual(image: landscape, ends: value, reach: BoldPhotoMath.Reach(), screen: screen)
-                for height in stride(from: BoldPhotoMath.least, through: most, by: 10) {
+                for height in stride(from: BoldPhotoMath.lowest(screen), through: most, by: 10) {
                     check(value, BoldPhotoMath.Reach(), height, screen, name)
                 }
             }
@@ -99,6 +99,20 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(height, 270)
         let box = CGSize(width: screen.width, height: height)
         XCTAssertGreaterThan(BoldPhotoMath.frame(image: landscape, ends: ends, reach: reach, box: box).width, 393 * 1.08)
+    }
+
+    /// Eine Schätzung zeigt das Foto flacher, der Fisch bleibt gleich groß und ganz im Bild.
+    func testGuessKeepsThePhotoLow() {
+        for screen in phones {
+            let reach = BoldPhotoMath.reach(ends, minimum: 0.5, span: 0.94...1.06)
+            let height = BoldPhotoMath.usual(image: landscape, ends: ends, reach: reach, screen: screen, isGuess: true)
+            XCTAssertLessThanOrEqual(height, 240)
+            XCTAssertGreaterThanOrEqual(height, 200)
+            check(ends, reach, height, screen, "geschätzt")
+            check(ends, reach, BoldPhotoMath.lowest(screen), screen, "geschätzt, niedrig")
+        }
+        XCTAssertEqual(BoldPhotoMath.usual(image: landscape, ends: ends, reach: BoldPhotoMath.Reach(), screen: CGSize(width: 393, height: 852),
+                                           isGuess: true), 240)
     }
 
     /// Ein stehender Fisch passt nicht in die Breite: Dann gilt die bisherige Karte.

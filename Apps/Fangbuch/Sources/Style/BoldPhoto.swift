@@ -7,6 +7,13 @@ import PhotoCore
 enum BoldPhotoMath {
     /// Niedriger wird das Foto nie; reicht der Platz dann nicht, rollt die Seite.
     static let least: CGFloat = 200
+    /// Auf dem kleinsten iPhone gibt es weiter nach, damit Gewässer und Verbleib über den beiden Knöpfen stehen.
+    static let leastSmall: CGFloat = 170
+    /// Eine Schätzung ist noch kein Ergebnis: Das Foto ist flacher, der nächste Schritt darunter führt.
+    static let guessed: CGFloat = 240
+
+    static func lowest(_ screen: CGSize) -> CGFloat { screen.height < 700 ? leastSmall : least }
+
     /// Luft zwischen dem Maul und dem Bildrand.
     static let lead: CGFloat = 12
     /// Luft hinter dem Schwanzende; liegt die Linie des Schonmaßes dahinter, deutlich mehr, damit sie nicht am Bildrand untergeht.
@@ -53,10 +60,11 @@ enum BoldPhotoMath {
     }
 
     /// Übliche Höhe, wenn darunter genug Platz ist: höchstens so hoch, dass Maul und letzte Linie noch in die Breite passen.
-    static func usual(image: CGSize, ends: FishEnds, reach: Reach, screen: CGSize) -> CGFloat {
-        guard image.width > 0 else { return least }
+    static func usual(image: CGSize, ends: FishEnds, reach: Reach, screen: CGSize, isGuess: Bool = false) -> CGFloat {
+        guard image.width > 0 else { return lowest(screen) }
         let widest: CGFloat = (screen.width - lead - reach.trail) / part(ends, reach)
-        return max(min(screen.height * 0.42, widest * image.height / image.width), least)
+        let most: CGFloat = isGuess ? guessed : screen.height * 0.42
+        return max(min(most, widest * image.height / image.width), lowest(screen))
     }
 
     /// Lage des ganzen Bilds hinter der Fläche `box`: Es füllt sie, und der Fisch ist darin so groß wie möglich.
@@ -85,7 +93,7 @@ enum BoldPhotoMath {
     /// Liegt der Fisch, und passt alles auch dann noch ins Foto, wenn es am niedrigsten ist? Sonst bleibt die bisherige Karte.
     static func fits(image: CGSize, ends: FishEnds, reach: Reach, screen: CGSize) -> Bool {
         guard image.width > 0, image.height > 0, isLying(image: image, ends: ends) else { return false }
-        let area = CGSize(width: screen.width, height: least)
+        let area = CGSize(width: screen.width, height: lowest(screen))
         let whole = frame(image: image, ends: ends, reach: reach, box: area)
         let visible = CGRect(origin: .zero, size: area).insetBy(dx: 3, dy: 3)
         return [0, 1, reach.last].allSatisfy { visible.contains(point(ends, $0, in: whole)) }
@@ -112,8 +120,8 @@ struct BoldHero: View {
 
     var body: some View {
         let screen = FangScreen.bounds.size
-        let usual = BoldPhotoMath.usual(image: image.size, ends: ends, reach: reach, screen: screen)
-        let height = FangFold.photo(usual: usual, least: BoldPhotoMath.least, below: below, fold: fold)
+        let usual = BoldPhotoMath.usual(image: image.size, ends: ends, reach: reach, screen: screen, isGuess: info.span != nil)
+        let height = FangFold.photo(usual: usual, least: BoldPhotoMath.lowest(screen), below: below, fold: fold)
         let frame = BoldPhotoMath.frame(image: image.size, ends: ends, reach: reach, box: CGSize(width: screen.width, height: height))
         // Das Foto selbst ist stumm, darum trägt die Hülle die Ansage.
         ZStack {

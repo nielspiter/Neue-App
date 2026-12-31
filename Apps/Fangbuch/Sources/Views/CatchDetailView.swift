@@ -154,14 +154,16 @@ struct CatchDetailView: View {
     /// Das Urteil als ein Block direkt unter Foto und Länge. Ein Rand in seiner Farbe statt einer Fläche: So bleibt die Schrift darin gut lesbar.
     private var verdict: some View {
         let text = VerdictText(outcome: item.outcome, species: item.fishSpecies, region: item.region, length: item.lengthInfo, date: item.date)
-        return VerdictBlock(text: text) { showsRule = true }
+        // Der eigene Fang führt: Ohne Einwand ist der Rahmen eine graue Haarlinie, Warnung und Verbot behalten ihre Farbe.
+        let isCalm: Bool = text.mark == .passes
+        return VerdictBlock(text: text, isQuiet: true) { showsRule = true }
             .padding(.horizontal, 16)
             .padding(.top, 14)
             // Unten knapp: Der Weg zum Amt ist schon 44 Punkte hoch.
             .padding(.bottom, 1)
             .overlay {
                 RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
-                    .strokeBorder(text.color.opacity(0.4), lineWidth: 1.5)
+                    .strokeBorder(isCalm ? FangStyle.hairline : text.color.opacity(0.4), lineWidth: isCalm ? FangStyle.hair : 1.5)
             }
     }
 
@@ -226,7 +228,7 @@ struct CatchDetailView: View {
                 }
             } else {
                 CatchPicture(item: item, showsMinimum: !item.released)
-                CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsPlace: false)
+                speciesButton { CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsPlace: false, isEditable: true) }
                     .padding(.horizontal, FangStyle.gutter)
                     .padding(.top, item.lengthCm > 0 ? HangMath.air - HangingScale.foot : HangMath.air)
             }
@@ -254,7 +256,16 @@ struct CatchDetailView: View {
     }
 
     private func headline(_ isRecord: Bool) -> some View {
-        CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, showsPlace: false, size: 28)
+        speciesButton {
+            CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, showsPlace: false, size: 28, isEditable: true)
+        }
+    }
+
+    /// Name und Länge ändern sich überall gleich: antippen, der Stift zeigt es. So steht der Name nur einmal auf der Seite.
+    private func speciesButton<Label: View>(@ViewBuilder label: () -> Label) -> some View {
+        Button { pickingSpecies = true } label: { label().contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("result.species.change"))
     }
 
     private var photoSheet: some View {
@@ -351,29 +362,10 @@ struct CatchDetailView: View {
 
     private var entryBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Button { pickingSpecies = true } label: {
-                    // Der Name wie in der Zeile zum Gewässer, darunter leise der wissenschaftliche.
-                    valueRow(T("detail.species")) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(item.speciesName).font(FangStyle.text(.body))
-                            if !item.latinName.isEmpty {
-                                Text(item.latinName).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
-                            }
-                        }
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                        FangChange(word: T("water.at.change"))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("result.species.change") + ", " + item.speciesName)
-                valueRow(T("result.log.water")) {
-                    TextField(T("result.log.water.placeholder"), text: $item.water, axis: .vertical)
-                        .font(FangStyle.text(.body))
-                        .textInputAutocapitalization(.words)
-                }
+            valueRow(T("result.log.water")) {
+                TextField(T("result.log.water.placeholder"), text: $item.water, axis: .vertical)
+                    .font(FangStyle.text(.body))
+                    .textInputAutocapitalization(.words)
             }
             VStack(alignment: .leading, spacing: 4) {
                 quietLabel(T("result.log.bait"))
@@ -390,6 +382,8 @@ struct CatchDetailView: View {
                 .tint(FangStyle.chartreuse)
             let moon = CatchInsights.MoonPhase.of(item.date)
             FangFact(title: T("detail.moon"), value: moon.title)
+            // Der deutsche Name steht oben, hier nur leise der wissenschaftliche.
+            if !item.latinName.isEmpty { FangFact(title: T("detail.species"), value: item.latinName) }
             if item.latitude != nil { placeRow }
         }
     }
@@ -430,16 +424,7 @@ struct CatchDetailView: View {
     /// Zeile mit Beschriftung und Wert, 52 Punkte hoch, mit Haarlinie. Bei großer Schrift steht der Wert darunter.
     private func valueRow<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
         FangStack(alignment: .center, spacing: 10) {
-            // Beide Beschriftungen sind gleich breit, damit die Werte auf einer Kante stehen.
-            ZStack(alignment: .leading) {
-                if !typeSize.isAccessibilitySize {
-                    ForEach(["detail.species", "result.log.water"], id: \.self) { key in
-                        quietLabel(T(key)).hidden().accessibilityHidden(true)
-                    }
-                }
-                quietLabel(title)
-            }
-            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+            quietLabel(title).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             value()
         }
         .padding(.vertical, 8)
