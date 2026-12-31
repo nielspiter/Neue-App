@@ -367,6 +367,13 @@ struct PlusView: View {
     }
 }
 
+/// Maße der Plus-Seite je Bildschirm. Auf dem iPhone SE lag der Kasten mit den geplanten Preisen halb unter dem Knopf.
+enum PlusFit {
+    static func isShort(screen: CGFloat) -> Bool { screen < 700 }
+    /// Höhe der Ortsbilder: Auf dem kleinen iPhone geben sie nach, nicht der Text.
+    static func stripHeight(screen: CGFloat) -> CGFloat { isShort(screen: screen) ? 72 : 120 }
+}
+
 /// Plus, solange nichts verkauft wird: fünf Orte mit einem Platz zeigen, worum es geht. Zwei davon sind gratis, drei kämen
 /// dazu (gestrichelt). Darunter die zwei anderen Vorteile, dann offen: noch nicht zu kaufen, und was geplant ist. Der eine Knopf führt zurück.
 struct PlusPreview<Links: View>: View {
@@ -387,6 +394,8 @@ struct PlusPreview<Links: View>: View {
     var body: some View {
         if big {
             largePage
+        } else if PlusFit.isShort(screen: Typo.screenHeight) {
+            shortPage
         } else {
             FootPage {
                 Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).padding(.top, 2)
@@ -401,21 +410,46 @@ struct PlusPreview<Links: View>: View {
         }
     }
 
-    /// Sehr große Schrift: Die geplanten Preise und „Gratis weitermachen“ stehen fest, darüber rollt der Rest.
+    /// Kleines iPhone: flachere Bilder, der Kasten mit den Preisen gleich danach und immer ganz zu sehen; bei größerer Schrift steht er
+    /// noch vor den Bildern.
+    private var shortPage: some View {
+        let pricesFirst = typeSize > .large
+        return VStack(spacing: 0) {
+            WholeBlocksScroll {
+                Group {
+                    Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).padding(.top, 2)
+                    if pricesFirst { planned.padding(.top, 12) }
+                    strips.padding(.top, 12)
+                    if !pricesFirst { planned.padding(.top, 14) }
+                    gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, 16)
+                    gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, 11).padding(.bottom, 24)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+            }
+            .scrollForScreenshots()
+            BottomArea {
+                goOn
+                links
+            }
+        }
+    }
+
+    /// Sehr große Schrift: „Noch nicht zu kaufen“, die geplanten Preise und „Gratis weitermachen“ stehen fest, darüber rollt der Rest.
+    /// Zuerst kommen kurze Zeilen: Ein hoher Block rutscht sonst ganz nach unten und lässt den Ausschnitt halb leer.
     private var largePage: some View {
         VStack(spacing: 0) {
             WholeBlocksScroll {
                 Group {
                     Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    Txt(T("plus.locked.title"), .heading).padding(.top, 14)
-                    Txt(T("plus.locked")).padding(.top, 4)
-                    ForEach(offers) { offer in price(offer, inset: 40).padding(.top, 10) }
-                    Txt(T("plus.samePrice"), .note, Palette.sub).padding(.top, 10)
-                    Txt(T("plus.strip.free", Quota.freeApplications), .body, weight: .semibold).padding(.top, 30)
+                    Txt(T("plus.strip.free", Quota.freeApplications), .body, weight: .semibold).padding(.top, 14)
                     Txt(T("plus.strip.more", Quota.plusApplications - Quota.freeApplications), .body, Palette.accent, weight: .semibold)
                         .padding(.top, 4)
                     gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, 26)
                     gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, 22)
+                    Txt(T("plus.locked")).padding(.top, 30)
+                    ForEach(offers) { offer in price(offer, inset: 40).padding(.top, 10) }
+                    Txt(T("plus.samePrice"), .note, Palette.sub).padding(.top, 10)
                     links.padding(.top, 24).padding(.bottom, 24)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -470,7 +504,7 @@ struct PlusPreview<Links: View>: View {
     /// Gratis ist der Platz angefragt, mit Plus käme er dazu: noch gestrichelt.
     private func strip(_ place: (motif: PlaceMotif, light: DayLight), width: CGFloat, isFree: Bool) -> some View {
         PlaceScene(motif: place.motif, light: place.light, crop: .strip)
-            .frame(width: width, height: 120)
+            .frame(width: width, height: PlusFit.stripHeight(screen: Typo.screenHeight))
             .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
             .padding(.bottom, 22)
             .overlay(alignment: .bottom) {

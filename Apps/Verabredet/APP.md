@@ -12,7 +12,7 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Eigener Steckbrief, Pläne, Anfragen, Nachrichten, Meldungen | echt gespeichert, aber nur auf dem iPhone; erreichen niemanden |
 | Echtheits-Prüfung, Foto-Rat | echte Foto-KI nur mit eingerichtetem Vermittlungs-Dienst; sonst gekennzeichnetes Beispiel, das nichts vergibt, verbraucht oder speichert und nur neben gezeichneten Musterfotos steht (`SampleContent.checkJob`) |
 | Konto, Server, Moderation, Mitteilung bei Zusage | fehlt (braucht das Ja des Inhabers). Vorher nicht einreichen |
-| Plus kaufen | gesperrt, solange es keine echten Mitglieder gibt: Schalter `AppRecipe.plusIsForSale` (Vorgabe `false`). Bis dahin ist die Seite eine ehrliche Ankündigung ohne Kaufknopf und ohne „Käufe wiederherstellen“; beides erscheint erst mit dem Verkauf |
+| Plus kaufen | gesperrt, solange es keine echten Mitglieder gibt: Schalter `AppRecipe.plusIsForSale` (Vorgabe `false`). Bis dahin ist die Seite eine ehrliche Ankündigung ohne Kaufknopf und ohne „Käufe wiederherstellen“; beides erscheint erst mit dem Verkauf. Auf dem iPhone SE steht der Kasten mit den geplanten Preisen ganz über dem Knopf, in größter Schrift stehen „Noch nicht zu kaufen“ und die Preise einmal und fest beim Knopf |
 | Porträts und Ortsbilder | Zeichnungen (`Assets.xcassets/Menschen`, `Orte`: zehn Orte in drei Lichtern, je leer und mit besetzten Plätzen `-voll`, erzeugt aus `entwuerfe/orte`: `szenen.py`, `render.js`, `ablegen.py`); Porträts nur für erfundene Personen |
 
 ## Steckbrief

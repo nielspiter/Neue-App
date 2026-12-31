@@ -1209,6 +1209,10 @@ final class WordingTests: XCTestCase {
                 XCTAssertEqual(core[key], table(code)["core.onboarding.price.locked"], "\(code) \(key)")
             }
         }
+        // Nur das iPhone SE bekommt flachere Bilder und die Preise weiter oben.
+        XCTAssertTrue(PlusFit.isShort(screen: 667))
+        XCTAssertFalse(PlusFit.isShort(screen: 844))
+        XCTAssertLessThan(PlusFit.stripHeight(screen: 667), PlusFit.stripHeight(screen: 844))
         let planned = PlusOffer.planned(AppRecipe.config.subscriptions)
         XCTAssertEqual(planned.map(\.isYear), [true, false])
         XCTAssertTrue(planned.allSatisfy { $0.product == nil }, "Geplante Preise lassen sich nicht kaufen")
