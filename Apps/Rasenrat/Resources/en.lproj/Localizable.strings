@@ -777,7 +777,8 @@
 "draft.discard" = "Discard";
 "draft.keep" = "Keep editing";
 "paywall.renewsLine" = "%@, renews automatically";
-"home.mow.hint" = "Drag the mower to the tick";
+"home.titleUntil" = "%1$@ until %2$@";
+"home.month.count" = "%1$@: %2$d of %3$d done";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

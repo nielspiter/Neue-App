@@ -777,7 +777,8 @@
 "draft.discard" = "Weggooien";
 "draft.keep" = "Verder bewerken";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
-"home.mow.hint" = "Sleep de maaier naar het vinkje";
+"home.titleUntil" = "%1$@ tot en met %2$@";
+"home.month.count" = "%1$@: %2$d van %3$d gedaan";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

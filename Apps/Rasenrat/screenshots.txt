@@ -163,7 +163,7 @@ s-pl-ich -shotStage 2 -seedDemo YES -startTab profile -shotSmall YES -shotDate 2
 s-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
 s-pl-frage -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
 s-pl-schritt-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
-# n- = neue Gestaltung der Startseite (Mäher-Bahn); n-gift- ist der Sonderzustand. Bei größter Schrift bleibt die bisherige Seite.
+# n- = neue Gestaltung der Startseite (Foto der Stelle, Rasenstreifen, „Erledigt“); k = iPhone SE, g = größte Schrift, d = dunkel.
 light
 n-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold
 n-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES
@@ -179,7 +179,26 @@ n-k-pl-gift -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -s
 n-k-fr-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES -AppleLanguages (fr)
 n-ich -shotStage 2 -seedDemo YES -startTab profile -shotDate 2027-09-11 -lookVariant bold
 n-g-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-zweiter-schritt -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone rake
+n-fertig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone all
+n-anderes-foto -shotStage 2 -seedDemo YES -shotDate 2027-11-11 -lookVariant bold
+n-winter -shotStage 2 -seedDemo YES -shotDate 2027-12-11 -lookVariant bold
+n-k-leer -shotStage 2 -seedEmpty YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES
+n-k-duenger-frage -shotStage 2 -seedEmpty YES -shotDate 2027-04-14 -lookVariant bold -shotSmall YES
+n-k-fertig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone all -shotSmall YES
+n-k-rueckgaengig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotUndo YES -shotSmall YES
+n-k-pl-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES -AppleLanguages (pl)
+n-pl-leer -shotStage 2 -seedEmpty YES -shotDate 2027-09-11 -lookVariant bold -AppleLanguages (pl)
+n-pl-fertig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone all -AppleLanguages (pl)
+n-g-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-g-leer -shotStage 2 -seedEmpty YES -shotDate 2027-09-11 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-g-fertig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone all -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-g-k-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+n-g-k-pl-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotSmall YES -AppleLanguages (pl) -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 n-d-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold
 n-d-gift-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotToxic YES
+n-d-leer -shotStage 2 -seedEmpty YES -shotDate 2027-09-11 -lookVariant bold
+n-d-pause -shotStage 2 -seedEmpty YES -shotDate 2027-08-11 -lookVariant bold
+n-d-fertig -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -lookVariant bold -shotDone all
 light

@@ -2,11 +2,11 @@ import Foundation
 import SwiftData
 import PhotoCore
 
-// Startseite als Mäher-Bahn (`LookVariant.bold`): was wo steht und wann eine Fahrt zählt. Ohne Oberfläche, in den Tests geprüft.
+// Neue Startseite (`LookVariant.bold`): was wo steht, wo die Schilder im Foto liegen und wo der Mäher hält. Ohne Oberfläche, in den Tests geprüft.
 
 /// Ein Bild der Startseite: oben eine Arbeit, darunter die übrigen, zuletzt das Gemachte.
 struct MowPage: Equatable {
-    /// Warum der Mäher gerade nicht fahren darf.
+    /// Warum es gerade kein „Erledigt“ gibt.
     enum Hold: Equatable {
         /// Erst die Frage zur Packung.
         case pack(FeedSlot)
@@ -17,7 +17,7 @@ struct MowPage: Equatable {
     struct Row: Equatable, Identifiable {
         let id: String
         let taskID: String
-        let title: String
+        var title: String
         /// „200 g auf 10 m²“, „geht bis Oktober“.
         var line: String?
         /// Bedingung vom Befund oder aus der Anleitung.
@@ -34,7 +34,7 @@ struct MowPage: Equatable {
     /// Offene Arbeiten danach.
     let open: [Row]
     let done: [Row]
-    /// Der Befund auf dem Foto gehört zu dieser Arbeit; sonst bleibt das Foto weg.
+    /// Der Befund auf dem Foto gehört zur jetzigen Arbeit; sonst steht statt des Fotos der Mäher groß da.
     let showsPhoto: Bool
 
     /// Alle Arbeiten des Monats, gezählt wie im Kalender.
@@ -48,7 +48,7 @@ struct MowPage: Equatable {
         let rows: [Row]
     }
 
-    /// Fahren und „Erledigt“ gibt es nur ohne offene Frage und ohne Sperre.
+    /// „Erledigt“ gibt es nur ohne offene Frage und ohne Sperre.
     var canFinish: Bool { current != nil && hold == nil }
 
     static func make(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
@@ -85,17 +85,22 @@ struct MowPage: Equatable {
         let agenda = book.agenda
         let all = book.monthSteps(book.month, year: book.year, wholeLawn: wholeLawn)
         let done = all.filter(\.isDone).map { Row(id: "done-" + $0.id, taskID: $0.task.id, title: T($0.titleKey)) }
-        var later = agenda.later.map { laterRow($0, book, wholeLawn: wholeLawn) }
-        guard let task = agenda.now else {
-            return MowPage(step: nil, current: nil, hold: nil, open: later, done: done, showsPhoto: true, total: all.count)
+        let isAlone = agenda.now.map { openSteps($0, book, wholeLawn: wholeLawn).count < 2 } ?? true
+        var later = agenda.later.enumerated().map { index, task in
+            laterRow(task, book, wholeLawn: wholeLawn, isNext: isAlone && index == 0)
         }
-        let undone = book.steps(task, month: book.month, year: book.year, wholeLawn: wholeLawn).filter { !$0.isDone }
+        guard let task = agenda.now else {
+            return MowPage(step: nil, current: nil, hold: nil, open: later, done: done, showsPhoto: false, total: all.count)
+        }
+        let undone = openSteps(task, book, wholeLawn: wholeLawn)
         guard let step = undone.first else {
-            return MowPage(step: nil, current: nil, hold: nil, open: later, done: done, showsPhoto: true, total: all.count)
+            return MowPage(step: nil, current: nil, hold: nil, open: later, done: done, showsPhoto: false, total: all.count)
         }
         let hold = self.hold(step, book)
         let current = row(step, book, wholeLawn: wholeLawn, isCurrent: true, hold: hold)
         var rest = undone.dropFirst().map { row($0, book, wholeLawn: wholeLawn, isCurrent: false, hold: nil) }
+        // Nur die nächste Arbeit heißt „Danach …“.
+        if let first = rest.first { rest[0].title = T("home.later", first.title) }
         // Fett steht der Hinweis im Bild nur einmal, bei der ersten Arbeit mit einer giftigen oder unsicheren Pflanze.
         var isTaken = current.isAlarm
         for index in rest.indices {
@@ -108,6 +113,10 @@ struct MowPage: Equatable {
         }
         return MowPage(step: step, current: current, hold: hold, open: rest + later, done: done, showsPhoto: photoFits(task, book),
                        total: all.count)
+    }
+
+    private static func openSteps(_ task: CareTask, _ book: LawnBook, wholeLawn: Bool) -> [WorkStep] {
+        book.steps(task, month: book.month, year: book.year, wholeLawn: wholeLawn).filter { !$0.isDone }
     }
 
     /// Das gezeigte Foto ist das jüngste; es passt, wenn sein eigener Befund zu dieser Arbeit rät.
@@ -146,9 +155,16 @@ struct MowPage: Equatable {
         return row
     }
 
-    private static func laterRow(_ task: CareTask, _ book: LawnBook, wholeLawn: Bool) -> Row {
-        var row = Row(id: "later-" + task.id, taskID: task.id, title: T("home.later", T(task.titleKey)))
-        row.line = book.laterLine(task, wholeLawn: wholeLawn)
+    /// Die nächste Arbeit heißt „Danach Herbstdünger“, mit der Frist darunter; jede weitere „Herbstdünger bis Oktober“ in einer Zeile.
+    private static func laterRow(_ task: CareTask, _ book: LawnBook, wholeLawn: Bool, isNext: Bool) -> Row {
+        let name = T(task.titleKey)
+        var row = Row(id: "later-" + task.id, taskID: task.id, title: isNext ? T("home.later", name) : name)
+        let end = CareCalendar.windowEnd(task, month: book.month)
+        if !isNext, book.block(task) == nil, let end, end != book.month {
+            row.title = T("home.titleUntil", name, MonthName.inText(end))
+        } else {
+            row.line = book.laterLine(task, wholeLawn: wholeLawn)
+        }
         guard book.block(task) == nil else { return row }
         row.notes = book.notes(task, showsAmount: book.asksPack(task) == nil)
         row.isAlarm = isAlarm(task, book)
@@ -177,32 +193,116 @@ extension LawnBook {
     }
 }
 
-/// Maße und Regeln der Fahrt. Alles in Punkten, `width` = Breite der Seite.
-struct MowRide: Equatable {
-    let width: CGFloat
-    let height: CGFloat
-    let margin: CGFloat
+/// Die Schilder im Foto: Punkt und Wort in einem Schild, der Punkt liegt genau auf der Fundstelle.
+enum MowMarks {
+    struct Placed: Equatable {
+        let mark: PhotoMark
+        let frame: CGRect
+        /// Der Punkt steht links vom Wort, sonst rechts.
+        let isDotFirst: Bool
+    }
 
-    /// Erst ab hier zählt die Fahrt; vorher rollt der Mäher zurück.
-    static let enough: CGFloat = 0.8
+    /// Abstand der Schilder zum Rand des Fotos.
+    static let inset: CGFloat = 8
 
-    /// Breite des Mähwerks (`MowerImage.deck`).
-    var deck: CGFloat { height * 0.89 }
-    /// Durchmesser des weißen Kreises mit dem Haken.
-    var circle: CGFloat { height > 90 ? 58 : 44 }
-    /// Mitte des Mähers am Anfang: Der Griff liegt noch im Bild.
-    var start: CGFloat { deck * 1.6 }
-    /// Mitte des Kreises, dort endet die Fahrt.
-    var end: CGFloat { max(width - margin - circle / 2, start + 1) }
+    /// Nur Stellen aus dem Befund. „Schatten“ ist hier nur dann eine Fundstelle, wenn er selbst das Problem ist.
+    static func shown(_ analysis: LawnAnalysis) -> [PhotoMark] {
+        let isShadeTheProblem = analysis.problems.contains { $0.kind == "too_much_shade" }
+        return (analysis.marks ?? []).filter { mark in
+            guard let kind = mark.known else { return false }
+            return kind != .shade || isShadeTheProblem
+        }
+    }
 
-    func position(_ pull: CGFloat) -> CGFloat { min(max(start + pull, start), end) }
-    func share(_ pull: CGFloat) -> CGFloat { (position(pull) - start) / (end - start) }
-    func isEnough(_ pull: CGFloat) -> Bool { share(pull) >= Self.enough }
-    /// Die Pfeile stehen vor dem Kreis und verschwinden, sobald der Mäher losfährt.
-    func arrowOpacity(_ pull: CGFloat) -> CGFloat { max(0, 1 - share(pull) * 4) }
+    /// Lage des ganzen Fotos, wenn es den Rahmen füllt. Der Ausschnitt rückt so, dass die Fundstellen über dem Knopf unten liegen.
+    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], pill: CGFloat, clearBottom: CGFloat) -> CGRect {
+        guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let scale: CGFloat = max(frame.width / image.width, frame.height / image.height)
+        let width: CGFloat = image.width * scale
+        let height: CGFloat = image.height * scale
+        let xs = marks.map { CGFloat($0.x) * width }
+        let ys = marks.map { CGFloat($0.y) * height }
+        let edge: CGFloat = inset + pill / 2
+        let x = offset(xs, length: width, room: frame.width, middle: frame.width / 2, edge: edge)
+        let y = offset(ys, length: height, room: frame.height, middle: (frame.height - clearBottom) / 2, edge: edge)
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    /// Verschiebung auf einer Achse: Fundstellen in die Mitte, keine am Rand abgeschnitten, das Foto füllt den Rahmen immer ganz.
+    private static func offset(_ points: [CGFloat], length: CGFloat, room: CGFloat, middle: CGFloat, edge: CGFloat) -> CGFloat {
+        var result: CGFloat = (room - length) / 2
+        if let first = points.min(), let last = points.max() {
+            result = middle - (first + last) / 2
+            result = max(result, edge - first)
+            result = min(result, room - edge - last)
+        }
+        return min(0, max(room - length, result))
+    }
+
+    /// Schild rechts oder links vom Punkt. Was außerhalb liegt oder keinen Platz hat, fehlt; auf der Seite zum Befund steht es weiter.
+    static func place(_ marks: [PhotoMark], image: CGRect, in frame: CGSize, pill: CGFloat, blocked: [CGRect],
+                      width: (PhotoMark) -> CGFloat) -> [Placed] {
+        let free = CGRect(origin: .zero, size: frame).insetBy(dx: inset, dy: inset)
+        var taken = blocked
+        var result: [Placed] = []
+        for mark in marks {
+            let x: CGFloat = image.minX + CGFloat(mark.x) * image.width
+            let y: CGFloat = image.minY + CGFloat(mark.y) * image.height
+            let size = CGSize(width: width(mark), height: pill)
+            let top: CGFloat = y - pill / 2
+            let right = CGRect(origin: CGPoint(x: x - pill / 2, y: top), size: size)
+            let left = CGRect(origin: CGPoint(x: x + pill / 2 - size.width, y: top), size: size)
+            let fitting = [right, left].first { rect in
+                free.insetBy(dx: -0.5, dy: -0.5).contains(rect) && !taken.contains { $0.intersects(rect) }
+            }
+            guard let fitting else { continue }
+            taken.append(fitting)
+            result.append(Placed(mark: mark, frame: fitting, isDotFirst: fitting == right))
+        }
+        return result
+    }
 }
 
-/// Abhaken auf der Mäher-Bahn, mit dem Weg zurück.
+/// Wo auf dem Rasenstreifen der Mäher hält und wo das Schild „September: 1 von 4 gemacht“ steht.
+struct MowStrip: Equatable {
+    /// Mitte des Mähwerks; links davon ist gemäht.
+    let mower: CGFloat
+    /// Das Schild nennt auch den Monat; sonst nur „1 von 4 gemacht“.
+    let isLong: Bool
+    let isRight: Bool
+
+    /// Abstand zum Rand und zwischen Mäher und Schild.
+    static let edge: CGFloat = 12
+    static let gap: CGFloat = 8
+
+    /// Der Mäher steht beim gemachten Anteil. Fehlt neben ihm der Platz für das Schild, rückt er ein kleines Stück.
+    /// - Parameter back: so weit reicht der Griff nach links, `front`: so weit das Gehäuse nach rechts.
+    static func place(share: CGFloat, width: CGFloat, back: CGFloat, front: CGFloat, long: CGFloat, short: CGFloat) -> MowStrip {
+        let start = back + edge
+        let end = max(width - front - edge, start)
+        let base = min(max(width * share, start), end)
+        var best = MowStrip(mower: base, isLong: false, isRight: base < width / 2)
+        var smallest = CGFloat.infinity
+        for (isLong, isRight) in [(true, true), (true, false), (false, true), (false, false)] {
+            let label = isLong ? long : short
+            let limit: CGFloat = isRight ? width - edge - label - gap - front : edge + label + gap + back
+            let x: CGFloat = isRight ? min(base, limit) : max(base, limit)
+            guard x >= start, x <= end, abs(x - base) < smallest else { continue }
+            smallest = abs(x - base)
+            best = MowStrip(mower: x, isLong: isLong, isRight: isRight)
+        }
+        return best
+    }
+}
+
+/// Höhe des Fotos: so groß wie vorgesehen, aber nur so groß, dass die offenen Arbeiten mit ihren Schutzhinweisen darunter noch zu sehen sind.
+enum MowPhotoHeight {
+    static func fit(viewport: CGFloat, needed: CGFloat, least: CGFloat, most: CGFloat) -> CGFloat {
+        min(max(viewport - needed, least), max(most, least))
+    }
+}
+
+/// Abhaken auf der neuen Startseite, mit dem Weg zurück.
 @MainActor
 enum MowFinish {
     static func key(_ step: WorkStep, month: Int, year: Int) -> String {

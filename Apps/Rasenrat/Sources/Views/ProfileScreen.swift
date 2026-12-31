@@ -335,6 +335,24 @@ enum DemoYear {
             context.insert(CareMark(key: CareCalendar.markKey(task, year: year, month: item.month), date: day(year, item.month, item.day)))
         }
         context.insert(DiaryEntry(kind: .mow, date: day(year, 9, 9), note: ""))
+        finishForShots(tasks, into: context)
+    }
+
+    /// Nur für Bildschirmfotos: `-shotDone rake` hakt die Vorarbeit ab, `-shotDone all` den ganzen Monat.
+    private static func finishForShots(_ tasks: [CareTask], into context: ModelContext) {
+        #if DEBUG
+        guard let wanted = UserDefaults.standard.string(forKey: "shotDone") else { return }
+        let year = Heute.year, month = Heute.month
+        for task in CareCalendar.tasks(in: month, of: tasks) {
+            if task.id == "overseed" {
+                context.insert(CareMark(key: PrepWork.markKey("advice.rake", for: task, year: year, month: month), date: Heute.now))
+            }
+            // Das Aerifizieren im September ist im Beispieljahr schon abgehakt.
+            let isKnown = done.contains { $0.id == task.id && $0.month == month }
+            guard wanted == "all", !isKnown else { continue }
+            context.insert(CareMark(key: CareCalendar.markKey(task, year: year, month: month), date: Heute.now))
+        }
+        #endif
     }
 
     private static func add(_ analysis: LawnAnalysis, spot: String, photo: String, date: Date, mode: CheckMode, to context: ModelContext) {

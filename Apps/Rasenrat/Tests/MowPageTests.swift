@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 @testable import Rasenrat
 
-/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, Reihenfolge, Sperren, ein roter Hinweis, die Fahrt und der Weg zurück.
+/// Neue Gestaltung der Startseite (`LookVariant.bold`): Schalter, Reihenfolge, Sperren, ein fetter Hinweis, Schilder im Foto, der Mäher und der Weg zurück.
 @MainActor
 final class MowPageTests: XCTestCase {
     private let calendar: Calendar = {
@@ -147,21 +147,99 @@ final class MowPageTests: XCTestCase {
         }
     }
 
-    // MARK: Fahrt
+    // MARK: Foto, Schilder, Mäher
 
-    func testRideCountsOnlyNearTheTick() {
-        for (width, height) in [(CGFloat(420), CGFloat(104)), (375, 74)] {
-            let ride = MowRide(width: width, height: height, margin: 20)
-            let way = ride.end - ride.start
-            XCTAssertGreaterThan(way, 100)
-            XCTAssertEqual(ride.position(-50), ride.start)
-            XCTAssertEqual(ride.position(2_000), ride.end)
-            XCTAssertFalse(ride.isEnough(0))
-            XCTAssertFalse(ride.isEnough(way * 0.75))
-            XCTAssertTrue(ride.isEnough(way * 0.85))
-            XCTAssertEqual(ride.arrowOpacity(0), 1)
-            XCTAssertEqual(ride.arrowOpacity(way * 0.5), 0)
+    /// „Danach“ steht nur vor der nächsten Arbeit; die Frist jeder weiteren steht in ihrem Namen.
+    func testOnlyTheNextWorkIsCalledNext() {
+        for month in 1...12 {
+            let book = book(analysis(["moss", "bare_patches"]), now: day(month, 11))
+            let page = MowPage.make(book, wholeLawn: false)
+            for (index, row) in page.open.enumerated() {
+                guard let task = book.tasks.first(where: { $0.id == row.taskID }) else { return XCTFail(row.taskID) }
+                let names = [T(task.titleKey), T("advice.overseed.shade"), T("advice.loosen"), T("advice.rake")]
+                let isNext = names.contains { row.title == T("home.later", $0) }
+                XCTAssertEqual(isNext, index == 0, "\(month) \(row.title)")
+                guard index > 0, row.id.hasPrefix("later-"), book.block(task) == nil else { continue }
+                guard let end = CareCalendar.windowEnd(task, month: month), end != month else { continue }
+                XCTAssertEqual(row.title, T("home.titleUntil", T(task.titleKey), MonthName.inText(end)))
+                XCTAssertNil(row.line, "Die Frist steht nicht zweimal da")
+            }
         }
+    }
+
+    /// Alles gemacht oder Pause: kein Foto als Aufmacher, denn es gibt keine Arbeit, zu der es gehört.
+    func testNoWorkShowsNoPhoto() {
+        for month in 1...12 {
+            let found = analysis(["moss"])
+            let all = book(found, now: day(month, 11)).tasks.flatMap { task in
+                CareCalendar.tasks(in: month, of: [task]).map { CareMark(key: CareCalendar.markKey($0, year: 2027, month: month), date: day(month, 11)) }
+            }
+            let page = MowPage.make(book(found, marks: all, now: day(month, 11)), wholeLawn: false)
+            XCTAssertNil(page.current, "\(month)")
+            XCTAssertFalse(page.showsPhoto)
+            XCTAssertTrue(page.open.isEmpty)
+        }
+    }
+
+    private let demoMarks = [PhotoMark(kind: "shade", x: 0.545, y: 0.5), PhotoMark(kind: "moss", x: 0.245, y: 0.375), PhotoMark(kind: "thin", x: 0.43, y: 0.7)]
+
+    func testLabelsComeOnlyFromTheFinding() {
+        var found = analysis(["moss", "bare_patches"])
+        XCTAssertTrue(MowMarks.shown(found).isEmpty, "Ohne Fundstellen keine Schilder")
+        found.marks = demoMarks + [PhotoMark(kind: "etwas Neues", x: 0.5, y: 0.5)]
+        XCTAssertEqual(MowMarks.shown(found).map(\.kind), ["moss", "thin"])
+        found.problems.append(LawnProblem(kind: "too_much_shade", severity: "medium", title: "", causes: []))
+        XCTAssertEqual(MowMarks.shown(found).map(\.kind), ["shade", "moss", "thin"])
+    }
+
+    /// Der Punkt liegt auf der Fundstelle, kein Schild ragt hinaus oder liegt auf „Neues Foto“.
+    func testLabelsSitOnTheirSpots() {
+        let marks = Array(demoMarks.dropFirst()), pill: CGFloat = 34
+        for frame in [CGSize(width: 420, height: 345), CGSize(width: 375, height: 226), CGSize(width: 375, height: 205)] {
+            for image in [CGSize(width: 1024, height: 1024), CGSize(width: 768, height: 1024)] {
+                let rect = MowMarks.imageRect(image, in: frame, marks: marks, pill: pill, clearBottom: 48)
+                XCTAssertLessThanOrEqual(rect.minX, 0)
+                XCTAssertLessThanOrEqual(rect.minY, 0)
+                XCTAssertGreaterThanOrEqual(rect.maxX, frame.width - 0.01)
+                XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
+                let button = CGRect(x: frame.width - 152, y: frame.height - 56, width: 140, height: 44)
+                let placed = MowMarks.place(marks, image: rect, in: frame, pill: pill, blocked: [button]) { _ in 96 }
+                for item in placed {
+                    XCTAssertFalse(item.frame.intersects(button))
+                    XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(item.frame))
+                    let dot: CGFloat = item.isDotFirst ? item.frame.minX + pill / 2 : item.frame.maxX - pill / 2
+                    XCTAssertEqual(dot, rect.minX + CGFloat(item.mark.x) * rect.width, accuracy: 0.01)
+                    XCTAssertEqual(item.frame.midY, rect.minY + CGFloat(item.mark.y) * rect.height, accuracy: 0.01)
+                }
+                if image.width == image.height { XCTAssertEqual(placed.count, 2, "\(frame)") }
+            }
+        }
+    }
+
+    /// Das Schild liegt nie auf dem Mäher, und der steht höchstens ein kleines Stück neben dem gemachten Anteil.
+    func testCountNeverCoversTheMower() {
+        for (width, back, front) in [(CGFloat(420), CGFloat(77), CGFloat(33)), (375, 58, 25)] {
+            for total in 1...6 {
+                for done in 0..<total {
+                    let share = CGFloat(done) / CGFloat(total)
+                    let long: CGFloat = 235, short: CGFloat = 148
+                    let strip = MowStrip.place(share: share, width: width, back: back, front: front, long: long, short: short)
+                    let label = strip.isLong ? long : short
+                    let left: CGFloat = strip.isRight ? width - MowStrip.edge - label : MowStrip.edge
+                    let isFree = strip.isRight ? strip.mower + front <= left : left + label <= strip.mower - back
+                    XCTAssertTrue(isFree, "\(done) von \(total)")
+                    let nearest = min(max(width * share, back + MowStrip.edge), width - front - MowStrip.edge)
+                    XCTAssertEqual(strip.mower, nearest, accuracy: 25)
+                }
+            }
+        }
+    }
+
+    /// Das Foto gibt nach, bevor ein Schutzhinweis unter den Knopf rutscht.
+    func testPhotoMakesRoomForTheWork() {
+        XCTAssertEqual(MowPhotoHeight.fit(viewport: 690, needed: 290, least: 240, most: 345), 345)
+        XCTAssertEqual(MowPhotoHeight.fit(viewport: 510, needed: 300, least: 170, most: 224), 210)
+        XCTAssertEqual(MowPhotoHeight.fit(viewport: 510, needed: 480, least: 170, most: 224), 170)
     }
 
     func testTitleShrinksOnlyForLongWords() {

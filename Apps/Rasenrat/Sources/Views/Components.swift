@@ -254,16 +254,22 @@ struct PlantNotes: View {
 /// Hinweise direkt am Schritt (`StepNotes`), überall gleich.
 struct StepNoteList: View {
     let notes: [String]
-    /// Die Mäher-Bahn stellt vor jeden Hinweis ein Warnzeichen.
+    /// Die neue Startseite stellt vor jeden Hinweis ein Warnzeichen.
     var showsSign = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(notes, id: \.self) { note in
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        if showsSign { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
-                        Text(note)
+                    if showsSign, typeSize.isAccessibilitySize {
+                        // Größte Schrift: Das Zeichen steht im Satz, so bleibt die ganze Breite für die Wörter.
+                        (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text("\u{00A0}" + note)).accessibilityLabel(note)
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if showsSign { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+                            Text(note)
+                        }
                     }
                 }
             }
@@ -610,5 +616,7 @@ enum MonthName {
     }()
 
     static func long(_ month: Int) -> String { pick(calendar.standaloneMonthSymbols, month) }
+    /// Im Satz, gebeugt und klein wie in der Sprache üblich: „do października“, „jusqu’en octobre“.
+    static func inText(_ month: Int) -> String { calendar.monthSymbols[max(0, min(11, month - 1))] }
     static func letter(_ month: Int) -> String { pick(calendar.veryShortStandaloneMonthSymbols, month) }
 }

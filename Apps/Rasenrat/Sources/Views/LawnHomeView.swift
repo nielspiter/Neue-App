@@ -28,10 +28,10 @@ struct LawnHomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if typeSize.isAccessibilitySize {
+                if LookVariant.shown(lookRaw) == .bold {
+                    MowHomeView(book: book, wholeLawn: seedsWholeLawn) { onScan(.lawn, "") }
+                } else if typeSize.isAccessibilitySize {
                     largePage
-                } else if LookVariant.shown(lookRaw) == .bold {
-                    MowHomeView(book: book, wholeLawn: seedsWholeLawn) { scanButton }
                 } else {
                     page
                 }

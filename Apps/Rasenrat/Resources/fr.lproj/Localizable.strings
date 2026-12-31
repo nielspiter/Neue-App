@@ -777,7 +777,8 @@
 "draft.discard" = "Abandonner";
 "draft.keep" = "Continuer la saisie";
 "paywall.renewsLine" = "%@, renouvellement automatique";
-"home.mow.hint" = "Glissez la tondeuse jusqu’à la coche";
+"home.titleUntil" = "%1$@, jusqu’en %2$@";
+"home.month.count" = "%1$@ : %2$d sur %3$d faits";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";

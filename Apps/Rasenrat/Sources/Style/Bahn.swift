@@ -78,10 +78,14 @@ struct GrassSpec: Hashable {
         case lane(GrassKind)
         /// Waagerechte Bahn über die ganze Breite.
         case strip(GrassKind)
+        /// Aufrechtes Gras über die ganze Breite, unten gerade; darüber `meadowSky` Platz für die Halmspitzen.
+        case meadow(GrassKind)
         /// Zwölf Bahnen; `current` 13 = ganzes Jahr gemäht. `shares` = gemähter Anteil je Monat (0…1);
         /// leer = alles Vergangene gemäht, alles Kommende hoch. Monate vor `first` (erster Start) bleiben leere Flächen.
         case year(current: Int, progress: CGFloat, wide: CGFloat, shares: [CGFloat] = [], first: Int = 1)
     }
+
+    static let meadowSky: CGFloat = 48
 
     let shape: Shape
     let width: CGFloat
@@ -122,6 +126,11 @@ enum GrassPainter {
             let inset: CGFloat = 12
             piece(c, CGRect(x: inset, y: -10, width: h - 2 * inset, height: w + 24), kind, seed: kind.isLong ? 6 : 5, k: k, night: night, ears: kind == .tall ? 1300 : 0)
             c.restoreGState()
+        case .meadow(let kind):
+            let sky = GrassSpec.meadowSky
+            // Unten über den Rand hinaus, damit die Kante gerade ist.
+            let field = CGRect(x: -6, y: sky, width: w + 12, height: h - sky + 10)
+            piece(c, field, kind, seed: kind.isLong ? 4 : 5, k: k, night: night, ears: kind == .tall && k > 1 ? 1500 : 0)
         case .year(let current, let progress, let wide, let shares, let first):
             let bleed = spec.bleed
             c.translateBy(x: bleed, y: bleed)

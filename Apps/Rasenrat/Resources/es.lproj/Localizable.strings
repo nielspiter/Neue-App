@@ -777,7 +777,8 @@
 "draft.discard" = "Descartar";
 "draft.keep" = "Seguir editando";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
-"home.mow.hint" = "Lleva el cortacésped hasta la marca";
+"home.titleUntil" = "%1$@ hasta %2$@";
+"home.month.count" = "%1$@: %2$d de %3$d hechos";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";

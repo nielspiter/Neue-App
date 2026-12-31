@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Zwei Gestaltungen der Startseite: die bisherige und die Mäher-Bahn (`MowHomeView`). Umschalten lässt sich nur in Testversionen; in einer
+/// Zwei Gestaltungen der Startseite: die bisherige und die neue mit Foto und Mäher (`MowHomeView`). Umschalten lässt sich nur in Testversionen; in einer
 /// Fassung aus dem App Store gilt immer die bisherige, auch wenn auf dem Gerät noch etwas anderes gespeichert ist.
 enum LookVariant: String, CaseIterable, Identifiable {
     case classic, bold

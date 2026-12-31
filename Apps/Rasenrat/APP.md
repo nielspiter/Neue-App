@@ -37,13 +37,15 @@ benutzen wollen oder dürfen.
   zu viel. Die KI nennt nie Mengen.
 - „Wir verkaufen nichts: keine Marken, keine Provision“ unter „Ich“.
 
-## Neue Gestaltung der Startseite (Mäher-Bahn, nur zum Testen)
+## Neue Gestaltung der Startseite (Foto und Mäher, nur zum Testen)
 Umschaltbar unter „Ich“ („Gestaltung zum Testen“, nur Entwicklungs-Fassung und TestFlight, `LookVariant`); voreingestellt bleibt „Bisher“. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
-- **Hauptbedienung:** Der Mäher wird über die Bahn zum Haken gezogen (`MowRide`, zählt ab 80 % des Wegs, sonst rollt er zurück). „Erledigt“ steht als Knopf mit Rand (44 Punkt) daneben, auch für VoiceOver. Beides lässt sich rückgängig machen (`MowFinish`).
-- **Eine Arbeit groß, der Rest als Zeilen** (`MowPage`): Menge in einer ruhigen Zeile, Gras nur in der Bahn, dazwischen feine Linien. Giftwarnung und Dünger-Hinweis stehen in der Warnfarbe mit Zeichen; fett ist nur der erste Hinweis auf eine giftige oder unsichere Pflanze.
-- **Nur eine Arbeit im Monat:** Darunter stehen die neuen Arbeiten des nächsten Monats aus dem Kalender (`MowPage.next`), ohne Menge.
-- **Gesperrt oder Frage offen:** Statt der Bahn stehen die Frage zur Packung oder der Satz, warum der Dünger warten muss.
-- **Foto** klein in der Zeile zur Stelle, nur, wenn sein Befund zu dieser Arbeit rät. Bei den großen Bedienungshilfe-Schriften bleibt der bisherige Aufbau.
+- **Aufbau** (`MowHomeView`): die jetzige Arbeit mit dem Befund, das Foto der Stelle über die ganze Breite, der Rasenstreifen des Monats, was danach kommt, fest unten „Erledigt“ (lässt sich rückgängig machen, `MowFinish`). Die Ziehgeste ist entfallen.
+- **Schilder im Foto** nur dort, wo der Befund Fundstellen liefert (`MowMarks`); „Schatten“ nur, wenn er selbst das Problem ist. Alle Fundstellen stehen weiter auf der Seite zum Befund, dorthin führt der Tipp auf das Foto.
+- **Rasenstreifen:** Links gemäht ist der gemachte Anteil des Monats (`MowStrip`), daneben „September: 1 von 4 gemacht“.
+- **Kein passendes Foto** (leer, Pause, Arbeit ohne Bezug zum Befund): Der Mäher steht groß an seiner Stelle, das jüngste Foto mit Befund als Zeile unter den Arbeiten. Alles gemacht: ganz gemähter Streifen ohne Mäher, unten „Neues Foto“.
+- **Danach:** nur die nächste Arbeit heißt „Danach …“, jede weitere trägt ihre Frist im Namen. Giftwarnung und Dünger-Hinweis stehen in der Warnfarbe mit Zeichen; das Foto wird kleiner, damit sie ohne Rollen zu sehen sind. Gemachtes und der nächste Monat (`MowPage.next`, ohne Menge) stehen darunter.
+- **Gesperrt oder Frage offen:** Unter der Überschrift stehen die Frage zur Packung oder der Satz, warum der Dünger warten muss; unten steht dann die Kamera.
+- **Größte Schrift:** derselbe Aufbau; der Stand und „Neues Foto“ stehen als eigene Zeilen statt auf dem Bild.
 
 ## Besonderheiten
 - **Keine Mittel empfehlen, die verboten sind:** Die KI-Anweisung verbietet Unkrautvernichter, Pflanzenschutzmittel,
