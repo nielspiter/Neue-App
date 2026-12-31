@@ -27,8 +27,13 @@ struct DocumentForm: View {
         VStack(alignment: .leading, spacing: 0) {
             titleRow
             if company.party.name.isEmpty, let actions { companyRow(actions) }
-            customerRow
-            DocumentFacts(doc: doc, onEdit: actions?.details)
+            // Kunde und Angaben höchstens bis hier: Darüber passt ein langes Wort („Zahnarztpraxis“, „Leistungsdatum“) auf kleinen
+            // iPhones nicht in die Zeile und bräche mitten im Wort um.
+            Group {
+                customerRow
+                DocumentFacts(doc: doc, onEdit: actions?.details)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             items
             DocumentTotals(doc: doc, isSmallBusiness: company.isSmallBusiness).padding(.top, 14)
             discountRow
