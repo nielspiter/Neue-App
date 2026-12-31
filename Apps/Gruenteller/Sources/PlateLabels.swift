@@ -111,9 +111,10 @@ enum PlateLabels {
 
     private static func plan(_ needs: [PlateLabelNeed], step: Step, radius: CGFloat,
                              measure: (String, CGFloat, Bool) -> CGFloat) -> [Nutrient: PlateLabel]? {
-        // Leere Felder sehen gleich aus: Passt „noch Platz“ bei einem nicht auf den Rand, steht es bei allen im Feld.
+        // Leere Felder sehen gleich aus: Steht „noch Platz“ bei einem im Feld, dann bei allen, und nie zweimal am selben Feld.
         let open: [PlateLabelNeed] = needs.filter { $0.level == 0 }
-        let fitsOpen: Bool = open.allSatisfy { rim($0, hasWord: true, step: step, radius: radius, measure: measure) != nil }
+        let hasPlus: Bool = open.contains { $0.hasPlus }
+        let fitsOpen: Bool = !hasPlus && open.allSatisfy { rim($0, hasWord: true, step: step, radius: radius, measure: measure) != nil }
         var out: [Nutrient: PlateLabel] = [:]
         for need in needs {
             let hasWord: Bool = !need.word.isEmpty && (need.level > 0 || fitsOpen)

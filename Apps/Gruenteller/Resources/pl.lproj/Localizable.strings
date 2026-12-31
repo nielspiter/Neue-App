@@ -19,8 +19,8 @@
 "nut.omega3.why" = "Dla serca i mózgu. Olej lniany, orzechy włoskie i chia dają ALA, formę roślinną. Organizm robi z niej tylko niewiele DHA i EPA; te są w oleju z alg. Cel liczy ALA, a zaznaczenie oleju z alg też wypełnia pole.";
 "light.green" = "dobrze";
 "light.yellow" = "trochę";
-"light.red" = "jest jeszcze miejsce";
-"light.empty" = "jest jeszcze miejsce";
+"light.red" = "jest miejsce";
+"light.empty" = "jest miejsce";
 "sup.b12" = "Witamina B12";
 "sup.iodine" = "Tabletka z jodem";
 "sup.algae" = "Olej z alg (omega-3)";
@@ -94,7 +94,7 @@
 "result.item.add.none" = "Nie ma w tabeli: %@. To się nie liczy.";
 "level.much" = "dobrze";
 "level.some" = "trochę";
-"level.little" = "jest jeszcze miejsce";
+"level.little" = "jest miejsce";
 "certainty.high" = "dość pewne";
 "certainty.medium" = "średnio pewne";
 "certainty.low" = "niepewne";
