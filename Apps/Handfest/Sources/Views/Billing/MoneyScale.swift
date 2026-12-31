@@ -36,10 +36,10 @@ struct MoneyScale: Equatable {
     func share(_ cents: Int) -> CGFloat { total > 0 ? CGFloat(cents) / CGFloat(total) : 0 }
 
     /// Mindesthöhen der Felder auf der Skala: Name und Betrag stehen darin.
-    static let openRoom: CGFloat = 96
+    static let openRoom: CGFloat = 116
     static let lateRoom: CGFloat = 66
     static let usual: CGFloat = 190
-    static let highest: CGFloat = 280
+    static let highest: CGFloat = 310
 
     /// Höhe der Skala, bei der jedes Feld seinen Betrag fasst. `nil`: ein Teil ist zu klein dafür, dann liegt die Skala waagerecht.
     var height: CGFloat? {
@@ -69,8 +69,8 @@ struct MoneyScaleView: View {
     /// Eine Farbe je Bedeutung, wie auf der Skala eines Auftrags, nur leiser.
     static let paidTint = Palette.lime.opacity(0.38)
     static let lateTint = Palette.alert.opacity(0.14)
-    /// Platz für die Zahlen und Striche am rechten Rand.
-    private static let ruler: CGFloat = 92
+    /// Platz für die Striche am rechten Rand.
+    private static let ruler: CGFloat = 44
 
     var body: some View {
         if let height = scale.height, typeSize <= .xLarge {
@@ -153,7 +153,7 @@ struct MoneyScaleView: View {
             .minimumScaleFactor(0.6)
     }
 
-    /// Zehn Striche je Stufe, der fünfte länger, an jeder Stufe ihre Zahl.
+    /// Zehn Striche je Stufe, der fünfte länger. Ohne Zahlen: „2.000“ im roten Feld läse sich wie der überfällige Betrag.
     private var uprightTicks: some View {
         Canvas { context, size in
             for (index, share) in tickShares.enumerated() where index > 0 {
@@ -161,11 +161,6 @@ struct MoneyScaleView: View {
                 let length: CGFloat = index % 10 == 0 ? 28 : (index % 5 == 0 ? 20 : 11)
                 let line = CGRect(x: size.width - length, y: y - 0.5, width: length, height: index % 10 == 0 ? 1.5 : 1)
                 context.fill(Path(line), with: .color(index % 10 == 0 ? Palette.ink : Palette.bandTick))
-            }
-            for mark in scale.marks {
-                let text = Text(MoneyScale.label(mark)).font(.appFixed(14, .medium)).foregroundColor(Palette.ink)
-                let y = min(max(size.height * scale.share(mark), 9), size.height - 9)
-                context.draw(text, at: CGPoint(x: size.width - 34, y: y), anchor: .trailing)
             }
         }
         .accessibilityHidden(true)
