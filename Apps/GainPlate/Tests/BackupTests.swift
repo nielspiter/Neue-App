@@ -52,6 +52,7 @@ final class BackupTests: XCTestCase {
     }
 
     /// Liegt ein Foto da, lässt sich aber nicht lesen, gibt es keine Sicherung mit Lücken; ein schon fehlendes hält sie nicht auf.
+    @MainActor
     func testUnreadablePhotoStopsTheBackup() throws {
         let source = try context("unreadable")
         let files = photos()
