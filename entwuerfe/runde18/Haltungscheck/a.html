@@ -1,0 +1,50 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Übung a: Die Treppe</title><style>
+@font-face{font-family:O;font-weight:300;src:url(Outfit-Light.ttf)}@font-face{font-family:O;font-weight:400;src:url(Outfit-Regular.ttf)}@font-face{font-family:O;font-weight:500;src:url(Outfit-Medium.ttf)}@font-face{font-family:O;font-weight:600;src:url(Outfit-SemiBold.ttf)}
+*{box-sizing:border-box;margin:0}body{font:400 17px/22px O;color:#19212D;background:#fff;position:relative;overflow:hidden}
+html,body{width:100vw;height:100vh}.a{position:absolute;white-space:nowrap}.m{color:#5A6472}.o{color:#BE450F}
+.row{position:absolute;left:20px;right:20px;border-top:1px solid #E3E8EF;display:flex;align-items:center;gap:10px}.row .r{margin-left:auto;color:#5A6472}
+.ch{width:9px;height:9px;border:solid #8D97A5;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 3px 0 2px;flex:none}</style><body><script>
+const se=innerWidth<400,W=innerWidth,H=innerHeight,few=location.hash=='#wenig';
+const L=se?{back:26,title:26,mus:74,num:118,big:84,sub:204,fig:232,floor:424,h:[46,46,80,114],row:48,btn:603,bh:52}
+          :{back:58,title:110,mus:155,num:214,big:104,sub:322,fig:330,floor:617,h:[54,54,98,142],row:49,btn:813,bh:56};
+const S=few?[null,null,null,[60,'10. Dez.']]:[[60,'10. Dez.'],[60,'17. Dez.'],[65,'24. Dez.'],[70,'30. Dez.']];
+let h='';const add=(s,t,c='')=>h+=`<div class="a ${c}" style="${s}">${t}</div>`;
+// Status
+if(se)h+=`<div class="a" style="left:0;right:0;top:0;height:20px;font:600 13px/20px O;text-align:center">9:41</div><svg class="a" style="right:8px;top:4px" width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#19212D" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="1.6" fill="#19212D"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" fill="#19212D" opacity=".5"/></svg>`;
+else h+=`<div class="a" style="left:44px;top:19px;font-weight:600">9:41</div><div class="a" style="left:147px;top:13px;width:126px;height:37px;border-radius:19px;background:#000"></div><svg class="a" style="right:30px;top:23px" width="78" height="14" viewBox="0 0 78 14" fill="#19212D"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5" y="6.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3.5" width="3.4" height="9.5" rx="1"/><rect x="15" y="1" width="3.4" height="12" rx="1"/><path d="M34 3.2c2.6 0 5 1 6.800 2.700l1.300-1.400A11.600 11.600 0 0 0 34 1.300a11.600 11.600 0 0 0-8.100 3.200l1.300 1.400A9.700 9.700 0 0 1 34 3.200zm0 4c1.500 0 2.900.6 3.900 1.500l1.400-1.400A7.700 7.700 0 0 0 34 5.300a7.700 7.700 0 0 0-5.300 2l1.400 1.400A5.700 5.700 0 0 1 34 7.200zm0 3.800-2.500-1.100 2.500 3.100 2.500-3.100z"/><rect x="50.500" y="1" width="23" height="12" rx="3.600" fill="none" stroke="#19212D" opacity=".4"/><rect x="52" y="2.500" width="20" height="9" rx="2.300"/><rect x="75" y="5" width="1.700" height="4" rx=".9" opacity=".5"/></svg>`;
+// Schein + Szene
+const cw=Math.round(W*.213),X0=i=>i*cw,CW=i=>i==3?W-3*cw:cw,topY=L.floor-L.h[3];
+h+=`<div class="a" style="right:-60px;top:${topY-L.fig}px;width:${L.fig*1.15}px;height:${L.fig*1.1}px;background:radial-gradient(closest-side,#D9E2EE,rgba(217,226,238,0))"></div>`;
+h+=`<svg class="a" style="left:0;top:0" width="${W}" height="${H}"><defs>
+<linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EEF4"/><stop offset="1" stop-color="#D3DBE5"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#364254"/><stop offset="1" stop-color="#19212D"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F8FB"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+<linearGradient id="to" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D45A20"/><stop offset="1" stop-color="#F0793F"/></linearGradient>
+<linearGradient id="td" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A586D"/><stop offset="1" stop-color="#66738A"/></linearGradient>
+<linearGradient id="sh" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#1D2740" stop-opacity=".20"/><stop offset="1" stop-color="#1D2740" stop-opacity="0"/></linearGradient></defs>`;
+S.forEach((s,i)=>{if(!s)return;const x=X0(i),c4=CW(i),y=L.floor-L.h[few?0:i],n=i==3,d=12,w=c4+(n?2:0),up=!n&&S[i+1]&&L.h[i+1]>L.h[i];
+ if(!n||few)0;const yy=few?topY+0:y;
+ h+=`<path d="M${x} ${yy}L${x+d} ${yy-d}H${x+w+(n?0:up?0:d)}V${yy}Z" fill="url(#${n?(few?'td':'to'):'t'})" ${n?'':'stroke="#DCE3EB" stroke-width="1"'}/><rect x="${x}" y="${yy}" width="${w}" height="${L.floor-yy}" fill="url(#${n?'d':'o'})"/>`;
+ if(up)h+=`<rect x="${x+c4-26}" y="${yy}" width="26" height="${L.floor-yy}" fill="url(#sh)"/>`;
+ if(!n&&i&&L.h[i]==L.h[i-1])h+=`<rect x="${x}" y="${yy}" width="1" height="${L.floor-yy}" fill="#fff" opacity=".9"/>`;});
+h+=`<rect x="0" y="${L.floor-1}" width="${W}" height="1" fill="#CBD2DA"/></svg>`;
+S.forEach((s,i)=>{if(!s)return;const n=i==3,yy=few?topY:L.floor-L.h[i];
+ add(`left:${X0(i)}px;width:${CW(i)}px;text-align:center;top:${n?yy+(se?14:22):yy+(se?3:7)}px;color:${n?'#fff':'#19212D'};font:${n?'300 34px/38px':'400 22px/24px'} O`,s[0]);
+ add(`left:${X0(i)}px;width:${CW(i)}px;text-align:center;top:${n?yy+(se?54:62):yy+(se?26:31)}px;color:${n?'#D5DCE6':'#4C5665'};font-size:13px;line-height:16px`,s[1]);});
+// Figur: Füße (Bild 659x900, Sohle y 886, Fußmitte x 262)
+const k=L.fig/832,fx=W-CW(3)/2-(se?2:6);
+h+=`<img class="a" src="squat-1.png" style="width:${659*k}px;left:${fx-340*k}px;top:${topY-4-880*k}px">`;
+// Kopf
+h+=`<div class="a" style="left:20px;top:${L.back}px;width:44px;height:44px;border-radius:22px;background:#EBEFF5"><i class="a" style="left:18px;top:16px;width:12px;height:12px;border:solid #19212D;border-width:0 0 2.200px 2.200px;transform:rotate(45deg)"></i></div>`;
+add(`left:${se?76:20}px;top:${L.title}px;font:600 ${se?28:34}px/44px O`,'Kniebeuge');
+add(`left:20px;top:${L.mus}px;font-size:15px;display:flex;align-items:center;gap:8px`,'<i style="width:10px;height:10px;border-radius:5px;background:#3E6FD8"></i>Oberschenkel vorn');
+add(`left:${se?17:16}px;top:${L.num}px;font:300 ${L.big}px/${L.big}px O;letter-spacing:-3px`,(few?60:70)+`<span class="m" style="font:400 ${se?20:24}px O;letter-spacing:0;margin-left:8px">kg</span>`);
+add(`left:20px;top:${L.sub}px`,few?'3 Sätze, bis 8 Wdh.':'<span class="o" style="font-weight:500;font-size:20px">5 kg mehr</span><br><span class="m" style="font-size:15px">als am 24. Dezember</span>');
+if(few)add(`left:20px;top:${L.floor-(se?58:64)}px;font-size:15px;line-height:20px`,'Mit dem nächsten Training<br>kommt hier eine Stufe dazu.','m');
+// Zeilen
+let y=L.floor+(se?0:2);const row=(t,r,hh,b)=>{h+=`<div class="row" style="top:${y}px;height:${hh}px;${y<L.floor+4?'border-top:0;':''}"><span>${t}</span>${r?`<span class="r">${r}</span>`:'<span class="r"></span>'}<i class="ch"></i></div>`;y+=hh};
+row('Alle Sätze',few?'1 Training':'4 Trainings',L.row);row('Rekorde',few?'60 kg':'70 kg',L.row);
+row('So geht’s<br><span class="m" style="font-size:'+(se?13.5:14)+'px;line-height:18px;display:block;margin-top:1px">Im Rack trainieren, Sicherheitsablagen<br>knapp unter dem tiefsten Punkt.</span>','4 Schritte',se?70:76);
+h+=`<div class="a" style="left:20px;right:20px;top:${L.btn}px;height:${L.bh}px;border-radius:28px;background:#19212D;color:#fff;font:500 17px/${L.bh}px O;text-align:center">Technik prüfen</div>`;
+if(!se)h+=`<div class="a" style="left:142px;top:899px;width:136px;height:5px;border-radius:3px;background:#19212D"></div>`;
+document.body.innerHTML=h;</script></body></html>

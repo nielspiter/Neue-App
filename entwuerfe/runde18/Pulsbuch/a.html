@@ -1,0 +1,48 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Verlauf a: Die Liste ist das Bild</title><style>
+*{box-sizing:border-box;margin:0}html,body{width:100vw;height:100vh}body{font:400 17px/22px "SF Pro Text",Inter,sans-serif;font-feature-settings:"tnum";letter-spacing:-.011em;color:#111827;position:relative;overflow:hidden;background:linear-gradient(#F6F7F9,#E3EBF4 45%,#DBE5F0)}
+.a{position:absolute;white-space:nowrap}.m{color:#535C6A}.n{color:#fff;letter-spacing:-.03em}
+.tab{position:absolute;left:0;right:0;bottom:0;display:flex;padding:8px 6px 0;font-size:13px;line-height:16px;font-weight:500;color:#535C6A;background:#DBE5F0;border-top:1px solid #C9D3E0;z-index:9}.tab>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.tab .on{color:#111827;font-weight:600}</style><body><script>
+const se=innerWidth<400,W=innerWidth,H=innerHeight,few=location.hash=='#wenig';
+const T=[135,85];let D=[['Heute','10. 12.',[133,84],0],['Mi.','9. 12.',[140,88],[129,82]],['Di.','8. 12.',[131,82],[129,81]],['Mo.','7. 12.',[133,84],[131,83]],['So.','6. 12.',[132,82],null],['Sa.','5. 12.',[133,83],[131,82]],['Fr.','4. 12.',[137,86],[130,82]]];
+if(few)D=D.slice(0,2);
+const tabH=se?56:84,L=se?{head:24,per:70,hd:112,hs:28,sub:148,ax:178,list:200}:{head:58,per:112,hd:164,hs:34,sub:208,ax:242,list:268};
+if(few){L.ax+=14;L.list+=14}
+const rh=few?(se?122:164):(se?68:79),mh=few?(se?54:72):(se?30:35),eh=few?(se?40:54):(se?24:27);
+const x0=se?78:86,x1=W-34,hi=few?141.5:141.5,lo=79.5,X=v=>x0+(hi-v)/(hi-lo)*(x1-x0),a=X(135),b=X(85);
+let h='';const add=(s,t,c='')=>h+=`<div class="a ${c}" style="${s}">${t}</div>`;
+if(se)h+=`<div class="a" style="left:0;right:0;top:0;font-weight:600;font-size:13px;line-height:20px;text-align:center">9:41</div><svg class="a" style="right:8px;top:4px" width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#111827" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="1.6" fill="#111827"/><rect x="23.6" y="4" width="1.6" height="4" rx=".8" opacity=".5"/></svg>`;
+else h+=`<div class="a" style="left:44px;top:19px;font-weight:600">9:41</div><div class="a" style="left:147px;top:13px;width:126px;height:37px;border-radius:19px;background:#000"></div><svg class="a" style="right:30px;top:23px" width="78" height="14" viewBox="0 0 78 14" fill="#111827"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5" y="6.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3.5" width="3.4" height="9.5" rx="1"/><rect x="15" y="1" width="3.4" height="12" rx="1"/><path d="M34 3.2c2.6 0 5 1 6.800 2.700l1.300-1.400A11.600 11.600 0 0 0 34 1.300a11.600 11.600 0 0 0-8.100 3.200l1.300 1.400A9.700 9.700 0 0 1 34 3.200zm0 4c1.500 0 2.900.6 3.900 1.500l1.400-1.400A7.700 7.700 0 0 0 34 5.300a7.700 7.700 0 0 0-5.300 2l1.400 1.400A5.700 5.700 0 0 1 34 7.200zm0 3.800-2.500-1.100 2.500 3.100 2.500-3.100z"/><rect x="50.500" y="1" width="23" height="12" rx="3.600" fill="none" stroke="#111827" opacity=".4"/><rect x="52" y="2.500" width="20" height="9" rx="2.300"/><rect x="75" y="5" width="1.700" height="4" rx=".9" opacity=".5"/></svg>`;
+add(`left:20px;top:${L.head}px;font-size:17px;line-height:44px;font-weight:600`,'Verlauf');
+add(`right:20px;top:${L.head}px;height:44px;border-radius:22px;background:#fff;padding:0 18px;line-height:44px;font-weight:500`,'Filter');
+h+=`<div class="a" style="left:20px;top:${L.per}px;display:flex;gap:${se?20:26}px;line-height:30px"><span style="font-weight:600;border-bottom:2px solid #111827">7 Tage</span><span class="m">30 Tage</span><span class="m">90 Tage</span><span class="m">Alles</span></div>`;
+add(`left:20px;top:${L.hd}px;font-size:${L.hs}px;line-height:${L.hs*1.18}px;font-weight:650;letter-spacing:-.028em`,few?'2 von 3 im Ziel':'10 von 12 im Ziel');
+add(`left:20px;top:${L.sub}px;display:flex;align-items:center;gap:8px;font-size:${se?15:16}px`,`<i style="width:16px;height:7px;border-radius:4px;background:#C2255C"></i>Nicht im Ziel: ${few?'Mi. am Morgen':'Mi. und Fr. am Morgen'}`);
+const end=few?L.list+rh*D.length:H-tabH;
+add(`left:20px;top:${L.ax}px;font-size:14px;line-height:18px`,'mmHg','m');add(`left:${a-(se?0:0)}px;top:${L.ax}px;font-size:14px;line-height:18px`,'<b style="font-weight:600">Oben</b> unter 135','m');
+add(`right:${W-b-(few?0:0)-26}px;top:${L.ax}px;font-size:14px;line-height:18px`,'<b style="font-weight:600">Unten</b> unter 85','m');
+let s=`<svg class="a" style="left:0;top:0" width="${W}" height="${H}"><defs>`;
+const g=(id,c)=>s+=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((q,i)=>`<stop offset="${[0,.22,.6,1][i]}" stop-color="${q}"/>`).join('')}</linearGradient>`;
+g('mo',['#3D4758','#56627A','#363F4F','#1F2733']);g('ab',['#5A6F90','#607595','#526789','#3D5070']);g('ov',['#C2255C','#CF3D70','#C2255C','#A31A4B']);
+s+=`<linearGradient id="z"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="f" x="-10%" y="-40%" width="120%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+s+=`<rect x="${a}" y="${L.list-4}" width="${se?110:130}" height="${end-L.list+4}" fill="url(#z)"/><rect x="${b}" y="${L.list-4}" width="${W-b}" height="${end-L.list+4}" fill="url(#z)"/>`;
+let t='';let id=0;
+const body=(y,hh,v,k,fs,word)=>{const l=X(v[0]),r=X(v[1]),ou=v[0]>=T[0],un=v[1]>=T[1],q=un?b:r;id++;
+ s+=`<rect x="${l+3}" y="${y+7}" width="${q-l-4}" height="${hh-2}" rx="${hh/2}" fill="#1B2A44" opacity=".26" filter="url(#f)"/><clipPath id="c${id}"><rect x="${l}" y="${y}" width="${q-l}" height="${hh}" rx="${hh/2}"/></clipPath><g clip-path="url(#c${id})"><rect x="${l}" y="${y}" width="${q-l}" height="${hh}" fill="url(#${k})"/>${ou?`<rect x="${l}" y="${y}" width="${Math.max(a-l,6)}" height="${hh}" fill="url(#ov)"/>`:''}${un?`<rect x="${r}" y="${y}" width="${q-r}" height="${hh}" fill="#E58FAC"/>`:''}</g><rect x="${l+.75}" y="${y+.75}" width="${q-l-1.5}" height="${hh-1.5}" rx="${hh/2-.75}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>`;
+ const nx=a+(few?(se?42:48):(se?35:39)),nr=b-(few?26:21);
+ t+=`<div class="a n" style="left:${nx}px;top:${y}px;font-size:${fs}px;line-height:${hh}px;font-weight:${fs>24?350:450}">${v[0]}</div><div class="a n" style="right:${W-nr}px;top:${y}px;font-size:${fs}px;line-height:${hh}px;font-weight:${fs>24?350:450}">${v[1]}</div>`;
+ if(word)t+=`<div class="a n" style="left:${(nx+fs*1.85+nr-fs*1.2)/2-40}px;width:80px;text-align:center;top:${y}px;font-size:14px;line-height:${hh}px;letter-spacing:0">${word}</div>`;};
+const gap=(y,hh,w)=>{s+=`<rect x="${a+1}" y="${y+1}" width="${b-a-2}" height="${hh-2}" rx="${hh/2-1}" fill="#fff" fill-opacity=".45" stroke="#8793A6" stroke-width="1.3" stroke-dasharray="3 4"/>`;t+=`<div class="a" style="left:${a}px;width:${b-a}px;text-align:center;top:${y}px;font-size:${few?15:14}px;line-height:${hh}px;color:#4B5563">${w}</div>`};
+const n=few?2:Math.floor((end-L.list)/rh);
+D.slice(0,n).forEach((d,i)=>{const y=L.list+i*rh+(rh-mh-eh-4)/2;
+ if(i)s+=`<rect x="20" y="${L.list+i*rh-.5}" width="${W-40}" height="1" fill="#C9D3E0" opacity=".8"/>`;
+ t+=`<div class="a" style="left:20px;top:${y+(mh+eh+4)/2-21}px;font-weight:600">${d[0]}<br><span class="m" style="font-weight:400;font-size:14px">${d[1]}</span></div>`;
+ body(y,mh,d[2],'mo',few?(se?26:31):(se?20:23),i==0?'Morgens':'');
+ const y2=y+mh+4;d[3]?body(y2,eh,d[3],'ab',few?(se?22:26):(se?16:18),i==1?'Abends':''):gap(y2,eh,d[3]===0?'Abends noch offen':'Abends keine Messung');
+ t+=`<i class="a" style="right:14px;top:${y+(mh+eh+4)/2-5}px;width:9px;height:9px;border:solid #7E8898;border-width:2px 2px 0 0;transform:rotate(45deg)"></i>`;});
+if(few)s+=`<rect x="20" y="${end}" width="${W-40}" height="1" fill="#C9D3E0"/>`;s+=`<rect x="${a-.75}" y="${L.list-4}" width="1.5" height="${end-L.list+4}" fill="#7E8898" opacity=".9"/><rect x="${b-.75}" y="${L.list-4}" width="1.5" height="${end-L.list+4}" fill="#7E8898" opacity=".9"/></svg>`;
+h+=s+t;
+if(few){const by=H-tabH-(se?66:84);if(!se)add(`left:20px;top:${by-42}px;font-size:16px`,'Ihre Messwoche: 6 von 28 Messungen','m');h+=`<div class="a" style="left:20px;right:20px;top:${by}px;height:${se?52:56}px;border-radius:28px;background:#4A2FD0;color:#fff;font-weight:600;font-size:18px;line-height:${se?52:56}px;text-align:center">Wert eintragen</div>`}
+const I=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+h+=`<div class="tab" style="height:${tabH}px;${se?'padding-top:5px':''}"><div>${I('<rect x="9.500" y="3" width="5" height="18" rx="2.500" fill="currentColor"/>')}<span>Heute</span></div><div class="on">${I('<path d="M5 7v9M10 5v11M15 8v11M20 6v11" stroke-width="3.200"/>')}<span>Verlauf</span></div><div>${I('<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M9.500 9v7M14.500 11v5" stroke-width="2.400"/>')}<span>Bericht</span></div></div>`;
+if(!se)h+=`<div class="a" style="left:142px;bottom:8px;width:136px;height:5px;border-radius:3px;background:#111827;z-index:10"></div>`;
+document.body.innerHTML=h;</script></body></html>
