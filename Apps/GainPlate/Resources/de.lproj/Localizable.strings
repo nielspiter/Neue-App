@@ -6118,7 +6118,6 @@
 
 /* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
 "z2b.photo.title" = "Noch nicht eingetragen";
-"z2b.photo.note" = "Wird Kalorama beendet, ist das Foto weg.";
 "z2b.photo.new" = "Neues Foto machen";
 "z2b.code.check" = "Steht diese Nummer auf der Packung?";
 "z2b.code.body" = "Leg das Lebensmittel einmal an. Danach erkennt Kalorama den Code sofort.";

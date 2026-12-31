@@ -18,8 +18,8 @@ struct Z2PhotoNotice: Equatable {
     let primary: Step
     let secondary: Step?
 
-    /// Das Foto lohnt sich noch: Ein gescheitertes Foto liegt nur im Speicher der laufenden App (`PendingStore` sichert fertige).
-    var warnsPhotoIsLost: Bool { primary == .retry }
+    /// Wiederholen genügt: kurzer Hinweis, der Tagesstand bleibt im Blick.
+    var isBrief: Bool { primary == .retry }
 
     static func make(card: PendingCard, error: AnalysisError?, canTakePhoto: Bool) -> Z2PhotoNotice? {
         switch card {
@@ -56,10 +56,14 @@ struct Z2PhotoNoticeCard: View {
     let onRemove: () -> Void
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private let photoSide: CGFloat = 92
+    /// Kurzer Hinweis, wenn Wiederholen genügt: Blindvergleich 31.12., die große Karte verdrängte den Tagesstand (0:3).
+    private var isBrief: Bool { notice.isBrief }
+    private var photoSide: CGFloat { isBrief ? 56 : 92 }
+    private var badgeSide: CGFloat { isBrief ? 24 : 34 }
+    private var photoInset: CGFloat { isBrief ? style.spacing.s : style.spacing.m }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.m) {
+        VStack(alignment: .leading, spacing: isBrief ? style.spacing.xs : style.spacing.m) {
             Z2XxlStack(alignment: .center, spacing: style.spacing.m) {
                 photo
                 words
@@ -78,7 +82,7 @@ struct Z2PhotoNoticeCard: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: photoSide - style.spacing.m, height: photoSide - style.spacing.m)
+                    .frame(width: photoSide - photoInset, height: photoSide - photoInset)
                     .clipShape(Circle())
             }
             Circle()
@@ -88,16 +92,16 @@ struct Z2PhotoNoticeCard: View {
         .overlay(alignment: .bottomTrailing) {
             Circle()
                 .fill(style.primaryText.color)
-                .overlay { Circle().strokeBorder(style.card.color, lineWidth: 3) }
+                .overlay { Circle().strokeBorder(style.card.color, lineWidth: isBrief ? 2 : 3) }
                 .overlay {
                     Image(systemName: notice.symbol)
                         .resizable()
                         .scaledToFit()
                         .fontWeight(.semibold)
                         .foregroundColor(style.card.color)
-                        .padding(style.spacing.s)
+                        .padding(badgeSide * 0.24)
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: badgeSide, height: badgeSide)
         }
         .accessibilityHidden(true)
     }
@@ -105,7 +109,7 @@ struct Z2PhotoNoticeCard: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(T(notice.titleKey))
-                .font(.title3.weight(.bold))
+                .font(isBrief ? .headline : .title3.weight(.bold))
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -117,7 +121,38 @@ struct Z2PhotoNoticeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder
     private var actions: some View {
+        if isBrief, let secondary = notice.secondary {
+            // Nebeneinander, wo beide Wörter ganz hinpassen, sonst untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: style.spacing.l) {
+                    briefButton(notice.primary, isMain: true)
+                    briefButton(secondary, isMain: false)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    briefButton(notice.primary, isMain: true)
+                    briefButton(secondary, isMain: false)
+                }
+            }
+        } else {
+            fullActions
+        }
+    }
+
+    private func briefButton(_ step: Z2PhotoNotice.Step, isMain: Bool) -> some View {
+        Button { onStep(step) } label: {
+            Text(T(Z2PhotoNotice.buttonKey(step)))
+                .font(.subheadline.weight(isMain ? .bold : .regular))
+                .foregroundColor(style.accentTint.color)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: Z2TodayRobust.minTap)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var fullActions: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             if let detail = notice.detail {
                 Text(detail)
@@ -129,14 +164,6 @@ struct Z2PhotoNoticeCard: View {
                 .buttonStyle(SurfacePrimaryButtonStyle())
             if let secondary = notice.secondary {
                 Z2BoldLink(title: T(Z2PhotoNotice.buttonKey(secondary))) { onStep(secondary) }
-            }
-            if notice.warnsPhotoIsLost {
-                Text(T("z2b.photo.note"))
-                    .font(.footnote)
-                    .foregroundColor(style.secondaryText.color)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
             }
         }
     }

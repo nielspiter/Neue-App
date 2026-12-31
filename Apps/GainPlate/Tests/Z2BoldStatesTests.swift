@@ -21,7 +21,7 @@ final class Z2BoldStatesTests: XCTestCase {
             let card = try XCTUnwrap(notice(.failed, error))
             XCTAssertEqual(card.primary, .retry)
             XCTAssertEqual(card.secondary, .enterOtherWay)
-            XCTAssertTrue(card.warnsPhotoIsLost)
+            XCTAssertTrue(card.isBrief)
             XCTAssertNil(card.detail)
         }
         XCTAssertEqual(notice(.failed), notice(.failed, .server(retryable: true)))
@@ -33,7 +33,7 @@ final class Z2BoldStatesTests: XCTestCase {
             XCTAssertEqual(card.primary, .enterOtherWay)
             XCTAssertNil(card.secondary)
             XCTAssertNotNil(card.detail)
-            XCTAssertFalse(card.warnsPhotoIsLost)
+            XCTAssertFalse(card.isBrief)
         }
     }
 
@@ -65,7 +65,7 @@ final class Z2BoldStatesTests: XCTestCase {
     }
 
     func testWordsInEveryLanguage() throws {
-        let keys: [String] = ["photo.title", "photo.note", "photo.new", "code.check", "code.body", "code.step.camera", "code.step.write",
+        let keys: [String] = ["photo.title", "photo.new", "code.check", "code.body", "code.step.camera", "code.step.write",
                               "code.step.name", "code.step.amount"].map { "z2b." + $0 }
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let url = root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")

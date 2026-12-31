@@ -6117,7 +6117,6 @@
 
 /* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
 "z2b.photo.title" = "Not logged yet";
-"z2b.photo.note" = "If Kalorama is closed, the photo is gone.";
 "z2b.photo.new" = "Take a new photo";
 "z2b.code.check" = "Is this the number on the package?";
 "z2b.code.body" = "Add the food once. After that, Kalorama knows the code right away.";

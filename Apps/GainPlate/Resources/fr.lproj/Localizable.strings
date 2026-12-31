@@ -6118,7 +6118,6 @@
 
 /* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
 "z2b.photo.title" = "Pas encore enregistré";
-"z2b.photo.note" = "Si Kalorama est fermée, la photo est perdue.";
 "z2b.photo.new" = "Prendre une nouvelle photo";
 "z2b.code.check" = "Ce numéro figure-t-il sur l’emballage ?";
 "z2b.code.body" = "Ajoute l’aliment une seule fois. Ensuite, Kalorama reconnaîtra tout de suite ce code.";
