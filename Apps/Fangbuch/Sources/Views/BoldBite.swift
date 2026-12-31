@@ -27,7 +27,7 @@ enum BoldBiteMath {
     static let columnGap: CGFloat = 14
     /// Höhe einer Zeile mit Bild und Name; gestapelte Punkte machen sie höher.
     static let row: CGFloat = 46
-    static let foot: CGFloat = 10
+    static let foot: CGFloat = 22
 
     struct Mark: Equatable {
         let x: CGFloat
@@ -366,6 +366,8 @@ private struct BoldBiteChart: View {
             Canvas { context, size in copy.draw(&context, size) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(summary)
+            // Unten läuft das Wasser als Welle aus, nicht mit einer geraden Kante.
+            BoldWaveLine(water: FangStyle.paper, isFoot: true).offset(y: plan.height - 20)
             ForEach(Array(lanes.enumerated()), id: \.element.id) { index, lane in
                 if plan.lanes.indices.contains(index) { row(lane, plan.lanes[index]) }
             }
@@ -411,7 +413,7 @@ private struct BoldBiteChart: View {
             let left: CGFloat = plan.x(span.lowerBound), wide: CGFloat = plan.x(span.upperBound) - left
             let light = CGRect(x: left, y: plan.first, width: wide, height: plan.bottom - plan.first)
             context.fill(Path(light), with: .color(Color.white.opacity(0.12)))
-            context.fill(Path(CGRect(x: left, y: Self.ticks - Self.bar, width: wide, height: Self.bar)), with: .color(FangStyle.ink))
+            context.fill(Path(CGRect(x: left, y: Self.ticks - Self.bar, width: wide, height: Self.bar)), with: .color(.white))
         }
         for hour in 0...24 {
             let isMajor: Bool = hour % 6 == 0
@@ -420,7 +422,7 @@ private struct BoldBiteChart: View {
             context.fill(Path(tick), with: .color(Color.white.opacity(isMajor ? 1 : 0.75)))
             if isMajor {
                 let number = context.resolve(Text(verbatim: String(hour)).font(.system(size: 15, weight: .bold)).foregroundColor(.white))
-                draw(number, x: x, y: Self.ticks + 25, edge: 16, &context, size)
+                draw(number, x: x, y: Self.ticks + 25, edge: 4, &context, size)
             }
         }
         var line = Path()

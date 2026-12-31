@@ -178,22 +178,24 @@ struct BoldWaterColumn: View {
 struct BoldWaveLine: View {
     /// Farbe des Wassers gleich unter der Linie.
     var water: Color = BoldWater.surface
+    /// `true`: der untere Rand eines Wasserbildes. Er steht still und hat keinen weißen Kamm.
+    var isFoot = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        let isStill = reduceMotion || ScreenshotSupport.isRunning || phase != .active
+        let isStill = isFoot || reduceMotion || ScreenshotSupport.isRunning || phase != .active
         TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: isStill)) { time in
             let seconds = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
             let drift: Double = isStill ? 0 : seconds * 0.8
-            Canvas { context, size in Self.draw(&context, size, drift, water) }
+            Canvas { context, size in Self.draw(&context, size, drift, water, hasCrest: !isFoot) }
         }
         .frame(height: 20)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private static func draw(_ context: inout GraphicsContext, _ size: CGSize, _ drift: Double, _ color: Color) {
+    private static func draw(_ context: inout GraphicsContext, _ size: CGSize, _ drift: Double, _ color: Color, hasCrest: Bool) {
         let middle = size.height / 2
         var line = Path()
         for x in stride(from: CGFloat(0), through: size.width + 6, by: 6) {
@@ -207,7 +209,7 @@ struct BoldWaveLine: View {
         water.addLine(to: CGPoint(x: 0, y: size.height))
         water.closeSubpath()
         context.fill(water, with: .color(color))
-        context.stroke(line, with: .color(.white.opacity(0.95)), lineWidth: 2)
+        if hasCrest { context.stroke(line, with: .color(.white.opacity(0.95)), lineWidth: 2) }
     }
 }
 
