@@ -1,65 +1,44 @@
 [
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-neu-unsicher,02n-neu-schmaler,02n-neu-heute-faellig,02n-start-neu-pl,02n-start-neu-groesste-schrift,08n-start-neu-dunkel,2an-start-leer-neu"
+  "namen": "02-heute,80n-heute,80n-heute-vier,80n-heute-sechs,80n-heute-erste-wetterfrage,80n-pl-heute,80n-heute-groesste-schrift,80n-dunkel-heute,12n-heute-leer"
  },
  {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
   "fotos": true,
   "tests": "ja",
-  "namen": "22-heute-letzte-neu,22-heute-mehrere-neu,22-heute-voll-neu,22-heute-ohne-freisteller-neu,22-heute-leer-neu,22-heute-letzte-neu-pl,22-heute-letzte-neu-groesste-schrift,22-heute-letzte-neu-dunkel"
+  "namen": "04-ergebnis,04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten-pl,04n-ergebnis-neu-groesste-schrift,04n-ergebnis-neu-dunkel"
  },
  {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
   "fotos": true,
   "tests": "ja",
-  "namen": "70-ergebnis-neu,71-ergebnis-neu-beschaedigt,72-ergebnis-neu-sehr-gut,76-ergebnis-neu-pl,77-ergebnis-neu-gross,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel,90-ergebnis-neu-ohne-freistellung,97-ergebnis-neu-unten"
+  "namen": "02-start,02n-start-neu,48n-start-knick-neu,48n-start-alles-erledigt-neu,48n-start-ohne-foto-neu,48n-start-ueber-budget-neu,48n-pl-start-voll-neu,48n-start-voll-neu-groesste-schrift,10n-start-neu-dunkel"
  },
  {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
+  "app": "Pfotencheck",
+  "zweig": "claude/pruef2-pfotencheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "n-04-ergebnis-foto,n-04-ohne-foto,n-04-nichts-fragliches,n-04-unvollstaendig,n-04-ergebnis-pl,n-04-gross,n-d-ergebnis-foto,n-04-ein-treffer"
+  "namen": "04-ergebnis,ergebnis-neu,ergebnis-sofort-neu,ergebnis-viel-neu,ergebnis-unsicher-neu,ergebnis-notiz-neu,ergebnis-neu-pl,ergebnis-sofort-neu-pl-groesste-schrift,ergebnis-neu-dunkel"
  },
  {
-  "app": "Zeilenweise",
-  "zweig": "claude/pruef2-zeilenweise",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-ergebnis,04-ergebnis-neu,04-ergebnis-neu-pl,04-ergebnis-neu-uebersetzung,04-ergebnis-neu-groesste-schrift,04c-seite-weiterlesen-neu,04-seite-neu-rueckfall-zeilen,04-ergebnis-neu-dunkel"
+  "namen": "05-verlauf,05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-kein-ziel-neu,05-verlauf-polnisch-neu,05-verlauf-groesste-schrift-neu,05-verlauf-dunkel-neu"
  },
  {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-start,02n-start-neu-voll,02n-start-neu-ein-bereich,02n-start-neu-zwei-bereiche,02n-start-neu-winzige-bereiche,02n-start-neu-leer,02n-start-neu-voll-pl,02n-start-neu-voll-groesste-schrift,02n-start-neu-voll-dunkel"
- },
- {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-foto-pruefen,19-foto-neu,19-foto-neu-wenig,19-foto-neu-viele,19-foto-neu-schon-da,19-foto-neu-einzelheiten,19-foto-neu-pl,19-foto-neu-groesste-schrift,19-foto-neu-dunkel"
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu-foto-zaehlt-nicht,02n-heute-neu-groesste-schrift-deutlich-lichter"
- },
- {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "07n-heute-gross-neu"
+  "namen": "abschrift-anfang-neu,04-abschrift-neu,04b-abschrift-laeuft-neu,04-abschrift-drei-personen-neu,abschrift-luecke-neu,abschrift-anfang-neu-pl,abschrift-anfang-neu-gross,abschrift-anfang-neu-dunkel"
  }
 ]
