@@ -35,6 +35,7 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         NSCameraUsageDescription: Belego fotografiert Ihre Wertpapier-Abrechnung, um Wertpapier, Stückzahl, Kurs, Gebühren und Steuern auf dem iPhone auszulesen.
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: Belego nutzt Face ID nur, um die App für Sie zu entsperren. Nichts verlässt das iPhone.
         UILaunchScreen: {}
         # „Teilen → Belego“ für PDF und Bilder aus Dateien, Mail und Banking-Apps.

@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Belego gebruikt de camera om uw transactienota te scannen. De gegevens worden op uw iPhone uitgelezen.";
 
 "NSFaceIDUsageDescription" = "Belego gebruikt Face ID alleen om de app te ontgrendelen.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Belego nutzt die Kamera, um Ihre Wertpapierabrechnung zu erfassen. Die Daten werden auf dem iPhone ausgelesen.";
 
 "NSFaceIDUsageDescription" = "Belego nutzt Face ID nur, um die App für Sie zu entsperren.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

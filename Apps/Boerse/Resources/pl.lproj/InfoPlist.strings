@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Belego korzysta z aparatu, aby zeskanować potwierdzenie transakcji. Dane są odczytywane na iPhonie.";
 
 "NSFaceIDUsageDescription" = "Belego używa Face ID tylko do odblokowania aplikacji.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

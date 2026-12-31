@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Belego uses the camera to scan your trade confirmation. The details are read on your iPhone.";
 
 "NSFaceIDUsageDescription" = "Belego uses Face ID only to unlock the app for you.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

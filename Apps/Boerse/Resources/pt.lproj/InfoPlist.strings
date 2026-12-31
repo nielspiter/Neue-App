@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "A Belego usa a câmara para digitalizar a nota de execução. Os dados são lidos no iPhone.";
 
 "NSFaceIDUsageDescription" = "A Belego usa o Face ID apenas para desbloquear a app.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
