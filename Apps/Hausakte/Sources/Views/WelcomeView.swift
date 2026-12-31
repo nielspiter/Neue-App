@@ -113,31 +113,38 @@ struct WelcomeView: View {
                     .accessibilityAddTraits(.isHeader)
                 SampleStage(height: paperHeight, width: isLarge ? nil : min(308, Typo.contentWidth), isCentered: !isLarge)
                     .padding(.top, isLarge ? 24 : 28)
-                if isLarge { next.padding(.top, 28) }
+                if isLarge { local.padding(.top, 28) }
             }
             .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .bottomButton(isPinned: !isLarge) { next }
+        // „Weiter“ steht in jeder Schriftgröße fest unten; bei sehr großer Schrift rollt nur der Satz darüber mit dem Text.
+        .bottomButton(isPinned: true) {
+            VStack(spacing: 16) {
+                if !isLarge { local }
+                next
+            }
+        }
     }
 
     /// So viel Papier, dass das Datum darunter auf jedem iPhone ohne Rollen zu sehen ist.
     private var paperHeight: CGFloat { max(250, min(376, Typo.screen.height - 476)) }
 
+    private var local: some View {
+        Text(T("q.welcome.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+            .multilineTextAlignment(isLarge ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+    }
+
     private var next: some View {
-        VStack(spacing: 16) {
-            Text(T("q.welcome.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-                .multilineTextAlignment(isLarge ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
-            Button(T("common.continue")) {
-                Haptics.tap()
-                turn(to: 1)
-            }
-            .buttonStyle(.slab)
-            .accessibilityIdentifier("welcomeNext")
+        Button(T("common.continue")) {
+            Haptics.tap()
+            turn(to: 1)
         }
+        .buttonStyle(.slab)
+        .accessibilityIdentifier("welcomeNext")
     }
 
     private func turn(to new: Int) {
