@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "Do okna, lampy wyłączone, kartka przy policzku.";
 "story.with" = "ze zdjęciem z %@";
 "story.since" = "od %@";
-"story.shade" = "%@, stopień od %d do %d";
+"story.shade" = "%@, stopień od %d do %d z 16";
 "trend.unclear" = "Brak pewnej różnicy";
 "trend.noise.detail.one" = "Różnica o 1 stopień niczego jeszcze nie dowodzi: tyle może się wahać sam szacunek.";
 "since.same.detail" = "Szacunek daje ten sam stopień. Zdjęcie z telefonu nie pokaże małych zmian.";

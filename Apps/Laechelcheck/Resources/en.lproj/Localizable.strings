@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "Go to a window, lamps off, paper to your cheek.";
 "story.with" = "with the photo from %@";
 "story.since" = "since %@";
-"story.shade" = "%@, level %d to %d";
+"story.shade" = "%@, level %d to %d of 16";
 "trend.unclear" = "No certain difference";
 "trend.noise.detail.one" = "A difference of 1 level proves nothing yet: the estimate alone can vary that much.";
 "since.same.detail" = "The estimate is the same level. A phone photo cannot show small changes.";

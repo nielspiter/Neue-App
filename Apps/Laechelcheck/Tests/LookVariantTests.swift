@@ -35,31 +35,31 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.object(forKey: LookVariant.storageKey))
     }
 
-    /// Wie in den beiden Entwürfen: vier Fotos und „Heute“, oder drei Fotos, „Foto 3“ und „Foto 4“.
+    /// Drei Fotos und der nächste Platz; mit weniger Fotos folgen die freien Plätze bis zum Vergleich.
     func testTilesMatchTheDrafts() {
         let normal = TileRow(photos: 4, counting: 3)
-        XCTAssertEqual(normal.photos, 4)
+        XCTAssertEqual(normal.photos, 3)
         XCTAssertEqual(normal.later, [])
         let poor = TileRow(photos: 3, counting: 2)
         XCTAssertEqual(poor.photos, 3)
         XCTAssertEqual(poor.next, 3)
-        XCTAssertEqual(poor.later, [4])
+        XCTAssertEqual(poor.later, [])
         XCTAssertEqual(TileRow(photos: 1, counting: 1).later, [3, 4])
     }
 
-    func testThereAreNeverMoreThanFiveTiles() {
+    func testThereAreNeverMoreThanFourTiles() {
         for photos in 0...20 {
             for counting in 0...photos {
                 let row = TileRow(photos: photos, counting: counting)
                 XCTAssertLessThanOrEqual(row.photos + 1 + row.later.count, TileRow.most, "\(photos), \(counting)")
-                XCTAssertEqual(row.photos, min(photos, 4))
+                XCTAssertEqual(row.photos, min(photos, 3))
                 XCTAssertTrue(row.later.allSatisfy { $0 > row.next && $0 <= ShadeTrend.photosForMeans })
             }
         }
     }
 
     func testPhotoFitsSmallAndLargePhones() {
-        XCTAssertEqual(TileRow.photoHeight(screen: 482, isSmall: true), 170)
+        XCTAssertEqual(TileRow.photoHeight(screen: 482, isSmall: true), 158)
         XCTAssertEqual(TileRow.photoHeight(screen: 0, isSmall: false), 150)
         XCTAssertEqual(TileRow.photoHeight(screen: 900, isSmall: false), 240)
     }
@@ -83,9 +83,9 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Auf dem schmalsten iPhone passt bei fünf Kacheln jedes Wort mit mindestens 11 Punkt in seine Zeile: nichts wird getrennt.
+    /// Auf dem schmalsten iPhone passt bei vier Kacheln jedes Wort mit mindestens 11 Punkt in seine Zeile: nichts wird getrennt.
     func testNoWordIsBrokenOnATile() throws {
-        let room: CGFloat = TileFont.room(row: 375, tiles: 5)
+        let room: CGFloat = TileFont.room(row: 375, tiles: TileRow.most)
         let words = ["tile.counts", "tile.countsRough", "tile.reason.too_warm", "tile.reason.too_cool", "tile.reason.paper.cool", "reason.flash",
                      "reason.too_dark", "tile.reason.mixed", "reason.covered", "reason.unclear", "reason.paper.warm", "reason.too_bright", "reason.noPaper"]
         let lines = ["tile.notCounted", "tile.again", "tile.then"]
@@ -110,7 +110,7 @@ final class LookVariantTests: XCTestCase {
     /// Zählt das neueste Foto nicht, stehen „Heute“ und eine Fotonummer nie nebeneinander.
     func testFreeTilesAreNotNumberedWhenAPhotoDoesNotCount() throws {
         let poor = TileRow(photos: 1, counting: 0)
-        XCTAssertEqual(TileToday<EmptyView>.laterLabels(poor, isEveryPhotoCounted: false), [T("tile.then"), "", ""])
+        XCTAssertEqual(TileToday<EmptyView>.laterLabels(poor, isEveryPhotoCounted: false), [T("tile.then"), ""])
         let good = TileRow(photos: 1, counting: 1)
         XCTAssertEqual(TileToday<EmptyView>.laterLabels(good, isEveryPhotoCounted: true), [T("photo.number", 3), T("photo.number", 4)])
         try inEveryLanguage { code, texts in

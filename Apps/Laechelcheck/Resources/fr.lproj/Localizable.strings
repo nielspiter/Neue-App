@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "Près de la fenêtre, lampes éteintes, feuille contre la joue.";
 "story.with" = "avec la photo du %@";
 "story.since" = "depuis le %@";
-"story.shade" = "%@, niveau %d à %d";
+"story.shade" = "%@, niveau %d à %d sur 16";
 "trend.unclear" = "Pas de différence sûre";
 "trend.noise.detail.one" = "Un écart de 1 niveau ne prouve encore rien : l’estimation seule peut varier autant.";
 "since.same.detail" = "L’estimation donne le même niveau. Une photo de téléphone ne voit pas les petits changements.";

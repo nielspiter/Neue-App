@@ -176,3 +176,16 @@ light
 dark
 08n-heute-dunkel-neu -shotStage 2 -seedDemo YES -lookVariant bold
 08n-heute-dunkel-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold
+# Runde 13: erste Farbstufe (heute = 04c-ergebnis-erstes) und „Das Licht täuscht“ (heute = 12-ergebnis-lampe); -shotHour = Uhrzeit für den Hauptknopf
+light
+04n-ergebnis-erstes-neu -shotStage 2 -seedEmpty YES -shotScan YES -lookVariant bold
+04n-ergebnis-erstes-neu-pl -shotStage 2 -seedEmpty YES -shotScan YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+04n-ergebnis-erstes-neu-gross -shotStage 2 -seedEmpty YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12n-ergebnis-lampe-neu -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -shotHour 19 -lookVariant bold
+12n-ergebnis-lampe-neu-mittags -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -shotHour 12 -lookVariant bold
+12n-ergebnis-lampe-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -shotHour 19 -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+12n-ergebnis-lampe-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -shotHour 19 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+04n-ergebnis-erstes-neu-dunkel -shotStage 2 -seedEmpty YES -shotScan YES -lookVariant bold
+12n-ergebnis-lampe-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotLamp YES -qaPhoto beispiel-3-lampe -shotHour 19 -lookVariant bold
+light

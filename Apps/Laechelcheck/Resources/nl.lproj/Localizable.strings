@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "Naar het raam, lampen uit, papier tegen je wang.";
 "story.with" = "met de foto van %@";
 "story.since" = "sinds %@";
-"story.shade" = "%@, stap %d tot %d";
+"story.shade" = "%@, stap %d tot %d van 16";
 "trend.unclear" = "Geen zeker verschil";
 "trend.noise.detail.one" = "1 stap verschil bewijst nog niets: zoveel kan de schatting alleen al schommelen.";
 "since.same.detail" = "De schatting geeft dezelfde stap. Kleine veranderingen ziet een telefoonfoto niet.";

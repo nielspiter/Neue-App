@@ -5,9 +5,9 @@ import PhotoCore
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): ein großes Foto, darunter alle Fotos der Reihe als Kacheln mit Zähnen und Blatt.
 // Titel, Knopf und Zeilen kommen aus `TodayView`.
 
-/// Welche Kacheln in die Reihe passen (getestet): höchstens fünf, die nächste ist immer dabei.
+/// Welche Kacheln in die Reihe passen (getestet): höchstens vier, damit Bild und Schrift groß bleiben, die nächste ist immer dabei.
 struct TileRow: Equatable {
-    static let most = 5
+    static let most = 4
 
     /// So viele der neuesten Fotos.
     let photos: Int
@@ -27,7 +27,7 @@ struct TileRow: Equatable {
 
     /// Höhe des großen Fotos: was neben Titel, Kacheln und Zeilen übrig bleibt.
     static func photoHeight(screen: CGFloat, isSmall: Bool) -> CGFloat {
-        min(max(screen - (isSmall ? 312 : 396), 150), 240)
+        min(max(screen - (isSmall ? 324 : 418), 150), 240)
     }
 }
 
@@ -61,8 +61,8 @@ enum TileFont {
     }
 
     /// Wächst ein wenig mit der Systemschrift; mehr Platz hat die Kachel nicht.
-    static func label() -> CGFloat { min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: 13), 15) }
-    static func status(isSmall: Bool) -> CGFloat { min(UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 12), isSmall ? 12 : 13) }
+    static func label() -> CGFloat { min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: 15), 17) }
+    static func status(isSmall: Bool) -> CGFloat { min(UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 13), isSmall ? 13 : 15) }
 }
 
 /// Tag oder Name oben in jeder Kachel.
@@ -150,7 +150,7 @@ struct TileToday<Rows: View>: View {
                 ForEach(Array(later.enumerated()), id: \.offset) { _, label in LaterTile(label: label, room: room) }
             }
         }
-        .frame(height: isSmall ? 114 : 128)
+        .frame(height: isSmall ? 126 : 150)
         // Die Kacheln wachsen kaum mit; alles Wichtige steht noch einmal als Text darüber und darunter.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
@@ -173,7 +173,7 @@ struct TileToday<Rows: View>: View {
                 Text(T("early.latest", SmileStory.shade(stage: newest.stage, low: newest.lowStage, high: newest.highStage)))
                     .font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("sheet.second.detail")).font(.subheadline).foregroundStyle(Smile.mute)
+                Text(T("history.scale")).font(.subheadline).foregroundStyle(Smile.mute)
             }
             .accessibilityElement(children: .combine)
         }
@@ -208,7 +208,7 @@ private struct PhotoTile: View {
             TileLabel(text: TileToday<EmptyView>.label(check.date), room: room)
                 .foregroundStyle(Smile.ink)
                 .padding(.horizontal, TileFont.side)
-            cut.frame(height: isSmall ? 34 : 46)
+            cut.frame(height: isSmall ? 42 : 62)
             status.padding(.horizontal, TileFont.side)
             Spacer(minLength: 0)
         }
@@ -224,7 +224,7 @@ private struct PhotoTile: View {
     @ViewBuilder
     private var cut: some View {
         if hasPaper {
-            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: isSmall ? 34 : 46)
+            SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: isSmall ? 42 : 62)
         } else {
             Text(T("reason.noPaper"))
                 .font(.system(size: TileFont.least))

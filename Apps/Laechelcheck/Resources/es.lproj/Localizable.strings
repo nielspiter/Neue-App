@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "A la ventana, lámparas apagadas, hoja en la mejilla.";
 "story.with" = "con la foto del %@";
 "story.since" = "desde el %@";
-"story.shade" = "%@, nivel %d a %d";
+"story.shade" = "%@, nivel %d a %d de 16";
 "trend.unclear" = "Sin diferencia segura";
 "trend.noise.detail.one" = "Una diferencia de 1 nivel aún no prueba nada: la propia estimación puede variar tanto.";
 "since.same.detail" = "La estimación da el mismo nivel. Una foto de móvil no ve cambios pequeños.";

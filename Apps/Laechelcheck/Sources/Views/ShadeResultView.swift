@@ -36,6 +36,7 @@ struct ShadeResultView: View {
     @State private var saveFailed = false
     /// Mitteilungen noch nie gefragt: Vor dem Sichern steht da, wozu das iPhone gleich fragt.
     @State private var willAskReminder = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Ein zählendes, noch nicht gesichertes Ergebnis ginge beim Schließen verloren.
     static func asksBeforeClosing(isSaved: Bool, isMisleading: Bool) -> Bool { !isSaved && !isMisleading }
@@ -61,6 +62,11 @@ struct ShadeResultView: View {
         return oldestFirst.indices.contains(start) ? oldestFirst[start] : oldestFirst.first
     }
     private var last: SmileCheck? { earlier.first }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Neue Gestaltung: die allererste Farbstufe, noch ohne früheres oder späteres Foto.
+    private var isBoldFirst: Bool { isBold && !isMisleading && others.isEmpty }
+    /// Neue Gestaltung: Das Foto zählt nicht.
+    private var isBoldPoor: Bool { isBold && isMisleading }
     private var tips: [String] {
         CareTips.merged(diary: StainLoad.topKinds(diary), habits: AppRecipe.habits, ai: analysis.careTips)
     }
@@ -84,7 +90,7 @@ struct ShadeResultView: View {
         PhotoTopPage {
             VStack(alignment: .leading, spacing: 16) {
                 headline
-                photos
+                if !isLarge, isBoldFirst || isBoldPoor { ResultPhotos(before: before, picture: picture, label: dayLabel) } else { photos }
                 // Größte Schrift: erst die Fotos sehen, dann sichern.
                 if isLarge { actions.padding(.horizontal, Smile.margin).dynamicTypeSize(...DynamicTypeSize.accessibility2) } else { firstAnswer }
             }
@@ -212,7 +218,11 @@ struct ShadeResultView: View {
             if !analysis.costsFreeScan, !core.purchases.hasAccess {
                 Text(T("poor.free")).font(.subheadline).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
             }
-            if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
+            if isBoldPoor { RetakeSteps(steps: RetakePlan.steps(conditions, light: light)) }
+            // Neue Gestaltung: Das letzte gute Foto steht mit Datum schon oben.
+            if let last, !isBoldPoor { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
+        } else if isBoldFirst {
+            firstStage
         } else {
             // Mit früherem Foto zeigen die schmalen Leisten den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.
             if first == nil { ladder }
@@ -223,6 +233,20 @@ struct ShadeResultView: View {
                 photoTip
             }
         }
+    }
+
+    /// Die erste Stufe: was sie auf der Leiste bedeutet und wie viele Fotos der Vergleich noch braucht.
+    @ViewBuilder
+    private var firstStage: some View {
+        BigLadder(range: range)
+        VStack(alignment: .leading, spacing: 2) {
+            SubTitle(overall?.title ?? T("early.title"))
+            Text(overall?.verdict ?? verdict).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 4)
+        SeriesSlots(picture: picture).padding(.horizontal, -Smile.margin)
+        quality
+        photoTip
     }
 
     private var isEarly: Bool { !isMisleading && overall?.isTooEarly == true }
@@ -347,6 +371,8 @@ struct ShadeResultView: View {
             }
             if savedID != nil || reminder == .set {
                 Button(T("common.done")) { onDone(savedID != nil) }.buttonStyle(PillStyle())
+            } else if isBoldPoor {
+                retakeButtons
             } else if isMisleading {
                 let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                 layout {
@@ -358,6 +384,27 @@ struct ShadeResultView: View {
                 Button(T("next.save.action"), action: save).buttonStyle(PillStyle())
             }
         }
+    }
+
+    /// Neues Foto, Erinnerung oder trotzdem sichern: Bei Tageslicht ist das neue Foto der Hauptknopf, abends die Erinnerung.
+    @ViewBuilder
+    private var retakeButtons: some View {
+        let remindsFirst: Bool = RetakePlan.remindsFirst(hour: RetakePlan.hour())
+        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        if remindsFirst {
+            Button(T("poor.remind"), action: remind).buttonStyle(PillStyle())
+        } else {
+            Button(action: scan.retake) { CameraLabel(T("scan.button")) }.buttonStyle(PillStyle())
+        }
+        layout {
+            if remindsFirst {
+                Button(T("scan.button"), action: scan.retake).buttonStyle(PillStyle(.soft, fillsHeight: true))
+            } else {
+                Button(T("poor.remind"), action: remind).buttonStyle(PillStyle(.soft, fillsHeight: true))
+            }
+            Button(T("poor.save"), action: save).buttonStyle(PillStyle(.soft, fillsHeight: true))
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var status: String? {

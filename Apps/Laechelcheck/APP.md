@@ -44,9 +44,10 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 
 ## Neue Gestaltung zum Testen
 „Heute“ gibt es zusätzlich mit einem großen Foto und der Reihe als Kacheln (`Sources/Views/TodayTiles.swift`): je Foto Tag, derselbe Ausschnitt mit Zähnen und Blatt wie in den Streifen (am Foto wird nichts verändert),
-„zählt“ oder „zählt nicht“ mit Grund. Ohne Blatt im Foto steht ein neutrales Feld mit „Ohne Blatt“. Zählt so ein Foto, heißt es darunter „zählt, ungenauer“. Texte auf Kacheln: mindestens 11 Punkt, kein Wort getrennt (`TileFont`), dafür kurze Fassungen `tile.*`. Zählt das neueste Foto nicht, heißt der Knopf „Noch mal“ und der Platz danach „Danach“ statt „Foto 3“, „Foto 4“. Die nächste Kachel ist ein Knopf, höchstens fünf Kacheln. Zählt das neueste Foto nicht, führen „Das Licht täuscht“ und dieses Foto die Seite an.
+„zählt“ oder „zählt nicht“ mit Grund. Ohne Blatt im Foto steht ein neutrales Feld mit „Ohne Blatt“. Zählt so ein Foto, heißt es darunter „zählt, ungenauer“. Texte auf Kacheln: mindestens 11 Punkt, kein Wort getrennt (`TileFont`), dafür kurze Fassungen `tile.*`. Zählt das neueste Foto nicht, heißt der Knopf „Noch mal“ und der Platz danach „Danach“ statt „Foto 3“, „Foto 4“. Die nächste Kachel ist ein Knopf, höchstens vier Kacheln. Zählt das neueste Foto nicht, führen „Das Licht täuscht“ und dieses Foto die Seite an.
 „Schätzung … Ersetzt keine Zahnärztin und keinen Zahnarzt.“ steht fest über dem Knopf. Ein großes Foto ist Absicht; zwei nebeneinander gibt es unter „Vergleichen“.
-Erster Tag und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+**Ergebnis** (`Sources/Views/FirstResult.swift`, Runde 13): Die erste Farbstufe steht groß auf der Leiste mit „1 hell“ und „16 dunkel“, darunter vier Plätze bis zum Vergleich. Zählt ein Foto nicht, folgen nummerierte Handgriffe (was fehlte, zuerst) und „Foto machen“; zwischen 16 und 9 Uhr ist die Erinnerung für morgen der Hauptknopf (`RetakePlan`).
+Erster Tag und Bedienungshilfen-Schriftgrößen auf „Heute“: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Beispiele: `-seedLamp YES` (neuestes Foto bei Lampenlicht), `-seedNoPaper YES` (erstes Foto ohne Blatt). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Sicherheit

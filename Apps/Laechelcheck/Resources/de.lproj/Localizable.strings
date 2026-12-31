@@ -260,7 +260,7 @@
 "today.nonePoor.body" = "Ans Fenster, Lampen aus, Blatt an die Wange.";
 "story.with" = "mit dem Foto vom %@";
 "story.since" = "seit %@";
-"story.shade" = "%@, Stufe %d bis %d";
+"story.shade" = "%@, Stufe %d bis %d von 16";
 "trend.unclear" = "Kein sicherer Unterschied";
 "trend.noise.detail.one" = "1 Stufe Unterschied ist noch kein Beweis: So viel kann allein die Schätzung schwanken.";
 "since.same.detail" = "Geschätzt ist dieselbe Stufe. Kleine Veränderungen sieht ein Handyfoto nicht.";
