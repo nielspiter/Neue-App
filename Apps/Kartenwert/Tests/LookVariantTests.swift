@@ -162,6 +162,22 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Kleines iPhone: Die offenen Karten passen zwischen Uhr und Übergang und liegen rechts vom Kreuz, ohne Schleier.
+    func testFlatFieldShowsWholeCards() {
+        XCTAssertFalse(CardField.isFlat(inset: 106, height: 400))
+        for height: CGFloat in [124, 144, 164] {
+            XCTAssertTrue(CardField.isFlat(inset: 64, height: height))
+            let scale = CardField.flatScale(inset: 64, height: height), top = CardField.flatTop(inset: 64)
+            XCTAssertLessThanOrEqual(top + 156 * scale, height * 0.9 + 0.01)
+            XCTAssertLessThan(height * 0.9, height * CardField.flatFade + 5)
+            // Alle drei sind bei Maßstab 1 höchstens 340 breit.
+            XCTAssertGreaterThan(187.5 + 18 - 170 * scale, 64, "Kreuz frei")
+            XCTAssertLessThan(187.5 + 18 + 170 * scale, 375)
+        }
+        XCTAssertEqual(CardField.shade(inset: 64, height: 144).last?.location ?? 0, 42 / 144, accuracy: 0.01)
+        XCTAssertFalse(CardField.flatPlaces.contains { CardField.fades(column: $0.column, row: $0.row) })
+    }
+
     /// Wo das Feld in den hellen Grund übergeht, zeigen die Rückseiten keinen hellen Kreis; die offenen Karten liegen davor.
     func testFadingCardsHaveNoLightCircle() {
         XCTAssertTrue(CardField.fades(column: 2, row: 4))

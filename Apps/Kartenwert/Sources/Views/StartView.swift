@@ -58,10 +58,10 @@ struct StartView: View {
                         ForEach(CardTable.sizes, id: \.self) { table(summary, pieces, largest: $0, width: width, isTall: height > 640) }
                     }
                 } else if typeSize.isAccessibilitySize {
-                    top(summary, pieces, largest: ValueSize.highest)
+                    top(summary, pieces, largest: ValueSize.highest, width: width)
                 } else {
                     ViewThatFits(in: .vertical) {
-                        ForEach(ValueSize.sizes, id: \.self) { top(summary, pieces, largest: $0) }
+                        ForEach(ValueSize.sizes, id: \.self) { top(summary, pieces, largest: $0, width: width) }
                     }
                 }
             }
@@ -93,11 +93,12 @@ struct StartView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func top(_ summary: Valuation.Summary, _ pieces: [ValuePiece], largest: CGFloat) -> some View {
+    private func top(_ summary: Valuation.Summary, _ pieces: [ValuePiece], largest: CGFloat, width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             total(summary).padding(.top, 3)
             if !pieces.isEmpty {
-                ValueWall(pieces: pieces, currency: summary.currency, wanted: largest) { id in detail(id) }.padding(.top, 16)
+                ValueWall(pieces: pieces, currency: summary.currency, width: max(width - 2 * KWStyle.side, 200), wanted: largest) { id in detail(id) }
+                    .padding(.top, 16)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

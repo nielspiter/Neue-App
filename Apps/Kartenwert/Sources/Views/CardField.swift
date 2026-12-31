@@ -55,6 +55,21 @@ struct CardField: View {
     /// Plätze der offenen Karten (Spalte, Reihe); alle liegen im sichtbaren Teil, keiner unter dem Kreuz links oben.
     static let places: [(column: Int, row: Int)] = [(3, 4), (5, 4), (4, 3), (4, 2)]
 
+    /// Flaches Feld (kleines iPhone): drei offene Karten nebeneinander, flacher geneigt und ganz zu sehen, rechts vom Kreuz.
+    static let flatPlaces: [(column: Int, row: Int)] = [(3, 4), (4, 4), (5, 4)]
+    /// Anteil der Höhe, über dem der Übergang in den hellen Grund beginnt.
+    static let flatFade: CGFloat = 0.88
+
+    static func isFlat(inset: CGFloat, height: CGFloat) -> Bool { height - inset < 120 }
+
+    /// Oberkante der offenen Karten: gleich unter Uhr und Batterie, neben dem Kreuz.
+    static func flatTop(inset: CGFloat) -> CGFloat { max(inset - bar, 0) + 6 }
+
+    /// So groß, dass die drei Karten zwischen Uhr und Übergang passen. 156: ihre Höhe samt Schräge bei Maßstab 1.
+    static func flatScale(inset: CGFloat, height: CGFloat) -> CGFloat {
+        min(max((height * 0.9 - flatTop(inset: inset)) / 156, 0.4), 0.8)
+    }
+
     static func rect(column: Int, row: Int) -> CGRect {
         CGRect(x: CGFloat(column) * (card.width + gap) + gap / 2, y: CGFloat(row) * (card.height + gap) + gap / 2, width: card.width, height: card.height)
     }
@@ -69,6 +84,8 @@ struct CardField: View {
         func stop(_ y: CGFloat, _ strength: Double) -> Gradient.Stop {
             Gradient.Stop(color: dark.opacity(strength), location: min(y / whole, 1))
         }
+        // Flach: nur hinter Uhr und Batterie dunkel, die Karten darunter bleiben hell.
+        if isFlat(inset: inset, height: height) { return [stop(0, 0.9), stop(top - bar, 0.7), stop(top - bar + 22, 0)] }
         return [stop(0, 0.97), stop(top - bar, 0.95), stop(top, 0.55), stop(top + 90, 0)]
     }
 
@@ -79,13 +96,18 @@ struct CardField: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let scale = Self.scale(height: proxy.size.height)
-            table
+            let size = proxy.size
+            let isFlat = Self.isFlat(inset: inset, height: size.height)
+            let scale = isFlat ? Self.flatScale(inset: inset, height: size.height) : Self.scale(height: size.height)
+            // Flach liegt die mittlere offene Karte in der Mitte zwischen Uhr und Übergang, etwas rechts der Seitenmitte.
+            let middle: CGFloat = isFlat ? (Self.flatTop(inset: inset) + size.height * 0.9) / 2 - 52.5 * scale : size.height / 2 - 20 * scale
+            let across: CGFloat = isFlat ? size.width / 2 + 18 - 62.6 * scale : size.width / 2 - 35 * scale
+            table(isFlat ? Self.flatPlaces : Self.places)
                 .frame(width: Self.plane.width, height: Self.plane.height)
-                .rotationEffect(.degrees(-17))
-                .rotation3DEffect(.degrees(44), axis: (x: 1, y: 0, z: 0), perspective: 0.9)
+                .rotationEffect(.degrees(isFlat ? -7 : -17))
+                .rotation3DEffect(.degrees(isFlat ? 34 : 44), axis: (x: 1, y: 0, z: 0), perspective: 0.9)
                 .scaleEffect(scale)
-                .position(x: proxy.size.width / 2 - 35 * scale, y: proxy.size.height / 2 - 20 * scale)
+                .position(x: across, y: middle)
         }
         .background {
             LinearGradient(colors: [Color(red: 0.05, green: 0.06, blue: 0.25), Color(red: 0.14, green: 0.15, blue: 0.6), Color(red: 0.29, green: 0.31, blue: 0.91)],
@@ -98,10 +120,13 @@ struct CardField: View {
             }
         }
         .overlay {
-            LinearGradient(stops: [
-                Gradient.Stop(color: KWStyle.bg.opacity(0), location: 0.68),
-                Gradient.Stop(color: KWStyle.bg, location: 0.95)
-            ], startPoint: .top, endPoint: .bottom)
+            GeometryReader { proxy in
+                let isFlat = Self.isFlat(inset: inset, height: proxy.size.height)
+                LinearGradient(stops: [
+                    Gradient.Stop(color: KWStyle.bg.opacity(0), location: isFlat ? Self.flatFade : 0.68),
+                    Gradient.Stop(color: KWStyle.bg, location: isFlat ? 1 : 0.95)
+                ], startPoint: .top, endPoint: .bottom)
+            }
         }
         .clipped()
         .onChange(of: photos, initial: true) { _, new in
@@ -111,18 +136,18 @@ struct CardField: View {
         .accessibilityHidden(true)
     }
 
-    private var table: some View {
-        let shown = open
+    private func table(_ places: [(column: Int, row: Int)]) -> some View {
+        let shown = Array(open.prefix(places.count))
         let back = CardTile.back, quiet = CardTile.quietBack
         return Canvas { context, _ in
             for row in 0..<Self.rows {
                 for column in 0..<Self.columns {
-                    let isOpen = Self.places.prefix(shown.count).contains { $0.column == column && $0.row == row }
+                    let isOpen = places.prefix(shown.count).contains { $0.column == column && $0.row == row }
                     if !isOpen, let back = Self.fades(column: column, row: row) ? quiet : back { context.draw(Image(uiImage: back), in: Self.rect(column: column, row: row)) }
                 }
             }
             for (index, picture) in shown.enumerated() {
-                let place = Self.places[index]
+                let place = places[index]
                 // Offene Karten liegen etwas höher und werfen einen weicheren Schatten.
                 let rect = Self.rect(column: place.column, row: place.row).insetBy(dx: -4, dy: -5.5).offsetBy(dx: 0, dy: -5)
                 context.drawLayer { layer in

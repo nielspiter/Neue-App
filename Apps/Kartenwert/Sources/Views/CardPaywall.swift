@@ -161,10 +161,12 @@ struct CardPaywall: View {
             KWStyle.bg.ignoresSafeArea()
         } content: {
             // Das Feld wird kleiner, bevor Preise oder Bedingungen abgeschnitten würden.
-            KWFirstScreen(sizes: Self.fieldSizes) { height in
+            // Bis knapp über die Linie der Taste: Der freie Raum gehört dem Feld.
+            KWFirstScreen(sizes: Self.fieldSizes, end: Self.fieldEnd) { height in
                 FieldHeader(height: height, photos: cards.suffix(4).reversed().compactMap(\.photo))
                 fieldOffer
             }
+            .padding(.bottom, Self.fieldEnd - KWFirstScreenLayout.pageEnd)
         } dock: {
             VStack(spacing: 0) {
                 if let offer = selected { purchase(offer) }
@@ -173,7 +175,8 @@ struct CardPaywall: View {
         }
     }
 
-    private static let fieldSizes: [CGFloat] = Array(stride(from: CGFloat(300), through: 0, by: -20))
+    private static let fieldSizes: [CGFloat] = Array(stride(from: CGFloat(300), through: 0, by: -10))
+    private static let fieldEnd: CGFloat = 12
 
     /// Titel, Anlass, beide Preise und die Tage bis zur Abbuchung.
     private var fieldOffer: some View {

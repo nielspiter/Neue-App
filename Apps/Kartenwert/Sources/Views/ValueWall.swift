@@ -111,10 +111,11 @@ struct ValueWall: View {
     /// Absteigend nach Betrag.
     let pieces: [ValuePiece]
     let currency: String
+    /// Breite der Seite ohne Ränder. Von außen: Gemessen am eigenen Inhalt bliebe eine einmal zu breite Reihe zu breit.
+    let width: CGFloat
     /// Größtes Bild, wenn der Platz reicht.
     var wanted: CGFloat = ValueSize.highest
     let destination: (UUID) -> CardStep?
-    @State private var width: CGFloat = 353
 
     /// Einzeln stehen höchstens fünf Stücke; sind es mehr, vier und eine Gruppe für den Rest.
     static func shown(_ count: Int) -> Int { count > 5 ? 4 : count }
@@ -124,11 +125,6 @@ struct ValueWall: View {
             if typeSize.isAccessibilitySize { column } else { wall }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            GeometryReader { proxy in
-                Color.clear.onChange(of: proxy.size.width, initial: true) { _, new in width = new }
-            }
-        }
     }
 
     private var single: [ValuePiece] { Array(pieces.prefix(Self.shown(pieces.count))) }

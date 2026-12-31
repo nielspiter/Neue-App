@@ -39,7 +39,7 @@ struct PriceBlock: View {
                     amount(unit, isTight: true)
                     // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
                     source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                    if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: true).padding(.bottom, 6) }
+                    if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL, isPill: true).padding(.bottom, isOnColor ? 16 : 6) }
                 } else {
                     amount(unit)
                     line(basis.stamp).padding(.top, 2)
