@@ -25,6 +25,9 @@ enum AppRecipe {
         static let tickOnLime = dyn(0x5E8A12, 0x5E8A12)
         static let onLime = dyn(0x0B0B0F, 0x0B0B0F)
         static let alert = dyn(0xC9302B, 0xFF7A73)
+        /// Dasselbe Rot auf dem immer weißen Papier und der Grund einer Lücke darauf, hell und dunkel gleich.
+        static let alertOnPaper = dyn(0xC9302B, 0xC9302B)
+        static let gapFill = dyn(0xFDF5F4, 0xFDF5F4)
         /// Laufende Frist auf der Skala, mit ihren Teilstrichen.
         static let term = dyn(0xDADEE4, 0x383B43)
         static let tickOnTerm = dyn(0x8A919C, 0x767C87)

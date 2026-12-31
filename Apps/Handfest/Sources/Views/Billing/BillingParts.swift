@@ -46,6 +46,8 @@ final class Navigator {
     var removedCustomer: Customer?
     /// Neues Dokument, das gleich mit dem Aufmaß beginnen soll.
     var measureFor: UUID?
+    /// Neues Dokument, das gleich mit einer eigenen Position beginnen soll.
+    var writeItemFor: UUID?
     /// Bei „26/26“ lässt sich nicht erkennen, welche Zahl das Jahr ist: einmal fragen, bevor die nächste Nummer entsteht.
     var numberQuestion: BillingStore.NumberQuestion?
 

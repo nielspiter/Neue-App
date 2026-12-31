@@ -7,11 +7,30 @@ extension AppRecipe {
     static func demoResult(defaults: UserDefaults = .standard) -> Data? {
         #if DEBUG
         guard defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "shotScan") else { return nil }
-        return Bundle.main.url(forResource: "DemoRepair", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let sample = Bundle.main.url(forResource: "DemoRepair", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // `-shotScan YES -shotOpen photoNone`: ein Foto, auf dem keine Arbeit zu erkennen ist.
+        return defaults.string(forKey: "shotOpen") == "photoNone" ? sample.flatMap(withoutWork) : sample
         #else
         return nil
         #endif
     }
+
+    #if DEBUG
+    /// Dieselbe Antwort, als hätte der Dienst nichts erkannt.
+    private static func withoutWork(_ sample: Data) -> Data? {
+        guard var json = try? JSONSerialization.jsonObject(with: sample) as? [String: Any] else { return nil }
+        let nothing: [String: Any] = ["title": "", "category": "other", "summary": "", "likely_cause": ""]
+        let noDanger: [String: Any] = ["hazard": "none", "pro_only": false, "immediate_actions": [String](), "warning": ""]
+        let noCost: [String: Any] = ["low": 0, "typical": 0, "high": 0, "currency": "EUR"]
+        json["is_home_issue"] = false
+        json["issue"] = nothing
+        json["safety"] = noDanger
+        json["pro_cost"] = noCost
+        json["cost_parts"] = [Any]()
+        json["trade"] = ""
+        return try? JSONSerialization.data(withJSONObject: json)
+    }
+    #endif
 
     @MainActor
     static func makeCore(defaults: UserDefaults = .standard) -> CoreServices {

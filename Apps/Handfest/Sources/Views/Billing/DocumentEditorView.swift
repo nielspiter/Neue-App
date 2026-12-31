@@ -21,6 +21,8 @@ struct DocumentEditorView: View {
     @State private var editingItem: LineItem?
     @State private var panel: Panel?
     @State private var showScan = false
+    /// „Eigene Position schreiben“ nach einem Foto ohne Arbeit: öffnet sich, sobald die Kamera ganz geschlossen ist.
+    @State private var writesOwnItem = false
     @State private var confirmDelete = false
     @State private var confirmCancel = false
     @State private var blockedByFinal: BillingDocument?
@@ -58,7 +60,7 @@ struct DocumentEditorView: View {
             doc = store.document(documentID)
             // Bildschirmfotos: `-shotOpen send` öffnet gleich „Senden“, `pdf` die Vorschau.
             switch ScreenshotSupport.shotOpen {
-            case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { navigator.send(documentID) }
+            case "send", "sendMissing", "sendGaps", "sendStorno": if doc?.kind.isInvoice == true { navigator.send(documentID) }
             case "pdf", "pdfFinal", "pdfStorno": panel = .preview
             case "measure": panel = .measure
             case "skonto": payingID = documentID
@@ -74,6 +76,13 @@ struct DocumentEditorView: View {
             navigator.measureFor = nil
             try? await Task.sleep(nanoseconds: 600_000_000)
             panel = .measure
+        }
+        .task {
+            // Ebenso „Eigene Position schreiben“ nach einem Foto ohne Arbeit.
+            guard navigator.writeItemFor == documentID else { return }
+            navigator.writeItemFor = nil
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            editingItem = newItem
         }
         .onChange(of: doc) { _, new in
             guard let new, new != store.document(documentID) else { return }
@@ -154,7 +163,11 @@ struct DocumentEditorView: View {
         .modifier(PartPaymentSheet(id: $payingID))
         // Das Blatt sichert selbst; hier den neuen Stand holen, bevor ein alter ihn überschreibt.
         .onChange(of: payingID) { _, new in if new == nil { reload() } }
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            guard writesOwnItem else { return }
+            writesOwnItem = false
+            editingItem = newItem
+        }) {
             TradeGate(onClose: { showScan = false }) {
                 ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
                     config: AppRecipe.photoItemsConfig(),
@@ -174,6 +187,10 @@ struct DocumentEditorView: View {
                                 if store.company.isSmallBusiness { item.tax = .smallBusiness }
                                 return item
                             })
+                            scan.close()
+                        },
+                        onWriteOwn: {
+                            writesOwnItem = true
                             scan.close()
                         }
                     )
@@ -237,6 +254,10 @@ struct DocumentEditorView: View {
         }
     }
 
+    private var newItem: LineItem {
+        LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+    }
+
     private func sheetActions(_ doc: Binding<BillingDocument>) -> DocumentForm.Actions {
         DocumentForm.Actions(
             company: { panel = .company },
@@ -250,9 +271,7 @@ struct DocumentEditorView: View {
             },
             acceptAll: { for i in doc.wrappedValue.items.indices where doc.wrappedValue.items[i].isSuggestion { doc.wrappedValue.items[i].accept() } },
             deleteItem: { id in removeItem(id, from: doc) },
-            newItem: {
-                editingItem = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-            },
+            newItem: { editingItem = newItem },
             articles: { panel = .articles },
             photo: {
                 if core.gate.canScan { showScan = true } else { core.isPaywallPresented = true }

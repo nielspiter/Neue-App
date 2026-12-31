@@ -62,6 +62,9 @@ struct RepairAnalysis: Codable, Equatable {
     /// Brauchbar heißt: Problem erkannt und eine Kostenschätzung vorhanden.
     var isUsable: Bool { isHomeIssue && !proCost.isZero }
 
+    /// Auf dem Foto war gar keine Arbeit zu erkennen (nicht nur kein Preis dazu).
+    var showsNoWork: Bool { !isHomeIssue || issue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     /// Darf die App eine Anleitung zum Selbermachen zeigen? Die App prüft die Sicherheitsregeln selbst,
     /// auch wenn die KI etwas anderes meint: Strom, Gas, Statik und Asbest gehen immer an den Fachbetrieb.
     var diyAllowed: Bool {

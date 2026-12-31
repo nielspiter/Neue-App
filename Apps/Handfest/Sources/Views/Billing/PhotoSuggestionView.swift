@@ -68,6 +68,12 @@ struct PhotoSuggestionView: View {
     let onClose: () -> Void
     let onRetake: () -> Void
     let onAdd: ([LineItem]) -> Void
+    /// Ohne Vorschläge weiter von Hand (nur neue Gestaltung).
+    let onWriteOwn: () -> Void
+    @Environment(CoreServices.self) private var core
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Kleines iPhone (SE), nur für die neue Gestaltung.
+    @State private var isCompact = false
     /// Einmal gebildet: Jeder Vorschlag behält beim Neuzeichnen seine Kennung.
     @State private var items: [PhotoItems.Suggestion]
     /// Die Vorschläge haben eine Auswertung gekostet: Kreuz und „Neues Foto“ fragen vorher nach.
@@ -84,28 +90,53 @@ struct PhotoSuggestionView: View {
     }
 
     init(image: UIImage, analysis: RepairAnalysis, isDemo: Bool, onClose: @escaping () -> Void, onRetake: @escaping () -> Void,
-         onAdd: @escaping ([LineItem]) -> Void) {
+         onAdd: @escaping ([LineItem]) -> Void, onWriteOwn: @escaping () -> Void) {
         self.image = image
         self.analysis = analysis
         self.isDemo = isDemo
         self.onClose = onClose
         self.onRetake = onRetake
         self.onAdd = onAdd
+        self.onWriteOwn = onWriteOwn
         _items = State(initialValue: PhotoItems.suggestions(from: analysis))
     }
+
+    /// Die Seite „Keine Arbeit erkannt“ der neuen Gestaltung.
+    private var showsNothing: Bool { LookVariant.shown(lookRaw) == .bold && items.isEmpty && analysis.showsNoWork }
 
     var body: some View {
         FooterPage(keepsFooter: true) {
             VStack(alignment: .leading, spacing: 0) {
                 photo
-                VStack(alignment: .leading, spacing: 0) { result }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 18)
+                VStack(alignment: .leading, spacing: 0) {
+                    if showsNothing { nothing } else { result }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
             }
         } footer: {
-            bottomBar
+            if showsNothing { nothingBar } else { bottomBar }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .onGeometryChange(for: Bool.self) { proxy in
+            let insets = proxy.safeAreaInsets
+            return proxy.size.height + insets.top + insets.bottom < 720
+        } action: { isCompact = $0 }
+        .alert(T("photo.discard.title"), isPresented: $asksDiscard) {
+            Button(T("discard.confirm"), role: .destructive) { finishLeaving() }
+            Button(T("discard.keep"), role: .cancel) {}
+        } message: {
+            Text(T("photo.discard.message"))
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if showsNothing {
+            HeaderBar(title: T("photo.nothing.header")) {
+                HeaderButton(symbol: "xmark", label: T("common.close")) { leave(retaking: false) }
+            } trailing: { EmptyView() }
+        } else {
             SheetHeader(title: T("photo.title"), onClose: { leave(retaking: false) }) {
                 if !items.isEmpty {
                     Button { leave(retaking: true) } label: { RoundIcon(symbol: "camera") }
@@ -114,11 +145,20 @@ struct PhotoSuggestionView: View {
                 }
             }
         }
-        .alert(T("photo.discard.title"), isPresented: $asksDiscard) {
-            Button(T("discard.confirm"), role: .destructive) { finishLeaving() }
-            Button(T("discard.keep"), role: .cancel) {}
-        } message: {
-            Text(T("photo.discard.message"))
+    }
+
+    private var nothing: some View {
+        // Gezählt wird nur ein brauchbares Ergebnis (`countsAsScan`); mit Abo gibt es nichts zu zählen.
+        PhotoNothingView(saysFree: !analysis.isUsable && !core.purchases.hasAccess, isCompact: isCompact) {
+            if isDemo { small(T("paper.example")).padding(.top, 8) }
+            safety
+        }
+    }
+
+    private var nothingBar: some View {
+        VStack(spacing: 2) {
+            Button(action: onRetake) { Label(T("photo.retake"), systemImage: "camera") }.buttonStyle(InkPillStyle())
+            Button(T("item.own"), action: onWriteOwn).buttonStyle(QuietButtonStyle())
         }
     }
 
@@ -146,7 +186,7 @@ struct PhotoSuggestionView: View {
 
     private var photo: some View {
         Color.clear
-            .frame(height: 230)
+            .frame(height: showsNothing ? (isCompact ? 150 : 256) : 230)
             .overlay { Image(uiImage: image).resizable().scaledToFill() }
             .clipped()
             .accessibilityHidden(true)

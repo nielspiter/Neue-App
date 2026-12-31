@@ -106,6 +106,18 @@ struct RootView: View {
                             store.save(doc)
                             scan.close()
                             navigator.open(doc)
+                        },
+                        onWriteOwn: {
+                            guard mayStartWithPhoto else {
+                                scan.close()
+                                core.offerPaywallSoon()
+                                return
+                            }
+                            let doc = store.draft(.invoice)
+                            store.save(doc)
+                            navigator.writeItemFor = doc.id
+                            scan.close()
+                            navigator.open(doc)
                         }
                     )
                 }
@@ -215,7 +227,7 @@ enum ScreenshotSupport {
         // (sonst bleiben die Daten aus dem ersten Foto, z. B. englisch, für alle Sprachen gespeichert).
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten,
-        // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige.
+        // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige, `gaps`: ein Entwurf ohne die Angaben des Betriebs.
         switch UserDefaults.standard.string(forKey: "seedSet") {
         case "empty":
             var data = BillingData()
@@ -223,12 +235,15 @@ enum ScreenshotSupport {
             store.replaceAll(with: data)
         case "paywall": store.replaceAll(with: SampleData.starter())
         case "dense": store.replaceAll(with: SampleData.dense())
+        #if DEBUG
+        case "gaps": store.replaceAll(with: SampleData.gaps())
+        #endif
         default: store.replaceAll(with: withPhotos(SampleData.make()))
         }
     }
 
     /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid („… hat bezahlt.“), send (E-Rechnung vollständig),
-    /// sendMissing (E-Mail des Kunden fehlt), locked (gesendet), final (Schlussrechnung mit Abschlag), storno, offer (gesendet),
+    /// sendMissing (E-Mail des Kunden fehlt), sendGaps (Angaben des Betriebs fehlen, mit `-seedSet gaps`), locked (gesendet), final (Schlussrechnung mit Abschlag), storno, offer (gesendet),
     /// offerAccepted, converted (Rechnung aus dem Angebot), customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno,
     /// damaged (gespeicherte Datei unlesbar), skonto (Rückfrage beim Zahlungseingang nach der Skontofrist), overview (Übersicht),
     /// item (Position mit „Löschen“), payments (Zahlungen einer Rechnung), attachments (Fotos und Unterschrift).
@@ -242,6 +257,8 @@ enum ScreenshotSupport {
                 store.save(doc)
                 navigator.open(doc)
             }
+        // Mit `-seedSet gaps`: Die Rechnung ist fertig, aber der Betrieb hat Name, Anschrift und Steuernummer noch nicht eingetragen.
+        case "sendGaps": invoice { $0.sentAt == nil }
         case "paid":
             if let doc = store.invoices.first(where: { DocumentStatus.of($0) == .overdue }) {
                 store.markPaid(doc.id)
@@ -521,6 +538,14 @@ enum SampleData {
             make.invoice(2, wagner, [labour(2500), travel], issued: 0)
         ]
         data.customers = [lenz, wagner].map { Customer(party: $0) }
+        return data
+    }
+
+    /// Wie `starter`, aber die Rechnung an Frau Wagner ist noch ein Entwurf, und dem Betrieb fehlen Name, Anschrift und Steuernummer.
+    static func gaps(today: Date = .now) -> BillingData {
+        var data = starter(today: today)
+        data.company.party = Party()
+        if let last = data.documents.indices.last { data.documents[last].sentAt = nil }
         return data
     }
 }

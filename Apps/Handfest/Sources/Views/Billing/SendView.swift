@@ -53,6 +53,9 @@ struct SendView: View {
     /// Einmal beim Erscheinen gefragt: Die Antwort kommt vom Maildienst des Systems und ist zu langsam für jedes Neuzeichnen.
     @State private var canMail = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Kleines iPhone (SE), nur für die neue Gestaltung.
+    @State private var isCompact = false
 
     var body: some View {
         if let doc = store.document(documentID) {
@@ -65,19 +68,34 @@ struct SendView: View {
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
         let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil, today: store.today)
+        // Neue Gestaltung: Fehlt etwas, zeigt das Blatt selbst seine Lücken. Ist alles da, gilt wieder die gewohnte Seite.
+        let gaps: SendGaps? = LookVariant.shown(lookRaw) == .bold ? SendGaps(doc: doc, situation: now, company: company) : nil
         // Die Taste bleibt auch in größter Schrift stehen, sonst läge sie auf kleinen iPhones unter dem ersten Bild.
         return FooterPage(keepsFooter: true) {
             VStack(alignment: .leading, spacing: 0) {
-                excerpt(doc, now)
-                Hairline()
-                if showAllChecks || now.checks.contains(where: { !$0.ok }) { checkLines(doc, now) }
+                if let gaps {
+                    GapSheet(doc: doc, gaps: gaps, isCompact: isCompact, reason: { fixHint($0, doc) }, fix: { fix($0) }, preview: { showPreview = true })
+                    Hairline()
+                } else {
+                    excerpt(doc, now)
+                    Hairline()
+                    if showAllChecks || now.checks.contains(where: { !$0.ok }) { checkLines(doc, now) }
+                }
                 if now.skontoOnlyInNote { skontoRow }
                 if now.isInvoice { attachRow(doc, now) }
             }
             .padding(.horizontal, 20)
         } footer: {
-            footer(doc, company: company, now)
+            if let gaps {
+                mainButton(doc, company: company, now, fixes: gaps.first)
+            } else {
+                footer(doc, company: company, now)
+            }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            let insets = proxy.safeAreaInsets
+            return proxy.size.height + insets.top + insets.bottom < 720
+        } action: { isCompact = $0 }
         .modifier(SendHeader(title: now.step == .remind ? T("job.sendReminder") : sendTitle(doc), isSheet: isSheet, close: { wantsClose = true }, menu: menu(doc, now)))
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
             makeFiles(doc, xml: now.shareXML)
@@ -665,7 +683,7 @@ struct SendView: View {
     // MARK: Hauptknopf
 
     @ViewBuilder
-    private func mainButton(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
+    private func mainButton(_ doc: BillingDocument, company: Company, _ now: SendSituation, fixes wanted: ChecklistItem.Key? = nil) -> some View {
         if hasFailed {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("archive.failed")).font(.app(.subheadline)).foregroundStyle(Palette.alert).fixedSize(horizontal: false, vertical: true)
@@ -675,7 +693,8 @@ struct SendView: View {
             ProgressView().frame(maxWidth: .infinity, minHeight: 54)
         } else if case .fix(let key) = now.step {
             // Die gewählte E-Rechnung bleibt gewählt; der Hauptknopf führt zur fehlenden Angabe.
-            Button(fixTitle(key, doc)) { fix(key) }
+            // In der neuen Gestaltung zur Lücke Nummer 1 auf dem Blatt.
+            Button(fixTitle(wanted ?? key, doc)) { fix(wanted ?? key) }
                 .buttonStyle(InkPillStyle())
         } else if now.step == .remind {
             Button(canMail ? T("mail.reminder") : T("reminder.share")) {

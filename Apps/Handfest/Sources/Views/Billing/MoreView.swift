@@ -10,6 +10,7 @@ struct MoreView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
     @State private var managesPlus = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Nur für Bildschirmfotos (`-startTab more -shotOpen overview`).
     @State private var showOverview = ScreenshotSupport.shotOpen == "overview"
 
@@ -64,6 +65,22 @@ struct MoreView: View {
         link(T("backup.title")) { BackupView().subpage(T("backup.title")) }
         link(T("language.title"), value: LanguageSettings.shared.choice.nativeName) { LanguageView() }
         link(T("more.core"), isLast: true) { corePage }
+        if LookVariant.isTestBuild { lookMenu }
+    }
+
+    /// Nur in Testversionen: die neue Gestaltung zum Vergleichen.
+    private var lookMenu: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            Menu {
+                Picker(T("look.title"), selection: $lookRaw) {
+                    ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } label: {
+                MoreRow(title: T("look.title"), value: LookVariant.shown(lookRaw).title, isLast: true)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private func link<Destination: View>(_ title: String, value: String = "", isLast: Bool = false, isStrong: Bool = false,
@@ -213,7 +230,7 @@ struct InvoiceDefaultsView: View {
 /// die Einstellungen der App. Danach ist alles wie beim ersten Start.
 @MainActor
 enum AppReset {
-    static let settingKeys = [InvoiceReminders.settingKey, DepositSetting.key]
+    static let settingKeys = [InvoiceReminders.settingKey, DepositSetting.key, LookVariant.storageKey]
 
     @discardableResult
     static func deleteAll(store: BillingStore, navigator: Navigator, defaults: UserDefaults = .standard) -> Task<Void, Never> {

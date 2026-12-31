@@ -71,6 +71,7 @@ Bildmotiv: ein Maßband, auf dem ein Strich genau eine Einheit ist: senkrecht ei
 - Alter Entwurf: Vor dem Senden fragt die App, ob das Datum auf heute gesetzt wird; die Frist rückt gleich lang mit.
 - Ein Angebot mit gesendetem Abschlag lässt sich nicht löschen, bis der Abschlag storniert ist.
 - Ohne eingerichtete KI-Adresse zeigt „Aus Foto“ eine Meldung; ein Beispiel-Ergebnis gibt es nur auf Bildschirmfotos.
+- Zweite Gestaltung zum Testen (`LookVariant`, nur Debug und TestFlight, umschaltbar unter „Mehr“, Startargument `-lookVariant bold`): „Senden“ zeigt fehlende Angaben gezählt auf dem Blatt, dort wo sie später stehen (`SendGaps`, `GapSheet`), der XRechnung-Schalter bleibt darunter; „Aus Foto“ ohne erkannte Arbeit zeigt Tipps mit zwei Beispielfotos (`PhotoNothingView`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Offene Punkte (Niels)
 - Name „Handfest“ ist ein Arbeitsname: vor dem Start im App Store prüfen, ob er frei ist.
