@@ -1,30 +1,51 @@
 [
  {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-start,02-start-winzige-bereiche,02n-start-winzige-bereiche,02n-start-zwei-bereiche,02n-start-winzige-bereiche"
+  "namen": "privat-w01n-start-leer-neu,privat-w01n-start-neu,privat-w01n-start-nichts-offen-neu,privat-w01n-start-12-teile-polnisch-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w02n-teil-schuhe-neu,privat-w02n-teil-preis-offen-neu,privat-w02n-teil-alles-da-neu,privat-w03n-entwurf-neu,privat-w09n-dunkel-entwurf-neu"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-foto-pruefen"
+  "namen": "02-heute-neu,02-heute-neu-viele,02-heute-neu-nichts,02-heute-neu-pl,02-heute-neu-groesste-schrift,02-heute-neu-dunkel"
  },
  {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef-stilfaden-end",
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
   "fotos": true,
   "tests": "ja",
-  "namen": "80n-heute"
+  "namen": "04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten-pl,04n-ergebnis-neu-groesste-schrift,04n-ergebnis-neu-dunkel"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
   "fotos": true,
-  "tests": "nein",
-  "namen": "14g-bezahlseite-gross,06-bezahlseite"
+  "tests": "ja",
+  "namen": "02n-start-neu,48n-start-ueber-budget-neu,48n-start-voll-neu,48n-pl-start-voll-neu,10n-start-neu-dunkel"
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-start-neu,3n-start-neu-pl,3n-start-neu-abgelaufen,3n-start-neu-groesste-schrift,8n-start-neu-dunkel"
+ },
+ {
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "70-ergebnis-neu,78-ergebnis-neu-klaeren,76-ergebnis-neu-pl,77-ergebnis-neu-gross,79-ergebnis-neu-dunkel"
+ },
+ {
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "40n-heute-neu"
  }
 ]
