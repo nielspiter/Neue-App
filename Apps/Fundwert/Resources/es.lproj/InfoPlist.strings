@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Estimaro fotografía tu hallazgo para estimar su época, sus marcas y un valor aproximado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

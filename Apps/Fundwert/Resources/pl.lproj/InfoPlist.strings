@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Estimaro fotografuje twoje znalezisko, aby oszacować epokę, cechy i orientacyjną wartość.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
