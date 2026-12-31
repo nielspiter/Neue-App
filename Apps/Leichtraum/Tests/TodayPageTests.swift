@@ -42,10 +42,12 @@ final class TodayPageTests: XCTestCase {
         XCTAssertEqual(HeroFit.cropHeight(photo: CGSize(width: 1600, height: 1200), zone: nil, room: room), 294.75, accuracy: 0.01)
     }
 
-    func testPictureTakesTheFreeSpace() {
-        XCTAssertEqual(TodayRoom.picture(page: 575, head: 58, facts: 72), 575 - 58 - 72 - TodayRoom.gap - TodayRoom.end)
-        XCTAssertEqual(TodayRoom.picture(page: 400, head: 160, facts: 200), TodayRoom.least)
-        XCTAssertGreaterThan(TodayRoom.picture(page: 0, head: 0, facts: 0), 0)
+    /// Das Beispielbild füllt den freien Platz, statt klein in der Mitte zu stehen.
+    func testExampleChairFillsTheRoom() throws {
+        let chair = try XCTUnwrap(UIImage(named: "zone-stuhl"))
+        let pixels = CGSize(width: chair.size.width * chair.scale, height: chair.size.height * chair.scale)
+        let size = try XCTUnwrap(HeroFit.size(pixels: pixels, room: CGSize(width: 353, height: 420), display: 3))
+        XCTAssertEqual(size.height, 420, accuracy: 1)
     }
 
     func testManyDoneZonesStayShort() {

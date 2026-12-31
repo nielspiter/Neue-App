@@ -19,30 +19,24 @@ struct TodayPage: View {
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
 
-    @State private var page: CGSize = .zero
-    @State private var headHeight: CGFloat = 0
-    @State private var factsHeight: CGFloat = 0
-
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                head.background { SizeReader { headHeight = $0.height } }
-                // In größter Schrift kommen Aufgabe und Knopf vor dem Bild und rollen mit.
-                if isLarge { largeTask }
-                NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
-                    ZoneHero(space: space, zoneName: task.zone, width: page.width, height: pictureHeight)
+        GeometryReader { page in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    head
+                    // In größter Schrift kommen Aufgabe und Knopf vor dem Bild und rollen mit.
+                    if isLarge { largeTask }
+                    hero
+                    facts
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("home.open.hint"))
-                .padding(.top, TodayRoom.gap)
-                facts.background { SizeReader { factsHeight = $0.height } }
+                .padding(.bottom, TodayRoom.end)
+                // Mindestens so hoch wie die Seite: Das Bild bekommt allen Platz, den Überschrift und Aufgabe frei lassen.
+                .frame(minHeight: page.size.height, alignment: .top)
             }
-            .padding(.bottom, TodayRoom.end)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .background { SizeReader { page = $0 } }
         .leichtPage()
         .bottomArea(isShown: !isLarge) {
             VStack(spacing: 2) {
@@ -52,8 +46,17 @@ struct TodayPage: View {
         }
     }
 
-    private var pictureHeight: CGFloat {
-        isLarge ? 260 : TodayRoom.picture(page: page.height, head: headHeight, facts: factsHeight)
+    /// Die Höhe kommt direkt aus dem Aufbau, nicht aus einer nachträglichen Messung: Die blieb am Gerät beim kleinsten Wert stehen.
+    private var hero: some View {
+        GeometryReader { room in
+            NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
+                ZoneHero(space: space, zoneName: task.zone, width: room.size.width, height: room.size.height)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("home.open.hint"))
+        }
+        .frame(minHeight: isLarge ? TodayRoom.large : TodayRoom.least, maxHeight: isLarge ? TodayRoom.large : .infinity)
+        .padding(.top, TodayRoom.gap)
     }
 
     @ViewBuilder private var head: some View {
@@ -147,12 +150,8 @@ enum TodayRoom {
     /// Niedriger wird das Bild nicht; dann rollt die Seite.
     static let least: CGFloat = 150
 
-    /// Was zwischen Überschrift und Aufgabe frei ist. Solange nicht gemessen ist, ein mittlerer Wert.
-    static func picture(page: CGFloat, head: CGFloat, facts: CGFloat) -> CGFloat {
-        guard page > 0, head > 0, facts > 0 else { return 300 }
-        let used: CGFloat = head + gap + facts + end
-        return max(least, page - used)
-    }
+    /// Feste Höhe in den Bedienungshilfen-Größen.
+    static let large: CGFloat = 260
 
     /// Höchstens drei Namen, dann „+2“. VoiceOver liest alle.
     static func short(_ names: [String]) -> String {
