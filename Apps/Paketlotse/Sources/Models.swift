@@ -207,9 +207,12 @@ extension Ledger {
     @MainActor
     @discardableResult
     static func deleteAll(in context: ModelContext, durch schreiben: ((ModelContext) throws -> Void)? = nil) -> Bool {
-        for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] { context.delete(s) }
-        for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
-        return context.sichern(durch: schreiben)
+        // Auch wenn sich die Liste nicht lesen lässt, ist nichts gelöscht.
+        context.sichern(durch: { context in
+            for s in try context.fetch(FetchDescriptor<Shipment>()) { context.delete(s) }
+            for r in try context.fetch(FetchDescriptor<ReturnCase>()) { context.delete(r) }
+            if let schreiben { try schreiben(context) } else { try context.save() }
+        })
     }
 
     /// Aus Mail, Shop oder Safari geteilte Nummern in die Liste übernehmen. Was schon offen in der Liste steht, kommt nicht doppelt;
