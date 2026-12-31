@@ -451,3 +451,11 @@
 "tile.counts" = "counted";
 "reason.noPaper" = "No paper";
 "today.estimate" = "Estimate from phone photos, not a measuring device. Does not replace a dentist.";
+"tile.notCounted" = "left out";
+"tile.countsRough" = "counted, less exact";
+"tile.again" = "Retake";
+"tile.then" = "Then";
+"tile.reason.too_warm" = "Lamp light";
+"tile.reason.too_cool" = "Too blue";
+"tile.reason.paper.cool" = "Paper bluish";
+"tile.reason.mixed" = "Mixed light";

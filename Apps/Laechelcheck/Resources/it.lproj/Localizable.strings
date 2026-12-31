@@ -451,3 +451,11 @@
 "tile.counts" = "conta";
 "reason.noPaper" = "Senza foglio";
 "today.estimate" = "Stima da foto del telefono, non uno strumento di misura. Non sostituisce il dentista.";
+"tile.notCounted" = "non conta";
+"tile.countsRough" = "conta, meno precisa";
+"tile.again" = "Rifai";
+"tile.then" = "Poi";
+"tile.reason.too_warm" = "Lampada";
+"tile.reason.too_cool" = "Troppo blu";
+"tile.reason.paper.cool" = "Foglio bluastro";
+"tile.reason.mixed" = "Luce mista";

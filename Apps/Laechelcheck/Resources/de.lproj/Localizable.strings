@@ -451,3 +451,11 @@
 "tile.counts" = "zählt";
 "reason.noPaper" = "Ohne Blatt";
 "today.estimate" = "Schätzung aus Handyfotos, kein Messgerät. Ersetzt keine Zahnärztin und keinen Zahnarzt.";
+"tile.notCounted" = "zählt nicht";
+"tile.countsRough" = "zählt, ungenauer";
+"tile.again" = "Noch mal";
+"tile.then" = "Danach";
+"tile.reason.too_warm" = "Lampe";
+"tile.reason.too_cool" = "Zu blau";
+"tile.reason.paper.cool" = "Blatt bläulich";
+"tile.reason.mixed" = "Mischlicht";

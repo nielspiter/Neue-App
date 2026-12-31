@@ -451,3 +451,11 @@
 "tile.counts" = "telt mee";
 "reason.noPaper" = "Zonder papier";
 "today.estimate" = "Schatting op basis van telefoonfoto’s, geen meetinstrument. Vervangt geen tandarts.";
+"tile.notCounted" = "telt niet";
+"tile.countsRough" = "telt mee, minder precies";
+"tile.again" = "Opnieuw";
+"tile.then" = "Daarna";
+"tile.reason.too_warm" = "Lamp";
+"tile.reason.too_cool" = "Te blauw";
+"tile.reason.paper.cool" = "Papier te blauw";
+"tile.reason.mixed" = "Gemengd licht";

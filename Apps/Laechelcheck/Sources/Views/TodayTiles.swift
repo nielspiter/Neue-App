@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): ein großes Foto, darunter alle Fotos der Reihe als Kacheln mit Zähnen und Blatt.
@@ -27,6 +28,53 @@ struct TileRow: Equatable {
     /// Höhe des großen Fotos: was neben Titel, Kacheln und Zeilen übrig bleibt.
     static func photoHeight(screen: CGFloat, isSmall: Bool) -> CGFloat {
         min(max(screen - (isSmall ? 312 : 396), 150), 240)
+    }
+}
+
+/// Schrift in den schmalen Kacheln: so groß wie möglich, nie unter 11 Punkt, und kein Wort wird getrennt (getestet).
+enum TileFont {
+    static let least: CGFloat = 11
+    /// Abstand der Texte zum Rand der Kachel.
+    static let side: CGFloat = 5
+    static let gap: CGFloat = 2
+
+    static func room(row: CGFloat, tiles: Int) -> CGFloat {
+        let count = CGFloat(max(tiles, 1))
+        return (row - gap * (count - 1)) / count - 2 * side
+    }
+
+    static func width(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// - Parameter isOneLine: Der ganze Text bleibt in einer Zeile, sonst nur jedes Wort.
+    static func size(_ text: String, from largest: CGFloat, weight: UIFont.Weight, room: CGFloat, isOneLine: Bool = false) -> CGFloat {
+        let parts: [String] = isOneLine ? [text] : text.split(separator: " ").map(String.init)
+        var size: CGFloat = max(largest, least)
+        while size > least {
+            let longest: CGFloat = parts.map { TileFont.width($0, size, weight) }.max() ?? 0
+            if longest <= room { return size }
+            size -= 0.5
+        }
+        return least
+    }
+
+    /// Wächst ein wenig mit der Systemschrift; mehr Platz hat die Kachel nicht.
+    static func label() -> CGFloat { min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: 13), 15) }
+    static func status(isSmall: Bool) -> CGFloat { min(UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 12), isSmall ? 12 : 13) }
+}
+
+/// Tag oder Name oben in jeder Kachel.
+private struct TileLabel: View {
+    let text: String
+    let room: CGFloat
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: TileFont.size(text, from: TileFont.label(), weight: .semibold, room: room, isOneLine: true), weight: .semibold))
+            .lineLimit(1)
+            .allowsTightening(true)
     }
 }
 
@@ -90,15 +138,30 @@ struct TileToday<Rows: View>: View {
     private var tiles: some View {
         let row = TileRow(photos: checks.count, counting: comparable.count)
         let shown: [SmileCheck] = Array(checks.prefix(row.photos).reversed())
-        let next: String = isPoor ? T("photo.number", row.next) : nextDay.map { Day.short($0) } ?? T("tab.today")
-        return HStack(spacing: 2) {
-            ForEach(shown) { check in PhotoTile(check: check, isSmall: isSmall) }
-            NextTile(label: next, isDue: isPoor || nextDay == nil, onScan: onScan)
-            ForEach(row.later, id: \.self) { number in LaterTile(label: T("photo.number", number)) }
+        // „Heute“ heißt schon das Foto, das nicht zählt: Der Platz daneben ist für denselben Tag noch einmal.
+        let next: String = isPoor ? T("tile.again") : nextDay.map { Day.short($0) } ?? T("tab.today")
+        let later: [String] = Self.laterLabels(row, isEveryPhotoCounted: checks.count == comparable.count)
+        let count: Int = shown.count + 1 + later.count
+        return GeometryReader { box in
+            let room: CGFloat = TileFont.room(row: box.size.width, tiles: count)
+            HStack(spacing: TileFont.gap) {
+                ForEach(shown) { check in PhotoTile(check: check, isSmall: isSmall, room: room) }
+                NextTile(label: next, isDue: isPoor || nextDay == nil, room: room, onScan: onScan)
+                ForEach(Array(later.enumerated()), id: \.offset) { _, label in LaterTile(label: label, room: room) }
+            }
         }
         .frame(height: isSmall ? 114 : 128)
-        // Die Kacheln wachsen nicht mit; alles Wichtige steht noch einmal als Text darüber und darunter.
+        // Die Kacheln wachsen kaum mit; alles Wichtige steht noch einmal als Text darüber und darunter.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// „Foto 3“ heißt ein freier Platz nur, wenn er auch der dritte in der Reihe ist. Zählt ein Foto nicht, passen Nummer und Platz
+    /// nicht zusammen: Dann steht einmal „Danach“ da.
+    static func laterLabels(_ row: TileRow, isEveryPhotoCounted: Bool) -> [String] {
+        row.later.enumerated().map { index, number in
+            if isEveryPhotoCounted { return T("photo.number", number) }
+            return index == 0 ? T("tile.then") : ""
+        }
     }
 
     @ViewBuilder
@@ -132,22 +195,21 @@ struct TileToday<Rows: View>: View {
 private struct PhotoTile: View {
     let check: SmileCheck
     let isSmall: Bool
+    /// Breite für Text.
+    let room: CGFloat
     @State private var picture: SmilePicture?
 
     /// Ohne Blatt im Foto fehlt der Vergleich mit Weiß: dann steht statt des Ausschnitts der Grund da.
     private var hasPaper: Bool { check.analysis?.conditions.paper ?? true }
-    private var reason: String { SmileStory.poorReason(check.analysis?.conditions, light: check.light) }
+    private var reason: String { SmileStory.tileReason(check.analysis?.conditions, light: check.light) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(TileToday<EmptyView>.label(check.date))
-                .font(.footnote.weight(.semibold))
+            TileLabel(text: TileToday<EmptyView>.label(check.date), room: room)
                 .foregroundStyle(Smile.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 7)
+                .padding(.horizontal, TileFont.side)
             cut.frame(height: isSmall ? 34 : 46)
-            status.padding(.horizontal, 7)
+            status.padding(.horizontal, TileFont.side)
             Spacer(minLength: 0)
         }
         .padding(.top, 8)
@@ -165,11 +227,10 @@ private struct PhotoTile: View {
             SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: isSmall ? 34 : 46)
         } else {
             Text(T("reason.noPaper"))
-                .font(.caption2)
+                .font(.system(size: TileFont.least))
                 .foregroundStyle(Smile.mute)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.7)
                 .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Smile.line)
@@ -179,25 +240,37 @@ private struct PhotoTile: View {
     @ViewBuilder
     private var status: some View {
         if check.countsInTrend {
-            Text(T("tile.counts")).font(.caption.weight(.medium)).foregroundStyle(Smile.mute).lineLimit(1).minimumScaleFactor(0.7)
+            line(counted, weight: .medium, lines: 3).foregroundStyle(Smile.mute)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("history.notCounted")).font(.caption.weight(.semibold)).lineLimit(1)
-                Text(reason).font(.caption).lineLimit(2)
+                line(T("tile.notCounted"), weight: .semibold, lines: 1)
+                line(reason, weight: .regular, lines: 2)
             }
-            .minimumScaleFactor(0.7)
             .foregroundStyle(Smile.lamp)
         }
+    }
+
+    /// Ohne Blatt zählt das Foto, die Schätzung ist aber gröber: Das sagt die Kachel in einem Satz.
+    private var counted: String { T(hasPaper ? "tile.counts" : "tile.countsRough") }
+
+    private func line(_ text: String, weight: Font.Weight, lines: Int) -> some View {
+        // Gemessen wird mit der kräftigsten Schrift, das passt dann immer.
+        let size: CGFloat = TileFont.size(text, from: TileFont.status(isSmall: isSmall), weight: .semibold, room: room, isOneLine: lines == 1)
+        return Text(text)
+            .font(.system(size: size, weight: weight))
+            .lineLimit(lines)
+            .allowsTightening(true)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var spoken: String {
         var parts: [String] = [Day.long(check.date)]
         if check.countsInTrend {
-            parts.append(T("tile.counts"))
+            parts.append(counted)
             parts.append(T("strip.a11y.range", check.lowStage, check.highStage))
         } else {
             parts.append(T("history.notCounted"))
-            parts.append(reason)
+            parts.append(SmileStory.poorReason(check.analysis?.conditions, light: check.light))
         }
         if !hasPaper { parts.append(T("reason.noPaper")) }
         return parts.joined(separator: ", ")
@@ -208,6 +281,7 @@ private struct PhotoTile: View {
 private struct NextTile: View {
     let label: String
     let isDue: Bool
+    let room: CGFloat
     let onScan: () -> Void
 
     var body: some View {
@@ -216,12 +290,13 @@ private struct NextTile: View {
             onScan()
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(label).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                TileLabel(text: label, room: room)
                 Spacer(minLength: 0)
                 Image(systemName: "plus").font(.title3.weight(.medium)).accessibilityHidden(true)
             }
             .foregroundStyle(isDue ? Smile.accent : Smile.mute)
-            .padding(8)
+            .padding(.vertical, 8)
+            .padding(.horizontal, TileFont.side)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Smile.page)
             .overlay { Rectangle().strokeBorder(isDue ? Smile.accent : Smile.quiet, lineWidth: isDue ? 2 : 1) }
@@ -233,18 +308,19 @@ private struct NextTile: View {
 }
 
 private struct LaterTile: View {
+    /// Leer, wenn schon die Kachel davor alles sagt.
     let label: String
+    let room: CGFloat
 
     var body: some View {
-        Text(label)
-            .font(.footnote.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+        TileLabel(text: label, room: room)
             .foregroundStyle(Smile.mute)
-            .padding(8)
+            .padding(.vertical, 8)
+            .padding(.horizontal, TileFont.side)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .overlay { Rectangle().strokeBorder(Smile.line, lineWidth: 1) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label), \(T("a11y.open"))")
+            .accessibilityHidden(label.isEmpty)
     }
 }

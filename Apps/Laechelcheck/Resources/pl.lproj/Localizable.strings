@@ -451,3 +451,11 @@
 "tile.counts" = "liczy się";
 "reason.noPaper" = "Bez kartki";
 "today.estimate" = "Szacunek na podstawie zdjęć z telefonu, nie przyrząd pomiarowy. Nie zastępuje dentysty.";
+"tile.notCounted" = "pominięte";
+"tile.countsRough" = "liczy się, mniej dokładne";
+"tile.again" = "Ponów";
+"tile.then" = "Potem";
+"tile.reason.too_warm" = "Lampa";
+"tile.reason.too_cool" = "Za niebieskie";
+"tile.reason.paper.cool" = "Kartka za niebieska";
+"tile.reason.mixed" = "Mieszane światło";

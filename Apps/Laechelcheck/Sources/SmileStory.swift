@@ -49,11 +49,25 @@ struct SmileStory: Equatable {
 
     /// Warum ein Foto nicht zählt, in zwei, drei Wörtern.
     static func poorReason(_ conditions: PhotoConditions?, light: LightCheck.Result?) -> String {
-        guard let conditions else { return T("reason.unclear") }
-        if isBadLight(conditions) { return T("reason.\(conditions.lighting)") }
-        if !conditions.fullView { return T("reason.covered") }
-        if conditions.paper, let light, light.cast != .neutral { return T("reason.paper.\(light.cast.rawValue)") }
-        return T("reason.unclear")
+        T("reason.\(poorCause(conditions, light: light))")
+    }
+
+    /// Derselbe Grund für die schmale Kachel: Wo ein Wort dafür zu lang ist, steht ein kürzeres.
+    static func tileReason(_ conditions: PhotoConditions?, light: LightCheck.Result?) -> String {
+        let cause: String = poorCause(conditions, light: light)
+        switch cause {
+        case "too_warm", "too_cool", "mixed", "paper.cool": return T("tile.reason.\(cause)")
+        case "paper.clipped": return T("reason.too_bright")
+        default: return T("reason.\(cause)")
+        }
+    }
+
+    private static func poorCause(_ conditions: PhotoConditions?, light: LightCheck.Result?) -> String {
+        guard let conditions else { return "unclear" }
+        if isBadLight(conditions) { return conditions.lighting }
+        if !conditions.fullView { return "covered" }
+        if conditions.paper, let light, light.cast != .neutral { return "paper.\(light.cast.rawValue)" }
+        return "unclear"
     }
 
     private static func isBadLight(_ conditions: PhotoConditions) -> Bool {
