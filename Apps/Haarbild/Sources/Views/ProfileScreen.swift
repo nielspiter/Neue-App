@@ -19,7 +19,6 @@ struct ProfileScreen: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var notificationsBlocked = false
-    @State private var deleteFailed = false
     @State private var path: [Page] = []
 
     let now: Date
@@ -57,9 +56,6 @@ struct ProfileScreen: View {
             case "progress": path = [.care, .progress]
             default: break
             }
-        }
-        .alert(T("profile.deleteFailed"), isPresented: $deleteFailed) {
-            Button(T("common.ok"), role: .cancel) {}
         }
     }
 
@@ -300,7 +296,10 @@ struct ProfileScreen: View {
             for item in try context.fetch(FetchDescriptor<Treatment>()) { context.delete(item) }
             try context.save()
         } catch {
-            deleteFailed = true
+            // Es ist noch alles da: Plan, Abzeichen und Erinnerungen bleiben auch.
+            context.rollback()
+            Sicherungsfehler.zeigen(T("profile.deleteFailed"))
+            return
         }
         planStore.plan = nil
         badges.reset()
@@ -317,7 +316,8 @@ struct ProfileScreen: View {
 enum LocalData {
     static func clearSettings(_ defaults: UserDefaults = .standard) {
         // Schlüssel entfernen statt auf „aus“ setzen: Sonst bliebe die Check-Erinnerung nach einem Neubeginn stumm.
-        for key in [CheckReminder.enabledKey, CareReminder.enabledKey, Welcome.seenKey, LookVariant.storageKey] { defaults.removeObject(forKey: key) }
+        for key in [CheckReminder.enabledKey, CareReminder.enabledKey, Welcome.seenKey, LookVariant.storageKey,
+                    PlanStore.brokenKey] { defaults.removeObject(forKey: key) }
     }
 }
 

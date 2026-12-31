@@ -269,23 +269,31 @@ extension HairPlan {
 @MainActor
 @Observable
 final class PlanStore {
-    private static let key = "haarbild.plan"
+    nonisolated static let key = "haarbild.plan"
+    /// Ein Plan, der sich nicht lesen ließ, liegt hier beiseite, statt vom nächsten überschrieben zu werden.
+    nonisolated static let brokenKey = "haarbild.plan.broken"
+    private let defaults: UserDefaults
     var plan: HairPlan? {
         didSet { save() }
     }
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: Self.key) {
-            plan = try? JSONDecoder().decode(HairPlan.self, from: data)
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        guard let data = defaults.data(forKey: Self.key) else { return }
+        if let saved = try? JSONDecoder().decode(HairPlan.self, from: data) {
+            plan = saved
+        } else {
+            defaults.set(data, forKey: Self.brokenKey)
         }
     }
 
     private func save() {
-        if let plan, let data = try? JSONEncoder().encode(plan) {
-            UserDefaults.standard.set(data, forKey: Self.key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: Self.key)
+        guard let plan else {
+            defaults.removeObject(forKey: Self.key)
+            return
         }
+        // Lässt er sich nicht schreiben, bleibt der letzte gute Stand.
+        if let data = try? JSONEncoder().encode(plan) { defaults.set(data, forKey: Self.key) }
     }
 }
 

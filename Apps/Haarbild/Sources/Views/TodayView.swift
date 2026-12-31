@@ -300,10 +300,10 @@ struct TodayView: View {
 
     @ViewBuilder private var doctorNote: some View {
         if let latest, let hint = DoctorHint(latest) {
-            DoctorSection(hint: hint, loss: Binding(get: { latest.hasLoss }, set: { latest.hasLoss = $0; try? context.save() }),
+            DoctorSection(hint: hint, loss: Binding(get: { latest.hasLoss }, set: { latest.hasLoss = $0; context.sichernOderMelden() }),
                           showsSwitch: latest.showsLossSwitch) {
                 latest.declineQuestions()
-                try? context.save()
+                context.sichernOderMelden()
             }
         } else if let text = plan?.onsetNote(now: now) {
             DoctorNote(text: text)
@@ -620,7 +620,7 @@ struct TodayView: View {
         let done = logs.filter { $0.itemID == item.id && $0.isOn(moment) }
         if !done.isEmpty {
             done.forEach { context.delete($0) }
-            try? context.save()
+            guard context.sichernOderMelden() else { return }
             let stillDone = logs.contains { log in
                 log.isOn(moment) && !done.contains { $0 === log }
             }
@@ -630,7 +630,7 @@ struct TodayView: View {
         let before = HairMath.weekProgress(routine: routine, logs: logs, now: moment)
         let log = CareLog(date: moment, itemID: item.id)
         context.insert(log)
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
         Haptics.success()
         if before < 1, HairMath.weekProgress(routine: routine, logs: logs + [log], now: moment) >= 1 {
             core.notePositiveMoment()

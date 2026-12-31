@@ -298,6 +298,7 @@
 "result.save" = "Check sichern";
 "result.saved" = "Gesichert";
 "result.saveFailed" = "Der Check ließ sich nicht sichern. Prüfe, ob auf dem iPhone noch Platz ist, und versuche es noch einmal.";
+"save.failed" = "Nicht gesichert. Prüfe, ob auf dem iPhone noch Platz ist, und versuche es noch einmal.";
 "result.share" = "Teilen";
 "result.discard" = "Nicht sichern";
 "result.discard.title" = "Ohne Sichern schließen?";

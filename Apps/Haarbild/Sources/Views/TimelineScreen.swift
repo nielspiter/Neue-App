@@ -66,7 +66,7 @@ struct TimelineScreen: View {
             .sheet(isPresented: $showAddTreatment) {
                 AddTreatmentSheet { name, start in
                     context.insert(Treatment(name: name, start: start))
-                    try? context.save()
+                    return context.sichernOderMelden()
                 }
                 .presentationBackground(Ink.page)
             }
@@ -287,8 +287,8 @@ struct TimelineScreen: View {
                 Text(undo.message).font(.subheadline).foregroundStyle(Ink.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("common.undo")) {
-                    undo.revert(in: context)
-                    self.undo = nil
+                    // Scheitert es, bleibt „Rückgängig“ stehen.
+                    if undo.revert(in: context) { self.undo = nil } else { Sicherungsfehler.zeigen() }
                 }
                 .buttonStyle(InkTextButton())
                 .accessibilityIdentifier("treat.undo")
@@ -296,11 +296,11 @@ struct TimelineScreen: View {
             }
             ForEach(treatments) { item in
                 TreatmentRow(item: item, now: now) {
-                    undo = TreatmentUndo.stop(item, now: now)
-                    try? context.save()
+                    let change = TreatmentUndo.stop(item, now: now)
+                    if context.sichernOderMelden() { undo = change }
                 } onDelete: {
-                    undo = TreatmentUndo.delete(item, in: context)
-                    try? context.save()
+                    let change = TreatmentUndo.delete(item, in: context)
+                    if context.sichernOderMelden() { undo = change }
                 }
             }
             Button { showAddTreatment = true } label: { LinkRow(title: T("treat.add")) }
@@ -402,12 +402,14 @@ enum TreatmentUndo {
         return undo
     }
 
-    func revert(in context: ModelContext) {
+    /// `false`, wenn das Sichern gescheitert ist. `write` gibt es nur für Tests.
+    @discardableResult
+    func revert(in context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         switch self {
         case .stopped(let item): item.end = nil
         case .deleted(let name, let start, let end): context.insert(Treatment(name: name, start: start, end: end))
         }
-        try? context.save()
+        return context.sichern(write)
     }
 
     var message: String {
@@ -456,7 +458,8 @@ struct TreatmentRow: View {
 /// Neue Behandlung oder Pflege-Änderung festhalten.
 struct AddTreatmentSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let onSave: (String, Date) -> Void
+    /// `false`, wenn das Sichern gescheitert ist; dann bleibt das Blatt mit der Eingabe offen.
+    let onSave: (String, Date) -> Bool
     @State private var name = ""
     @State private var start = Date.now
 
@@ -464,8 +467,7 @@ struct AddTreatmentSheet: View {
 
     var body: some View {
         SheetFrame(title: T("treat.add"), button: T("common.save"), disabled: cleaned.isEmpty, onClose: { dismiss() }, onButton: {
-            onSave(String(cleaned.prefix(80)), start)
-            dismiss()
+            if onSave(String(cleaned.prefix(80)), start) { dismiss() }
         }) {
             InkField(label: T("treat.name"), placeholder: T("treat.name.p"), text: $name)
             DatePicker(T("treat.start"), selection: $start, in: ...Date.now, displayedComponents: .date)

@@ -298,6 +298,7 @@
 "result.save" = "Guardar la revisión";
 "result.saved" = "Guardada";
 "result.saveFailed" = "No se pudo guardar la revisión. Comprueba si queda espacio en el iPhone e inténtalo de nuevo.";
+"save.failed" = "No se ha guardado. Comprueba si queda espacio en el iPhone e inténtalo de nuevo.";
 "result.share" = "Compartir";
 "result.discard" = "No guardar";
 "result.discard.title" = "¿Cerrar sin guardar?";

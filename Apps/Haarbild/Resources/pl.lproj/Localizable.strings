@@ -298,6 +298,7 @@
 "result.save" = "Zapisz kontrolę";
 "result.saved" = "Zapisano";
 "result.saveFailed" = "Nie udało się zapisać kontroli. Sprawdź wolne miejsce na iPhonie i spróbuj ponownie.";
+"save.failed" = "Nie zapisano. Sprawdź wolne miejsce na iPhonie i spróbuj ponownie.";
 "result.share" = "Udostępnij";
 "result.discard" = "Nie zapisuj";
 "result.discard.title" = "Zamknąć bez zapisywania?";

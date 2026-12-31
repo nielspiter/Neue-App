@@ -298,6 +298,7 @@
 "result.save" = "Enregistrer le bilan";
 "result.saved" = "Enregistré";
 "result.saveFailed" = "Le bilan n’a pas pu être enregistré. Vérifie l’espace libre sur l’iPhone et réessaie.";
+"save.failed" = "Non enregistré. Vérifie l’espace libre sur l’iPhone et réessaie.";
 "result.share" = "Partager";
 "result.discard" = "Ne pas enregistrer";
 "result.discard.title" = "Fermer sans enregistrer ?";

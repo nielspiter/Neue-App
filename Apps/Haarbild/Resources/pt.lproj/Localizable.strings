@@ -298,6 +298,7 @@
 "result.save" = "Guardar o registo";
 "result.saved" = "Guardado";
 "result.saveFailed" = "Não foi possível guardar o registo. Vê se há espaço livre no iPhone e tenta de novo.";
+"save.failed" = "Não foi guardado. Vê se há espaço livre no iPhone e tenta de novo.";
 "result.share" = "Partilhar";
 "result.discard" = "Não guardar";
 "result.discard.title" = "Fechar sem guardar?";

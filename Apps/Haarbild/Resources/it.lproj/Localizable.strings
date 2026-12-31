@@ -298,6 +298,7 @@
 "result.save" = "Salva il controllo";
 "result.saved" = "Salvato";
 "result.saveFailed" = "Impossibile salvare il controllo. Verifica lo spazio libero sull’iPhone e riprova.";
+"save.failed" = "Non salvato. Verifica lo spazio libero sull’iPhone e riprova.";
 "result.share" = "Condividi";
 "result.discard" = "Non salvare";
 "result.discard.title" = "Chiudere senza salvare?";

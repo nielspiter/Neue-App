@@ -39,6 +39,47 @@ final class SpitzeTests: XCTestCase {
         XCTAssertNil(back.first?.end)
     }
 
+    /// Voller Speicher: Eine gelöschte Behandlung bleibt da, und ein gescheitertes „Rückgängig“ lässt sich wiederholen.
+    @MainActor
+    func testFailedSaveLosesNoTreatment() throws {
+        struct Full: Error {}
+        let container = try ModelContainer(for: Treatment.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let item = Treatment(name: "Shampoo", start: Date(timeIntervalSince1970: 1_800_000_000))
+        context.insert(item)
+        try context.save()
+
+        _ = TreatmentUndo.delete(item, in: context)
+        XCTAssertFalse(context.sichern { _ in throw Full() })
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Treatment>()), 1)
+
+        let kept = try XCTUnwrap(try context.fetch(FetchDescriptor<Treatment>()).first)
+        let undo = TreatmentUndo.delete(kept, in: context)
+        XCTAssertTrue(context.sichern())
+        XCTAssertFalse(undo.revert(in: context) { _ in throw Full() })
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Treatment>()), 0)
+        XCTAssertTrue(undo.revert(in: context))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Treatment>()).map(\.name), ["Shampoo"])
+    }
+
+    /// Ein Plan, der sich nicht lesen lässt, geht nicht verloren, wenn ein neuer entsteht.
+    @MainActor
+    func testBrokenPlanIsSetAside() throws {
+        let name = "haarbild.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let broken = Data("{kaputt".utf8)
+        defaults.set(broken, forKey: PlanStore.key)
+        let store = PlanStore(defaults: defaults)
+        XCTAssertNil(store.plan)
+        XCTAssertEqual(defaults.data(forKey: PlanStore.brokenKey), broken)
+        store.plan = HairPlan.make(from: OnboardingAnswers())
+        XCTAssertNotNil(PlanStore(defaults: defaults).plan)
+        XCTAssertEqual(defaults.data(forKey: PlanStore.brokenKey), broken)
+        store.plan = nil
+        XCTAssertNil(defaults.data(forKey: PlanStore.key))
+    }
+
     func testRoutineUndoOnlyWhileNothingElseChanged() {
         let a = CareItem(id: "a", title: "A", detail: "", timesPerWeek: 7)
         let b = CareItem(id: "b", title: "B", detail: "", timesPerWeek: 2, fromCheck: true)

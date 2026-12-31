@@ -298,6 +298,7 @@
 "result.save" = "Save check";
 "result.saved" = "Saved";
 "result.saveFailed" = "The check could not be saved. See if your iPhone has free space and try again.";
+"save.failed" = "Not saved. See if your iPhone has free space and try again.";
 "result.share" = "Share";
 "result.discard" = "Do not save";
 "result.discard.title" = "Close without saving?";

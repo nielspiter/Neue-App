@@ -298,6 +298,7 @@
 "result.save" = "Check bewaren";
 "result.saved" = "Bewaard";
 "result.saveFailed" = "De check kon niet worden bewaard. Kijk of je iPhone nog ruimte heeft en probeer het opnieuw.";
+"save.failed" = "Niet bewaard. Kijk of je iPhone nog ruimte heeft en probeer het opnieuw.";
 "result.share" = "Delen";
 "result.discard" = "Niet bewaren";
 "result.discard.title" = "Sluiten zonder te bewaren?";

@@ -96,8 +96,7 @@ struct CheckDetailView: View {
         ), titleVisibility: .visible, presenting: pendingPhoto) { zone in
             Button(T("common.delete"), role: .destructive) {
                 check.removePhoto(zone)
-                AnswerCache.clear()
-                try? context.save()
+                if context.sichernOderMelden() { AnswerCache.clear() }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
@@ -132,16 +131,16 @@ struct CheckDetailView: View {
         StoryNotes(story: story, weakReason: check.weakReason,
                    showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
         if analysis.hasZones {
-            FeelingSection(story: story, feeling: Binding(get: { check.feeling }, set: { check.feeling = $0; try? context.save() }),
+            FeelingSection(story: story, feeling: Binding(get: { check.feeling }, set: { check.feeling = $0; context.sichernOderMelden() }),
                            hasLoss: check.hasLoss)
         }
         // Ein Versehen lässt sich zurücknehmen, eine offene Frage beantworten.
         let hint = DoctorHint(check)
         if hint != nil || showsLoss {
-            DoctorSection(hint: hint, loss: Binding(get: { check.hasLoss }, set: { check.hasLoss = $0; showsLoss = true; try? context.save() }),
+            DoctorSection(hint: hint, loss: Binding(get: { check.hasLoss }, set: { check.hasLoss = $0; showsLoss = true; context.sichernOderMelden() }),
                           showsSwitch: showsLoss || check.showsLossSwitch) {
                 check.declineQuestions()
-                try? context.save()
+                context.sichernOderMelden()
             }
             .padding(.top, 20)
         }
@@ -181,9 +180,8 @@ struct CheckDetailView: View {
     private func deleteCheck() {
         gone = true
         context.delete(check)
-        try? context.save()
         // Auch die Antwort der KI zu diesen Fotos soll nicht auf dem iPhone liegen bleiben.
-        AnswerCache.clear()
+        if context.sichernOderMelden() { AnswerCache.clear() }
         dismiss()
     }
 
@@ -229,14 +227,12 @@ struct CheckDetailView: View {
 
     private func restart() {
         check.startNew()
-        try? context.save()
-        Haptics.success()
+        if context.sichernOderMelden() { Haptics.success() }
     }
 
     private func set(_ value: String) {
         check.correction = value
-        try? context.save()
-        Haptics.success()
+        if context.sichernOderMelden() { Haptics.success() }
     }
 }
 
@@ -375,8 +371,9 @@ struct ImportPhotosSheet: View {
             Haptics.success()
             dismiss()
         } catch {
+            // An den Fotos liegt es nicht; sie bleiben ausgewählt.
             context.delete(check)
-            failed = true
+            Sicherungsfehler.zeigen()
         }
     }
 }
