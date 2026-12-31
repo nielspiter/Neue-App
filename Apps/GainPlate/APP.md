@@ -705,3 +705,6 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Berichtigte Produkte:** `ProductCorrection.changedAt` hieß `updated`; der Name kollidiert vermutlich mit Core Data. Gespeicherte Daten und
   ältere Sicherungen werden übernommen.
 - **Zeitgrenzen (T2):** Eine eingebaute Bremse prüft, dass eine echte Verlangsamung trotz Vergleichsarbeit auffällt.
+- **Neue Gestaltung, schwache Zustände (nur Testfassungen, `LookVariant.bold`):** `Z2BoldStates` zeigt ein gescheitertes oder abgelehntes Foto
+  als eigene Karte mit Foto, Grund und nächstem Schritt und den unbekannten Strichcode als Seite mit Code zum Vergleichen und drei Schritten.
+  Wege und Regeln kommen unverändert aus `Z2ErrorStates` und `NewBarcodeLogic`. Fotozeilen 82 bis 91.

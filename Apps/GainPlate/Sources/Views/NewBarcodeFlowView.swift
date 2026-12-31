@@ -51,6 +51,8 @@ struct NewBarcodeFlowView: View {
     @State private var phase: Phase = .scanning
     /// D64 (Leitbild Nr. 70): Einweisung einmal groß mit „Alles klar“, danach nur klein.
     @AppStorage(NewSurfacePrefs.barcodeIntroKey) private var introSeen = false
+    /// „Gestaltung zum Testen“ (`LookVariant`), nur in Testfassungen.
+    @AppStorage(LookVariant.defaultsKey) private var lookVariant = LookVariant.classic.rawValue
     @State private var code = ""
     @State private var invalidCode = false
     @State private var scannerToken = UUID()
@@ -130,7 +132,13 @@ struct NewBarcodeFlowView: View {
         case .result(let source):
             resultCard(source)
         case .failed(let failedCode, let failure):
-            failedCard(code: failedCode, failure: failure)
+            if LookVariant.isBold(lookVariant), Z2ErrorStates.isOn() {
+                Z2BarcodeUnknownPage(code: failedCode, kind: Z2ErrorStates.kind(for: failure), options: optionList(failure)) { option in
+                    choose(option, code: failedCode)
+                }
+            } else {
+                failedCard(code: failedCode, failure: failure)
+            }
         case .label(let labelCode):
             labelScan(code: labelCode)
         }
@@ -301,22 +309,24 @@ struct NewBarcodeFlowView: View {
     @ViewBuilder
     private func optionButton(_ option: NewBarcodeLogic.Option, code failedCode: String, primary: Bool) -> some View {
         let title: String = optionTitle(option)
-        let action: () -> Void = {
-            switch option {
-            case .readLabel:
-                phase = .label(code: failedCode)
-            case .enterByHand:
-                manual = ManualRequest(draft: BarcodeOutcome.newFoodDraft(code: failedCode))
-            case .retry:
-                Task { await lookup(failedCode) }
-            case .scanAgain:
-                restart()
-            }
-        }
+        let action: () -> Void = { choose(option, code: failedCode) }
         if primary {
             Button(title, action: action).buttonStyle(SurfacePrimaryButtonStyle())
         } else {
             Button(title, action: action).buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+    }
+
+    private func choose(_ option: NewBarcodeLogic.Option, code failedCode: String) {
+        switch option {
+        case .readLabel:
+            phase = .label(code: failedCode)
+        case .enterByHand:
+            manual = ManualRequest(draft: BarcodeOutcome.newFoodDraft(code: failedCode))
+        case .retry:
+            Task { await lookup(failedCode) }
+        case .scanAgain:
+            restart()
         }
     }
 

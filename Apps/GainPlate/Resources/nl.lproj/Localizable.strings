@@ -6115,3 +6115,14 @@
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "stack.left" = "nog %@";
 "stack.plate" = "1 bord = %@";
+
+/* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
+"z2b.photo.title" = "Nog niet ingevoerd";
+"z2b.photo.note" = "Als Kalorama wordt afgesloten, is de foto weg.";
+"z2b.photo.new" = "Nieuwe foto maken";
+"z2b.code.check" = "Staat dit nummer op de verpakking?";
+"z2b.code.body" = "Voeg het product één keer toe. Daarna herkent Kalorama de code meteen.";
+"z2b.code.step.camera" = "Richt de camera op de voedingswaardetabel";
+"z2b.code.step.write" = "Neem de voedingswaarden over van de verpakking";
+"z2b.code.step.name" = "Vul een naam in en bewaar";
+"z2b.code.step.amount" = "Kies de hoeveelheid en voer die in";

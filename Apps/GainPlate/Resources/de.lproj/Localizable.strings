@@ -6115,3 +6115,14 @@
 "paywall.renewsLine" = "%@, verlängert sich";
 "stack.left" = "noch %@";
 "stack.plate" = "1 Teller = %@";
+
+/* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
+"z2b.photo.title" = "Noch nicht eingetragen";
+"z2b.photo.note" = "Wird Kalorama beendet, ist das Foto weg.";
+"z2b.photo.new" = "Neues Foto machen";
+"z2b.code.check" = "Steht diese Nummer auf der Packung?";
+"z2b.code.body" = "Leg das Lebensmittel einmal an. Danach erkennt Kalorama den Code sofort.";
+"z2b.code.step.camera" = "Kamera auf die Nährwerttabelle halten";
+"z2b.code.step.write" = "Nährwerte von der Packung abschreiben";
+"z2b.code.step.name" = "Namen ergänzen und speichern";
+"z2b.code.step.amount" = "Menge wählen und eintragen";

@@ -6115,3 +6115,14 @@
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
 "stack.left" = "jeszcze %@";
 "stack.plate" = "1 talerz = %@";
+
+/* Neue Gestaltung zum Testen: Foto noch nicht eingetragen, Strichcode unbekannt */
+"z2b.photo.title" = "Jeszcze nie dodano";
+"z2b.photo.note" = "Po zamknięciu Kaloramy zdjęcie przepadnie.";
+"z2b.photo.new" = "Zrób nowe zdjęcie";
+"z2b.code.check" = "Czy ten numer jest na opakowaniu?";
+"z2b.code.body" = "Dodaj produkt tylko raz. Potem Kalorama od razu rozpozna ten kod.";
+"z2b.code.step.camera" = "Skieruj aparat na tabelę wartości odżywczych";
+"z2b.code.step.write" = "Przepisz wartości odżywcze z opakowania";
+"z2b.code.step.name" = "Dodaj nazwę i zapisz";
+"z2b.code.step.amount" = "Wybierz ilość i dodaj do dziennika";

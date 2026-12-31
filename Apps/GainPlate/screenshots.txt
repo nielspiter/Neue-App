@@ -1014,3 +1014,19 @@ light
 79-heute-im-zielbereich-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside -lookVariant bold
 80-heute-darueber-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over -lookVariant bold
 81-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Neue Gestaltung, zwei schwache Zustände: Foto noch nicht eingetragen (kein Netz, Tagesgrenze) und Strichcode unbekannt, je heute und neu.
+# Im Simulator gibt es keine Kamera, darum steht dort „Selbst anlegen“ statt „Etikett lesen“ als Hauptknopf.
+light
+82-foto-kein-netz -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState offline
+83-foto-kein-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState offline -lookVariant bold
+84-foto-tagesgrenze-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState limit -lookVariant bold
+85-strichcode-unbekannt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode
+86-strichcode-unbekannt-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode -lookVariant bold
+87-strichcode-kein-netz-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcodeOffline -lookVariant bold
+dark
+88-foto-kein-netz-dunkel-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState offline -lookVariant bold
+89-strichcode-unbekannt-dunkel-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode -lookVariant bold
+light
+90-foto-kein-netz-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotErrorState offline -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+91-strichcode-unbekannt-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

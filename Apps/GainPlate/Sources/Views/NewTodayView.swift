@@ -252,7 +252,7 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0056: nur Bildschirmfotos (`-shotErrorState offline|photo`): Fehlerkarte ohne echte Auswertung.
-                if let sample = Z2ErrorStates.shotPhotoError() {
+                if !isBold, let sample = Z2ErrorStates.shotPhotoError() {
                     pendingRow(image: Z2ErrorStates.sampleImage(), card: .failed, error: sample, onOpen: {}, onRetry: {}, onRemove: {})
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
@@ -1234,12 +1234,46 @@ struct NewTodayView: View {
 
     @ViewBuilder
     private var pendingCards: some View {
+        // Nur Bildschirmfotos: Die neue Gestaltung zeigt die Beispielkarte dort, wo echte Karten stehen.
+        if isBold, let sample = Z2ErrorStates.shotPhotoError(), let notice = photoNotice(card: .failed, error: sample) {
+            Z2PhotoNoticeCard(image: Z2ErrorStates.sampleImage(), notice: notice, onStep: { _ in }, onRemove: {})
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        }
         if let pendingMeals {
             ForEach(pendingMeals.scans) { pending in
-                pendingCard(pending, store: pendingMeals)
+                photoCard(pending, store: pendingMeals)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
             }
         }
+    }
+
+    /// Neue Gestaltung (`LookVariant`): gescheitertes oder abgelehntes Foto als eigene Karte; sonst die bisherige Zeile.
+    @ViewBuilder
+    private func photoCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
+        if let notice = photoNotice(card: PendingCard.make(pending.state), error: Self.failure(pending.state)) {
+            Z2PhotoNoticeCard(image: pending.images.first, notice: notice, onStep: { step in
+                switch step {
+                case .retry: store.retry(pending.id)
+                case .enterOtherWay: onAdd?()
+                case .newPhoto:
+                    // Dieses Foto lässt sich nicht verwenden; das neue tritt an seine Stelle.
+                    store.remove(pending.id)
+                    onCamera?()
+                }
+            }, onRemove: { store.remove(pending.id) })
+        } else {
+            pendingCard(pending, store: store)
+        }
+    }
+
+    private func photoNotice(card: PendingCard, error: AnalysisError?) -> Z2PhotoNotice? {
+        guard isBold, Z2ErrorStates.isOn() else { return nil }
+        return Z2PhotoNotice.make(card: card, error: error, canTakePhoto: onCamera != nil)
+    }
+
+    private static func failure(_ state: PendingScan<MealAnalysis>.State) -> AnalysisError? {
+        if case .failed(let reason) = state { return reason }
+        return nil
     }
 
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
