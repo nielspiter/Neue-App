@@ -801,6 +801,47 @@ final class VorfahrtTests: XCTestCase {
         }
     }
 
+    /// Auflösung: Je Auto ein Satz, in der gefahrenen Reihenfolge, auch bei gemischten Antworten. Andere Kreuzungen behalten ihre Antworten.
+    @MainActor func testReasonsBelongToTheirCar() throws {
+        for lang in ["de", "en"] {
+            let p35 = try XCTUnwrap(bank(lang).first { $0.id == "p35" })
+            for origins in [[0, 1, 2], [2, 1, 0], [1, 2, 0]] {
+                let q = p35.ordered(by: origins)
+                let reasons = try XCTUnwrap(JunctionView.reasons(q), lang)
+                XCTAssertEqual(reasons.map { $0.car }, [.oncoming, .fromRight], lang)
+                XCTAssertEqual(reasons.map { q.answers[$0.answer].origin }, [1, 0], lang)
+            }
+            for q in bank(lang) where q.id != "p35" { XCTAssertNil(JunctionView.reasons(q), q.id) }
+        }
+    }
+
+    /// Die Kreuzung der Auflösung nutzt den Platz großer iPhones und lässt auf dem kleinen Raum für die Sätze darunter.
+    @MainActor func testSolvedJunctionFitsThePage() {
+        XCTAssertEqual(JunctionView.solvedHeight(page: 460), 210)
+        XCTAssertEqual(JunctionView.solvedHeight(page: 700), 300)
+        for page in stride(from: CGFloat(300), through: 1200, by: 50) {
+            XCTAssertTrue((210...300).contains(JunctionView.solvedHeight(page: page)))
+        }
+    }
+
+    /// Namen stehen allein am Auto: in jeder Sprache da und groß geschrieben.
+    @MainActor func testCarsHaveNames() {
+        inEveryLanguage { code in
+            for car in [JunctionView.Car.own, .oncoming, .fromRight, .fromLeft] {
+                let label = JunctionView.label(car)
+                XCTAssertFalse(label.hasPrefix("scene."), code)
+                XCTAssertEqual(String(label.prefix(1)), label.prefix(1).uppercased(), code)
+            }
+            // Die Überschrift ist wortgleich, nur der letzte Teil bleibt zusammen.
+            for scene in JunctionScene.allCases {
+                let heading = JunctionView.heading(scene, sign: nil)
+                XCTAssertEqual(heading.replacingOccurrences(of: "\u{00A0}", with: " "),
+                               JunctionView.orderText(scene, sign: nil).replacingOccurrences(of: "\u{00A0}", with: " "), code)
+            }
+            if code == "de" { XCTAssertEqual(JunctionView.heading(.rightAndOncoming, sign: nil), "Erst Grau, dann Blau, dann\u{00A0}Sie.") }
+        }
+    }
+
     /// § 19 Abs. 1 StVO: Vor und auf dem Bahnübergang dürfen Kraftfahrzeuge nicht überholt werden.
     func testNoOvertakingAtLevelCrossing() throws {
         for lang in ["de", "en"] {

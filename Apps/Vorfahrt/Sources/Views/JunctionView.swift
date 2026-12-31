@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// Kreuzung von oben, randlos: eigenes Auto gelb (von unten), andere Autos blau oder grau, Pfeile zeigen, wohin jeder will.
-/// Nach dem Prüfen stehen Zahlen neben den Autos: in dieser Reihenfolge wird gefahren.
+/// Nach dem Prüfen stehen Nummer und Name neben den Autos: in dieser Reihenfolge wird gefahren.
 struct JunctionView: View {
-    enum Size { case normal, large }
+    /// `solved` = Auflösung in der Übung: so groß, wie es die Seite erlaubt.
+    enum Size { case normal, large, solved }
 
     let scene: JunctionScene
     /// Verkehrszeichen der Frage, falls es eines gibt.
@@ -14,12 +15,15 @@ struct JunctionView: View {
 
     enum Car: Hashable { case own, fromRight, fromLeft, oncoming }
 
-    var height: CGFloat { switch size { case .normal: 220; case .large: 200 } }
-    private var half: CGFloat { switch size { case .normal: 44; case .large: 36 } }
-    private var carScale: CGFloat { switch size { case .normal: 0.98; case .large: 0.78 } }
+    var height: CGFloat { switch size { case .normal, .solved: 220; case .large: 200 } }
+    private var half: CGFloat { switch size { case .normal, .solved: 44; case .large: 36 } }
+    private var carScale: CGFloat { switch size { case .normal, .solved: 0.98; case .large: 0.78 } }
     /// Näher an die Kreuzung, damit kein Auto am Rand abgeschnitten ist.
-    private var closer: CGFloat { switch size { case .normal: 3; case .large: 7 } }
-    private var middle: CGFloat { switch size { case .normal: 106; case .large: 100 } }
+    private var closer: CGFloat { switch size { case .normal, .solved: 3; case .large: 7 } }
+    private var middle: CGFloat { switch size { case .normal, .solved: 106; case .large: 100 } }
+
+    /// Höhe der Auflösung, je nach Platz zwischen Kopf und Fuß: etwa 214 auf dem kleinen iPhone, höchstens 300.
+    static func solvedHeight(page: CGFloat) -> CGFloat { min(300, max(210, page * 0.44)) }
 
     /// Wer steht wo und biegt links ab?
     static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {
@@ -54,12 +58,64 @@ struct JunctionView: View {
         return names.count == 3 ? T("scene.three", names[0], names[1], names[2]) : T("scene.two", names[0], names[1])
     }
 
+    /// Für die große Überschrift: Der letzte Teil („dann Sie.“) bleibt zusammen, damit kein Wort allein in der zweiten Zeile steht.
+    static func heading(_ s: JunctionScene, sign: String?) -> String {
+        let text: String = orderText(s, sign: sign)
+        guard let comma = text.range(of: ", ", options: .backwards) else { return text }
+        let start = String(text[..<comma.upperBound])
+        return start + text[comma.upperBound...].replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
     private static func name(_ c: Car) -> String {
         switch c { case .own: T("scene.you"); case .oncoming: T("scene.grey"); case .fromRight, .fromLeft: T("scene.blue") }
     }
 
-    var body: some View {
-        Canvas { ctx, size in
+    /// Name allein am Auto oder am Zeilenanfang, darum groß geschrieben: „Blau“, „La bleue“.
+    static func label(_ c: Car) -> String {
+        let name: String = name(c)
+        return name.prefix(1).uppercased() + String(name.dropFirst())
+    }
+
+    /// Welche Antwort begründet welches Auto? In der Reihenfolge, in der gefahren wird. Nur wenn jede richtige Antwort genau ein
+    /// fremdes Auto nennt und alle fremden Autos vorkommen; sonst nil, dann bleiben die Antworten als Liste stehen.
+    static func reasons(_ q: Question) -> [(car: Car, answer: Int)]? {
+        guard let scene = q.scene, !q.isNumber else { return nil }
+        let others: [Car] = cars(scene).map { $0.car }.filter { $0 != .own }
+        var found: [(car: Car, answer: Int)] = []
+        for (i, answer) in q.answers.enumerated() where answer.correct {
+            let named: [Car] = others.filter { car in words(car).contains { answer.text.localizedCaseInsensitiveContains($0) } }
+            guard named.count == 1, !found.contains(where: { $0.car == named[0] }) else { return nil }
+            found.append((car: named[0], answer: i))
+        }
+        guard found.count == others.count else { return nil }
+        let rank: [Car: Int] = order(scene, sign: q.sign)
+        return found.sorted { (rank[$0.car] ?? 0) < (rank[$1.car] ?? 0) }
+    }
+
+    /// So heißen die Autos in den Antworten (Fragen gibt es auf Deutsch und Englisch).
+    private static func words(_ c: Car) -> [String] {
+        switch c {
+        case .own: []
+        case .oncoming: ["graue Auto", "grey car"]
+        case .fromRight, .fromLeft: ["blaue Auto", "blue car"]
+        }
+    }
+
+    @ViewBuilder var body: some View {
+        if size == .solved {
+            picture.containerRelativeFrame(.vertical) { length, _ in Self.solvedHeight(page: length) }
+        } else {
+            picture.frame(height: height)
+        }
+    }
+
+    private var picture: some View {
+        Canvas { page, real in
+            // Alles wächst mit der Höhe, nur die Beschriftung behält ihre Größe.
+            let k: CGFloat = max(real.height / height, 0.1)
+            var ctx = page
+            ctx.scaleBy(x: k, y: k)
+            let size = CGSize(width: real.width / k, height: real.height / k)
             let c = CGPoint(x: size.width / 2, y: middle)
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.ground))
             // Weißer Bordstein rundum, dann die Fahrbahn.
@@ -69,10 +125,9 @@ struct JunctionView: View {
             ctx.stroke(dashes(c, size), with: .color(.white), style: StrokeStyle(lineWidth: 2.6, dash: [15, 11]))
             for item in Self.cars(scene) { draw(item.car, turnsLeft: item.turnsLeft, in: ctx, center: c) }
             if showsOrder {
-                for (car, n) in Self.order(scene, sign: sign) { badge(n, for: car, in: ctx, center: c) }
+                for (car, n) in Self.order(scene, sign: sign) { badge(n, for: car, in: page, width: real.width, scale: k) }
             }
         }
-        .frame(height: height)
         .clipped()
         .accessibilityElement()
         .accessibilityLabel(T("quiz.scene.a11y") + (showsOrder ? " " + Self.orderText(scene, sign: sign) : ""))
@@ -169,16 +224,35 @@ struct JunctionView: View {
         }
     }
 
-    /// Zahl im Kreis neben der Fahrbahn.
-    private func badge(_ n: Int, for car: Car, in ctx: GraphicsContext, center c: CGPoint) {
-        let offset: CGPoint = switch car {
-        case .own: CGPoint(x: half + 28, y: half + 34)
-        case .fromRight: CGPoint(x: half + 52, y: -half - 24)
-        case .fromLeft: CGPoint(x: -half - 52, y: half + 24)
-        case .oncoming: CGPoint(x: -half - 28, y: -half - 30)
+    /// Nummer und Name in einer Pille neben der Fahrbahn, immer ganz auf der hellen Ecke. Lange Namen werden kleiner statt abgeschnitten.
+    private func badge(_ n: Int, for car: Car, in page: GraphicsContext, width: CGFloat, scale k: CGFloat) {
+        let number = page.resolve(Text(verbatim: "\(n)").font(.custom("NataSans-SemiBold", fixedSize: 16)).foregroundColor(Palette.onAccent))
+        let name = page.resolve(Text(verbatim: Self.label(car)).font(.custom("NataSans-SemiBold", fixedSize: 16)).foregroundColor(Palette.ink))
+        let nameWidth: CGFloat = name.measure(in: CGSize(width: 400, height: 40)).width
+        // 6 Rand, 28 Kreis, 8 Abstand, Name, 14 Rand
+        let full = CGSize(width: nameWidth + 56, height: 40)
+        // Von der Mitte bis neben den Bordstein, dazu 8 pt Luft auf beiden Seiten der Pille.
+        let curb: CGFloat = (half + 6) * k + 8
+        let room: CGFloat = max(width / 2 - curb - 8, 40)
+        let fit: CGFloat = min(1, room / full.width)
+        let halfPill: CGFloat = full.width * fit / 2
+        let middleX: CGFloat = width / 2, middleY: CGFloat = middle * k
+        let edgeY: CGFloat = (half + 6) * k
+        let bottomY: CGFloat = height * k
+        let p: CGPoint = switch car {
+        case .own: CGPoint(x: middleX + curb + halfPill, y: middleY + (half + 38 - closer) * k)
+        case .oncoming: CGPoint(x: middleX - curb - halfPill, y: (middleY - edgeY) / 2)
+        case .fromRight: CGPoint(x: middleX + curb + room / 2, y: (middleY - edgeY) / 2)
+        case .fromLeft: CGPoint(x: middleX - curb - room / 2, y: (middleY + edgeY + bottomY) / 2)
         }
-        let p = CGPoint(x: c.x + offset.x, y: c.y + offset.y)
-        ctx.fill(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Palette.bg))
-        ctx.draw(Text(verbatim: "\(n)").font(.custom("NataSans-SemiBold", fixedSize: 18)).foregroundColor(Palette.ink), at: p)
+        var ctx = page
+        ctx.translateBy(x: p.x, y: p.y)
+        ctx.scaleBy(x: fit, y: fit)
+        let box = CGRect(x: -full.width / 2, y: -full.height / 2, width: full.width, height: full.height)
+        ctx.fill(Path(roundedRect: box, cornerRadius: full.height / 2), with: .color(Palette.bg))
+        let circle = CGRect(x: box.minX + 6, y: -14, width: 28, height: 28)
+        ctx.fill(Path(ellipseIn: circle), with: .color(Palette.accent))
+        ctx.draw(number, at: CGPoint(x: circle.midX, y: 0))
+        ctx.draw(name, at: CGPoint(x: circle.maxX + 8, y: 0), anchor: .leading)
     }
 }

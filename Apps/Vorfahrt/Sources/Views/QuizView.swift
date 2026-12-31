@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Eine Frage: Kreuzung oder Schild randlos oben (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
-/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen bleibt die Frage über dem Urteil stehen, bei Kreuzungen folgt die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
+/// Vorher die Lage klein, der Fragesatz groß; nach dem Prüfen bleibt die Frage über dem Urteil stehen, bei Kreuzungen steht die Reihenfolge groß darüber. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
 struct QuestionBody: View {
     let question: Question
     @Binding var selected: Set<Int>
@@ -14,7 +14,11 @@ struct QuestionBody: View {
 
     private var hasFigure: Bool { question.scene != nil || question.sign != nil }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if revealed, let scene = question.scene { solved(scene) } else { plain }
+    }
+
+    private var plain: some View {
         VStack(alignment: .leading, spacing: 0) {
             QuestionFigure(question: question, revealed: revealed, large: typeSize.isAccessibilitySize)
             VStack(alignment: .leading, spacing: 0) {
@@ -63,11 +67,67 @@ struct QuestionBody: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
-            if let scene = question.scene {
-                Text(JunctionView.orderText(scene, sign: question.sign)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
-            }
         }
+    }
+
+    // MARK: Auflösung einer Kreuzung
+
+    /// Die Antwort groß („Erst Grau, dann Blau, dann Sie.“), darunter Urteil und Frage, dann die Kreuzung mit Nummern und Namen.
+    private func solved(_ scene: JunctionScene) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                // Bei großer Schrift darf jedes Wort allein umbrechen, sonst wäre der letzte Teil breiter als die Seite.
+                Text(typeSize >= .xxLarge ? JunctionView.orderText(scene, sign: question.sign) : JunctionView.heading(scene, sign: question.sign))
+                    .font(AppFont.head(28)).tracking(-0.4)
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                outcomeLine
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 24).padding(.bottom, 12)
+            QuestionFigure(question: question, revealed: true, large: typeSize.isAccessibilitySize, solved: true)
+            Group {
+                if let reasons = JunctionView.reasons(question) { carReasons(reasons) } else { answers }
+            }
+            .padding(.horizontal, 24).padding(.top, 12)
+        }
+    }
+
+    /// „Nicht ganz. Wen müssen Sie durchfahren lassen?“
+    private var outcomeLine: some View {
+        let result = Self.verdict(question, selected: selected, number: nil)
+        let word: String = T("quiz.\(result.rawValue)")
+        let first = Text(word + " ").font(AppFont.text(17, weight: .semibold))
+            .foregroundColor(result == .right ? Palette.ok : Palette.bad)
+        let second = Text(Self.kept(question)).font(AppFont.text(16)).foregroundColor(Palette.ink)
+        return (first + second).accessibilityLabel(word + " " + question.text)
+    }
+
+    /// Je Auto ein Satz, in der Reihenfolge, in der gefahren wird. Falsch gewählte Antworten stehen darunter.
+    private func carReasons(_ reasons: [(car: JunctionView.Car, answer: Int)]) -> some View {
+        let wrong: [Int] = selected.sorted().filter { question.answers.indices.contains($0) && !question.answers[$0].correct }
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(reasons, id: \.answer) { item in
+                reasonLine(JunctionView.label(item.car), answer: item.answer)
+            }
+            ForEach(wrong, id: \.self) { i in reasonLine(question.answers[i].text, answer: i) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func reasonLine(_ name: String, answer i: Int) -> some View {
+        let answer: Question.Answer = question.answers[i]
+        let chosen: Bool = selected.contains(i)
+        let state: String = T(answer.correct ? (chosen ? "quiz.state.right" : "quiz.state.missed") : "quiz.state.wrong")
+        let who = Text(name + ": ").font(AppFont.text(16, weight: .semibold)).foregroundColor(Palette.ink)
+        let mark = Text(state + ". ").font(AppFont.text(16, weight: .semibold))
+            .foregroundColor(answer.correct && chosen ? Palette.ok : Palette.bad)
+        let because = Text(answer.why ?? "").font(AppFont.text(16)).foregroundColor(Palette.ink)
+        return (who + mark + because)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var answers: some View {
@@ -121,11 +181,18 @@ struct QuestionFigure: View {
     var revealed = false
     /// Sehr große Schrift: niedriger, alle Autos bleiben ganz zu sehen.
     var large = false
+    /// Auflösung in der Übung: Kreuzung so groß wie möglich.
+    var solved = false
+
+    /// Mit Beschriftung steht oben rechts der Name des blauen Autos; dann rückt das Schild in die freie Ecke unten links.
+    private func signCorner(_ scene: JunctionScene) -> Alignment {
+        revealed && scene != .left ? .bottomLeading : .topTrailing
+    }
 
     var body: some View {
         if let scene = question.scene {
-            JunctionView(scene: scene, sign: question.sign, showsOrder: revealed, size: large ? .large : .normal)
-                .overlay(alignment: .topTrailing) {
+            JunctionView(scene: scene, sign: question.sign, showsOrder: revealed, size: large ? .large : solved ? .solved : .normal)
+                .overlay(alignment: signCorner(scene)) {
                     if let sign = question.sign { SignView(number: sign, size: large ? 48 : 56).padding(12) }
                 }
         } else if let sign = question.sign {
@@ -252,7 +319,7 @@ struct AnswerBox: View {
 }
 
 /// Kopf einer Frage: Schließen, Straßenbalken, rechts eine Aktion. Der Balken zeigt den Stand (Vorlesehilfen lesen „Frage 8 von 15“ und das
-/// Thema); nur in der Prüfung stehen darunter Nummer und Restzeit.
+/// Thema); in der Prüfung stehen darunter Nummer und Restzeit, in der Auflösung einer Kreuzung nur die Nummer.
 struct QuestionHeader<Trailing: View>: View {
     let index: Int
     let total: Int
@@ -261,6 +328,8 @@ struct QuestionHeader<Trailing: View>: View {
     /// Zeile unter dem Balken, nur in der Prüfung (Restzeit).
     var detail: String?
     var detailColor = Palette.muted
+    /// Nur die Nummer unter dem Balken, ohne Restzeit.
+    var showsCount = false
     /// Schon beantwortete Fragen (gelbe Markierungen).
     let done: Int
     let closeLabel: String
@@ -277,7 +346,7 @@ struct QuestionHeader<Trailing: View>: View {
                     .accessibilityLabel(T("exam.question", index + 1, total) + (spoken.isEmpty ? "" : ", " + spoken))
                 trailing()
             }
-            if let detail { line(detail) }
+            if let detail { line(detail) } else if showsCount { line("") }
         }
         .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, 12)
         // Bei sehr großer Schrift rollt die Seite fast immer: klare Kante statt angeschnittener Zeile im Nichts.
@@ -292,7 +361,9 @@ struct QuestionHeader<Trailing: View>: View {
             Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
                 .accessibilityHidden(true)
             if !big { Spacer(minLength: 0) }
-            Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
+            if !detail.isEmpty {
+                Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -336,11 +407,11 @@ struct QuizView: View {
                 header(q)
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: hasFigure(q) ? 4 : 16) {
+                        VStack(alignment: .leading, spacing: checked && q.scene != nil ? 0 : hasFigure(q) ? 4 : 16) {
                             QuestionBody(question: q, selected: $selected, number: $numberText, revealed: checked, focus: $typing)
                             if checked {
                                 // Unter einem Bild ist kein Platz mehr: Dort steht die Regel hinter einem Knopf, statt halb am Fuß zu hängen.
-                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q)) {
+                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q), pairs: q.scene != nil) {
                                     Task {
                                         try? await Task.sleep(nanoseconds: 60_000_000)
                                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("rule", anchor: .bottom) }
@@ -370,7 +441,7 @@ struct QuizView: View {
     private func header(_ q: Question) -> some View {
         let flagged = store.state(q.id).flagged
         return QuestionHeader(index: offset + index, total: offset + questions.count,
-                              spoken: T(q.topic.titleKey),
+                              spoken: T(q.topic.titleKey), showsCount: checked && q.scene != nil,
                               done: offset + index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
             LanguageSwitch()
             IconButton(symbol: flagged ? "bookmark.fill" : "bookmark", label: flagged ? T("quiz.unflag") : T("quiz.flag")) { store.toggleFlag(q) }
@@ -475,6 +546,8 @@ struct Explanation: View {
     var showsNumber = false
     /// Regel erst nach Antippen zeigen.
     var folds = false
+    /// Beide Verweise nebeneinander, wenn sie in eine Zeile passen.
+    var pairs = false
     var onOpen: () -> Void = {}
     @State private var open = false
     @State private var reading = false
@@ -487,18 +560,31 @@ struct Explanation: View {
                     .font(AppFont.bodyBold).foregroundStyle(Palette.ink)
             }
             if folds, !open {
-                UnderlineButton(title: T("quiz.rule")) { open = true; onOpen() }
+                if pairs {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 0) { ruleLink; Spacer(minLength: 20); readLink }
+                        VStack(alignment: .leading, spacing: 0) { ruleLink; readLink }
+                    }
+                } else {
+                    ruleLink
+                }
             } else {
                 Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
                 if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.muted) }
             }
-            // Erst nach dem Prüfen: Vorher stünde hier oft schon die Antwort, und der Lernstand wäre zu gut.
-            UnderlineButton(title: T("quiz.read")) { reading = true }
-                .accessibilityHint(T(question.topic.titleKey))
+            if !(folds && !open && pairs) { readLink }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $reading) { TopicReader(topic: question.topic) }
+    }
+
+    private var ruleLink: some View { UnderlineButton(title: T("quiz.rule")) { open = true; onOpen() } }
+
+    /// Erst nach dem Prüfen: Vorher stünde hier oft schon die Antwort, und der Lernstand wäre zu gut.
+    private var readLink: some View {
+        UnderlineButton(title: T("quiz.read")) { reading = true }
+            .accessibilityHint(T(question.topic.titleKey))
     }
 }
 

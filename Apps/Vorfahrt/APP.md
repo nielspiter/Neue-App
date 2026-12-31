@@ -16,7 +16,8 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Le
   Übungsprüfungen (`ExamLanes.swift`): Ziellinie = erlaubte Fehlerpunkte, weniger Punkte = weiter vorn, bestanden liegt dahinter, höchstens 14,7 pt je Punkt
   (`LaneScale`); zwei falsche 5-Punkte-Fragen halten immer davor. Autos und Asphalt sind eigene, gerechnete Bilder. Tage: `DayGrid.swift`.
 - Kauf: Einmalkauf, läuft im Code nie ab. Darum sagt die Bezahlseite „dauerhaft“, kein Ende beim Bestehen.
-- Kreuzungen mit Reihenfolge: `JunctionView.swift`. Schrift: Nata Sans.
+- Kreuzungen mit Reihenfolge: `JunctionView.swift`. Auflösung in der Übung (`QuestionBody.solved`): Reihenfolge als Überschrift, Urteil und Frage klein darunter, Nummer und Name am Auto,
+  je Auto ein Satz, wenn die richtigen Antworten die Autos nennen (`JunctionView.reasons`, heute p35), sonst die Antworten. Schrift: Nata Sans.
 - App-Texte nur in `tools/texte.py` ändern, dann das Skript laufen lassen (nie die `.strings` von Hand).
 
 ## Fachlicher Stand (geprüft 25.12.2026)
