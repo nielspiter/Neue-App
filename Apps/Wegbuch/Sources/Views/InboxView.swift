@@ -132,9 +132,9 @@ struct InboxView: View {
                 switch state.kind {
                 case .running: runningPart(open)
                 case .open: openPart(open)
-                case .incomplete: incompletePart
+                case .incomplete: if showsRoad { incompleteRoadPart } else { incompletePart }
                 case .gaps: gapPart(state.gap)
-                case .first: firstPart
+                case .first: if showsRoad { firstRoadPart(state.stand) } else { firstPart }
                 case .done: donePart(state)
                 }
                 if state.kind == .open || state.kind == .running, !store.incompleteTrips.isEmpty { incompleteList }
@@ -151,7 +151,7 @@ struct InboxView: View {
 
     private func title(_ state: InboxState) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(state.title).wegTitle()
+            Text(headline(state)).wegTitle()
             // Vor der ersten Fahrt steht der Stand groß in der Startfläche.
             if let line = state.line, state.kind != .first || state.stand == nil {
                 if state.kind == .open {
@@ -179,7 +179,15 @@ struct InboxView: View {
         .wegMargin()
         .padding(.top, 4)
         // Über der Straße ist im Bild schon Luft.
-        .padding(.bottom, showsRoad && state.kind != .incomplete && state.kind != .first ? 0 : 12)
+        .padding(.bottom, showsRoad ? 0 : 12)
+    }
+
+    /// Neue Gestaltung: Fehlt nur einer Fahrt genau eine Angabe, steht sie gleich in der Überschrift („Es fehlt: Reisezweck“).
+    private func headline(_ state: InboxState) -> String {
+        guard showsRoad, state.kind == .incomplete else { return state.title }
+        let list: [Trip] = store.incompleteTrips
+        guard list.count == 1, let first = list.first, Rules.missing(first).count == 1 else { return state.title }
+        return T("trip.missing", missingWords(first))
     }
 
     // MARK: Offene Fahrten
@@ -602,6 +610,115 @@ struct InboxView: View {
         }
     }
 
+    /// Neue Gestaltung: die Fahrt als gelbes Stück der Straße; darunter zuerst, was fehlt, dann, was schon im Buch steht.
+    @ViewBuilder
+    private var incompleteRoadPart: some View {
+        let list: [Trip] = store.incompleteTrips
+        if let first = list.first {
+            incompleteRoad(first)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(TripText.route(first)).weg(.tripName).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(TripText.when(first)).wegNote()
+                VStack(spacing: 0) {
+                    ForEach(Rules.missing(first), id: \.self) { missingRow($0, of: first) }
+                    presentRows(first)
+                }
+                .padding(.top, 8)
+                Button(T("editor.title.complete")) { sheet = .complete(first) }
+                    .buttonStyle(WegButtonStyle())
+                    .padding(.top, 14)
+            }
+            .wegMargin()
+            .padding(.top, 4)
+            .padding(.bottom, 20)
+            ForEach(list.dropFirst()) { incompleteRow($0) }
+        }
+    }
+
+    @ViewBuilder
+    private func incompleteRoad(_ trip: Trip) -> some View {
+        let all: [RoadStep] = Rules.road(store.roadTrips, readings: store.readings, vehicleID: trip.vehicleID)
+        let place: Int? = all.firstIndex { step in
+            if case .trip(let other) = step { return other.id == trip.id }
+            return false
+        }
+        if let place {
+            let window: Range<Int> = Rules.roadWindow(count: all.count, anchor: place)
+            let own: Int = place - window.lowerBound
+            StrassenBild(steps: Array(all[window]), anchor: own, selected: own, startsBook: window.lowerBound == 0,
+                         hasCar: window.upperBound == all.count, asks: true,
+                         start: StrassenOrt(place: trip.from, stand: trip.odoStart), end: StrassenOrt(place: trip.to, stand: trip.odoEnd)) { step in
+                if case .trip(let other) = step, other.purpose != nil, !Rules.missing(other).isEmpty {
+                    sheet = .complete(other)
+                } else {
+                    opening(step)?()
+                }
+            }
+        } else {
+            RoadStrip(trip, in: store.roadTrips, readings: store.readings).padding(.vertical, 12)
+        }
+    }
+
+    private func missingRow(_ field: MissingField, of trip: Trip) -> some View {
+        Button { sheet = .complete(trip) } label: {
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    RoundedRectangle(cornerRadius: 5, style: .continuous).fill(W.ac2)
+                        .frame(width: 20, height: 20)
+                        .accessibilityHidden(true)
+                    Text(T(field.titleKey)).weg(.bodyStrong).foregroundStyle(W.fg)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    MissTag()
+                }
+                .frame(minHeight: 46)
+                WegRule()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("trip.missing", T(field.titleKey)))
+    }
+
+    /// Was schon eingetragen ist, mit Haken. Sind beide Tachostände da, stehen sie in einer Zeile.
+    @ViewBuilder
+    private func presentRows(_ trip: Trip) -> some View {
+        let fields: [MissingField] = Rules.present(trip)
+        if fields.contains(.reason) { presentRow(T("field.reason"), trip.reason.trimmed) }
+        if fields.contains(.partner) { presentRow(T("field.partner"), trip.partner.trimmed) }
+        if let start = trip.odoStart, let end = trip.odoEnd {
+            presentRow(T("incomplete.odo"), T("range", start.odo, end.odo))
+        } else if let start = trip.odoStart {
+            presentRow(T("field.odoStart"), start.odo)
+        } else if let end = trip.odoEnd {
+            presentRow(T("field.odoEnd"), end.odo)
+        }
+    }
+
+    private func presentRow(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark")
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(W.acText)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                Text(title).weg(.body).foregroundStyle(W.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(value).weg(.note).foregroundStyle(W.mute)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .frame(minHeight: 46)
+            WegRule()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     @ViewBuilder
     private var incompleteList: some View {
         let list = store.incompleteTrips
@@ -815,6 +932,59 @@ struct InboxView: View {
             }
             .wegMargin()
         }
+    }
+
+    /// Neue Gestaltung vor der ersten Fahrt: das Auto auf der freien Straße, groß der Stand, mit dem das Buch beginnt, der Knopf und in
+    /// drei Schritten, was danach kommt.
+    private func firstRoadPart(_ known: Double?) -> some View {
+        let height: CGFloat = max(StrassenBild.height - 24, 190)
+        return VStack(alignment: .leading, spacing: 0) {
+            StrassenBild(steps: [], anchor: 0, startsBook: true, height: height) { _ in }
+                .accessibilityHidden(true)
+                // Links unten ist hier keine Straße: Sie beginnt erst rechts, wo das Auto steht.
+                .overlay(alignment: .bottomLeading) {
+                    if let stand = known { firstStand(stand) }
+                }
+            VStack(alignment: .leading, spacing: 0) {
+                Button(T("plus.record")) { sheet = .record }
+                    .buttonStyle(WegButtonStyle())
+                    .padding(.top, isTight ? 4 : 12)
+                    .padding(.bottom, isTight ? 8 : 18)
+                firstStep(1, T("first.step.start", T("plus.record")))
+                firstStep(2, T("first.step.arrive"))
+                firstStep(3, T("first.step.sort"))
+                WegRule().padding(.top, isTight ? 6 : 12)
+                WegRow(T("plus.manual")) { sheet = .newTrip }
+            }
+            .wegMargin()
+        }
+    }
+
+    private func firstStand(_ stand: Double) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("first.begins")).weg(.note).foregroundStyle(W.mute)
+            Text(T("report.km", stand.odo)).weg(isTight ? .screenTitle : .price).foregroundStyle(W.fg)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .frame(maxWidth: UIScreen.main.bounds.width * 0.62, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .padding(.leading, W.margin)
+        .padding(.bottom, isTight ? 4 : 12)
+    }
+
+    private func firstStep(_ number: Int, _ text: String) -> some View {
+        HStack(spacing: 12) {
+            Text(verbatim: String(number)).weg(.noteStrong).foregroundStyle(W.acText)
+                .frame(minWidth: 28, minHeight: 28)
+                .background(W.soft, in: Circle())
+            Text(text).weg(.body).foregroundStyle(W.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: isTight ? 34 : 42, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func legend(_ kind: RoadKind?, _ text: String) -> some View {

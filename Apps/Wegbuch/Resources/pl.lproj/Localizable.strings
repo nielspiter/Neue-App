@@ -1,4 +1,15 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (pl) */
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"road.select" = "Pokazuje ten przejazd pod drogą.";
+"road.last" = "Ostatnie przejazdy: %ld";
+"road.last.one" = "Ostatni przejazd";
+"first.begins" = "Ewidencja zaczyna się od";
+"first.step.start" = "Na starcie: „%@”";
+"first.step.arrive" = "Na miejscu: licznik i cel";
+"first.step.sort" = "Potem: 7 dni na przypisanie";
+"incomplete.odo" = "Licznik";
 "draft.title" = "Odrzucić wpisane dane?";
 "draft.discard" = "Odrzuć";
 "draft.keep" = "Edytuj dalej";
@@ -596,9 +607,3 @@
 "kern.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
 "kern.settings.cancel.help" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji Premium działa do końca opłaconego okresu.";
 "kern.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
-"look.title" = "Wygląd do testów";
-"look.classic" = "Obecny";
-"look.bold" = "Nowy";
-"road.select" = "Pokazuje ten przejazd pod drogą.";
-"road.last" = "Ostatnie przejazdy: %ld";
-"road.last.one" = "Ostatni przejazd";

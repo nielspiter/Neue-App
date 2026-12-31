@@ -465,6 +465,15 @@ enum Rules {
         return result
     }
 
+    /// Pflichtangaben, die schon im Buch stehen, in der Reihenfolge der Startseite. Start und Ziel nennt dort die Strecke, beide
+    /// Tachostände stehen in einer Zeile.
+    static func present(_ trip: Trip) -> [MissingField] {
+        let lacks: [MissingField] = missing(trip)
+        let isBusiness: Bool = trip.purpose == .business
+        let asked: [MissingField] = isBusiness ? [.reason, .partner, .odoStart, .odoEnd] : [.odoStart, .odoEnd]
+        return asked.filter { !lacks.contains($0) }
+    }
+
     /// Steht statt einer Adresse nur ein Koordinatenpaar da (`AutoTripRules.coordinateText`)? Das ist kein Ziel für das Finanzamt.
     static func isCoordinates(_ text: String) -> Bool {
         let parts = text.trimmed.components(separatedBy: ", ")

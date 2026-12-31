@@ -27,12 +27,16 @@ light
 14n-unterwegs-neu -shotStage 2 -seedDemo YES -shotOpen running -lookVariant bold
 15n-alles-im-buch-neu -shotStage 2 -seedDemo YES -shotAllDone YES -lookVariant bold
 16n-erste-fahrt-neu -shotStage 2 -seedDemo YES -shotEmpty YES -lookVariant bold
+28-angabe-fehlt -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen lacking
+28-angabe-fehlt-neu -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen lacking -lookVariant bold
 27-luecke -shotStage 2 -seedDemo YES -shotGap YES
 27n-luecke-neu -shotStage 2 -seedDemo YES -shotGap YES -lookVariant bold
 dark
 19n-dunkel-eingang-neu -shotStage 2 -seedDemo YES -lookVariant bold
 19n-dunkel-alles-im-buch-neu -shotStage 2 -seedDemo YES -shotAllDone YES -lookVariant bold
 19n-dunkel-luecke-neu -shotStage 2 -seedDemo YES -shotGap YES -lookVariant bold
+16n-dunkel-erste-fahrt-neu -shotStage 2 -seedDemo YES -shotEmpty YES -lookVariant bold
+28-dunkel-angabe-fehlt-neu -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen lacking -lookVariant bold
 19-dunkel-eingang -shotStage 2 -seedDemo YES
 20-dunkel-fahrten -shotStage 2 -seedDemo YES -startTab trips
 21-dunkel-bericht -shotStage 2 -seedDemo YES -startTab report
@@ -43,6 +47,8 @@ light
 25-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 26-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 22n-gross-eingang-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16n-gross-erste-fahrt-neu -shotStage 2 -seedDemo YES -shotEmpty YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-gross-angabe-fehlt-neu -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen lacking -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26n-pl-eingang-neu -shotStage 2 -seedDemo YES -lookVariant bold -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 26n-pl-luecke-neu -shotStage 2 -seedDemo YES -shotGap YES -lookVariant bold -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 26n-pl-alles-im-buch-neu -shotStage 2 -seedDemo YES -shotAllDone YES -lookVariant bold -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL

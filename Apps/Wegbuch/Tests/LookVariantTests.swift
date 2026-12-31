@@ -148,6 +148,53 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(Rules.roadBeforeRunning(count: 0).isEmpty)
     }
 
+    /// Vor der ersten Fahrt: Das Auto steht ganz im Bild rechts, links unten bleibt Platz für den Stand.
+    func testFirstTripLeavesRoomForTheStand() {
+        for size in [CGSize(width: 420, height: 296), CGSize(width: 402, height: 278), CGSize(width: 375, height: 190), CGSize(width: 320, height: 190)] {
+            let made = plan([part(nil), part(.ahead)], size)
+            check(made, size, "erste Fahrt \(size)")
+            XCTAssertTrue(showsWholeCar(made, size), "\(size)")
+            XCTAssertTrue(made.texts.isEmpty)
+            XCTAssertTrue(made.signs.isEmpty)
+            // So viel Platz nimmt „Ihr Buch beginnt bei 84.118 km“ höchstens ein (auf dem iPhone SE die kleinere Schrift).
+            let isTight: Bool = size.height < 214
+            let block: CGFloat = isTight ? 62 : 94
+            let from: CGFloat = made.ranges[1].lowerBound
+            let outline: [CGPoint] = made.road.outline(from: from, to: made.road.length, half: made.road.half)
+            let area = CGRect(x: 0, y: size.height - block, width: size.width * 0.62 + 20, height: block)
+            for corner in outline {
+                XCTAssertFalse(area.contains(CGPoint(x: corner.x, y: corner.y + Strasse.depth)), "\(size): \(corner)")
+            }
+        }
+    }
+
+    /// Fehlende Angabe: „7 km ?“ steht im gelben Stück, daneben die Stände; das Auto ist ganz zu sehen.
+    func testIncompleteTripOnTheRoad() {
+        let parts: [StrassenTeil] = [part(.booked(.commute), 13, "13 km"), part(.booked(.commute), 13, "13 km"),
+                                     part(.open, 7, "7 km ?", anchor: true, selected: true), part(.ahead)]
+        for size in sizes {
+            let made = plan(parts, size, start: StrassenOrt(name: "Büro", stand: "84.333"), end: StrassenOrt(name: "Stadtwerke", stand: "84.340"))
+            check(made, size, "fehlt \(size)")
+            XCTAssertNotNil(made.texts[2], "\(size)")
+            XCTAssertTrue(showsWholeCar(made, size), "\(size)")
+            XCTAssertTrue(made.signs.map(\.place.stand).joined().contains("84.333"), "\(size)")
+        }
+    }
+
+    /// Was unter „fehlt“ steht, ist wirklich eingetragen, und nichts steht in beiden Listen.
+    func testPresentAndMissingDetailsNeverOverlap() {
+        var trip = Trip(vehicleID: "a", startTime: 1_797_000_000, endTime: 1_797_001_800, from: "Büro", to: "Stadtwerke", odoStart: 84_333,
+                        odoEnd: 84_340, purpose: .business, partner: "Stadtwerke")
+        XCTAssertEqual(Rules.missing(trip), [.reason])
+        XCTAssertEqual(Rules.present(trip), [.partner, .odoStart, .odoEnd])
+        trip.odoEnd = nil
+        XCTAssertEqual(Rules.missing(trip), [.odoEnd, .reason])
+        XCTAssertEqual(Rules.present(trip), [.partner, .odoStart])
+        trip.purpose = .commute
+        XCTAssertEqual(Rules.missing(trip), [.odoEnd])
+        XCTAssertEqual(Rules.present(trip), [.odoStart], "Reisezweck und Partner fragt nur die geschäftliche Fahrt")
+    }
+
     func testGapAndFinishedMonth() {
         for size in sizes {
             let gap: [StrassenTeil] = [part(.booked(.privat), 6, "6 km"), part(.hole, 13, "13 km fehlen", anchor: true, selected: true),

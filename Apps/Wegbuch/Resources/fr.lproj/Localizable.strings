@@ -1,4 +1,15 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (fr) */
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"road.select" = "Affiche ce trajet sous la route.";
+"road.last" = "%ld derniers trajets";
+"road.last.one" = "Dernier trajet";
+"first.begins" = "Votre carnet commence à";
+"first.step.start" = "Au départ : « %@ »";
+"first.step.arrive" = "À l'arrivée : compteur et destination";
+"first.step.sort" = "Ensuite : 7 jours pour le classer";
+"incomplete.odo" = "Compteur";
 "draft.title" = "Abandonner la saisie ?";
 "draft.discard" = "Abandonner";
 "draft.keep" = "Continuer la saisie";
@@ -596,9 +607,3 @@
 "kern.paywall.trialNote.ask" = "Si vous autorisez les notifications, nous vous rappellerons au jour %d, avant la fin de l'essai gratuit.";
 "kern.settings.cancel.help" = "Vous pouvez résilier à tout moment directement auprès d'Apple. Le bouton ouvre la bonne page. Autre chemin : Réglages de l'iPhone, votre nom, Abonnements. Après la résiliation, Premium reste actif jusqu'à la fin de la période payée.";
 "kern.settings.cancel.helpFree" = "Vous n'avez actuellement aucun abonnement, rien ne vous sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d'Apple : Réglages de l'iPhone, votre nom, Abonnements.";
-"look.title" = "Présentation à tester";
-"look.classic" = "Actuelle";
-"look.bold" = "Nouvelle";
-"road.select" = "Affiche ce trajet sous la route.";
-"road.last" = "%ld derniers trajets";
-"road.last.one" = "Dernier trajet";

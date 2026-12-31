@@ -261,6 +261,9 @@ struct RootView: View {
             } else if let trip = store.incompleteTrips.first {
                 sheet = .complete(trip)
             }
+        case "lacking":
+            // Eine eingeordnete Fahrt, der nur der Reisezweck fehlt (mit `-shotAllDone YES`), ohne Blatt darüber.
+            store.add(DemoData.errand(store, purpose: .business))
         case "running": store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))
         case "stop":
             store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))

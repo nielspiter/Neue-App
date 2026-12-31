@@ -1,4 +1,15 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (nl) */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"road.select" = "Toont deze rit onder de weg.";
+"road.last" = "Laatste %ld ritten";
+"road.last.one" = "Laatste rit";
+"first.begins" = "Je logboek begint bij";
+"first.step.start" = "Bij vertrek: ‘%@’";
+"first.step.arrive" = "Bij aankomst: km-stand en bestemming";
+"first.step.sort" = "Daarna: 7 dagen om in te delen";
+"incomplete.odo" = "Kilometerstand";
 "draft.title" = "Invoer weggooien?";
 "draft.discard" = "Weggooien";
 "draft.keep" = "Verder bewerken";
@@ -596,9 +607,3 @@
 "kern.paywall.trialNote.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
 "kern.settings.cancel.help" = "Opzeggen kan altijd rechtstreeks bij Apple. De knop opent de juiste pagina. Andere route: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft Premium actief tot het einde van de betaalde periode.";
 "kern.settings.cancel.helpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
-"look.title" = "Vormgeving om te testen";
-"look.classic" = "Huidig";
-"look.bold" = "Nieuw";
-"road.select" = "Toont deze rit onder de weg.";
-"road.last" = "Laatste %ld ritten";
-"road.last.one" = "Laatste rit";

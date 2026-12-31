@@ -1,4 +1,15 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (en) */
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"road.select" = "Shows this trip below the road.";
+"road.last" = "Last %ld trips";
+"road.last.one" = "Last trip";
+"first.begins" = "Your logbook starts at";
+"first.step.start" = "When you set off: “%@”";
+"first.step.arrive" = "On arrival: odometer and destination";
+"first.step.sort" = "Then: 7 days to sort the trip";
+"incomplete.odo" = "Odometer";
 "draft.title" = "Discard your entries?";
 "draft.discard" = "Discard";
 "draft.keep" = "Keep editing";
@@ -596,9 +607,3 @@
 "kern.paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "kern.settings.cancel.help" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Premium stays active until the end of the paid period.";
 "kern.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
-"look.title" = "Design for testing";
-"look.classic" = "Current";
-"look.bold" = "New";
-"road.select" = "Shows this trip below the road.";
-"road.last" = "Last %ld trips";
-"road.last.one" = "Last trip";

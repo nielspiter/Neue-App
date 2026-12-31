@@ -241,7 +241,9 @@ struct StrassenPlan {
         let road = Strasse(size: size)
         // Während einer Fahrt liegt schon ein Stück der gefahrenen Strecke hinter dem Auto.
         let isRunning: Bool = parts.last?.kind == .running
-        let ahead: CGFloat = isRunning ? 0.9 : 0.08
+        // Vor der ersten Fahrt steht das Auto auf dem Anfang der Straße; ein Stück davon ist hinter ihm zu sehen.
+        let isFresh: Bool = parts.allSatisfy { $0.kind == nil || $0.kind == .ahead }
+        let ahead: CGFloat = isRunning ? 0.9 : (isFresh ? 1.1 : 0.08)
         // Die freie Straße beginnt früh genug, dass das ganze Auto im Bild steht.
         let stop: CGFloat = road.carStop
         let free: CGFloat = hasCar && !isRunning ? road.length - stop + road.carSize * ahead : 0

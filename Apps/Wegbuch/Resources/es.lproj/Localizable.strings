@@ -1,4 +1,15 @@
 /* Kilovia – erzeugt von werkzeuge/texte.py (es) */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"road.select" = "Muestra este viaje debajo de la carretera.";
+"road.last" = "Últimos %ld viajes";
+"road.last.one" = "Último viaje";
+"first.begins" = "Tu libro empieza en";
+"first.step.start" = "Al salir: «%@»";
+"first.step.arrive" = "Al llegar: km y destino";
+"first.step.sort" = "Después: 7 días para clasificarlo";
+"incomplete.odo" = "Cuentakilómetros";
 "draft.title" = "¿Descartar lo escrito?";
 "draft.discard" = "Descartar";
 "draft.keep" = "Seguir editando";
@@ -596,9 +607,3 @@
 "kern.paywall.trialNote.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
 "kern.settings.cancel.help" = "Puedes cancelar en cualquier momento directamente con Apple. El botón abre la página correcta. Otra vía: Ajustes del iPhone, tu nombre, Suscripciones. Tras cancelar, Premium sigue activo hasta el final del periodo pagado.";
 "kern.settings.cancel.helpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
-"look.title" = "Diseño de prueba";
-"look.classic" = "Actual";
-"look.bold" = "Nuevo";
-"road.select" = "Muestra este viaje debajo de la carretera.";
-"road.last" = "Últimos %ld viajes";
-"road.last.one" = "Último viaje";
