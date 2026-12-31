@@ -53,7 +53,7 @@ struct PhotoNothingView<Notice: View>: View {
     private func tile(_ number: Int, _ photo: UIImage?, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Palette.soft
-                .frame(height: isCompact ? 88 : 142)
+                .frame(height: isCompact ? 88 : 112)
                 .overlay { if let photo { Image(uiImage: photo).resizable().scaledToFill() } }
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .overlay(alignment: .topLeading) { mark(number).padding(8) }
