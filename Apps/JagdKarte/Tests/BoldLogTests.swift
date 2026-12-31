@@ -75,8 +75,12 @@ final class BoldLogTests: XCTestCase {
     /// Auch bei vielen Stücken fehlt keines, und kein Zeichen liegt auf Apples Hinweis.
     func testNothingGetsLostInACrowd() throws {
         let ground = try self.ground()
-        let entries = (0..<120).map { i in
-            LogMark.Entry(coord: place(CGFloat(i % 12) * 9 - 50, CGFloat(i / 12) * 9 - 45, on: ground), species: i % 3 == 0 ? .fuchs : .reh)
+        var entries: [LogMark.Entry] = []
+        for i in 0..<120 {
+            let x: CGFloat = CGFloat(i % 12) * 9 - 50
+            let y: CGFloat = CGFloat(i / 12) * 9 - 45
+            let isFox: Bool = i % 3 == 0
+            entries.append(LogMark.Entry(coord: place(x, y, on: ground), species: isFox ? .fuchs : .reh))
         }
         let marks = LogMark.layout(entries, on: ground, radius: 15)
         XCTAssertEqual(marks.reduce(0) { $0 + $1.count }, 120)
