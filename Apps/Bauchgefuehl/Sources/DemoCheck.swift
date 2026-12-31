@@ -37,6 +37,29 @@ enum DemoCheck {
         return analysis
     }
 
+    /// Die übrigen Stufen für Bildschirmfotos: passt, lieber nicht, nicht in der Liste, viele Zutaten mit langem Namen.
+    static func result(_ key: String) -> FoodCheckAnalysis? {
+        var analysis = toast()
+        switch key {
+        case "ok": return fine("falafel")
+        case "avoid":
+            analysis.verdict = Verdict.avoid.rawValue
+            analysis.items[0].status = Verdict.avoid.rawValue
+            analysis.items[0].question = ""
+        case "ask":
+            // Ein erfundener Name, den die Tabelle nicht kennt.
+            let name = "Sorvana"
+            analysis.dishName = name
+            analysis.items[0] = fitting(name, "")
+            analysis.checkYourself = []
+        case "many":
+            analysis.items += bolognese().items + [fitting(T("demo.s.falafel"), T("demo.s.falafel.r")), fitting(T("demo.s.oats"), T("demo.s.oats.r"))]
+            analysis.dishName = analysis.items.map(\.name).joined(separator: ", ")
+        default: return nil
+        }
+        return analysis
+    }
+
     private static func fitting(_ name: String, _ reason: String) -> FoodItem {
         FoodItem(name: name, status: "ok", risk: "none", reason: reason, saferOption: "", question: "", ifYes: "ok", ifNo: "ok")
     }

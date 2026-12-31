@@ -152,3 +152,22 @@ dark
 04n-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
 nicht-lesbar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES -lookVariant bold
 light
+# Runde 21: die übrigen Stufen des Ergebnisses (offene Frage = 04n-ergebnis-neu, kein Urteil = nicht-lesbar-neu)
+04n-ergebnis-neu-passt -shotStage 2 -seedDemo YES -shotScan YES -shotResult ok -lookVariant bold
+04n-ergebnis-neu-passt-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult ok -lookVariant bold -app.language pl
+04n-ergebnis-neu-passt-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotResult ok -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04n-ergebnis-neu-lieber-nicht -shotStage 2 -seedDemo YES -shotScan YES -shotResult avoid -lookVariant bold
+04n-ergebnis-neu-lieber-nicht-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult avoid -lookVariant bold -app.language pl
+04n-ergebnis-neu-lieber-nicht-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotResult avoid -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04n-ergebnis-neu-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotResult ask -lookVariant bold
+04n-ergebnis-neu-unklar-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult ask -lookVariant bold -app.language pl
+04n-ergebnis-neu-unklar-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotResult ask -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04n-ergebnis-neu-viele-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotResult many -lookVariant bold
+04n-ergebnis-neu-viele-zutaten-pl -shotStage 2 -seedDemo YES -shotScan YES -shotResult many -lookVariant bold -app.language pl
+04n-ergebnis-neu-viele-zutaten-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotResult many -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+04n-ergebnis-neu-passt-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult ok -lookVariant bold
+04n-ergebnis-neu-lieber-nicht-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult avoid -lookVariant bold
+04n-ergebnis-neu-unklar-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult ask -lookVariant bold
+04n-ergebnis-neu-viele-zutaten-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotResult many -lookVariant bold
+light

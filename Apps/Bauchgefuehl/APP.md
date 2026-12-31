@@ -25,7 +25,9 @@
 >   (`bauch.knowsGrip`). VoiceOver: einstellbar. Tipp in den Bauch öffnet die Woche, dort steht „kein Maß für deinen Bauch“.
 > - **Frühe Wehen:** genau die Regel des Wehen-Timers (`ContractionMath.advice == .early`) und die vorhandenen Schutztexte, dazu die letzten vier Wehen.
 >   Ohne eingetragene Nummer heißt der Knopf „Nummer eintragen“.
-> - **Foto-Ergebnis** (`Views/PlateHeader.swift`, Runde 13): Teller und Bauch oben, Urteil, Risiko, Frage und Antworten darunter über die ganze Breite.
+> - **Foto-Ergebnis** (`Views/PlateHeader.swift`, Runde 21): großer Teller wartet vor dem Bauch, bei „Passt“ liegt er darin. Darunter Urteil, Risiko, Frage, Antworten
+>   und ohne Rollen der Satz, was zu tun ist; der Teller wird auf kleinen iPhones dafür kleiner (`PlateSize`). „Rohes gut waschen“ steht beim Rat, bei „Lieber nicht“
+>   bei den Zutaten. „Ohne Antwort speichern“ steht unter den Zutaten. Stufen zum Ansehen: `-shotResult ok|avoid|ask|many`.
 > - **Foto ohne Urteil:** erst „nicht essen“, dann drei Schritte zum besseren Foto, dazu „Ohne Foto nachschlagen“. Beispiel: `-shotScan YES -shotUnreadable YES`.
 > - **Bisheriger Aufbau:** ohne Termin und in den Bedienungshilfen-Schriftgrößen.
 

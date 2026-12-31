@@ -45,8 +45,21 @@ enum ScreenshotSupport {
     static func shown(_ analysis: FoodCheckAnalysis) -> FoodCheckAnalysis {
         #if DEBUG
         if isActive, UserDefaults.standard.bool(forKey: "shotUnreadable") { return DemoCheck.unreadable() }
+        if isActive, let key = UserDefaults.standard.string(forKey: "shotResult"), let result = DemoCheck.result(key) { return result }
         #endif
         return analysis
+    }
+
+    /// Das Foto zum gezeigten Ergebnis (`-shotResult ok|avoid|ask|many`, siehe `DemoCheck.result`).
+    static var resultPhoto: String {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "shotResult") {
+        case "ok": return "demo-falafel"
+        case "ask": return "demo-curry"
+        default: break
+        }
+        #endif
+        return "demo-fruehstueck"
     }
 
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.

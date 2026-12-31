@@ -1033,6 +1033,7 @@
 "lexq.boozy" = "Sei sicura che non ci sia alcol?";
 "answer.unsure" = "Non lo so";
 "todo.answer" = "Rispondi alla domanda. Se non lo sai, non mangiarlo.";
+"todo.answer.short" = "Se non lo sai, non mangiarlo.";
 "todo.ask" = "Ora: non mangiarlo. Chiedi prima a ostetrica, medico o in cucina.";
 "todo.avoid" = "Ora: non mangiarlo.";
 "todo.little" = "Ora: al massimo un poco. Nel dubbio, evita.";

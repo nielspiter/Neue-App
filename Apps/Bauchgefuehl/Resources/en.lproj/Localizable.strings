@@ -1033,6 +1033,7 @@
 "lexq.boozy" = "Are you sure there is no alcohol in it?";
 "answer.unsure" = "I don’t know";
 "todo.answer" = "Answer the question. If you don’t know, don’t eat it.";
+"todo.answer.short" = "If you don’t know, don’t eat it.";
 "todo.ask" = "Now: don’t eat it. Ask your midwife, doctor or the kitchen first.";
 "todo.avoid" = "Now: don’t eat it.";
 "todo.little" = "Now: only a little at most. If in doubt, leave it.";

@@ -1033,6 +1033,7 @@
 "lexq.boozy" = "Tens a certeza de que não leva álcool?";
 "answer.unsure" = "Não sei";
 "todo.answer" = "Responda à pergunta. Se não souber, não coma.";
+"todo.answer.short" = "Se não souber, não coma.";
 "todo.ask" = "Agora: não coma. Pergunte primeiro à parteira, ao médico ou na cozinha.";
 "todo.avoid" = "Agora: não coma.";
 "todo.little" = "Agora: no máximo um pouco. Na dúvida, não coma.";

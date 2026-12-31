@@ -1033,6 +1033,7 @@
 "lexq.boozy" = "Weet je zeker dat er geen alcohol in zit?";
 "answer.unsure" = "Weet ik niet";
 "todo.answer" = "Beantwoord de vraag. Weet je het niet, eet het dan niet.";
+"todo.answer.short" = "Weet je het niet, eet het dan niet.";
 "todo.ask" = "Nu: niet eten. Vraag het eerst aan je verloskundige, arts of de keuken.";
 "todo.avoid" = "Nu: niet eten.";
 "todo.little" = "Nu: hooguit een beetje. Bij twijfel niet.";

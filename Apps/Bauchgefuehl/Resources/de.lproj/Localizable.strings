@@ -1033,6 +1033,7 @@
 "lexq.boozy" = "Ist sicher kein Alkohol darin?";
 "answer.unsure" = "Weiß ich nicht";
 "todo.answer" = "Beantworte die Frage. Weißt du es nicht, iss es nicht.";
+"todo.answer.short" = "Weißt du es nicht, iss es nicht.";
 "todo.ask" = "Jetzt: nicht essen. Frag erst deine Hebamme, Ärztin oder die Küche.";
 "todo.avoid" = "Jetzt: nicht essen.";
 "todo.little" = "Jetzt: höchstens wenig davon. Im Zweifel weglassen.";
