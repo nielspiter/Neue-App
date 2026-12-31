@@ -45,6 +45,7 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
+        .tellsWhenNotSaved()
         .onAppear {
             Self.tabNachSprachwechsel = nil
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)

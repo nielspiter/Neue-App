@@ -438,8 +438,7 @@ struct VisitDetailView: View {
         let doomed = visit
         dismiss()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            context.delete(doomed)
-            try? context.save()
+            context.remove { $0.delete(doomed) }
         }
     }
 }

@@ -133,8 +133,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.deleteEach(Visit.self)
-        try? context.save()
+        guard context.remove({ try $0.deleteEach(Visit.self) }) else { return }
         badges.reset()
         Self.resetSettings()
     }

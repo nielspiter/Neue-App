@@ -12,6 +12,22 @@ final class SichernTests: XCTestCase {
         XCTAssertTrue(container.mainContext.keep())
     }
 
+    func testFailedDeleteKeepsTheVisitAndIsSaid() throws {
+        struct Voll: Error {}
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        let menu = try JSONDecoder().decode(MenuAnalysis.self, from: try XCTUnwrap(DemoMenu.data))
+        context.insert(Visit(analysis: menu, goal: .balanced, photo: nil))
+        try context.save()
+        XCTAssertFalse(context.remove(by: { _ in throw Voll() }, { try $0.deleteEach(Visit.self) }))
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Visit>()), 1)
+        XCTAssertTrue(context.remove { try $0.deleteEach(Visit.self) })
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Visit>()), 0)
+    }
+
     /// Daten werden mit dem übergebenen Kalender geschrieben, nicht mit dem des iPhones, und der ist immer gregorianisch.
     func testDatesUseTheGivenCalendar() throws {
         var gregorian = Calendar(identifier: .gregorian)

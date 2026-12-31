@@ -105,7 +105,7 @@ final class AblaufTests: XCTestCase {
             XCTAssertEqual(type["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
         }
         let reasons = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]]).compactMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] }.flatMap { $0 }
-        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(reasons), ["CA92.1", "1C8F.1", "C617.1"])
     }
 
     // MARK: K2
