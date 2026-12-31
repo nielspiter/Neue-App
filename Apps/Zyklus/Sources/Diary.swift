@@ -564,6 +564,12 @@ enum DemoData {
         case mixed
         /// Positiver Test vor langer Zeit, seither keine Periode.
         case pregnancy
+        /// Seit 54 Tagen keine neue Periode: Vielleicht fehlt ein Eintrag.
+        case missed
+        /// Seit über 90 Tagen keine neue Periode.
+        case ceased
+        /// Positiver Test vor zwei Tagen, die Vorausschau ist pausiert.
+        case paused
 
         /// So viele Tage ist der Beginn der letzten Periode her.
         var daysAgo: Int {
@@ -575,6 +581,9 @@ enum DemoData {
             case .conceive, .wide: return 8
             case .open: return 3
             case .pregnancy: return 310
+            case .missed: return 53
+            case .ceased: return 100
+            case .paused: return 36
             }
         }
 
@@ -609,6 +618,7 @@ enum DemoData {
         Diary.deleteAll(in: context)
         var settings = CycleSettings()
         settings.goal = example == .conceive || example == .wide ? .conceive : .track
+        settings.paused = example == .paused
         store.settings = settings
         store.plan = ReminderPlan(periodSoon: example != .empty)
         guard example != .empty else { return }
@@ -651,6 +661,8 @@ enum DemoData {
         }
         if example == .pregnancy {
             result.append(DayLog(day: CycleMath.add(34 - example.daysAgo, to: today), symptoms: [.testPositive]))
+        } else if example == .paused {
+            result.append(DayLog(day: CycleMath.add(-2, to: today), symptoms: [.testPositive]))
         } else if example.daysAgo >= 23 {
             result.append(DayLog(day: CycleMath.add(-9, to: today), symptoms: [.eggWhite, .libidoHigh]))
             result.append(DayLog(day: CycleMath.add(-1, to: today), symptoms: [.irritable, .cravings, .tired]))

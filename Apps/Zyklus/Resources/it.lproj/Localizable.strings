@@ -489,3 +489,20 @@
 "echo.noDay" = "Quando annoti l’inizio di un ciclo, l’app confronta i giorni del ciclo.";
 "report.span" = "dal %1$@ al %2$@";
 "file.failed" = "Non è stato possibile creare il file, forse la memoria è piena. Libera spazio e riprova.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"pause.title" = "Fai confermare il test da un medico";
+"pause.remind" = "Hai registrato un test di gravidanza positivo. Fallo confermare da un medico, se non l’hai ancora fatto.";
+"pause.none" = "Nessuna stima, nessun promemoria";
+"pause.none.d" = "La previsione è in pausa finché non la riprendi.";
+"pause.log" = "Puoi continuare a registrare.";
+"stem.entered" = "registrato il %@";
+"stem.last" = "Ultima mestruazione";
+"late.title" = "Manca qui una mestruazione?";
+"late.doctor.title" = "Da tempo nessuna mestruazione registrata";
+"late.window" = "Qui era prevista";
+"late.window.d" = "%@, niente di registrato";
+"late.since" = "Da %d giorni non iniziano nuove mestruazioni.";

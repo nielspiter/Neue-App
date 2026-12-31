@@ -489,3 +489,20 @@
 "echo.noDay" = "Quando anotares o início de um período, a app compara os dias do teu ciclo.";
 "report.span" = "%1$@ a %2$@";
 "file.failed" = "Não foi possível criar o ficheiro, talvez a memória esteja cheia. Liberta espaço e tenta de novo.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"pause.title" = "Pede a um médico que confirme o teste";
+"pause.remind" = "Registaste um teste de gravidez positivo. Pede a um médico que o confirme, se ainda não o fizeste.";
+"pause.none" = "Sem estimativas nem lembretes";
+"pause.none.d" = "A previsão está em pausa até a retomares.";
+"pause.log" = "Podes continuar a registar.";
+"stem.entered" = "registado a %@";
+"stem.last" = "Última menstruação";
+"late.title" = "Falta aqui uma menstruação?";
+"late.doctor.title" = "Há muito sem menstruação registada";
+"late.window" = "Aqui estava prevista";
+"late.window.d" = "%@, sem registo";
+"late.since" = "Há %d dias que não começa uma nova menstruação.";

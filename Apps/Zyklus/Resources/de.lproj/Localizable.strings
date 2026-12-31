@@ -489,3 +489,20 @@
 "echo.noDay" = "Sobald der Beginn einer Periode eingetragen ist, vergleicht die App deine Zyklustage.";
 "report.span" = "%1$@ bis %2$@";
 "file.failed" = "Die Datei ließ sich nicht erstellen, vielleicht ist der Speicher voll. Schaffe Platz und versuche es noch einmal.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"pause.title" = "Lass den Test ärztlich bestätigen";
+"pause.remind" = "Du hast einen positiven Schwangerschafts­test eingetragen. Lass ihn ärztlich bestätigen, falls das noch nicht geschehen ist.";
+"pause.none" = "Keine Schätzung, keine Erinnerung";
+"pause.none.d" = "Die Vorausschau ist pausiert, bis du sie fortsetzt.";
+"pause.log" = "Eintragen kannst du weiter.";
+"stem.entered" = "eingetragen am %@";
+"stem.last" = "Letzte Periode";
+"late.title" = "Fehlt hier eine Periode?";
+"late.doctor.title" = "Lange keine Periode eingetragen";
+"late.window" = "Hier war sie geschätzt";
+"late.window.d" = "%@, nichts eingetragen";
+"late.since" = "Seit %d Tagen hat keine neue Periode begonnen.";

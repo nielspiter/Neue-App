@@ -70,3 +70,18 @@ G-berichtsvorschau -shotStage 2 -seedDemo YES -seedCase gap -startTab history -s
 47-tabelle -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage table
 L-fr-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage fr
 L-nl-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage nl
+# Schwache Zustände, heute und neu (31.12.): Vorausschau pausiert, lange keine Periode
+light
+50-pausiert -shotStage 2 -seedDemo YES -seedCase paused
+50-pausiert-neu -shotStage 2 -seedDemo YES -seedCase paused -lookVariant bold
+50-pausiert-neu-gross -shotStage 2 -seedDemo YES -seedCase paused -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+50-pausiert-neu-pl -shotStage 2 -seedDemo YES -seedCase paused -lookVariant bold -appLanguage pl
+51-lange-nichts -shotStage 2 -seedDemo YES -seedCase missed
+51-lange-nichts-neu -shotStage 2 -seedDemo YES -seedCase missed -lookVariant bold
+51-lange-nichts-neu-gross -shotStage 2 -seedDemo YES -seedCase missed -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+51-lange-nichts-neu-pl -shotStage 2 -seedDemo YES -seedCase missed -lookVariant bold -appLanguage pl
+52-ueber-90-tage -shotStage 2 -seedDemo YES -seedCase ceased
+52-ueber-90-tage-neu -shotStage 2 -seedDemo YES -seedCase ceased -lookVariant bold
+dark
+50-pausiert-neu-dunkel -shotStage 2 -seedDemo YES -seedCase paused -lookVariant bold
+51-lange-nichts-neu-dunkel -shotStage 2 -seedDemo YES -seedCase missed -lookVariant bold

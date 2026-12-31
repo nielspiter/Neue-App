@@ -12,6 +12,7 @@ struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \DayLog.day) private var logs: [DayLog]
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var pickFirst = false
     @State private var showReason = false
     /// Blatt „Was war der letzte Tag?“, nach „Nein“ oder nach „Periode beendet“.
@@ -32,7 +33,9 @@ struct TodayView: View {
         let forecast = store.forecast(spans)
         // Bei sehr großer Schrift stehen die Knöpfe gleich unter der Hauptsache (`largeFoot`), nicht erst nach der Liste.
         FootPage(footAtEnd: false) {
-            if settings.paused {
+            if let story = boldStory(forecast, spans) {
+                storyPage(story, forecast, spans)
+            } else if settings.paused {
                 paused(forecast, spans)
             } else if spans.isEmpty {
                 empty(forecast, spans)
@@ -334,6 +337,54 @@ struct TodayView: View {
         largeFoot(f, spans)
     }
 
+    // MARK: Neue Gestaltung
+
+    /// Nur in der neuen Gestaltung: pausiert oder lange überfällig. Sonst nil, dann gilt die bisherige Seite.
+    private func boldStory(_ f: Forecast, _ spans: [PeriodSpan]) -> StemStory? {
+        guard LookVariant.shown(lookRaw) == .bold else { return nil }
+        let period: Date? = spans.last?.start
+        if settings.paused { return StemStory.paused(today: today, test: StemStory.lastTest(logs.map(\.value)), period: period) }
+        return StemStory.overdue(f, period: period)
+    }
+
+    @ViewBuilder private func storyPage(_ story: StemStory, _ f: Forecast, _ spans: [PeriodSpan]) -> some View {
+        let isPaused = settings.paused
+        let add: (() -> Void)? = isPaused ? nil : { onAdd(today) }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                dateLine
+                Spacer(minLength: 0)
+                if !isPaused {
+                    IconButton(systemImage: "info.circle", label: T("today.how"), color: Palette.mute, alignment: .trailing) {
+                        showReason = true
+                    }
+                    .padding(.vertical, -11)
+                }
+            }
+            AppTitle(story.title)
+            if let text = story.text {
+                Text(text)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !isPaused { EchoRow() }
+        }
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 8)
+        largeFoot(f, spans)
+        openQuestion(spans)
+        StemStoryView(story: story, onAdd: add)
+            .padding(.top, 10)
+        if !isPaused { undoRow }
+    }
+
+    /// Den Kalender dort zum Ändern öffnen, wo die Periode geschätzt war.
+    private func addMissing(_ f: Forecast) {
+        store.calendarMonth = StartSpan.dates(f)?.lowerBound ?? today
+        store.tab = "calendar"
+    }
+
     // MARK: Knöpfe
 
     /// Dieselben Knöpfe bei sehr großer Schrift: im ersten Bild, gleich unter dem Satz.
@@ -350,6 +401,10 @@ struct TodayView: View {
     @ViewBuilder private func foot(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         if !settings.paused, spans.isEmpty || f.awaitsPeriod {
             Button { pickFirst = true } label: { Text(T("today.first.choose")) }
+                .buttonStyle(PillStyle())
+            second(T("today.start"), action: startTapped)
+        } else if !settings.paused, boldStory(f, spans) != nil {
+            Button { addMissing(f) } label: { Text(T("hist.gap.add")) }
                 .buttonStyle(PillStyle())
             second(T("today.start"), action: startTapped)
         } else if isDue(f, spans) {

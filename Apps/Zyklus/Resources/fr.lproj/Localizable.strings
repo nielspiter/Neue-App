@@ -489,3 +489,20 @@
 "echo.noDay" = "Dès que le début d’une période est noté, l’app compare tes jours de cycle.";
 "report.span" = "%1$@ au %2$@";
 "file.failed" = "Impossible de créer le fichier, la mémoire est peut-être pleine. Libère de la place et réessaie.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"pause.title" = "Fais confirmer le test par un médecin";
+"pause.remind" = "Tu as noté un test de grossesse positif. Fais-le confirmer par un médecin si ce n’est pas encore fait.";
+"pause.none" = "Aucune estimation, aucun rappel";
+"pause.none.d" = "La prévision est en pause jusqu’à ce que tu la reprennes.";
+"pause.log" = "Tu peux continuer à noter.";
+"stem.entered" = "noté le %@";
+"stem.last" = "Dernières règles";
+"late.title" = "Des règles manquent ici ?";
+"late.doctor.title" = "Pas de règles notées depuis longtemps";
+"late.window" = "Elles étaient estimées ici";
+"late.window.d" = "%@, rien de noté";
+"late.since" = "Aucunes nouvelles règles depuis %d jours.";

@@ -489,3 +489,20 @@
 "echo.noDay" = "Cuando anotes el inicio de una regla, la app comparará los días de tu ciclo.";
 "report.span" = "%1$@ a %2$@";
 "file.failed" = "No se ha podido crear el archivo; puede que la memoria esté llena. Libera espacio y vuelve a intentarlo.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"pause.title" = "Pide a un médico que confirme el test";
+"pause.remind" = "Has registrado un test de embarazo positivo. Pide a un médico que lo confirme si aún no lo has hecho.";
+"pause.none" = "Sin estimaciones ni recordatorios";
+"pause.none.d" = "La previsión está en pausa hasta que la reanudes.";
+"pause.log" = "Puedes seguir registrando.";
+"stem.entered" = "registrado el %@";
+"stem.last" = "Última regla";
+"late.title" = "¿Falta aquí una regla?";
+"late.doctor.title" = "Hace mucho que no registras la regla";
+"late.window" = "Aquí estaba prevista";
+"late.window.d" = "%@, sin registro";
+"late.since" = "Hace %d días que no empieza una nueva regla.";

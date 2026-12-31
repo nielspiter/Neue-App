@@ -22,6 +22,7 @@ struct MeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
@@ -143,7 +144,21 @@ struct MeView: View {
                     .buttonStyle(.plain)
             }
             link(.sources, T("me.hints"))
+            if LookVariant.isTestBuild { lookRow }
         }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            RowLabel(title: T("look.title"), value: chosen.title)
+        }
+        .buttonStyle(.plain)
     }
 
     private var reminderState: String {

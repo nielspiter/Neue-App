@@ -489,3 +489,20 @@
 "echo.noDay" = "Zodra het begin van een menstruatie is ingevuld, vergelijkt de app je cyclusdagen.";
 "report.span" = "%1$@ tot %2$@";
 "file.failed" = "Het bestand kon niet worden gemaakt, misschien is de opslag vol. Maak ruimte vrij en probeer het opnieuw.";
+
+/* Neue Gestaltung (nur Testversionen): pausiert, lange keine Periode */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"pause.title" = "Laat de test door een arts bevestigen";
+"pause.remind" = "Je hebt een positieve zwangerschapstest ingevoerd. Laat die door een arts bevestigen als dat nog niet is gebeurd.";
+"pause.none" = "Geen schatting, geen herinnering";
+"pause.none.d" = "De voorspelling is gepauzeerd tot je die hervat.";
+"pause.log" = "Invoeren kan gewoon.";
+"stem.entered" = "ingevoerd op %@";
+"stem.last" = "Laatste menstruatie";
+"late.title" = "Ontbreekt hier een menstruatie?";
+"late.doctor.title" = "Al lang geen menstruatie ingevoerd";
+"late.window" = "Hier was die geschat";
+"late.window.d" = "%@, niets ingevoerd";
+"late.since" = "Al %d dagen is er geen nieuwe menstruatie begonnen.";
