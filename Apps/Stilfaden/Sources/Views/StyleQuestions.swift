@@ -67,7 +67,9 @@ struct StyleQuestions: View {
         }
         .padding(.horizontal, 24)
         .frame(height: 60)
-        .background { ProgressThread(share: CGFloat(index + 1) / CGFloat(max(questions.count, 1)), startsAtEdge: index == 0) }
+        .background { ProgressThread(share: CGFloat(index + 1) / CGFloat(max(questions.count, 1)), startsAtEdge: index == 0,
+                                       // Große Schrift: Der Zähler ist breiter, die Nadel endet früher.
+                                       reserve: typeSize.isAccessibilitySize ? 205 : 160) }
     }
 
     private var counter: String {
@@ -80,10 +82,16 @@ struct StyleQuestions: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(question.title).font(Face.hero).tracking(-0.6).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                // Größer bliebe auf dem kleinsten iPhone kein Platz für die Antworten.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             if let subtitle = question.subtitle {
                 Text(subtitle).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             }
             choices(height: height).padding(.top, 20)
+            // Größte Schrift: Der Preis steht unter den Antworten, fest am Rand deckte er sie zu.
+            if showsPrice, typeSize.isAccessibilitySize {
+                priceHint.padding(.top, 24).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 20)
@@ -157,20 +165,26 @@ struct StyleQuestions: View {
 
     // MARK: Unten
 
+    /// Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
+    private var showsPrice: Bool { isLast && !core.purchases.hasAccess }
+
+    private var priceHint: some View {
+        Text(StylePrice.hint(core)).font(Face.small).foregroundStyle(Tone.muted)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var footer: some View {
-        VStack(spacing: 8) {
+        let showsHint = showsPrice && !typeSize.isAccessibilitySize
+        let isFilled = isMulti || showsHint || (isLast && !typeSize.isAccessibilitySize)
+        return VStack(spacing: 8) {
             if isMulti {
                 Button(CoreText.current("common.continue")) { next(from: question.id) }
                     .buttonStyle(.ink).disabled(answers[question.id] == nil)
             }
-            // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
-            if isLast, !core.purchases.hasAccess {
-                Text(StylePrice.hint(core)).font(Face.small).foregroundStyle(Tone.muted)
-                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-            }
+            if showsHint { priceHint }
         }
         .padding(.horizontal, 24)
-        .padding(.top, isMulti || isLast ? 8 : 0).padding(.bottom, isMulti || isLast ? 16 : 0)
+        .padding(.top, isFilled ? 8 : 0).padding(.bottom, isFilled ? 16 : 0)
         .background(Tone.page)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
@@ -219,6 +233,8 @@ struct ProgressThread: View, Animatable {
     var share: CGFloat
     /// Bei der ersten Frage kommt er vom Bildrand, danach hinter dem Zurück-Knopf hervor.
     let startsAtEdge: Bool
+    /// Platz rechts für die Nadel und den Zähler.
+    var reserve: CGFloat = 160
 
     var animatableData: CGFloat {
         get { share }
@@ -227,8 +243,7 @@ struct ProgressThread: View, Animatable {
 
     var body: some View {
         GeometryReader { geo in
-            // Rechts bleibt Platz für die Nadel und den Zähler.
-            let left: CGFloat = startsAtEdge ? -10 : 68, room = max(geo.size.width - 68 - 160, 40)
+            let left: CGFloat = startsAtEdge ? -10 : 68, room = max(geo.size.width - 68 - reserve, 40)
             let end = 68 + room * min(max(share, 0), 1), wide = max(geo.size.width, 1)
             ThreadLine(points: Self.points(from: left / wide, to: end / wide), endsUpright: false, width: 3, into: -8)
             Needle(x: end, y: geo.size.height * 0.5, angle: -8, length: 56, width: 4)
