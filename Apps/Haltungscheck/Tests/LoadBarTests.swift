@@ -166,6 +166,17 @@ final class LoadBarTests: XCTestCase {
         XCTAssertFalse(SetPaywall.keepTogether("21,99 €").contains(" "))
     }
 
+    /// Größte Schrift: Am festen Kaufknopf stehen Betrag, Zeitraum und Verlängerung.
+    func testBuyButtonNamesPriceAndRenewal() {
+        for days in [0, 7] {
+            let offer = SetPaywall.Offer(id: "y", isYearly: true, price: "21,99 €", perMonth: nil, trialDays: days)
+            let line = offer.renewalLine
+            XCTAssertTrue(line.contains("21,99\u{00A0}€") && line.contains(offer.period), line)
+            XCTAssertTrue(line.hasSuffix(T("paywall.renewsLine", "")), line)
+            XCTAssertFalse(line.contains("%"), line)
+        }
+    }
+
     func testWelcomeShowsOnceAndExplainsBothPlates() {
         XCTAssertTrue(SetfolioRoot.showsWelcome(welcomed: false, shotQuestion: 0))
         XCTAssertFalse(SetfolioRoot.showsWelcome(welcomed: true, shotQuestion: 0))

@@ -962,3 +962,4 @@
 "me.goal.short" = "Nog %d trainingen";
 "me.goal.short.done" = "Gehaald";
 "angle.about" = "%@, ongeveer";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

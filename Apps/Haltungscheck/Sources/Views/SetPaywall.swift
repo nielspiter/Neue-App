@@ -21,6 +21,13 @@ struct SetPaywall: View {
         let perMonth: String?
         let trialDays: Int
         var period: String { isYearly ? coreText("period.year") : coreText("period.month") }
+
+        /// Betrag, Zeitraum und Verlängerung, fest am Knopf: „danach 21,99 € pro Jahr, verlängert sich“.
+        var renewalLine: String {
+            // Betrag und Währung brechen nie um.
+            let amount: String = price.replacingOccurrences(of: " ", with: "\u{00A0}")
+            return T("paywall.renewsLine", coreText(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", amount, period))
+        }
     }
 
     private enum Notice: Identifiable {
@@ -86,6 +93,7 @@ struct SetPaywall: View {
         Group {
             if typeSize.isAccessibilitySize {
                 ScrollView { largeColumn }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { largeFoot }
             } else {
                 // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
@@ -159,13 +167,13 @@ struct SetPaywall: View {
         }
     }
 
-    /// Größte Schrift: direkt unter dem Titel beide Preise, dann der Knopf; danach die Verweise und die Hantel.
+    /// Größte Schrift: direkt unter dem Titel beide Preise, dann die Bedingungen, die Verweise und die Hantel. Der Knopf bleibt unten stehen.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 12) {
             title.dynamicTypeSize(...DynamicTypeSize.accessibility1)
             VStack(alignment: .leading, spacing: 20) {
                 plans()
-                if let selected { purchase(selected) }
+                if let selected { termsText(selected) }
                 links
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -174,6 +182,24 @@ struct SetPaywall: View {
             explanation(.body).padding(.horizontal, 20)
         }
         .padding(.bottom, 20)
+    }
+
+    /// Größte Schrift: fest unten der Knopf und darunter Betrag, Zeitraum und Verlängerung des gewählten Abos.
+    @ViewBuilder
+    private var largeFoot: some View {
+        if let selected {
+            VStack(spacing: 8) {
+                buyButton(selected)
+                Text(selected.renewalLine)
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.renewal")
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .thumbPanel()
+        }
     }
 
     /// Titel auf Höhe des Schließen-Knopfs, daneben bleibt Platz für ihn.
@@ -335,22 +361,30 @@ struct SetPaywall: View {
     /// Der Knopf und direkt darunter, was er kostet.
     private func purchase(_ offer: Offer) -> some View {
         VStack(spacing: 8) {
-            Button { buy(offer) } label: {
-                if isBuying {
-                    ProgressView().tint(Brand.onInk)
-                } else {
-                    Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
-                }
-            }
-            .buttonStyle(MainButtonStyle())
-            .disabled(isBuying)
-            Text(terms(offer))
-                .font(Brand.font(.subheadline))
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            buyButton(offer)
+            termsText(offer)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func buyButton(_ offer: Offer) -> some View {
+        Button { buy(offer) } label: {
+            if isBuying {
+                ProgressView().tint(Brand.onInk)
+            } else {
+                Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
+            }
+        }
+        .buttonStyle(MainButtonStyle())
+        .disabled(isBuying)
+    }
+
+    private func termsText(_ offer: Offer) -> some View {
+        Text(terms(offer))
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung.

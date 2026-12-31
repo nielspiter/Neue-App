@@ -962,3 +962,4 @@
 "me.goal.short" = "Encore %d séances";
 "me.goal.short.done" = "Atteint";
 "angle.about" = "%@, environ";
+"paywall.renewsLine" = "%@, renouvellement automatique";
