@@ -19,7 +19,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "29.99",
+          "displayPrice" : "34.99",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "6400000001",
@@ -46,7 +46,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "34.99",
+          "displayPrice" : "4.99",
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "6400000002",
