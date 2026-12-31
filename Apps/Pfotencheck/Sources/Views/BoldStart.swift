@@ -81,7 +81,9 @@ enum BoldStartMath {
         var width: CGFloat = full
         var fits: Bool = wide.height <= size.height + 12 && wide.width <= size.width + 12
         if !fits, full <= size.width + 0.5 {
-            let share: CGFloat = size.height / wide.height
+            // Nie schmaler, als das Foto zum Füllen der Höhe braucht: sonst bliebe unten ein leerer Streifen.
+            let filling: CGFloat = size.height * aspect / full
+            let share: CGFloat = min(1, max(size.height / wide.height, filling))
             if share >= 0.55 {
                 width = full * share
                 fits = true
