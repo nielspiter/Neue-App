@@ -29,6 +29,7 @@ struct ShoppingView: View {
 
     /// Zuletzt abgehakt (für „Rückgängig“).
     @State private var undo: UndoItem?
+    @State private var saveFailed = false
 
     init(inStore: Bool = false) {
         _inStore = State(initialValue: inStore)
@@ -194,6 +195,7 @@ struct ShoppingView: View {
             .sheet(isPresented: $showStaples) {
                 NavigationStack { StaplesEditor() }.tint(Palette.ink)
             }
+            .saveFailedAlert(isPresented: $saveFailed)
         }
     }
 
@@ -434,19 +436,20 @@ struct ShoppingView: View {
             case .extra(let extra):
                 aisleMenu(item) { aisle in
                     extra.aisle = aisle.rawValue
-                    try? context.save()
+                    save()
                 }
                 Button {
-                    addStaple(IngredientParser.parse(extra.text).name)
+                    // Der Eintrag verschwindet erst, wenn „Habe ich immer“ gesichert ist.
+                    guard addStaple(IngredientParser.parse(extra.text).name) else { return }
                     context.delete(extra)
-                    try? context.save()
+                    save()
                 } label: {
                     Label(T("shop.staple"), systemImage: "archivebox")
                 }
                 Button(role: .destructive) {
                     let entry = UndoItem(itemID: item.id, name: item.name, deleted: extra.copy)
                     context.delete(extra)
-                    try? context.save()
+                    guard save() else { return }
                     withAnimation(.easeInOut(duration: 0.2)) { undo = entry }
                 } label: {
                     Label(T("common.delete"), systemImage: "trash")
@@ -642,7 +645,7 @@ struct ShoppingView: View {
                     RoundIconButton(symbol: "xmark", label: T("shop.listed.remove")) {
                         Haptics.tick()
                         context.delete(entry)
-                        try? context.save()
+                        save()
                     }
                 }
                 .padding(.vertical, 8)
@@ -942,7 +945,8 @@ struct ShoppingView: View {
     private func performUndo(_ entry: UndoItem, all: [Item]) {
         if let copy = entry.deleted {
             context.insert(ShoppingExtra(copy))
-            try? context.save()
+            // Scheitert es, bleibt „Rückgängig“ stehen.
+            guard save() else { return }
         } else if let item = all.first(where: { $0.id == entry.itemID }), item.checked {
             toggle(item, recordUndo: false)
         }
@@ -968,15 +972,26 @@ struct ShoppingView: View {
         case .extra(let extra):
             extra.checked.toggle()
         }
-        try? context.save()
+        if !save() { undo = nil }
     }
 
-    private func addStaple(_ name: String) {
+    /// Sichern; scheitert es, steht die Liste wieder wie davor und es wird gemeldet.
+    @discardableResult
+    private func save() -> Bool {
+        let done = context.sichern()
+        if !done { saveFailed = true }
+        return done
+    }
+
+    /// `false` nur, wenn das Sichern gescheitert ist.
+    @discardableResult
+    private func addStaple(_ name: String) -> Bool {
         let key = IngredientParser.key(for: name)
-        guard !key.isEmpty, !staples.contains(where: { $0.currentKey == key }) else { return }
+        guard !key.isEmpty, !staples.contains(where: { $0.currentKey == key }) else { return true }
         context.insert(PantryStaple(name: name))
-        try? context.save()
+        guard save() else { return false }
         Haptics.success()
+        return true
     }
 
     private var weekChecks: [ShoppingCheck] {
@@ -989,13 +1004,12 @@ struct ShoppingView: View {
         let done = Set(rows.filter { $0.state == .checked }.map(\.full.id))
         for check in weekChecks where done.contains(check.key) { check.cleared = true }
         for extra in extras where extra.checked { context.delete(extra) }
-        undo = nil
-        try? context.save()
+        if save() { undo = nil }
     }
 
     private func showHidden() {
         for check in weekChecks where check.cleared { check.cleared = false }
-        try? context.save()
+        save()
     }
 }
 
@@ -1064,6 +1078,7 @@ struct StaplesEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \PantryStaple.name) private var staples: [PantryStaple]
     @State private var newName = ""
+    @State private var saveFailed = false
 
     var body: some View {
         List {
@@ -1089,7 +1104,7 @@ struct StaplesEditor: View {
                 .onDelete { offsets in
                     let list = staples
                     for i in offsets where i < list.count { context.delete(list[i]) }
-                    try? context.save()
+                    if !context.sichern() { saveFailed = true }
                 }
             }
             .listRowBackground(Palette.tile)
@@ -1097,6 +1112,7 @@ struct StaplesEditor: View {
         .scrollContentBackground(.hidden)
         .screenBg()
         .navigationTitle(T("shop.staples.title"))
+        .saveFailedAlert(isPresented: $saveFailed)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -1111,7 +1127,10 @@ struct StaplesEditor: View {
         guard !name.isEmpty, !key.isEmpty else { return }
         if !staples.contains(where: { $0.currentKey == key }) {
             context.insert(PantryStaple(name: name))
-            try? context.save()
+            guard context.sichern() else {
+                saveFailed = true
+                return
+            }
         }
         newName = ""
     }

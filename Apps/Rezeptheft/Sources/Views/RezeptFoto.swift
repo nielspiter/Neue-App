@@ -42,7 +42,7 @@ private struct FotoWahl: ViewModifier {
             return
         }
         recipe.imageData = data
-        do { try context.save() } catch { failed = true }
+        if !context.sichern() { failed = true }
     }
 }
 

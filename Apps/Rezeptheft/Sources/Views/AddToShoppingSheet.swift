@@ -38,6 +38,7 @@ struct AddToShoppingSheet: View {
     @State private var off: Set<Int>
     @State private var prepared = false
     @State private var saved = false
+    @State private var saveFailed = false
 
     /// `preSkipped`: Zeilen, die auf der Rezeptseite schon abgehakt wurden („habe ich schon“).
     init(recipe: SavedRecipe, servings: Int, preSkipped: Set<Int>) {
@@ -153,6 +154,7 @@ struct AddToShoppingSheet: View {
             }
             .navigationTitle(T("tolist.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .saveFailedAlert(isPresented: $saveFailed)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }
@@ -264,7 +266,11 @@ struct AddToShoppingSheet: View {
         } else {
             context.insert(ShoppingRecipe(recipeID: recipe.id, weekStart: weekStart, servings: servings, skipped: skipped))
         }
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.success()
         dismiss()
     }
@@ -273,7 +279,11 @@ struct AddToShoppingSheet: View {
         guard !saved, let entry = existing else { return }
         saved = true
         context.delete(entry)
-        try? context.save()
+        guard context.sichern() else {
+            saved = false
+            saveFailed = true
+            return
+        }
         Haptics.tick()
         dismiss()
     }

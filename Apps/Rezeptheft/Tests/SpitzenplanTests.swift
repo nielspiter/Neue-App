@@ -28,6 +28,22 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<ShoppingExtra>()), 1)
     }
 
+    /// Voller Speicher beim Löschen: Die Rezepte sind danach alle noch da.
+    func testFailedDeleteKeepsRecipe() throws {
+        struct Full: Error {}
+        let container = try ModelContainer(for: SavedRecipe.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        var draft = RecipeDraft()
+        draft.title = "Risotto"
+        let recipe = SavedRecipe(draft: draft)
+        context.insert(recipe)
+        try context.save()
+        context.delete(recipe)
+        XCTAssertFalse(context.sichern { _ in throw Full() })
+        XCTAssertFalse(context.hasChanges)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SavedRecipe>()).map(\.title), ["Risotto"])
+    }
+
     func testDeletedEntryComesBackAsItWas() throws {
         let container = try ModelContainer(for: ShoppingExtra.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext

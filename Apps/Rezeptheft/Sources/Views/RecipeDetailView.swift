@@ -130,7 +130,9 @@ struct RecipeDetailView: View {
             .interactiveDismissDisabled(editDraft != recipe.draft || editBooks != Set(recipe.cookbookIDs))
             .saveFailedAlert(isPresented: $saveFailed)
         }
-        .sheet(isPresented: $pickBooks) {
+        .sheet(isPresented: $pickBooks, onDismiss: {
+            if !context.sichern() { nav.saveFailed = true }
+        }) {
             CookbookPicker(selection: bookSelection)
         }
         .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -438,7 +440,11 @@ struct RecipeDetailView: View {
                 .font(Typo.body())
                 .lineLimit(2...8)
                 .inputField(padding: 14)
-                .onDisappear { if !deleted { try? context.save() } }
+                // Ohne Zurücknehmen: Der getippte Text bleibt stehen und wird beim nächsten Sichern noch einmal versucht.
+                .onDisappear {
+                    guard !deleted else { return }
+                    do { try context.save() } catch { nav.saveFailed = true }
+                }
         }
     }
 
@@ -532,8 +538,7 @@ struct RecipeDetailView: View {
         let planned = entries.filter { $0.recipeID == id }
         let onLists = listed.filter { $0.recipeID == id }
         let context = context
-        CookProgress.clear(id)
-        CookTimers.shared.stopAll(recipeID: id)
+        let nav = nav
         // Erst zurück zur Liste, dann löschen: die Seite greift so nie auf ein gelöschtes Rezept zu.
         dismiss()
         Task { @MainActor in
@@ -541,7 +546,12 @@ struct RecipeDetailView: View {
             for entry in planned { context.delete(entry) }
             for entry in onLists { context.delete(entry) }
             context.delete(target)
-            try? context.save()
+            guard context.sichern() else {
+                nav.saveFailed = true
+                return
+            }
+            CookProgress.clear(id)
+            CookTimers.shared.stopAll(recipeID: id)
         }
     }
 }

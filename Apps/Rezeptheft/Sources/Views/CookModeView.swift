@@ -26,6 +26,7 @@ struct CookModeView: View {
     @State private var pickPhoto = false
     @State private var removingPhoto = false
     @State private var showNote = false
+    @State private var saveFailed = false
     @FocusState private var noteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var schrift: CGFloat = 1
 
@@ -104,6 +105,7 @@ struct CookModeView: View {
             if finished { finishPage } else { cookPage }
         }
         .screenBg()
+        .saveFailedAlert(isPresented: $saveFailed)
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .onChange(of: step) { _, newValue in
@@ -534,8 +536,11 @@ struct CookModeView: View {
     /// Letzter Schritt erledigt: merken, wann gekocht wurde, und die Abschluss-Seite zeigen.
     private func finish() {
         recipe.lastCookedAt = CoreClock.now
+        guard context.sichern() else {
+            saveFailed = true
+            return
+        }
         CookProgress.clear(recipe.id)
-        try? context.save()
         // Abgelaufene Timer dieses Rezepts aufräumen, laufende bleiben (der Kuchen ist noch im Ofen).
         timers.items.filter { $0.recipeID == recipe.id && $0.isFinished(at: Date()) }.forEach { timers.stop($0.id) }
         Haptics.success()
@@ -578,7 +583,11 @@ struct CookModeView: View {
             .uhrUeberBild(top)
             .festerFuss {
                 Button(T("common.done")) {
-                    try? context.save()
+                    // Ohne Zurücknehmen: Die getippte Notiz bleibt im Feld stehen.
+                    do { try context.save() } catch {
+                        saveFailed = true
+                        return
+                    }
                     dismiss()
                 }
                 .buttonStyle(FilledButtonStyle())

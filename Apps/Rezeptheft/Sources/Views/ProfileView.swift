@@ -530,14 +530,14 @@ struct ProfileView: View {
 
     /// Löscht alles, was die App auf dem iPhone abgelegt hat, und beginnt wieder beim Fragebogen.
     private func deleteAll() {
-        wipe(PlanEntry.self)
-        wipe(ShoppingCheck.self)
-        wipe(ShoppingExtra.self)
-        wipe(ShoppingRecipe.self)
-        wipe(PantryStaple.self)
-        wipe(SavedRecipe.self)
-        wipe(Cookbook.self)
         do {
+            try wipe(PlanEntry.self)
+            try wipe(ShoppingCheck.self)
+            try wipe(ShoppingExtra.self)
+            try wipe(ShoppingRecipe.self)
+            try wipe(PantryStaple.self)
+            try wipe(SavedRecipe.self)
+            try wipe(Cookbook.self)
             try context.save()
         } catch {
             context.rollback()
@@ -553,8 +553,8 @@ struct ProfileView: View {
         generation += 1
     }
 
-    private func wipe<Item: PersistentModel>(_ type: Item.Type) {
-        for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
+    private func wipe<Item: PersistentModel>(_ type: Item.Type) throws {
+        for item in try context.fetch(FetchDescriptor<Item>()) { context.delete(item) }
     }
 }
 

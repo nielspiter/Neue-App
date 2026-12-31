@@ -382,6 +382,7 @@ struct RecipeListView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \SavedRecipe.createdAt, order: .reverse) private var recipes: [SavedRecipe]
     @State private var query = ""
+    @State private var saveFailed = false
     @AppStorage(RecipeSort.storageKey) private var sortRaw = RecipeSort.newest.rawValue
 
     /// Rezepte dieser Liste (ohne Suche), Grundlage für die wählbaren Ordnungen.
@@ -417,7 +418,7 @@ struct RecipeListView: View {
                         if let bookID {
                             Button {
                                 recipe.cookbookIDs.removeAll { $0 == bookID }
-                                try? context.save()
+                                if !context.sichern() { saveFailed = true }
                             } label: {
                                 Label(T("books.removeFrom"), systemImage: "minus.circle")
                             }
@@ -431,6 +432,7 @@ struct RecipeListView: View {
         .scrollContentBackground(.hidden)
         .screenBg()
         .navigationTitle(title)
+        .saveFailedAlert(isPresented: $saveFailed)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("books.search"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

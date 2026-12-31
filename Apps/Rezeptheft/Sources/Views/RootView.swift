@@ -49,6 +49,7 @@ struct RootView: View {
         .environment(nav)
         .screenBg()
         .tint(Palette.ink)
+        .saveFailedAlert(isPresented: $nav.saveFailed)
         .sheet(isPresented: $nav.showAdd, onDismiss: {
             // Ohne Netz oder freien Import kommt der nächste Eintrag erst beim nächsten Öffnen der App, nicht sofort.
             let paused = addFlow.queuePaused

@@ -19,6 +19,8 @@ final class AppNav {
     var weekStart: Date
     /// Rezept, dessen Kochmodus über der App aufgehen soll (Tipp auf einen laufenden Timer).
     var cookTarget: CookTarget?
+    /// Sichern gescheitert, nachdem die Seite schon zu ist (Rezept gelöscht, Notiz): Die Meldung zeigt `RootView`.
+    var saveFailed = false
 
     struct CookTarget: Identifiable, Equatable {
         let id = UUID()
@@ -462,6 +464,7 @@ struct CookbookPicker: View {
     @Query(sort: \Cookbook.sortIndex) private var cookbooks: [Cookbook]
     @State private var showNew = false
     @State private var newName = ""
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -511,6 +514,7 @@ struct CookbookPicker: View {
                 Button(T("common.cancel"), role: .cancel) {}
                 Button(T("common.create")) { create() }
             }
+            .saveFailedAlert(isPresented: $saveFailed)
         }
         .tint(Palette.ink)
     }
@@ -519,9 +523,13 @@ struct CookbookPicker: View {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
         let book = Cookbook(name: name, sortIndex: (cookbooks.map(\.sortIndex).max() ?? -1) + 1)
+        let id = book.id
         context.insert(book)
-        try? context.save()
-        selection.insert(book.id)
+        guard context.sichern() else {
+            saveFailed = true
+            return
+        }
+        selection.insert(id)
     }
 }
 

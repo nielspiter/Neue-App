@@ -425,6 +425,7 @@ struct PlanEntrySheet: View {
     @State private var meal: Meal
     @State private var servings: Int
     @State private var done = false
+    @State private var saveFailed = false
 
     init(entry: PlanEntry, title: String, days: [Date]) {
         self.entry = entry
@@ -459,7 +460,7 @@ struct PlanEntrySheet: View {
                         guard !done else { return }
                         done = true
                         context.delete(entry)
-                        try? context.save()
+                        guard sichern() else { return }
                         Haptics.tick()
                         dismiss()
                     } label: {
@@ -483,15 +484,26 @@ struct PlanEntrySheet: View {
                         entry.move(to: day)
                         entry.meal = meal.rawValue
                         entry.servings = servings
-                        try? context.save()
+                        guard sichern() else { return }
                         Haptics.success()
                         dismiss()
                     }
                     .fontWeight(.semibold)
                 }
             }
+            .saveFailedAlert(isPresented: $saveFailed)
         }
         .tint(Palette.ink)
+    }
+
+    /// Scheitert das Sichern, bleibt das Blatt mit der Auswahl offen.
+    private func sichern() -> Bool {
+        let gesichert = context.sichern()
+        if !gesichert {
+            done = false
+            saveFailed = true
+        }
+        return gesichert
     }
 }
 
