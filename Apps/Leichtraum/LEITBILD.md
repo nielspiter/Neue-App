@@ -24,7 +24,9 @@ dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden,
 
 **Neue Gestaltung von „Heute“** (Runde 19, nur in Testversionen): Was dran ist, steht freigestellt und groß auf der leeren Seite. Darunter die Aufgabe und
 eine Zeile „Wieder Platz: …“. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten, im Dunkeln dahinter ein heller Schein.
-Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos. Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
+Im Dunkeln ist der Schein unten am stärksten, dazu ein feiner heller Saum. Ist die Kontur nicht sicher, steht in derselben Fläche der Ausschnitt des Fotos;
+kennt die App die Lage der Zone, bleibt diese klar und der Rest tritt zurück. Eine Zeit führt: die auf dem Knopf. Das Limit steht im Menü „Zeitlimit ändern“ darunter.
+Bei der letzten offenen Aufgabe heißt die Seite „Letzte Aufgabe“. Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
@@ -45,7 +47,7 @@ Haken (kein Pfeil, der gehört zum Teilen), Ich eine Person. Das App-Zeichen zei
 
 **Verboten**
 - Eine zweite Zeitangabe auf „Heute“ ohne Wort dazu: Die Zeit der Aufgabe steht auf dem Knopf, daneben „höchstens 15 Min.“; in
-  größter Schrift steht das Limit als Zeile unter dem Knopf.
+  größter Schrift steht das Limit als Zeile unter dem Knopf. In der neuen Gestaltung steht nur die Zeit auf dem Knopf.
 - Ringe, Fortschrittsbalken, Prozent, Konfetti, Karten mit Kennzahlen, Schatten.
 - Serien auf „Heute“ und jeder Satz, der ein schlechtes Gewissen macht.
 - Noten oder Urteile über den Raum, Geldbeträge zu Dingen.

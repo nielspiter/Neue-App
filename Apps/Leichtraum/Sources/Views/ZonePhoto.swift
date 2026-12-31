@@ -682,6 +682,8 @@ struct FocusPhoto: View {
     var veils: [Zone] = []
     /// Im Beispiel statt der leeren Flächen das aufgeräumte Foto.
     var tidy: TidyPhoto?
+    /// Diese Zone bleibt klar, alles daneben tritt zurück. `nil` = das Foto wie aufgenommen.
+    var marked: Zone?
     /// Die Zone ist von oben bis unten zu sehen, auch wenn sie schmal ist.
     var showsAll = false
     let height: CGFloat
@@ -707,6 +709,11 @@ struct FocusPhoto: View {
                         } else {
                             drawn(image, crop)
                             veil(crop)
+                        }
+                        if let marked {
+                            let whole = CGRect(origin: crop.offset, size: crop.size)
+                            FocusVeil(shape: ZoneShape(zone: marked, whole: whole, reachesOut: true), strength: 0.6)
+                                .frame(width: geo.size.width, height: geo.size.height)
                         }
                         if highlights, let cutout {
                             let place = crop.rect(of: cutout.box)
@@ -908,14 +915,21 @@ struct LimitLine: View {
 /// Wahl der längsten Zeit am Stück: 5, 15 oder 60 Minuten.
 struct LimitMenu<Face: View>: View {
     @AppStorage(AppRecipe.limitKey) private var stored = 0
-    @ViewBuilder let face: (Int) -> Face
+    /// „höchstens 15 Min.“ auch in der Auswahl, wenn die Seite selbst das Limit nicht nennt.
+    let namesMost: Bool
+    let face: (Int) -> Face
+
+    init(namesMost: Bool = false, @ViewBuilder face: @escaping (Int) -> Face) {
+        self.namesMost = namesMost
+        self.face = face
+    }
 
     var body: some View {
         let current = stored > 0 ? stored : AppRecipe.sessionMinutes
         Menu {
             Section(T("limit.title")) {
                 Picker(T("limit.title"), selection: Binding(get: { current }, set: { stored = $0; Haptics.tick() })) {
-                    ForEach(AppRecipe.limits, id: \.self) { Text(TimeText.limit($0)).tag($0) }
+                    ForEach(AppRecipe.limits, id: \.self) { Text(namesMost ? TimeText.most($0) : TimeText.limit($0)).tag($0) }
                 }
             }
         } label: { face(current) }

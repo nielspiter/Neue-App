@@ -39,9 +39,9 @@ struct TodayPage: View {
         }
         .leichtPage()
         .bottomArea(isShown: !isLarge) {
-            VStack(spacing: 2) {
-                LimitMenu { LimitSentence(minutes: $0) }
+            VStack(spacing: 0) {
                 startButton
+                LimitMenu(namesMost: true) { _ in LimitLink() }
             }
         }
     }
@@ -77,7 +77,7 @@ struct TodayPage: View {
             SectionTitle(task.title)
             VStack(spacing: 4) {
                 startButton
-                LimitMenu { LimitLine(minutes: $0) }
+                LimitMenu(namesMost: true) { _ in LimitLink() }
             }
         }
         .padding(.horizontal, Style.gutter)
@@ -158,22 +158,29 @@ enum TodayRoom {
         guard names.count > 3 else { return names.joined(separator: ", ") }
         return names.prefix(3).joined(separator: ", ") + " +\(names.count - 3)"
     }
+
+    /// „Letzte Aufgabe“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
+    static func isLast(_ tasks: [PlanTask], othersOpen: Bool) -> Bool {
+        let open: Int = tasks.filter { !$0.isDone }.count
+        return open == 1 && tasks.count > 1 && !othersOpen
+    }
+
+    /// Die Zone, die im Foto hervortritt. `nil`, wenn die App ihre Lage nicht kennt oder die Zone ohnehin das ganze Foto ist.
+    static func marked(_ name: String, zones: [Zone]) -> Zone? {
+        guard ZoneLayout.of(zones) != .whole, let zone = zones.first(where: { $0.name == name }), let box = zone.box else { return nil }
+        return box.width > 0.9 && box.height > 0.9 ? nil : zone
+    }
 }
 
-/// „Mein Limit: höchstens 15 Min.“ in einer Zeile über dem gelben Knopf.
-struct LimitSentence: View {
-    let minutes: Int
-
+/// „Zeitlimit ändern“ klein unter dem gelben Knopf. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
+struct LimitLink: View {
     var body: some View {
         HStack(spacing: 6) {
-            Text(T("limit.lead")).foregroundStyle(Style.mute)
-            Text(TimeText.most(minutes)).fontWeight(.semibold)
-            Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+            Text(T("limit.change")).lineLimit(1).minimumScaleFactor(0.6)
+            Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
         }
-        .font(.callout)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(Style.ink)
+        .font(.subheadline)
+        .foregroundStyle(Style.mute)
         .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
     }
@@ -290,7 +297,10 @@ struct ZoneHero: View {
         if let image = PhotoStore.image(space.beforePhoto) {
             let near: PhotoBox? = space.tileCloseUps[zoneName] ?? zone?.box
             let veils: [Zone] = space.goneAreas.filter { $0.name != zoneName }.map(\.closed)
-            FocusPhoto(image: image, box: near, veils: veils, tidy: space.tidy(), showsAll: true,
+            let tidy: TidyPhoto? = space.tidy()
+            // Der Rest des Zimmers tritt zurück: So ist zu sehen, wo die Aufgabe liegt. Im aufgeräumten Beispiel ist es ohnehin klar.
+            let marked: Zone? = tidy == nil ? TodayRoom.marked(zoneName, zones: space.zones) : nil
+            FocusPhoto(image: image, box: near, veils: veils, tidy: tidy, marked: marked, showsAll: true,
                        height: HeroFit.cropHeight(photo: image.size, zone: near, room: room))
         } else {
             NoPhoto(kind: space.kind)
@@ -306,8 +316,8 @@ struct ZoneHero: View {
     }
 }
 
-/// Ein freigestelltes Ding, das auf dem Boden steht. Im Dunkeln liegt statt des Schattens ein heller Schein dahinter, sonst verschwänden
-/// dunkle Teile wie Stuhlbeine im Grund.
+/// Ein freigestelltes Ding, das auf dem Boden steht. Im Dunkeln liegt statt des Schattens ein heller Schein dahinter, am stärksten in der
+/// unteren Hälfte, dazu ein feiner heller Saum: Sonst verschwänden dunkle Teile wie Stuhlbeine im Grund.
 private struct FreeThing: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
@@ -318,6 +328,7 @@ private struct FreeThing: View {
             .resizable()
             .frame(width: size.width, height: size.height)
             .photoTone(scheme)
+            .shadow(color: scheme == .dark ? Self.light.opacity(0.25) : .clear, radius: 1.5)
             .background(alignment: scheme == .dark ? .center : .bottom) {
                 if scheme == .dark { glow } else { ground }
             }
@@ -325,9 +336,15 @@ private struct FreeThing: View {
     }
 
     private var glow: some View {
-        let side: CGFloat = max(size.width, size.height) * 1.15
-        return disc(side: side, color: Color(hex: 0xF3F4F7).opacity(0.32))
+        let strong: Color = Self.light.opacity(0.5)
+        let stops: [Gradient.Stop] = [.init(color: strong, location: 0), .init(color: strong, location: 0.3),
+                                      .init(color: Self.light.opacity(0), location: 1)]
+        return EllipticalGradient(stops: stops, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(width: size.width * 1.35, height: size.height * 1.12)
+            .offset(y: size.height * 0.06)
     }
+
+    private static let light = Color(hex: 0xF3F4F7)
 
     private var ground: some View {
         let side: CGFloat = size.width * 0.9

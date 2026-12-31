@@ -6,7 +6,7 @@
 "minutes.one" = "1 minuto";
 "minutes.many" = "%d minutos";
 "limit.title" = "O meu limite";
-"limit.lead" = "O meu limite:";
+"limit.change" = "Alterar o limite de tempo";
 "limit.most" = "no máximo";
 "limit.hour" = "1 hora";
 "limit.minutes" = "%d min";
@@ -175,6 +175,7 @@
 "home.empty.title" = "Sem mais tarefas no plano";
 "home.empty.sub" = "Pode adicionar uma tarefa ou tirar uma foto do depois.";
 "home.left.one" = "Só falta: %@";
+"home.last" = "Última tarefa";
 "home.now" = "Agora: %@";
 "home.open" = "Abrir espaço";
 "home.open.hint" = "Abre o espaço";

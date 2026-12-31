@@ -6,7 +6,7 @@
 "minutes.one" = "1 minute";
 "minutes.many" = "%d minutes";
 "limit.title" = "Ma limite";
-"limit.lead" = "Ma limite :";
+"limit.change" = "Modifier la limite de temps";
 "limit.most" = "au plus";
 "limit.hour" = "1 heure";
 "limit.minutes" = "%d min";
@@ -175,6 +175,7 @@
 "home.empty.title" = "Plus aucune tâche dans le plan";
 "home.empty.sub" = "Vous pouvez ajouter une tâche ou prendre une photo « après ».";
 "home.left.one" = "Il ne reste que : %@";
+"home.last" = "Dernière tâche";
 "home.now" = "Maintenant : %@";
 "home.open" = "Ouvrir la pièce";
 "home.open.hint" = "Ouvre la pièce";

@@ -55,6 +55,24 @@ final class TodayPageTests: XCTestCase {
         XCTAssertEqual(TodayRoom.short(["A", "B", "C", "D", "E"]), "A, B, C +2")
     }
 
+    func testLastTaskIsOnlySaidWhenItIsTrue() {
+        let done = PlanTask(title: "Regal", zone: "Regal", isDone: true)
+        let open = PlanTask(title: "Stuhl leeren", zone: "Stuhl"), more = PlanTask(title: "Stuhl wischen", zone: "Stuhl")
+        XCTAssertTrue(TodayRoom.isLast([done, open], othersOpen: false))
+        XCTAssertFalse(TodayRoom.isLast([done, open], othersOpen: true), "ein anderer Raum hat noch Aufgaben")
+        XCTAssertFalse(TodayRoom.isLast([done, open, more], othersOpen: false))
+        XCTAssertFalse(TodayRoom.isLast([open], othersOpen: false), "die erste und einzige")
+        XCTAssertFalse(TodayRoom.isLast([done], othersOpen: false))
+    }
+
+    func testZoneIsMarkedOnlyWhereItsPlaceIsKnown() throws {
+        let zones = try Fixture.demo("DemoPlan", "de").zones
+        XCTAssertEqual(TodayRoom.marked("Boden", zones: zones)?.name, "Boden")
+        XCTAssertNil(TodayRoom.marked("Keller", zones: zones))
+        XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A"), Zone(name: "B")]), "Lage unbekannt")
+        XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A", box: PhotoBox(left: 0, top: 0, width: 1, height: 1))]), "das ganze Foto")
+    }
+
     /// Der freigestellte Stuhl gehört nur zum Beispiel und übersteht das Speichern.
     func testExampleChairInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {

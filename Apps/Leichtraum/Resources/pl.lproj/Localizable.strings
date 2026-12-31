@@ -6,7 +6,7 @@
 "minutes.one" = "1 minuta";
 "minutes.many" = "%d min";
 "limit.title" = "Mój limit";
-"limit.lead" = "Mój limit:";
+"limit.change" = "Zmień limit czasu";
 "limit.most" = "najwyżej";
 "limit.hour" = "1 godzina";
 "limit.minutes" = "%d min";
@@ -175,6 +175,7 @@
 "home.empty.title" = "W planie nie ma już zadań";
 "home.empty.sub" = "Możesz dodać własne zadanie albo zrobić zdjęcie „po”.";
 "home.left.one" = "Zostało tylko: %@";
+"home.last" = "Ostatnie zadanie";
 "home.now" = "Teraz: %@";
 "home.open" = "Otwórz miejsce";
 "home.open.hint" = "Otwiera miejsce";

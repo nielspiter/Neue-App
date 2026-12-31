@@ -128,7 +128,7 @@ struct HomeView: View {
     private func today(_ space: Space, _ task: PlanTask) -> some View {
         let isKnown = shownSpace == space.persistentModelID
         let done: Set<String> = isKnown ? gone.union(fading) : space.goneZones
-        return TodayPage(space: space, task: task, title: title(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
+        return TodayPage(space: space, task: task, title: todayTitle(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
                          ready: readyForAfter, onScan: onScan, onStart: onStart, onAfter: onAfter)
             .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
     }
@@ -160,6 +160,14 @@ struct HomeView: View {
         let zone = task.zone.isEmpty ? space.name : task.zone
         let openZones = Set(space.tasks.filter { !$0.isDone }.map(\.zone))
         return openZones.count == 1 && space.tasks.contains { $0.isDone } ? T("home.left.one", zone) : T("home.now", zone)
+    }
+
+    /// Neue Gestaltung: „Letzte Aufgabe“ statt „Nur noch: Stuhl“ über „Den Kleiderstuhl leeren“. Was zu tun ist, sagt die Aufgabe unter dem Bild.
+    private func todayTitle(_ space: Space, _ task: PlanTask) -> String {
+        let id: PersistentIdentifier = space.persistentModelID
+        let othersOpen: Bool = openSpaces.contains { $0.persistentModelID != id && $0.nextTask != nil }
+        if TodayRoom.isLast(space.tasks, othersOpen: othersOpen) { return T("home.last") }
+        return T("home.now", task.zone.isEmpty ? space.name : task.zone)
     }
 
     private func picture(_ space: Space) -> some View {
