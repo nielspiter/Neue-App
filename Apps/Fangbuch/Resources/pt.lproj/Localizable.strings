@@ -245,7 +245,7 @@
 "club.to" = "A";
 "club.footer" = "Por exemplo da tua licença. Aplica-se além da regra estadual; vale a mais exigente. Fica neste iPhone.";
 "club.delete" = "Apagar regra própria";
-"log.rig.placeholder" = "Isco e montagem, p. ex. isco de silicone 12 cm, cabeça de chumbo 10 g";
+"log.rig.placeholder" = "Isco e montagem, p. ex. silicone";
 "area.ni.eel" = "Nos distritos de Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade e nas cidades de Emden e Wilhelmshaven o mínimo é 28 cm.";
 "rules.window" = "%@ a %@ (janela de captura)";
 "verdict.oversized" = "Acima da janela de captura";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ a %@";
 "measure.tap" = "Toca no número para o escrever.";
 "measure.title" = "Medir";
-"pay.charge.month" = "%@ por mês, cancela quando quiseres.";
-"pay.charge.trial.month" = "Depois %@ por mês, cancela quando quiseres.";
-"pay.charge.trial.year" = "Depois %@ por ano, cancela quando quiseres.";
-"pay.charge.year" = "%@ por ano, cancela quando quiseres.";
+"pay.charge.month" = "%@ por mês, renova automaticamente, cancela quando quiseres.";
+"pay.charge.trial.month" = "Depois %@ por mês, renova automaticamente, cancela quando quiseres.";
+"pay.charge.trial.year" = "Depois %@ por ano, renova automaticamente, cancela quando quiseres.";
+"pay.charge.year" = "%@ por ano, renova automaticamente, cancela quando quiseres.";
 "pay.month" = "%@ por mês";
 "pay.now" = "Começa de imediato";
 "pay.perMonth" = "Equivale a %@ por mês";
@@ -669,3 +669,4 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "me.log.open" = "Abrir o diário";
+"paywall.renewsLine" = "%@, renova automaticamente";

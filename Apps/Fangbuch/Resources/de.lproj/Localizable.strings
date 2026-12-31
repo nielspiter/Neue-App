@@ -245,7 +245,7 @@
 "club.to" = "Bis";
 "club.footer" = "Zum Beispiel aus deinem Erlaubnisschein. Gilt zusätzlich zur Landesregel, die strengere zählt. Bleibt auf diesem iPhone.";
 "club.delete" = "Eigene Regel löschen";
-"log.rig.placeholder" = "Köder und Montage, z. B. Gummifisch 12 cm, Jigkopf 10 g";
+"log.rig.placeholder" = "Köder und Montage, z. B. Gummifisch";
 "area.ni.eel" = "In den Landkreisen Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade sowie Emden und Wilhelmshaven gilt 28 cm.";
 "rules.window" = "%@ bis %@ (Entnahmefenster)";
 "verdict.oversized" = "Über dem Entnahmefenster";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ bis %@";
 "measure.tap" = "Tippst du auf die Zahl, kannst du sie eingeben.";
 "measure.title" = "Nachmessen";
-"pay.charge.month" = "%@ im Monat, jederzeit kündbar.";
-"pay.charge.trial.month" = "Danach %@ im Monat, jederzeit kündbar.";
-"pay.charge.trial.year" = "Danach %@ im Jahr, jederzeit kündbar.";
-"pay.charge.year" = "%@ im Jahr, jederzeit kündbar.";
+"pay.charge.month" = "%@ im Monat, verlängert sich, jederzeit kündbar.";
+"pay.charge.trial.month" = "Danach %@ im Monat, verlängert sich, jederzeit kündbar.";
+"pay.charge.trial.year" = "Danach %@ im Jahr, verlängert sich, jederzeit kündbar.";
+"pay.charge.year" = "%@ im Jahr, verlängert sich, jederzeit kündbar.";
 "pay.month" = "%@ im Monat";
 "pay.now" = "Startet sofort";
 "pay.perMonth" = "Entspricht %@ im Monat";
@@ -669,3 +669,4 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "me.log.open" = "Fangbuch öffnen";
+"paywall.renewsLine" = "%@, verlängert sich";

@@ -371,6 +371,8 @@ struct HeroWords<Head: View>: View {
     let note: String
     var action: (() -> Void)? = nil
     var tapsNumber = false
+    /// „Nachmessen“ steht als Wort rechts unter der Länge statt als Stift oder Knopf.
+    var saysMeasure = false
     var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
@@ -378,20 +380,21 @@ struct HeroWords<Head: View>: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 head
-                if let action, !tapsNumber { MeasureAgainButton(action: action) }
+                if let action, !tapsNumber, !saysMeasure { MeasureAgainButton(action: action) }
             }
             .padding(.top, 8)
             // Ein langer Name wird kleiner, die Länge behält ihren Platz.
             .frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 LengthNumber(info: info, size: info.span == nil ? CardLayout.measured : CardLayout.guessed, note: note,
-                             action: tapsNumber ? action : nil)
+                             action: tapsNumber && !saysMeasure ? action : nil)
                 if !note.isEmpty {
                     Text(note)
                         .font(FangStyle.font(15))
                         .foregroundStyle(noteTint)
                         .multilineTextAlignment(.trailing)
                 }
+                if let action, saysMeasure { measureWord(action) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
@@ -400,5 +403,22 @@ struct HeroWords<Head: View>: View {
         .padding(.top, 8)
         // Art und Länge teilen sich die Breite. Ab den Bedienungshilfen-Größen stehen sie untereinander (`largeTop`).
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// 44 Punkte Tippfläche; das Wort steht oben darin, dicht unter der Herkunft der Länge.
+    private func measureWord(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(T("result.measure.action"))
+                .font(FangStyle.font(15, .semibold))
+                .foregroundStyle(FangStyle.chartreuse)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.top, 4)
+                .frame(minWidth: 44, minHeight: 44, alignment: .topTrailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Der leere Teil der Tippfläche zählt nicht als Abstand zur Regel darunter.
+        .padding(.bottom, -10)
     }
 }

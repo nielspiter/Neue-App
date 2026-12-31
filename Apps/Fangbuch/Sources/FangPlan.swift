@@ -36,6 +36,13 @@ struct FangPlan: Identifiable {
     /// Der Satz am Knopf: was wann abgebucht wird und dass man kündigen kann.
     var charge: String { chargeText(today: FangClock.now) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price.glued, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Mit dem Tag der ersten Abbuchung: nach der Probezeit, sonst heute (reine Logik, getestet).
     func chargeText(today: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let first = T("pay.charge.first", Self.dayText(chargeDay(today: today, calendar: calendar), calendar: calendar))

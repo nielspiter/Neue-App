@@ -245,7 +245,7 @@
 "club.to" = "To";
 "club.footer" = "For example from your permit. Applies in addition to the state rule; the stricter one counts. Stays on this iPhone.";
 "club.delete" = "Delete own rule";
-"log.rig.placeholder" = "Bait and rig, e.g. 12 cm soft bait, 10 g jig head";
+"log.rig.placeholder" = "Bait and rig, e.g. 12 cm soft bait";
 "area.ni.eel" = "In the districts of Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade and the cities of Emden and Wilhelmshaven the minimum is 28 cm.";
 "rules.window" = "%@ to %@ (harvest slot)";
 "verdict.oversized" = "Above the harvest slot";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ to %@";
 "measure.tap" = "Tap the number to type it in.";
 "measure.title" = "Measure";
-"pay.charge.month" = "%@ a month, cancel anytime.";
-"pay.charge.trial.month" = "Then %@ a month, cancel anytime.";
-"pay.charge.trial.year" = "Then %@ a year, cancel anytime.";
-"pay.charge.year" = "%@ a year, cancel anytime.";
+"pay.charge.month" = "%@ a month, renews automatically, cancel anytime.";
+"pay.charge.trial.month" = "Then %@ a month, renews automatically, cancel anytime.";
+"pay.charge.trial.year" = "Then %@ a year, renews automatically, cancel anytime.";
+"pay.charge.year" = "%@ a year, renews automatically, cancel anytime.";
 "pay.month" = "%@ a month";
 "pay.now" = "Starts right away";
 "pay.perMonth" = "That is %@ a month";
@@ -669,3 +669,4 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "me.log.open" = "Open logbook";
+"paywall.renewsLine" = "%@, renews automatically";

@@ -245,7 +245,7 @@
 "club.to" = "Hasta";
 "club.footer" = "Por ejemplo de tu licencia. Se aplica además de la norma del estado; cuenta la más estricta. Se queda en este iPhone.";
 "club.delete" = "Eliminar norma propia";
-"log.rig.placeholder" = "Cebo y montaje, p. ej. señuelo blando de 12 cm, cabeza plomada de 10 g";
+"log.rig.placeholder" = "Cebo y montaje, p. ej. señuelo blando";
 "area.ni.eel" = "En los distritos de Leer, Aurich, Frisia, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade y en las ciudades de Emden y Wilhelmshaven el mínimo es de 28 cm.";
 "rules.window" = "del %@ al %@ (ventana de captura)";
 "verdict.oversized" = "Por encima de la ventana de captura";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ a %@";
 "measure.tap" = "Toca el número para escribirlo.";
 "measure.title" = "Medir";
-"pay.charge.month" = "%@ al mes, cancela cuando quieras.";
-"pay.charge.trial.month" = "Después %@ al mes, cancela cuando quieras.";
-"pay.charge.trial.year" = "Después %@ al año, cancela cuando quieras.";
-"pay.charge.year" = "%@ al año, cancela cuando quieras.";
+"pay.charge.month" = "%@ al mes, se renueva automáticamente, cancela cuando quieras.";
+"pay.charge.trial.month" = "Después %@ al mes, se renueva automáticamente, cancela cuando quieras.";
+"pay.charge.trial.year" = "Después %@ al año, se renueva automáticamente, cancela cuando quieras.";
+"pay.charge.year" = "%@ al año, se renueva automáticamente, cancela cuando quieras.";
 "pay.month" = "%@ al mes";
 "pay.now" = "Empieza enseguida";
 "pay.perMonth" = "Equivale a %@ al mes";
@@ -669,3 +669,4 @@
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
 "me.log.open" = "Abrir el cuaderno";
+"paywall.renewsLine" = "%@, se renueva automáticamente";

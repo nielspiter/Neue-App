@@ -183,15 +183,15 @@ struct CatchResultView: View {
         VStack(alignment: .leading, spacing: 0) {
             BoldHero(image: image, ends: ends, reach: boldReach(ends) ?? BoldPhotoMath.Reach(), info: lengthInfo, minSize: minSize, below: boldHeight)
             VStack(alignment: .leading, spacing: 0) {
-                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: boldTapsNumber) { speciesHead }
+                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, tapsNumber: tapsNumber, saysMeasure: boldSaysMeasure) { speciesHead }
                 facts.padding(.horizontal, FangStyle.gutter)
             }
             .readsHeight($boldHeight)
         }
     }
 
-    /// Ist erst die Art zu bestätigen, führt nur dieser Knopf. „Nachmessen“ steht dann als Stift an der Zahl, danach wieder als Knopf.
-    private var boldTapsNumber: Bool { tapsNumber || Self.asksForSpecies(outcome) }
+    /// Ist erst die Art zu bestätigen, führt nur dieser Knopf. „Nachmessen“ steht dann als Wort unter der geschätzten Länge, danach wieder als Knopf.
+    private var boldSaysMeasure: Bool { lengthInfo.span != nil && Self.asksForSpecies(outcome) }
 
     /// Gewässer und Köder links, der Umschalter „Zurückgesetzt / Entnommen“ rechts: So bleibt darüber Platz für das Foto.
     private var boldEntry: some View {

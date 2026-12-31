@@ -261,9 +261,9 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen; Schonzeit, Quelle und der Weg zum Amt in einem Absatz.
+    /// Neue Gestaltung: 12 Punkte zwischen den Zeilen; die Quelle und der Weg zum Amt in einem Absatz.
     var isAiry = false
-    /// Im eigenen Fang: Spricht nichts dagegen, tritt die Antwort hinter den Fang zurück. Warnungen und Verbote bleiben, wie sie sind.
+    /// Im eigenen Fang: Spricht nichts dagegen, ist die Antwort kleiner als der Fang, aber weiter grün. Warnungen und Verbote bleiben, wie sie sind.
     var isQuiet = false
     let onOpen: () -> Void
     /// Schonmaß und Schonzeit sind aufgeklappt.
@@ -440,7 +440,7 @@ struct VerdictBlock: View {
             }
             Text(title)
                 .font(FangStyle.font(steps ? 15 : 17, .semibold))
-                .foregroundStyle(steps ? FangStyle.ink : text.color)
+                .foregroundStyle(text.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
@@ -457,19 +457,20 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
-    /// Neue Gestaltung: erst Schonmaß und Hinweise, dann Schonzeit und Quelle als ein Absatz, die Schonzeit halbfett.
+    /// Neue Gestaltung: Die Schonzeit ist die wichtigste Angabe und steht halbfett in eigener Zeile vor den Hinweisen; die Quelle folgt zuletzt.
     @ViewBuilder private var airyFacts: some View {
         if namesSize { line(text.detail, 15) }
+        if let season = text.season { line(season, 15, weight: .semibold) }
         ForEach(text.notes.filter { $0 != text.under }, id: \.self) { note in line(note, 15) }
-        flowing(text.season, 15, weight: .semibold)
+        flowing(nil, 15)
     }
 
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
     private var paragraph: some View { flowing(text.today, 15) }
 
-    private func flowing(_ first: String?, _ size: CGFloat, weight: Font.Weight = .regular) -> some View {
+    private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
-        let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink).fontWeight(weight)
+        let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
         let origin: Text = Text(verbatim: source + " ").foregroundColor(isAiry ? FangStyle.sub : FangStyle.ink)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)

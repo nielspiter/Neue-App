@@ -245,7 +245,7 @@
 "club.to" = "Al";
 "club.footer" = "Ad esempio dal tuo permesso. Vale in aggiunta alla regola statale; conta quella più severa. Resta su questo iPhone.";
 "club.delete" = "Elimina regola personale";
-"log.rig.placeholder" = "Esca e montatura, ad es. esca siliconica 12 cm, testina da 10 g";
+"log.rig.placeholder" = "Esca e montatura, ad es. silicone";
 "area.ni.eel" = "Nei distretti di Leer, Aurich, Frisia, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade e nelle città di Emden e Wilhelmshaven il minimo è 28 cm.";
 "rules.window" = "dal %@ al %@ (fascia di prelievo)";
 "verdict.oversized" = "Sopra la fascia di prelievo";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ a %@";
 "measure.tap" = "Tocca il numero per scriverlo.";
 "measure.title" = "Misura";
-"pay.charge.month" = "%@ al mese, disdici quando vuoi.";
-"pay.charge.trial.month" = "Poi %@ al mese, disdici quando vuoi.";
-"pay.charge.trial.year" = "Poi %@ all'anno, disdici quando vuoi.";
-"pay.charge.year" = "%@ all'anno, disdici quando vuoi.";
+"pay.charge.month" = "%@ al mese, si rinnova automaticamente, disdici quando vuoi.";
+"pay.charge.trial.month" = "Poi %@ al mese, si rinnova automaticamente, disdici quando vuoi.";
+"pay.charge.trial.year" = "Poi %@ all'anno, si rinnova automaticamente, disdici quando vuoi.";
+"pay.charge.year" = "%@ all'anno, si rinnova automaticamente, disdici quando vuoi.";
 "pay.month" = "%@ al mese";
 "pay.now" = "Inizia subito";
 "pay.perMonth" = "Pari a %@ al mese";
@@ -669,3 +669,4 @@
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
 "me.log.open" = "Apri il diario";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

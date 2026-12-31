@@ -441,7 +441,8 @@ struct CatchDetailView: View {
 
     /// Eingabezeile mit Haarlinie, wie auf der Fangkarte.
     private func line(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text, axis: .vertical)
+        // Der Hinweis im leeren Feld in lesbarem Grau (über 4,5:1), nicht im blassen des Systems.
+        TextField(title, text: text, prompt: Text(title).foregroundColor(FangStyle.sub), axis: .vertical)
             .font(FangStyle.text(.body))
             .padding(.vertical, 8)
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }

@@ -12,8 +12,6 @@ struct FangPaywall: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
-    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -53,13 +51,10 @@ struct FangPaywall: View {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner, dann legt sich der Fisch
                 // flach, auf dem kleinsten iPhone steht ein kleines Beispiel in einer Zeile. Reicht es auch so nicht, rollt der Text und der
                 // Knopf steht fest.
-                // In der neuen Gestaltung ist das Bild von Anfang an kleiner, der freie Platz trennt Bild, Gratis-Umfang und Preise.
                 ViewThatFits(in: .vertical) {
-                    if LookVariant.shown(lookRaw) != .bold {
-                        page(plans, selected, picture: .hanging(270))
-                        page(plans, selected, picture: .hanging(240))
-                        page(plans, selected, picture: .hanging(210))
-                    }
+                    page(plans, selected, picture: .hanging(270))
+                    page(plans, selected, picture: .hanging(240))
+                    page(plans, selected, picture: .hanging(210))
                     page(plans, selected, picture: .hanging(180))
                     page(plans, selected, picture: .lying(96))
                     page(plans, selected, picture: .lying(64))
@@ -96,22 +91,36 @@ struct FangPaywall: View {
         VStack(spacing: 0) {
             Rectangle().fill(FangStyle.hairline).frame(height: 1)
             buyButton(plan).padding(.horizontal, FangStyle.gutter).padding(.top, 10).padding(.bottom, 4)
+            renewalLine(plan).padding(.horizontal, FangStyle.gutter).padding(.bottom, 4)
         }
         .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+    }
+
+    /// Betrag und Verlängerung des gewählten Tarifs sind so immer zu sehen, auch wenn die Bedingungen darüber rollen.
+    @ViewBuilder private func renewalLine(_ plan: FangPlan?) -> some View {
+        if let plan {
+            Text(plan.renewalLine)
+                .font(FangStyle.font(13))
+                .foregroundStyle(FangStyle.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
+        }
     }
 
     private func page(_ plans: [FangPlan], _ selected: FangPlan?, picture: Picture, hasButton: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
-            // Übriger Platz verteilt sich gleich über und unter dem Bild. Die Mengen gehören zum Gratis-Umfang und stehen direkt darunter,
+            // Übriger Platz verteilt sich gleich über und unter dem Bild. Die Mengen gehören zu den Tarifen und stehen direkt darunter,
             // Abbuchung und Kündigung gehören zum Knopf.
             Spacer(minLength: 0)
             hero(picture)
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 16)
                 sentence(T("paywall.free"))
-                steadyLimits(plans, selected).padding(.top, 4)
-                planList(plans, selected).padding(.top, picture.isTight ? 14 : 20)
+                planList(plans, selected).padding(.top, picture.isTight ? 12 : 16)
+                steadyLimits(plans, selected).padding(.top, 8)
                 charge(selected).padding(.top, picture.isTight ? 14 : 24)
                 if hasButton { buyButton(selected).padding(.top, 14) }
                 links
@@ -287,7 +296,7 @@ struct FangPaywall: View {
             .wholeText(13)
     }
 
-    /// Hält den Platz des längeren Satzes frei, damit die Preise darunter beim Umschalten nicht springen.
+    /// Hält den Platz des längeren Satzes frei, damit beim Umschalten nichts springt.
     private func steadyLimits(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         let longest: FangPlan? = plans.first { $0.trialDays > 0 } ?? selected
         return ZStack(alignment: .topLeading) {

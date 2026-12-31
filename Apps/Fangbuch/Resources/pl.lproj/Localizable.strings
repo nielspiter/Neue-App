@@ -245,7 +245,7 @@
 "club.to" = "Do";
 "club.footer" = "Na przykład z Twojego zezwolenia. Obowiązuje dodatkowo obok przepisu krajowego; liczy się surowszy. Zostaje na tym iPhonie.";
 "club.delete" = "Usuń własny przepis";
-"log.rig.placeholder" = "Przynęta i zestaw, np. guma 12 cm, główka jigowa 10 g";
+"log.rig.placeholder" = "Przynęta i zestaw, np. guma 12 cm";
 "area.ni.eel" = "W powiatach Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade oraz w miastach Emden i Wilhelmshaven minimum to 28 cm.";
 "rules.window" = "od %@ do %@ (przedział do zabrania)";
 "verdict.oversized" = "Powyżej przedziału do zabrania";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ do %@";
 "measure.tap" = "Stuknij liczbę, aby ją wpisać.";
 "measure.title" = "Pomiar";
-"pay.charge.month" = "%@ miesięcznie, anulujesz w każdej chwili.";
-"pay.charge.trial.month" = "Potem %@ miesięcznie, anulujesz w każdej chwili.";
-"pay.charge.trial.year" = "Potem %@ rocznie, anulujesz w każdej chwili.";
-"pay.charge.year" = "%@ rocznie, anulujesz w każdej chwili.";
+"pay.charge.month" = "%@ miesięcznie, odnawia się automatycznie, anulujesz w każdej chwili.";
+"pay.charge.trial.month" = "Potem %@ miesięcznie, odnawia się automatycznie, anulujesz w każdej chwili.";
+"pay.charge.trial.year" = "Potem %@ rocznie, odnawia się automatycznie, anulujesz w każdej chwili.";
+"pay.charge.year" = "%@ rocznie, odnawia się automatycznie, anulujesz w każdej chwili.";
 "pay.month" = "%@ miesięcznie";
 "pay.now" = "Zaczyna się od razu";
 "pay.perMonth" = "To %@ miesięcznie";
@@ -669,3 +669,4 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "me.log.open" = "Otwórz dziennik";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

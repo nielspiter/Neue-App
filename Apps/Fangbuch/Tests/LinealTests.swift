@@ -970,6 +970,10 @@ final class LinealTests: XCTestCase {
         XCTAssertTrue(yearly.contains(T("pay.charge.first", FangPlan.dayText(later))), yearly)
         XCTAssertTrue(monthly.contains(T("pay.charge.first", FangPlan.dayText(today))), monthly)
         for plan in plans { XCTAssertTrue(plan.cancelPath.hasPrefix(T("pay.cancel.path")), plan.cancelPath) }
+        for plan in plans {
+            XCTAssertTrue(plan.renewalLine.contains(plan.price.glued), "Betrag und Verlängerung stehen fest am Knopf")
+            XCTAssertNotEqual(plan.renewalLine, T("paywall.renewsLine"))
+        }
         XCTAssertTrue(plans[0].cancelPath.hasSuffix(T("pay.cancel.trial")))
         XCTAssertFalse(plans[1].cancelPath.contains(T("pay.cancel.trial")))
     }

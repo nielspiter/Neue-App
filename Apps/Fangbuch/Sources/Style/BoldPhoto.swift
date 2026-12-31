@@ -9,8 +9,8 @@ enum BoldPhotoMath {
     static let least: CGFloat = 200
     /// Auf dem kleinsten iPhone gibt es weiter nach, damit Gewässer und Verbleib über den beiden Knöpfen stehen.
     static let leastSmall: CGFloat = 170
-    /// Eine Schätzung ist noch kein Ergebnis: Das Foto ist flacher, der nächste Schritt darunter führt.
-    static let guessed: CGFloat = 240
+    /// Bei einer Schätzung höchstens so hoch, wo der Platz reicht: Darunter führt der nächste Schritt.
+    static let guessed: CGFloat = 298
 
     static func lowest(_ screen: CGSize) -> CGFloat { screen.height < 700 ? leastSmall : least }
 

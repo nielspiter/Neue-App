@@ -245,7 +245,7 @@
 "club.to" = "Tot";
 "club.footer" = "Bijvoorbeeld van je vergunning. Geldt aanvullend op de regel van de deelstaat; de strengste telt. Blijft op deze iPhone.";
 "club.delete" = "Eigen regel verwijderen";
-"log.rig.placeholder" = "Aas en montage, bijv. 12 cm softbait, 10 g jigkop";
+"log.rig.placeholder" = "Aas en montage, bijv. softbait";
 "area.ni.eel" = "In de districten Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade en de steden Emden en Wilhelmshaven is het minimum 28 cm.";
 "rules.window" = "%@ tot %@ (vangstvenster)";
 "verdict.oversized" = "Boven het vangstvenster";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ tot %@";
 "measure.tap" = "Tik op het getal om het in te typen.";
 "measure.title" = "Nameten";
-"pay.charge.month" = "%@ per maand, altijd opzegbaar.";
-"pay.charge.trial.month" = "Daarna %@ per maand, altijd opzegbaar.";
-"pay.charge.trial.year" = "Daarna %@ per jaar, altijd opzegbaar.";
-"pay.charge.year" = "%@ per jaar, altijd opzegbaar.";
+"pay.charge.month" = "%@ per maand, wordt automatisch verlengd, altijd opzegbaar.";
+"pay.charge.trial.month" = "Daarna %@ per maand, wordt automatisch verlengd, altijd opzegbaar.";
+"pay.charge.trial.year" = "Daarna %@ per jaar, wordt automatisch verlengd, altijd opzegbaar.";
+"pay.charge.year" = "%@ per jaar, wordt automatisch verlengd, altijd opzegbaar.";
 "pay.month" = "%@ per maand";
 "pay.now" = "Start meteen";
 "pay.perMonth" = "Dat is %@ per maand";
@@ -669,3 +669,4 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "me.log.open" = "Logboek openen";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

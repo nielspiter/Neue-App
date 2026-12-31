@@ -245,7 +245,7 @@
 "club.to" = "Au";
 "club.footer" = "Par exemple d'après ton permis. S'applique en plus de la règle de l'État ; la plus stricte compte. Reste sur cet iPhone.";
 "club.delete" = "Supprimer la règle perso";
-"log.rig.placeholder" = "Appât et montage, p. ex. leurre souple 12 cm, tête plombée 10 g";
+"log.rig.placeholder" = "Appât et montage, p. ex. leurre souple";
 "area.ni.eel" = "Dans les arrondissements de Leer, Aurich, Frise, Wittmund, Ammerland, Wesermarsch, Cuxhaven, Stade et les villes d'Emden et de Wilhelmshaven, le minimum est de 28 cm.";
 "rules.window" = "%@ au %@ (fenêtre de prélèvement)";
 "verdict.oversized" = "Au-dessus de la fenêtre de prélèvement";
@@ -508,10 +508,10 @@
 "measure.span" = "%@ à %@";
 "measure.tap" = "Touche le nombre pour le saisir.";
 "measure.title" = "Mesurer";
-"pay.charge.month" = "%@ par mois, résiliable à tout moment.";
-"pay.charge.trial.month" = "Ensuite %@ par mois, résiliable à tout moment.";
-"pay.charge.trial.year" = "Ensuite %@ par an, résiliable à tout moment.";
-"pay.charge.year" = "%@ par an, résiliable à tout moment.";
+"pay.charge.month" = "%@ par mois, renouvellement automatique, résiliable à tout moment.";
+"pay.charge.trial.month" = "Ensuite %@ par mois, renouvellement automatique, résiliable à tout moment.";
+"pay.charge.trial.year" = "Ensuite %@ par an, renouvellement automatique, résiliable à tout moment.";
+"pay.charge.year" = "%@ par an, renouvellement automatique, résiliable à tout moment.";
 "pay.month" = "%@ par mois";
 "pay.now" = "Commence tout de suite";
 "pay.perMonth" = "Soit %@ par mois";
@@ -669,3 +669,4 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "me.log.open" = "Ouvrir le carnet";
+"paywall.renewsLine" = "%@, renouvellement automatique";
