@@ -100,8 +100,11 @@ struct ProfileView: View {
     @MainActor
     @discardableResult
     static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
-        for f in (try? context.fetch(FetchDescriptor<Flight>())) ?? [] { context.delete(f) }
-        guard context.keep() else { return false }
+        // Auch wenn sich die Flüge nicht lesen lassen, ist nichts gelöscht.
+        guard context.keep(by: { context in
+            for f in try context.fetch(FetchDescriptor<Flight>()) { context.delete(f) }
+            try context.save()
+        }) else { return false }
         Prefs.reset(defaults)
         return true
     }
