@@ -100,6 +100,20 @@ struct CardRoom: Equatable {
 
     var floor: Color { Color(hue: hue, saturation: saturation, brightness: Self.floorBrightness) }
 
+    /// Weicher Übergang in den tiefen Grund: beginnt und endet ohne sichtbare Kante, anders als ein gleichmäßiger Verlauf.
+    var fade: Gradient {
+        let steps = 10
+        return Gradient(stops: (0...steps).map { step in
+            let place = Double(step) / Double(steps)
+            return Gradient.Stop(color: floor.opacity(Self.eased(place)), location: CGFloat(place))
+        })
+    }
+
+    static func eased(_ place: Double) -> Double {
+        let x = min(max(place, 0), 1)
+        return x * x * (3 - 2 * x)
+    }
+
     /// Aus dem mittleren Farbwert (0 bis 1). Graue Karten bleiben grau.
     static func of(red: Double, green: Double, blue: Double) -> CardRoom {
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
@@ -172,7 +186,7 @@ struct CardRoomView: View {
                     // Licht hinter der Karte.
                     RadialGradient(colors: [.white.opacity(colorScheme == .dark ? 0.08 : 0.18), .clear], center: UnitPoint(x: 0.5, y: 0.3),
                                    startRadius: 0, endRadius: 260)
-                    LinearGradient(colors: [room.floor.opacity(0), room.floor], startPoint: UnitPoint(x: 0.5, y: 0.42), endPoint: UnitPoint(x: 0.5, y: 0.72))
+                    LinearGradient(gradient: room.fade, startPoint: UnitPoint(x: 0.5, y: 0.2), endPoint: UnitPoint(x: 0.5, y: 0.74))
                 }
                 .transition(.opacity)
             }
@@ -187,13 +201,15 @@ struct CardRoomView: View {
 /// Der tiefe Grund unter der Schrift. Er beginnt weich hinter der Karte und rollt mit, darum steht nie Text auf dem hellen Teil.
 struct RoomFloor: View {
     let room: CardRoom
+    /// So lang ist der Übergang über dem Text; er liegt hinter der Karte.
+    private static let fade: CGFloat = 260
 
     var body: some View {
         VStack(spacing: 0) {
-            LinearGradient(colors: [room.floor.opacity(0), room.floor], startPoint: .top, endPoint: .bottom).frame(height: 110)
+            LinearGradient(gradient: room.fade, startPoint: .top, endPoint: .bottom).frame(height: Self.fade)
             room.floor
         }
-        .padding(.top, -112)
+        .padding(.top, -Self.fade - 2)
         // Auch alles, was beim Rollen folgt, steht auf diesem Grund.
         .padding(.bottom, -4_000)
         .padding(.horizontal, -KWStyle.side)

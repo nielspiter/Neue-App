@@ -20,6 +20,10 @@ enum KWStyle {
     static let onFg = dynamic(0xFFFFFF, 0x111317)
     /// Nebentext: Quelle, Abrufzeit, Kleinschrift.
     static let mute = dynamic(0x5F6673, 0xA0A6B2)
+    /// Nebentext auf dunklem farbigem Grund (`kwOnColor`): heller als `mute`, dort mindestens 7:1.
+    static let muteOnColor = Color(uiColor: uiColor(muteOnColorHex))
+    static let muteOnColorHex: UInt32 = 0xD9DCE3
+    static func quiet(_ isOnColor: Bool) -> Color { isOnColor ? muteOnColor : mute }
     /// Trennlinien.
     static let line = dynamic(0xE9EAEE, 0x26282F)
     /// Linie einer Skala und die gepunktete Höhe des Anfangs.

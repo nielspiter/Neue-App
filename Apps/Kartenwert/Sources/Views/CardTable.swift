@@ -1,11 +1,12 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 // Neue Gestaltung des Starts (`LookVariant.bold`): Die Stücke liegen groß und leicht gedreht auf einem Tisch, das wertvollste zuerst.
 // Name und Betrag stehen gerade unter jedem Stück. Bildgröße und Betrag gehören zusammen wie bei `ValueWall`.
 
 /// Rechnet aus, wo jedes Stück auf dem Tisch liegt: oben die zwei wertvollsten, darunter höchstens drei weitere.
-/// Kein Stück berührt den Rand, keines liegt auf einer Beschriftung, kein Name einer Karte ist verdeckt.
+/// Kein Stück berührt den Rand oder ein anderes, keines liegt auf einer Beschriftung. In jeder Reihe stehen alle Texte auf einer Linie.
 enum CardTable {
     struct Kind: Equatable {
         var value: Double = 0
@@ -41,6 +42,10 @@ enum CardTable {
     /// Abstand zum Bildschirmrand.
     static let margin: CGFloat = 16
     static let gap: CGFloat = 8
+    /// Freier Raum zwischen den zwei wertvollsten Stücken; keines liegt auf dem anderen.
+    static let topGap: CGFloat = 10
+    /// So weit steht jeder Text rechts vom linken Rand seines Stücks; am Bildschirmrand ist das genau die Linie der Summe darüber.
+    static let indent: CGFloat = KWStyle.side - margin
     private static let captionGap: CGFloat = 5
     private static let angles: [Double] = [-5, 6, 4, -5, -3]
 
@@ -66,27 +71,16 @@ enum CardTable {
         return Item(width: width, size: CGSize(width: width + more, height: width / cardAspect + more), angle: angles[place % angles.count])
     }
 
-    /// Die erste Karte schiebt sich ein wenig über die leere untere Ecke der zweiten.
-    private static func overlap(_ kinds: [Kind], _ largest: CGFloat) -> CGFloat {
-        guard kinds.count > 1, !kinds[0].isCoin, !kinds[1].isCoin else { return 0 }
-        return largest * 0.12
-    }
-
-    private static func fits(_ items: [Item], overlap: CGFloat, room: CGFloat) -> Bool {
-        let top: CGFloat = items.prefix(2).reduce(0) { $0 + $1.cell } - overlap
+    private static func fits(_ items: [Item], room: CGFloat) -> Bool {
+        let top: CGFloat = items.prefix(2).reduce(0) { $0 + $1.cell } + (items.count > 1 ? topGap : 0)
         let bottom: CGFloat = items.dropFirst(2).reduce(0) { $0 + $1.cell } + 6 * CGFloat(max(items.count - 3, 0))
         return top <= room && bottom <= room
     }
 
     private static func spot(_ item: Item, x: CGFloat, y: CGFloat, caption: CGFloat) -> Spot {
         let box = CGRect(origin: CGPoint(x: x, y: y), size: item.box)
-        let turn = CGFloat(item.angle * Double.pi / 180)
-        // Der Text beginnt an der unteren linken Ecke des gedrehten Stücks.
-        let corner = box.midX - item.size.width / 2 * cos(turn) - item.size.height / 2 * sin(turn)
-        let start = max(corner, x) + 2
-        // Der Text endet mit seinem Platz in der Reihe, damit er nie in den Nachbarn läuft.
-        let length = min(max(ValueSize.column - 4, item.width * 0.72), x + item.cell - start)
-        let text = CGRect(x: start, y: box.maxY + captionGap, width: length, height: caption)
+        // Alle Texte haben denselben Einzug und enden mit ihrem Platz in der Reihe, damit keiner in den Nachbarn läuft.
+        let text = CGRect(x: x + indent, y: box.maxY + captionGap, width: item.cell - indent, height: caption)
         return Spot(box: box, caption: text, width: item.width, size: item.size, angle: item.angle)
     }
 
@@ -98,7 +92,7 @@ enum CardTable {
         let room = width - 2 * margin
         var largest = wanted
         var items = kinds.enumerated().map { item($0.element, place: $0.offset, highest: highest, largest: largest) }
-        while largest > 60, !fits(items, overlap: overlap(kinds, largest), room: room) {
+        while largest > 60, !fits(items, room: room) {
             largest -= 1
             items = kinds.enumerated().map { item($0.element, place: $0.offset, highest: highest, largest: largest) }
         }
@@ -107,10 +101,10 @@ enum CardTable {
             return Plan(spots: [only], height: only.caption.maxY, largest: largest)
         }
 
-        let left = spot(items[0], x: margin, y: 0, caption: caption)
-        var right = spot(items[1], x: width - margin - items[1].cell, y: 0, caption: caption)
-        right.caption.origin.x = max(right.caption.minX, left.box.maxX + 6)
-        right.caption.size.width = min(right.caption.width, width - margin - right.caption.minX)
+        // Die beiden oberen Stücke stehen auf einer Linie, darum beginnen auch ihre Texte auf gleicher Höhe.
+        let floor = max(items[0].box.height, items[1].box.height)
+        let left = spot(items[0], x: margin, y: floor - items[0].box.height, caption: caption)
+        let right = spot(items[1], x: width - margin - items[1].cell, y: floor - items[1].box.height, caption: caption)
 
         // Untere Reihe von links nach rechts; das dritte Stück liegt rechts, dort ist über ihm mehr Platz.
         let orders: [[Int]] = [[], [2], [3, 2], [3, 4, 2]]
@@ -124,29 +118,24 @@ enum CardTable {
                 starts[order[1]] = from + (to - from - items[order[1]].cell) / 2
             }
         }
-        func below(_ index: Int, _ rects: [CGRect]) -> CGFloat? {
-            let x = starts[index] ?? margin, end = x + items[index].cell
-            return rects.filter { $0.minX < end + 4 && x < $0.maxX + 4 }.map { $0.maxY + gap }.max()
-        }
-        // Alle unteren Beschriftungen beginnen auf einer Linie.
-        let line = order.map { (below($0, [left.box, left.caption, right.box, right.caption]) ?? 0) + items[$0].box.height }.max() ?? 0
-        // Was über der unteren Reihe rechts frei bliebe, verteilt sich über und unter dem zweiten Stück.
-        let free: CGFloat
-        if order.isEmpty {
-            free = max(left.box.height - right.box.height, 0)
-        } else {
-            free = order.compactMap { index in
-                below(index, [right.box, right.caption]).map { line - items[index].box.height - $0 }
-            }.min() ?? 0
-        }
-        right.box.origin.y += max(free, 0) / 2
-        right.caption.origin.y += max(free, 0) / 2
+        // Dasselbe gilt für die untere Reihe.
+        let line = left.caption.maxY + gap + (order.map { items[$0].box.height }.max() ?? 0)
 
         var spots = [left, right]
         for index in items.indices.dropFirst(2) {
             spots.append(spot(items[index], x: starts[index] ?? margin, y: line - items[index].box.height, caption: caption))
         }
         return Plan(spots: spots, height: spots.map(\.caption.maxY).max() ?? 0, largest: largest)
+    }
+
+    /// Ein gemeinsames Maß für alle Namen: Ist einer zu lang für seinen Platz, werden alle gleich viel kleiner, höchstens um 15 %.
+    static func titleScale(_ titles: [(text: String, width: CGFloat)], size: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: size)
+        let shares: [CGFloat] = titles.map { title in
+            let needed = (title.text as NSString).size(withAttributes: [.font: font]).width + 1
+            return title.width / needed
+        }
+        return min(max(shares.min() ?? 1, 0.85), 1)
     }
 
     /// Höhe von Name und Betrag in der eingestellten Schriftgröße.
@@ -174,10 +163,11 @@ struct CardTableView<Destination: View>: View {
         if !rest.isEmpty { kinds.append(CardTable.Kind(isRest: true)) }
         let plan = CardTable.plan(kinds, width: width, wanted: wanted, caption: CardTable.captionHeight)
         let count = kinds.count
+        let size = nameSize(plan)
         return ZStack(alignment: .topLeading) {
             ForEach(Array(single.enumerated()), id: \.element.id) { index, piece in
                 let spot = plan.spots[index]
-                NavigationLink { destination(piece.id) } label: { label(piece, spot) }
+                NavigationLink { destination(piece.id) } label: { label(piece, spot, size) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(piece.spoken(currency: currency))
@@ -185,7 +175,7 @@ struct CardTableView<Destination: View>: View {
                     .offset(x: spot.frame.minX, y: spot.frame.minY)
                     .zIndex(Double(count - index))
             }
-            if !rest.isEmpty, let spot = plan.spots.last { restLink(spot) }
+            if !rest.isEmpty, let spot = plan.spots.last { restLink(spot, size) }
         }
         .frame(width: width, height: plan.height, alignment: .topLeading)
         .onAppear {
@@ -194,13 +184,23 @@ struct CardTableView<Destination: View>: View {
         }
     }
 
-    private func label(_ piece: ValuePiece, _ spot: CardTable.Spot) -> some View {
+    /// Alle Namen auf dem Tisch sind gleich groß.
+    private func nameSize(_ plan: CardTable.Plan) -> CGFloat {
+        let size = KWStyle.scaled(13, .footnote)
+        var titles = zip(single, plan.spots).map { (text: ValueWall<EmptyView>.title($0), width: $1.caption.width) }
+        if !rest.isEmpty, let spot = plan.spots.last { titles.append((text: restTitle, width: spot.caption.width)) }
+        return size * CardTable.titleScale(titles, size: size)
+    }
+
+    private var restTitle: String { TN("start.more", rest.reduce(0) { $0 + $1.count }) }
+
+    private func label(_ piece: ValuePiece, _ spot: CardTable.Spot, _ size: CGFloat) -> some View {
         let frame = spot.frame
         return ZStack(alignment: .topLeading) {
             picture(piece, spot)
                 .rotationEffect(.degrees(lies ? spot.angle : 0))
                 .position(x: spot.box.midX - frame.minX, y: spot.box.midY - frame.minY)
-            caption(ValueWall<EmptyView>.title(piece), valueText(shownAmount(piece.value), currency: currency))
+            caption(ValueWall<EmptyView>.title(piece), valueText(shownAmount(piece.value), currency: currency), size)
                 .frame(width: spot.caption.width, height: spot.caption.height, alignment: .topLeading)
                 .offset(x: spot.caption.minX - frame.minX, y: spot.caption.minY - frame.minY)
         }
@@ -208,9 +208,9 @@ struct CardTableView<Destination: View>: View {
         .contentShape(Rectangle())
     }
 
-    private func caption(_ title: String, _ amount: String) -> some View {
+    private func caption(_ title: String, _ amount: String, _ size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(KWStyle.body(13, relativeTo: .footnote)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(.system(size: size)).lineLimit(1).minimumScaleFactor(0.97)
             Text(amount).font(KWStyle.price(17, relativeTo: .headline)).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundStyle(KWStyle.fg)
@@ -228,9 +228,8 @@ struct CardTableView<Destination: View>: View {
         }
     }
 
-    private func restLink(_ spot: CardTable.Spot) -> some View {
-        let count = rest.reduce(0) { $0 + $1.count }
-        let title = TN("start.more", count)
+    private func restLink(_ spot: CardTable.Spot, _ size: CGFloat) -> some View {
+        let title = restTitle
         let amount = valueText(shownAmount(rest.reduce(0) { $0 + $1.value }), currency: currency)
         return NavigationLink { PieceListPage(kind: .afterFirst(single.count)) } label: {
             VStack(alignment: .leading, spacing: 5) {
@@ -240,8 +239,9 @@ struct CardTableView<Destination: View>: View {
                     }
                 }
                 .frame(height: spot.box.height, alignment: .bottomLeading)
-                caption(title, amount)
+                caption(title, amount, size)
             }
+            .padding(.leading, CardTable.indent)
             .frame(width: spot.box.width, height: spot.frame.height, alignment: .topLeading)
             .contentShape(Rectangle())
         }

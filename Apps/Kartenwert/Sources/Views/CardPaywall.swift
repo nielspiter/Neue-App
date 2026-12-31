@@ -40,6 +40,11 @@ struct CardPaywall: View {
         func charge(now: Date, device: Calendar = .current) -> Date {
             device.date(byAdding: .day, value: max(trialDays, 0), to: now) ?? now
         }
+
+        /// Tag, an dem die Erinnerung wirklich kommt (`Reminders.scheduleOnce`), vom Kauf an gezählt.
+        func reminder(now: Date, device: Calendar = .current) -> Date {
+            device.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
+        }
     }
 
     private struct Notice: Identifiable {
@@ -177,8 +182,9 @@ struct CardPaywall: View {
                 .font(.system(size: KWStyle.scaled(34, .title), weight: .semibold)).tracking(-1.2)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            (Text(promiseLine) + Text(verbatim: " ") + Text(keepTogether(T("paywall.free"))).foregroundStyle(KWStyle.mute))
+            Text(promiseLine + " " + keepTogether(T("paywall.free")))
                 .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
             if offers.count == 2, let offer = selected {
@@ -186,11 +192,11 @@ struct CardPaywall: View {
                     ForEach(offers) { tariff($0) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+                .padding(.top, 16)
                 if PayDays.isShown(trialDays: offer.trialDays) {
                     PayDays(trialDays: offer.trialDays, price: offer.price, charge: offer.charge(now: CoreClock.now),
                             reminderDay: offer.trialDays > 1 && promise != .none ? Reminders.trialReminderDay(trialDays: offer.trialDays) : nil)
-                        .padding(.top, 14)
+                        .padding(.top, 16)
                 }
             } else {
                 plans.padding(.top, 10)
@@ -199,7 +205,7 @@ struct CardPaywall: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Ein Abo als Feld: Name, Gratis-Tage, groß der abgebuchte Betrag, darunter der Zeitraum.
+    /// Ein Abo als Feld: Name, Gratis-Tage, groß der abgebuchte Betrag, darunter nur der Zeitraum.
     private func tariff(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -221,7 +227,7 @@ struct CardPaywall: View {
                 }
                 Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.top, 2)
-                Text(periodLine(offer)).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1).minimumScaleFactor(0.6)
+                Text(offer.period).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, 14)
@@ -241,13 +247,27 @@ struct CardPaywall: View {
             if !isLarge {
                 VStack(spacing: 1) {
                     terms(offer)
-                    if let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
+                    if showsField {
+                        if offer.trialDays > 1, promise != .none { reminderDate(offer) }
+                    } else if let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) {
+                        small(line)
+                    }
                 }
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 10)
             }
             buyButton(offer)
         }
+    }
+
+    /// Neue Gestaltung: der Tag der Erinnerung als Datum, mit derselben Glocke wie in der Reihe der Tage.
+    private func reminderDate(_ offer: Offer) -> some View {
+        let text = T("paywall.remind.date", longDateText(offer.reminder(now: CoreClock.now)))
+        return (Text(Image(systemName: "bell.fill")) + Text(verbatim: "\u{00A0}") + Text(keepTogether(text)))
+            .font(KWStyle.body(13, relativeTo: .footnote))
+            .foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
     }
 
     /// Wann was abgebucht wird.
@@ -588,7 +608,7 @@ private struct FieldHeader: View {
         Color.clear
             .frame(height: height)
             .background(alignment: .bottom) {
-                CardField(photos: photos)
+                CardField(photos: photos, inset: page.inset)
                     .frame(height: height + page.inset)
                     .padding(.horizontal, -KWStyle.side)
             }

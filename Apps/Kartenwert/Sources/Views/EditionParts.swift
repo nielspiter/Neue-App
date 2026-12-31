@@ -504,6 +504,7 @@ struct EditionCards: View {
 
 /// Wie sicher die Ausgabe ist. Unsicheres steht direkt unter dem Namen, sonst steht die Zeile unter „Mehr“.
 struct SureLine: View {
+    @Environment(\.kwOnColor) private var isOnColor
     let confidence: Confidence
     /// Vom Nutzer bestätigt, gewählt oder eingetragen.
     let isOwn: Bool
@@ -511,7 +512,7 @@ struct SureLine: View {
     var body: some View {
         let text = Self.text(confidence, isOwn: isOwn)
         Text(text)
-            .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
+            .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.quiet(isOnColor))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

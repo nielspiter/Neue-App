@@ -31,17 +31,32 @@ enum CardTile {
 struct CardField: View {
     /// Eigene Karten, die neueste zuerst; höchstens vier sind zu sehen.
     let photos: [Data]
+    /// Höhe von Uhr und Kopfleiste, die über dem Feld liegen.
+    var inset: CGFloat = 0
     @State private var open: [UIImage] = []
 
     static let card = CGSize(width: 94, height: 131)
     static let gap: CGFloat = 9
     static let columns = 8, rows = 8
     static let plane = CGSize(width: CGFloat(columns) * (card.width + gap), height: CGFloat(rows) * (card.height + gap))
-    /// Plätze der offenen Karten (Spalte, Reihe); alle liegen im sichtbaren Teil.
-    static let places: [(column: Int, row: Int)] = [(3, 4), (5, 4), (3, 3), (4, 2)]
+    /// Plätze der offenen Karten (Spalte, Reihe); alle liegen im sichtbaren Teil, keiner unter dem Kreuz links oben.
+    static let places: [(column: Int, row: Int)] = [(3, 4), (5, 4), (4, 3), (4, 2)]
 
     static func rect(column: Int, row: Int) -> CGRect {
         CGRect(x: CGFloat(column) * (card.width + gap) + gap / 2, y: CGFloat(row) * (card.height + gap) + gap / 2, width: card.width, height: card.height)
+    }
+
+    /// Höhe der Kopfleiste mit dem Kreuz; der Rest von `inset` gehört Uhr und Batterie.
+    static let bar: CGFloat = 44
+
+    /// Abdunkeln von oben nach unten.
+    static func shade(inset: CGFloat, height: CGFloat) -> [Gradient.Stop] {
+        let dark = Color(red: 0.03, green: 0.04, blue: 0.2)
+        let whole = max(height, 1), top = max(inset, bar)
+        func stop(_ y: CGFloat, _ strength: Double) -> Gradient.Stop {
+            Gradient.Stop(color: dark.opacity(strength), location: min(y / whole, 1))
+        }
+        return [stop(0, 0.97), stop(top - bar, 0.95), stop(top, 0.55), stop(top + 90, 0)]
     }
 
     static func scale(height: CGFloat) -> CGFloat { min(max(height / 300, 0.72), 1.15) }
@@ -61,8 +76,10 @@ struct CardField: View {
                            startPoint: .top, endPoint: .bottom)
         }
         .overlay {
-            // Oben dunkel für die Uhr und das Kreuz.
-            LinearGradient(colors: [Color(red: 0.03, green: 0.04, blue: 0.2).opacity(0.82), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.4))
+            // Hinter Uhr und Batterie fast deckend, damit dort kein heller Punkt einer Karte steht; hinter dem Kreuz noch dunkel.
+            GeometryReader { proxy in
+                LinearGradient(stops: Self.shade(inset: inset, height: proxy.size.height), startPoint: .top, endPoint: .bottom)
+            }
         }
         .overlay {
             LinearGradient(stops: [
@@ -102,7 +119,8 @@ struct CardField: View {
 }
 
 /// Je Tag bis zur ersten Abbuchung eine verdeckte Karte, zuletzt der Zahltag mit dem Zeichen der Währung. Ohne Gratis-Tage steht nur der
-/// heutige Zahltag da. Der Tag der Erinnerung ist umrandet, wenn sie möglich ist.
+/// heutige Zahltag da. Heute liegt etwas abseits: Von dort gezählt ist die fünfte Karte der fünfte Tag danach und die letzte der Zahltag.
+/// Der Tag der Erinnerung trägt eine Glocke, wenn sie möglich ist; sein Datum steht neben derselben Glocke über dem Knopf.
 struct PayDays: View {
     let trialDays: Int
     /// Abgebuchter Betrag, wie ihn Apple nennt.
@@ -110,6 +128,8 @@ struct PayDays: View {
     let charge: Date
     /// `nil`, wenn keine Erinnerung möglich ist.
     let reminderDay: Int?
+    /// Zusätzliche Lücke zwischen heute und den Tagen danach.
+    static let apart: CGFloat = 10
 
     static let most = 14
     private static let tile = CGSize(width: 26, height: 36)
@@ -120,14 +140,15 @@ struct PayDays: View {
     /// Breite einer Karte: höchstens 26, sonst so, dass alle mit kleiner Lücke in die Zeile passen.
     static func tileWidth(count: Int, available: CGFloat) -> CGFloat {
         guard count > 1 else { return tile.width }
-        return max(min(tile.width, (available - CGFloat(count - 1) * 4) / CGFloat(count)), 4)
+        return max(min(tile.width, (available - apart - CGFloat(count - 1) * 4) / CGFloat(count)), 4)
     }
 
     /// Mitte der Karte eines Tages; 0 = heute, der letzte = Zahltag.
     static func center(day: Int, count: Int, available: CGFloat) -> CGFloat {
         let width = tileWidth(count: count, available: available)
         guard count > 1 else { return width / 2 }
-        return width / 2 + CGFloat(day) * (available - width) / CGFloat(count - 1)
+        guard day > 0 else { return width / 2 }
+        return width / 2 + apart + CGFloat(day) * (available - apart - width) / CGFloat(count - 1)
     }
 
     /// „€“, „US$“ oder „zł“ aus dem Preis.
@@ -141,24 +162,19 @@ struct PayDays: View {
             GeometryReader { proxy in
                 let width = Self.tileWidth(count: count, available: proxy.size.width)
                 ForEach(0..<count, id: \.self) { day in
-                    card(isPayday: day == count - 1, width: width)
-                        .overlay {
-                            if day == reminderDay, day < count - 1 {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(KWStyle.fg, lineWidth: 2).padding(-4)
-                            }
-                        }
+                    card(isPayday: day == count - 1, isReminder: day == reminderDay, width: width)
                         .position(x: Self.center(day: day, count: count, available: proxy.size.width), y: Self.tile.height / 2)
                 }
             }
             .frame(height: Self.tile.height)
-            labels(count: count)
+            labels
         }
         .padding(.top, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }
 
-    private func labels(count: Int) -> some View {
+    private var labels: some View {
         HStack(spacing: 8) {
             Text(today)
             Spacer(minLength: 0)
@@ -168,18 +184,6 @@ struct PayDays: View {
         .minimumScaleFactor(0.7)
         .font(.system(size: min(KWStyle.scaled(13, .footnote), 17), weight: .semibold))
         .foregroundStyle(KWStyle.fg)
-        .overlay {
-            // Bei wenigen Tagen wäre zwischen den beiden Angaben kein Platz.
-            if let reminderDay, trialDays >= 5, reminderDay < count - 1 {
-                GeometryReader { proxy in
-                    Text(T("paywall.day.number", reminderDay))
-                        .font(.system(size: min(KWStyle.scaled(13, .footnote), 17)))
-                        .foregroundStyle(KWStyle.mute)
-                        .fixedSize()
-                        .position(x: Self.center(day: reminderDay, count: count, available: proxy.size.width), y: proxy.size.height / 2)
-                }
-            }
-        }
     }
 
     private var today: String { trialDays > 0 ? T("paywall.day.free") : T("paywall.day.pay", price) }
@@ -187,7 +191,7 @@ struct PayDays: View {
     private var spoken: String { trialDays > 0 ? today + ", " + longDateText(charge) + ": " + price : today }
 
     @ViewBuilder
-    private func card(isPayday: Bool, width: CGFloat) -> some View {
+    private func card(isPayday: Bool, isReminder: Bool, width: CGFloat) -> some View {
         if isPayday {
             Text(Self.sign(price))
                 .font(.system(size: 15, weight: .semibold))
@@ -197,6 +201,14 @@ struct PayDays: View {
                 .padding(.horizontal, 2)
                 .frame(width: width, height: Self.tile.height)
                 .background(KWStyle.fg, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+        } else if isReminder {
+            let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+            Image(systemName: "bell.fill")
+                .font(.system(size: min(width * 0.55, 14)))
+                .foregroundStyle(KWStyle.fg)
+                .frame(width: width, height: Self.tile.height)
+                .background(KWStyle.bg, in: shape)
+                .overlay { shape.strokeBorder(KWStyle.fg, lineWidth: 1.5) }
         } else if let back = CardTile.back {
             Image(uiImage: back).resizable().interpolation(.high).frame(width: width, height: Self.tile.height)
         } else {

@@ -320,6 +320,7 @@ struct CoinFace: View {
 
 /// Pflegetipps der Auswertung zu dieser Karte, als ruhiger Abschnitt; ohne Tipps nichts.
 struct CareTips: View {
+    @Environment(\.kwOnColor) private var isOnColor
     let tips: [String]
 
     var body: some View {
@@ -327,7 +328,7 @@ struct CareTips: View {
             VStack(alignment: .leading, spacing: 8) {
                 KWSectionTitle(T("result.care"))
                 ForEach(tips, id: \.self) { tip in
-                    Text(ConditionText.sentence(tip)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    Text(ConditionText.sentence(tip)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.quiet(isOnColor))
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

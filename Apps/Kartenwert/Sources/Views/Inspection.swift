@@ -69,6 +69,7 @@ struct EdgeMeasure<Content: View>: View {
 
 /// Vier Prüfpunkte nebeneinander; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
 struct InspectionScores: View {
+    @Environment(\.kwOnColor) private var isOnColor
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
     let guides: CenteringGuides?
@@ -92,7 +93,7 @@ struct InspectionScores: View {
                                 Text(T("cond.score", part.score(condition))).font(KWStyle.figure(17, relativeTo: .body))
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                 if let ratio = Self.ratio(part, guides) {
-                                    Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.mute)
+                                    Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.quiet(isOnColor))
                                 }
                             }
                             .layoutPriority(1)
@@ -122,11 +123,11 @@ struct InspectionScores: View {
             score(part.score(condition), isOn: isOn)
             Text(part.title)
                 .font(KWStyle.body(13, weight: isOn ? .semibold : .regular, relativeTo: .footnote))
-                .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+                .foregroundStyle(isOn ? KWStyle.fg : KWStyle.quiet(isOnColor))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let ratio = Self.ratio(part, guides) {
-                Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.mute).padding(.top, 1)
+                Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.quiet(isOnColor)).padding(.top, 1)
             }
         }
         .padding(.horizontal, isSpread ? 0 : 2)
@@ -143,7 +144,7 @@ struct InspectionScores: View {
         let words = Self.scoreWords()
         let number = Text(verbatim: "\(value)").font(KWStyle.figure(24, relativeTo: .title2)).fontWeight(isOn ? .semibold : .regular)
             .foregroundColor(KWStyle.fg)
-        func quiet(_ text: String) -> Text { Text(verbatim: text).font(KWStyle.body(13, relativeTo: .footnote)).foregroundColor(KWStyle.mute) }
+        func quiet(_ text: String) -> Text { Text(verbatim: text).font(KWStyle.body(13, relativeTo: .footnote)).foregroundColor(KWStyle.quiet(isOnColor)) }
         return ViewThatFits(in: .horizontal) {
             (quiet(words.before) + number + quiet(words.after)).fixedSize()
             (number + quiet("/10")).lineLimit(1).minimumScaleFactor(0.6)
@@ -198,6 +199,7 @@ struct PhotoScores: View {
 
 /// Zustand in Worten, gefundene Spuren und woher das Urteil kommt.
 struct ConditionNotes: View {
+    @Environment(\.kwOnColor) private var isOnColor
     let condition: CardCondition
 
     var body: some View {
@@ -209,7 +211,7 @@ struct ConditionNotes: View {
             Text(T("cond.photoNote"))
         }
         .font(KWStyle.body(15, relativeTo: .subheadline))
-        .foregroundStyle(KWStyle.mute)
+        .foregroundStyle(KWStyle.quiet(isOnColor))
         .fixedSize(horizontal: false, vertical: true)
     }
 }

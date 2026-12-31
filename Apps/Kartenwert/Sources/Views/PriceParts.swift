@@ -30,7 +30,7 @@ struct PriceBlock: View {
             if isLoading {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(T("live.loading")).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
+                    Text(T("live.loading")).font(KWStyle.body(17)).foregroundStyle(KWStyle.quiet(isOnColor))
                 }
                 .frame(minHeight: 64)
             } else if let unit = basis.unit {
@@ -119,7 +119,7 @@ struct PriceBlock: View {
     private func line(_ text: String, isQuiet: Bool = false) -> some View {
         Text(text)
             .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text))
-            .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
+            .foregroundStyle(isQuiet ? KWStyle.quiet(isOnColor) : KWStyle.fg)
     }
 
     /// Größe des Satzes am Preis: in sehr großer Schrift höchstens 26, damit er kleiner bleibt als der Kartenname.
@@ -143,7 +143,7 @@ struct PriceBlock: View {
         return Button { showsSource = true } label: {
             (Text(stamp) + arrow)
                 .font(KWStyle.body(13, relativeTo: .footnote, fitting: stamp, width: KWStyle.narrowest - 40))
-                .foregroundStyle(KWStyle.mute)
+                .foregroundStyle(KWStyle.quiet(isOnColor))
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -203,7 +203,7 @@ struct PriceScale: View {
     var body: some View {
         let ends = rangeEnds(range, currency: currency)
         VStack(alignment: .leading, spacing: 1) {
-            Text(T("price.range.title")).foregroundStyle(KWStyle.mute).minimumScaleFactor(0.7)
+            Text(T("price.range.title")).foregroundStyle(KWStyle.quiet(isOnColor)).minimumScaleFactor(0.7)
             scale
             HStack(spacing: 6) {
                 Text(ends.low)
@@ -244,6 +244,7 @@ struct PriceScale: View {
 
 /// Zustand als Einschätzung: links der Weg zur Nahansicht, rechts „Ändern“.
 struct ConditionRow: View {
+    @Environment(\.kwOnColor) private var isOnColor
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
     /// Die vier Noten folgen: normal als eigene Zeile darunter (`InspectionScores`), in großer Schrift hier als Satz.
@@ -275,7 +276,7 @@ struct ConditionRow: View {
             Text(line)
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: line, width: room))
             (Text(detail) + arrow)
-                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.mute)
+                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.quiet(isOnColor))
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -322,6 +323,7 @@ struct BigNumber: View {
 
 /// Was man zum Preis noch wissen sollte: was nicht genau passt, die Summe mehrerer Stücke.
 struct PriceNotes: View {
+    @Environment(\.kwOnColor) private var isOnColor
     let basis: Valuation.PriceBasis
     let currency: String
     var quantity = 1
@@ -350,7 +352,7 @@ struct PriceNotes: View {
                 }
             }
             .font(KWStyle.body(15, relativeTo: .subheadline))
-            .foregroundStyle(KWStyle.mute)
+            .foregroundStyle(KWStyle.quiet(isOnColor))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -378,14 +380,16 @@ struct PriceNotes: View {
 
 /// Textlink mit Pfeil: öffnet die Suche nach verkauften Stücken bei eBay im Browser.
 struct SoldItemsLink: View {
+    @Environment(\.kwOnColor) private var isOnColor
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     let url: URL
-    /// Als ruhige Fläche wie „Ändern“, wenn darüber nur Text steht; in sehr großer Schrift immer ein Textlink.
+    /// Als ruhige Fläche wie „Ändern“, wenn darüber nur Text steht; in sehr großer Schrift nur auf farbigem Grund, sonst als Textlink.
     var isPill = false
 
     var body: some View {
-        let hasShape = isPill && !typeSize.isAccessibilitySize
+        let hasShape = isPill && (isOnColor || !typeSize.isAccessibilitySize)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         Link(destination: url) {
             // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
             (Text(title) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
@@ -393,8 +397,16 @@ struct SoldItemsLink: View {
             .multilineTextAlignment(.leading)
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, hasShape ? 18 : 0)
+            .padding(.vertical, hasShape && isOnColor ? 6 : 0)
             .frame(minHeight: 44, alignment: .leading)
-            .background { if hasShape { Capsule().fill(KWStyle.soft) } }
+            .background {
+                if hasShape, isOnColor {
+                    // Mit heller Kante, damit die Taste auf dem dunklen Grund klar begrenzt ist.
+                    shape.fill(Color.white.opacity(0.16)).overlay { shape.strokeBorder(Color.white.opacity(0.6), lineWidth: 1.5) }
+                } else if hasShape {
+                    Capsule().fill(KWStyle.soft)
+                }
+            }
             .contentShape(Rectangle())
         }
         .accessibilityLabel(title)

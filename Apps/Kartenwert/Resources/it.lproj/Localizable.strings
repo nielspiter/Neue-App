@@ -677,4 +677,4 @@
 "look.bold" = "Nuovo";
 "paywall.day.free" = "Oggi gratis";
 "paywall.day.pay" = "Oggi %@";
-"paywall.day.number" = "Giorno %d";
+"paywall.remind.date" = "Se vuoi, promemoria: %@.";

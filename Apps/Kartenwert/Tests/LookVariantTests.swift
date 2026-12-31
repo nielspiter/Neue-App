@@ -71,6 +71,26 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// In jeder Reihe beginnen alle Texte auf einer Höhe, jeder mit demselben Einzug, und die oberen Stücke haben Abstand.
+    func testCaptionsShareLinesAndIndent() {
+        for width: CGFloat in [375, 402, 440] {
+            for kinds in examples where kinds.count > 1 {
+                let spots = CardTable.plan(kinds, width: width, wanted: 232, caption: 40).spots
+                XCTAssertEqual(spots[0].caption.minY, spots[1].caption.minY, accuracy: 0.01)
+                XCTAssertGreaterThanOrEqual(spots[1].box.minX - spots[0].box.maxX, CardTable.topGap - 0.01)
+                XCTAssertEqual(spots[0].caption.minX, KWStyle.side, accuracy: 0.01, "Linie der Summe")
+                for spot in spots { XCTAssertEqual(spot.caption.minX - spot.box.minX, CardTable.indent, accuracy: 0.01) }
+                for spot in spots.dropFirst(2) { XCTAssertEqual(spot.caption.minY, spots[2].caption.minY, accuracy: 0.01) }
+            }
+        }
+    }
+
+    func testAllNamesShareOneSize() {
+        XCTAssertEqual(CardTable.titleScale([], size: 13), 1)
+        XCTAssertEqual(CardTable.titleScale([(text: "Ada", width: 200)], size: 13), 1)
+        XCTAssertEqual(CardTable.titleScale([(text: "Ada", width: 200), (text: "Ein sehr langer Name einer Karte", width: 40)], size: 13), 0.85)
+    }
+
     func testStartLayoutCanLeaveTheStepBelow() {
         XCTAssertTrue(StartLayout(height: 700).keepsStep, "Bisherige Seite unverändert")
     }
@@ -84,6 +104,22 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(red.dim, 0.9)
         XCTAssertGreaterThan(red.saturation, 0.6)
         XCTAssertLessThan(CardRoom.floorBrightness, 0.3)
+    }
+
+    /// Nebentext auf dem hellsten möglichen Grund (graue Karte) hat mindestens 4,5:1.
+    func testQuietTextIsReadableOnTheRoom() {
+        func light(_ value: Double) -> Double { value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+        let hex = KWStyle.muteOnColorHex
+        let red = light(Double((hex >> 16) & 0xFF) / 255), green = light(Double((hex >> 8) & 0xFF) / 255), blue = light(Double(hex & 0xFF) / 255)
+        let text = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        XCTAssertGreaterThan((text + 0.05) / (light(CardRoom.floorBrightness) + 0.05), 7)
+    }
+
+    func testFadeHasNoEdge() {
+        XCTAssertEqual(CardRoom.eased(0), 0)
+        XCTAssertEqual(CardRoom.eased(1), 1)
+        XCTAssertLessThan(CardRoom.eased(0.1), 0.03)
+        XCTAssertGreaterThan(CardRoom.eased(0.9), 0.97)
     }
 
     func testVividColorsLeadTheRoom() {
@@ -134,6 +170,11 @@ final class LookVariantTests: XCTestCase {
             let step = PayDays.center(day: 1, count: count, available: 335) - PayDays.center(day: 0, count: count, available: 335)
             XCTAssertGreaterThanOrEqual(step + 0.01, width, "\(count) Karten überlappen")
         }
+        // Von heute an gezählt liegt die Glocke auf der fünften Karte, zwei Tage vor der Abbuchung.
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: now, to: offer.reminder(now: now)).day, 5)
+        let first = PayDays.center(day: 1, count: 8, available: 335) - PayDays.center(day: 0, count: 8, available: 335)
+        let next = PayDays.center(day: 2, count: 8, available: 335) - PayDays.center(day: 1, count: 8, available: 335)
+        XCTAssertEqual(first - next, PayDays.apart, accuracy: 0.01, "Heute liegt abseits")
         XCTAssertFalse(PayDays.isShown(trialDays: 30))
         XCTAssertEqual(PayDays.sign("29,99\u{00A0}€"), "€")
         XCTAssertEqual(PayDays.sign("US$29.99"), "US$")

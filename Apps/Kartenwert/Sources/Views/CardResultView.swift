@@ -240,10 +240,11 @@ struct CardResultView: View {
                 .padding(.top, typeSize.isAccessibilitySize ? 24 : 10)
             KWHairline().padding(.bottom, 8)
             conditionRow
-            roomLinks.padding(.top, 2)
+            roomLinks.padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { RoomFloor(room: room) }
+        // In sehr großer Schrift ist schon der ganze Hintergrund tief; der Übergang würde dort Bild und Namen darüber verdecken.
+        .background { if !typeSize.isAccessibilitySize { RoomFloor(room: room) } }
     }
 
     /// Name und Ausgabe in einer Zeile; passt das nicht, untereinander.
@@ -268,12 +269,12 @@ struct CardResultView: View {
         let sold = basis.isProven ? Valuation.soldItemsURL(analysis) : nil
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 16) {
-                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold).fixedSize() }
+                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold, isPill: true).fixedSize() }
                 Spacer(minLength: 0)
                 KWJump(title: T("detail.more"), target: "more").fixedSize()
             }
             VStack(alignment: .leading, spacing: 0) {
-                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold) }
+                if let sold { SoldItemsLink(title: T("sold.cards"), url: sold, isPill: true) }
                 KWJump(title: T("detail.more"), target: "more")
             }
         }
@@ -329,7 +330,9 @@ struct CardResultView: View {
             KWHairline()
             PriceNotes(basis: basis, currency: currency, quantity: quantity, languageCaveat: Valuation.languageCaveat(analysis.card))
             // Mit Marktpreis steht der Weg zu den Verkäufen schon beim Preis.
-            if !basis.isProven, let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10) }
+            if !basis.isProven, let url = Valuation.soldItemsURL(analysis) {
+                SoldItemsLink(title: T("sold.cards"), url: url, isPill: showsRoom).padding(.vertical, showsRoom ? 0 : -10)
+            }
             Stepper(value: $quantity, in: 1...99) {
                 Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit().kwCounts(quantity)
             }
@@ -352,7 +355,7 @@ struct CardResultView: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.quiet(showsRoom)).fixedSize(horizontal: false, vertical: true)
     }
 
     private func filed(_ card: CollectedCard) -> some View {
