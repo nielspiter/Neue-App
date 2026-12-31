@@ -73,7 +73,7 @@ struct RootView: View {
 
     var body: some View {
         offering
-            .modifier(Notices(notice: $notice, onPhotos: pickPhotos, onFiles: pickFile))
+            .modifier(Notices(notice: $notice, isCovered: scanned != nil || nav.openDoc != nil, onPhotos: pickPhotos, onFiles: pickFile))
             .modifier(LostNotice(lost: $lost, onClose: { intake.discarded($0, store: store) }, onRescan: { nav.request = .scan }))
             .reviewPrompt(core: core, isBusy: scanned != nil || showCamera)
             .onAppear(perform: start)
@@ -527,18 +527,21 @@ extension View {
     /// Für Rückfragen und Blätter von iOS, in denen kein eigener Hinweis stehen kann.
     func holdsIncoming(when isOn: Bool) -> some View { modifier(IncomingHold(isOn: isOn)) }
     func showsWaitingFile() -> some View { modifier(WaitingFile()) }
+    /// Für Bildschirme über den Reitern (Papier, Abgelegt): sagt, wenn sich eine Änderung nicht sichern ließ.
+    func tellsSaveFailed() -> some View { modifier(SaveFailedNotice()) }
 }
 
 /// Hinweise zu Kamera, Einlesen und Speichern an einer Stelle.
 private struct Notices: ViewModifier {
     @Binding var notice: ScanNotice?
+    /// Ein Papier oder der Laufzettel liegt darüber: Dort steht der Hinweis selbst, hier käme er nicht durch.
+    let isCovered: Bool
     let onPhotos: () -> Void
     let onFiles: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(\.openURL) private var openURL
 
     func body(content: Content) -> some View {
-        @Bindable var store = store
         content
             .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
                    presenting: notice) { item in
@@ -556,9 +559,19 @@ private struct Notices: ViewModifier {
             .alert(T("store.unopened", count: store.unopened), isPresented: Binding(get: { store.unopened > 0 }, set: { if !$0 { store.unopened = 0 } })) {
                 Button(T("common.close"), role: .cancel) {}
             }
-            .alert(T("store.saveFailed"), isPresented: $store.saveFailed) {
-                Button(T("common.close"), role: .cancel) {}
-            }
+            .modifier(SaveFailedNotice(isCovered: isCovered))
+    }
+}
+
+/// „Die Änderung wurde nicht gespeichert.“ Immer auf dem Bildschirm, der gerade oben liegt.
+private struct SaveFailedNotice: ViewModifier {
+    var isCovered = false
+    @Environment(DocStore.self) private var store
+
+    func body(content: Content) -> some View {
+        content.alert(T("store.saveFailed"), isPresented: Binding(get: { store.saveFailed && !isCovered }, set: { if !$0, !isCovered { store.saveFailed = false } })) {
+            Button(T("common.close"), role: .cancel) {}
+        }
     }
 }
 

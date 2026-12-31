@@ -55,6 +55,7 @@ struct DocumentView: View {
         .background(Palette.paper.ignoresSafeArea())
         .holdsIncoming(when: isBusy)
         .deadlineEditor($editing)
+        .tellsSaveFailed()
         .sheet(isPresented: $showPDF) {
             if let doc { OriginalView(title: doc.title, url: store.pdfURL(for: doc)).dynamicTypeSize(...Typo.largest) }
         }
@@ -63,7 +64,8 @@ struct DocumentView: View {
         .modifier(PageVersions(docID: docID, editPages: $editPages, showPrevious: $showPrevious, restoreFailed: $restoreFailed, cardFailed: $cardFailed))
         .alert(T("doc.deleteConfirm"), isPresented: $confirmDelete) {
             Button(T("doc.delete"), role: .destructive) {
-                if let doc { store.delete(doc) }
+                // Ließ es sich nicht löschen, bleibt das Papier offen, mit dem Hinweis.
+                if let doc, !store.delete(doc) { return }
                 dismiss()
             }
             Button(T("common.cancel"), role: .cancel) {}

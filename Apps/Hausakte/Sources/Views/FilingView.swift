@@ -158,6 +158,7 @@ struct FilingView: View {
                 DeadlineEditor(deadline: draft.deadline, suggestedKind: draft.kind.usualDeadline) { new in
                     self.draft?.deadline = new
                     touched.insert("deadline")
+                    return true
                 }
             }
         }
@@ -816,8 +817,10 @@ extension Deadline {
 /// Frist eintragen, prüfen oder ändern.
 struct DeadlineEditor: View {
     let deadline: Deadline?
-    let onSave: (Deadline?) -> Void
+    /// `false`: Es ließ sich nicht sichern. Dann bleibt das Blatt mit der Eingabe offen.
+    let onSave: (Deadline?) -> Bool
 
+    @State private var saveFailed = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(DocStore.self) private var store
@@ -829,7 +832,7 @@ struct DeadlineEditor: View {
     /// Der Stand beim Öffnen: Nur eine Änderung daran gilt als begonnene Eingabe.
     @State private var start: Deadline
 
-    init(deadline: Deadline?, suggestedKind: Deadline.Kind, onSave: @escaping (Deadline?) -> Void) {
+    init(deadline: Deadline?, suggestedKind: Deadline.Kind, onSave: @escaping (Deadline?) -> Bool) {
         self.deadline = deadline
         self.onSave = onSave
         let kind = deadline?.kind ?? suggestedKind
@@ -856,8 +859,7 @@ struct DeadlineEditor: View {
                 reminderSection
                 if deadline != nil {
                     Button(T("deadline.remove"), role: .destructive) {
-                        onSave(nil)
-                        dismiss()
+                        finish(nil)
                     }
                 }
             }
@@ -871,8 +873,7 @@ struct DeadlineEditor: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        onSave(Deadline.edited(from: deadline, kind: kind, date: date, leadDays: leadDays, remind: remind))
-                        dismiss()
+                        finish(Deadline.edited(from: deadline, kind: kind, date: date, leadDays: leadDays, remind: remind))
                     }
                 }
             }
@@ -881,7 +882,12 @@ struct DeadlineEditor: View {
         .onChange(of: kind) { old, new in
             if leadDays == old.defaultLeadDays { leadDays = new.defaultLeadDays }
         }
+        .alert(T("store.saveFailed"), isPresented: $saveFailed) { Button(T("common.close"), role: .cancel) {} }
         .presentationDetents([.medium, .large])
+    }
+
+    private func finish(_ new: Deadline?) {
+        if onSave(new) { dismiss() } else { saveFailed = true }
     }
 
     /// Ein Schalter steht hier nur, wenn Erinnerungen auch kommen dürfen; sonst der eine Schritt dorthin.

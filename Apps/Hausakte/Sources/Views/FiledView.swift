@@ -44,6 +44,7 @@ struct FiledView: View {
         .background(Palette.paper.ignoresSafeArea())
         .coversStatusBar()
         .deadlineEditor($editing)
+        .tellsSaveFailed()
         .onAppear {
             UIAccessibility.post(notification: .screenChanged, argument: nil)
             if reduceMotion { isLying = true } else { withAnimation(.easeOut(duration: 0.35)) { isLying = true } }

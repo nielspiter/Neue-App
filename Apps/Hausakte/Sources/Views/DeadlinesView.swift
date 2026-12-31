@@ -275,7 +275,7 @@ struct MissingDeadlineRow: View {
     private func setNone() {
         var d = doc
         d.setDeadline(nil)
-        withAnimation(.easeOut(duration: 0.25)) { store.update(d) }
+        withAnimation(.easeOut(duration: 0.25)) { _ = store.update(d) }
     }
 }
 
@@ -412,8 +412,13 @@ private struct DeadlineEditing: ViewModifier {
                 // Der Stand von jetzt, nicht der beim Öffnen des Blatts.
                 var current = store.docs.first { $0.id == doc.id } ?? doc
                 current.setDeadline(new)
-                store.update(current)
+                guard store.update(current) else {
+                    // Das Blatt sagt es selbst; darunter käme der Hinweis nicht durch.
+                    store.saveFailed = false
+                    return false
+                }
                 if new?.remind == true { Task { await nav.askForReminders(store: store) } }
+                return true
             }
             .holdsIncoming()
         }

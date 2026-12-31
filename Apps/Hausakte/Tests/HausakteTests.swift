@@ -670,6 +670,54 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(DocStore(root: root).docs.count, 1)
     }
 
+    /// Wer ändert oder löscht, erfährt vom Speicher selbst, ob es gelang; nur dann schließt ein Blatt mit seiner Eingabe.
+    func testFailedChangeIsReportedToTheCaller() throws {
+        let store = DocStore(root: root)
+        let pdf = PDFMaker.pdf(from: [scanImage(["x"])])
+        let doc = try store.add(Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["x"]), pdf: pdf)
+        XCTAssertTrue(store.setContacts(["Hausarzt"]))
+        let fm = FileManager.default
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: root.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: root.path) }
+        var changed = doc
+        changed.title = "Reisepass"
+        XCTAssertFalse(store.update(changed))
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertFalse(store.setContacts(["Hausarzt", "Nachbarin"]))
+        XCTAssertFalse(store.delete(doc))
+        XCTAssertEqual(store.docs.map(\.title), ["Pass"], "gezeigt wird, was gesichert ist")
+        XCTAssertEqual(store.index.contacts, ["Hausarzt"])
+        XCTAssertTrue(fm.fileExists(atPath: store.pdfURL(for: doc).path))
+
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: root.path)
+        XCTAssertTrue(store.update(changed))
+        XCTAssertTrue(store.update(changed), "nichts zu ändern ist kein Fehler")
+        XCTAssertEqual(DocStore(root: root).docs.map(\.title), ["Reisepass"])
+        XCTAssertTrue(store.delete(changed))
+    }
+
+    /// Bleiben eingelesene Seiten liegen, heißt es nicht „gelöscht“.
+    func testEraseSaysWhenScannedPagesRemain() async throws {
+        let suite = "akte-erase-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let fm = FileManager.default
+        let parent = fm.temporaryDirectory.appendingPathComponent("akte-inbox-" + UUID().uuidString)
+        let inbox = parent.appendingPathComponent("inbox")
+        try fm.createDirectory(at: inbox, withIntermediateDirectories: true)
+        defer {
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: parent.path)
+            try? fm.removeItem(at: parent)
+        }
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: parent.path)
+        let store = DocStore(root: root, inbox: inbox)
+        let failed = await Cleanup.eraseEverything(store: store, defaults: defaults, inbox: inbox, center: FakeCenter())
+        XCTAssertFalse(failed)
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: parent.path)
+        let gone = await Cleanup.eraseEverything(store: store, defaults: defaults, inbox: inbox, center: FakeCenter())
+        XCTAssertTrue(gone)
+    }
+
     /// Nachprüfung Fehler 6: Auch beim zweiten Schaden bleibt eine Kopie, beide Fassungen sind erhalten.
     func testSecondDamageKeepsBothCopies() throws {
         let first = DocStore(root: root)

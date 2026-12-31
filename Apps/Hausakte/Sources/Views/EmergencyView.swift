@@ -535,6 +535,7 @@ struct ContactsEditor: View {
     @Environment(DocStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -556,12 +557,18 @@ struct ContactsEditor: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        store.setContacts(text.components(separatedBy: .newlines))
-                        dismiss()
+                        if store.setContacts(text.components(separatedBy: .newlines)) {
+                            dismiss()
+                        } else {
+                            // Das Blatt bleibt mit dem Getippten offen und sagt es selbst.
+                            store.saveFailed = false
+                            saveFailed = true
+                        }
                     }
                 }
             }
         }
+        .alert(T("store.saveFailed"), isPresented: $saveFailed) { Button(T("common.close"), role: .cancel) {} }
         .onAppear { text = store.index.contacts.joined(separator: "\n") }
     }
 }

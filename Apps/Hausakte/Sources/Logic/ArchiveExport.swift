@@ -139,9 +139,11 @@ enum Cleanup {
     /// `false`, wenn sich nicht alles löschen ließ.
     static func eraseEverything(store: DocStore, defaults: UserDefaults = .standard, inbox: URL = ScanInbox.directory,
                                 center: ReminderCenter = SystemReminderCenter()) async -> Bool {
-        let gone = store.wipe()
+        let isEmpty = store.wipe()
         sharedCopies()
         ScanInbox.clear(in: inbox)
+        // Auch noch nicht abgelegte Seiten sind Papiere.
+        let gone = isEmpty && !FileManager.default.fileExists(atPath: inbox.path)
         Incoming.clear()
         PageThumbs.clear()
         QuoteLocator.clear()

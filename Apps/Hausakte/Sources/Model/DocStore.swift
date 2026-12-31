@@ -237,8 +237,10 @@ final class DocStore {
         return doc
     }
 
-    func update(_ doc: Doc) {
-        guard let i = index.docs.firstIndex(where: { $0.id == doc.id }), index.docs[i] != doc else { return }
+    /// `false`, wenn sich die Änderung nicht sichern ließ. Dann gilt weiter der alte Stand.
+    @discardableResult
+    func update(_ doc: Doc) -> Bool {
+        guard let i = index.docs.firstIndex(where: { $0.id == doc.id }), index.docs[i] != doc else { return true }
         var doc = doc
         let old = index.docs[i]
         if old.folder != doc.folder { doc.serial = nextSerial(in: doc.folder) }
@@ -252,19 +254,22 @@ final class DocStore {
             case .deadline: return old.deadline == doc.deadline && old.noDeadline == doc.noDeadline
             }
         }
-        change { $0.docs[i] = doc }
+        return change { $0.docs[i] = doc }
     }
 
-    func delete(_ doc: Doc) {
+    /// `false`: Es ließ sich nicht löschen und ist unverändert da.
+    @discardableResult
+    func delete(_ doc: Doc) -> Bool {
         // Erst das Verzeichnis: Scheitert es, bleibt auch die PDF. Scheitert danach die PDF, holt das nächste Lesen es nach.
         let isGone = change { next in
             next.docs.removeAll { $0.id == doc.id }
             next.trashed = (next.trashed ?? []) + [doc.id]
         }
-        guard isGone else { return }
+        guard isGone else { return false }
         removeFiles(of: doc.id)
         // Liegen seine Seiten noch in der Zwischenablage, käme es sonst zurück.
         ScanInbox.queue.async { [inbox] in ScanInbox.clear(doc.id, in: inbox) }
+        return true
     }
 
     // MARK: Seiten ändern
@@ -417,7 +422,9 @@ final class DocStore {
         }
     }
 
-    func setContacts(_ lines: [String]) {
+    /// `false`, wenn sie sich nicht sichern ließen.
+    @discardableResult
+    func setContacts(_ lines: [String]) -> Bool {
         change { $0.contacts = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
     }
 
