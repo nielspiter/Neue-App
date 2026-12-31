@@ -165,3 +165,11 @@ PREMIUM
 - Regale, Suche, PDF, Tabelle, Leitfäden und „Ähnliche Bilder“: erst nach grünem Bau und Bildschirmfotos bewerben.
 - Name und Anschrift auf der Datenschutzseite (Schritt des Inhabers).
 - Echte Testfotos mit bekanntem Wert und ein Lauf mit der echten KI stehen aus (nur mit Ja des Inhabers).
+
+## Datenschutz-Angaben für Apple
+
+Kein Tracking. Zweck überall „App-Funktionalität“, nicht mit der Person verknüpft. Muss zu `Resources/PrivacyInfo.xcprivacy` passen.
+
+- Fotos oder Videos (Fotos der Stücke)
+- Andere Nutzerinhalte (Beschreibung, Angaben, Fragen)
+- Geräte-ID (zufällige Kennung zur Begrenzung der Anfragen)
