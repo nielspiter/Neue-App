@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "paywall.reminder" = "Herinnering op dag %ld.";
 "paywall.reminder.ask" = "Herinnering op dag %ld als je meldingen toestaat.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "help.when.now" = "meteen";
 "help.when.before" = "vóór de termijn";
 "help.when.until" = "binnen de termijn";

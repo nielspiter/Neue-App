@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, primeira cobrança hoje. Renova-se automaticamente. Cancelável até 24 horas antes do fim.";
 "paywall.reminder" = "Lembrete no dia %ld.";
 "paywall.reminder.ask" = "Lembrete no dia %ld se permitir notificações.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "help.when.now" = "de imediato";
 "help.when.before" = "antes do prazo";
 "help.when.until" = "dentro do prazo";

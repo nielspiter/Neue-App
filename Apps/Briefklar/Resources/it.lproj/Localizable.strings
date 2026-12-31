@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.reminder" = "Promemoria al giorno %ld.";
 "paywall.reminder.ask" = "Promemoria al giorno %ld se consenti le notifiche.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "help.when.now" = "subito";
 "help.when.before" = "prima della scadenza";
 "help.when.until" = "entro la scadenza";

@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "paywall.reminder" = "Erinnerung an Tag %ld.";
 "paywall.reminder.ask" = "Erinnerung an Tag %ld, wenn du Mitteilungen erlaubst.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "help.when.now" = "sofort";
 "help.when.before" = "vor der Frist";
 "help.when.until" = "bis zur Frist";

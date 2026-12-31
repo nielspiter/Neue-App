@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, first charge today. Renews automatically. Cancel up to 24 hours before it ends.";
 "paywall.reminder" = "Reminder on day %ld.";
 "paywall.reminder.ask" = "Reminder on day %ld if you allow notifications.";
+"paywall.renewsLine" = "%@, renews automatically";
 "help.when.now" = "right away";
 "help.when.before" = "before the deadline";
 "help.when.until" = "by the deadline";

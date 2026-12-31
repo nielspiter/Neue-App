@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
 "paywall.reminder" = "Przypomnienie w dniu %ld.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %ld, jeśli zezwolisz na powiadomienia.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "help.when.now" = "od razu";
 "help.when.before" = "przed terminem";
 "help.when.until" = "w terminie";

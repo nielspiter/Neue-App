@@ -399,6 +399,7 @@
 "paywall.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique. Résiliable jusqu'à 24 heures avant la fin.";
 "paywall.reminder" = "Rappel au jour %ld.";
 "paywall.reminder.ask" = "Rappel au jour %ld si vous autorisez les notifications.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "help.when.now" = "tout de suite";
 "help.when.before" = "avant l’échéance";
 "help.when.until" = "dans le délai";
