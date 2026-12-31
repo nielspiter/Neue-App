@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Impossible à évaluer avec certitude";
 "video.fail.unclear.d" = "Trop peu de répétitions nettes étaient visibles. Il en faut au moins deux complètes ou, pour un maintien, quelques secondes stables.";
 "video.first20" = "Les 20 premières secondes sont analysées.";
-"next.offer" = "Suggestion : %@";
+"next.offer" = "Essaie %@ aujourd’hui";
 "advice.brake.pause" = "Ça fait un moment, commence plus léger.";
 "advice.brake.effort" = "C’était très dur la dernière fois, n’augmente pas aujourd’hui.";
 "advice.brake.pain" = "Tu as signalé des douleurs, n’augmente pas aujourd’hui.";

@@ -920,7 +920,7 @@
 "video.fail.unclear" = "No se puede valorar con seguridad";
 "video.fail.unclear.d" = "Se vieron muy pocas repeticiones claras. Hacen falta al menos dos completas o, si mantienes la posición, unos segundos quietos.";
 "video.first20" = "Se analizan los primeros 20 segundos.";
-"next.offer" = "Sugerencia: %@";
+"next.offer" = "Prueba hoy %@";
 "advice.brake.pause" = "Hace tiempo que no la entrenas, empieza más ligero.";
 "advice.brake.effort" = "La última vez fue muy duro, hoy no aumentes.";
 "advice.brake.pain" = "Indicaste dolor, hoy no aumentes.";

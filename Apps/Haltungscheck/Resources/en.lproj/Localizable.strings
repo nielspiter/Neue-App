@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Can’t be judged reliably";
 "video.fail.unclear.d" = "There were too few clear reps. It takes at least two full ones, or a few steady seconds for holds.";
 "video.first20" = "Only the first 20 seconds are analysed.";
-"next.offer" = "Suggestion: %@";
+"next.offer" = "Try %@ today";
 "advice.brake.pause" = "It’s been a while, start lighter.";
 "advice.brake.effort" = "Last time was very hard, don’t increase today.";
 "advice.brake.pain" = "You reported pain, don’t increase today.";

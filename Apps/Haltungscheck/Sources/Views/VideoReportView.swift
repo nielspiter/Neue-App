@@ -299,9 +299,9 @@ struct VideoReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
-            painNote.padding(.top, 10)
+            painNote.padding(.top, 16)
             // Die Grenze steht vor den Winkeln, damit auch „im Zielbereich“ nie wie eine Entwarnung dasteht.
-            boldNotes(hasFindings: !findings.isEmpty, hidden: isOutside ? results : []).padding(.top, 2)
+            boldNotes(hasFindings: !findings.isEmpty, hidden: isOutside ? results : []).padding(.top, 14)
             if !isOutside { boldAngles(results).padding(.top, 10).padding(.bottom, 14) }
             if typeSize.isAccessibilitySize {
                 Button(T("video.retake"), action: retake)
@@ -385,7 +385,7 @@ struct VideoReportView: View {
             text = text + Text(" " + note.replacingOccurrences(of: " ", with: "\u{00A0}")).font(Brand.font(.body)).kerning(0).foregroundStyle(Brand.muted)
         }
         return text
-            .font(Brand.headingBig(typeSize.isAccessibilitySize ? 34 : 30))
+            .font(Brand.headingBig(typeSize.isAccessibilitySize ? 34 : 33))
             .kerning(-0.6)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)

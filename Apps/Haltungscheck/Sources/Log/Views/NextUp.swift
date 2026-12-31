@@ -76,7 +76,7 @@ struct PlannedLift: Identifiable, Equatable {
     let unit: String
     /// „3 × 8“, beim Halten nur „3 Sätze“, denn die Sekunden stehen schon als Zahl da.
     let sets: String
-    /// „Vorschlag: 70 kg“, wenn letztes Mal alle Sätze geschafft sind und nichts dagegen spricht. Angenommen wird er im Training.
+    /// „Heute 70 kg probieren“, wenn letztes Mal alle Sätze geschafft sind und nichts dagegen spricht. Angenommen wird er im Training.
     let offer: String?
     /// Warum heute nichts vorgeschlagen wird, z. B. „Länger nicht trainiert, fang leichter an.“
     let note: String?

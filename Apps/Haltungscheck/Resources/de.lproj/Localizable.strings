@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Nicht sicher zu beurteilen";
 "video.fail.unclear.d" = "Dafür waren zu wenige klare Wiederholungen zu sehen. Es braucht mindestens zwei ganze, beim Halten ein paar ruhige Sekunden.";
 "video.first20" = "Ausgewertet werden die ersten 20 Sekunden.";
-"next.offer" = "Vorschlag: %@";
+"next.offer" = "Heute %@ probieren";
 "advice.brake.pause" = "Länger nicht trainiert, fang leichter an.";
 "advice.brake.effort" = "Letztes Mal war es sehr schwer, heute nicht steigern.";
 "advice.brake.pain" = "Du hast Schmerzen angegeben, heute nicht steigern.";

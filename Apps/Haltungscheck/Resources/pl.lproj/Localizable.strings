@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Nie da się pewnie ocenić";
 "video.fail.unclear.d" = "Widać było za mało wyraźnych powtórzeń. Potrzebne są co najmniej dwa pełne, a przy utrzymywaniu pozycji kilka spokojnych sekund.";
 "video.first20" = "Analizowane jest pierwsze 20 sekund.";
-"next.offer" = "Propozycja: %@";
+"next.offer" = "Spróbuj dziś %@";
 "advice.brake.pause" = "Dłuższa przerwa, zacznij lżej.";
 "advice.brake.effort" = "Ostatnio było bardzo ciężko, dziś nie zwiększaj.";
 "advice.brake.pain" = "Zgłoszono ból, dziś nie zwiększaj.";

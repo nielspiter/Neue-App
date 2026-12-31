@@ -118,7 +118,7 @@ final class LookVariantTests: XCTestCase {
             for kg in stride(from: 22.5, through: 300, by: 2.5) {
                 let text = kg == kg.rounded() ? String(Int(kg)) : String(Int(kg)) + ",5"
                 let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: kg, number: text, unit: "kg", sets: "3 × 8",
-                                       offer: "Vorschlag: 70 kg", note: nil)
+                                       offer: "Heute 70 kg probieren", note: nil)
                 let base = BoldTrainingLook.of(width: width, height: height)
                 let look = base.grown(item, width: width, top: top, viewport: height - top - 128, rows: 4, scale: 1, unit: .kg)
                 XCTAssertGreaterThanOrEqual(look.radius, base.radius)
@@ -138,7 +138,7 @@ final class LookVariantTests: XCTestCase {
     /// 65 kg und vier weitere Übungen: Das Gewicht rückt näher an den Kopf, und die Scheibe wird größer.
     func testFreeRoomGoesToThePlate() {
         let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: 65, number: "65", unit: "kg", sets: "3 × 8",
-                               offer: "Vorschlag: 70 kg", note: nil)
+                               offer: "Heute 70 kg probieren", note: nil)
         let base = BoldTrainingLook.of(width: 420, height: 828)
         let look = base.grown(item, width: 420, top: 68, viewport: 632, rows: 4, scale: 1, unit: .kg)
         XCTAssertGreaterThan(look.radius, base.radius)
@@ -149,7 +149,7 @@ final class LookVariantTests: XCTestCase {
     /// Vier weitere Übungen passen samt Sätzen und Gewicht über die Tasten, vom iPhone SE an.
     func testFourRowsFitAboveTheButtons() {
         let item = PlannedLift(id: UUID(), name: "T", lift: LiftLibrary.lift("squat"), todayKg: 65, number: "65", unit: "kg", sets: "3 × 8",
-                               offer: "Vorschlag: 70 kg", note: nil)
+                               offer: "Heute 70 kg probieren", note: nil)
         for (width, height, top) in [(CGFloat(375), CGFloat(618), CGFloat(20)), (393, 769, 59), (420, 828, 68)] {
             let viewport = height - top - 128
             let look = BoldTrainingLook.of(width: width, height: height).grown(item, width: width, top: top, viewport: viewport, rows: 4, scale: 1, unit: .kg)
@@ -167,6 +167,29 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThanOrEqual((BoldNumber.breadth(value) + 0.06) * size + BoldNumber.breadth("kg") * unit, 211, value)
         }
         XCTAssertGreaterThan(BoldNumber.fit("70", unit: "kg", room: 235, largest: 158), 140)
+    }
+
+    // MARK: Verlauf und Bezahlseite
+
+    /// Nur das neueste Training steht groß, und nur in der neuen Gestaltung.
+    func testOnlyTheLatestWorkoutLeads() {
+        XCTAssertEqual(TimelineRow.Style.of(isBold: false, isLatest: true), .even)
+        XCTAssertEqual(TimelineRow.Style.of(isBold: true, isLatest: true), .latest)
+        XCTAssertEqual(TimelineRow.Style.of(isBold: true, isLatest: false), .older)
+        let share = LoadPlace.row.diameter / LoadPlace.row.size.height
+        XCTAssertEqual(TimelineRow.imageSide(.latest) * share, 72, accuracy: 0.5)
+        XCTAssertLessThan(TimelineRow.imageSide(.older) * share, 45)
+        XCTAssertLessThanOrEqual(TimelineRow.imageSide(.latest), TimelineRow.imageColumn)
+    }
+
+    /// Der Stapel zeigt „beliebig viele“: Die letzte Scheibe liegt ganz außerhalb des Bildes, die gratis Scheiben bleiben zu zählen.
+    func testPaywallStackRunsOutOfThePicture() throws {
+        for width in [CGFloat(320), 375, 393, 440] {
+            let fronts = RoutineBar.fronts(width: width, extra: RoutineBar.endless)
+            XCTAssertEqual(fronts.filter(\.isFree).count, FreeLimits.routines)
+            let last = try XCTUnwrap(fronts.last)
+            XCTAssertGreaterThan(last.x, width + 148 * 0.455 * LoadEnd.lean)
+        }
     }
 
     // MARK: Ich
@@ -294,19 +317,16 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Das Beispielbild ist fast so hoch wie die Fläche, bleibt unter der Uhr, neben dem Schließen-Knopf und ganz im Bild.
+    /// Das Beispielbild ist groß, bleibt ganz im Bild und unter dem Namen der Übung: Er verdeckt weder Kopf noch Scheibe.
     func testExampleFillsTheStage() {
         for (size, top) in [(CGSize(width: 375, height: 368), CGFloat(20)), (CGSize(width: 393, height: 519), 59), (CGSize(width: 420, height: 579), 68),
                             (CGSize(width: 440, height: 623), 62)] {
             let rect = BoldStageMath.artRect(in: size, top: top)
-            XCTAssertGreaterThanOrEqual(rect.minY + rect.height * BoldStageMath.artHead, top)
-            XCTAssertGreaterThan(rect.height * 0.838, (size.height - top) * 0.85, "groß")
+            XCTAssertGreaterThanOrEqual(rect.minY + rect.height * BoldStageMath.artHead, top + BoldStageMath.bar)
+            XCTAssertGreaterThan(rect.height * 0.838, (size.height - top) * 0.74, "groß")
             XCTAssertLessThanOrEqual(rect.minY + rect.height * 0.958, size.height)
             XCTAssertGreaterThanOrEqual(rect.minX, 0)
             XCTAssertLessThanOrEqual(rect.minX + rect.width * BoldStageMath.artFace, size.width - 60)
-            // Sehr große Schrift: Der Name ist breit, der Kopf bleibt darunter.
-            let below = BoldStageMath.artRect(in: size, top: top, isBelowName: true)
-            XCTAssertGreaterThanOrEqual(below.minY + below.height * BoldStageMath.artHead, top + BoldStageMath.bar)
         }
     }
 

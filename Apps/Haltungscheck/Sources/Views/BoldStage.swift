@@ -13,12 +13,11 @@ enum BoldStageMath {
     static let artHead: CGFloat = 0.12
     static let artFace: CGFloat = 0.835
 
-    /// Das freigestellte Beispiel so groß wie möglich: Die Sohlen stehen 26 Punkt über dem unteren Rand, der Kopf reicht bis unter die Uhr,
-    /// zwischen den Namen der Übung und den Schließen-Knopf. `isBelowName`: Der Name ist in sehr großer Schrift zu breit dafür, dann bleibt
-    /// der Kopf darunter. Links ist möglichst Platz für das Schild „Ziel“.
-    static func artRect(in size: CGSize, top: CGFloat = 0, isBelowName: Bool = false) -> CGRect {
+    /// Das freigestellte Beispiel so groß wie möglich: Die Sohlen stehen 26 Punkt über dem unteren Rand, Kopf und Scheibe bleiben ganz unter
+    /// dem Namen der Übung und dem Schließen-Knopf. Links ist möglichst Platz für das Schild „Ziel“.
+    static func artRect(in size: CGSize, top: CGFloat = 0) -> CGRect {
         let floor = max(size.height - 26, 1)
-        let first = top + 4 + (isBelowName ? bar : 0)
+        let first = top + 4 + bar
         var high = min((floor + 6) / artFloor, max(floor - first, 60) / (artFloor - artHead))
         if high * artAspect > size.width * 1.05 { high = size.width * 1.05 / artAspect }
         let wide = high * artAspect
@@ -205,12 +204,12 @@ struct BoldStage: View {
     let top: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var arrived = false
 
     private func frame(in size: CGSize) -> CGRect {
-        guard art == nil else { return BoldStageMath.artRect(in: size, top: top, isBelowName: typeSize.isAccessibilitySize) }
-        return BoldStageMath.photoRect(in: size, top: top, aspect: aspect, pose: pose)
+        guard art == nil else { return BoldStageMath.artRect(in: size, top: top) }
+        // Auch auf dem eigenen Bild steht der Name nie über Kopf oder Scheibe.
+        return BoldStageMath.photoRect(in: size, top: top + BoldStageMath.bar, aspect: aspect, pose: pose)
     }
 
     var body: some View {
@@ -366,7 +365,12 @@ struct BoldStage: View {
                 path.move(to: limb.far(share: 1))
                 path.addLine(to: place.center)
             }
-            .stroke(Brand.ink, lineWidth: 1.5)
+            .stroke(Color.white, style: StrokeStyle(lineWidth: 5.5, lineCap: .round))
+            Path { path in
+                path.move(to: limb.far(share: 1))
+                path.addLine(to: place.center)
+            }
+            .stroke(BoldPoseLines.goalInk, style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         Text(T("angle.goal"))
             .font(Brand.fixed(15, medium: true))
@@ -489,6 +493,10 @@ struct BoldPoseLines: View, Animatable {
         }
     }
 
+    /// Die Ziellinie ist auch im dunklen Modus dunkel mit weißem Saum: Das Bild darunter ändert sich nicht, und so ist sie auf Haut, dunkler
+    /// Hose und Grund zu sehen.
+    static let goalInk = Color(white: 0.08)
+
     let bones: [[CGPoint]]
     let miss: [CGPoint]
     let limb: Limb?
@@ -512,9 +520,9 @@ struct BoldPoseLines: View, Animatable {
                 let far = limb.far(share: CGFloat(reveal))
                 let start = limb.start(to: far)
                 var goal = Path()
-                for dash in TargetLimb.dashes(from: start, to: far, dash: 7, gap: 11) { goal.addLines([dash.from, dash.to]) }
-                stroke(goal, Brand.page.opacity(0.9), 8)
-                stroke(goal, Brand.ink, 4)
+                for dash in TargetLimb.dashes(from: start, to: far, dash: 7, gap: 13) { goal.addLines([dash.from, dash.to]) }
+                stroke(goal, .white, 9)
+                stroke(goal, Self.goalInk, 4)
             }
             var lines = Path()
             for bone in bones where bone.count > 1 { lines.addLines(bone) }

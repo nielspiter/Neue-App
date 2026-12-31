@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Non valutabile con certezza";
 "video.fail.unclear.d" = "Si vedevano troppo poche ripetizioni chiare. Ne servono almeno due complete o, nelle tenute, qualche secondo fermo.";
 "video.first20" = "Vengono analizzati i primi 20 secondi.";
-"next.offer" = "Proposta: %@";
+"next.offer" = "Oggi prova %@";
 "advice.brake.pause" = "È passato un po’ di tempo, parti più leggero.";
 "advice.brake.effort" = "L’ultima volta è stata molto dura, oggi non aumentare.";
 "advice.brake.pain" = "Hai segnalato dolore, oggi non aumentare.";

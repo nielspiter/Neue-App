@@ -41,6 +41,7 @@ struct SetPaywall: View {
     }
 
     @State private var selectedID: String?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var isBuying = false
     @State private var isRestoring = false
     @State private var notice: Notice?
@@ -89,10 +90,10 @@ struct SetPaywall: View {
                 // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(image: 196, planGap: 12)
-                    column(image: 196)
-                    column(image: 150)
-                    column(image: 110)
+                    column(image: 148, planGap: 12)
+                    column(image: 148)
+                    column(image: 124)
+                    column(image: 104)
                     column(image: 84)
                     column(image: 64, isTight: true)
                     column(image: 48, isTight: true)
@@ -117,19 +118,22 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    /// Freie Höhe verteilt sich über und unter der Hantel und vor dem Knopf, statt als eine Lücke über den Preisen zu stehen.
+    /// Neue Gestaltung (nur Testversionen): Der Stapel läuft rechts aus dem Bild, statt drei gegen drei zu zeigen.
+    private var isEndless: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Titel und Hantel gehören zusammen (rund 28 Abstand); freie Höhe liegt über den Preisen und vor dem Knopf.
     private func column(image: CGFloat, planGap: CGFloat = 8, isTight: Bool = false) -> some View {
-        let isBig = image > 130
+        let isBig = image > 120
         return VStack(alignment: .leading, spacing: 0) {
             title
-            Spacer(minLength: isBig ? 22 : 12).frame(maxHeight: 40)
-            RoutineBar(height: image)
+            RoutineBar(height: image, isEndless: isEndless)
+                .padding(.top, isBig ? 20 : 12)
             explanation(isTight ? .subheadline : .body)
                 .padding(.horizontal, 20)
                 .padding(.top, isBig ? 20 : 14)
             Spacer(minLength: isTight ? 8 : 12)
             plans(gap: planGap).padding(.horizontal, 20)
-            Spacer(minLength: 14).frame(maxHeight: 30)
+            Spacer(minLength: 14).frame(maxHeight: 36)
             footer.padding(.horizontal, 20)
         }
     }
@@ -139,7 +143,7 @@ struct SetPaywall: View {
         VStack(spacing: 0) {
             WholeBlocksScroll {
                 title
-                RoutineBar(height: 64).padding(.top, 12)
+                RoutineBar(height: 64, isEndless: isEndless).padding(.top, 12)
                 explanation(.subheadline)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 14)
@@ -166,7 +170,7 @@ struct SetPaywall: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 20)
-            RoutineBar(height: 120)
+            RoutineBar(height: 120, isEndless: isEndless)
             explanation(.body).padding(.horizontal, 20)
         }
         .padding(.bottom, 20)
@@ -263,7 +267,7 @@ struct SetPaywall: View {
                             .minimumScaleFactor(0.6)
                     } else {
                         Spacer(minLength: 8)
-                        VStack(alignment: .trailing, spacing: -2) { amount(offer, size: 26) }
+                        VStack(alignment: .trailing, spacing: -2) { amount(offer, size: 29) }
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                     }
@@ -432,11 +436,15 @@ struct RoutineBar: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     let height: CGFloat
+    /// Die kräftigen Scheiben laufen rechts aus dem Bild weiter: Es werden beliebig viele, nicht nur drei mehr.
+    var isEndless = false
 
     static let extra = 3
+    /// So viele Scheiben braucht es, damit auch die letzte ganz außerhalb des Bildes liegt.
+    static let endless = 7
 
     /// Vordere Fläche jeder Scheibe von links nach rechts, gerechnet für die Breite des Entwurfs (393).
-    static func fronts(width: CGFloat, free: Int = FreeLimits.routines) -> [(x: CGFloat, isFree: Bool)] {
+    static func fronts(width: CGFloat, free: Int = FreeLimits.routines, extra: Int = RoutineBar.extra) -> [(x: CGFloat, isFree: Bool)] {
         let scale = width / 393
         return (0..<(free + extra)).map { index in
             (x: (74 + 46 * CGFloat(index)) * scale, isFree: index < free)
@@ -480,8 +488,9 @@ struct RoutineBar: View {
     private var bar: some View {
         let colors = LoadColors.of(scheme)
         let quiet = LoadColors.quiet(scheme)
+        let extra = isEndless ? Self.endless : Self.extra
         return Canvas { context, size in
-            Self.draw(in: context, size: size, colors: colors, quiet: quiet)
+            Self.draw(in: context, size: size, extra: extra, colors: colors, quiet: quiet)
         }
         .frame(height: height)
         .frame(maxWidth: .infinity)
@@ -489,7 +498,7 @@ struct RoutineBar: View {
     }
 
     /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
-    private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors, quiet: LoadColors) {
+    private static func draw(in context: GraphicsContext, size: CGSize, extra: Int, colors: LoadColors, quiet: LoadColors) {
         let radius = min(size.height * 0.455, size.width * 0.23)
         guard radius > 6 else { return }
         var flipped = context
@@ -503,7 +512,7 @@ struct RoutineBar: View {
         let sleeve = 25 * unit
         let shaft = 14 * unit
         // Ab hier von rechts nach links gerechnet, die Spiegelung dreht es um.
-        let spots = fronts(width: size.width).map { (x: size.width - $0.x, isFree: $0.isFree) }
+        let spots = fronts(width: size.width, extra: extra).map { (x: size.width - $0.x, isFree: $0.isFree) }
         guard let first = spots.first, let last = spots.last else { return }
         let collar = first.x + width + 16 * unit
         flipped.fill(Path(CGRect(x: collar, y: y - shaft, width: max(size.width - collar, 0) + 4, height: 2 * shaft)),
@@ -519,7 +528,8 @@ struct RoutineBar: View {
             one.shadow(spot.x, y, radius: radius, next: sleeve * 1.7)
             end = spot.x
         }
-        painter.cylinder(last.x, y, width: last.x + 40, radius: sleeve, LoadColors.steel)
+        // Liegt die letzte Scheibe schon außerhalb, ist davor keine Stange mehr zu sehen.
+        if last.x > 0 { painter.cylinder(last.x, y, width: last.x + 40, radius: sleeve, LoadColors.steel) }
     }
 }
 

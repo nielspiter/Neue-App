@@ -920,7 +920,7 @@
 "video.fail.unclear" = "Niet zeker te beoordelen";
 "video.fail.unclear.d" = "Er waren te weinig duidelijke herhalingen te zien. Er zijn minstens twee volledige nodig, of bij vasthouden een paar rustige seconden.";
 "video.first20" = "De eerste 20 seconden worden geanalyseerd.";
-"next.offer" = "Voorstel: %@";
+"next.offer" = "Probeer vandaag %@";
 "advice.brake.pause" = "Een tijd niet getraind, begin lichter.";
 "advice.brake.effort" = "Vorige keer was het heel zwaar, vandaag niet verhogen.";
 "advice.brake.pain" = "Je hebt pijn aangegeven, vandaag niet verhogen.";
