@@ -4,6 +4,12 @@ import PhotoCore
 
 // Neue Gestaltung von „Start“ (`LookVariant.bold`): Alle Schritte stehen mit ihrem Preis im Foto, der gewählte groß, Erledigtes nur als Haken.
 
+/// Steht der gewählte Schritt mit seinem Preis im Foto? Dann fehlt der Preis unter dem Titel. `nil`: Es gibt keine Preisschilder.
+struct PreisImFoto: PreferenceKey {
+    static let defaultValue: Bool? = nil
+    static func reduce(value: inout Bool?, nextValue: () -> Bool?) { value = value ?? nextValue() }
+}
+
 /// Schilder auf dem Foto, jedes mit einem Strich zu seiner Stelle. Ist es zu eng, stehen dort die gewohnten Nummern.
 struct PreisMarken: View {
     let changes: [InteriorProposal.Change]
@@ -13,6 +19,8 @@ struct PreisMarken: View {
     let frame: CGSize
     var anchor = SpotMap.center
     var blocked: [CGRect] = []
+    /// Bekannte Möbel im Rahmen (Beispielzimmer); leer: Es gilt `PreisAnordnung.likelyFurniture`.
+    var furniture: [CGRect] = []
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -34,9 +42,26 @@ struct PreisMarken: View {
                 }
             }
             .frame(width: frame.width, height: frame.height)
+            .preference(key: PreisImFoto.self, value: showsPrice(places))
         } else {
-            FotoMarken(changes: changes, done: done, selected: selected, image: image, frame: frame, anchor: anchor, blocked: blocked, onSelect: onSelect)
+            FotoMarken(changes: changes, done: done, selected: selected, hidden: hidden, image: image, frame: frame, anchor: anchor,
+                       blocked: blocked, onSelect: onSelect)
+                .preference(key: PreisImFoto.self, value: false)
         }
+    }
+
+    /// Ein Haken gehört zu einem Gegenstand. Eine fertig gestrichene Wand ist keiner: Der Haken zeigte auf eine leere Fläche. Er steht dann nur
+    /// in der Strecke, außer der Schritt ist gerade gewählt.
+    static func hidden(_ changes: [InteriorProposal.Change], done: Set<Int>, selected: Int?) -> Set<Int> {
+        Set(changes.indices.filter { done.contains($0) && $0 != selected && changes[$0].kind == "paint" })
+    }
+
+    private var hidden: Set<Int> { Self.hidden(changes, done: done, selected: selected) }
+
+    private func showsPrice(_ places: [PreisAnordnung.Platz]) -> Bool {
+        guard let selected, let place = places.first(where: { $0.index == selected }) else { return false }
+        let styles: [Style] = self.styles(selected)
+        return styles.indices.contains(place.variant) && styles[place.variant] != .number
     }
 
     // MARK: Wünsche
@@ -46,7 +71,8 @@ struct PreisMarken: View {
     private var wishes: [PreisAnordnung.Wunsch] {
         let field = CGRect(origin: .zero, size: frame)
         var points: [Int: CGPoint] = [:]
-        for index in changes.indices {
+        let hidden: Set<Int> = self.hidden
+        for index in changes.indices where !hidden.contains(index) {
             guard let spot = changes[index].spot, spot.isVisible else { continue }
             let point: CGPoint = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
             if field.contains(point) { points[index] = point }
@@ -54,8 +80,12 @@ struct PreisMarken: View {
         let rest: [Int] = points.keys.filter { $0 != selected }.sorted()
         let first: [Int] = selected.map { points[$0] == nil ? [] : [$0] } ?? []
         let order: [Int] = first + rest.filter { !done.contains($0) } + rest.filter { done.contains($0) }
+        let area: CGRect = SpotMap.fill(image, frame, anchor)
         return order.map { index in
-            PreisAnordnung.Wunsch(index: index, point: points[index] ?? .zero, sizes: styles(index).map { size($0, index) })
+            let point: CGPoint = points[index] ?? .zero
+            let guess: [CGRect] = PreisAnordnung.likelyFurniture(area, around: index == selected ? point : nil)
+            return PreisAnordnung.Wunsch(index: index, point: point, sizes: styles(index).map { size($0, index) },
+                                         avoid: furniture.isEmpty ? guess : furniture)
         }
     }
 

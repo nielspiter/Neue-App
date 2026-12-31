@@ -10,6 +10,8 @@ enum PreisAnordnung {
         let point: CGPoint
         /// Mögliche Größen, die liebste zuerst; die letzte ist die bloße Nummer.
         let sizes: [CGSize]
+        /// Wo Möbel stehen: Das Schild weicht ihnen aus, wenn irgendwo Platz ist.
+        var avoid: [CGRect] = []
     }
 
     struct Platz: Equatable {
@@ -33,8 +35,19 @@ enum PreisAnordnung {
         for wish in wishes {
             let others: [CGPoint] = wishes.filter { $0.index != wish.index }.map(\.point)
             var found: Platz?
-            for variant in wish.sizes.indices where found == nil {
-                found = best(wish, variant: variant, others: others, placed: result, frame: frame, blocked: blocked)
+            var least: CGFloat = .infinity
+            for variant in wish.sizes.indices {
+                guard let place = best(wish, variant: variant, others: others, placed: result, frame: frame, blocked: blocked) else { continue }
+                let share: CGFloat = covered(place.rect, wish.avoid)
+                if share < least - 0.01 {
+                    least = share
+                    found = place
+                }
+                // Ein großes Schild nur, wo es frei steht; das kleinste mit Preis darf ein Möbel streifen, bevor nur die Nummer bleibt.
+                if share <= (variant >= wish.sizes.count - 2 ? 0.3 : 0.04) {
+                    found = place
+                    break
+                }
             }
             guard let found else { return nil }
             result.append(found)
@@ -48,7 +61,7 @@ enum PreisAnordnung {
         for rect in candidates(wish.point, size: wish.sizes[variant]) {
             let place = Platz(index: wish.index, point: wish.point, rect: rect, variant: variant)
             guard isFree(place, others: others, placed: placed, frame: frame, blocked: blocked) else { continue }
-            let price: CGFloat = cost(place, placed: placed, frame: frame)
+            let price: CGFloat = cost(place, placed: placed, frame: frame) + covered(rect, wish.avoid) * 400
             if price < least {
                 least = price
                 best = place
@@ -60,19 +73,38 @@ enum PreisAnordnung {
     /// Unter und über der Stelle sowie links und rechts daneben, erst nah, dann weiter weg.
     static func candidates(_ point: CGPoint, size: CGSize) -> [CGRect] {
         var rects: [CGRect] = []
-        for gap in [CGFloat(20), 34, 50] {
+        for gap in [CGFloat(20), 34, 42, 50, 64] {
             for shift in [CGFloat(0.4), -0.4, 0, 0.6, -0.6] {
                 let x: CGFloat = point.x + shift * size.width - size.width / 2
                 rects.append(CGRect(x: x, y: point.y + gap, width: size.width, height: size.height))
                 rects.append(CGRect(x: x, y: point.y - gap - size.height, width: size.width, height: size.height))
             }
-            for shift in [CGFloat(0), 0.8, -0.8] {
+            for shift in [CGFloat(0), 0.5, -0.5, 0.8, -0.8] {
                 let y: CGFloat = point.y + shift * size.height - size.height / 2
                 rects.append(CGRect(x: point.x + gap, y: y, width: size.width, height: size.height))
                 rects.append(CGRect(x: point.x - gap - size.width, y: y, width: size.width, height: size.height))
             }
         }
         return rects
+    }
+
+    /// Größter Anteil des Schilds, der auf einem Möbel liegt.
+    static func covered(_ rect: CGRect, _ avoid: [CGRect]) -> CGFloat {
+        let shares: [CGFloat] = avoid.map { (area: CGRect) -> CGFloat in
+            let part: CGRect = rect.intersection(area)
+            guard !part.isNull else { return 0 }
+            return part.width * part.height / max(rect.width * rect.height, 1)
+        }
+        return shares.max() ?? 0
+    }
+
+    /// Auf einem eigenen Foto kennt die App nur die Stelle, nicht das Möbel. Meist steht es um die Stelle herum und reicht nach unten, und
+    /// Möbel füllen den Streifen unter der Bildmitte. `area`: Lage des ganzen Fotos im Rahmen.
+    static func likelyFurniture(_ area: CGRect, around point: CGPoint?) -> [CGRect] {
+        let band = CGRect(x: area.minX, y: area.minY + area.height * 0.5, width: area.width, height: area.height * 0.27)
+        guard let point else { return [band] }
+        let own = CGRect(x: point.x - area.width * 0.12, y: point.y - area.height * 0.08, width: area.width * 0.24, height: area.height * 0.22)
+        return [band, own]
     }
 
     static func isFree(_ place: Platz, others: [CGPoint], placed: [Platz], frame: CGSize, blocked: [CGRect]) -> Bool {

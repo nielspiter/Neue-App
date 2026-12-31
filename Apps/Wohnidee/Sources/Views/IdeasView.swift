@@ -28,6 +28,10 @@ struct IdeasView: View {
     @State private var wantsPhoto = false
     /// Welcher Schritt des Beispielzimmers beim ersten Start gezeigt wird.
     @State private var exampleStep = 2
+    /// Neue Gestaltung: Der Preis des gewählten Schritts steht groß im Foto.
+    @State private var priceInPhoto: Bool?
+    /// Hier passte er einmal nicht ins Foto. Dann bleibt er unter dem Titel, sonst könnte die Seite hin und her springen.
+    @State private var priceBelow: Set<String> = []
 
     /// Zuletzt bearbeiteter offener Raum, sonst der zuletzt fertig gewordene.
     static func current(_ rooms: [SavedRoom]) -> SavedRoom? {
@@ -44,6 +48,11 @@ struct IdeasView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// iPhone SE in der neuen Gestaltung: etwas enger, damit die Zeile zu den Einzelheiten ganz zu sehen ist.
+    private var isTight: Bool { isBold && !isLarge && UIScreen.main.bounds.height < 700 }
+
+    /// Steht der Preis schon im Foto, fehlt er unter dem Titel.
+    private func hidesPrice(_ key: String) -> Bool { isBold && priceInPhoto == true && !priceBelow.contains(key) }
 
     var body: some View {
         NavigationStack {
@@ -77,8 +86,11 @@ struct IdeasView: View {
 
     private func working(_ room: SavedRoom) -> some View {
         let focus = Self.focus(room, picked: picked)
+        let key: String = "\(room.id)|\(focus ?? -1)|\(room.done.count)|\(typeSize)"
+        let least: CGFloat = isTight ? 214 : 230
+        let most: CGFloat = isBold ? 416 : 560
         // Neue Gestaltung: nicht höher als im Entwurf, sonst fallen links und rechts Stellen aus dem Ausschnitt.
-        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: 230, most: isBold ? 416 : 560)) { height in
+        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: least, most: most)) { height in
             RoomHero(room: room, selected: focus, marks: isBold ? .prices : .selected, height: height, isUnderClock: true,
                      onSelect: isBold ? pick : nil)
                 .overlay(alignment: .topLeading) { roomPill(room) }
@@ -87,8 +99,8 @@ struct IdeasView: View {
                 Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, isTall: isBold, onSelect: pick)
                 VStack(alignment: .leading, spacing: 0) {
                     if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge, isRestStrong: isBold) }
-                    step(room, focus).padding(.top, isLarge ? 16 : 24)
-                    more(room, focus).padding(.top, 14)
+                    step(room, focus, hidesPrice: hidesPrice(key)).padding(.top, isTight ? 12 : (isLarge ? 16 : 24))
+                    more(room, focus).padding(.top, isTight ? 6 : 14)
                     SchrittZurueck(room: room, onChange: onChange)
                 }
                 .padding(.horizontal, Grundriss.gutter)
@@ -96,6 +108,8 @@ struct IdeasView: View {
             }
             .padding(.bottom, 4)
         }
+        .onPreferenceChange(PreisImFoto.self) { priceInPhoto = $0 }
+        .onChange(of: priceInPhoto) { _, now in if now == false { priceBelow.insert(key) } }
         .festerFuss { action(room, focus) }
     }
 
@@ -108,25 +122,30 @@ struct IdeasView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { picked = index }
     }
 
-    private func step(_ room: SavedRoom, _ focus: Int?) -> some View {
+    private func step(_ room: SavedRoom, _ focus: Int?, hidesPrice: Bool) -> some View {
         let changes = room.proposal?.changes ?? []
         return HStack(alignment: .top, spacing: 12) {
-            stepText(changes, focus)
+            stepText(changes, focus, hidesPrice: hidesPrice)
             // Was gesucht wird, gleich neben dem Namen.
             if !isLarge, let focus, changes.indices.contains(focus),
                let piece = Musterstueck.passend(zu: changes[focus], room: room.proposal?.room.kind) {
-                MusterKarte(piece: piece)
+                MusterKarte(piece: piece, side: isTight ? 80 : 104)
             }
         }
     }
 
-    private func stepText(_ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
+    private func stepText(_ changes: [InteriorProposal.Change], _ focus: Int?, hidesPrice: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let focus, changes.indices.contains(focus) {
                 let change = changes[focus]
-                Text(change.title).font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4)
-                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(isBold ? Grundriss.strong : Grundriss.body)
-                    .foregroundStyle(isBold ? Grundriss.ink : Grundriss.mute)
+                // „Bezahlt“ steht nicht im Foto und bleibt darum immer hier.
+                let isInPhoto: Bool = hidesPrice && change.paid == nil
+                Text(change.title).font(isLarge || isTight ? Grundriss.heading : Grundriss.name).tracking(-0.4)
+                    .accessibilityLabel(isInPhoto ? change.title + ", " + change.priceText : change.title)
+                if !isInPhoto {
+                    Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(isBold ? Grundriss.strong : Grundriss.body)
+                        .foregroundStyle(isBold ? Grundriss.ink : Grundriss.mute)
+                }
             } else if changes.isEmpty {
                 Text(T("ideas.next.first")).font(Grundriss.name)
             } else {
@@ -211,11 +230,12 @@ struct IdeasView: View {
     // MARK: Erststart
 
     private var firstStart: some View {
-        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: isBold ? 442 : 520)) { height in
+        let key: String = "\(exampleStep)|\(typeSize)"
+        return FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: isBold ? 442 : 520)) { height in
             BeispielZimmer(height: height, selected: $exampleStep, isBold: isBold) { showsExample = true }
         } content: {
             VStack(alignment: .leading, spacing: 8) {
-                exampleLine.padding(.bottom, 14)
+                exampleLine(hidesPrice: hidesPrice(key)).padding(.bottom, 14)
                 GrundrissTitle(title: T("ideas.first.title"))
                 Text(T("ideas.first.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
                 Button(T("manual.open"), action: onManual)
@@ -225,6 +245,8 @@ struct IdeasView: View {
             .padding(.horizontal, Grundriss.gutter)
             .padding(.top, 10)
         }
+        .onPreferenceChange(PreisImFoto.self) { priceInPhoto = $0 }
+        .onChange(of: priceInPhoto) { _, now in if now == false { priceBelow.insert(key) } }
         .festerFuss {
             Button(action: onNew) { Label(T("ideas.first.photo"), systemImage: "camera") }
                 .buttonStyle(.grundriss)
@@ -233,14 +255,17 @@ struct IdeasView: View {
     }
 
     /// Name und Preis des Schritts, den das Beispielzimmer gerade zeigt.
-    @ViewBuilder private var exampleLine: some View {
+    @ViewBuilder private func exampleLine(hidesPrice: Bool) -> some View {
         let changes = DemoProposal.proposal?.changes ?? []
         if changes.indices.contains(exampleStep) {
             AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
                 Text(changes[exampleStep].title).font(isLarge ? Grundriss.smallStrong : Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
                     .lineLimit(isLarge ? 3 : 1).minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(changes[exampleStep].priceText).font(isLarge ? Grundriss.small : Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize()
+                    .accessibilityLabel(hidesPrice ? changes[exampleStep].title + ", " + changes[exampleStep].priceText : changes[exampleStep].title)
+                if !hidesPrice {
+                    Text(changes[exampleStep].priceText).font(isLarge ? Grundriss.small : Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize()
+                }
             }
             .accessibilityElement(children: .combine)
         }
@@ -312,6 +337,7 @@ struct BeispielZimmer: View {
             VStack(spacing: 0) {
                 RaumFoto(image: image, changes: changes, done: shown, selected: selected, marks: isBold ? .prices : .selected,
                          height: height - (isBold ? 42 : 36), isUnderClock: true, keepsFree: Beispielraum.keepsFree(after: selected + 1),
+                         furniture: isBold ? Beispielraum.furniture(after: selected + 1) : [],
                          onSelect: isBold ? choose : nil)
                     .overlay(alignment: .topLeading) { sign }
                 Budgetstrecke(changes: changes, budget: Self.budget, done: shown, selected: selected, isTall: isBold) { choose($0) }

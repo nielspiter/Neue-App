@@ -26,6 +26,16 @@ enum Beispielraum {
         return things
     }
 
+    /// Sofa, Couchtisch (Platte und Beine), Kommode oder Pflanze und Leuchte: Preisschilder stehen daneben oder darüber.
+    static func furniture(after steps: Int) -> [CGRect] {
+        let sofa = CGRect(x: 0.312, y: 0.516, width: 0.412, height: 0.257)
+        let top = CGRect(x: 0.354, y: 0.694, width: 0.219, height: 0.092)
+        let legs = CGRect(x: 0.364, y: 0.785, width: 0.193, height: 0.094)
+        let corner = CGRect(x: 0.758, y: 0.46, width: 0.16, height: 0.3)
+        let small = CGRect(x: 0.628, y: 0.065, width: 0.06, height: 0.191)
+        return [sofa, top, legs, corner, steps >= 4 ? lamp : small]
+    }
+
     static func image(after steps: Int) -> UIImage? { names.indices.contains(steps) ? UIImage(named: names[steps]) : nil }
 }
 
@@ -82,16 +92,16 @@ enum Musterstueck: String, CaseIterable {
 /// Der Ausschnitt mit seinem Schild, für die Stelle neben dem Titel.
 struct MusterKarte: View {
     let piece: Musterstueck
-    private static let side: CGFloat = 104
+    var side: CGFloat = 104
 
     var body: some View {
         let crop = piece.crop
         VStack(spacing: 3) {
-            FotoAusschnitt(image: Beispielraum.image(after: Beispielraum.last) ?? UIImage(), x: crop.x, y: crop.y, share: crop.side, side: Self.side)
+            FotoAusschnitt(image: Beispielraum.image(after: Beispielraum.last) ?? UIImage(), x: crop.x, y: crop.y, share: crop.side, side: side)
             Text(T("ideas.example.label")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: Self.side)
+                .frame(width: side)
         }
         .accessibilityHidden(true)
     }

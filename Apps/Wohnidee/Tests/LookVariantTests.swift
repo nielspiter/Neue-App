@@ -63,6 +63,36 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Der gewählte Tisch: Das Schild steht daneben, nicht auf Platte, Beinen oder Sofa, und das zur Kommode nicht auf der Sofaecke.
+    func testPriceStandsBesideTheFurniture() throws {
+        let anchor = PreisAnordnung.anchor(spots: spots, selected: spots[2], image: photo, frame: air)
+        let area = SpotMap.fill(photo, air, anchor)
+        let furniture: [CGRect] = Beispielraum.furniture(after: 2).map {
+            CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
+        }
+        let points: [CGPoint] = spots.map { SpotMap.position($0, image: photo, frame: air, anchor: anchor) }
+        for isKnown in [true, false] {
+            let wishes: [PreisAnordnung.Wunsch] = [2, 3, 4].map { index in
+                let guess: [CGRect] = PreisAnordnung.likelyFurniture(area, around: index == 2 ? points[index] : nil)
+                return PreisAnordnung.Wunsch(index: index, point: points[index], sizes: sizes(index == 2 ? 0 : index), avoid: isKnown ? furniture : guess)
+            }
+            let places = try XCTUnwrap(PreisAnordnung.places(wishes, frame: air, blocked: clock(air, 68)))
+            check(places, frame: air, blocked: clock(air, 68))
+            XCTAssertLessThan(PreisAnordnung.covered(places[0].rect, furniture), 0.15, "Tisch, bekannt: \(isKnown)")
+            XCTAssertLessThan(places[0].variant, 2, "mit Preis")
+            XCTAssertLessThan(PreisAnordnung.covered(places[2].rect, [furniture[0]]), 0.05, "Sofaecke, bekannt: \(isKnown)")
+        }
+    }
+
+    /// Die fertig gestrichene Wand ist kein Gegenstand: kein Haken im Foto, außer sie ist gewählt.
+    func testNoTickOnABareWall() throws {
+        let changes = try XCTUnwrap(DemoProposal.proposal).changes
+        XCTAssertEqual(changes[0].kind, "paint")
+        XCTAssertEqual(PreisMarken.hidden(changes, done: [0, 1], selected: 2), [0])
+        XCTAssertEqual(PreisMarken.hidden(changes, done: [0, 1], selected: 0), [])
+        XCTAssertEqual(PreisMarken.hidden(changes, done: [], selected: 2), [])
+    }
+
     /// Dicht beieinander: Jede Anordnung ist frei, oder es gibt keine, dann stehen im Foto nur Nummern.
     func testCrowdedPhotoNeverOverlaps() {
         for step in stride(from: CGFloat(4), through: 60, by: 8) {

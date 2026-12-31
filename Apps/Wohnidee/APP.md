@@ -44,7 +44,7 @@ Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Li
 
 ## Neue Gestaltung zum Testen
 „Start“ gibt es zusätzlich mit allen Schritten als Preisschild im Foto (`Sources/Views/PreisMarken.swift`, Anordnung `Sources/PreisAnordnung.swift`): der gewählte groß, offene klein, erledigte nur
-als Haken, jedes mit Strich zu seiner Stelle. Ist es zu eng, stehen dort nur Nummern. Der Preis steht immer auch unter dem Titel. Umschalten: Profil, letzte Zeile, nur in Testversionen
+als Haken, jedes mit Strich zu seiner Stelle. Ist es zu eng, stehen dort nur Nummern. Die Schilder weichen Möbeln aus (im Beispielzimmer bekannt, sonst geschätzt: `likelyFurniture`). Eine fertig gestrichene Wand bekommt keinen Haken im Foto. Unter dem Titel steht der Preis nur, wenn er nicht schon groß im Foto steht. Umschalten: Profil, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Eigene Bilder

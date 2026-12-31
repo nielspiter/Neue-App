@@ -111,6 +111,8 @@ struct FotoMarken: View {
     var selected: Int?
     /// Nur der gewählte Schritt; die übrigen fallen weg.
     var showsOnlySelected = false
+    /// Schritte ohne Nummer im Foto.
+    var hidden: Set<Int> = []
     let image: CGSize
     let frame: CGSize
     var anchor = SpotMap.center
@@ -138,7 +140,7 @@ struct FotoMarken: View {
 
     private var places: [Place] {
         let shown = changes.indices.filter { index in
-            (changes[index].spot?.isVisible ?? false) && (!showsOnlySelected || index == selected)
+            (changes[index].spot?.isVisible ?? false) && !hidden.contains(index) && (!showsOnlySelected || index == selected)
         }
         let points: [CGPoint] = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
@@ -206,6 +208,8 @@ struct RaumFoto: View {
     var topBlocked: CGFloat = 0
     /// Dinge im Bild, die keine Nummer verdecken soll, in Anteilen von Breite und Höhe des Bildes.
     var keepsFree: [CGRect] = []
+    /// Möbel im Bild, denen die Preisschilder ausweichen, in denselben Anteilen. Nur im Beispielzimmer bekannt.
+    var furniture: [CGRect] = []
     var onSelect: ((Int) -> Void)?
     @Environment(\.uhrHoehe) private var clock
 
@@ -226,11 +230,11 @@ struct RaumFoto: View {
                 if isUnderClock { UhrSchleier(isOnlyForDark: isBrightAtTop).frame(width: geo.size.width) }
                 if marks == .prices {
                     PreisMarken(changes: changes, done: done, selected: selected, image: image.size, frame: geo.size, anchor: anchor,
-                                blocked: priceBlocked(geo.size) + things(area), onSelect: onSelect)
+                                blocked: priceBlocked(geo.size) + things(keepsFree, area), furniture: things(furniture, area), onSelect: onSelect)
                 } else if marks != .none {
                     FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
                                image: image.size, frame: geo.size, anchor: anchor,
-                               blocked: blocked(geo.size) + things(area), onSelect: onSelect)
+                               blocked: blocked(geo.size) + things(keepsFree, area), onSelect: onSelect)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -242,8 +246,8 @@ struct RaumFoto: View {
         }
     }
 
-    private func things(_ area: CGRect) -> [CGRect] {
-        keepsFree.map {
+    private func things(_ shares: [CGRect], _ area: CGRect) -> [CGRect] {
+        shares.map {
             CGRect(x: area.minX + area.width * $0.minX, y: area.minY + area.height * $0.minY, width: area.width * $0.width, height: area.height * $0.height)
         }
     }
