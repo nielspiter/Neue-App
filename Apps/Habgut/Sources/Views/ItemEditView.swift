@@ -96,8 +96,8 @@ struct ItemEditView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(T("common.done")) {
-                    save()
-                    dismiss()
+                    // Scheitert es, bleibt die Seite mit allen Eingaben offen.
+                    if save() { dismiss() }
                 }
                 .accessibilityIdentifier("item.done")
             }
@@ -253,7 +253,7 @@ struct ItemEditView: View {
                             titleVisibility: .visible, presenting: removingPhoto) { extra in
             Button(T("edit.photos.remove"), role: .destructive) {
                 context.delete(extra)
-                try? context.save()
+                context.sichernOderMelden(behalten: true)
             }
         } message: { _ in
             Text(T("remove.final"))
@@ -666,7 +666,7 @@ struct ItemEditView: View {
                 context.insert(extra)
                 extra.item = item
             }
-            try? context.save()
+            context.sichernOderMelden(behalten: true)
         case .receipt:
             readReceipt([first], isDocument: false)
         }
@@ -738,7 +738,11 @@ struct ItemEditView: View {
         copy.spotX = item.spotX
         context.insert(copy)
         copy.room = item.room
-        try? context.save()
+        guard context.sichernOderMelden(behalten: true) else {
+            // Nur die Kopie zurücknehmen: Was in dieser Sache gerade getippt wurde, bleibt.
+            context.delete(copy)
+            return
+        }
         ChangeLog.note()
         Haptics.success()
         dismiss()
@@ -754,7 +758,7 @@ struct ItemEditView: View {
             try? await Task.sleep(nanoseconds: 450_000_000)
             guard !gone.isGone else { return }
             store.delete(gone)
-            try? store.save()
+            guard store.sichernOderMelden() else { return }
             ChangeLog.note()
             RoomSetup.refreshReminders(store)
         }
@@ -774,13 +778,14 @@ struct ItemEditView: View {
     }
 
     /// Eingaben übernehmen und sichern: beim Schließen, beim Blättern und wenn die App in den Hintergrund geht.
-    private func save() {
-        guard loaded, !deleted, !item.isGone else { return }
+    @discardableResult
+    private func save() -> Bool {
+        guard loaded, !deleted, !item.isGone else { return true }
         commitAmounts()
         let now = ItemState(item)
         if let before, before != now, !item.isBlank { ChangeLog.note() }
         before = now
-        try? context.save()
+        return context.sichernOderMelden(behalten: true)
     }
 
     static func load(_ pick: PhotosPickerItem?) async -> Data? {

@@ -39,7 +39,9 @@ struct ProfileScreen: View {
             }
             Section {
                 Button {
-                    if let url = BackupFile.write(rooms: RoomSetup.all(context)) { shared = SharedFile(url: url) } else { failed = true }
+                    // Lässt sich die Liste nicht lesen, darf keine leere Datei als Sicherung herauskommen.
+                    let rooms = try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))
+                    if let rooms, let url = BackupFile.write(rooms: rooms) { shared = SharedFile(url: url) } else { failed = true }
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -123,10 +125,14 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        // Erst die Liste: Scheitert das, bleibt alles andere auch.
+        guard DataWipe.removeEntries(context: context) else {
+            Sicherungsfehler.zeigen(T("delete.failed"))
+            return
+        }
         claim.set(nil)
         lock.reset()
         language = ""
-        let store = context
-        Task { await DataWipe.run(context: store) }
+        Task { await DataWipe.finish() }
     }
 }

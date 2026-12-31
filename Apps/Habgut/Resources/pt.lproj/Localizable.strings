@@ -14,6 +14,7 @@
 "receipt.remove.title" = "Remover este recibo?";
 "remove.final" = "Não é possível anular.";
 "save.failed" = "Não foi guardado. Talvez não haja espaço livre. Tente outra vez.";
+"delete.failed" = "Não foi possível apagar. Ainda está tudo aí. Tente outra vez.";
 "series.unsaved" = "Esta foto não foi guardada. Talvez não haja espaço livre.";
 "common.yes" = "sim";
 "common.no" = "não";

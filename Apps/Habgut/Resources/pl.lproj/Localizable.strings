@@ -14,6 +14,7 @@
 "receipt.remove.title" = "Usunąć ten paragon?";
 "remove.final" = "Nie można tego cofnąć.";
 "save.failed" = "Nie zapisano. Być może brakuje miejsca. Spróbuj jeszcze raz.";
+"delete.failed" = "Nie udało się usunąć. Wszystko nadal jest na miejscu. Spróbuj jeszcze raz.";
 "series.unsaved" = "To zdjęcie nie zostało zapisane. Być może brakuje miejsca.";
 "common.yes" = "tak";
 "common.no" = "nie";

@@ -148,6 +148,8 @@ struct ClaimDraft: Codable, Equatable {
 @Observable
 final class ClaimBook {
     nonisolated static let key = "habgut.claim"
+    /// Eine Akte, die sich nicht lesen ließ, liegt hier beiseite, statt von der nächsten überschrieben zu werden.
+    nonisolated static let brokenKey = "habgut.claim.broken"
     private(set) var draft: ClaimDraft?
 
     init() { draft = Self.load() }
@@ -163,15 +165,19 @@ final class ClaimBook {
     func reload() { draft = Self.load() }
 
     nonisolated static func load(_ defaults: UserDefaults = .standard) -> ClaimDraft? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(ClaimDraft.self, from: $0) }
+        guard let data = defaults.data(forKey: key) else { return nil }
+        if let draft = try? JSONDecoder().decode(ClaimDraft.self, from: data) { return draft }
+        defaults.set(data, forKey: brokenKey)
+        return nil
     }
 
     nonisolated static func store(_ draft: ClaimDraft?, _ defaults: UserDefaults = .standard) {
         // Eine leere Akte ist keine Akte.
-        if let draft, !draft.isEmpty, let data = try? JSONEncoder().encode(draft) {
-            defaults.set(data, forKey: key)
-        } else {
+        guard let draft, !draft.isEmpty else {
             defaults.removeObject(forKey: key)
+            return
         }
+        // Lässt sie sich nicht schreiben, bleibt der letzte gute Stand.
+        if let data = try? JSONEncoder().encode(draft) { defaults.set(data, forKey: key) }
     }
 }

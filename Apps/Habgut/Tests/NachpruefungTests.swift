@@ -739,6 +739,50 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(Household.insured, 45_000)
     }
 
+    // MARK: Sichern gescheitert
+
+    private struct Full: Error {}
+
+    /// Voller Speicher nach der Begrüßung: Es entsteht nichts Halbes, und der nächste Start legt die Räume doch noch an.
+    func testFailedRoomSetupTriesAgain() throws {
+        let store = try defaults()
+        let context = ModelContext(try container())
+        XCTAssertFalse(RoomSetup.addMissing(context: context, kinds: [.living, .kitchen], defaults: store) { _ in throw Full() })
+        XCTAssertTrue(RoomSetup.all(context).isEmpty)
+        XCTAssertFalse(store.bool(forKey: RoomSetup.createdKey))
+        RoomSetup.ensureRooms(context: context, kinds: [.living, .kitchen], defaults: store)
+        XCTAssertEqual(RoomSetup.all(context).map(\.kind), [.living, .kitchen])
+        XCTAssertTrue(store.bool(forKey: RoomSetup.createdKey))
+    }
+
+    func testFailedDeleteAllKeepsList() throws {
+        let box = try container()
+        let context = ModelContext(box)
+        let office = Room(kind: .office, name: "Büro")
+        context.insert(office)
+        _ = item("Laptop", .electronics, in: office, context)
+        try context.save()
+        XCTAssertFalse(DataWipe.removeEntries(context: context) { _ in throw Full() })
+        XCTAssertFalse(context.hasChanges)
+        let fresh = ModelContext(box)
+        XCTAssertEqual(RoomSetup.all(fresh).first?.items.map(\.name), ["Laptop"])
+        XCTAssertTrue(DataWipe.removeEntries(context: context))
+        XCTAssertTrue(RoomSetup.all(ModelContext(box)).isEmpty)
+    }
+
+    /// Eine Schadensakte, die sich nicht lesen lässt, geht nicht verloren, wenn eine neue beginnt.
+    func testBrokenClaimIsSetAside() throws {
+        let store = try defaults()
+        let broken = Data("{kaputt".utf8)
+        store.set(broken, forKey: ClaimBook.key)
+        XCTAssertNil(ClaimBook.load(store))
+        var draft = ClaimDraft()
+        draft.cause = .water
+        ClaimBook.store(draft, store)
+        XCTAssertEqual(ClaimBook.load(store)?.cause, .water)
+        XCTAssertEqual(store.data(forKey: ClaimBook.brokenKey), broken)
+    }
+
     /// Neues iPhone: Sicherung gleich auf der ersten Seite, danach sind Räume und Liste da und keine leeren Räume kommen dazu.
     func testRestoreOnTheWelcomePage() throws {
         let store = try defaults()

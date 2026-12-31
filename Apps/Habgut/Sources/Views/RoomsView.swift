@@ -363,21 +363,29 @@ struct RoomDetailView: View {
         let announcement = T("list.removed", item.displayName) + ". " + T("common.undo")
         removed.append(BackupFile.ItemRecord(item))
         context.delete(item)
-        finishEdit()
+        guard finishEdit() else {
+            removed.removeLast()
+            return
+        }
         AccessibilityNotification.Announcement(announcement).post()
     }
 
     private func undoRemove() {
         guard let record = removed.popLast() else { return }
         record.reinsert(into: room, context: context)
+        guard finishEdit() else {
+            // „Rückgängig“ bleibt stehen, sonst wäre die Sache mit ihren Fotos verloren.
+            removed.append(record)
+            return
+        }
         Haptics.tick()
-        finishEdit()
     }
 
-    private func finishEdit() {
-        try? context.save()
+    private func finishEdit() -> Bool {
+        guard context.sichernOderMelden() else { return false }
         ChangeLog.note()
         RoomSetup.refreshReminders(context)
+        return true
     }
 
     private func addPhotos(_ picks: [PhotosPickerItem]) {
@@ -391,8 +399,7 @@ struct RoomDetailView: View {
                 context.insert(item)
                 item.room = room
             }
-            try? context.save()
-            ChangeLog.note()
+            if context.sichernOderMelden() { ChangeLog.note() }
             quickPicks = []
         }
     }
@@ -435,8 +442,7 @@ struct RoomPhotoSheet: View {
                 Button(T("edit.photos.remove"), role: .destructive) {
                     removing = true
                     context.delete(photo)
-                    try? context.save()
-                    ChangeLog.note()
+                    if context.sichernOderMelden() { ChangeLog.note() }
                     dismiss()
                 }
             } message: {

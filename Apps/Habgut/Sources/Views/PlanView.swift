@@ -48,7 +48,10 @@ struct PlanView: View {
     }
 
     private func begin() {
-        RoomSetup.addMissing(context: context, kinds: kinds)
+        guard RoomSetup.addMissing(context: context, kinds: kinds) else {
+            Sicherungsfehler.zeigen()
+            return
+        }
         onContinue()
     }
 }
@@ -79,7 +82,10 @@ enum RoomSetup {
     }
 
     /// Nach der Begrüßung (auch nach einer wiederholten): gewählte Räume, die es noch nicht gibt, kommen dazu.
-    static func addMissing(context: ModelContext, kinds: [RoomKind], defaults: UserDefaults = .standard) {
+    /// `false`, wenn das Sichern gescheitert ist: Dann ist nichts angelegt und der nächste Versuch beginnt von vorn.
+    @discardableResult
+    static func addMissing(context: ModelContext, kinds: [RoomKind], defaults: UserDefaults = .standard,
+                           write: ((ModelContext) throws -> Void)? = nil) -> Bool {
         let have = Set(all(context).map(\.kind))
         let now = Date.now
         for (index, kind) in kinds.enumerated() where !have.contains(kind) {
@@ -88,10 +94,12 @@ enum RoomSetup {
             room.createdAt = now.addingTimeInterval(Double(index))
             context.insert(room)
         }
-        try? context.save()
+        guard context.sichern(write) else { return false }
         defaults.set(true, forKey: createdKey)
+        return true
     }
 
+    /// Sichern muss, wer das aufruft: Oft kommen im selben Zug noch Sachen dazu, und dann gilt alles oder nichts.
     @discardableResult
     static func add(_ kind: RoomKind, to rooms: [Room], context: ModelContext) -> Room {
         let names = Set(rooms.map(\.name))
@@ -105,7 +113,6 @@ enum RoomSetup {
         // Immer ans Ende, auch wenn die Räume aus der Begrüßung ein paar Sekunden voraus sind.
         if let last = rooms.map(\.createdAt).max(), last >= room.createdAt { room.createdAt = last.addingTimeInterval(1) }
         context.insert(room)
-        try? context.save()
         ChangeLog.note()
         return room
     }
@@ -116,7 +123,7 @@ enum RoomSetup {
             try? await Task.sleep(nanoseconds: 450_000_000)
             guard !room.isGone else { return }
             context.delete(room)
-            try? context.save()
+            guard context.sichernOderMelden() else { return }
             ChangeLog.note()
             refreshReminders(context)
         }

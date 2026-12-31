@@ -337,7 +337,10 @@ struct RoomsEditor: View {
                 }
                 Section(T("rooms.add")) {
                     ForEach(RoomKind.allCases) { kind in
-                        Button(kind.title) { RoomSetup.add(kind, to: rooms, context: context) }
+                        Button(kind.title) {
+                            RoomSetup.add(kind, to: rooms, context: context)
+                            context.sichernOderMelden()
+                        }
                             .foregroundStyle(Tone.line)
                             .listRowBackground(Tone.page)
                     }
@@ -368,7 +371,7 @@ struct RoomsEditor: View {
         for (index, room) in order.enumerated() {
             room.createdAt = times[index].addingTimeInterval(Double(index) * 0.001)
         }
-        try? context.save()
+        guard context.sichernOderMelden() else { return }
         ChangeLog.note()
     }
 }
@@ -387,8 +390,7 @@ struct RoomRename: ViewModifier {
                 let trimmed = name.trimmingCharacters(in: .whitespaces)
                 if !trimmed.isEmpty {
                     target.name = trimmed
-                    try? context.save()
-                    ChangeLog.note()
+                    if context.sichernOderMelden() { ChangeLog.note() }
                 }
             }
             Button(T("common.cancel"), role: .cancel) {}

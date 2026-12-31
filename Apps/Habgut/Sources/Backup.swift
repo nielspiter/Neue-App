@@ -426,17 +426,27 @@ enum AutoBackup {
 /// Dateien, die der Nutzer selbst geteilt oder abgelegt hat, gehören ihm und bleiben.
 enum DataWipe {
     static let keys = [Household.areaKey, Household.insuredKey, BackupFile.lastBackupKey, AutoBackup.lastKey, Yearly.key,
-                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey, WelcomeView.seenKey,
+                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, ClaimBook.brokenKey, RoomSetup.createdKey, WelcomeView.seenKey,
                        LookVariant.storageKey]
 
+    /// Räume, Sachen, Fotos und Belege. Alles oder nichts: `false` heißt, es ist noch alles da. `write` gibt es nur für Tests.
+    static func removeEntries(context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            // Über die Räume löschen, damit alles Zugehörige (Fotos, Belege) sicher mitgeht; danach, was ohne Raum übrig ist.
+            for room in try context.fetch(FetchDescriptor<Room>()) { context.delete(room) }
+            for item in try context.fetch(FetchDescriptor<Item>()) { context.delete(item) }
+            for photo in try context.fetch(FetchDescriptor<ItemPhoto>()) { context.delete(photo) }
+            for photo in try context.fetch(FetchDescriptor<RoomPhoto>()) { context.delete(photo) }
+        } catch {
+            context.rollback()
+            return false
+        }
+        return context.sichern(write)
+    }
+
+    /// Der Rest, wenn die Einträge gelöscht sind (`removeEntries`).
     @MainActor
-    static func run(context: ModelContext, defaults: UserDefaults = .standard) async {
-        // Über die Räume löschen, damit alles Zugehörige (Fotos, Belege) sicher mitgeht; danach, was ohne Raum übrig ist.
-        for room in (try? context.fetch(FetchDescriptor<Room>())) ?? [] { context.delete(room) }
-        for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
-        for photo in (try? context.fetch(FetchDescriptor<ItemPhoto>())) ?? [] { context.delete(photo) }
-        for photo in (try? context.fetch(FetchDescriptor<RoomPhoto>())) ?? [] { context.delete(photo) }
-        try? context.save()
+    static func finish(defaults: UserDefaults = .standard) async {
         AutoBackup.remove()
         for key in keys { defaults.removeObject(forKey: key) }
         clearExports()

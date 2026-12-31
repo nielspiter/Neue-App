@@ -14,6 +14,7 @@
 "receipt.remove.title" = "Remove this receipt?";
 "remove.final" = "This can’t be undone.";
 "save.failed" = "Not saved. There may be no free space left. Please try again.";
+"delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
 "series.unsaved" = "This photo wasn’t saved. There may be no free space left.";
 "common.yes" = "yes";
 "common.no" = "no";

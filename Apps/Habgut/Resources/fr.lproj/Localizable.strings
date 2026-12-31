@@ -14,6 +14,7 @@
 "receipt.remove.title" = "Retirer cette facture ?";
 "remove.final" = "C’est irréversible.";
 "save.failed" = "Non enregistré. Il n’y a peut-être plus de place. Réessayez.";
+"delete.failed" = "La suppression a échoué. Tout est encore là. Réessayez.";
 "series.unsaved" = "Cette photo n’a pas été enregistrée. Il n’y a peut-être plus de place.";
 "common.yes" = "oui";
 "common.no" = "non";

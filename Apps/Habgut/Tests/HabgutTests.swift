@@ -1139,7 +1139,7 @@ final class HabgutTests: XCTestCase {
 
     /// „Alle Daten löschen“ erfasst jeden Schlüssel, unter dem Habgut etwas ablegt.
     func testDeleteAllKnowsEveryKey() {
-        for key in [Household.insuredKey, Household.areaKey, BackupFile.lastBackupKey, ClaimBook.key, ChangeLog.key,
+        for key in [Household.insuredKey, Household.areaKey, BackupFile.lastBackupKey, ClaimBook.key, ClaimBook.brokenKey, ChangeLog.key,
                     RoomSetup.createdKey, Yearly.key, Yearly.askedKey, AutoBackup.lastKey, WelcomeView.seenKey] {
             XCTAssertTrue(DataWipe.keys.contains(key), key)
         }
