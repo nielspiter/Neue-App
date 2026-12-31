@@ -1558,4 +1558,24 @@ final class VorfahrtTests: XCTestCase {
     @MainActor func testSignatureMomentIsShort() {
         XCTAssertLessThanOrEqual(LegDoneView.driveDelay + LegDoneView.driveTime, 1)
     }
+
+    /// Begründungen und nicht gewählte Antworten sind in beiden Aussehen gut lesbar (mindestens 7:1 auf dem Seitengrund).
+    @MainActor func testReasonsAreEasyToRead() {
+        func light(_ color: Color, _ style: UIUserInterfaceStyle) -> Double {
+            let shown = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            shown.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            func linear(_ value: CGFloat) -> Double {
+                let v = Double(value)
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let text: Double = light(Palette.reading, style)
+            let ground: Double = light(Palette.bg, style)
+            let ratio: Double = (max(text, ground) + 0.05) / (min(text, ground) + 0.05)
+            XCTAssertGreaterThanOrEqual(ratio, 7)
+        }
+    }
 }

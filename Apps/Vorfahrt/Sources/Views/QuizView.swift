@@ -240,9 +240,9 @@ struct AnswerRow: View {
 
     /// Vermerk und Begründung in einem Absatz: „Fehlte. Beim Linksabbiegen …“
     private var reason: Text? {
-        let because = why.map { Text($0).font(AppFont.text(14, relativeTo: .footnote)).foregroundColor(Palette.muted) }
+        let because = why.map { Text($0).font(AppFont.text(16)).foregroundColor(Palette.reading) }
         guard let note else { return because }
-        let word = Text(note + (because == nil ? "" : ". ")).font(AppFont.text(14, weight: .semibold, relativeTo: .footnote))
+        let word = Text(note + (because == nil ? "" : ". ")).font(AppFont.text(16, weight: .semibold))
             .foregroundColor(outcome == .wrong ? Palette.bad : Palette.ink)
         if let because { return word + because }
         return word
@@ -251,9 +251,9 @@ struct AnswerRow: View {
     var body: some View {
         HStack(alignment: outcome == nil ? .center : .top, spacing: big ? 12 : 14) {
             AnswerBox(outcome: outcome, chosen: chosen)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(big ? Hyphens.soft(text, language: ContentLang.current) : text).font(AppFont.text(17))
-                    .foregroundStyle(outcome == .neutral ? Palette.muted : Palette.ink)
+                    .foregroundStyle(outcome == .neutral ? Palette.reading : Palette.ink)
                     .accessibilityLabel(text)
                 if let reason { reason }
             }
@@ -287,7 +287,7 @@ struct AnswerBox: View {
             }
         }
         .frame(width: s, height: s)
-        .opacity(outcome == .neutral ? 0.5 : 1)
+        .opacity(outcome == .neutral ? 0.8 : 1)
         .accessibilityHidden(true)
     }
 
@@ -570,7 +570,7 @@ struct Explanation: View {
                 }
             } else {
                 Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
-                if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.muted) }
+                if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.reading) }
             }
             if !(folds && !open && pairs) { readLink }
         }

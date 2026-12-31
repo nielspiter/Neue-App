@@ -8,6 +8,8 @@ enum Palette {
     static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
     static let ink = Color(light: 0x121417, dark: 0xF2F3F5)
     static let muted = Color(light: 0x626870, dark: 0xA3A8B0)
+    /// Begründungen und nicht gewählte Antworten: ruhiger als Tinte, aber zum Lesen gemacht (mindestens 7:1).
+    static let reading = Color(light: 0x434951, dark: 0xC4C8CE)
     /// Hauptknöpfe und aktive Elemente (Tinte); Text darauf `onAccent`.
     static let accent = Color(light: 0x121417, dark: 0xF2F3F5)
     static let onAccent = Color(light: 0xFFFFFF, dark: 0x121417)
