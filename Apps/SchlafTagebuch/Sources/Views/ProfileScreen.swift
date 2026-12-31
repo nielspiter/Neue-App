@@ -258,7 +258,8 @@ struct ProfileScreen: View {
 
     private var settingsPage: some View {
         SubPage(title: T("profile.settings")) {
-            if isBig { row(T("paywall.headline"), plusText) { path.append(.plus) } }
+            // In jeder Schriftgröße gleich.
+            row(T("paywall.headline"), plusText) { path.append(.plus) }
             darkToggle
             row(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) { path.append(.language) }
             row(T("profile.section.privacy")) { path.append(.data) }
