@@ -568,7 +568,7 @@
 "worn.sub.plain" = "Ein Stich ist einmal getragen.";
 "worn.times" = "%d-mal getragen";
 "worn.times.one" = "%d-mal getragen";
-"gap.title.bottom" = "Es fehlt nur noch eine Hose oder ein Rock.";
+"gap.title.bottom" = "Nur Hose oder Rock fehlt noch.";
 "gap.title.top" = "Es fehlt nur noch ein Oberteil.";
 "gap.title.both" = "Es fehlen noch ein Oberteil und eine Hose.";
 "gap.then" = "Dann steht hier deine Kombi für heute.";
