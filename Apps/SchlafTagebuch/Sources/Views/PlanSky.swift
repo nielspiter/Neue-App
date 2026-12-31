@@ -79,7 +79,7 @@ struct PlanSkyHead: View {
         }
         .frame(width: width, alignment: .leading)
         .background(alignment: .top) {
-            PlanSkyPicture(width: width, horizon: top + wordsHeight + Self.air, below: timesHeight, place: place)
+            PlanSkyPicture(width: width, bar: top, horizon: top + wordsHeight + Self.air, below: timesHeight, place: place)
                 .offset(y: -top)
         }
     }
@@ -195,6 +195,8 @@ struct PlanSkyPicture: View {
     static let horizon: CGFloat = Valley.horizon - cut
 
     let width: CGFloat
+    /// Höhe der einfarbigen Leiste, die über dem Bild liegt.
+    let bar: CGFloat
     /// Horizont ab der Oberkante des Bildschirms und Platz darunter bis zum weichen Übergang.
     let horizon: CGFloat
     let below: CGFloat
@@ -210,6 +212,7 @@ struct PlanSkyPicture: View {
         ZStack(alignment: .topLeading) {
             ground
             photo
+            blend
             if let place { sun(at: place.sun) }
             hills
             foot
@@ -235,6 +238,17 @@ struct PlanSkyPicture: View {
         Image(Self.name).resizable()
             .frame(width: width, height: Self.size.height * scale)
             .offset(y: horizon - Self.horizon * scale)
+    }
+
+    /// Unter der Leiste beginnt der Himmel genau in ihrer Farbe und geht weich in das Bild über. Sonst blieb rechts, wo er zum
+    /// Sonnenaufgang hin röter wird, eine Linie stehen.
+    private var blend: some View {
+        LinearGradient(stops: [.init(color: Palette.planTop, location: 0),
+                               .init(color: Palette.planTop.opacity(0.6), location: 0.35),
+                               .init(color: Palette.planTop.opacity(0), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(width: width, height: 90)
+            .offset(y: bar)
     }
 
     /// Dieselben Hügel noch einmal vor der Sonne, mit etwas warmem Licht am Kamm.
