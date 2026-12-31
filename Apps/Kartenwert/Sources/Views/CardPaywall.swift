@@ -36,6 +36,12 @@ struct CardPaywall: View {
             return T(isYearly ? "paywall.terms.year" : "paywall.terms.month", longDateText(charge(now: now, device: device), device: device), price)
         }
 
+        /// Betrag, Zeitraum und Verlängerung in einer Zeile: „danach 29,99 € pro Jahr, verlängert sich“.
+        var renewalLine: String {
+            let span: String = coreText(isYearly ? "period.year" : "period.month")
+            return T("paywall.renewsLine", coreText(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", price, span))
+        }
+
         /// Tag der ersten Abbuchung.
         func charge(now: Date, device: Calendar = .current) -> Date {
             device.date(byAdding: .day, value: max(trialDays, 0), to: now) ?? now
@@ -148,9 +154,12 @@ struct CardPaywall: View {
                 KWFirstScreen(sizes: [108, 94, 82, 70, 58, 48, 40, 0]) { width in offer(fan: width) }
             }
         } dock: {
-            // In sehr großer Schrift steht nur der Knopf fest; Betrag und Tag stehen dann beim gewählten Abo.
+            // In sehr großer Schrift stehen nur der Knopf und darunter Betrag, Zeitraum und Verlängerung fest; der Tag steht beim gewählten Abo.
             VStack(spacing: 0) {
-                if let offer = selected { purchase(offer) }
+                if let offer = selected {
+                    purchase(offer)
+                    if isLarge { renewal(offer).padding(.top, 8) }
+                }
                 if !isLarge { finePrint.padding(.top, 8) }
             }
         }
@@ -267,6 +276,17 @@ struct CardPaywall: View {
             }
             buyButton(offer)
         }
+    }
+
+    /// Sehr große Schrift: was der Knopf kostet, fest darunter.
+    private func renewal(_ offer: Offer) -> some View {
+        Text(offer.renewalLine)
+            .font(.system(size: min(KWStyle.scaled(13, .footnote), 22), weight: .medium))
+            .foregroundStyle(KWStyle.fg)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("paywall.renewal")
     }
 
     /// Neue Gestaltung: der Tag der Erinnerung als Datum, mit derselben Glocke wie in der Reihe der Tage.

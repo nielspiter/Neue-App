@@ -289,6 +289,12 @@ final class BinderAndTextTests: XCTestCase {
         let direct = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 0)
         XCTAssertFalse(direct.terms(now: now).contains("2027"))
         XCTAssertTrue(direct.terms(now: now).contains("29,99 €"))
+        // Sehr große Schrift: Betrag, Zeitraum und Verlängerung stehen fest am Knopf.
+        for offer in [year, month, direct] {
+            XCTAssertTrue(offer.renewalLine.contains(offer.price) && offer.renewalLine.contains("verlängert sich"), offer.renewalLine)
+            XCTAssertFalse(offer.renewalLine.contains("%"), offer.renewalLine)
+        }
+        XCTAssertNotEqual(year.renewalLine, direct.renewalLine, "Mit Gratis-Tagen „danach“")
     }
 
     // MARK: Geräte mit anderem Kalender

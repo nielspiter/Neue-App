@@ -680,3 +680,4 @@
 "paywall.remind.date" = "Als je wilt een herinnering op %@.";
 "paywall.more" = "Fotografeer onbeperkt verder.";
 "paywall.usedUp" = "Je %d gratis analyses zijn op.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

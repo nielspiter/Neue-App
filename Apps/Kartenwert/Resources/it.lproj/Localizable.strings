@@ -680,3 +680,4 @@
 "paywall.remind.date" = "Se vuoi, promemoria: %@.";
 "paywall.more" = "Continua a fotografare senza limiti.";
 "paywall.usedUp" = "Hai usato le tue %d analisi gratis.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

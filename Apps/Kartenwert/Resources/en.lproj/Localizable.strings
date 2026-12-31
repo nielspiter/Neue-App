@@ -680,3 +680,4 @@
 "paywall.remind.date" = "Optional reminder on %@.";
 "paywall.more" = "Keep scanning without a limit.";
 "paywall.usedUp" = "Your %d free scans are used up.";
+"paywall.renewsLine" = "%@, renews automatically";
