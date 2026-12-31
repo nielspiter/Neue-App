@@ -5,7 +5,7 @@ import PhotoCore
 /// Profil „Ich“: groß die Zahl der gelesenen Kapitel mit dem Stand in Büchern, darunter die ganze Bibel als geschlossenes Buch, dessen
 /// Schnitt an den gelesenen Stellen golden ist, und die zuletzt gelesenen Bücher, jedes mit seinem eigenen Schnitt. Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der
 /// letzten Woche als Blätter. Der Stand führt zu allen 66 Büchern; die Herkunft der Texte steht in den Einstellungen.
-/// Die Einstellungen stehen oben rechts. In der neuen Gestaltung steht das Buch kleiner und ganz rechts neben der Zahl.
+/// Die Einstellungen stehen oben rechts. In der neuen Gestaltung ist die Bibel aufgefächert, ein Blatt je Buch (`FanBook`).
 struct ProfileView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppNav.self) private var nav
@@ -33,16 +33,20 @@ struct ProfileView: View {
                     // Sonst klebt die große Zahl am Titel der Seite.
                     books.padding(.top, 12)
                     links
-                    Text(T("me.local"))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 16)
+                    // In der neuen Gestaltung steht das schon oben unter der Zahl.
+                    if !isBold {
+                        Text(T("me.local"))
+                            .font(.footnote)
+                            .foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 28)
             }
-            .statusBarCover()
+            .statusBarCover(isBold ? MeSky.top : Palette.paper)
+            .background { if isBold { MeSky() } }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MeRoute.self) { page($0) }
@@ -94,7 +98,7 @@ struct ProfileView: View {
             }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("book.chapters", read.count, Bible.totalChapters) + ", " + begun(read))
+                .accessibilityLabel(spokenStanding(read))
                 .accessibilityHint(T("me.allBooks"))
                 .accessibilityAddTraits([.isButton, .isHeader])
                 .accessibilityAction { nav.mePath.append(.shelf) }
@@ -106,10 +110,11 @@ struct ProfileView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, isBold ? 24 : 10)
+                    .padding(.top, isBold ? 28 : 10)
+                    .padding(.bottom, isBold ? 4 : 0)
                 ForEach(recent, id: \.code) { bookRow($0, read: read) }
             }
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 12 : 24)
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 12 : (isBold ? 32 : 24))
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -133,46 +138,58 @@ struct ProfileView: View {
         .accessibilityHidden(true)
     }
 
-    /// Breite des ganzen Buchs neben der Zahl. Links bleibt Platz für „Kapiteln gelesen“.
-    nonisolated static func besideWidth(screen width: CGFloat) -> CGFloat { min((width - 48) * 0.56, 210) }
+    /// Breite des aufgefächerten Buchs. Auf niedrigen Bildschirmen kleiner, damit die zuletzt gelesenen Bücher noch zu sehen sind.
+    nonisolated static func fanWidth(screen: CGSize) -> CGFloat {
+        let share: CGFloat = screen.height < 700 ? 0.78 : 0.92
+        return min(screen.width * share, 400)
+    }
 
-    /// Links groß die Zahl, rechts daneben das ganze Buch, darunter in einer Zeile, wie viele Bücher begonnen sind.
+    /// Groß die Zahl, „von 1.189 Kapiteln gelesen“ in einer Zeile, wo die Daten liegen, dann das aufgefächerte Buch mit einem Blatt je Bibelbuch.
     private func boldStanding(_ read: Set<ChapterRef>) -> some View {
-        let width = Self.besideWidth(screen: UIScreen.main.bounds.width)
         let size = countSize * 1.25
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("\(read.count)")
-                        .font(.system(size: size, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.vertical, -size * 0.07)
-                    Text(T("me.chaptersOf", Bible.totalChapters))
-                        .font(.body)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                GiltBook(read: read, isWhole: true)
-                    .frame(width: width)
-                    // Rechts hat das Bild etwas leeren Rand: Der Einband endet an der Kante der Zeilen darunter.
-                    .padding(.trailing, -width * 0.06)
-            }
+            Text("\(read.count)")
+                .font(.system(size: size, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.vertical, -size * 0.07)
+            Text(T("me.chaptersOf", Bible.totalChapters))
+                .font(.body)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(T("me.local"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            FanBookPicture(read: read)
+                .frame(width: Self.fanWidth(screen: UIScreen.main.bounds.size))
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, -24)
+                .padding(.top, 14)
+                .padding(.bottom, 8)
             HStack(spacing: 8) {
-                Text(begun(read))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
+                Text(T("me.leafPerBook", Shelf.started(read: read), Bible.books.count))
+                    .font(.body)
+                    .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 RowArrow()
             }
-            .frame(minHeight: 32)
+            .frame(minHeight: 44)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Der ganze Stand für VoiceOver; in der neuen Gestaltung gehört der Hinweis zum Speichern dazu.
+    private func spokenStanding(_ read: Set<ChapterRef>) -> String {
+        let chapters: String = T("book.chapters", read.count, Bible.totalChapters)
+        let state = "\(chapters), \(begun(read))"
+        return isBold ? "\(state). \(T("me.local"))" : state
     }
 
     private func begun(_ read: Set<ChapterRef>) -> String { T("shelf.begun", Shelf.started(read: read), Bible.books.count) }
@@ -225,8 +242,8 @@ struct ProfileView: View {
                 LeafStrip(count: info.chapters, filled: done, current: nil, height: 7, isSolid: true)
                     .frame(height: 11, alignment: .top)
             }
-            .padding(.top, 11)
-            .frame(minHeight: 54)
+            .padding(.top, isBold ? 15 : 11)
+            .frame(minHeight: isBold ? 62 : 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -244,9 +261,18 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 0) {
                 LineRow(title: T("me.searchAll"), value: "\(marks.count)")
                 if let mark = lastHighlight {
+                    // Neue Gestaltung: Die Stelle steht frei über dem Vers, nicht in seinem Farbfeld.
+                    if isBold {
+                        Text(mark.ref.label)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
+                            .padding(.bottom, 10)
+                    }
                     MarkedVerse(mark: mark, translation: Translation(rawValue: translationRaw) ?? .standard, lines: 3)
                         .padding(.top, 2)
-                        .padding(.bottom, 18)
+                        .padding(.bottom, isBold ? 24 : 18)
                 }
             }
             .contentShape(Rectangle())
@@ -300,6 +326,24 @@ struct ProfileView: View {
         NavigationLink(value: route) { LineRow(title: title, value: value) }
             .buttonStyle(.plain)
             .hairlineBelow()
+    }
+}
+
+/// Heller Himmel hinter dem Kopf von „Ich“ (neue Gestaltung), läuft zur Mitte hin in den Grund aus und rollt nicht mit.
+private struct MeSky: View {
+    static let top = Palette.dynamic(0xDDE4FA, 0x161C44)
+    private static let middle = Palette.dynamic(0xEDF1FC, 0x10142B)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(stops: [.init(color: Self.top, location: 0), .init(color: Self.top, location: 0.12),
+                                   .init(color: Self.middle, location: 0.55), .init(color: Palette.paper, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 520)
+            Spacer(minLength: 0)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 

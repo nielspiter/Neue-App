@@ -274,11 +274,11 @@ extension View {
     }
 
     /// Deckt den Streifen hinter Uhr und Akkuanzeige ab: Gescrollter Text läuft dort nicht hinein.
-    func statusBarCover() -> some View {
+    func statusBarCover(_ color: Color = Palette.paper) -> some View {
         overlay(alignment: .top) {
             Color.clear
                 .frame(height: 1)
-                .background(Palette.paper, ignoresSafeAreaEdges: .top)
+                .background(color, ignoresSafeAreaEdges: .top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }

@@ -14,20 +14,32 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
     }
 
-    /// „Ich“: Das Buch neben der Zahl ist ganz im Bild, sein Gold liegt nur auf den Seiten, und links bleibt Platz für Zahl und Text.
+    /// „Ich“: 66 Blätter, für jedes Bibelbuch eins. Ungelesen weiß, begonnen sichtbar golden, ganz gelesen ganz golden.
     @MainActor
-    func testWholeBookStandsBesideTheNumber() {
-        let total = Bible.totalChapters
-        let gold = GiltEdge.path([0..<total], total: total, edges: GiltEdge.wholeEdges).boundingRect
-        XCTAssertGreaterThan(gold.minX, 0)
-        XCTAssertGreaterThan(gold.minY, 0)
-        XCTAssertLessThan(gold.maxX, GiltEdge.wholeSize.width)
-        XCTAssertLessThan(gold.maxY, GiltEdge.wholeSize.height)
-        XCTAssertGreaterThan(GiltEdge.path([0..<total], total: total).boundingRect.maxX, GiltEdge.size.width, "bisher rechts angeschnitten")
-        for width in [320, 375, 393, 440] as [CGFloat] {
-            let book = ProfileView.besideWidth(screen: width)
-            XCTAssertLessThanOrEqual(book, 210)
-            XCTAssertGreaterThanOrEqual(width - 48 - book * 0.94, 125, "\(width)")
+    func testFanBookShowsOneLeafPerBook() throws {
+        XCTAssertEqual(FanBook.start(0), 256)
+        XCTAssertEqual(FanBook.start(1), 0)
+        XCTAssertEqual(FanBook.start(0.01), FanBook.start(FanBook.least), "ein Kapitel ist schon zu sehen")
+        XCTAssertGreaterThan(FanBook.start(0.3), FanBook.start(0.6))
+        XCTAssertGreaterThan(FanBook.start(0.999), 0)
+        let read: Set<ChapterRef> = [ChapterRef(book: "PSA", chapter: 1), ChapterRef(book: "JUD", chapter: 1)]
+        let starts = FanBook.starts(read: read)
+        XCTAssertEqual(starts.count, Bible.books.count)
+        XCTAssertEqual(starts.filter { $0 < 256 }.count, Shelf.started(read: read))
+        XCTAssertEqual(starts[try XCTUnwrap(Bible.order["JUD"])], 0)
+
+        let map = try XCTUnwrap(FanBook.map())
+        var gold = [Int](repeating: 0, count: 256)
+        for i in 0..<map.leaf.count where Int(map.place[i]) >= FanBook.start(0.01) { gold[Int(map.leaf[i])] += 1 }
+        XCTAssertEqual(map.leaf.max(), UInt8(Bible.books.count))
+        for leaf in 1...Bible.books.count { XCTAssertGreaterThan(gold[leaf], 500, "\(leaf)") }
+
+        let image = try XCTUnwrap(FanBook.image(starts, night: false))
+        XCTAssertEqual(image.size.width, FanBook.size.width, accuracy: 0.5)
+        XCTAssertNotNil(FanBook.known(starts, night: false))
+        for language in AppLang.codes { XCTAssertNotNil(BookImage.file("faecher-text-\(language)"), language) }
+        for screen in [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 440, height: 956)] {
+            XCTAssertLessThanOrEqual(ProfileView.fanWidth(screen: screen), screen.width)
         }
     }
 

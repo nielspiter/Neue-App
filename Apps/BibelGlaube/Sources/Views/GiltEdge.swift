@@ -18,17 +18,6 @@ enum GiltEdge {
          CGPoint(x: 441.32, y: 151.15)]
     ]
 
-    /// Dasselbe Buch ganz im Bild, für die Stelle neben der Zahl (neue Gestaltung).
-    static let wholeSize = CGSize(width: 210, height: 150)
-    static let wholeEdges: [[CGPoint]] = [
-        [CGPoint(x: 28.9, y: 48.33), CGPoint(x: 29.12, y: 61.56), CGPoint(x: 29.34, y: 74.7), CGPoint(x: 29.56, y: 87.77),
-         CGPoint(x: 29.78, y: 100.76)],
-        [CGPoint(x: 125.73, y: 62.05), CGPoint(x: 125.67, y: 76.08), CGPoint(x: 125.61, y: 90.02), CGPoint(x: 125.54, y: 103.88),
-         CGPoint(x: 125.48, y: 117.65)],
-        [CGPoint(x: 193.3, y: 40.1), CGPoint(x: 193.05, y: 52.84), CGPoint(x: 192.8, y: 65.5), CGPoint(x: 192.56, y: 78.1),
-         CGPoint(x: 192.31, y: 90.62)]
-    ]
-
     /// Mindesthöhe eines Streifens (1,6 pt), damit auch ein einzelnes Kapitel zu sehen ist.
     static let least: Double = 1.6 / 114
 
@@ -83,18 +72,14 @@ enum GiltEdge {
 /// Das Bild dazu: weißer Schnitt unten, goldener darüber, sichtbar nur durch die Streifen der gelesenen Kapitel.
 struct GiltBook: View {
     let read: Set<ChapterRef>
-    /// Ganz im Bild statt rechts angeschnitten.
-    var isWhole = false
 
     var body: some View {
         let runs = GiltEdge.runs(read: read)
-        let size = isWhole ? GiltEdge.wholeSize : GiltEdge.size
-        let name = isWhole ? "buch-ich" : "buch-schnitt"
         Color.clear
-            .aspectRatio(size.width / size.height, contentMode: .fit)
-            .overlay { BookScene(name: name + "-weiss") }
+            .aspectRatio(GiltEdge.size.width / GiltEdge.size.height, contentMode: .fit)
+            .overlay { BookScene(name: "buch-schnitt-weiss") }
             .overlay {
-                BookScene(name: name + "-gold").mask { GiltShape(runs: runs, isWhole: isWhole) }
+                BookScene(name: "buch-schnitt-gold").mask { GiltShape(runs: runs) }
             }
             .accessibilityHidden(true)
     }
@@ -102,12 +87,10 @@ struct GiltBook: View {
 
 private struct GiltShape: Shape {
     let runs: [Range<Int>]
-    let isWhole: Bool
 
     func path(in rect: CGRect) -> Path {
-        let scale = rect.width / (isWhole ? GiltEdge.wholeSize : GiltEdge.size).width
-        let edges = isWhole ? GiltEdge.wholeEdges : GiltEdge.edges
-        return GiltEdge.path(runs, total: Bible.totalChapters, edges: edges)
+        let scale = rect.width / GiltEdge.size.width
+        return GiltEdge.path(runs, total: Bible.totalChapters)
             .applying(CGAffineTransform(scaleX: scale, y: scale))
             .applying(CGAffineTransform(translationX: rect.minX, y: rect.minY))
     }

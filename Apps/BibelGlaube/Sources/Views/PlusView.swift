@@ -564,10 +564,11 @@ struct PlusPage: View {
                         let side: HorizontalAlignment = place == 0 ? .leading : (place == steps.count - 1 ? .trailing : .center)
                         VStack(alignment: side, spacing: 1) {
                             Text(steps[place].day).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                            Text(steps[place].what).font(.footnote).foregroundStyle(Palette.muted)
+                            // 15 Punkt, auch eng gesetzt nie unter 13.
+                            Text(steps[place].what).font(.subheadline).foregroundStyle(Palette.muted)
                         }
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.87)
                         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
                     }
                 }

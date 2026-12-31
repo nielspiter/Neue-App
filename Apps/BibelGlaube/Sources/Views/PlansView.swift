@@ -60,11 +60,12 @@ struct PlansView: View {
                         }
                     }
                     if selected == nil { PlanCatalogList(isFirst: true) }
-                    if !finished.isEmpty { finishedList.padding(.top, 26) }
+                    if !finished.isEmpty { finishedList.padding(.top, isBold ? 18 : 26) }
                 }
                 .scrollEdges()
                 .padding(.horizontal, 24)
-                .padding(.bottom, 28)
+                // „Markus in 16 Tagen“ endete in der neuen Gestaltung dicht über der Menüleiste.
+                .padding(.bottom, isBold ? 44 : 28)
             }
             .statusBarCover()
             .bottomAction(isFixed: selected != nil && !isLarge && !isBold, gap: 20) { NextChapterButton(enrollment: selected) }
@@ -150,7 +151,7 @@ struct PlansView: View {
             PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today) { open(plan, day: $0) }
                 .padding(.top, 14)
                 .padding(.bottom, 20)
-            if isBold { NextChapterButton(enrollment: e).padding(.bottom, 24) }
+            if isBold { NextChapterButton(enrollment: e).padding(.bottom, hasMore ? 16 : 24) }
             Rectangle().fill(Palette.line).frame(height: 1)
             if overdue.isEmpty { nextRow(e, plan: plan) } else { continueRow(e) }
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
@@ -246,7 +247,7 @@ struct PlansView: View {
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: bookWidth(small: 240, medium: 304, large: 352))
+                        .frame(maxWidth: bookWidth(small: 240, medium: isBold ? 280 : 304, large: 352))
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)

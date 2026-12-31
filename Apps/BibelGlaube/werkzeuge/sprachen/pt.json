@@ -448,6 +448,7 @@
  "plan.recommended": "Recomendado",
  "today.chapter": "Capítulo",
  "me.chaptersOf": "de %d capítulos lidos",
+ "me.leafPerBook": "Uma folha por livro, %1$d de %2$d começados",
  "look.title": "Visual para testar",
  "look.classic": "Atual",
  "look.bold": "Novo",

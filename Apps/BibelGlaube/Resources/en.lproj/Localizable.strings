@@ -381,6 +381,7 @@
 "plan.recommended" = "Recommended";
 "today.chapter" = "Chapter";
 "me.chaptersOf" = "of %d chapters read";
+"me.leafPerBook" = "One page per book, %1$d of %2$d started";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

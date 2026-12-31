@@ -381,6 +381,7 @@
 "plan.recommended" = "Consigliato";
 "today.chapter" = "Capitolo";
 "me.chaptersOf" = "capitoli letti su %d";
+"me.leafPerBook" = "Un foglio per libro, %1$d su %2$d iniziati";
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";

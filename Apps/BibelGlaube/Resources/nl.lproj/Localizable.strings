@@ -381,6 +381,7 @@
 "plan.recommended" = "Aanbevolen";
 "today.chapter" = "Hoofdstuk";
 "me.chaptersOf" = "van %d hoofdstukken gelezen";
+"me.leafPerBook" = "Eén blad per boek, %1$d van %2$d begonnen";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

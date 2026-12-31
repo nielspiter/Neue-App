@@ -381,6 +381,7 @@
 "plan.recommended" = "Polecany";
 "today.chapter" = "Rozdział";
 "me.chaptersOf" = "przeczytane z %d rozdziałów";
+"me.leafPerBook" = "Jedna kartka na księgę, rozpoczęte: %1$d z %2$d";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";

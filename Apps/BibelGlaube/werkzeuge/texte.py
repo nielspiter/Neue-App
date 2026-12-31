@@ -389,6 +389,7 @@ X = [
  ("plan.recommended", "Empfohlen", "Recommended"), ("today.chapter", "Kapitel", "Chapter"),
  # Standen bisher nur in den fertigen Dateien
  ("me.chaptersOf", "von %d Kapiteln gelesen", "of %d chapters read"),
+ ("me.leafPerBook", "Ein Blatt je Buch, %1$d von %2$d begonnen", "One page per book, %1$d of %2$d started"),
  ("look.title", "Gestaltung zum Testen", "Design for testing"),
  ("look.classic", "Bisher", "Current"),
  ("look.bold", "Neu", "New"),

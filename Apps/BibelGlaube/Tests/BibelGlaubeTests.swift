@@ -538,11 +538,8 @@ final class BibelGlaubeTests: XCTestCase {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
         }
-        for name in ["buch-ich-weiss", "buch-ich-gold"] {
-            XCTAssertEqual(try XCTUnwrap(BookImage.file(name), name).size, GiltEdge.wholeSize, name)
-        }
         // Bilder mit Seiten und Einband haben eine eigene Fassung für das dunkle Aussehen, gleich groß wie die helle.
-        let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold", "buch-ich-weiss", "buch-ich-gold"]
+        let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
         let grounds = (1...BookLeaf.most).map { BookImage.ground($0) }
         let opened = ["buch-einstieg", "buch-geschafft"] + grounds
         for name in closed + opened {
