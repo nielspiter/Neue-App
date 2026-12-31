@@ -73,7 +73,7 @@ final class NachpruefungAppTests: XCTestCase {
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
         let reasons = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
             .flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
-        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(reasons), ["CA92.1", "1C8F.1", "C617.1"])
         let data = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         XCTAssertEqual(Set(data.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
                        ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID", "NSPrivacyCollectedDataTypeOtherUserContent"])
