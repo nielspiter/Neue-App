@@ -221,17 +221,17 @@ struct PlusView: View {
     /// Aus dem Gespräch wird die Aufgabe: ein Ausschnitt des Streifens, groß, und der Faden zum Kästchen. Gleich darunter die Häkchen.
     private var boldTaskPages: some View {
         ViewThatFits(in: .vertical) {
-            boldTaskPage(TaskStep(lane: 34, size: 32, air: 16, depth: 20, gap: 10))
-            boldTaskPage(TaskStep(lane: 30, size: 30, air: 14, depth: 18))
-            boldTaskPage(TaskStep(lane: 28, size: 28, air: 12, depth: 16))
-            boldTaskPage(TaskStep(lane: 24, size: 26, air: 10))
-            boldTaskPage(TaskStep(lane: 20, size: 26, air: 8))
-            boldTaskPage(TaskStep(lane: 20, size: 24, air: 6, depth: 12, gap: 6))
-            boldTaskPage(TaskStep(lane: 18, size: 22, air: 6, depth: 12, gap: 6, repeatsSummary: false))
+            boldTaskPage(TaskStep(lane: 22, size: 32, air: 16, depth: 20, gap: 10))
+            boldTaskPage(TaskStep(lane: 22, size: 30, air: 14, depth: 18))
+            boldTaskPage(TaskStep(lane: 20, size: 28, air: 12, depth: 16))
+            boldTaskPage(TaskStep(lane: 20, size: 26, air: 10))
+            boldTaskPage(TaskStep(lane: 18, size: 26, air: 8))
+            boldTaskPage(TaskStep(lane: 18, size: 24, air: 6, depth: 12, gap: 6))
+            boldTaskPage(TaskStep(lane: 16, size: 22, air: 6, depth: 12, gap: 6, repeatsSummary: false))
             boldTaskPage(TaskStep(lane: 14, size: 19, air: 4, depth: 8, gap: 4, repeatsSummary: false, isOneLine: true))
             // Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
             boldPlainPage
-            ScrollView { boldTaskPage(TaskStep(lane: 20, size: 24, air: 8)) }
+            ScrollView { boldTaskPage(TaskStep(lane: 18, size: 24, air: 8)) }
         }
     }
 
@@ -271,7 +271,18 @@ struct PlusView: View {
         let time: Double = found ?? sample.last(where: \.marked)?.start ?? 0
         let middle: Double = band.middle(at: time)
         guard let range = band.lens(at: time) else { return (band: band, ring: middle) }
-        return (band: band.excerpt(range), ring: middle - range.lowerBound)
+        return (band: withoutSlivers(band.excerpt(range)), ring: middle - range.lowerBound)
+    }
+
+    /// Der Ausschnitt schneidet Absätze an seinen Rändern an. Bleibt davon weniger als ein Fünfzigstel der Breite, sähe es aus wie ein
+    /// verirrter Strich.
+    static func withoutSlivers(_ band: Band) -> Band {
+        var result = band
+        result.spans = band.spans.filter { span in
+            let isAtEdge = span.start < 0.01 || span.end > band.duration - 0.01
+            return !isAtEdge || span.end - span.start >= band.duration / 50
+        }
+        return result
     }
 
     private func boldThread(_ step: TaskStep) -> some View {
@@ -315,13 +326,13 @@ struct PlusView: View {
         }
     }
 
-    /// Ohne Zusammenfassung: vier Gespräche untereinander, auf hohen Bildschirmen mit Titel. Der Hinweis hat zwischen Bild und Häkchen seinen
-    /// eigenen Platz.
+    /// Ohne Zusammenfassung: vier Gespräche untereinander, jedes mit seinem Titel darüber oder, wo der Platz knapp ist, mit dem Wochentag
+    /// links. Der Hinweis hat zwischen Bild und Häkchen seinen eigenen Platz.
     private var boldWeekPages: some View {
         ViewThatFits(in: .vertical) {
             boldWeekPage(lane: 10, gap: 14, air: 14, hasTitles: true)
             boldWeekPage(lane: 8, gap: 12, air: 10, hasTitles: true)
-            boldWeekPage(lane: 14, gap: 14, air: 12)
+            boldWeekPage(lane: 6, gap: 10, air: 10, hasTitles: true)
             boldWeekPage(lane: 12, gap: 12, air: 10)
             boldWeekPage(lane: 10, gap: 12, air: 8)
             boldWeekPage(lane: 8, gap: 10, air: 8)
@@ -347,11 +358,19 @@ struct PlusView: View {
     private func boldWeek(lane: CGFloat, gap: CGFloat, hasTitles: Bool) -> some View {
         VStack(alignment: .leading, spacing: gap) {
             ForEach(week.indices, id: \.self) { index in
-                VStack(alignment: .leading, spacing: 4) {
-                    if hasTitles {
-                        Text(week[index].title).font(.footnote.weight(.semibold)).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
+                let talk = week[index]
+                let layout = hasTitles ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    ZStack(alignment: .leading) {
+                        // Alle vier Streifen beginnen auf einer Linie: Platz für den breitesten Wochentag.
+                        if !hasTitles { ForEach(week.indices, id: \.self) { Text(week[$0].day).hidden() } }
+                        Text(hasTitles ? talk.title : talk.day).foregroundStyle(P.ink)
                     }
-                    ConversationBand(band: week[index].band, lane: lane, showsFlags: false)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: !hasTitles, vertical: true)
+                    ConversationBand(band: talk.band, lane: lane, showsFlags: false)
                 }
             }
         }
@@ -390,7 +409,7 @@ struct PlusView: View {
     private var boldLargeExample: some View {
         VStack(alignment: .leading, spacing: 10) {
             if canSummarize {
-                boldThread(TaskStep(lane: 24, size: 25, air: 0, depth: 16))
+                boldThread(TaskStep(lane: 20, size: 25, air: 0, depth: 16))
                 sampleNote
             } else {
                 boldWeek(lane: 12, gap: 14, hasTitles: false)

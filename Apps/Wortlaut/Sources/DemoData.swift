@@ -109,16 +109,28 @@ enum DemoData {
     }
 
     /// Vier Gespräche einer Woche für die Bezahlseite ohne Zusammenfassung. Zwei Reihen in jedem Streifen: alle anderen und „Ich“.
-    static func week() -> [(title: String, band: Band)] {
-        let team = lines("demo.2"), parents = lines("demo.4"), lecture = lines("demo.3")
+    /// `day`: kurzer Wochentag, wo für den Titel kein Platz ist.
+    static func week() -> [(day: String, title: String, band: Band)] {
+        let team = lines("demo.2"), parents = lines("demo.4"), written = lines("demo.3")
+        // In der Vorlesung fragt hier „Ich“ nach: Auch dieser Streifen hat zwei Stimmen, die sich abwechseln.
+        let lecturer = written.first?.speaker
+        let lecture: [(speaker: String?, text: String)] = written.map { (speaker: $0.speaker == lecturer ? $0.speaker : Speaker.me, text: $0.text) }
         let meeting = spoken(team, marked: 0, length: 164)
         let talks: [(title: String, segments: [Segment], length: Double)] = [
             (T("demo.1.title"), appointment(), appointmentLength),
             (T("demo.4.title"), talk(parents, at: [0, 712, 723], length: 1450, seed: 3), 1450),
-            (T("demo.3.title"), talk(lecture, at: [0, 7, 17, 29], length: 4865, isLecture: true, seed: 2), 4865),
+            (T("demo.3.title"), talk(lecture, at: [0, 7, 17, 29], length: 1800, seed: 2), 1800),
             (T("demo.2.title"), meeting, (meeting.last?.end ?? 0) + 2)
         ]
-        return talks.map { (title: $0.title, band: Band.make(segments: $0.segments, duration: $0.length).meAndOthers) }
+        // Montag, Dienstag, Donnerstag, Freitag; die Liste beginnt mit Sonntag.
+        var calendar: Calendar = TextLanguage.calendar
+        calendar.locale = AppLanguageChoice.locale
+        let names: [String] = calendar.shortStandaloneWeekdaySymbols
+        let days: [Int] = [1, 2, 4, 5]
+        return zip(days, talks).map { day, talk in
+            let band = Band.make(segments: talk.segments, duration: talk.length).meAndOthers
+            return (day: names.indices.contains(day) ? names[day] : "", title: talk.title, band: band)
+        }
     }
 
     /// Erster Satz des Einstiegs: der erste Absatz ohne seine Begrüßung („Guten Morgen.“).

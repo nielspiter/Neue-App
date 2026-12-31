@@ -28,7 +28,17 @@ final class LookVariantTests: XCTestCase {
             XCTAssertGreaterThan(place.ring, 0)
             XCTAssertLessThan(place.ring, place.band.duration)
             XCTAssertNotNil(place.band.voice(at: place.ring))
+            // Kein haarfeiner Rest eines angeschnittenen Absatzes am Rand.
+            for span in place.band.spans { XCTAssertGreaterThan(span.end - span.start, place.band.duration / 60) }
         }
+    }
+
+    @MainActor
+    func testSliversAtTheEdgesAreDropped() {
+        let spans = [Band.Span(start: 0, end: 1, voice: .me), Band.Span(start: 1, end: 60, voice: .first),
+                     Band.Span(start: 60, end: 61, voice: .me), Band.Span(start: 61, end: 99.5, voice: .first), Band.Span(start: 99.5, end: 100, voice: .me)]
+        let band = PlusView.withoutSlivers(Band(spans: spans, marks: [], duration: 100))
+        XCTAssertEqual(band.spans, Array(spans[1...3]), "ein kurzer Absatz in der Mitte bleibt")
     }
 
     /// Ohne Zusammenfassung stehen wirklich vier Gespräche da, jedes mit denselben zwei Reihen.
@@ -38,6 +48,11 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(week.count, Allowance.freePerWeek, "mehr als ohne Abo")
         for talk in week {
             XCTAssertFalse(talk.band.spans.isEmpty, talk.title)
+            XCTAssertFalse(talk.title.isEmpty)
+            XCTAssertFalse(talk.day.isEmpty, talk.title)
+            XCTAssertEqual(Set(talk.band.spans.map(\.voice)), [.first, .me], "zwei Stimmen: " + talk.title)
+            let mine: Double = talk.band.spans.filter { $0.voice == .me }.reduce(0) { $0 + $1.end - $1.start }
+            XCTAssertGreaterThan(mine / talk.band.duration, 0.08, "„Ich“ ist zu sehen: " + talk.title)
             XCTAssertEqual(BandRows(talk.band, lane: 10).voices, [.first, .me], talk.title)
         }
     }
