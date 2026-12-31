@@ -333,3 +333,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Gebaut am Gerät:** ManuLinea 7,3 zu 6,9 und Listinta 7,3 zu 6,6 (je 3:0), Formwerk „noch unsicher“ 6,8 zu 5,8 (3:0), Formwerk „5 % schmaler“ 7,0 zu 7,1 (1:2), Habgut 6,1 zu 7,2 (0:3). Danach alle vier überarbeitet, noch ungetestet.
 - **Lehre:** Ein Entwurfssieg gilt erst, wenn die gebaute Seite auch gewinnt. Zwischen Entwurf und Gerät gingen bis zu 1,1 Punkte verloren, vor allem durch andere Kopfzeile, verschobene Zeilen und Sonderzustände. Im Entwurf daher immer auch den häufigsten Sonderzustand zeichnen.
 - Geprüfte Stände von 30 Apps liegen auf den App-Zweigen („geprüfter Stand“), noch nicht zu TestFlight geladen (Freigabe bei Niels angefragt).
+
+### Nachtrag 31.12., 8:15 Uhr Wien: Runde 5 (Entwürfe) und Stand der Umbauten
+- Entwürfe gegen heutige Seite, je drei blinde Prüfer: Pfotencheck 7,6:6,5 · Wohnidee 7,5:6,9 · Restlos 7,3:6,8 · Stilfaden 7,3:6,6 · Lichtung 7,1:6,4 (alle 3:0) · Wortfang 7,2:7,3 (1:2, heutige Seite bleibt, nur „Für heute geschafft“ übernommen).
+- Gesamt: 25 Bildideen, 20 gewinnen. Gebaute Seiten: 67 Vergleiche, 49 besser, 15 schlechter, 3 gleich.
+- Fundwert: gebaute Klotz-Ansicht verliert 0:3 (6,4:7,3), entfernt; jetzt flache Leiste der bisherigen Seite mit neuem Kopf und eigener Foto-Zeile.
+- Grün am Mac (ohne Kaufablauf): Formwerk f4656b4b6 (180), Habgut 86795b0d4 (110), Hausakte 6864b21dd (206), Ketoblick 157fde124 (105), Leichtraum 8ed641a5b (118).
+- Gebaut, NOCH NICHT getestet: Pfotencheck 2079fd171, Wohnidee cc892a813, Restlos 77dad97ee, Stilfaden 282e0cde1, Lichtung f172201ca (neue Hauptseite, umschaltbar), dazu Fundwert, Wortfang, Leichtraum, Zeilenweise, Zutatenklar, Rezeptheft (Nachbesserung).
+- Lehren: Sonderzustand (leer, viel, nichts offen) immer mit entwerfen. Schutzhinweis als fester Teil des ersten Bildes einplanen, die Figur bekommt den Rest. Ein Entwurfssieg zählt erst, wenn die gebaute Seite auch gewinnt.
