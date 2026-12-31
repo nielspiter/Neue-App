@@ -115,10 +115,12 @@ struct ColumnNames: Equatable {
         entries = sections.map { Self.entry($0) }
         let words: [String] = entries.flatMap { $0.name.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init) }
         let widest: CGFloat = words.map { TextFit.width($0, wanted) }.max() ?? 0
-        let fitted: CGFloat = widest > width ? (wanted * width / widest * 2).rounded(.down) / 2 : wanted
+        // Etwas Luft: Ohne sie bricht SwiftUI bei genau gemessener Breite noch im Wort.
+        let usable: CGFloat = width * 0.94
+        let fitted: CGFloat = widest > usable ? (wanted * usable / widest * 2).rounded(.down) / 2 : wanted
         let chosen: CGFloat = max(Self.least, fitted)
         size = chosen
-        let most: Int = entries.map { TextFit.lines($0.name, chosen, width: width) }.max() ?? 1
+        let most: Int = entries.map { TextFit.lines($0.name, chosen, width: usable) }.max() ?? 1
         lines = min(3, most)
         let names: CGFloat = (chosen * 1.27).rounded(.up) * CGFloat(min(3, most))
         height = 5 + names + (entries.contains { !$0.bars.isEmpty } ? 18 : 0)
