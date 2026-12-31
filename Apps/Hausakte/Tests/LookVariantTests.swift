@@ -94,6 +94,66 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(try status(.health), T("folder.empty"))
     }
 
+    // MARK: Zwei Daten, eine Frist
+
+    /// Das große Datum und das Datum im Papier: Die Zeile dazwischen sagt, wie beide zusammengehören.
+    func testOriginExplainsBothDates() throws {
+        let found = try XCTUnwrap(DeadlineFinder.find(pages: ["Kündigungsfrist 3 Monate zum 15.05.2027"], now: today)?.deadline)
+        XCTAssertEqual(found.reckoning?.result, found.date)
+        XCTAssertEqual(found.origin, found.reckoning?.text)
+        XCTAssertTrue(found.origin?.contains("2027") == true)
+        // Unklar gelesen oder ein anderes Datum: nichts behaupten, nur die Zeile als Wortlaut kennzeichnen.
+        var unclear = found
+        unclear.certainty = .likely
+        XCTAssertEqual(unclear.origin, T("found.label"))
+        var moved = found
+        moved.date = found.date.addingTimeInterval(20 * 86_400)
+        XCTAssertEqual(moved.origin, T("found.label"))
+        // Wörtlich im Papier, selbst eingetragen oder ohne Fundstelle: keine Zeile.
+        XCTAssertNil(DeadlineFinder.find(pages: ["Gültig bis 14.04.2029"], now: today)?.deadline.origin)
+        XCTAssertNil(Deadline(kind: .expires, date: today, certainty: .manual).origin)
+        var lost = found
+        lost.loseQuote()
+        XCTAssertNil(lost.origin)
+    }
+
+    func testReckoningCountsEveryUnit() throws {
+        func result(_ value: Int, _ unit: Reckoning.Unit, _ base: String, after: Bool) throws -> String {
+            DayCode.string(try XCTUnwrap(Reckoning(value: value, unit: unit, base: base, isAfter: after).result))
+        }
+        XCTAssertEqual(try result(3, .month, "2027-05-15", after: false), "2027-02-15")
+        XCTAssertEqual(try result(1, .month, "2027-03-31", after: false), "2027-02-28")
+        XCTAssertEqual(try result(6, .week, "2027-03-31", after: false), "2027-02-17")
+        XCTAssertEqual(try result(14, .day, "2027-01-10", after: false), "2026-12-27")
+        XCTAssertEqual(try result(2, .year, "2025-03-19", after: true), "2027-03-19")
+        XCTAssertNil(Reckoning(value: 1, unit: .day, base: "quatsch", isAfter: true).result)
+    }
+
+    /// Beide Gestaltungen: Abgelaufenes steht mit Tag und Knopf oben, in jeder Sprache und Schriftgröße innerhalb der Seite.
+    func testOverdueHeadFitsThePage() throws {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DocStore(root: root), nav = AppNav()
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            for kind in [Deadline.Kind.contractEnd, .cancelBy] {
+                let deadline = Deadline(kind: kind, date: today.addingTimeInterval(-4 * 86_400), certainty: .manual)
+                let doc = Doc(title: "Stromvertrag", kind: .utility, folder: .home, pageCount: 1, pageTexts: ["x"], deadline: deadline)
+                for size in [DynamicTypeSize.large, .accessibility2] {
+                    let width = Typo.contentWidth
+                    let view = OverdueHead(doc: doc, deadline: deadline, today: today, more: 1, onEdit: {})
+                        .environment(store).environment(nav).environment(\.dynamicTypeSize, size)
+                    let host = UIHostingController(rootView: view)
+                    let fit = host.sizeThatFits(in: CGSize(width: width, height: 2_000))
+                    XCTAssertLessThanOrEqual(fit.width, width + 1, "\(code) \(kind) \(size)")
+                    XCTAssertGreaterThan(fit.height, 100, "\(code) \(kind) \(size)")
+                }
+            }
+        }
+    }
+
     func testColumnsFillThePage() {
         for page in [CGFloat(375), 390, 402, 440] {
             let left = FolderStackLayout.paperLeft(page: page), width = FolderStackLayout.paperWidth(page: page)

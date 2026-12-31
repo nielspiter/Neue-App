@@ -124,6 +124,7 @@ struct FolderStackStart: View {
         Button { nav.openDoc = doc } label: {
             VStack(alignment: .leading, spacing: 0) {
                 DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true, isCompact: true, size: 60, hasReckoning: d.quote == nil)
+                DeadlineOrigin(deadline: d).padding(.top, 6)
                 if d.quote == nil {
                     Text(T("certainty.manual").capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                         .padding(.top, 8)
@@ -138,7 +139,8 @@ struct FolderStackStart: View {
     }
 }
 
-/// Eine abgelaufene Frist groß in Rot, daneben gleich der Knopf zum Abhaken. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
+/// Eine abgelaufene Frist groß in Rot, in beiden Gestaltungen von „Akte“, daneben gleich der Knopf zum Abhaken; bei sehr großer Schrift
+/// darunter. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
 struct OverdueHead: View {
     let doc: Doc
     let deadline: Deadline
@@ -152,12 +154,14 @@ struct OverdueHead: View {
 
     /// „Als gekündigt markieren“ ist zu lang für einen Platz neben dem Datum.
     private var isLong: Bool { deadline.kind == .cancelBy }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Der Knopf steht unter dem Datum statt daneben.
+    private var isStacked: Bool { isLong || isLarge }
 
     var body: some View {
-        let _ = typeSize
         let title = deadline.kind.doneButton
         let points: CGFloat = min(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17), 21)
-        let layout = isLong ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         VStack(alignment: .leading, spacing: 4) {
             Button { nav.openDoc = doc } label: { titleRow.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
@@ -167,12 +171,16 @@ struct OverdueHead: View {
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
             layout {
                 Button { nav.openDoc = doc } label: {
-                    day(room: isLong ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 12).contentShape(Rectangle())
+                    day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 12).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
-                if !isLong { Spacer(minLength: 0) }
-                Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+                if !isStacked { Spacer(minLength: 0) }
+                if isLarge {
+                    Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
+                } else {
+                    Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+                }
             }
             // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
             if deadline.certainty == .likely {
@@ -218,7 +226,7 @@ struct OverdueHead: View {
 
     /// Das Datum groß; bleibt neben dem Knopf zu wenig Platz („31. Dezember 2026“), der Monat kurz.
     private func day(room: CGFloat) -> some View {
-        let size: CGFloat = Typo.contentWidth < 350 && !isLong ? 52 : 60
+        let size: CGFloat = Typo.contentWidth < 350 && !isStacked ? 52 : 60
         let long = deadline.date.plainDay(from: today)
         let isTight = Typo.bigSize(long, size, limit: 94, width: room) < 40
         return BigText(text: isTight ? deadline.date.plainShortDay(from: today) : long, size: size, limit: 94, width: room, color: Palette.warn)

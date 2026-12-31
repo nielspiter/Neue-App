@@ -123,12 +123,19 @@ struct ArchiveView: View {
 
     @ViewBuilder private var next: some View {
         let overdue = store.overdue(from: nav.today)
-        if !overdue.isEmpty { overdueRow(overdue.count) }
+        if let doc = overdue.first, let d = doc.deadline {
+            OverdueHead(doc: doc, deadline: d, today: nav.today, more: overdue.count - 1, onEdit: { editing = doc })
+                // Je Papier ein eigener Knopf: Der nächste übernimmt keinen angefangenen Tipp.
+                .id(doc.id)
+                .padding(.top, 18)
+        }
         if let next = store.upcoming(from: nav.today).first {
             if isLarge {
-                NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 4)
+                NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 26)
             } else {
-                CompactDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 18 : 4)
+                // Steht darüber Abgelaufenes groß, tritt die nächste Frist zurück.
+                CompactDeadline(doc: next, today: nav.today, size: overdue.isEmpty ? 60 : 36) { editing = next }
+                    .padding(.top, overdue.count > 1 ? 10 : 18)
             }
         } else {
             Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming"))
@@ -146,22 +153,6 @@ struct ArchiveView: View {
     /// Eine fehlende Frist gleich eintragen; fehlen mehrere, zeigt „Fristen“ sie untereinander.
     private func enter(_ missing: [Doc]) {
         if missing.count == 1 { editing = missing.first } else { nav.tab = .deadlines }
-    }
-
-    /// Vorbei und nicht abgehakt: eine Zeile, die zu „Fristen“ führt.
-    private func overdueRow(_ count: Int) -> some View {
-        Button { nav.tab = .deadlines } label: {
-            HStack(spacing: 10) {
-                Text(T("archive.overdue", count: count)).font(Typo.text(17, .medium)).foregroundStyle(Palette.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Chevron()
-            }
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 14)
     }
 }
 
@@ -212,6 +203,8 @@ struct FirstPaper: View {
 struct CompactDeadline: View {
     let doc: Doc
     let today: Date
+    /// Größe des Datums bei normaler Schrift.
+    var size: CGFloat = 60
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -221,7 +214,8 @@ struct CompactDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, isCompact: true, size: 60, hasReckoning: d.quote == nil)
+                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, isCompact: true, size: size, hasReckoning: d.quote == nil)
+                        DeadlineOrigin(deadline: d).padding(.top, 6)
                         proof(d).padding(.top, 8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -264,6 +258,7 @@ struct NextDeadline: View {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, hasReckoning: d.quote == nil)
+                        DeadlineOrigin(deadline: d).padding(.top, 8)
                         proof(d).padding(.top, 10)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -282,6 +277,18 @@ struct NextDeadline: View {
             FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, width: Typo.contentWidth)
         } else {
             Text(T("certainty.manual").capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+        }
+    }
+}
+
+/// Erklärt über der Zeile aus dem Papier, wie das große Datum und das Datum darin zusammengehören (`Deadline.origin`).
+struct DeadlineOrigin: View {
+    let deadline: Deadline
+
+    var body: some View {
+        if let text = deadline.origin {
+            Text(text).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

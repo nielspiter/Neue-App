@@ -236,6 +236,7 @@
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Tekst in het document: %@";
+"found.label" = "In het document:";
 "remind.on" = "Herinnering op %@";
 "remind.off" = "Geen herinnering";
 "remind.tooLate" = "Te laat voor een herinnering";

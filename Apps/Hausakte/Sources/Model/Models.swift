@@ -201,6 +201,16 @@ struct Deadline: Codable, Hashable, Sendable {
     }
 }
 
+extension Deadline {
+    /// Zeile zwischen dem großen Datum und der Zeile aus dem Papier, wenn dort ein anderes Datum steht: „3 Monate vor dem 15.05.2027“. Ist
+    /// die Stelle unklar gelesen oder passt die Rechnung nicht zum Datum, nur „Im Papier:“. `nil`, wenn das Datum wörtlich im Papier steht.
+    var origin: String? {
+        guard quote != nil, let reckoning else { return nil }
+        if certainty != .likely, reckoning.result == date, let text = reckoning.text { return text }
+        return T("found.label")
+    }
+}
+
 /// Rechenweg einer Frist: „3 Monate vor dem 15.05.2027“ oder „24 Monate ab 19.03.2025“.
 struct Reckoning: Codable, Hashable, Sendable {
     enum Unit: String, Codable, Sendable { case day, week, month, year }
@@ -214,6 +224,18 @@ struct Reckoning: Codable, Hashable, Sendable {
     var text: String? {
         guard let date = DayCode.date(base) else { return nil }
         return T(isAfter ? "reckon.from" : "reckon.before", span, date.numeric)
+    }
+
+    /// Das Ergebnis der Rechnung.
+    var result: Date? {
+        guard let start = DayCode.date(base) else { return nil }
+        let count = isAfter ? value : -value
+        switch unit {
+        case .day: return DateScan.calendar.date(byAdding: .day, value: count, to: start)
+        case .week: return DateScan.calendar.date(byAdding: .day, value: 7 * count, to: start)
+        case .month: return DateScan.calendar.date(byAdding: .month, value: count, to: start)
+        case .year: return DateScan.calendar.date(byAdding: .year, value: count, to: start)
+        }
     }
 
     /// Die Rechnung als kurze Zeile unter dem Datum: „15. Mai minus 3 Monate“. Nur aus den gespeicherten Feldern.
