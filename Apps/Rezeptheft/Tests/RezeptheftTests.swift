@@ -1,4 +1,5 @@
 import UIKit
+import PhotoCore
 import XCTest
 @testable import Rezeptheft
 
