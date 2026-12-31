@@ -355,7 +355,13 @@
 "befund.an" = "Zostanie poprawione";
 "befund.aus" = "Zostaje bez zmian";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
-"befund.original" = "Twój oryginał zostaje bez zmian.";
+"vorher.dunkel" = "Wcześniej za ciemne.";
+"vorher.dunkel.horizont" = "Wcześniej za ciemne i krzywe.";
+"vorher.hell" = "Wcześniej za jasne.";
+"vorher.hell.horizont" = "Wcześniej za jasne i krzywe.";
+"vorher.gesichtImSchatten" = "Wcześniej osoba była w cieniu.";
+"vorher.gesichtImSchatten.horizont" = "Wcześniej osoba była w cieniu, a horyzont krzywy.";
+"vorher.horizont" = "Wcześniej horyzont był krzywy.";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";

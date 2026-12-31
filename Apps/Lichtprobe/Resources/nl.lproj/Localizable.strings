@@ -355,7 +355,13 @@
 "befund.an" = "Wordt verbeterd";
 "befund.aus" = "Blijft zoals het is";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
-"befund.original" = "Je origineel blijft zoals het was.";
+"vorher.dunkel" = "Eerst te donker.";
+"vorher.dunkel.horizont" = "Eerst te donker en scheef.";
+"vorher.hell" = "Eerst te licht.";
+"vorher.hell.horizont" = "Eerst te licht en scheef.";
+"vorher.gesichtImSchatten" = "Eerst stond de persoon in de schaduw.";
+"vorher.gesichtImSchatten.horizont" = "Eerst stond de persoon in de schaduw en de horizon scheef.";
+"vorher.horizont" = "Eerst stond de horizon scheef.";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";

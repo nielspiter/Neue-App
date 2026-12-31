@@ -22,6 +22,9 @@ Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein 
 ## Neue Gestaltung des Starts (nur zum Testen)
 - `StufenStart` (`LookVariant.bold`): eine Frage, darunter das Foto in fünf Stufen vom Original bis zum gerichteten Foto. Griff ziehen, Stufe antippen oder VoiceOver wählt eine Stufe, sie wird breit. Maße rein in `StufenMass`.
 - Was am Original nicht stimmt, steht direkt unter der ersten Stufe, das Ergebnis unter der letzten. Beim eigenen Foto heißt es dort nur „Nachher“, weil die Restneigung nicht gespeichert ist.
-- Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ Sonst bleibt er unverändert (gewann im Blindvergleich).
+- Befund (Runde 21, „Ergebnis zuerst“, `BefundSeite.ergebnisSeite`): Lässt sich Licht, Person oder Horizont richten, steht sofort das ganze gerichtete Foto da, das ganze Original liegt klein darin (`KleinesOriginal`). Gedrückthalten auf dem Foto oder dem kleinen Bild zeigt das Original groß. Darunter Ergebnis, was vorher nicht stimmte, was unrettbar bleibt, die Kopie und ihre Verluste. In Fotos kommt es erst mit dem Knopf.
+- Alles gut, nur unscharf, nur ein Farbton und ganz auf Original gestellt behalten den bisherigen Aufbau.
+- Wo steht jetzt was: einzelne Punkte ändern oder weglassen, ihre Werte und fünf Stufen unter „Selbst einstellen“; Teilen, Zuschneiden, Schräg richten im Menü oben rechts.
+- Platz: `FotoMass.platzErgebnis` (nie beschnitten; zu hohe Fotos bündig rechts neben dem Zurück-Knopf; Text und Hinweise zuerst, das Foto gibt nach), `FotoMass.kleinesOriginal` (unten links, rechts, wenn es links ein Gesicht verdeckt).
 - Kein Kamera-Zeichen im Knopf: Gradino nimmt keine Fotos auf.
 - Umschalten: Profil, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

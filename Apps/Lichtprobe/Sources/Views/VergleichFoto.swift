@@ -170,6 +170,72 @@ struct VergleichFoto: View {
     }
 }
 
+/// Das ganze Original, klein über dem gerichteten Foto (`LookVariant.bold`): mit dem schiefen Horizont oder dem Gesicht im Schatten darin.
+struct KleinesOriginal: View {
+    let bild: UIImage
+    /// Nur, wenn der Horizont ein Befund ist.
+    var horizont: Horizont?
+    /// Nur, wenn das Gesicht im Schatten liegt (0…1, Ursprung unten links).
+    var gesicht: CGRect?
+    let groesse: CGSize
+
+    /// Weißer Rand rundum, außerhalb von `groesse`.
+    static let rand: CGFloat = 3
+
+    var body: some View {
+        Image(uiImage: bild).resizable()
+            .frame(width: groesse.width, height: groesse.height)
+            .overlay { linien }
+            .overlay {
+                // Das Wort bleibt auch auf einem hellen Foto lesbar.
+                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottom) {
+                Text(T("streifen.original"))
+                    .schrift(.marke)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge) // steht fest in seinem Bild
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, groesse.height < 80 ? 3 : 8)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(Self.rand)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 12 + Self.rand, style: .continuous))
+            .shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+            .accessibilityHidden(true)
+    }
+
+    private var linien: some View {
+        let rahmen = CGRect(origin: .zero, size: groesse)
+        return ZStack(alignment: .topLeading) {
+            if let horizont {
+                HorizontLinie(horizont: horizont, rahmen: rahmen, von: 0, bis: groesse.width, gerade: false)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+            if let g = gesicht {
+                Ellipse()
+                    .stroke(Color.white, lineWidth: 1.5)
+                    .frame(width: g.width * groesse.width * 1.25, height: g.height * groesse.height * 1.35)
+                    .position(x: g.midX * groesse.width, y: (1 - g.midY) * groesse.height)
+            }
+        }
+        .frame(width: groesse.width, height: groesse.height)
+    }
+}
+
+/// Durchsichtige Fläche: Solange der Finger liegt, meldet sie `true`. Rollt die Seite, lässt sie los.
+struct HaltenFlaeche: View {
+    let halten: (Bool) -> Void
+
+    var body: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: halten)
+    }
+}
+
 /// Der Horizont als Linie zwischen zwei Stellen, nur dort, wo er wirklich zu sehen ist (vor Personen und Dingen bleibt eine Lücke).
 struct HorizontLinie: Shape {
     let horizont: Horizont

@@ -158,18 +158,33 @@ struct RundKnopf: View {
     let aktion: () -> Void
 
     var body: some View {
-        Button(action: aktion) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(aufFoto ? Color.white : Farbe.tinte)
-                .frame(width: 44, height: 44)
-                .background(aufFoto ? Farbe.dunkelImFoto.opacity(0.62) : Farbe.flaeche, in: Circle())
-                // Feiner heller Rand: Vor dunklen Bäumen bliebe sonst nur der Pfeil übrig.
-                .overlay { if aufFoto { Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1) } }
-                .contentShape(Circle())
+        Button(action: aktion) { RundZeichen(symbol: symbol, aufFoto: aufFoto) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(name)
+    }
+}
+
+/// Aussehen des runden Knopfs, auch für ein Menü.
+struct RundZeichen: View {
+    let symbol: String
+    var aufFoto = true
+    /// Statt des Zeichens dreht sich ein Rad.
+    var arbeitet = false
+
+    var body: some View {
+        Group {
+            if arbeitet {
+                ProgressView().tint(aufFoto ? Color.white : Farbe.tinte)
+            } else {
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(name)
+        .foregroundStyle(aufFoto ? Color.white : Farbe.tinte)
+        .frame(width: 44, height: 44)
+        .background(aufFoto ? Farbe.dunkelImFoto.opacity(0.62) : Farbe.flaeche, in: Circle())
+        // Feiner heller Rand: Vor dunklen Bäumen bliebe sonst nur der Pfeil übrig.
+        .overlay { if aufFoto { Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1) } }
+        .contentShape(Circle())
     }
 }
 

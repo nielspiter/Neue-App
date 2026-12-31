@@ -355,7 +355,13 @@
 "befund.an" = "Will be fixed";
 "befund.aus" = "Stays as it is";
 "paywall.renewsLine" = "%@, renews automatically";
-"befund.original" = "Your original stays as it was.";
+"vorher.dunkel" = "Too dark before.";
+"vorher.dunkel.horizont" = "Too dark and tilted before.";
+"vorher.hell" = "Too bright before.";
+"vorher.hell.horizont" = "Too bright and tilted before.";
+"vorher.gesichtImSchatten" = "The person was in shadow before.";
+"vorher.gesichtImSchatten.horizont" = "Before, the person was in shadow and the horizon was tilted.";
+"vorher.horizont" = "The horizon was tilted before.";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

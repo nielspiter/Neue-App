@@ -47,6 +47,14 @@ enum BefundText {
         return T(erledigt.contains { $0.art.istFarbe } ? "jetzt.farbe" : "jetzt.anders")
     }
 
+    /// Was am Original nicht stimmte und jetzt wirklich gerichtet ist: „Vorher zu dunkel und schief.“ nil = davon ist nichts gerichtet.
+    static func vorher(_ befunde: [Befund], korrektur k: Korrektur) -> String? {
+        let erledigt: [BefundArt] = befunde.filter { gerichtet($0, k) }.map(\.art)
+        let schief = erledigt.contains(.horizont)
+        if let licht = licht(erledigt) { return T(schief ? "vorher.\(licht.rawValue).horizont" : "vorher.\(licht.rawValue)") }
+        return schief ? T("vorher.horizont") : nil
+    }
+
     /// Was Gradino mit diesem Punkt tut: „Heller“, „Gerade drehen“. Farbe ist Geschmack und wird nur genannt.
     static func handlung(_ art: BefundArt) -> String { T("handlung.\(art.rawValue)") }
 

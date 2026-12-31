@@ -77,6 +77,9 @@ dark
 36e-dunkel-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES
 36f-dunkel-bezahlseite -shotStage 2 -showPaywall YES
 36g-dunkel-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
+52n-befund-neu-dunkel-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES
+52n-befund-neu-quer-dunkel-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto brandung -shotScan YES
+52n-befund-neu-alles-gut-dunkel-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto wanderung -shotScan YES
 light
 # Neue Gestaltung des Starts (`-lookVariant bold`); `-shotStartStufe 0` bis `4` wählt eine Stufe.
 01n-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
@@ -88,11 +91,32 @@ light
 14n-gross-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18n-start-neu-pl-ergebnis -shotStage 2 -lookVariant bold -app.language pl -shotScan YES
 18n-start-neu-fr-ergebnis -shotStage 2 -lookVariant bold -app.language fr -shotScan YES
+# Neuer Befund, Ergebnis zuerst: `-shotLicht m2` (zwei Blenden dunkler), `-shotVerluste live,hdr`, `-shotHalten YES` (Original groß).
 02n-befund-neu-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES
+50n-befund-neu-nur-dunkel-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto hund -shotLicht m2 -shotScan YES
+50n-befund-neu-nur-schief-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto strand -shotScan YES
+50n-befund-neu-quer-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto brandung -shotScan YES
+50n-befund-neu-person-schatten-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto portraet -shotScan YES
+50n-befund-neu-zu-hell-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto hell -shotScan YES
+50n-befund-neu-unscharf-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto katze-verwackelt -shotScan YES
+50n-befund-neu-alles-gut-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto wanderung -shotScan YES
+50n-befund-neu-farbe-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto kuehl -shotScan YES
+50n-befund-neu-verluste-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotVerluste live,hdr,portraet -shotScan YES
+50n-befund-neu-original-gross-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotHalten YES -shotScan YES
+50n-befund-neu-gesichert-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotRichten YES -shotGesichert YES -shotScan YES
+50n-befund-neu-pl-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl -shotScan YES
+50n-befund-neu-person-schatten-pl-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto portraet -app.language pl -shotScan YES
+50n-befund-neu-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
+50n-befund-neu-person-schatten-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto portraet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
 klein
 40n-klein-start-neu-ergebnis -shotStage 2 -lookVariant bold -shotScan YES
 40n-klein-start-neu-fr-ergebnis -shotStage 2 -lookVariant bold -app.language fr -shotScan YES
 42n-klein-befund-neu-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotScan YES
+51n-klein-befund-neu-quer-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto brandung -shotScan YES
+51n-klein-befund-neu-person-schatten-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -beispielFoto portraet -shotScan YES
+51n-klein-befund-neu-verluste-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -shotVerluste live,hdr,portraet -shotScan YES
+51n-klein-befund-neu-pl-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -app.language pl -shotScan YES
+51n-klein-befund-neu-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
 40-klein-start -shotStage 2
 40b-klein-start-fr -shotStage 2 -app.language fr
 40c-klein-start-pl -shotStage 2 -app.language pl

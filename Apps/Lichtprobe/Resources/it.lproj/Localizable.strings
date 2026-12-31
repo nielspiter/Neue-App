@@ -355,7 +355,13 @@
 "befund.an" = "Verrà corretto";
 "befund.aus" = "Resta così";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
-"befund.original" = "Il tuo originale resta com'era.";
+"vorher.dunkel" = "Prima era troppo scura.";
+"vorher.dunkel.horizont" = "Prima era troppo scura e storta.";
+"vorher.hell" = "Prima era troppo chiara.";
+"vorher.hell.horizont" = "Prima era troppo chiara e storta.";
+"vorher.gesichtImSchatten" = "Prima la persona era in ombra.";
+"vorher.gesichtImSchatten.horizont" = "Prima la persona era in ombra e l’orizzonte storto.";
+"vorher.horizont" = "Prima l’orizzonte era storto.";
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";

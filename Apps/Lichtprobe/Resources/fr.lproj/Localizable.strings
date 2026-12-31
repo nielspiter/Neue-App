@@ -355,7 +355,13 @@
 "befund.an" = "Sera corrigé";
 "befund.aus" = "Reste comme avant";
 "paywall.renewsLine" = "%@, renouvellement automatique";
-"befund.original" = "Ton original reste tel quel.";
+"vorher.dunkel" = "Avant, trop sombre.";
+"vorher.dunkel.horizont" = "Avant, trop sombre et penchée.";
+"vorher.hell" = "Avant, trop claire.";
+"vorher.hell.horizont" = "Avant, trop claire et penchée.";
+"vorher.gesichtImSchatten" = "Avant, la personne était dans l’ombre.";
+"vorher.gesichtImSchatten.horizont" = "Avant, la personne était dans l’ombre et l’horizon penché.";
+"vorher.horizont" = "Avant, l’horizon était penché.";
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
