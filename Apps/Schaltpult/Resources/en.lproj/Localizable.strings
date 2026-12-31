@@ -334,3 +334,4 @@
 "undo.back" = "Undo";
 "plus.restore.offline" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
 "tafel.needsNumber" = "Zapuno needs the channel number to switch. Leave both fields empty to clear this place.";
+"paywall.renewsLine" = "%@, renews automatically";

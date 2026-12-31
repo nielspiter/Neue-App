@@ -138,6 +138,15 @@ struct FullView: View {
             } else {
                 MainButton(title: buyTitle, height: foot.button, most: large ? card.buy : nil) { Task { await buy() } }.disabled(isBusy || selected == nil)
             }
+            // Größte Schrift: Betrag und Verlängerung des Jahresabos bleiben fest am Knopf.
+            if large, !isOnce, let selected {
+                Text(Self.renewalLine(price: selected.price))
+                    .font(.system(size: smallPoints))
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.renewal")
+            }
             if !large { small }
         }
         .frame(maxWidth: 480)
@@ -145,6 +154,12 @@ struct FullView: View {
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, foot.below)
         .frame(maxWidth: .infinity)
         .background(Palette.bg)
+    }
+
+    /// „29,99 € pro Jahr, verlängert sich“
+    static func renewalLine(price: String) -> String {
+        let amount: String = String(format: CoreText.current("paywall.cta.price"), price, CoreText.current("period.year"))
+        return T("paywall.renewsLine", amount)
     }
 
     private var buyTitle: String {

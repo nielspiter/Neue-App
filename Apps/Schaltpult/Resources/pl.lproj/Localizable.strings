@@ -334,3 +334,4 @@
 "undo.back" = "Cofnij";
 "plus.restore.offline" = "App Store jest teraz nieosiągalny, więc jeszcze nie wiadomo, czy jest zakup. Proszę spróbować ponownie później.";
 "tafel.needsNumber" = "Do przełączenia Zapuno potrzebuje numeru kanału. Puste oba pola zwalniają to miejsce.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";

@@ -334,3 +334,4 @@
 "undo.back" = "Rückgängig";
 "plus.restore.offline" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, ist darum offen. Bitte versuchen Sie es später noch einmal.";
 "tafel.needsNumber" = "Zum Umschalten braucht Zapuno die Sendernummer. Beide Felder leer: Der Platz wird frei.";
+"paywall.renewsLine" = "%@, verlängert sich";

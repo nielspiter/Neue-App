@@ -334,3 +334,4 @@
 "undo.back" = "Annulla rimozione";
 "plus.restore.offline" = "L’App Store non è raggiungibile al momento, quindi non si può ancora dire se esiste un acquisto. Riprovi più tardi.";
 "tafel.needsNumber" = "Per cambiare canale Zapuno ha bisogno del numero. Lasci vuoti i due campi per liberare il posto.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";

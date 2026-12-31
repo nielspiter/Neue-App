@@ -334,3 +334,4 @@
 "undo.back" = "Deshacer";
 "plus.restore.offline" = "Ahora mismo no se puede acceder al App Store, así que aún no se sabe si hay una compra. Inténtelo más tarde.";
 "tafel.needsNumber" = "Para cambiar de canal, Zapuno necesita su número. Deje los dos campos vacíos para liberar este lugar.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";

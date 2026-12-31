@@ -334,3 +334,4 @@
 "undo.back" = "Maak ongedaan";
 "plus.restore.offline" = "De App Store is nu niet bereikbaar. Of er een aankoop is, valt dus nog niet te zeggen. Probeer het later opnieuw.";
 "tafel.needsNumber" = "Om te schakelen heeft Zapuno het zendernummer nodig. Laat beide velden leeg om deze plek vrij te maken.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

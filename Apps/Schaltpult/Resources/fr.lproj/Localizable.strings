@@ -334,3 +334,4 @@
 "undo.back" = "Annuler la suppression";
 "plus.restore.offline" = "L’App Store est injoignable pour le moment. Impossible de dire s’il existe un achat. Veuillez réessayer plus tard.";
 "tafel.needsNumber" = "Pour changer de chaîne, Zapuno a besoin de son numéro. Laissez les deux champs vides pour libérer la place.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
