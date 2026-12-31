@@ -41,7 +41,7 @@ enum DemoData {
         // Die drei Läufe zur Frage „neue Runde?“, die eigene Angabe, viele Läufe und lange Namen gehören nur auf ihr eigenes Bild, und die Namen der
         // Runden zur Sprache des Bilds: Hat das vorige Bild etwas verändert, beginnt dieses mit frischen Beispielen.
         if requested {
-            let extras = ["shotOffer", "shotClaim", "shotMany", "shotNames", "shotLate", "shotShort"].filter { shot($0) != nil }
+            let extras = ["shotOffer", "shotClaim", "shotMany", "shotNames", "shotLate", "shotShort", "shotDuel"].filter { shot($0) != nil }
             let state = LanguageChoice.effective + " " + extras.joined(separator: " ")
             let before = UserDefaults.standard.string(forKey: "shotState")
             if !extras.isEmpty || before != state { Library.deleteAll(context: context) }
@@ -128,7 +128,7 @@ enum DemoData {
 
     /// Bildschirmfotos schwieriger Fälle, nur für diesen Start (nichts wird gespeichert): sehr viele Läufe und lange Namen.
     static func showExtremes(context: ModelContext) {
-        guard ["shotMany", "shotNames", "shotLate", "shotShort"].contains(where: { shot($0) != nil }) else { return }
+        guard ["shotMany", "shotNames", "shotLate", "shotShort", "shotDuel"].contains(where: { shot($0) != nil }) else { return }
         context.autosaveEnabled = false
         let runs = ((try? context.fetch(FetchDescriptor<Activity>())) ?? []).filter { $0.routeID == lakeID }
         if shot("shotLate") != nil, let last = runs.max(by: { $0.start < $1.start }) {
@@ -143,6 +143,7 @@ enum DemoData {
             replace(last, moved.filter { $0.time >= 12 })
         }
         if shot("shotShort") != nil, let best = runs.min(by: { $0.moving < $1.moving }) { replace(best, Array(best.points.dropLast(6))) }
+        if let state = shot("shotDuel") { showDuel(state, runs.sorted { $0.start > $1.start }, context: context) }
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         if shot("shotMany") != nil {
             let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
@@ -154,6 +155,29 @@ enum DemoData {
             routes.first { $0.id == lakeID }?.name = "Große Seerunde über den Kirchberg und zurück"
             routes.first { $0.id == commuteID }?.name = "Rheinuferpromenade"
             routes.first { $0.id == hillID }?.name = "Kirchberg-Schleife am Abend"
+        }
+    }
+
+    /// „Heute“ neu: letzter Lauf ist Bestzeit (`best`), war kürzer (`short`), der einzige (`one`), weit zurück (`far`), oder keine ganze Runde (`open`).
+    private static func showDuel(_ state: String, _ runs: [Activity], context: ModelContext) {
+        guard let last = runs.first else { return }
+        /// Derselbe Lauf in dieser Zeit.
+        func retime(_ seconds: Double) {
+            let factor = seconds / max(last.moving, 1)
+            let points: [GeoPoint] = last.points.map { p in
+                var out = p
+                out.time *= factor
+                return out
+            }
+            replace(last, points)
+        }
+        switch state {
+        case "best": retime(2_371)
+        case "far": retime(3_108)
+        case "short": last.fitRaw = RouteFit.shorter.rawValue
+        case "open": for run in runs { run.fitRaw = RouteFit.shorter.rawValue }
+        case "one": for run in runs.dropFirst() { context.delete(run) }
+        default: break
         }
     }
 

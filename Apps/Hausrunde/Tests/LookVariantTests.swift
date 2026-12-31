@@ -4,19 +4,15 @@ import XCTest
 import PhotoCore
 @testable import Hausrunde
 
-/// Neue Gestaltung (`LookVariant.bold`): der Schalter, der Ringstapel und das Bild zur Frage nach der neuen Runde.
+/// Neue Gestaltung (`LookVariant.bold`): der Schalter, der letzte Lauf gegen die Bestzeit und das Bild zur Frage nach der neuen Runde.
 @MainActor
 final class LookVariantTests: XCTestCase {
-    /// iPhone Air und iPhone SE: Platz links neben den Wörtern.
-    private let places: [(size: CGSize, look: StackLook)] = [(size: CGSize(width: 290, height: 214), look: .large), (size: CGSize(width: 255, height: 160), look: .low)]
+    /// Platz auf dem iPhone Air und dem iPhone SE.
+    private let places: [CGSize] = [CGSize(width: 388, height: 290), CGSize(width: 343, height: 256)]
+    private let words = DuelPicture.Words(big: 142, small: 131)
 
     private func shape(_ meters: Double, _ wobble: Double, _ seed: Double) -> [GeoPoint] {
         RouteBook.shape(of: DemoData.timed(DemoData.loop(center: (47.990, 7.860), meters: meters, wobble: wobble, seed: seed), secPerKm: 310))
-    }
-
-    /// Bestzeit zuerst; `last`: Platz des letzten Laufs.
-    private func runs(_ slower: [Double], last: Int) -> [StackRun] {
-        slower.enumerated().map { i, seconds in StackRun(id: UUID(), time: 2_383 + seconds, isBest: i == 0, isLast: i == last) }
     }
 
     private func meters(_ x: Double, _ y: Double) -> GeoPoint {
@@ -42,130 +38,151 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.object(forKey: LookVariant.storageKey))
     }
 
-    // MARK: Auswahl
+    // MARK: Letzter Lauf gegen die Bestzeit
 
-    func testPicksBestLastAndNewest() {
-        var all: [StackRun] = (0..<20).map { StackRun(id: UUID(), time: 2_500 + Double($0)) }
-        all[0].isLast = true
-        all[19].isBest = true
-        all[19].time = 2_400
-        let picked = StackRun.picked(all, most: 7)
-        XCTAssertEqual(picked.count, 7)
-        XCTAssertEqual(picked.first?.id, all[19].id, "Bestzeit unten")
-        XCTAssertTrue(picked.contains { $0.isLast })
-        XCTAssertEqual(Set(picked.map(\.id)), Set(all[0..<6].map(\.id) + [all[19].id]), "sonst die neuesten")
-        XCTAssertEqual(picked.map(\.time), picked.map(\.time).sorted())
-        XCTAssertTrue(StackRun.picked(Array(all[0..<5]), most: 7).isEmpty, "ohne Bestzeit kein Stapel")
-    }
-
-    func testOnlyWholeRunsAreStacked() {
-        let home = HomeRoute(name: "Seerunde", sport: .run, length: 7400, shape: shape(7400, 0.22, 1))
-        func run(_ day: Double, _ seconds: Double, _ fit: RouteFit) -> Activity {
-            let one = Activity(start: Date(timeIntervalSince1970: 1_790_000_000 - day * 86_400), sport: .run, distance: 7400, moving: seconds, routeID: home.id)
-            one.fitRaw = fit.rawValue
+    /// Dieselbe Seerunde, neueste zuerst; `fits`: wie jeder Lauf zur Runde passt.
+    private func lake(_ paces: [Double], fits: [RouteFit]? = nil) -> (route: HomeRoute, runs: [Activity]) {
+        let loop = DemoData.loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
+        let home = HomeRoute(name: "Seerunde", sport: .run, length: 7400, shape: RouteBook.shape(of: DemoData.timed(loop, secPerKm: 310)))
+        let runs: [Activity] = paces.enumerated().map { i, pace in
+            let points = DemoData.timed(loop, secPerKm: pace)
+            let one = Activity(start: Date(timeIntervalSince1970: 1_790_000_000 - Double(i) * 86_400), sport: .run, distance: RouteMath.length(points),
+                               moving: points.last?.time ?? 0, routeID: home.id, points: points)
+            one.fitRaw = (fits?[i] ?? .whole).rawValue
             return one
         }
-        let all = [run(0, 2_100, .shorter), run(1, 2_419, .whole), run(2, 2_900, .longer), run(3, 2_383, .whole), run(4, 2_507, .whole)]
-        let best = Library.best(of: home, in: all)
-        let rings = StackRun.of(home, runs: all, best: best, look: .large)
-        XCTAssertEqual(rings.map(\.id), [all[3].id, all[1].id, all[4].id], "Abkürzung und Umweg liegen nicht im Stapel")
-        XCTAssertFalse(rings.contains { $0.isLast }, "der letzte Lauf war kürzer")
-        let words = StackWord.words(rings: rings, runs: all, best: best, on: home)
-        XCTAssertEqual(words.count, 3)
-        XCTAssertEqual(words.last?.run, all[3].id, "Bestzeit ganz unten")
-        XCTAssertEqual(words.filter { $0.run == nil }.count, 1, "„kürzer“ ohne Strich zu einem Ring")
-        XCTAssertTrue(StackRun.of(home, runs: [all[0], all[3]], best: all[3], look: .large).isEmpty, "ein einzelner Ring ist kein Stapel")
-        let spoken = TodayView.spokenStack(.run, home, runs: all, best: best, rings: rings.count)
-        XCTAssertTrue(spoken.contains("39:43"))
-        XCTAssertTrue(spoken.contains(T("stack.caption")))
+        return (route: home, runs: runs)
     }
 
-    // MARK: Höhen
-
-    func testLiftsKeepTheGapAndCapOutliers() {
-        for slower in [[0, 0, 0, 0], [0, 36, 57, 79, 102, 124], [0, 3, 4, 6, 9, 14, 400], [0, 5_000]] as [[Double]] {
-            for room in [40, 90, 130] as [CGFloat] {
-                let lifts = RingStack.lifts(slower, room: room, look: .large)
-                XCTAssertEqual(lifts.first, 0)
-                XCTAssertLessThanOrEqual(lifts.last ?? 0, room + 0.01)
-                let least: CGFloat = min(12, room / CGFloat(slower.count - 1))
-                for (low, high) in zip(lifts, lifts.dropFirst()) { XCTAssertGreaterThanOrEqual(high - low, least - 0.01, "\(slower)") }
-            }
-        }
-        let outlier = RingStack.lifts([0, 3, 4, 6, 9, 14, 400], room: 130, look: .large)
-        XCTAssertGreaterThan(outlier[5], 60, "ein Ausreißer drückt die anderen nicht zusammen")
-        XCTAssertEqual(RingStack.lifts([0], room: 100, look: .large), [0])
+    private func duel(_ data: (route: HomeRoute, runs: [Activity])) -> RouteDuel {
+        RouteDuel.of(data.route, runs: data.runs, best: Library.best(of: data.route, in: data.runs))
     }
 
-    // MARK: Linien
+    func testSlowerRunShowsGapAndMeters() throws {
+        let data = lake([315, 310, 320])
+        let one = duel(data)
+        XCTAssertEqual(one.state, .behind)
+        XCTAssertTrue(one.isSlower)
+        XCTAssertEqual(one.big, Units.gap(RouteMath.shownGap(data.runs[0].moving, data.runs[1].moving)))
+        // 37 s bei 5:15 je km sind rund 115 m.
+        let left = try XCTUnwrap(one.left)
+        XCTAssertGreaterThan(left, 95)
+        XCTAssertLessThan(left, 135)
+        XCTAssertFalse(one.reversed)
+        XCTAssertNil(one.withoutMeters.left)
+        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Lupe")
+        XCTAssertTrue(one.caption(.run, isDark: true, tellsMeters: false).contains(T("duel.white")), "im Dunkeln ist der Ring weiß")
+        XCTAssertFalse(one.caption(.run, isDark: true, tellsMeters: false).contains(T("duel.black")))
+    }
 
-    /// Die ruhigen Linien kommen ihren Nachbarn nirgends zu nah, und alles bleibt im Bild.
-    func testQuietRingsNeverRunIntoEachOther() {
-        let shapes: [[GeoPoint]] = [shape(7400, 0.22, 1), shape(5100, 0.35, 2), shape(5000, 0.6, 5)]
-        let times: [(slower: [Double], last: Int)] = [(slower: [0, 36, 57, 79, 102, 124], last: 1), (slower: [0, 36, 57, 79, 102, 124], last: 5),
-                                                      (slower: [0, 3, 4, 6, 9, 14, 400], last: 2), (slower: [0, 40], last: 1)]
-        for place in places {
-            for shape in shapes {
-                for one in times {
-                    let stacked: [StackRun] = runs(one.slower, last: one.last)
-                    let stack = RingStack.make(shape: shape, runs: stacked, size: place.size, look: place.look)
-                    XCTAssertEqual(stack.rings.map(\.id), stacked.map(\.id))
-                    let field = CGRect(origin: .zero, size: place.size).insetBy(dx: -0.5, dy: -0.5)
-                    for ring in stack.rings { XCTAssertTrue(ring.points.allSatisfy { field.contains($0) }) }
-                    let fronts: [[CGPoint]] = stack.rings.map { $0.isClosed ? StackShape.front($0.points) : $0.points }
-                    for i in stack.rings.indices where !stack.rings[i].isClosed {
-                        for k in [i - 1, i + 1] where fronts.indices.contains(k) {
-                            let near: CGFloat = fronts[i].map { StackShape.distance($0, to: fronts[k]) }.min() ?? 0
-                            XCTAssertGreaterThanOrEqual(near, place.look.clear - 0.1)
-                        }
-                        let wide: CGFloat = StackShape.box(fronts[i])?.width ?? 0
-                        XCTAssertGreaterThan(wide, 0.6 * place.size.width, "die ruhige Linie bleibt lang")
-                    }
-                    XCTAssertTrue(stack.rings.first?.isClosed == true && stack.rings.last?.isClosed == true)
-                    XCTAssertTrue(stack.rings.filter { $0.isBest || $0.isLast }.allSatisfy { $0.isClosed }, "Bestzeit und letzter Lauf ganz")
+    func testBestOnlyAndUncomparedRuns() {
+        let best = duel(lake([308, 310, 320]))
+        XCTAssertEqual(best.state, .best)
+        XCTAssertGreaterThan(best.gain ?? 0, 10)
+        XCTAssertNil(best.left)
+        let only = duel(lake([310]))
+        XCTAssertEqual(only.state, .only)
+        XCTAssertNil(only.gain)
+        let short = duel(lake([300, 310], fits: [.shorter, .whole]))
+        XCTAssertEqual(short.state, .apart, "eine Abkürzung ist kein Vergleich, auch wenn sie schneller war")
+        XCTAssertFalse(short.showsLast)
+        XCTAssertFalse(short.isSlower)
+        let none = duel(lake([300, 310], fits: [.shorter, .longer]))
+        XCTAssertEqual(none.state, .open)
+        XCTAssertTrue(none.big.isEmpty)
+        XCTAssertTrue(none.spoken(.run, isDark: false).hasPrefix(T("duel.open")))
+        XCTAssertEqual(RouteDuel.upperFirst("zuletzt kürzer"), "Zuletzt kürzer")
+    }
+
+    /// Die Meter stehen nur da, wenn die Spur sie sicher hergibt.
+    func testMetersNeedASoundTrack() throws {
+        let points = DemoData.timed(DemoData.loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 315)
+        let total = try XCTUnwrap(points.last?.time)
+        XCTAssertNotNil(RouteDuel.metersLeft(points, at: total - 36, total: total))
+        XCTAssertNil(RouteDuel.metersLeft(points, at: total - 36, total: total + 60), "die Spur endet vor der Uhr")
+        XCTAssertNil(RouteDuel.metersLeft(points, at: total + 1, total: total))
+        XCTAssertNil(RouteDuel.metersLeft([], at: 10, total: 20))
+        var paused = points
+        paused[paused.count - 3].gap = true
+        XCTAssertNil(RouteDuel.metersLeft(paused, at: total - 36, total: total), "Pause vor dem Ziel")
+        let sparse: [GeoPoint] = Array(points.dropLast(30)) + [points[points.count - 1]]
+        XCTAssertNil(RouteDuel.metersLeft(sparse, at: total - 36, total: total), "Loch in der Spur")
+        let claimed = lake([315, 310], fits: [.shorter, .whole])
+        claimed.runs[0].ownWhole = true
+        let one = duel(claimed)
+        XCTAssertEqual(one.state, .behind)
+        XCTAssertNil(one.left, "nur nach eigener Angabe die ganze Runde")
+        XCTAssertEqual(RouteDuel.metersText(93), "90 m")
+        XCTAssertEqual(RouteDuel.metersText(1_710), "\(Units.distance(1_710)) \(Units.distanceUnit)")
+    }
+
+    // MARK: Bild
+
+    /// Überall gestartet, in beide Richtungen: Alles bleibt im Bild, und die Zahl liegt frei von Ring und Lupe.
+    func testNumberKeepsClearOfRingAndLens() {
+        let round = shape(7400, 0.22, 1)
+        for size in places {
+            for part in [0, 0.25, 0.5, 0.75] as [Double] {
+                let from = Int(part * Double(round.count - 1))
+                let moved: [GeoPoint] = Array(round[from...]) + Array(round.dropFirst().prefix(from))
+                for reversed in [false, true] {
+                    let made = DuelPicture.make(shape: moved, size: size, showsLast: true, left: 90, reversed: reversed, words: words)
+                    guard let lens = made.lens else { XCTFail("ohne Lupe \(size) \(part)"); continue }
+                    let field = CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5)
+                    XCTAssertTrue(made.best.allSatisfy { field.contains($0) } && made.last.allSatisfy { field.contains($0) })
+                    let round = CGRect(x: lens.center.x - lens.radius, y: lens.center.y - lens.radius, width: 2 * lens.radius, height: 2 * lens.radius)
+                    XCTAssertTrue(field.contains(round))
+                    XCTAssertEqual(lens.dot.y - lens.goal.y, 52 * lens.radius / 76, accuracy: 0.5)
+                    XCTAssertFalse(lens.missing.isEmpty)
+                    XCTAssertEqual(lens.beyond.count, 2)
+                    guard let box = made.words else { continue }
+                    XCTAssertTrue(field.contains(box))
+                    XCTAssertGreaterThanOrEqual(RouteRace.gap(box, made.best), 8.9)
+                    XCTAssertGreaterThanOrEqual(RouteRace.gap(box, [lens.center, lens.center]), lens.radius + 6.9)
                 }
             }
+            let usual = DuelPicture.make(shape: round, size: size, showsLast: true, left: 90, reversed: false, words: words)
+            XCTAssertNotNil(usual.words, "die Zahl steht in der Runde")
+            XCTAssertGreaterThanOrEqual(usual.bigSize, 42)
         }
     }
 
-    /// Nach Norden, hin und auf demselben Weg zurück: eine liegende Linie je Lauf statt übereinander liegender Striche.
-    func testThereAndBackIsOneLyingLine() {
-        let out: [GeoPoint] = (0...80).map { meters(20 * sin(Double($0) / 9), Double($0) * 25) }
-        let laid = StackShape.laid(out + out.reversed(), most: 240)
-        XCTAssertFalse(laid.isClosed)
-        let box = StackShape.box(laid.points) ?? .zero
-        XCTAssertGreaterThan(box.width, 4 * box.height)
-        let stack = RingStack.make(shape: out + out.reversed(), runs: runs([0, 20, 50], last: 1), size: places[0].size, look: .large)
-        XCTAssertEqual(stack.rings.count, 3)
-        for (low, high) in zip(stack.rings, stack.rings.dropFirst()) {
-            let near: CGFloat = high.points.map { StackShape.distance($0, to: low.points) }.min() ?? 0
-            XCTAssertGreaterThan(near, 8)
-        }
-        XCTAssertTrue(StackShape.laid(shape(5100, 0.35, 2), most: 240).isClosed, "ein Rundweg bleibt einer")
+    func testFarBehindIsShownOnTheLoop() throws {
+        let made = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, left: 1_700, reversed: false, words: words)
+        XCTAssertNil(made.lens)
+        XCTAssertGreaterThan(made.rest.count, 10)
+        XCTAssertEqual(made.last.last, made.rest.first)
+        let share: CGFloat = DuelPicture.length(made.rest) / (DuelPicture.length(made.rest) + DuelPicture.length(made.last))
+        XCTAssertEqual(share, 1_700 / 7_400, accuracy: 0.05)
+        let best = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: false, left: nil, reversed: false, words: words)
+        XCTAssertTrue(best.last.isEmpty && best.rest.isEmpty)
+        XCTAssertNil(best.lens)
     }
 
-    func testNarrowLoopLiesDown() {
-        var tall: [GeoPoint] = []
-        for k in 0...100 {
-            let a = Double(k) / 100 * 2 * Double.pi
-            tall.append(meters(400 * cos(a), 1_600 * sin(a)))
+    /// Hin und auf demselben Weg zurück, von A nach B, und Wörter, die nirgends hineinpassen.
+    func testLinesWithoutRoomInside() {
+        let out: [GeoPoint] = (0...80).map { meters(Double($0) * 25, 20 * sin(Double($0) / 9)) }
+        for line in [out + out.dropLast().reversed(), out] {
+            for left in [nil, 60, 900] as [Double?] {
+                let made = DuelPicture.make(shape: line, size: places[1], showsLast: true, left: left, reversed: false, words: words)
+                XCTAssertGreaterThan(made.best.count, 1)
+                XCTAssertGreaterThan(made.last.count, 1)
+                XCTAssertNil(made.words, "in einer Linie ist kein Platz")
+                XCTAssertGreaterThan(made.bigSize, 30)
+                XCTAssertTrue(made.last.allSatisfy { $0.y <= places[1].height - DuelPicture.line + 0.5 }, "die Zeile darunter bleibt frei")
+                XCTAssertTrue(made.rest.isEmpty)
+            }
         }
-        let laid = StackShape.laid(tall, most: 240)
-        let box = StackShape.box(laid.points) ?? .zero
-        XCTAssertTrue(laid.isClosed)
-        XCTAssertGreaterThan(box.width, box.height)
+        let wide = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, left: 90, reversed: false,
+                                    words: DuelPicture.Words(big: 200, small: 600))
+        XCTAssertNil(wide.words)
+        XCTAssertLessThanOrEqual(200 * wide.bigSize / 56 + 10 + 600 * wide.smallSize / 17, places[1].width + 10)
+        XCTAssertTrue(DuelPicture.make(shape: [], size: places[0], showsLast: true, left: nil, reversed: false, words: nil).best.isEmpty)
     }
 
-    func testWordsNeverOverlap() throws {
-        let places = try XCTUnwrap(RingStack.heights([60, 64, 70], block: 42, top: 31, bottom: 147))
-        for (high, low) in zip(places, places.dropFirst()) { XCTAssertGreaterThanOrEqual(low - high, 41.9) }
-        XCTAssertGreaterThanOrEqual(places[0], 30.5)
-        XCTAssertLessThanOrEqual(places[2], 147)
-        XCTAssertNil(RingStack.heights([60, 64, 70], block: 42, top: 31, bottom: 90))
-        let words = [StackWord(title: "a", value: "1"), StackWord(title: "b", value: "2"), StackWord(title: "c", value: "3")]
-        XCTAssertEqual(RouteStack.fitting(words, height: 214, isLarge: false).count, 3)
-        XCTAssertEqual(RouteStack.fitting(words, height: 160, isLarge: false).count, 3)
-        XCTAssertEqual(RouteStack.fitting(words, height: 140, isLarge: true).map(\.title), ["b", "c"], "zuerst fällt der oberste weg")
+    func testGoalTextOfTheWeek() {
+        XCTAssertEqual(TodayView.goalText(WeekBand(kmPerDay: [30, 0, 0, 0, 0, 0, 0], goalKm: 30), today: .now), T("today.goal.done"))
+        XCTAssertTrue(TodayView.goalText(WeekBand(kmPerDay: [15.6, 0, 0, 0, 0, 0, 0], goalKm: 30), today: .now).contains(Units.distance(14.4 * Units.unitMeters)))
     }
 
     // MARK: Frage nach der neuen Runde
@@ -181,7 +198,7 @@ final class LookVariantTests: XCTestCase {
             XCTAssertEqual(picture.new.count, 3)
             let all: [[CGPoint]] = [picture.old] + picture.new
             for (outer, inner) in zip(all, all.dropFirst()) {
-                let near: CGFloat = inner.map { StackShape.distance($0, to: outer) }.min() ?? 0
+                let near: CGFloat = inner.map { RouteRace.gap(CGRect(origin: $0, size: .zero), outer) }.min() ?? 0
                 XCTAssertGreaterThan(near, 3.5, "\(one.size)")
             }
             let field = CGRect(origin: .zero, size: one.size)

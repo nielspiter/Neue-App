@@ -7,6 +7,8 @@ struct TodayView: View {
     let onStart: (Sport, HomeRoute?) -> Void
     /// Der Tag, für den „Woche“ gilt (wechselt um Mitternacht, siehe `AppDay`).
     let today: Date
+    /// „Weitere Runden“ auf dem kleinen iPhone: wechselt zu „Runden“ (neue Gestaltung).
+    var onRoutes: () -> Void = {}
     @Environment(\.modelContext) private var context
     @Environment(Recorder.self) private var recorder
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
@@ -15,7 +17,8 @@ struct TodayView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("today.title"))
+                // Neue Gestaltung: Der Name der Runde ist die Überschrift.
+                if !showsDuel { PageTitle(T("today.title")) }
                 if let route = questioned {
                     question(route)
                 } else {
@@ -23,11 +26,13 @@ struct TodayView: View {
                     offer
                 }
                 // Vor der ersten Einheit gibt es keine Woche zu zeigen.
-                if !activities.isEmpty { week.padding(.top, large ? (isLow ? 28 : 44) : (isLow ? 20 : 22)) }
+                if !activities.isEmpty { week.padding(.top, weekTop) }
                 if questioned != nil { otherSports.padding(.top, 18) }
                 // Überall derselbe Abstand (mit der Luft der Zeilen rund 24 pt): Auf dem kleinen iPhone ist der Anfang ohne Rollen zu sehen.
                 // Solange eine Frage offen ist, steht nur sie da: Die anderen Runden kommen nach der Antwort zurück und stehen unter „Runden“.
-                if !asks { others.padding(.top, large ? 28 : 12) }
+                if !asks {
+                    if isNew, isLow, !large { othersRow.padding(.top, 14) } else { others.padding(.top, large ? 28 : (isNew ? 18 : 12)) }
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)
@@ -56,16 +61,25 @@ struct TodayView: View {
     private var large: Bool { typeSize.isAccessibilitySize }
 
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
-    /// Neue Gestaltung (nur in Testversionen): Läufe als Stapel. Sehr große Schrift behält den bisherigen Aufbau.
-    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !large }
-    private var stackLook: StackLook { isLow ? .low : .large }
-    private var stackHeight: CGFloat {
-        if asks { return isLow ? 140 : 190 }
-        return isLow ? 160 : 214
+    /// Neue Gestaltung (nur in Testversionen): der letzte Lauf gegen die Bestzeit.
+    private var isNew: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Erster Tag und offene Frage behalten bei sehr großer Schrift den bisherigen Aufbau.
+    private var isBold: Bool { isNew && !large }
+    private var showsDuel: Bool { isNew && questioned == nil && mainRoute.route != nil }
+
+    /// So hoch, dass Start, Woche und die weiteren Runden darunter noch ganz zu sehen sind.
+    private var duelHeight: CGFloat {
+        if large { return isLow ? 170 : 226 }
+        if asks { return isLow ? 170 : 200 }
+        if isLow { return min(256, max(200, page.height - 327)) }
+        guard page.height > 0 else { return 290 }
+        return min(290, max(214, page.height - 448))
     }
 
-    private func stackRings(_ route: HomeRoute, runs: [Activity], best: Activity?, look: StackLook) -> [StackRun] {
-        isBold ? StackRun.of(route, runs: runs, best: best, look: look) : []
+    private var weekTop: CGFloat {
+        if large { return isLow ? 28 : 44 }
+        if isNew { return isLow ? 14 : 24 }
+        return isLow ? 20 : 22
     }
 
     private var drawing: CGFloat {
@@ -92,26 +106,25 @@ struct TodayView: View {
         let (sport, route) = mainRoute
         let runs = route.map { Library.runs(of: $0, in: activities) } ?? []
         let best = route.flatMap { Library.best(of: $0, in: activities) }
-        let rings: [StackRun] = route.map { stackRings($0, runs: runs, best: best, look: stackLook) } ?? []
         return VStack(alignment: .leading, spacing: 0) {
-            if isBold, route == nil {
+            if isNew, let route {
+                duelMain(sport, route, runs: runs, best: best)
+            } else if isBold {
                 FirstDaySteps(track: FirstDaySteps.track(in: activities), isLow: isLow)
             } else {
-                usualMain(sport, route, runs: runs, best: best, rings: rings)
+                usualMain(sport, route, runs: runs, best: best)
             }
             if !large {
-                startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16)
+                startButton.padding(.top, isLow && (asks || isNarrow || showsDuel) ? 12 : 16)
                 otherSports.padding(.top, 10)
             }
         }
     }
 
     @ViewBuilder
-    private func usualMain(_ sport: Sport, _ route: HomeRoute?, runs: [Activity], best: Activity?, rings: [StackRun]) -> some View {
+    private func usualMain(_ sport: Sport, _ route: HomeRoute?, runs: [Activity], best: Activity?) -> some View {
         Group {
-            if let route, !rings.isEmpty {
-                stack(route, sport, runs: runs, best: best, rings: rings)
-            } else if let route {
+            if let route {
                 RouteRings(route: route, runs: runs, best: best).id(route.id)
                     .frame(height: drawing)
                     .accessibilityElement(children: .ignore)
@@ -121,24 +134,43 @@ struct TodayView: View {
             }
         }
         .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
-        if route != nil, rings.isEmpty, let best, !asks { ringLegend(isBestLast: runs.first?.id == best.id) }
-        if isLow, let route, !rings.isEmpty {
-            // Kleines iPhone, neue Gestaltung: Name und Länge in einer Zeile, wenn beides passt.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    name(route).fixedSize()
-                    Spacer(minLength: 0)
-                    facts(sport, route, count: runs.count, best: best).fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    name(route)
-                    facts(sport, route, count: runs.count, best: best)
-                }
+        if route != nil, let best, !asks { ringLegend(isBestLast: runs.first?.id == best.id) }
+        name(route)
+        usualFacts(sport, route, runs: runs, best: best)
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Name und Länge, der Vergleich in der eigenen Runde, darunter die Vorbehalte zur Bestzeit.
+    @ViewBuilder
+    private func duelMain(_ sport: Sport, _ route: HomeRoute, runs: [Activity], best: Activity?) -> some View {
+        let whole = RouteDuel.of(route, runs: runs, best: best)
+        // Über einer offenen Frage ist für die Lupe kein Platz.
+        let duel = asks ? whole.withoutMeters : whole
+        duelHead(sport, route, count: runs.count).padding(.top, isLow ? 2 : 4)
+        RouteDuelView(route: route, runs: runs, best: best, duel: duel, sport: sport, height: duelHeight, isLow: isLow).id(route.id)
+            .padding(.top, isLow ? 10 : 14)
+        BestNotes(route: route, best: best).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Name und Länge in einer Zeile, wenn beides passt; ein langer Name bekommt die ganze Breite.
+    private func duelHead(_ sport: Sport, _ route: HomeRoute, count: Int) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                duelName(route).lineLimit(1).fixedSize()
+                Spacer(minLength: 0)
+                facts(sport, route, count: count, best: nil).fixedSize()
             }
-        } else {
-            name(route)
-            usualFacts(sport, route, runs: runs, best: best)
+            VStack(alignment: .leading, spacing: 0) {
+                duelName(route).lineLimit(large ? nil : 3).fixedSize(horizontal: false, vertical: true)
+                facts(sport, route, count: count, best: nil)
+            }
         }
+    }
+
+    private func duelName(_ route: HomeRoute) -> some View {
+        Text(verbatim: Hyphens.soft(route.name)).font(S.head(30)).foregroundStyle(S.ink).hrLine(30, 36)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Was die Ringe heißen, auch für Sehende; VoiceOver liest es schon mit der Zeichnung.
@@ -161,31 +193,6 @@ struct TodayView: View {
             if large { lastLine(route, runs: runs, best: best) }
         }
         .dynamicTypeSize(...(isNarrow ? DynamicTypeSize.accessibility3 : .accessibility5))
-    }
-
-    /// Neue Gestaltung: der Stapel und darunter, was seine Höhe heißt.
-    private func stack(_ route: HomeRoute, _ sport: Sport, runs: [Activity], best: Activity?, rings: [StackRun]) -> some View {
-        VStack(alignment: .leading, spacing: isLow ? 0 : 4) {
-            RouteStack(route: route, runs: runs, best: best, rings: rings, look: stackLook).id(route.id)
-                .frame(height: stackHeight)
-            Text(T(sport == .run ? "stack.caption.run" : "stack.caption")).font(S.text(14)).foregroundStyle(S.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.spokenStack(sport, route, runs: runs, best: best, rings: rings.count))
-    }
-
-    /// Für VoiceOver: Bestzeit, letzter Lauf, wie viele Ringe es sind und was die Höhe heißt.
-    static func spokenStack(_ sport: Sport, _ route: HomeRoute, runs: [Activity], best: Activity?, rings: Int) -> String {
-        let last: String? = runs.first.flatMap { $0.id == best?.id ? nil : Library.lastText($0, best: best, on: route) }
-        let count = times(sport, runs.count)
-        let shown = runs.count > rings ? T("today.rings.last", count, rings) : T("today.rings", count, rings)
-        var rest: [String] = [shown, T("today.rings.green")]
-        if let best, Library.isClaimed(best, on: route) { rest.append(T("today.rings.own")) }
-        rest.append(T("stack.caption"))
-        let fastest: String? = best.map { T("today.best", RouteMath.durationText($0.moving)) }
-        let parts: [String?] = [fastest, last, rest.joined(separator: " ")]
-        return parts.compactMap { $0 }.joined(separator: ". ")
     }
 
     @ViewBuilder private var otherSports: some View {
@@ -403,9 +410,15 @@ struct TodayView: View {
         WeekBand.isoCalendar.dateInterval(of: .weekOfYear, for: day)?.end.addingTimeInterval(-3600) ?? day
     }
 
+    /// „noch 14,4 km bis Sonntag“ oder „Wochenziel geschafft“.
+    static func goalText(_ band: WeekBand, today: Date) -> String {
+        if band.missing < 0.05 { return T("today.goal.done") }
+        let sunday = weekEnd(today).formatted(.appDate.weekday(.wide))
+        return T("today.goal.left", Units.distance(band.missing * Units.unitMeters), Units.distanceUnit, sunday)
+    }
+
     private var week: some View {
         let band = Library.weekBand(activities, weekOf: today)
-        let sunday = Self.weekEnd(today)
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return VStack(alignment: .leading, spacing: 0) {
             layout {
@@ -426,10 +439,10 @@ struct TodayView: View {
             .accessibilityElement()
             .accessibilityLabel(T("week.a11y", Units.distance(band.total * Units.unitMeters), Units.distanceUnit,
                                   Units.distance(band.goalKm * Units.unitMeters)))
-            Text(band.missing < 0.05 ? T("today.goal.done")
-                 : T("today.goal.left", Units.distance(band.missing * Units.unitMeters), Units.distanceUnit,
-                     sunday.formatted(.appDate.weekday(.wide))))
-                .font(S.text(15)).foregroundStyle(S.sub)
+            // Neue Gestaltung: Was noch fehlt, steht unter „Verlauf“; hier nur, wenn es geschafft ist.
+            if !isNew || band.missing < 0.05 {
+                Text(Self.goalText(band, today: today)).font(S.text(15)).foregroundStyle(S.sub)
+            }
         }
     }
 
@@ -460,25 +473,45 @@ struct TodayView: View {
         }
     }
 
+    /// Kleines iPhone, neue Gestaltung: eine Zeile, die zu „Runden“ führt.
+    @ViewBuilder private var othersRow: some View {
+        let count = routes.filter { $0.id != mainRoute.route?.id }.count
+        if count > 0 {
+            Button(action: onRoutes) {
+                VStack(spacing: 0) {
+                    Hairline()
+                    HStack(spacing: 10) {
+                        Text(T("today.others")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                        Spacer(minLength: 0)
+                        Text(verbatim: "\(count)").font(S.text(17)).foregroundStyle(S.sub)
+                        Chevron()
+                    }
+                    .frame(minHeight: 44)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(T("today.others")), \(count)")
+        }
+    }
+
     private func otherRow(_ route: HomeRoute) -> some View {
         let runs = Library.runs(of: route, in: activities), last = runs.first
         let best = Library.best(of: route, in: activities)
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: isNarrow ? 8 : 12))
-        let rings = stackRings(route, runs: runs, best: best, look: .mini)
+        let isShort = isNew && !large
+        let picture = large ? CGSize(width: 100, height: 76) : (isShort ? CGSize(width: 50, height: 42) : CGSize(width: 54, height: 50))
         return Button { onStart(route.sport, route) } label: {
             layout {
-                if !rings.isEmpty {
-                    StackThumb(route: route, rings: rings, size: CGSize(width: 54, height: 50))
-                } else {
-                    RingThumb(route: route, runs: runs, best: best, size: large ? CGSize(width: 100, height: 76) : CGSize(width: 54, height: 50), style: .mini)
-                }
+                RingThumb(route: route, runs: runs, best: best, size: picture, style: .mini)
                 Text(verbatim: Hyphens.soft(route.name)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
                 if !large { Spacer(minLength: 0) }
                 VStack(alignment: large ? .leading : .trailing, spacing: 0) {
                     if large { Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub) }
                     Text(best.map { RouteMath.durationText($0.moving) } ?? "–").font(S.num(20)).foregroundStyle(S.ink).hrLine(20, 25)
-                    if let last {
+                    // Neue Gestaltung: Der letzte Lauf jeder Runde steht unter „Runden“.
+                    if let last, !isShort {
                         Text(Library.lastText(last, best: best, on: route))
                             .font(S.text(13)).foregroundStyle(S.sub)
                     }
@@ -487,7 +520,7 @@ struct TodayView: View {
             }
             .monospacedDigit()
             .padding(.vertical, large ? 16 : 0)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: isShort ? 50 : 60, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

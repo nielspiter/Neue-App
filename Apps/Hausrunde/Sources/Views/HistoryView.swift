@@ -76,6 +76,8 @@ struct HistoryView: View {
 
     // MARK: Wochen
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     private var weekStarts: [Date] {
         let starts = Set(activities.compactMap { cal.dateInterval(of: .weekOfYear, for: $0.start)?.start })
         return starts.sorted(by: >)
@@ -114,6 +116,11 @@ struct HistoryView: View {
             .padding(.vertical, 4)
             // Säulenbild mit festen Spalten; bei sehr großer Schrift steht stattdessen `weekList`.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            }
+            // Neue Gestaltung: „noch 14,4 km bis Sonntag“ steht hier statt auf „Heute“.
+            if LookVariant.shown(lookRaw) == .bold {
+                Text(TodayView.goalText(Library.weekBand(activities, weekOf: today), today: today)).font(S.text(15)).foregroundStyle(S.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             ForEach(weekStarts, id: \.self) { start in

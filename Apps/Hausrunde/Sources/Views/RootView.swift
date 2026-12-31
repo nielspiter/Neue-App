@@ -29,7 +29,7 @@ struct RootView: View {
         PageTabs(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "flag.checkered") {
-                    TodayView(onStart: start, today: day.today)
+                    TodayView(onStart: start, today: day.today, onRoutes: { tab = "routes" })
                 },
                 ShellTab(id: "routes", title: T("tab.routes"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                     RoutesView(onStart: start)

@@ -69,11 +69,19 @@ light
 36-weit-hinten-es -shotStage 2 -seedDemo YES -shotOpen record -shotRecord weit -AppleLanguages (es) -AppleLocale es_ES
 37-runden-it -shotStage 2 -seedDemo YES -startTab routes -AppleLanguages (it) -AppleLocale it_IT
 38-gespeichert-pt -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -AppleLanguages (pt) -AppleLocale pt_BR
-# Neue Gestaltung (nur Testversionen): Läufe als Stapel, Frage nach der neuen Runde.
+# Neue Gestaltung (nur Testversionen): letzter Lauf gegen die Bestzeit, Frage nach der neuen Runde.
 40n-heute-neu -shotStage 2 -seedDemo YES -lookVariant bold
 40n-heute-neu-unten -shotStage 2 -seedDemo YES -lookVariant bold -shotBottom YES
 40n-heute-neu-60-laeufe -shotStage 2 -seedDemo YES -shotMany YES -lookVariant bold
 40n-heute-neu-lange-namen -shotStage 2 -seedDemo YES -shotNames YES -lookVariant bold
+40n-heute-neu-bestzeit -shotStage 2 -seedDemo YES -shotDuel best -lookVariant bold
+40n-heute-neu-nicht-vergleichbar -shotStage 2 -seedDemo YES -shotDuel short -lookVariant bold
+40n-heute-neu-nur-ein-lauf -shotStage 2 -seedDemo YES -shotDuel one -lookVariant bold
+40n-heute-neu-weit-zurueck -shotStage 2 -seedDemo YES -shotDuel far -lookVariant bold
+40n-heute-neu-ohne-bestzeit -shotStage 2 -seedDemo YES -shotDuel open -lookVariant bold
+40n-heute-neu-weit-zurueck-pl -shotStage 2 -seedDemo YES -shotDuel far -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+40n-heute-neu-bestzeit-groesste-schrift -shotStage 2 -seedDemo YES -shotDuel best -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+40n-verlauf-neu -shotStage 2 -seedDemo YES -startTab history -lookVariant bold
 41n-neue-runde-neu -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold
 42n-erster-tag-neu -shotStage 2 -shotEmpty YES -lookVariant bold
 43n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -103,6 +111,8 @@ dark
 7f-eine-runde-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotMany YES -shotBottom YES
 6j-offene-strecke-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen way
 45n-heute-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+45n-heute-neu-bestzeit-dunkel -shotStage 2 -seedDemo YES -shotDuel best -lookVariant bold
+45n-heute-neu-weit-zurueck-dunkel -shotStage 2 -seedDemo YES -shotDuel far -lookVariant bold
 45n-neue-runde-neu-dunkel -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold
 46n-erster-tag-neu-dunkel -shotStage 2 -shotEmpty YES -lookVariant bold
 47n-standort-aus-neu-dunkel -shotStage 2 -seedDemo YES -shotOpen locationOff -lookVariant bold
