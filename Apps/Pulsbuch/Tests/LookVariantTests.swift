@@ -120,6 +120,37 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// 137, 138 und 140 liegen auch bei der kleinsten Höhe der Woche sichtbar verschieden hoch.
+    func testWeekShowsSmallDifferences() {
+        let means = [Average(systolic: 137, diastolic: 82), Average(systolic: 138, diastolic: 82), Average(systolic: 140, diastolic: 82)]
+        let track = (BoldPulse.leastWeek - 30) / 2
+        let layout = TrackLayout(means, target: target, height: track, leastBelow: WeekTracks.airyBelow)
+        let places = means.map { layout.dot($0, .upper, target: target, radius: WeekTracks.airyRadius, clear: 1).y }
+        XCTAssertGreaterThan(places[0] - places[1], 1)
+        XCTAssertGreaterThan(places[1] - places[2], 3)
+        XCTAssertGreaterThan(layout.line, places[0])
+    }
+
+    /// Himbeere ist genau das Stück zwischen Wert und Linie, oben und unten. Genau auf der Grenze bleibt ein kleines Stück.
+    func testRedIsOnlyThePartOffTheGoal() {
+        func over(_ systolic: Int, _ diastolic: Int) -> BoldPulse.Over {
+            let mean = Average(systolic: systolic, diastolic: diastolic)
+            return BoldPulse.Over(mean, target: target, scale: BoldPulse.Scale([mean], target: target, height: 275))
+        }
+        XCTAssertEqual(over(140, 88).upper, 25, accuracy: 0.01)
+        XCTAssertEqual(over(140, 88).lower, 15, accuracy: 0.01)
+        XCTAssertEqual(over(133, 82), BoldPulse.Over())
+        XCTAssertEqual(over(140, 82).lower, 0)
+        XCTAssertEqual(over(135, 85).upper, BarSpan.least)
+        XCTAssertEqual(over(135, 85).lower, BarSpan.least)
+        XCTAssertEqual(over(135, 85).gap, 0, accuracy: 0.01)
+    }
+
+    /// Die Zeile zur nächsten Messung passt auf einem üblichen iPhone mit auf die Seite.
+    func testNextLineFitsWithoutScrolling() {
+        XCTAssertFalse(BoldPulse.heights(600, share: 0.9, need: 215, hasExcess: true, next: 31).isScrolling)
+    }
+
     // MARK: Bezahlseite
 
     /// Das Beispiel zeigt genau die Zahlen, die darüber stehen.
@@ -164,6 +195,11 @@ final class LookVariantTests: XCTestCase {
             let scale = BoldBars.Scale(BoldBars.example.all, target: target, height: height, label: 20)
             XCTAssertGreaterThanOrEqual(scale.y(135), 19.5)
             XCTAssertLessThanOrEqual(scale.y(85), height - 19.5)
+            // Mit der rechten Reihe daneben: Die Worte stehen frei über und unter ihren Strichen.
+            let now = BoldBars.example.now.compactMap { $0 }
+            let free = BoldBars.Scale(BoldBars.example.all, beside: now, target: target, height: height, label: 20)
+            XCTAssertGreaterThanOrEqual(free.y(now.map(\.exactSystolic).max() ?? 0), 19)
+            XCTAssertLessThanOrEqual(free.y(now.map(\.exactDiastolic).min() ?? 0), height - 19)
         }
     }
 

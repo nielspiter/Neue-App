@@ -67,7 +67,7 @@ struct TodayView: View {
         let next = !isResting && due == nil && !readings.isEmpty
             ? Self.next(values, plan: ReminderPlan.load(), now: now) : nil
         let shapes = isResting || due != nil ? [] : boldShapes(values, now: now)
-        // Ist in der neuen Gestaltung heute noch etwas offen, steht die Zeile neben den Körpern statt über dem Knopf.
+        // Ist in der neuen Gestaltung heute noch etwas offen, steht die Zeile gleich unter den Körpern statt über dem Knopf.
         let line = !isLarge && shapes.contains { $0.mean == nil } ? nil : next
         return VStack(spacing: 0) {
             PageHead(title: T("tab.today")) {
@@ -78,7 +78,7 @@ struct TodayView: View {
             .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             GeometryReader { geo in
                 ScrollView {
-                    page(now: now, due: due, urgent: urgent, isResting: isResting, next: isLarge ? line : nil, beside: line == nil ? next : nil,
+                    page(now: now, due: due, urgent: urgent, isResting: isResting, next: isLarge ? line : nil, below: line == nil ? next : nil,
                          shapes: shapes, size: geo.size)
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
@@ -124,8 +124,10 @@ struct TodayView: View {
             BoldPulse.figures(mean.shown(target), size: Self.digits(size.height), width: BoldPulse.width(size.width),
                               label: BoldPulse.label(isLarge: isLarge), hasNames: true).need
         }
+        // Ist heute noch etwas offen, steht darunter die Zeile zur nächsten Messung.
+        let hasNext = !isLarge && shapes.contains { $0.mean == nil }
         return BoldPulse.heights(size.height, share: BoldPulse.Scale.share(means, target: target), need: need ?? 0,
-                                 hasExcess: !excess(newest).isEmpty)
+                                 hasExcess: !excess(newest).isEmpty, next: hasNext ? Praxis.lineHeight(Praxis.size(17)) + 10 : 0)
     }
 
     private func rolls(_ shapes: [BoldPulse.Item], size: CGSize) -> Bool {
@@ -141,14 +143,20 @@ struct TodayView: View {
     /// Das Urteil groß, von wann die Messung ist, dann ihr Körper zwischen den Ziellinien.
     private func bold(_ sitting: Insights.Sitting, shapes: [BoldPulse.Item], now: Date, plan: BoldPulse.Heights, page: CGFloat,
                       next: String?) -> some View {
-        let over = excess(sitting.mean).joined(separator: isLarge ? "\n" : ", ")
+        let over = isLarge ? excess(sitting.mean).joined(separator: "\n") : ""
+        let isUpperOver = !isLarge && (target.map { Excess(sitting.mean, target: $0).upper > 0 } ?? false)
         return VStack(alignment: .leading, spacing: 0) {
             if let target, let isUnder = Insights.verdict(sitting, target: target) {
-                Text(T(isUnder ? "today.under" : "today.notunder"))
-                    .font(.system(size: Praxis.size(plan.verdict, relativeTo: .largeTitle, max: 76), weight: .semibold)).kerning(-1.8)
-                    .foregroundStyle(Praxis.ink)
-                    .lineLimit(1).minimumScaleFactor(0.45)
-                    .accessibilityIdentifier("today.verdict")
+                let size = Praxis.size(plan.verdict, relativeTo: .largeTitle, max: 76)
+                HStack(spacing: 10) {
+                    // Haken oder Pfeil nach oben: Das Urteil ist auch ohne Farbe zu erkennen.
+                    StatusMark(isUnder: isUnder, size: size * 0.72)
+                    Text(T(isUnder ? "today.under" : "today.notunder"))
+                        .font(.system(size: size, weight: .semibold)).kerning(-1.8)
+                        .foregroundStyle(Praxis.ink)
+                        .lineLimit(1).minimumScaleFactor(0.45)
+                        .accessibilityIdentifier("today.verdict")
+                }
             } else {
                 verdict(sitting, base: 28, isResting: false)
             }
@@ -161,9 +169,11 @@ struct TodayView: View {
                     .accessibilityHidden(true)
             }
             BoldPulseHero(items: shapes, target: target, height: isLarge ? max(plan.hero, 270) : plan.hero,
-                          most: isLarge ? 88 : Self.digits(page), next: next, progress: grown, meta: Self.unitText(sitting))
+                          most: isLarge ? 88 : Self.digits(page), progress: grown, meta: Self.unitText(sitting))
                 .padding(.horizontal, -Praxis.gutter)
-                .padding(.top, 14)
+                .padding(.top, 14 + (isUpperOver ? BoldPulse.overLine : 0))
+            // Über die ganze Breite: neben den Körpern bräche der Satz in schmale Zeilen.
+            if let next { nextLine(next).padding(.top, 10) }
         }
     }
 
@@ -193,7 +203,7 @@ struct TodayView: View {
         return (min(max(room - week, leastHero), 200), week)
     }
 
-    private func page(now: Date, due: Date?, urgent: ReadingValue?, isResting: Bool, next: String?, beside: String?,
+    private func page(now: Date, due: Date?, urgent: ReadingValue?, isResting: Bool, next: String?, below: String?,
                       shapes: [BoldPulse.Item], size: CGSize) -> some View {
         let sitting = Insights.newestSitting(readings.map(\.value))
         let plan = Self.heights(size.height)
@@ -203,7 +213,7 @@ struct TodayView: View {
         let hero: CGFloat = urgent != nil ? 132 : (due == nil ? plan.hero : paused)
         return VStack(alignment: .leading, spacing: 0) {
             if let sitting, let look {
-                bold(sitting, shapes: shapes, now: now, plan: look, page: size.height, next: beside)
+                bold(sitting, shapes: shapes, now: now, plan: look, page: size.height, next: below)
             } else if let sitting {
                 result(sitting, now: now, height: hero, page: size.height, isResting: isResting)
             } else {

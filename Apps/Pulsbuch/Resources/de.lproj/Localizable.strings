@@ -356,3 +356,4 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "paywall.notrial" = "ohne Gratis-Tage";
+"time.ago" = "vor %d Tagen";

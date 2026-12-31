@@ -112,13 +112,35 @@ enum BoldPulse {
         }
     }
 
+    /// Was von einem Körper nicht im Ziel ist, in Punkten: oben das Stück über der Linie, unten das Stück, das bis zur Linie fehlt.
+    /// Null: im Ziel. Genau auf der Grenze bleibt ein kleines Stück zu sehen, wie am Strich auf den übrigen Seiten.
+    struct Over: Equatable {
+        var upper: CGFloat = 0
+        var lower: CGFloat = 0
+        /// Vom unteren Wert bis zur Linie, ohne Mindesthöhe.
+        var gap: CGFloat = 0
+
+        init() {}
+
+        init(_ mean: Average, target: TargetRange, scale: Scale) {
+            let check = target.check(mean)
+            if check.isUpperOver {
+                upper = max(scale.y(Double(target.systolicBelow)) - scale.y(mean.exactSystolic), BarSpan.least)
+            }
+            if check.isLowerOver {
+                gap = scale.y(Double(target.diastolicBelow)) - scale.y(mean.exactDiastolic)
+                lower = max(gap, BarSpan.least)
+            }
+        }
+    }
+
     /// Kürzer darf kein Körper sein, sonst passen seine zwei Zahlen mit „mmHg“ nicht hinein.
     static let leastBody: CGFloat = 104
     static let leastHero: CGFloat = 150
     static let mostHero: CGFloat = 320
     /// Hoch genug, dass in der Messwoche Punkte und Ziellinien klar getrennt sind.
-    static let leastWeek: CGFloat = 84
-    static let mostWeek: CGFloat = 116
+    static let leastWeek: CGFloat = 92
+    static let mostWeek: CGFloat = 140
 
     /// Liegen die Werte so weit vom Ziel oder so eng beieinander, dass die Zahlen nicht in den Körper passen, zeigt die bisherige Seite sie.
     static func isShown(_ means: [Average], target: TargetRange?) -> Bool {
@@ -135,12 +157,15 @@ enum BoldPulse {
 
     /// Alles außer Urteil, Körper und Spuren.
     static let around: CGFloat = 219
+    /// Mehr Luft über dem Körper, wenn „5 über Ziel“ über der oberen Linie steht.
+    static let overLine: CGFloat = 12
 
     /// `need`: Länge des neuesten Körpers, in den seine Zahlen so groß wie auf der bisherigen Seite passen. Auf hohen Bildschirmen passt
     /// alles ohne Rollen, dafür werden die Zahlen notfalls etwas kleiner. Auf niedrigen bleiben sie groß und die Seite rollt.
-    static func heights(_ page: CGFloat, share: CGFloat, need: CGFloat, hasExcess: Bool) -> Heights {
+    /// `next`: Höhe der Zeile „Nächste Messung heute, 19:30“ unter den Körpern.
+    static func heights(_ page: CGFloat, share: CGFloat, need: CGFloat, hasExcess: Bool, next: CGFloat = 0) -> Heights {
         let verdict: CGFloat = page >= 600 ? 44 : 36
-        let fixed = verdict * 1.2 + around + (hasExcess ? 24 : 0)
+        let fixed = verdict * 1.2 + around + next + (hasExcess ? overLine : 0)
         let free = page - fixed
         let part = max(share, 0.4)
         let ideal = min(max(leastHero, max(need, leastBody) / part), mostHero)
@@ -208,8 +233,8 @@ enum BoldPulse {
     static func label(isLarge: Bool) -> CGFloat { Praxis.size(15, relativeTo: .footnote, max: isLarge ? 22 : 18) }
 }
 
-/// Die Zeichnung: Ziellinien über die ganze Breite, davor die Körper, rechts unter den Linien ihre Grenzen und dazwischen, wann die
-/// nächste Messung ist.
+/// Die Zeichnung: Ziellinien über die ganze Breite, davor die Körper, rechts unter den Linien ihre Grenzen. Liegt der neueste Wert nicht
+/// im Ziel, steht über seiner Linie, um wie viel.
 struct BoldPulseHero: View {
     let items: [BoldPulse.Item]
     let target: TargetRange?
@@ -217,8 +242,6 @@ struct BoldPulseHero: View {
     let height: CGFloat
     /// Größe der Zahlen, wenn der Platz reicht.
     let most: CGFloat
-    /// „Nächste Messung heute, 19:30“, solange heute noch eine Tageszeit offen ist.
-    var next: String?
     /// 0 bis 1: Der neueste Körper wächst nach einer neuen Messung von oben nach unten.
     var progress: CGFloat = 1
     /// Was VoiceOver nach den zwei Werten sagt.
@@ -247,7 +270,6 @@ struct BoldPulseHero: View {
                     name(place.item, width: place.width + Self.gap - 2).offset(x: place.x - Self.gap / 2 + 1, y: lead + height + 10)
                 }
                 limits(from: from, to: end)
-                if let next, !isLarge { nextText(next, from: from, to: end) }
             }
         }
         .frame(height: lead + height + foot)
@@ -276,34 +298,13 @@ struct BoldPulseHero: View {
                 // Ein kurzer Körper wird schmaler, damit er aufrecht bleibt.
                 width = min(item.isNewest ? newest : page * 0.22, max(scale.length(mean) * 0.9, 80))
             } else {
-                width = min(max(rest - (next.map { Self.wide($0, nextSize) } ?? 0), 64), 84)
+                // Rechts daneben bleibt Platz für „5 über Ziel“.
+                width = min(max(rest - 80, 64), 84)
             }
             width = width.rounded()
             defer { x += width + Self.gap }
             return Place(item: item, x: x, width: width)
         }
-    }
-
-    private var nextSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 19) }
-
-    /// Breite des längsten Worts, halbfett.
-    private static func wide(_ text: String, _ size: CGFloat) -> CGFloat {
-        let words = text.split(whereSeparator: \.isWhitespace).map { Praxis.width(String($0), size) }
-        return ((words.max() ?? 0) * 1.08).rounded(.up)
-    }
-
-    /// Zwischen den zwei Ziellinien, ein Wort je Zeile oder mehr. Kein Wort wird getrennt: Ist eines zu lang, wird die Schrift kleiner.
-    private func nextText(_ text: String, from: CGFloat, to: CGFloat) -> some View {
-        let line = target == nil ? 0 : Praxis.lineHeight(goalText) + 6
-        let upper = target.map { scale.y(Double($0.systolicBelow)) } ?? 0
-        let lower = target.map { scale.y(Double($0.diastolicBelow)) } ?? height
-        let size = nextSize * min((to - from) / max(Self.wide(text, nextSize), 1), 1)
-        return Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(Praxis.ink)
-            .multilineTextAlignment(.trailing)
-            .minimumScaleFactor(0.75)
-            .frame(width: max(to - from, 1), height: max(lower - upper - line - 4, 1), alignment: .trailing)
-            .offset(x: from, y: lead + upper + line)
-            .accessibilityIdentifier("today.next")
     }
 
     // MARK: Linien
@@ -333,6 +334,25 @@ struct BoldPulseHero: View {
                 .offset(x: from, y: lead + scale.y(Double(target.systolicBelow)) + 4)
             limit(target.diastolicBelow, width: to - from)
                 .offset(x: from, y: lead + scale.y(Double(target.diastolicBelow)) + 4)
+            // Größte Schrift: Dort steht es als eigene Zeile über dem Bild.
+            if !isLarge, let newest = shown.first(where: \.isNewest)?.mean {
+                let excess = Excess(newest, target: target)
+                over(excess.upper, line: target.systolicBelow, from: from, width: to - from)
+                over(excess.lower, line: target.diastolicBelow, from: from, width: to - from)
+            }
+        }
+    }
+
+    /// „5 über Ziel“ direkt über der Linie, die der Wert verfehlt. VoiceOver sagt es mit den zwei Werten.
+    @ViewBuilder
+    private func over(_ excess: Int, line: Int, from: CGFloat, width: CGFloat) -> some View {
+        if excess > 0 {
+            let row = Praxis.lineHeight(goalText)
+            Text(T("goal.over", excess)).font(.system(size: goalText, weight: .semibold)).foregroundStyle(Praxis.over)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: max(width, 1), height: row, alignment: .bottomTrailing)
+                .offset(x: from, y: lead + scale.y(Double(line)) - row - 3)
+                .accessibilityHidden(true)
         }
     }
 
@@ -362,7 +382,7 @@ struct BoldPulseHero: View {
         if let mean = item.mean {
             let meaning = item.isNewest ? meta : "mmHg"
             let length = scale.length(mean)
-            BoldBody(mean: mean, part: item.part, target: target, width: width, length: length,
+            BoldBody(mean: mean, part: item.part, target: target, width: width, length: length, over: overParts(mean),
                      figures: BoldPulse.fitting(mean.shown(target), body: length, width: width, label: label, most: most),
                      label: label, progress: item.isNewest ? progress : 1)
                 .accessibilityElement(children: .ignore)
@@ -371,6 +391,11 @@ struct BoldPulseHero: View {
         } else {
             open(item, width: width)
         }
+    }
+
+    private func overParts(_ mean: Average) -> BoldPulse.Over {
+        guard let target else { return BoldPulse.Over() }
+        return BoldPulse.Over(mean, target: target, scale: scale)
     }
 
     private func open(_ item: BoldPulse.Item, width: CGFloat) -> some View {
@@ -396,25 +421,31 @@ struct BoldPulseHero: View {
     }
 }
 
-/// Ein Wertepaar als Körper mit Licht. Himbeere ist die Hälfte, deren Wert nicht im Ziel ist.
+/// Ein Wertepaar als Körper mit Licht. Himbeere ist oben nur das Stück über der Ziellinie und unten nur das Stück, das bis zu ihr fehlt.
 private struct BoldBody: View {
     let mean: Average
     let part: Daypart
     let target: TargetRange?
     let width: CGFloat
     let length: CGFloat
+    let over: BoldPulse.Over
     let figures: BoldPulse.Figures
     let label: CGFloat
     var progress: CGFloat = 1
 
+    /// Wo das Stück bis zur unteren Linie beginnt. Genau auf der Grenze endet der Körper ein wenig darüber.
+    private var solid: CGFloat { over.lower > 0 ? min(length, length + over.gap - over.lower) : length }
+
     var body: some View {
         let shown = mean.shown(target)
         surface
-            .frame(width: width, height: length)
+            .frame(width: width, height: solid)
             .clipShape(Capsule())
             .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1.5) }
-            .mask(alignment: .top) { Capsule().frame(width: width, height: max(length * progress, 1)) }
+            .mask(alignment: .top) { Capsule().frame(width: width, height: max(solid * progress, 1)) }
             .shadow(color: BoldSky.shadow, radius: 18, x: min(width * 0.16, 20), y: min(width * 0.2, 24))
+            .background(alignment: .top) { missing }
+            .frame(height: length, alignment: .top)
             .overlay {
                 VStack(spacing: 0) {
                     if figures.hasNames { word(T("value.top")).padding(.bottom, BoldPulse.air) }
@@ -442,17 +473,23 @@ private struct BoldBody: View {
             .padding(.horizontal, 8)
     }
 
+    /// Unten nicht im Ziel: Das Stück vom Körper bis zur Linie, blass wie an den Strichen der übrigen Seiten.
+    @ViewBuilder
+    private var missing: some View {
+        if over.lower > 0 {
+            Capsule().fill(Praxis.overSoft)
+                .overlay { Capsule().strokeBorder(Praxis.over, lineWidth: 1.5) }
+                .frame(width: width, height: solid + over.lower)
+                .opacity(progress < 1 ? Double(max(progress * 2 - 1, 0)) : 1)
+        }
+    }
+
     private var surface: some View {
-        let check = target?.check(mean) ?? TargetCheck()
-        return ZStack {
+        ZStack(alignment: .top) {
             LinearGradient(gradient: BoldSky.light(BoldSky.body(part)), startPoint: .leading, endPoint: .trailing)
-            if !check.isUnder {
+            if over.upper > 0 {
                 LinearGradient(gradient: BoldSky.light(BoldSky.over), startPoint: .leading, endPoint: .trailing)
-                    .mask {
-                        LinearGradient(stops: [.init(color: .black.opacity(check.isUpperOver ? 1 : 0), location: 0.46),
-                                               .init(color: .black.opacity(check.isLowerOver ? 1 : 0), location: 0.54)],
-                                       startPoint: .top, endPoint: .bottom)
-                    }
+                    .frame(height: over.upper)
             }
         }
     }

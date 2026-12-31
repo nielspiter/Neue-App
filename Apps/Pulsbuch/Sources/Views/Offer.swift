@@ -346,7 +346,7 @@ struct OfferView: View {
             if isBold {
                 BoldCompare(comparison: shown, series: own == nil ? BoldBars.example : BoldBars.series(values, part: part, days: period.days ?? 90),
                             part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, caption: name, height: bars,
-                            digits: digits, isCompact: isLarge)
+                            digits: digits, days: period.days ?? 90, isCompact: isLarge)
             } else {
                 Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                     .fixedSize(horizontal: false, vertical: true)

@@ -356,3 +356,4 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "paywall.notrial" = "sem dias grátis";
+"time.ago" = "há %d dias";

@@ -37,7 +37,7 @@ struct TrackLayout: Equatable {
     private let upperLine: Double
     private let lowerLine: Double
 
-    init(_ means: [Average], target: TargetRange?, height: CGFloat) {
+    init(_ means: [Average], target: TargetRange?, height: CGFloat, leastBelow: Double = TrackLayout.leastBelow) {
         self.height = height
         func reach(_ sign: Double, _ upper: Double, _ lower: Double) -> Double {
             let all = means.flatMap { [sign * ($0.exactSystolic - upper), sign * ($0.exactDiastolic - lower)] }
@@ -53,7 +53,7 @@ struct TrackLayout: Equatable {
             lowerLine = ((means.map(\.exactDiastolic).max() ?? 90) / 10).rounded(.up) * 10
             above = 0
         }
-        below = max(reach(-1, upperLine, lowerLine), Self.leastBelow)
+        below = max(reach(-1, upperLine, lowerLine), leastBelow)
     }
 
     var unit: CGFloat { height / CGFloat(above + below) }
@@ -181,7 +181,7 @@ struct WeekTracks: View, Animatable {
     var marksToday = true
     /// Farbe der Zielflächen, passend zum Grund der Seite.
     var zone: Color = Praxis.zone
-    /// Neue Gestaltung: größere Punkte mit Luft zur Ziellinie, die Spuren weiter auseinander.
+    /// Neue Gestaltung: kleinere Punkte und mehr Punkte je mmHg, damit 137, 138 und 140 sichtbar verschieden hoch liegen.
     var isAiry = false
     /// 0 bis 1: Die Punkte erscheinen einer nach dem anderen.
     var progress: CGFloat = 1
@@ -196,8 +196,12 @@ struct WeekTracks: View, Animatable {
     /// Platz zwischen den Spuren: Auslauf der oberen Zielfläche und die Werte der unteren Spur.
     static let gap: CGFloat = 28
 
-    private var between: CGFloat { isAiry ? 34 : Self.gap }
-    private var clear: CGFloat { isAiry ? 2.5 : 0 }
+    static let airyRadius: CGFloat = 4.5
+    /// So viele mmHg unter der Linie zeigt die neue Gestaltung mindestens.
+    static let airyBelow: Double = 8
+
+    private var between: CGFloat { isAiry ? 30 : Self.gap }
+    private var clear: CGFloat { isAiry ? 1 : 0 }
 
     // MARK: Nacheinander erscheinen
 
@@ -224,7 +228,7 @@ struct WeekTracks: View, Animatable {
 
     private var track: CGFloat { max((height - between) / 2, 1) }
     private var radius: CGFloat {
-        if isAiry { return 6.5 }
+        if isAiry { return Self.airyRadius }
         if track < 30 { return 4 }
         if track < 44 { return 5 }
         return track < 70 ? 6 : 6.5
@@ -268,7 +272,7 @@ struct WeekTracks: View, Animatable {
 
     private func draw(in context: GraphicsContext, width: CGFloat) {
         let means = days.flatMap { Self.slots($0) }.compactMap(\.mean)
-        let layout = TrackLayout(means, target: target, height: track)
+        let layout = TrackLayout(means, target: target, height: track, leastBelow: isAiry ? Self.airyBelow : TrackLayout.leastBelow)
         let plot = showsValues ? width - TrackSide.width(Self.textSize) : width
         for (index, track) in Track.allCases.enumerated() {
             var field = context

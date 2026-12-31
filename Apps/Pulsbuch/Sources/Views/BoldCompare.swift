@@ -50,6 +50,9 @@ enum BoldBars {
         let bar: CGFloat
     }
 
+    /// Zwischen den zwei Reihen.
+    static let gap: CGFloat = 12
+
     /// Gleiche Abstände über die ganze Breite: Der erste Strich beginnt links, der letzte endet rechts.
     static func row(width: CGFloat, count: Int) -> Row {
         guard count > 1, width > 0 else { return Row(pitch: 0, bar: min(max(width, 1), 12)) }
@@ -64,17 +67,20 @@ enum BoldBars {
         let bottom: Double
         let height: CGFloat
 
-        init(_ means: [Average], target: TargetRange?, height: CGFloat, label: CGFloat) {
+        /// `beside`: die Striche der rechten Reihe. Die Worte stehen am rechten Rand über und unter ihnen.
+        init(_ means: [Average], beside: [Average] = [], target: TargetRange?, height: CGFloat, label: CGFloat) {
             let highs = means.map(\.exactSystolic) + (target.map { [Double($0.systolicBelow)] } ?? [])
             let lows = means.map(\.exactDiastolic) + (target.map { [Double($0.diastolicBelow)] } ?? [])
             var high = (highs.max() ?? 140) + 1
             var low = (lows.min() ?? 80) - 1
             if let target {
+                let above = max(Double(target.systolicBelow), beside.map(\.exactSystolic).max() ?? 0)
+                let below = min(Double(target.diastolicBelow), beside.map(\.exactDiastolic).min() ?? .infinity)
                 // Der Platz für die Worte verkleinert den Maßstab, der kleinere Maßstab braucht mehr Platz: Das pendelt sich ein.
                 for _ in 0..<12 {
                     let room = Double(label) * (high - low) / Double(max(height, 1))
-                    high = max(high, Double(target.systolicBelow) + room)
-                    low = min(low, Double(target.diastolicBelow) - room)
+                    high = max(high, above + room)
+                    low = min(low, below - room)
                 }
             }
             top = high
@@ -97,30 +103,26 @@ struct BoldCompare: View {
     let caption: String
     let height: CGFloat
     let digits: CGFloat
+    /// Länge eines Zeitraums, für die Zeitangaben unter den Reihen.
+    let days: Int
     /// Größte Schrift: Worte und Zahlen begrenzt, damit die Preise nah bleiben.
     var isCompact = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var grown: CGFloat = 0
 
     private var goalText: CGFloat { Praxis.size(height < 130 ? 13 : 15, relativeTo: .footnote, max: isCompact ? 18 : 19) }
-    /// Platz rechts neben den Reihen für „unter 135“.
-    private var side: CGFloat {
-        guard let target = comparison.target else { return 0 }
-        let words = [target.systolicBelow, target.diastolicBelow].map { Praxis.width(T("goal.limit", $0), goalText) }
-        return min((words.max() ?? 0) + 14, 110)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: BoldBars.gap) {
                 head(comparison.previous, title: beforeTitle)
                 head(comparison.current, title: nowTitle)
             }
-            .padding(.trailing, max(side - 10, 0))
-            BoldBarsView(series: series, target: comparison.target, part: part, side: side, goalText: goalText, progress: grown)
+            BoldBarsView(series: series, target: comparison.target, part: part, goalText: goalText, progress: grown)
                 .frame(height: height)
                 .padding(.horizontal, -Praxis.gutter)
                 .accessibilityHidden(true)
+            // Bei der kleinsten Stufe reicht die Höhe nicht; die Zeiträume stehen auch über den Zahlen.
+            if height >= 96 { times }
             Text(caption).font(Praxis.text(15, relativeTo: .footnote, max: isCompact ? 20 : .infinity)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -128,6 +130,22 @@ struct BoldCompare: View {
             guard !reduceMotion else { grown = 1; return }
             withAnimation(.easeOut(duration: 1.1).delay(0.2)) { grown = 1 }
         }
+    }
+
+    /// Wann die Reihen beginnen und enden: „vor 180 Tagen“, „vor 90 Tagen“, „heute“. VoiceOver nennt die Zeiträume mit den Zahlen.
+    private var times: some View {
+        HStack(spacing: BoldBars.gap) {
+            Text(T("time.ago", 2 * days)).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 6) {
+                Text(T("time.ago", days))
+                Spacer(minLength: 0)
+                Text(T("report.today"))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .font(.system(size: goalText)).foregroundStyle(Praxis.mute)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .accessibilityHidden(true)
     }
 
     private func head(_ mean: Average, title: String) -> some View {
@@ -154,12 +172,11 @@ struct BoldCompare: View {
     }
 }
 
-/// Die zwei Reihen. Himbeere ist nur das Stück über der oberen Linie.
+/// Die zwei Reihen. Himbeere ist oben das Stück über der Linie und unten, blasser, das Stück, das bis zur Linie fehlt.
 private struct BoldBarsView: View, Animatable {
     let series: BoldBars.Series
     let target: TargetRange?
     let part: Daypart
-    let side: CGFloat
     let goalText: CGFloat
     /// 0 bis 1: erst wächst die linke Reihe, dann die rechte.
     var progress: CGFloat
@@ -175,13 +192,13 @@ private struct BoldBarsView: View, Animatable {
 
     private func draw(in context: GraphicsContext, size: CGSize) {
         let label = Praxis.lineHeight(goalText) + 4
-        let scale = BoldBars.Scale(series.all, target: target, height: size.height, label: label)
+        let scale = BoldBars.Scale(series.all, beside: series.now.compactMap { $0 }, target: target, height: size.height, label: label)
         let gutter = Praxis.gutter
         // Die rechte Reihe beginnt genau unter ihrer Zahl.
-        let middle = gutter + (size.width - 2 * gutter - max(side - 10, 0)) / 2
-        let end = size.width - gutter - side
-        // Beide Reihen sind gleich breit, die linke beginnt an der Textkante und endet kurz vor der rechten.
-        let row = BoldBars.row(width: min(middle - gutter - 12, end - middle), count: max(series.before.count, series.now.count))
+        let half = (size.width - 2 * gutter - BoldBars.gap) / 2
+        let middle = gutter + half + BoldBars.gap
+        // Beide Reihen sind gleich breit: von der linken Textkante bis zur rechten.
+        let row = BoldBars.row(width: half, count: max(series.before.count, series.now.count))
         if let target {
             zone(Double(target.systolicBelow), scale: scale, share: 0.42, in: context, width: size.width)
             zone(Double(target.diastolicBelow), scale: scale, share: 0.25, in: context, width: size.width)
@@ -190,8 +207,12 @@ private struct BoldBarsView: View, Animatable {
         draw(series.now, from: middle, row: row, grown: max(progress * 2 - 1, 0), opacity: 1, scale: scale, in: context)
         if let target {
             let right = size.width - gutter
-            word(target.systolicBelow, at: CGPoint(x: right, y: scale.y(Double(target.systolicBelow)) - 3), anchor: .bottomTrailing, in: context)
-            word(target.diastolicBelow, at: CGPoint(x: right, y: scale.y(Double(target.diastolicBelow)) + 3), anchor: .topTrailing, in: context)
+            // Frei über und unter den Strichen der rechten Reihe.
+            let now = series.now.compactMap { $0 }
+            let above = max(Double(target.systolicBelow), now.map(\.exactSystolic).max() ?? 0)
+            let below = min(Double(target.diastolicBelow), now.map(\.exactDiastolic).min() ?? .infinity)
+            word(target.systolicBelow, at: CGPoint(x: right, y: scale.y(above) - 3), anchor: .bottomTrailing, in: context)
+            word(target.diastolicBelow, at: CGPoint(x: right, y: scale.y(below) + 3), anchor: .topTrailing, in: context)
         }
     }
 
@@ -225,18 +246,29 @@ private struct BoldBarsView: View, Animatable {
 
     private func bar(_ mean: Average, x: CGFloat, width: CGFloat, grown: CGFloat, scale: BoldBars.Scale, in context: GraphicsContext) {
         let top = scale.y(mean.exactSystolic)
-        let full = max(scale.y(mean.exactDiastolic) - top, width)
-        let rect = CGRect(x: x, y: top, width: width, height: max(full * grown, width))
-        let shape = Path(roundedRect: rect, cornerRadius: width / 2)
+        let check = target?.check(mean) ?? TargetCheck()
+        var bottom = scale.y(mean.exactDiastolic)
         let from = CGPoint(x: x, y: 0)
         let to = CGPoint(x: x + width, y: 0)
+        let red = GraphicsContext.Shading.linearGradient(BoldSky.light(BoldSky.over), startPoint: from, endPoint: to)
+        if let target, check.isLowerOver {
+            // Genau auf der Grenze bleibt ein kleines Stück zu sehen, wie am Strich auf den übrigen Seiten.
+            let line = scale.y(Double(target.diastolicBelow))
+            bottom = min(bottom, line - BarSpan.least)
+            if grown >= 1 {
+                let whole = CGRect(x: x, y: top, width: width, height: max(line - top, width))
+                context.fill(Path(roundedRect: whole, cornerRadius: width / 2), with: .color(Praxis.overSoft))
+            }
+        }
+        let full = max(bottom - top, width)
+        let rect = CGRect(x: x, y: top, width: width, height: max(full * grown, width))
+        let shape = Path(roundedRect: rect, cornerRadius: width / 2)
         context.fill(shape, with: .linearGradient(BoldSky.light(BoldSky.body(part)), startPoint: from, endPoint: to))
-        guard let target, target.check(mean).isUpperOver else { return }
-        // Genau auf der Grenze bleibt ein kleines Stück zu sehen, wie am Strich auf den übrigen Seiten.
+        guard let target, check.isUpperOver else { return }
         let height = max(scale.y(Double(target.systolicBelow)) - top, BarSpan.least)
         var cap = context
         cap.clip(to: Path(CGRect(x: x, y: top, width: width, height: height)))
-        cap.fill(shape, with: .linearGradient(BoldSky.light(BoldSky.over), startPoint: from, endPoint: to))
+        cap.fill(shape, with: red)
     }
 }
 
