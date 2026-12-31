@@ -395,3 +395,5 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"pult.empty.plan" = "NotaVolta propose des sections et un tempo de départ.";
+"pult.empty.tempo" = "C’était propre ? Le tempo monte d’un cran.";

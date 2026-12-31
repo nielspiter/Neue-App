@@ -395,3 +395,5 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"pult.empty.plan" = "NotaVolta suggests sections and a starting tempo.";
+"pult.empty.tempo" = "Played cleanly? Then the tempo goes up a step.";

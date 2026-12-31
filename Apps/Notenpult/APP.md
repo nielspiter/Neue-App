@@ -56,7 +56,12 @@ Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Tes
   (`PultBoard.swift`, `Views/PultNoten.swift`). Das Band über allen Abschnitten bleibt und lässt sich antippen, ebenso die Nachbarzeilen.
 - Ohne Foto: leere Notenzeilen mit Taktzahlen und „Foto hinzufügen“. Hohe Zeilen (Klavier, Partitur): entsprechend weniger, der heutige Abschnitt geht vor.
 - Zahl, Wort und Treppe: `StairsPlan` macht die Treppe so flach, dass weder Stufe noch Note die Zahl berühren.
-- Bisherige Seite bleibt: Blatt nicht sicher gelesen, Abschnitt nicht markiert, „Alles sauber“, leeres Pult, sehr große Schrift.
+- Leeres Pult (`Views/PultZustaende.swift`): drei Bilder mit je einem Satz, vom Blatt über die Abschnitte zur Treppe; der Knopf bleibt derselbe.
+- „Alles sauber“: „Ganz durchspielen“ gleich oben, darunter jeder Abschnitt mit fertiger Treppe und Tempo; ein Tipp legt ihn aufs Pult.
+- Bisherige Seite bleibt: Blatt nicht sicher gelesen, Abschnitt nicht markiert, sehr große Schrift (außer leer und „Alles sauber“).
+
+In beiden Gestaltungen (31.12.2026): Das Band auf dem Pult trägt den ersten Takt je Abschnitt; auf hohen iPhones steht über der Treppe der Rat zum
+Abschnitt. Ist alles sauber und ein Abschnitt gewählt, führt das Menü mit „Ganz durchspielen“ zurück.
 
 ## Datenblatt
 - Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy): **die Fotos der Noten**, dazu Instrument und Niveau aus

@@ -166,4 +166,17 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(store.todayPiece?.isExample, false)
         XCTAssertEqual(store.todayPiece?.nextSection?.fromBar, 9)
     }
+
+    // MARK: Alles sauber
+
+    func testFinishedSectionsSayNameBarsAndTempo() {
+        let piece = DemoContent.etude(now: Date(), practiced: true)
+        let named = piece.sections[1]
+        XCTAssertEqual(PultGeschafft.words(named).name, T("demo.s2"))
+        XCTAssertNotNil(PultGeschafft.words(named).bars)
+        XCTAssertTrue(PultGeschafft.spoken(named).contains("\(named.state.currentBpm)"))
+        let bare = Piece.manual(title: "Menuett", bars: 32, timeSignature: "3/4", target: 112).sections[0]
+        XCTAssertEqual(PultGeschafft.words(bare).name, bare.title)
+        XCTAssertNil(PultGeschafft.words(bare).bars, "ohne Namen stehen die Takte nicht zweimal da")
+    }
 }

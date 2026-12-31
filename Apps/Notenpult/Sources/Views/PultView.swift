@@ -36,6 +36,7 @@ struct PultView: View {
     private var large: Bool { typeSize.isAccessibilitySize }
     /// Neue Gestaltung (nur Testversionen): die eigenen Notenzeilen auf dem Pult.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     /// Ausschnitte des Blatts und wofür sie gelesen sind.
     @State private var crops: [UUID: SheetPicture] = [:]
     @State private var cropsFor = ""
@@ -51,9 +52,13 @@ struct PultView: View {
                         if let piece = store.todayPiece {
                             if let section = boardSection(piece), let shown = board(piece, section, geo.size) {
                                 noteContent(piece, section, shown, geo.size)
+                            } else if isBold, playsAll(piece) {
+                                doneContent(piece, width: geo.size.width)
                             } else {
-                                content(piece, width: geo.size.width)
+                                content(piece, geo.size)
                             }
+                        } else if isBold {
+                            emptySteps
                         } else {
                             empty
                         }
@@ -67,6 +72,8 @@ struct PultView: View {
                 // Die Linie sagt, dass darunter noch etwas kommt.
             if large, let piece = store.todayPiece, let section = focus(piece) {
                 mainButton(piece, section).pultMargins().padding(.vertical, 10).pultFooter()
+            } else if large, isBold, store.todayPiece == nil {
+                scanButton.pultMargins().padding(.vertical, 10).pultFooter()
             }
         }
         .pultBackground()
@@ -115,9 +122,9 @@ struct PultView: View {
         let hasPhoto: Bool
     }
 
-    /// Der heutige Abschnitt, wenn das Pult seine Noten zeigt. Sehr große Schrift und „Alles sauber“ behalten den bisherigen Aufbau.
+    /// Der heutige Abschnitt, wenn das Pult seine Noten zeigt. Sehr große Schrift behält den bisherigen Aufbau, „Alles sauber“ hat eine eigene Seite.
     private func boardSection(_ piece: Piece) -> PieceSection? {
-        guard LookVariant.shown(lookRaw) == .bold, !large, !playsAll(piece), let section = focus(piece) else { return nil }
+        guard isBold, !large, !playsAll(piece), let section = focus(piece) else { return nil }
         return BoardSource.of(piece, section) == .none ? nil : section
     }
 
@@ -229,14 +236,41 @@ struct PultView: View {
         .accessibilityIdentifier("pultAddPhoto")
     }
 
+    /// Alles sauber: gleich ganz durchspielen, darunter jeder Abschnitt mit dem Tempo, das er erreicht hat.
+    @ViewBuilder
+    private func doneContent(_ piece: Piece, width: CGFloat) -> some View {
+        let isSmall = Stil.isSmall
+        header(piece, width: width)
+        Text(line(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 2 : 1)
+        TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, isSmall ? 12 : 24)
+        if !large, let section = focus(piece) { mainButton(piece, section).padding(.top, isSmall ? 12 : 18) }
+        PultGeschafft(piece: piece) { focusID = $0 }.padding(.top, isSmall ? 14 : 24)
+        Spacer(minLength: 0)
+        below(piece, isTight: isSmall).padding(.top, 4).padding(.bottom, large ? 0 : isSmall ? 2 : 6)
+    }
+
+    /// Leeres Pult: der Weg vom Blatt zum Übeplan in drei Bildern statt einer Treppe ohne Worte.
+    @ViewBuilder
+    private var emptySteps: some View {
+        HStack(alignment: .top, spacing: 12) {
+            PultTitle(T("pult.empty.title")).padding(.top, 5)
+            Spacer(minLength: 0)
+            profileButton
+        }
+        PultWeg().padding(.top, Stil.isSmall ? 6 : 18)
+        Spacer(minLength: 12)
+        if !large { scanButton }
+        blankButton
+    }
+
     // MARK: Bisherige Gestaltung
 
     @ViewBuilder
-    private func content(_ piece: Piece, width: CGFloat) -> some View {
-        header(piece, width: width)
+    private func content(_ piece: Piece, _ size: CGSize) -> some View {
+        header(piece, width: size.width)
         if !piece.sections.isEmpty {
-            // Oben das ganze Stück, darunter nur, was heute drankommt.
-            SectionBand(piece: piece, selected: playsAll(piece) ? nil : focus(piece)?.id, showsBars: false, thickness: 6) { focusID = $0.id }.padding(.top, 10)
+            // Oben das ganze Stück mit dem ersten Takt je Abschnitt, darunter nur, was heute drankommt.
+            SectionBand(piece: piece, selected: playsAll(piece) ? nil : focus(piece)?.id, thickness: 6) { focusID = $0.id }.padding(.top, 10)
         }
         let sub = line(piece)
         if !sub.isEmpty { Text(sub).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 2 : 1).padding(.top, piece.sections.isEmpty ? 0 : 8) }
@@ -247,6 +281,10 @@ struct PultView: View {
             } else {
                 sectionMenu(piece, section).padding(.top, large ? 24 : Stil.isSmall ? 18 : 28)
                 number(piece, section).padding(.top, 4)
+                // Hohes iPhone: Der Rat zu diesen Takten steht, wo sonst nur Leere über der Treppe wäre.
+                if !large, size.height > 720, !section.tip.isEmpty {
+                    Text(section.tip).stil(.subheadline, .regular, Stil.muted).lineLimit(3).padding(.top, 8)
+                }
             }
             if !large {
                 LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: Stil.isSmall ? 46 : 58)
@@ -268,8 +306,10 @@ struct PultView: View {
     /// Was drankommt; antippen wählt einen anderen Abschnitt.
     @ViewBuilder
     private func sectionMenu(_ piece: Piece, _ section: PieceSection) -> some View {
-        if piece.sections.count > 1 {
+        // Einen fertigen Abschnitt gewählt, obwohl alles sauber ist: Hier geht es zurück zum ganzen Stück.
+        if piece.sections.count > 1 || piece.isDone {
             Menu {
+                if piece.isDone { Button(T("pult.playAll")) { focusID = nil } }
                 ForEach(piece.sections) { other in
                     Button { focusID = other.id } label: {
                         if other.id == section.id { Label(other.title, systemImage: "checkmark") } else { Text(other.title) }
@@ -423,19 +463,26 @@ struct PultView: View {
             } else {
                 Spacer(minLength: 24)
             }
-            Button { nav.scan() } label: { if large { Text(T("scan.button")).lineLimit(2) } else { IconText(title: T("scan.button"), symbol: "camera") } }
-                .buttonStyle(.pult)
-                .pultLargeLabel()
-                .accessibilityIdentifier("emptyScan")
-                .padding(.top, 14)
-            Button(T("add.manual")) { nav.blank() }
-                .buttonStyle(.pultLink)
-                .pultLargeLabel()
-                .accessibilityIdentifier("emptyBlank")
-                .frame(maxWidth: .infinity)
-                .padding(.top, 4)
-                .padding(.bottom, Stil.isSmall ? 4 : 12)
+            scanButton.padding(.top, 14)
+            blankButton
         }
+    }
+
+    private var scanButton: some View {
+        Button { nav.scan() } label: { if large { Text(T("scan.button")).lineLimit(2) } else { IconText(title: T("scan.button"), symbol: "camera") } }
+            .buttonStyle(.pult)
+            .pultLargeLabel()
+            .accessibilityIdentifier("emptyScan")
+    }
+
+    private var blankButton: some View {
+        Button(T("add.manual")) { nav.blank() }
+            .buttonStyle(.pultLink)
+            .pultLargeLabel()
+            .accessibilityIdentifier("emptyBlank")
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
+            .padding(.bottom, Stil.isSmall ? 4 : 12)
     }
 }
 

@@ -395,3 +395,5 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"pult.empty.plan" = "NotaVolta schlägt Abschnitte und ein Starttempo vor.";
+"pult.empty.tempo" = "Sauber gespielt? Dann steigt das Tempo eine Stufe.";

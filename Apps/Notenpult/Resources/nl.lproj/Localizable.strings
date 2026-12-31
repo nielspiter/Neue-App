@@ -395,3 +395,5 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"pult.empty.plan" = "NotaVolta stelt delen en een starttempo voor.";
+"pult.empty.tempo" = "Zuiver gespeeld? Dan gaat het tempo een stap omhoog.";

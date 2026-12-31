@@ -395,3 +395,5 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"pult.empty.plan" = "O NotaVolta sugere secções e um andamento inicial.";
+"pult.empty.tempo" = "Saiu limpo? O andamento sobe um degrau.";

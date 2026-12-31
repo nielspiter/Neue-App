@@ -395,3 +395,5 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"pult.empty.plan" = "NotaVolta zaproponuje fragmenty i tempo startowe.";
+"pult.empty.tempo" = "Zagrane czysto? Tempo rośnie o jeden stopień.";

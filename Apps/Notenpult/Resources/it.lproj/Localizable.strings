@@ -395,3 +395,5 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+"pult.empty.plan" = "NotaVolta propone sezioni e un tempo iniziale.";
+"pult.empty.tempo" = "Suonato pulito? Il tempo sale di un gradino.";
