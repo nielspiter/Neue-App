@@ -319,7 +319,7 @@ enum ScreenshotSupport {
     /// `-shotOpen YES`: vom Start aus die zuletzt gelesene Seite öffnen („Weiterlesen“), mit `-shotSample aarau` dieses Beispiel.
     static var opensPage: Bool { UserDefaults.standard.bool(forKey: "shotOpen") }
     static var sampleToOpen: String { UserDefaults.standard.string(forKey: "shotSample") ?? "wilhelm" }
-    /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen.
+    /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen; `modern`: die heutige Schreibweise.
     static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
     /// `-shotLine 8`: „Fanny an Wilhelm“ ist bis zu dieser Zeile gelesen, sonst bis Zeile 10.
     static var lastLine: Int { max(0, UserDefaults.standard.integer(forKey: "shotLine")) }

@@ -302,3 +302,10 @@
 "draft.offer.sub" = "Ma non è ancora nella cartella.";
 "draft.lines" = "%d righe";
 "draft.lines.one" = "1 riga";
+"reading.sure" = "%1$d righe su %2$d lette con certezza";
+"reading.sure.one" = "Riga letta con certezza";
+"reading.words.hint" = "Le parole incerte hanno una sottolineatura a puntini; ne tocchi una per vedere le letture possibili. Tenga premuta una parola per modificare la sua riga.";
+"check.word" = "Controlla «%@»";
+"check.gap" = "Punto illeggibile";
+"check.more" = "altri %d";
+"check.all" = "Tutti i punti incerti";

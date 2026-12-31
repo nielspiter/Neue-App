@@ -302,3 +302,10 @@
 "draft.offer.sub" = "Pero todavía no está en la carpeta.";
 "draft.lines" = "%d líneas";
 "draft.lines.one" = "1 línea";
+"reading.sure" = "%1$d de %2$d líneas leídas con seguridad";
+"reading.sure.one" = "Línea leída con seguridad";
+"reading.words.hint" = "Las palabras dudosas llevan un subrayado de puntos; toque una para ver las lecturas posibles. Mantenga pulsada una palabra para cambiar su línea.";
+"check.word" = "Revisar «%@»";
+"check.gap" = "Parte ilegible";
+"check.more" = "%d más";
+"check.all" = "Todas las partes dudosas";

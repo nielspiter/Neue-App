@@ -15,6 +15,22 @@ enum Samples {
         "humboldt": [2: [0.245]]
     ]
 
+    /// Anfang und Ende der Wörter in Zeilen, in denen die App sie nicht sicher findet, am Beispielbild von Hand gemessen (Bildpunkte).
+    private static let wordEnds: [String: [Int: [(CGFloat, CGFloat)]]] = [
+        "wilhelm": [
+            1: [(145, 313), (328, 541), (591, 800), (818, 923), (945, 1117), (1161, 1262)],
+            2: [(67, 158), (180, 266), (283, 335), (392, 486), (508, 629), (658, 838), (858, 988), (1013, 1169), (1174, 1238)],
+            5: [(59, 183), (256, 524), (562, 804), (818, 1053), (1090, 1218), (1235, 1336)]
+        ]
+    ]
+    private static let wordWidths: [String: CGFloat] = ["wilhelm": 1346]
+
+    /// Gemessene Wörter einer Zeile als Anteil der Breite; `nil`: nicht gemessen, die App sucht sie selbst.
+    static func words(of line: ReadLine, in id: String) -> [InkWord]? {
+        guard let ends = wordEnds[id]?[line.line], let width = wordWidths[id] else { return nil }
+        return ends.map { InkWord(start: $0.0 / width, end: $0.1 / width) }
+    }
+
     /// Ausschnitt für die Mappe (Anteil des Bilds): Anrede, Kopf oder Überschrift, die jeden Brief wiedererkennen lässt.
     static let covers: [String: CGRect] = [
         "wilhelm": CGRect(x: 0.03, y: 0.03, width: 0.56, height: 0.167),

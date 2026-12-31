@@ -124,6 +124,8 @@ struct ReadingView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    /// Neue Gestaltung (nur in Testversionen): Wort unter Wort, siehe `WordPage.swift`.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     let reading: HandwritingReading
     let images: [UIImage]
@@ -170,6 +172,13 @@ struct ReadingView: View {
     @State private var activeBlock: Int?
     /// So viele Zeilen sind schon aufgedeckt (nur ein frisches Ergebnis legt sie nacheinander hin).
     @State private var laidOut: Int
+    /// Neue Gestaltung: die Handschrift je Zeile, in Wörter geteilt.
+    @State private var pairs: [String: InkWordStore.Entry] = [:]
+    /// Zeilen, deren Wörter gesucht sind (gefunden oder nicht) oder auf sich warten lassen: Sie stehen nie leer da.
+    @State private var tried: Set<String> = []
+    /// Vergrößerung der Handschrift, an der ersten geteilten Zeile bestimmt; danach bleibt sie.
+    @State private var zoom: CGFloat?
+    @State private var sight = WordSight()
 
     init(reading: HandwritingReading, images: [UIImage], sampleID: String = "", document: SavedDocument? = nil, target: String = TargetLanguage.current,
          onClose: @escaping () -> Void, onSave: ((PageEdits) -> SavedDocument?)? = nil, onRetake: (() -> Void)? = nil,
@@ -250,7 +259,11 @@ struct ReadingView: View {
 
     private func back() { if !path.isEmpty { path.removeLast() } }
 
-    private var lesson: some View {
+    @ViewBuilder private var lesson: some View {
+        if isBold { boldLesson } else { classicLesson }
+    }
+
+    private var classicLesson: some View {
         VStack(spacing: 0) {
             header
             ScrollView {
@@ -331,7 +344,7 @@ struct ReadingView: View {
 
     /// Satzweise beginnt das Weiterlesen am Anfang des Satzes.
     private func openingID(_ line: ReadLine) -> String {
-        guard shown != .original else { return line.id }
+        guard shown != .original, !isWords else { return line.id }
         return blocks.first { $0.contains(line.id) }?.anchor?.id ?? line.id
     }
 
@@ -350,6 +363,7 @@ struct ReadingView: View {
         document?.lastOpened = .now
         let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
         if let shot = ScreenshotSupport.translation, languages.contains(shot) { show(.translation(shot)) }
+        if ScreenshotSupport.translation == "modern" { show(.modern) }
         // Zuerst die Zeilen, die gleich zu sehen sind, dann der Rest.
         // Satzweise beginnt der Block oft eine Zeile früher; auch sie gehört an den Anfang.
         var opening = start
@@ -361,8 +375,9 @@ struct ReadingView: View {
         let prepared = Task { @MainActor in
             // Zeile für Zeile, damit die ersten sofort dastehen.
             for line in order {
+                await pair(line, in: text)
                 await cache.prepare([line], in: text)
-                await cache.prepareInk(inkLines([line], in: text), in: text)
+                await cache.prepareInk(stripLines([line], in: text), in: text)
             }
         }
         layOut()
@@ -417,7 +432,7 @@ struct ReadingView: View {
                     versionMenu
                     Spacer(minLength: 0)
                 }
-                if !images.isEmpty { photoButton }
+                if !images.isEmpty, !isBold { photoButton }
                 shareMenu
             }
             if typeSize.isAccessibilitySize { versionMenu }
@@ -456,6 +471,7 @@ struct ReadingView: View {
             Button(T("action.copy"), systemImage: "doc.on.doc") { copy() }
             Button(T("action.share"), systemImage: "square.and.arrow.up") { share = ShareItem(items: [plainText]) }
             Button(T("action.pdf"), systemImage: "doc.richtext") { Task { await sharePDF() } }
+            if isBold, !images.isEmpty { Button(T("photo.original"), systemImage: "photo") { showsPhoto = true } }
         } label: {
             RoundSymbol(symbol: "square.and.arrow.up")
         }
@@ -626,6 +642,7 @@ struct ReadingView: View {
     private var tools: some View {
         VStack(spacing: 0) {
             Hairline()
+            if isBold, !images.isEmpty { Button { showsPhoto = true } label: { ListRow(title: T("photo.original")) } }
             if !images.isEmpty {
                 Toggle(isOn: linesAsPhoto) { Text(T("photo.strips.on")).font(Typo.body).foregroundStyle(Ink.text).multilineTextAlignment(.leading) }
                     .tint(Ink.accent)
@@ -639,6 +656,281 @@ struct ReadingView: View {
             if let onDelete { Button(action: onDelete) { ListRow(title: T("doc.delete"), color: Ink.danger) { EmptyView() } } }
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Neue Gestaltung: Wort unter Wort
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Wort unter Wort steht nur die heutige Schreibweise da. Übersetzung, Abschrift, „Zeilen als Foto zeigen“ und sehr große Schrift
+    /// behalten den bisherigen Aufbau, ebenso jede einzelne Zeile, deren Wörter sich nicht sicher zuordnen lassen.
+    private var isWords: Bool {
+        isBold && shown == .modern && !page.edits.showsPhoto && !typeSize.isAccessibilitySize && !images.isEmpty
+    }
+
+    /// Kleines iPhone.
+    private var isTight: Bool { StyleMetrics.contentWidth < 350 }
+
+    private var boldLesson: some View {
+        VStack(spacing: 0) {
+            header
+            GeometryReader { geo in boldScroll(fold: geo.size.height) }
+        }
+        .deskBackground()
+        .safeAreaInset(edge: .bottom, spacing: 0) { boldBar }
+        .onChange(of: isWords) { _, _ in
+            let text = page
+            Task {
+                for line in reading.lines { await pair(line, in: text) }
+                await strips?.prepareInk(stripLines(reading.lines, in: text), in: text)
+            }
+        }
+    }
+
+    private func boldScroll(fold: CGFloat) -> some View {
+        ScrollView {
+            Group {
+                if isWords {
+                    // Keine Reihe steht beim Öffnen halb hinter der Leiste.
+                    FoldBlocks(fold: fold) {
+                        boldHeading
+                        wordRows
+                        boldExtras
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        boldHeading
+                        if typeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 16) {
+                                checkCard.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                                honest
+                            }
+                            .padding(.horizontal, StyleMetrics.margin).padding(.vertical, 16)
+                        }
+                        if shown == .original { rows } else { sentences }
+                        VStack(alignment: .leading, spacing: 28) { boldExtras }.padding(.top, 20)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, StyleMetrics.endPadding)
+            .background { ScrollMarker(desk: desk) }
+            .background {
+                GeometryReader { geo in
+                    Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(offset: -geo.frame(in: .named("reading")).minY))
+                }
+            }
+        }
+        .coordinateSpace(name: "reading")
+        .onPreferenceChange(ScrollKey.self) { snapshot in
+            MainActor.assumeIsolated {
+                sight.update(snapshot, fold: fold, lines: reading.lines)
+                if let id = desk.update(snapshot) { remember(id) }
+            }
+        }
+        .task { await open() }
+    }
+
+    private var boldHeading: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(page.sureNote).font(Typo.bold(isTight ? 26 : 32, .largeTitle)).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            WordCaption(title: caption, sight: isWords ? sight : nil)
+            translationStatus
+        }
+        .padding(.horizontal, StyleMetrics.margin)
+        .padding(.top, 6)
+    }
+
+    /// „Fanny an Wilhelm, 1829“
+    private var caption: String {
+        let name = page.signed(title), year = reading.approximateYear
+        return year.isEmpty || name.contains(year) ? name : "\(name), \(year)"
+    }
+
+    /// Reihen der Seite; jede ist ein eigener Block, damit keine angeschnitten wird.
+    @ViewBuilder private var wordRows: some View {
+        let limit = StyleMetrics.contentWidth
+        let font = WordUnder.font()
+        let items = WordFlow.items(page, pairs: pairs, zoom: zoom ?? 2, limit: limit) { WordUnder.width($0, font) }
+        ForEach(items) { item in
+            block(item, font: font, limit: limit).layoutValue(key: FoldGap.self, value: FoldGap(usual: 14, least: 6, most: 24))
+        }
+    }
+
+    @ViewBuilder private func block(_ item: WordFlow.Item, font: UIFont, limit: CGFloat) -> some View {
+        switch item {
+        case .page(let number):
+            pageLabel(number)
+        case .strip(let line):
+            wholeLine(line, limit: limit).modifier(LaidOut(isDown: isDown(line))).background { frameReader(line.id) }
+        case .row(let row):
+            WordUnder(row: row, font: font, limit: limit, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
+                .modifier(LaidOut(isDown: row.columns.first.map { isDown($0.line) } ?? true))
+                .background { rowFrames(row) }
+                .modifier(SpokenRow(row: row, page: page, onWord: { open($0, in: $1) }, onEdit: { edit($0) }))
+        }
+    }
+
+    /// Schon hingelegt? (nur ein frisches Ergebnis legt die Zeilen nacheinander hin)
+    private func isDown(_ line: ReadLine) -> Bool {
+        laidOut == .max || (reading.lines.firstIndex { $0.id == line.id } ?? 0) < laidOut
+    }
+
+    /// Meldet dem Lesestand die Briefzeilen, die in dieser Reihe beginnen.
+    private func rowFrames(_ row: WordFlow.Row) -> some View {
+        let ids: [String] = row.columns.filter(\.startsLine).map(\.line.id)
+        return GeometryReader { geo in
+            let frame = geo.frame(in: .named("reading"))
+            let frames: [LineFrame] = ids.map { LineFrame(id: $0, top: frame.minY, bottom: frame.maxY) }
+            Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: frames))
+        }
+    }
+
+    /// Eine Zeile, deren Wörter sich nicht sicher zuordnen lassen: die ganze Handschrift, darunter der ganze Text, mit ihrem Hinweis.
+    @ViewBuilder private func wholeLine(_ line: ReadLine, limit: CGFloat) -> some View {
+        if tried.contains(line.id) {
+            let text = page.modern(line)
+            let doubt: String? = page.isDoubtful(line) ? PageText.doubtNote(line) : nil
+            VStack(alignment: .leading, spacing: 8) {
+                if strips?.hasPhoto(line) ?? true {
+                    LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: strips?.ink(of: line),
+                              isWaiting: strips?.isWaiting(line) ?? true, isActive: true, spots: spots(line), onSpot: { open($0, in: line) })
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    MarkedLineText(text: text, marks: page.marks(line, .modern), font: Font(WordUnder.fitting(text, limit: limit)), onWord: { open($0, in: line) })
+                    if let doubt { Text(doubt).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
+                    if page.edits.lines[line.id] != nil { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
+                }
+                .padding(.horizontal, StyleMetrics.margin)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 0.45) { edit(line) }
+            .modifier(SpokenLines(lines: [line], text: Words.shown(text), page: page, onWord: { open($0, in: $1) }, onEdit: { edit($0) }))
+        } else {
+            Color.clear.frame(height: 110).accessibilityHidden(true)
+        }
+    }
+
+    /// Sucht die Wörter einer Zeile in der Handschrift. Dauert es, steht sie bis dahin ganz da.
+    private func pair(_ line: ReadLine, in text: PageText) async {
+        guard isWords, pairs[line.id] == nil, !tried.contains(line.id) else { return }
+        guard let row = WordPairs.whole(line, in: text) else { tried.insert(line.id); return }
+        let clock = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            if !Task.isCancelled { tried.insert(line.id) }
+        }
+        defer { clock.cancel() }
+        let source = pageSource
+        let made = await InkWordStore.whole(row, of: source)
+        // Inzwischen verschoben: Das neuere Ergebnis gilt.
+        guard !Task.isCancelled, page.position(line) == source.page.position(line) else { return }
+        if let made {
+            if zoom == nil {
+                let font = WordUnder.font()
+                zoom = WordFlow.zoom(made, row: row, limit: StyleMetrics.contentWidth) { WordUnder.width($0, font) }
+            }
+            pairs[line.id] = made
+        }
+        tried.insert(line.id)
+    }
+
+    /// Zeilen, die als ganzer Streifen dastehen und deshalb ihre freigestellte Tinte brauchen.
+    private func stripLines(_ lines: [ReadLine], in text: PageText) -> [ReadLine] {
+        let all = inkLines(lines, in: text)
+        guard isWords else { return all }
+        return all.filter { pairs[$0.id] == nil || WordPairs.whole($0, in: text) == nil }
+    }
+
+    /// Unter den Wörtern: alles, was die Seite sonst noch weiß und kann. Jeder Teil ist ein eigener Block.
+    @ViewBuilder private var boldExtras: some View {
+        if !FactList.facts(of: page).isEmpty {
+            Button { path = [.facts] } label: { ForwardLabel(title: T("folder.facts")) }.buttonStyle(.plain).modifier(ExtraBlock())
+        }
+        if !reading.summary.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                RuleLabel(text: T("reading.summary"))
+                Text(page.signed(page.renamed(reading.summary))).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            }
+            .modifier(ExtraBlock())
+        }
+        if !reading.terms.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                RuleLabel(text: T("reading.terms"))
+                ForEach(reading.terms) { term in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(term.term).font(Typo.bold(17)).foregroundStyle(Ink.text)
+                        Text(term.meaning).font(Typo.body).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .modifier(ExtraBlock())
+        }
+        VStack(alignment: .leading, spacing: 8) {
+            Text([reading.scriptName, reading.approximateYear].filter { !$0.isEmpty }.joined(separator: ", "))
+            if !reading.note.isEmpty { Text(reading.note).fixedSize(horizontal: false, vertical: true) }
+            Text(T(isWords ? "reading.words.hint" : "line.hint")).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Typo.small).foregroundStyle(Ink.muted)
+        .modifier(ExtraBlock())
+        tools.modifier(ExtraBlock())
+    }
+
+    private var honest: some View {
+        Text(T("reading.honest")).font(typeSize.isAccessibilitySize ? Typo.small : Typo.tiny).foregroundStyle(Ink.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Fest unten: das nächste unsichere Wort, der Hinweis, der Hauptknopf. Bei sehr großer Schrift stehen die ersten beiden oben in der Seite.
+    private var boldBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !typeSize.isAccessibilitySize {
+                checkCard
+                honest
+            }
+            mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+        .padding(.horizontal, StyleMetrics.margin)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+        .background(Ink.desk.ignoresSafeArea(edges: .bottom))
+        // Übersetzung und Abschrift rollen in hohen Blöcken: Dort läuft der Text weich aus.
+        .fadesContentAbove(always: !isWords)
+        .overlay(alignment: .top) { copiedNote }
+    }
+
+    @ViewBuilder private var checkCard: some View {
+        let checks = PageCheck.all(in: page)
+        if let next = checks.first {
+            CheckCard(checks: checks, place: { HomeView.shortPlace(of: $0, in: reading.lines) }, onOpen: { check($0) }) { clip(next) }
+        }
+    }
+
+    private func check(_ item: PageCheck) {
+        if let word = item.word { open(word, in: item.line) } else { edit(item.line) }
+    }
+
+    /// Das Wort in der Handschrift; nur, wenn seine Stelle sicher ist.
+    @ViewBuilder private func clip(_ item: PageCheck) -> some View {
+        if let word = item.word, let range = PageText.place(word, of: item.line, in: .original) {
+            let slots = Words.slots(of: range, in: item.line.original)
+            if let piece = piece(slots, of: item.line) {
+                let scale: CGFloat = min(26 / max(1, piece.height), 110 / max(1, piece.width))
+                Image(uiImage: piece.image).renderingMode(.template).resizable().interpolation(.high).foregroundStyle(Ink.text)
+                    .frame(width: piece.width * scale, height: piece.height * scale)
+                    .accessibilityHidden(true)
+            } else if strips?.place(of: slots, in: item.line) != nil {
+                SourceClip(source: pageSource, line: item.line, slots: slots, maxHeight: 26).frame(maxWidth: 160)
+            }
+        }
+    }
+
+    private func piece(_ slots: Range<Int>, of line: ReadLine) -> InkPiece? {
+        guard let entry = pairs[line.id], let pieces = entry.pieces, let index = entry.groups.firstIndex(of: slots), index < pieces.count else { return nil }
+        return pieces[index]
     }
 
     // MARK: Leiste unten
@@ -669,14 +961,16 @@ struct ReadingView: View {
         .padding(.vertical, 12)
         .background(Ink.desk.ignoresSafeArea(edges: .bottom))
         .fadesContentAbove(always: true)
-        .overlay(alignment: .top) {
-            if copied {
-                Text(T("action.copied")).font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.desk)
-                    .padding(.horizontal, 16).padding(.vertical, 10)
-                    .background(Ink.text, in: Capsule())
-                    .offset(y: -52)
-                    .transition(.opacity)
-            }
+        .overlay(alignment: .top) { copiedNote }
+    }
+
+    @ViewBuilder private var copiedNote: some View {
+        if copied {
+            Text(T("action.copied")).font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.desk)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(Ink.text, in: Capsule())
+                .offset(y: -52)
+                .transition(.opacity)
         }
     }
 
@@ -731,6 +1025,13 @@ struct ReadingView: View {
 
     /// Änderungen übernehmen und, wenn die Seite schon in der Mappe liegt, sofort sichern.
     private func commit(_ edited: PageText) {
+        // Verschobener Ausschnitt: Die Wörter dieser Zeile werden neu gesucht.
+        for line in reading.lines where page.position(line) != edited.position(line) {
+            pairs[line.id] = nil
+            tried.remove(line.id)
+        }
+        // Eine zurückgenommene Handänderung lässt sich wieder Wort für Wort zeigen.
+        for line in reading.lines where pairs[line.id] == nil && page.edits.lines[line.id] != edited.edits.lines[line.id] { tried.remove(line.id) }
         page = edited
         problem = nil
         if let target = document ?? saved {
@@ -740,8 +1041,9 @@ struct ReadingView: View {
             onEdits(edited.edits)
         }
         Task {
+            for line in reading.lines { await pair(line, in: edited) }
             await strips?.prepare(reading.lines, in: edited)
-            await strips?.prepareInk(inkLines(reading.lines, in: edited), in: edited)
+            await strips?.prepareInk(stripLines(reading.lines, in: edited), in: edited)
         }
     }
 

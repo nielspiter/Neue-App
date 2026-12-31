@@ -62,6 +62,20 @@ extension PageText {
         }
     }
 
+    /// Sicher gelesen: Die Auswertung hatte keinen Zweifel, oder der Nutzer hat ihn geklärt. Nur aus ihren eigenen Angaben, nichts geschätzt.
+    func isSure(_ line: ReadLine) -> Bool {
+        let old = original(line), new = modern(line)
+        guard Words.isReadable(old) || Words.isReadable(new) else { return false }
+        return openWords(line).isEmpty && Words.gaps(in: old) + Words.gaps(in: new) == 0 && !isDoubtful(line)
+    }
+
+    /// „13 von 14 Zeilen sicher gelesen“
+    var sureNote: String {
+        let lines = reading.lines, sure = lines.filter(isSure).count
+        if lines.count == 1 { return T(sure == 1 ? "reading.sure.one" : "line.unsure") }
+        return T("reading.sure", sure, lines.count)
+    }
+
     var doubtfulLines: [ReadLine] { reading.lines.filter(isDoubtful) }
 
     /// Hinweis unter einer Zeile, die als Ganzes unsicher ist.

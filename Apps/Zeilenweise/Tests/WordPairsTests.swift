@@ -57,10 +57,15 @@ final class WordPairsTests: XCTestCase {
         XCTAssertGreaterThan(count, 5)
     }
 
-    /// „soviel“ heißt heute „so viel“: Die Wörter lassen sich nicht einzeln gegenüberstellen.
+    /// „soviel“ heißt heute „so viel“: dieselben Buchstaben, also ein Wort. Jede andere Abweichung behält den bisherigen Aufbau.
     func testDifferentWordCountKeepsTheOldLayout() throws {
-        let page = try page()
-        XCTAssertNil(WordPairs.rows(of: try passage(2, in: page), in: page))
+        XCTAssertEqual(WordPairs.aligned("nur so viel, dass", with: "nur soviel, daß")?.map(\.text), ["nur", "so viel,", "dass"])
+        XCTAssertNil(WordPairs.aligned("nur so sehr viel", with: "nur soviel"))
+        XCTAssertNil(WordPairs.aligned("in baldmöglichst", with: "in bald möglichst"))
+        XCTAssertNil(WordPairs.aligned("", with: "Haus"))
+        let page = try page("aarau")
+        let line = try XCTUnwrap(page.reading.lines.first { $0.line == 7 })
+        XCTAssertNil(WordPairs.whole(line, in: page))
     }
 
     func testUnsureWordKeepsItsSign() throws {
@@ -121,7 +126,7 @@ final class WordPairsTests: XCTestCase {
         XCTAssertNil(empty[2], "kein Strich an dieser Stelle")
     }
 
-    /// Der gezeigte Satz des Beispiels lässt sich ganz gegenüberstellen; die erste Zeile nicht sicher, dort bleibt der bisherige Aufbau.
+    /// Der gezeigte Satz des Beispiels lässt sich ganz gegenüberstellen.
     func testSampleSentenceIsPaired() async throws {
         let source = try XCTUnwrap(Samples.sources(target: "en").first)
         let page = source.page

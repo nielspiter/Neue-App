@@ -49,11 +49,8 @@ enum WordPairs {
     }
 
     private static func wordRow(_ line: ReadLine, of passage: Passage, in page: PageText) -> WordRow? {
-        let modern = page.modern(line)
-        let places = tokens(modern)
+        guard let places = Self.places(of: line, in: page) else { return nil }
         let count = places.count
-        // Die Handschrift ist nach der ersten Lesung geteilt, auch wenn der Nutzer die Zeile berichtigt hat.
-        guard count > 0, Words.tokens(page.original(line)).count == count, Words.tokens(line.original).count == count else { return nil }
         let lines = page.reading.lines
         var from = 0, to = count
         if let spot = passage.start, spot.line.id == line.id {
@@ -65,12 +62,56 @@ enum WordPairs {
             to = place
         }
         guard from < to else { return nil }
+        return WordRow(line: line, words: Self.words(places, of: line, in: page), shown: from..<to)
+    }
+
+    /// Eine ganze Briefzeile Wort für Wort (Lesung). `nil`: Die Wörter lassen sich nicht einzeln gegenüberstellen, oder die Zeile ist als
+    /// Ganzes unsicher oder von Hand geändert. Dann steht sie im bisherigen Aufbau mit ihrem Hinweis da.
+    static func whole(_ line: ReadLine, in page: PageText) -> WordRow? {
+        guard page.edits.lines[line.id] == nil, !page.isDoubtful(line), let places = Self.places(of: line, in: page) else { return nil }
+        return WordRow(line: line, words: Self.words(places, of: line, in: page), shown: 0..<places.count)
+    }
+
+    /// Die heutigen Wörter, so viele wie in der Handschrift. Sie ist nach der ersten Lesung geteilt, auch wenn der Nutzer etwas berichtigt hat.
+    private static func places(of line: ReadLine, in page: PageText) -> [(text: String, range: Range<Int>)]? {
+        let original = page.original(line)
+        guard let places = aligned(page.modern(line), with: original), !places.isEmpty else { return nil }
+        return Words.tokens(line.original).count == places.count ? places : nil
+    }
+
+    /// Wörter der heutigen Zeile, eines je Wort der Abschrift. Schreibt man heute nur getrennt, was früher ein Wort war („soviel“, „so viel“),
+    /// gilt es als eines. Jede andere Abweichung der Wortzahl: `nil`.
+    static func aligned(_ modern: String, with original: String) -> [(text: String, range: Range<Int>)]? {
+        let new = tokens(modern), old = Words.tokens(original)
+        if new.count == old.count { return new }
+        guard new.count > old.count, !old.isEmpty else { return nil }
+        let signs = Array(modern)
+        var out: [(text: String, range: Range<Int>)] = []
+        var next = 0
+        for (index, word) in old.enumerated() {
+            // So viele heutige Wörter sind für dieses eine höchstens übrig.
+            let most = new.count - next - (old.count - index - 1)
+            guard most >= 1 else { return nil }
+            let wanted = letters(word)
+            var taken = 1
+            if most > 1, !wanted.isEmpty {
+                for count in 2...most where letters(new[next..<(next + count)].map(\.text).joined()) == wanted { taken = count }
+            }
+            let range = new[next].range.lowerBound..<new[next + taken - 1].range.upperBound
+            out.append((text: String(signs[range]), range: range))
+            next += taken
+        }
+        return next == new.count ? out : nil
+    }
+
+    private static func letters(_ text: String) -> String { text.lowercased().filter { $0.isLetter || $0.isNumber } }
+
+    private static func words(_ places: [(text: String, range: Range<Int>)], of line: ReadLine, in page: PageText) -> [WordRow.Word] {
         let marks = page.marks(line, .modern)
         let old = openSlots(page.marks(line, .original), in: page.original(line))
-        let words: [WordRow.Word] = places.enumerated().map { index, place in
+        return places.enumerated().map { index, place in
             word(place.text, at: place.range, marks: marks, isOpen: old.contains(index))
         }
-        return WordRow(line: line, words: words, shown: from..<to)
     }
 
     /// Anzahl der Wörter bis zu diesem Satzende. Es muss auch in der heutigen Zeile hinter demselben Wort stehen.
@@ -290,7 +331,13 @@ enum WordPairs {
 /// Stellt die Handschrift zu den Zeilen eines Satzes bereit und merkt sie sich.
 @MainActor
 enum InkWordStore {
-    private struct Entry { let pieces: [InkPiece]?; let groups: [Range<Int>] }
+    struct Entry {
+        let pieces: [InkPiece]?
+        let groups: [Range<Int>]
+        /// Unterkante der Briefzeile in Bildpunkten der Stücke: An ihr stehen auch Wörter zweier Zeilen auf einer Linie.
+        var base: CGFloat = 0
+    }
+
     private static var known: [String: Entry] = [:]
 
     static func clear() { known = [:] }
@@ -311,6 +358,13 @@ enum InkWordStore {
         return out
     }
 
+    /// Alle Wörter einer Briefzeile für die Lesung; `nil`, wenn sie nicht sicher zu finden sind. Die Lesung behält sie selbst.
+    static func whole(_ row: WordRow, of source: PageSource) async -> Entry? {
+        let entry = await make(row, source)
+        guard let pieces = entry.pieces, !pieces.isEmpty, pieces.count == entry.groups.count else { return nil }
+        return entry
+    }
+
     private static func stored(_ row: WordRow, _ source: PageSource) async -> Entry {
         let key = "\(CutStore.key(source, [row.line]))|\(row.line.id)|\(row.shown.lowerBound)-\(row.shown.upperBound)"
         if let found = known[key] { return found }
@@ -323,20 +377,33 @@ enum InkWordStore {
 
     private static func make(_ row: WordRow, _ source: PageSource) async -> Entry {
         let none = Entry(pieces: nil, groups: [])
-        guard let ink = await CutStore.ink(source, row.line), ink.width > 0, ink.words.count == row.words.count else { return none }
-        let all = WordPairs.groups(ink.words, height: ink.height, shown: row.shown)
-        let weights: [Double] = Words.tokens(row.line.original).map(WordLayout.weight)
-        guard WordPairs.isSure(ink.words, groups: all, weights: weights) else { return none }
+        let words: [InkWord], width: CGFloat, all: [Range<Int>]
+        if let known = Samples.words(of: row.line, in: source.sampleID), known.count == row.words.count {
+            words = known
+            width = 1
+            all = known.indices.map { $0..<($0 + 1) }
+        } else {
+            guard let ink = await CutStore.ink(source, row.line), ink.width > 0, ink.words.count == row.words.count else { return none }
+            words = ink.words
+            width = ink.width
+            all = WordPairs.groups(words, height: ink.height, shown: row.shown)
+            let weights: [Double] = Words.tokens(row.line.original).map(WordLayout.weight)
+            guard WordPairs.isSure(words, groups: all, weights: weights) else { return none }
+        }
         guard let first = all.firstIndex(where: { $0.lowerBound == row.shown.lowerBound }),
               let last = all.lastIndex(where: { $0.upperBound == row.shown.upperBound }), first <= last else { return none }
         guard let cut = await CutStore.cut(source, [row.line]) else { return none }
         let places: [ClosedRange<Double>] = all.map { group in
-            let from = Double(ink.words[group.lowerBound].start / ink.width)
-            let to = Double(ink.words[group.upperBound - 1].end / ink.width)
+            let from = Double(words[group.lowerBound].start / width)
+            let to = Double(words[group.upperBound - 1].end / width)
             return from...max(from, to)
         }
         let shown = first..<(last + 1)
         let work = Task.detached(priority: .userInitiated) { InkMask.pieces(from: cut, places: places, shown: shown) }
-        return Entry(pieces: await work.value, groups: Array(all[shown]))
+        let pieces = await work.value
+        let lower: Double = source.page.position(row.line).bottom
+        let share: Double = cut.bottom > cut.top ? (lower - cut.top) / (cut.bottom - cut.top) : 1
+        let high: CGFloat = (pieces?.first?.full ?? 0) / max(0.3, cut.aspect)
+        return Entry(pieces: pieces, groups: Array(all[shown]), base: CGFloat(share) * high)
     }
 }

@@ -302,3 +302,10 @@
 "draft.offer.sub" = "Maar ze zit nog niet in de map.";
 "draft.lines" = "%d regels";
 "draft.lines.one" = "1 regel";
+"reading.sure" = "%1$d van %2$d regels zeker gelezen";
+"reading.sure.one" = "Regel zeker gelezen";
+"reading.words.hint" = "Onzekere woorden zijn gestippeld onderstreept; tik erop om de mogelijke lezingen te zien. Houd een woord ingedrukt om de regel te wijzigen.";
+"check.word" = "‘%@’ controleren";
+"check.gap" = "Onleesbare plek";
+"check.more" = "nog %d";
+"check.all" = "Alle onzekere plekken";

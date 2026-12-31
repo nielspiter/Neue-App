@@ -302,3 +302,10 @@
 "draft.offer.sub" = "Mais elle n’est pas encore dans le dossier.";
 "draft.lines" = "%d lignes";
 "draft.lines.one" = "1 ligne";
+"reading.sure" = "%1$d lignes sur %2$d lues avec certitude";
+"reading.sure.one" = "Ligne lue avec certitude";
+"reading.words.hint" = "Les mots incertains sont soulignés en pointillé ; touchez-en un pour voir les lectures possibles. Maintenez le doigt sur un mot pour modifier sa ligne.";
+"check.word" = "Vérifier « %@ »";
+"check.gap" = "Passage illisible";
+"check.more" = "%d de plus";
+"check.all" = "Tous les passages incertains";

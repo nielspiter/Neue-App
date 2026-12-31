@@ -302,3 +302,10 @@
 "draft.offer.sub" = "Sie liegt aber noch nicht in der Mappe.";
 "draft.lines" = "%d Zeilen";
 "draft.lines.one" = "1 Zeile";
+"reading.sure" = "%1$d von %2$d Zeilen sicher gelesen";
+"reading.sure.one" = "Zeile sicher gelesen";
+"reading.words.hint" = "Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie ein Wort gedrückt, um seine Zeile zu ändern.";
+"check.word" = "„%@“ prüfen";
+"check.gap" = "Unlesbare Stelle";
+"check.more" = "noch %d";
+"check.all" = "Alle unsicheren Stellen";

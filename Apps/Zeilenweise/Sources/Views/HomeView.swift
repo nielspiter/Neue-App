@@ -136,9 +136,20 @@ struct HomeView: View {
     /// „Zeile 9 bis 11 von 14“: alle Zeilen, aus denen der Satz stammt.
     static func place(of passage: Passage, in lines: [ReadLine]) -> String {
         guard let first = passage.window.first, let last = passage.window.last, first.id != last.id else { return place(of: passage.line, in: lines) }
+        return place(from: first, to: last, in: lines)
+    }
+
+    /// Dasselbe für zwei Zeilen einer Seite.
+    static func place(from first: ReadLine, to last: ReadLine, in lines: [ReadLine]) -> String {
+        guard first.id != last.id else { return place(of: first, in: lines) }
         let own = lines.filter { $0.page == first.page }
         let count = max(own.count, own.map(\.line).max() ?? 1)
         return (lines.map(\.page).max() ?? 1) > 1 ? T("lines.of.page", first.line, last.line, count, first.page) : T("lines.of", first.line, last.line, count)
+    }
+
+    /// „Zeile 8“, bei mehreren Seiten mit der Seite.
+    static func shortPlace(of line: ReadLine, in lines: [ReadLine]) -> String {
+        (lines.map(\.page).max() ?? 1) > 1 ? place(of: line, in: lines) : T("line.number", line.line)
     }
 
     /// „Zeile 10 von 14“, bei mehreren Seiten mit der Seite.

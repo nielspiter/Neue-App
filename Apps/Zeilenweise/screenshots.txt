@@ -46,7 +46,7 @@ light
 02n-lesen-neu -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 02n-lesen-neu-foto -shotStage 2 -seedDemo YES -startTab home -shotPaper YES -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 02n-lesen-neu-unsicher -shotStage 2 -seedDemo YES -startTab home -shotLine 8 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
-02n-lesen-neu-rueckfall-woerter-unsicher -shotStage 2 -seedDemo YES -startTab home -shotLine 1 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+02n-lesen-neu-rueckfall-woerter-unsicher -shotStage 2 -seedDemo YES -startTab home -shotLine 13 -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 02n-lesen-neu-rueckfall-uebersetzung -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage en -zeilenweise.target en -lookVariant bold
 02n-lesen-neu-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 02n-lesen-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -57,7 +57,21 @@ klein-02n-lesen-neu -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLa
 00b-entwurf -shotStage 2 -seedDemo YES -startTab home -shotDraft YES -zeilenweise.appLanguage de -zeilenweise.target en
 00b-entwurf-neu -shotStage 2 -seedDemo YES -startTab home -shotDraft YES -lookVariant bold -zeilenweise.appLanguage de -zeilenweise.target en
 00b-entwurf-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab home -shotDraft YES -lookVariant bold -zeilenweise.appLanguage de -zeilenweise.target en -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Lesung in der neuen Gestaltung: Wort unter Wort; danach Rückfall und Sonderfälle.
+04-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+klein-04-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+04-ergebnis-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -shotTranslation modern -zeilenweise.appLanguage pl -zeilenweise.target pl -lookVariant bold
+04-ergebnis-neu-uebersetzung-pl -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage pl -zeilenweise.target pl -lookVariant bold
+04-ergebnis-neu-uebersetzung -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage en -zeilenweise.target en -lookVariant bold
+04-ergebnis-neu-zeilen-als-foto -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotLine 1 -shotLinePhoto YES -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+04-ergebnis-neu-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+04-ergebnis-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04c-seite-weiterlesen-neu -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+04-seite-neu-wenig -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotSample greifswald -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+04-seite-neu-rueckfall-zeilen -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotSample aarau -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
 dark
+04-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
+04-ergebnis-neu-uebersetzung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage en -zeilenweise.target en -lookVariant bold
 00-mappe-leer-neu-dunkel -shotStage 2 -startTab folder -lookVariant bold -zeilenweise.appLanguage de -zeilenweise.target en
 00b-entwurf-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -shotDraft YES -lookVariant bold -zeilenweise.appLanguage de -zeilenweise.target en
 02n-lesen-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en -lookVariant bold
