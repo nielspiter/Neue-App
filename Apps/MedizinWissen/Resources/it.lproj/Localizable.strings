@@ -128,6 +128,7 @@
 "paywall.trial" = "%d giorni gratis";
 "paywall.trial.none" = "senza giorni gratis";
 "paywall.year" = "Annuale";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "plan.exam" = "Esame";
 "plan.exam.none" = "nessuna data";
 "plan.forecast" = "Quanto verrà coperto";
