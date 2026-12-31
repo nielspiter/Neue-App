@@ -1,44 +1,44 @@
 [
  {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef3-lichtprobe",
   "fotos": true,
   "tests": false,
-  "namen": "02-rasen,gift-start,k-rasen,gift-k-start"
+  "namen": "01-start,02-befund-ergebnis"
  },
  {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,04-rueckmeldung,03-frage-kreuzung"
+  "namen": "02b-fristen-frueh,02-fristen"
  },
  {
-  "app": "Pendelplan",
-  "zweig": "claude/pruef2-pendelplan",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "tests": false,
-  "namen": "02-heute,02b-heute-wechseltag,05c-anfrage"
+  "namen": "2-pruefen,3-ergebnis"
  },
  {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
   "fotos": true,
   "tests": false,
-  "namen": "02-woche,05d-treffen"
+  "namen": "01-pult-ard,06-pult-aus"
  },
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Paketlotse",
+  "zweig": "claude/pruef2-paketlotse",
   "fotos": true,
   "tests": false,
-  "namen": "02-start,3f-ergebnis-gefahr"
+  "namen": "01-start-paket-heute,02-start-abholung"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
   "fotos": true,
   "tests": false,
-  "namen": "02-fragen,04f-kein-klares-zeichen"
+  "namen": "3-depot"
  }
 ]
