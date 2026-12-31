@@ -994,6 +994,7 @@
 
 /* Agent N: faire Obergrenze für KI-Auswertungen (FairCap, vorläufig, Fragebogen 7.12.) */
 "paywall.b.scans.cap" = "bis %d/Tag";
+"paywall.renewsLine" = "%@, verlängert sich";
 "cap.hint" = "Heute noch %d Auswertungen";
 "cap.hint.one" = "Heute noch 1 Auswertung";
 "cap.title" = "Faire Grenze erreicht";

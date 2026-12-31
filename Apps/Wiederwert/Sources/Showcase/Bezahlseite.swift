@@ -128,6 +128,13 @@ struct PayPlan: Identifiable {
         #endif
     }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(yearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Tag der ersten Abbuchung.
     func firstCharge(from today: Date) -> Date { Calendar.app.date(byAdding: .day, value: trialDays, to: today) ?? today }
 
@@ -253,6 +260,16 @@ struct Bezahlseite: View {
                 Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
                 planList(plans, picked: plan).padding(.top, 10)
                 buyButton(plan).padding(.top, 10)
+                // Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                if let plan {
+                    Text(plan.renewalLine)
+                        .font(.footnote).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("paywall.renewal")
+                        .padding(.top, 6)
+                }
             }
             // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
             .fixedSize(horizontal: false, vertical: true)

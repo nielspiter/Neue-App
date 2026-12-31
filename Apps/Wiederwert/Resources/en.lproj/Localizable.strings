@@ -994,6 +994,7 @@
 
 /* Agent N: fair limit for AI analyses (FairCap, provisional, questionnaire 7.12.) */
 "paywall.b.scans.cap" = "up to %d/day";
+"paywall.renewsLine" = "%@, renews automatically";
 "cap.hint" = "%d analyses left today";
 "cap.hint.one" = "1 analysis left today";
 "cap.title" = "Fair-use limit reached";
