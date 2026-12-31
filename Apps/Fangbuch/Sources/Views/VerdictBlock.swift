@@ -261,6 +261,8 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
+    /// Neue Gestaltung: 8 Punkte zwischen den Zeilen auf jedem iPhone, die Quelle und der Weg zum Amt in einem Absatz.
+    var isAiry = false
     let onOpen: () -> Void
     /// Schonmaß und Schonzeit sind aufgeklappt.
     @State private var isOpen = false
@@ -271,7 +273,7 @@ struct VerdictBlock: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpen) {
                 // Auf der Fangkarte bekommen die Zeilen unter dem Foto Luft, außer auf dem kleinsten iPhone.
-                VStack(alignment: .leading, spacing: part == .facts && !large && FangScreen.bounds.height >= 700 ? 8 : 2) {
+                VStack(alignment: .leading, spacing: part == .facts && !large && (isAiry || FangScreen.bounds.height >= 700) ? 8 : 2) {
                     switch part {
                     case .all:
                         answer
@@ -289,7 +291,7 @@ struct VerdictBlock: View {
                             sourceAndLink
                         } else {
                             facts
-                            sourceAndLink
+                            if isAiry, !large { flowing(nil, 13) } else { sourceAndLink }
                         }
                     }
                 }
@@ -445,15 +447,17 @@ struct VerdictBlock: View {
     }
 
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
-    private var paragraph: some View {
+    private var paragraph: some View { flowing(text.today, 15) }
+
+    private func flowing(_ first: String?, _ size: CGFloat) -> some View {
         let source = text.source.hasSuffix(".") ? text.source : text.source + "."
-        let today: Text = Text(verbatim: text.today.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
+        let today: Text = Text(verbatim: first.map { $0 + ". " } ?? "").foregroundColor(FangStyle.ink)
         let origin: Text = Text(verbatim: source + " ").foregroundColor(FangStyle.sub)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
             .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
         let whole: Text = today + origin + link
-        return whole.font(FangStyle.font(15))
-            .lineSpacing(3)
+        return whole.font(FangStyle.font(size))
+            .lineSpacing(size < 15 ? 2 : 3)
             .fixedSize(horizontal: false, vertical: true)
     }
 

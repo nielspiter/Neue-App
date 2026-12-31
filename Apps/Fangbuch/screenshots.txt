@@ -75,6 +75,7 @@ light
 73-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 74-klein-heute-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotSmall YES -lookVariant bold
 75-klein-ergebnis-geschaetzt-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold
+78-klein-ergebnis-untermassig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short -shotSmall YES -lookVariant bold
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured

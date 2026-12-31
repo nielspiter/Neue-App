@@ -88,11 +88,16 @@ struct BoldToday<Log: View, Rows: View>: View {
                 .accessibilityAddTraits(.isHeader)
             FangStack(alignment: .center, spacing: 8) {
                 if !place.isEmpty {
+                    // Bei wenig Himmel (kleines iPhone) stehen dahinter Bäume: Dann bekommt das Gewässer denselben hellen Grund wie der Verweis.
+                    let isOnTrees = !large && plan.sky < BoldTodayMath.openSky
                     Text(place)
-                        .font(FangStyle.font(17, .medium))
+                        .font(FangStyle.font(isOnTrees ? 15 : 17, .medium))
                         .foregroundStyle(FangStyle.ink)
                         .lineLimit(large ? 2 : 1)
                         .minimumScaleFactor(0.7)
+                        .padding(.horizontal, isOnTrees ? 13 : 0)
+                        .frame(minHeight: isOnTrees ? 36 : 0)
+                        .background(Capsule().fill(FangStyle.paper.opacity(isOnTrees ? 0.9 : 0)))
                 }
                 Spacer(minLength: 0)
                 log
@@ -118,7 +123,8 @@ struct BoldToday<Log: View, Rows: View>: View {
                 }
             }
             .environment(\.colorScheme, .dark)
-            Spacer(minLength: 12)
+            // Über dem Knopf läuft die Seite weich aus: Davor endet die letzte Zeile.
+            Spacer(minLength: BoldTodayMath.foot)
         }
         .frame(maxWidth: .infinity, minHeight: large ? 0 : max(room - plan.sky, 0), alignment: .topLeading)
         .background { BoldWaterColumn() }

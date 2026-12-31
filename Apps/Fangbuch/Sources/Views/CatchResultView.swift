@@ -62,6 +62,8 @@ struct CatchResultView: View {
     @State private var editingEntry = false
     /// Große Schrift: Höhe von Zahl und Antwort unter dem Foto.
     @State private var answerHeight: CGFloat = 0
+    /// Neue Gestaltung: Höhe aller Worte unter dem Foto.
+    @State private var boldHeight: CGFloat = 0
     @State private var showsRule = false
     @State private var shareCard: Image?
     /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist. Bei einem Foto aus der Mediathek die
@@ -176,85 +178,181 @@ struct CatchResultView: View {
         return boldPhoto
     }
 
-    /// Das Foto randlos, der Fisch so groß wie möglich. Darunter Länge und Art, die Antwort mit Schonzeit und Quelle, Gewässer und Verbleib.
+    /// Zuerst die Antwort, wie auf der bisherigen Karte, daneben das Kreuz; beides bleibt beim Rollen stehen. Darunter das große Foto mit der
+    /// Zahl, dann Art, Regel, Gewässer und Verbleib. Das Foto gibt so weit nach, dass alles davon über den Knöpfen steht.
     private func boldCard(_ photo: BoldPhoto) -> some View {
-        GeometryReader { geo in
+        VStack(alignment: .leading, spacing: 0) {
+            answer(inset: 56)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+                .frame(minHeight: 56, alignment: .top)
+                .overlay(alignment: .topTrailing) {
+                    FangCircleButton(symbol: "xmark", label: T("common.close")) { if hasInput { asksDiscard = true } else { onDone(false) } }
+                        .padding(.trailing, FangStyle.gutter)
+                        .padding(.top, 4)
+                }
             FangActionPage(holds: true) {
                 VStack(alignment: .leading, spacing: 0) {
-                    BoldPhotoView(photo: photo, info: lengthInfo, minSize: minSize)
-                        .padding(.top, -geo.safeAreaInsets.top)
-                    // Die Zahl beginnt schon im weichen Auslauf des Fotos, so bleibt der Umschalter im ersten Bild.
-                    boldWords(photo).padding(.horizontal, FangStyle.gutter).padding(.top, -14)
+                    BoldHero(photo: photo, info: lengthInfo, minSize: minSize, below: boldHeight) { boldSide }
+                    boldWords(photo)
+                        .padding(.horizontal, FangStyle.gutter)
+                        .readsHeight($boldHeight)
                 }
             } actions: {
                 boldActions
             } more: {
-                EmptyView()
-            }
-            .overlay(alignment: .topTrailing) {
-                FangCircleButton(symbol: "xmark", label: T("common.close")) { if hasInput { asksDiscard = true } else { onDone(false) } }
-                    // Auf dem Foto immer hell.
-                    .environment(\.colorScheme, .light)
-                    .padding(.trailing, FangStyle.gutter)
-                    .padding(.top, 4)
+                // Beginnt erst unter den Knöpfen, damit dort keine halbe Zeile steht.
+                quiet(T("result.estimate"), 13)
+                    .padding(.horizontal, FangStyle.gutter)
+                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        // Das Foto reicht bis an den oberen Rand; die Uhr läge darauf unlesbar.
-        .statusBarHidden(true)
     }
 
     private func boldWords(_ photo: BoldPhoto) -> some View {
-        let minimum: PhotoMinimum? = PhotoMinimum(info: lengthInfo, minSize: minSize)
-        let inPhoto: Bool = minimum.map {
-            BoldPhotoMath.showsMinimum($0, ends: photo.ends, place: photo.place, width: FangScreen.bounds.width)
-        } ?? false
+        let inPhoto: Bool = photo.showsMinimum(lengthInfo, minSize: minSize, screen: FangScreen.bounds.size)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                LengthNumber(info: lengthInfo, size: lengthInfo.span == nil ? 68 : 56, note: lengthNote,
-                             action: lengthInfo.span == nil ? { openMeasure() } : nil)
+            if photo.isStanding {
+                boldSpecies(.leading).padding(.top, 6)
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        LengthNumber(info: lengthInfo, size: lengthInfo.span == nil ? 60 : 50, note: lengthNote,
+                                     action: lengthInfo.span == nil ? { openMeasure() } : nil)
+                        if boldOffersMeasure { MeasureAgainButton { openMeasure() } }
+                    }
                     .layoutPriority(1)
-                boldSpecies
+                    boldSpecies(.trailing)
+                }
+                .padding(.top, 4)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            boldAnswer
-            if isDoubtful { speciesChoices }
-            VerdictBlock(text: verdictText, hidesSize: inPhoto && outcome.rule?.maxSizeCm == nil, part: .facts) { showsRule = true }
-                .padding(.top, 2)
-            boldEntry.padding(.top, 4)
+            if isDoubtful { speciesChoices.padding(.bottom, 10) }
+            VerdictBlock(text: verdictText, hidesSize: inPhoto && outcome.rule?.maxSizeCm == nil, part: .facts, isAiry: true) { showsRule = true }
+                .padding(.top, 4)
+            if photo.isStanding {
+                FateSwitch(released: fate).padding(.top, 12)
+            } else {
+                boldEntry.padding(.top, 10)
+            }
             keepWarning
-            if origin != .camera || !moment.isHere { whenRow }
-            quiet(T("result.estimate"), 13).padding(.top, 10)
+            if origin != .camera || !moment.isHere { whenRow.padding(.top, 4) }
         }
         .onChange(of: clear) { _, new in
             if !releaseTouched { released = !new }
         }
     }
 
-    private var boldAnswer: some View {
-        VerdictBlock(text: verdictText, part: .answer) { showsRule = true }
-            .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
+    /// „Nachmessen“ als eigener Knopf, solange unten „Art bestätigen“ der volle Knopf ist; sonst steht es dort.
+    private var boldOffersMeasure: Bool { lengthInfo.span != nil && Self.asksForSpecies(outcome) }
+
+    /// Neben dem stehenden Foto: oben die große Zahl mit „Nachmessen“, unten Gewässer und Köder.
+    private var boldSide: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if lengthInfo.span == nil {
+                Button(action: openMeasure) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        BoldSideNumber(info: lengthInfo)
+                        HStack(alignment: .lastTextBaseline, spacing: 4) {
+                            boldNote
+                            EditMark()
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(CatchTable.list(T("result.measure.action"), LengthLabel(lengthInfo).text, lengthNote))
+            } else {
+                BoldSideNumber(info: lengthInfo)
+                boldNote.padding(.top, 4)
+                if boldOffersMeasure { boldMeasure.padding(.top, 12) }
+            }
+            Spacer(minLength: 12)
+            boldPlace
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// Die Art rechts neben der Zahl; Antippen bestätigt oder ändert sie und zeigt Verwechslungsarten.
-    private var boldSpecies: some View {
-        Button { checksSpecies = true } label: {
-            VStack(alignment: .trailing, spacing: 0) {
+    private var boldNote: some View {
+        Text(lengthNote)
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .lineLimit(3)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
+    }
+
+    private var boldMeasure: some View {
+        Button(action: openMeasure) {
+            Text(T("result.measure.action"))
+                .font(FangStyle.font(15, .semibold))
+                .foregroundStyle(FangStyle.chartreuse)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Capsule().fill(FangStyle.petrolSoft))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Gewässer und Köder untereinander; antippen ändert sie.
+    private var boldPlace: some View {
+        let known: [String] = [water, bait == .other ? "" : bait.title]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let lines: [String] = known.isEmpty ? [T("entry.empty")] : known
+        return Button { editingEntry = true } label: {
+            HStack(alignment: .center, spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line)
+                            .font(FangStyle.font(15))
+                            .foregroundStyle(FangStyle.ink)
+                            .wholeWords(line, lines: known.isEmpty ? 4 : 2)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                FangChevron()
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(lines.joined(separator: ", "))
+        .accessibilityHint(T("water.at.change"))
+    }
+
+    /// Die Art unter dem stehenden Foto (links) oder neben der Zahl (rechts); Antippen bestätigt oder ändert sie und zeigt Verwechslungsarten.
+    private func boldSpecies(_ side: HorizontalAlignment) -> some View {
+        let isTrailing = side == .trailing
+        let place: Alignment = isTrailing ? .trailing : .leading
+        let line: String = isDoubtful ? originLine : (isTrailing ? lengthNote : "")
+        return Button { checksSpecies = true } label: {
+            VStack(alignment: side, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(speciesName)
-                        .font(FangStyle.font(20, .semibold))
+                        .font(FangStyle.font(isTrailing ? 20 : 24, .semibold))
                         .foregroundStyle(FangStyle.ink)
-                        .wholeWords(speciesName)
+                        .wholeWords(speciesName, lines: isTrailing ? 2 : 1)
                     EditMark()
                 }
-                Text(isDoubtful ? originLine : lengthNote)
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                if !line.isEmpty {
+                    Text(line)
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
                 if isDemo { demoNote }
             }
-            .multilineTextAlignment(.trailing)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .trailing)
+            .multilineTextAlignment(isTrailing ? .trailing : .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: place)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

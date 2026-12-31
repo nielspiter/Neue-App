@@ -174,10 +174,13 @@ struct MeasuredPhoto: View {
     let height: CGFloat
     var minimum: PhotoMinimum? = nil
     var span: ClosedRange<CGFloat>? = nil
+    /// Feste Lage des Bilds (neue Gestaltung); `nil` = es füllt die Fläche, der Fisch in der Mitte.
+    var frame: CGRect? = nil
+    var stacksLabel = false
 
     var body: some View {
         GeometryReader { geo in
-            let rect = PhotoFrame.rect(image: image.size, box: geo.size, ends: ends)
+            let rect = frame ?? PhotoFrame.rect(image: image.size, box: geo.size, ends: ends)
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image)
                     .resizable()
@@ -187,7 +190,9 @@ struct MeasuredPhoto: View {
                 if let ends {
                     if let span { SpanBand(ends: ends, shares: span, rect: rect, box: geo.size) }
                     EndMarks(ends: ends, rect: rect)
-                    if let minimum { MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size) }
+                    if let minimum {
+                        MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size, isStacked: stacksLabel)
+                    }
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -275,6 +280,8 @@ struct MinimumMark: View {
     let minimum: PhotoMinimum
     let rect: CGRect
     let box: CGSize
+    /// Schild in zwei Zeilen am rechten Rand (neue Gestaltung).
+    var isStacked = false
 
     /// Auf dem Foto immer das kräftige Rot, auch im Dunkelmodus.
     private static let red = Color(red: 0.776, green: 0.157, blue: 0.157)
@@ -297,6 +304,8 @@ struct MinimumMark: View {
         let size: CGFloat = low == nil ? min(max(textSize, 12), largest) : Self.lowSize
         let scale = size / 13
         if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
+            let wide: CGFloat = isStacked ? Self.stackedWidth * scale : (PhotoFrame.labelRoom(scale).width - 8) * 2
+            let middle: CGPoint = isStacked ? stackedPlace(place.label, scale) : (low ?? place.label)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     var line = Path()
@@ -305,20 +314,28 @@ struct MinimumMark: View {
                     context.stroke(line, with: .color(edge), lineWidth: 4)
                     context.stroke(line, with: .color(tint), lineWidth: 2)
                 }
-                Text(T("board.a11y.min", CatchInsights.cm(minimum.cm).glued))
+                Text(T("board.a11y.min", (isStacked ? "\n" : "") + CatchInsights.cm(minimum.cm).glued))
                     .font(.system(size: size, weight: .semibold))
                     .foregroundStyle(minimum.isBelow ? Color.white : Color.black)
-                    .lineLimit(1)
+                    .lineLimit(isStacked ? 2 : 1)
+                    .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 10)
-                    .frame(height: 28 * scale)
+                    .frame(height: (isStacked ? 42 : 28) * scale)
                     .background(Capsule().fill(tint))
-                    .frame(width: (PhotoFrame.labelRoom(scale).width - 8) * 2)
-                    .position(low ?? place.label)
+                    .frame(width: wide, alignment: isStacked ? .trailing : .center)
+                    .position(middle)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
+    }
+
+    private static let stackedWidth: CGFloat = 100
+
+    private func stackedPlace(_ label: CGPoint, _ scale: CGFloat) -> CGPoint {
+        let half = 21 * scale + 4
+        return CGPoint(x: box.width - 8 - Self.stackedWidth * scale / 2, y: min(max(label.y, half), max(box.height - half, half)))
     }
 
     private var tint: Color { minimum.isBelow ? Self.red : .white }

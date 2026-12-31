@@ -47,6 +47,7 @@ final class LookVariantTests: XCTestCase {
         let plan = BoldTodayMath.plan(width: 375, room: 467, fish: [trout, perch])
         let need = BoldTodayMath.need(scale: plan.scale, width: 375, number: plan.numberSize, fish: [trout, perch])
         XCTAssertLessThanOrEqual(plan.sky + need, 468)
+        XCTAssertLessThan(plan.sky, BoldTodayMath.openSky, "Gewässer steht dort auf hellem Grund")
     }
 
     /// Zwei fast gleich lange Fische: Die Worte des zweiten stehen darunter statt daneben.
@@ -86,40 +87,68 @@ final class LookVariantTests: XCTestCase {
     func testNoTurnOnTheSmallPhoneOrForPortraitPhotos() {
         XCTAssertNil(BoldPhotoMath.turn(image: landscape, ends: ends, screen: FangScreen.small))
         XCTAssertNil(BoldPhotoMath.turn(image: CGSize(width: 1024, height: 1536), ends: ends, screen: CGSize(width: 393, height: 852)))
-        let small = BoldPhotoMath.place(image: landscape, ends: ends, screen: FangScreen.small)
-        XCTAssertEqual(small?.height ?? 0, 250, accuracy: 0.5)
-        XCTAssertEqual(small?.shift, 0)
+        XCTAssertTrue(BoldPhotoMath.fits(image: landscape, ends: ends, reach: 0...1, screen: FangScreen.small))
+        let usual = BoldPhotoMath.usual(image: landscape, ends: ends, reach: 0...1, screen: FangScreen.small)
+        XCTAssertLessThanOrEqual(usual, FangScreen.small.height * 0.42 + 0.5)
+        XCTAssertGreaterThanOrEqual(usual, BoldPhotoMath.leastLying)
     }
 
-    /// Maul und Schwanzende bleiben auf allen großen iPhones im Bild, und unten bleibt Platz für die Worte.
+    private let turnedSize = CGSize(width: 1024, height: 1536)
+
+    /// Maul, Schwanzende und die letzte Linie bleiben bei jeder Höhe im Bild, und das Foto füllt seine Fläche.
     func testWholeFishStaysVisible() {
-        let turned = CGSize(width: 1024, height: 1536)
-        let new = BoldPhotoMath.turned(ends, .clockwise)
-        for screen in [CGSize(width: 390, height: 844), CGSize(width: 393, height: 852), CGSize(width: 402, height: 874),
-                       CGSize(width: 420, height: 912), CGSize(width: 440, height: 956)] {
-            guard let place = BoldPhotoMath.place(image: turned, ends: new, screen: screen) else {
-                XCTFail("\(screen)")
-                continue
+        for (name, value) in DemoPhoto.ends {
+            let new = BoldPhotoMath.turned(value, .clockwise)
+            for screen in [CGSize(width: 375, height: 812), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)] {
+                XCTAssertTrue(BoldPhotoMath.fits(image: turnedSize, ends: new, reach: 0...1, screen: screen), name)
+                let most = BoldPhotoMath.usual(image: turnedSize, ends: new, reach: 0...1, screen: screen)
+                for height in stride(from: BoldPhotoMath.leastStanding, through: most, by: 20) {
+                    check(turnedSize, new, 0...1, height, screen, name)
+                }
             }
-            XCTAssertGreaterThanOrEqual(CGFloat(new.mouthY) * place.full + place.shift, 40, "\(screen)")
-            XCTAssertLessThanOrEqual(CGFloat(new.tailY) * place.full + place.shift, place.height - 16, "\(screen)")
-            XCTAssertLessThanOrEqual(place.height, screen.height - 306, "\(screen)")
+            let most = BoldPhotoMath.usual(image: landscape, ends: value, reach: 0...1, screen: FangScreen.small)
+            for height in stride(from: BoldPhotoMath.leastLying, through: most, by: 10) {
+                check(landscape, value, 0...1, height, FangScreen.small, name)
+            }
+        }
+    }
+
+    private func check(_ image: CGSize, _ ends: FishEnds, _ reach: ClosedRange<CGFloat>, _ height: CGFloat, _ screen: CGSize, _ name: String) {
+        let box = BoldPhotoMath.box(image: image, ends: ends, reach: reach, height: height, screen: screen)
+        let frame = BoldPhotoMath.frame(image: image, ends: ends, reach: reach, box: box)
+        let area = CGRect(origin: .zero, size: box)
+        XCTAssertTrue(frame.insetBy(dx: -0.5, dy: -0.5).contains(area), "\(name) \(height)")
+        for share in [0, 1, reach.upperBound] {
+            XCTAssertTrue(area.contains(BoldPhotoMath.point(ends, share, in: frame)), "\(name) \(height) \(share)")
         }
     }
 
     /// Ein Fisch, der höher ist als der Platz, gehört nicht angeschnitten: Dann gilt die bisherige Karte.
     func testTooTallFishKeepsTheOldCard() {
         let long = FishEnds(mouthX: 0.5, mouthY: 0.01, tailX: 0.5, tailY: 0.99)
-        XCTAssertNil(BoldPhotoMath.place(image: CGSize(width: 900, height: 1600), ends: long, screen: CGSize(width: 393, height: 852)))
+        XCTAssertFalse(BoldPhotoMath.fits(image: CGSize(width: 900, height: 1600), ends: long, reach: 0...1, screen: CGSize(width: 393, height: 852)))
     }
 
-    func testMinimumLineOnlyCountsWhenItIsInThePicture() {
+    /// Untermaßig: Die Linie des Schonmaßes liegt hinter dem Schwanz und muss trotzdem im Foto stehen, stehend wie liegend.
+    func testMinimumLineBehindTheTailIsInThePicture() {
+        guard let small = DemoPhoto.ends["demo-forelle-klein"], let minimum = PhotoMinimum(info: .measured(23), minSize: 26) else {
+            return XCTFail("kein Beispiel")
+        }
         let screen = CGSize(width: 393, height: 852)
+        let new = BoldPhotoMath.turned(small, .clockwise)
+        let reach = BoldPhotoMath.reach(new, minimum: minimum.share, span: nil)
+        XCTAssertEqual(reach.upperBound, minimum.share, accuracy: 0.0001)
+        XCTAssertTrue(BoldPhotoMath.fits(image: turnedSize, ends: new, reach: reach, screen: screen))
+        check(turnedSize, new, reach, 400, screen, "stehend")
+        let lying = BoldPhotoMath.reach(small, minimum: minimum.share, span: nil)
+        XCTAssertTrue(BoldPhotoMath.fits(image: landscape, ends: small, reach: lying, screen: FangScreen.small))
+        check(landscape, small, lying, 200, FangScreen.small, "liegend")
+    }
+
+    /// Liegt das Schonmaß neben dem Foto, zählt nur der Fisch.
+    func testMinimumOutsideThePhotoIsLeftOut() {
         let new = BoldPhotoMath.turned(ends, .clockwise)
-        guard let place = BoldPhotoMath.place(image: CGSize(width: 1024, height: 1536), ends: new, screen: screen),
-              let inside = PhotoMinimum(info: .estimated(low: 49, mid: 52, high: 55), minSize: 26),
-              let outside = PhotoMinimum(info: .measured(23), minSize: 60) else { return XCTFail("kein Platz") }
-        XCTAssertTrue(BoldPhotoMath.showsMinimum(inside, ends: new, place: place, width: 393))
-        XCTAssertFalse(BoldPhotoMath.showsMinimum(outside, ends: new, place: place, width: 393))
+        XCTAssertEqual(BoldPhotoMath.reach(new, minimum: 60.0 / 23, span: nil), 0...1)
+        XCTAssertEqual(BoldPhotoMath.reach(new, minimum: 0.5, span: nil), 0...1)
     }
 }

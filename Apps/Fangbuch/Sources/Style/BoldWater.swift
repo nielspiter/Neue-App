@@ -27,6 +27,12 @@ enum BoldTodayMath {
     static let shore: CGFloat = 596.0 / 1182.0
     static let mostSky: CGFloat = 225
     static let leastSky: CGFloat = 110
+    /// Auf dem kleinen iPhone gibt der Himmel noch etwas mehr nach; Datum und Gewässer passen gerade hinein.
+    static let tightSky: CGFloat = 100
+    /// Unter dieser Himmelshöhe steht das Gewässer vor den Bäumen.
+    static let openSky: CGFloat = 150
+    /// Luft unter der letzten Zeile: 18 weicher Auslauf über dem Knopf und 10 Abstand.
+    static let foot: CGFloat = 28
     /// Unter dieser Breite passen Zahl und Worte nicht mehr neben den zweiten Fisch.
     static let besideRoom: CGFloat = 100
 
@@ -65,13 +71,14 @@ enum BoldTodayMath {
         let full = max(width - left * 2, 100) / longest
         let isTight = room < 520
         let number: CGFloat = isTight ? 44 : 64
+        let least = isTight ? tightSky : leastSky
         var scale = full
         for step in 0...8 {
             scale = full * (1 - CGFloat(step) * 0.05)
-            if need(scale: scale, width: width, number: number, fish: fish) + leastSky <= room { break }
+            if need(scale: scale, width: width, number: number, fish: fish) + least <= room { break }
         }
         let used = need(scale: scale, width: width, number: number, fish: fish)
-        let sky = min(max(room - used, leastSky), mostSky)
+        let sky = min(max(room - used, least), mostSky)
         return Plan(scale: scale, sky: sky, numberSize: number, isBeside: isBeside(scale: scale, width: width, fish: fish))
     }
 
@@ -88,10 +95,11 @@ enum BoldTodayMath {
         if fish.count > 1 {
             let second = fish[1]
             let height = CGFloat(second.cm) * scale * second.ratio
-            let column = number * 1.05 + 60
+            // Zahl, dann Art, Rekord und Uhrzeit untereinander.
+            let column = number * 1.2 + 64
             sum += 8 + (isBeside(scale: scale, width: width, fish: fish) ? max(height, column) : height + 2 + words)
         }
-        return sum + 12
+        return sum + foot
     }
 
     /// Abstand der Zahlen am Lineal in Zentimetern: mindestens 44 Punkte.
@@ -116,6 +124,8 @@ struct BoldShore: View {
         GeometryReader { geo in
             let full = geo.size.width * BoldTodayMath.shore
             let height = min(full, geo.size.height)
+            // Bei wenig Himmel beginnt das Ufer tiefer, damit die Worte davor lesbar bleiben.
+            let clear = min(max(0.16 + (185 - height) * 0.0064, 0.16), 0.32)
             ZStack(alignment: .bottom) {
                 LinearGradient(colors: [BoldWater.skyTop, BoldWater.skyLow], startPoint: .top, endPoint: .bottom)
                 Image("szene-ufer")
@@ -126,7 +136,7 @@ struct BoldShore: View {
                     .frame(width: geo.size.width, height: height, alignment: .bottom)
                     .clipped()
                     .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0.16), .init(color: .black, location: 0.56)],
+                        LinearGradient(stops: [.init(color: .clear, location: clear), .init(color: .black, location: clear + 0.4)],
                                        startPoint: .top, endPoint: .bottom)
                     }
             }

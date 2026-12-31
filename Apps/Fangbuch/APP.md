@@ -43,8 +43,8 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
 
 - **Neue Gestaltung zum Testen (`LookVariant.bold`):** nur in Testversionen unter „Ich“ ganz unten umschaltbar, für Bildschirmfotos `-lookVariant bold`.
-  „Heute“ (`Views/BoldToday.swift`, `Style/BoldWater.swift`): Wasserlinie als Lineal, Rekord zuerst. Ergebnis (`Style/BoldPhoto.swift`): Foto randlos,
-  auf großen iPhones für die Anzeige gedreht. Ohne Fang mit Länge, ohne ablesbares Foto und beim Ergebnis in sehr großer Schrift gilt die bisherige Seite.
+  „Heute“ (`Views/BoldToday.swift`, `Style/BoldWater.swift`): Wasserlinie als Lineal, Rekord zuerst. Ergebnis (`Style/BoldPhoto.swift`): oben die Antwort wie bisher,
+  darunter das Foto groß, auf großen iPhones für die Anzeige gedreht mit der Zahl daneben, mit Schonmaß-Linie; es gibt so weit nach, dass Regel, Gewässer und Verbleib ohne Rollen dastehen. Ohne Fang mit Länge, ohne ablesbares Foto und beim Ergebnis in sehr großer Schrift gilt die bisherige Seite.
   Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
 
 ## Regel-Tabellen: Stand der Prüfung (30.12.2026)
