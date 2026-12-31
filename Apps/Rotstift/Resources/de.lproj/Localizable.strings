@@ -568,3 +568,5 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "open.compare.sheet" = "Vergleicht die Ziffer mit den anderen auf dem Blatt.";
+"redact.name" = "Name";
+"redact.class" = "Klasse";

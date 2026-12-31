@@ -568,3 +568,5 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "open.compare.sheet" = "Comparez ce chiffre avec les autres sur la feuille.";
+"redact.name" = "Nom";
+"redact.class" = "Classe";

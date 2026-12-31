@@ -523,6 +523,8 @@ final class RandTests: XCTestCase {
     func testConsentSheetCoversNameAndClass() {
         XCTAssertNotNil(ExampleWork.named)
         for bar in RedactedHead.bars { XCTAssertTrue(RedactedHead.area.contains(bar)) }
+        XCTAssertEqual(RedactedHead.barKeys.count, RedactedHead.bars.count, "jeder Balken ist beschriftet")
+        for key in RedactedHead.barKeys { XCTAssertNotEqual(T(key), key) }
         // Gemessen an demo-name.jpg: oberste und unterste Tinte beider Zeilen; die Aufgabe darunter beginnt bei 0,2938.
         let ink = [(0.1793, 0.2180), (0.2344, 0.2738)]
         for (bar, line) in zip(RedactedHead.bars, ink) {

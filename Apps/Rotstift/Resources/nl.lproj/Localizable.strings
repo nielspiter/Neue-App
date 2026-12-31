@@ -568,3 +568,5 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "open.compare.sheet" = "Vergelijk het cijfer met de andere op het blad.";
+"redact.name" = "Naam";
+"redact.class" = "Klas";

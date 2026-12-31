@@ -568,3 +568,5 @@
 "look.classic" = "Atual";
 "look.bold" = "Novo";
 "open.compare.sheet" = "Compara o algarismo com os outros na folha.";
+"redact.name" = "Nome";
+"redact.class" = "Turma";

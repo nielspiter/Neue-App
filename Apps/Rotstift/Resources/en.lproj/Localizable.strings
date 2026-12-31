@@ -568,3 +568,5 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "open.compare.sheet" = "Compare the digit with the others on the sheet.";
+"redact.name" = "Name";
+"redact.class" = "Class";

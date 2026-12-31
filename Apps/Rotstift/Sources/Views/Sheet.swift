@@ -1537,33 +1537,34 @@ struct ExampleWithNote: View {
     }
 }
 
-/// Wie ein Blatt vor dem Senden aussieht: Kopf eines Beispielblatts in derselben Handschrift, Name und Klasse schwarz abgedeckt. Als Beispiel beschriftet.
+/// Wie ein Blatt vor dem Senden aussieht: Kopf eines Beispielblatts in derselben Handschrift, Name und Klasse schwarz abgedeckt.
+/// Als Beispiel beschriftet, auf jedem Balken steht, was darunter war: Sonst sähen die Balken wie ein Fehler aus.
 struct RedactedHead: View {
-    @Environment(\.plainMargin) private var plain
-
     static let area = CGRect(x: 0.078, y: 0.16, width: 0.7, height: 0.24)
     /// Zeile mit dem Namen, Zeile mit der Klasse (Anteil der Seite). Die Schrift reicht auf dem Blatt von 0,1793 bis 0,2180 und
     /// von 0,2344 bis 0,2738; die Balken gehen auf jeder Seite darüber hinaus, damit nichts herausschaut, dazwischen bleibt Papier.
     static let bars = [CGRect(x: 0.0935, y: 0.1752, width: 0.392, height: 0.047),
                        CGRect(x: 0.0935, y: 0.2302, width: 0.238, height: 0.0478)]
+    /// Aufschrift je Balken, in derselben Reihenfolge.
+    static let barKeys = ["redact.name", "redact.class"]
 
     var body: some View {
         if let image = ExampleWork.named {
-            VStack(alignment: .leading, spacing: 0) {
-                SheetFrame(ratio: SheetPage.ratio(area: RedactedHead.area, imageSize: image.size), leading: lead) {
-                    GeometryReader { geo in
-                        sheet(image, size: CGSize(width: max(geo.size.width - lead, 1), height: geo.size.height)).offset(x: lead)
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("redact.example")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                SheetFrame(ratio: SheetPage.ratio(area: RedactedHead.area, imageSize: image.size), leading: 0) {
+                    GeometryReader { geo in sheet(image, size: geo.size) }
                 }
-                MarginRow(vertical: 8) {
-                    Text(T("redact.example")).sized(13).foregroundStyle(Color.subtleText).wraps()
-                }
+                .clipShape(card)
+                .overlay { card.strokeBorder(Color.hairline, lineWidth: 1) }
             }
+            .padding(.horizontal, Raster.side)
+            .padding(.bottom, 8)
             .accessibilityElement(children: .combine)
         }
     }
 
-    private var lead: CGFloat { plain ? Raster.side : Raster.margin }
+    private var card: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
 
     private func sheet(_ image: UIImage, size: CGSize) -> some View {
         let area = RedactedHead.area
@@ -1573,8 +1574,18 @@ struct RedactedHead: View {
             SheetPicture(image: image, area: area, page: page, alwaysBright: true)
             ForEach(RedactedHead.bars.indices, id: \.self) { index in
                 let bar = RedactedHead.bars[index]
+                let height: CGFloat = bar.height * page.height
                 RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.onMarker)
-                    .frame(width: bar.width * page.width, height: bar.height * page.height)
+                    .overlay(alignment: .leading) {
+                        // Gehört zum Bild und wächst mit dem Balken; vorgelesen wird der Satz darüber.
+                        Text(T(RedactedHead.barKeys[index]))
+                            .font(.system(size: height * 0.5, weight: .semibold))
+                            .foregroundStyle(Color.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .padding(.horizontal, height * 0.3)
+                    }
+                    .frame(width: bar.width * page.width, height: height)
                     .offset(x: (bar.minX - area.minX) * page.width, y: (bar.minY - area.minY) * page.height)
             }
         }
@@ -1590,8 +1601,7 @@ struct ConsentHero: View {
     var body: some View {
         RedactedHead()
             .environment(\.plainMargin, true)
-            .padding(.leading, -Raster.side)
-            .padding(.trailing, -24)
+            .padding(.horizontal, -Raster.side)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -568,3 +568,5 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "open.compare.sheet" = "Porównaj cyfrę z innymi na kartce.";
+"redact.name" = "Imię";
+"redact.class" = "Klasa";
