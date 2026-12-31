@@ -776,3 +776,4 @@
 "draft.title" = "Deine Eingaben verwerfen?";
 "draft.discard" = "Verwerfen";
 "draft.keep" = "Weiter bearbeiten";
+"paywall.renewsLine" = "%@, verlängert sich";

@@ -776,3 +776,4 @@
 "draft.title" = "Wat je hebt ingevuld weggooien?";
 "draft.discard" = "Weggooien";
 "draft.keep" = "Verder bewerken";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";

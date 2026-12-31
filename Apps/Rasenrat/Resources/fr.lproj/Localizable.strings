@@ -776,3 +776,4 @@
 "draft.title" = "Abandonner ta saisie ?";
 "draft.discard" = "Abandonner";
 "draft.keep" = "Continuer la saisie";
+"paywall.renewsLine" = "%@, renouvellement automatique";

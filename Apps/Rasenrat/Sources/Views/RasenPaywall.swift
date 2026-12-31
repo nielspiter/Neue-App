@@ -13,6 +13,13 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
+    /// Kurz am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -136,6 +143,7 @@ struct RasenPaywall: View {
         }
         plans.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility2)
         buyButton.padding(.top, 14)
+        renewalLine.padding(.top, 8)
         finePrint.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility3)
         freeNote.padding(.top, 14)
         example.padding(.top, 20)
@@ -288,6 +296,21 @@ struct RasenPaywall: View {
             .buttonStyle(PillStyle())
             .disabled(isBuying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Größte Schrift: Betrag und Verlängerung direkt am Knopf, vor den längeren Bedingungen.
+    @ViewBuilder
+    private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Rasen.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

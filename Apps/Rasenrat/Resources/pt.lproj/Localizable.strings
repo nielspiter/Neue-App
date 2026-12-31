@@ -776,3 +776,4 @@
 "draft.title" = "Descartar o que introduziste?";
 "draft.discard" = "Descartar";
 "draft.keep" = "Continuar a editar";
+"paywall.renewsLine" = "%@, renova automaticamente";
