@@ -313,6 +313,7 @@
 "edit.complete.d" = "Nur einschalten, wenn du jede Zeile mit der Packung verglichen hast. Sonst bleibt das Ergebnis offen.";
 "save.failed" = "Nicht gespeichert";
 "save.failed.d" = "Die Änderung konnte nicht gesichert werden. Prüfe, ob auf dem iPhone noch Speicher frei ist, und versuch es noch einmal.";
+"delete.failed" = "Löschen hat nicht geklappt. Es ist noch alles da. Versuche es noch einmal.";
 "shelf.delete.title" = "„%@“ löschen?";
 "shelf.delete.d" = "Prüfung, Foto und deine Angaben dazu werden vom iPhone entfernt.";
 "shelf.nohits" = "Kein Produkt gefunden.";

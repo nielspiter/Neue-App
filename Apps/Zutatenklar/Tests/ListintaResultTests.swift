@@ -333,6 +333,19 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertFalse(check.waitsForAnswer)
     }
 
+    /// Lässt sich das Löschen nicht sichern, sind alle Prüfungen noch da.
+    func testDeleteThatFailsKeepsEveryCheck() throws {
+        struct Full: Error {}
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        context.insert(Check(reading: reading([item("Zucker")]), photo: nil))
+        try context.save()
+        XCTAssertFalse(ProfileScreen.deleteChecks(in: context, write: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Check>()).count, 1)
+        XCTAssertTrue(ProfileScreen.deleteChecks(in: context))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Check>()).count, 0)
+    }
+
     func testDeleteEverything() throws {
         let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)

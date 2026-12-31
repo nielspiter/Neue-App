@@ -149,20 +149,26 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        guard Self.deleteChecks(in: context) else {
+            Sicherungsfehler.zeigenNichtGeloescht()
+            return
+        }
         AnswerReminder.cancelAll()
-        Self.deleteChecks(in: context)
         badges.reset()
         Self.resetSettings()
     }
 
     /// Alle Prüfungen samt Fotos. Einzeln gelöscht, damit offene Listen sofort leer sind.
-    static func deleteChecks(in context: ModelContext) {
-        if let all = try? context.fetch(FetchDescriptor<Check>()) {
-            all.forEach { context.delete($0) }
-        } else {
-            try? context.deleteEach(Check.self)
+    /// `false` = ließ sich nicht löschen, dann bleibt alles stehen. `write` gibt es nur für Tests.
+    @discardableResult
+    static func deleteChecks(in context: ModelContext, write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            try context.deleteEach(Check.self)
+        } catch {
+            context.rollback()
+            return false
         }
-        try? context.save()
+        return context.sichern(write)
     }
 
     /// Profil, Sprachwahl und gesehenen Einstieg vergessen.

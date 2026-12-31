@@ -371,7 +371,7 @@ struct AskMakerSheet: View {
         guard !check.waitsForAnswer else { return }
         check.askedMakerAt = .now
         check.makerAnswered = false
-        try? context.save()
+        context.sichernOderMelden()
         Achievements.evaluate(context: context, badges: badges)
         Task { @MainActor in
             let planned = await AnswerReminder.schedule(for: check)
@@ -381,7 +381,7 @@ struct AskMakerSheet: View {
                 return
             }
             reminded = planned
-            try? context.save()
+            context.sichernOderMelden()
         }
     }
 
@@ -391,7 +391,7 @@ struct AskMakerSheet: View {
         check.askedMakerAt = nil
         copied = false
         reminded = nil
-        try? context.save()
+        context.sichernOderMelden()
     }
 }
 

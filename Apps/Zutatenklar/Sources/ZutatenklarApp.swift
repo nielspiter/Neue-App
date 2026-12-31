@@ -113,9 +113,12 @@ enum AnswerReminder {
     }
 
     /// Antwort eingetragen oder Prüfung gelöscht: nicht mehr erinnern.
-    static func cancel(for check: Check) {
-        guard !check.reminderID.isEmpty else { return }
-        Reminders.cancel([prefix + check.reminderID])
+    static func cancel(for check: Check) { cancel(reminderID: check.reminderID) }
+
+    /// Nach dem Löschen: Dann lässt sich die Prüfung selbst nicht mehr lesen.
+    static func cancel(reminderID: String) {
+        guard !reminderID.isEmpty else { return }
+        Reminders.cancel([prefix + reminderID])
     }
 
     /// Alle Erinnerungen dieser App, auch die mit alten Kennungen.

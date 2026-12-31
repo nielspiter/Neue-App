@@ -87,9 +87,13 @@ struct ShelfView: View {
     private func deleteNow() {
         guard let check = deleting else { return }
         deleting = nil
-        AnswerReminder.cancel(for: check)
+        let reminderID = check.reminderID
         context.delete(check)
-        try? context.save()
+        guard context.sichern() else {
+            Sicherungsfehler.zeigenNichtGeloescht()
+            return
+        }
+        AnswerReminder.cancel(reminderID: reminderID)
     }
 
     // MARK: Leer
@@ -195,7 +199,7 @@ struct ShelfView: View {
                         .tint(ZKStyle.danger)
                     Button {
                         check.onShelf.toggle()
-                        try? context.save()
+                        context.sichernOderMelden()
                     } label: { Label(check.onShelf ? T("shelf.unkeep") : T("shelf.keep"), systemImage: "star") }
                     .tint(ZKStyle.mute)
                 }
@@ -204,7 +208,7 @@ struct ShelfView: View {
                         check.onList.toggle()
                         check.listDone = false
                         if check.onList { check.onShelf = true }
-                        try? context.save()
+                        context.sichernOderMelden()
                     } label: { Label(check.onList ? T("list.remove") : T("list.add"), systemImage: "cart.badge.plus") }
                     .tint(ZKStyle.mute)
                 }
@@ -366,21 +370,21 @@ struct ShoppingListView: View {
             ForEach(items.sorted { !$0.listDone && $1.listDone }) { check in
                 Button {
                     check.listDone.toggle()
-                    try? context.save()
+                    context.sichernOderMelden()
                 } label: { ShoppingLine(check: check, profile: profile) }
                     .buttonStyle(.plain)
                     .swipeActions {
                         Button(role: .destructive) {
                             check.onList = false
                             check.listDone = false
-                            try? context.save()
+                            context.sichernOderMelden()
                         } label: { Label(T("list.remove"), systemImage: "cart.badge.minus") }
                     }
             }
             if items.contains(where: \.listDone) {
                 Button(T("list.clearDone")) {
                     for check in items where check.listDone { check.onList = false; check.listDone = false }
-                    try? context.save()
+                    context.sichernOderMelden()
                 }
                 .buttonStyle(ZKLinkButtonStyle())
                 .listRowSeparator(.hidden, edges: .bottom)
@@ -400,7 +404,7 @@ struct ShoppingListView: View {
             ForEach(kept) { check in
                 Button {
                     check.onList = true
-                    try? context.save()
+                    context.sichernOderMelden()
                 } label: {
                     HStack(spacing: 12) {
                         ProductThumb(data: check.photo)

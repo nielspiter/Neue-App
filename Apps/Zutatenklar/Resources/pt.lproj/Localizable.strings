@@ -313,6 +313,7 @@
 "edit.complete.d" = "Liga só se tiveres comparado cada linha com a embalagem. Caso contrário, o resultado fica em aberto.";
 "save.failed" = "Não foi guardado";
 "save.failed.d" = "Não foi possível guardar a alteração. Vê se o iPhone tem espaço livre e tenta de novo.";
+"delete.failed" = "Não foi possível apagar. Ainda está tudo aí. Tenta de novo.";
 "shelf.delete.title" = "Eliminar “%@”?";
 "shelf.delete.d" = "A verificação, a foto e os teus dados são removidos do iPhone.";
 "shelf.nohits" = "Nenhum produto encontrado.";

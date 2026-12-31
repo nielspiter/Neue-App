@@ -313,6 +313,7 @@
 "edit.complete.d" = "Zet dit alleen aan als je elke regel met de verpakking hebt vergeleken. Anders blijft het resultaat open.";
 "save.failed" = "Niet opgeslagen";
 "save.failed.d" = "De wijziging kon niet worden opgeslagen. Kijk of er nog ruimte vrij is op je iPhone en probeer het opnieuw.";
+"delete.failed" = "Verwijderen is niet gelukt. Alles is er nog. Probeer het opnieuw.";
 "shelf.delete.title" = "“%@” verwijderen?";
 "shelf.delete.d" = "De controle, de foto en je gegevens worden van de iPhone verwijderd.";
 "shelf.nohits" = "Geen product gevonden.";

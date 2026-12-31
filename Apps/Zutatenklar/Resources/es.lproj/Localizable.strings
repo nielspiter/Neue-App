@@ -313,6 +313,7 @@
 "edit.complete.d" = "Actívalo solo si has comparado cada línea con el envase. Si no, el resultado queda abierto.";
 "save.failed" = "No se ha guardado";
 "save.failed.d" = "No se pudo guardar el cambio. Comprueba que el iPhone tenga espacio libre e inténtalo de nuevo.";
+"delete.failed" = "No se ha podido borrar. Todo sigue ahí. Inténtalo otra vez.";
 "shelf.delete.title" = "¿Eliminar «%@»?";
 "shelf.delete.d" = "La revisión, la foto y tus datos se borran del iPhone.";
 "shelf.nohits" = "No se encontró ningún producto.";

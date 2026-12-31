@@ -313,6 +313,7 @@
 "edit.complete.d" = "Only turn this on if you have compared every line with the package. Otherwise the result stays open.";
 "save.failed" = "Not saved";
 "save.failed.d" = "The change could not be saved. Check that your iPhone has free storage and try again.";
+"delete.failed" = "Deleting did not work. Everything is still there. Please try again.";
 "shelf.delete.title" = "Delete “%@”?";
 "shelf.delete.d" = "The check, its photo and your details are removed from the iPhone.";
 "shelf.nohits" = "No product found.";
