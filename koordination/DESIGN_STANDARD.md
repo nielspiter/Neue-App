@@ -78,6 +78,14 @@ Bezahlseite dazu: Jahresabo vorausgewählt, Ablauf „heute, Erinnerung, Abbuchu
 
 Geräte: Alle Apps sind nur für das iPhone freigegeben (geprüft 30.12.2026); das bleibt zum Start so.
 
+## Von Anfang an richtig (Lehren vom 30.12.2026, gilt für alle künftigen Apps)
+
+- Speichern meldet jeden Fehler und lässt die Eingabe stehen. Löschen hat „Rückgängig“. Angefangene Eingaben gehen beim Wegwischen nicht verloren. Doppeltipp legt nichts doppelt an.
+- „Käufe wiederherstellen“ unterscheidet: gefunden, nicht gefunden, abgebrochen, kein Netz.
+- Kleines iPhone: Weiter-Taste, beide Tarife und Kauftaste sind in normaler und in größter Schrift ohne Rollen sichtbar.
+- Seitenwechsel auf Unterseiten nur über den Pfad (`navigationDestination(for:)`), sonst kann die Seite weiß bleiben.
+- Großes Motiv nur, wenn es selbst die Antwort gibt, und nie auf Kosten von Angaben oder Bedienung.
+
 ## Vor der Veröffentlichung je App prüfen
 
 Rechtliche Angaben, Datenschutzseite und Etikett, Bildrechte (`BILDNACHWEISE.md`), Barrierefreiheit (Vorlesefunktion, größte Schrift, Kontrast), keine Schlüssel im Code, KI-Dienst mit Tagesgrenze veröffentlicht. Veröffentlicht wird erst mit dem Ja des Inhabers.

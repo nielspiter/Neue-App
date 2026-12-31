@@ -336,3 +336,15 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Aspekta:** Heute sind zwei Vergleiche gratis. Der Vorschlag „nur der erste gratis“ würde den Gratis-Umfang verkleinern und ist nicht umgesetzt.
 
 - **Valtago, Jahrespreis USA:** Auf einem Testbild lädt die App von Apple 49,99 $ im Jahr, geplant sind 29,99 €. Vermutlich ist für die USA ein anderer Preis hinterlegt. Vor dem Verkaufsstart entscheiden: angleichen oder so lassen.
+
+## Gesammelte Fragen aus den Sollplänen (31.12.2026, nichts davon eilt)
+- **Alle Apps:** Namen amtlich prüfen lassen, Preise bestätigen, Anschrift und E-Mail für Datenschutz- und Hilfeseiten (dort stehen Platzhalter).
+- **Fachleute zum Gegenlesen:** Pfotencheck (Tierarzt, Gift-Liste), Rasenrat (Pflanzen, Dünger), Spurenfrei (Suchwörter, Allergie-Karte), Avinota (Fluggast-Rechte), Belego (Steuertexte DE, AT, CH), Jagd und Medizin.
+- **Homevia:** VPN-Apps nimmt Apple nur von Firmenkonten (Regel 5.4). Firmenkonto nötig, sonst kein Einreichen.
+- **Zapuno:** Antrag bei Apple für die WLAN-Suche; Einmalpreis 9,99 € oder 19,99 €; soll es auch 7 Gratis-Tage geben?
+- **Etikami:** Abo 39,99/4,99 € oder 62,99/8,99 €; eBay-Entwicklerkonto.
+- **Pakuno:** Paketstand automatisch abfragen? Braucht einen Vertrag und kostet Geld.
+- **Avinota:** Bezahlter Anbieter für Live-Flugdaten?
+- **Quedo:** Widget-Kennung und App-Gruppe bei Apple anlegen, sonst scheitert das Hochladen; Grenze 150 Bons im Monat in Ordnung?
+- **Pfotencheck, Rasenrat, Wandklar:** Ergebnis der KI ist bewusst nicht von Hand änderbar (Schutz). Empfehlung: so lassen.
+- **Lapio:** Auf den vorbereiteten Hilfeseiten stehen Ersetzungsfehler („Lapion“). Korrektur vor der Veröffentlichung.
