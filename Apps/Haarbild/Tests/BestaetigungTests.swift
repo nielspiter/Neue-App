@@ -260,7 +260,7 @@ final class BestaetigungTests: XCTestCase {
         let types = try XCTUnwrap(file["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let prefix = "NSPrivacyCollectedDataType"
         XCTAssertEqual(Set(types.compactMap { $0[prefix] as? String }),
-                       Set(["PhotosorVideos", "DeviceID", "Health", "OtherUserContent"].map { prefix + $0 }))
+                       Set(["PhotosorVideos", "DeviceID", "Health", "OtherUserContent", "OtherDataTypes"].map { prefix + $0 }))
         for type in types {
             XCTAssertEqual(type[prefix + "Linked"] as? Bool, false)
             XCTAssertEqual(type[prefix + "Tracking"] as? Bool, false)
@@ -268,7 +268,7 @@ final class BestaetigungTests: XCTestCase {
         }
         let reasons = try XCTUnwrap(file["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
             .flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
-        XCTAssertEqual(Set(reasons), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(reasons), ["CA92.1", "1C8F.1", "C617.1"])
     }
 
     // MARK: K1 Nachfragen

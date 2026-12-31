@@ -348,7 +348,7 @@ Kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Zweck überall „App-Fun
 | Gesundheit | Sorge, seit wann, Antworten zu Haar und Kopfhaut | nein | PrivacyInfo, `Recipe.analysisContext` |
 | Andere Nutzerinhalte | selbst eingetippte Nachfrage | nein | PrivacyInfo, Datenblatt `user_correction` |
 | Geräte-ID | zufällige Kennung zur Begrenzung der Anfragen | nein | PrivacyInfo, `proxy/src/index.ts` |
-| Andere Daten (Vorschlag) | Alter, Geschlecht | nein | wird gesendet (`Recipe.swift`), fehlt in PrivacyInfo |
+| Andere Daten | Alter, Geschlecht | nein | PrivacyInfo, `Recipe.swift` |
 
 Käufe laufen über Apple. Checks, Behandlungen und Pflege bleiben auf dem iPhone.
 
