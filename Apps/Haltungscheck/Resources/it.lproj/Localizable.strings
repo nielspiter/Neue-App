@@ -752,6 +752,7 @@
 "kern.delete.message" = "Verranno eliminati allenamenti, routine, esercizi personali, misure, registrazioni della tecnica, allenamento in corso, piano, promemoria e impostazioni. Non si può annullare. L’abbonamento resta attivo.";
 "kern.nofree" = "Più routine ed esercizi personali";
 "kern.link.restore" = "Ripristina acquisti";
+"kern.link.restore.short" = "Ripristina";
 "kern.link.terms" = "Condizioni";
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "La cronologia e i suggerimenti di peso restano gratis.";

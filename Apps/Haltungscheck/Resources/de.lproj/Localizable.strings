@@ -752,6 +752,7 @@
 "kern.delete.message" = "Gelöscht werden Trainings, Routinen, eigene Übungen, Körpermaße, Technik-Aufnahmen, das laufende Training, Plan, Erinnerungen und Einstellungen. Das lässt sich nicht rückgängig machen. Dein Abo bleibt bestehen.";
 "kern.nofree" = "Mehr Routinen und eigene Übungen";
 "kern.link.restore" = "Käufe wiederherstellen";
+"kern.link.restore.short" = "Wiederherstellen";
 "kern.link.terms" = "Bedingungen";
 "kern.link.privacy" = "Datenschutz";
 "paywall.free.diary" = "Verlauf und Gewichtsvorschläge bleiben gratis.";

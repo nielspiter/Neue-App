@@ -752,6 +752,7 @@
 "kern.delete.message" = "Serão eliminados treinos, rotinas, exercícios próprios, medidas, gravações de técnica, o treino em curso, o plano, os lembretes e as definições. Não pode ser anulado. A tua subscrição mantém-se.";
 "kern.nofree" = "Mais rotinas e exercícios próprios";
 "kern.link.restore" = "Restaurar compras";
+"kern.link.restore.short" = "Restaurar";
 "kern.link.terms" = "Termos";
 "kern.link.privacy" = "Privacidade";
 "paywall.free.diary" = "O histórico e as sugestões de peso continuam grátis.";

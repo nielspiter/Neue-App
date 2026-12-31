@@ -94,10 +94,8 @@ struct SetPaywall: View {
                     column(image: 110)
                     column(image: 84)
                     column(image: 64, isTight: true)
-                    ScrollView {
-                        intro(image: 110).padding(.bottom, 16)
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
+                    column(image: 48, isTight: true)
+                    shortPage
                 }
             }
         }
@@ -123,6 +121,20 @@ struct SetPaywall: View {
             intro(image: image, isTight: isTight)
             Spacer(minLength: isTight ? 8 : 12)
             offer.padding(.horizontal, 20)
+        }
+    }
+
+    /// Kleines iPhone: Titel, Hantel und Erklärung rollen als ganze Blöcke, Preise und Knopf stehen darunter und verdecken nichts.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                title
+                RoutineBar(height: 64).padding(.top, 12)
+                explanation(.subheadline)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+            }
+            offer.thumbPanel()
         }
     }
 
@@ -349,21 +361,22 @@ struct SetPaywall: View {
     private var links: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
-                link(T("kern.link.restore")) { restore() }
+                link(T("kern.link.restore.short"), spoken: T("kern.link.restore")) { restore() }
                 Spacer(minLength: 10)
                 link(T("kern.link.terms")) { openURL(core.config.legal.terms) }
                 Spacer(minLength: 10)
                 link(T("kern.link.privacy")) { openURL(core.config.legal.privacy) }
             }
             VStack(spacing: 0) {
-                link(T("kern.link.restore")) { restore() }
+                link(T("kern.link.restore.short"), spoken: T("kern.link.restore")) { restore() }
                 link(T("kern.link.terms")) { openURL(core.config.legal.terms) }
                 link(T("kern.link.privacy")) { openURL(core.config.legal.privacy) }
             }
         }
     }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+    /// `spoken` = ganzer Name für VoiceOver, wenn die Zeile nur Platz für die kurze Form hat.
+    private func link(_ title: String, spoken: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(Brand.font(.subheadline))
@@ -374,6 +387,7 @@ struct SetPaywall: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(spoken ?? title)
     }
 
     private func restore() {

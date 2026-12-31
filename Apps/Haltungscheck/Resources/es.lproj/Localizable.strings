@@ -752,6 +752,7 @@
 "kern.delete.message" = "Se eliminarán entrenamientos, rutinas, ejercicios propios, medidas, grabaciones de técnica, el entrenamiento en curso, el plan, los recordatorios y los ajustes. No se puede deshacer. Tu suscripción sigue activa.";
 "kern.nofree" = "Más rutinas y ejercicios propios";
 "kern.link.restore" = "Restaurar compras";
+"kern.link.restore.short" = "Restaurar";
 "kern.link.terms" = "Condiciones";
 "kern.link.privacy" = "Privacidad";
 "paywall.free.diary" = "El historial y las sugerencias de peso siguen siendo gratis.";

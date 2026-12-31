@@ -392,6 +392,8 @@ struct TrainingScreen: View {
     private func boldLarge(_ next: NextUp, main: PlannedLift, rest: [PlannedLift]) -> some View {
         GeometryReader { geo in
             let room = geo.size.width - 40
+            // Kleines iPhone: flachere Scheibe, damit der Vorschlag ganz über dem Knopf steht.
+            let isShort = geo.size.height < 640
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -401,13 +403,13 @@ struct TrainingScreen: View {
                             .foregroundStyle(Brand.muted)
                     }
                     .padding(.horizontal, 20)
-                    BoldLoadImage(item: main, radius: 72, y: 84)
-                        .frame(height: 176)
+                    BoldLoadImage(item: main, radius: isShort ? 48 : 72, y: isShort ? 56 : 84)
+                        .frame(height: isShort ? 114 : 176)
                         .padding(.top, 4)
                         // Der Schein reicht über das Band hinaus und liegt hinter dem Text.
                         .zIndex(-1)
                     VStack(alignment: .leading, spacing: 0) {
-                        BoldLoadText(item: main, size: 104, room: room, nameRoom: room)
+                        BoldLoadText(item: main, size: isShort ? 84 : 104, room: room, nameRoom: room)
                             .padding(.bottom, 16)
                         ForEach(rest) { item in
                             Hairline()

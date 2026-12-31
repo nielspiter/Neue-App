@@ -752,6 +752,7 @@
 "kern.delete.message" = "This deletes workouts, routines, custom exercises, measurements, technique recordings, the current workout, plan, reminders and settings. It cannot be undone. Your subscription stays active.";
 "kern.nofree" = "More routines and custom exercises";
 "kern.link.restore" = "Restore purchases";
+"kern.link.restore.short" = "Restore";
 "kern.link.terms" = "Terms";
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "Your history and weight suggestions stay free.";

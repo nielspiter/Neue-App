@@ -752,6 +752,7 @@
 "kern.delete.message" = "Usunięte zostaną treningi, rutyny, własne ćwiczenia, pomiary, nagrania techniki, bieżący trening, plan, przypomnienia i ustawienia. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
 "kern.nofree" = "Więcej rutyn i własnych ćwiczeń";
 "kern.link.restore" = "Przywróć zakupy";
+"kern.link.restore.short" = "Przywróć";
 "kern.link.terms" = "Regulamin";
 "kern.link.privacy" = "Prywatność";
 "paywall.free.diary" = "Historia i propozycje ciężaru pozostają darmowe.";

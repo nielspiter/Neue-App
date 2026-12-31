@@ -752,6 +752,7 @@
 "kern.delete.message" = "Seront supprimés : entraînements, routines, exercices personnels, mensurations, enregistrements techniques, entraînement en cours, plan, rappels et réglages. C’est irréversible. Ton abonnement reste actif.";
 "kern.nofree" = "Plus de routines et d’exercices";
 "kern.link.restore" = "Restaurer les achats";
+"kern.link.restore.short" = "Restaurer";
 "kern.link.terms" = "Conditions";
 "kern.link.privacy" = "Confidentialité";
 "paywall.free.diary" = "L’historique et les suggestions de charge restent gratuits.";

@@ -50,17 +50,15 @@ struct FinishWorkoutSheet: View {
                             .padding(.horizontal, 20)
                             .padding(.top, 14)
                     }
-                    if typeSize.isAccessibilitySize {
-                        saveButton
-                            .padding(.horizontal, 20)
-                            .padding(.top, 24)
-                    }
                 }
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !typeSize.isAccessibilitySize { saveButton.thumbPanel() }
+                // Auch bei größter Schrift fest: Wer fertig ist, findet den Knopf ohne Rollen.
+                saveButton
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .thumbPanel()
             }
         }
         .screenBackground()

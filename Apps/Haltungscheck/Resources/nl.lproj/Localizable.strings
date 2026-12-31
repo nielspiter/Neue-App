@@ -752,6 +752,7 @@
 "kern.delete.message" = "Verwijderd worden trainingen, routines, eigen oefeningen, maten, techniekopnames, de lopende training, je plan, herinneringen en instellingen. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft bestaan.";
 "kern.nofree" = "Meer routines en eigen oefeningen";
 "kern.link.restore" = "Aankopen herstellen";
+"kern.link.restore.short" = "Herstellen";
 "kern.link.terms" = "Voorwaarden";
 "kern.link.privacy" = "Privacy";
 "paywall.free.diary" = "Je geschiedenis en gewichtsvoorstellen blijven gratis.";
