@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Entdeckerfuchs";
 "NSCameraUsageDescription" = "Entdeckerfuchs fotografuje rzeczy, zwierzęta i rośliny, aby lis mógł je wyjaśnić. Prosimy nie fotografować ludzi.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

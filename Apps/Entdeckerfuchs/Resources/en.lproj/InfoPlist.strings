@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Entdeckerfuchs";
 "NSCameraUsageDescription" = "Entdeckerfuchs takes photos of things, animals and plants so the fox can explain them. Please do not photograph people.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
