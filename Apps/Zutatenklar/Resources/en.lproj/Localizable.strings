@@ -354,6 +354,7 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per year";
 "paywall.cta.start" = "Start subscription";
+"paywall.renewsLine" = "%@, renews automatically";
 "result.fits.hints" = "Disputed, but not questionable under your interpretation: %@.";
 "why.wording" = "The name leaves open whether this is really in it.";
 "why.partly" = "Part of the name is not in the table. Until that is clear, the ingredient stays open.";

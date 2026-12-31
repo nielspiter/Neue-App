@@ -354,6 +354,7 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per jaar";
 "paywall.cta.start" = "Abonnement starten";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "result.fits.hints" = "Omstreden, maar niet twijfelachtig in jouw opvatting: %@.";
 "why.wording" = "De naam laat open of dit er echt in zit.";
 "why.partly" = "Een deel van de naam staat niet in de tabel. Tot dat duidelijk is, blijft het ingrediënt open.";

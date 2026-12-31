@@ -354,6 +354,7 @@
 "paywall.link.privacy" = "Prywatność";
 "paywall.yearly" = "na rok";
 "paywall.cta.start" = "Rozpocznij subskrypcję";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "result.fits.hints" = "Sporne, ale nie wątpliwe w twojej interpretacji: %@.";
 "why.wording" = "Nazwa nie mówi, czy to naprawdę jest w środku.";
 "why.partly" = "Części nazwy nie ma w tabeli. Dopóki się to nie wyjaśni, składnik pozostaje otwarty.";

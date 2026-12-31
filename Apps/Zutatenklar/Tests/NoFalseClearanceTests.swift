@@ -246,6 +246,8 @@ final class NoFalseClearanceTests: XCTestCase {
         let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 12)))
         let year = ListintaPaywall.Offer(id: "y", yearly: true, price: "19,99 €", perMonth: "1,67 €", trialDays: 7)
         XCTAssertTrue(year.terms(now: now).contains("27"))
+        XCTAssertTrue(year.renewalLine.contains("19,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(year.renewalLine, T("paywall.renewsLine"))
         XCTAssertTrue(year.terms(now: now).contains("19,99 €"))
         let plain = ListintaPaywall.Offer(id: "m", yearly: false, price: "2,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(plain.terms(now: now), T("paywall.plain.month", "2,99 €"))

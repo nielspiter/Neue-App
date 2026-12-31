@@ -32,6 +32,13 @@ struct ListintaPaywall: View {
         let perMonth: String?
         let trialDays: Int
 
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let span: String = CoreText.current(yearly ? "period.year" : "period.month")
+            let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+            return T("paywall.renewsLine", amount)
+        }
+
         /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
         func terms(now: Date) -> String {
             guard trialDays > 0 else { return yearly ? T("paywall.plain.year", price) : T("paywall.plain.month", price) }
@@ -144,6 +151,7 @@ struct ListintaPaywall: View {
                     plans
                     if !big { fineprint.padding(.top, 8) }
                     buy.padding(.top, 10)
+                    if big { renewalLine.padding(.top, 6) }
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)
@@ -280,6 +288,19 @@ struct ListintaPaywall: View {
             .buttonStyle(ZKBlockButtonStyle())
             .disabled(buying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = choice {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(ZKStyle.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

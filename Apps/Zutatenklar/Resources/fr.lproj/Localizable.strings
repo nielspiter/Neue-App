@@ -354,6 +354,7 @@
 "paywall.link.privacy" = "Confidentialité";
 "paywall.yearly" = "par an";
 "paywall.cta.start" = "S’abonner";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "result.fits.hints" = "Discuté, mais pas douteux selon ton interprétation : %@.";
 "why.wording" = "Le nom ne dit pas si le produit en contient vraiment.";
 "why.partly" = "Une partie du nom ne figure pas dans le tableau. Tant que ce n'est pas clarifié, l'ingrédient reste ouvert.";

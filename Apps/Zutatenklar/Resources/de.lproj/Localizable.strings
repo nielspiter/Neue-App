@@ -354,6 +354,7 @@
 "paywall.link.privacy" = "Datenschutz";
 "paywall.yearly" = "im Jahr";
 "paywall.cta.start" = "Abo starten";
+"paywall.renewsLine" = "%@, verlängert sich";
 "result.fits.hints" = "Strittig, bei deiner Auslegung nicht fraglich: %@.";
 "why.wording" = "Der Name lässt offen, ob das wirklich darin ist.";
 "why.partly" = "Ein Teil des Namens steht nicht in der Tabelle. Bis das geklärt ist, bleibt die Zutat offen.";
