@@ -154,6 +154,41 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertEqual(try store.mainContext.fetchCount(FetchDescriptor<Routine>()), 1)
     }
 
+    /// „Alle Daten löschen“ geht ganz oder gar nicht.
+    func testFailedDeleteEverythingKeepsTheDiary() throws {
+        struct Full: Error {}
+        let store = try ModelContainer(for: Workout.self, Routine.self, CustomLift.self, BodyMeasure.self, TechniqueCheck.self, DrillLog.self,
+                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = store.mainContext
+        context.insert(Routine(name: "A", items: []))
+        context.insert(BodyMeasure(date: .now, weightKg: 80))
+        try context.save()
+        XCTAssertFalse(context.deleteEverything(saving: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Routine>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<BodyMeasure>()), 1)
+        XCTAssertTrue(context.deleteEverything())
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Routine>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<BodyMeasure>()), 0)
+    }
+
+    /// Ein unlesbarer Entwurf wird beiseitegelegt, nicht vom nächsten Training überschrieben.
+    @MainActor
+    func testDamagedDraftIsSetAside() {
+        let defaults = UserDefaults.standard, key = "satzbuch.activeWorkout"
+        let before = defaults.data(forKey: key)
+        defer {
+            defaults.set(before, forKey: key)
+            defaults.removeObject(forKey: WorkoutSession.damagedKey)
+        }
+        let broken = Data("kaputt".utf8)
+        defaults.set(broken, forKey: key)
+        let session = WorkoutSession()
+        XCTAssertNil(session.current)
+        session.startEmpty()
+        XCTAssertEqual(defaults.data(forKey: WorkoutSession.damagedKey), broken)
+        session.discard()
+    }
+
     /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
     @MainActor
     func testNoBlockIsCutAboveTheFixedButton() {

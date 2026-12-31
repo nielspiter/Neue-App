@@ -12,6 +12,7 @@ struct DiaryPlanView: View {
     let onContinue: () -> Void
 
     @State private var saveRoutines = true
+    @State private var saveFailed = false
 
     /// Vorschlag: zu Hause ohne Geräte → „home“; Einsteiger im Studio → Geräte-Zirkel; sonst Ganzkörper A/B im Wechsel.
     static func suggestion(for plan: TechniquePlan?) -> [StarterPlan] {
@@ -70,7 +71,11 @@ struct DiaryPlanView: View {
                     for starter in plans.prefix(FreeLimits.routines) {
                         context.insert(Routine(name: starter.title, items: starter.items))
                     }
-                    try? context.save()
+                    // Ohne die Routinen geht es erst weiter, wenn die Person sie abwählt.
+                    guard context.saveOrRestore() else {
+                        saveFailed = true
+                        return
+                    }
                 }
                 onContinue()
             }
@@ -78,6 +83,7 @@ struct DiaryPlanView: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .thumbPanel()
         }
+        .saveFailedAlert($saveFailed)
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges, freshPlan: true)
         }

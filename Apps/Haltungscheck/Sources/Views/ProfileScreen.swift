@@ -200,15 +200,12 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.deleteEach(TechniqueCheck.self)
-        try? context.deleteEach(DrillLog.self)
-        // Tagebuch: Trainings, Routinen, eigene Übungen, Körpergewicht und ein laufendes Training.
-        try? context.deleteEach(Workout.self)
-        try? context.deleteEach(Routine.self)
-        try? context.deleteEach(CustomLift.self)
-        try? context.deleteEach(BodyMeasure.self)
+        guard context.deleteEverything() else {
+            DeleteFailure.shared.report()
+            return
+        }
+        // Auch ein laufendes Training.
         session.discard()
-        try? context.save()
         planStore.plan = nil
         badges.reset()
         drillReminder = false

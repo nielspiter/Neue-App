@@ -18,6 +18,41 @@ extension ModelContext {
             return false
         }
     }
+
+    /// „Alle Daten löschen“: Trainings, Routinen, eigene Übungen, Körpermaße und Technik-Aufnahmen. Ganz oder gar nicht;
+    /// `false`: Es ging nicht, alles ist noch da. `saving` ist nur für Tests austauschbar.
+    func deleteEverything(saving: (ModelContext) throws -> Void = { try $0.save() }) -> Bool {
+        do {
+            try deleteEach(TechniqueCheck.self)
+            try deleteEach(DrillLog.self)
+            try deleteEach(Workout.self)
+            try deleteEach(Routine.self)
+            try deleteEach(CustomLift.self)
+            try deleteEach(BodyMeasure.self)
+            try saving(self)
+            return true
+        } catch {
+            rollback()
+            return false
+        }
+    }
+}
+
+/// Meldung, dass „Alle Daten löschen“ nicht ging. Sie steht an der Wurzel, weil der Kern die Einstellungen gleich danach schließt.
+@MainActor
+@Observable
+final class DeleteFailure {
+    static let shared = DeleteFailure()
+    var isShown = false
+
+    /// Der Kern beginnt nach dem Löschen den Fragebogen. Ist noch alles da, geht es zurück in die App.
+    func report() {
+        Task { @MainActor in
+            UserDefaults.standard.set(2, forKey: SetfolioRoot.stageKey)
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            isShown = true
+        }
+    }
 }
 
 extension View {

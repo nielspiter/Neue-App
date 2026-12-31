@@ -39,7 +39,7 @@ enum TechniqueReminders {
 /// Einstellungen, die „Alle Daten löschen“ auf den Auslieferungsstand setzt.
 enum AppSettings {
     static let keys = [
-        RPE.storageKey, WeightUnit.storageKey, WeeklyGoal.storageKey, "satzbuch.restDefault", "satzbuch.paywallAfterFirst",
+        RPE.storageKey, WeightUnit.storageKey, WeeklyGoal.storageKey, "satzbuch.restDefault", WorkoutSession.damagedKey, "satzbuch.paywallAfterFirst",
         "setfolio.restHintHidden", TechniqueReminders.drillKey, TechniqueReminders.recheckKey,
         "setfolio.welcomed", "setfolio.question", AppLanguage.storageKey, "AppleLanguages",
         LookVariant.storageKey

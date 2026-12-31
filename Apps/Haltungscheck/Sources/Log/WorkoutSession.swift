@@ -120,6 +120,7 @@ struct ActiveWorkout: Codable, Equatable {
 @Observable
 final class WorkoutSession {
     private static let key = "satzbuch.activeWorkout"
+    static let damagedKey = "satzbuch.activeWorkout.damaged"
     private static let restKey = "satzbuch.restDefault"
 
     var current: ActiveWorkout? {
@@ -166,6 +167,8 @@ final class WorkoutSession {
         self.alerts = alerts
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             current = try? JSONDecoder().decode(ActiveWorkout.self, from: data)
+            // Unlesbar: beiseitelegen, bevor das nächste Training ihn überschreibt.
+            if current == nil { UserDefaults.standard.set(data, forKey: Self.damagedKey) }
         }
         // Laufende Pause nach dem Neustart wieder aufnehmen (nur wenn sie noch nicht vorbei ist).
         if let end = current?.restEnd, end > Date.now {
@@ -206,11 +209,12 @@ final class WorkoutSession {
     }
 
     private func save() {
-        if let current, let data = try? JSONEncoder().encode(current) {
-            UserDefaults.standard.set(data, forKey: Self.key)
-        } else {
+        guard let current else {
             UserDefaults.standard.removeObject(forKey: Self.key)
+            return
         }
+        // Lässt sich der neue Stand nicht schreiben, bleibt der vorige liegen.
+        if let data = try? JSONEncoder().encode(current) { UserDefaults.standard.set(data, forKey: Self.key) }
     }
 
     // MARK: Starten und Beenden

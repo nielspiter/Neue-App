@@ -12,6 +12,7 @@ struct SetfolioRoot: View {
     @AppStorage(SetfolioRoot.stageKey) private var stage = 0
     @AppStorage(SetfolioRoot.welcomedKey) private var welcomed = false
     @State private var answers = OnboardingStore.load()
+    @State private var deleteFailure = DeleteFailure.shared
 
     /// `-shotQuestion n` (nur Bildschirmfotos) springt über die Begrüßung.
     static func showsWelcome(welcomed: Bool, shotQuestion: Int) -> Bool {
@@ -49,6 +50,7 @@ struct SetfolioRoot: View {
         }
         .transition(.opacity)
         .environment(\.theme, core.config.theme)
+        .saveFailedAlert($deleteFailure.isShown)
         .onChange(of: stage) { _, new in
             // „Fragebogen neu starten“ und „Alle Daten löschen“ beginnen wieder ganz vorn.
             guard new == 0 else { return }

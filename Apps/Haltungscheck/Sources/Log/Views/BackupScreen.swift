@@ -10,6 +10,8 @@ struct BackupScreen: View {
     @Query private var custom: [CustomLift]
 
     @State private var backupURL: URL?
+    /// Es gibt etwas zu sichern, die Datei ließ sich aber nicht schreiben.
+    @State private var backupFailed = false
     @State private var tableURL: URL?
     @State private var importing = false
     @State private var message: Message?
@@ -26,7 +28,7 @@ struct BackupScreen: View {
                 if let backupURL {
                     ShareLink(item: backupURL) { row(T("backup.save")) }
                 } else {
-                    Text(T("backup.empty")).foregroundStyle(Brand.muted)
+                    Text(T(backupFailed ? "edit.failed.msg" : "backup.empty")).foregroundStyle(Brand.muted)
                 }
                 Button { importing = true } label: { row(T("backup.load")) }
             } footer: {
@@ -59,7 +61,13 @@ struct BackupScreen: View {
     }
 
     private func refresh() {
-        backupURL = (try? LogBackup.writeFile(from: context)) ?? nil
+        do {
+            backupURL = try LogBackup.writeFile(from: context)
+            backupFailed = false
+        } catch {
+            backupURL = nil
+            backupFailed = true
+        }
         tableURL = LogExport.writeCSV(workouts, custom: custom)
     }
 
