@@ -53,7 +53,7 @@ struct PlanSkyHead: View {
     @State private var timesHeight: CGFloat = 0
 
     /// Freier Himmel zwischen Schrift und Horizont: Dort steht die Sonne.
-    static let air: CGFloat = 48
+    static let air: CGFloat = 38
     /// Höhe des weichen Übergangs in die Liste.
     static let fade: CGFloat = 44
     /// Die Schrift endet vor dem hellen Teil des Himmels.
@@ -68,6 +68,7 @@ struct PlanSkyHead: View {
             Group { if hasPlan { needWords } else { emptyWords } }
                 .frame(maxWidth: width * Self.wordShare, alignment: .leading)
                 .padding(.leading, Metrics.side)
+                .padding(.top, 12)
                 .readsHeight($wordsHeight)
             Color.clear.frame(height: Self.air)
             times
@@ -211,6 +212,7 @@ struct PlanSkyPicture: View {
             photo
             if let place { sun(at: place.sun) }
             hills
+            foot
             fade
             if let place { night(place) }
         }
@@ -294,6 +296,18 @@ struct PlanSkyPicture: View {
                 .frame(width: 14, height: 14)
                 .offset(x: place.dot - 7, y: horizon - 7)
         }
+    }
+
+    /// Die Bäume gehen vorher in eine ruhige Fläche über. Sonst scheinen ihre Spitzen grau durch den Übergang ins Weiße.
+    private var foot: some View {
+        let depth: CGFloat = min(48, below)
+        return VStack(spacing: 0) {
+            LinearGradient(colors: [Palette.planFoot.opacity(0), Palette.planFoot], startPoint: .top, endPoint: .bottom)
+                .frame(height: depth)
+            Palette.planFoot.frame(height: PlanSkyHead.fade)
+        }
+        .frame(width: width)
+        .offset(y: horizon + below - depth)
     }
 
     /// Weicher als ein gerader Verlauf: Es gibt keine Stelle, an der das Bild aufhört.

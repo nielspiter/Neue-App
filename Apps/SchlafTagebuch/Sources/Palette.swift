@@ -51,6 +51,9 @@ enum Palette {
     static let skyPlate = dynamic(0xFFFFFF, 0x141B2E)
     /// „Ich“, neue Gestaltung: oberste und unterste Farbe des Bildes `IchTal`.
     static let planTop = dynamic(0x131C45, 0x0E1738)
+    /// Dieselbe Farbe fest für das Aussehen der Seite: Die Leiste ist wegen der hellen Uhr immer dunkel eingestellt und nähme sonst
+    /// auch im hellen Modus die dunkle Farbe. Das gab eine Kante über dem Bild.
+    static func planBar(isDark: Bool) -> Color { Color(hex: isDark ? 0x0E1738 : 0x131C45) }
     static let planFoot = dynamic(0x151B27, 0x101721)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
     static let pick = dynamic(0x191C23, 0xF3F4F6)

@@ -34,6 +34,7 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.autoDarkKey) private var autoDark = true
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(LookVariant.key) private var look = ""
+    @Environment(\.colorScheme) private var colorScheme
     /// `nil` = nie festgelegt oder gelöscht: Dann gibt es keinen Plan.
     @AppStorage(SleepPlan.needKey) private var savedNeed: Int?
     @AppStorage(AlarmSettings.hourKey) private var savedHour: Int?
@@ -146,7 +147,7 @@ struct ProfileScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         // Nur mit sichtbarem Grund achtet iOS auf helle Uhr und Zeichen. Er hat genau die Farbe des Bildes darunter.
-        .toolbarBackground(Palette.planTop, for: .navigationBar)
+        .toolbarBackground(Palette.planBar(isDark: colorScheme == .dark), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
     }
