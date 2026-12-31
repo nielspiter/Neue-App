@@ -250,6 +250,17 @@ final class DeadlineFinderTests: XCTestCase {
         XCTAssertEqual(deadline.leadDays, 90)
         XCTAssertLessThan(deadline.reminderDate(calendar: cal), deadline.date)
     }
+
+    /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
+    @MainActor
+    func testNoBlockIsCutAboveTheFixedButton() {
+        let cut = WholeBlocks.tops([400, 60, 60, 80], viewport: 500)
+        XCTAssertEqual(cut.tops, [0, 400, 500, 560])
+        XCTAssertEqual(cut.total, 640)
+        XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
+        XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+    }
 }
 
 final class ClassifierTests: XCTestCase {

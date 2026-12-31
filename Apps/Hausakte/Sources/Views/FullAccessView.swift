@@ -87,12 +87,13 @@ struct FullAccessView: View {
             if isLarge {
                 rolling { largePage }
             } else {
-                // Passt die Seite nicht (lange Sprachen, kleine iPhones), wird der Fächer kleiner; erst danach rollt sie.
+                // Passt die Seite nicht (lange Sprachen, kleine iPhones), wird der Fächer kleiner; erst danach
+                // rollt der obere Teil, und beide Käufe bleiben über dem Knopf stehen.
                 ViewThatFits(in: .vertical) {
                     padded { page(sheet: 150) }
                     padded { page(sheet: 134) }
                     padded { page(sheet: 116) }
-                    rolling { page(sheet: 116) }
+                    shortPage
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
             }
@@ -126,6 +127,20 @@ struct FullAccessView: View {
             fan(sheet: sheet).padding(.top, isCompact ? 8 : 12)
             benefits.padding(.top, 6)
             plans.padding(.top, isCompact ? 14 : 18)
+        }
+    }
+
+    /// Kleines iPhone: Beide Käufe stehen fest, darüber rollt, was „Voll“ bringt; der Fächer beginnt unter dem ersten Ausschnitt.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                headline.padding(.horizontal, 20).padding(.top, 8)
+                benefits.padding(.horizontal, 20).padding(.top, 8)
+                fan(sheet: 116).padding(.top, 14).padding(.bottom, 12)
+            }
+            // Nur für Bildschirmfotos der CI: `-shotScreen bezahlunten` zeigt das Ende der Seite.
+            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "bezahlunten" ? .bottom : nil)
+            plans.padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 16)
         }
     }
 
