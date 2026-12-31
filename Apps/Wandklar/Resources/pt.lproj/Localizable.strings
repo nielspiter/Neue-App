@@ -616,6 +616,7 @@
 "scan.single" = "Só uma foto";
 "save.failed.title" = "Não guardado";
 "save.failed.body" = "Está tudo como antes. Normalmente o iPhone está sem espaço: liberte algum e tente outra vez.";
+"save.failed.kept" = "O que escreveu continua aqui. Normalmente o iPhone está sem espaço: liberte algum e será guardado da próxima vez.";
 "draft.title" = "Descartar o que introduziu?";
 "draft.keep" = "Continuar a editar";
 "undo.cta" = "Desfazer";

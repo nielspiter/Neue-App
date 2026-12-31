@@ -616,6 +616,7 @@
 "scan.single" = "Nur ein Foto";
 "save.failed.title" = "Nicht gespeichert";
 "save.failed.body" = "Es ist alles wie vorher. Meist ist der Speicher des iPhones voll: Mach etwas Platz und versuch es noch einmal.";
+"save.failed.kept" = "Was du geschrieben hast, steht noch da. Meist ist der Speicher des iPhones voll: Mach etwas Platz, dann wird es beim nächsten Speichern übernommen.";
 "draft.title" = "Eingaben verwerfen?";
 "draft.keep" = "Weiter bearbeiten";
 "undo.cta" = "Zurücknehmen";

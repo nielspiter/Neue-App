@@ -91,8 +91,7 @@ struct SpotDetailView: View {
         .confirmationDialog(T("water.fixed.title"), isPresented: $confirmFixed, titleVisibility: .visible) {
             Button(T("water.fixed.cta")) {
                 spot.markCauseFixed()
-                Haptics.success()
-                persist()
+                if persist() { Haptics.success() }
             }
             // Führt zu den Fragen: Dort lässt sich genau die falsche Antwort berichtigen.
             if spot.hasWaterHintFromAnswers { Button(T("cc.change.wrong")) { causeSheet = .correct } }
@@ -126,15 +125,20 @@ struct SpotDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $showEdit) { EditSpotSheet(spot: spot) { persist(); replan(ask: false) } }
+        .sheet(isPresented: $showEdit) {
+            EditSpotSheet(spot: spot) {
+                guard persist() else { return false }
+                replan(ask: false)
+                return true
+            }
+        }
         .sheet(item: $dating) { check in
             PhotoDateSheet(value: ScreenshotSupport.openSheet == "date" ? nil : check.photoDate) { check.photoDate = $0; persist() }.presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showMeasure) {
             MeasureSheet { width, height in
                 spot.latestRated?.setMeasured(widthCm: width, heightCm: height)
-                Haptics.success()
-                persist()
+                if persist() { Haptics.success() }
             }
             .presentationDetents([.medium])
         }
@@ -143,7 +147,10 @@ struct SpotDetailView: View {
             CauseCheckView(spot: spot, correcting: sheet == .correct) { persist() }
         }
         .sheet(isPresented: $showLetter) {
-            LetterView(spot: spot) { spot.landlordNotifiedAt = .now; persist() }
+            LetterView(spot: spot) {
+                spot.landlordNotifiedAt = .now
+                return persist()
+            }
         }
         .sheet(isPresented: $showAir) { AirView(closes: true) }
         .sheet(isPresented: $showGuide) { RemovalGuideView(decision: decision) }
@@ -440,16 +447,16 @@ struct SpotDetailView: View {
 
     private func markDone(_ id: String) {
         if id == "pro" { spot.markProfessionalVisit(sensitive: AppRecipe.isSensitive) } else { spot.doneSteps.insert(id) }
-        Haptics.success()
-        persist()
+        if persist() { Haptics.success() }
     }
 
     private func resolve() {
         spot.resolvedAt = .now
         spot.nextCheckAt = nil
+        // Nicht gespeichert: Die Stelle ist noch offen, also bleibt auch ihre Erinnerung.
+        guard persist() else { return }
         reminders.cancel(spot: spot.id)
         Haptics.success()
-        persist()
     }
 
     /// Wieder öffnen heißt auch: wieder ein Kontrollfoto planen.
@@ -467,14 +474,17 @@ struct SpotDetailView: View {
         Task { if ask { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
     }
 
-    private func persist() {
+    /// Gibt zurück, ob es gespeichert ist. Wenn nicht, gilt der Stand von vorher.
+    @discardableResult
+    private func persist() -> Bool {
         spot.dropOutdatedVisit()
         // Wer weiterarbeitet, hat sich gegen das Zurücknehmen entschieden.
         UndoCenter.shared.clear()
-        guard context.keep() else { return }
+        guard context.keep() else { return false }
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let readings = (try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0
         Achievements.evaluate(spots: all, readings: readings, badges: badges)
+        return true
     }
 
     private func deletePhoto() {
@@ -498,11 +508,12 @@ struct SpotDetailView: View {
 struct EditSpotSheet: View {
     @Environment(\.dismiss) private var dismiss
     let spot: Spot
-    let onSave: () -> Void
+    /// Sagt, ob es gespeichert ist. Wenn nicht, bleibt das Blatt mit den Eingaben offen.
+    let onSave: () -> Bool
     @State private var room: Room?
     @State private var label: String
 
-    init(spot: Spot, onSave: @escaping () -> Void) {
+    init(spot: Spot, onSave: @escaping () -> Bool) {
         self.spot = spot
         self.onSave = onSave
         _room = State(initialValue: spot.room)
@@ -534,7 +545,7 @@ struct EditSpotSheet: View {
                     Button(T("common.save")) {
                         if let room { spot.roomRaw = room.rawValue }
                         spot.label = label.trimmingCharacters(in: .whitespacesAndNewlines)
-                        onSave()
+                        guard onSave() else { return }
                         dismiss()
                     }
                 }

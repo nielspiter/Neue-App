@@ -616,6 +616,7 @@
 "scan.single" = "Une seule photo";
 "save.failed.title" = "Non enregistré";
 "save.failed.body" = "Tout est comme avant. Le plus souvent, l'iPhone n'a plus de place : libérez de l'espace et réessayez.";
+"save.failed.kept" = "Ce que vous avez écrit est toujours là. Le plus souvent, l’iPhone n’a plus de place : libérez de l’espace et ce sera enregistré la prochaine fois.";
 "draft.title" = "Abandonner la saisie ?";
 "draft.keep" = "Continuer la saisie";
 "undo.cta" = "Annuler";

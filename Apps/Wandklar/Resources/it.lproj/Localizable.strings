@@ -616,6 +616,7 @@
 "scan.single" = "Solo una foto";
 "save.failed.title" = "Non salvato";
 "save.failed.body" = "Tutto è come prima. Di solito la memoria dell'iPhone è piena: libera spazio e riprova.";
+"save.failed.kept" = "Quello che hai scritto c’è ancora. Di solito la memoria dell’iPhone è piena: libera spazio e verrà salvato la prossima volta.";
 "draft.title" = "Eliminare quanto inserito?";
 "draft.keep" = "Continua a modificare";
 "undo.cta" = "Annulla";

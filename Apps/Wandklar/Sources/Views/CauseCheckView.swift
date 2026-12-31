@@ -9,7 +9,8 @@ struct CauseCheckView: View {
     @Bindable var spot: Spot
     /// Geöffnet, um eine falsche Antwort zu berichtigen.
     var correcting = false
-    let onSave: () -> Void
+    /// Sagt, ob es gespeichert ist. Wenn nicht, bleibt die Seite mit allen Antworten offen.
+    let onSave: () -> Bool
 
     @State private var answers: [String: CauseCheck.Answer] = [:]
     /// Gespeicherte Antworten, die der Nutzer als falsch bezeichnet hat.
@@ -79,8 +80,8 @@ struct CauseCheckView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         spot.saveAnswers(answers, corrected: corrected, causeFixed: causeFixed)
+                        guard onSave() else { return }
                         Haptics.success()
-                        onSave()
                         dismiss()
                     }
                     .fontWeight(.bold)
@@ -173,7 +174,8 @@ struct LetterView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let spot: Spot
-    let onSent: () -> Void
+    /// Sagt, ob es gespeichert ist.
+    let onSent: () -> Bool
     @State private var confirmRebuild = false
 
     @State private var text = ""
@@ -261,7 +263,8 @@ struct LetterView: View {
                         .buttonStyle(.chalkOutline)
                     }
                     Button(T("letter.markSent")) {
-                        onSent()
+                        // Nicht gespeichert: Der Brief bleibt offen, und sein Text wird wieder gemerkt.
+                        guard onSent() else { keep(); return }
                         Haptics.success()
                         dismiss()
                     }
@@ -307,7 +310,7 @@ struct LetterView: View {
             } message: { _ in Text(T("letter.gaps.message", missing.map { T($0) }.joined(separator: ", "))) }
             .onDisappear {
                 DefectPDF.removeFiles()
-                spot.modelContext?.keep()
+                spot.modelContext?.keep(keepsEdits: true)
             }
             .confirmationDialog(T("letter.rebuild"), isPresented: $confirmRebuild, titleVisibility: .visible) {
                 Button(T("letter.rebuild"), role: .destructive) { rebuild() }

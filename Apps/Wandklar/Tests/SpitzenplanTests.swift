@@ -160,6 +160,20 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertTrue(try spots(context).isEmpty)
     }
 
+    /// Getipptes geht auch dann nicht verloren und kommt beim nächsten Speichern an.
+    func testFailedSaveKeepsTypedText() throws {
+        let context = try memory()
+        let spot = Spot(room: .living, label: "", kind: .mold)
+        context.insert(spot)
+        XCTAssertTrue(context.keep(tells: false))
+        spot.letterDraft = "Mein Brief"
+        XCTAssertFalse(context.keep(tells: false, keepsEdits: true) { _ in throw Full() })
+        XCTAssertEqual(spot.letterDraft, "Mein Brief")
+        XCTAssertTrue(context.keep(tells: false))
+        XCTAssertEqual(try spots(ModelContext(context.container)).first?.letterDraft, "Mein Brief")
+        XCTAssertNotEqual(T("save.failed.kept"), "save.failed.kept")
+    }
+
     /// Der Signaturmoment: beginnt beim alten Kringel, endet beim neuen, läuft nie zurück und bleibt unter einer Sekunde.
     func testKringelGrowsOnceAndShort() {
         XCTAssertLessThan(KringelCompare.growing, 1)

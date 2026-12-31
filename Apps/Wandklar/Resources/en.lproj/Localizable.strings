@@ -616,6 +616,7 @@
 "scan.single" = "Just one photo";
 "save.failed.title" = "Not saved";
 "save.failed.body" = "Everything is as it was before. Usually the iPhone storage is full: free up some space and try again.";
+"save.failed.kept" = "What you wrote is still there. Usually the iPhone storage is full: free up some space and it will be stored the next time the app saves.";
 "draft.title" = "Discard what you entered?";
 "draft.keep" = "Keep editing";
 "undo.cta" = "Undo";

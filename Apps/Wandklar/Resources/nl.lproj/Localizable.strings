@@ -616,6 +616,7 @@
 "scan.single" = "Slechts één foto";
 "save.failed.title" = "Niet opgeslagen";
 "save.failed.body" = "Alles is zoals het was. Meestal is de iPhone vol: maak wat ruimte vrij en probeer het opnieuw.";
+"save.failed.kept" = "Wat je hebt geschreven, staat er nog. Meestal is de iPhone vol: maak wat ruimte vrij, dan wordt het de volgende keer opgeslagen.";
 "draft.title" = "Ingevoerde gegevens weggooien?";
 "draft.keep" = "Verder bewerken";
 "undo.cta" = "Ongedaan maken";
