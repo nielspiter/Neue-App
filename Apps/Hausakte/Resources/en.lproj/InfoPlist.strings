@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "The camera photographs your papers. The images are saved on this iPhone.";
 "NSFaceIDUsageDescription" = "Face ID locks your files so nobody else can see your papers.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "Die Kamera fotografiert Ihre Papiere ab. Die Bilder werden auf diesem iPhone gespeichert.";
 "NSFaceIDUsageDescription" = "Mit Face ID sperren Sie Ihre Akte, damit niemand sonst Ihre Papiere sieht.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "Aparat fotografuje dokumenty. Zdjęcia są zapisywane na tym iPhonie.";
 "NSFaceIDUsageDescription" = "Face ID blokuje akta, aby nikt inny nie widział dokumentów.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

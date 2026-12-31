@@ -1,2 +1,3 @@
 "NSCameraUsageDescription" = "La fotocamera fotografa i suoi documenti. Le immagini vengono salvate su questo iPhone.";
 "NSFaceIDUsageDescription" = "Face ID blocca il suo archivio perché nessun altro veda i suoi documenti.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";
