@@ -396,7 +396,7 @@ final class NachpruefungTests: XCTestCase {
             guard let type = item["NSPrivacyAccessedAPIType"] as? String else { return nil }
             return (type, item["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [])
         })
-        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
         XCTAssertEqual(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
     }
 
