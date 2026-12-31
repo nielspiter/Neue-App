@@ -224,6 +224,7 @@
 "paywall.b.questions" = "For questions, scam checks and new versions";
 "paywall.free" = "Without a subscription it is %d (light beads), still with scam check and reading aloud.";
 "paywall.headline" = "Up to %d questions a day";
+"paywall.renewsLine" = "%@, renews automatically";
 "photo.camera" = "Take a photo";
 "photo.cameraDenied" = "The camera is not allowed. You can allow it in the iPhone Settings or choose a photo from your photos.";
 "photo.library" = "From your photos";

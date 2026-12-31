@@ -1882,6 +1882,7 @@ T = {
     ],
     "pw.try.one": ["1 Tag gratis testen", "Try 1 day free", "Essayer 1 jour gratuit", "Probar 1 día gratis", "Provare 1 giorno gratis", "Experimentar 1 dia grátis", "1 dag gratis proberen", "Wypróbuj 1 dzień za darmo"],
     "pw.start": ["Abo starten", "Start subscription", "Commencer l’abonnement", "Empezar la suscripción", "Iniziare l’abbonamento", "Iniciar a subscrição", "Abonnement starten", "Rozpocznij subskrypcję"],
+    "paywall.renewsLine": ["%@, verlängert sich", "%@, renews automatically", "%@, renouvellement automatique", "%@, se renueva automáticamente", "%@, si rinnova automaticamente", "%@, renova automaticamente", "%@, wordt automatisch verlengd", "%@, odnawia się automatycznie"],
     "pw.charge.year": [
         "Am %1$@ werden %2$@ abgebucht, danach jedes Jahr. Kündbar bis 24 Stunden vorher.",
         "On %1$@ you will be charged %2$@, then every year. Cancel up to 24 hours before.",

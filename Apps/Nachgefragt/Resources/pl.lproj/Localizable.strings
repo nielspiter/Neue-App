@@ -224,6 +224,7 @@
 "paywall.b.questions" = "Na pytania, sprawdzanie oszustw i nowe wersje";
 "paywall.free" = "Bez subskrypcji są %d (jasne koraliki), także ze sprawdzaniem oszustw i czytaniem na głos.";
 "paywall.headline" = "Do %d pytań dziennie";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "photo.camera" = "Zrób zdjęcie";
 "photo.cameraDenied" = "Aparat nie jest dozwolony. Można na niego zezwolić w Ustawieniach iPhone’a albo wybrać jedno ze swoich zdjęć.";
 "photo.library" = "Z galerii zdjęć";

@@ -224,6 +224,7 @@
 "paywall.b.questions" = "Für Fragen, Betrugs-Checks und neue Fassungen";
 "paywall.free" = "Ohne Abo sind es %d (helle Perlen), auch dann mit Betrugs-Check und Vorlesen.";
 "paywall.headline" = "Bis zu %d Fragen am Tag";
+"paywall.renewsLine" = "%@, verlängert sich";
 "photo.camera" = "Foto machen";
 "photo.cameraDenied" = "Die Kamera ist nicht erlaubt. Sie können sie in den iPhone-Einstellungen erlauben oder ein Foto aus Ihren Fotos wählen.";
 "photo.library" = "Aus Ihren Fotos";

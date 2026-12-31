@@ -224,6 +224,7 @@
 "paywall.b.questions" = "Voor vragen, controles en nieuwe versies";
 "paywall.free" = "Zonder abonnement zijn het er %d (lichte kralen), ook dan met oplichtingscheck en voorlezen.";
 "paywall.headline" = "Tot %d vragen per dag";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "photo.camera" = "Foto maken";
 "photo.cameraDenied" = "De camera is niet toegestaan. U kunt de camera toestaan in de iPhone-instellingen of een van uw foto’s kiezen.";
 "photo.library" = "Uit uw foto’s";

@@ -570,6 +570,8 @@ final class NachgefragtTests: XCTestCase {
         let now = date(2026, 12, 25, 12)
         let year = KlariloPaywall.Offer(id: "y", isYearly: true, price: "39,99 €", trialDays: 7)
         XCTAssertTrue(year.terms(now: now).contains("39,99 €"))
+        XCTAssertTrue(year.renewalLine.contains("39,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(year.renewalLine, T("paywall.renewsLine"))
         XCTAssertTrue(year.terms(now: now).contains("2027"), "Tag der ersten Abbuchung")
         XCTAssertTrue(year.button.contains("7"))
         let month = KlariloPaywall.Offer(id: "m", isYearly: false, price: "4,99 €", trialDays: 0)

@@ -224,6 +224,7 @@
 "paywall.b.questions" = "Pour les questions, les contrôles et les nouvelles versions";
 "paywall.free" = "Sans abonnement, c’est %d (perles claires), aussi avec contrôle d’arnaque et lecture à voix haute.";
 "paywall.headline" = "Jusqu’à %d questions par jour";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "photo.camera" = "Prendre une photo";
 "photo.cameraDenied" = "L’appareil photo n’est pas autorisé. Vous pouvez l’autoriser dans les Réglages de l’iPhone ou choisir une de vos photos.";
 "photo.library" = "Depuis vos photos";

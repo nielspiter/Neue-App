@@ -224,6 +224,7 @@
 "paywall.b.questions" = "Para perguntas, verificações e novas versões";
 "paywall.free" = "Sem subscrição são %d (contas claras), também com verificação de burlas e leitura em voz alta.";
 "paywall.headline" = "Até %d perguntas por dia";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "photo.camera" = "Tirar uma foto";
 "photo.cameraDenied" = "A câmara não está permitida. Pode permiti-la nas Definições do iPhone ou escolher uma das suas fotos.";
 "photo.library" = "Das suas fotos";
