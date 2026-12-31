@@ -25,9 +25,9 @@
 "apply.error" = "Écrivez une phrase complète de 200 caractères au plus.";
 "apply.first" = "D’abord une phrase, puis la demande";
 "apply.label" = "Votre phrase pour %@";
-"apply.left.few" = "Encore %d demandes libres cette semaine";
-"apply.left.one" = "Encore %d demande libre cette semaine";
-"apply.left.other" = "Encore %d demandes libres cette semaine";
+"apply.left.few" = "Vous pouvez encore envoyer %d demandes cette semaine";
+"apply.left.one" = "Vous pouvez encore envoyer %d demande cette semaine";
+"apply.left.other" = "Vous pouvez encore envoyer %d demandes cette semaine";
 "apply.morePlus" = "Plus de demandes avec Plus";
 "apply.none" = "Plus de demande libre cette semaine";
 "apply.none.monday" = "Le compteur repart lundi.";
@@ -232,6 +232,7 @@
 "meeting.checkin" = "Demander à %@ si tout va bien";
 "meeting.checkin.denied" = "Les notifications sont désactivées, aucun rappel n’est donc prévu.";
 "meeting.checkin.late" = "C’est trop tard, l’heure est déjà passée.";
+"meeting.left" = "Dans %@";
 "meeting.share" = "Prévenir quelqu’un";
 "meeting.title" = "%1$@ avec %2$@";
 "meetings.empty.action" = "Voir les projets";

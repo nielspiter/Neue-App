@@ -375,6 +375,19 @@ extension PlanText {
         day(date, now: now, calendar: calendar) + ", " + date.at(calendar).timeText
     }
 
+    /// „Heute 11:00“ am Tag selbst, sonst „Samstag 11:00“, weiter weg oder vorbei „30. Jan. 11:00“: in einem Satz mit der Person.
+    static func dayTime(_ date: Date, now: Date, calendar: Calendar) -> String {
+        let local = date.at(calendar)
+        let day: String
+        if calendar.isDate(date, inSameDayAs: now) {
+            let today = local.relativeDay(to: now)
+            day = today.prefix(1).uppercased() + today.dropFirst()
+        } else {
+            day = isThisWeek(date, now: now, calendar: calendar) ? local.weekdayStart : local.dayMonth
+        }
+        return day + " " + local.timeText
+    }
+
     static func when(_ plan: DatePlan, now: Date) -> String { when(plan.start, now: now, calendar: plan.calendar) }
 }
 

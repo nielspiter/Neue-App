@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Treffen: das nächste Treffen groß, darunter die letzte Nachricht und „Mara schreiben“ (der Verlauf hat eine eigene Seite), dann
-/// „Jemandem Bescheid geben“, die Rückmelde-Erinnerung und ein Satz zur Sicherheit. Absagen und Melden stehen im Drei-Punkte-Menü. Ein Gespräch gibt es nur
+/// Treffen: das nächste Treffen groß mit Tag und Uhrzeit in der Überschrift, darunter die letzte Nachricht und „Mara schreiben“ (der Verlauf
+/// hat eine eigene Seite), dann der Satz zur Sicherheit mit „Jemandem Bescheid geben“ und der Rückmelde-Erinnerung. Am Tag des Treffens
+/// steht dieser Block direkt unter dem Treffen, dazu die Restzeit. Absagen und Melden stehen im Drei-Punkte-Menü. Ein Gespräch gibt es nur
 /// mit Zusage; es schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -80,6 +81,29 @@ enum MeetingText {
         return T("meeting.title", day, name)
     }
 
+    /// „Samstag 11:00 mit Mara“, am Tag selbst „Heute 11:00 mit Mara“. Bricht die Zeile um, bleibt „mit Mara“ zusammen.
+    static func titleWithTime(_ meeting: Meeting, name: String, now: Date, calendar: Calendar) -> String {
+        let text = T("meeting.title", PlanText.dayTime(meeting.start, now: now, calendar: calendar), name)
+        guard !name.isEmpty else { return text }
+        return text.replacingOccurrences(of: " " + name, with: "\u{00A0}" + name)
+    }
+
+    /// Das zugesagte Treffen ist heute (in der Stadt des Treffens) und noch nicht vorbei: Dann zählt zuerst, dass jemand Bescheid weiß.
+    static func isMeetingDay(_ meeting: Meeting, now: Date, calendar: Calendar) -> Bool {
+        meeting.status == .agreed && calendar.isDate(meeting.start, inSameDayAs: now) && CheckIn.shouldSchedule(meeting, now: now)
+    }
+
+    /// „Noch 1 Std. 19 Min.“, auf die nächste Minute aufgerundet; ab dem Beginn nichts mehr.
+    static func remaining(until start: Date, now: Date) -> String? {
+        let seconds = start.timeIntervalSince(now)
+        guard seconds > 0 else { return nil }
+        let minutes = Int((seconds / 60).rounded(.up))
+        var parts: [String] = []
+        if minutes >= 60 { parts.append(T("duration.hours", minutes / 60)) }
+        if minutes % 60 > 0 { parts.append(T("duration.minutes", minutes % 60)) }
+        return T("meeting.left", parts.joined(separator: " "))
+    }
+
     /// „gestern 18:24“, älter „Mo., 11. Jan., 18:24“
     static func stamp(_ date: Date, now: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         calendar.isDate(date, inSameDayAs: now) || calendar.isDate(date, inSameDayAs: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
@@ -122,11 +146,15 @@ struct MeetingDetail: View {
 
     var body: some View {
         let partner = self.partner
+        let isToday = MeetingText.isMeetingDay(meeting, now: nav.now, calendar: dating.calendar(of: meeting))
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(text: MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting))) {
+            PageTitle(text: MeetingText.titleWithTime(meeting, name: partner?.firstName ?? "", now: nav.now, calendar: dating.calendar(of: meeting))) {
                 if let partner { menu(partner) }
             }
+            if partner?.isSample == true { Txt(T("sample.meeting"), .note).padding(.top, 2) }
+            if isToday { countdown }
             facts(partner)
+            if isToday { todayCompanion(partner).padding(.top, 16) }
             if ChatRule.isOpen(meeting, now: nav.now) {
                 if let last = meeting.messages.last {
                     lastMessage(last, partner).padding(.top, 16)
@@ -141,7 +169,7 @@ struct MeetingDetail: View {
                 Hair().padding(.top, 14)
                 chatRow(partner)
             }
-            if meeting.status == .agreed { companion(partner) }
+            if meeting.status == .agreed, !isToday { companion(partner) }
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -170,14 +198,23 @@ struct MeetingDetail: View {
         }
     }
 
-    /// Bild mit Uhrzeit, Titel, Ort und Dauer.
+    /// Restzeit am Tag des Treffens; läuft von selbst weiter.
+    private var countdown: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { _ in
+            if let left = MeetingText.remaining(until: meeting.start, now: nav.clock()) {
+                Txt(left, .lead, Palette.accent, weight: .semibold).padding(.top, 6)
+            }
+        }
+    }
+
+    /// Bild, Titel, Ort und Dauer. Tag und Uhrzeit stehen in der Überschrift.
     @ViewBuilder
     private func facts(_ partner: Person?) -> some View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
         DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start, calendar: dating.calendar(of: meeting)), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 186, time: dating.local(meeting).timeText, onPicture: true)
-            .padding(.top, 6)
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 186, onPicture: true)
+            .padding(.top, 10)
         Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
         if let plan {
             if typeSize.isAccessibilitySize {
@@ -192,7 +229,6 @@ struct MeetingDetail: View {
         if meeting.status == .cancelled || meeting.start <= nav.now {
             Txt(MeetingText.status(meeting, now: nav.now), .note, weight: .semibold).padding(.top, 6)
         }
-        if partner?.isSample == true { Txt(T("sample.meeting"), .foot, Palette.sub).padding(.top, 4) }
     }
 
     /// Was danach kommt, Ort und Dauer in einer Zeile: „danach Melange · Wieden, 2 Std.“
@@ -232,9 +268,19 @@ struct MeetingDetail: View {
         .accessibilityIdentifier("openChat")
     }
 
-    /// Vertrauensperson (Teilen-Menü) und Rückmelde-Erinnerung.
+    /// Am Tag des Treffens auf eigener Fläche, damit der Block nicht überlesen wird.
+    private func todayCompanion(_ partner: Person?) -> some View {
+        VStack(alignment: .leading, spacing: 0) { companion(partner) }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+    }
+
+    /// Satz zur Sicherheit, dazu gleich die Vertrauensperson (Teilen-Menü) und die Rückmelde-Erinnerung.
     @ViewBuilder
     private func companion(_ partner: Person?) -> some View {
+        if meeting.start > nav.now { Txt(T("safety.first"), .note, inset: 72).padding(.top, 8).padding(.bottom, 2) }
         ShareLink(item: Companion.shareText(meeting: meeting, plan: plan, partner: partner)) {
             ListRow(title: T("meeting.share"), icon: "square.and.arrow.up")
         }
@@ -250,7 +296,6 @@ struct MeetingDetail: View {
         } else if checkInNote == .tooLate {
             Txt(T("meeting.checkin.late"), .note, Palette.sub).padding(.top, 10)
         }
-        if meeting.start > nav.now { Txt(T("safety.first"), .note, Palette.sub).padding(.top, 14) }
     }
 
     /// Schalter = was das iPhone wirklich geplant hat (Mitteilungen können jederzeit entzogen werden).

@@ -94,6 +94,12 @@ struct RootView: View {
                 dating.seedForScreenshots(now: now, withMeeting: !noMatch && !defaults.bool(forKey: "shotNoMeeting"),
                                           withApplication: defaults.bool(forKey: "shotApplied"))
             }
+            // `-shotMeetingDay YES`: derselbe Stand am Tag des Treffens, 79 Minuten vorher (Samstag, 9:41).
+            if defaults.bool(forKey: "shotMeetingDay"), let meeting = dating.visibleMeetings(now: now).first {
+                let later = meeting.start.addingTimeInterval(-79 * 60)
+                nav.clock = { later }
+                nav.tick()
+            }
             defaults.set(true, forKey: Prefs.rulesKey)
             circlesSeen = true
         }

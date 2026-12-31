@@ -25,9 +25,9 @@
 "apply.error" = "Please write one full sentence of up to 200 characters.";
 "apply.first" = "First a sentence, then the request";
 "apply.label" = "Your sentence to %@";
-"apply.left.few" = "%d requests left this week";
-"apply.left.one" = "%d request left this week";
-"apply.left.other" = "%d requests left this week";
+"apply.left.few" = "You can send %d more requests this week";
+"apply.left.one" = "You can send %d more request this week";
+"apply.left.other" = "You can send %d more requests this week";
 "apply.morePlus" = "More requests with Plus";
 "apply.none" = "No requests left this week";
 "apply.none.monday" = "The count starts again on Monday.";
@@ -232,6 +232,7 @@
 "meeting.checkin" = "Ask at %@ if all is well";
 "meeting.checkin.denied" = "Notifications are off, so no check-in is scheduled.";
 "meeting.checkin.late" = "It's too late for this, the time has passed.";
+"meeting.left" = "In %@";
 "meeting.share" = "Let someone know";
 "meeting.title" = "%1$@ with %2$@";
 "meetings.empty.action" = "See plans";

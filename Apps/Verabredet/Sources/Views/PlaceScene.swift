@@ -86,7 +86,7 @@ struct ClearPictureTop: ViewModifier {
     }
 }
 
-/// Ortsbild, darunter die zwei Kreise und rechts die Uhrzeit: Im Bild bleiben beide Dinge ganz zu sehen.
+/// Ortsbild, darunter die zwei Kreise: Im Bild bleiben beide Dinge ganz zu sehen.
 /// Mit `onPicture` (Woche, Treffen) sitzen die Kreise größer auf der Unterkante des Bilds, links neben den zwei Dingen, nicht davor.
 /// Bei sehr großer Schrift nur die Kreise, groß.
 struct DuoPicture: View {
@@ -99,8 +99,6 @@ struct DuoPicture: View {
     var height: CGFloat = 168
     var circle: CGFloat = 72
     var spoken = true
-    /// „19:30“
-    var time: String?
     var onPicture = false
 
     /// So groß, dass beide Kreise auf dem schmalsten Bild links neben Stuhl, Schlittschuh und Tisch enden.
@@ -108,13 +106,10 @@ struct DuoPicture: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 14) {
-                DuoCircles(left: left, right: right, state: state, size: 128, spoken: spoken)
-                if let time { Txt(time, .time) }
-            }
-            // Linke Kante wie Titel und Text.
-            .padding(.top, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            DuoCircles(left: left, right: right, state: state, size: 128, spoken: spoken)
+                // Linke Kante wie Titel und Text.
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } else if onPicture {
             joined
         } else {
@@ -122,7 +117,7 @@ struct DuoPicture: View {
         }
     }
 
-    /// Die Kreise liegen zur Hälfte im Bild, die Uhrzeit rechts darunter auf ihrer Höhe.
+    /// Die Kreise liegen zur Hälfte im Bild. Tag und Uhrzeit stehen im Text, nicht lose daneben.
     private var joined: some View {
         let size = Self.largeCircle
         return ZStack(alignment: .topLeading) {
@@ -132,7 +127,6 @@ struct DuoPicture: View {
                 .padding(.top, height - size / 2)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .overlay(alignment: .bottomTrailing) { clock.frame(height: size / 2) }
     }
 
     private var picture: some View {
@@ -141,7 +135,6 @@ struct DuoPicture: View {
             HStack(alignment: .center, spacing: 12) {
                 DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken).padding(.leading, 3)
                 Spacer(minLength: 0)
-                clock
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,15 +144,6 @@ struct DuoPicture: View {
         PlaceScene(motif: motif, light: light, full: state == .agreed)
             .frame(height: height)
             .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
-    }
-
-    @ViewBuilder
-    private var clock: some View {
-        if let time {
-            Text(time).font(Typo.inter(40, .light).monospacedDigit()).tracking(-1.4)
-                .foregroundStyle(Palette.ink)
-                .fixedSize()
-        }
     }
 }
 

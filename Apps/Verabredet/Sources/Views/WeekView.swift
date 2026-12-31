@@ -320,7 +320,7 @@ struct DayBar: View {
 
 // MARK: Pläne
 
-/// Der nächste Plan: Ortsbild mit den zwei Kreisen auf der Unterkante, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
+/// Der nächste Plan: Ortsbild mit den zwei Kreisen auf der Unterkante, darunter Titel, Tag und Uhrzeit mit der Person und ein Knopf.
 struct LeadPlan: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
@@ -381,9 +381,9 @@ struct LeadPlan: View {
             Button { nav.open(planID: plan.id) } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     DuoPicture(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), left: seats.left, right: seats.right, state: state, height: picture,
-                               time: plan.local.timeText, onPicture: true)
+                               onPicture: true)
                     Txt(PlanText.title(plan.what), .plan).padding(.top, 14)
-                    PairLine(first: withWhom, second: plan.district).padding(.top, 1)
+                    PairLine(first: withWhom, second: plan.district, color: Palette.ink).padding(.top, 2)
                     if let owner = dating.person(plan.ownerID), let prompt = ProfilePrompt(sentences: owner.sentences) {
                         PromptLines(name: owner.firstName, prompt: prompt).padding(.top, 8)
                     }
@@ -400,9 +400,9 @@ struct LeadPlan: View {
         .padding(.top, 16)
     }
 
-    /// „heute mit Jonas, 36“
+    /// „Heute 19:30 mit Jonas, 36“: Tag, Uhrzeit und Person in einem Satz, gleich unter dem Vorschlag.
     private var withWhom: String {
-        let day = plan.local.relativeDay(to: nav.now)
+        let day = PlanText.dayTime(plan.start, now: nav.now, calendar: plan.calendar)
         return dating.person(plan.ownerID).map { T("meeting.title", day, $0.nameAge) } ?? day
     }
 

@@ -232,6 +232,7 @@
 "meeting.checkin" = "Perguntar às %@ se está tudo bem";
 "meeting.checkin.denied" = "As notificações estão desligadas, por isso não há nenhum lembrete marcado.";
 "meeting.checkin.late" = "Já é tarde, a hora já passou.";
+"meeting.left" = "Daqui a %@";
 "meeting.share" = "Avisar alguém";
 "meeting.title" = "%1$@ com %2$@";
 "meetings.empty.action" = "Ver planos";

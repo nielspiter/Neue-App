@@ -232,6 +232,7 @@
 "meeting.checkin" = "O %@ zapytaj, czy wszystko dobrze";
 "meeting.checkin.denied" = "Powiadomienia są wyłączone, więc nie zaplanowano przypomnienia.";
 "meeting.checkin.late" = "Jest już za późno, ten czas minął.";
+"meeting.left" = "Za %@";
 "meeting.share" = "Daj komuś znać";
 "meeting.title" = "%1$@: %2$@";
 "meetings.empty.action" = "Zobacz plany";

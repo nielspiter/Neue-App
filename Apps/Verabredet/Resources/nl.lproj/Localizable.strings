@@ -25,9 +25,9 @@
 "apply.error" = "Schrijf één hele zin van hoogstens 200 tekens.";
 "apply.first" = "Eerst een zin, dan het verzoek";
 "apply.label" = "Jouw zin aan %@";
-"apply.left.few" = "Deze week nog %d verzoeken vrij";
-"apply.left.one" = "Deze week nog %d verzoek vrij";
-"apply.left.other" = "Deze week nog %d verzoeken vrij";
+"apply.left.few" = "Je kunt deze week nog %d verzoeken sturen";
+"apply.left.one" = "Je kunt deze week nog %d verzoek sturen";
+"apply.left.other" = "Je kunt deze week nog %d verzoeken sturen";
 "apply.morePlus" = "Meer verzoeken met Plus";
 "apply.none" = "Deze week geen verzoeken meer";
 "apply.none.monday" = "Maandag begint de telling opnieuw.";
@@ -232,6 +232,7 @@
 "meeting.checkin" = "Om %@ vragen of alles goed is";
 "meeting.checkin.denied" = "Meldingen staan uit, dus er is geen herinnering gepland.";
 "meeting.checkin.late" = "Dat is te laat, het tijdstip is al voorbij.";
+"meeting.left" = "Nog %@";
 "meeting.share" = "Iemand laten weten";
 "meeting.title" = "%1$@ met %2$@";
 "meetings.empty.action" = "Plannen bekijken";

@@ -232,6 +232,7 @@
 "meeting.checkin" = "Preguntar a las %@ si todo va bien";
 "meeting.checkin.denied" = "Las notificaciones están desactivadas, así que no hay ningún aviso programado.";
 "meeting.checkin.late" = "Es demasiado tarde, la hora ya ha pasado.";
+"meeting.left" = "En %@";
 "meeting.share" = "Avisar a alguien";
 "meeting.title" = "%1$@ con %2$@";
 "meetings.empty.action" = "Ver planes";

@@ -25,9 +25,9 @@
 "apply.error" = "Bitte schreiben Sie einen ganzen Satz mit höchstens 200 Zeichen.";
 "apply.first" = "Erst ein Satz, dann die Anfrage";
 "apply.label" = "Ihr Satz an %@";
-"apply.left.few" = "Diese Woche noch %d Anfragen frei";
-"apply.left.one" = "Diese Woche noch %d Anfrage frei";
-"apply.left.other" = "Diese Woche noch %d Anfragen frei";
+"apply.left.few" = "Sie können diese Woche noch %d Anfragen senden";
+"apply.left.one" = "Sie können diese Woche noch %d Anfrage senden";
+"apply.left.other" = "Sie können diese Woche noch %d Anfragen senden";
 "apply.morePlus" = "Mehr Anfragen mit Plus";
 "apply.none" = "Diese Woche keine Anfrage mehr frei";
 "apply.none.monday" = "Am Montag beginnt die Zählung neu.";
@@ -232,6 +232,7 @@
 "meeting.checkin" = "Um %@ fragen, ob alles gut ist";
 "meeting.checkin.denied" = "Mitteilungen sind ausgeschaltet, deshalb ist keine Nachfrage geplant.";
 "meeting.checkin.late" = "Dafür ist es zu spät, der Zeitpunkt ist schon vorbei.";
+"meeting.left" = "Noch %@";
 "meeting.share" = "Jemandem Bescheid geben";
 "meeting.title" = "%1$@ mit %2$@";
 "meetings.empty.action" = "Pläne ansehen";
