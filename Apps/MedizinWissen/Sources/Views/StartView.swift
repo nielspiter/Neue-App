@@ -222,7 +222,8 @@ struct StartView: View {
         let next = queue.first
         return GeometryReader { geo in
             ScrollView {
-                FoldStack(fold: geo.size.height) {
+                // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
+                FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75) {
                     if let next {
                         boldQuestion(next, queue: queue, size: geo.size)
                     } else {
@@ -322,7 +323,7 @@ struct StartView: View {
     private func boldTarget(_ card: StudyCard, size: CGSize) -> CGFloat {
         if isLarge { return QuestionFit.largeHeight }
         let line = UIFont.preferredFont(forTextStyle: .body).lineHeight
-        return QuestionFit.target(card, room: size.height, used: 12 + line, screen: size.width, scale: titleScale)
+        return QuestionFit.target(card, room: size.height, after: size.height - 20, used: 12 + line, screen: size.width, scale: titleScale)
     }
 
     private func boldPage(_ card: StudyCard, page: PageRef, place: Place, queue: [StudyCard], target: CGFloat) -> some View {
@@ -396,7 +397,7 @@ struct StartView: View {
         }
     }
 
-    /// Erstes Mal: dieselbe Seite mit dem Beispielskript, eine Stelle grün, die übrigen grau.
+    /// Erstes Mal: dieselbe Seite mit dem Beispielskript, eine Stelle grün, die übrigen stille Lücken.
     private var boldEmpty: some View {
         GeometryReader { geo in
             ScrollView {
@@ -434,7 +435,7 @@ struct StartView: View {
     private var sampleMarks: [PageMark] {
         SampleDeck.marks("diabetes", known: [1]).enumerated().map { index, mark in
             var copy = mark
-            if mark.look != .known { copy.look = index == 0 ? .covered(lifted: true) : .resting }
+            if mark.look != .known { copy.look = index == 0 ? .covered(lifted: true) : .blank }
             return copy
         }
     }
@@ -659,13 +660,15 @@ enum TileTitle {
 struct FoldStack: Layout {
     /// Sichtbare Höhe ohne Rollen.
     let fold: CGFloat
+    /// Höchste Zeile, die nach unten rückt, als Anteil der sichtbaren Höhe.
+    var most: CGFloat = 0.45
 
     /// Oberkante jeder Zeile. Hohe Teile (Skriptseite, größte Schrift) bleiben an ihrem Platz, sonst entstünde eine große Lücke.
-    static func tops(_ heights: [CGFloat], fold: CGFloat) -> [CGFloat] {
+    static func tops(_ heights: [CGFloat], fold: CGFloat, most: CGFloat = 0.45) -> [CGFloat] {
         var y: CGFloat = 0
         return heights.map { height -> CGFloat in
             let isCut = y < fold && y + height > fold
-            if isCut, height <= fold * 0.45 { y = fold }
+            if isCut, height <= fold * most { y = fold }
             let top = y
             y += height
             return top
@@ -680,13 +683,13 @@ struct FoldStack: Layout {
         let offered = proposal.width ?? 353
         let width = offered.isFinite ? offered : 353
         let all = heights(subviews, width: width)
-        let end = (Self.tops(all, fold: fold).last ?? 0) + (all.last ?? 0)
+        let end = (Self.tops(all, fold: fold, most: most).last ?? 0) + (all.last ?? 0)
         return CGSize(width: width, height: end)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let all = heights(subviews, width: bounds.width)
-        let tops = Self.tops(all, fold: fold)
+        let tops = Self.tops(all, fold: fold, most: most)
         for (index, subview) in subviews.enumerated() {
             let origin = CGPoint(x: bounds.minX, y: bounds.minY + tops[index])
             subview.place(at: origin, proposal: ProposedViewSize(width: bounds.width, height: all[index]))

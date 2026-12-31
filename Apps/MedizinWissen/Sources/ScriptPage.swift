@@ -43,14 +43,32 @@ enum PageStore {
 
     static func cached(_ key: String, dark: Bool, evened: Bool = false) -> UIImage? { cache.object(forKey: name(key, dark, evened)) }
 
+    /// Was gerade umgerechnet wird: Fragt eine zweite Ansicht nach derselben Seite, wartet sie mit, statt noch einmal zu rechnen.
+    @MainActor private static var running: [String: Task<UIImage?, Never>] = [:]
+
     /// Auf dem Hauptstrang, weil das Foto aus der Datenbank kommt; umgerechnet wird im Hintergrund.
     @MainActor
-    static func image(_ ref: PageRef, dark: Bool, evened: Bool = false) async -> UIImage? {
+    static func image(_ ref: PageRef, dark: Bool, evened: Bool = false, priority: TaskPriority = .userInitiated) async -> UIImage? {
         if let image = cached(ref.key, dark: dark, evened: evened) { return image }
+        let key = name(ref.key, dark, evened)
+        if let task = running[key as String] { return await task.value }
         guard let data = ref.load() else { return nil }
-        let image = await Task.detached(priority: .userInitiated) { PagePhoto.prepare(data, dark: dark, evened: evened) }.value
-        if let image { cache.setObject(image, forKey: name(ref.key, dark, evened)) }
+        let task = Task.detached(priority: priority) { PagePhoto.prepare(data, dark: dark, evened: evened) }
+        running[key as String] = task
+        let image = await task.value
+        running[key as String] = nil
+        if let image { cache.setObject(image, forKey: key) }
         return image
+    }
+
+    /// Das unbearbeitete Foto, in Sekundenbruchteilen da: Es steht, bis die umgerechnete Seite fertig ist. Bleibt nicht im Speicher.
+    @MainActor
+    static func plain(_ ref: PageRef) async -> (image: UIImage, isPale: Bool)? {
+        guard let data = ref.load() else { return nil }
+        return await Task.detached(priority: .userInitiated) { () -> (image: UIImage, isPale: Bool)? in
+            guard let image = PagePhoto.prepare(data, dark: false) else { return nil }
+            return (image, PagePhoto.isPale(image))
+        }.value
     }
 
     private static func name(_ key: String, _ dark: Bool, _ evened: Bool) -> NSString {
@@ -66,15 +84,36 @@ enum PagePhoto {
     /// `evened` für Ausschnitte: helles Papier ohne Schatten. Ganze Seiten behalten das Licht des Fotos.
     static func prepare(_ data: Data, dark: Bool, evened: Bool = false) -> UIImage? {
         guard let photo = UIImage(data: data) else { return nil }
-        let image = evened ? (self.evened(photo) ?? photo) : photo
-        guard dark else { return image.preparingForDisplay() ?? image }
-        return darkened(image, paper: SampleDeck.corners(of: data) ?? sheet(in: image)) ?? image
+        guard dark || evened, let source = CIImage(image: photo), source.extent.width > 0 else { return photo.preparingForDisplay() ?? photo }
+        // Beide Schritte in einem Durchgang rechnen: Einzeln dauerte die dunkle Seite doppelt so lange.
+        let isBright = brightness(source) > 0.6
+        var result = source
+        if evened, isBright { result = self.evened(source) }
+        if dark { result = darkened(result, isBright: isBright, paper: isBright ? SampleDeck.corners(of: data) ?? sheet(in: photo) : nil) }
+        guard let output = context.createCGImage(result, from: source.extent) else { return photo }
+        return UIImage(cgImage: output)
+    }
+
+    /// Helle Seite? Schnell und ohne Umrechnung, für das Foto, das bis zur fertigen Seite dasteht.
+    static func isPale(_ image: UIImage) -> Bool {
+        guard let photo = image.cgImage else { return true }
+        let side = 8
+        var pixels = [UInt8](repeating: 0, count: side * side)
+        let isDrawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let small = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
+                                        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            small.interpolationQuality = .medium
+            small.draw(photo, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard isDrawn else { return true }
+        let sum: Int = pixels.reduce(0) { $0 + Int($1) }
+        return Double(sum) / Double(pixels.count * 255) > 0.6
     }
 
     /// Teilt das Foto durch sein eigenes Licht (hellster Wert ringsum, weichgezeichnet): Das Papier wird hell und gleichmäßig, Schrift und
-    /// Stift bleiben. Ein Fünftel des Lichts bleibt stehen, damit es ein Foto bleibt. Dunkle Seiten: `nil`.
-    static func evened(_ image: UIImage) -> UIImage? {
-        guard let source = CIImage(image: image), source.extent.width > 0, brightness(source) > 0.6 else { return nil }
+    /// Stift bleiben. Ein Fünftel des Lichts bleibt stehen, damit es ein Foto bleibt. Nur für helle Seiten.
+    private static func evened(_ source: CIImage) -> CIImage {
         let scale = 180 / source.extent.width
         let light = source
             .applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: scale, kCIInputAspectRatioKey: 1])
@@ -84,32 +123,22 @@ enum PagePhoto {
             .transformed(by: CGAffineTransform(scaleX: 1 / scale, y: 1 / scale))
             .cropped(to: source.extent)
         // Farbig abwedeln rechnet Foto / (1 - Vorlage); mit 0,8 - 0,8 · Licht wird daraus Foto / (0,2 + 0,8 · Licht).
-        let result = scaled(light, by: -0.8, bias: (0.8, 0.8, 0.8))
+        return scaled(light, by: -0.8, bias: (0.8, 0.8, 0.8))
             .applyingFilter("CIColorDodgeBlendMode", parameters: [kCIInputBackgroundImageKey: source])
-        guard let output = context.createCGImage(result, from: source.extent) else { return nil }
-        return UIImage(cgImage: output)
+            .applyingFilter("CIColorClamp")
+            .cropped(to: source.extent)
     }
 
     /// Helle Seiten werden im Dunkelmodus umgekehrt (dunkles Papier, helle Schrift, Farben bleiben), dunkle Fotos nur gedämpft.
     /// `paper` sind die Ecken des Blatts: Der Tisch ringsum wird nicht umgekehrt, sondern nur dunkler.
-    static func darkened(_ image: UIImage, paper: [CGPoint]? = nil) -> UIImage? {
-        guard let source = CIImage(image: image) else { return nil }
-        let result: CIImage
-        if brightness(source) > 0.6 {
-            let inverted = source.applyingFilter("CIColorInvert").applyingFilter("CIHueAdjust", parameters: [kCIInputAngleKey: Double.pi])
-            let sheet = scaled(inverted, by: 0.80, bias: (0.105, 0.112, 0.138))
-            if let paper, let mask = paperMask(paper, size: source.extent.size) {
-                result = sheet.applyingFilter("CIBlendWithMask", parameters: [
-                    kCIInputBackgroundImageKey: scaled(source, by: 0.42, bias: (0, 0, 0)), kCIInputMaskImageKey: mask
-                ])
-            } else {
-                result = sheet
-            }
-        } else {
-            result = scaled(source, by: 0.80, bias: (0, 0, 0))
-        }
-        guard let output = context.createCGImage(result, from: source.extent) else { return nil }
-        return UIImage(cgImage: output)
+    private static func darkened(_ source: CIImage, isBright: Bool, paper: [CGPoint]?) -> CIImage {
+        guard isBright else { return scaled(source, by: 0.80, bias: (0, 0, 0)) }
+        let inverted = source.applyingFilter("CIColorInvert").applyingFilter("CIHueAdjust", parameters: [kCIInputAngleKey: Double.pi])
+        let sheet = scaled(inverted, by: 0.80, bias: (0.105, 0.112, 0.138))
+        guard let paper, let mask = paperMask(paper, size: source.extent.size) else { return sheet }
+        return sheet.applyingFilter("CIBlendWithMask", parameters: [
+            kCIInputBackgroundImageKey: scaled(source, by: 0.42, bias: (0, 0, 0)), kCIInputMaskImageKey: mask
+        ])
     }
 
     /// Weiß auf dem Blatt, sonst schwarz. Knapp innerhalb der Kante und weich, damit kein heller Saum bleibt.
@@ -191,6 +220,8 @@ struct PageMark: Identifiable, Equatable {
         case known
         /// Später dran: ebenfalls verdeckt, aber grau, damit Grün allein die gesuchte Stelle zeigt.
         case resting
+        /// Wie `resting`, in der neuen Gestaltung: eine stille Lücke im Papier mit feiner Linie, wie in einem Lückentext.
+        case blank
     }
 
     let id: String
@@ -206,6 +237,8 @@ struct StripShape: View, Animatable {
     var lifted = false
     /// Grau statt grün: noch verdeckt, aber gerade nicht gefragt.
     var resting = false
+    /// Stille Lücke statt Streifen; verdeckt genauso vollständig.
+    var blank = false
     @Environment(\.colorScheme) private var scheme
 
     var animatableData: CGFloat {
@@ -221,11 +254,17 @@ struct StripShape: View, Animatable {
         Canvas { context, _ in
             guard peeled < 0.995 else { return }
             context.translateBy(x: h, y: h)
-            draw(in: &context, dark: dark)
+            if blank { drawBlank(in: context, dark: dark) } else { draw(in: &context, dark: dark) }
         }
         // Platz für das umgeschlagene Ende, das über den Streifen hinausragt.
         .frame(width: w + 2 * h, height: 3 * h)
         .allowsHitTesting(false)
+    }
+
+    private func drawBlank(in context: GraphicsContext, dark: Bool) {
+        context.fill(Path(CGRect(x: 0, y: 0, width: w, height: h)), with: .color(Color(hex: dark ? 0x282A2F : 0xEBECEE)))
+        let line = CGRect(x: h * 0.05, y: h * 0.86, width: max(1, w - h * 0.1), height: 1)
+        context.fill(Path(line), with: .color(Color(hex: dark ? 0x7C8291 : 0x8D94A3)))
     }
 
     private func draw(in context: inout GraphicsContext, dark: Bool) {
@@ -302,6 +341,7 @@ struct ScriptPage: View {
     var onPullTap: () -> Void = {}
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.photoTone) private var tone
 
     private var height: CGFloat { width * image.size.height / max(image.size.width, 1) }
 
@@ -309,6 +349,7 @@ struct ScriptPage: View {
         ZStack(alignment: .topLeading) {
             Image(uiImage: image)
                 .resizable()
+                .modifier(PhotoTone(tone: tone))
                 .frame(width: width, height: height)
                 .contentShape(Rectangle())
                 .onTapGesture(coordinateSpace: .local) { point in
@@ -345,7 +386,8 @@ struct ScriptPage: View {
             // Als Auflage, nicht im ZStack: Der Streifen zeichnet über seinen Rand hinaus und würde den Marker dort auf drei Zeilen aufziehen.
             // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
             .overlay {
-                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting)
+                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting,
+                           blank: mark.look == .blank)
             }
         .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
         .overlay { if mark.id == pullID { pull(box) } }
@@ -354,7 +396,7 @@ struct ScriptPage: View {
 
     private func share(_ look: PageMark.Look) -> CGFloat {
         switch look {
-        case .covered, .resting: return 0
+        case .covered, .resting, .blank: return 0
         case .peeled(let share): return share
         case .known: return 1
         }
@@ -362,7 +404,7 @@ struct ScriptPage: View {
 
     private func showsMarker(_ look: PageMark.Look) -> Bool {
         switch look {
-        case .covered, .resting: return false
+        case .covered, .resting, .blank: return false
         case .peeled, .known: return true
         }
     }
@@ -389,26 +431,63 @@ struct ScriptPage: View {
     }
 }
 
-/// Lädt eine Seite und zeigt bis dahin ein leeres Blatt.
+/// Vorläufige Tönung des unbearbeiteten Fotos im Dunkelmodus, ungefähr wie die fertig umgerechnete Seite.
+struct PhotoTone: ViewModifier {
+    enum Tone { case none, inverted, dimmed }
+    let tone: Tone
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch tone {
+        case .none: content
+        case .inverted: content.colorInvert().hueRotation(.degrees(180)).colorMultiply(Color(white: 0.8)).brightness(0.11)
+        case .dimmed: content.colorMultiply(Color(white: 0.5))
+        }
+    }
+}
+
+private struct PhotoToneKey: EnvironmentKey {
+    static let defaultValue = PhotoTone.Tone.none
+}
+
+extension EnvironmentValues {
+    var photoTone: PhotoTone.Tone {
+        get { self[PhotoToneKey.self] }
+        set { self[PhotoToneKey.self] = newValue }
+    }
+}
+
+/// Lädt eine Seite. Bis sie umgerechnet ist (im Dunkelmodus einige Sekunden), steht das unbearbeitete Foto da und nie nur eine leere Fläche.
 struct PageLoader<Content: View>: View {
     let page: PageRef
     /// Höhe des leeren Blatts; ohne Angabe A4.
     var height: CGFloat? = nil
     /// Papier aufhellen (Ausschnitte).
     var isEvened = false
+    /// Kleine Vorschauen warten, bis die große Seite umgerechnet ist.
+    var priority: TaskPriority = .userInitiated
     @ViewBuilder let content: (UIImage) -> Content
     @Environment(\.colorScheme) private var scheme
     @State private var loaded: UIImage?
     @State private var loadedKey = ""
+    @State private var plain: UIImage?
+    @State private var plainKey = ""
+    @State private var plainIsPale = true
 
     private var isDark: Bool { scheme == .dark }
     private var key: String { page.key + (isDark ? "-dark" : "") + (isEvened ? "-evened" : "") }
     private var image: UIImage? { PageStore.cached(page.key, dark: isDark, evened: isEvened) ?? (loadedKey == key ? loaded : nil) }
 
+    private var tone: PhotoTone.Tone {
+        guard image == nil, isDark else { return .none }
+        // Bei ganzen Seiten liegt der Tisch mit im Bild; umgekehrt wäre er grell.
+        return isEvened && plainIsPale ? .inverted : .dimmed
+    }
+
     var body: some View {
         Group {
-            if let image {
-                content(image)
+            if let shown = image ?? (plainKey == page.key ? plain : nil) {
+                content(shown).environment(\.photoTone, tone)
             } else if let height {
                 Rectangle().fill(Palette.card).frame(height: height)
             } else {
@@ -417,10 +496,18 @@ struct PageLoader<Content: View>: View {
         }
         .task(id: key) {
             let wanted = key
-            let image = await PageStore.image(page, dark: isDark, evened: isEvened)
+            if self.image == nil, isDark || isEvened, let quick = await PageStore.plain(page), !Task.isCancelled {
+                plain = quick.image
+                plainIsPale = quick.isPale
+                plainKey = page.key
+            }
             guard !Task.isCancelled else { return }
-            loaded = image
+            let ready = await PageStore.image(page, dark: isDark, evened: isEvened, priority: priority)
+            // Gelingt das Umrechnen nicht, bleibt das unbearbeitete Foto stehen.
+            guard !Task.isCancelled, let ready else { return }
+            loaded = ready
             loadedKey = wanted
+            plain = nil
         }
     }
 }
@@ -458,7 +545,7 @@ struct PageTile: View {
 
     var body: some View {
         GeometryReader { geo in
-            PageLoader(page: page, height: geo.size.height) { image in
+            PageLoader(page: page, height: geo.size.height, priority: .utility) { image in
                 let ratio = image.size.height / max(image.size.width, 1)
                 ScriptPage(image: image, marks: marks, width: max(geo.size.width, geo.size.height / ratio))
             }

@@ -44,11 +44,21 @@ enum TodayQueue {
     }
 }
 
+extension PageMark {
+    /// Neue Gestaltung: Nur die gefragte Stelle fällt auf, alles andere Verdeckte ist eine stille Lücke.
+    var quiet: PageMark {
+        guard look == .resting else { return self }
+        var copy = self
+        copy.look = .blank
+        return copy
+    }
+}
+
 extension Deck {
-    /// Streifen um die gefragte Stelle: sie selbst grün, was noch drankommt grau, Gewusstes mit hellem Marker.
+    /// Streifen um die gefragte Stelle: sie selbst grün, was noch drankommt als stille Lücke, Gewusstes mit hellem Marker.
     func asking(_ card: StudyCard, look: PageMark.Look, coming: [StudyCard], now: Date = .now) -> [PageMark] {
         guard let place = card.place else { return [] }
-        let grey = resting(around: place, of: card, coming: coming, now: now)
+        let grey = resting(around: place, of: card, coming: coming, now: now).map(\.quiet)
         let covered: [CGRect] = place.answer + grey.flatMap(\.rects)
         let ids = Set(coming.map(\.id))
         let open = cards.filter { other in
@@ -63,10 +73,10 @@ extension Deck {
     }
 }
 
-/// Maße der Seite „Frage oben, Skript darunter“: Titel ohne Bruch im Wort, und so viel Skript, dass die Antwort darunter noch Platz hat.
+/// Maße der Seite „Frage oben, Skript darunter“: Titel ohne Bruch im Wort, und so viel Skript, wie darunter Platz hat.
 @MainActor
 enum QuestionFit {
-    static let mostHeight: CGFloat = 445
+    static let mostHeight: CGFloat = 600
     static let leastHeight: CGFloat = 180
     /// Größte Schrift: wenige Zeilen, damit Frage und Seite zusammen zu sehen sind.
     static let largeHeight: CGFloat = 160
@@ -90,13 +100,14 @@ enum QuestionFit {
         return max(14, base * room / (widest * 1.06))
     }
 
-    /// Höhe des Skriptausschnitts. `room` ist die sichtbare Höhe ohne Knöpfe, `used` was über der Frage steht.
-    static func target(_ card: StudyCard, room: CGFloat, used: CGFloat, screen: CGFloat, scale: CGFloat) -> CGFloat {
+    /// Höhe des Skriptausschnitts: Er füllt den Platz unter der Frage. `room` ist die sichtbare Höhe ohne Knöpfe, `used` was über der Frage
+    /// steht, `after` die sichtbare Höhe nach dem Aufdecken: Dann rückt die Frage nach oben weg, und Seite und Antwort passen zusammen ins Bild.
+    static func target(_ card: StudyCard, room: CGFloat, after: CGFloat, used: CGFloat, screen: CGFloat, scale: CGFloat) -> CGFloat {
         let width = screen - 2 * Palette.margin
         let title = height(card.front, font: titleFont(size(card.front, screen: screen, scale: scale), scale), width: width)
-        let left = room - used - title - 20
-        let answer = min(max(60, answerHeight(card, width: width, scale: scale)), room * 0.45)
-        return min(mostHeight, max(leastHeight, left - answer))
+        let left = room - used - title - 20 - 12
+        let answer = min(max(60, answerHeight(card, width: width, scale: scale)), after * 0.45)
+        return min(mostHeight, max(leastHeight, min(left, after - answer)))
     }
 
     /// Platz unter dem Ausschnitt für die Antwort, samt „bitte prüfen“.
@@ -140,16 +151,12 @@ struct QuestionWindow: View {
     private var height: CGFloat { isFrozen ? (kept ?? target) : target }
 
     var body: some View {
-        Group {
-            if rows != nil || hasLooked {
-                // Ohne erkannte Zeilen der bisherige, kleinere Ausschnitt um die Stelle.
-                PageWindow(page: page, marks: marks, place: place, target: rows == nil ? min(height, 215) : height,
-                           zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27, reach: reach, rows: rows, pullID: pullID,
-                           onPull: onPull, onPullEnd: onPullEnd, onPullTap: onPullTap)
-            } else {
-                Rectangle().fill(Palette.card).frame(height: height)
-            }
-        }
+        // Ohne erkannte Zeilen der kleinere Ausschnitt um die Stelle, auch solange die Seite noch gelesen wird: nie eine leere Fläche.
+        // Bis dahin bleibt der Platz frei, damit darunter nichts springt.
+        PageWindow(page: page, marks: marks, place: place, target: rows == nil ? min(height, 215) : height,
+                   zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27, reach: reach, rows: rows, pullID: pullID,
+                   onPull: onPull, onPullEnd: onPullEnd, onPullTap: onPullTap)
+        .frame(minHeight: rows == nil && !hasLooked ? height : nil, alignment: .top)
         .frame(maxWidth: .infinity)
         .onChange(of: target, initial: true) { _, new in if !isFrozen { kept = new } }
         .task(id: page.key) {

@@ -111,9 +111,9 @@ struct LearnView: View {
                     guard isSecondTry(card), !isLarge || isBold else { return }
                     withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
                 }
-                // Neue Gestaltung: Passt die Antwort nicht unter die Seite, rückt die Seite nach oben und die Antwort ins Bild.
+                // Neue Gestaltung: Passt die Antwort nicht unter die Seite, rückt die Seite nach oben und die Antwort ins Bild. Passt alles, bewegt sich nichts.
                 .onChange(of: revealed) { _, isOpen in
-                    guard isOpen, isBold, !card.isQuestion, isLarge || card.back.count > 160 else { return }
+                    guard isOpen, isBold, !card.isQuestion else { return }
                     withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.45)) { proxy.scrollTo(Self.pageID, anchor: .top) }
                 }
                 .task(id: run.index) { await prepareHint(card) }
@@ -212,7 +212,8 @@ struct LearnView: View {
 
     /// Andere Stellen dieser Seite, die heute oder in dieser Runde noch drankommen.
     private func resting(_ card: StudyCard, _ place: Place?) -> [PageMark] {
-        card.deck?.resting(around: place, of: card, coming: run.coming) ?? []
+        let marks = card.deck?.resting(around: place, of: card, coming: run.coming) ?? []
+        return isBold ? marks.map(\.quiet) : marks
     }
 
     private func reveal() {
@@ -244,7 +245,7 @@ struct LearnView: View {
         }
     }
 
-    /// Oben die Frage, darunter die eigene Seite, die Antwort an ihrer Stelle. Beim Aufdecken bleibt beides stehen.
+    /// Oben die Frage, darunter die eigene Seite, die Antwort an ihrer Stelle. Beim Aufdecken rückt die Seite nur so weit nach oben, wie die Antwort Platz braucht.
     private func boldCard(_ card: StudyCard, size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(card.front, size: QuestionFit.size(card.front, screen: size.width, scale: titleScale))
@@ -266,7 +267,7 @@ struct LearnView: View {
         if isLarge { return QuestionFit.largeHeight }
         if run.index == 0, let target = session.target { return target }
         let room = size.height - (revealed ? 0 : 38)
-        return QuestionFit.target(card, room: room, used: 8, screen: size.width, scale: titleScale)
+        return QuestionFit.target(card, room: room, after: size.height - (revealed ? 0 : 38), used: 8, screen: size.width, scale: titleScale)
     }
 
     private func boldPage(_ card: StudyCard, page: PageRef, place: Place, target: CGFloat) -> some View {
@@ -339,7 +340,8 @@ struct LearnView: View {
     /// Der Ausschnitt, in dem die Antwort steht. Sie bleibt verdeckt, bis man den Streifen abzieht; das gilt dann als nicht gewusst.
     private func scriptHint(_ hint: ScriptHint, _ card: StudyCard, page: PageRef, place: Place, target: CGFloat = 140) -> some View {
         let strips = marks(card, place)
-        let traces = hint.marks(besides: strips.flatMap(\.rects))
+        let grey = hint.marks(besides: strips.flatMap(\.rects))
+        let traces = isBold ? grey.map(\.quiet) : grey
         return VStack(alignment: .leading, spacing: 8) {
             Text(T("learn.hint.script")).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             PageWindow(page: page, marks: traces + strips, place: place, target: target, zoom: isLarge ? 1.3 : 1.27,

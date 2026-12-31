@@ -21,7 +21,7 @@ final class BoldStartTests: XCTestCase {
                 let rows = try XCTUnwrap(PageRows(lines))
                 let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
                 for place in places {
-                    for target in [180, 290, 435] as [CGFloat] {
+                    for target in [180, 290, 435, 560] as [CGFloat] {
                         let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 420, target: target, zoom: 1.27, rows: rows)
                         let top = -crop.page.minY / crop.page.height
                         let bottom = top + crop.height / crop.page.height
@@ -96,7 +96,7 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(TodayQueue.answered(cards, now: soon) + Repetition.dueCards(cards, now: soon).count, 5)
     }
 
-    /// Nur die gefragte Stelle ist grün, Offenes grau, Gewusstes hell.
+    /// Nur die gefragte Stelle ist grün, Offenes eine stille Lücke, Gewusstes hell.
     func testMarksAroundTheQuestion() throws {
         let context = try XCTUnwrap(container).mainContext
         let deck = Deck(title: "Skript", subject: "other")
@@ -107,7 +107,7 @@ final class BoldStartTests: XCTestCase {
         let known = card("gewusst", y: 0.6, due: .distantFuture)
         for card in [asked, open, known] { deck.add(card) }
         let marks = deck.asking(asked, look: .covered(lifted: true), coming: [asked, open])
-        XCTAssertEqual(marks.map(\.look), [.known, .resting, .covered(lifted: true)])
+        XCTAssertEqual(marks.map(\.look), [.known, .blank, .covered(lifted: true)])
         XCTAssertEqual(marks.last?.id, asked.id.uuidString)
         asked.place = nil
         XCTAssertTrue(deck.asking(asked, look: .covered(lifted: true), coming: []).isEmpty)
@@ -123,11 +123,30 @@ final class BoldStartTests: XCTestCase {
         XCTAssertLessThanOrEqual((word as NSString).size(withAttributes: [.font: font]).width, 335)
         let short = StudyCard(front: "Welches Hormon senkt den Blutzucker?", back: "Insulin.")
         let long = StudyCard(front: short.front, back: String(repeating: "Eine lange Antwort. ", count: 20))
-        let high = QuestionFit.target(short, room: 650, used: 35, screen: 420, scale: 1)
-        let low = QuestionFit.target(long, room: 650, used: 35, screen: 420, scale: 1)
+        let high = QuestionFit.target(short, room: 650, after: 630, used: 35, screen: 420, scale: 1)
+        let low = QuestionFit.target(long, room: 650, after: 630, used: 35, screen: 420, scale: 1)
         XCTAssertGreaterThan(high, low)
         XCTAssertGreaterThanOrEqual(low, QuestionFit.leastHeight)
         XCTAssertLessThanOrEqual(high, QuestionFit.mostHeight)
+        // Der Ausschnitt füllt den Platz unter der Frage, statt eine leere Fläche zu lassen.
+        XCTAssertGreaterThan(high, 440)
+    }
+
+    /// iPhone SE: Die Reihe der Skripte beginnt ganz unter dem Knopf statt angeschnitten darüber.
+    func testDecksStartBelowTheFold() {
+        XCTAssertEqual(FoldStack.tops([410, 290, 40], fold: 463, most: 0.75), [0, 463, 753])
+        XCTAssertEqual(FoldStack.tops([130, 290, 40], fold: 463, most: 0.75), [0, 130, 420])
+        XCTAssertEqual(FoldStack.tops([410, 500], fold: 463, most: 0.75), [0, 410])
+    }
+
+    /// Bis die dunkle Seite umgerechnet ist, steht das unbearbeitete Foto da.
+    func testPageNeverStaysEmpty() async throws {
+        let page = PageRef(key: "test-\(UUID().uuidString)", load: { SampleDeck.pageJPEG("diabetes", language: "de") })
+        let plain = await PageStore.plain(page)
+        XCTAssertEqual(plain?.isPale, true)
+        let dark = await PageStore.image(page, dark: true, evened: true)
+        XCTAssertNotNil(dark)
+        XCTAssertNotNil(PageStore.cached(page.key, dark: true, evened: true))
     }
 
     /// Die Frage der Startseite steht vorn in der Runde, gezählt wird dort wie immer.
