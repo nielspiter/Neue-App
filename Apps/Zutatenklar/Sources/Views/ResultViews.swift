@@ -450,9 +450,10 @@ struct CheckResultContent: View {
             }
             .padding(.top, 12)
         }
-        // Aufgeklapptes zählt nicht: Sonst schrumpfte das Foto beim Antippen einer Zeile.
+        // Gemessen wird immer die geschlossene Seite, auch wenn schon eine Zeile offen ist (`CauseRows`): Höhe des Fotos und Platz des
+        // Allergie-Hinweises bleiben beim Öffnen und Schließen gleich, Aufgeklapptes schiebt nur nach unten.
         .onPreferenceChange(FirstScreenRest.self) { rest in
-            if selected == nil, !showsAllCauses, abs(rest - firstScreenRest) > 0.5 { firstScreenRest = rest }
+            if !showsAllCauses, abs(rest - firstScreenRest) > 0.5 { firstScreenRest = rest }
         }
     }
 
@@ -821,7 +822,8 @@ struct ResultVerdict: View {
                 .countsForFirstScreen()
                 photoParts.photo.padding(.horizontal, -ZKStyle.margin)
                 // Strittiges ohne Folge (Aroma) steht hier als eigene Zeile mit Erklärung statt als Satz.
-                photoParts.rows.padding(.top, photoParts.isTight ? 2 : 6).countsForFirstScreen()
+                Color.clear.frame(height: photoParts.isTight ? 2 : 6).countsForFirstScreen()
+                photoParts.rows
             } else {
                 verdictRow
                 causes.padding(.top, 12)

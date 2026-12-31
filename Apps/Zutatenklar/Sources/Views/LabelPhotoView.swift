@@ -119,11 +119,12 @@ struct CauseRows: View {
         let hidden: Int = all.count - shown.count + hints.count - shownHints.count
         VStack(alignment: .leading, spacing: 0) {
             ForEach(shown + shownHints) { entry in
-                row(entry)
+                // Nur die geschlossene Zeile zählt, nie das Aufgeklappte: Sonst richtete sich das Foto nach dem, was gerade offen ist.
+                row(entry).countsForFirstScreen()
                 if selected == entry.id { detail(entry.item).padding(.bottom, 10) }
             }
             if hidden > 0 {
-                Button(T("mark.more", hidden)) { showsAll = true }.buttonStyle(ZKLinkButtonStyle())
+                Button(T("mark.more", hidden)) { showsAll = true }.buttonStyle(ZKLinkButtonStyle()).countsForFirstScreen()
             }
         }
     }

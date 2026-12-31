@@ -1,4 +1,6 @@
 import CoreGraphics
+import SwiftUI
+import UIKit
 import XCTest
 import PhotoCore
 @testable import Zutatenklar
@@ -254,5 +256,44 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(word.after, ",")
         XCTAssertEqual(Rules.hints(results).count, 1)
         XCTAssertEqual(ResultWording.causeItems(results).map(\.item.index), [0])
+    }
+
+    // MARK: Erstes Bild
+
+    /// Nimmt die gemessene Höhe aus der Ansicht entgegen.
+    private final class Measured: @unchecked Sendable { var height: CGFloat = 0 }
+
+    /// Gemessene Höhe der Zeilen ohne Aufgeklapptes, und wie hoch sie wirklich sind.
+    private func heights(_ results: [IngredientResult], selected: Int?) -> (counted: CGFloat, real: CGFloat) {
+        let measured = Measured()
+        let rows = CauseRows(results: results, namesDiets: false, selected: .constant(selected), showsAll: .constant(false)) { item in
+            IngredientDetail(result: item, diets: [.halal], onKnowMore: {}, onLexicon: nil)
+        }
+        let page = rows.frame(width: 330).fixedSize(horizontal: false, vertical: true)
+            .onPreferenceChange(FirstScreenRest.self) { measured.height = $0 }
+        let host = UIHostingController(rootView: page)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        window.rootViewController = host
+        window.isHidden = false
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let real: CGFloat = host.sizeThatFits(in: CGSize(width: 375, height: 5_000)).height
+        window.isHidden = true
+        return (measured.height, real)
+    }
+
+    /// Eine geöffnete Zeile ändert nichts daran, wie hoch das Foto wird und wo der Allergie-Hinweis steht.
+    func testOpenRowDoesNotChangeTheFirstScreen() throws {
+        let product = ProductInfo(name: "Test", brand: "", labelLanguage: "de")
+        let items: [ReadIngredient] = [.typed("Zucker"), .typed("Gelatine")]
+        let reading = LabelReading(isIngredientList: true, readable: .full, product: product, rawText: "Zucker, Gelatine",
+                                   ingredients: items, seals: [], mayContain: [], photoTip: "")
+        let results = Rules.results(for: reading, overrides: [:], profile: halal)
+        let open: Int = try XCTUnwrap(results.first { $0.worst != .fits }?.index)
+        let closed = heights(results, selected: nil)
+        let opened = heights(results, selected: open)
+        XCTAssertGreaterThan(closed.counted, 40)
+        XCTAssertGreaterThan(opened.real, closed.real + 40, "die Erklärung ist wirklich offen")
+        XCTAssertEqual(opened.counted, closed.counted, accuracy: 0.5)
     }
 }
