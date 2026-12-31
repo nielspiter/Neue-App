@@ -31,6 +31,38 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertTrue(store.speicherfehler)
     }
 
+    /// Lässt sich das Löschen einer Szene nicht sichern, bleibt ihr Foto liegen.
+    func testPhotoStaysWhenDeletingCannotBeSaved() throws {
+        let folder = ordner()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let store = WortSpeicher(folder: folder)
+        let bild = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
+        let szene = store.addScene(title: "Küche", language: "it", words: [wort("piatto")], image: bild)
+        let foto = folder.appendingPathComponent("Fotos").appendingPathComponent(try XCTUnwrap(szene.photoFile))
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        store.deleteScene(szene.id)
+        XCTAssertTrue(store.speicherfehler)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: foto.path))
+        XCTAssertNotNil(WortSpeicher(folder: folder).scene(id: szene.id))
+    }
+
+    /// Gesperrte Datei: Eine Änderung überschreibt nichts und gilt nicht als gesichert.
+    func testLockedFileIsNeverOverwritten() throws {
+        let folder = ordner()
+        let datei = folder.appendingPathComponent("wortfang.json").path
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let szene = WortSpeicher(folder: folder).addScene(title: "Küche", language: "it", words: [wort("piatto")], image: nil)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: datei)
+        let store = WortSpeicher(folder: folder)
+        store.addScene(title: "Bad", language: "it", words: [wort("sapone")], image: nil)
+        XCTAssertTrue(store.speicherfehler)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: datei)
+        XCTAssertNotNil(WortSpeicher(folder: folder).scene(id: szene.id))
+    }
+
     func testSwipedWordComesBackToItsPlace() throws {
         let folder = ordner()
         let store = WortSpeicher(folder: folder)

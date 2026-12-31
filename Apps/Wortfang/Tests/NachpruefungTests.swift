@@ -68,7 +68,7 @@ final class NachpruefungTests: XCTestCase {
         for art in arten {
             gruende[art["NSPrivacyAccessedAPIType"] as? String ?? ""] = art["NSPrivacyAccessedAPITypeReasons"] as? [String]
         }
-        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
         XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
     }
 

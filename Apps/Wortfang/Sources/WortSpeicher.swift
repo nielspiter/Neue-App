@@ -327,12 +327,14 @@ final class WortSpeicher {
 
     func deleteScene(_ id: UUID) {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
-        if let name = scenes[index].photoFile {
-            try? FileManager.default.removeItem(at: photoFolder.appendingPathComponent(name))
-            bilder.removeObject(forKey: name as NSString)
-        }
+        let foto = scenes[index].photoFile
         scenes.remove(at: index)
         save()
+        // Das Foto geht erst, wenn die Szene wirklich weg ist: Sonst käme sie beim nächsten Öffnen ohne Foto zurück.
+        if let foto, !speicherfehler {
+            try? FileManager.default.removeItem(at: photoFolder.appendingPathComponent(foto))
+            bilder.removeObject(forKey: foto as NSString)
+        }
     }
 
     /// Wort ändern (z. B. nach „bitte prüfen“). Steht dasselbe Wort in mehreren Fotos, gilt eine Korrektur für alle.
@@ -478,6 +480,9 @@ final class WortSpeicher {
         speicherfehler = false
         // Ließ sich die Datei nicht entfernen, wird sie wenigstens geleert.
         if FileManager.default.fileExists(atPath: file.path) { save() }
+        // Fotos oder Sicherungen liegen noch da: Das sagt die App.
+        let rest = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        if rest.contains(where: { $0 != file.lastPathComponent }) { speicherfehler = true }
     }
 
     /// Nur für Bildschirmfotos: Tage mit Runde nachtragen.
@@ -542,8 +547,13 @@ final class WortSpeicher {
         guard let stored = try? decoder.decode(Ablage.self, from: data) else {
             // Beschädigt: beiseitelegen statt überschreiben.
             let sicherung = folder.appendingPathComponent("wortfang-beschaedigt-\(Int(Date().timeIntervalSince1970)).json")
-            try? FileManager.default.moveItem(at: file, to: sicherung)
-            beschaedigt = true
+            do {
+                try FileManager.default.moveItem(at: file, to: sicherung)
+                beschaedigt = true
+            } catch {
+                // Geht das nicht, wird die Datei auch nicht überschrieben.
+                gelesen = false
+            }
             return
         }
         scenes = stored.scenes
@@ -565,7 +575,11 @@ final class WortSpeicher {
     }
 
     private func save() {
-        guard gelesen else { return }
+        guard gelesen else {
+            // Die Datei ist noch gesperrt: nicht überschreiben, aber auch nicht so tun, als wäre es gesichert.
+            speicherfehler = true
+            return
+        }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         do {
