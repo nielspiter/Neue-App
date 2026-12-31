@@ -1,0 +1,62 @@
+[
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": true
+ },
+ {
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
+  "fotos": true
+ },
+ {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": true
+ },
+ {
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
+  "fotos": true
+ },
+ {
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
+  "fotos": true
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true
+ },
+ {
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
+  "fotos": true
+ },
+ {
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
+  "fotos": true
+ },
+ {
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
+  "fotos": true
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true
+ }
+]

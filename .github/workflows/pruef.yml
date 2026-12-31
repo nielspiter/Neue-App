@@ -1,0 +1,80 @@
+# Prüflauf ohne Niels' Mac: baut und testet nur die Apps aus liste.json (Prüfzweige) und legt Fotos auf claude/pruef-bilder.
+name: Prüflauf
+on:
+  push:
+    branches: [claude/pruef-lauf]
+permissions:
+  contents: write
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.l.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "apps=$(jq -c . liste.json)" >> "$GITHUB_OUTPUT"
+  app:
+    needs: liste
+    name: ${{ matrix.e.app }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        e: ${{ fromJSON(needs.liste.outputs.apps) }}
+    env:
+      APP: ${{ matrix.e.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.e.zweig }}
+      - uses: actions/checkout@v4
+        with:
+          path: _lauf
+      - run: brew install xcodegen
+      - name: Bauen
+        run: |
+          git rev-parse HEAD
+          cd "Apps/$APP" && xcodegen generate >/dev/null
+          SIM=$(../../scripts/pick_simulator.sh); echo "SIM=$SIM" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild build-for-testing -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/bau.log" | grep -aE "error:|BUILD" | sort -u | head -60
+      - name: Testen
+        id: test
+        continue-on-error: true
+        run: |
+          cd "Apps/$APP"; set -o pipefail
+          xcodebuild test-without-building -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -skip-testing:"${APP}Tests/StoreFlowTests" 2>&1 | tee "$RUNNER_TEMP/test.log" \
+            | grep -aE "error:|failed \(|Executed|TEST (FAILED|EXECUTE|SUCC)|with .* (failure|issue)|recorded an issue" | grep -v CoreData | head -80
+      - name: Fotos
+        if: matrix.e.fotos
+        continue-on-error: true
+        run: |
+          xcrun simctl shutdown all || true
+          export SHOT_APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/$APP.app"
+          RT=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.isAvailable and .platform=="iOS")]|sort_by(.version)|last|.identifier'); echo "$RT"
+          cp "Apps/$APP/screenshots.txt" "$RUNNER_TEMP/s.txt"
+          for g in "air:iPhone-Air:lang" "se:iPhone-SE-3rd-generation:kurz"; do IFS=: read -r k typ art <<< "$g"
+            ID=$(xcrun simctl create "pruef-$k" "com.apple.CoreSimulator.SimDeviceType.$typ" "$RT") || continue
+            printf '#!/bin/bash\necho %s\n' "$ID" > scripts/pick_simulator.sh
+            cp "$RUNNER_TEMP/s.txt" "Apps/$APP/screenshots.txt"; python3 _lauf/auswahl.py "$APP" "$art"
+            SHOT_FILTER="" scripts/screenshots.sh "$APP" "bilder-$k" || true
+            xcrun simctl shutdown "$ID" || true
+          done
+          rm -rf ab; for k in air se; do mkdir -p "ab/$APP/$k"; for f in bilder-$k/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 82 -Z 1624 "$f" --out "ab/$APP/$k/$(basename "${f%.png}").jpg" >/dev/null; done; done
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          mv ab "$RUNNER_TEMP/ab"
+          for i in 1 2 3 4 5 6; do
+            rm -rf "$RUNNER_TEMP/b"; URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+            git clone -q --depth 1 -b claude/pruef-bilder "$URL" "$RUNNER_TEMP/b"
+            rm -rf "$RUNNER_TEMP/b/$APP"; cp -R "$RUNNER_TEMP/ab/$APP" "$RUNNER_TEMP/b/"
+            ( cd "$RUNNER_TEMP/b"; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com; git add -A; git commit -qm "Fotos $APP [skip ci]"; git push -q origin HEAD:claude/pruef-bilder ) && break
+            sleep $((i*4))
+          done
+      - name: Ergebnis der Tests
+        if: steps.test.outcome == 'failure'
+        run: grep -aE "error:|failed \(|recorded an issue" "$RUNNER_TEMP/test.log" | grep -v CoreData | head -60; exit 1
