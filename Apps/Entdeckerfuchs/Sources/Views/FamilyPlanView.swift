@@ -27,6 +27,12 @@ struct FamilyPlanView: View {
         let trialDays: Int
         /// Zweite Zeile: beim Jahresabo der Betrag je Monat, beim Monatsabo „jederzeit kündbar“.
         let note: String
+
+        /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+        var renewalLine: String {
+            let amount: String = C(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", price, period)
+            return T("paywall.renewsLine", amount)
+        }
     }
 
     private struct Notice: Identifiable {
@@ -95,6 +101,7 @@ struct FamilyPlanView: View {
             .background(Color.earth)
             EarthFooter(spacing: 0) {
                 buyButton
+                renewalLine.padding(.top, 6)
                 if !big { linkRow }
             }
         }
@@ -358,6 +365,20 @@ struct FamilyPlanView: View {
         // Der Knopf bleibt ein Knopf: Bei den größten Schriften füllt er nicht die halbe Seite und kürzt keinen Preis.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(busy || selected == nil || (purchases.hasAccess && !showsSamples))
+    }
+
+    /// Betrag und Verlängerung des gewählten Abos stehen fest am Knopf, auch wenn die Bedingungen darüber rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected, !purchases.hasAccess || showsSamples {
+            Text(offer.renewalLine)
+                .font(.fox(.footnote, .semibold))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .accessibilityIdentifier("paywall.renewal")
+        }
     }
 
     private var linkRow: some View {

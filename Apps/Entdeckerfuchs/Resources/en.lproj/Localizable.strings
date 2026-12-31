@@ -434,3 +434,4 @@
 "facts.thing.tip" = "What do you think it is for?";
 "save.failed.title" = "Not saved";
 "save.failed.text" = "The storage may be full. A grown-up can free up space, then try again.";
+"paywall.renewsLine" = "%@, renews automatically";

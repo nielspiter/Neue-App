@@ -434,3 +434,4 @@
 "facts.thing.tip" = "¿Para qué creéis que sirve?";
 "save.failed.title" = "No se ha guardado";
 "save.failed.text" = "Quizá no queda espacio. Un adulto puede liberar sitio y luego inténtalo de nuevo.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
