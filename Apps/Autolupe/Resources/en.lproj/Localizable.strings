@@ -561,3 +561,6 @@
 "lamp.name.seat_belt" = "Seat belt";
 "lamp.name.steering" = "Steering";
 "tile.breaks" = "Odo|meter";
+"garage.quote" = "“%@”";
+"garage.room" = "room to negotiate";
+"garage.room.short" = "room";

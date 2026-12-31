@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Neue Gestaltung der Garage: alle zwölf Stationen auf einen Blick, so angeordnet wie am Auto. Außen herum acht Kacheln, in der Mitte
 /// das Auto mit seinen Fundstellen, darunter Motorraum, Innenraum, Reifen und Kofferraum. Jede Kachel zeigt das eigene Foto der Station.
-/// Ist der Rundgang fertig, steht die Station mit dem wichtigsten Schaden groß da, mit Name, Ort und Ring um die Stelle.
+/// Sie gilt bis zum letzten Foto; danach zeigt die Garage den wichtigsten Schaden groß (`DamageHero`).
 struct WalkBoard: View {
     /// Foto einer Station und die Stelle, die zu sehen bleiben soll.
     struct Photo {
@@ -16,28 +16,31 @@ struct WalkBoard: View {
     let paint: CarPaint?
     let form: CarForm
     let items: [LensItem]
-    /// Höhe der roten Warnung unter der Tafel, 0 ohne Warnung.
-    var notice: CGFloat = 0
+    /// Feste Höhe; ohne sie richtet sich die Tafel nach dem Bildschirm.
+    var height: CGFloat?
     /// Vor dem Rundgang: Die Zeichnungen sind kräftig, denn sie zeigen, was fotografiert wird.
     var isPreview = false
     let photo: (StationID) -> Photo?
     let onTap: (StationTile) -> Void
 
     private static let gap: CGFloat = 6
-    private var focus: StationID? { StationTile.focus(in: inspection) }
 
     var body: some View {
-        // Mit „Nicht weiterfahren“ zählt der Platz für Warnung und Taste.
-        let isStopped: Bool = !inspection.driveStops.isEmpty
-        let isComplete: Bool = inspection.isComplete
-        GeometryReader { proxy in
-            board(BoardSizes(area: proxy.size, gap: Self.gap, focus: focus))
-        }
-        .containerRelativeFrame(.vertical) { length, _ in
-            isStopped ? BoardSizes.height(screen: length, notice: notice) : BoardSizes.height(screen: length, isComplete: isComplete)
+        Group {
+            if let height {
+                tiles.frame(height: height)
+            } else {
+                tiles.containerRelativeFrame(.vertical) { length, _ in BoardSizes.height(screen: length) }
+            }
         }
         // Die Kacheln wachsen nicht mit; bei sehr großer Schrift zeigt die Garage stattdessen eine Liste.
         .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    private var tiles: some View {
+        GeometryReader { proxy in
+            board(BoardSizes(area: proxy.size, gap: Self.gap))
+        }
     }
 
     private func board(_ sizes: BoardSizes) -> some View {
@@ -66,7 +69,7 @@ struct WalkBoard: View {
             Haptics.tick()
             onTap(tile)
         } label: {
-            StationTileView(tile: tile, paint: paint, form: form, photo: photo(station), size: size, isFocus: station == focus, isPreview: isPreview)
+            StationTileView(tile: tile, paint: paint, form: form, photo: photo(station), size: size, isPreview: isPreview)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tile.spoken)
@@ -79,58 +82,26 @@ struct BoardSizes: Equatable {
     let outer: CGSize
     let middle: CGSize
     let inner: CGSize
-    /// Die große Kachel im fertigen Rundgang.
-    private let focus: StationID?
-    private let focused: CGSize
-    /// Nachbarn der großen Kachel in derselben Reihe.
-    private let beside: CGSize
-    /// Höhen der vier Reihen von oben nach unten.
-    private let rows: [CGFloat]
 
-    /// Was die Garage sonst zeigt: Kopf, Name, Urteil, Betrag, Knopf und eine Zeile darunter.
+    /// Was die Garage sonst zeigt: Kopf, Name, Knopf und die Zeilen darunter.
     private static let rest: CGFloat = 366
 
-    /// Auf niedrigen iPhones ist die Tafel flacher, damit der Knopf ganz über der Leiste steht. Im fertigen Rundgang steht unter dem Knopf
-    /// noch „Neuen Rundgang starten“ im ersten Bild.
-    static func height(screen: CGFloat, isComplete: Bool = false) -> CGFloat {
-        isComplete ? min(max(screen - rest - 14, 276), 410) : min(max(screen - rest, 248), 424)
-    }
-
-    /// Mit „Nicht weiterfahren“: Eine lange Warnung nimmt sich ihren Platz von der Tafel, damit die Taste darunter ganz zu sehen ist.
-    /// Flacher als 232 geht nicht, sonst wären die Reihen keine 44 Punkt mehr hoch.
-    static func height(screen: CGFloat, notice: CGFloat) -> CGFloat {
-        let long: CGFloat = max(0, notice - 160)
-        return min(max(screen - rest - long, 232), 424)
-    }
-
-    /// So hoch ist die große Kachel mindestens: Darin haben Ring und Schild übereinander Platz.
-    static let lowestFocus: CGFloat = 80
+    /// Auf niedrigen iPhones ist die Tafel flacher, damit der Knopf ganz über der Leiste steht.
+    static func height(screen: CGFloat) -> CGFloat { min(max(screen - rest, 248), 424) }
 
     /// Größe der Kachel einer Station.
     func size(_ station: StationID) -> CGSize {
-        if station == focus { return focused }
-        let row = Self.row(station)
-        if let focus, Self.row(focus) == row { return beside }
-        let width: CGFloat = row == 3 ? inner.width : outer.width
-        return CGSize(width: width, height: rows[row])
-    }
-
-    /// Das Auto in der Mitte.
-    var car: CGSize {
-        if let focus, Self.row(focus) == 1 { return beside }
-        return CGSize(width: middle.width, height: rows[1])
-    }
-
-    private static func row(_ station: StationID) -> Int {
         switch station {
-        case .fenderFL, .front, .fenderFR: return 0
-        case .sideL, .sideR: return 1
-        case .rearL, .rear, .rearR: return 2
-        case .engine, .interior, .tires, .trunk: return 3
+        case .fenderFL, .front, .fenderFR, .rearL, .rear, .rearR: return outer
+        case .sideL, .sideR: return middle
+        case .engine, .interior, .tires, .trunk: return inner
         }
     }
 
-    init(area: CGSize, gap: CGFloat, focus: StationID? = nil) {
+    /// Das Auto in der Mitte.
+    var car: CGSize { middle }
+
+    init(area: CGSize, gap: CGFloat) {
         let third: CGFloat = max(1, (area.width - 2 * gap) / 3)
         let quarter: CGFloat = max(1, (area.width - 3 * gap) / 4)
         let low: CGFloat = max(44, area.height * 0.185)
@@ -138,34 +109,6 @@ struct BoardSizes: Equatable {
         outer = CGSize(width: third, height: ring * 0.285)
         middle = CGSize(width: third, height: ring * 0.43)
         inner = CGSize(width: quarter, height: low)
-        self.focus = focus
-        guard let focus else {
-            rows = [ring * 0.285, ring * 0.43, ring * 0.285, low]
-            focused = .zero
-            beside = .zero
-            return
-        }
-        // Die Reihe mit dem Schaden bekommt mehr Höhe, die große Kachel gut die doppelte Breite ihrer Nachbarn.
-        let index = Self.row(focus)
-        // Tippbar bleibt jede Reihe: mindestens 44 Punkt.
-        let flat: CGFloat = max(44, ring * 0.22)
-        let middleRow: CGFloat = max(44, min(ring * 0.33, ring - flat - Self.lowestFocus))
-        let heights: [CGFloat]
-        switch index {
-        case 0: heights = [max(1, ring - flat - middleRow), middleRow, flat, low]
-        case 1: heights = [flat, max(1, ring - 2 * flat), flat, low]
-        case 2: heights = [flat, middleRow, max(1, ring - flat - middleRow), low]
-        default:
-            let tall: CGFloat = max(Self.lowestFocus, area.height * 0.3)
-            let rest: CGFloat = max(1, area.height - tall - 3 * gap)
-            let edge: CGFloat = max(44, rest * 0.285)
-            heights = [edge, max(1, rest - 2 * edge), edge, tall]
-        }
-        let others: CGFloat = index == 3 ? 3 : 2
-        let small: CGFloat = max(1, (area.width - others * gap) / (others + 2.6))
-        rows = heights
-        beside = CGSize(width: small, height: heights[index])
-        focused = CGSize(width: small * 2.6, height: heights[index])
     }
 }
 
@@ -176,7 +119,6 @@ private struct StationTileView: View {
     let form: CarForm
     let photo: WalkBoard.Photo?
     let size: CGSize
-    var isFocus = false
     var isPreview = false
 
     private static let radius: CGFloat = 12
@@ -222,7 +164,7 @@ private struct StationTileView: View {
         if tile.mark == .next {
             Lupe.ac.opacity(0.12)
         } else if let photo {
-            TilePhoto(photo: photo, size: size, isFocus: isFocus).id(isFocus)
+            TilePhoto(photo: photo, size: size)
         } else {
             Lupe.soft
             StationSketch(station: tile.station, paint: paint, form: form)
@@ -305,7 +247,7 @@ private struct StationTileView: View {
     @ViewBuilder
     private var words: some View {
         if case .found(let names) = tile.mark {
-            if isFocus { focusLabel(names) } else { foundLabel(names) }
+            foundLabel(names)
         } else if let strip = uncheckedStrip {
             label(strip)
                 .foregroundStyle(Lupe.fg)
@@ -320,24 +262,6 @@ private struct StationTileView: View {
                 .background(Lupe.bg, in: Capsule())
                 .padding(4)
         }
-    }
-
-    private func focusLabel(_ names: [String]) -> some View {
-        let height: CGFloat = TilePhoto.tag(size.height)
-        // In einer flachen Kachel nur der Schaden: Zweizeilig läge das Schild auf dem Ring.
-        let isFlat: Bool = height < TilePhoto.tag
-        let width: CGFloat = size.width - 20
-        let title: String = tile.station.title
-        let place: TileWords.Fit = TileWords.fit(title, width: width, largest: 13) ?? TileWords.fit(title, width: width, largest: 10, most: 2) ?? Self.last(title)
-        let largest: CGFloat = isFlat ? 15 : (place.lines.count > 1 ? 14 : 17)
-        return VStack(alignment: .leading, spacing: 0) {
-            label(TileWords.names(names, width: width, largest: largest) ?? Self.last(names.first ?? ""), alignment: .leading)
-            if !isFlat { label(place, alignment: .leading) }
-        }
-        .foregroundStyle(Lupe.onAc)
-        .padding(.horizontal, 10)
-        .frame(height: height)
-        .background(Lupe.warn, in: UnevenRoundedRectangle(topTrailingRadius: 12, style: .continuous))
     }
 
     @ViewBuilder
@@ -357,8 +281,8 @@ private struct StationTileView: View {
         }
     }
 
-    private func label(_ fit: TileWords.Fit, alignment: HorizontalAlignment = .center) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
+    private func label(_ fit: TileWords.Fit) -> some View {
+        VStack(spacing: 0) {
             ForEach(fit.lines.indices, id: \.self) { index in
                 Text(fit.lines[index])
                     .font(.system(size: fit.size, weight: .semibold))
@@ -409,59 +333,21 @@ private struct StationTileView: View {
     }
 }
 
-/// Foto einer Station, verkleinert geladen: Zwölf Fotos in voller Größe wären für kleine Kacheln zu viel.
+/// Foto einer Station, füllt die Kachel und hält die Fundstelle im Bild.
 struct TilePhoto: View {
     let photo: WalkBoard.Photo
     let size: CGSize
-    /// Große Kachel: näher heran und mit Ring um die Stelle.
-    let isFocus: Bool
-    @State private var small: UIImage?
-
-    /// Kürzere Seite in Bildpunkten; reicht für die höchste Kachel bei dreifacher Auflösung.
-    private var pixels: CGFloat { isFocus ? 900 : 450 }
-    /// Höhe des Schilds unten in der großen Kachel; die Stelle steht mittig darüber.
-    static let tag: CGFloat = 44
-    static let ring: CGFloat = 46
-
-    /// Flache Kachel: niedrigeres Schild, damit der Ring darüber frei bleibt.
-    static func tag(_ height: CGFloat) -> CGFloat { height < tag + ring + 8 ? 26 : tag }
 
     var body: some View {
-        let tag: CGFloat = Self.tag(size.height)
-        let rect = SpotCrop.imageRect(image: photo.image.size, box: size, spot: photo.spot, zoom: isFocus ? 1.5 : 1, lift: isFocus ? tag / 2 : 0)
+        let rect = SpotCrop.imageRect(image: photo.image.size, box: size, spot: photo.spot)
         ZStack(alignment: .topLeading) {
             Lupe.soft
-            if let small {
-                Image(uiImage: small)
-                    .resizable()
-                    .frame(width: rect.width, height: rect.height)
-                    .offset(x: rect.minX, y: rect.minY)
-            }
-            if isFocus, let spot = photo.spot {
-                let free = CGSize(width: size.width, height: max(1, size.height - tag))
-                Circle().strokeBorder(Lupe.pin, lineWidth: 3)
-                    .padding(1.5)
-                    .overlay { Circle().strokeBorder(Color.white, lineWidth: 1.5) }
-                    .frame(width: Self.ring, height: Self.ring)
-                    .position(SpotCrop.ringCenter(imageRect: rect, box: free, spot: spot, ring: Self.ring))
-            }
+            // Reicht für die höchste Kachel bei dreifacher Auflösung.
+            SmallPhoto(image: photo.image, pixels: 450)
+                .frame(width: rect.width, height: rect.height)
+                .offset(x: rect.minX, y: rect.minY)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .clipped()
-        .accessibilityHidden(true)
-        .task(id: ObjectIdentifier(photo.image)) { await load() }
-    }
-
-    private func load() async {
-        let full = photo.image.size
-        let short: CGFloat = min(full.width, full.height)
-        guard short > pixels else {
-            small = photo.image
-            return
-        }
-        let factor: CGFloat = pixels / short
-        let target = CGSize(width: full.width * factor, height: full.height * factor)
-        let made = await photo.image.byPreparingThumbnail(ofSize: target)
-        small = made ?? photo.image
     }
 }

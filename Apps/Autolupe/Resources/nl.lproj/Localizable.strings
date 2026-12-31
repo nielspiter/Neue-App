@@ -561,3 +561,6 @@
 "lamp.name.seat_belt" = "Gordel";
 "lamp.name.steering" = "Stuurinrichting";
 "tile.breaks" = "Achter|scherm Bevin|ding Carros|serie Kilo|meter|teller Rechter|zijde Waar|schu|wings|lamp gecon|tro|leerd op|vallend";
+"garage.quote" = "“%@”";
+"garage.room" = "ruimte in de prijs";
+"garage.room.short" = "ruimte";

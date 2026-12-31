@@ -153,9 +153,24 @@ enum DemoData {
         ("Öldruck", .oilPressure), ("Airbag", .airbag), ("Handbremse", .parkingBrake), ("Reifendruck", .tirePressure), ("Gurt", .seatBelt)
     ]
 
+    /// Sonderfälle des ersten Autos für Bildschirmfotos (`-shotCase many`).
+    enum Special: String {
+        /// Nichts gefunden.
+        case clean
+        /// Mehrere Schäden.
+        case many
+        /// Schaden links am Auto.
+        case left
+        /// Fund, aber kein Foto mehr da.
+        case nophoto
+        /// Langer Name.
+        case longname
+    }
+
     @MainActor
-    static func seed(into store: GarageStore, partial: Bool = false, doubt: Bool = false, now: Date = .now) {
+    static func seed(into store: GarageStore, partial: Bool = false, doubt: Bool = false, special: Special? = nil, now: Date = .now) {
         let all = examples(now: now)
+        var cars: [Car] = all.map(\.car)
         var inspections: [Inspection] = []
         var photos: [UUID: [StationID: UIImage]] = [:]
         for (index, example) in all.enumerated() {
@@ -171,6 +186,24 @@ enum DemoData {
                         inspection.update(station) { $0 = StationRecord(station: station) }
                     }
                 }
+            }
+            if let special, index == 0 {
+                switch special {
+                case .clean: samples = []
+                case .many: samples += [.astraGlass, .octaviaDent]
+                case .left: samples = [.octaviaDent]
+                case .nophoto: break
+                case .longname: cars[0].name = "Volkswagen Golf Sportsvan 1.4 TSI BlueMotion Highline"
+                }
+                inspection.findings = samples.map(\.finding)
+                if special == .left {
+                    for place in inspection.findings.indices {
+                        inspection.findings[place].station = .sideL
+                        inspection.findings[place].side = CarSide.left.rawValue
+                    }
+                    if let image = SamplePhoto.named(Sample.octaviaDent.photo) { photos[inspection.id, default: [:]][.sideL] = image }
+                }
+                if special == .nophoto || special == .left { samples = [] }
             }
             if doubt, index == 0 {
                 // Bildschirmfoto: rote und gelbe Leuchte, Frage zur Handbremse, nicht beurteiltes Profil, derselbe Schaden von zwei Stationen.
@@ -195,7 +228,7 @@ enum DemoData {
             }
             inspections.append(inspection)
         }
-        store.importDemo(cars: all.map(\.car), inspections: inspections, photos: photos)
+        store.importDemo(cars: cars, inspections: inspections, photos: photos)
     }
 }
 

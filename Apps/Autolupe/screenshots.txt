@@ -41,11 +41,19 @@ light
 11-checklisten -shotStage 2 -seedDemo YES -startTab lists -shotOpenFinding YES
 12-auto-angaben -shotStage 2 -seedDemo YES -shotOpen form
 13-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
-# Neue Gestaltung zum Testen: Tafel mit allen zwölf Stationen (fertig, halb, Stopp, sehr große Schrift wie bisher).
+# Neue Gestaltung zum Testen: fertig mit dem wichtigsten Schaden, halb mit der Tafel, Stopp, sehr große Schrift.
 02n-garage-neu -shotStage 2 -seedDemo YES -lookVariant bold
 02bn-garage-angefangen-neu -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
 02cn-garage-stopp-neu -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold
 08n-garage-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02dn-garage-ohne-fund-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase clean
+02en-garage-mehrere-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase many
+02fn-garage-links-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase left
+02gn-garage-ohne-foto-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase nophoto
+02hn-garage-langer-name-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase longname
+08bn-garage-angefangen-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotPartial YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+08cn-garage-stopp-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotDoubt YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+08dn-garage-ohne-fund-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -shotCase clean -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04c-foto-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES
 04cn-foto-unklar-neu -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold
 04cn-foto-unklar-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -54,6 +62,8 @@ fr2n-garage-angefangen-neu-franzoesisch -shotStage 2 -seedDemo YES -shotPartial 
 pl2n-garage-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -al.language pl
 pl2bn-garage-angefangen-neu-polnisch -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold -al.language pl
 pl2cn-garage-stopp-neu-polnisch -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold -al.language pl
+pl2dn-garage-ohne-fund-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -shotCase clean -al.language pl
+pl2en-garage-mehrere-neu-polnisch -shotStage 2 -seedDemo YES -lookVariant bold -shotCase many -al.language pl
 # Engste Seiten auf Französisch und Polnisch.
 fr1-einstieg-franzoesisch -shotStage 0 -al.language fr
 fr2-garage-franzoesisch -shotStage 2 -seedDemo YES -al.language fr
@@ -88,6 +98,9 @@ dark
 d1-einstieg-dunkel -shotStage 0
 d2n-garage-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
 d2bn-garage-angefangen-neu-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
+d2cn-garage-stopp-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotDoubt YES
+d2dn-garage-ohne-fund-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotCase clean
+d2en-garage-mehrere-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold -shotCase many
 d4cn-foto-unklar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotUnclear YES -lookVariant bold
 d3-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
 d4-fund-dunkel -shotStage 2 -seedDemo YES -shotScan YES

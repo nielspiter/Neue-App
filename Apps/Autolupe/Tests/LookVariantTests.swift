@@ -53,14 +53,13 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Vor dem ersten Foto: Die Tafel beginnt vorn, alle anderen Stellen sind offen; sie hat keine große Kachel.
+    /// Vor dem ersten Foto: Die Tafel beginnt vorn, alle anderen Stellen sind offen.
     func testBoardBeforeTheFirstPhoto() {
         let inspection = Inspection(carID: UUID(), started: fixedNow)
         XCTAssertEqual(mark(.front, inspection), .next)
         for station in StationID.allCases where station != .front {
             XCTAssertEqual(mark(station, inspection), .open, station.rawValue)
         }
-        XCTAssertNil(StationTile.focus(in: inspection))
         XCTAssertFalse(inspection.isComplete)
         XCTAssertTrue(inspection.driveStops.isEmpty)
     }
@@ -136,108 +135,137 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(BoardSizes.height(screen: 580), BoardSizes.height(screen: 765))
     }
 
-    /// SE: rund 40 Punkte flacher als zuerst gebaut, damit „Rundgang fortsetzen“ über der Leiste steht. Air: Platz für „Neuen Rundgang starten“.
-    func testBoardLeavesRoomForTheButton() {
+    /// Unterwegs gibt die Garage die Höhe vor; auch die niedrigste lässt jede Reihe tippbar.
+    func testLowestBoardStaysTappable() {
         XCTAssertEqual(BoardSizes.height(screen: 590), 248)
-        XCTAssertLessThanOrEqual(BoardSizes.height(screen: 590, isComplete: true), 283)
-        XCTAssertLessThanOrEqual(BoardSizes.height(screen: 753, isComplete: true) + 355, 753)
+        let sizes = BoardSizes(area: CGSize(width: 335, height: GarageFit.lowest), gap: 6)
+        for station in StationID.allCases { XCTAssertGreaterThanOrEqual(sizes.size(station).height, 44, station.rawValue) }
+        XCTAssertEqual(sizes.car, sizes.size(.sideL))
     }
 
-    /// Große Kachel an jeder Station: jede Reihe geht genau auf, alles bleibt tippbar, der Schaden ist gut doppelt so groß.
-    func testFocusTileFitsAtEveryStation() {
-        let rows: [[StationID]] = [[.fenderFL, .front, .fenderFR], [.rearL, .rear, .rearR], [.engine, .interior, .tires, .trunk]]
-        for (width, height) in [(CGFloat(335), CGFloat(248)), (335, 276), (353, 340), (380, 373)] {
-            let area = CGSize(width: width, height: height)
-            let plain = BoardSizes(area: area, gap: 6)
-            for focus in StationID.allCases {
-                let sizes = BoardSizes(area: area, gap: 6, focus: focus)
-                for row in rows {
-                    let total: CGFloat = row.map { sizes.size($0).width }.reduce(0, +) + 6 * CGFloat(row.count - 1)
-                    XCTAssertEqual(total, width, accuracy: 0.5, focus.rawValue)
+    // MARK: Der wichtigste Schaden groß
+
+    /// SE, gängige Größe, Air: Bild und Taste passen in den ersten Blick; sehr lange Hinweise stellen die Taste vor das Bild.
+    func testPictureLeavesRoomForWordsAndButton() {
+        for (screen, texts) in [(CGFloat(590), CGFloat(170)), (700, 190), (753, 190)] {
+            let fit = GarageFit(screen: screen, texts: texts)
+            XCTAssertTrue(fit.isWhole)
+            XCTAssertGreaterThanOrEqual(fit.height, GarageFit.lowest)
+            XCTAssertLessThanOrEqual(fit.height + texts + GarageFit.rest, screen)
+        }
+        XCTAssertGreaterThan(GarageFit(screen: 753, texts: 190).height, 340)
+        let long = GarageFit(screen: 590, texts: 420)
+        XCTAssertFalse(long.isWhole)
+        XCTAssertGreaterThanOrEqual(long.height, GarageFit.lowest)
+        XCTAssertEqual(GarageFit(screen: 753, texts: 260, hasRow: false).height, 339)
+    }
+
+    /// Auto und Foto überdecken sich nie, der Ring steht ganz im Foto und über dem Schild, die Linie endet am Ring.
+    func testCarPhotoAndRingNeverCollide() throws {
+        let image = CGSize(width: 1040, height: 780)
+        let areas: [CGSize] = [CGSize(width: 375, height: 232), CGSize(width: 375, height: 290), CGSize(width: 420, height: 363), CGSize(width: 440, height: 424)]
+        let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
+        for area in areas {
+            for map in maps {
+                let layout = DamageLayout(area: area, map: map)
+                let half: CGFloat = layout.carHeight * CarPlace.aspect / 2
+                XCTAssertEqual(layout.isMirrored, map.x < 50)
+                if layout.isMirrored {
+                    XCTAssertLessThan(layout.panel.maxX, layout.car.x - half)
+                    XCTAssertLessThanOrEqual(layout.car.x + half, area.width)
+                } else {
+                    XCTAssertGreaterThan(layout.panel.minX, layout.car.x + half)
+                    XCTAssertGreaterThanOrEqual(layout.car.x - half, 0)
                 }
-                let middle: CGFloat = sizes.size(.sideL).width + sizes.car.width + sizes.size(.sideR).width + 12
-                XCTAssertEqual(middle, width, accuracy: 0.5, focus.rawValue)
-                let left: [StationID] = [.fenderFL, .sideL, .rearL, .engine]
-                let tall: CGFloat = left.map { sizes.size($0).height }.reduce(0, +) + 18
-                XCTAssertEqual(tall, height, accuracy: 0.5, focus.rawValue)
-                for station in StationID.allCases {
-                    XCTAssertGreaterThanOrEqual(sizes.size(station).width, 44, station.rawValue)
-                    XCTAssertGreaterThanOrEqual(sizes.size(station).height, 44, station.rawValue)
+                XCTAssertGreaterThan(layout.panel.width, area.width * 0.4)
+                XCTAssertLessThanOrEqual(layout.carHeight, area.height)
+                for spot in [CGPoint(x: 0.02, y: 0.02), CGPoint(x: 0.354, y: 0.554), CGPoint(x: 0.98, y: 0.98)] {
+                    let tag: CGFloat = 96
+                    let target = layout.target(image: image, spot: spot, tag: tag)
+                    let ring: CGPoint = try XCTUnwrap(target.ring)
+                    let radius: CGFloat = DamageLayout.ring / 2
+                    XCTAssertGreaterThanOrEqual(ring.x - radius, layout.panel.minX)
+                    XCTAssertLessThanOrEqual(ring.x + radius, layout.panel.maxX)
+                    XCTAssertGreaterThanOrEqual(ring.y - radius, 0)
+                    XCTAssertLessThanOrEqual(ring.y + radius, area.height - tag)
+                    XCTAssertEqual(hypot(target.end.x - ring.x, target.end.y - ring.y), radius, accuracy: 0.5)
+                    XCTAssertLessThanOrEqual(target.photo.minX, 0.5)
+                    XCTAssertGreaterThanOrEqual(target.photo.maxX, layout.panel.width - 0.5, "kein leerer Rand")
+                    XCTAssertGreaterThanOrEqual(target.photo.maxY, area.height - 0.5, "kein leerer Rand")
                 }
-                let big = sizes.size(focus), before = plain.size(focus)
-                XCTAssertGreaterThan(big.width * big.height, 2 * before.width * before.height, focus.rawValue)
             }
         }
     }
 
-    /// Lange Warnung: Die Tafel gibt Höhe ab, bleibt aber tippbar, und der Ring steht über dem Schild.
-    func testBoardGivesRoomToALongWarning() {
-        XCTAssertEqual(BoardSizes.height(screen: 590, notice: 165), 232, "SE")
-        XCTAssertEqual(BoardSizes.height(screen: 753, notice: 120), BoardSizes.height(screen: 753))
-        XCTAssertEqual(BoardSizes.height(screen: 753, notice: 220), BoardSizes.height(screen: 753) - 60)
-        for height in [CGFloat(232), 248, 276, 373] {
-            let area = CGSize(width: 335, height: height)
-            for focus in StationID.allCases {
-                let sizes = BoardSizes(area: area, gap: 6, focus: focus)
-                for station in StationID.allCases {
-                    XCTAssertGreaterThanOrEqual(sizes.size(station).height, 44, "\(focus.rawValue) \(station.rawValue)")
-                }
-                let left: [StationID] = [.fenderFL, .sideL, .rearL, .engine]
-                let tall: CGFloat = left.map { sizes.size($0).height }.reduce(0, +) + 18
-                XCTAssertEqual(tall, height, accuracy: 0.5, focus.rawValue)
-                let box: CGSize = sizes.size(focus)
-                let tag: CGFloat = TilePhoto.tag(box.height)
-                let free = CGSize(width: box.width, height: box.height - tag)
-                for y in [CGFloat(0.02), 0.5, 0.98] {
-                    let spot = CGPoint(x: 0.4, y: y)
-                    let rect = SpotCrop.imageRect(image: CGSize(width: 1040, height: 780), box: box, spot: spot, zoom: 1.5, lift: tag / 2)
-                    let center = SpotCrop.ringCenter(imageRect: rect, box: free, spot: spot, ring: TilePhoto.ring)
-                    XCTAssertLessThanOrEqual(center.y + TilePhoto.ring / 2, free.height, "\(height) \(focus.rawValue)")
-                }
-            }
+    /// Ohne Foto oder ohne bekannte Stelle: kein Ring, die Linie endet am Rand des Fotos.
+    func testWithoutPhotoOrSpotThereIsNoRing() {
+        let area = CGSize(width: 420, height: 363)
+        let layout = DamageLayout(area: area, map: StationID.fenderFR.mapPoint)
+        for target in [layout.target(image: nil, spot: CGPoint(x: 0.5, y: 0.5), tag: 58),
+                       layout.target(image: CGSize(width: 780, height: 1040), spot: nil, tag: 58)] {
+            XCTAssertNil(target.ring)
+            XCTAssertEqual(target.end.x, layout.panel.minX)
+            XCTAssertLessThan(target.end.y, area.height - 58)
         }
     }
 
-    func testFocusOnlyInACompleteWalkWithDamage() {
-        var inspection = complete()
-        XCTAssertEqual(StationTile.focus(in: inspection), .fenderFR)
-        inspection.update(.trunk) { $0 = StationRecord(station: .trunk) }
-        XCTAssertNil(StationTile.focus(in: inspection), "unterwegs ist der nächste Schritt der Blickfang")
-        inspection = complete()
-        inspection.findings = []
-        XCTAssertNil(StationTile.focus(in: inspection))
+    func testLabelNamesDoubtAndFurtherDamage() throws {
+        var finding = try XCTUnwrap(complete().counted.first)
+        XCTAssertNil(DamageHero.detail(finding, others: 0))
+        XCTAssertEqual(DamageHero.detail(finding, others: 2), T("garage.more", 2))
+        finding.confidenceRaw = "low"
+        let text: String = try XCTUnwrap(DamageHero.detail(finding, others: 1))
+        XCTAssertTrue(text.contains(finding.confidence.title))
+        XCTAssertTrue(text.contains(T("garage.more", 1)))
     }
 
-    /// Die Stelle steht über dem Schild und im Bild.
-    func testFocusPhotoKeepsTheSpotAboveTheLabel() {
-        let box = CGSize(width: 208, height: 129)
-        for spot in [CGPoint(x: 0.354, y: 0.554), CGPoint(x: 0.02, y: 0.02), CGPoint(x: 0.98, y: 0.6)] {
-            let rect = SpotCrop.imageRect(image: CGSize(width: 1040, height: 780), box: box, spot: spot, zoom: 1.5, lift: 22)
-            XCTAssertTrue(rect.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(origin: .zero, size: box)), "kein leerer Rand")
-            let y: CGFloat = rect.minY + spot.y * rect.height
-            XCTAssertLessThan(y, box.height - 44)
+    /// Lange Wörter werden kleiner statt im Wort zu brechen.
+    func testLongWordsInTheLabelShrink() {
+        XCTAssertEqual(DamageHero.wordSize("Riss", width: 140, largest: 15), 15)
+        let long: CGFloat = DamageHero.wordSize("Scheinwerferverglasung gerissen", width: 140, largest: 15)
+        XCTAssertLessThan(long, 15)
+        XCTAssertGreaterThanOrEqual(long, 9)
+    }
+
+    /// Beispiele der Bildschirmfotos zeigen wirklich, was sie sollen.
+    func testSpecialSamplesShowTheirState() throws {
+        func first(_ special: DemoData.Special) throws -> (GarageStore, Inspection) {
+            let garage = store()
+            DemoData.seed(into: garage, special: special, now: fixedNow)
+            let car = try XCTUnwrap(garage.currentCar)
+            let inspection = try XCTUnwrap(garage.latestInspection(for: car.id))
+            XCTAssertTrue(inspection.isComplete)
+            return (garage, inspection)
         }
+        XCTAssertEqual(try first(.clean).1.remarkCount, 0)
+        let many = try first(.many).1
+        XCTAssertEqual(many.counted.count, 3)
+        XCTAssertEqual(many.counted.first?.station, .fenderFR)
+        let left = try first(.left)
+        let damage = try XCTUnwrap(left.1.counted.first)
+        XCTAssertEqual(damage.station, .sideL)
+        XCTAssertNotNil(left.0.image(of: damage, in: left.1))
+        XCTAssertLessThan(LensItem.items(left.1, image: { _ in nil }).first?.map.x ?? 100, 50)
+        let bare = try first(.nophoto)
+        XCTAssertNil(bare.0.image(of: try XCTUnwrap(bare.1.counted.first), in: bare.1))
     }
 
     // MARK: Schrift in den Kacheln
 
     /// Der Fall vom Gerät: „Waarschuw…“. Jeder Name, jeder Stand und jede Station steht in jeder Sprache ganz da, nie unter 10 Punkt,
-    /// auch auf dem SE und in den schmalen Kacheln neben der großen.
+    /// auch auf dem SE.
     func testWordsAreNeverCutInAnyLanguage() {
         let defaults = UserDefaults.standard
         let before = LupeLanguage.current
         defer { defaults.set(before, forKey: LupeLanguage.key) }
         let area = CGSize(width: 335, height: 248)
         let plain = BoardSizes(area: area, gap: 6)
-        // Schmale Kacheln neben der großen, oben und unten.
-        let upper: CGSize = BoardSizes(area: area, gap: 6, focus: .front).size(.fenderFL)
-        let lower: CGSize = BoardSizes(area: area, gap: 6, focus: .tires).size(.engine)
         for language in languages {
             defaults.set(language, forKey: LupeLanguage.key)
             var words: [String] = Finding.kinds.map { T("kind.\($0)") }
             words += [T("kind.warning_light"), T("state.check"), T("state.flag"), T("state.unchecked")]
             for word in words {
-                for size in [plain.size(.fenderFL), plain.size(.interior), upper, lower] {
+                for size in [plain.size(.fenderFL), plain.size(.interior)] {
                     let most: Int = TileWords.mostLines(height: size.height)
                     let fit = TileWords.fit(word, width: size.width - 6, largest: 14, most: most, height: TileWords.room(height: size.height))
                     XCTAssertNotNil(fit, "\(language): \(word) in \(size)")
@@ -250,8 +278,6 @@ final class LookVariantTests: XCTestCase {
                 let next = TileWords.fit(station.title, width: size.width - 8, largest: 14, most: 3, height: size.height - 6)
                 XCTAssertNotNil(next, "\(language): \(station.title)")
                 XCTAssertLessThanOrEqual(next?.height ?? 99, size.height - 6, "\(language): \(station.title)")
-                let big: CGSize = BoardSizes(area: area, gap: 6, focus: station).size(station)
-                XCTAssertNotNil(TileWords.fit(station.title, width: big.width - 20, largest: 13, most: 2), "\(language): \(station.title) groß")
             }
         }
     }

@@ -81,14 +81,16 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 - **Bilder:** siehe `BILDNACHWEISE.md`.
 
 ## Neue Gestaltung zum Testen
-Die Garage gibt es zusätzlich mit einer Tafel aller zwölf Stationen (`Sources/Views/WalkBoard.swift`, Regel je Kachel `Sources/Model/StationTile.swift`): acht Kacheln rund um das Auto, innen vier.
+Die Garage zeigt vor und während des Rundgangs eine Tafel aller zwölf Stationen (`Sources/Views/WalkBoard.swift`, Regel je Kachel `Sources/Model/StationTile.swift`): acht Kacheln rund um das Auto, innen vier.
 Eigene Fotos füllen die Kacheln, sonst die Zeichnung. Grüner Haken nur ohne Fund; „nicht geprüft“ hat ein Fragezeichen und das Wort, ein Fund roten Rand und Namen, die nächste Station Grün mit Kamera.
-Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station. „Nicht weiterfahren“ steht direkt unter der Tafel, gleich danach die Taste, dann Warnleuchten und „nicht geprüft“, vor dem Urteil. Das Angebot hat eine eigene Zeile.
+Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station.
 Schrift in den Kacheln (`Sources/Views/TileWords.swift`): nie abgeschnitten, nie unter 10 Punkt; lange Wörter gehen auf einen Streifen mit mehreren Zeilen und trennen nur an den Stellen aus `tile.breaks`.
-Im fertigen Rundgang ist die Kachel mit dem wichtigsten Schaden mehr als doppelt so groß, mit Name, Ort und Ring um die Stelle.
+Nach dem fertigen Rundgang (`Sources/Views/DamageHero.swift`): Urteil als Überschrift, das Auto neben dem Foto des wichtigsten Schadens, rote Linie vom Bauteil zur Stelle, darunter die Frage, Spielraum und Angebot in einer Zeile. Ohne Fund steht dort das Auto mit dem Stand jeder Station.
+„Nicht weiterfahren“, Warnleuchten, Profil, Tacho und „nicht geprüft“ stehen immer ganz und über dem Bild. Lassen sie dem Bild keinen Platz, kommt die Taste davor (`GarageFit`).
+Autowahl, Angaben und Fahrgestellnummer liegen hinter dem Namen im Kopf; unter der Taste stehen weitere Schäden, Stellen ohne Fund, neuer Rundgang, Fahrgestellnummer, voller Name mit Erstzulassung, Kilometern und Ort.
 Vor dem ersten Foto (leere Garage, Auto ohne Rundgang) zeigt dieselbe Tafel die zwölf Stellen in kräftigen Zeichnungen, Station 1 in Grün; „gratis“ steht nur da, solange es stimmt.
 Reicht ein Foto nicht, liegt neben dem eigenen Foto die Zeichnung „So soll das Foto aussehen“, darunter der Tipp und dass die Station noch nicht als geprüft gilt.
-Bei sehr großer Schrift gilt in der Garage der bisherige Aufbau, beim unklaren Foto steht die Zeichnung unter den Knöpfen. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
+Bei sehr großer Schrift stehen nach dem Rundgang Hinweise, Rat, Betrag und Taste vor den Funden als Liste; vor dem ersten Foto gilt der bisherige Aufbau. Beim unklaren Foto steht die Zeichnung unter den Knöpfen. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Fotos vor dem Store
