@@ -113,6 +113,8 @@ final class BinderAndTextTests: XCTestCase {
             let pocket = BinderBook.pocketWidth(in: size, caption: 20)
             XCTAssertLessThanOrEqual(pocket * 3 + 2 * BinderBook.columnGap(size.width, pocket: pocket), size.width - 40 + 0.01)
             XCTAssertGreaterThan(pocket, 70)
+            let gap = BinderBook.columnGap(size.width, pocket: pocket, fills: true)
+            XCTAssertEqual(pocket * 3 + 2 * gap, size.width - 40, accuracy: 0.01, "Neue Gestaltung: bis zum Seitenrand")
         }
         XCTAssertGreaterThan(BinderBook.pocketWidth(in: CGSize(width: 393, height: 649), caption: 20), 88)
     }

@@ -225,6 +225,7 @@ final class InspectionTests: XCTestCase {
         var condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
         XCTAssertTrue(CardDetailView.scoresOnTop(condition, hasDoubt: false))
         XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: true))
+        XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: false, isBold: true), "Neue Gestaltung: unter „Mehr“")
         condition.isOwn = true
         XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: false))
     }
@@ -488,7 +489,7 @@ final class InspectionTests: XCTestCase {
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
             for form in ["one", "few", "other"] {
-                for key in ["history.with", "history.without"] {
+                for key in ["history.with", "history.without", "history.outside"] {
                     let text = bundle.localizedString(forKey: "\(key).\(form)", value: "", table: nil)
                     XCTAssertTrue(text.contains("%d"), "\(code) \(key) \(form): \(text)")
                 }

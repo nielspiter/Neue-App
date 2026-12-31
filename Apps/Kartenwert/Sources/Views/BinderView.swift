@@ -322,6 +322,7 @@ struct BinderView: View {
 /// stehen, auch wenn die Taschen auf einem kleinen iPhone rollen.
 struct BinderBook: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let cards: [CollectedCard]
     @Binding var sheetID: String?
     /// Wechsel zu „Nur meine“.
@@ -333,12 +334,13 @@ struct BinderBook: View {
     private static var lineSize: CGFloat { min(KWStyle.scaled(13, .footnote), 20) }
     private static var lineHeight: CGFloat { (lineSize * 1.3).rounded(.up) }
     /// Kopf mit Set-Namen samt Abstand nach oben und unten.
-    private static let headTop: CGFloat = 6, headBottom: CGFloat = 8, headline: CGFloat = 52
+    private static let headTop: CGFloat = 6, headBottom: CGFloat = 8, headline: CGFloat = 58
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map(\.binderEntry))
         let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let index = sheets.firstIndex { $0.id == sheetID } ?? 0
+        let fills = LookVariant.shown(lookRaw) == .bold
         GeometryReader { proxy in
             let pocket = Self.pocketWidth(in: proxy.size, caption: Self.captionHeight)
             VStack(spacing: 0) {
@@ -347,7 +349,7 @@ struct BinderBook: View {
                         if sheets.indices.contains(index) {
                             header(sheets, index: index).padding(.top, Self.headTop).padding(.bottom, Self.headBottom)
                         }
-                        book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket))
+                        book(sheets, byID: byID, pocket: pocket, gap: Self.columnGap(proxy.size.width, pocket: pocket, fills: fills))
                     }
                 }
                 .kwFade(largeOnly: true)
@@ -372,8 +374,10 @@ struct BinderBook: View {
     }
 
     /// Höchstens 20, damit die neun Taschen als eine Albumseite zusammenhalten; kleinere Taschen stehen mittig.
-    static func columnGap(_ width: CGFloat, pocket: CGFloat) -> CGFloat {
-        min(max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13), 20)
+    /// `fills` (neue Gestaltung): Die äußeren Taschen stehen immer auf dem Seitenrand, bündig mit dem Namen des Sets.
+    static func columnGap(_ width: CGFloat, pocket: CGFloat, fills: Bool = false) -> CGFloat {
+        let free: CGFloat = max((width - 2 * KWStyle.side - 3 * pocket) / 2, 13)
+        return fills ? free : min(free, 20)
     }
 
     private func header(_ sheets: [BinderSheet], index: Int) -> some View {
@@ -659,7 +663,7 @@ private struct SetTitle: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.down")).font(.system(size: 14, weight: .semibold))
-        let name = Text(BinderBook.title(sheet)).font(KWStyle.head(22, relativeTo: .title2))
+        let name = Text(BinderBook.title(sheet)).font(KWStyle.head(28, relativeTo: .title2))
         VStack(alignment: .leading, spacing: 0) {
             (isMenu ? name + arrow : name)
                 .lineLimit(isLarge ? nil : 1)
@@ -816,14 +820,18 @@ struct PocketGrid<Pocket: View>: View {
     }
 }
 
-/// Leere Tasche: eine ruhige Fläche, in der Mitte die fehlende Nummer.
+/// Leere Tasche: eine ruhige Fläche, in der neuen Gestaltung nur eine feine Kontur, damit die eigenen Karten führen. In der Mitte die fehlende Nummer.
 struct PocketFrame: View {
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     var number: String?
     var numberSize: CGFloat = 17
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 5, style: .continuous)
-            .fill(KWStyle.soft)
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        let isOutline = LookVariant.shown(lookRaw) == .bold
+        return shape
+            .fill(isOutline ? Color.clear : KWStyle.soft)
+            .overlay { if isOutline { shape.strokeBorder(KWStyle.scale, lineWidth: 1) } }
             .overlay {
                 if let number {
                     Text(number)

@@ -678,3 +678,8 @@
 "paywall.day.today" = "Oggi";
 "paywall.day.pay" = "Oggi %@";
 "paywall.remind.date" = "Se vuoi, promemoria: %@.";
+"paywall.more" = "Continua a fotografare senza limiti.";
+"paywall.usedUp" = "Hai usato le tue %d analisi gratis.";
+"history.outside.one" = "%d pezzo non è nella linea";
+"history.outside.few" = "%d pezzi non sono nella linea";
+"history.outside.other" = "%d pezzi non sono nella linea";

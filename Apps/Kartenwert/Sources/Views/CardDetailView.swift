@@ -16,6 +16,7 @@ struct CardDetailView: View {
     /// Karte entfernt; wer sie noch in der Hand hat, räumt auf.
     var onDeleted: () -> Void = {}
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var loadingLive = false
     /// Eine Abfrage läuft schon; sie fragt von selbst noch einmal, wenn sich die Angaben währenddessen ändern.
     @State private var isAsking = false
@@ -144,7 +145,7 @@ struct CardDetailView: View {
         // Vor dem Preis: Ist die Karte nicht echt, gilt er nicht.
         if card.hasDoubt { doubt(analysis).padding(.top, 14) }
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : 64,
+                   unknownText: UnknownPrice.text(analysis, currency: card.currencyCode, search: search), size: card.hasDoubt ? 44 : (isBold ? 76 : 64),
                    soldURL: card.hasDoubt ? nil : Valuation.soldItemsURL(analysis),
                    isOtherLanguage: Valuation.languageCaveat(analysis.card) != nil,
                    onRetry: isOffline ? { Task { await refresh() } } : nil)
@@ -215,7 +216,7 @@ struct CardDetailView: View {
 
     /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
-        let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt)
+        let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt, isBold: isBold)
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
@@ -228,7 +229,12 @@ struct CardDetailView: View {
     }
 
     /// Die vier Noten stammen vom Foto. Hat der Nutzer den Zustand selbst eingestellt oder ist die Echtheit offen, stehen sie unter „Mehr“.
-    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool) -> Bool { condition.hasScores && condition.isOwn != true && !hasDoubt }
+    /// In der neuen Gestaltung immer: Oben führt der Preis, den Zustand nennt eine Zeile.
+    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool, isBold: Bool = false) -> Bool {
+        !isBold && condition.hasScores && condition.isOwn != true && !hasDoubt
+    }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// Nahansicht und Noten gibt es nur mit Foto; sonst führt die Zustandszeile zum Ändern.
     private func inspect(_ analysis: CardAnalysis) {
@@ -250,7 +256,7 @@ struct CardDetailView: View {
         VStack(alignment: .leading, spacing: 20) {
             if card.hasDoubt { conditionBlock(analysis) }
             if analysis.condition.hasScores {
-                if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
+                if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt, isBold: isBold) {
                     PhotoScores(condition: analysis.condition, guides: card.centering) { inspect($0) }
                 }
                 ConditionNotes(condition: analysis.condition)

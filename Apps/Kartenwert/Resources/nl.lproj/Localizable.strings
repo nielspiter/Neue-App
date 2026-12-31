@@ -678,3 +678,8 @@
 "paywall.day.today" = "Vandaag";
 "paywall.day.pay" = "Vandaag %@";
 "paywall.remind.date" = "Als je wilt een herinnering op %@.";
+"paywall.more" = "Fotografeer onbeperkt verder.";
+"paywall.usedUp" = "Je %d gratis analyses zijn op.";
+"history.outside.one" = "%d stuk staat niet in de lijn";
+"history.outside.few" = "%d stuks staan niet in de lijn";
+"history.outside.other" = "%d stuks staan niet in de lijn";

@@ -655,6 +655,7 @@ func signedMoney(_ value: Double, currency: String) -> String {
 /// die Summe zusammensetzt (Linie heute und Stücke ohne Verlauf) und groß die Karten, deren Preis sich bewegt hat, jede mit ihrem Zuwachs.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let summary: Valuation.Summary
     /// Karten der Linie und ihre Monatswerte (mindestens zwei).
     let steady: [CollectedCard]
@@ -665,9 +666,10 @@ struct ValueHistoryChart: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            ValueHeadline(summary: summary, rise: rise, scope: scope)
-            HistoryLine(points: points, isLarge: isLarge)
-                .padding(.top, 4)
+            // Neue Gestaltung: „für 6 von 8 Stück“ entfällt, was fehlt, steht in einer Zeile unter der Linie.
+            ValueHeadline(summary: summary, rise: rise, scope: isBold && rest != nil ? "" : scope)
+            HistoryLine(points: points, isLarge: isLarge, isStrong: isBold)
+                .padding(.top, isBold ? 12 : 4)
                 .accessibilityHint(Self.names(steady))
             parts
             ValueMovers(steady: steady, cardWidth: cardWidth)
@@ -676,6 +678,9 @@ struct ValueHistoryChart: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    /// Neue Gestaltung: Die Linie führt, die Karten darunter sind kleiner.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// „+17 € seit Juli“
     private var rise: String {
@@ -706,7 +711,11 @@ struct ValueHistoryChart: View {
     /// derselbe wie am Ende der Linie. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
-        if let rest {
+        if let rest, isBold {
+            part(TN("history.outside", rest.count), rest.value, isLine: false)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+        } else if let rest {
             VStack(spacing: 4) {
                 part(TN("history.with", included), nil, isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
@@ -875,6 +884,8 @@ struct ValueMovers: View {
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
+    /// Neue Gestaltung: höher und kräftiger, das stärkste Bild der Seite.
+    var isStrong = false
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
@@ -882,7 +893,8 @@ struct HistoryLine: View {
     private static let plotTop: CGFloat = 26
     /// Unter der Linie ist Platz für den Monat.
     private var foot: CGFloat { isLarge ? 40 : 30 }
-    private var least: CGFloat { isLarge ? 188 : 138 }
+    private var least: CGFloat { isLarge ? 188 : (isStrong ? 172 : 138) }
+    private var most: CGFloat { isLarge ? least : least + (isStrong ? 90 : 30) }
 
     var body: some View {
         GeometryReader { proxy in
@@ -897,16 +909,16 @@ struct HistoryLine: View {
                     }
                     .stroke(KWStyle.scale, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 5]))
                     Path { path in path.addLines(spots) }
-                        .stroke(KWStyle.ac, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                        .stroke(KWStyle.ac, style: StrokeStyle(lineWidth: isStrong ? 5 : 3, lineCap: .round, lineJoin: .round))
                     Circle().fill(KWStyle.bg).overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2.5) }
                         .frame(width: 13, height: 13).position(first)
-                    Circle().fill(KWStyle.ac).frame(width: 13, height: 13).position(last)
+                    Circle().fill(KWStyle.ac).frame(width: isStrong ? 18 : 13, height: isStrong ? 18 : 13).position(last)
                     ends(spots, width: proxy.size.width)
                 }
                 months(spots, y: proxy.size.height - 11)
             }
         }
-        .frame(minHeight: least, idealHeight: least, maxHeight: isLarge ? least : least + 30)
+        .frame(minHeight: least, idealHeight: least, maxHeight: most)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TN("history.a11y", points.count))
         .accessibilityValue(amount(points.first) + " → " + amount(points.last))
@@ -924,7 +936,7 @@ struct HistoryLine: View {
             let lineTop = min(Self.highest(spots, from: width - lastWidth, to: width), last.y)
             // Die gepunktete Höhe des Anfangs läuft bis unter den rechten Betrag.
             let lastTop = first.y < lineTop && first.y > lineTop - size * 1.3 - 8 ? first.y : lineTop
-            let lift = 9 + size * 0.62
+            let lift = (isStrong ? 12 : 9) + size * 0.62
             Text(firstText)
                 .font(.system(size: size)).monospacedDigit().foregroundStyle(KWStyle.mute)
                 .frame(width: width, alignment: .leading)
@@ -960,7 +972,7 @@ struct HistoryLine: View {
             path.addLine(to: CGPoint(x: first.x, y: floor))
             path.closeSubpath()
         }
-        .fill(LinearGradient(colors: [KWStyle.ac.opacity(0.26), KWStyle.ac.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+        .fill(LinearGradient(colors: [KWStyle.ac.opacity(isStrong ? 0.4 : 0.26), KWStyle.ac.opacity(0.04)], startPoint: .top, endPoint: .bottom))
     }
 
     private func months(_ spots: [CGPoint], y: CGFloat) -> some View {

@@ -175,7 +175,7 @@ struct CardPaywall: View {
         }
     }
 
-    private static let fieldSizes: [CGFloat] = Array(stride(from: CGFloat(300), through: 0, by: -10))
+    private static let fieldSizes: [CGFloat] = Array(stride(from: CGFloat(270), through: 0, by: -10))
     private static let fieldEnd: CGFloat = 12
 
     /// Titel, Anlass, beide Preise und die Tage bis zur Abbuchung.
@@ -185,7 +185,13 @@ struct CardPaywall: View {
                 .font(.system(size: KWStyle.scaled(34, .title), weight: .semibold)).tracking(-1.2)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            Text(promiseLine + " " + keepTogether(T("paywall.free")))
+            // Der Nutzen steht für sich, kräftig; leise darunter, was verbraucht ist und was frei bleibt.
+            Text(keepTogether(T(isUsedUp ? "paywall.more" : "paywall.sub")))
+                .font(KWStyle.body(20, weight: .semibold, relativeTo: .title3))
+                .foregroundStyle(KWStyle.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+            Text(fieldNote)
                 .font(KWStyle.body(15, relativeTo: .subheadline))
                 .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -322,7 +328,15 @@ struct CardPaywall: View {
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
     private var promiseLine: String {
-        core.gate.freeScansLeft == 0 || ScreenshotSupport.showsFreeUsed ? T("paywall.used", core.gate.freeScans) : T("paywall.sub")
+        isUsedUp ? T("paywall.used", core.gate.freeScans) : T("paywall.sub")
+    }
+
+    private var isUsedUp: Bool { core.gate.freeScansLeft == 0 || ScreenshotSupport.showsFreeUsed }
+
+    /// Neue Gestaltung, leise Zeile unter dem Nutzen.
+    private var fieldNote: String {
+        let free: String = keepTogether(T("paywall.free"))
+        return isUsedUp ? T("paywall.usedUp", core.gate.freeScans) + " " + free : free
     }
 
     /// Erinnerung vor dem Ende der Gratis-Tage; `nil`, wenn sie nicht möglich ist. Steht beim Tag der Abbuchung.
