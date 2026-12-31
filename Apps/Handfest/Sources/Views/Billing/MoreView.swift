@@ -234,7 +234,12 @@ enum AppReset {
 
     @discardableResult
     static func deleteAll(store: BillingStore, navigator: Navigator, defaults: UserDefaults = .standard) -> Task<Void, Never> {
-        store.deleteAll()
+        // Ging es nicht, bleibt alles, wie es war; der Hinweis über den Seiten sagt es.
+        guard store.deleteAll() else {
+            navigator.closeAll()
+            // Der Kern beginnt gleich danach den Fragebogen; es ist aber noch alles da, also zurück in die App.
+            return Task { @MainActor in defaults.set(2, forKey: "core.stage") }
+        }
         settingKeys.forEach(defaults.removeObject(forKey:))
         LanguageSettings.shared.select(.system)
         navigator.closeAll()
@@ -556,7 +561,7 @@ struct LogoSection: View {
                         .accessibilityLabel(T("logo.current"))
                     Spacer()
                     Button(T("logo.remove"), role: .destructive) {
-                        store.discardLogo(company.logoFileName)
+                        store.discardImage(company.logoFileName)
                         company.logoFileName = ""
                     }
                     .buttonStyle(.borderless)
@@ -579,7 +584,7 @@ struct LogoSection: View {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
                    let name = ImageStore.save(image, prefix: "logo", maxSide: 600, png: true) {
                     await MainActor.run {
-                        store.discardLogo(company.logoFileName)
+                        store.discardImage(company.logoFileName)
                         company.logoFileName = name
                         picked = nil
                         hasFailed = false

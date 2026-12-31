@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 @testable import Handfest
 
@@ -350,6 +351,66 @@ final class VorpruefungTests: XCTestCase {
         store.retrySaving()
         XCTAssertFalse(store.saveFailed)
         XCTAssertEqual(BillingStore(fileURL: url).company.party.name, "Malerbetrieb Kraus")
+    }
+
+    /// Speicher in einem eigenen Unterordner. Liegt an dessen Stelle eine Datei (`block`), scheitert jedes Schreiben und Löschen darin.
+    private func blockable(in folder: URL) throws -> (store: BillingStore, block: () throws -> Void, free: () throws -> Void) {
+        let inner = folder.appendingPathComponent("daten", isDirectory: true)
+        let store = BillingStore(fileURL: inner.appendingPathComponent("daten.json"))
+        store.saveCompany(Cases.company())
+        XCTAssertFalse(store.saveFailed)
+        return (store, {
+            try FileManager.default.removeItem(at: inner)
+            try Data("x".utf8).write(to: folder.appendingPathComponent("daten"))
+        }, { try FileManager.default.removeItem(at: folder.appendingPathComponent("daten")) })
+    }
+
+    /// Bilder verschwinden erst, wenn die Änderung dazu gesichert ist: Sonst fehlten sie der alten Fassung beim nächsten Start.
+    func testPicturesStayUntilTheChangeIsSaved() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (store, block, free) = try blockable(in: folder)
+        let dot = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
+        let photo = try XCTUnwrap(ImageStore.save(dot, prefix: "foto-test"))
+        defer { ImageStore.delete(photo) }
+        var doc = Cases.document(.offer, in: store, items: Cases.simpleItems())
+        doc.photoFileNames = [photo]
+        doc.hasSignature = ImageStore.saveSignature(dot, for: doc.id)
+        let signature = ImageStore.signatureName(for: doc.id)
+        defer { ImageStore.delete(signature) }
+        store.save(doc)
+
+        // Vorgemerkt, aber noch im Dokument: Nichts verschwindet.
+        store.discardImage(photo)
+        store.retrySaving()
+        XCTAssertNotNil(ImageStore.load(photo))
+
+        try block()
+        XCTAssertTrue(store.delete(doc.id))
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertNotNil(ImageStore.load(photo))
+        XCTAssertNotNil(ImageStore.load(signature))
+
+        try free()
+        store.retrySaving()
+        XCTAssertFalse(store.saveFailed)
+        XCTAssertNil(ImageStore.load(photo))
+        XCTAssertNil(ImageStore.load(signature))
+    }
+
+    /// „Alle Daten löschen“ sagt nur dann „gelöscht“, wenn es stimmt; sonst ist alles noch da.
+    func testFailedDeleteAllKeepsEverything() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (store, block, free) = try blockable(in: folder)
+        try block()
+        XCTAssertFalse(store.deleteAll())
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertEqual(store.company.party.name, "Malerbetrieb Kraus")
+        try free()
+        XCTAssertTrue(store.deleteAll())
+        XCTAssertFalse(store.saveFailed)
+        XCTAssertTrue(store.company.party.name.isEmpty)
     }
 
     // MARK: P14 Prüfliste

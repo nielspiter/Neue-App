@@ -237,6 +237,7 @@ final class BillingStore {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try BillingStore.encoder.encode(data).write(to: fileURL, options: [.atomic, .completeFileProtection])
             saveFailed = false
+            removeUnusedImages()
         } catch {
             // Schreibfehler (z. B. voller Speicher): Daten bleiben im Arbeitsspeicher, die App sagt es und versucht es erneut.
             saveFailed = true
@@ -442,12 +443,10 @@ final class BillingStore {
         guard let removed = document(id), rights(for: removed).delete else { return false }
         data.documents.removeAll { $0.id == id }
         if removed.kind == .partialInvoice { refreshDeductions(of: removed.convertedFrom) }
-        persist()
         // Bilder nur löschen, wenn kein anderes Dokument sie noch nutzt (Angebot → Rechnung teilt die Fotos).
-        guard fileURL != nil else { return true }
-        let stillUsed = Set(data.documents.flatMap(\.photoFileNames))
-        for name in removed.photoFileNames where !stillUsed.contains(name) { ImageStore.delete(name) }
-        if removed.hasSignature { ImageStore.delete(ImageStore.signatureName(for: removed.id)) }
+        removed.photoFileNames.forEach(discardImage)
+        if removed.hasSignature { discardImage(ImageStore.signatureName(for: removed.id)) }
+        persist()
         return true
     }
 
@@ -794,25 +793,56 @@ final class BillingStore {
         persist()
     }
 
-    /// Löscht ein ersetztes Logo, außer eine gesendete Rechnung zeigt es noch.
-    func discardLogo(_ name: String) {
-        if !isLogoInUse(name) { ImageStore.delete(name) }
+    /// Entfernte Bilder. Ihre Dateien verschwinden erst, wenn gesichert ist, dass kein Dokument und keine Firmendaten sie mehr zeigen.
+    /// Sonst fehlten sie nach einem gescheiterten Sichern beim nächsten Start.
+    @ObservationIgnored private var unusedImages: Set<String> = []
+
+    /// Vor der Änderung aufrufen, die das Foto, die Unterschrift oder das Logo entfernt; das nächste Sichern räumt die Datei weg.
+    func discardImage(_ name: String) {
+        if !name.isEmpty { unusedImages.insert(name) }
+    }
+
+    /// Unter diesem Namen liegt wieder ein neues Bild (neue Unterschrift).
+    func keepImage(_ name: String) { unusedImages.remove(name) }
+
+    private func removeUnusedImages() {
+        guard !unusedImages.isEmpty else { return }
+        var used: Set<String> = [data.company.logoFileName]
+        for doc in data.documents {
+            used.formUnion(doc.photoFileNames)
+            if doc.hasSignature { used.insert(ImageStore.signatureName(for: doc.id)) }
+            if let logo = doc.issuer?.logoFileName { used.insert(logo) }
+        }
+        let gone = unusedImages.subtracting(used)
+        gone.forEach(ImageStore.delete)
+        unusedImages.subtract(gone)
     }
 
     func isLogoInUse(_ name: String) -> Bool { data.documents.contains { $0.issuer?.logoFileName == name } }
 
-    /// Löscht alles (Profil › Alle Daten löschen).
-    func deleteAll() {
+    /// Löscht alles (Profil › Alle Daten löschen). `false`: Es ging nicht, und alles ist noch da.
+    @discardableResult
+    func deleteAll() -> Bool {
+        let before = data, problem = loadProblem
         data = BillingData()
+        if fileURL != nil { loadProblem = nil }
+        persist()
+        // Bei vollem Speicher lässt sich nichts schreiben, die alte Datei aber noch entfernen.
+        if saveFailed, let fileURL, (try? FileManager.default.removeItem(at: fileURL)) != nil { saveFailed = false }
+        guard !saveFailed else {
+            data = before
+            loadProblem = problem
+            return false
+        }
         if let fileURL {
             // Auch beiseitegelegte alte Fassungen, gesendete Rechnungen und geteilte Zwischendateien (PDF, XML, CSV) verschwinden.
-            loadProblem = nil
             for backup in BillingStore.backups(for: fileURL) { try? FileManager.default.removeItem(at: backup) }
             SentArchive.deleteAll()
             ImageStore.deleteAll()
             SharedFiles.removeAll()
+            unusedImages = []
         }
-        persist()
+        return true
     }
 
     /// Übernimmt das Ergebnis des Einlesens (`BusinessBackup`). Lässt es sich nicht sichern, bleibt alles wie vorher: `false`.

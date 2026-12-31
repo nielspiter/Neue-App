@@ -90,6 +90,7 @@ struct AttachmentsSection: View {
         .sheet(isPresented: $showSignature) {
             SignatureSheet { image in
                 if ImageStore.saveSignature(image, for: doc.id) {
+                    store.keepImage(ImageStore.signatureName(for: doc.id))
                     doc.hasSignature = true
                     signatureVersion += 1
                     problem = nil
@@ -119,7 +120,7 @@ struct AttachmentsSection: View {
         switch target {
         case .photo(let name): remove(name)
         case .signature:
-            ImageStore.delete(ImageStore.signatureName(for: doc.id))
+            store.discardImage(ImageStore.signatureName(for: doc.id))
             doc.hasSignature = false
         }
     }
@@ -142,7 +143,7 @@ struct AttachmentsSection: View {
 
     private func remove(_ name: String) {
         // Angebot und Rechnung teilen sich Fotos: Die Datei bleibt, solange ein anderes Dokument sie zeigt.
-        if !store.documents.contains(where: { $0.id != doc.id && $0.photoFileNames.contains(name) }) { ImageStore.delete(name) }
+        store.discardImage(name)
         doc.photoFileNames.removeAll { $0 == name }
     }
 }
