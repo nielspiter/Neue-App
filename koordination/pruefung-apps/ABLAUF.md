@@ -347,3 +347,10 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Runde 6, Entwurf gegen heute: Briefklar 7,6:6,2 · Wegbuch 7,5:6,4 · Autolupe 7,4:6,8 · Monatsrest 7,4:7,0 · Wiederwert 7,0:6,6 (alle 3:0) · Blattkunde 7,0:7,3 (0:3, heutige Seite bleibt).
 - Zusammen: 31 Bildideen, 25 gewinnen. Gebaute Seiten: 73 Vergleiche, 54 besser, 16 schlechter, 3 gleich.
 - Lehre: Bildideen, die eine ruhige Spalte mit Zahlen, Stichen und Knöpfen füllen, verlieren am Gerät. Bilder derselben Stelle müssen in Farbe und Beleuchtung zusammenpassen. Das Dringendste gehört in die Überschrift.
+
+### Nachtrag 31.12., 11 Uhr Wien: Runde 6 am Gerät, Runde 7 Entwürfe, Testversionen
+- Runde 6 am Gerät, blind: Briefklar 7,3:6,2 · Autolupe 7,3:6,8 · Monatsrest 7,4:7,1 · Wegbuch 7,5:5,8 (Lücke) und 7,5:6,4 (fertiger Monat) · Wiederwert 7,6:6,8 (alle 3:0). Blattkunde behält die heutige Seite.
+- Runde 7, Entwurf gegen heute: Wandklar 7,9:6,4 · Hausakte 7,6:6,7 · Grünteller 7,5:7,1 · Rezeptheft 7,6:7,4 (alle 3:0) · Preiswacht 7,2:7,5 und Menüwahl 6,8:7,1 (0:3, heutige Seite bleibt).
+- Zusammen: 37 Bildideen, 29 gewinnen. Gebaute Seiten: 79 Vergleiche, 60 besser, 16 schlechter, 3 gleich.
+- Niels hat am 31.12. um 10:17 Uhr Wien „Ja, alle fertigen hochladen“ gewählt: 45 interne Testversionen gestartet.
+- Lehre: Die Bildidee muss selbst die Bedienung sein (Teller = Hungerauswahl), sonst ist sie Kulisse und verliert. Ziel und Verlauf müssen in dieselbe Richtung zeigen. Zustände, die etwas heute Fehlendes lösen (Lücke, überfällig, Ernstfall), gewinnen am klarsten.
