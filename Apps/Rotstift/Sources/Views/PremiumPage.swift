@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Bezahlseite: der eigene Fehler, daran Frage, Tipp und Weg, dann ein Satz, zwei Preise, die erste Abbuchung und der Kaufknopf.
-/// Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter der Überschrift,
-/// Abbuchung und Kaufknopf bleiben unten fest stehen, das Heft entfällt.
+/// Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen beide Preise, Abbuchung und
+/// Kaufknopf unten fest, das Heft entfällt.
 struct PremiumPage: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -138,43 +138,42 @@ struct PremiumPage: View {
     }
 
     private func largeLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
-        GeometryReader { geo in
-            ScrollView { largeContent(plans, selected, visible: geo.size.height) }
-                .scrollIndicatorsFlash(onAppear: true)
-                .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                title.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12)
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if plans.isEmpty { planList(plans, selected).padding(.horizontal, Raster.side).padding(.top, 20) }
+                Group {
+                    if let selected { Text(selected.renewal) }
+                    Text(T("paywall.free"))
+                }
+                .sized(13)
+                .foregroundStyle(Color.subtleText)
+                .wraps()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Raster.side)
+                .padding(.top, 12)
+                offer.padding(.top, 20)
+                if let example = PayExample.shown(own?.analysis) { ladder(example).padding(.top, 20) }
+                links.padding(.horizontal, Raster.side).padding(.top, 18).padding(.bottom, 16)
+            }
+            .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+            largeFoot(plans, selected)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { largeFoot(selected) }
     }
 
-    /// `visible`: Höhe über dem festen Fuß. Titel und Preise füllen sie ganz; so schneidet der Fuß beim Öffnen keine Zeile an.
-    private func largeContent(_ plans: [PremiumPlan], _ selected: PremiumPlan?, visible: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 20) {
-                title
-                planList(plans, selected).padding(.horizontal, Raster.side)
-            }
-            .frame(minHeight: max(visible - 12, 0), alignment: .top)
-            offer
-            if let example = PayExample.shown(own?.analysis) { ladder(example) }
-            VStack(alignment: .leading, spacing: 18) {
-                small(selected)
-                links
-            }
-            .padding(.horizontal, Raster.side)
-        }
-        .padding(.top, 12)
-        .padding(.bottom, 16)
-    }
-
-    private func largeFoot(_ selected: PremiumPlan?) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func largeFoot(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !plans.isEmpty { planList(plans, selected) }
             charge(selected)
             buyButton(selected)
         }
-        // Abbuchung und Knopf bleiben stehen, aber so groß, dass darüber beide Preise zu sehen sind.
+        // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+        .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Raster.side)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .background(Color.ground)
         .overlay(alignment: .top) { HairLine() }
     }
@@ -261,7 +260,13 @@ struct PremiumPage: View {
 
     private func buyButton(_ plan: PremiumPlan?) -> some View {
         Button { Task { await buy(plan) } } label: {
-            if isBuying { ProgressView().tint(Color.onInk) } else { Text(plan?.button ?? CoreText.current("paywall.cta.start")) }
+            if isBuying {
+                ProgressView().tint(Color.onInk)
+            } else {
+                Text(plan?.button ?? CoreText.current("paywall.cta.start"))
+                    .lineLimit(typeSize.isLarge ? 1 : nil)
+                    .minimumScaleFactor(typeSize.isLarge ? 0.6 : 1)
+            }
         }
         .buttonStyle(InkButtonStyle())
         .disabled(plan == nil || isBuying)
@@ -283,15 +288,14 @@ struct PremiumPage: View {
 
     /// Unter dem Knopf: wie es weitergeht, wie man kündigt und was ohne Abo frei bleibt.
     private func small(_ plan: PremiumPlan?) -> some View {
-        let large = typeSize.isLarge
-        return VStack(alignment: large ? .leading : .center, spacing: large ? 12 : 2) {
+        VStack(spacing: 2) {
             if let plan { Text(plan.renewal).wraps() }
             Text(T("paywall.free")).wraps()
         }
         .sized(13)
         .foregroundStyle(Color.subtleText)
-        .multilineTextAlignment(large ? .leading : .center)
-        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
     }
 
     private var links: some View {
@@ -425,11 +429,17 @@ private struct PlanRow: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         Button { Haptics.tick(); select() } label: {
-            HStack(alignment: typeSize.isLarge ? .top : .center, spacing: 12) {
+            HStack(spacing: 12) {
                 radio
                 if typeSize.isLarge {
-                    VStack(alignment: .leading, spacing: 2) { name; trial; price; perMonth }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // Zwei Zeilen je Preis: So passen beide und der Kaufknopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(plan.title + ": " + plan.price).sized(17, .semibold).foregroundStyle(Color.ink)
+                        if !largeDetail.isEmpty { Text(largeDetail).sized(13).foregroundStyle(Color.subtleText) }
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: 1) { name; trial }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -438,7 +448,7 @@ private struct PlanRow: View {
             }
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16)
-            .padding(.vertical, typeSize.isLarge ? 14 : 7)
+            .padding(.vertical, typeSize.isLarge ? 6 : 7)
             .frame(minHeight: 62)
             .overlay(shape.strokeBorder(isOn ? Color.ink : Color.hairline, lineWidth: isOn ? 2 : 1))
             .contentShape(Rectangle())
@@ -446,6 +456,12 @@ private struct PlanRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// „7 Tage gratis, 2,50 € im Monat“.
+    private var largeDetail: String {
+        let monthly: String? = plan.perMonth.map { T("paywall.permonth", $0) }
+        return [showsTrial ? plan.trialNote : nil, monthly].compactMap { $0 }.joined(separator: ", ")
     }
 
     private var name: some View { Text(plan.title).sized(17, .semibold).foregroundStyle(Color.ink).wraps() }
