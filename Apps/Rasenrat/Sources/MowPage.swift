@@ -23,7 +23,7 @@ struct MowPage: Equatable {
         /// Bedingung vom Befund oder aus der Anleitung.
         var hint: String?
         var notes: [String] = []
-        /// Nennt eine giftige oder unsichere Pflanze: der eine rote Hinweis im Bild.
+        /// Nennt eine giftige oder unsichere Pflanze: der eine fett gesetzte Hinweis im Bild.
         var isAlarm = false
     }
 
@@ -39,11 +39,49 @@ struct MowPage: Equatable {
 
     /// Alle Arbeiten des Monats, gezählt wie im Kalender.
     let total: Int
+    /// Was in einem späteren Monat neu dazukommt; nur, wenn diesen Monat nach der jetzigen Arbeit nichts mehr offen ist.
+    var next: NextMonth?
+
+    struct NextMonth: Equatable {
+        let month: Int
+        let year: Int
+        let rows: [Row]
+    }
 
     /// Fahren und „Erledigt“ gibt es nur ohne offene Frage und ohne Sperre.
     var canFinish: Bool { current != nil && hold == nil }
 
     static func make(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
+        var page = thisMonth(book, wholeLawn: wholeLawn)
+        if page.open.isEmpty { page.next = nextMonth(book) }
+        return page
+    }
+
+    /// Der nächste Monat mit neuen Arbeiten, aus demselben Kalender. Was schon diesen Monat läuft, steht dort nicht noch einmal.
+    private static func nextMonth(_ book: LawnBook) -> NextMonth? {
+        let now = CareCalendar.tasks(in: book.month, of: book.tasks)
+        let known = Set(now.map { CareCalendar.markKey($0, year: book.year, month: book.month) })
+        for line in book.upcoming(limit: 4) where line.month != book.month {
+            let fresh = line.tasks.filter { !known.contains(CareCalendar.markKey($0, year: line.year, month: line.month)) }
+            guard !fresh.isEmpty else { continue }
+            return NextMonth(month: line.month, year: line.year, rows: fresh.prefix(3).map { nextRow($0, line.month, book) })
+        }
+        return nil
+    }
+
+    /// Ohne Menge: Sie wird erst gerechnet, wenn die Arbeit dran ist. Der Schutzhinweis steht schon da.
+    private static func nextRow(_ task: CareTask, _ month: Int, _ book: LawnBook) -> Row {
+        var row = Row(id: "next-" + task.id, taskID: task.id, title: T(task.titleKey))
+        if let block = book.block(task) {
+            row.line = block.text
+            return row
+        }
+        if let end = CareCalendar.windowEnd(task, month: month), end != month { row.line = T("home.until", MonthName.long(end)) }
+        row.notes = book.notes(task, showsAmount: false)
+        return row
+    }
+
+    private static func thisMonth(_ book: LawnBook, wholeLawn: Bool) -> MowPage {
         let agenda = book.agenda
         let all = book.monthSteps(book.month, year: book.year, wholeLawn: wholeLawn)
         let done = all.filter(\.isDone).map { Row(id: "done-" + $0.id, taskID: $0.task.id, title: T($0.titleKey)) }
@@ -58,7 +96,7 @@ struct MowPage: Equatable {
         let hold = self.hold(step, book)
         let current = row(step, book, wholeLawn: wholeLawn, isCurrent: true, hold: hold)
         var rest = undone.dropFirst().map { row($0, book, wholeLawn: wholeLawn, isCurrent: false, hold: nil) }
-        // Rot steht im Bild nur einmal, bei der ersten Arbeit mit einer giftigen oder unsicheren Pflanze.
+        // Fett steht der Hinweis im Bild nur einmal, bei der ersten Arbeit mit einer giftigen oder unsicheren Pflanze.
         var isTaken = current.isAlarm
         for index in rest.indices {
             rest[index].isAlarm = rest[index].isAlarm && !isTaken

@@ -254,16 +254,21 @@ struct PlantNotes: View {
 /// Hinweise direkt am Schritt (`StepNotes`), überall gleich.
 struct StepNoteList: View {
     let notes: [String]
-    /// Die Mäher-Bahn zeigt nur Gift in der Warnfarbe.
-    var color: Color = Rasen.warn
+    /// Die Mäher-Bahn stellt vor jeden Hinweis ein Warnzeichen.
+    var showsSign = false
 
     var body: some View {
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(notes, id: \.self) { Text($0) }
+                ForEach(notes, id: \.self) { note in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if showsSign { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+                        Text(note)
+                    }
+                }
             }
             .font(.subheadline)
-            .foregroundStyle(color)
+            .foregroundStyle(Rasen.warn)
             .multilineTextAlignment(.leading)
             // Warnungen brechen nur zwischen Wörtern um („Einwässern“, nicht „Einwäs-sern“).
             .wholeWords()

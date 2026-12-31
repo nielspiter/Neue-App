@@ -21,7 +21,7 @@ struct MowHomeView<Scan: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     head(page, width: proxy.size.width, isSmall: isSmall)
                     middle(page, width: proxy.size.width, isSmall: isSmall)
-                    rows(page, width: proxy.size.width)
+                    rows(page)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, isSmall ? 8 : 12)
@@ -34,22 +34,15 @@ struct MowHomeView<Scan: View>: View {
     // MARK: Kopf
 
     private func head(_ page: MowPage, width: CGFloat, isSmall: Bool) -> some View {
-        let photo = page.showsPhoto ? book.latest?.photo : nil
-        let photoSize: CGFloat = isSmall ? 74 : 112
-        let room = width - 2 * Rasen.margin - (photo == nil ? 0 : photoSize + 12)
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
-                Text(monthLine(page)).font(.subheadline).foregroundStyle(Rasen.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("home.month")
-                title(page, room: room, isSmall: isSmall)
-                findingLine
-            }
-            Spacer(minLength: 0)
-            if let photo {
-                LawnThumb(data: photo, size: photoSize)
-            }
+        let room = width - 2 * Rasen.margin
+        return VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
+            Text(monthLine(page)).font(.subheadline).foregroundStyle(Rasen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("home.month")
+            title(page, room: room, isSmall: isSmall)
+            findingLine(page, isSmall: isSmall)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Rasen.margin)
     }
 
@@ -64,12 +57,9 @@ struct MowHomeView<Scan: View>: View {
         let base = (isSmall ? 28 : 34) * titleScale
         if let current = page.current {
             NavigationLink(value: route(current)) {
-                HStack(alignment: .center, spacing: 8) {
-                    titleText(current.title, size: MowTitle.size(current.title, room: room - 22, base: base))
-                    Chevron()
-                }
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                titleText(current.title, size: MowTitle.size(current.title, room: room - 24, base: base), hasArrow: true)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.now")
@@ -79,28 +69,32 @@ struct MowHomeView<Scan: View>: View {
         }
     }
 
-    private func titleText(_ text: String, size: CGFloat) -> some View {
-        Text(text)
+    /// Der Pfeil gehört zum letzten Wort und bricht nie allein um.
+    private func titleText(_ text: String, size: CGFloat, hasArrow: Bool = false) -> some View {
+        let arrowSize: CGFloat = size * 0.5
+        let arrow = Text(Image(systemName: "chevron.right"))
+            .font(.system(size: arrowSize, weight: .semibold))
+            .foregroundColor(Rasen.mute)
+            .baselineOffset((size - arrowSize) * 0.35)
+        let words: Text = hasArrow ? Text(text) + Text("\u{00A0}") + arrow : Text(text)
+        return words
             .font(.system(size: size, weight: .semibold))
             .tracking(-0.6)
             .foregroundStyle(Rasen.ink)
             .multilineTextAlignment(.leading)
             .wholeWords()
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// „Am Zaun: Moos, kahle Stellen“, führt zur Stelle.
-    @ViewBuilder private var findingLine: some View {
+    /// „Am Zaun: Moos, kahle Stellen“ mit dem Foto der Stelle, führt zur Stelle.
+    @ViewBuilder private func findingLine(_ page: MowPage, isSmall: Bool) -> some View {
         if let check = book.latest, let analysis = check.analysis {
             NavigationLink(value: check.spot.isEmpty ? Route.check(check.id) : Route.spot(check.spot)) {
-                HStack(alignment: .center, spacing: 8) {
-                    Text("\(check.spot.isEmpty ? T("spot.whole") : check.spot): \(analysis.shortFinding)")
-                        .font(.subheadline).foregroundStyle(Rasen.ink)
-                        .multilineTextAlignment(.leading)
-                        .wholeWords()
-                        .fixedSize(horizontal: false, vertical: true)
-                    Chevron()
+                HStack(alignment: .center, spacing: 10) {
+                    if page.showsPhoto, let photo = check.photo { LawnThumb(data: photo, size: isSmall ? 44 : 52) }
+                    findingText("\(check.spot.isEmpty ? T("spot.whole") : check.spot): \(analysis.shortFinding)")
                 }
                 .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -108,6 +102,17 @@ struct MowHomeView<Scan: View>: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.finding")
         }
+    }
+
+    private func findingText(_ text: String) -> some View {
+        let arrow = Text(Image(systemName: "chevron.right")).font(.footnote.weight(.semibold)).foregroundColor(Rasen.mute)
+        let words: Text = Text(text) + Text("\u{00A0}") + arrow
+        return words
+            .font(.subheadline).foregroundStyle(Rasen.ink)
+            .multilineTextAlignment(.leading)
+            .wholeWords()
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
     }
 
     // MARK: Mitte: Menge, Hinweise, Bahn
@@ -132,7 +137,7 @@ struct MowHomeView<Scan: View>: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                if let next = nextLine {
+                if page.next == nil, let next = nextLine {
                     Text(next).font(.subheadline).foregroundStyle(Rasen.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Rasen.margin)
@@ -151,11 +156,7 @@ struct MowHomeView<Scan: View>: View {
                 .wholeWords()
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if row.isAlarm {
-            StepNoteList(notes: row.notes).fontWeight(.semibold)
-        } else {
-            StepNoteList(notes: row.notes, color: Rasen.ink)
-        }
+        StepNoteList(notes: row.notes, showsSign: true).fontWeight(row.isAlarm ? .semibold : .regular)
     }
 
     @ViewBuilder private func holdBlock(_ hold: MowPage.Hold) -> some View {
@@ -172,7 +173,7 @@ struct MowHomeView<Scan: View>: View {
         }
     }
 
-    /// Der Mäher ist die Hauptbedienung; „Erledigt“ steht ruhig daneben für alle, die nicht ziehen wollen oder können.
+    /// Der Mäher ist die Hauptbedienung; „Erledigt“ steht als Knopf mit Rand daneben für alle, die nicht ziehen wollen oder können.
     private func finishRow(_ step: WorkStep) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text(T("home.mow.hint")).font(.subheadline).foregroundStyle(Rasen.ink)
@@ -180,16 +181,21 @@ struct MowHomeView<Scan: View>: View {
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             Button { finish(step) } label: {
-                Text(T("home.markDone")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.mute)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
+                Text(T("home.markDone")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(Rasen.soft, in: Capsule())
+                    .overlay { Capsule().strokeBorder(Rasen.mute, lineWidth: 1) }
+                    .contentShape(Capsule())
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("step.markDone", T(step.titleKey)))
             .accessibilityIdentifier("home.done")
         }
         .padding(.horizontal, Rasen.margin)
-        .padding(.top, 4)
+        .padding(.top, 8)
     }
 
     private var nextLine: String? {
@@ -199,20 +205,49 @@ struct MowHomeView<Scan: View>: View {
 
     // MARK: Der Rest des Monats
 
-    private func rows(_ page: MowPage, width: CGFloat) -> some View {
+    /// Zwischen den Zeilen nur eine feine Linie; Gras gibt es allein in der Bahn des Mähers.
+    private func rows(_ page: MowPage) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Gras steht nur unter offenen Arbeiten; Gemachtes ist gemäht.
             ForEach(page.open) { row in
-                openRow(row).padding(.top, 10).wholeLine()
-                GrassEdge(width: width).padding(.top, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    if row.id != page.open.first?.id { Hairline().padding(.horizontal, Rasen.margin) }
+                    openRow(row, month: book.month, year: book.year).padding(.vertical, 12)
+                }
+                .wholeLine()
             }
-            ForEach(page.done) { row in doneRow(row).wholeLine() }
+            ForEach(page.done) { row in
+                VStack(alignment: .leading, spacing: 0) {
+                    if !page.open.isEmpty || row.id != page.done.first?.id { Hairline().padding(.horizontal, Rasen.margin) }
+                    doneRow(row)
+                }
+                .wholeLine()
+            }
+            if let next = page.next { nextMonth(next) }
         }
-        .padding(.top, 6)
+        .padding(.top, 8)
     }
 
-    private func openRow(_ row: MowPage.Row) -> some View {
-        NavigationLink(value: route(row)) {
+    /// Bleibt diesen Monat nichts mehr offen, steht hier, was als Nächstes kommt.
+    private func nextMonth(_ next: MowPage.NextMonth) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(MonthName.long(next.month)).font(.title3.weight(.semibold)).foregroundStyle(Rasen.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("home.next")
+                .padding(.horizontal, Rasen.margin)
+                .padding(.top, 20)
+                .wholeLine()
+            ForEach(next.rows) { row in
+                VStack(alignment: .leading, spacing: 0) {
+                    if row.id != next.rows.first?.id { Hairline().padding(.horizontal, Rasen.margin) }
+                    openRow(row, month: next.month, year: next.year).padding(.vertical, 12)
+                }
+                .wholeLine()
+            }
+        }
+    }
+
+    private func openRow(_ row: MowPage.Row, month: Int, year: Int) -> some View {
+        NavigationLink(value: Route.step(row.taskID, month: month, year: year)) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     rowTitle(row.title)
@@ -265,10 +300,15 @@ struct MowHomeView<Scan: View>: View {
     }
 }
 
-/// Größe der Überschrift: so groß wie vorgesehen, kleiner nur, damit das längste Wort in eine Zeile passt.
+/// Größe der Überschrift: so groß wie vorgesehen. Etwas kleiner nur, wenn sie dann in einer Zeile steht oder das längste Wort sonst nicht passt.
 enum MowTitle {
+    /// Bis hierher wird die Überschrift für eine einzige Zeile kleiner.
+    static let oneLine: CGFloat = 0.85
+
     static func size(_ text: String, room: CGFloat, base: CGFloat) -> CGFloat {
         let font = UIFont.systemFont(ofSize: base, weight: .semibold)
+        let whole: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+        if whole > room, whole > 0, room / whole >= oneLine { return (base * room / whole).rounded(.down) }
         let words = text.split(separator: " ").map { String($0) }
         let widest = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard widest > room, widest > 0, room > 0 else { return base }
@@ -331,20 +371,5 @@ private struct MowLane: View {
             .foregroundStyle(isReady ? Color.white : Color(hex: 0x14171A))
             .frame(width: ride.circle, height: ride.circle)
             .background(isReady ? Color(hex: 0x4F9120) : Color.white, in: Circle())
-    }
-}
-
-/// Niedriger Grasrand unter einer offenen Arbeit: die Spitzen einer hohen Bahn.
-private struct GrassEdge: View {
-    let width: CGFloat
-    private static let height: CGFloat = 12
-
-    var body: some View {
-        // Eine einzige Bahn über die ganze Breite, nur ihr oberer Rand ist zu sehen.
-        let drawn = max(width + 12, 40)
-        return GrassImage(shape: .year(current: 1, progress: 0, wide: drawn), width: drawn, height: 48, blade: 0.5)
-            .frame(width: max(width, 0), height: Self.height, alignment: .top)
-            .clipped()
-            .allowsHitTesting(false)
     }
 }

@@ -121,6 +121,32 @@ final class MowPageTests: XCTestCase {
         XCTAssertFalse(page.canFinish)
     }
 
+    /// Ein Monat mit nur einer Arbeit endet nicht leer: Darunter steht, was der Kalender als Nächstes neu bringt.
+    func testNextMonthFillsThePageOnlyWhenNothingElseIsOpen() throws {
+        for month in 1...12 {
+            let book = book(now: day(month, 11))
+            let page = MowPage.make(book, wholeLawn: false)
+            guard page.open.isEmpty else {
+                XCTAssertNil(page.next, "\(month)")
+                continue
+            }
+            let next = try XCTUnwrap(page.next, "\(month)")
+            XCTAssertNotEqual(next.month, month)
+            XCTAssertTrue((1...3).contains(next.rows.count))
+            let planned = Set(CareCalendar.tasks(in: next.month, of: book.tasks).map(\.id))
+            XCTAssertTrue(planned.isSuperset(of: next.rows.map(\.taskID)), "nur Arbeiten aus dem Kalender")
+            // Was diesen Monat schon läuft, steht im Ausblick nicht noch einmal.
+            let running = Set(CareCalendar.tasks(in: month, of: book.tasks).map { CareCalendar.markKey($0, year: 2027, month: month) })
+            for task in book.tasks where next.rows.contains(where: { $0.taskID == task.id }) {
+                XCTAssertFalse(running.contains(CareCalendar.markKey(task, year: next.year, month: next.month)), "\(month)")
+            }
+            for row in next.rows {
+                guard FeedSlot(rawValue: row.taskID) != nil, let task = book.tasks.first(where: { $0.id == row.taskID }), book.block(task) == nil else { continue }
+                XCTAssertTrue(row.notes.contains(T("safety.pets.short")), "Schutzhinweis auch im Ausblick")
+            }
+        }
+    }
+
     // MARK: Fahrt
 
     func testRideCountsOnlyNearTheTick() {
@@ -143,6 +169,21 @@ final class MowPageTests: XCTestCase {
         let long = MowTitle.size("Schattenrasennachsaatmischung", room: 250, base: 34)
         XCTAssertLessThan(long, 34)
         XCTAssertGreaterThanOrEqual(long, 20)
+    }
+
+    /// Fast passende Überschriften werden etwas kleiner, statt nach zwei Wörtern umzubrechen.
+    func testTitlePrefersOneLine() {
+        let text = "Jetzt Unkraut ausstechen"
+        func width(_ size: CGFloat) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width
+        }
+        let full = width(34)
+        XCTAssertEqual(MowTitle.size(text, room: full + 1, base: 34), 34)
+        let fitted = MowTitle.size(text, room: full * 0.9, base: 34)
+        XCTAssertLessThan(fitted, 34)
+        XCTAssertGreaterThanOrEqual(fitted, 28)
+        XCTAssertLessThanOrEqual(width(fitted), full * 0.92)
+        XCTAssertEqual(MowTitle.size(text, room: full * 0.7, base: 34), 34, "sonst groß in zwei Zeilen")
     }
 
     // MARK: Der Weg zurück

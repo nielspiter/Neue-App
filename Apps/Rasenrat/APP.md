@@ -39,10 +39,11 @@ benutzen wollen oder dürfen.
 
 ## Neue Gestaltung der Startseite (Mäher-Bahn, nur zum Testen)
 Umschaltbar unter „Ich“ („Gestaltung zum Testen“, nur Entwicklungs-Fassung und TestFlight, `LookVariant`); voreingestellt bleibt „Bisher“. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
-- **Hauptbedienung:** Der Mäher wird über die Bahn zum Haken gezogen (`MowRide`, zählt ab 80 % des Wegs, sonst rollt er zurück). „Erledigt“ steht als ruhiger zweiter Weg daneben, auch für VoiceOver. Beides lässt sich rückgängig machen (`MowFinish`).
-- **Eine Arbeit groß, der Rest als Zeilen** (`MowPage`): Menge in einer ruhigen Zeile, Gras nur unter offenen Arbeiten. Rot ist im Bild nur der eine Hinweis auf eine giftige oder unsichere Pflanze; der Hinweis zum Dünger steht im selben Wortlaut in normaler Schriftfarbe.
+- **Hauptbedienung:** Der Mäher wird über die Bahn zum Haken gezogen (`MowRide`, zählt ab 80 % des Wegs, sonst rollt er zurück). „Erledigt“ steht als Knopf mit Rand (44 Punkt) daneben, auch für VoiceOver. Beides lässt sich rückgängig machen (`MowFinish`).
+- **Eine Arbeit groß, der Rest als Zeilen** (`MowPage`): Menge in einer ruhigen Zeile, Gras nur in der Bahn, dazwischen feine Linien. Giftwarnung und Dünger-Hinweis stehen in der Warnfarbe mit Zeichen; fett ist nur der erste Hinweis auf eine giftige oder unsichere Pflanze.
+- **Nur eine Arbeit im Monat:** Darunter stehen die neuen Arbeiten des nächsten Monats aus dem Kalender (`MowPage.next`), ohne Menge.
 - **Gesperrt oder Frage offen:** Statt der Bahn stehen die Frage zur Packung oder der Satz, warum der Dünger warten muss.
-- **Foto** nur, wenn sein Befund zu dieser Arbeit rät. Bei den großen Bedienungshilfe-Schriften bleibt der bisherige Aufbau.
+- **Foto** klein in der Zeile zur Stelle, nur, wenn sein Befund zu dieser Arbeit rät. Bei den großen Bedienungshilfe-Schriften bleibt der bisherige Aufbau.
 
 ## Besonderheiten
 - **Keine Mittel empfehlen, die verboten sind:** Die KI-Anweisung verbietet Unkrautvernichter, Pflanzenschutzmittel,
