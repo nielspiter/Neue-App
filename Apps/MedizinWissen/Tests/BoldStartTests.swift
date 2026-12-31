@@ -1,0 +1,141 @@
+import PhotoCore
+import SwiftData
+import XCTest
+@testable import MedizinWissen
+
+/// Neue Startseite: die erste Frage auf der eigenen Seite.
+@MainActor
+final class BoldStartTests: XCTestCase {
+    private var container: ModelContainer?
+
+    override func setUp() async throws {
+        container = try ModelContainer(for: Deck.self, StudyCard.self, Review.self, ExamRecord.self,
+                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    /// Der große Ausschnitt schneidet keine Zeile an, zeigt die gefragte ganz, füllt den Platz und endet nicht mit einer Überschrift.
+    func testTallWindowEndsBetweenLines() throws {
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let lines = try XCTUnwrap(SampleDeck.page(name, language: language)).lines
+                let rows = try XCTUnwrap(PageRows(lines))
+                let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
+                for place in places {
+                    for target in [180, 290, 435] as [CGFloat] {
+                        let crop = PageWindow.crop(place, page: SampleDeck.photoSize, view: 420, target: target, zoom: 1.27, rows: rows)
+                        let top = -crop.page.minY / crop.page.height
+                        let bottom = top + crop.height / crop.page.height
+                        XCTAssertLessThanOrEqual(crop.height, target + 1, "\(name) \(language)")
+                        XCTAssertGreaterThan(crop.height, 60)
+                        XCTAssertLessThan(top, place.line.minY)
+                        XCTAssertGreaterThan(bottom, place.line.maxY)
+                        for box in rows.boxes {
+                            for edge in [top, bottom] { XCTAssertFalse(edge > box.minY && edge < box.maxY, "\(name) \(language) \(target)") }
+                        }
+                        let last = rows.boxes.indices.last { rows.boxes[$0].midY < bottom }
+                        if let last { XCTAssertFalse(rows.heads.contains(last), "\(name) \(language) \(target)") }
+                    }
+                }
+            }
+        }
+    }
+
+    func testFirstQuestionStartsWithItsHeading() throws {
+        let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("diabetes", language: "de")).lines))
+        let place = try XCTUnwrap(SampleDeck.analysis("diabetes", language: "de")?.cards.first?.place)
+        let edges = rows.edges(around: place.line, limit: 0.57)
+        XCTAssertEqual(rows.boxes.first { $0.midY > edges.top }?.minY, rows.boxes.first?.minY)
+    }
+
+    func testRowsSurviveStorage() throws {
+        let rows = try XCTUnwrap(PageRows(try XCTUnwrap(SampleDeck.page("kidney", language: "de")).lines))
+        XCTAssertEqual(PageRows(numbers: rows.numbers), rows)
+        XCTAssertNil(PageRows(numbers: []))
+        XCTAssertNil(PageRows(numbers: [9, 1]))
+        XCTAssertNil(PageRows([]))
+        XCTAssertTrue(ProfileScreen.ownKeys.contains(PageRows.savedKey))
+    }
+
+    private func card(_ front: String, y: CGFloat?, due: Date, isCase: Bool = false) -> StudyCard {
+        let card = StudyCard(front: front, back: "Antwort")
+        if let y {
+            let row = CGRect(x: 0.1, y: y, width: 0.7, height: 0.03)
+            card.place = Place(line: row, answer: [CGRect(x: 0.3, y: y, width: 0.2, height: 0.03)])
+        }
+        if isCase { card.options = ["a", "b", "c", "d", "e"] }
+        card.due = due
+        return card
+    }
+
+    /// Ältestes zuerst, sonst von oben nach unten; ohne Fundstelle danach, Fallfragen zuletzt.
+    func testOrder() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let deck = Deck(title: "Skript", subject: "other")
+        context.insert(deck)
+        let old = Date(timeIntervalSince1970: 1_000_000)
+        let later = old.addingTimeInterval(86_400)
+        let cards = [card("Fall", y: 0.1, due: later, isCase: true), card("ohne", y: nil, due: later), card("unten", y: 0.6, due: later),
+                     card("oben", y: 0.2, due: later), card("alt", y: 0.9, due: old)]
+        for card in cards { deck.add(card) }
+        XCTAssertEqual(TodayQueue.order(cards).map(\.front), ["alt", "oben", "unten", "ohne", "Fall"])
+    }
+
+    /// Eine halb fertige Runde geht mit der nächsten Nummer weiter; „Nochmal“ zählt erst mit, wenn es wieder offen ist.
+    func testAnsweredToday() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let calendar = TextLanguage.calendar
+        let now = try XCTUnwrap(calendar.date(bySettingHour: 15, minute: 0, second: 0, of: .now))
+        let cards = (0..<5).map { card("\($0)", y: nil, due: now.addingTimeInterval(-86_400)) }
+        for card in cards { context.insert(card) }
+        XCTAssertEqual(TodayQueue.answered(cards, now: now), 0)
+        Repetition.apply(.sure, to: cards[0], now: now)
+        Repetition.apply(.again, to: cards[1], now: now)
+        XCTAssertEqual(TodayQueue.answered(cards, now: now), 2)
+        XCTAssertEqual(TodayQueue.answered(cards, now: now) + Repetition.dueCards(cards, now: now).count, 5)
+        let soon = now.addingTimeInterval(11 * 60)
+        XCTAssertEqual(TodayQueue.answered(cards, now: soon) + Repetition.dueCards(cards, now: soon).count, 5)
+    }
+
+    /// Nur die gefragte Stelle ist grün, Offenes grau, Gewusstes hell.
+    func testMarksAroundTheQuestion() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let deck = Deck(title: "Skript", subject: "other")
+        context.insert(deck)
+        let past = Date.now.addingTimeInterval(-86_400)
+        let asked = card("gefragt", y: 0.2, due: past)
+        let open = card("offen", y: 0.4, due: past)
+        let known = card("gewusst", y: 0.6, due: .distantFuture)
+        for card in [asked, open, known] { deck.add(card) }
+        let marks = deck.asking(asked, look: .covered(lifted: true), coming: [asked, open])
+        XCTAssertEqual(marks.map(\.look), [.known, .resting, .covered(lifted: true)])
+        XCTAssertEqual(marks.last?.id, asked.id.uuidString)
+        asked.place = nil
+        XCTAssertTrue(deck.asking(asked, look: .covered(lifted: true), coming: []).isEmpty)
+    }
+
+    /// Kein Wort bricht im Wort, und der Ausschnitt bleibt in seinen Grenzen.
+    func testTitleAndWindowFit() {
+        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 420, scale: 1), 36)
+        XCTAssertEqual(QuestionFit.size("Welches Hormon?", screen: 375, scale: 1), 29)
+        let word = "Glukosurieuntersuchung"
+        let size = QuestionFit.size(word, screen: 375, scale: 1.45)
+        let font = UIFont.systemFont(ofSize: size * 1.45, weight: .semibold)
+        XCTAssertLessThanOrEqual((word as NSString).size(withAttributes: [.font: font]).width, 335)
+        let short = StudyCard(front: "Welches Hormon senkt den Blutzucker?", back: "Insulin.")
+        let long = StudyCard(front: short.front, back: String(repeating: "Eine lange Antwort. ", count: 20))
+        let high = QuestionFit.target(short, room: 650, used: 35, screen: 420, scale: 1)
+        let low = QuestionFit.target(long, room: 650, used: 35, screen: 420, scale: 1)
+        XCTAssertGreaterThan(high, low)
+        XCTAssertGreaterThanOrEqual(low, QuestionFit.leastHeight)
+        XCTAssertLessThanOrEqual(high, QuestionFit.mostHeight)
+    }
+
+    /// Die Frage der Startseite steht vorn in der Runde, gezählt wird dort wie immer.
+    func testSessionKeepsTheCount() {
+        let cards = (0..<3).map { card("\($0)", y: nil, due: .distantPast) }
+        let round = LearnSession(cards: cards, entry: .uncover(0.5), before: 2, after: 4)
+        XCTAssertEqual(round.cards.first?.front, "0")
+        XCTAssertEqual(round.before + round.cards.count + round.after, 9)
+        XCTAssertEqual(LearnSession(cards: cards).entry, .plain)
+    }
+}

@@ -286,6 +286,7 @@
 "start.pulse.empty" = "In den letzten 7 Tagen noch nichts gelernt.";
 "start.pulse.sum" = "%d Antworten in 7 Tagen";
 "start.pulse.sum.one" = "%d Antwort in 7 Tagen";
+"start.question" = "Frage %d von %d für heute";
 "start.sample" = "Erst mit einem Beispiel ausprobieren";
 "start.strip" = "Die Antwort liegt unter dem grünen Streifen.";
 "start.today" = "%d Antworten heute";

@@ -5,16 +5,26 @@ import PhotoCore
 struct LearnSession: Identifiable {
     let id = UUID()
     let cards: [StudyCard]
+    /// Neue Gestaltung: Die erste Frage stand schon auf der Startseite.
+    var entry: LearnEntry = .plain
+    /// Heute schon beantwortet und heute nach dieser Runde noch offen, damit die Zählung der Startseite weiterläuft.
+    var before = 0
+    var after = 0
+    /// Höhe des Skriptausschnitts auf der Startseite.
+    var target: CGFloat?
 }
 
 /// Lernen: die eigene Seite in voller Deckung, der einzige grüne Streifen verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
 /// Fallfrage: Antwort antippen, nach einem Fehler eine zweite Chance, danach Begründung und die Stelle im Skript.
 struct LearnView: View {
     let onClose: () -> Void
+    private let session: LearnSession
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var titleScale: CGFloat = 1
+    @State private var hasEntered = false
     @Query private var allCards: [StudyCard]
     @State private var revealed = false
     /// Wie weit der Streifen schon abgezogen ist, 0…1.
@@ -37,9 +47,16 @@ struct LearnView: View {
     /// Neue Gestaltung: Nach dem ersten Fehler ist der Fall zugeklappt; hier hat man ihn wieder geöffnet.
     @State private var showsCase = false
 
-    init(cards: [StudyCard], onClose: @escaping () -> Void) {
+    init(session: LearnSession, onClose: @escaping () -> Void) {
+        self.session = session
         self.onClose = onClose
-        _run = State(initialValue: LearnRound(cards))
+        _run = State(initialValue: LearnRound(session.cards))
+        // Auf der Startseite schon ein Stück abgezogen: hier von dort weiter.
+        if case .uncover(let share) = session.entry { _peeled = State(initialValue: share) }
+    }
+
+    init(cards: [StudyCard], onClose: @escaping () -> Void) {
+        self.init(session: LearnSession(cards: cards), onClose: onClose)
     }
 
     private var card: StudyCard? { run.card }
@@ -60,7 +77,10 @@ struct LearnView: View {
             if let card { SourceSheet(card: card, covered: resting(card, card.place)) }
         }
         .saveFailedAlert($saveFailed)
-        .task { prepareShot() }
+        .task {
+            prepareShot()
+            enter()
+        }
     }
 
     private func running(_ card: StudyCard) -> some View {
@@ -74,6 +94,8 @@ struct LearnView: View {
                             } else {
                                 questionBody(card) { showStrip(proxy) }
                             }
+                        } else if isBold {
+                            boldCard(card, size: geo.size)
                         } else {
                             cardBody(card, height: geo.size.height)
                         }
@@ -89,6 +111,11 @@ struct LearnView: View {
                     guard isSecondTry(card), !isLarge || isBold else { return }
                     withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
                 }
+                // Neue Gestaltung: Passt die Antwort nicht unter die Seite, rückt die Seite nach oben und die Antwort ins Bild.
+                .onChange(of: revealed) { _, isOpen in
+                    guard isOpen, isBold, !card.isQuestion, isLarge || card.back.count > 160 else { return }
+                    withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.45)) { proxy.scrollTo(Self.pageID, anchor: .top) }
+                }
                 .task(id: run.index) { await prepareHint(card) }
             }
         }
@@ -101,7 +128,7 @@ struct LearnView: View {
         HStack {
             RoundButton(symbol: "xmark", label: T("learn.close"), action: onClose)
             Spacer(minLength: 12)
-            Text(T("learn.progress", min(run.index + 1, run.queue.count), run.queue.count))
+            Text(T("learn.progress", session.before + min(run.index + 1, run.queue.count), session.before + run.queue.count + session.after))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Palette.ink)
         }
@@ -144,8 +171,8 @@ struct LearnView: View {
             if revealed {
                 // Größte Schrift: Frage, Erläuterung und Herkunft bleiben kleiner als die Antwort.
                 askedAgain(card).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                PageTitle(headline(card.back), size: card.back.count > 160 ? 22 : 30)
-                if let rest = remainder(card.back) {
+                PageTitle(Self.headline(card.back), size: card.back.count > 160 ? 22 : 30)
+                if let rest = Self.remainder(card.back) {
                     Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
@@ -165,12 +192,12 @@ struct LearnView: View {
     }
 
     /// Der erste Satz steht groß, der Rest darunter in Lesegröße.
-    private func headline(_ text: String) -> String {
+    static func headline(_ text: String) -> String {
         let first = SourceFinder.firstSentence(text)
         return first.count < text.count ? first + "." : text
     }
 
-    private func remainder(_ text: String) -> String? {
+    static func remainder(_ text: String) -> String? {
         let first = SourceFinder.firstSentence(text)
         guard first.count < text.count else { return nil }
         let rest = text.dropFirst(first.count + 1).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -195,6 +222,81 @@ struct LearnView: View {
             withAnimation(.easeOut(duration: 0.2)) { revealed = true; peeled = 1 }
         } else {
             withAnimation(.easeInOut(duration: 0.45)) { revealed = true; peeled = 1 }
+        }
+    }
+
+    // MARK: Karteikarte, neue Gestaltung
+
+    private static let pageID = "page"
+
+    static func answerSize(_ text: String) -> CGFloat { text.count > 160 ? 22 : 26 }
+
+    /// Die Startseite war schon die erste Frage: Was dort gedrückt wurde, geschieht hier, und gezählt wird wie immer.
+    private func enter() {
+        guard !hasEntered, let card else { return }
+        hasEntered = true
+        switch session.entry {
+        case .plain: break
+        case .uncover:
+            if card.isQuestion { openSolution() } else { reveal() }
+        case .pick(let i): pick(i, card)
+        case .strike: isStriking = true
+        }
+    }
+
+    /// Oben die Frage, darunter die eigene Seite, die Antwort an ihrer Stelle. Beim Aufdecken bleibt beides stehen.
+    private func boldCard(_ card: StudyCard, size: CGSize) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(card.front, size: QuestionFit.size(card.front, screen: size.width, scale: titleScale))
+                .padding(.horizontal, Palette.margin)
+                .padding(.top, 8)
+            if let page = card.page, let place = card.place {
+                boldPage(card, page: page, place: place, target: boldTarget(card, size: size))
+                    .padding(.top, 20)
+                    .id(Self.pageID)
+            }
+            if revealed {
+                boldAnswer(card).padding(.horizontal, Palette.margin).padding(.top, 18)
+            }
+        }
+    }
+
+    /// Die erste Seite ist so hoch wie auf dem Start, damit beim Aufdecken nichts springt. 38 Punkt höher werden danach die Knöpfe.
+    private func boldTarget(_ card: StudyCard, size: CGSize) -> CGFloat {
+        if isLarge { return QuestionFit.largeHeight }
+        if run.index == 0, let target = session.target { return target }
+        let room = size.height - (revealed ? 0 : 38)
+        return QuestionFit.target(card, room: room, used: 8, screen: size.width, scale: titleScale)
+    }
+
+    private func boldPage(_ card: StudyCard, page: PageRef, place: Place, target: CGFloat) -> some View {
+        let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
+        let marks: [PageMark] = card.deck?.asking(card, look: look, coming: run.coming) ?? []
+        return QuestionWindow(page: page, marks: marks, place: place, target: target, reach: card.deck?.reach(page: card.sourcePhoto) ?? 0,
+                              isFrozen: revealed, pullID: revealed ? nil : card.id.uuidString,
+                              onPull: { peeled = $0 },
+                              onPullEnd: { share in
+                                  if share >= 0.4 { reveal() } else { withAnimation(.easeOut(duration: 0.2)) { peeled = 0 } }
+                              },
+                              onPullTap: reveal)
+            .contentShape(Rectangle())
+            .onTapGesture { if revealed { showSource = true } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(SpokenCard.window(card, revealed: revealed, others: resting(card, place)))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(T(revealed ? "learn.source.hint" : "learn.reveal"))
+            .accessibilityAction { if revealed { showSource = true } else { reveal() } }
+    }
+
+    private func boldAnswer(_ card: StudyCard) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageTitle(Self.headline(card.back), size: Self.answerSize(card.back))
+            if let rest = Self.remainder(card.back) {
+                Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            SourceNote(card: card) { showSource = true }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
@@ -503,23 +605,7 @@ struct LearnView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("strike.mode.done")) { toggleStriking() }.buttonStyle(.pill)
             } else {
-                HStack(spacing: 10) {
-                    Button { toggleStriking() } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "strikethrough").accessibilityHidden(true)
-                            Text(T("strike.short")).lineLimit(1).minimumScaleFactor(0.7)
-                        }
-                    }
-                    .accessibilityLabel(T("strike.mode"))
-                    Button(action: openSolution) {
-                        HStack(spacing: 8) {
-                            MiniStrip(mark: .covered)
-                            Text(T("learn.reveal")).lineLimit(1).minimumScaleFactor(0.7)
-                        }
-                    }
-                    .accessibilityLabel(T("learn.reveal"))
-                }
-                .buttonStyle(.pill)
+                CaseButtons(onStrike: toggleStriking, onReveal: openSolution)
             }
         }
         // So groß, dass beide Wörter ganz dastehen und die Leiste die Antworten nicht verdeckt.

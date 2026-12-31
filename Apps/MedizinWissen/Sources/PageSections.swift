@@ -36,7 +36,7 @@ extension SourceFinder {
     }
 
     /// Zeilen von oben nach unten. Was nebeneinander steht (Randnotiz, zweite Hälfte), zählt als eine Zeile, die breiteste gibt ihre Lage.
-    private static func rows(_ lines: [Line]) -> [CGRect] {
+    static func rows(_ lines: [Line]) -> [CGRect] {
         var rows: [CGRect] = []
         for box in lines.map(\.box).filter({ $0.height > 0 }).sorted(by: { $0.midY < $1.midY }) {
             guard let last = rows.last else { rows.append(box); continue }
@@ -106,6 +106,122 @@ enum PageSections {
         let sections = SourceFinder.sections(lines)
         save(sections, for: page.key)
         return sections
+    }
+}
+
+/// Alle Zeilen einer Seite von oben nach unten und welche davon Überschriften sind. Damit endet auch ein großer Ausschnitt über mehrere
+/// Abschnitte immer zwischen zwei Zeilen. Nur Zahlen, auf dem iPhone gemerkt.
+struct PageRows: Equatable, Sendable {
+    var boxes: [CGRect]
+    /// Plätze der Überschriften in `boxes`.
+    var heads: [Int]
+
+    init(boxes: [CGRect], heads: [Int]) {
+        self.boxes = boxes
+        self.heads = heads
+    }
+
+    /// `nil` bei zu wenigen Zeilen: Dann gilt der kleine Ausschnitt.
+    init?(_ lines: [SourceFinder.Line]) {
+        let boxes = SourceFinder.rows(lines)
+        guard boxes.count >= 3 else { return nil }
+        let tops = SourceFinder.sections(lines).map(\.top)
+        self.init(boxes: boxes, heads: boxes.indices.filter { i in tops.contains { abs($0 - boxes[i].minY) < 0.0005 } })
+    }
+
+    /// Ober- und Unterkante des Ausschnitts um `line`, höchstens `limit` hoch (alles in Anteilen des Fotos). Er beginnt mit der Überschrift,
+    /// solange die Zeile dann noch hineinpasst, und endet nie mit einer Überschrift ohne Text.
+    func edges(around line: CGRect, limit: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
+        guard !boxes.isEmpty else { return (line.minY, line.maxY) }
+        let inside = boxes.indices.filter { boxes[$0].midY >= line.minY && boxes[$0].midY <= line.maxY }
+        let nearest = boxes.indices.min { abs(boxes[$0].midY - line.midY) < abs(boxes[$1].midY - line.midY) } ?? 0
+        let from = inside.first ?? nearest
+        let to = inside.last ?? nearest
+        func height(_ a: Int, _ b: Int) -> CGFloat { bottomEdge(b) - topEdge(a) }
+
+        let head = heads.last { $0 <= from }
+        var start = head ?? from
+        var startsAtHead = head != nil
+        if height(start, to) > limit || !startsAtHead {
+            startsAtHead = false
+            start = from
+            while start > 0, height(start - 1, to) <= limit * 0.6 { start -= 1 }
+        }
+        var end = to
+        while end + 1 < boxes.count, height(start, end + 1) <= limit { end += 1 }
+        if end == boxes.count - 1 {
+            // Unten ist die Seite zu Ende: Der Platz gehört den Abschnitten darüber.
+            if let earlier = heads.first(where: { $0 < start && height($0, end) <= limit }) {
+                start = earlier
+            } else if !startsAtHead {
+                while start > 0, height(start - 1, end) <= limit { start -= 1 }
+            }
+        }
+        if end > to, heads.contains(end) { end -= 1 }
+        return (min(topEdge(start), line.minY), max(bottomEdge(end), line.maxY))
+    }
+
+    private func topEdge(_ i: Int) -> CGFloat {
+        let box = boxes[i]
+        let wanted = box.minY - box.height * (heads.contains(i) ? 0.7 : 0.35)
+        return i > 0 ? max(wanted, (boxes[i - 1].maxY + box.minY) / 2) : max(0, wanted)
+    }
+
+    private func bottomEdge(_ i: Int) -> CGFloat {
+        let box = boxes[i]
+        let wanted = box.maxY + box.height * (heads.contains(i + 1) ? 0.7 : 0.35)
+        return i + 1 < boxes.count ? min(wanted, (box.maxY + boxes[i + 1].minY) / 2) : min(1, wanted)
+    }
+}
+
+extension PageRows {
+    static let savedKey = "page.rows"
+    static let most = 60
+
+    /// Anzahl der Überschriften, ihre Plätze, dann vier Zahlen je Zeile.
+    var numbers: [Double] {
+        [Double(heads.count)] + heads.map(Double.init) + boxes.flatMap { [Double($0.minX), Double($0.minY), Double($0.width), Double($0.height)] }
+    }
+
+    init?(numbers: [Double]) {
+        guard let first = numbers.first, first >= 0, first < Double(numbers.count) else { return nil }
+        let count = Int(first)
+        let rest = Array(numbers.dropFirst(1 + count))
+        guard rest.count >= 12, rest.count % 4 == 0 else { return nil }
+        let boxes = stride(from: 0, to: rest.count, by: 4).map { CGRect(x: rest[$0], y: rest[$0 + 1], width: rest[$0 + 2], height: rest[$0 + 3]) }
+        self.init(boxes: boxes, heads: numbers[1..<(1 + count)].map { Int($0) })
+    }
+
+    static func saved(_ key: String, defaults: UserDefaults = .standard) -> PageRows? {
+        (defaults.dictionary(forKey: savedKey)?[key] as? [Double]).flatMap { PageRows(numbers: $0) }
+    }
+
+    static func save(_ rows: PageRows, for key: String, defaults: UserDefaults = .standard) {
+        var all = defaults.dictionary(forKey: savedKey) ?? [:]
+        if all.count >= most, all[key] == nil { all = [:] }
+        all[key] = rows.numbers
+        defaults.set(all, forKey: savedKey)
+    }
+
+    /// Schon gelesene Seiten dieses Starts: Beim Abziehen eines Streifens wird sehr oft gefragt.
+    @MainActor private static var memory: [String: PageRows] = [:]
+
+    @MainActor
+    static func known(_ key: String) -> PageRows? {
+        if let rows = memory[key] { return rows }
+        guard let rows = saved(key) else { return nil }
+        memory[key] = rows
+        return rows
+    }
+
+    @MainActor
+    static func find(_ page: PageRef) async -> PageRows? {
+        if let rows = known(page.key) { return rows }
+        let lines = await PageLines.of(page)
+        guard let rows = PageRows(lines) else { return nil }
+        memory[page.key] = rows
+        save(rows, for: page.key)
+        return rows
     }
 }
 

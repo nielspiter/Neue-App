@@ -286,6 +286,7 @@
 "start.pulse.empty" = "Nothing studied in the last 7 days yet.";
 "start.pulse.sum" = "%d answers in 7 days";
 "start.pulse.sum.one" = "%d answer in 7 days";
+"start.question" = "Question %d of %d for today";
 "start.sample" = "Try it with a sample first";
 "start.strip" = "The answer is under the green strip.";
 "start.today" = "%d answers today";

@@ -286,6 +286,7 @@
 "start.pulse.empty" = "De laatste 7 dagen nog niets geleerd.";
 "start.pulse.sum" = "%d antwoorden in 7 dagen";
 "start.pulse.sum.one" = "%d antwoord in 7 dagen";
+"start.question" = "Vraag %d van %d voor vandaag";
 "start.sample" = "Eerst proberen met een voorbeeld";
 "start.strip" = "Het antwoord zit onder de groene strip.";
 "start.today" = "%d antwoorden vandaag";

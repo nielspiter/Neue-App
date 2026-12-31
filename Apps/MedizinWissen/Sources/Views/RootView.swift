@@ -274,5 +274,39 @@ enum ScreenshotSupport {
             context.insert(ExamRecord(date: day(-days), subject: "", correct: correct, total: 20, seconds: 1500))
         }
         try? context.save()
+        #if DEBUG
+        adjustStart(context: context, now: now, day: day)
+        #endif
     }
+
+    #if DEBUG
+    /// Zustände der Startseite: `-shotStart none|half|noplace|case|longcase`.
+    private static func adjustStart(context: ModelContext, now: Date, day: (Int) -> Date) {
+        guard let wanted = UserDefaults.standard.string(forKey: "shotStart"),
+              let all = try? context.fetch(FetchDescriptor<StudyCard>()) else { return }
+        let queue = TodayQueue.order(Repetition.dueCards(all, now: now))
+        switch wanted {
+        case "none":
+            for card in queue { card.due = day(1) }
+        case "half":
+            for card in queue.prefix(2) {
+                card.box = 2
+                card.lastSeen = now
+                card.lastAnswer = 2
+                card.due = day(3)
+            }
+        case "noplace":
+            guard let card = queue.first else { return }
+            card.place = nil
+            card.evidenceChecked = true
+        case "case", "longcase":
+            let cases = all.filter { $0.isQuestion && $0.deck?.subject == queue.first?.deck?.subject }.sorted { $0.front < $1.front }
+            guard let card = cases.first(where: { $0.place != nil }) else { return }
+            card.due = day(-1)
+            if wanted == "longcase" { card.vignette = cases.map(\.vignette).joined(separator: " ") + " " + card.vignette }
+        default: return
+        }
+        try? context.save()
+    }
+    #endif
 }

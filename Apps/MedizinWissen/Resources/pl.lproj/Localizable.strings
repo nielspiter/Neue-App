@@ -286,6 +286,7 @@
 "start.pulse.empty" = "W ostatnich 7 dniach jeszcze nic.";
 "start.pulse.sum" = "Odpowiedzi w 7 dni: %d";
 "start.pulse.sum.one" = "Odpowiedzi w 7 dni: %d";
+"start.question" = "Pytanie %d z %d na dziś";
 "start.sample" = "Najpierw wypróbuj na przykładzie";
 "start.strip" = "Odpowiedź jest pod zielonym paskiem.";
 "start.today" = "Odpowiedzi dziś: %d";

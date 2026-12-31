@@ -1,0 +1,190 @@
+import PhotoCore
+import SwiftUI
+import UIKit
+
+/// Neue Gestaltung: Die Startseite ist schon die erste Frage. Hier steht, was Start und Lernen dafür gemeinsam brauchen.
+
+/// Wie es nach dem Start im Lernen weitergeht.
+enum LearnEntry: Equatable {
+    /// Die Runde beginnt mit der verdeckten Frage.
+    case plain
+    /// „Aufdecken“ wurde schon gedrückt; der Streifen war so weit abgezogen (0…1).
+    case uncover(CGFloat)
+    /// Diese Antwort einer Fallfrage wurde schon angetippt.
+    case pick(Int)
+    /// „Ausschließen“ ist schon an.
+    case strike
+}
+
+/// Was heute dran ist, in fester Reihenfolge, und wie weit man ist.
+enum TodayQueue {
+    /// Das Älteste zuerst. Gleich alte Fragen eines Skripts stehen wie auf der Seite von oben nach unten, seine Fallfragen danach.
+    static func order(_ due: [StudyCard]) -> [StudyCard] { due.sorted(by: comesFirst) }
+
+    private static func comesFirst(_ a: StudyCard, _ b: StudyCard) -> Bool {
+        if a.due != b.due { return a.due < b.due }
+        let left: Date = a.deck?.created ?? .distantPast
+        let right: Date = b.deck?.created ?? .distantPast
+        if left != right { return left > right }
+        if a.isQuestion != b.isQuestion { return !a.isQuestion }
+        if a.sourcePhoto != b.sourcePhoto { return a.sourcePhoto < b.sourcePhoto }
+        let upper: CGFloat = a.place?.line.minY ?? 2
+        let lower: CGFloat = b.place?.line.minY ?? 2
+        if upper != lower { return upper < lower }
+        return a.id.uuidString < b.id.uuidString
+    }
+
+    /// Heute schon beantwortet und für heute erledigt: So geht eine halb fertige Runde mit „Frage 3 von 5“ weiter.
+    static func answered(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
+        let start = Repetition.opens(Repetition.studyDay(now, calendar: calendar), calendar: calendar)
+        return cards.filter { card in
+            guard let seen = card.lastSeen, seen >= start else { return false }
+            return !card.isDue(now, calendar: calendar)
+        }.count
+    }
+}
+
+extension Deck {
+    /// Streifen um die gefragte Stelle: sie selbst grün, was noch drankommt grau, Gewusstes mit hellem Marker.
+    func asking(_ card: StudyCard, look: PageMark.Look, coming: [StudyCard], now: Date = .now) -> [PageMark] {
+        guard let place = card.place else { return [] }
+        let grey = resting(around: place, of: card, coming: coming, now: now)
+        let covered: [CGRect] = place.answer + grey.flatMap(\.rects)
+        let ids = Set(coming.map(\.id))
+        let open = cards.filter { other in
+            let isHere = other.sourcePhoto == card.sourcePhoto && other.fromMaterial && !other.isOwn
+            return isHere && other.id != card.id && !other.isDue(now) && !ids.contains(other.id)
+        }
+        let known = Spot.group(open).compactMap { spot -> PageMark? in
+            let rects = spot.place.answer.flatMap { Place.outside($0, of: covered) }
+            return rects.isEmpty ? nil : PageMark(id: spot.id, rects: rects, look: .known)
+        }
+        return known + grey + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
+    }
+}
+
+/// Maße der Seite „Frage oben, Skript darunter“: Titel ohne Bruch im Wort, und so viel Skript, dass die Antwort darunter noch Platz hat.
+@MainActor
+enum QuestionFit {
+    static let mostHeight: CGFloat = 445
+    static let leastHeight: CGFloat = 180
+    /// Größte Schrift: wenige Zeilen, damit Frage und Seite zusammen zu sehen sind.
+    static let largeHeight: CGFloat = 160
+
+    /// Größe vor der Schriftgröße des iPhones. `screen` ist die ganze Breite.
+    static func size(_ text: String, screen: CGFloat, scale: CGFloat, isCase: Bool = false) -> CGFloat {
+        let base: CGFloat
+        if isCase {
+            base = text.count > 90 ? 23 : 28
+        } else if text.count > 90 {
+            base = text.count > 160 ? 22 : 26
+        } else {
+            base = screen >= 410 ? 36 : (screen >= 385 ? 33 : 29)
+        }
+        // Das längste Wort passt mit etwas Luft in eine Zeile.
+        let room = screen - 2 * Palette.margin
+        let font = titleFont(base, scale)
+        let words = text.glued.split(separator: " ")
+        let widest: CGFloat = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard widest * 1.06 > room, room > 0 else { return base }
+        return max(14, base * room / (widest * 1.06))
+    }
+
+    /// Höhe des Skriptausschnitts. `room` ist die sichtbare Höhe ohne Knöpfe, `used` was über der Frage steht.
+    static func target(_ card: StudyCard, room: CGFloat, used: CGFloat, screen: CGFloat, scale: CGFloat) -> CGFloat {
+        let width = screen - 2 * Palette.margin
+        let title = height(card.front, font: titleFont(size(card.front, screen: screen, scale: scale), scale), width: width)
+        let left = room - used - title - 20
+        let answer = min(max(60, answerHeight(card, width: width, scale: scale)), room * 0.45)
+        return min(mostHeight, max(leastHeight, left - answer))
+    }
+
+    /// Platz unter dem Ausschnitt für die Antwort, samt „bitte prüfen“.
+    private static func answerHeight(_ card: StudyCard, width: CGFloat, scale: CGFloat) -> CGFloat {
+        var sum: CGFloat = 26 + height(LearnView.headline(card.back), font: titleFont(LearnView.answerSize(card.back), scale), width: width)
+        if let rest = LearnView.remainder(card.back) { sum += 12 + height(rest, font: UIFont.preferredFont(forTextStyle: .body), width: width) }
+        if card.needsCheck { sum += 60 }
+        return sum
+    }
+
+    static func height(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {
+        let box = (text.glued as NSString).boundingRect(with: CGSize(width: max(width, 1), height: .greatestFiniteMagnitude),
+                                                        options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil)
+        return box.height.rounded(.up)
+    }
+
+    private static func titleFont(_ size: CGFloat, _ scale: CGFloat) -> UIFont {
+        UIFont.systemFont(ofSize: size * min(scale, 1.45), weight: .semibold)
+    }
+}
+
+/// Großer Ausschnitt über die volle Breite: beginnt mit der Überschrift und zeigt so viele ganze Zeilen, wie in `target` passen.
+struct QuestionWindow: View {
+    let page: PageRef
+    let marks: [PageMark]
+    let place: Place
+    let target: CGFloat
+    var reach: CGFloat = 0
+    /// Nach dem Aufdecken bleibt der Ausschnitt, wie er war, auch wenn die Knöpfe unten höher werden.
+    var isFrozen = false
+    var pullID: String?
+    var onPull: (CGFloat) -> Void = { _ in }
+    var onPullEnd: (CGFloat) -> Void = { _ in }
+    var onPullTap: () -> Void = {}
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var found: PageRows?
+    @State private var hasLooked = false
+    @State private var kept: CGFloat?
+
+    private var rows: PageRows? { found ?? PageRows.known(page.key) }
+    private var height: CGFloat { isFrozen ? (kept ?? target) : target }
+
+    var body: some View {
+        Group {
+            if rows != nil || hasLooked {
+                // Ohne erkannte Zeilen der bisherige, kleinere Ausschnitt um die Stelle.
+                PageWindow(page: page, marks: marks, place: place, target: rows == nil ? min(height, 215) : height,
+                           zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27, reach: reach, rows: rows, pullID: pullID,
+                           onPull: onPull, onPullEnd: onPullEnd, onPullTap: onPullTap)
+            } else {
+                Rectangle().fill(Palette.card).frame(height: height)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onChange(of: target, initial: true) { _, new in if !isFrozen { kept = new } }
+        .task(id: page.key) {
+            let rows = await PageRows.find(page)
+            guard !Task.isCancelled else { return }
+            found = rows
+            hasLooked = true
+        }
+    }
+}
+
+/// Die zwei gleich breiten Knöpfe unter einer Fallfrage.
+struct CaseButtons: View {
+    let onStrike: () -> Void
+    let onReveal: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: onStrike) {
+                HStack(spacing: 8) {
+                    Image(systemName: "strikethrough").accessibilityHidden(true)
+                    Text(T("strike.short")).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .accessibilityLabel(T("strike.mode"))
+            Button(action: onReveal) {
+                HStack(spacing: 8) {
+                    MiniStrip(mark: .covered)
+                    Text(T("learn.reveal")).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .accessibilityLabel(T("learn.reveal"))
+        }
+        .buttonStyle(.pill)
+        // So groß, dass beide Wörter ganz dastehen und die Leiste die Antworten nicht verdeckt.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
