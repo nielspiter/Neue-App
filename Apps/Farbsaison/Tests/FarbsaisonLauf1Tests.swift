@@ -303,7 +303,7 @@ final class FarbsaisonLauf1Tests: XCTestCase {
             XCTAssertEqual(item["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
         }
         let apis = try XCTUnwrap(file["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
-        XCTAssertEqual(Set(apis.flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }), ["CA92.1", "C617.1"])
+        XCTAssertEqual(Set(apis.flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }), ["CA92.1", "1C8F.1", "C617.1"])
     }
 
     // MARK: K1 – zweite Person
