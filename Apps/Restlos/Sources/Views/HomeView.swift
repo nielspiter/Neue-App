@@ -241,6 +241,16 @@ enum EmptyStartLayout {
     static let chipArt: CGFloat = 20
     static let chipPicture: CGFloat = 28
     static let buttonGap: CGFloat = 12
+    /// Oberer Rand der Seite.
+    static let topGap: CGFloat = 8
+
+    /// Höhe von Kopf und Vorschau auf niedrigen iPhones (SE): genau bis zur Oberkante des Foto-Knopfs. So steht „Schnell
+    /// eintragen“ ganz darunter statt angeschnitten. Sonst `nil`: alles passt wie es ist. Getestet.
+    static func firstScreen(_ height: CGFloat) -> CGFloat? {
+        guard BoldFridgeMath.isShort(height) else { return nil }
+        let dock: CGFloat = KitchenButtonDock.gap + Kitchen.homeButtonHeight + buttonGap
+        return height - dock - topGap
+    }
 }
 
 struct EmptyQuickAdd: View {
@@ -389,16 +399,23 @@ struct HomeView: View {
             ScrollView {
                 // Lauf 18 (V1): 14 pt. Lauf 21: Zahl direkt hier (`HomeLayout` entfällt).
                 VStack(alignment: .leading, spacing: isShortShelves ? BoldFridgeMath.shortPageGap : 14) {
-                    header
-                    if items.isEmpty {
+                    // Leer auf dem kleinen iPhone: Kopf und Vorschau füllen das erste Bild bis zum Foto-Knopf, „Schnell
+                    // eintragen“ beginnt darunter (vorher standen „Milch“ und „Käse“ halb hinter dem Knopf).
+                    VStack(alignment: .leading, spacing: 14) {
+                        header
                         // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
                         // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
                         // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
-                        if isBold && !dynamicTypeSize.isAccessibilitySize {
-                            BoldStartPreview(viewport: viewport)
-                        } else {
-                            EmptyStartPreview()
+                        if items.isEmpty {
+                            if isBold && !dynamicTypeSize.isAccessibilitySize {
+                                BoldStartPreview(viewport: viewport)
+                            } else {
+                                EmptyStartPreview()
+                            }
                         }
+                    }
+                    .frame(minHeight: items.isEmpty ? EmptyStartLayout.firstScreen(viewport.height) : nil, alignment: .topLeading)
+                    if items.isEmpty {
                         // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
                         // Lauf 22 (AD13): „Etwas hinzufügen“ ist die letzte Kapsel von „Schnell eintragen“ (`onOther`)
                         // statt eigener Zeile über dem Knopf: zwei Ebenen (Kapseln, Foto-Knopf) statt drei.
@@ -412,7 +429,6 @@ struct HomeView: View {
                                    onUsed: { mark($0, used: true) },
                                    onWasted: { mark($0, used: false) },
                                    onEdit: { editing = $0 })
-                        footer.padding(.top, BoldFridgeMath.footerGap)
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -424,11 +440,11 @@ struct HomeView: View {
                                        onEdit: { editing = $0 })
                             .padding(.top, 8)
                         TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
-                        footer.padding(.top, 10)
                     }
+                    if !items.isEmpty { footer.padding(.top, showsShelves ? BoldFridgeMath.footerGap : 10) }
                 }
                 .padding(.horizontal, Kitchen.edge)
-                .padding(.top, 8)
+                .padding(.top, EmptyStartLayout.topGap)
                 // Lauf 12 (M3): Die Leiste rückt das Scroll-Ende über die safeArea von iOS hoch; hier nur die Luft dazu.
                 .padding(.bottom, Kitchen.endPadding)
                 .id(day)

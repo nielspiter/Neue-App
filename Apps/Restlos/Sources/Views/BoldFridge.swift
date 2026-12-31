@@ -69,6 +69,10 @@ enum BoldFridgeMath {
         return (less, count - less)
     }
 
+    /// „noch ca. 10 Tage“ je Sache nur bei höchstens zwei Sachen. Bei mehr stießen die Zeilen winzig aneinander; das Datum steht
+    /// links am Boden („ab ca. 10.1.“), die Tage je Sache stehen im Blatt zum Ändern und in der Vorlesehilfe.
+    static func showsDays(count: Int) -> Bool { count <= 2 }
+
     /// Mehr Sachen auf einem Boden: alle eine Stufe kleiner.
     static func crowd(_ shown: Int) -> CGFloat {
         if shown <= 2 { return 1 }
@@ -86,8 +90,11 @@ enum BoldFridgeMath {
     }
 
     /// Namen, Kanten und Abstände der Böden. Die Menge steht immer unter dem Namen, auch bei einer einzelnen Sache.
-    /// - Parameter hasDays: Unten stehen Menge und „noch ca. 10 Tage“ in zwei Zeilen.
-    static func rest(counts: [Int], hasEmptyToday: Bool, hasRecipe: Bool, isShort: Bool = false, hasDays: Bool = false) -> CGFloat {
+    /// - Parameters:
+    ///   - hasDays: Unten stehen Menge und „noch ca. 10 Tage“ in zwei Zeilen.
+    ///   - broken: So viele Böden haben einen Namen, der mit Trennstrich in eine zweite Zeile umbricht.
+    static func rest(counts: [Int], hasEmptyToday: Bool, hasRecipe: Bool, isShort: Bool = false, hasDays: Bool = false,
+                     broken: Int = 0) -> CGFloat {
         let gap: CGFloat = isShort ? shortRowGap : rowGap
         var sum: CGFloat = 0
         for (rank, count) in counts.enumerated() {
@@ -101,6 +108,7 @@ enum BoldFridgeMath {
             sum += edge + lines
         }
         if hasDays { sum += 18 }
+        sum += CGFloat(broken) * 16
         let rows: Int = counts.count + (hasEmptyToday ? 1 : 0)
         sum += CGFloat(max(rows - 1, 0)) * gap
         if hasEmptyToday { sum += emptyHeight + edge }
@@ -185,13 +193,43 @@ struct BoldThing {
     }
 }
 
-/// Ein Name wird nie mit „…“ gekürzt: Ein langes Wort wird etwas kleiner; reicht das nicht, bricht es mit Trennstrich um.
+/// Alle Namen eines Bodens haben dieselbe Größe. Fehlt einem langen Wort nur wenig, wird der ganze Boden etwas kleiner; sonst
+/// bricht das Wort mit Trennstrich um. Nie wird ein einzelner Name kleiner als seine Nachbarn.
 enum BoldName {
-    /// So weit darf ein Name schrumpfen, bevor er umbricht.
-    static let least: CGFloat = 0.72
+    /// So weit dürfen die Namen eines Bodens gemeinsam schrumpfen, bevor lange Wörter umbrechen.
+    static let least: CGFloat = 0.9
+    /// Ohne Trennwörterbuch für die Sprache: lieber alle gemeinsam kleiner als ein Umbruch mitten im Wort.
+    static let leastUnbroken: CGFloat = 0.72
 
-    /// - Parameter widest: Breite des längsten Wortes in voller Größe.
-    static func breaks(widest: CGFloat, width: CGFloat) -> Bool { widest * least > width }
+    /// Gemeinsame Größe aller Namen eines Bodens (1 = volle Schrift).
+    /// - Parameter widest: Breite des längsten Wortes auf dem ganzen Boden in voller Größe.
+    static func scale(widest: CGFloat, width: CGFloat, canHyphenate: Bool) -> CGFloat {
+        guard widest > width, widest > 0 else { return 1 }
+        // Ein Hauch Luft, damit gerundete Breiten nicht doch umbrechen.
+        let needed: CGFloat = width / widest * 0.99
+        if needed >= least { return needed }
+        return canHyphenate ? 1 : max(needed, leastUnbroken)
+    }
+
+    /// - Parameter widest: Breite des längsten Wortes in der Größe, in der es steht.
+    static func breaks(widest: CGFloat, width: CGFloat) -> Bool { widest > width }
+
+    static func canHyphenate(_ locale: Locale) -> Bool { CFStringIsHyphenationAvailableForLocale(locale as CFLocale) }
+
+    /// Schriftart der Namen eines Bodens: ab drei Sachen kleiner, „Heute“ am größten.
+    static func style(rank: Int, shown: Int, isShort: Bool, isCrowded: Bool) -> UIFont.TextStyle {
+        if shown > 2 || (isShort && isCrowded) { return .footnote }
+        return rank == 0 && !isShort ? .body : .subheadline
+    }
+
+    static func font(_ style: UIFont.TextStyle) -> UIFont {
+        UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: .semibold)
+    }
+
+    /// Breite für den Namen: Zu dritt darf er fast den ganzen Platz nutzen.
+    static func room(slot: CGFloat, shown: Int, isShort: Bool) -> CGFloat {
+        max(slot - (shown > 2 || isShort ? 2 : 6), 20)
+    }
 
     static func widest(_ name: String, font: UIFont) -> CGFloat {
         let words: [String] = name.split(separator: " ").map { String($0) }
@@ -201,7 +239,7 @@ enum BoldName {
     /// Setzt an den Trennstellen unsichtbare weiche Trennstriche. Ohne Wörterbuch für die Sprache bleibt der Name, wie er ist.
     static func hyphenated(_ name: String, locale: Locale) -> String {
         let language: CFLocale = locale as CFLocale
-        guard CFStringIsHyphenationAvailableForLocale(language) else { return name }
+        guard canHyphenate(locale) else { return name }
         let words: [String] = name.split(separator: " ").map { hyphenated(word: String($0), language: language) }
         return words.joined(separator: " ")
     }
@@ -247,10 +285,9 @@ private struct BoldFood: View {
                     .frame(width: side, height: side)
                     .offset(x: (0.5 - box.midX) * side, y: (1 - box.maxY) * side)
             } else {
+                // Etwas niedriger als die Zeichnungen: Die Kiste ist breit und soll nicht lauter sein als die Sachen daneben.
                 let side: CGFloat = min(size.width, size.height)
-                Image(systemName: Pantry.symbol(for: thing.category))
-                    .font(.system(size: side * 0.6, weight: .regular))
-                    .foregroundStyle(Kitchen.secondary)
+                GroupCrate(category: thing.category, width: side * 0.95)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .bottom)
@@ -269,19 +306,13 @@ private struct BoldSlot: View {
     var isShort: Bool = false
     /// Mehr als zwei Sachen auf diesem Boden, auch wenn einige hinter „+3“ warten: auf dem kleinen iPhone kleinere Namen.
     var isCrowded: Bool = false
+    /// Gemeinsame Größe aller Namen dieses Bodens (`BoldName.scale`).
+    var nameScale: CGFloat = 1
     @Environment(\.colorScheme) private var colorScheme
 
-    private var isSmallName: Bool { shown > 2 || (isShort && isCrowded) }
-
-    private var nameFont: Font {
-        if isSmallName { return .footnote.weight(.semibold) }
-        return rank == 0 && !isShort ? .body.weight(.semibold) : .subheadline.weight(.semibold)
-    }
-
-    /// Dieselbe Schrift wie `nameFont`, zum Messen.
-    private var nameMeasure: UIFont {
-        let style: UIFont.TextStyle = isSmallName ? .footnote : (rank == 0 && !isShort ? .body : .subheadline)
-        return UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: style).pointSize, weight: .semibold)
+    /// Schrift der Namen, auch zum Messen.
+    private var nameFont: UIFont {
+        BoldName.font(BoldName.style(rank: rank, shown: shown, isShort: isShort, isCrowded: isCrowded))
     }
 
     var body: some View {
@@ -316,16 +347,16 @@ private struct BoldSlot: View {
 
     /// Oben der Name, darunter immer die Menge, auf jedem Boden an derselben Stelle.
     private var text: some View {
-        // Drei nebeneinander: Der Name darf fast die ganze Breite nutzen.
-        let room: CGFloat = max(width - (shown > 2 || isShort ? 2 : 6), 20)
-        let breaks: Bool = BoldName.breaks(widest: BoldName.widest(thing.name, font: nameMeasure), width: room)
+        let room: CGFloat = BoldName.room(slot: width, shown: shown, isShort: isShort)
+        let font: UIFont = nameFont
+        let widest: CGFloat = BoldName.widest(thing.name, font: font) * nameScale
+        let breaks: Bool = BoldName.breaks(widest: widest, width: room)
         return VStack(spacing: 0) {
-            // Ein einzelnes langes Wort wird etwas kleiner; ein sehr langes bricht mit Trennstrich um.
+            // Alle Namen des Bodens gleich groß; ein langes Wort bricht mit Trennstrich um.
             Text(breaks ? BoldName.hyphenated(thing.name, locale: TextLanguage.dates) : thing.name)
-                .font(nameFont)
+                .font(.system(size: font.pointSize * nameScale, weight: .semibold))
                 .foregroundStyle(nameColor)
-                .lineLimit(breaks || thing.name.contains(" ") ? 2 : 1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(4)
             // Menge und Tage je in einer Zeile: „5 Stück“, darunter „noch ca. 10 Tage“, etwas kleiner statt gekürzt.
             ForEach(Array(BoldNote.lines(thing.note).enumerated()), id: \.offset) { _, line in
                 Text(line)
@@ -468,9 +499,11 @@ struct BoldFridge: View {
         let isTodayEmpty: Bool = days.first?.kind != .today
         let counts: [Int] = days.map { $0.items.count }
         let page: CGFloat = BoldFridgeMath.frame(hasNote: SampleDataNote.isShown, isShort: isShort)
+        let broken: Int = days.enumerated().filter { hasBrokenName($0.element, rank: $0.offset) }.count
         let rows: CGFloat = BoldFridgeMath.rest(counts: counts, hasEmptyToday: isTodayEmpty, hasRecipe: recipeDay != nil, isShort: isShort,
-                                                hasDays: days.contains { $0.showsItemDays })
-        let least: CGFloat = isShort ? 0.5 : 0.62
+                                                hasDays: days.contains { showsDays($0) }, broken: broken)
+        // Brechen auf dem SE mehrere Namen um, dürfen die Bilder etwas kleiner werden, damit „Etwas hinzufügen“ sichtbar bleibt.
+        let least: CGFloat = isShort ? (broken > 1 ? 0.44 : 0.5) : 0.62
         let scale: CGFloat = BoldFridgeMath.scale(available: viewport.height, ranks: Array(days.indices), rest: page + rows, least: least)
         VStack(alignment: .leading, spacing: isShort ? BoldFridgeMath.shortRowGap : BoldFridgeMath.rowGap) {
             if isTodayEmpty { emptyToday }
@@ -507,12 +540,42 @@ struct BoldFridge: View {
         }
     }
 
-    private func shelf(_ day: TimelineDay<PantryItem>, rank: Int, scale: CGFloat) -> some View {
-        let inset: CGFloat = BoldFridgeMath.inset(rank)
-        let free: CGFloat = width - 2 * inset
-        let plan: (shown: Int, hidden: Int) = BoldFridgeMath.plan(count: day.items.count, width: free, textScale: textScale)
+    private func showsDays(_ day: TimelineDay<PantryItem>) -> Bool {
+        day.showsItemDays && BoldFridgeMath.showsDays(count: day.items.count)
+    }
+
+    /// Aufteilung eines Bodens und die gemeinsame Größe seiner Namen.
+    private struct Row {
+        let plan: (shown: Int, hidden: Int)
+        let slot: CGFloat
+        /// Sachen nebeneinander für Bild- und Schriftgröße.
+        let shown: Int
+        let nameScale: CGFloat
+        let isBroken: Bool
+    }
+
+    private func row(_ day: TimelineDay<PantryItem>, rank: Int) -> Row {
+        let free: CGFloat = width - 2 * BoldFridgeMath.inset(rank)
+        let count: Int = day.items.count
+        let plan: (shown: Int, hidden: Int) = BoldFridgeMath.plan(count: count, width: free, textScale: textScale)
         let more: CGFloat = plan.hidden > 0 ? BoldFridgeMath.moreWidth : 0
         let slot: CGFloat = (free - more) / CGFloat(max(plan.shown, 1))
+        let shown: Int = count == 1 ? 1 : max(plan.shown, 2)
+        let font: UIFont = BoldName.font(BoldName.style(rank: rank, shown: shown, isShort: isShort, isCrowded: count > 2))
+        let room: CGFloat = BoldName.room(slot: slot, shown: shown, isShort: isShort)
+        let widths: [CGFloat] = day.items.prefix(plan.shown).map { BoldName.widest($0.name, font: font) }
+        let widest: CGFloat = widths.max() ?? 0
+        let nameScale: CGFloat = BoldName.scale(widest: widest, width: room, canHyphenate: BoldName.canHyphenate(TextLanguage.dates))
+        return Row(plan: plan, slot: slot, shown: shown, nameScale: nameScale,
+                   isBroken: BoldName.breaks(widest: widest * nameScale, width: room))
+    }
+
+    private func hasBrokenName(_ day: TimelineDay<PantryItem>, rank: Int) -> Bool { row(day, rank: rank).isBroken }
+
+    private func shelf(_ day: TimelineDay<PantryItem>, rank: Int, scale: CGFloat) -> some View {
+        let inset: CGFloat = BoldFridgeMath.inset(rank)
+        let row: Row = self.row(day, rank: rank)
+        let plan: (shown: Int, hidden: Int) = row.plan
         let zone: CGFloat = BoldFridgeMath.picture(rank, scale: scale) * (1 + BoldFridgeMath.lift)
         let shown: [PantryItem] = Array(day.items.prefix(plan.shown))
         let hidden: [PantryItem] = Array(day.items.dropFirst(plan.shown))
@@ -521,9 +584,9 @@ struct BoldFridge: View {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(shown, id: \.shelfID) { item in
                     itemMenu(item) {
-                        BoldSlot(thing: BoldThing(item, kind: day.kind, withDays: day.showsItemDays), rank: rank, scale: scale,
-                                 shown: day.items.count == 1 ? 1 : max(plan.shown, 2), width: slot, isShort: isShort,
-                                 isCrowded: day.items.count > 2)
+                        BoldSlot(thing: BoldThing(item, kind: day.kind, withDays: showsDays(day)), rank: rank, scale: scale,
+                                 shown: row.shown, width: row.slot, isShort: isShort,
+                                 isCrowded: day.items.count > 2, nameScale: row.nameScale)
                     }
                 }
                 if !hidden.isEmpty { moreButton(hidden, zone: zone) }
@@ -656,6 +719,8 @@ struct BoldStartPreview: View {
 
     /// Kopf, Rahmen, „Schnell eintragen“ und Foto-Knopf rund um die Böden.
     static let rest: CGFloat = 532
+    /// Auf dem kleinen iPhone beginnt „Schnell eintragen“ erst unter dem Foto-Knopf (`EmptyStartLayout.firstScreen`).
+    static let shortRest: CGFloat = 440
     /// Innenrand des gestrichelten Rahmens, wie bei der bisherigen Vorschau.
     static let inset: CGFloat = 16
 
@@ -664,7 +729,8 @@ struct BoldStartPreview: View {
                                                                               daysLeft: { $0.days })
         // „Später“ steht zwei Stufen tiefer als „Heute“.
         let ranks: [Int] = days.indices.map { $0 * 2 }
-        let scale: CGFloat = BoldFridgeMath.scale(available: viewport.height, ranks: ranks, rest: Self.rest, least: 0.5)
+        let rest: CGFloat = BoldFridgeMath.isShort(viewport.height) ? Self.shortRest : Self.rest
+        let scale: CGFloat = BoldFridgeMath.scale(available: viewport.height, ranks: ranks, rest: rest, least: 0.5)
         VStack(alignment: .leading, spacing: BoldFridgeMath.rowGap) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("home.preview.title"))

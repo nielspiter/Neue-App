@@ -134,12 +134,26 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(BoldNote.lines(""), [])
     }
 
-    /// Namen werden nie gekürzt: „Champignons“ wird etwas kleiner, ein sehr langes Wort bricht um und verliert keinen Buchstaben.
+    /// Namen werden nie gekürzt und nie einzeln verkleinert: Fehlt wenig, schrumpft der ganze Boden; sonst bricht das Wort um und
+    /// verliert keinen Buchstaben. Fachlich angepasst: Vorher schrumpfte „Champignons“ allein und stand kleiner als die Nachbarn.
     func testLongNamesAreNeverCut() {
         let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
         let page: CGFloat = 335
         let slot: CGFloat = (BoldFridgeMath.shelfWidth(page: page) - BoldFridgeMath.moreWidth) / 3
-        XCTAssertFalse(BoldName.breaks(widest: BoldName.widest("Champignons", font: font), width: slot - 2))
+        let room: CGFloat = BoldName.room(slot: slot, shown: 3, isShort: false)
+        XCTAssertEqual(room, slot - 2, accuracy: 0.01)
+        let champignons: CGFloat = BoldName.widest("Champignons", font: font)
+        XCTAssertGreaterThan(champignons, room)
+        XCTAssertEqual(BoldName.scale(widest: champignons, width: room, canHyphenate: true), 1, "umbrechen statt verkleinern")
+        XCTAssertTrue(BoldName.breaks(widest: champignons, width: room))
+        let together: CGFloat = BoldName.scale(widest: champignons, width: room, canHyphenate: false)
+        XCTAssertFalse(BoldName.breaks(widest: champignons * together, width: room), "ohne Wörterbuch: alle gemeinsam kleiner")
+        XCTAssertEqual(BoldName.scale(widest: 60, width: 64, canHyphenate: true), 1)
+        let slightly: CGFloat = BoldName.scale(widest: 68, width: 64, canHyphenate: true)
+        XCTAssertLessThan(slightly, 1)
+        XCTAssertGreaterThanOrEqual(slightly, BoldName.least)
+        XCTAssertFalse(BoldName.breaks(widest: 68 * slightly, width: 64))
+        XCTAssertGreaterThanOrEqual(BoldName.scale(widest: 900, width: 64, canHyphenate: false), BoldName.leastUnbroken)
         XCTAssertTrue(BoldName.breaks(widest: BoldName.widest("Frühlingszwiebeln", font: font), width: slot - 2))
         XCTAssertEqual(BoldName.widest("Reis (gekocht)", font: font), BoldName.widest("(gekocht)", font: font), accuracy: 0.01)
         for name in ["Frühlingszwiebeln", "Rote Champignons", "Ei"] {
@@ -157,6 +171,44 @@ final class BoldFridgeTests: XCTestCase {
             let side: CGFloat = art.side(fitting: size)
             XCTAssertLessThanOrEqual(box.width * side, size.width + 0.01)
             XCTAssertLessThanOrEqual(box.height * side, size.height + 0.01)
+        }
+    }
+
+    /// „noch ca. 10 Tage“ je Sache nur, solange nebeneinander Platz ist.
+    func testDaysLineOnlyForFewThings() {
+        XCTAssertTrue(BoldFridgeMath.showsDays(count: 2))
+        XCTAssertFalse(BoldFridgeMath.showsDays(count: 3))
+        XCTAssertFalse(BoldFridgeMath.showsDays(count: 6))
+        let plain: CGFloat = BoldFridgeMath.rest(counts: [2, 3], hasEmptyToday: false, hasRecipe: false)
+        let broken: CGFloat = BoldFridgeMath.rest(counts: [2, 3], hasEmptyToday: false, hasRecipe: false, broken: 1)
+        XCTAssertEqual(broken - plain, 16, accuracy: 0.01, "Platz für die zweite Zeile")
+    }
+
+    /// Leerer Start auf dem SE: Kopf und Vorschau reichen bis zum Foto-Knopf, „Milch“ und „Käse“ beginnen erst darunter.
+    func testQuickAddStartsBelowTheButtonOnShortPhones() throws {
+        XCTAssertNil(EmptyStartLayout.firstScreen(0), "noch nicht vermessen")
+        XCTAssertNil(EmptyStartLayout.firstScreen(761), "iPhone Air")
+        let height: CGFloat = try XCTUnwrap(EmptyStartLayout.firstScreen(598))
+        let buttonTop: CGFloat = 598 - KitchenButtonDock.gap - Kitchen.homeButtonHeight - EmptyStartLayout.buttonGap
+        XCTAssertGreaterThanOrEqual(EmptyStartLayout.topGap + height, buttonTop)
+    }
+
+    /// Kein Bild ist besser als ein falsches: Diese Sachen bekommen die Kiste ihrer Gruppe.
+    func testNoWrongFoodPicture() {
+        for name in ["Champignons", "Pilze", "Salatgurke", "Lauch", "Garnelen", "Blätterteig", "Honigmelone", "Käsekuchen",
+                     "Milchschokolade", "Apfelsaft", "Reisessig", "Tomatensuppe", "Nudelsalat", "Wiener Schnitzel", "Zitronengras",
+                     "Ice cream", "Black pepper", "Mushrooms", "Pindakaas", "Bœuf haché", "Alho-francês", "Sok jabłkowy"] {
+            XCTAssertNil(FoodArt.match(name, language: "de"), name)
+        }
+        XCTAssertEqual(FoodArt.match("Zitronenmelisse", language: "de"), .herbs)
+        XCTAssertEqual(FoodArt.match("Pepperoni", language: "en"), .sausage)
+        XCTAssertEqual(FoodArt.match("Tomatenmark", language: "de"), .jar)
+        XCTAssertEqual(FoodArt.match("Buttermilch", language: "de"), .milk)
+        XCTAssertEqual(FoodArt.match("Eisbergsalat", language: "de"), .greens)
+        for category in ["produce", "dairy", "meat_fish", "grains", "other"] {
+            let symbol: String = Pantry.symbol(for: category)
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+            XCTAssertFalse(["carrot", "fish"].contains(symbol), "Gruppe, kein einzelnes Lebensmittel")
         }
     }
 

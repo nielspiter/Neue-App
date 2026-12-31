@@ -984,14 +984,14 @@ enum Pantry {
         }
     }
 
-    /// Feines Linien-Symbol je Gruppe (ohne Kästchen), so stehen die Dinge im Kühlschrank.
+    /// Zeichen je Gruppe auf der Kiste (`GroupCrate`). Bewusst kein einzelnes Lebensmittel: Champignons sind keine Karotte.
     static func symbol(for category: String) -> String {
         switch category {
-        case "produce": return "carrot"
-        case "dairy": return "cup.and.saucer"
-        case "meat_fish": return "fish"
-        case "grains": return "bag"
-        default: return "basket"
+        case "produce": return "leaf.fill"
+        case "dairy": return "drop.fill"
+        case "meat_fish": return "fork.knife"
+        case "grains": return "laurel.leading"
+        default: return "basket.fill"
         }
     }
 

@@ -78,12 +78,58 @@ struct FoodPicture: View {
                     .resizable()
                     .scaledToFit()
             } else {
-                Image(systemName: Pantry.symbol(for: category))
-                    .font(.system(size: size * 0.5, weight: .regular))
-                    .foregroundStyle(Kitchen.secondary)
+                GroupCrate(category: category, width: size * 0.9)
             }
         }
         .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kiste für Sachen ohne eigene Zeichnung, warm und flach wie die anderen Bilder. Das Zeichen vorn steht für die Gruppe, nie
+/// für ein bestimmtes Lebensmittel (vorher stand bei Champignons eine graue Karotte).
+struct GroupCrate: View {
+    let category: String
+    let width: CGFloat
+
+    /// Höhe je Breite.
+    static let ratio: CGFloat = 0.72
+
+    static func tint(_ category: String) -> Color {
+        switch category {
+        case "produce": return Color(hex: 0x3F8F3A)
+        case "dairy": return Color(hex: 0x3D7BC8)
+        case "meat_fish": return Color(hex: 0xC8452F)
+        case "grains": return Color(hex: 0xB07A1E)
+        default: return Color(hex: 0x7A5634)
+        }
+    }
+
+    var body: some View {
+        let height: CGFloat = width * Self.ratio
+        ZStack(alignment: .top) {
+            RoundedRectangle(cornerRadius: width * 0.07, style: .continuous)
+                .fill(Color(hex: 0xCF9560))
+                .overlay(alignment: .trailing) {
+                    Rectangle().fill(Color(hex: 0xA8713F).opacity(0.55)).frame(width: width * 0.16)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: width * 0.07, style: .continuous))
+                .frame(width: width * 0.88, height: height * 0.88)
+                .padding(.top, height * 0.12)
+            RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
+                .fill(Color(hex: 0xE3B07C))
+                .frame(width: width, height: height * 0.24)
+            Circle()
+                .fill(Color(hex: 0xFFF6E6))
+                .frame(width: width * 0.4, height: width * 0.4)
+                .overlay {
+                    Image(systemName: Pantry.symbol(for: category))
+                        .font(.system(size: width * 0.2, weight: .bold))
+                        .foregroundStyle(Self.tint(category))
+                }
+                .padding(.top, height * 0.36)
+        }
+        .frame(width: width, height: height, alignment: .top)
         .accessibilityHidden(true)
     }
 }
