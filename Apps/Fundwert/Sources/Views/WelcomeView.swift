@@ -25,16 +25,18 @@ struct WelcomeView: View {
 
     private var anfang: some View {
         GeometryReader { geo in
+            // iPhone SE in größter Schrift (rund 560 Punkte über dem Knopf): Brett und Text kleiner, damit Titel und Text im ersten Bild stehen.
+            let knapp = gross && geo.size.height < 620
             ScrollView {
                 // Größte Schrift: Der weiche Rand über dem Knopf ist 24 hoch. Was dort hineinliefe, beginnt erst darunter.
                 WholeBlocks(viewport: gross ? geo.size.height - 20 : .infinity) {
-                    Beispielbrett(stueck: .stuhl, hoehe: gross ? min(200, geo.size.height * 0.3) : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 14)
+                    Beispielbrett(stueck: .stuhl, hoehe: bretthoehe(geo.size.height, knapp: knapp), tiefe: knapp ? 30 : 42, kante: knapp ? 11 : 14, knapp: knapp)
                         .padding(.top, gross ? 12 : max(12, min(36, geo.size.height - 660)))
                     Text(T("welcome.title")).font(InvFont.head(34, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, gross ? 20 : max(16, min(28, geo.size.height - 650)))
-                    Text(T("welcome.text")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                        .padding(.top, knapp ? 14 : gross ? 20 : max(16, min(28, geo.size.height - 650)))
+                    Text(T("welcome.text")).font(knapp ? .system(size: 26) : InvFont.text(17)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)
                 }
@@ -45,6 +47,11 @@ struct WelcomeView: View {
         }
         // Der Knopf steht in jeder Schriftgröße fest unten.
         .safeAreaInset(edge: .bottom, spacing: 0) { KnopfLeiste(linie: false) { weiter } }
+    }
+
+    private func bretthoehe(_ hoehe: CGFloat, knapp: Bool) -> CGFloat {
+        if knapp { return 90 }
+        return gross ? min(200, hoehe * 0.3) : min(330, max(180, hoehe - 370))
     }
 
     private var weiter: some View {

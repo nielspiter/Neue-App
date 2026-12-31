@@ -893,15 +893,17 @@ struct Beispielbrett: View {
     var kante: CGFloat = 11
     /// Größer: Nur der Fuß steht auf dem blauen Teil.
     var nachFuss = false
+    /// Kleines iPhone in größter Schrift: ohne Zahlen unter dem Brett, der Preis kleiner. So passt der Titel darunter noch ins Bild.
+    var knapp = false
 
     var body: some View {
         let skala = Preisskala.einzeln(stueck.spanne)
         VStack(alignment: .leading, spacing: 0) {
             StueckAufBrett(foto: StueckFoto(beispiel: stueck), teil: skala.teil(stueck.spanne), hoehe: hoehe, tiefe: tiefe, kante: kante,
                            nachFuss: nachFuss)
-            SkalaAchse(skala: skala, wert: stueck.spanne).padding(.top, 8)
+            if !knapp { SkalaAchse(skala: skala, wert: stueck.spanne).padding(.top, 8) }
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(Money.span(stueck.spanne)).font(InvFont.wert(40)).foregroundStyle(Inv.ink)
+                Text(Money.span(stueck.spanne)).font(InvFont.wert(knapp ? 28 : 40)).foregroundStyle(Inv.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Text(T("sample.word")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .lineLimit(1).minimumScaleFactor(0.7)

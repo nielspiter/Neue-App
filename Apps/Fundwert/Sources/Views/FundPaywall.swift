@@ -93,18 +93,25 @@ struct FundPaywall: View {
 
     var body: some View {
         GeometryReader { geo in
+            let klein = geo.size.height <= 560
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    kopf
+                // iPhone SE und größte Schrift: Was unter den Abos nicht mehr ganz Platz hat, beginnt erst unter dem Knopf, nie halb.
+                WholeBlocks(viewport: gross ? geo.size.height - 25 : klein ? geo.size.height - 5 : .infinity) {
                     if gross {
-                        plaene.padding(.top, 16)
+                        VStack(alignment: .leading, spacing: 0) {
+                            kopf
+                            plaene.padding(.top, 16)
+                        }
                         kleingedrucktes.padding(.top, 14)
                         versprechen.padding(.top, 24)
                         verweise.padding(.top, 8)
                     } else {
-                        Schaufenster(finds: finds, hoehe: geo.size.height > 560 ? 142 : 112).padding(.top, geo.size.height > 560 ? 28 : 12)
-                        versprechen.padding(.top, 20)
-                        plaene.padding(.top, 14)
+                        VStack(alignment: .leading, spacing: 0) {
+                            kopf
+                            Schaufenster(finds: finds, hoehe: klein ? 84 : 142).padding(.top, klein ? 12 : 28)
+                            versprechen.padding(.top, klein ? 14 : 20)
+                            plaene.padding(.top, klein ? 10 : 14)
+                        }
                         kleingedrucktes.padding(.top, 12)
                     }
                 }
@@ -198,9 +205,11 @@ struct FundPaywall: View {
                     }
                 } trailing: {
                     VStack(alignment: gross ? .leading : .trailing, spacing: 1) {
-                        Text(plan.preis).font(InvFont.wert(20, relativeTo: .title3))
-                        neben(plan.jeMonat.map { T("paywall.perMonth", $0) } ?? T(plan.jaehrlich ? "paywall.inYear" : "paywall.inMonth"))
+                        // Der volle Betrag steht nie ohne seinen Zeitraum da.
+                        betragszeile(plan).lineLimit(1).minimumScaleFactor(0.6)
+                        if let jeMonat = plan.jeMonat { neben(T("paywall.perMonth", jeMonat)) }
                     }
+                    .layoutPriority(1)
                 }
             }
             .foregroundStyle(Inv.ink)
@@ -212,6 +221,13 @@ struct FundPaywall: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// „34,99 € im Jahr“
+    private func betragszeile(_ plan: PlanZeile) -> Text {
+        let zeitraum: String = T(plan.jaehrlich ? "paywall.inYear" : "paywall.inMonth")
+        let betrag = Text(plan.preis).font(InvFont.wert(20, relativeTo: .title3))
+        return betrag + Text(" " + zeitraum).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
     }
 
     private func neben(_ text: String) -> some View {
