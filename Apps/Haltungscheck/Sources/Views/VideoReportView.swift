@@ -180,6 +180,8 @@ struct VideoReportView: View {
 
     /// Bei zu wenig klaren Wiederholungen zusätzlich, was dafür nötig ist und welcher Teil des Videos zählt.
     static func failText(_ failure: VideoAnalyzer.Failure, exercise: Exercise) -> String {
+        // Eine Datei, die sich nicht öffnen lässt, wird durch besseres Filmen nicht lesbar.
+        if failure == .unreadable { return T("video.fail.read.d") }
         guard failure == .unclear else { return T("video.fail.tip") }
         // Auf den Knien oder mit den Händen auf einer Bank passen die Zielwinkel nicht; das muss dastehen, sonst hilft auch das nächste Video nicht.
         let limits = exercise == .pushup ? [T("video.fail.pushup")] : []

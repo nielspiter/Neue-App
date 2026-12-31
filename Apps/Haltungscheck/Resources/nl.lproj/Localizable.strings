@@ -259,6 +259,7 @@
 "video.working.d" = "Je iPhone vindt de gewrichtspunten in elk beeld. De video verlaat je iPhone nooit.";
 "video.fail.pose" = "De persoon kon in de video niet goed genoeg worden herkend";
 "video.fail.read" = "De video kon niet worden geopend";
+"video.fail.read.d" = "Misschien is het bestand beschadigd of kan je iPhone het formaat niet lezen. Neem een nieuwe video op of kies een andere.";
 "video.fail.tip" = "Film van opzij, op heuphoogte, twee tot drie meter weg, met je hele lichaam in beeld en goed licht.";
 "video.photoInstead" = "Maak een foto voor de AI-foutenlijst";
 "video.keyframe" = "Beeld op %@ s";

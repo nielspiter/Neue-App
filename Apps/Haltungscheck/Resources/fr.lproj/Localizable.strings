@@ -259,6 +259,7 @@
 "video.working.d" = "Ton iPhone trouve les points articulaires sur chaque image. La vidéo ne quitte jamais ton iPhone.";
 "video.fail.pose" = "La personne n’a pas pu être suffisamment détectée dans la vidéo";
 "video.fail.read" = "Impossible d’ouvrir la vidéo";
+"video.fail.read.d" = "Le fichier est peut-être endommagé, ou ton iPhone ne peut pas lire son format. Filme une nouvelle vidéo ou choisis-en une autre.";
 "video.fail.tip" = "Filme de côté, à hauteur de hanche, à deux ou trois mètres, avec tout le corps dans le cadre et une bonne lumière.";
 "video.photoInstead" = "Prendre une photo pour la liste d’erreurs de l’IA";
 "video.keyframe" = "Image à %@ s";

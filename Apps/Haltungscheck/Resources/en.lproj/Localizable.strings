@@ -259,6 +259,7 @@
 "video.working.d" = "Your iPhone finds the joint points in every frame. The video never leaves your iPhone.";
 "video.fail.pose" = "The person could not be detected well enough in the video";
 "video.fail.read" = "The video could not be opened";
+"video.fail.read.d" = "The file may be damaged, or your iPhone cannot read its format. Record a new video or choose another one.";
 "video.fail.tip" = "Film from the side, at hip height, two to three metres away, with your whole body in the frame and good light.";
 "video.photoInstead" = "Take a photo for the AI fault list";
 "video.keyframe" = "Frame at %@ s";

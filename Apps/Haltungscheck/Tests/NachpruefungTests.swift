@@ -506,6 +506,8 @@ final class VideoPartTests: XCTestCase {
         XCTAssertEqual(MotionRules.part(timed(squats([90, 92])), exercise: .squat)?.reps, 2)
         XCTAssertFalse(VideoReportView.failTitle(.unclear) == VideoReportView.failTitle(.tooFewFrames))
         XCTAssertTrue(VideoReportView.failText(.unclear, exercise: .squat).contains(T("video.first20")))
+        XCTAssertEqual(VideoReportView.failText(.unreadable, exercise: .squat), T("video.fail.read.d"), "Unlesbare Datei: kein Tipp zum Filmen")
+        XCTAssertEqual(VideoReportView.failText(.tooFewFrames, exercise: .squat), T("video.fail.tip"))
         // K12: Beim Liegestütz steht dabei, welche Ausführung beurteilt werden kann.
         XCTAssertTrue(VideoReportView.failText(.unclear, exercise: .pushup).contains(T("video.fail.pushup")))
         XCTAssertFalse(VideoReportView.failText(.unclear, exercise: .squat).contains(T("video.fail.pushup")))

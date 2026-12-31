@@ -259,6 +259,7 @@
 "video.working.d" = "Twój iPhone znajduje punkty stawów w każdej klatce. Film nigdy nie opuszcza twojego iPhone’a.";
 "video.fail.pose" = "Nie udało się wystarczająco dobrze rozpoznać osoby w filmie";
 "video.fail.read" = "Nie udało się otworzyć filmu";
+"video.fail.read.d" = "Plik może być uszkodzony albo Twój iPhone nie odczytuje jego formatu. Nagraj nowy film lub wybierz inny.";
 "video.fail.tip" = "Filmuj z boku, na wysokości bioder, z dwóch do trzech metrów, z całym ciałem w kadrze i przy dobrym świetle.";
 "video.photoInstead" = "Zrób zdjęcie do listy błędów AI";
 "video.keyframe" = "Klatka w %@ s";

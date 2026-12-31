@@ -259,6 +259,7 @@
 "video.working.d" = "Dein iPhone sucht in jedem Standbild die Gelenkpunkte. Das Video verlässt dein iPhone nicht.";
 "video.fail.pose" = "Im Video war die Person nicht gut genug zu erkennen";
 "video.fail.read" = "Das Video ließ sich nicht öffnen";
+"video.fail.read.d" = "Die Datei ist vielleicht beschädigt, oder dein iPhone kann ihr Format nicht lesen. Nimm ein neues Video auf oder wähle ein anderes.";
 "video.fail.tip" = "Film von der Seite, auf Hüfthöhe, zwei bis drei Meter entfernt, mit dem ganzen Körper im Bild und gutem Licht.";
 "video.photoInstead" = "Foto mit KI-Fehlerliste machen";
 "video.keyframe" = "Standbild bei %@ s";

@@ -259,6 +259,7 @@
 "video.working.d" = "Tu iPhone encuentra los puntos articulares en cada fotograma. El vídeo nunca sale de tu iPhone.";
 "video.fail.pose" = "No se pudo detectar bien a la persona en el vídeo";
 "video.fail.read" = "No se pudo abrir el vídeo";
+"video.fail.read.d" = "Puede que el archivo esté dañado o que tu iPhone no pueda leer su formato. Graba un vídeo nuevo o elige otro.";
 "video.fail.tip" = "Graba de lado, a la altura de la cadera, a dos o tres metros, con todo el cuerpo en el encuadre y buena luz.";
 "video.photoInstead" = "Hacer una foto para la lista de fallos de la IA";
 "video.keyframe" = "Fotograma en %@ s";
