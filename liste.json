@@ -1,5 +1,26 @@
 [
  {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": true,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
+  "fotos": true,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
   "app": "Schaltpult",
   "zweig": "claude/pruef2-schaltpult",
   "fotos": true,
@@ -11,118 +32,6 @@
   "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
   "tests": "ja",
-  "namen": "04f-kein-klares-zeichen,04-vorsicht,16c-pl-kein-klares-zeichen"
- },
- {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef3-lichtprobe",
-  "fotos": true,
-  "tests": "nein",
-  "namen": "01-start,02-befund-ergebnis"
- },
- {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
-  "fotos": true,
-  "tests": "nein",
-  "namen": ""
- },
- {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Rotstift",
-  "zweig": "claude/pruef2-rotstift",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-rueckmeldung,22-falsch-gewaehlt"
- },
- {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "10c-fallfrage-aufgedeckt-nach-fehler"
- },
- {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
-  "fotos": false,
-  "tests": "ja",
-  "namen": ""
+  "namen": "16c-pl-kein-klares-zeichen,04-vorsicht"
  }
 ]
