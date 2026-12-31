@@ -1,5 +1,6 @@
 import CoreGraphics
 import PhotoCore
+import SwiftUI
 import XCTest
 @testable import Pfotencheck
 
@@ -94,6 +95,35 @@ final class LookVariantTests: XCTestCase {
         }
         let unknown = anchors(aspect: 0.75, head: nil)
         XCTAssertFalse(BoldStartMath.isTooTight(unknown, spot: PhotoPoint(x: 0.5, y: 0.9), hasCutout: false, size: small), "kein Kopf erkannt")
+    }
+
+    /// iPhone SE mit Termin: Im bisherigen Aufbau steht der freigestellte Beispielhund groß da, die Pfote liegt unter dem Bild
+    /// und erscheint darum als eigenes Foto daneben.
+    func testFallbackShowsTheCutOutDog() throws {
+        let look = try XCTUnwrap(DemoPet.dogLook())
+        XCTAssertTrue(look.isCutout)
+        XCTAssertEqual(look.anchors, DemoPet.dogAnchors)
+        let paw = try XCTUnwrap(look.anchors.point(.paw, side: .left))
+        let size = CGSize(width: 375, height: 250)
+        let stage = PhotoStage.head(look.anchors, isCutout: true, in: size)
+        XCTAssertGreaterThan(stage.place(paw).y, size.height)
+    }
+
+    /// Ohne Befund verbindet keine Linie Ring und Lupe: Sie liefe über Hals und Körper.
+    func testOnlyFindingsHaveALine() throws {
+        let look = try XCTUnwrap(DemoPet.sofaLook())
+        let eye = try XCTUnwrap(look.anchors.point(.eye, side: nil))
+        var spot = BoldSpot(photo: look, point: eye, color: .gray, name: "", source: "")
+        XCTAssertFalse(spot.showsLine)
+        spot.detail = look.image
+        XCTAssertTrue(spot.showsLine)
+    }
+
+    /// Luft zwischen Befund und Überschrift und zwischen der Zeile mit den Gratis-Checks und der Leiste.
+    func testRoomAroundHeadingAndFreeLine() {
+        let tall = BoldStartMetrics(height: 761, isLarge: false)
+        XCTAssertGreaterThanOrEqual(tall.headingTop, 20)
+        XCTAssertGreaterThanOrEqual(tall.bottom, 18)
     }
 
     /// Wo auch immer die Stelle liegt: Der Ring bleibt im Bild und das Foto füllt es ganz, ohne leeren Streifen.

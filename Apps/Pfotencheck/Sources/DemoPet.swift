@@ -73,7 +73,7 @@ enum DemoPet {
     }
 
     /// Neue Gestaltung von „Start“, nur für Bildschirmfotos. Offene Stelle: Der Hund zeigt die Unterseite der linken Pfote, dieselbe Seite wie auf
-    /// dem Kontrollfoto. Nichts offen: der Hund auf dem Sofa.
+    /// dem Kontrollfoto und ebenso fast abgeheilt (`demo-pfote-ganz-kontrolle`). Nichts offen: der Hund auf dem Sofa.
     static func boldPortrait(isCalm: Bool) -> Portrait? {
         if isCalm {
             guard let photo = data("demo-sofa"), let anchors = sofaLook()?.anchors else { return nil }
@@ -86,7 +86,7 @@ enum DemoPet {
             "nose": px(437, 525), "mouth": px(437, 598), "paw.left": px(745, 745)
         ]
         let anchors = PetAnchors(aspect: 1024.0 / 1224, subject: .full, head: head, points: points)
-        return data("demo-pfote-ganz").map { Portrait(photo: $0, cutout: nil, anchors: anchors) }
+        return data("demo-pfote-ganz-kontrolle").map { Portrait(photo: $0, cutout: nil, anchors: anchors) }
     }
 
     /// Seitenverkehrt: Aus der rechten Beispielpfote wird die linke.
@@ -112,4 +112,8 @@ enum DemoPet {
 
     /// Gesichter der Beispieltiere, nach Kennung ihres Fotos. Nur `ScreenshotSupport` trägt hier etwas ein, sonst leer.
     static var faces: [String: PetLook] = [:]
+
+    /// Bild für den bisherigen Aufbau, nach Kennung des Fotos: Fällt die neue Gestaltung zurück (iPhone SE mit Termin), steht dort wieder der
+    /// große freigestellte Hund. Auch hier trägt nur `ScreenshotSupport` etwas ein, sonst leer.
+    static var usual: [String: PetLook] = [:]
 }

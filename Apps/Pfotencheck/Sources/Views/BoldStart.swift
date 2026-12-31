@@ -22,6 +22,8 @@ struct BoldSpot {
 
     /// Ein Befund, kein bloßer Vorschlag.
     var isFinding: Bool { detail != nil }
+    /// Nur ein Befund ist mit der Lupe verbunden. Beim Vorschlag liefe die Linie quer über das Tier; das Schild am Ring genügt.
+    var showsLine: Bool { isFinding }
 }
 
 /// Maße der Seite. Vorlage ist das iPhone Air (420 breit); auf kleinen iPhones rückt alles zusammen, auf ganz niedrigen (SE) noch mehr.
@@ -52,14 +54,14 @@ struct BoldStartMetrics: Equatable {
         leastPicture = isLarge ? 200 : (short ? 120 : (small ? 150 : 215))
         mostPicture = isLarge ? 200 : 400
         captionTop = short ? 8 : (small ? 10 : 12)
-        headingTop = short ? 6 : (small ? 8 : 12)
+        headingTop = short ? 8 : (small ? 12 : 20)
         gap = short ? 6 : (small ? 8 : 12)
         actionGap = short ? 6 : (small ? 8 : 10)
         headerTop = short ? 2 : 4
         headerBottom = short ? 4 : (small ? 6 : 10)
         // Die schwebende Leiste und ihr weicher Rand reichen auf dem SE etwas in die Seite hinein.
-        bottom = short ? 24 : (small ? 8 : 10)
-        let free: CGFloat = height - (short ? 410 : 466)
+        bottom = short ? 24 : (small ? 8 : 18)
+        let free: CGFloat = height - (short ? 412 : (small ? 470 : 482))
         likelyPicture = min(mostPicture, max(leastPicture, free))
     }
 
@@ -208,7 +210,7 @@ struct BoldStage<Others: View>: View {
                                         isRight: isRight)
         ZStack(alignment: .topLeading) {
             picture(place)
-            line(place)
+            if spot.showsLine { line(place) }
             others(place)
             SpotRing(color: spot.color, diameter: BoldStartMath.ring, width: spot.isFinding ? 4.5 : 3)
                 .position(place.ring)
@@ -243,7 +245,7 @@ struct BoldStage<Others: View>: View {
             path.move(to: start)
             path.addLine(to: place.loupe)
         }
-        let width: CGFloat = spot.isFinding ? 3 : 2
+        let width: CGFloat = 3
         return ZStack {
             path.stroke(Palette.rim, lineWidth: width + 4)
             path.stroke(spot.color, lineWidth: width)

@@ -80,6 +80,7 @@ enum ScreenshotSupport {
         if withPhotos, let dog = isBold ? DemoPet.boldPortrait(isCalm: isCalm) : DemoPet.portrait(.dog) {
             bello.apply(dog)
             DemoPet.faces[bello.portraitID] = DemoPet.sofaLook()
+            if isBold { DemoPet.usual[bello.portraitID] = DemoPet.dogLook() }
         }
         if let cat = DemoPet.portrait(.cat) {
             mia.apply(cat)
@@ -128,8 +129,8 @@ enum ScreenshotSupport {
             let first = add(bello, days: 9, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote-befund",
                             follow: 7, side: pawSide)
             // Nach über einer Woche bleibt es bei „in den nächsten Tagen“, auch wenn die Stelle besser aussieht (`Triage.floor`).
-            let second = add(bello, days: 2, area: .paw, urgency: .soon, headline: T("demo.h.paw2"), photo: "demo-pfote-kontrolle",
-                             follow: 3, side: pawSide)
+            let second = add(bello, days: 2, area: .paw, urgency: .soon, headline: T("demo.h.paw2"),
+                             photo: isBold ? "demo-pfote-kontrolle-nah" : "demo-pfote-kontrolle", follow: 3, side: pawSide)
             follow(second, after: first)
             if isCalm {
                 second.vetVisited = true

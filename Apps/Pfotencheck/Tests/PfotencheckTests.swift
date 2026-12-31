@@ -392,7 +392,7 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testExamplePicturesLoad() throws {
-        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-befund", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge", "demo-auge-katze",
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-befund", "demo-pfote-ganz", "demo-pfote-ganz-kontrolle", "demo-pfote-kontrolle-nah", "demo-pfote-kontrolle", "demo-auge", "demo-auge-katze",
                      "demo-hund-kopf", "demo-sofa", "demo-garten", "demo-katze-fenster"] {
             XCTAssertNotNil(DemoPet.image(name), name)
         }

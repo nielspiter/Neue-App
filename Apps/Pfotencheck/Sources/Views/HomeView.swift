@@ -431,13 +431,22 @@ struct HomeView: View {
 
     // MARK: Bild
 
+    /// Das Tier im bisherigen Aufbau. Nur der Beispielhund der neuen Gestaltung hat dafür ein eigenes Bild.
+    private func usualLook(_ pet: Pet) -> PetLook? { DemoPet.usual[pet.portraitID] ?? PetLook(pet) }
+
+    /// Die Stelle auf genau diesem Bild.
+    private func usualPoint(_ check: HealthCheck, pet: Pet) -> PhotoPoint? {
+        guard let example = DemoPet.usual[pet.portraitID] else { return pet.photoPoint(check) }
+        return example.anchors.point(check.area, side: check.side)
+    }
+
     private func isInside(_ place: CGPoint, _ size: CGSize) -> Bool {
         CGRect(origin: .zero, size: size).insetBy(dx: 30, dy: 36).contains(place)
     }
 
     /// Liegt die Stelle weiter unten (Pfote, Bauch), bleibt der Kopf groß, und das Foto der Stelle steht im Ring daneben.
     private func closeUp(_ look: PetLook, pet: Pet, now: Moment, size: CGSize) -> UIImage? {
-        guard look.isCutout, let check = now.check, let spot = pet.photoPoint(check),
+        guard look.isCutout, let check = now.check, let spot = usualPoint(check, pet: pet),
               !isInside(PhotoStage.head(look.anchors, isCutout: true, in: size, below: headTop).place(spot), size) else { return nil }
         return PictureCache.photo(check)
     }
@@ -452,15 +461,15 @@ struct HomeView: View {
 
     @ViewBuilder
     private func picture(_ pet: Pet, groups: [SpotGroup], now: Moment, tagged: Bool, size: CGSize) -> some View {
-        if let look = PetLook(pet) {
+        if let look = usualLook(pet) {
             let detail = closeUp(look, pet: pet, now: now, size: size)
-            let stage = self.stage(look, spot: detail == nil ? now.check.flatMap { pet.photoPoint($0) } : nil, size: size)
+            let stage = self.stage(look, spot: detail == nil ? now.check.flatMap { usualPoint($0, pet: pet) } : nil, size: size)
             let main = now.check.flatMap { check in groups.first { $0.checks.contains { $0.id == check.id } } }
-            let ring = now.check.flatMap { pet.photoPoint($0) }.map { stage.place($0) }
+            let ring = now.check.flatMap { usualPoint($0, pet: pet) }.map { stage.place($0) }
             ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage) { startAt($0, pet: pet) }
+                PetPhoto(look: look, stage: stage) { startAt($0, pet: pet, example: DemoPet.usual[pet.portraitID]) }
                 ForEach(groups.filter { $0.isOpen && $0.id != main?.id && $0.latest.area != .figure }) { group in
-                    if let point = pet.photoPoint(group.relevant), isInside(stage.place(point), size) {
+                    if let point = usualPoint(group.relevant, pet: pet), isInside(stage.place(point), size) {
                         ringButton(group.relevant, group.urgency, diameter: 28, pet: pet).position(stage.place(point))
                     }
                 }
@@ -503,7 +512,7 @@ struct HomeView: View {
 
     /// Das Schild steht unter dem Ring und verdeckt ihn nie; ohne Platz steht die Dringlichkeit im Text.
     private func tagFits(_ pet: Pet, now: Moment, size: CGSize) -> Bool {
-        guard !isLarge, !now.saysUrgency, let check = now.check, let look = PetLook(pet), let point = pet.photoPoint(check),
+        guard !isLarge, !now.saysUrgency, let check = now.check, let look = usualLook(pet), let point = usualPoint(check, pet: pet),
               closeUp(look, pet: pet, now: now, size: size) == nil else { return false }
         let ring = stage(look, spot: point, size: size).place(point)
         return ring.y > 60 && ring.y + 46 + 58 <= size.height - 8
@@ -538,11 +547,13 @@ struct HomeView: View {
     }
 
     /// Tippen auf das Tier: genau dort beginnt der neue Check.
-    private func startAt(_ point: PhotoPoint, pet: Pet) {
-        guard let anchors = pet.anchors else { return }
+    /// `example`: Getippt wurde auf das Beispielbild, dessen Punkte nicht zum Foto des Tiers gehören. Dann zählt nur der Bereich.
+    private func startAt(_ point: PhotoPoint, pet: Pet, example: PetLook? = nil) {
+        guard let anchors = example?.anchors ?? pet.anchors else { return }
         Haptics.tick()
         let hit = Spots.hit(point, anchors: anchors, current: .skin, side: nil, reach: 0.045)
-        onCheck(SetupRequest(petID: pet.id, area: hit.area, side: hit.side, photoSpot: hit.point.flatMap { pet.spot(at: $0) }))
+        let photoSpot: PhotoSpot? = example == nil ? hit.point.flatMap { pet.spot(at: $0) } : nil
+        onCheck(SetupRequest(petID: pet.id, area: hit.area, side: hit.side, photoSpot: photoSpot))
     }
 
     // MARK: Text und Knöpfe

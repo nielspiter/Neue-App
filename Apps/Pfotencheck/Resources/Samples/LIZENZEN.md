@@ -10,6 +10,8 @@ Alle Bilder sind mit KI erzeugt und einzeln angesehen: keine Marken, keine Gesic
 | demo-pfote-befund.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (erster Befund, Ausschnitt aus pfote2-befund-tag1, vergrößert) |
 | demo-pfote.jpg, demo-pfote-ganz.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Bezahlseite und Begrüßung, aus pfote-nah-pfote; bei „ganz“ Hintergrund oben verlängert) |
 | demo-pfote-kontrolle.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Kontrollfoto, Ausschnitt aus pfote2-befund-tag8, gespiegelt: rechte Pfote) |
+| demo-pfote-ganz-kontrolle.jpg | wie demo-pfote-ganz.jpg | – | Neue Startseite: Rötung zwischen den Ballen von Hand zurückgenommen, damit sie zum Kontrollfoto passt; sonst unverändert |
+| demo-pfote-kontrolle-nah.jpg | wie demo-pfote-kontrolle.jpg | – | Neue Startseite: engerer Ausschnitt der Haut zwischen den Ballen, vergrößert |
 | demo-sofa.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (pfote2-sofa) |
 | demo-garten.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-garten) |
 | demo-katze-fenster.jpg | eigenes Bild | – | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 (Ausschnitt aus pfote2-katze) |
