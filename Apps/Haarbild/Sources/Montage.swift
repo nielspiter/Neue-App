@@ -2,39 +2,48 @@ import CoreGraphics
 import Foundation
 import PhotoCore
 
-// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche Fotos nebeneinander liegen, wo eine Lücke bleibt und wie breit
-// jedes Stück ist. Ohne Oberfläche, in `MontageTests` geprüft. Die Fotos werden nur zugeschnitten, nie verändert.
+// Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos übereinander liegen, ob sie sich berühren und wie hoch
+// sie sind. Ohne Oberfläche, in `MontageTests` geprüft. Die Fotos werden nur zugeschnitten, nie verändert.
+
+/// Zwei Fotos derselben Stelle: oben das ältere, unten das neueste.
+struct PhotoPair {
+    /// `nil` = es gibt kein älteres Foto, das zählt.
+    var before: HairCheck?
+    /// `nil` = von diesem Bereich gibt es noch gar kein Foto.
+    var after: HairCheck?
+
+    var isComplete: Bool { before != nil && after != nil }
+}
 
 extension HairMath {
-    /// Höchstens drei Checks für die Montage, ältester zuerst. Zählt der neueste nicht mit, steht er trotzdem rechts, mit Lücke davor.
+    /// Das Paar zum Urteil. Zählt der neueste Check nicht mit, steht er trotzdem unten, mit Lücke davor (`hasGap`).
     /// - Parameter has: Gibt es von diesem Check ein Foto des gewählten Bereichs?
-    static func montage(_ checks: [HairCheck], plan: HairPlan?, has: (HairCheck) -> Bool) -> [HairCheck] {
-        guard let latest = lastCheck(checks) else { return [] }
+    static func photoPair(_ checks: [HairCheck], story: Story?, has: (HairCheck) -> Bool) -> PhotoPair {
+        guard let latest = lastCheck(checks) else { return PhotoPair() }
         let trend: [HairCheck] = checks.filter(\.countsForTrend).sorted { $0.date < $1.date }
-        let isEndless = isInterrupted(checks)
+        let shown: HairCheck? = has(latest) ? latest : trend.last(where: has)
+        guard let after = shown else { return PhotoPair() }
+        let earlier: [HairCheck] = trend.filter { $0 !== after && $0.date < after.date }
+        // Erst die Reihenfolge, dann das erste mit Foto: So wird nur geladen, was auch zu sehen ist.
+        let wanted: [HairCheck] = candidates(earlier, after: after, story: after === latest ? story : nil, checks: checks)
+        return PhotoPair(before: wanted.first(where: has), after: after)
+    }
 
-        /// Die neuesten mit Foto, wieder in zeitlicher Folge.
-        func newest(_ list: [HairCheck], _ count: Int) -> [HairCheck] {
-            var found: [HairCheck] = []
-            for check in list.reversed() where found.count < count {
-                if has(check) { found.append(check) }
-            }
-            return Array(found.reversed())
-        }
-        /// Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild vorn.
-        func withFirst(_ list: [HairCheck], _ count: Int) -> [HairCheck] {
-            guard isEndless, let first = list.first, has(first) else { return newest(list, count) }
-            return [first] + newest(Array(list.dropFirst()), count - 1)
-        }
-
-        if !latest.countsForTrend {
-            return has(latest) ? withFirst(trend, 2) + [latest] : withFirst(trend, 3)
-        }
-        if isEndless { return withFirst(trend, 3) }
-        if let before = previousReliable(before: latest, in: checks), isTooSoon(last: before.date, now: latest.date) {
-            return newest(trend, 2)
-        }
-        return newest(strips(trend, plan: plan), 3)
+    /// Welches ältere Foto am besten passt, das passendste zuerst.
+    /// - Parameter story: Urteil zu `after`; `nil` = dort liegt nicht der neueste Check.
+    private static func candidates(_ earlier: [HairCheck], after: HairCheck, story: Story?, checks: [HairCheck]) -> [HairCheck] {
+        // Beginnt der Vergleich immer wieder neu, bleibt das allererste Startbild oben.
+        if isInterrupted(checks) { return earlier }
+        let nearestFirst: [HairCheck] = Array(earlier.reversed())
+        guard let story, after.countsForTrend else { return nearestFirst }
+        let isMove = story.verdict == .thinner || story.verdict == .denser
+        // Eine Gegenprobe nach wenigen Tagen gehört neben das Foto, das sie prüft.
+        if !isMove, isTooSoon(last: earlier.last?.date, now: after.date) { return nearestFirst }
+        // Das Urteil gilt seit dem Startbild, also liegt es oben.
+        let reference: HairCheck? = isMove ? story.previousCheck : story.startCheck
+        let first: [HairCheck] = earlier.filter { $0 === reference }
+        let sameSeries: [HairCheck] = earlier.filter { !crossesNewStart($0, after, in: checks) }
+        return first + sameSeries + nearestFirst
     }
 
     /// Zwei Fotos stoßen nur aneinander, wenn beide zählen und dazwischen kein neues Startbild liegt. Sonst bleibt eine Lücke.
@@ -136,58 +145,21 @@ enum PhotoRule: String, CaseIterable, Identifiable {
     }
 }
 
-/// Maße der Montage.
+/// Maße und Worte der Montage.
 enum Montage {
-    struct Frame: Equatable {
-        let x: CGFloat
-        let width: CGFloat
-    }
-
-    /// Breite einer Lücke.
+    /// Hellblaue Linie zwischen zwei Fotos, die sich vergleichen lassen.
+    static let line: CGFloat = 4
+    /// Lücke zwischen zwei Fotos, die sich nicht vergleichen lassen.
     static let gap: CGFloat = 16
-    /// Zeile mit den Tagen über den Fotos.
-    static let dateHeight: CGFloat = 30
-    /// Schmaler wird kein Stück, damit sein Datum immer lesbar bleibt (Anteil der Breite).
-    static let least: CGFloat = 0.2
-    /// Mindesthöhe, wenn das neueste Foto nicht zählt: Auf dem iPhone SE brauchen Schutzhinweis und Foto-Tipps den Platz.
-    static let leastWhenOut: CGFloat = 120
 
-    /// Lage jedes Stücks, immer gleich breit. Ohne Lücke lässt sich die letzte Kante ziehen.
-    /// - Parameter gaps: je Übergang zwischen zwei Fotos, ob dort eine Lücke bleibt.
-    static func frames(width: CGFloat, gaps: [Bool], seam: CGFloat? = nil) -> [Frame] {
-        let count = gaps.count + 1
-        let gapCount: Int = gaps.filter { $0 }.count
-        if gapCount == 0 {
-            var starts: [CGFloat] = (0..<count).map { width * CGFloat($0) / CGFloat(count) }
-            if count > 1, let seam { starts[count - 1] = width * clamp(seam, count: count) }
-            let ends: [CGFloat] = Array(starts.dropFirst()) + [width]
-            return zip(starts, ends).map { Frame(x: $0, width: max($1 - $0, 0)) }
-        }
-        let free: CGFloat = max(width - gap * CGFloat(gapCount), 0)
-        let unit: CGFloat = free / CGFloat(count)
-        var result: [Frame] = []
-        var x: CGFloat = 0
-        for index in 0..<count {
-            result.append(Frame(x: x, width: unit))
-            x += unit
-            if index < gaps.count, gaps[index] { x += gap }
-        }
-        return result
-    }
-
-    /// Grenzen der ziehbaren Kante als Anteil der Breite.
-    static func clamp(_ seam: CGFloat, count: Int) -> CGFloat {
-        let before: CGFloat = CGFloat(max(count - 2, 0)) / CGFloat(max(count, 1))
-        return min(max(seam, before + least), 1 - least)
-    }
-
-    /// Wie hoch die Fotos sind: so viel, dass Urteil und Hinweise auf dem ersten Bild Platz haben.
+    /// Höhe eines der beiden Fotos: so viel, dass Urteil und Hinweise auf dem ersten Bild Platz haben.
     /// - Parameters:
     ///   - page: sichtbare Höhe der Seite über dem Knopf.
-    ///   - least: niedriger werden die Fotos nie.
-    static func photoHeight(page: CGFloat, hasMoreText: Bool, least: CGFloat = 150) -> CGFloat {
-        let wanted: CGFloat = page * (hasMoreText ? 0.28 : 0.31)
-        return min(max(wanted, least), 280)
+    ///   - hasMoreText: Unter den Fotos steht ein Rat oder eine Erklärung.
+    static func photoHeight(page: CGFloat, hasMoreText: Bool) -> CGFloat {
+        let extra: CGFloat = max(page - 520, 0)
+        let wanted: CGFloat = hasMoreText ? 96 + extra * 0.26 : 120 + extra * 0.26
+        return min(wanted, 190)
     }
 
     /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.
@@ -196,10 +168,37 @@ enum Montage {
         return width < 410 ? 27 : 29
     }
 
-    /// Tage über den Fotos. Liegt fast ein Jahr dazwischen, steht das Jahr dabei.
-    static func dates(_ list: [Date]) -> [String] {
-        guard let first = list.min(), let last = list.max() else { return [] }
-        let isLong = last.timeIntervalSince(first) > 300 * 24 * 3600
-        return list.map { isLong ? $0.mediumDay : $0.shortDay }
+    /// Tag eines Fotos. Liegt fast ein Jahr dazwischen, steht das Jahr dabei.
+    static func day(_ date: Date, comparedTo other: Date) -> String {
+        let isLong = abs(other.timeIntervalSince(date)) > 300 * 24 * 3600
+        return isLong ? date.fullDay : date.dayMonth
+    }
+
+    /// Zweite Zeile des Urteils: „seit 3. November“ oder „als am 6. Oktober“. Nur, wenn genau dieser Vergleich gemeint ist.
+    static func dateLine(_ story: HairMath.Story, before: HairCheck?, latest: HairCheck) -> String? {
+        guard latest.countsForTrend, !story.isInterrupted, !story.startsNew else { return nil }
+        switch story.verdict {
+        case .thinner, .denser:
+            return story.previousDate.map { T("today.than", day($0, comparedTo: latest.date)) }
+        case .unchanged:
+            guard let start = story.startCheck, start === before else { return nil }
+            return T("today.since", day(start.date, comparedTo: latest.date))
+        case .first, .pending, .notComparable:
+            return nil
+        }
+    }
+
+    /// Ein Wort zu einem Bereich, der nicht im großen Bild liegt. Die Dichte-Stufe steht in der Einzelansicht.
+    static func word(_ zone: HairZone, story: HairMath.Story, hasPhoto: Bool) -> String {
+        guard hasPhoto else { return T("result.missing") }
+        switch story.change.trends[zone] {
+        case .up: return T("zone.denser")
+        case .down: return T(story.change.strong.contains(zone) ? "zone.thinner.strong" : "zone.thinner")
+        case .stable: return T("zone.unchanged")
+        case .unsure: return T("zone.unsure")
+        case nil:
+            if story.levels[zone] == nil { return T("zone.notVisible") }
+            return story.verdict == .first && !story.isInterrupted ? story.short : T("trend.notComparable")
+        }
     }
 }

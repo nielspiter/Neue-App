@@ -517,9 +517,6 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
-"today.photos.3" = "Three photos, one spot:";
-"today.photos.2" = "Two photos, one spot:";
-"today.photos.1" = "There are not yet two photos of this area.";
 "today.out" = "The new photo does not count: %@.";
 "today.out.d" = "This photo does not show whether your hair is thinner.";
 "today.stand" = "The result from %@ still applies: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Slow thinning often shows only after six months or later. If you are worried, or notice sudden loss, redness or pain, do not wait for the app; ask a dermatologist.";
 "disclaimer.once" = "Estimates from photos, not medical advice.";
 "interrupted.same" = "The same levels as in your first starting photo from %@.";
-"level.now" = "now: %@";
+"today.since" = "since %@";
+"today.than" = "than on %@";
+"today.photo.new" = "%@, new";
+"today.spot" = "same spot";
+"today.spot.a11y" = "White corners mark the same spot in both photos.";
+"today.pair.a11y" = "%@, two photos, one above the other. Top: %@. Bottom: %@.";
+"today.probe.below" = "Your control shot is below. Differences after a few days usually come from light or angle.";
+"today.start.below" = "The same spot from your next check goes below your starting photo.";
+"advice.practice" = "Have a dermatologist find out why";
+"advice.practice.d" = "Soon if you have sudden or heavy loss, redness or pain.";
+"advice.treat" = "Do not stop a treatment because of these photos";
+"advice.treat.d" = "Ask your doctor first.";

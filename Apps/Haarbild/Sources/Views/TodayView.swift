@@ -17,10 +17,16 @@ struct TodayView: View {
     @State private var showsAllSteps = false
     @State private var showImport = false
     @State private var showCompare = false
-    /// Neue Gestaltung zum Testen: die Montage statt der Streifen.
+    /// Neue Gestaltung zum Testen: zwei Fotos übereinander statt der Streifen.
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
-    /// In der Montage gewählter Bereich.
-    @State private var picked: HairZone?
+    /// Aus der neuen Gestaltung geöffnete Einzelansicht.
+    @State private var opened: OpenedCheck?
+
+    private struct OpenedCheck: Identifiable {
+        let check: HairCheck
+        let zone: HairZone
+        var id: HairZone { zone }
+    }
 
     let now: Date
     let onCheck: () -> Void
@@ -106,6 +112,15 @@ struct TodayView: View {
             ImportPhotosSheet().presentationBackground(Ink.page)
         }
         .fullScreenCover(isPresented: $showCompare) { ComparePage() }
+        .sheet(item: $opened) { item in
+            NavigationStack {
+                CheckDetailView(check: item.check, zone: item.zone)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) { CloseButton { opened = nil } }
+                    }
+            }
+            .presentationBackground(Ink.page)
+        }
         .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         // Am neuen Tag steht im Widget sonst noch der Stand von gestern.
         .onChange(of: now) { _, _ in widgetValues?.write(to: HairWidget.store) }
@@ -312,30 +327,41 @@ struct TodayView: View {
 
     // MARK: Montage (neue Gestaltung)
 
-    /// Was die Montage zeigt.
+    /// Was die neue Gestaltung zeigt.
     private struct Board {
-        let story: HairMath.Story
+        /// `nil` = es gibt noch keinen Check, den man lesen kann.
+        let story: HairMath.Story?
         let zone: HairZone
-        let checks: [HairCheck]
+        let pair: PhotoPair
+        /// Zweite Zeile der Überschrift: „seit 3. November“.
+        let dateLine: String?
+        /// Das neueste Foto zählt nicht, oder es ist gerade kein Vergleich möglich.
+        let isOut: Bool
     }
 
-    private func pieces(_ zone: HairZone) -> [HairCheck] {
-        HairMath.montage(checks, plan: plan) { $0.zoneImage(zone) != nil }
+    private func pair(_ zone: HairZone, _ story: HairMath.Story?) -> PhotoPair {
+        HairMath.photoPair(checks, story: story) { $0.zoneImage(zone) != nil }
     }
 
-    /// `nil` = bisheriger Aufbau: andere Gestaltung gewählt, größte Schriften oder noch keine zwei Fotos.
+    /// `nil` = bisherige Gestaltung gewählt.
     private func board(_ story: HairMath.Story?) -> Board? {
-        guard LookVariant.shown(lookRaw) == .bold, !isLarge, let story, let latest else { return nil }
+        guard LookVariant.shown(lookRaw) == .bold else { return nil }
         // Zuerst der Bereich mit der Veränderung, dann der aus dem Fragebogen.
         var wishes: [HairZone] = []
-        if let changed = story.change.zone { wishes.append(changed) }
+        if let changed = story?.change.zone { wishes.append(changed) }
         wishes.append(plan?.focusZone ?? .hairline)
         wishes += HairZone.allCases
-        let usable: [HairZone] = wishes.filter { pieces($0).count >= 2 }
-        guard let fallback = usable.first else { return nil }
-        let standard: HairZone = usable.first { pieces($0).last === latest } ?? fallback
-        let zone: HairZone = picked ?? standard
-        return Board(story: story, zone: zone, checks: pieces(zone))
+        var pairs: [HairZone: PhotoPair] = [:]
+        for zone in HairZone.allCases { pairs[zone] = pair(zone, story) }
+        let complete: [HairZone] = wishes.filter { pairs[$0]?.isComplete == true }
+        let withNewest: HairZone? = complete.first { pairs[$0]?.after === latest }
+        let single: HairZone? = wishes.first { pairs[$0]?.after != nil }
+        let zone: HairZone = withNewest ?? complete.first ?? single ?? wishes[0]
+        let shown: PhotoPair = pairs[zone] ?? PhotoPair()
+        var dateLine: String?
+        if let story, let latest { dateLine = Montage.dateLine(story, before: shown.before, latest: latest) }
+        let isOut = latest != nil && HairMath.needsNewPhoto(story, counts: latest?.countsForTrend == true)
+        return Board(story: story, zone: zone, pair: shown, dateLine: dateLine, isOut: isOut)
     }
 
     /// Texte zum Stand: ganze Sätze, und ob der Satz zum langsamen Rückgang als kurze Zeile dasteht.
@@ -346,11 +372,18 @@ struct TodayView: View {
         var more: [String] = []
     }
 
-    private func reading(_ story: HairMath.Story) -> Reading {
+    private func reading(_ board: Board) -> Reading {
         var result = Reading()
-        let counts = latest?.countsForTrend == true
+        guard let latest else {
+            result.lines = [T("today.first.d")]
+            return result
+        }
+        guard let story = board.story else {
+            result.lines = [latest.trendExclusion, T("today.noband")].compactMap { $0 }
+            return result
+        }
         if isDue { result.lines.append(T("road.due")) }
-        if !counts, !story.isInterrupted, let latest {
+        if !latest.countsForTrend, !story.isInterrupted {
             // Dieses Foto sagt nichts. Was davor galt, steht weiter da, auch „lichter“ mit dem Rat zur Hautarztpraxis.
             let last: HairCheck? = trend.last
             let stand: HairMath.Story? = last.flatMap { HairMath.story(of: $0, in: checks) }
@@ -359,10 +392,16 @@ struct TodayView: View {
             result.more = words.more
             return result
         }
-        if isProbe { result.lines.append(T("today.probe.d")) }
-        if !story.isInterrupted, let sentence = sentence(story) { result.lines.append(sentence) }
+        if isProbe { result.lines.append(T("today.probe.below")) }
+        // Steht der Tag schon in der Überschrift, wäre „Wirkt lichter als am …“ dasselbe noch einmal.
+        if !story.isInterrupted, board.dateLine == nil, let sentence = sentence(story) { result.lines.append(sentence) }
+        if story.verdict == .first, board.pair.before == nil { result.lines.append(wantsOlderPhoto ? T("today.older.d") : T("today.start.below")) }
         let keepsTreatment = HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: plan)
-        let notes: [String] = StoryNotes.lines(story, weakReason: latest?.weakReason, showsTreatment: keepsTreatment)
+        var notes: [String] = StoryNotes.lines(story, weakReason: latest.weakReason, showsTreatment: keepsTreatment)
+        if board.dateLine != nil, let start = story.startCheck {
+            let repeated: String = T(start.startsNew ? "result.sinceNewStart" : "result.sinceStart", start.date.dayMonth)
+            notes.removeAll { $0 == repeated }
+        }
         result.showsSlowRow = StoryNotes.shortensSlow(story)
         let slow: String = T("slow.note")
         result.lines += result.showsSlowRow ? notes.filter { $0 != slow } : notes
@@ -379,104 +418,164 @@ struct TodayView: View {
         return FeelingSection.conflict(story, feeling: latest.feeling, hasLoss: latest.hasLoss) != nil
     }
 
-    /// Reihenfolge: Urteil, Fotos, was wichtig ist, Bereiche, Hinweis, Pflege. Jeder Teil steht für sich (`PageStack`).
+    /// Reihenfolge: Urteil, zwei Fotos, die übrigen Bereiche, was zu tun ist, Hinweis, nächster Check, Pflege. Jeder Teil steht für sich
+    /// (`PageStack`). Ein eigener Hinweis auf die Praxis steht gleich unter den Fotos.
     @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
         let story = board.story
-        let isOut = HairMath.needsNewPhoto(story, counts: latest?.countsForTrend == true)
-        let least: CGFloat = isOut ? Montage.leastWhenOut : 150
-        let isSerious = isOut || hasDoctorNote || story.verdict != .unchanged || hasConflict(story)
-        let reading = self.reading(story)
+        let reading = self.reading(board)
+        let namesPractice: Bool = reading.lines.contains { StoryNotes.isPracticeRow($0, story) }
         VStack(alignment: .leading, spacing: 4) {
-            Text(title(story)).headline(Montage.titleSize(width: size.width), limit: 38)
-            Text(isOut ? outText(story) : photosText(board)).font(.callout).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(heading(board)).headline(Montage.titleSize(width: size.width), limit: 38)
+            if board.isOut {
+                Text(outText(story)).font(.callout).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, Ink.margin)
         VStack(spacing: 0) {
-            montage(board, height: Montage.photoHeight(page: size.height, hasMoreText: isSerious, least: least))
+            montage(board, height: isLarge ? 180 : Montage.photoHeight(page: size.height, hasMoreText: hasMoreText(board)))
             SampleNote()
         }
-        .padding(.top, 8)
-        if isSerious { montageWords(story, reading.lines) }
-        if isSerious, hasDoctorNote { doctorNote.padding(.horizontal, Ink.margin).padding(.top, 24) }
-        if !isOut { montageTiles(board).padding(.horizontal, Ink.margin).padding(.top, 16) }
-        if !isSerious { montageWords(story, reading.lines) }
+        .padding(.top, 12)
+        if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
+        if hasDoctorNote { doctorNote.padding(.horizontal, Ink.margin).padding(.top, 14) }
+        if !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
+        montageWords(story, reading.lines)
         if reading.showsSlowRow {
-            SlowNoteRow(explainsMedium: !isOut && story.levels.values.contains(.medium))
-                .padding(.horizontal, Ink.margin)
-                .padding(.top, 14)
-        } else if !isOut, story.levels.values.contains(.medium) {
-            MediumNote().padding(.horizontal, Ink.margin).padding(.top, 12)
+            SlowNoteRow().padding(.horizontal, Ink.margin).padding(.top, 14)
         }
+        // Unten bleibt Luft, damit der Satz nie am Knopf klebt.
+        Text(StoryNotes.disclaimer(once: reading.showsSlowRow || namesPractice)).font(.subheadline).foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 10)
+            .padding(.bottom, 20)
         Group {
-            // Zählt das Foto nicht, steht der Schutzhinweis vor den Tipps, damit er auch auf kleinen iPhones gleich zu sehen ist.
-            Text(StoryNotes.disclaimer(once: reading.showsSlowRow)).font(.footnote).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Ink.margin)
-                .padding(.top, isOut ? 10 : 16)
-            if isOut { nextPhotoRules }
+            if board.isOut, story != nil { nextPhotoRules }
             if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
+            if !isDue, !board.isOut { nextCheckRows(board) }
             routineList
-            if !isOut, !isDue { nextCheckRows }
         }
+    }
+
+    /// Urteil und Tag in zwei Zeilen: „Kein Unterschied erkennbar / seit 3. November“.
+    private func heading(_ board: Board) -> String {
+        let title: String = self.title(board.story)
+        return board.dateLine.map { title + "\n" + $0 } ?? title
+    }
+
+    /// Steht unter den Fotos mehr als der ruhige Satz, sind sie etwas niedriger.
+    private func hasMoreText(_ board: Board) -> Bool {
+        guard let story = board.story else { return hasDoctorNote }
+        let isCalm = story.verdict == .unchanged || story.verdict == .first
+        return board.isOut || hasDoctorNote || !isCalm || hasConflict(story)
     }
 
     /// Warum es gerade keinen Vergleich gibt.
-    private func outText(_ story: HairMath.Story) -> String {
-        if story.isInterrupted { return T("interrupted.d") }
+    private func outText(_ story: HairMath.Story?) -> String {
+        if story?.isInterrupted == true { return T("interrupted.d") }
         return latest?.outShort ?? T("today.out.d")
     }
 
-    /// Die Tage dazu stehen gleich darunter über den Fotos.
-    private func photosText(_ board: Board) -> String {
-        switch board.checks.count {
-        case 3...: return T("today.photos.3")
-        case 2: return T("today.photos.2")
-        default: return T("today.photos.1")
+    /// Oben alt, unten neu, gleicher Ausschnitt. Lassen sich die beiden nicht vergleichen, bleibt eine Lücke ohne hellblaue Linie.
+    @ViewBuilder private func montage(_ board: Board, height: CGFloat) -> some View {
+        if let before = board.pair.before, let after = board.pair.after {
+            let hasGap = HairMath.hasGap(before, after, in: checks)
+            let marks = !hasGap && marksChange(board, before, after)
+            let first: String = Montage.day(before.date, comparedTo: after.date)
+            let second: String = newestDay(after, comparedTo: before.date)
+            let spoken: String = T("today.pair.a11y", board.zone.title, first, second)
+            Button { open(board.zone, after) } label: {
+                VStack(spacing: 0) {
+                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first, marks: marks)
+                        .frame(height: height)
+                    Rectangle().fill(hasGap ? Color.clear : after === latest ? Ink.signal : Ink.page)
+                        .frame(height: hasGap ? Montage.gap : Montage.line)
+                    DatedPhoto(image: after.zoneImage(board.zone), zone: board.zone, day: second, marks: marks,
+                               note: marks ? T("today.spot") : nil)
+                        .frame(height: height)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(marks ? spoken + " " + T("today.spot.a11y") : spoken)
+            .accessibilityHint(T("timeline.open.hint"))
+            .accessibilityIdentifier("today.montage")
+        } else {
+            VStack(spacing: 0) {
+                if let only = board.pair.after {
+                    let day: String = only.date.dayMonth
+                    Button { open(board.zone, only) } label: {
+                        DatedPhoto(image: only.zoneImage(board.zone), zone: board.zone, day: day)
+                            .frame(height: height)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(board.zone.title + ", " + day)
+                    .accessibilityHint(T("timeline.open.hint"))
+                    .accessibilityIdentifier("today.montage")
+                } else {
+                    ZStack {
+                        Ink.slot
+                        ZoneOutline(zone: board.zone)
+                    }
+                    .frame(height: height)
+                }
+                // Hellblau nur, wenn hier heute das neueste Foto beginnt.
+                Rectangle().fill(isDue && board.pair.after != nil ? Ink.signal : Ink.page).frame(height: Montage.line)
+                slot.frame(height: height).background(Ink.slot)
+            }
         }
     }
 
-    private func montage(_ board: Board, height: CGFloat) -> some View {
-        let list = board.checks
-        let gaps: [Bool] = zip(list, list.dropFirst()).map { HairMath.hasGap($0, $1, in: checks) }
-        let days: String = list.map(\.date.dayMonth).joined(separator: ", ")
-        return MontageView(images: list.map { $0.zoneImage(board.zone) }, dates: Montage.dates(list.map(\.date)), gaps: gaps,
-                           zone: board.zone, endsWithNewest: list.last === latest, height: height,
-                           label: board.zone.title + ". " + photosText(board) + " " + days, onOpen: onCompare)
+    /// „29. Dezember, neu“; ein älteres Foto heißt nie „neu“.
+    private func newestDay(_ check: HairCheck, comparedTo other: Date) -> String {
+        let day: String = Montage.day(check.date, comparedTo: other)
+        return check === latest ? T("today.photo.new", day) : day
     }
 
-    private func montageWords(_ story: HairMath.Story, _ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(lines, id: \.self) { line in
-                AdviceText(text: line, isAdvice: StoryNotes.isUrgent(line, story))
-            }
-            if let latest, latest.countsForTrend, latest.analysis?.hasZones == true {
+    /// Wie überall: Nach wenigen Tagen wird nichts markiert.
+    private func marksChange(_ board: Board, _ before: HairCheck, _ after: HairCheck) -> Bool {
+        guard let story = board.story, after === latest else { return false }
+        return story.change.hasChanged(board.zone) && !HairMath.isTooSoon(last: before.date, now: after.date)
+    }
+
+    private func open(_ zone: HairZone, _ check: HairCheck) { opened = OpenedCheck(check: check, zone: zone) }
+
+    private func montageWords(_ story: HairMath.Story?, _ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            ForEach(lines, id: \.self) { montageLine($0, story) }
+            if let story, let latest, latest.countsForTrend, latest.analysis?.hasZones == true {
                 FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
             }
         }
         .padding(.horizontal, Ink.margin)
-        .padding(.top, lines.isEmpty ? 0 : 14)
+        .padding(.top, lines.isEmpty ? 0 : 12)
     }
 
-    /// Bereich mit Stufe in ganzen Worten („Dichte: mittel“). Hat sich dort etwas getan, steht zuerst die Veränderung, die Stufe nur als
-    /// „jetzt: mittel“: „Dichte: mittel“ gleich groß neben „deutlich lichter“ läse sich wie ein Widerspruch. Antippen wechselt die Fotos darüber.
-    private func montageTiles(_ board: Board) -> some View {
-        let tiles: [ZoneTile] = HairZone.allCases.map { tile($0, board.story) }
-        return ZoneTiles(tiles: tiles, selection: Binding(get: { board.zone }, set: { picked = $0 }), height: 56)
+    @ViewBuilder private func montageLine(_ line: String, _ story: HairMath.Story?) -> some View {
+        if StoryNotes.isPracticeRow(line, story) {
+            AdviceRow(symbol: "stethoscope", title: T("advice.practice"), detail: T("advice.practice.d"))
+        } else if line == T("treat.keep") {
+            AdviceRow(symbol: "pills", title: T("advice.treat"), detail: T("advice.treat.d"))
+        } else {
+            AdviceText(text: line, isAdvice: story.map { StoryNotes.isUrgent(line, $0) } ?? false)
+        }
     }
 
-    private func tile(_ zone: HairZone, _ story: HairMath.Story) -> ZoneTile {
-        guard let image = latest?.zoneImage(zone) else { return ZoneTile(zone: zone, level: T("result.missing")) }
-        let level: DensityLevel? = story.levels[zone]
-        let trend: HairMath.Trend? = story.change.trends[zone]
-        var change: String?
-        if trend != .stable {
-            change = HairWords.change(old: story.previous[zone], new: level, trend: trend, strong: story.change.strong.contains(zone))
+    /// Die beiden anderen Bereiche als kleine Bilder mit Wort, bei sehr großer Schrift untereinander.
+    private func zoneWords(_ board: Board, _ story: HairMath.Story) -> some View {
+        let others: [HairZone] = HairZone.allCases.filter { $0 != board.zone }
+        let row = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return row {
+            ForEach(others) { zone in
+                let image: UIImage? = latest?.zoneImage(zone)
+                ZoneWord(zone: zone, image: image, word: Montage.word(zone, story: story, hasPhoto: image != nil),
+                         isMove: HairWords.isMove(story.change.trends[zone])) {
+                    if let latest { open(zone, latest) }
+                }
+            }
         }
-        if change != nil, let level, HairWords.isMove(trend) {
-            return ZoneTile(zone: zone, after: image, change: change, leadsWithChange: true, level: HairWords.now(level))
-        }
-        return ZoneTile(zone: zone, after: image, change: change, step: level, level: level?.label)
     }
 
     /// Die Überschrift bleibt bei der ersten Regel, die übrigen stehen einzeln.
@@ -493,13 +592,15 @@ struct TodayView: View {
         }
     }
 
-    @ViewBuilder private var nextCheckRows: some View {
-        Button(action: onCheck) { LinkRow(title: T("today.new", daysLeft), symbol: "camera") }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("today.early"))
-            .accessibilityIdentifier("today.slot")
-            .padding(.horizontal, Ink.margin)
-            .padding(.top, 12)
+    @ViewBuilder private func nextCheckRows(_ board: Board) -> some View {
+        // Fehlt das zweite Foto noch, steht der nächste Check schon im leeren Platz.
+        if board.pair.isComplete {
+            Button(action: onCheck) { NextCheckRow(title: T("today.new", daysLeft)) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("today.early"))
+                .accessibilityIdentifier("today.slot")
+                .padding(.horizontal, Ink.margin)
+        }
         if offersProbe {
             Button(action: onCheck) { LinkRow(title: T("today.probe")) }
                 .buttonStyle(.plain)

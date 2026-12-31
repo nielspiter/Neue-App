@@ -517,9 +517,6 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
-"today.photos.3" = "Trois photos, un seul endroit :";
-"today.photos.2" = "Deux photos, un seul endroit :";
-"today.photos.1" = "Il n’y a pas encore deux photos de cette zone.";
 "today.out" = "La nouvelle photo ne compte pas : %@.";
 "today.out.d" = "Cette photo ne montre pas si tes cheveux sont plus clairsemés.";
 "today.stand" = "Le bilan du %@ reste valable : %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Une perte lente ne se voit souvent qu’après six mois ou plus. Si cela t’inquiète, ou en cas de chute soudaine, de rougeur ou de douleur, n’attends pas l’app : demande à un dermatologue.";
 "disclaimer.once" = "Estimations à partir de photos, pas un avis médical.";
 "interrupted.same" = "Les mêmes niveaux que sur ta première photo de départ du %@.";
-"level.now" = "à présent : %@";
+"today.since" = "depuis le %@";
+"today.than" = "par rapport au %@";
+"today.photo.new" = "%@, nouvelle";
+"today.spot" = "même endroit";
+"today.spot.a11y" = "Des coins blancs marquent le même endroit sur les deux photos.";
+"today.pair.a11y" = "%@, deux photos l’une au-dessus de l’autre. En haut : %@. En bas : %@.";
+"today.probe.below" = "En bas, ta contre-épreuve. Après quelques jours, un écart vient surtout de la lumière ou de l’angle.";
+"today.start.below" = "La même zone, prise au prochain bilan, viendra sous ta photo de départ.";
+"advice.practice" = "Fais-en chercher la cause par un dermatologue";
+"advice.practice.d" = "Sans tarder en cas de chute soudaine ou forte, de rougeur ou de douleur.";
+"advice.treat" = "N’arrête pas un traitement à cause de ces photos";
+"advice.treat.d" = "Demande d’abord à ton médecin.";

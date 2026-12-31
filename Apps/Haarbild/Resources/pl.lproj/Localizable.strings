@@ -517,9 +517,6 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
-"today.photos.3" = "Trzy zdjęcia, jedno miejsce:";
-"today.photos.2" = "Dwa zdjęcia, jedno miejsce:";
-"today.photos.1" = "Tego miejsca nie ma jeszcze na dwóch zdjęciach.";
 "today.out" = "Nowe zdjęcie się nie liczy: %@.";
 "today.out.d" = "To zdjęcie nie pokazuje, czy włosy są rzadsze.";
 "today.stand" = "Nadal obowiązuje wynik z dnia %@: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Powolne przerzedzanie często widać dopiero po pół roku lub później. Jeśli się martwisz albo włosy nagle wypadają, skóra jest zaczerwieniona lub boli, nie czekaj na aplikację, tylko zapytaj dermatologa.";
 "disclaimer.once" = "Szacunki na podstawie zdjęć, nie porada lekarska.";
 "interrupted.same" = "Te same poziomy co na pierwszym zdjęciu na start (%@).";
-"level.now" = "teraz: %@";
+"today.since" = "od %@";
+"today.than" = "niż %@";
+"today.photo.new" = "%@, nowe";
+"today.spot" = "to samo miejsce";
+"today.spot.a11y" = "Białe narożniki pokazują to samo miejsce na obu zdjęciach.";
+"today.pair.a11y" = "%@, dwa zdjęcia jedno nad drugim. U góry: %@. U dołu: %@.";
+"today.probe.below" = "U dołu zdjęcie kontrolne. Różnice po kilku dniach wynikają zwykle ze światła lub kąta.";
+"today.start.below" = "Pod zdjęciem początkowym pojawi się to samo miejsce z następnej kontroli.";
+"advice.practice" = "Poproś dermatologa o wyjaśnienie przyczyny";
+"advice.practice.d" = "Szybko przy nagłym lub silnym wypadaniu, zaczerwienieniu lub bólu.";
+"advice.treat" = "Nie przerywaj leczenia z powodu tych zdjęć";
+"advice.treat.d" = "Najpierw zapytaj lekarza.";

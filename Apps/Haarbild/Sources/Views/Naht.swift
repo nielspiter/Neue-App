@@ -63,6 +63,17 @@ extension HairZone {
     }
 }
 
+extension HairZone {
+    /// Flaches Bild über die ganze Breite: zwei davon liegen auf „Heute“ übereinander.
+    var flat: PhotoCrop {
+        switch self {
+        case .hairline: return PhotoCrop(x: 0.5, y: 0.575, span: .width(1))
+        case .top: return PhotoCrop(x: 0.5, y: 0.44, span: .width(1))
+        case .crown: return PhotoCrop(x: 0.5, y: 0.46, span: .width(1))
+        }
+    }
+}
+
 /// Rechnung hinter Naht und Streifen (ohne Ansicht prüfbar).
 enum SeamMath {
     /// Wo das ganze Foto liegen muss, damit im Rahmen genau der Ausschnitt zu sehen ist. Füllt den Rahmen immer ganz.
@@ -82,8 +93,8 @@ enum SeamMath {
     }
 
     /// Lage der Markierung im Rahmen: der Bereich im Foto, aber nie unter der Schrift oben oder dem Griff unten.
-    static func spotRect(image: CGSize, zone: HairZone, in frame: CGSize, top: CGFloat, bottom: CGFloat) -> CGRect {
-        let photo = imageRect(image: image, crop: zone.wide, in: frame)
+    static func spotRect(image: CGSize, zone: HairZone, crop: PhotoCrop? = nil, in frame: CGSize, top: CGFloat, bottom: CGFloat) -> CGRect {
+        let photo = imageRect(image: image, crop: crop ?? zone.wide, in: frame)
         let spot = zone.spot
         let left = photo.minX + spot.minX * photo.width
         let right = photo.minX + spot.maxX * photo.width
@@ -159,6 +170,10 @@ struct SpotMark: View {
     let zone: HairZone
     /// Freier Platz für die Schrift oben.
     let top: CGFloat
+    /// Freier Platz für den Griff oder die Schrift unten.
+    var bottom: CGFloat = 74
+    /// Ausschnitt des Fotos; `nil` = das große Bild (`wide`).
+    var crop: PhotoCrop?
 
     private struct Corners: Shape {
         let box: CGRect
@@ -182,7 +197,7 @@ struct SpotMark: View {
 
     var body: some View {
         GeometryReader { geo in
-            let box = SeamMath.spotRect(image: image, zone: zone, in: geo.size, top: top, bottom: 74)
+            let box = SeamMath.spotRect(image: image, zone: zone, crop: crop, in: geo.size, top: top, bottom: bottom)
             Corners(box: box)
                 .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 .shadow(color: .black.opacity(0.45), radius: 2)
@@ -415,8 +430,6 @@ struct ZoneTile: Identifiable {
     var joined = false
     /// Was sich seit dem Vergleichsfoto getan hat; steht vor der Stufe.
     var change: String?
-    /// Hat sich etwas getan, ist das die Hauptsache: Es steht fett da, die Stufe nur klein und ohne Skala dahinter.
-    var leadsWithChange = false
     /// Stufe für die Skala; `nil` ohne Einschätzung.
     var step: DensityLevel?
     var level: String?
@@ -502,7 +515,6 @@ struct ZoneTiles: View {
                     Text(change).font(.footnote).lineLimit(1)
                     Text(change)
                 }
-                .fontWeight(tile.leadsWithChange ? .semibold : .regular)
                 .foregroundStyle(Ink.text)
             }
             if let step = tile.step { LevelBar(level: step).padding(.top, 6).padding(.bottom, 3) }

@@ -81,9 +81,6 @@ enum HairWords {
     /// Lichter oder dichter; „wie zuletzt“ und „nicht sicher“ sind keine Veränderung.
     static func isMove(_ trend: HairMath.Trend?) -> Bool { trend == .up || trend == .down }
 
-    /// „jetzt: mittel“, als Nebensatz unter der Veränderung.
-    static func now(_ level: DensityLevel) -> String { T("level.now", level.title) }
-
     /// Trennt den ersten Satz ab. Beide Teile zusammen sind immer der ganze Text; ohne klares Satzende bleibt er in einem Stück.
     static func split(_ text: String) -> (lead: String, rest: String) {
         let short: Set<String> = ["bzw", "evtl", "ggf", "usw", "etc", "inkl", "max", "min", "Std", "tzw", "bijv", "por", "env"]
@@ -250,6 +247,12 @@ struct StoryNotes: View {
     static func namesPracticeOnce(_ story: HairMath.Story?, counts: Bool) -> Bool {
         guard let story, counts else { return false }
         return shortensSlow(story)
+    }
+
+    /// Steht „lichter“ schon in der Überschrift, wird der Rat zur Hautarztpraxis zur Zeile mit Zeichen (`AdviceRow`). Sie nennt auch alle
+    /// Anlässe aus dem Pflichthinweis, deshalb folgt dann dessen kurze Fassung. Sonst bleibt der ganze Absatz.
+    static func isPracticeRow(_ line: String, _ story: HairMath.Story?) -> Bool {
+        story?.verdict == .thinner && line == T("thinner.care")
     }
 
     static func disclaimer(once: Bool) -> String { T(once ? "disclaimer.once" : "disclaimer") }

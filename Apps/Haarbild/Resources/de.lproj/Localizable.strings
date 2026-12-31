@@ -517,9 +517,6 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
-"today.photos.3" = "Drei Fotos, eine Stelle:";
-"today.photos.2" = "Zwei Fotos, eine Stelle:";
-"today.photos.1" = "Für diesen Bereich gibt es noch keine zwei Fotos.";
 "today.out" = "Das neue Foto zählt nicht mit: %@.";
 "today.out.d" = "Ob dein Haar lichter ist, zeigt dieses Foto nicht.";
 "today.stand" = "Es gilt weiter der Stand vom %@: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Ein langsamer Rückgang zeigt sich oft erst nach einem halben Jahr oder später. Machst du dir Sorgen, fallen Haare plötzlich aus oder ist die Haut gerötet oder tut weh, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";
 "disclaimer.once" = "Schätzungen aus Fotos, keine ärztliche Beratung.";
 "interrupted.same" = "Dieselben Stufen wie auf deinem ersten Startbild vom %@.";
-"level.now" = "jetzt: %@";
+"today.since" = "seit %@";
+"today.than" = "als am %@";
+"today.photo.new" = "%@, neu";
+"today.spot" = "dieselbe Stelle";
+"today.spot.a11y" = "Weiße Ecken zeigen in beiden Fotos dieselbe Stelle.";
+"today.pair.a11y" = "%@, zwei Fotos übereinander. Oben: %@. Unten: %@.";
+"today.probe.below" = "Unten deine Gegenprobe. Unterschiede nach wenigen Tagen kommen meist von Licht oder Winkel.";
+"today.start.below" = "Unter dein Startbild kommt dieselbe Stelle vom nächsten Check.";
+"advice.practice" = "Ursache in einer Hautarztpraxis klären lassen";
+"advice.practice.d" = "Bei plötzlichem oder starkem Ausfall, Rötung oder Schmerzen bald.";
+"advice.treat" = "Behandlung nicht wegen dieser Fotos beenden";
+"advice.treat.d" = "Frag vorher in der Praxis nach.";

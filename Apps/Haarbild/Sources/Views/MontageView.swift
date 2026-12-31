@@ -2,164 +2,178 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): Fotos aus zwei oder drei Checks, zu einem Bild gelegt.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle übereinander, alt über neu.
 
-/// Jedes Stück hat sein Datum darüber und eine klare Linie davor, damit niemand die Montage für ein einziges Foto hält.
-/// Ohne Lücke zeigt jedes Stück den Teil des Ausschnitts, der an seiner Stelle liegt: So lässt sich an den Kanten vergleichen.
-struct MontageView: View {
-    let images: [UIImage?]
-    let dates: [String]
-    /// Je Übergang, ob dort eine Lücke bleibt.
-    let gaps: [Bool]
+/// Ein flaches Foto über die ganze Breite, unten links sein Tag.
+struct DatedPhoto: View {
+    let image: UIImage?
     let zone: HairZone
-    /// Rechts liegt das neueste Foto: Dort beginnt es mit der hellblauen Kante.
-    let endsWithNewest: Bool
-    let height: CGFloat
-    /// Alles in einem Satz, für VoiceOver.
-    let label: String
-    let onOpen: () -> Void
-
-    @State private var seam: CGFloat?
-
-    private var hasGap: Bool { gaps.contains(true) }
-    private var isMovable: Bool { images.count > 1 && !hasGap }
-    /// Mit einer Lücke zeigt jeder Streifen dieselbe Stelle für sich, bündig zum Text.
-    private var showsSameSpot: Bool { hasGap }
-    private var inset: CGFloat { hasGap ? Ink.margin : 0 }
+    let day: String
+    /// Vier weiße Ecken um die Stelle, an der sich etwas verändert hat.
+    var marks = false
+    /// Kurzes Wort zu den Ecken, unten rechts.
+    var note: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GeometryReader { geo in
-            let width: CGFloat = max(geo.size.width - 2 * inset, 0)
-            let frames: [Montage.Frame] = Montage.frames(width: width, gaps: gaps, seam: seam)
-            ZStack(alignment: .topLeading) {
-                ZStack(alignment: .topLeading) {
-                    ForEach(images.indices, id: \.self) { index in
-                        if index < frames.count { piece(index, frames[index], width: width) }
-                    }
-                }
-                .frame(width: width, height: geo.size.height, alignment: .topLeading)
-                .padding(.horizontal, inset)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onOpen)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onOpen() }
-                .accessibilityIdentifier("today.montage")
-                if isMovable, let last = frames.last {
-                    handle(at: last.x, width: width)
+        Color.clear
+            .overlay {
+                if let image { CropPhoto(image: image, crop: zone.flat) } else { Ink.slot }
+            }
+            .overlay(alignment: .bottom) { label }
+            .overlay {
+                if marks, let image {
+                    SpotMark(image: image.size, zone: zone, top: 8, bottom: typeSize.isAccessibilitySize ? 56 : 36, crop: zone.flat)
                 }
             }
-            .coordinateSpace(name: "montage")
-        }
-        .frame(height: Montage.dateHeight + height)
-        .clipped()
+            .clipped()
     }
 
-    private func piece(_ index: Int, _ frame: Montage.Frame, width: CGFloat) -> some View {
-        let isTouching = index > 0 && index <= gaps.count && !gaps[index - 1]
-        let isNewest = endsWithNewest && index == images.count - 1
-        return VStack(alignment: .leading, spacing: 0) {
-            date(index, isNewest: isNewest, isTouching: isTouching)
-                .frame(width: frame.width, height: Montage.dateHeight, alignment: .leading)
-                .overlay(alignment: .leading) {
-                    if isTouching { Rectangle().fill(isNewest ? Ink.signal : Ink.quiet).frame(width: 3) }
-                }
-            photo(index, frame, width: width)
-                .overlay(alignment: .leading) {
-                    if isTouching { Rectangle().fill(isNewest ? Ink.signal : Color.white).frame(width: 3) }
-                }
-        }
-        .offset(x: frame.x)
-    }
-
-    private func date(_ index: Int, isNewest: Bool, isTouching: Bool) -> some View {
-        Text(index < dates.count ? dates[index] : "")
-            .font(.subheadline.weight(isNewest ? .semibold : .medium))
-            .foregroundStyle(isNewest ? Ink.text : Ink.muted)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .padding(.leading, isTouching ? 10 : hasGap ? 0 : Ink.margin)
-            .padding(.trailing, 4)
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    /// Nur ein Ausschnitt des Fotos, unverändert.
-    private func photo(_ index: Int, _ frame: Montage.Frame, width: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            if let image = images[index] {
-                if showsSameSpot {
-                    CropPhoto(image: image, crop: zone.strip)
-                } else {
-                    CropPhoto(image: image, crop: zone.wide)
-                        .frame(width: width, height: height)
-                        .offset(x: -frame.x)
-                }
-            } else {
-                Ink.slot
+    private var label: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                date
+                Spacer(minLength: 0)
+                word
             }
+            VStack(alignment: .leading, spacing: 0) {
+                word
+                date.minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(width: frame.width, height: height, alignment: .topLeading)
-        .clipped()
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.5), radius: 4)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 26)
+        .padding(.bottom, 7)
+        .background {
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0),
+                                   .init(color: .black.opacity(0.5), location: 0.5),
+                                   .init(color: .black.opacity(0.74), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
     }
 
-    /// Derselbe Griff wie an der Naht.
-    private func handle(at x: CGFloat, width: CGFloat) -> some View {
-        ZStack(alignment: .bottom) {
-            Color.clear
-            HStack(spacing: 5) {
-                Image(systemName: "chevron.left")
-                Image(systemName: "chevron.right")
-            }
-            .font(.system(size: 13, weight: .bold))
-            .foregroundStyle(Ink.onWhite)
-            .frame(width: 44, height: 44)
-            .background(.white, in: Circle())
-            .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-            .padding(.bottom, 14)
-        }
-        .frame(width: 64, height: height)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 5, coordinateSpace: .named("montage"))
-                .onChanged { move(to: $0.location.x / max(width, 1)) }
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("seam.a11y", zone.title))
-        .accessibilityValue("\(Int((x / max(width, 1) * 100).rounded())) %")
-        .accessibilityAdjustableAction { direction in
-            let now: CGFloat = x / max(width, 1)
-            switch direction {
-            case .increment: move(to: now + 0.1)
-            case .decrement: move(to: now - 0.1)
-            @unknown default: break
-            }
-        }
-        .accessibilityIdentifier("montage.handle")
-        .offset(x: x - 32, y: Montage.dateHeight)
-    }
+    private var date: some View { Text(day).font(.title3.weight(.semibold)).lineLimit(1) }
 
-    private func move(to value: CGFloat) { seam = Montage.clamp(value, count: images.count) }
+    @ViewBuilder private var word: some View {
+        if let note { Text(note).font(.subheadline.weight(.medium)).lineLimit(1) }
+    }
 }
 
-/// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist und was in eine Hautarztpraxis gehört. Ein Tipp zeigt den
-/// ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
-struct SlowNoteRow: View {
-    /// Steht irgendwo „mittel“, erklärt der aufgeklappte Teil auch dieses Wort.
-    let explainsMedium: Bool
-    @State private var isOpen = false
+/// Ein weiterer Bereich als kleines Bild mit Wort. Antippen öffnet die Einzelansicht, dort steht auch die Dichte.
+struct ZoneWord: View {
+    let zone: HairZone
+    let image: UIImage?
+    let word: String
+    /// Hat sich hier etwas verändert, steht das Wort fett da.
+    let isMove: Bool
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 10) {
+                Group {
+                    if let image { CropPhoto(image: image, crop: zone.thumb) } else { Ink.slot }
+                }
+                .frame(width: 52, height: 52)
+                .clipped()
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 5) {
+                        Text(zone.title).font(.callout.weight(.medium)).foregroundStyle(Ink.text)
+                        if image != nil {
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Ink.muted)
+                        }
+                    }
+                    // Passt das Wort nicht, steht es erst etwas kleiner in einer Zeile, sonst in zweien, nie abgeschnitten.
+                    ViewThatFits(in: .horizontal) {
+                        Text(word).font(.subheadline).lineLimit(1)
+                        Text(word).font(.footnote).lineLimit(1)
+                        Text(word).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .fontWeight(isMove ? .semibold : .regular)
+                    .foregroundStyle(isMove ? Ink.text : Ink.muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(image == nil)
+        .accessibilityLabel("\(zone.title): \(word)")
+        .accessibilityHint(image == nil ? "" : T("timeline.open.hint"))
+        .accessibilityIdentifier("zone.\(zone.rawValue)")
+    }
+}
+
+/// Ärztlicher Rat als Zeile mit Zeichen: fett, was zu tun ist, darunter wann oder wie.
+struct AdviceRow: View {
+    let symbol: String
+    let title: String
+    let detail: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button { isOpen.toggle() } label: {
-                FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+            Hairline()
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 21, weight: .regular)).foregroundStyle(Ink.text)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.body.weight(.semibold))
+                    Text(detail).font(.subheadline)
+                }
+                .foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("today.slow")
-            if isOpen, explainsMedium { MediumNote().padding(.top, 6) }
+            .padding(.top, 11)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Neuer Check in 26 Tagen“, mit Kamera davor.
+struct NextCheckRow: View {
+    let title: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            HStack(spacing: 12) {
+                Image(systemName: "camera").font(.system(size: 19, weight: .regular)).foregroundStyle(Ink.text)
+                    .frame(width: 28)
+                Text(title).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted)
+            }
+            .padding(.vertical, 12)
+            .frame(minHeight: 51)
+            .contentShape(Rectangle())
+        }
+    }
+}
+
+/// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist (fett) und was in eine Hautarztpraxis gehört. Ein Tipp zeigt
+/// den ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
+struct SlowNoteRow: View {
+    @State private var isOpen = false
+
+    var body: some View {
+        Button { isOpen.toggle() } label: {
+            FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, boldLead: true)
+                .font(.callout)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.slow")
     }
 }
 
@@ -167,16 +181,23 @@ struct SlowNoteRow: View {
 private struct FoldText: View {
     let text: String
     let isOpen: Bool
+    /// Der erste Satz steht fett da.
+    var boldLead = false
 
     var body: some View {
         let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
-        let words: Text = Text(text) + Text("\u{00A0}") + arrow
+        let words: Text = sentence + Text("\u{00A0}") + arrow
         return words
-            .font(.body)
             .foregroundStyle(Ink.text)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(text)
+    }
+
+    private var sentence: Text {
+        let parts: (lead: String, rest: String) = HairWords.split(text)
+        guard boldLead, !parts.rest.isEmpty else { return Text(text) }
+        return Text(parts.lead).fontWeight(.semibold) + Text(" " + parts.rest)
     }
 }
 
@@ -189,7 +210,7 @@ struct MoreRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { isOpen.toggle() } label: {
                 FoldText(text: isOpen ? T("today.less") : T("today.more"), isOpen: isOpen)
-                    .fontWeight(.medium)
+                    .font(.body.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }

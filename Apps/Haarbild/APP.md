@@ -73,12 +73,15 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   „Neues Foto machen“; „Fotos nebeneinander ansehen“ ist der zweite Weg. Im Text stehen nur die Bereiche, deren Stufe sich geändert hat.
 
 ## Neue Gestaltung zum Testen
-„Heute“ gibt es zusätzlich als Montage (`Sources/Montage.swift` Regeln und Maße, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei oder drei Fotos
-desselben Bereichs zu einem Bild gelegt, über jedem sein Datum, dazwischen klare Linien, die hellblaue Kante vor dem neuesten lässt sich ziehen. Die Fotos werden nur zugeschnitten.
-Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke (`HairMath.hasGap`), und die Streifen sind gleich breit, bündig zum Text und zeigen denselben Ausschnitt.
+„Heute“ gibt es zusätzlich als Montage „Übereinander“ (`Sources/Montage.swift` Regeln, Maße und Worte, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei Fotos
+derselben Stelle im gleichen flachen Ausschnitt, oben das Startbild, unten das neueste („…, neu“), dazwischen die hellblaue Linie. Die Überschrift nennt den Tag dazu („seit …“, „als am …“).
+Bei einer Veränderung stehen in beiden Fotos vier weiße Ecken um den Bereich, dazu „dieselbe Stelle“ (auch für VoiceOver). Die Ecken zeigen den ganzen Bereich, keine genauere Stelle.
+Die zwei anderen Bereiche stehen als kleine Bilder mit Wort darunter. Die Dichte-Stufe steht nicht mehr auf dieser Seite: Jedes Bild öffnet die Einzelansicht des neuesten Checks, dort steht sie (auch unter „Vergleich“).
+Ziehbare Kante und dritter Check: im Vergleich. Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke ohne Hellblau (`HairMath.hasGap`).
+Bei „lichter“ stehen der Rat zur Hautarztpraxis und „Behandlung nicht wegen dieser Fotos beenden“ als zwei Zeilen mit Zeichen (`AdviceRow`); steht „lichter“ nicht in der Überschrift, bleibt der ganze Absatz.
 Zählt das neueste Foto nicht, stehen der Grund in höchstens zwei Stichworten, der letzte gültige Stand in einem Satz, der Schutzhinweis und die passenden Regeln für das nächste Foto da,
-der Rest hinter „Mehr“ (`OutWords`); ein Rat wegen weniger Haar bleibt immer offen. „Langsamer Rückgang …“ steht als kurze Zeile direkt unter den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
-Startbild allein, leerer Stand und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
+der Rest hinter „Mehr“ (`OutWords`); ein Rat wegen weniger Haar bleibt immer offen. „Langsamer Rückgang …“ steht mit fettem ersten Satz unter den Bereichen, der ganze Satz einen Tipp entfernt; bei „noch nicht sicher“, Neubeginn oder weniger Haar immer ganz.
+Startbild allein und leerer Stand: gleicher Aufbau, unten der leere Platz mit Kamera. In den größten Schriften rollen die Knöpfe mit. Umschalten: „Ich“, Zeile „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Abstand zu den Geschwistern (Apple 4.3)

@@ -80,13 +80,11 @@ final class EindruckTests: XCTestCase {
         XCTAssertEqual(stored.first?.feeling, "denser")
     }
 
-    /// Neben „deutlich lichter“ steht die Stufe nur als „jetzt: …“, nicht als eigene Aussage.
-    func testChangeComesBeforeTheLevel() {
+    /// Nur „lichter“ und „dichter“ sind eine Veränderung.
+    func testOnlyThinnerAndDenserAreAMove() {
         XCTAssertTrue(HairWords.isMove(.down))
         XCTAssertTrue(HairWords.isMove(.up))
         for trend in [HairMath.Trend?.none, .stable, .unsure] { XCTAssertFalse(HairWords.isMove(trend)) }
-        XCTAssertTrue(HairWords.now(.medium).contains(DensityLevel.medium.title))
-        XCTAssertNotEqual(HairWords.now(.medium), DensityLevel.medium.label)
     }
 
     /// Der ärztliche Rat zerfällt in „was los ist“ und „was zu tun ist“, und kein Wort geht verloren.

@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 @testable import Haarbild
 
-/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der Schalter, die Wahl der Fotos, die Lücken und die Maße der Montage.
+/// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der Schalter, die Wahl der zwei Fotos, die Lücke, die Worte und die Maße.
 /// Dazu der Knopf, der in beiden Gestaltungen nicht mehr „Vergleichen“ sagt, wenn kein Vergleich möglich ist.
 @MainActor
 final class MontageTests: XCTestCase {
@@ -29,12 +29,19 @@ final class MontageTests: XCTestCase {
         return item
     }
 
-    private func montage(_ checks: [HairCheck], zone: HairZone = .hairline) -> [HairCheck] {
-        HairMath.montage(checks, plan: nil) { $0.zonePhoto(zone) != nil }
+    private func pair(_ checks: [HairCheck], zone: HairZone = .hairline) -> PhotoPair {
+        let story: HairMath.Story? = HairMath.lastCheck(checks).flatMap { HairMath.story(of: $0, in: checks) }
+        return HairMath.photoPair(checks, story: story) { $0.zonePhoto(zone) != nil }
     }
 
-    private func gaps(_ list: [HairCheck], in checks: [HairCheck]) -> [Bool] {
-        zip(list, list.dropFirst()).map { HairMath.hasGap($0, $1, in: checks) }
+    private func hasGap(_ pair: PhotoPair, in checks: [HairCheck]) throws -> Bool {
+        let before = try XCTUnwrap(pair.before), after = try XCTUnwrap(pair.after)
+        return HairMath.hasGap(before, after, in: checks)
+    }
+
+    private func story(_ checks: [HairCheck]) throws -> HairMath.Story {
+        let last = try XCTUnwrap(HairMath.lastCheck(checks))
+        return try XCTUnwrap(HairMath.story(of: last, in: checks))
     }
 
     // MARK: Schalter
@@ -60,52 +67,131 @@ final class MontageTests: XCTestCase {
 
     // MARK: Welche Fotos
 
-    func testTheThreeNewestTouchEachOther() {
+    /// „Kein Unterschied seit …“ meint das Startbild, also liegt es oben.
+    func testTheStartingPhotoLiesAboveTheNewest() throws {
         let all = [check(-114), check(-86), check(-58), check(-30), check(-2)]
-        let list = montage(Array(all.reversed()))
-        XCTAssertEqual(list.map(\.date), all.suffix(3).map(\.date), "älteste links, egal wie die Liste sortiert ist")
-        XCTAssertEqual(gaps(list, in: all), [false, false])
-        XCTAssertEqual(montage([check(-2)]).count, 1, "ein Foto allein ist keine Montage")
-        XCTAssertTrue(montage([]).isEmpty)
+        let shown = pair(Array(all.reversed()))
+        XCTAssertTrue(shown.before === all[0], "egal wie die Liste sortiert ist")
+        XCTAssertTrue(shown.after === all[4])
+        XCTAssertFalse(try hasGap(shown, in: all))
     }
 
-    func testAPhotoThatDoesNotCountStandsApart() {
+    func testOnePhotoOrNoneLeavesAPlace() {
+        let only = check(-2)
+        XCTAssertFalse(pair([only]).isComplete)
+        XCTAssertNil(pair([only]).before)
+        XCTAssertTrue(pair([only]).after === only)
+        XCTAssertNil(pair([]).after)
+    }
+
+    func testLessHairShowsThePhotoTheVerdictMeans() throws {
+        let all = [check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)]
+        let verdict = try story(all)
+        XCTAssertEqual(verdict.verdict, .thinner)
+        let shown = pair(all)
+        XCTAssertTrue(shown.before === verdict.previousCheck)
+        XCTAssertTrue(shown.after === all[3])
+    }
+
+    func testAPhotoThatDoesNotCountStandsApart() throws {
         let all = [check(-86), check(-58), check(-30), check(-2, 4, out: ["uneven_light", "angle"])]
-        let list = montage(all)
-        XCTAssertEqual(list.map(\.date), all.suffix(3).map(\.date))
-        XCTAssertEqual(gaps(list, in: all), [false, true])
+        let shown = pair(all)
+        XCTAssertTrue(shown.before === all[2], "das letzte, das zählt")
+        XCTAssertTrue(shown.after === all[3])
+        XCTAssertTrue(try hasGap(shown, in: all))
         XCTAssertTrue(all[3].outReason?.contains(CaptureIssue.unevenLight.title) == true)
         XCTAssertTrue(all[3].outReason?.contains(CaptureIssue.angle.title) == true)
         XCTAssertNil(all[2].outReason)
     }
 
-    func testACorrectedPhotoNamesTheCorrection() {
-        let last = check(-2)
-        last.correction = CheckCorrection.light.rawValue
-        XCTAssertTrue(last.outReason?.contains(CheckCorrection.light.title) == true)
-        XCTAssertEqual(gaps(montage([check(-30), last]), in: [check(-30), last]), [true])
+    func testACorrectedPhotoNamesTheCorrection() throws {
+        let all = [check(-30), check(-2)]
+        all[1].correction = CheckCorrection.light.rawValue
+        XCTAssertTrue(all[1].outReason?.contains(CheckCorrection.light.title) == true)
+        XCTAssertTrue(try hasGap(pair(all), in: all))
     }
 
-    func testANewStartLeavesAGapAndTheVeryFirstPhotoStays() {
+    func testANewStartLeavesAGapAndTheVeryFirstPhotoStays() throws {
         let all = [check(-86, 9), restarted(-58, 8), restarted(-30, 7), restarted(-2, 6)]
         XCTAssertTrue(HairMath.isInterrupted(all))
-        let list = montage(all)
-        XCTAssertTrue(list.first === all[0], "das allererste Startbild bleibt sichtbar")
-        XCTAssertTrue(list.last === all[3])
-        XCTAssertEqual(list.count, 3)
-        XCTAssertEqual(gaps(list, in: all), [true, true])
+        let shown = pair(all)
+        XCTAssertTrue(shown.before === all[0], "das allererste Startbild bleibt sichtbar")
+        XCTAssertTrue(shown.after === all[3])
+        XCTAssertTrue(try hasGap(shown, in: all))
     }
 
-    func testAProbeShowsOnlyTheTwoPhotosItIsAbout() {
+    func testAfterANewStartOnlyTheSameSeriesTouches() throws {
+        let all = [check(-114), restarted(-58), check(-30), check(-2)]
+        let shown = pair(all)
+        XCTAssertTrue(shown.before === all[1])
+        XCTAssertFalse(try hasGap(shown, in: all))
+    }
+
+    func testAProbeLiesBelowThePhotoItIsAbout() {
         let all = [check(-58), check(-30), check(-25)]
-        XCTAssertEqual(montage(all).map(\.date), [all[1].date, all[2].date])
+        XCTAssertTrue(pair(all).before === all[1])
+        XCTAssertTrue(pair(all).after === all[2])
     }
 
     func testChecksWithoutThisAreaAreSkipped() {
-        let bare = HairCheck(date: day(-30), photo: Data([1]), analysis: rated(7))
-        let all = [check(-86), check(-58), bare, check(-2)]
-        XCTAssertEqual(montage(all, zone: .crown).map(\.date), [all[0].date, all[1].date, all[3].date])
-        XCTAssertEqual(montage(all).map(\.date), [all[1].date, all[2].date, all[3].date])
+        let bare = HairCheck(date: day(-86), photo: Data([1]), analysis: rated(7))
+        let all = [bare, check(-58), check(-30), check(-2)]
+        XCTAssertTrue(pair(all, zone: .crown).before === all[1])
+        XCTAssertTrue(pair(all).before === bare)
+        let bareNow = HairCheck(date: day(-2), photo: Data([1]), analysis: rated(7))
+        let later = [check(-58), check(-30), bareNow]
+        XCTAssertTrue(pair(later, zone: .crown).after === later[1], "ohne neues Foto dieses Bereichs das letzte davor")
+    }
+
+    // MARK: Überschrift, Worte und Rat
+
+    /// Der Tag steht nur in der Überschrift, wenn genau dieser Vergleich gemeint ist.
+    func testTheHeadlineNamesTheDay() throws {
+        let calm = [check(-58), check(-30), check(-2)]
+        let calmLine = Montage.dateLine(try story(calm), before: pair(calm).before, latest: calm[2])
+        XCTAssertEqual(calmLine, T("today.since", calm[0].date.dayMonth))
+        XCTAssertNil(Montage.dateLine(try story(calm), before: calm[1], latest: calm[2]), "oben liegt ein anderes Foto")
+        let less = [check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)]
+        XCTAssertEqual(Montage.dateLine(try story(less), before: pair(less).before, latest: less[3]), T("today.than", less[0].date.dayMonth))
+        let pending = [check(-58), check(-30), check(-2, 4)]
+        XCTAssertNil(Montage.dateLine(try story(pending), before: pending[0], latest: pending[2]))
+        let out = [check(-58), check(-30), check(-2, out: ["angle"])]
+        XCTAssertNil(Montage.dateLine(try story(out), before: out[1], latest: out[2]))
+        XCTAssertNil(Montage.dateLine(try story([check(-2)]), before: nil, latest: check(-2)))
+    }
+
+    func testEveryOtherAreaHasAWord() throws {
+        let calm = try story([check(-58), check(-30), check(-2)])
+        XCTAssertEqual(Montage.word(.crown, story: calm, hasPhoto: true), T("zone.unchanged"))
+        XCTAssertEqual(Montage.word(.crown, story: calm, hasPhoto: false), T("result.missing"))
+        let less = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
+        XCTAssertEqual(Montage.word(.hairline, story: less, hasPhoto: true), T("zone.thinner.strong"))
+        XCTAssertEqual(Montage.word(.top, story: less, hasPhoto: true), T("zone.unchanged"))
+        XCTAssertEqual(Montage.word(.top, story: try story([check(-2)]), hasPhoto: true), T("verdict.first.short"))
+        let restart = try story([check(-58, 9), restarted(-30, 7), restarted(-2, 6)])
+        XCTAssertEqual(Montage.word(.top, story: restart, hasPhoto: true), T("trend.notComparable"))
+    }
+
+    /// Als Zeile steht der Rat nur, wenn „lichter“ schon in der Überschrift steht; sonst bleibt der ganze Absatz.
+    func testTheAdviceBecomesARowOnlyNextToTheVerdict() throws {
+        let care = T("thinner.care")
+        let less = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
+        XCTAssertTrue(StoryNotes.isPracticeRow(care, less))
+        XCTAssertFalse(StoryNotes.isPracticeRow(T("treat.keep"), less))
+        XCTAssertFalse(StoryNotes.isPracticeRow(care, try story([check(-58), check(-30), check(-2)])))
+        XCTAssertFalse(StoryNotes.isPracticeRow(care, nil))
+        for key in ["advice.practice", "advice.practice.d", "advice.treat", "advice.treat.d", "today.spot", "today.spot.a11y"] {
+            XCTAssertNotEqual(T(key), key)
+        }
+    }
+
+    /// Der fette erste Satz und der Rest sind zusammen der ganze Hinweis.
+    func testTheSlowNoteKeepsEveryWord() {
+        for key in ["slow.once", "slow.once.short"] {
+            let parts = HairWords.split(T(key))
+            XCTAssertFalse(parts.rest.isEmpty, key)
+            XCTAssertEqual(parts.lead + " " + parts.rest, T(key), key)
+        }
     }
 
     // MARK: Nicht vergleichbar: kurz, der Rest hinter „Mehr“
@@ -215,53 +301,35 @@ final class MontageTests: XCTestCase {
 
     // MARK: Maße
 
-    func testPiecesFillTheWidthWithoutOverlap() {
-        for width in [CGFloat(375), 420, 440] {
-            for gaps in [[false], [true], [false, false], [false, true], [true, true]] {
-                let frames = Montage.frames(width: width, gaps: gaps)
-                XCTAssertEqual(frames.count, gaps.count + 1)
-                XCTAssertEqual(frames[0].x, 0)
-                let last = frames[frames.count - 1]
-                XCTAssertEqual(last.x + last.width, width, accuracy: 0.01)
-                for index in gaps.indices {
-                    let end: CGFloat = frames[index].x + frames[index].width
-                    XCTAssertEqual(frames[index + 1].x - end, gaps[index] ? Montage.gap : 0, accuracy: 0.01)
-                }
-                for frame in frames {
-                    XCTAssertGreaterThan(frame.width, 72, "Platz für das Datum")
-                    XCTAssertEqual(frame.width, frames[0].width, accuracy: 0.01, "alle gleich breit")
-                }
-            }
-        }
-        XCTAssertEqual(Montage.frames(width: 400, gaps: []), [Montage.Frame(x: 0, width: 400)])
-    }
-
-    func testTheSeamNeverHidesAPhoto() {
-        for gaps in [[false], [false, false]] {
-            for seam in [CGFloat(-1), 0, 0.5, 1, 2] {
-                for frame in Montage.frames(width: 375, gaps: gaps, seam: seam) {
-                    XCTAssertGreaterThanOrEqual(frame.width, 375 * Montage.least - 0.01, "\(gaps.count), \(seam)")
-                }
-            }
-        }
-    }
-
     func testHeightAndTitleFitSmallAndLargePhones() {
-        for page in [CGFloat(480), 520, 683, 760] {
+        for page in [CGFloat(470), 520, 632, 689, 760] {
             let calm = Montage.photoHeight(page: page, hasMoreText: false)
             let more = Montage.photoHeight(page: page, hasMoreText: true)
             XCTAssertLessThanOrEqual(more, calm)
-            XCTAssertGreaterThanOrEqual(more, 150)
-            XCTAssertLessThan(calm, page * 0.4)
+            XCTAssertGreaterThanOrEqual(more, 96)
+            XCTAssertLessThan(calm * 2 + Montage.line, page * 0.55, "darunter bleibt Platz für Worte und Hinweis")
         }
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))
     }
 
     func testDatesNameTheYearOnlyWhenNeeded() {
-        let short = [day(-58), day(-30), day(-2)]
-        XCTAssertEqual(Montage.dates(short), short.map(\.shortDay))
-        let long = [day(-400), day(-30), day(-2)]
-        XCTAssertEqual(Montage.dates(long), long.map(\.mediumDay))
-        XCTAssertTrue(Montage.dates([]).isEmpty)
+        XCTAssertEqual(Montage.day(day(-58), comparedTo: day(-2)), day(-58).dayMonth)
+        XCTAssertEqual(Montage.day(day(-400), comparedTo: day(-2)), day(-400).fullDay)
+        XCTAssertEqual(Montage.day(day(-2), comparedTo: day(-400)), day(-2).fullDay)
+    }
+
+    /// Die weißen Ecken liegen ganz im flachen Bild, über der Schrift und in jedem Bereich, auch auf dem kleinsten iPhone.
+    func testTheCornersFitTheFlatPhoto() {
+        let image = CGSize(width: 880, height: 1173)
+        for frame in [CGSize(width: 375, height: 96), CGSize(width: 420, height: 140)] {
+            for zone in HairZone.allCases {
+                let box = SeamMath.spotRect(image: image, zone: zone, crop: zone.flat, in: frame, top: 8, bottom: 36)
+                XCTAssertGreaterThan(box.height, 40, zone.rawValue)
+                XCTAssertGreaterThanOrEqual(box.minY, 8)
+                XCTAssertLessThanOrEqual(box.maxY, frame.height - 36)
+                XCTAssertGreaterThanOrEqual(box.minX, 0)
+                XCTAssertLessThanOrEqual(box.maxX, frame.width)
+            }
+        }
     }
 }

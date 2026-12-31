@@ -517,9 +517,6 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
-"today.photos.3" = "Três fotos, o mesmo ponto:";
-"today.photos.2" = "Duas fotos, o mesmo ponto:";
-"today.photos.1" = "Desta zona ainda não há duas fotos.";
 "today.out" = "A nova foto não conta: %@.";
 "today.out.d" = "Esta foto não mostra se o teu cabelo está mais ralo.";
 "today.stand" = "Continua a valer o resultado de %@: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Uma perda lenta muitas vezes só se nota ao fim de meio ano ou mais tarde. Se te preocupa ou tens queda repentina, vermelhidão ou dor, não esperes pela app: pergunta num dermatologista.";
 "disclaimer.once" = "Estimativas a partir de fotos, não é aconselhamento médico.";
 "interrupted.same" = "Os mesmos níveis que na tua primeira foto de partida de %@.";
-"level.now" = "agora: %@";
+"today.since" = "desde %@";
+"today.than" = "do que em %@";
+"today.photo.new" = "%@, nova";
+"today.spot" = "mesma zona";
+"today.spot.a11y" = "Cantos brancos marcam a mesma zona nas duas fotos.";
+"today.pair.a11y" = "%@, duas fotos, uma por cima da outra. Em cima: %@. Em baixo: %@.";
+"today.probe.below" = "Em baixo, a tua contraprova. Após poucos dias, as diferenças vêm em geral da luz ou do ângulo.";
+"today.start.below" = "Por baixo da tua foto inicial ficará a mesma zona do próximo registo.";
+"advice.practice" = "Pede a um dermatologista que esclareça a causa";
+"advice.practice.d" = "Depressa em caso de queda súbita ou forte, vermelhidão ou dor.";
+"advice.treat" = "Não pares um tratamento por causa destas fotos";
+"advice.treat.d" = "Pergunta primeiro ao médico.";

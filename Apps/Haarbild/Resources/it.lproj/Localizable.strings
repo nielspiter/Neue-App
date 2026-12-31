@@ -517,9 +517,6 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
-"today.photos.3" = "Tre foto, un solo punto:";
-"today.photos.2" = "Due foto, un solo punto:";
-"today.photos.1" = "Di questa zona non ci sono ancora due foto.";
 "today.out" = "La nuova foto non conta: %@.";
 "today.out.d" = "Questa foto non mostra se i capelli sono più radi.";
 "today.stand" = "Resta valido il risultato del %@: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Un calo lento spesso si vede solo dopo sei mesi o più tardi. Se ti preoccupa o noti caduta improvvisa, rossore o dolore, non aspettare l’app: chiedi a un dermatologo.";
 "disclaimer.once" = "Stime ricavate da foto, non un parere medico.";
 "interrupted.same" = "Gli stessi livelli della tua prima foto di partenza del %@.";
-"level.now" = "ora: %@";
+"today.since" = "dal %@";
+"today.than" = "rispetto al %@";
+"today.photo.new" = "%@, nuova";
+"today.spot" = "stesso punto";
+"today.spot.a11y" = "Angoli bianchi segnano lo stesso punto in entrambe le foto.";
+"today.pair.a11y" = "%@, due foto una sopra l’altra. In alto: %@. In basso: %@.";
+"today.probe.below" = "In basso la tua controprova. Dopo pochi giorni le differenze dipendono di solito da luce o angolo.";
+"today.start.below" = "Sotto la tua foto iniziale andrà lo stesso punto del prossimo controllo.";
+"advice.practice" = "Fai chiarire la causa a un dermatologo";
+"advice.practice.d" = "Presto in caso di caduta improvvisa o forte, rossore o dolore.";
+"advice.treat" = "Non interrompere un trattamento per queste foto";
+"advice.treat.d" = "Chiedi prima al medico.";

@@ -55,9 +55,13 @@ heute-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES
 02n-heute-neu-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -lookVariant bold
 02n-heute-neu-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES -lookVariant bold
 02n-heute-neu-ein-check -shotStage 2 -seedDemo YES -startTab today -seedStart YES -lookVariant bold
+02n-heute-neu-leer -shotStage 2 -seedEmpty YES -startTab today -lookVariant bold
 02n-heute-neu-pl -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -app.language pl
 02n-heute-neu-pl-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold -app.language pl
+02n-heute-neu-pl-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedThinner YES -app.language pl
 02n-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-heute-neu-groesste-schrift-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedThinner YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-heute-neu-groesste-schrift-ein-check -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedStart YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Größte Schrift
 gross-heute-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -96,6 +100,8 @@ dark
 09-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
 09n-dunkel-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
 09n-dunkel-heute-neu-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold
+09n-dunkel-heute-neu-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedThinner YES
+09n-dunkel-heute-neu-ein-check -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedStart YES
 dunkel-einstieg -shotStage 0 -haarbild.welcomed NO
 dunkel-verlauf -shotStage 2 -seedDemo YES -startTab timeline
 dunkel-ich -shotStage 2 -seedDemo YES -startTab profile
@@ -151,6 +157,9 @@ klein-heute-neu -shotStage 2 -seedDemo YES -startTab today -lookVariant bold
 klein-heute-neu-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES -lookVariant bold
 klein-heute-neu-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -seedThinner YES -lookVariant bold
 klein-heute-neu-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -lookVariant bold
+klein-heute-neu-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedRestarts YES
+klein-heute-neu-leer -shotStage 2 -seedEmpty YES -startTab today -lookVariant bold
+klein-heute-neu-pl-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -seedThinner YES -app.language pl
 klein-heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
 klein-verlauf -shotStage 2 -seedDemo YES -startTab timeline
 klein-naht -shotStage 2 -seedDemo YES -startTab timeline -shotCompare YES

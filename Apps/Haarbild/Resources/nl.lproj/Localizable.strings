@@ -517,9 +517,6 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
-"today.photos.3" = "Drie foto’s, één plek:";
-"today.photos.2" = "Twee foto’s, één plek:";
-"today.photos.1" = "Van dit gebied zijn er nog geen twee foto’s.";
 "today.out" = "De nieuwe foto telt niet mee: %@.";
 "today.out.d" = "Deze foto laat niet zien of je haar dunner is.";
 "today.stand" = "Het resultaat van %@ blijft gelden: %@.";
@@ -530,4 +527,15 @@
 "slow.once" = "Langzame uitval zie je vaak pas na een half jaar of later. Maak je je zorgen of heb je plots haarverlies, roodheid of pijn, wacht dan niet op de app, maar vraag het een huidarts.";
 "disclaimer.once" = "Schattingen op basis van foto’s, geen medisch advies.";
 "interrupted.same" = "Dezelfde niveaus als op je eerste startfoto van %@.";
-"level.now" = "nu: %@";
+"today.since" = "sinds %@";
+"today.than" = "dan op %@";
+"today.photo.new" = "%@, nieuw";
+"today.spot" = "dezelfde plek";
+"today.spot.a11y" = "Witte hoeken tonen op beide foto’s dezelfde plek.";
+"today.pair.a11y" = "%@, twee foto’s boven elkaar. Boven: %@. Onder: %@.";
+"today.probe.below" = "Onderaan je tegenproef. Verschillen na een paar dagen komen meestal door licht of hoek.";
+"today.start.below" = "Onder je startfoto komt dezelfde plek van je volgende check.";
+"advice.practice" = "Laat een huidarts de oorzaak uitzoeken";
+"advice.practice.d" = "Snel bij plotselinge of sterke uitval, roodheid of pijn.";
+"advice.treat" = "Stop niet met een behandeling vanwege deze foto’s";
+"advice.treat.d" = "Vraag het eerst aan je arts.";
