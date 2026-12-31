@@ -161,6 +161,7 @@
 
 "plan.continue" = "Revisar mi primer envase";
 "plan.footer" = "3 revisiones gratis. Tu perfil de alergias se queda en tu iPhone y nunca se envía.";
+"consent.note" = "Con la foto solo se envían: idioma, país, tipo de comprobación y un identificador de dispositivo aleatorio contra abusos. Tus alérgenos no se envían nunca.";
 "plan.how" = "Cómo revisar bien";
 "plan.step1" = "Fotografía el reverso";
 "plan.step1.d" = "Toda la lista de ingredientes debe salir en la foto; el frente no cuenta.";

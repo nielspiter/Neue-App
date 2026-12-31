@@ -161,6 +161,7 @@
 
 "plan.continue" = "Verificar a minha primeira embalagem";
 "plan.footer" = "3 verificações grátis. O teu perfil de alergias fica no teu iPhone e nunca é enviado.";
+"consent.note" = "Com a foto são enviados apenas: idioma, país, tipo de verificação e um identificador aleatório do dispositivo contra abusos. Os teus alergénios nunca são enviados.";
 "plan.how" = "Como verificar bem";
 "plan.step1" = "Fotografa o verso";
 "plan.step1.d" = "A lista de ingredientes inteira tem de aparecer na foto – a frente não conta.";

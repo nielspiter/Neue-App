@@ -161,6 +161,7 @@
 
 "plan.continue" = "Mijn eerste verpakking controleren";
 "plan.footer" = "3 gratis controles. Je allergieprofiel blijft op je iPhone en wordt nooit verstuurd.";
+"consent.note" = "Met de foto gaan alleen mee: taal, land, soort controle en een willekeurig toestelnummer tegen misbruik. Je allergenen worden nooit verstuurd.";
 "plan.how" = "Zo controleer je goed";
 "plan.step1" = "Fotografeer de achterkant";
 "plan.step1.d" = "De hele ingrediëntenlijst moet op de foto – de voorkant telt niet.";

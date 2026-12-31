@@ -161,6 +161,7 @@
 
 "plan.continue" = "Controlla la mia prima confezione";
 "plan.footer" = "3 controlli gratuiti. Il tuo profilo allergie resta sul tuo iPhone e non viene mai inviato.";
+"consent.note" = "Con la foto vengono inviati solo: lingua, Paese, tipo di controllo e un identificativo casuale del dispositivo contro gli abusi. I tuoi allergeni non vengono mai inviati.";
 "plan.how" = "Come controllare bene";
 "plan.step1" = "Fotografa il retro";
 "plan.step1.d" = "Tutta la lista ingredienti deve essere nella foto – il fronte non conta.";

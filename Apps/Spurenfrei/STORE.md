@@ -425,7 +425,7 @@ Kein Motiv mit „Kein Treffer“ verwenden: Es liest sich ohne Zusammenhang wie
 
 - Widerspruch auf der Bezahlseite: „Vergleich beim erneuten Prüfen einer Packung“ steht als gratis markiert, braucht aber eine neue Prüfung; nach den 3 Gratis-Prüfungen geht das nur mit Abo. Im Store-Text steht er darum nicht als Gratis-Leistung.
 - Der Name „Spurenfrei“ kann wie eine Zusage „ohne Spuren“ klingen. Name und Marke prüfen.
-- Name, Anschrift und Support-Adresse in `docs/spurenfrei/` eintragen (noch Platzhalter); Datenschutzseite nennt „gewählte Sprache“, gesendet wird laut `APP.md` die erste Sprache des iPhones.
+- Name, Anschrift und Support-Adresse in `docs/spurenfrei/` eintragen (noch Platzhalter).
 - Vermittler muss veröffentlicht und im Bau eingetragen sein, sonst kann Apple nicht prüfen.
 - Abos anlegen, Preise bestätigen (noch Vorschlag). `APP.md` wünscht Familienfreigabe, die Testdatei hat sie aus: im Store-Text nicht erwähnt.
 - Allergie-Karte und Suchwörter fachlich gegenlesen lassen.

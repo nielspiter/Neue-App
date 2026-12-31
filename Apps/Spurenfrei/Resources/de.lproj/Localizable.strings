@@ -161,6 +161,7 @@
 
 "plan.continue" = "Erste Packung prüfen";
 "plan.footer" = "3 Prüfungen gratis. Dein Allergenprofil bleibt auf dem iPhone und wird nie verschickt.";
+"consent.note" = "Mit dem Foto gehen nur mit: Sprache, Land, Art der Prüfung und eine zufällige Gerätekennung gegen Missbrauch. Deine Allergene werden nie verschickt.";
 "plan.how" = "So prüfst du richtig";
 "plan.step1" = "Rückseite fotografieren";
 "plan.step1.d" = "Die ganze Zutatenliste muss drauf sein – die Vorderseite zählt nicht.";

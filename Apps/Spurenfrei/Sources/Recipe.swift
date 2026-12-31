@@ -170,6 +170,7 @@ enum AppRecipe {
             tips: tips,
             analyzingSteps: steps,
             extraShots: extras,
+            consentNote: T("consent.note"),
             sendsFineDetail: mode != .dish,
             // FM1: Packung sofort nach dem ersten Foto auswerten. Ein zweites Foto wählt man vorher über „Weitere Fotos“
             // (Hinweis `scan.tip.3`); eine unvollständige Liste bleibt „unklar“ mit „Besseres Foto machen“.

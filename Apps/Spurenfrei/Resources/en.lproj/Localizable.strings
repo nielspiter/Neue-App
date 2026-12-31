@@ -161,6 +161,7 @@
 
 "plan.continue" = "Check my first pack";
 "plan.footer" = "3 free checks. Your allergy profile stays on your iPhone and is never sent.";
+"consent.note" = "Sent with the photo: only language, country, kind of check and a random device ID to prevent abuse. Your allergens are never sent.";
 "plan.how" = "How to check properly";
 "plan.step1" = "Photograph the back";
 "plan.step1.d" = "The whole ingredient list must be in the photo – the front doesn’t count.";

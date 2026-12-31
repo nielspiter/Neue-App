@@ -161,6 +161,7 @@
 
 "plan.continue" = "Sprawdź moje pierwsze opakowanie";
 "plan.footer" = "3 bezpłatne sprawdzenia. Twój profil alergii zostaje na iPhonie i nigdy nie jest wysyłany.";
+"consent.note" = "Razem ze zdjęciem wysyłamy tylko: język, kraj, rodzaj sprawdzenia i losowy identyfikator urządzenia chroniący przed nadużyciami. Twoje alergeny nigdy nie są wysyłane.";
 "plan.how" = "Jak dobrze sprawdzać";
 "plan.step1" = "Sfotografuj tył";
 "plan.step1.d" = "Cały skład musi być na zdjęciu – przód się nie liczy.";
