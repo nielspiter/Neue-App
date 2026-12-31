@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Koperta usunięta";
 "fix.delete.note" = "Odhaczone płatności pozostaną jako wydatki.";
 "statement.error.open" = "Nie udało się otworzyć pliku. Jeśli jest jeszcze w iCloud, najpierw pobierz go na iPhone'a w aplikacji Pliki.";
+"pay.renews.short" = "Odnawia się automatycznie.";

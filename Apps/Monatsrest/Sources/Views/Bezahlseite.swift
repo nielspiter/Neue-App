@@ -73,6 +73,9 @@ struct Tarif: Identifiable {
     /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.
     func terms(from today: Date = MRClock.now) -> String { charge(from: today) + " " + T("pay.renews") }
 
+    /// Größte Schrift, fest am Knopf: Tag, Preis, Zeitraum und Verlängerung; die Kündigungsfrist rollt darüber.
+    func chargeRenewing(from today: Date = MRClock.now) -> String { charge(from: today) + " " + T("pay.renews.short") }
+
     var button: String { trialDays > 0 ? T("pay.cta.trial", trialDays) : T("pay.cta.start") }
 
     /// Nennt das Ende und den Weg zum Kündigen mit den Wörtern, die in der App stehen.
@@ -156,7 +159,7 @@ struct Bezahlseite: View {
     }
 
     /// Größte Schrift: was man kauft in zwei kurzen Zeilen, dann die Preise, darunter Verlängerung und Kündigung; Tag und Betrag der ersten Abbuchung
-    /// stehen fest am Knopf.
+    /// und die Verlängerung stehen fest am Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
@@ -255,8 +258,8 @@ struct Bezahlseite: View {
             .disabled(tarif == nil || isBuying)
             .accessibilityIdentifier("buy")
             if let tarif {
-                // Größte Schrift: nur Tag und Betrag, etwas kleiner, damit beide Tarife darüber Platz haben.
-                MRCenteredNote(text: large ? tarif.charge() : tarif.terms())
+                // Größte Schrift: nur Tag, Betrag und Verlängerung, etwas kleiner, damit beide Tarife darüber Platz haben.
+                MRCenteredNote(text: large ? tarif.chargeRenewing() : tarif.terms())
                     .dynamicTypeSize(...(large ? DynamicTypeSize.accessibility1 : .accessibility5))
                     .padding(.top, 8)
             }

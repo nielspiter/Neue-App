@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Sobre quitado";
 "fix.delete.note" = "Los pagos ya marcados se quedan como gastos.";
 "statement.error.open" = "No se pudo abrir el archivo. Si sigue en iCloud, descárgalo primero al iPhone en Archivos.";
+"pay.renews.short" = "Se renueva automáticamente.";

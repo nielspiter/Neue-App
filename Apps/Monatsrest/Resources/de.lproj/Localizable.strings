@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Topf entfernt";
 "fix.delete.note" = "Schon bezahlte bleiben als Ausgabe stehen.";
 "statement.error.open" = "Die Datei ließ sich nicht öffnen. Liegt sie noch in iCloud, lade sie in „Dateien“ zuerst auf das iPhone.";
+"pay.renews.short" = "Verlängert sich automatisch.";

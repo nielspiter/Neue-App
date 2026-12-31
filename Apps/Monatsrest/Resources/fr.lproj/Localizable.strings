@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Enveloppe retirée";
 "fix.delete.note" = "Les paiements déjà cochés restent comme dépenses.";
 "statement.error.open" = "Le fichier n'a pas pu être ouvert. S'il est encore dans iCloud, téléchargez-le d'abord sur l'iPhone dans Fichiers.";
+"pay.renews.short" = "Renouvellement automatique.";

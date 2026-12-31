@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Busta rimossa";
 "fix.delete.note" = "I pagamenti già spuntati restano come spese.";
 "statement.error.open" = "Impossibile aprire il file. Se è ancora in iCloud, scaricalo prima sull'iPhone in File.";
+"pay.renews.short" = "Si rinnova automaticamente.";

@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Envelope removido";
 "fix.delete.note" = "Os pagamentos já marcados ficam como despesas.";
 "statement.error.open" = "Não foi possível abrir o ficheiro. Se ainda estiver no iCloud, descarregue-o primeiro para o iPhone em Ficheiros.";
+"pay.renews.short" = "Renova automaticamente.";

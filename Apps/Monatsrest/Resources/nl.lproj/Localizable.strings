@@ -446,3 +446,4 @@
 "undo.potDeleted" = "Potje verwijderd";
 "fix.delete.note" = "Al afgevinkte betalingen blijven als uitgave staan.";
 "statement.error.open" = "Het bestand kon niet worden geopend. Staat het nog in iCloud, download het dan eerst naar de iPhone in Bestanden.";
+"pay.renews.short" = "Wordt automatisch verlengd.";
