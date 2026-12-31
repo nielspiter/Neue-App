@@ -1,8 +1,9 @@
+import SwiftUI
 import XCTest
 import PhotoCore
 @testable import Fundwert
 
-/// Neue Gestaltung (`LookVariant.bold`): der Schalter, das größere Stück und der Hinweis auf das fehlende Foto.
+/// Neue Gestaltung (`LookVariant.bold`): der Umschalter, das Brett als Preis und der Hinweis auf das fehlende Foto.
 @MainActor
 final class NeueGestaltungTests: XCTestCase {
     private func demo() throws -> AntiqueAnalysis {
@@ -21,14 +22,99 @@ final class NeueGestaltungTests: XCTestCase {
         XCTAssertTrue(Loeschen.ownKeys.contains(LookVariant.storageKey))
     }
 
-    /// Das Stück ist in der neuen Gestaltung nie kleiner als bisher und auf hohen Bildschirmen größer.
-    func testPieceIsAtLeastAsLarge() {
-        for schirm in [667, 812, 852, 912, 956] as [CGFloat] {
-            let bisher: CGFloat = Brettvergleich.hoehe(gross: false, bildschirm: schirm)
-            XCTAssertGreaterThanOrEqual(Brettvergleich.grosseHoehe(bildschirm: schirm), bisher, "\(schirm)")
+    // MARK: Das Brett ist der Preis
+
+    /// Das Stück bekommt allen Platz, den Kopf und Zeilen übrig lassen; das erste Bild ist genau voll. Ist es eng, rollt die Seite.
+    func testPieceGetsTheRemainingSpace() {
+        XCTAssertEqual(Brettaufteilung.buehne(ausschnitt: 620, kopf: 120, zeilen: 150), 350)
+        XCTAssertEqual(Brettaufteilung.buehne(ausschnitt: 400, kopf: 160, zeilen: 200), Brettaufteilung.mindestens)
+        XCTAssertEqual(Brettbuehne.stueckhoehe(platz: 2000, tiefe: 36, kante: 14), Brettbuehne.hoechstens)
+        XCTAssertGreaterThan(Brettbuehne.stueckhoehe(platz: 0, tiefe: 36, kante: 14), 0)
+    }
+
+    /// Auf dem kleinsten iPhone bleibt das Stück in jeder Sprache groß, obwohl alle ersten Zeilen ganz zu sehen sind.
+    func testFirstScreenOnTheSmallestPhone() throws {
+        let vorher = UserDefaults.standard.string(forKey: FundLanguage.key)
+        defer { UserDefaults.standard.set(vorher, forKey: FundLanguage.key) }
+        let breite: CGFloat = Bildschirm.klein.width - 2 * Inv.edge
+        // Statusleiste 20, Kopf 53, Fuß mit zweizeiligem Hinweis und Knopf 122.
+        let ausschnitt: CGFloat = Bildschirm.klein.height - 20 - 53 - 122
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            let analysis = try demo()
+            let eigene: String = Valuation.conditionStage(analysis.condition)
+            let kopf: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), breite)
+            let zeilen = VStack(spacing: 0) {
+                Brettskala(analysis: analysis, stage: eigene)
+                Zustandsschalter(stufen: Valuation.stufen(analysis), eigene: eigene, auswahl: .constant(eigene)).padding(.top, 10)
+                InvAbschnitt(title: T("flea.repro.medium"), dot: Inv.warn) { EmptyView() }
+            }
+            let rest: CGFloat = hoehe(zeilen, breite) + 26
+            XCTAssertGreaterThanOrEqual(ausschnitt - kopf - rest, 170, option.id)
         }
-        XCTAssertEqual(Brettvergleich.grosseHoehe(bildschirm: 667), 120)
-        XCTAssertEqual(Brettvergleich.grosseHoehe(bildschirm: 912), 220)
+    }
+
+    /// Beim Umschalten springt nichts: Kopf und Skala sind für jeden Zustand gleich hoch.
+    func testSwitchingKeepsTheLayout() throws {
+        let analysis = try demo()
+        for breite in [335, 380] as [CGFloat] {
+            let koepfe: [CGFloat] = Valuation.stages.map { hoehe(Brettkopf(analysis: analysis, stage: $0), breite) }
+            XCTAssertEqual(Set(koepfe).count, 1, "\(breite)")
+            let skalen: [CGFloat] = Valuation.stages.map { hoehe(Brettskala(analysis: analysis, stage: $0), breite) }
+            XCTAssertEqual(Set(skalen).count, 1, "\(breite)")
+        }
+    }
+
+    private func hoehe(_ view: some View, _ breite: CGFloat) -> CGFloat {
+        UIHostingController(rootView: view.environment(\.dynamicTypeSize, .large).frame(width: breite))
+            .sizeThatFits(in: CGSize(width: breite, height: 5000)).height
+    }
+
+    /// Ohne Spannen je Zustand gibt es nur den Zustand vom Foto, also keinen Schalter und keine erfundene Zahl.
+    func testNoSwitchWithoutValuesPerCondition() throws {
+        var analysis = try demo()
+        XCTAssertEqual(Valuation.stufen(analysis).count, 3)
+        analysis.valueByCondition = nil
+        XCTAssertEqual(Valuation.stufen(analysis).count, 1)
+        XCTAssertEqual(Valuation.range(for: analysis, stage: "very_good"), analysis.value.normalized)
+    }
+
+    /// Zahl und blauer Teil kommen aus derselben Spanne, und das Blau wandert von schlecht nach gut.
+    func testBlueMovesWithTheCondition() throws {
+        let analysis = try demo()
+        let skala = Preisskala.zustaende(analysis)
+        let teile: [Preisteil] = Valuation.stages.compactMap { skala.teil(Valuation.range(for: analysis, stage: $0)) }
+        XCTAssertEqual(teile.count, 3)
+        XCTAssertLessThan(teile[0].mitte, teile[1].mitte)
+        XCTAssertLessThan(teile[1].mitte, teile[2].mitte)
+        XCTAssertEqual(teile[1].von, 0.25, accuracy: 0.001)
+    }
+
+    func testScaleWordStaysBetweenTheNumbers() {
+        let mitte = Skalenzeile.ort(mitte: 0.5, breite: 380, wort: 100, null: 20, ende: 40)
+        XCTAssertEqual(mitte.x, 140)
+        XCTAssertTrue(mitte.daneben)
+        XCTAssertEqual(Skalenzeile.ort(mitte: 0.05, breite: 380, wort: 100, null: 20, ende: 40).x, 30, "nicht über die 0")
+        XCTAssertEqual(Skalenzeile.ort(mitte: 0.95, breite: 380, wort: 100, null: 20, ende: 40).x, 230, "nicht über das Ende")
+        let eng = Skalenzeile.ort(mitte: 0.9, breite: 200, wort: 150, null: 40, ende: 60)
+        XCTAssertFalse(eng.daneben)
+        XCTAssertEqual(eng.x, 50)
+    }
+
+    func testSwitchFillsTheRowAndBreaksOnlyAtSpaces() {
+        XCTAssertEqual(Schalterreihe.breiten([100, 60, 50], breite: 300), [130, 90, 80])
+        XCTAssertEqual(Schalterreihe.breiten([200, 200], breite: 300), [200, 200])
+        XCTAssertEqual(Schalterreihe.breiten([], breite: 300), [])
+        XCTAssertEqual(Zustandsschalter.umbrochen("stark beschädigt"), "stark\nbeschädigt")
+        XCTAssertEqual(Zustandsschalter.umbrochen("gut"), "gut")
+    }
+
+    /// Auf einer schmalen Spanne wird das Stück weniger klein als bisher.
+    func testPieceStaysLargerOnANarrowRange() {
+        let schmal = Preisteil(von: 0.1, bis: 0.15)
+        let neu: CGFloat = StueckAufBrett.faktor(schmal, stueck: 130, platz: 350, kleinste: Brettbuehne.kleinstes)
+        XCTAssertEqual(neu, Brettbuehne.kleinstes)
+        XCTAssertGreaterThan(neu, StueckAufBrett.faktor(schmal, stueck: 130, platz: 350))
     }
 
     /// Fehlt die Marke, sagt der Hinweis, dass sie gesucht wird, und nicht nur, wo.

@@ -48,6 +48,8 @@ enum Freisteller {
         // Nur Bildschirmfotos: Der Simulator kann nicht freistellen. Für die Beispielfotos liegt das Ergebnis bei;
         // jedes hat ein anderes Seitenverhältnis und ist daran zu erkennen.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
+            // `-shotUncut YES`: So sieht es aus, wenn das Freistellen nicht gelingt.
+            if UserDefaults.standard.bool(forKey: "shotUncut") { return nil }
             return Beispielstueck.zu(verhaeltnis: image.size.width / max(image.size.height, 1)).frei
         }
         #endif
@@ -284,6 +286,8 @@ struct StueckAufBrett: View {
     var waechst = false
     /// `true` = nur der Fuß muss auf den blauen Teil passen, das Stück darf darüber breiter sein.
     var nachFuss = false
+    /// So klein darf das Stück auf einer schmalen Spanne höchstens werden.
+    var kleinste: CGFloat = StueckAufBrett.kleinstes
     /// Stellen im ganzen Foto; daneben stehen die Ziffern 1, 2, 3.
     var punkte: [DamageSpot] = []
 
@@ -347,11 +351,12 @@ struct StueckAufBrett: View {
 
     /// Verkleinerung eines Stücks der Breite `stueck`, damit links und rechts von ihm Blau zu sehen bleibt. Eigene Beträge (schwarz) sind
     /// keine Spanne und ändern nichts.
-    static func faktor(_ teil: Preisteil?, stueck: CGFloat, platz: CGFloat) -> CGFloat {
+    static func faktor(_ teil: Preisteil?, stueck: CGFloat, platz: CGFloat,
+                       kleinste: CGFloat = StueckAufBrett.kleinstes) -> CGFloat {
         guard let teil, teil.art != .sockel, stueck > 0, platz > 0 else { return 1 }
         let kanten = Preisteil.kanten(von: teil.von, bis: teil.bis, breite: platz)
         let ziel = (kanten.rechts - kanten.links) * anteil / stueck
-        return min(max(ziel, kleinstes), 1)
+        return min(max(ziel, kleinste), 1)
     }
 
     /// Größe des Stücks: passt in Höhe und Breite, weit auseinander stehende Füße passen auf das Brett, und es ist schmaler als sein Preisteil.
@@ -362,9 +367,10 @@ struct StueckAufBrett: View {
         let size = bild.image.size
         var scale = min(hoch / size.height, breit / size.width)
         if brett, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
-        if brett {
+        // Ein ganzes Foto (nicht freigestellt) hat keinen Fuß: In der neuen Gestaltung bleibt es groß und wandert nur mit.
+        if brett, bild.frei || !nachFuss {
             let gemessen: CGFloat = nachFuss ? bild.standbreite : 1
-            scale *= Self.faktor(teil, stueck: size.width * scale * gemessen, platz: platz)
+            scale *= Self.faktor(teil, stueck: size.width * scale * gemessen, platz: platz, kleinste: kleinste)
         }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }

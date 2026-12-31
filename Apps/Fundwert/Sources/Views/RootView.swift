@@ -391,11 +391,23 @@ enum ScreenshotSupport {
     /// `example`: gesichertes Beispiel einer früheren Fassung.
     private static var shotCase: String { UserDefaults.standard.string(forKey: "shotCase") ?? "" }
 
-    /// `-shotCase undetermined`: das Beispiel als „noch nicht bestimmt“, sonst wie `mitKlaerung`. Nur für das Ergebnis, nicht für die Sammlung.
+    /// `-shotCase undetermined`: das Beispiel als „noch nicht bestimmt“, `single`: ohne Spannen je Zustand, `unclear`: Wert unklar,
+    /// `long`: sehr langer Name, sonst wie `mitKlaerung`. Nur für das Ergebnis, nicht für die Sammlung.
     static func ergebnis(_ analysis: AntiqueAnalysis, isDemo: Bool) -> AntiqueAnalysis {
-        guard isDemo, shotCase == "undetermined" else { return mitKlaerung(analysis, isDemo: isDemo) }
+        guard isDemo else { return analysis }
         var result = analysis
-        result.identification = Identification(confidence: Certainty.low.rawValue, reason: analysis.identification?.reason ?? "")
+        switch shotCase {
+        case "undetermined":
+            result.identification = Identification(confidence: Certainty.low.rawValue, reason: analysis.identification?.reason ?? "")
+        case "single":
+            result.valueByCondition = nil
+        case "unclear":
+            result.valueConfidence = Certainty.low.rawValue
+        case "long":
+            result.object.title = [analysis.object.title, analysis.object.material, analysis.object.style].joined(separator: ", ")
+        default:
+            return mitKlaerung(analysis, isDemo: isDemo)
+        }
         return result
     }
 

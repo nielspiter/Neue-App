@@ -29,6 +29,8 @@ enum Inv {
     static let blue = dynamic(0x5B6673, 0xA1A6AE)
     /// Neutrale Fläche für Skala und Pillen.
     static let tint = dynamic(0xEAEEF3, 0x26272D)
+    /// Markierung hinter dem gewählten Feld eines Schalters.
+    static let wahl = dynamic(0xFFFFFF, 0x4A4F5B)
     /// Weißes Brett: Fläche hinten und vorn, Vorderkante oben und unten, Lichtkante, Schatten darunter.
     static let brettHinten = dynamic(0xE6EAF0, 0x23262D)
     static let brettMitte = dynamic(0xF3F5F8, 0x31353E)

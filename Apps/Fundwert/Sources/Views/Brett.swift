@@ -689,22 +689,12 @@ struct Brettvergleich: View {
     @Binding var auswahl: String
     var unklar = false
     var waechst = false
-    /// Neue Gestaltung: Das Stück steht größer da, nur sein Fuß muss auf den blauen Teil passen.
-    var grossesStueck = false
 
     /// Höhe des Stücks: So passen auf üblichen iPhones auch die Zeilen „Nachbau“ und „So verkaufen“ ins erste Bild; auf kleinen steht es niedriger.
     static func hoehe(gross: Bool, bildschirm: CGFloat) -> CGFloat { gross ? 160 : bildschirm < 750 ? 120 : 176 }
 
-    /// Dasselbe in der neuen Gestaltung: nie kleiner als bisher, auf hohen Bildschirmen deutlich größer.
-    static func grosseHoehe(bildschirm: CGFloat) -> CGFloat {
-        let bisher: CGFloat = hoehe(gross: false, bildschirm: bildschirm)
-        return max(bisher, min(bildschirm - 692, 230))
-    }
-
     private var gross: Bool { typeSize.isAccessibilitySize }
-    private var stueckhoehe: CGFloat {
-        grossesStueck && !gross ? Self.grosseHoehe(bildschirm: Bildschirm.hoehe) : Self.hoehe(gross: gross, bildschirm: Bildschirm.hoehe)
-    }
+    private var stueckhoehe: CGFloat { Self.hoehe(gross: gross, bildschirm: Bildschirm.hoehe) }
 
     private func teil(_ id: String) -> Preisteil? {
         stufen.first { $0.id == id }.flatMap { skala.teil($0.wert, art: unklar ? .blass : .glas) }
@@ -712,11 +702,10 @@ struct Brettvergleich: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: stueckhoehe, tiefe: 28, kante: 11, waechst: waechst,
-                           nachFuss: grossesStueck)
+            StueckAufBrett(foto: foto, teil: teil(auswahl), hoehe: stueckhoehe, tiefe: 28, kante: 11, waechst: waechst)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
             achse.padding(.top, 8)
-            if stufen.count > 1 { Stufenwahl(stufen: stufen, eigene: eigene, auswahl: $auswahl, alsTasten: grossesStueck).padding(.top, 8) }
+            if stufen.count > 1 { Stufenwahl(stufen: stufen, eigene: eigene, auswahl: $auswahl).padding(.top, 8) }
         }
     }
 
@@ -736,20 +725,15 @@ struct Stufenwahl: View {
     let stufen: [Brettstufe]
     let eigene: String
     @Binding var auswahl: String
-    /// Neue Gestaltung: jede Stufe als Taste, die gewählte gefüllt, die anderen mit Rand. Sonst nur eine Linie darüber.
-    var alsTasten = false
+    /// Je Stufe eine Zeile auch ohne größte Schrift (wenn die Wörter nebeneinander keinen Platz haben).
+    var untereinander = false
 
-    private var tasten: Bool { alsTasten && !gross }
-    private var gross: Bool { typeSize.isAccessibilitySize }
+    private var gross: Bool { typeSize.isAccessibilitySize || untereinander }
 
     @ViewBuilder
     var body: some View {
         if gross {
             VStack(spacing: 0) { ForEach(stufen) { knopf($0) } }
-        } else if tasten {
-            // Alle Tasten gleich hoch.
-            HStack(alignment: .top, spacing: 6) { ForEach(stufen) { knopf($0) } }
-                .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack(alignment: .top, spacing: 10) { ForEach(stufen) { knopf($0) } }
         }
@@ -763,11 +747,9 @@ struct Stufenwahl: View {
                 aufschrift(stufe, gewaehlt)
             }
             .padding(.vertical, gross ? 10 : 8)
-            .padding(.horizontal, tasten ? 6 : 0)
-            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: tasten ? .infinity : nil, alignment: .topLeading)
-            .background { if tasten { tastenform(gewaehlt) } }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             .overlay(alignment: .top) {
-                if !tasten { Rectangle().fill(gewaehlt && !gross ? Inv.ink : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1) }
+                Rectangle().fill(gewaehlt && !gross ? Inv.ink : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
             }
             .contentShape(Rectangle())
         }
@@ -778,28 +760,9 @@ struct Stufenwahl: View {
         .accessibilityAction { waehle(stufe.id) }
     }
 
-    private func tastenform(_ gewaehlt: Bool) -> some View {
-        let form = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        return form.fill(gewaehlt ? Inv.tint : Inv.paper)
-            .overlay { form.strokeBorder(gewaehlt ? Inv.ink : Inv.offen.opacity(0.6), lineWidth: gewaehlt ? 1.5 : 1) }
-    }
-
-    private func name(_ stufe: Brettstufe, _ gewaehlt: Bool, groesse: CGFloat = 15) -> Text {
-        Text(stufe.titel).font(InvFont.text(groesse, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
-    }
-
     private func aufschrift(_ stufe: Brettstufe, _ gewaehlt: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            if tasten {
-                // Der Rand kostet Breite: lieber etwas kleiner als eine zweite Zeile, die „So verkaufen“ aus dem Bild schiebt.
-                ViewThatFits(in: .horizontal) {
-                    name(stufe, gewaehlt).lineLimit(1).fixedSize()
-                    name(stufe, gewaehlt, groesse: 13).lineLimit(1).fixedSize()
-                    name(stufe, gewaehlt).lineLimit(2)
-                }
-            } else {
-                name(stufe, gewaehlt).lineLimit(2)
-            }
+            Text(stufe.titel).font(InvFont.text(15, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular)).lineLimit(2)
             Text(Money.span(stufe.wert)).font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit()
                 .lineLimit(1)
             if stufe.id == eigene {

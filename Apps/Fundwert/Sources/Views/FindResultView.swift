@@ -76,9 +76,9 @@ struct FindResultView: View {
     private var eigenerWert: Double { savedFind?.checkedValue ?? 0 }
     private var isFlea: Bool { askingPrice > 0 }
     private var undetermined: Bool { Valuation.isUndetermined(analysis) }
-    /// Neue Gestaltung: ruhigerer Kopf, großes Stück auf dem Brett, das fehlende Foto als eigene Zeile. Am Stand, ohne Bestimmung und in
-    /// größter Schrift bleibt die bisherige Seite.
-    private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold && !gross && !isFlea && !undetermined }
+    /// Neue Gestaltung: Das Brett ist der Preis (`brettSeite`). Am Stand und ohne Bestimmung gibt es keinen geschätzten Preis als
+    /// Hauptsache; dort bleiben die eigenen Seiten (`fleaBlock`, `OffenerKopf`).
+    private var istNeu: Bool { LookVariant.shown(lookRaw) == .bold && !isFlea && !undetermined }
     /// Neue Gestaltung ohne Bestimmung: sagt, welches Foto fehlt, und dass beide zusammengehören. Bei „Marke“ bleibt die bisherige Seite.
     private var offenNeu: Bool {
         LookVariant.shown(lookRaw) == .bold && undetermined && !isFlea && !markLookup && !analysis.isMarkOnly
@@ -90,7 +90,7 @@ struct FindResultView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isShowable { content } else { notRecognised }
+                if !analysis.isShowable { notRecognised } else if istNeu { brettSeite } else { content }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 Kopfzeile(onClose: { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }) {
@@ -192,10 +192,7 @@ struct FindResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isFlea { fleaBlock } else if offenNeu {
                         OffenerKopf(foto: StueckFoto(image: image), stueck: analysis.object.title, offen: OffenesErgebnis(analysis))
-                    } else if undetermined { openBlock } else if istNeu {
-                        Wertblock(analysis: analysis, foto: StueckFoto(image: image), titel: analysis.object.title, stage: $stage,
-                                  waechst: true, zeigtSchaeden: false, grossesStueck: true) { EmptyView() }
-                    } else {
+                    } else if undetermined { openBlock } else {
                         Wertblock(analysis: analysis, foto: StueckFoto(image: image),
                                   titel: analysis.object.title, stage: $stage, waechst: true, zeigtSchaeden: false,
                                   empfehlung: Valuation.headline(for: analysis, klaerung: klaerung)) {
@@ -207,14 +204,13 @@ struct FindResultView: View {
                         KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: gross).padding(.top, 12).id("klaerung")
                     }
                     if let bekannt {
-                        Button { showBekannt = true } label: { InvZeile(title: T("known.row", bekannt.titel), detail: bekannt.wert) }
-                            .buttonStyle(.plain).padding(.top, 12)
+                        bekanntZeile(bekannt)
                     }
                     Group {
                         if offenNeu {
                             // Welches Foto fehlt, steht schon oben: Die Zeile zum Nachbau sagte es noch einmal.
                             warumZeile.nurGanz(bis: gross || liestVor ? 0 : unten)
-                        } else if istNeu { ruhigeZeilen } else { rows }
+                        } else { rows }
                     }
                         .padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
@@ -226,20 +222,136 @@ struct FindResultView: View {
                 .padding(.horizontal, Inv.edge)
                 .padding(.bottom, 24)
             }
-            .onAppear {
-                // Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses, `klaerung` den Hinweis.
-                if let ziel = UserDefaults.standard.string(forKey: "shotScroll"), ["rows", "klaerung"].contains(ziel) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo(ziel, anchor: .top) }
-                }
-            }
+            .onAppear { rolleFuersFoto(proxy) }
         }
         .background {
             GeometryReader { geo in
                 Color.clear.onChange(of: geo.frame(in: .global).maxY, initial: true) { _, neu in unten = neu }
             }
         }
-        // In der neuen Gestaltung fehlen halbe Zeilen ganz (`nurGanz`): Ein kurzer Auslauf reicht und blendet „So verkaufen“ nicht mit aus.
-        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false, auslauf: istNeu ? 10 : 24) { actions } } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false) { actions } } }
+    }
+
+    /// Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses, `klaerung` den Hinweis.
+    private func rolleFuersFoto(_ proxy: ScrollViewProxy) {
+        guard let ziel = UserDefaults.standard.string(forKey: "shotScroll"), ["rows", "klaerung"].contains(ziel) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo(ziel, anchor: .top) }
+    }
+
+    // MARK: Neue Gestaltung: Das Brett ist der Preis
+
+    /// Im ersten Bild Spanne, Stück auf dem Brett, Schalter für den Zustand und Nachbau; der KI-Hinweis steht fest über dem Knopf.
+    /// Fehlendes Foto, Verkaufen und Gründe beginnen genau darunter. In größter Schrift stehen Knopf und Hinweis gleich unter dem Preis.
+    private var brettSeite: some View {
+        GeometryReader { geo in
+            let kante: CGFloat = gross || liestVor ? 0 : geo.frame(in: .global).maxY
+            ScrollViewReader { proxy in
+                ScrollView {
+                    Group {
+                        if gross { grosseBrettSeite } else {
+                            Brettaufteilung(ausschnitt: geo.size.height) {
+                                ersteZeilen(muster: true, kante: 0).hidden().accessibilityHidden(true)
+                                Brettkopf(analysis: analysis, stage: stage)
+                                Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage).padding(.top, 8)
+                                VStack(alignment: .leading, spacing: 0) {
+                                    ersteZeilen(muster: false, kante: kante)
+                                    weitereZeilen(kante: kante)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, Inv.edge)
+                    .padding(.bottom, 24)
+                }
+                .scrollIndicatorsFlash(onAppear: true)
+                .onAppear { rolleFuersFoto(proxy) }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !gross {
+                KnopfLeiste(linie: false, auslauf: 10) {
+                    kiHinweis
+                    actions
+                }
+            }
+        }
+    }
+
+    private var grosseBrettSeite: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Brettkopf(analysis: analysis, stage: stage)
+            actions.padding(.vertical, 12)
+            kiHinweis
+            if !gefunden.isEmpty {
+                KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: true).padding(.top, 12).id("klaerung")
+            }
+            Brettbuehne(foto: StueckFoto(image: image), analysis: analysis, stage: stage).frame(height: 200).padding(.top, 16)
+            skalaUndSchalter
+            if let bekannt { bekanntZeile(bekannt) }
+            nachbauZeile.padding(.top, 8)
+            weitereZeilen(kante: 0)
+        }
+    }
+
+    private var kiHinweis: some View {
+        let satz: String = T("result.hint.short") + "."
+        return Text(isDemo ? T("sample.word") + ". " + satz : satz)
+            .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Den Schalter gibt es nur, wenn die Auswertung für jeden Zustand eine Spanne nennt.
+    private var skalaUndSchalter: some View {
+        let stufen: [Brettstufe] = Valuation.stufen(analysis)
+        return VStack(spacing: 10) {
+            Brettskala(analysis: analysis, stage: stage)
+            if stufen.count > 1 {
+                Zustandsschalter(stufen: stufen, eigene: Valuation.conditionStage(analysis.condition), auswahl: $stage)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    /// Was im ersten Bild unter dem Brett steht. `muster` = dieselben Zeilen zugeklappt und unsichtbar, nur zum Messen.
+    private func ersteZeilen(muster: Bool, kante: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            skalaUndSchalter
+            if !gefunden.isEmpty {
+                // Der Hinweis zur Behörde wird nie ausgeblendet, auch wenn er einmal nicht ganz ins erste Bild passt.
+                if muster {
+                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false).padding(.top, 12)
+                } else {
+                    KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: false).padding(.top, 12).id("klaerung")
+                }
+            }
+            if let bekannt { bekanntZeile(bekannt).nurGanz(bis: kante) }
+            Group {
+                if muster {
+                    InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) { EmptyView() }
+                } else {
+                    nachbauZeile.nurGanz(bis: kante)
+                }
+            }
+            .padding(.top, klaerung.isEmpty ? 8 : 0)
+            // Platz für den weichen Auslauf über dem Knopf; aufgeklappt oder weitergerollt ist er nur etwas Luft.
+            Color.clear.frame(height: 10)
+        }
+    }
+
+    /// Fehlendes Foto, Verkaufen (darin die verkauften Stücke), Gründe mit der ganzen Einschätzung und Hinweise zum Metall.
+    private func weitereZeilen(kante: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            empfehlungZeile.nurGanz(bis: kante, kopf: .infinity).id("rows")
+            verkaufZeile.nurGanz(bis: kante)
+            warumZeile.nurGanz(bis: kante)
+            if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
+        }
+    }
+
+    private func bekanntZeile(_ stueck: Bekannt) -> some View {
+        Button { showBekannt = true } label: { InvZeile(title: T("known.row", stueck.titel), detail: stueck.wert) }
+            .buttonStyle(.plain).padding(.top, 12)
     }
 
     /// Nicht sicher bestimmt: keine Zahl und kein Brett, erst ein weiteres Foto. Bei „Marke“ steht hier die erkannte Marke.
@@ -358,21 +470,6 @@ struct FindResultView: View {
     }
 
     // MARK: Zeilen der neuen Gestaltung
-
-    /// Auf dem kleinsten iPhone passen nur zwei Zeilen ins erste Bild: dann „So verkaufen“ vor „Nachbau“, außer der Nachbau ist wahrscheinlich.
-    private var verkaufZuerst: Bool { Bildschirm.hoehe < 750 && risk != "high" }
-
-    /// Ruhiger als `rows`: das fehlende Foto zum Antippen, Nachbau, Verkaufen (darin auch die verkauften Stücke) und die Gründe.
-    private var ruhigeZeilen: some View {
-        let kante = liestVor ? 0 : unten
-        return VStack(spacing: 0) {
-            empfehlungZeile.nurGanz(bis: kante, kopf: .infinity)
-            if verkaufZuerst { verkaufZeile.nurGanz(bis: kante) }
-            nachbauZeile.nurGanz(bis: kante)
-            if !verkaufZuerst { verkaufZeile.nurGanz(bis: kante) }
-            warumZeile.nurGanz(bis: kante)
-        }
-    }
 
     /// Fehlt ein Foto, führt die Zeile zur Kamera. Sonst steht die Empfehlung ohne Pfeil da; den Verkaufsweg nennt schon „So verkaufen“.
     @ViewBuilder
@@ -547,8 +644,6 @@ struct Wertblock<Knopf: View>: View {
     var zeigtSchaeden = true
     /// Die eine Empfehlung unter Name und Datierung (nur im Ergebnis); die Gründe stehen aufklappbar darunter.
     var empfehlung: Valuation.Recommendation? = nil
-    /// Neue Gestaltung (`LookVariant.bold`): großes Stück, auf dem kleinsten iPhone dafür eine etwas kleinere Zahl.
-    var grossesStueck = false
     /// Steht gleich unter Name und Datierung, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
     @ViewBuilder let knopf: () -> Knopf
 
@@ -557,7 +652,7 @@ struct Wertblock<Knopf: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: grossesStueck && Bildschirm.hoehe < 750 ? 48 : 60, color: unklar ? Inv.blue : Inv.ink)
+            WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: 60, color: unklar ? Inv.blue : Inv.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
@@ -578,8 +673,7 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst,
-                           grossesStueck: grossesStueck)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst)
                 .padding(.top, 12)
             // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
             if zeigtSchaeden, !analysis.schaeden.isEmpty {

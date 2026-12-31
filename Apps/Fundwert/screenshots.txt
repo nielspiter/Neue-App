@@ -41,6 +41,14 @@ light
 76-ergebnis-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -fundwert.language pl
 77-ergebnis-neu-gross -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 78-ergebnis-neu-klaeren -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear -lookVariant bold
+90-ergebnis-neu-ohne-freistellung -shotStage 2 -seedDemo YES -shotScan YES -shotUncut YES -lookVariant bold
+91-ergebnis-neu-ein-zustand -shotStage 2 -seedDemo YES -shotScan YES -shotCase single -lookVariant bold
+92-ergebnis-neu-wert-unklar -shotStage 2 -seedDemo YES -shotScan YES -shotCase unclear -lookVariant bold
+93-klein-ergebnis-neu-langer-name -shotStage 2 -seedDemo YES -shotScan YES -shotCase long -shotSmall YES -lookVariant bold
+94-klein-ergebnis-neu-klaeren -shotStage 2 -seedDemo YES -shotScan YES -shotCase clear -shotSmall YES -lookVariant bold
+95-klein-ergebnis-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES -lookVariant bold -fundwert.language pl
+96-klein-ergebnis-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotSmall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+97-ergebnis-neu-unten -shotStage 2 -seedDemo YES -shotScan YES -shotScroll rows -shotRows YES -lookVariant bold
 # Zwei Seiten, auf denen noch etwas fehlt: bisher und neu.
 80-ergebnis-offen -shotStage 2 -seedDemo YES -shotScan YES -shotCase undetermined
 80-ergebnis-offen-neu -shotStage 2 -seedDemo YES -shotScan YES -shotCase undetermined -lookVariant bold
@@ -106,6 +114,8 @@ F-pl-aufteilen-offen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -
 dark
 8-sammlung-dunkel -shotStage 2 -seedDemo YES -startTab collection
 79-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+98-ergebnis-neu-beschaedigt-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged -lookVariant bold
+99-ergebnis-neu-ohne-freistellung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotUncut YES -lookVariant bold
 84-ergebnis-offen-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCase undetermined -lookVariant bold
 89-aufteilen-leer-neu-dunkel -shotStage 2 -seedDemo YES -startTab split -lookVariant bold
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
