@@ -94,6 +94,19 @@ final class MedikamenteTests: XCTestCase {
         XCTAssertNil(People(defaults: defaults).active.medications)
     }
 
+    /// Eine nicht lesbare Liste wird beiseitegelegt, bevor die nächste Änderung sie überschreibt.
+    @MainActor
+    func testDamagedPeopleAreSetAside() throws {
+        let defaults = try freshDefaults(), broken = Data("kaputt".utf8)
+        defaults.set(broken, forKey: People.listKey)
+        let people = People(defaults: defaults)
+        people.save(Medication(name: "Testamin"), for: Person.mainID)
+        XCTAssertEqual(defaults.data(forKey: People.damagedKey), broken)
+        XCTAssertEqual(People(defaults: defaults).active.medications?.map(\.name), ["Testamin"])
+        people.reset()
+        XCTAssertNil(defaults.data(forKey: People.damagedKey))
+    }
+
     /// Gespeichertes aus älteren Fassungen lädt weiter, auch mit Ziel und Geburtsdatum.
     func testOldPeopleStillLoad() throws {
         let old = try JSONDecoder().decode([Person].self, from: Data(#"[{"id":"","name":"Helga","born":"1958-03-04"}]"#.utf8))

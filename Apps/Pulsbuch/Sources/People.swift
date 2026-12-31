@@ -64,12 +64,18 @@ final class People {
 
     static let listKey = "pulsbuch.people"
     static let activeKey = "pulsbuch.people.active"
+    /// Eine Liste, die sich nicht lesen lässt, liegt hier: Die nächste Änderung überschriebe sonst alle Personen, Ziele und Medikamente.
+    static let damagedKey = "pulsbuch.people.damaged"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         var stored: [Person] = []
-        if let data = defaults.data(forKey: Self.listKey), let people = try? JSONDecoder().decode([Person].self, from: data) {
-            stored = people
+        if let data = defaults.data(forKey: Self.listKey) {
+            if let people = try? JSONDecoder().decode([Person].self, from: data) {
+                stored = people
+            } else {
+                defaults.set(data, forKey: Self.damagedKey)
+            }
         }
         if !stored.contains(where: \.isMain) {
             stored.insert(Person(id: Person.mainID, name: "", target: TargetRange.loadLegacy(defaults)), at: 0)
@@ -156,7 +162,7 @@ final class People {
     func reset() {
         list = [Person(id: Person.mainID, name: "", target: nil)]
         activeID = Person.mainID
-        for key in [Self.listKey, Self.activeKey, TargetRange.legacyKey] { defaults.removeObject(forKey: key) }
+        for key in [Self.listKey, Self.activeKey, Self.damagedKey, TargetRange.legacyKey] { defaults.removeObject(forKey: key) }
     }
 
     private func save() {
