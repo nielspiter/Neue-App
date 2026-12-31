@@ -50,7 +50,7 @@ jobs:
           cd "Apps/$APP"; set -o pipefail
           xcodebuild test-without-building -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
             -derivedDataPath "$RUNNER_TEMP/dd" -skip-testing:"${APP}Tests/StoreFlowTests" 2>&1 | tee "$RUNNER_TEMP/test.log" \
-            | grep -aE "error:|failed \(|Executed|TEST (FAILED|EXECUTE|SUCC)|with .* (failure|issue)|recorded an issue" | grep -v CoreData | head -80
+            | grep -aE "error:|failed \(|Executed|TEST (FAILED|EXECUTE|SUCC)|with .* (failure|issue)|recorded an issue" | grep -v CoreData | tail -80
       - name: Fotos
         if: matrix.e.fotos
         continue-on-error: true
