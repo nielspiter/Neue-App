@@ -72,7 +72,7 @@ Abschnitt. Ist alles sauber und ein Abschnitt gewählt, führt das Menü mit „
   Aufnahmen (eine laufende Aufnahme wird bei „Fertig“ oder einem Anruf gesichert; Dateien in „Application Support/Notenpult/Takes“), Notenfotos des Stücks (verkleinerte JPEG in
   „Application Support/Notenpult/Pages“, für die Rahmen auf dem Foto und den Ausschnitt beim Üben; werden mit dem Stück gelöscht), Einstellungen. Stimmgerät und Metronom rechnen nur auf
   dem Gerät. Kein Konto, kein Server-Speicher.
-- `PrivacyInfo.xcprivacy`: Fotos (App-Funktion, nicht verknüpft), UserDefaults CA92.1, Datei-Zeitstempel C617.1 (Zwischenspeicher des Kerns). Zwecktexte Kamera und Mikrofon in 8 Sprachen.
+- `PrivacyInfo.xcprivacy`: Fotos, Geräte-ID und Andere Nutzerinhalte (der freiwillige Satz; alle App-Funktion, nicht verknüpft; dieselben Angaben gehören in App Store Connect), UserDefaults CA92.1, Datei-Zeitstempel C617.1 (Zwischenspeicher des Kerns). Zwecktexte Kamera und Mikrofon in 8 Sprachen.
 - Datenschutz- und Hilfeseite: `docs/notenpult/privacy.html`, `support.html` (Name, Anschrift, E-Mail noch eintragen).
 
 ## Startargumente für Bildschirmfotos
