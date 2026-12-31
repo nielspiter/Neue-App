@@ -23,6 +23,7 @@ struct CheckResultView: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var saved: HealthCheck?
     /// Das Sichern hat nicht geklappt: Es steht im Ergebnis, nichts springt vor den Rat.
     @State private var isUnsaved = false
@@ -42,7 +43,13 @@ struct CheckResultView: View {
 
     var body: some View {
         Group {
-            if analysis.isUsable { content } else { notRecognized }
+            if analysis.isUsable {
+                content
+            } else if LookVariant.shown(lookRaw) == .bold {
+                noAnimal
+            } else {
+                notRecognized
+            }
         }
         .paper()
         .overlay(alignment: .topLeading) {
@@ -54,13 +61,21 @@ struct CheckResultView: View {
         .onAppear { if !isPoor { save() } }
     }
 
+    /// Neue Gestaltung von „Kein Tier erkannt“.
+    private var noAnimal: some View {
+        NoAnimalPage(image: images[0], told: told, hint: analysis.note, noteLine: noteLine, hasPoison: session.flags.contains("poison"),
+                     tips: AppRecipe.photoTips(area: session.area, species: pet?.species ?? .other), onRetake: onRetake)
+    }
+
+    /// Dringlichkeit ohne brauchbares Foto: nur, was die eigenen Angaben ergeben.
+    private var told: Urgency { max(floor, level == .emergency ? .emergency : .watch) }
+
     private var notRecognized: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("result.none.title")).font(AppFont.title).foregroundStyle(Palette.ink)
                 Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(AppFont.body).foregroundStyle(Palette.ink)
                 // Die eigenen Angaben gelten auch ohne brauchbares Foto, und der Weg zum Notfall steht immer da.
-                let told = max(floor, level == .emergency ? .emergency : .watch)
                 if told >= .today {
                     DotLine(level: told, text: told.title)
                 } else {

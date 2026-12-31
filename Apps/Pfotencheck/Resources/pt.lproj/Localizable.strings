@@ -640,3 +640,11 @@
 "home.photoAgo" = "Fotografia: %@";
 "home.fromPhoto" = "Da sua fotografia";
 "home.next" = "A seguir";
+"food.call.title" = "Na dúvida, ligue já";
+"food.call.unknown" = "Não está na nossa lista de venenos. Isso não quer dizer que seja inofensivo.";
+"food.call.risky" = "Se for medicamento, isco ou planta, ligue agora em qualquer caso.";
+"food.call.say" = "Diga ao telefone";
+"food.call.what" = "O que era: %@";
+"food.call.amount" = "Que quantidade e mais ou menos quando";
+"food.call.who" = "O seu animal: %@";
+"food.call.edit" = "Alterar dados";

@@ -640,3 +640,11 @@
 "home.photoAgo" = "Foto %@";
 "home.fromPhoto" = "Uit je foto";
 "home.next" = "Nu aan de beurt";
+"food.call.title" = "Bel bij twijfel meteen";
+"food.call.unknown" = "Dit staat niet op onze giflijst. Dat betekent niet dat het onschadelijk is.";
+"food.call.risky" = "Bel bij medicijnen, lokaas of een plant in elk geval nu.";
+"food.call.say" = "Zeg aan de telefoon";
+"food.call.what" = "Wat het was: %@";
+"food.call.amount" = "Hoeveel en ongeveer wanneer";
+"food.call.who" = "Je dier: %@";
+"food.call.edit" = "Gegevens wijzigen";

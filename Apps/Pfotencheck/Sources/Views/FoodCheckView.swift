@@ -16,6 +16,9 @@ struct FoodCheckView: View {
     @State private var result: FoodCheckResult?
     @State private var isDemo = false
     @FocusState private var typing: Bool
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: „Angaben ändern“ zeigt wieder das Eingabefeld.
+    @State private var isEditing = false
 
     init(petID: UUID?) {
         _petID = State(initialValue: petID)
@@ -29,44 +32,32 @@ struct FoodCheckView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(T("food.title")).font(AppFont.title).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    who
-                    what
-                    if hasInput {
-                        answer
-                    } else if ateAlready {
-                        // Noch nichts eingegeben, aber schon gefressen: trotzdem sofort sagen, was zu tun ist.
-                        ate(verdict)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        if hasInput { hint.padding(.bottom, 8) }
-                        VetDisclaimer()
-                        // Der Notfallknopf steht immer da, auch bevor etwas eingetippt ist.
-                        if !(ateAlready && verdict.adviceKey != "watch") { EmergencyActions().padding(.vertical, 12) }
-                        SourceLink(title: T("food.source"), url: FoodSafety.sourceURL)
-                    }
+            Group {
+                if callsFirst {
+                    FoodCallPage(pet: pet, species: species, food: typedText) { showScan = true }
+                } else {
+                    form
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
             }
-            .scrollDismissesKeyboard(.interactively)
             .background(Palette.page.ignoresSafeArea())
-            .bottomAction {
-                Button(T("food.camera")) {
-                    typing = false
-                    showScan = true
-                }
-                .buttonStyle(.primary)
-            }
             .closeBar(T("common.close")) { dismiss() }
+            .overlay(alignment: .topTrailing) {
+                if callsFirst {
+                    Button(T("food.call.edit"), action: edit).buttonStyle(QuietButtonStyle())
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .padding(.trailing, 24)
+                        .padding(.top, 14)
+                }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(isPresented: $showScan) { scanFlow }
             // Neu eingetippt: Das alte Foto-Urteil gehört nicht zu diesem Futter.
             .onChange(of: typed) { _, _ in result = nil }
+            .onChange(of: typing) { _, isTyping in if !isTyping { isEditing = false } }
+            // Neue Gestaltung: „Hat schon davon gefressen“ schließt die Tastatur und führt gleich zum Anruf.
+            .onChange(of: ateAlready) { _, ate in
+                if ate, !typedText.isEmpty, LookVariant.shown(lookRaw) == .bold { typing = false }
+            }
             .onAppear {
                 // Bildschirmfoto (`-shotFood YES`): eingetippt, schon gefressen, die feste Liste schlägt an.
                 if UserDefaults.standard.bool(forKey: "shotFood"), typed.isEmpty {
@@ -75,6 +66,62 @@ struct FoodCheckView: View {
                     ateAlready = true
                 }
             }
+        }
+    }
+
+    /// Neue Gestaltung: schon gefressen, eingetippt und nicht auf der Liste. Während des Tippens bleibt das Feld stehen.
+    private var callsFirst: Bool {
+        LookVariant.shown(lookRaw) == .bold && !typing && !isEditing
+            && Self.isOpenCase(typed: typedText, ateAlready: ateAlready, hasPhotoAnswer: result != nil, species: species)
+    }
+
+    /// Nur wenn weder Liste noch Foto etwas sagen; ein erkanntes Gift behält seine eigene Antwort.
+    static func isOpenCase(typed: String, ateAlready: Bool, hasPhotoAnswer: Bool, species: Species) -> Bool {
+        guard ateAlready, !hasPhotoAnswer, !typed.isEmpty else { return false }
+        return FoodSafety.matches(in: [typed], species: species).isEmpty
+    }
+
+    private func edit() {
+        isEditing = true
+        // Das Feld muss erst wieder da sein.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            typing = true
+        }
+    }
+
+    private var form: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(T("food.title")).font(AppFont.title).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                who
+                what
+                if hasInput {
+                    answer
+                } else if ateAlready {
+                    // Noch nichts eingegeben, aber schon gefressen: trotzdem sofort sagen, was zu tun ist.
+                    ate(verdict)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    if hasInput { hint.padding(.bottom, 8) }
+                    VetDisclaimer()
+                    // Der Notfallknopf steht immer da, auch bevor etwas eingetippt ist.
+                    if !(ateAlready && verdict.adviceKey != "watch") { EmergencyActions().padding(.vertical, 12) }
+                    SourceLink(title: T("food.source"), url: FoodSafety.sourceURL)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .bottomAction {
+            Button(T("food.camera")) {
+                typing = false
+                showScan = true
+            }
+            .buttonStyle(.primary)
         }
     }
 

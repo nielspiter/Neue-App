@@ -102,12 +102,18 @@ enum AppRecipe {
         )
     }
 
+    /// Drei Hilfen für ein gutes Foto dieser Stelle.
+    static func photoTips(area: BodyArea, species: Species) -> [String] {
+        let isBirdOnly: Bool = species == .bird && [.coat, .mouth, .paw].contains(area)
+        return [T(isBirdOnly ? "scan.tip.bird" : "scan.tip.\(area.rawValue)"), T("scan.tip.light"), T("scan.tip.calm")]
+    }
+
     static func scanConfig(session: CheckSession, pet: Pet?, previous: HealthCheck?) -> ScanFlowConfig {
         let area = session.area
         let species = pet?.species ?? .other
         return ScanFlowConfig(
             title: T("scan.title", Spots.areaName(area, species)),
-            tips: [T(species == .bird && [.coat, .mouth, .paw].contains(area) ? "scan.tip.bird" : "scan.tip.\(area.rawValue)"), T("scan.tip.light"), T("scan.tip.calm")],
+            tips: photoTips(area: area, species: species),
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             // Die Notiz fragt die App selbst vor dem Foto ab und prüft sie auf dem iPhone (`NoteCheck`), bevor etwas verschickt wird.
             descriptionPrompt: nil,

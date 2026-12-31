@@ -28,12 +28,12 @@ enum ScreenshotSupport {
         return defaults.string(forKey: "startTab")
     }
 
-    /// Beispiel-Antwort für die Fotos. `-shotResult none|limited|unsure|open|denied`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
+    /// Beispiel-Antwort für die Fotos. `-shotResult none|noneGift|limited|unsure|open|denied`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
     /// verstanden (neutral mit dem Rat anzurufen), Gefahrenwort verneint.
     static func demoData() -> Data? {
         guard var analysis = demoAnalysis() else { return nil }
         switch UserDefaults.standard.string(forKey: "shotResult") {
-        case "none": analysis.isAnimal = false
+        case "none", "noneGift": analysis.isAnimal = false
         case "limited":
             analysis.photoQuality = "limited"
             analysis.urgency = "watch"
@@ -54,9 +54,29 @@ enum ScreenshotSupport {
 
     /// Bei automatischen Bildschirmfotos die Aufnahme der Beispielpfote statt des einfarbigen Platzhalters.
     static var shotImages: [UIImage]? {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotScan"), ["none", "noneGift"].contains(UserDefaults.standard.string(forKey: "shotResult") ?? ""),
+           let sofa = DemoPet.image("demo-sofa") { return [blurred(sofa)] }
+        #endif
         guard UserDefaults.standard.bool(forKey: "shotScan"), let paw = DemoPet.image("demo-pfote-befund") else { return nil }
         return [paw]
     }
+
+    #if DEBUG
+    /// Verwackelt, damit „Kein Tier erkannt“ zum Bild passt: winzig gezeichnet und wieder groß gezogen.
+    private static func blurred(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let ratio: CGFloat = image.size.height / max(image.size.width, 1)
+        let tiny = CGSize(width: 12, height: max(1, (12 * ratio).rounded()))
+        let small = UIGraphicsImageRenderer(size: tiny, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: tiny)) }
+        let large = CGSize(width: 1_200, height: (1_200 * ratio).rounded())
+        return UIGraphicsImageRenderer(size: large, format: format).image { drawing in
+            drawing.cgContext.interpolationQuality = .high
+            small.draw(in: CGRect(origin: .zero, size: large))
+        }
+    }
+    #endif
 
     /// `withPhotos: false` (`-seedNoPhoto YES`): Tiere ohne eigenes Foto und ohne Checks.
     private static func seed(context: ModelContext, badges: BadgeStore, withPhotos: Bool) {

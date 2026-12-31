@@ -77,6 +77,8 @@ struct RootView: View {
                 case "denied":
                     session.note = T("setup.note.shot.open")
                     session.noteAnswered = true
+                // `noneGift` = kein Tier erkannt, aber Gift angekreuzt.
+                case "noneGift": session.flags = ["poison"]
                 default: break
                 }
                 previous = nil
