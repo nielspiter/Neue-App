@@ -165,7 +165,7 @@ struct Z2PlateStackChart: View {
             // Linien vor den Tellern: So sind sie ganz zu sehen und enden in ihren Kreisen. Ein schmaler heller Saum löst die Kurve vom Teller.
             plannedDots(layout, now: now, goal: goal)
             line(trend(layout, start: start, now: now))
-            circles(start: start, now: now, goal: goal)
+            circles(start: start, now: now, goal: goal, reachesDot: layout.planned([now, goal], goalPlates: stacks.goal).last == goal)
             labels(layout, start: start, now: now, goal: goal)
             axis(layout)
         }
@@ -223,17 +223,20 @@ struct Z2PlateStackChart: View {
         CGPoint(x: from + (to - from) * share, y: layout.lineY(level: stacks.level(path.kg(at: point.y))))
     }
 
-    private func circles(start: CGPoint, now: CGPoint, goal: CGPoint) -> some View {
+    private func circles(start: CGPoint, now: CGPoint, goal: CGPoint, reachesDot: Bool) -> some View {
         ZStack {
             Circle().fill(style.kcalAccent.color).frame(width: 9, height: 9).position(start)
             Circle().fill(style.kcalAccent.color).frame(width: 14, height: 14)
                 .padding(2)
                 .background(style.background.color, in: Circle())
                 .position(now)
-            Circle().strokeBorder(style.primaryText.color, lineWidth: 2.4)
-                .background(style.background.color, in: Circle())
-                .frame(width: 14, height: 14)
-                .position(goal)
+            // Endet der Weg am Rand des Zielstapels, ist der Stapel selbst das Ziel: kein Kreis, der ohne Verbindung darüber schwebt.
+            if reachesDot {
+                Circle().strokeBorder(style.primaryText.color, lineWidth: 2.4)
+                    .background(style.background.color, in: Circle())
+                    .frame(width: 14, height: 14)
+                    .position(goal)
+            }
         }
     }
 
