@@ -435,3 +435,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Weitere neue Hauptseiten „Neu“, UNGETESTET, ohne Blindvergleich:** Blattkunde, Menuewahl, Autolupe, Lichtprobe (Entwürfe `entwuerfe/runde21`).
 - Lehre Leichtraum: Größen, die erst nach dem Aufbau gemessen werden, blieben am Gerät hängen (Bild winzig). Besser `GeometryReader` mit `frame(minHeight:)`.
 - Falle: Blattkunde `texte/build.py` löscht je Sprache Einträge in InfoPlist und Localizable, nicht laufen lassen.
+
+## Nachtrag 1.1.2027, 0:15 Uhr Wien: Runde 19 bis 25
+- **Neu zu heute am Gerät, je drei Prüfer, alle 3:0:** Pfotencheck 7,7:7,1 · Stilfaden 7,2:6,7 · Formwerk 7,4:5,7 · Leichtraum 7,5:6,7 · MedizinWissen 7,5:6,9 · Nachgefragt 7,1:6,2 · Hausrunde 7,3:6,6 · BibelGlaube Pläne 7,6:6,9 · Paketlotse 7,5:6,9 · Wortlaut Abschrift 7,2:6,8. Verloren: Habgut 6,6:7,4 (0:3) und Lichtung 7,0:7,3 (1:2), beide Umbauten zurückgenommen.
+- **Strenge Noten (zwei Prüfer):** Pfotencheck 8,1 · Zeilenweise 8,05 · Zutatenklar 7,85 · Fundwert 7,8 · Wortfang 7,75 · Hausrunde 7,55 · Paketlotse 7,5 · Stilfaden 7,45 · Leichtraum 7,45 · Startbahn 7,4 · Restlos 7,35 · Wohnidee 7,3 · Nachgefragt 7,2 · Preiswacht 7,15 · Habgut 7,1 · Bauchgefuehl 7,05 · Formwerk 6,65 · Wiederwert 6,5 (nur die bisherige Fassung) · MedizinWissen 5,85 (Dunkelmodus ohne Skript). Danach nachgebessert, UNGETESTET: Wortfang, Bauchgefuehl, Wohnidee, Restlos, Fundwert, Nachgefragt, MedizinWissen, Formwerk, Leichtraum, Wiederwert (Stapel und Inserat neu).
+- **Weitere neue Hauptseiten, UNGETESTET:** Astrologie, Rasenrat, Verabredet, Wandklar.
+- **Nicht hochladen, bis geklärt:** Lichtung (Fotos „winzige Bereiche“ zeigen auf beiden Geräten den Startbildschirm statt der App, Ursache offen; der Stand dbf57ea9e auf dem App-Zweig ist betroffen) und Laechelcheck (Bezahlseite in größter Schrift auf dem Air ebenso, einmal von zwei Läufen). Der Prüflauf schreibt jetzt Absturzberichte ins Protokoll (Schritt „Abstürze“, `abstuerze.py`).
+- **Getestet, 0 Fehler, auf dem App-Zweig:** Pfotencheck, Haarbild, Habgut, Leichtraum, Formwerk, BibelGlaube, Nachgefragt, MedizinWissen, Laechelcheck, Restlos 391, Paketlotse 175, Startbahn 263, Wortlaut 246, Kartenwert 232, Preiswacht 183.
+- Lehre: Immer auch SE und Dunkel ansehen. Nachgefragt hatte auf dem SE den Anruf-Knopf nicht im ersten Bild, MedizinWissen im Dunkeln kein Skript, trotz grüner Tests.
+- Falle: Astrologie `texte/build.py` nicht laufen lassen (löscht den Foto-Sichern-Text).
