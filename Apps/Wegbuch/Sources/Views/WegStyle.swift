@@ -299,7 +299,7 @@ struct WegRoundButton: View {
 // MARK: - Seiten
 
 /// Gerüst aller Blätter und Unterseiten: runder Knopf oben links, Titel, Inhalt, fester Fuß auf deckendem Grund. Eine Linie
-/// über dem Fuß erscheint nur, wenn Inhalt darunter weiterläuft. Bei großer Schrift rollt der Fuß mit.
+/// über dem Fuß erscheint nur, wenn Inhalt darunter weiterläuft. Bei großer Schrift rollt der Fuß mit, außer mit `pinsFoot`.
 struct WegPage<Content: View, Foot: View>: View {
     enum Lead {
         /// Blatt über der App.
@@ -314,6 +314,8 @@ struct WegPage<Content: View, Foot: View>: View {
     var note: String?
     var count: String?
     var lead: Lead
+    /// Einrichtung: Der Knopf steht auch bei großer Schrift fest unten.
+    var pinsFoot: Bool
     let onLeave: () -> Void
     let content: Content
     let foot: Foot
@@ -321,12 +323,13 @@ struct WegPage<Content: View, Foot: View>: View {
     @State private var contentEnd: CGFloat = 0
     @State private var footTop: CGFloat = .greatestFiniteMagnitude
 
-    init(_ title: String, note: String? = nil, count: String? = nil, lead: Lead = .close, onLeave: @escaping () -> Void,
+    init(_ title: String, note: String? = nil, count: String? = nil, lead: Lead = .close, pinsFoot: Bool = false, onLeave: @escaping () -> Void,
          @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
         self.title = title
         self.note = note
         self.count = count
         self.lead = lead
+        self.pinsFoot = pinsFoot
         self.onLeave = onLeave
         self.content = content()
         self.foot = foot()
@@ -371,7 +374,7 @@ struct WegPage<Content: View, Foot: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 heading
                 content
-                if hasFoot && rolls { foot.wegMargin().padding(.top, 24) }
+                if hasFoot && rolls && !pinsFoot { foot.wegMargin().padding(.top, 24) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 24)
@@ -390,7 +393,7 @@ struct WegPage<Content: View, Foot: View>: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasFoot && !rolls { fixedFoot }
+            if hasFoot && (!rolls || pinsFoot) { fixedFoot }
         }
     }
 
@@ -446,6 +449,63 @@ private struct SwipeBack: UIViewControllerRepresentable {
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
             (navigationController?.viewControllers.count ?? 0) > 1
+        }
+    }
+}
+
+// MARK: Seiten auf kleinen iPhones
+
+/// Stapelt Blöcke untereinander. Was im ersten Ausschnitt nicht mehr ganz Platz hat, beginnt erst darunter: Keine Zeile steht halb
+/// abgeschnitten über einem festen Knopf. Passt alles, ist es ein gewöhnlicher Stapel.
+struct WholeBlocks: Layout {
+    /// Höhe des sichtbaren Ausschnitts.
+    let viewport: CGFloat
+
+    /// Obere Kanten der Blöcke und die ganze Höhe.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for height in heights {
+            // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
+            let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
+            if isCut && height <= viewport { y = viewport }
+            tops.append(y)
+            y += height
+        }
+        return (tops, y)
+    }
+
+    private func heights(_ subviews: Subviews, width: CGFloat?) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width: CGFloat = proposal.width ?? ideal
+        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport).tops
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
+/// Rollt nur, wenn nicht alles passt, und zeigt im ersten Ausschnitt nur ganze Blöcke.
+struct WholeBlocksScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                WholeBlocks(viewport: geo.size.height) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
         }
     }
 }

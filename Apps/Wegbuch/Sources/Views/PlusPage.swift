@@ -66,7 +66,7 @@ struct PlusPlan: Identifiable {
 
 /// Bezahlseite: die Gratis-Fahrten dieses Monats als fünfzehn Stücke, darunter das Band ohne Ende, dann zwei Tarife, ein Knopf
 /// und ein Satz zu Abbuchung und Kündigung. Käufe laufen über `core.purchases`; ohne Antwort von Apple gibt es keinen Preis
-/// und keinen Kauf. Bei großer Schrift stehen Preise und Knopf zuerst, und alles rollt.
+/// und keinen Kauf. Auf kleinen iPhones und bei großer Schrift stehen Preise und Knopf fest, der Rest rollt.
 struct PlusPage: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -90,37 +90,11 @@ struct PlusPage: View {
     var body: some View {
         let plans = PlusPlan.all(purchases)
         let selected = plans.first { $0.id == selectedID } ?? plans.first
-        WegPage(T("pay.title"), onLeave: onClose) {
-            VStack(alignment: .leading, spacing: 0) {
-                if large {
-                    planList(plans, selected: selected).padding(.top, 14)
-                    buyButton(selected).padding(.top, 20)
-                    fine(selected).padding(.top, 14)
-                    // Mindestens so hoch wie die Seite: Ganz unten beginnt sie mit „Gratis“ statt mit einer halben Zeile
-                    // unter dem Schließen-Knopf. 24 = Rand unter dem Inhalt in `WegPage`.
-                    ZStack(alignment: .topLeading) {
-                        Color.clear.containerRelativeFrame(.vertical) { length, _ in max(length - 24, 0) }
-                        VStack(alignment: .leading, spacing: 0) {
-                            comparison.padding(.top, 28)
-                            links.padding(.top, 12)
-                        }
-                    }
-                } else {
-                    comparison.padding(.top, 20)
-                    planList(plans, selected: selected).padding(.top, 26)
-                }
-            }
-            .wegMargin()
-        } foot: {
-            if !large {
-                VStack(spacing: 8) {
-                    buyButton(selected)
-                    fine(selected)
-                    links
-                }
-                .padding(.bottom, -8)
-            }
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if large || geo.size.height < 700 { compactPage(plans, selected) } else { page(plans, selected) }
         }
+        .background(W.bg.ignoresSafeArea())
         .task { await purchases.loadProducts() }
         .task {
             let promise: Reminders.Promise = await Reminders.promise()
@@ -135,20 +109,81 @@ struct PlusPage: View {
         }
     }
 
+    private func page(_ plans: [PlusPlan], _ selected: PlusPlan?) -> some View {
+        WegPage(T("pay.title"), onLeave: onClose) {
+            VStack(alignment: .leading, spacing: 0) {
+                freePart().padding(.top, 20)
+                plusPart().padding(.top, 18)
+                Text(T("pay.text")).wegNote().padding(.top, 14)
+                planList(plans, selected: selected).padding(.top, 26)
+            }
+            .wegMargin()
+        } foot: {
+            VStack(spacing: 8) {
+                buyButton(selected)
+                fine(selected)
+                links
+            }
+            .padding(.bottom, -8)
+        }
+    }
+
+    /// Schließen, Titel, beide Abos und der Knopf stehen fest, dazwischen rollt der Rest. In größter Schrift stehen die
+    /// Bedingungen zuerst.
+    private func compactPage(_ plans: [PlusPlan], _ selected: PlusPlan?) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                WegRoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+                Text(T("pay.title")).wegTitle()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .wegMargin()
+            .padding(.top, large ? 8 : 14)
+            WholeBlocksScroll {
+                if large { fine(selected).wegMargin().padding(.top, 12) }
+                freePart(band: 36).wegMargin().padding(.top, large ? 24 : 12)
+                plusPart(band: 36).wegMargin().padding(.top, large ? 18 : 12)
+                Text(T("pay.text")).wegNote().wegMargin().padding(.top, 10)
+                if large { links.wegMargin().padding(.top, 12) }
+                Color.clear.frame(height: 8)
+            }
+            VStack(spacing: 0) {
+                WegRule()
+                VStack(spacing: 0) {
+                    planList(plans, selected: selected, compact: true)
+                    buyButton(selected).padding(.top, 6)
+                    if !large {
+                        fine(selected).padding(.top, 6)
+                        links
+                    }
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .wegMargin()
+                .padding(.bottom, large ? 10 : 0)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+        .wegScreen()
+    }
+
     // MARK: Gratis und mit Abo
 
-    private var comparison: some View {
+    private func freePart(band: CGFloat = 44) -> some View {
         let limit = Rules.freeTripsPerMonth
         let used = min(store.tripsThisMonth(), limit)
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 8) {
             pair(T("pay.free"), T("pay.count", used, limit, WegClock.now.monthName))
-            FreeTripCells(used: used, limit: limit).padding(.top, 8)
-            pair(T("pay.with"), T("pay.unlimited")).padding(.top, 18)
+            FreeTripCells(used: used, limit: limit, height: band)
+        }
+    }
+
+    private func plusPart(band: CGFloat = 44) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            pair(T("pay.with"), T("pay.unlimited"))
             RoadBlock(kind: .booked(.business))
-                .frame(height: 44)
+                .frame(height: band)
                 .padding(.trailing, -40)
-                .padding(.top, 8)
-            Text(T("pay.text")).wegNote().padding(.top, 14)
         }
     }
 
@@ -174,12 +209,12 @@ struct PlusPage: View {
     // MARK: Tarife
 
     @ViewBuilder
-    private func planList(_ plans: [PlusPlan], selected: PlusPlan?) -> some View {
+    private func planList(_ plans: [PlusPlan], selected: PlusPlan?, compact: Bool = false) -> some View {
         if !plans.isEmpty {
             VStack(spacing: 0) {
                 ForEach(plans) { plan in
                     if plan.id != plans.first?.id { WegRule() }
-                    planRow(plan, isOn: plan.id == selected?.id)
+                    planRow(plan, isOn: plan.id == selected?.id, compact: compact)
                 }
             }
         } else if purchases.isLoading {
@@ -198,27 +233,39 @@ struct PlusPage: View {
     }
 
     /// Der Jahrespreis groß, wie er abgebucht wird; der Monatswert steht klein dabei.
-    private func planRow(_ plan: PlusPlan, isOn: Bool) -> some View {
+    private func planRow(_ plan: PlusPlan, isOn: Bool, compact: Bool) -> some View {
         Button {
             Haptics.tick()
             selectedID = plan.id
         } label: {
             HStack(spacing: 12) {
                 Group {
-                    if plan.isYearly { yearly(plan) } else { monthly(plan) }
+                    if compact { compactPrice(plan) } else if plan.isYearly { yearly(plan) } else { monthly(plan) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 radio(isOn)
             }
             .foregroundStyle(W.fg)
             .multilineTextAlignment(.leading)
-            .padding(.vertical, 10)
-            .frame(minHeight: 56)
+            .padding(.vertical, compact ? 6 : 10)
+            .frame(minHeight: compact ? 52 : 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Der volle Preis in einer Zeile, darunter klein der Monatswert: So passen beide Abos und der Knopf auf jedes iPhone.
+    private func compactPrice(_ plan: PlusPlan) -> some View {
+        let price = Text(plan.price).font(W.font(large ? .bodyStrong : .figure))
+        let unit = Text(verbatim: " " + T(plan.isYearly ? "pay.unit.year" : "pay.unit.month")).font(W.font(.body))
+        return VStack(alignment: .leading, spacing: 0) {
+            (price + unit)
+            if let perMonth = plan.perMonth { Text(verbatim: "(" + T("pay.month", perMonth) + ")").weg(.small).foregroundStyle(W.mute) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     private func yearly(_ plan: PlusPlan) -> some View {
@@ -367,12 +414,13 @@ struct PlusPage: View {
 struct FreeTripCells: View {
     let used: Int
     let limit: Int
+    var height: CGFloat = 44
 
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<limit, id: \.self) { index in
                 RoadBlock(kind: index < used ? .booked(.business) : .ahead, corner: 5)
-                    .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             }
         }
         .accessibilityHidden(true)

@@ -49,28 +49,8 @@ struct WelcomeView: View {
     init(onDone: @escaping () -> Void) { self.onDone = onDone }
 
     var body: some View {
-        WegPage("", lead: .none, onLeave: {}) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(core.config.displayName).weg(.section).foregroundStyle(W.acText)
-                Text(T("welcome.title")).weg(.hero).foregroundStyle(W.fg)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("welcome.text")).weg(.body).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .wegMargin()
-            // Größte Schrift: flachere Bänder, damit der Knopf höher rückt.
-            bands.padding(.top, large ? 24 : 48)
-        } foot: {
-            VStack(spacing: 12) {
-                Button(T("setup.create"), action: onDone)
-                    .buttonStyle(WegButtonStyle())
-                Text(priceLine).weg(.note).foregroundStyle(W.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            }
+        Group {
+            if large { largePage } else { page }
         }
         .task { await core.purchases.loadProducts() }
         .task {
@@ -84,6 +64,63 @@ struct WelcomeView: View {
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
+
+    private var page: some View {
+        WegPage("", lead: .none, onLeave: {}) {
+            VStack(alignment: .leading, spacing: 14) {
+                name
+                headline
+                message
+            }
+            .wegMargin()
+            bands.padding(.top, 48)
+        } foot: {
+            VStack(spacing: 12) {
+                createButton
+                Text(priceLine).weg(.note).foregroundStyle(W.mute)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// Größte Schrift: Der Knopf steht fest unten, darüber rollt der Rest; im ersten Bild stehen nur ganze Absätze.
+    private var largePage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                name.wegMargin().padding(.top, 16)
+                headline.wegMargin().padding(.top, 10)
+                message.wegMargin().padding(.top, 14)
+                Text(priceLine).wegNote().wegMargin().padding(.top, 20)
+                bands.padding(.top, 24).padding(.bottom, 24)
+            }
+            createButton.wegMargin().padding(.vertical, 12)
+        }
+        .wegScreen()
+        .wegStatusBar()
+    }
+
+    private var name: some View {
+        Text(core.config.displayName).weg(.section).foregroundStyle(W.acText)
+    }
+
+    private var headline: some View {
+        Text(T("welcome.title")).weg(.hero).foregroundStyle(W.fg)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var message: some View {
+        Text(T("welcome.text")).weg(.body).foregroundStyle(W.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var createButton: some View {
+        Button(T("setup.create"), action: onDone)
+            .buttonStyle(WegButtonStyle())
+    }
 
     private var bands: some View {
         VStack(spacing: large ? 10 : 18) {

@@ -806,7 +806,7 @@ struct FirstSetupView: View {
     init(onContinue: @escaping () -> Void) { self.onContinue = onContinue }
 
     var body: some View {
-        WegPage(T("setup.first.title"), note: T("setup.first.intro"), lead: .none, onLeave: {}) {
+        WegPage(T("setup.first.title"), note: T("setup.first.intro"), lead: .none, pinsFoot: true, onLeave: {}) {
             VStack(alignment: .leading, spacing: 0) {
                 DigitCells(value: $odo, caption: T("setup.odo.now")).padding(.top, 22)
                 if let odo, let knownOdo, odo + Rules.gapTolerance < knownOdo {
