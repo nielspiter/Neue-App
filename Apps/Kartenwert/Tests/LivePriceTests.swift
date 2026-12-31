@@ -121,4 +121,15 @@ final class LivePriceTests: XCTestCase {
         XCTAssertEqual(pokemon.setCode, "", "Nicht sichtbares Feld wirkt nicht nach")
         XCTAssertFalse(LivePrices.isSupported(PriceLookupView.facts(game: .magic, name: " ", setCode: "", number: "", foil: false), currency: "EUR"))
     }
+
+    /// Jede Antwort ohne Treffer nennt ihren eigenen Grund; ohne Verbindung heißt es nie „nicht gefunden“.
+    func testLookupAlwaysSaysWhyThereIsNoPrice() {
+        let answers: [LookupAnswer] = [.several([]), .tooMany, .nothing, .shared, .offline]
+        let reasons: [String] = answers.compactMap { PriceLookupView.reason($0) }
+        XCTAssertEqual(reasons.count, answers.count)
+        XCTAssertEqual(Set(reasons).count, answers.count)
+        XCTAssertEqual(PriceLookupView.reason(.offline), T("price.offline"))
+        let facts = PriceLookupView.facts(game: .magic, name: "X", setCode: "", number: "1", foil: false)
+        XCTAssertNil(PriceLookupView.reason(.found(LookupHit(id: "x", facts: facts, quote: nil))))
+    }
 }

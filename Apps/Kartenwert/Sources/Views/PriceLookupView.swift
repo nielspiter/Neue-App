@@ -8,6 +8,9 @@ struct PriceLookupView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Steht die Tastatur offen? Sie verdeckt sonst die Antwort unter dem Knopf.
+    @FocusState private var isTyping: Bool
 
     @State private var game: CardGame = .magic
     @State private var name = ""
@@ -22,6 +25,7 @@ struct PriceLookupView: View {
     @State private var isAdded = false
 
     static let games: [CardGame] = [.magic, .pokemon, .yugioh]
+    private static let searchRow = "search"
     nonisolated static let germanKey = "kartenwert.lookup.german"
 
     /// Angaben als Kartendaten für die Abfrage. Der Name gilt als englischer Name; bei Pokémon sucht `LivePrices.lookup` auch in der Sprache der App.
@@ -41,68 +45,14 @@ struct PriceLookupView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Picker(T("lookup.game"), selection: $game) {
-                        ForEach(Self.games) { Text($0.title).tag($0) }
+            ScrollViewReader { reader in
+                form
+                    // Knopf nach oben, damit die Antwort darunter ganz zu sehen ist, auch auf dem kleinen iPhone.
+                    .onChange(of: outcome != nil) { _, isShown in
+                        guard isShown else { return }
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { reader.scrollTo(Self.searchRow, anchor: .top) }
                     }
-                    TextField(game == .pokemon ? T("lookup.name.pokemon") : T("lookup.name"), text: $name)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                    if game == .magic {
-                        TextField(T("lookup.set"), text: $setCode)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                    }
-                    TextField(T("lookup.number.\(game.rawValue)"), text: $number)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                    if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.gain) }
-                    if game == .pokemon { Toggle(T("lookup.german"), isOn: $isGerman).tint(KWStyle.gain) }
-                } footer: {
-                    Text(T("lookup.footer") + " " + T("lookup.byNumber.\(game.rawValue)"))
-                }
-                .listRowBackground(KWStyle.soft)
-                Section {
-                    Button {
-                        Task { await search() }
-                    } label: {
-                        HStack {
-                            Text(T("lookup.search")).fontWeight(.semibold)
-                            Spacer()
-                            if isLoading { ProgressView() }
-                        }
-                    }
-                    .tint(KWStyle.fg)
-                    .disabled(!Self.canSearch(facts) || isLoading)
-                }
-                .listRowBackground(KWStyle.soft)
-                if let outcome {
-                    Section {
-                        switch outcome {
-                        case .found(let hit):
-                            found(hit)
-                        case .several(let hits):
-                            Text(T("lookup.several")).font(.subheadline).foregroundStyle(KWStyle.mute)
-                            ForEach(hits) { hit in
-                                Button { choose(hit) } label: { title(hit.facts).contentShape(Rectangle()) }
-                                    .tint(KWStyle.fg)
-                            }
-                        case .tooMany:
-                            Text(T("lookup.many")).font(.subheadline).foregroundStyle(KWStyle.mute)
-                        case .nothing:
-                            Text(T("lookup.none")).font(.subheadline).foregroundStyle(KWStyle.mute)
-                        case .shared:
-                            Text(T("price.unknown.yugioh")).font(.subheadline).foregroundStyle(KWStyle.mute)
-                        case .offline:
-                            Text(T("price.offline")).font(.subheadline).foregroundStyle(KWStyle.mute)
-                        }
-                    }
-                    .listRowBackground(KWStyle.soft)
-                }
             }
-            .scrollContentBackground(.hidden)
-            .kwScreen()
             .navigationTitle(T("lookup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -112,6 +62,85 @@ struct PriceLookupView: View {
             .onChange(of: facts) { _, _ in outcome = nil }
             .onChange(of: isGerman) { _, _ in outcome = nil }
         }
+    }
+
+    private var form: some View {
+        Form {
+            Section {
+                Picker(T("lookup.game"), selection: $game) {
+                    ForEach(Self.games) { Text($0.title).tag($0) }
+                }
+                TextField(game == .pokemon ? T("lookup.name.pokemon") : T("lookup.name"), text: $name)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .focused($isTyping)
+                if game == .magic {
+                    TextField(T("lookup.set"), text: $setCode)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .focused($isTyping)
+                }
+                TextField(T("lookup.number.\(game.rawValue)"), text: $number)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($isTyping)
+                if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.gain) }
+                if game == .pokemon { Toggle(T("lookup.german"), isOn: $isGerman).tint(KWStyle.gain) }
+            } footer: {
+                Text(T("lookup.footer") + " " + T("lookup.byNumber.\(game.rawValue)"))
+            }
+            .listRowBackground(KWStyle.soft)
+            Section {
+                Button {
+                    Task { await search() }
+                } label: {
+                    HStack {
+                        Text(T("lookup.search")).fontWeight(.semibold)
+                        Spacer()
+                        if isLoading { ProgressView() }
+                    }
+                }
+                .tint(KWStyle.fg)
+                .disabled(!Self.canSearch(facts) || isLoading)
+                .id(Self.searchRow)
+            }
+            .listRowBackground(KWStyle.soft)
+            if let outcome {
+                Section {
+                    switch outcome {
+                    case .found(let hit):
+                        found(hit)
+                    case .several(let hits):
+                        message(outcome)
+                        ForEach(hits) { hit in
+                            Button { choose(hit) } label: { title(hit.facts).contentShape(Rectangle()) }
+                                .tint(KWStyle.fg)
+                        }
+                    case .tooMany, .nothing, .shared, .offline:
+                        message(outcome)
+                    }
+                }
+                .listRowBackground(KWStyle.soft)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .kwScreen()
+    }
+
+    /// Warum noch kein Preis dasteht. Bei einem Treffer `nil`: Dann stehen Karte und Preis selbst da.
+    static func reason(_ answer: LookupAnswer) -> String? {
+        switch answer {
+        case .found: return nil
+        case .several: return T("lookup.several")
+        case .tooMany: return T("lookup.many")
+        case .nothing: return T("lookup.none")
+        case .shared: return T("price.unknown.yugioh")
+        case .offline: return T("price.offline")
+        }
+    }
+
+    private func message(_ answer: LookupAnswer) -> some View {
+        Text(Self.reason(answer) ?? "").font(.subheadline).foregroundStyle(KWStyle.mute)
     }
 
     /// Name und Ausgabe, damit klar ist, zu welcher Karte der Preis gehört.
@@ -173,6 +202,8 @@ struct PriceLookupView: View {
     }
 
     private func search() async {
+        // Die Antwort steht unter dem Knopf, genau dort, wo sonst die Tastatur bleibt.
+        isTyping = false
         let asked = facts
         let askedGerman = game == .pokemon && isGerman
         isLoading = true
@@ -182,5 +213,7 @@ struct PriceLookupView: View {
         isAdded = false
         outcome = answer
         if case .found = answer { Haptics.success() }
+        // Ohne Treffer sagt VoiceOver den Grund an; der Text erscheint sonst unbemerkt.
+        if let reason = Self.reason(answer) { UIAccessibility.post(notification: .announcement, argument: reason) }
     }
 }
