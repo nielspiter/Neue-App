@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Briefklar";
 "NSCameraUsageDescription" = "Briefklar photographie votre courrier pour l’expliquer simplement. La photo est envoyée pour l’explication ; vos courriers restent sur cet iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Briefklar";
 "NSCameraUsageDescription" = "O Briefklar fotografa a sua carta para a explicar com palavras simples. A foto é enviada para a explicação; as suas cartas ficam neste iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
