@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Metriva maakt een foto van een klus zodat de AI regels kan voorstellen voor je offerte of factuur.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

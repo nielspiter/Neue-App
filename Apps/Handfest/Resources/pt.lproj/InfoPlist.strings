@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "O Metriva tira uma foto do trabalho para que a IA possa sugerir linhas para o seu orçamento ou fatura.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
