@@ -412,7 +412,7 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Alle 46 Apps, deren neuester Stand noch keinen Test hat, stehen in `claude/pruef-lauf` `liste.json`. Store-Texte kommen mit dem grünen Stand auf den App-Zweig.
 - Datenschutzseiten von Wandklar, Monatsrest, Preiswacht, Wiederwert, Schaltpult: Satz zu den 14 Tagen Antwort-Speicher ergänzt (nicht veröffentlicht).
 
-## Nachtrag 31.12., 21:45 Uhr Wien: Runde 18 am Gerät, Runde 19 und 21 gebaut
+## Nachtrag 31.12., 21:30 Uhr Wien: Runde 18 am Gerät, Runde 19 und 21 gebaut
 - **Strenge Noten 20:45 Uhr (zwei Prüfer, nach Runde 17):** Grünteller 7,55 · Notenpult 7,4 · Spurenfrei 7,1 · Lächelcheck 7,0 · Haarbild 6,75.
 - **Runde 18 am Gerät, blind (neu:heute):** Haltungscheck Übungsseite 7,9:6,6 · SchlafTagebuch Tagebuch 7,8:7,1 · Fangbuch Liste 7,8:6,6 (alle 3:0). Verloren: Pulsbuch Verlauf 6,6:7,5 (0:3), Wortlaut Abschrift 7,2:7,4 (1:2).
 - Beide Verlierer nach der Kritik neu gebaut (Pulsbuch: ruhige Tabelle mit Urteil als Überschrift; Wortlaut: helle Blasen, eine Fortschrittsleiste, Tempo, 15 Sekunden vor und zurück, „Markiert“), UNGETESTET auf claude/pruef2-<app>. Bleiben sie im Vergleich unterlegen, gilt die heutige Seite.
@@ -420,3 +420,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Getestet, 0 Fehler, auf dem App-Zweig:** Haltungscheck dd68b6da0 (313), Wortlaut 98196e42f (243), Fangbuch a19af04b9 (304), Pulsbuch a02d0c647 (179); Stände vor den Änderungen dieses Nachtrags.
 - Behobene Testfehler, noch nicht erneut gelaufen: Gruenteller (polnischer Text zu breit), JagdKarte, Preiswacht, Zeilenweise.
 - Falle: Pfotencheck `tools/texte.py` nicht laufen lassen, es löscht neuere Texte.
+
+## Nachtrag 31.12., 22:15 Uhr Wien: weitere Blindvergleiche am Gerät
+- **Neu zu heute, je drei Prüfer:** Handfest Angebote 7,1:6,7 (3:0) · BibelGlaube Pläne 7,3:7,2 (2:1, danach Tagesleiste statt schwebender Texte) · Zutatenklar Ergebnis 7,5:6,2 (3:0) · Zeilenweise Ergebnis 7,6:6,3 (3:0). Verloren: Kartenwert Wertseite 6,4:7,2 (0:3, zurückgenommen) · Formwerk Start 5,9:6,4 (0:3, danach mit ganzer Figur neu gebaut).
+- **Getestet, 0 Fehler, auf dem App-Zweig:** Handfest 3173dcdef (307), Formwerk adbe29424 (186), Zutatenklar cfaf10eb8 (350), Zeilenweise 3593bca0f (185), BibelGlaube 3d60c57a9 (164).
+- **Weitere neue Hauptseiten „Neu“, UNGETESTET:** Paketlotse, Wortfang, Restlos, MedizinWissen, Nachgefragt, Hausrunde. Nachgefragt hat jetzt auch einen `LookVariant`: vor dem Einreichen auf `false`.
+- BibelGlaube fragt bewusst nie nach Fotos („Bild sichern“ ist ausgeblendet); der Text `NSPhotoLibraryAddUsageDescription` ist dort wieder entfernt.
+- Kartenwert: Test für „Alles löschen“ liest den Speicher direkt, weil `AppleLanguages` von der Startsprache überdeckt wird.
+- Falle: Nachgefragt `texte/texte.py` löscht Einträge aus `InfoPlist.strings`, nicht laufen lassen.
