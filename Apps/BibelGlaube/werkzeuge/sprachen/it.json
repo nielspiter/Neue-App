@@ -450,8 +450,10 @@
  "look.title": "Aspetto da provare",
  "look.classic": "Attuale",
  "look.bold": "Nuovo",
- "plans.toCome": "%d da leggere",
+ "plans.toCome": "ancora %d giorni",
+ "plans.toCome1": "ancora %d giorno",
  "plus.step.today": "Oggi gratis",
+ "plus.step.free": "gratis",
  "plus.step.remind": "Promemoria",
  "plus.step.charge": "Addebito"
 }

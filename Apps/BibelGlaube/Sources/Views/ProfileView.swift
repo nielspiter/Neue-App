@@ -26,7 +26,8 @@ struct ProfileView: View {
                         RoundButton(symbol: "slider.horizontal.3", label: T("me.settings")) { nav.mePath = [.settings] }
                             .padding(.trailing, -8)
                     }
-                    books
+                    // Sonst klebt die große Zahl am Titel der Seite.
+                    books.padding(.top, 12)
                     links
                     Text(T("me.local"))
                         .font(.footnote)
@@ -73,6 +74,9 @@ struct ProfileView: View {
 
     // MARK: Die ganze Bibel
 
+    /// Breite des geschlossenen Buchs im Verhältnis zum Bildschirm: rund 180 Punkt hoch sichtbar.
+    private static let bookShare: CGFloat = 0.8
+
     private var books: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
         let recent = Shelf.recent(ReadingLog.lastRead(chapters: readChapters, enrollments: enrollments), read: read, most: 3)
@@ -85,12 +89,18 @@ struct ProfileView: View {
                 .accessibilityHint(T("me.allBooks"))
                 .accessibilityAddTraits([.isButton, .isHeader])
                 .accessibilityAction { nav.mePath.append(.shelf) }
-            Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
+            Button { nav.mePath.append(.shelf) } label: {
+                // Das Buch ragt rechts aus dem Bild; kleiner bleibt es an diesem Rand.
+                GiltBook(read: read)
+                    .frame(width: UIScreen.main.bounds.width * Self.bookShare)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
                 .buttonStyle(.plain)
                 .padding(.horizontal, -24)
-                // Das Bild hat oben 13 und unter dem Schatten 18 pt leeren Rand. Oben bleiben zum Stand 18 pt Luft.
-                .padding(.top, 5)
-                .padding(.bottom, -18)
+                // Das Bild hat oben 10 und unter dem Schatten 14 pt leeren Rand. Oben bleiben zum Stand 18 pt Luft.
+                .padding(.top, 8)
+                .padding(.bottom, -14)
                 // Unter den Texten, damit sein leerer Rand ihnen keinen Tipp nimmt.
                 .zIndex(-1)
                 // Dasselbe tut der Stand darüber.

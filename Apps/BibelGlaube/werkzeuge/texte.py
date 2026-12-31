@@ -391,8 +391,8 @@ X = [
  ("look.title", "Gestaltung zum Testen", "Design for testing"),
  ("look.classic", "Bisher", "Current"),
  ("look.bold", "Neu", "New"),
- ("plans.toCome", "%d offen", "%d to go"),
- ("plus.step.today", "Heute gratis", "Free today"),
+ ("plans.toCome", "noch %d Tage", "%d days to go"), ("plans.toCome1", "noch %d Tag", "%d day to go"),
+ ("plus.step.today", "Heute gratis", "Free today"), ("plus.step.free", "gratis", "free"),
  ("plus.step.remind", "Erinnerung", "Reminder"),
  ("plus.step.charge", "Abbuchung", "Payment"),
 ]

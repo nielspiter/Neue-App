@@ -383,8 +383,10 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
-"plans.toCome" = "%d to go";
+"plans.toCome" = "%d days to go";
+"plans.toCome1" = "%d day to go";
 "plus.step.today" = "Free today";
+"plus.step.free" = "free";
 "plus.step.remind" = "Reminder";
 "plus.step.charge" = "Payment";
 "book.GEN" = "Genesis";

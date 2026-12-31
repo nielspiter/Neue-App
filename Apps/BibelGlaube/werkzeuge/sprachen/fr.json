@@ -450,8 +450,10 @@
  "look.title": "Présentation à tester",
  "look.classic": "Actuelle",
  "look.bold": "Nouvelle",
- "plans.toCome": "%d à lire",
+ "plans.toCome": "encore %d jours",
+ "plans.toCome1": "encore %d jour",
  "plus.step.today": "Gratuit aujourd’hui",
+ "plus.step.free": "gratuit",
  "plus.step.remind": "Rappel",
  "plus.step.charge": "Prélèvement"
 }

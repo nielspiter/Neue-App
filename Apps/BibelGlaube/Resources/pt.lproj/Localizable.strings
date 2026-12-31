@@ -383,8 +383,10 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
-"plans.toCome" = "%d por ler";
+"plans.toCome" = "faltam %d dias";
+"plans.toCome1" = "falta %d dia";
 "plus.step.today" = "Hoje grátis";
+"plus.step.free" = "grátis";
 "plus.step.remind" = "Lembrete";
 "plus.step.charge" = "Cobrança";
 "book.GEN" = "Génesis";

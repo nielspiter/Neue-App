@@ -383,8 +383,10 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
-"plans.toCome" = "%d open";
+"plans.toCome" = "nog %d dagen";
+"plans.toCome1" = "nog %d dag";
 "plus.step.today" = "Vandaag gratis";
+"plus.step.free" = "gratis";
 "plus.step.remind" = "Herinnering";
 "plus.step.charge" = "Afschrijving";
 "book.GEN" = "Genesis";

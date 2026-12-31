@@ -383,8 +383,10 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
-"plans.toCome" = "zostało: %d";
+"plans.toCome" = "jeszcze %d dni";
+"plans.toCome1" = "jeszcze %d dzień";
 "plus.step.today" = "Dziś za darmo";
+"plus.step.free" = "za darmo";
 "plus.step.remind" = "Przypomnienie";
 "plus.step.charge" = "Opłata";
 "book.GEN" = "Rodzaju";

@@ -75,7 +75,10 @@ enum PlusText {
 
     /// Eine Station der Zeitleiste.
     struct Step: Hashable {
-        let title: String
+        /// Obere Zeile: „Heute“ oder das Datum.
+        let day: String
+        /// Darunter, was dann geschieht.
+        let what: String
         let spoken: String
     }
 
@@ -84,9 +87,9 @@ enum PlusText {
         guard trialDays > 0 else { return [] }
         func step(_ date: Date, _ key: String) -> Step {
             let short = date.text(.dateTime.day().month(.abbreviated)).unbroken
-            return Step(title: "\(short) \(T(key))", spoken: "\(day(date)), \(T(key))")
+            return Step(day: short, what: T(key), spoken: "\(day(date)), \(T(key))")
         }
-        var list = [Step(title: T("plus.step.today"), spoken: T("plus.step.today"))]
+        var list = [Step(day: T("tab.today"), what: T("plus.step.free"), spoken: T("plus.step.today"))]
         if reminds && canRemind(trialDays: trialDays) { list.append(step(reminderDate(trialDays: trialDays, now: now), "plus.step.remind")) }
         list.append(step(chargeDay(trialDays: trialDays, now: now), "plus.step.charge"))
         return list
@@ -165,9 +168,9 @@ struct PlusPage: View {
         let isLow = Self.isLow(screen: UIScreen.main.bounds.height)
         let isRoomy = Self.isRoomy(screen: UIScreen.main.bounds.height)
         // Mit der Zeitleiste ist der Kaufbereich höher: Auf mittleren Bildschirmen rückt der Rest dafür zusammen.
-        let isTight = isRoomy && Self.bookZoom(screen: UIScreen.main.bounds.height) == 1
+        let isTight = isRoomy && UIScreen.main.bounds.height < 890
         headline.padding(.top, 3)
-        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isTight ? 4 : 10) }
+        if isLow { lowBook.padding(.top, 10) } else { planBook.padding(.horizontal, -24).padding(.top, isTight ? 8 : (isRoomy ? 14 : 10)) }
         VStack(alignment: .leading, spacing: 1) {
             Text(T("plus.unlimited"))
             Text(T("plus.sub"))
@@ -175,10 +178,10 @@ struct PlusPage: View {
         .font(isRoomy ? .body : .subheadline)
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, isTight ? 8 : (isRoomy ? 12 : 16))
-        offerRows.padding(.top, isTight ? 8 : (isRoomy ? 12 : 18))
+        .padding(.top, isTight ? 12 : 16)
+        offerRows.padding(.top, isTight ? 14 : 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
-        facts.padding(.top, isLow ? 78 : (isRoomy ? 44 : 56))
+        facts.padding(.top, isLow ? 78 : (isRoomy ? 60 : 56))
     }
 
     /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
@@ -259,12 +262,11 @@ struct PlusPage: View {
     /// Mitte der Spalte `place`, in den Maßen von 393 pt Breite.
     nonisolated static func columnMiddle(_ place: Int) -> CGFloat { 24 + columnWidth * (CGFloat(place) + 0.5) }
 
-    /// Hoher Bildschirm: Die Zeitleiste steht fest über dem Knopf. Nur wo auch dann noch Platz bleibt, ragt das Buch etwas über den Rand
-    /// hinaus und wird größer.
+    /// Hoher Bildschirm: Die Zeitleiste steht fest über dem Knopf. Dafür ist das Buch dort kleiner (rund 165 bis 180 Punkt hoch).
     nonisolated static func isRoomy(screen height: CGFloat) -> Bool { height >= 830 }
-    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { height >= 890 ? 1.08 : 1 }
+    nonisolated static func bookZoom(screen height: CGFloat) -> CGFloat { height >= 890 ? 0.88 : (height >= 830 ? 0.81 : 1) }
 
-    /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst um seine Mitte.
+    /// Mitte des Bändchens `place` auf dem Bildschirm, in den Maßen von 393 pt Breite; das Bild wächst und schrumpft um seine Mitte.
     nonisolated static func ribbonMiddle(_ place: Int, zoom: CGFloat) -> CGFloat { ribbonEnds[place].x * zoom - (zoom - 1) * 196.5 }
 
     /// So groß, dass auch das längste Wort („Pocieszenie“) und die Dauer („in 30 Tagen“) ungetrennt in die Spalte passen.
@@ -426,7 +428,15 @@ struct PlusPage: View {
             }
             .frame(maxWidth: .infinity)
         } else {
-            VStack(spacing: 0) { ForEach(offers) { offerRow($0) } }
+            VStack(spacing: 0) {
+                ForEach(offers) { offer in
+                    // Unter der letzten Zeile keine Linie: Dort zieht schon der Kaufbereich seine.
+                    offerRow(offer)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(Palette.line).frame(height: 1).opacity(offer.id == offers.last?.id ? 0 : 1)
+                        }
+                }
+            }
                 .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
     }
@@ -467,7 +477,6 @@ struct PlusPage: View {
             .foregroundStyle(Palette.ink)
             .padding(.vertical, isLargeType ? 12 : 5)
             .frame(maxWidth: .infinity, minHeight: 60)
-            .hairlineBelow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -517,26 +526,28 @@ struct PlusPage: View {
         .padding(.bottom, isLargeType ? 12 : 0)
     }
 
-    /// Heute gratis, Erinnerung, Abbuchung als Leiste mit drei Punkten. Der Betrag steht direkt unter dem Knopf.
+    /// Heute gratis, Erinnerung, Abbuchung als Leiste mit drei Punkten, darunter je zweizeilig Tag und Ereignis. Der Betrag steht direkt unter dem Knopf.
     @ViewBuilder
     private var timeline: some View {
         let steps = PlusText.steps(trialDays: selected?.trialDays ?? 0, reminds: promise != .none)
         if !steps.isEmpty {
-            VStack(spacing: 5) {
+            VStack(spacing: 6) {
                 HStack(spacing: 4) {
                     ForEach(steps.indices, id: \.self) { place in
                         if place > 0 { Capsule().fill(Palette.track).frame(height: 4) }
                         Circle().fill(place == steps.count - 1 ? Palette.ink : Palette.accent).frame(width: 9, height: 9)
                     }
                 }
-                HStack(spacing: 6) {
+                HStack(alignment: .top, spacing: 12) {
                     ForEach(steps.indices, id: \.self) { place in
-                        Text(steps[place].title)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .frame(maxWidth: .infinity, alignment: place == 0 ? .leading : (place == steps.count - 1 ? .trailing : .center))
+                        let side: HorizontalAlignment = place == 0 ? .leading : (place == steps.count - 1 ? .trailing : .center)
+                        VStack(alignment: side, spacing: 1) {
+                            Text(steps[place].day).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text(steps[place].what).font(.footnote).foregroundStyle(Palette.muted)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
                     }
                 }
             }

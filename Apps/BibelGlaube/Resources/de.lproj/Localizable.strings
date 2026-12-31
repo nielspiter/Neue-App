@@ -383,8 +383,10 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
-"plans.toCome" = "%d offen";
+"plans.toCome" = "noch %d Tage";
+"plans.toCome1" = "noch %d Tag";
 "plus.step.today" = "Heute gratis";
+"plus.step.free" = "gratis";
 "plus.step.remind" = "Erinnerung";
 "plus.step.charge" = "Abbuchung";
 "book.GEN" = "1. Mose";

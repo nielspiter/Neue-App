@@ -1926,13 +1926,23 @@
  },
  {
   "key": "plans.toCome",
-  "de": "%d offen",
-  "en": "%d to go"
+  "de": "noch %d Tage",
+  "en": "%d days to go"
+ },
+ {
+  "key": "plans.toCome1",
+  "de": "noch %d Tag",
+  "en": "%d day to go"
  },
  {
   "key": "plus.step.today",
   "de": "Heute gratis",
   "en": "Free today"
+ },
+ {
+  "key": "plus.step.free",
+  "de": "gratis",
+  "en": "free"
  },
  {
   "key": "plus.step.remind",

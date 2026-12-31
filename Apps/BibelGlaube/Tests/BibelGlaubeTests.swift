@@ -2502,7 +2502,7 @@ final class CoreTextTests: XCTestCase {
     func testPlanNamesStandInEqualColumnsJoinedToTheirRibbons() {
         XCTAssertTrue(PlusPage.isRoomy(screen: 912))
         XCTAssertFalse(PlusPage.isRoomy(screen: 812))
-        for height in [812, 912] as [CGFloat] {
+        for height in [812, 852, 874, 912] as [CGFloat] {
             let zoom = PlusPage.bookZoom(screen: height)
             for place in 0..<3 {
                 let thread = PlusPage.thread(place, zoom: zoom, scale: 1).boundingRect

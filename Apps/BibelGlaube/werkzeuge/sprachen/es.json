@@ -450,8 +450,10 @@
  "look.title": "Diseño de prueba",
  "look.classic": "Actual",
  "look.bold": "Nuevo",
- "plans.toCome": "%d por leer",
+ "plans.toCome": "quedan %d días",
+ "plans.toCome1": "queda %d día",
  "plus.step.today": "Hoy gratis",
+ "plus.step.free": "gratis",
  "plus.step.remind": "Aviso",
  "plus.step.charge": "Cobro"
 }
