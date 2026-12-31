@@ -681,3 +681,19 @@
 "paywall.more" = "Continua a fotografar sem limite.";
 "paywall.usedUp" = "Já usaste as tuas %d análises grátis.";
 "paywall.renewsLine" = "%@, renova automaticamente";
+/* Neue Gestaltung: Karte ohne Marktpreis, Nachsehen ohne eindeutigen Preis */
+"own.step.look" = "Vê quanto outros pagaram";
+"own.step.enter" = "Introduz o teu preço por carta";
+"own.step.optional" = "Também podes continuar sem preço.";
+"lookup.check.title" = "O número está certo?";
+"lookup.check.title.missing" = "Que número tem a carta?";
+"lookup.check.body" = "Sem preço claro. Compara o número com a tua carta.";
+"lookup.check.body.below" = "Sem preço claro. Compara o número na parte de baixo da tua carta.";
+"lookup.check.example" = "Exemplo com uma carta inventada";
+"lookup.check.number" = "Número como está impresso";
+"lookup.check.edition" = "Edição";
+"lookup.check.plain" = "sem brilho";
+"lookup.check.shiny" = "brilhante";
+"lookup.check.spelling" = "Verifica também como está escrito o nome.";
+"lookup.check.note" = "Se houver várias edições, preferimos não mostrar preço a mostrar um errado.";
+"lookup.check.again" = "Procurar de novo";

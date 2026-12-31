@@ -23,6 +23,12 @@ struct PriceLookupView: View {
     @State private var outcome: LookupAnswer?
     /// Die gezeigte Karte liegt schon in der Sammlung.
     @State private var isAdded = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Die letzte Suche fand keinen eindeutigen Preis; es geht um die Nummer, bis eine Suche etwas anderes ergibt.
+    @State private var checksNumber = false
+    @State private var hadNumber = false
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     static let games: [CardGame] = [.magic, .pokemon, .yugioh]
     private static let searchRow = "search"
@@ -45,13 +51,8 @@ struct PriceLookupView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { reader in
-                form
-                    // Knopf nach oben, damit die Antwort darunter ganz zu sehen ist, auch auf dem kleinen iPhone.
-                    .onChange(of: outcome != nil) { _, isShown in
-                        guard isShown else { return }
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { reader.scrollTo(Self.searchRow, anchor: .top) }
-                    }
+            Group {
+                if checksNumber, isBold { numberCheck } else { lookupForm }
             }
             .navigationTitle(T("lookup.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -62,6 +63,52 @@ struct PriceLookupView: View {
             .onChange(of: facts) { _, _ in outcome = nil }
             .onChange(of: isGerman) { _, _ in outcome = nil }
         }
+        .task { await showExample() }
+    }
+
+    private var lookupForm: some View {
+        ScrollViewReader { reader in
+            form
+                // Knopf nach oben, damit die Antwort darunter ganz zu sehen ist, auch auf dem kleinen iPhone.
+                .onChange(of: outcome != nil) { _, isShown in
+                    guard isShown else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { reader.scrollTo(Self.searchRow, anchor: .top) }
+                }
+                // Zurück von „Stimmt die Nummer?“ steht die Antwort schon da.
+                .task {
+                    guard outcome != nil else { return }
+                    reader.scrollTo(Self.searchRow, anchor: .top)
+                }
+        }
+    }
+
+    private var numberCheck: some View {
+        NumberCheckPage(facts: facts, game: game, isGerman: isGerman, isFoil: foil, hadNumber: hadNumber, isLoading: isLoading,
+                        canSearch: Self.canSearch(facts), number: $number, focus: $isTyping,
+                        onSearch: { Task { await search() } },
+                        onEdit: {
+                            // Oben beginnen, bei den Angaben, nicht bei der alten Antwort.
+                            outcome = nil
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { checksNumber = false }
+                        })
+    }
+
+    /// Nur für Bildschirmfotos: eine Suche ohne eindeutigen Preis (`-shotNoMatch YES`), mit erfundener Karte und ohne Abfrage.
+    private func showExample() async {
+        guard ScreenshotSupport.showsNoMatch else { return }
+        game = .pokemon
+        name = "Lepus Magus"
+        number = "114/108"
+        // Erst danach: Neue Angaben nehmen eine alte Antwort weg.
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        show(.nothing, asked: facts)
+    }
+
+    private func show(_ answer: LookupAnswer, asked: CardFacts) {
+        outcome = answer
+        let isMissing = isBold && answer == .nothing
+        if isMissing { hadNumber = !asked.number.isEmpty }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { checksNumber = isMissing }
     }
 
     private var form: some View {
@@ -211,7 +258,7 @@ struct PriceLookupView: View {
         isLoading = false
         guard asked == facts, askedGerman == (game == .pokemon && isGerman) else { return }
         isAdded = false
-        outcome = answer
+        show(answer, asked: asked)
         if case .found = answer { Haptics.success() }
         // Ohne Treffer sagt VoiceOver den Grund an; der Text erscheint sonst unbemerkt.
         if let reason = Self.reason(answer) { UIAccessibility.post(notification: .announcement, argument: reason) }

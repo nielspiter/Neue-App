@@ -26,6 +26,9 @@ enum ScreenshotSupport {
     private static var asksForPrice: Bool { isOn("shotPriceAsk") }
     private static var showsChecked: Bool { isOn("shotChecked") }
     private static var showsDoubt: Bool { isOn("shotDoubt") || showsChecked }
+    /// Ergebnis ohne Marktpreis (`-shotScan YES -shotNoPrice YES`) und Nachsehen ohne eindeutigen Preis (`-shotSheet lookup -shotNoMatch YES`).
+    static var showsNoPrice: Bool { isOn("shotNoPrice") }
+    static var showsNoMatch: Bool { isOn("shotNoMatch") }
     static var isShotScan: Bool { isOn("shotScan") }
     /// Das Lesen der Karte bleibt stehen (`-shotScan YES -shotReading YES`).
     static var showsReading: Bool { isOn("shotReading") }
@@ -73,6 +76,22 @@ enum ScreenshotSupport {
     static func localized(_ analysis: CardAnalysis) -> CardAnalysis {
         var copy = analysis
         copy.condition.flaws = []
+        if showsNoPrice {
+            // Für diese Art Karte gibt es keine freie Preis-Datenbank.
+            copy.card.name = "Milo Tarven"
+            copy.card.nameEn = ""
+            copy.card.game = CardGame.sports.rawValue
+            copy.card.setName = "Liga 96/97"
+            copy.card.setCode = ""
+            copy.card.number = "45"
+            copy.card.variant = ""
+            copy.card.rarity = ""
+            copy.condition.grade = "excellent"
+            copy.condition.corners = 8
+            copy.condition.edges = 8
+            copy.searchQuery = ""
+            copy.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR")
+        }
         return copy
     }
 
@@ -109,9 +128,9 @@ enum ScreenshotSupport {
     /// Nahaufnahmen der vier Ecken von sample-1.jpg auf dem Tisch.
     static var demoCorners: [Data] { (0..<4).compactMap { photo("corner-\($0)") } }
 
-    /// Die Karte von demo-scan.jpg ohne Tisch.
+    /// Die Karte von demo-scan.jpg ohne Tisch, ohne Marktpreis die Karte „Milo Tarven“.
     static var demoCut: CardCut? {
-        guard let card = photo("sample-7").flatMap({ UIImage(data: $0) }) else { return nil }
+        guard let card = photo(showsNoPrice ? "sample-1" : "sample-7").flatMap({ UIImage(data: $0) }) else { return nil }
         return CardCut(card: card, corners: [])
     }
 

@@ -681,3 +681,19 @@
 "paywall.more" = "Fotografuj dalej bez limitu.";
 "paywall.usedUp" = "Darmowe analizy wykorzystane (%d).";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+/* Neue Gestaltung: Karte ohne Marktpreis, Nachsehen ohne eindeutigen Preis */
+"own.step.look" = "Zobacz, ile zapłacili inni";
+"own.step.enter" = "Wpisz swoją cenę za kartę";
+"own.step.optional" = "Można też bez ceny.";
+"lookup.check.title" = "Czy numer się zgadza?";
+"lookup.check.title.missing" = "Jaki numer jest na karcie?";
+"lookup.check.body" = "Brak jednoznacznej ceny. Porównaj numer ze swoją kartą.";
+"lookup.check.body.below" = "Brak jednoznacznej ceny. Porównaj numer na dole swojej karty.";
+"lookup.check.example" = "Przykład z wymyśloną kartą";
+"lookup.check.number" = "Numer jak na karcie";
+"lookup.check.edition" = "Wydanie";
+"lookup.check.plain" = "bez połysku";
+"lookup.check.shiny" = "z połyskiem";
+"lookup.check.spelling" = "Sprawdź też pisownię nazwy.";
+"lookup.check.note" = "Jeśli jest kilka wydań, wolimy nie pokazać ceny, niż pokazać błędną.";
+"lookup.check.again" = "Sprawdź ponownie";

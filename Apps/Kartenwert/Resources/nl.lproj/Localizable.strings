@@ -681,3 +681,19 @@
 "paywall.more" = "Fotografeer onbeperkt verder.";
 "paywall.usedUp" = "Je %d gratis analyses zijn op.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+/* Neue Gestaltung: Karte ohne Marktpreis, Nachsehen ohne eindeutigen Preis */
+"own.step.look" = "Kijk wat anderen hebben betaald";
+"own.step.enter" = "Vul je prijs per kaart in";
+"own.step.optional" = "Kan ook zonder prijs.";
+"lookup.check.title" = "Klopt het nummer?";
+"lookup.check.title.missing" = "Welk nummer staat op de kaart?";
+"lookup.check.body" = "Geen duidelijke prijs gevonden. Vergelijk het nummer met je kaart.";
+"lookup.check.body.below" = "Geen duidelijke prijs gevonden. Vergelijk het nummer onderaan je kaart.";
+"lookup.check.example" = "Voorbeeld met een verzonnen kaart";
+"lookup.check.number" = "Nummer zoals gedrukt";
+"lookup.check.edition" = "Editie";
+"lookup.check.plain" = "zonder glans";
+"lookup.check.shiny" = "met glans";
+"lookup.check.spelling" = "Controleer ook de spelling van de naam.";
+"lookup.check.note" = "Zijn er meerdere edities, dan tonen we liever geen prijs dan een verkeerde.";
+"lookup.check.again" = "Opnieuw zoeken";

@@ -681,3 +681,19 @@
 "paywall.more" = "Keep scanning without a limit.";
 "paywall.usedUp" = "Your %d free scans are used up.";
 "paywall.renewsLine" = "%@, renews automatically";
+/* Neue Gestaltung: Karte ohne Marktpreis, Nachsehen ohne eindeutigen Preis */
+"own.step.look" = "See what others have paid";
+"own.step.enter" = "Enter your price per card";
+"own.step.optional" = "Works without a price too.";
+"lookup.check.title" = "Is the number right?";
+"lookup.check.title.missing" = "Which number is on the card?";
+"lookup.check.body" = "No clear price found. Compare the number with your card.";
+"lookup.check.body.below" = "No clear price found. Compare the number at the bottom of your card.";
+"lookup.check.example" = "Example with an invented card";
+"lookup.check.number" = "Number as printed";
+"lookup.check.edition" = "Edition";
+"lookup.check.plain" = "not shiny";
+"lookup.check.shiny" = "shiny";
+"lookup.check.spelling" = "Check the spelling of the name too.";
+"lookup.check.note" = "If there are several editions, we would rather show no price than a wrong one.";
+"lookup.check.again" = "Look again";

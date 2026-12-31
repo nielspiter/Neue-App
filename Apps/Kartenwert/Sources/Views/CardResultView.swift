@@ -43,6 +43,9 @@ struct CardResultView: View {
     /// Farbe der Karte für die neue Gestaltung; bis das Bild gerechnet ist, ein ruhiger dunkler Ton.
     @State private var room = CardRoom.plain
     @State private var isRolled = false
+    /// Neue Gestaltung: der eigene Preis, wenn es keinen Marktpreis gibt. Er bleibt stehen, bis die Karte abgelegt ist.
+    @State private var ownText = ""
+    @FocusState private var isPricing: Bool
 
     init(image: UIImage, analysis: CardAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
         self.image = image
@@ -54,7 +57,13 @@ struct CardResultView: View {
     }
 
     private var currency: String { analysis.price.normalized.currency }
-    private var basis: Valuation.PriceBasis { Valuation.basis(live: live, currency: currency, confirmed: confirmed) }
+    /// Solange kein Marktpreis da ist, steht der eigene Preis im Feld. Kommt danach doch einer, geht der eigene vor, wie überall.
+    private var basis: Valuation.PriceBasis {
+        Valuation.basis(live: live, currency: currency, ownPrice: live == nil ? 0 : ownPrice, ownPriceAt: .now, confirmed: confirmed)
+    }
+    private var ownPrice: Double { AmountText.parse(ownText) ?? 0 }
+    /// Etwas steht im Feld, ist aber kein Betrag: Ablegen ginge damit still ohne Preis.
+    private var isPriceWrong: Bool { AmountField.isNoAmount(ownText) }
     private var picture: UIImage { cut?.card ?? image }
     private var showsFront: Bool { isTurned || reduceMotion || ScreenshotSupport.isShotScan }
 
@@ -79,7 +88,21 @@ struct CardResultView: View {
     private static let newID = UUID()
 
     /// Neue Gestaltung: Das Ergebnis steht in der Farbe der Karte. Wahl der Ausgabe und Ablegen bleiben, wie sie sind.
-    private var showsRoom: Bool { LookVariant.shown(lookRaw) == .bold && analysis.isUsable && confirmed && saved == nil }
+    private var showsRoom: Bool { isBoldResult && !showsOwnPrice }
+    private var isBoldResult: Bool { LookVariant.shown(lookRaw) == .bold && analysis.isUsable && confirmed && saved == nil }
+
+    /// Neue Gestaltung ohne Marktpreis: Die zwei Wege zum eigenen Preis stehen offen da. Nicht, solange noch gefragt wird, und nicht, wenn
+    /// etwas an der Echtheit auffällt: Dann gibt es hier keinen Rat zum Preis.
+    private var showsOwnPrice: Bool {
+        guard isBoldResult, live == nil, !isLoading, !analysis.authenticity.concerns else { return false }
+        if isDemo { return ScreenshotSupport.showsNoPrice }
+        return !Self.isWaiting(for: analysis.card, currency: currency, triedAt: triedAt, isOffline: isOffline)
+    }
+
+    /// Die Abfrage steht noch aus; bis dahin heißt es nicht „Preis unbekannt“ (getestet).
+    nonisolated static func isWaiting(for card: CardFacts, currency: String, triedAt: Date?, isOffline: Bool) -> Bool {
+        LivePrices.isSupported(card, currency: currency) && triedAt == nil && !isOffline
+    }
     private var barColor: Color { showsRoom ? .white : KWStyle.fg }
 
     var body: some View {
@@ -100,10 +123,12 @@ struct CardResultView: View {
                     }
                 }
                 .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                    Button(T("result.add")) {
-                        save()
-                        Haptics.success()
-                        onDone(true)
+                    if !isPriceWrong {
+                        Button(T("result.add")) {
+                            save()
+                            Haptics.success()
+                            onDone(true)
+                        }
                     }
                     Button(T("result.discard"), role: .destructive) { onDone(false) }
                 }
@@ -142,7 +167,7 @@ struct CardResultView: View {
         } else if let saved {
             filed(saved)
         } else if confirmed {
-            if showsRoom { roomResult } else { result }
+            if showsOwnPrice { ownPriceResult } else if showsRoom { roomResult } else { result }
         } else {
             EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
                         photo: picture, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
@@ -209,6 +234,80 @@ struct CardResultView: View {
             more.id("more").padding(.top, 12)
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+        }
+    }
+
+    // MARK: Neue Gestaltung ohne Marktpreis
+
+    /// Zuerst nachsehen, was andere bezahlt haben, dann den eigenen Preis eintragen. Ablegen geht auch ohne.
+    private var ownPriceResult: some View {
+        KWPage(top: 0, pinsAlways: true, lift: 27) {
+            KWFirstScreen(sizes: Self.ownSizes, next: "more") { width in ownFirst(width) }
+            more.id("more")
+        } dock: {
+            VStack(spacing: 6) {
+                Button(T("result.add")) { save() }.buttonStyle(.kwFilled).disabled(isPriceWrong)
+                if isPriceWrong {
+                    Text(T("amount.unreadable", AmountText.string(12.5)))
+                        .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.red)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !typeSize.isAccessibilitySize {
+                    withoutPrice.opacity(ownPrice > 0 ? 0 : 1).accessibilityHidden(ownPrice > 0)
+                }
+            }
+        }
+    }
+
+    private var withoutPrice: some View {
+        Text(T("own.step.optional")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Unter dieser Breite steht die Karte links neben Name und Zustand statt darüber.
+    private static let besideBelow: CGFloat = 150
+    private static let ownSizes: [CGFloat] = [194, 184, 174, 164, 154, 138, 126, 114, 102, 90]
+
+    @ViewBuilder
+    private func ownFirst(_ width: CGFloat) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let isBeside = !isLarge && width < Self.besideBelow
+        if isLarge {
+            CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width,
+                       onPicture: { inspected = .surface })
+        } else if isBeside {
+            // Unter den runden Knöpfen der Kopfleiste, denn die Karte steht am Rand.
+            SideCard(image: picture, analysis: analysis, width: width, angle: angle, showsFront: showsFront,
+                     onPicture: { inspected = .surface }, onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
+                .padding(.top, 35)
+        } else {
+            RevealedCard(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width, angle: angle,
+                         showsFront: showsFront, onPicture: { inspected = .surface })
+        }
+        if SureLine.isUrgent(sure) { SureLine(confidence: sure.confidence, isOwn: sure.isOwn) }
+        PriceBlock(basis: basis, currency: currency,
+                   unknownText: UnknownPrice.text(analysis, currency: currency, search: UnknownPrice.Search(triedAt: triedAt, isOffline: isOffline, isShared: isShared)),
+                   onRetry: isOffline ? { retries += 1 } : nil)
+            .padding(.top, isLarge ? 24 : isBeside ? 16 : 10)
+        ownSteps
+        if !isBeside {
+            KWHairline().padding(.bottom, 8)
+            conditionRow
+        }
+    }
+
+    @ViewBuilder
+    private var ownSteps: some View {
+        let url = Valuation.soldItemsURL(analysis)
+        if let url {
+            PriceStep(number: 1, title: T("own.step.look")) {
+                SoldItemsLink(title: T("sold.cards"), url: url, isPill: true)
+            }
+            KWHairline()
+        }
+        PriceStep(number: url == nil ? 1 : 2, title: T("own.step.enter")) {
+            BigEntry(label: T("own.label"), text: $ownText, suffix: currency == "EUR" ? "€" : currency, keyboard: .decimalPad, focus: $isPricing)
+            if typeSize.isAccessibilitySize { withoutPrice }
         }
     }
 
@@ -310,7 +409,7 @@ struct CardResultView: View {
             KWHairline()
             PriceNotes(basis: basis, currency: currency, quantity: quantity, languageCaveat: Valuation.languageCaveat(analysis.card))
             // Mit Marktpreis steht der Weg zu den Verkäufen schon beim Preis.
-            if !basis.isProven, let url = Valuation.soldItemsURL(analysis) {
+            if !basis.isProven, !showsOwnPrice, let url = Valuation.soldItemsURL(analysis) {
                 SoldItemsLink(title: T("sold.cards"), url: url, isPill: showsRoom).padding(.vertical, showsRoom ? 0 : -10)
             }
             Stepper(value: $quantity, in: 1...99) {
@@ -373,7 +472,7 @@ struct CardResultView: View {
         // Eine abgebrochene Abfrage (Angaben geändert) lässt keinen Ladekreis stehen.
         isLoading = false
         if isDemo {
-            live = ScreenshotSupport.demoQuote
+            live = ScreenshotSupport.showsNoPrice ? nil : ScreenshotSupport.demoQuote
             return
         }
         guard LivePrices.isSupported(analysis.card, currency: currency) else { return }
@@ -397,7 +496,7 @@ struct CardResultView: View {
 
     private func save() {
         // Das Beispiel der Bildschirmfotos lässt sich nicht ablegen.
-        guard saved == nil, !isDemo else { return }
+        guard saved == nil, !isDemo, !(showsOwnPrice && isPriceWrong) else { return }
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity
         card.identityConfirmed = confirmed
@@ -408,6 +507,7 @@ struct CardResultView: View {
             card.marketTriedAt = triedAt
             card.marketIsShared = isShared ? true : nil
         }
+        if ownPrice > 0 { card.setOwnPrice(ownPrice) }
         context.insert(card)
         try? context.save()
         withAnimation { saved = card }
