@@ -139,9 +139,10 @@ extension GraphicsContext {
     }
 
     /// Der Grund einer Spur: Zielfläche mit Grenze oder, ohne Ziel, Hilfslinien. Rechts stehen die Zahl der Linie und „Oben“ oder „Unten“.
-    func trackGround(_ track: Track, layout: TrackLayout, target: TargetRange?, plot: CGFloat, width: CGFloat, text: CGFloat) {
+    func trackGround(_ track: Track, layout: TrackLayout, target: TargetRange?, plot: CGFloat, width: CGFloat, text: CGFloat,
+                     zone: Color = Praxis.zone) {
         if let target {
-            goalZone(from: 0, to: plot, top: layout.line, bottom: layout.height + TrackLayout.tail)
+            goalZone(from: 0, to: plot, top: layout.line, bottom: layout.height + TrackLayout.tail, color: zone)
             sideNumber(track.limit(target), y: layout.line, width: width, text: text)
         } else {
             for value in layout.grid(track, spacing: text * 2.6) {
@@ -177,6 +178,8 @@ struct WeekTracks: View, Animatable {
     var now: Date = AppClock.now
     /// Zum Abschluss der Messwoche ist kein Tag hervorgehoben.
     var marksToday = true
+    /// Farbe der Zielflächen, passend zum Grund der Seite.
+    var zone: Color = Praxis.zone
     /// 0 bis 1: Die Punkte erscheinen einer nach dem anderen.
     var progress: CGFloat = 1
 
@@ -263,7 +266,7 @@ struct WeekTracks: View, Animatable {
         for (index, track) in Track.allCases.enumerated() {
             var field = context
             field.translateBy(x: 0, y: headroom + CGFloat(index) * (self.track + Self.gap))
-            if showsValues { field.trackGround(track, layout: layout, target: target, plot: plot, width: width, text: Self.textSize) }
+            if showsValues { field.trackGround(track, layout: layout, target: target, plot: plot, width: width, text: Self.textSize, zone: zone) }
             drawDots(track, layout: layout, plot: plot, in: field)
         }
         drawNames(plot: plot, width: width, in: context)

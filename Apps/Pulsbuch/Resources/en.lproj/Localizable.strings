@@ -352,3 +352,7 @@
 "undo.meds" = "%@ removed";
 "health.reading" = "Reading from Apple Health";
 "health.pending" = "Not in Apple Health yet: %@. TensiNote will try again the next time you open it.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"paywall.notrial" = "no free days";

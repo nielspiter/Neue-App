@@ -33,7 +33,7 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: isLarge ? [76] : [110, 80, 40]) { height in
+            FittingPage(sizes: isLarge ? [76] : [110, 80, 30]) { height in
                 VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
@@ -226,8 +226,9 @@ struct ReportView: View {
             let isLarge = dynamicTypeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: 10) {
                 if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
-                headline(result(part, mean, values: values)).padding(.top, isLarge ? 0 : 12)
+                headline(result(part, mean, values: values), isBig: height >= 80).padding(.top, isLarge ? 0 : 12)
                 if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
+                if !isLocked, let target, Self.hasOver(values, part, target: target) { OverKey(target: target) }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
             .accessibilityHidden(true)
@@ -236,11 +237,11 @@ struct ReportView: View {
 
     /// „20 von 28“ groß, „Morgen im Ziel“ darunter. Ohne Ziel eine leise Zeile.
     @ViewBuilder
-    private func headline(_ text: String) -> some View {
+    private func headline(_ text: String, isBig: Bool) -> some View {
         let unit = Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         if target != nil, let parts = Self.split(text) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(parts.count).font(Praxis.text(40, .semibold, relativeTo: .largeTitle, max: 56)).foregroundStyle(Praxis.ink)
+                Text(parts.count).font(Praxis.text(isBig ? 60 : 44, .semibold, relativeTo: .largeTitle, max: 72)).kerning(-1).foregroundStyle(Praxis.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(parts.rest).font(Praxis.text(20, relativeTo: .title3, max: 34)).foregroundStyle(Praxis.ink)
@@ -257,6 +258,12 @@ struct ReportView: View {
                 unit.fixedSize()
             }
         }
+    }
+
+    /// Steht im Diagramm dieser Tageszeit ein Punkt in Himbeere? Nur dann erklärt eine Zeile darunter die Farbe.
+    static func hasOver(_ values: [ReadingValue], _ part: Daypart, target: TargetRange, calendar: Calendar = TextLanguage.calendar) -> Bool {
+        let days = Dictionary(grouping: values.filter { $0.daypart == part }) { calendar.startOfDay(for: $0.date) }
+        return days.values.contains { day in Insights.average(day).map { !target.check($0).isUnder } ?? false }
     }
 
     /// Teilt „20 von 28 Morgen im Ziel“ nach der zweiten Zahl; in allen Sprachen der App stehen beide Zahlen vorn.

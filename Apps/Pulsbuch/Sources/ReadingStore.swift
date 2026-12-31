@@ -91,7 +91,9 @@ enum ReadingStore {
 
     /// Alles, was diese App und ihr Kern in den Einstellungen ablegen.
     static func ownKeys(_ defaults: UserDefaults) -> [String] {
-        defaults.dictionaryRepresentation().keys.filter { key in ["pulsbuch.", "pb.", "core."].contains(where: key.hasPrefix) }
+        defaults.dictionaryRepresentation().keys.filter { key in
+            key == LookVariant.storageKey || ["pulsbuch.", "pb.", "core."].contains(where: key.hasPrefix)
+        }
     }
 
     /// Diese wechseln sofort die Sprache oder die Seite, oder die App fragte beim Schließen der Einstellungen nach einer Bewertung.

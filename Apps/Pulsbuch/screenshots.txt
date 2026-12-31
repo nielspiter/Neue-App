@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 27.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 27, dazu die mit der Endung -neu.
 # 01 bis 11 heißen wie die Bilder des Entwurfs; z = Zustände, g = größte Schrift, d = dunkel.
 # Die Uhr des Fotos zeigt 9:41: Seiten, die eine Tageszeit nennen, zeigen deshalb den Morgen.
 # -shotNow hält die Zeit der App fest (nur Testbau), -seedDemo und -shotEmpty ersetzen vorhandene Werte.
@@ -29,7 +29,14 @@ z13-so-messen-sie-richtig -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:0
 # Fremdsprachen: die engsten Seiten
 07fr-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 06pl-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+# Neue Gestaltung (`-lookVariant bold`, nur Testversionen), Vergleich mit der bisherigen
+02-heute-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
+z1-heute-nicht-im-ziel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00 -lookVariant bold
+07-bezahlseite-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -lookVariant bold
+09-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
 04d-messwoche-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-13T19:36:30 -shotOpen week
 07d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES
+02-heute-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
+07-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -lookVariant bold

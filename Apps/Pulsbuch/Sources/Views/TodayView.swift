@@ -13,6 +13,9 @@ struct TodayView: View {
     let onAdd: () -> Void
     let onGuide: () -> Void
     let onSettings: () -> Void
+    /// Steht die neue Gestaltung da? Dann malt `RootView` den Grund bis unter die Leiste.
+    @Binding var isOnSky: Bool
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(People.self) private var people
     @Environment(VeryHighNotes.self) private var notes
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -28,7 +31,7 @@ struct TodayView: View {
         TimelineView(.everyMinute) { timeline in
             content(now: AppClock.at(timeline.date))
         }
-        .background(Praxis.paper)
+        .background(isOnSky ? Color.clear : Praxis.paper)
         .onChange(of: readings.first?.date) { old, new in
             guard Self.grows(from: old, to: new), let newest = readings.first, !reduceMotion else { return }
             // Nach einem sehr hohen Wert zählt der Hinweis. Der Strich steht dann einfach da.
@@ -63,6 +66,9 @@ struct TodayView: View {
         let due = !isResting ? Insights.secondReadingDue(dates: readings.map(\.date), now: now) : nil
         let next = !isResting && due == nil && !readings.isEmpty
             ? Self.next(values, plan: ReminderPlan.load(), now: now) : nil
+        let shapes = isResting || due != nil ? [] : boldShapes(values, now: now)
+        // Neben der Messung steht die nächste schon als gestrichelte Form mit ihrer Uhrzeit.
+        let line = !isLarge && shapes.contains { $0.mean == nil } ? nil : next
         return VStack(spacing: 0) {
             PageHead(title: T("tab.today")) {
                 RoundButton(symbol: "gearshape", label: T("settings.open"), action: onSettings)
@@ -72,23 +78,78 @@ struct TodayView: View {
             .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             GeometryReader { geo in
                 ScrollView {
-                    page(now: now, due: due, urgent: urgent, isResting: isResting, next: isLarge ? next : nil, size: geo.size)
+                    page(now: now, due: due, urgent: urgent, isResting: isResting, next: isLarge ? line : nil, shapes: shapes, size: geo.size)
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .defaultScrollAnchor(Self.anchor)
                 // Nur wo die Seite rollt, trennt eine Linie sie vom festen Knopf.
                 .overlay(alignment: .bottom) {
-                    if isLarge || geo.size.height < Self.around + Self.leastHero + Self.leastWeek { Rectangle().fill(Praxis.line).frame(height: 1) }
+                    if isLarge || rolls(shapes, page: geo.size.height) { Rectangle().fill(Praxis.line).frame(height: 1) }
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                if !isLarge, let next { nextLine(next) }
+                if !isLarge, let line { nextLine(line) }
                 addButton(due)
             }
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 10)
             .padding(.bottom, 12)
+        }
+        .onChange(of: !shapes.isEmpty, initial: true) { _, isBold in isOnSky = isBold }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Die Körper der neuen Gestaltung. Leer: Es gilt die bisherige Seite, auch vor der ersten Messung, in der Pause, nach einem sehr
+    /// hohen Wert und wenn die Zahlen nicht in den Körper passen.
+    private func boldShapes(_ values: [ReadingValue], now: Date) -> [BoldPulse.Item] {
+        guard LookVariant.shown(lookRaw) == .bold, let sitting = Insights.newestSitting(values) else { return [] }
+        let found = BoldPulse.items(values, sitting: sitting, plan: ReminderPlan.load(), now: now)
+        return BoldPulse.isShown(found.compactMap(\.mean), target: target) ? found : []
+    }
+
+    private func boldHeights(_ shapes: [BoldPulse.Item], page: CGFloat) -> BoldPulse.Heights {
+        let means = shapes.compactMap(\.mean)
+        let newest = shapes.first(where: \.isNewest)?.mean
+        return BoldPulse.heights(page, share: BoldPulse.Scale.share(means, target: target), hasExcess: !excess(newest).isEmpty)
+    }
+
+    private func rolls(_ shapes: [BoldPulse.Item], page: CGFloat) -> Bool {
+        guard shapes.isEmpty else { return boldHeights(shapes, page: page).isScrolling }
+        return page < Self.around + Self.leastHero + Self.leastWeek
+    }
+
+    private func excess(_ mean: Average?) -> [String] {
+        guard let mean, let target else { return [] }
+        return Excess(mean, target: target).lines
+    }
+
+    /// Das Urteil groß, von wann die Messung ist, dann ihr Körper zwischen den Ziellinien.
+    private func bold(_ sitting: Insights.Sitting, shapes: [BoldPulse.Item], now: Date, plan: BoldPulse.Heights) -> some View {
+        let over = excess(sitting.mean).joined(separator: isLarge ? "\n" : ", ")
+        return VStack(alignment: .leading, spacing: 0) {
+            if let target, let isUnder = Insights.verdict(sitting, target: target) {
+                Text(T(isUnder ? "today.under" : "today.notunder"))
+                    .font(.system(size: Praxis.size(plan.verdict, relativeTo: .largeTitle, max: 76), weight: .semibold)).kerning(-1.8)
+                    .foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.45)
+                    .accessibilityIdentifier("today.verdict")
+            } else {
+                verdict(sitting, base: 28, isResting: false)
+            }
+            caption(sitting, now: now).padding(.top, 2)
+            if !over.isEmpty {
+                // Steht schon im Satz, den VoiceOver zu den Zahlen sagt.
+                Text(over).font(Praxis.text(15, .semibold, relativeTo: .footnote)).foregroundStyle(Praxis.over)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                    .accessibilityHidden(true)
+            }
+            BoldPulseHero(items: shapes, target: target, height: isLarge ? max(plan.hero, 250) : plan.hero, progress: grown,
+                          meta: Self.unitText(sitting))
+                .padding(.horizontal, -Praxis.gutter)
+                .padding(.top, 14)
         }
     }
 
@@ -118,14 +179,18 @@ struct TodayView: View {
         return (min(max(room - week, leastHero), 200), week)
     }
 
-    private func page(now: Date, due: Date?, urgent: ReadingValue?, isResting: Bool, next: String?, size: CGSize) -> some View {
+    private func page(now: Date, due: Date?, urgent: ReadingValue?, isResting: Bool, next: String?, shapes: [BoldPulse.Item],
+                      size: CGSize) -> some View {
         let sitting = Insights.newestSitting(readings.map(\.value))
         let plan = Self.heights(size.height)
         // In der Pause steht statt der Woche nur, was jetzt zählt: ruhig sitzen bleiben.
         let paused = min(max(size.height - Self.waiting - Self.picture(size.height), Self.leastHero), 200)
+        let look = shapes.isEmpty ? nil : boldHeights(shapes, page: size.height)
         let hero: CGFloat = urgent != nil ? 132 : (due == nil ? plan.hero : paused)
         return VStack(alignment: .leading, spacing: 0) {
-            if let sitting {
+            if let sitting, let look {
+                bold(sitting, shapes: shapes, now: now, plan: look)
+            } else if let sitting {
                 result(sitting, now: now, height: hero, page: size.height, isResting: isResting)
             } else {
                 if !isLarge { Spacer(minLength: 0) }
@@ -143,7 +208,7 @@ struct TodayView: View {
             } else {
                 Spacer(minLength: isLarge ? 28 : 14)
                 if let next { nextLine(next).padding(.bottom, 28) }
-                week(now: now, height: plan.week)
+                week(now: now, height: look?.week ?? plan.week, look: look)
                 if hidesInWeek(now: now, besides: isResting ? nil : sitting) { SingleHighNote().padding(.top, 6) }
                 Spacer(minLength: 0)
             }
@@ -309,13 +374,13 @@ struct TodayView: View {
     /// Immer dieselbe Zeichnung: die laufende Messwoche ab ihrem ersten Tag, danach die letzten sieben Tage. Größte Schrift: eine Liste mit den Werten. Wer in den letzten sieben Tagen nur tagsüber oder nachts
     /// gemessen hat, sieht diese Messungen.
     @ViewBuilder
-    private func week(now: Date, height: CGFloat) -> some View {
+    private func week(now: Date, height: CGFloat, look: BoldPulse.Heights?) -> some View {
         let values = readings.map(\.value)
         let columns = Self.runningWeek(values, now: now) ?? Insights.weekColumns(values, now: now)
         if isLarge {
             largeWeek(columns, now: now)
         } else {
-            sevenDays(columns, now: now, height: height)
+            sevenDays(columns, now: now, height: height, look: look)
         }
     }
 
@@ -334,16 +399,20 @@ struct TodayView: View {
 
     /// Oberer und unterer Wert je in ihrer Spur mit ihrer Grenze; was sie verfehlt, steht darüber und nennt seinen Wert. Darunter eine
     /// Zeile, die zählt und zugleich die zwei Farben erklärt.
-    private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
+    /// Rollt die neue Seite, steht die Zeile vor den Spuren und ist gleich zu sehen.
+    private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat, look: BoldPulse.Heights?) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
         let evenings = columns.filter { Insights.average($0.readings, .evening) != nil }.count
         let measured = columns.flatMap(\.readings)
+        let isLineFirst = look?.isScrolling ?? false
         return VStack(alignment: .leading, spacing: 0) {
             weekHead(columns).padding(.bottom, 4)
-            WeekTracks(days: columns, height: height, target: target, showsValues: true, now: now)
+            if isLineFirst, !measured.isEmpty { WeekLine(readings: measured, target: target).padding(.bottom, 4) }
+            WeekTracks(days: columns, height: height, target: target, showsValues: true, now: now,
+                       zone: look == nil ? Praxis.zone : BoldSky.zone)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
-            if !measured.isEmpty { WeekLine(readings: measured, target: target).padding(.top, 6) }
+            if !isLineFirst, !measured.isEmpty { WeekLine(readings: measured, target: target).padding(.top, 6) }
         }
     }
 

@@ -297,10 +297,10 @@ extension GraphicsContext {
         goalZone(from: from, to: to, top: zones.lower, bottom: zones.bottom)
     }
 
-    func goalZone(from: CGFloat, to: CGFloat, top: CGFloat, bottom: CGFloat) {
+    func goalZone(from: CGFloat, to: CGFloat, top: CGFloat, bottom: CGFloat, color: Color = Praxis.zone) {
         let rect = CGRect(x: from, y: top, width: max(to - from, 0), height: max(bottom - top, 0))
-        fill(Path(rect), with: .linearGradient(Gradient(stops: [.init(color: Praxis.zone, location: 0), .init(color: Praxis.zone, location: GoalZones.solid),
-                                                                          .init(color: Praxis.zone.opacity(0), location: 1)]),
+        fill(Path(rect), with: .linearGradient(Gradient(stops: [.init(color: color, location: 0), .init(color: color, location: GoalZones.solid),
+                                                                          .init(color: color.opacity(0), location: 1)]),
                                                startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: bottom)))
         fill(Path(CGRect(x: from, y: top, width: rect.width, height: GoalZones.edge)), with: .color(Praxis.goal))
     }

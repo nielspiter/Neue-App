@@ -44,6 +44,7 @@ struct MeView: View {
     @State private var path: [Page] = []
     @State private var showsOffer = false
     @AppStorage(LanguageChoice.storageKey) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     enum Page: String, Hashable { case reminders, people, medications, health, language, premium, privacy }
 
@@ -110,6 +111,7 @@ struct MeView: View {
                         link(.privacy, T("me.data")) { EmptyView() }
                     }
                     NotADoctorLine()
+                    if LookVariant.isTestBuild { lookChoice }
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, Praxis.gutter)
@@ -120,6 +122,20 @@ struct MeView: View {
         .readableWidth()
         .background(Praxis.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookChoice: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("look.title")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("settings.look")
+        }
     }
 
     private func link<Value: View>(_ page: Page, _ title: String, @ViewBuilder value: () -> Value) -> some View {

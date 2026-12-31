@@ -15,6 +15,8 @@ struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \Reading.date, order: .reverse) private var everyone: [Reading]
     @State private var tab = "today"
+    /// „Heute“ steht in der neuen Gestaltung da: Ihr Grund reicht bis unter die Leiste.
+    @State private var todayIsOnSky = false
     @State private var cover: Page?
     @State private var showsGuide = false
     @State private var showsOffer = false
@@ -63,7 +65,7 @@ struct RootView: View {
                 case "history": HistoryView(readings: readings, onAdd: { cover = .entry })
                 case "report": ReportView(readings: readings)
                 default: TodayView(readings: readings, onAdd: { cover = .entry }, onGuide: { showsGuide = true },
-                                  onSettings: { cover = .settings })
+                                  onSettings: { cover = .settings }, isOnSky: $todayIsOnSky)
                 }
             }
             // Andere Person oder andere Schriftgröße: Seite frisch aufbauen.
@@ -73,6 +75,7 @@ struct RootView: View {
             UndoBar()
             wordBar
         }
+        .background { if isOnSky { BoldSkyView() } }
         .background(Praxis.paper)
         .tint(Praxis.ink)
         .modifier(MomentNotice(badges: badges))
@@ -110,6 +113,8 @@ struct RootView: View {
         // Als eigene, unsichtbare Fläche: An einem Tag mit sehr hohem Wert gibt es sie nicht, also fragt auch niemand.
         .background { if !isQuiet { Color.clear.reviewPrompt(core: core, isBusy: cover != nil) } }
     }
+
+    private var isOnSky: Bool { tab == "today" && todayIsOnSky }
 
     private func updateNotes() {
         let all = Dictionary(grouping: everyone.alive, by: \.person)
@@ -181,7 +186,7 @@ struct RootView: View {
             }
         }
         .padding(.horizontal, 12)
-        .background(Praxis.card)
-        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
+        .background(isOnSky ? Color.clear : Praxis.card)
+        .overlay(alignment: .top) { if !isOnSky { Rectangle().fill(Praxis.line).frame(height: 1) } }
     }
 }

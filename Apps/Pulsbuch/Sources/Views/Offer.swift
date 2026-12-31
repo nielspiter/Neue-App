@@ -28,6 +28,7 @@ struct OfferView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var everyone: [Reading]
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let period: Period
     let onClose: () -> Void
 
@@ -93,6 +94,7 @@ struct OfferView: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
     private var isLarge: Bool { dynamicTypeSize >= .xxxLarge }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -110,6 +112,7 @@ struct OfferView: View {
             }
         }
         .readableWidth()
+        .background { if isBold { BoldOfferGround() } }
         .background(Praxis.paper.ignoresSafeArea())
         .task { await core.purchases.loadProducts() }
         .task { promise = await Reminders.promise() }
@@ -137,6 +140,18 @@ struct OfferView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             } foot: { footer }
+        } else if isBold {
+            ViewThatFits(in: .vertical) {
+                bold(236, hasNote: true)
+                bold(200, hasNote: true)
+                bold(200)
+                bold(170)
+                bold(150, isTight: true)
+                bold(124, digits: 42, isTight: true)
+                bold(100, digits: 38, isTight: true)
+                bold(84, digits: 34, isTight: true, showsName: false)
+                small
+            }
         } else {
             ViewThatFits(in: .vertical) {
                 fixed(1.9)
@@ -167,6 +182,29 @@ struct OfferView: View {
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.top, isWide ? 12 : 2)
+    }
+
+    /// Neue Gestaltung, alles ohne Rollen: Bild, Nutzen, beide Preise, Bedingungen direkt darunter, Knopf. `hasNote`: Wo Platz ist, steht auch
+    /// hier, dass die App nicht misst. Unter dem Knopf bleibt mehr Luft.
+    private func bold(_ height: CGFloat, digits: CGFloat = 46, isTight: Bool = false, hasNote: Bool = false,
+                      showsName: Bool = true) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            picture(1.1, digits: digits, bars: height)
+            air(isTight ? 6 : 14, upTo: 34)
+            benefits(isTight: isTight, showsName: showsName)
+            air(isTight ? 6 : 12, upTo: 26)
+            plans
+            VStack(alignment: .leading, spacing: 4) {
+                terms
+                if hasNote { NotADoctorLine() }
+            }
+            .padding(.top, isTight ? 4 : 8)
+            Spacer(minLength: isTight ? 2 : 8).layoutPriority(-1)
+            footer.padding(.horizontal, -Praxis.gutter)
+            air(isTight ? 0 : 8, upTo: 18)
+        }
+        .padding(.horizontal, Praxis.gutter)
+        .padding(.top, 2)
     }
 
     /// Abstand, der mitwächst, solange Platz ist.
@@ -295,24 +333,32 @@ struct OfferView: View {
         return nil
     }
 
-    private func picture(_ unit: CGFloat, digits: CGFloat = 46) -> some View {
-        let own = Self.own(everyone.alive.filter { $0.person == people.activeID }.map(\.value), target: people.active.homeTarget, period: period)
+    /// `bars`: Höhe der zwei Reihen in der neuen Gestaltung.
+    private func picture(_ unit: CGFloat, digits: CGFloat = 46, bars: CGFloat = 96) -> some View {
+        let values = everyone.alive.filter { $0.person == people.activeID }.map(\.value)
+        let own = Self.own(values, target: people.active.homeTarget, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning
         let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
         // Der Name des Bilds steht über beiden Seiten: Auch die rechte ist ein Beispiel.
         let isTight = !isLarge && unit < 1.4
         return VStack(alignment: .leading, spacing: isTight ? 6 : 8) {
-            Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: digits, isCompact: isLarge, headGap: isTight ? 6 : 12)
+            if isBold {
+                BoldCompare(comparison: shown, series: own == nil ? BoldBars.example : BoldBars.series(values, part: part, days: period.days ?? 90),
+                            part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, caption: name, height: bars,
+                            digits: digits, isCompact: isLarge)
+            } else {
+                Text(name).font(Praxis.text(15, relativeTo: .footnote, max: isLarge ? 20 : .infinity)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, digits: digits, isCompact: isLarge, headGap: isTight ? 6 : 12)
+            }
         }
     }
 
-    private func benefits(isTight: Bool = false) -> some View {
+    private func benefits(isTight: Bool = false, showsName: Bool = true) -> some View {
         let size: CGFloat = isLarge || isTight ? 15 : 17
         return VStack(alignment: .leading, spacing: isLarge ? 16 : (isTight ? 2 : 4)) {
-            premiumName
+            if showsName { premiumName }
             ForEach(0..<Self.benefitCount, id: \.self) { benefit($0, size: size) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -329,7 +375,7 @@ struct OfferView: View {
     @ViewBuilder
     private func benefit(_ index: Int, size: CGFloat) -> some View {
         if index < Self.benefitKeys.count {
-            Text(T(Self.benefitKeys[index])).font(Praxis.text(size, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
+            Text(T(Self.benefitKeys[index])).font(Praxis.text(size, isBold ? .medium : .regular, relativeTo: .subheadline)).foregroundStyle(Praxis.ink)
         } else {
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
                 .padding(.top, isLarge ? 0 : 4)
@@ -401,13 +447,17 @@ struct OfferView: View {
         if let perMonth = offer.perMonth {
             Text(T("paywall.permonth", perMonth)).font(Praxis.text(15, relativeTo: .subheadline, max: isLarge ? 21 : 26)).foregroundStyle(Praxis.mute)
                 .lineLimit(1).minimumScaleFactor(0.8)
+        } else if isBold, offer.trialDays == 0, offers.contains(where: { $0.trialDays > 0 }) {
+            // Der andere Preis hat eine Probezeit, dieser nicht: Das steht direkt an ihm.
+            Text(T("paywall.notrial")).font(Praxis.text(15, relativeTo: .subheadline, max: isLarge ? 21 : 26)).foregroundStyle(Praxis.mute)
+                .lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 
     /// „39,99 € pro Jahr“: der Betrag, den Apple abbucht, immer am größten.
     private func planPrice(_ offer: Offer) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(offer.price).font(Praxis.text(27, relativeTo: .title2, max: isLarge ? 34 : 38)).kerning(-0.5).foregroundStyle(Praxis.ink)
+            Text(offer.price).font(Praxis.text(isBold ? 24 : 27, isBold && offer.id == selected?.id ? .semibold : .regular, relativeTo: .title2, max: isLarge ? 34 : 38)).kerning(-0.5).foregroundStyle(Praxis.ink)
             Text(T("paywall.per", offer.period)).font(Praxis.text(15, relativeTo: .subheadline, max: 26)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1)
