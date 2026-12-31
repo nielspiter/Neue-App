@@ -171,10 +171,11 @@ struct OverdueHead: View {
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
             layout {
                 Button { nav.openDoc = doc } label: {
-                    day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 12).contentShape(Rectangle())
+                    day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 24).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
+                // Der Abstandhalter hat auf beiden Seiten 12 Punkt, darum oben 24.
                 if !isStacked { Spacer(minLength: 0) }
                 if isLarge {
                     Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
