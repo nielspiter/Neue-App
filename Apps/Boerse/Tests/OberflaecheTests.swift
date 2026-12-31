@@ -303,6 +303,22 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertEqual(AppRecipe.gratisDokumente, 3, "der Satz „3 von 3“ nennt die Zahl fest")
     }
 
+    /// Sehr große Schrift: Der Gratis-Test steht beim Tarif, solange ihn der Knopf nicht nennt.
+    func testShortPlanLineNamesTheTrialOnce() throws {
+        let tarife = Tarif.muster(AppRecipe.config.subscriptions)
+        let jahr = try XCTUnwrap(tarife.first), monat = try XCTUnwrap(tarife.last)
+        XCTAssertTrue(Bezahlseite.kurz(jahr, an: false).contains(T("pay.trial.note", jahr.testTage)))
+        XCTAssertTrue(Bezahlseite.kurz(jahr, an: true).contains(try XCTUnwrap(jahr.proMonat)))
+        XCTAssertEqual(Bezahlseite.kurz(monat, an: true), T("pay.month"))
+    }
+
+    /// Kein Block steht angeschnitten über dem festen Fuß.
+    func testNoBlockIsCutAboveTheFoot() {
+        XCTAssertEqual(WholeBlocks.tops([400, 60, 60, 80], viewport: 500).tops, [0, 400, 500, 560])
+        XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "passt genau")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "höher als der Ausschnitt")
+    }
+
     // MARK: Überschriften
 
     /// Der Titel wird nur so schmal, wie die Zahl der Zeilen gleich bleibt.

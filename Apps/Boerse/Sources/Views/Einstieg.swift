@@ -23,18 +23,51 @@ struct Einstieg: View {
         .fotoBreite()
     }
 
+    @ViewBuilder
     private var begruessung: some View {
+        if schriftgroesse.isAccessibilitySize { grosseBegruessung } else { normaleBegruessung }
+    }
+
+    /// Sehr große Schrift: Name, Titel, Beleg und Frage passen ohne Rollen über den Fuß; was nicht mehr ganz passt, beginnt erst darunter.
+    private var grosseBegruessung: some View {
+        VStack(spacing: 0) {
+            BlockSeite {
+                Group {
+                    AppName().padding(.top, 8).padding(.bottom, Geraet.klein ? 4 : 20)
+                    Titel(T("q.welcome.title"), rang: Geraet.klein ? .abschnitt : .seite)
+                    Text(T("q.welcome.line"))
+                        .font(s.text)
+                        .foregroundStyle(s.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 8)
+                    MusterBeleg().padding(.top, 12)
+                    Text(T("q.welcome.answer"))
+                        .font(s.text)
+                        .foregroundStyle(s.tinte)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                        .padding(.bottom, 24)
+                }
+                .textGrenze()
+                .padding(.horizontal, 20)
+            }
+            fuss.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var normaleBegruessung: some View {
         RollSeite {
             VStack(alignment: .leading, spacing: 0) {
                 AppName().padding(.bottom, Geraet.klein ? 10 : 20)
-                Titel(T("q.welcome.title"), rang: schriftgroesse.isAccessibilitySize ? .seite : .gross)
+                Titel(T("q.welcome.title"), rang: .gross)
                 Text(T("q.welcome.line"))
                     .font(s.text)
                     .foregroundStyle(s.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
                 // Belego zeigt sofort, was es kann: Das Band führt vom Betrag auf dem Beleg zur Frage, darunter steht die Antwort.
-                MusterBeleg().padding(.top, Geraet.klein ? 22 : schriftgroesse.isAccessibilitySize ? 16 : 32)
+                MusterBeleg().padding(.top, Geraet.klein ? 22 : 32)
                 Text(T("q.welcome.answer"))
                     .font(s.text)
                     .foregroundStyle(s.tinte)
@@ -48,19 +81,21 @@ struct Einstieg: View {
             .padding(.bottom, Geraet.klein ? 12 : 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 12) {
-                Text(preisHinweis)
-                    .font(s.klein)
-                    .foregroundStyle(s.leise)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(T("q.finish"), action: weiter)
-                    .buttonStyle(HauptTaste())
-                    .accessibilityIdentifier("einstiegWeiter")
-            }
-            .seitenFuss(linie: schriftgroesse.isAccessibilitySize)
+        .safeAreaInset(edge: .bottom, spacing: 0) { fuss }
+    }
+
+    private var fuss: some View {
+        VStack(spacing: 12) {
+            Text(preisHinweis)
+                .font(s.klein)
+                .foregroundStyle(s.leise)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("q.finish"), action: weiter)
+                .buttonStyle(HauptTaste())
+                .accessibilityIdentifier("einstiegWeiter")
         }
+        .seitenFuss(linie: schriftgroesse.isAccessibilitySize)
     }
 
     /// Der Preis steht schon hier, nicht erst auf der Bezahlseite.

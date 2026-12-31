@@ -109,38 +109,14 @@ struct Bezahlseite: View {
     }
 
     private let s = KassenStil.app
+    private var gross: Bool { schriftgroesse.isAccessibilitySize }
 
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
-        GeometryReader { geo in
-            RollSeite(bis: 52) {
-                VStack(alignment: .leading, spacing: 0) {
-                    kopf
-                    // Auf niedrigen iPhones und bei sehr großer Schrift zuerst die Tarife: So sind beide Preise ohne Rollen zu sehen.
-                    if tarifeZuerst {
-                        preise(tarife, wahl: wahl).padding(.top, 12)
-                        vorteile.padding(.top, 24)
-                    } else {
-                        vorteile.padding(.top, 16)
-                        preise(tarife, wahl: wahl).padding(.top, 20)
-                    }
-                }
-                .padding(.top, 52)
-                .padding(.bottom, 16)
-                .frame(minHeight: geo.size.height, alignment: .top)
-                // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 20)
-                .frame(maxWidth: 640)
-                .frame(maxWidth: .infinity)
-            }
-            // Ein Rollbalken erscheint nur, wo es auch etwas zu rollen gibt.
-            .scrollIndicatorsFlash(onAppear: tarifeZuerst)
-            .scrollBounceBehavior(.basedOnSize)
+        Group {
+            if gross { grosseSeite(tarife, wahl: wahl) } else { seite(tarife, wahl: wahl) }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
-        .overlay(alignment: .topLeading) { schliessen }
         .background(s.grund.ignoresSafeArea())
         .fotoBreite()
         .onAppear { if Foto.schalter("shotMonat") { gewaehlt = tarife.last?.id } }
@@ -152,11 +128,84 @@ struct Bezahlseite: View {
         }
     }
 
-    private var schliessen: some View {
-        Rundknopf(symbol: "xmark", ansage: T("pay.close"), aktion: onClose).padding(.leading, 16)
+    /// Sehr große Schrift: Titel, beide Tarife, Knopf und Abbuchung stehen fest, dazwischen rollt der Rest in ganzen Blöcken.
+    private func grosseSeite(_ tarife: [Tarif], wahl: Tarif?) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Rundknopf(symbol: "xmark", ansage: T("pay.close"), aktion: onClose)
+                Titel(core.paywall.headline)
+                Spacer(minLength: 0)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 4)
+            BlockSeite {
+                Group {
+                    if let satz = core.paywall.subheadline {
+                        Text(satz).font(s.text).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    }
+                    if let wahl { hinweise(wahl).padding(.top, 12) }
+                    ForEach(core.paywall.benefits) { b in grosserVorteil(b).padding(.top, 14) }
+                    VStack(alignment: .leading, spacing: 12) { verweisTasten }
+                        .font(s.klein)
+                        .foregroundStyle(s.leise)
+                        .buttonStyle(.plain)
+                        .padding(.top, 20)
+                        .padding(.bottom, 16)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, 20)
+            }
+            VStack(spacing: 12) {
+                tarifListe(tarife, wahl: wahl)
+                VStack(spacing: 8) {
+                    kaufKnopf(wahl)
+                    abbuchung(wahl)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, Geraet.klein ? 12 : 0)
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .overlay(alignment: .top) { Linie() }
+        }
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
     }
 
-    private var tarifeZuerst: Bool { Geraet.klein || schriftgroesse.isAccessibilitySize }
+    private func seite(_ tarife: [Tarif], wahl: Tarif?) -> some View {
+        GeometryReader { geo in
+            RollSeite(bis: 52) {
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf
+                    // Auf niedrigen iPhones zuerst die Tarife: So sind beide Preise ohne Rollen zu sehen.
+                    if Geraet.klein {
+                        preise(tarife, wahl: wahl).padding(.top, 12)
+                        vorteile.padding(.top, 24)
+                    } else {
+                        vorteile.padding(.top, 16)
+                        preise(tarife, wahl: wahl).padding(.top, 20)
+                    }
+                }
+                .padding(.top, 52)
+                .padding(.bottom, 16)
+                .frame(minHeight: geo.size.height, alignment: .top)
+                .padding(.horizontal, 20)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
+            }
+            // Ein Rollbalken erscheint nur, wo es auch etwas zu rollen gibt.
+            .scrollIndicatorsFlash(onAppear: Geraet.klein)
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
+        .overlay(alignment: .topLeading) {
+            Rundknopf(symbol: "xmark", ansage: T("pay.close"), aktion: onClose).padding(.leading, 16)
+        }
+    }
 
     private func preise(_ tarife: [Tarif], wahl: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -173,8 +222,6 @@ struct Bezahlseite: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        // Höchstens 28 pt, damit der Jahrespreis auch bei größter Schrift ohne Rollen zu sehen ist.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Tarife
@@ -197,7 +244,7 @@ struct Bezahlseite: View {
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: gross ? 8 : 12) {
                 ForEach(tarife) { tarif in
                     Button { gewaehlt = tarif.id } label: { tarifZeile(tarif, an: tarif.id == wahl?.id) }
                         .buttonStyle(.plain)
@@ -207,30 +254,49 @@ struct Bezahlseite: View {
         }
     }
 
+    /// Unter dem Preis bei sehr großer Schrift: Name und Gratis-Test. Ist der Tarif gewählt, nennt der Knopf den Test und hier steht der
+    /// Preis im Monat.
+    static func kurz(_ tarif: Tarif, an: Bool) -> String {
+        if tarif.testTage > 0, !an { return tarif.titel + ", " + T("pay.trial.note", tarif.testTage) }
+        if tarif.guenstiger, let monat = tarif.proMonat { return tarif.titel + ", " + T("pay.perMonthValue", monat) }
+        return tarif.titel
+    }
+
     private func tarifZeile(_ tarif: Tarif, an: Bool) -> some View {
-        let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                                           : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        return anordnung {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tarif.titel).font(s.textStark).foregroundStyle(s.tinte)
-                if tarif.testTage > 0 {
-                    Text(T("pay.trial.note", tarif.testTage)).font(Stil.schrift(.figtree, .semibold, 13, .footnote)).foregroundStyle(s.akzent)
-                        .fixedSize(horizontal: false, vertical: true)
+        let hoehe: CGFloat = !gross && tarif.testTage > 0 ? 80 : 60
+        return Group {
+            if gross {
+                // Der volle Preis, darunter Name und Zusatz in einer Zeile: So passen beide Tarife und der Knopf auf jedes iPhone.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).font(s.textStark).foregroundStyle(s.tinte)
+                    Text(Self.kurz(tarif, an: an)).font(s.klein).foregroundStyle(s.leise)
                 }
-                if tarif.guenstiger, let monat = tarif.proMonat {
-                    Text(T("pay.perMonthValue", monat)).font(s.klein).foregroundStyle(s.leise)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tarif.titel).font(s.textStark).foregroundStyle(s.tinte)
+                        if tarif.testTage > 0 {
+                            Text(T("pay.trial.note", tarif.testTage)).font(Stil.schrift(.figtree, .semibold, 13, .footnote)).foregroundStyle(s.akzent)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if tarif.guenstiger, let monat = tarif.proMonat {
+                            Text(T("pay.perMonthValue", monat)).font(s.klein).foregroundStyle(s.leise)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(tarif.preis).font(s.preis).foregroundStyle(s.tinte).lineLimit(1).fixedSize()
+                            .background { if an { PreisMarke() } }
+                        Text(T("pay.per", tarif.zeitraum)).font(s.klein).foregroundStyle(s.leise)
+                    }
                 }
-            }
-            if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 8) }
-            VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                Text(tarif.preis).font(s.preis).foregroundStyle(s.tinte).lineLimit(1).fixedSize()
-                    .background { if an { PreisMarke() } }
-                Text(T("pay.per", tarif.zeitraum)).font(s.klein).foregroundStyle(s.leise)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 17).padding(.vertical, schriftgroesse.isAccessibilitySize ? 12 : 8)
-        .frame(maxWidth: .infinity, minHeight: tarif.testTage > 0 ? 80 : 60, alignment: .leading)
+        .padding(.horizontal, 17).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: hoehe, alignment: .leading)
         .background(an ? s.auswahl : s.grund, in: RoundedRectangle(cornerRadius: s.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: s.radius, style: .continuous).strokeBorder(an ? s.akzent : stil.papierRand, lineWidth: an ? 2 : 1))
         .contentShape(Rectangle())
@@ -252,48 +318,45 @@ struct Bezahlseite: View {
 
     /// Gratis gegen Plus, ohne Symbole.
     private var vorteile: some View {
-        let gross = schriftgroesse.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 0) {
-            if !gross {
-                HStack(spacing: 0) {
-                    Spacer()
-                    Text(T("pay.col.free")).frame(width: 56)
-                    Text(verbatim: "Plus").font(Stil.schrift(.figtree, .semibold, 13, .footnote)).foregroundStyle(s.akzent).frame(width: 84)
-                }
-                .font(s.klein)
-                .foregroundStyle(s.leise)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer()
+                Text(T("pay.col.free")).frame(width: 56)
+                Text(verbatim: "Plus").font(Stil.schrift(.figtree, .semibold, 13, .footnote)).foregroundStyle(s.akzent).frame(width: 84)
             }
+            .font(s.klein)
+            .foregroundStyle(s.leise)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.bottom, 8)
             ForEach(core.paywall.benefits) { b in
                 Rectangle().fill(s.linie).frame(height: 1)
-                if gross {
-                    // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
-                    VStack(alignment: .leading, spacing: 6) {
-                        nutzen(b.text)
-                        Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
-                        Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
-                    }
-                    .font(s.textStark)
-                    .padding(.vertical, 14)
-                    .accessibilityElement(children: .combine)
-                } else {
-                    HStack(spacing: 0) {
-                        nutzen(b.text)
-                        Spacer(minLength: 4)
-                        wert(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 56)
-                        wert(b.premiumValue ?? AppRecipe.haken).font(stil.zeileStark).foregroundStyle(s.akzent)
-                            .multilineTextAlignment(.center).frame(width: 84)
-                    }
-                    .font(stil.zeile.monospacedDigit())
-                    .padding(.vertical, 4)
-                    .frame(minHeight: 42)
-                    .accessibilityElement(children: .combine)
+                HStack(spacing: 0) {
+                    nutzen(b.text)
+                    Spacer(minLength: 4)
+                    wert(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 56)
+                    wert(b.premiumValue ?? AppRecipe.haken).font(stil.zeileStark).foregroundStyle(s.akzent)
+                        .multilineTextAlignment(.center).frame(width: 84)
                 }
+                .font(stil.zeile.monospacedDigit())
+                .padding(.vertical, 4)
+                .frame(minHeight: 42)
+                .accessibilityElement(children: .combine)
             }
             Rectangle().fill(s.linie).frame(height: 1)
         }
+    }
+
+    /// Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
+    private func grosserVorteil(_ b: PaywallBenefit) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(s.linie).frame(height: 1).padding(.bottom, 8)
+            nutzen(b.text)
+            Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
+            Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
+        }
+        .font(s.textStark)
+        .accessibilityElement(children: .combine)
     }
 
     /// Eine Zeile der Tabelle; nach einem Umbruch folgt klein, was dazu gehört.
@@ -346,34 +409,43 @@ struct Bezahlseite: View {
 
     private func fuss(_ tarif: Tarif?) -> some View {
         VStack(spacing: 8) {
-            Button { Task { await kaufe(tarif) } } label: {
-                Group {
-                    if kauft { ProgressView().tint(s.aufAkzent) } else {
-                        Text((tarif?.testTage ?? 0) > 0 ? T("pay.cta.trial", tarif?.testTage ?? 0) : T("pay.cta.start"))
-                            .font(s.textStark)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .foregroundStyle(s.aufAkzent)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(s.akzent, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(tarif == nil || kauft)
-            if let tarif {
-                Text(Self.preisZeilen(tarif, heute: jetzt).joined(separator: "\n"))
-                    .font(s.klein)
-                    .lineSpacing(2)
-                    .foregroundStyle(s.leise)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            kaufKnopf(tarif)
+            abbuchung(tarif)
             verweise
         }
         .frame(maxWidth: 640)
         .seitenFuss()
+    }
+
+    private func kaufKnopf(_ tarif: Tarif?) -> some View {
+        Button { Task { await kaufe(tarif) } } label: {
+            Group {
+                if kauft { ProgressView().tint(s.aufAkzent) } else {
+                    Text((tarif?.testTage ?? 0) > 0 ? T("pay.cta.trial", tarif?.testTage ?? 0) : T("pay.cta.start"))
+                        .font(s.textStark)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .foregroundStyle(s.aufAkzent)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(s.akzent, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(tarif == nil || kauft)
+    }
+
+    @ViewBuilder
+    private func abbuchung(_ tarif: Tarif?) -> some View {
+        if let tarif {
+            Text(Self.preisZeilen(tarif, heute: jetzt).joined(separator: "\n"))
+                .font(s.klein)
+                .lineSpacing(2)
+                .foregroundStyle(s.leise)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: Kauf

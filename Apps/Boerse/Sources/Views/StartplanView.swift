@@ -302,7 +302,7 @@ struct MusterBeleg: View {
 }
 
 /// Ein Beleg und die Frage zu seiner markierten Zeile, verbunden durch das Band: der Beispielbeleg auf der Begrüßung, der eigene in „Wissen“.
-/// Ab den Bedienungshilfen-Größen stehen nur zwei Zeilen da, und das Band läuft schmal im Seitenrand: So bleibt die Frage ohne Rollen zu sehen.
+/// Ab den Bedienungshilfen-Größen stehen nur zwei Zeilen da (das Beispiel auf dem kleinen iPhone: eine), und das Band läuft schmal im Seitenrand: So bleibt die Frage ohne Rollen zu sehen.
 struct BelegFrage: View {
     let zeilen: [Herkunft.Zeile]
     let markiert: Int
@@ -375,12 +375,12 @@ struct BelegFrage: View {
         .padding(.trailing, Self.platz)
     }
 
-    /// Die erklärte Zeile und die davor.
+    /// Die erklärte Zeile und die davor; beim Beispiel auf dem kleinen iPhone nur die erklärte, sonst fiele die Frage unter den Fuß.
     private var kurz: some View {
         // Die Zeilen bringen je 9 Luft mit; zusammen stehen sie 12 auseinander.
         VStack(alignment: .leading, spacing: -6) {
             if beispiel { BeispielWort().padding(.horizontal, 17).padding(.top, 8) }
-            ForEach(Array(zeilen.enumerated()).filter { $0.offset == markiert || $0.offset == markiert - 1 }, id: \.offset) { i, zeile in
+            ForEach(Array(zeilen.enumerated()).filter { $0.offset == markiert || ($0.offset == markiert - 1 && !(beispiel && Geraet.klein)) }, id: \.offset) { i, zeile in
                 if i == markiert {
                     PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: true, ohneMarke: true)
                         .anchorPreference(key: Musteranker.self, value: .bounds) { [.zeile: $0] }
