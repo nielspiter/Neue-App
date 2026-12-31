@@ -29,6 +29,8 @@ struct FoodResultView: View {
     @State private var showCorrection = false
     @State private var saveFailed = false
     @State private var looksUp = false
+    /// Höhe der festen Leiste unten.
+    @State private var barHeight: CGFloat = 0
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
@@ -61,12 +63,15 @@ struct FoodResultView: View {
             let top: CGFloat = proxy.safeAreaInsets.top
             let isSmall: Bool = PlateSize.isSmall(proxy.size.height)
             let plate: CGFloat = PlateSize.plate(proxy.size.height)
+            let page: CGFloat = proxy.size.height + top
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
-                                           topInset: top + 52, isSmall: isSmall, plate: plate,
-                                           viewport: hidesBar ? proxy.size.height + top : .infinity, isDemo: isDemo)
+                                           topInset: top + 52, rise: PlateSize.rise, isSmall: isSmall, plate: plate,
+                                           viewport: hidesBar ? page : page - barHeight,
+                                           next: hidesBar ? page + proxy.safeAreaInsets.bottom : 0,
+                                           peek: hidesBar ? .infinity : 130, isDemo: isDemo)
                         more.padding(.horizontal, Pass.side).padding(.top, 24)
                     } else if showsHelp {
                         UnreadableHelp(photo: shownPhoto, note: analysis.note, isFood: analysis.isFood,
@@ -85,7 +90,12 @@ struct FoodResultView: View {
             .clearTop()
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2) }
-            .safeAreaInset(edge: .bottom) { if !isLarge, !hidesBar { actions.background(Pass.background).overlay(alignment: .top) { softEdge } } }
+            .safeAreaInset(edge: .bottom) {
+                if !isLarge, !hidesBar {
+                    actions.background(Pass.background).overlay(alignment: .top) { softEdge }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+                }
+            }
         }
         .background(Pass.background.ignoresSafeArea())
         .onAppear(perform: onShown)
@@ -267,11 +277,16 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
+    /// Nur neue Gestaltung: So weit darf der Teller neben die Tasten hinaufrücken.
+    var rise: CGFloat = 0
     /// Nur neue Gestaltung: kleine iPhones bekommen kleinere Abstände, damit Frage, Antworten und Rat im ersten Bild stehen.
     var isSmall = false
     var plate: CGFloat = 160
     /// Unterkante des ersten Bildes; was dort nicht mehr ganz hinpasst, beginnt darunter.
     var viewport: CGFloat = .infinity
+    /// Siehe `WholeBlocks`.
+    var next: CGFloat = 0
+    var peek: CGFloat = .infinity
     var isDemo = false
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
@@ -314,30 +329,30 @@ struct CheckDetailContent: View {
 
     /// Neue Gestaltung: Teller, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
     private var wideBody: some View {
-        WholeBlocks(viewport: viewport) {
-            wideHeader
-            // Zwei Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
-            VStack(alignment: .leading, spacing: 6) { whatToDo }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, isSmall ? 10 : 16)
-            VStack(alignment: .leading, spacing: 6) { checks }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, 6)
-            estimate
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, 10)
-            itemList
-                .padding(.horizontal, Pass.side)
-                .padding(.top, 24)
-            VStack(alignment: .leading, spacing: 20) { furtherSections }
+        VStack(alignment: .leading, spacing: 0) {
+            WholeBlocks(viewport: viewport, next: next, peek: peek) {
+                wideHeader
+                // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
+                if hasTodo { wideBlock(isSmall ? 12 : 20) { whatToDo } }
+                if hasChecks { wideBlock(isSmall ? 10 : 16) { checks } }
+                wideBlock(isSmall ? 10 : 16) { estimate.fixedSize(horizontal: false, vertical: true) }
+                // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
+                wideBlock(24) { itemStart }
+            }
+            itemRest.padding(.horizontal, Pass.side)
+            // Je Abschnitt, damit ohne Abschnitte keine Lücke bleibt.
+            Group { furtherSections }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Pass.side)
                 .padding(.top, 20)
         }
+    }
+
+    private func wideBlock<Block: View>(_ gap: CGFloat, @ViewBuilder _ block: () -> Block) -> some View {
+        VStack(alignment: .leading, spacing: 8) { block() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Pass.side)
+            .padding(.top, gap)
     }
 
     private var stackedBody: some View {
@@ -376,11 +391,16 @@ struct CheckDetailContent: View {
         return isBold && key == "todo.answer" ? "todo.answer.short" : key
     }
 
+    private var hasTodo: Bool { todo != nil || !safer.isEmpty }
+    private var hasChecks: Bool { !analysis.checkYourself.isEmpty || raisesWash }
+    /// Neue Gestaltung: Fett ist nur der eine Satz, was jetzt zu tun ist. Steht er schon bei der Frage oder darüber, bleibt der Weg dorthin normal.
+    private var isSaferBold: Bool { !isBold || (todo == nil && !(editable && doesNotKnow)) }
+
     /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
     @ViewBuilder
     private var advice: some View {
-        if todo != nil || !safer.isEmpty || !analysis.checkYourself.isEmpty || raisesWash {
-            VStack(alignment: .leading, spacing: isBold ? 6 : 12) {
+        if hasTodo || hasChecks {
+            VStack(alignment: .leading, spacing: 12) {
                 whatToDo
                 checks
             }
@@ -394,15 +414,24 @@ struct CheckDetailContent: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if !safer.isEmpty {
-            Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+            Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: isSaferBold)).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     @ViewBuilder
     private var checks: some View {
-        if !analysis.checkYourself.isEmpty {
-            if !safer.isEmpty, !isBold { PassRule() }
+        if isBold {
+            if hasTodo { PassRule().padding(.bottom, isSmall ? 2 : 8) }
+            if !analysis.checkYourself.isEmpty {
+                Text(T("result.check.title")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(analysis.checkYourself.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } else if !analysis.checkYourself.isEmpty {
+            if !safer.isEmpty { PassRule() }
             lines(T("result.check.title"), analysis.checkYourself)
         }
         if raisesWash {
@@ -430,12 +459,12 @@ struct CheckDetailContent: View {
 
     // MARK: Kopf
 
-    /// Neue Gestaltung (Runde 21): großer Teller vor dem Bauch, darunter Urteil, Frage und Antworten über die ganze Breite.
+    /// Neue Gestaltung: Teller vor dem Bauch, darunter Urteil, Frage und Antworten über die ganze Breite. „Passt“ steht neben dem Teller.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private var wideHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PlateHeader(photo: photo, isInside: verdict == .ok, topInset: topInset, plate: plate)
+            PlateHeader(photo: photo, isInside: verdict == .ok, top: topInset - rise, plate: plate, title: verdict == .ok ? headlineText : nil)
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
                     wideHeadline
@@ -451,20 +480,12 @@ struct CheckDetailContent: View {
     private var headlineText: String { T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)) }
     private var dishLine: String { isDemo ? "\(analysis.dishName) · \(coreText("demo.pill"))" : analysis.dishName }
 
-    /// So groß, wie das Urteil in eine Zeile passt; sonst zwei Zeilen.
     private var wideHeadline: some View {
-        let large: CGFloat = isSmall ? 38 : 44
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(dishLine).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 .lineLimit(isDemo ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
-            ViewThatFits(in: .horizontal) {
-                Text(headlineText).font(Pass.head(large, relativeTo: .largeTitle)).lineLimit(1)
-                Text(headlineText).font(Pass.head(36, relativeTo: .largeTitle)).lineLimit(1)
-                Text(headlineText).font(Pass.head(36, relativeTo: .largeTitle)).fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(Pass.ink)
-            .accessibilityAddTraits(.isHeader)
+            if verdict != .ok { BigVerdict(text: headlineText, sizes: [isSmall ? 38 : 44, 36]) }
         }
     }
 
@@ -648,6 +669,36 @@ struct CheckDetailContent: View {
             }
         }
     }
+
+    /// Neue Gestaltung: die Liste in zwei Teilen, damit Überschrift und erste Zutat als Ganzes sichtbar sind oder als Ganzes darunter beginnen.
+    private var itemStart: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title(T(isMenu ? "result.menu.title" : "result.items.title"))
+            PassGroup { rows(Array(listed.prefix(1))) }
+        }
+    }
+
+    private var itemRest: some View {
+        let rest: [FoodItem] = Array(listed.dropFirst())
+        return PassGroup {
+            if !rest.isEmpty {
+                PassRule()
+                rows(rest)
+            }
+            if foldsSettled {
+                PassRule()
+                settledToggle
+                if showsFitting {
+                    PassRule()
+                    rows(settled)
+                }
+            }
+            if !raisesWash { washHint }
+        }
+    }
+
+    /// Zeilen, die ohne Aufklappen zu sehen sind.
+    private var listed: [FoodItem] { foldsSettled ? pending : items }
 
     private func rows(_ list: [FoodItem]) -> some View {
         ForEach(Array(list.enumerated()), id: \.offset) { index, item in
