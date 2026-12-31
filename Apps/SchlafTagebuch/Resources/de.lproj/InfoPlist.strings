@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono stellt zusätzlich einen Ersatzwecker des iPhones, eine Minute nach Ihrer Weckzeit. Er klingelt auch, wenn die App geschlossen ist.";
 "NSCameraUsageDescription" = "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

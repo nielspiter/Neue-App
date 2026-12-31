@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono imposta anche una sveglia di riserva dell’iPhone, un minuto dopo la tua ora. Suona anche ad app chiusa.";
 "NSCameraUsageDescription" = "La fotocamera serve solo per le foto scattate nell’app.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";

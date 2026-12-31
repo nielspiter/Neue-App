@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "O Tintono define também um alarme de reserva do iPhone, um minuto depois da sua hora. Toca mesmo com a app fechada.";
 "NSCameraUsageDescription" = "A câmara serve apenas para fotografias tiradas na app.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

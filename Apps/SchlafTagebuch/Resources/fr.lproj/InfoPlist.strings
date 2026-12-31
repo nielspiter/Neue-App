@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono règle aussi un réveil de secours de l’iPhone, une minute après l’heure prévue. Il sonne même si l’app est fermée.";
 "NSCameraUsageDescription" = "L’appareil photo sert uniquement aux photos prises dans l’app.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";
