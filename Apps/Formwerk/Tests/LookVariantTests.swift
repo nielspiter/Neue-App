@@ -62,7 +62,9 @@ final class LookVariantTests: XCTestCase {
         let both = reading(unsure, unsure)
         XCTAssertEqual(both.shoulders, unsure)
         XCTAssertNil(both.waist)
-        XCTAssertEqual(both.note, .unsure)
+        XCTAssertEqual(both.note, .nextPhoto, "in der Figur steht es schon")
+        XCTAssertNotEqual(T("measure.waiting.next"), T("measure.waiting"))
+        XCTAssertTrue(T("measure.waiting").hasSuffix(T("measure.waiting.next")))
         XCTAssertFalse(both.hasValues)
         XCTAssertEqual(reading(same, unsure).note, .unsure)
         XCTAssertNil(reading(Change(percent: 4), unsure).note, "neben einem belegten Wert kein Satz, es habe sich nichts gezeigt")
@@ -81,7 +83,7 @@ final class LookVariantTests: XCTestCase {
     func testBothArmsStayOnTheScreen() {
         let points = ExampleBody.curve(.init(shoulders: 0.0078))
         for width in [375, 393, 420] as [CGFloat] {
-            for height in [330, 380, 440] as [CGFloat] {
+            for height in [300, 330, 380, 440] as [CGFloat] {
                 let place = BoldHomeMath.place(points: points, size: CGSize(width: width, height: height))
                 let seen: [CGPoint] = points.map(place.point).filter { $0.y > 0 && $0.y < height }
                 XCTAssertGreaterThan(seen.map(\.x).min() ?? 0, 6, "\(width) \(height)")
@@ -106,10 +108,48 @@ final class LookVariantTests: XCTestCase {
     /// Titel, Zahl und Wort enden über der Taille.
     func testNumberLeavesRoomForTheWaist() {
         let points = ExampleBody.curve()
-        for height in [330, 380, 440] as [CGFloat] {
+        for height in [300, 330, 380, 440] as [CGFloat] {
             let place = BoldHomeMath.place(points: points, size: CGSize(width: 375, height: height))
             let room: CGFloat = CGFloat(BoldHomeMath.waistRow - BoldHomeMath.shoulderRow) * place.height
             XCTAssertLessThan(8 + BoldHomeMath.numberSize(place) * 1.2 + 26, room - 14 + 1)
+        }
+    }
+
+    /// Beide Endstriche stehen frei im Körper, auch neben der alten Linie.
+    func testBothTicksStandClearOfTheBodyLine() throws {
+        let place = BoldHomeMath.place(points: ExampleBody.curve(), size: CGSize(width: 393, height: 330))
+        for shoulders in [-0.0078, 0.0078] {
+            let old = ExampleBody.curve()
+            let new = ExampleBody.curve(.init(shoulders: shoulders))
+            let ends = try XCTUnwrap(BoldHomeMath.dimension(new, first: old, place: place))
+            for line in [old, new] {
+                let edges = try XCTUnwrap(BoldHomeMath.ruler(line, place: place))
+                XCTAssertGreaterThanOrEqual(ends.left.x - edges.left.x, BoldHomeMath.tickGap - 0.01)
+                XCTAssertGreaterThanOrEqual(edges.right.x - ends.right.x, BoldHomeMath.tickGap - 0.01)
+            }
+        }
+    }
+
+    /// Die Lupe bleibt im Bild und berührt weder Körperlinie noch Messlinie.
+    func testLoupeStaysInTheFreeCorner() {
+        let points = ExampleBody.curve(.init(shoulders: 0.0095))
+        for width in [375, 393, 420, 440] as [CGFloat] {
+            for height in [300, 330, 440] as [CGFloat] {
+                let place = BoldHomeMath.place(points: points, size: CGSize(width: width, height: height))
+                let loupe = BoldHomeMath.loupe(points, place: place, width: width, headroom: 44)
+                let radius: CGFloat = loupe.diameter / 2
+                XCTAssertLessThanOrEqual(loupe.center.x + radius, width - 15)
+                XCTAssertGreaterThanOrEqual(loupe.center.y - radius, -44.01)
+                for point in points.map(place.point) where point.y > 0 {
+                    let dx: CGFloat = point.x - loupe.center.x
+                    let dy: CGFloat = point.y - loupe.center.y
+                    XCTAssertGreaterThan((dx * dx + dy * dy).squareRoot(), radius + 2, "\(width) \(height)")
+                }
+                let ring: CGFloat = loupe.diameter / ShoulderLoupe.zoom / 2
+                let spot: CGFloat = place.point(CGPoint(x: 0, y: BoldHomeMath.loupeRow)).y
+                let ruler: CGFloat = place.point(CGPoint(x: 0, y: BoldHomeMath.shoulderRow)).y
+                XCTAssertGreaterThan(spot - ring, ruler, "der Ring liegt unter der Messlinie")
+            }
         }
     }
 }

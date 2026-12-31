@@ -473,6 +473,7 @@
 "detail.clothes.same" = "Dieselbe wie am %@";
 "detail.clothes.other" = "Eine andere";
 "measure.waiting" = "Noch unsicher. Erst das nächste passende Foto zeigt, ob sich etwas verändert hat.";
+"measure.waiting.next" = "Erst das nächste passende Foto zeigt, ob sich etwas verändert hat.";
 "face.without" = "Ohne dieses Foto auswerten";
 "face.leaning" = "Dein Kopf ist nicht gerade über den Schultern. Schau geradeaus und halte den Kopf aufrecht.";
 "face.unsure.side" = "Dein Kopf ist von der Seite nicht sicher zu erkennen. Schau geradeaus und lass Ohr und Hals frei.";

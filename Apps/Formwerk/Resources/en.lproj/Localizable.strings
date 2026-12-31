@@ -473,6 +473,7 @@
 "detail.clothes.same" = "Same as on %@";
 "detail.clothes.other" = "Something else";
 "measure.waiting" = "Not certain yet. Only the next matching photo will show whether something has changed.";
+"measure.waiting.next" = "Only the next matching photo will show whether something has changed.";
 "face.without" = "Analyse without this photo";
 "face.leaning" = "Your head isn’t straight above your shoulders. Look straight ahead and keep your head upright.";
 "face.unsure.side" = "Your head can’t be made out reliably from the side. Look straight ahead and keep your ear and neck uncovered.";

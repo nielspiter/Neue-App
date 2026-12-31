@@ -473,6 +473,7 @@
 "detail.clothes.same" = "Dezelfde als op %@";
 "detail.clothes.other" = "Andere kleding";
 "measure.waiting" = "Nog niet zeker. Pas de volgende vergelijkbare foto laat zien of er iets is veranderd.";
+"measure.waiting.next" = "Pas de volgende vergelijkbare foto laat zien of er iets is veranderd.";
 "face.without" = "Zonder deze foto analyseren";
 "face.leaning" = "Je hoofd staat niet recht boven je schouders. Kijk recht vooruit en houd je hoofd rechtop.";
 "face.unsure.side" = "Van opzij is je hoofd niet zeker te herkennen. Kijk recht vooruit en houd je oor en hals vrij.";

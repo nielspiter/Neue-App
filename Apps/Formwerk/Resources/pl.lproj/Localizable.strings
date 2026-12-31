@@ -473,6 +473,7 @@
 "detail.clothes.same" = "Ten sam co %@";
 "detail.clothes.other" = "Inny strój";
 "measure.waiting" = "Jeszcze niepewne. Dopiero następne pasujące zdjęcie pokaże, czy coś się zmieniło.";
+"measure.waiting.next" = "Dopiero następne pasujące zdjęcie pokaże, czy coś się zmieniło.";
 "face.without" = "Analizuj bez tego zdjęcia";
 "face.leaning" = "Głowa nie jest prosto nad ramionami. Patrz przed siebie i trzymaj głowę prosto.";
 "face.unsure.side" = "Z boku nie widać wyraźnie głowy. Patrz przed siebie i odsłoń ucho oraz szyję.";

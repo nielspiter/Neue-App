@@ -94,25 +94,48 @@ struct HomeView: View {
     private func boldPage(_ story: LineStory?, size: CGSize) -> some View {
         let reading = BoldHomeReading(comparison: story?.comparison, isProtected: care != nil,
                                       hidesNumbers: plan?.hidesNumbers == true, photos: checkIns.count)
-        VStack(alignment: .leading, spacing: 16) {
-            header
-            // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
-            if let careText { CareNote(text: careText) }
+        // Kein Block steht halb im Auslauf über den Knöpfen: Was nicht mehr ganz passt, beginnt darunter.
+        FoldStack(fold: max(size.height - Self.boldTop - Self.buttonBar - FoldStack.edge, 0), spacing: 8) {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
+                if let careText { CareNote(text: careText) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, FormLayout.margin)
+            // So hoch, dass Übungen, Trainingswoche und der Hinweis auf dem iPhone Air noch über den Knöpfen stehen.
+            BoldHomeStage(story: story, reading: reading, photoID: latest?.id.uuidString ?? "",
+                          size: CGSize(width: size.width, height: min(max(size.height - 500, 300), 440)), headroom: loupeRoom)
+                .contentShape(Rectangle())
+                .onTapGesture { if checkIns.count >= 2 { onCompare() } }
+                .accessibilityElement(children: .contain)
+                .accessibilityAction(named: T("tab.compare")) { if checkIns.count >= 2 { onCompare() } }
+                // Luft zwischen Datum und Hals.
+                .foldGap(Self.neckGap)
+            boldCaption(story, reading).foldGap(4)
+            exercises.padding(.horizontal, FormLayout.margin)
+            training.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, FormLayout.margin)
+            planOver.padding(.horizontal, FormLayout.margin)
+            disclaimer.padding(.horizontal, FormLayout.margin).foldGap(20)
         }
-        .padding(.horizontal, FormLayout.margin)
-        .padding(.top, 20)
-        // So hoch, dass Übungen, Trainingswoche und der Hinweis auf dem iPhone Air noch über den Knöpfen stehen.
-        BoldHomeStage(story: story, reading: reading, photoID: latest?.id.uuidString ?? "",
-                      size: CGSize(width: size.width, height: min(max(size.height - 462, 330), 440)))
-            .contentShape(Rectangle())
-            .onTapGesture { if checkIns.count >= 2 { onCompare() } }
-            .accessibilityElement(children: .contain)
-            .accessibilityAction(named: T("tab.compare")) { if checkIns.count >= 2 { onCompare() } }
+        .padding(.top, Self.boldTop)
+    }
+
+    private static let boldTop: CGFloat = 20
+    private static let neckGap: CGFloat = 22
+    /// Höhe der festen Knöpfe mit ihrem Rand.
+    private static let buttonBar: CGFloat = 84
+
+    /// Neben einem kurzen Datum ist rechts Platz für die Lupe; ein ganzer Satz oder große Schrift braucht die Breite selbst.
+    private var loupeRoom: CGFloat {
+        let isShort: Bool = !isDue && typeSize <= .xLarge && careText == nil
+        return isShort ? Self.neckGap + 22 : Self.neckGap - 6
+    }
+
+    private func boldCaption(_ story: LineStory?, _ reading: BoldHomeReading) -> some View {
         BoldHomeCaption(sides: story?.sides ?? LineGap.Sides(), note: reading.note, since: boldSince(story, reading),
                         showsExampleNote: reading.hasValues && ScreenshotSupport.showsExamples)
             .padding(.horizontal, FormLayout.margin)
-            .padding(.top, 4)
-        belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 8)
     }
 
     /// Auch bei „gleich“ steht da, womit verglichen wurde.

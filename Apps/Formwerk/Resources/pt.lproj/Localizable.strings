@@ -473,6 +473,7 @@
 "detail.clothes.same" = "A mesma que em %@";
 "detail.clothes.other" = "Outra";
 "measure.waiting" = "Ainda não é certo. Só a próxima foto comparável mostrará se algo mudou.";
+"measure.waiting.next" = "Só a próxima foto comparável mostrará se algo mudou.";
 "face.without" = "Analisar sem esta foto";
 "face.leaning" = "A cabeça não está direita sobre os ombros. Olhe em frente e mantenha a cabeça direita.";
 "face.unsure.side" = "De lado, a sua cabeça não é reconhecida com certeza. Olhe em frente e deixe a orelha e o pescoço à vista.";
