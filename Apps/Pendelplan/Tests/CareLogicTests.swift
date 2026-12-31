@@ -231,6 +231,42 @@ final class CareLogicTests: XCTestCase {
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: place.path).contains { $0.hasPrefix("beschaedigt-") })
     }
 
+    /// Die beschädigte Datei liegt danach unverändert daneben, nicht mehr an ihrer alten Stelle.
+    @MainActor
+    func testDamagedFileIsMovedAsItWas() throws {
+        let place = folder()
+        defer { try? FileManager.default.removeItem(at: place) }
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        let file = place.appendingPathComponent(DataStore.fileName)
+        try Data("{kaputt".utf8).write(to: file)
+        let store = DataStore(folder: place, holidayFile: nil)
+        XCTAssertTrue(store.foundDamagedFile)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let kept = try XCTUnwrap(try FileManager.default.contentsOfDirectory(atPath: place.path).first { $0.hasPrefix("beschaedigt-") })
+        XCTAssertEqual(try Data(contentsOf: place.appendingPathComponent(kept)), Data("{kaputt".utf8))
+    }
+
+    /// Ist der neue Stand nicht gesichert, bleibt das Foto, auch wenn der Hinweis schon weggetippt ist.
+    @MainActor
+    func testReceiptStaysWhileTheFileIsOld() throws {
+        let place = folder()
+        defer { try? FileManager.default.removeItem(at: place) }
+        let store = DataStore(folder: place, holidayFile: nil)
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
+        let name = try XCTUnwrap(store.saveReceipt(image))
+        var expense = Expense(title: "Jacke", amountCents: 100, day: monday, category: .clothing)
+        expense.receiptFile = name
+        store.update { $0.expenses = [expense] }
+        // Ein voller Ordner an der Stelle der Datei: Schreiben scheitert.
+        try FileManager.default.removeItem(at: store.fileURL)
+        try FileManager.default.createDirectory(at: store.fileURL.appendingPathComponent("x"), withIntermediateDirectories: true)
+        store.deleteExpense(expense.id)
+        XCTAssertTrue(store.saveFailed)
+        store.saveFailed = false
+        store.removeOrphanReceipts()
+        XCTAssertNotNil(store.receiptImage(name))
+    }
+
     @MainActor
     func testReceiptPhotoGoesWithItsExpense() throws {
         let place = folder()

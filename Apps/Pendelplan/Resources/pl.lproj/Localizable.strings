@@ -221,7 +221,7 @@
 "scan.step.3" = "Przygotowuję propozycje do sprawdzenia …";
 "scan.extra.page" = "Kolejna strona";
 "scan.extra.page.hint" = "Przy dwustronnych listach — tył.";
-"scan.consent" = "Do odczytu trafia tylko zdjęcie dokumentu z językiem i datą, bez imion z aplikacji.";
+"scan.consent" = "Do odczytu trafiają tylko zdjęcia dokumentu z językiem, krajem, datą i losowym identyfikatorem, bez imion z aplikacji.";
 "scan.privacy" = "Tylko to zdjęcie jest wysyłane do odczytu i nie jest tam przechowywane.";
 "scan.reject.title" = "Nie rozpoznano dokumentu";
 "scan.reject.tip" = "Zrób zdjęcie listu, ogłoszenia lub paragonu z datą lub kwotą.";

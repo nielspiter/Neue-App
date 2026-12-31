@@ -221,7 +221,7 @@
 "scan.step.3" = "Voorstellen klaarzetten …";
 "scan.extra.page" = "Volgende pagina";
 "scan.extra.page.hint" = "Bij dubbelzijdige brieven de achterkant.";
-"scan.consent" = "Alleen de foto van het document wordt verstuurd om te lezen, met taal en datum, geen namen uit de app.";
+"scan.consent" = "Alleen de foto’s van het document worden verstuurd om te lezen, met taal, land, datum en een willekeurige code, geen namen uit de app.";
 "scan.privacy" = "Alleen deze foto wordt verstuurd om te lezen en daar niet bewaard.";
 "scan.reject.title" = "Geen document herkend";
 "scan.reject.tip" = "Fotografeer een brief, mededeling of bon met een datum of bedrag.";

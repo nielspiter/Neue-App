@@ -221,7 +221,7 @@
 "scan.step.3" = "A preparar sugestões para verificar …";
 "scan.extra.page" = "Outra página";
 "scan.extra.page.hint" = "Em cartas de duas páginas, o verso.";
-"scan.consent" = "Para leitura vai só a foto do documento, com idioma e data, sem nomes da app.";
+"scan.consent" = "Para leitura vão só as fotos do documento, com idioma, país, data e um identificador aleatório, sem nomes da app.";
 "scan.privacy" = "Só esta foto é enviada para leitura e não é guardada lá.";
 "scan.reject.title" = "Nenhum documento reconhecido";
 "scan.reject.tip" = "Fotografa uma carta, aviso ou recibo com data ou valor.";

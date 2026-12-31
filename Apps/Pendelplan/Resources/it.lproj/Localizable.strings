@@ -221,7 +221,7 @@
 "scan.step.3" = "Preparo i suggerimenti da controllare …";
 "scan.extra.page" = "Altra pagina";
 "scan.extra.page.hint" = "Per lettere fronte-retro, il retro.";
-"scan.consent" = "Per la lettura va solo la foto del documento, con lingua e data, nessun nome dall’app.";
+"scan.consent" = "Per la lettura vanno solo le foto del documento, con lingua, paese, data e un identificativo casuale, nessun nome dall’app.";
 "scan.privacy" = "Viene inviata solo questa foto per la lettura e non viene conservata.";
 "scan.reject.title" = "Nessun documento riconosciuto";
 "scan.reject.tip" = "Fotografa una lettera, un avviso o uno scontrino con data o importo.";

@@ -20,6 +20,8 @@ final class DataStore {
     var foundDamagedFile = false
     /// Das letzte Speichern ist fehlgeschlagen (z. B. Speicher voll).
     var saveFailed = false
+    /// Der Stand im Speicher ist noch nicht in der Datei. Anders als `saveFailed` bleibt das, wenn der Hinweis weggetippt ist.
+    @ObservationIgnored private var isUnsaved = false
     /// Nach dem Löschen steht „Rückgängig“ da, bis es jemand nutzt, schließt oder etwas anderes ändert.
     private(set) var undoOffer: UndoOffer?
 
@@ -84,7 +86,13 @@ final class DataStore {
             data = decoded
         } else {
             let copy = folder.appendingPathComponent("beschaedigt-\(CivilDay(Date()).iso)-\(UUID().uuidString.prefix(6)).json")
-            try? raw.write(to: copy, options: [.atomic, .completeFileProtection])
+            // Umbenennen braucht keinen freien Speicher. Geht selbst das nicht, wird nichts darüber geschrieben.
+            do {
+                try FileManager.default.moveItem(at: fileURL, to: copy)
+            } catch {
+                loadState = .waiting
+                return
+            }
             foundDamagedFile = true
             // Die Belegfotos gehören zur beschädigten Datei: beiseitelegen, sonst räumt die nächste Ausgabe sie als verwaist weg.
             let kept = folder.appendingPathComponent("Belege-zu-\(copy.deletingPathExtension().lastPathComponent)", isDirectory: true)
@@ -181,8 +189,10 @@ final class DataStore {
             let encoded = try JSONEncoder.store.encode(data)
             try encoded.write(to: fileURL, options: [.atomic, .completeFileProtection])
             saveFailed = false
+            isUnsaved = false
         } catch {
             saveFailed = true
+            isUnsaved = true
         }
     }
 
@@ -246,7 +256,8 @@ final class DataStore {
 
     /// Entfernt Belegfotos, zu denen es keine Ausgabe mehr gibt.
     func removeOrphanReceipts() {
-        guard loadState == .ready, !saveFailed else { return }
+        // Solange die Datei den alten Stand hat, gehören seine Fotos noch dazu.
+        guard loadState == .ready, !saveFailed, !isUnsaved else { return }
         // Was „Rückgängig“ zurückholen kann, behält sein Foto.
         let used = Set((data.expenses + (undoOffer?.before.expenses ?? [])).compactMap(\.receiptFile))
         let files = (try? FileManager.default.contentsOfDirectory(at: receiptFolder, includingPropertiesForKeys: nil)) ?? []

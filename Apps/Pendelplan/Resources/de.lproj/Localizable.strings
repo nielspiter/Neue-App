@@ -221,7 +221,7 @@
 "scan.step.3" = "Bereite Vorschläge zum Prüfen vor …";
 "scan.extra.page" = "Weitere Seite";
 "scan.extra.page.hint" = "Bei zweiseitigen Briefen die Rückseite.";
-"scan.consent" = "Zur Auswertung geht nur das Foto des Dokuments mit Sprache und Datum, keine Namen aus der App.";
+"scan.consent" = "Zur Auswertung gehen nur die Fotos des Dokuments, mit Sprache, Land, Datum und einer zufälligen Kennung. Namen aus der App gehen nicht mit.";
 "scan.privacy" = "Nur dieses Foto wird zur Auswertung gesendet und dort nicht gespeichert.";
 "scan.reject.title" = "Kein Dokument erkannt";
 "scan.reject.tip" = "Fotografiere einen Elternbrief, Aushang oder Beleg mit Datum oder Betrag.";

@@ -221,7 +221,7 @@
 "scan.step.3" = "Preparing suggestions to check …";
 "scan.extra.page" = "Another page";
 "scan.extra.page.hint" = "For two-page letters, the back side.";
-"scan.consent" = "Only the photo of the document goes for reading, with language and date, no names from the app.";
+"scan.consent" = "Only the photos of the document go for reading, with language, country, date and a random ID. No names from the app are sent.";
 "scan.privacy" = "Only this photo is sent for reading and is not stored there.";
 "scan.reject.title" = "No document found";
 "scan.reject.tip" = "Photograph a school letter, notice or receipt with a date or amount.";

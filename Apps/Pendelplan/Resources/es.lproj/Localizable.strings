@@ -221,7 +221,7 @@
 "scan.step.3" = "Preparando sugerencias para revisar …";
 "scan.extra.page" = "Otra página";
 "scan.extra.page.hint" = "En cartas de dos caras, el reverso.";
-"scan.consent" = "Solo se envía para leer la foto del documento, con idioma y fecha, sin nombres de la app.";
+"scan.consent" = "Solo se envían para leer las fotos del documento, con idioma, país, fecha y un identificador aleatorio, sin nombres de la app.";
 "scan.privacy" = "Solo se envía esta foto para leerla y no se guarda allí.";
 "scan.reject.title" = "No se reconoce ningún documento";
 "scan.reject.tip" = "Fotografía una carta, aviso o recibo con fecha o importe.";

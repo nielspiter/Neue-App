@@ -221,7 +221,7 @@
 "scan.step.3" = "Préparation des propositions …";
 "scan.extra.page" = "Autre page";
 "scan.extra.page.hint" = "Pour les courriers recto verso, le verso.";
-"scan.consent" = "Seule la photo du document est envoyée pour lecture, avec la langue et la date, sans aucun nom de l’app.";
+"scan.consent" = "Seules les photos du document sont envoyées pour lecture, avec la langue, le pays, la date et un identifiant aléatoire, sans aucun nom de l’app.";
 "scan.privacy" = "Seule cette photo est envoyée pour lecture et n’y est pas conservée.";
 "scan.reject.title" = "Aucun document reconnu";
 "scan.reject.tip" = "Photographie un courrier, une affiche ou un reçu avec une date ou un montant.";
