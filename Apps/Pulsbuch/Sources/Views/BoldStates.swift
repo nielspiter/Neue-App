@@ -56,17 +56,17 @@ struct BoldVeryHighPage: View {
                 }
                 .overlay(alignment: .bottom) { if isLarge { edge } }
                 if isLarge {
-                    ScrollView { page(isCompact: true, showsTitle: false, width: width) }.overlay(alignment: .bottom) { edge }
+                    ScrollView { page(isCompact: true, showsTitle: false, closes: false, width: width) }.overlay(alignment: .bottom) { edge }
                 } else {
                     ViewThatFits(in: .vertical) {
-                        page(isCompact: isCompact, showsTitle: !isCompact, width: width).frame(maxHeight: .infinity, alignment: .top)
+                        page(isCompact: isCompact, showsTitle: !isCompact, closes: !isCompact, width: width).frame(maxHeight: .infinity, alignment: .top)
                         // Passt es so nicht, rückt erst alles enger zusammen.
-                        page(isCompact: true, showsTitle: !isCompact, width: width).frame(maxHeight: .infinity, alignment: .top)
+                        page(isCompact: true, showsTitle: !isCompact, closes: !isCompact, width: width).frame(maxHeight: .infinity, alignment: .top)
                         // Nur wo die Seite rollt, trennt eine Linie sie von den festen Knöpfen.
-                        ScrollView { page(isCompact: true, showsTitle: !isCompact, width: width) }.overlay(alignment: .bottom) { edge }
+                        ScrollView { page(isCompact: true, showsTitle: !isCompact, closes: !isCompact, width: width) }.overlay(alignment: .bottom) { edge }
                     }
                 }
-                foot
+                foot(closes: !isCompact)
             }
         }
         .background(Praxis.paper)
@@ -74,17 +74,18 @@ struct BoldVeryHighPage: View {
 
     private var edge: some View { Rectangle().fill(Praxis.line).frame(height: 1).accessibilityHidden(true) }
 
-    private var foot: some View {
+    /// Auf dem kleinen iPhone steht „Hinweis schließen“ unter Schritt 3, sonst verdeckt der Fuß „rufen Sie Ihre Arztpraxis an“.
+    private func foot(closes: Bool) -> some View {
         VStack(spacing: 2) {
             Button(action: onAdd) { Text(T(isLarge ? "entry.add.short" : "entry.add")) }
                 .buttonStyle(ActionButtonStyle(isPrimary: false, isShort: isLarge))
                 .accessibilityLabel(T("entry.add"))
                 .accessibilityIdentifier("today.add")
-            if !isLarge { closeButton }
+            if closes { closeButton }
         }
         .padding(.horizontal, Praxis.gutter)
         .padding(.top, 10)
-        .padding(.bottom, isLarge ? 12 : 4)
+        .padding(.bottom, closes ? 4 : 12)
     }
 
     private var closeButton: some View {
@@ -93,7 +94,7 @@ struct BoldVeryHighPage: View {
             .accessibilityIdentifier("veryhigh.close")
     }
 
-    private func page(isCompact: Bool, showsTitle: Bool, width: CGFloat) -> some View {
+    private func page(isCompact: Bool, showsTitle: Bool, closes: Bool, width: CGFloat) -> some View {
         let gap: CGFloat = isCompact ? 10 : 16
         return VStack(alignment: .leading, spacing: 0) {
             if isLarge {
@@ -117,7 +118,7 @@ struct BoldVeryHighPage: View {
             wait
             edge
             step(3, isCompact: isCompact)
-            if isLarge { closeButton.padding(.vertical, 12) }
+            if !closes { closeButton.padding(.vertical, isLarge ? 12 : 2) }
         }
         .foregroundStyle(Praxis.ink)
         .fixedSize(horizontal: false, vertical: true)
