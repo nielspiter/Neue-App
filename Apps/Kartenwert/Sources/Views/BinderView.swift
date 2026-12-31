@@ -860,7 +860,7 @@ private struct PageMark: View {
                     ForEach(0..<3, id: \.self) { column in
                         RoundedRectangle(cornerRadius: 1.2, style: .continuous)
                             .fill(filled[row * 3 + column] ? KWStyle.fg : empty)
-                            .frame(width: 8, height: 8)
+                            .frame(width: isAlbum ? 7 : 8, height: isAlbum ? 7 : 8)
                     }
                 }
             }

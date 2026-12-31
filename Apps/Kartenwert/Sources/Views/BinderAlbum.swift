@@ -7,10 +7,10 @@ import PhotoCore
 /// Maße der Albumseite.
 enum AlbumPage {
     /// Rand der Seite zum Bildschirm.
-    static let margin: CGFloat = 12
+    static let margin: CGFloat = 8
     static let radius: CGFloat = 18
     /// Platz im Fach: über der Karte, zwischen Karte und Preis, unter dem Preis bis zur Naht, links und rechts.
-    static let top: CGFloat = 8, priceGap: CGFloat = 6, bottom: CGFloat = 8, aside: CGFloat = 12
+    static let top: CGFloat = 8, priceGap: CGFloat = 6, bottom: CGFloat = 8, aside: CGFloat = 9
 
     static func cellWidth(_ width: CGFloat) -> CGFloat { max((width - 2 * margin) / 3, 40) }
 
@@ -71,7 +71,6 @@ struct AlbumSheet<Pocket: View>: View {
                         pocket(row * 3 + column)
                             .frame(width: cell.width, height: cell.height, alignment: .top)
                             .clipped()
-                            .overlay { foil }
                     }
                 }
             }
@@ -80,13 +79,6 @@ struct AlbumSheet<Pocket: View>: View {
         .overlay { seams }
         .clipShape(shape)
         .background { shape.fill(AlbumPage.paper).shadow(color: KWStyle.shade.opacity(0.22), radius: 9, y: 5) }
-    }
-
-    /// Lichtstreifen der Klarsichtfolie.
-    private var foil: some View {
-        LinearGradient(gradient: AlbumPage.sheen, startPoint: .topLeading, endPoint: .bottomTrailing)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 
     private var seams: some View {
@@ -153,7 +145,8 @@ struct AlbumCard: View {
     }
 }
 
-/// Leeres Fach: vertieft, in der Mitte die fehlende Nummer.
+/// Leeres Fach: vertieft, mit dem Lichtstreifen der Folie, in der Mitte leise die fehlende Nummer. Über Karten liegt kein Glanz,
+/// er nähme ihnen Farbe und Schärfe.
 struct AlbumGap: View {
     var number: String?
     let width: CGFloat
@@ -162,12 +155,13 @@ struct AlbumGap: View {
         let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
         shape
             .fill(Color(uiColor: KWStyle.uiColor(0x050718)).opacity(0.36))
+            .overlay { LinearGradient(gradient: AlbumPage.sheen, startPoint: .topLeading, endPoint: .bottomTrailing).clipShape(shape) }
             .overlay { shape.strokeBorder(.white.opacity(0.08), lineWidth: 1) }
             .overlay {
                 if let number {
                     // Die Nummer wächst mit der Schrift, höchstens so weit, wie sie in die Tasche passt.
                     Text(number)
-                        .font(.system(size: min(KWStyle.scaled(28, .title), width * 0.36), weight: .light)).monospacedDigit()
+                        .font(.system(size: min(KWStyle.scaled(17, .body), width * 0.3), weight: .regular)).monospacedDigit()
                         .foregroundStyle(KWStyle.muteOnColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
