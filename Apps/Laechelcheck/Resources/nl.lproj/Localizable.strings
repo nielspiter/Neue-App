@@ -429,6 +429,7 @@
 "cond.lighting.too_bright" = "Te licht. Overbelicht lijken tanden lichter dan ze zijn. Ga een stap van het raam af en vermijd directe zon.";
 "source.trend.start" = "Is een van de eerste twee foto’s maar redelijk vergelijkbaar, dan kan de vergelijking ook beginnen met de eerste twee goed vergelijkbare van de eerste vier weken.";
 "paywall.own" = "Je eerste foto. Hier begint je vergelijking.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "poor.free" = "Het kost geen gratis analyse.";
 "capture.paper" = "Papier";
 "result.goal" = "Je doel: %@";

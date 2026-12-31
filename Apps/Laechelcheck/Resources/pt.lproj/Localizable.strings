@@ -429,6 +429,7 @@
 "cond.lighting.too_bright" = "Demasiado claro. Com sobre-exposição, os dentes parecem mais claros do que são. Afasta-te um passo da janela e evita o sol direto.";
 "source.trend.start" = "Se uma das duas primeiras fotos for só medianamente comparável, a comparação também pode começar nas duas primeiras bem comparáveis das primeiras quatro semanas.";
 "paywall.own" = "A sua primeira foto. A sua comparação começa aqui.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "poor.free" = "Não gasta nenhuma análise gratuita.";
 "capture.paper" = "Folha";
 "result.goal" = "O teu objetivo: %@";

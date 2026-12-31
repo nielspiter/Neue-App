@@ -472,6 +472,8 @@ final class LaechelcheckTests: XCTestCase {
         let charge = Calendar.current.date(byAdding: .day, value: 7, to: now)!.formatted(Day.style(.dateTime.day().month(.wide).year()))
         XCTAssertTrue(yearly.terms(now: now).contains(charge))
         XCTAssertTrue(yearly.terms(now: now).contains("19,99 €"))
+        XCTAssertTrue(yearly.renewalLine.contains("19,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(yearly.renewalLine, T("paywall.renewsLine"))
         let monthly = PlanLine(id: "m", isYearly: false, price: "3,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(monthly.terms(now: now), T("paywall.terms.today", T("paywall.perMonth", "3,99 €")))
     }

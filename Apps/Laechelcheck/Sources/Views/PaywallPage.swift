@@ -20,6 +20,13 @@ struct PlanLine: Identifiable, Equatable {
         return perMonth.map { T("paywall.unit.year.monthly", $0) } ?? T("paywall.unit.year")
     }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -138,16 +145,18 @@ struct PaywallPage: View {
                 }
                 .padding(.horizontal, Smile.margin)
                 .padding(.top, 8)
+                // Die Abbuchung steht vor dem Bild, damit sie ohne Rollen zu lesen ist.
+                finePrint.padding(.horizontal, Smile.margin).padding(.top, 8)
                 example(height: 128).padding(.top, 12)
                 claim(isLarge: false).padding(.horizontal, Smile.margin).padding(.top, 10)
-                limits.padding(.horizontal, Smile.margin).padding(.top, 4)
-                finePrint.padding(.horizontal, Smile.margin).padding(.top, 10).padding(.bottom, 16)
+                limits.padding(.horizontal, Smile.margin).padding(.top, 4).padding(.bottom, 16)
             }
             VStack(spacing: 0) {
                 Rule()
                 VStack(alignment: .leading, spacing: 0) {
                     plans
                     buyButton.padding(.top, 6)
+                    renewalLine.padding(.top, 6)
                     linkLine
                 }
                 .padding(.horizontal, Smile.margin)
@@ -166,15 +175,16 @@ struct PaywallPage: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.horizontal, Smile.margin)
                 .padding(.top, 8)
-                limits.padding(.horizontal, Smile.margin).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 finePrint.padding(.horizontal, Smile.margin).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                limits.padding(.horizontal, Smile.margin).padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 claim(isLarge: true).padding(.horizontal, Smile.margin).padding(.top, 16)
                 example().padding(.top, 20)
                 largeLinks
             }
             VStack(spacing: 0) {
                 Rule()
-                buyButton.padding(.horizontal, Smile.margin).padding(.top, 10).padding(.bottom, 12)
+                buyButton.padding(.horizontal, Smile.margin).padding(.top, 10)
+                renewalLine.padding(.horizontal, Smile.margin).padding(.top, 6).padding(.bottom, 12)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
@@ -387,6 +397,19 @@ struct PaywallPage: View {
             .buttonStyle(PillStyle())
             .disabled(isBuying)
             .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Smile.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 
