@@ -550,6 +550,7 @@
 "care.diabetes" = "Tomas otro medicamento para la diabetes. Comer menos hidratos puede cambiar tu nivel de azúcar. Habla antes sobre keto con tu médico.";
 "paywall.title.diary" = "Saber qué lleva tu comida";
 "paywall.what.diary" = "Fotografiar o describir comidas sin límite, para tu diario.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "practice.confirm.title" = "¿Tu médico ha acordado contigo exactamente este valor?";
 "practice.confirm.body" = "%@ g de hidratos netos al día es muy poco. Es tan estricto como keto.";
 "practice.confirm.yes" = "Sí, acordado";

@@ -550,6 +550,7 @@
 "care.diabetes" = "You take another medicine for diabetes. Eating fewer carbs can change your blood sugar. Please discuss keto with your doctor first.";
 "paywall.title.diary" = "Know what’s in your food";
 "paywall.what.diary" = "Photograph or describe unlimited meals for your diary.";
+"paywall.renewsLine" = "%@, renews automatically";
 "practice.confirm.title" = "Did your doctor agree on exactly this value with you?";
 "practice.confirm.body" = "%@ g of net carbs a day is very little. That is as strict as keto.";
 "practice.confirm.yes" = "Yes, agreed";

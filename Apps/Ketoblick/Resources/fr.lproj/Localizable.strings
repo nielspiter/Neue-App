@@ -550,6 +550,7 @@
 "care.diabetes" = "Tu prends un autre médicament contre le diabète. Manger moins de glucides peut modifier ta glycémie. Parle d’abord du keto avec ton médecin.";
 "paywall.title.diary" = "Savoir ce qu’il y a dedans";
 "paywall.what.diary" = "Photographier ou décrire tes repas sans limite, pour ton journal.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "practice.confirm.title" = "Ton médecin a-t-il convenu exactement de cette valeur avec toi ?";
 "practice.confirm.body" = "%@ g de glucides nets par jour, c’est très peu. C’est aussi strict que le keto.";
 "practice.confirm.yes" = "Oui, convenu";

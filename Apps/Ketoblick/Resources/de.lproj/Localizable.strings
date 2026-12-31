@@ -550,6 +550,7 @@
 "care.diabetes" = "Du nimmst ein anderes Mittel gegen Diabetes. Weniger Kohlenhydrate können deinen Blutzucker verändern. Bitte besprich Keto vorher mit deiner Praxis.";
 "paywall.title.diary" = "Wissen, was drinsteckt";
 "paywall.what.diary" = "Mahlzeiten unbegrenzt fotografieren oder beschreiben, für dein Tagebuch.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "practice.confirm.title" = "Hat deine Praxis genau diesen Wert mit dir vereinbart?";
 "practice.confirm.body" = "%@ g Netto-Kohlenhydrate am Tag sind sehr wenig. Das ist so streng wie Keto.";
 "practice.confirm.yes" = "Ja, vereinbart";

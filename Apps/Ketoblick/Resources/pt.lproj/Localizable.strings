@@ -550,6 +550,7 @@
 "care.diabetes" = "Tomas outro medicamento para a diabetes. Comer menos hidratos pode alterar o teu açúcar no sangue. Fala primeiro sobre keto com o teu médico.";
 "paywall.title.diary" = "Saber o que está na comida";
 "paywall.what.diary" = "Fotografar ou descrever refeições sem limite, para o teu diário.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "practice.confirm.title" = "O teu médico combinou contigo exatamente este valor?";
 "practice.confirm.body" = "%@ g de hidratos líquidos por dia é muito pouco. É tão rigoroso como o keto.";
 "practice.confirm.yes" = "Sim, combinado";

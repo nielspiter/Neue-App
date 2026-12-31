@@ -550,6 +550,7 @@
 "care.diabetes" = "Prendi un altro farmaco per il diabete. Mangiare meno carboidrati può cambiare la tua glicemia. Parla prima della keto con il medico.";
 "paywall.title.diary" = "Sapere che cosa c’è dentro";
 "paywall.what.diary" = "Fotografa o descrivi pasti senza limiti, per il tuo diario.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "practice.confirm.title" = "Il medico ha concordato con te proprio questo valore?";
 "practice.confirm.body" = "%@ g di carboidrati netti al giorno sono pochissimi. È rigido come la keto.";
 "practice.confirm.yes" = "Sì, concordato";

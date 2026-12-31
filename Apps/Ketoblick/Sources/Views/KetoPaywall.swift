@@ -13,6 +13,13 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erste Abbuchung mit Tag und Betrag, Verlängerung und Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         let renewal = T(isYearly ? "paywall.renews.year" : "paywall.renews.month")
@@ -151,6 +158,7 @@ struct KetoPaywall: View {
                 VStack(spacing: 0) {
                     plans
                     buyButton.padding(.top, 8)
+                    renewalLine.padding(.top, 6)
                 }
                 // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
                 .fixedSize(horizontal: false, vertical: true)
@@ -321,6 +329,19 @@ struct KetoPaywall: View {
     private var finePrint: some View {
         if let offer = selected {
             fineText([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
+        }
+    }
+
+    /// Steht fest am Kaufknopf: Betrag und Verlängerung des gewählten Abos sind so immer zu sehen, auch wenn die Bedingungen rollen.
+    @ViewBuilder private var renewalLine: some View {
+        if let offer = selected {
+            Text(offer.renewalLine)
+                .font(.footnote)
+                .foregroundStyle(Tone.text)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("paywall.renewal")
         }
     }
 

@@ -550,6 +550,7 @@
 "care.diabetes" = "Bierzesz inny lek na cukrzycę. Mniejsza ilość węglowodanów może zmienić twój poziom cukru. Najpierw omów keto z lekarzem.";
 "paywall.title.diary" = "Wiedzieć, co jest w jedzeniu";
 "paywall.what.diary" = "Fotografuj lub opisuj posiłki bez limitu, do swojego dziennika.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "practice.confirm.title" = "Czy lekarz uzgodnił z tobą dokładnie tę wartość?";
 "practice.confirm.body" = "%@ g węglowodanów netto dziennie to bardzo mało. To tak rygorystyczne jak keto.";
 "practice.confirm.yes" = "Tak, uzgodniono";

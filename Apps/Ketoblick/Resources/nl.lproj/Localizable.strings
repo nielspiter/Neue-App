@@ -550,6 +550,7 @@
 "care.diabetes" = "Je gebruikt een ander medicijn tegen diabetes. Minder koolhydraten eten kan je bloedsuiker veranderen. Bespreek keto eerst met je arts.";
 "paywall.title.diary" = "Weten wat erin zit";
 "paywall.what.diary" = "Onbeperkt maaltijden fotograferen of beschrijven, voor je dagboek.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "practice.confirm.title" = "Heeft je arts precies deze waarde met je afgesproken?";
 "practice.confirm.body" = "%@ g netto koolhydraten per dag is heel weinig. Dat is net zo streng als keto.";
 "practice.confirm.yes" = "Ja, afgesproken";
