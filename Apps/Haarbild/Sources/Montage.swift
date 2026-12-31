@@ -156,8 +156,10 @@ enum Montage {
     /// - Parameters:
     ///   - page: sichtbare Höhe der Seite über dem Knopf.
     ///   - hasMoreText: Unter den Fotos steht ein Rat oder eine Erklärung.
-    static func photoHeight(page: CGFloat, hasMoreText: Bool) -> CGFloat {
+    ///   - hasRules: Darunter stehen die Regeln für das nächste Foto. Sie sollen alle zu sehen sein.
+    static func photoHeight(page: CGFloat, hasMoreText: Bool, hasRules: Bool = false) -> CGFloat {
         let extra: CGFloat = max(page - 520, 0)
+        if hasRules { return min(96 + extra * 0.05, 140) }
         let wanted: CGFloat = hasMoreText ? 96 + extra * 0.26 : 120 + extra * 0.26
         return min(wanted, 190)
     }

@@ -307,6 +307,9 @@ final class MontageTests: XCTestCase {
             let more = Montage.photoHeight(page: page, hasMoreText: true)
             XCTAssertLessThanOrEqual(more, calm)
             XCTAssertGreaterThanOrEqual(more, 96)
+            let rules = Montage.photoHeight(page: page, hasMoreText: true, hasRules: true)
+            XCTAssertLessThanOrEqual(rules, more)
+            XCTAssertGreaterThanOrEqual(rules, 96)
             XCTAssertLessThan(calm * 2 + Montage.line, page * 0.55, "darunter bleibt Platz für Worte und Hinweis")
         }
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))

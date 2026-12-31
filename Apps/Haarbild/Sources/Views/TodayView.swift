@@ -433,7 +433,8 @@ struct TodayView: View {
         }
         .padding(.horizontal, Ink.margin)
         VStack(spacing: 0) {
-            montage(board, height: isLarge ? 180 : Montage.photoHeight(page: size.height, hasMoreText: hasMoreText(board)))
+            montage(board, height: isLarge ? 180 : Montage.photoHeight(page: size.height, hasMoreText: hasMoreText(board),
+                                                                    hasRules: board.isOut && story != nil))
             SampleNote()
         }
         .padding(.top, 12)
