@@ -164,6 +164,36 @@ extension SourceFinder {
         return CGRect(x: all.minX, y: all.midY - height / 2, width: all.width, height: height)
     }
 
+    /// Wörter auf der Seite, die den Wortlaut der richtigen Antwort verraten, je Zeile zu Streifen zusammengefasst. Was schon in der Frage oder in
+    /// einer falschen Antwort steht (`known`), verrät nichts und bleibt lesbar; `covered` ist die Stelle selbst.
+    static func traces(of answer: String, known: String, in lines: [Line], besides covered: [CGRect]) -> [CGRect] {
+        let open = keys(known)
+        let wanted = keys(answer).subtracting(open)
+        guard !wanted.isEmpty else { return [] }
+        func gives(_ word: Word) -> Bool { keys(word.text).contains { key in !open.contains(key) && wanted.contains { isSameWord($0, key) } } }
+        var strips: [CGRect] = []
+        for line in lines {
+            var run: [CGRect] = []
+            for word in line.words {
+                if gives(word) {
+                    run.append(withoutColon(word))
+                } else {
+                    if let found = strip(over: run) { strips.append(found) }
+                    run = []
+                }
+            }
+            if let found = strip(over: run) { strips.append(found) }
+        }
+        return strips.flatMap { Place.outside($0, of: covered) }
+    }
+
+    /// Dasselbe Wort bis auf die Endung („zerstört“ und „Zerstörung“), aber nicht „Insulinmangel“ und „Insulinresistenz“.
+    static func isSameWord(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        let shared = a.commonPrefix(with: b).count
+        return shared >= 6 && min(a.count, b.count) - shared <= 3
+    }
+
     /// Letztes Wort einer Klammer mit einer Zahl, die gleich hinter `index` in derselben Zeile steht.
     private static func bracketedValue(after index: Int, in tokens: [(line: Int, word: Word)]) -> Int? {
         let start = index + 1

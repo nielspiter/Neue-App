@@ -117,23 +117,28 @@ struct LetterDot: View {
     let isSelected: Bool
     /// Ausgeschlossen: blass wie der durchgestrichene Text daneben.
     let isStruck: Bool
+    /// Falsch gewählt: rot wie Text und Kreuz daneben.
+    let isWrong: Bool
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
-    init(letter: String, isSelected: Bool = false, isStruck: Bool = false) {
+    init(letter: String, isSelected: Bool = false, isStruck: Bool = false, isWrong: Bool = false) {
         self.letter = letter
         self.isSelected = isSelected
         self.isStruck = isStruck
+        self.isWrong = isWrong
     }
 
+    private var isFilled: Bool { isSelected || isWrong }
+    private var fill: Color { isWrong ? Palette.redText : Palette.ink }
     private var side: CGFloat { 28 * min(max(scale, 1), 1.6) }
 
     var body: some View {
         Text(letter)
             .font(.system(size: side / 2, weight: .semibold))
-            .foregroundStyle(isSelected ? Palette.onInk : Palette.ink)
+            .foregroundStyle(isFilled ? Palette.onInk : Palette.ink)
             .frame(width: side, height: side)
-            .background(isSelected ? Palette.ink : Palette.card, in: Circle())
-            .overlay(Circle().stroke(isSelected ? Palette.ink : Palette.line, lineWidth: 1))
+            .background(isFilled ? fill : Palette.card, in: Circle())
+            .overlay(Circle().stroke(isFilled ? fill : Palette.line, lineWidth: 1))
             .opacity(isStruck ? 0.5 : 1)
             .accessibilityHidden(true)
     }
@@ -373,7 +378,7 @@ struct AnswerLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            LetterDot(letter: letter, isSelected: mark == .wrong)
+            LetterDot(letter: letter, isWrong: mark == .wrong)
             Text(AttributedString.marked(text, mark == .known))
                 .fontWeight(mark == .known ? .semibold : .regular)
             Spacer(minLength: 0)

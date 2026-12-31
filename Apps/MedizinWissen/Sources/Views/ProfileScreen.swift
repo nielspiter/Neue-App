@@ -294,5 +294,6 @@ struct ProfileScreen: View {
     }
 
     /// Einstellungen, die beim Löschen verschwinden. Der Zähler der Gratis-Prüfung (`ExamMode.freeUsedKey`) gehört nicht dazu, wie der der Gratis-Fotos.
-    static let ownKeys = [StudyPlan.examKey, StudyPlan.startKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, AppSprache.key]
+    static let ownKeys = [StudyPlan.examKey, StudyPlan.startKey, StudyPlan.minutesKey, LearnReminder.onKey, LearnReminder.minuteKey, AppSprache.key,
+                          PageSections.savedKey]
 }

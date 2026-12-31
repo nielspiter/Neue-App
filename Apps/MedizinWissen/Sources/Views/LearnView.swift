@@ -29,6 +29,8 @@ struct LearnView: View {
     @State private var isStriking = false
     @State private var run: LearnRound
     @State private var showSource = false
+    /// Skriptstelle zur laufenden Fallfrage, vorbereitet für den Fall einer falschen Antwort.
+    @State private var hint: ScriptHint?
 
     init(cards: [StudyCard], onClose: @escaping () -> Void) {
         self.onClose = onClose
@@ -70,6 +72,12 @@ struct LearnView: View {
                 }
                 // Neue Karte: wieder von oben lesen.
                 .id(run.index)
+                // Nach dem ersten Fehler steht oben, dass es weitergeht. In größter Schrift steht es unten, dort bliebe die Begründung sonst nicht im Bild.
+                .onChange(of: choice) { _, _ in
+                    guard isSecondTry(card), !isLarge else { return }
+                    withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { proxy.scrollTo(Self.topID, anchor: .top) }
+                }
+                .task(id: run.index) { await prepareHint(card) }
             }
         }
         .topCover()
@@ -181,6 +189,68 @@ struct LearnView: View {
     // MARK: Fallfrage
 
     private static let stripID = "strip"
+    private static let topID = "top"
+
+    /// Die erste Antwort war falsch, die zweite steht noch aus.
+    private func isSecondTry(_ card: StudyCard) -> Bool {
+        guard card.isQuestion, let choice else { return false }
+        return !revealed && choice != card.correctIndex
+    }
+
+    /// Die Skriptstelle steht nach einer falschen Antwort schon unter der Frage.
+    private func shownHint(_ card: StudyCard) -> ScriptHint? {
+        guard let choice, choice != card.correctIndex, let hint, hint.cardID == card.id else { return nil }
+        return hint
+    }
+
+    /// Liest die Seite, während die Frage gelesen wird.
+    private func prepareHint(_ card: StudyCard) async {
+        guard card.isQuestion, card.place != nil, let page = card.page else { return }
+        let lines = await PageLines.of(page)
+        guard !Task.isCancelled, run.card?.id == card.id else { return }
+        hint = ScriptHint(card, lines: lines)
+    }
+
+    /// „Nicht ganz. Noch ein Versuch.“ gleich oben.
+    private var secondTryTitle: some View {
+        let wrong: Text = Text(T("learn.wrong")).foregroundStyle(Palette.redText)
+        let again: Text = Text(T("learn.oneMore")).foregroundStyle(Palette.ink)
+        let line: Text = wrong + Text(verbatim: " ") + again
+        return line
+            .font(.title2.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Der Ausschnitt, in dem die Antwort steht. Sie bleibt verdeckt, bis man den Streifen abzieht; das gilt dann als nicht gewusst.
+    private func scriptHint(_ hint: ScriptHint, _ card: StudyCard, page: PageRef, place: Place) -> some View {
+        let strips = marks(card, place)
+        let traces = hint.marks(besides: strips.flatMap(\.rects))
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(T("learn.hint.script")).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            PageWindow(page: page, marks: traces + strips, place: place, target: 140, zoom: isLarge ? 1.3 : 1.27,
+                       reach: card.deck?.reach(page: card.sourcePhoto) ?? 0, section: hint.section,
+                       pullID: isUncovering ? nil : card.id.uuidString,
+                       onPull: { peeled = $0 },
+                       onPullEnd: endPull,
+                       onPullTap: openSolution)
+                .pageEdges()
+                .padding(.horizontal, -Palette.margin)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("learn.window.covered"))
+                .accessibilityHint(T("learn.reveal"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { openSolution() }
+        }
+    }
+
+    private func endPull(_ share: CGFloat) {
+        if share >= 0.4 {
+            openSolution()
+        } else if !isUncovering {
+            withAnimation(.easeOut(duration: 0.2)) { peeled = 0 }
+        }
+    }
 
     /// Rollt nur so weit, dass die Skriptstelle ganz zu sehen ist; steht sie schon da, bewegt sich nichts.
     private func showStrip(_ proxy: ScrollViewProxy) {
@@ -198,7 +268,8 @@ struct LearnView: View {
     @ViewBuilder
     private func strip(_ card: StudyCard, onShown: @escaping () -> Void) -> some View {
         if let place = card.place {
-            SourceLine(card: card, peels: true, others: resting(card, place), onShown: onShown) { showSource = true }
+            SourceLine(card: card, peels: true, others: resting(card, place), startsOpen: shownHint(card) != nil,
+                       section: shownHint(card)?.section, onShown: onShown) { showSource = true }
                 .id(Self.stripID)
         }
     }
@@ -206,6 +277,7 @@ struct LearnView: View {
     private func questionBody(_ card: StudyCard, onStrip: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
+                if isSecondTry(card) { secondTryTitle }
                 if !card.vignette.isEmpty {
                     Text(card.vignette.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 }
@@ -215,8 +287,13 @@ struct LearnView: View {
                     ForEach(shownOptions(card), id: \.self) { i in option(i, card) }
                 }
                 if !revealed {
-                    StrikeButton(isOn: $isStriking)
-                    solution(card)
+                    if let hint = shownHint(card), let page = card.page, let place = card.place {
+                        scriptHint(hint, card, page: page, place: place)
+                        StrikeButton(isOn: $isStriking)
+                    } else {
+                        StrikeButton(isOn: $isStriking)
+                        solution(card)
+                    }
                 }
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold))
@@ -231,6 +308,7 @@ struct LearnView: View {
             .padding(.horizontal, Palette.margin)
         }
         .padding(.top, 14)
+        .id(Self.topID)
     }
 
     /// Die richtige Antwort unter dem Streifen. Wer ihn ohne Antwort abzieht, hat die Frage nicht gewusst, wie „Aufdecken“ und „Nochmal“ bei einer Karteikarte.
@@ -240,13 +318,7 @@ struct LearnView: View {
             letter: LetterDot.name(card.correctIndex),
             peeled: peeled,
             onPull: { if !isUncovering { peeled = $0 } },
-            onPullEnd: { share in
-                if share >= 0.4 {
-                    openSolution()
-                } else if !isUncovering {
-                    withAnimation(.easeOut(duration: 0.2)) { peeled = 0 }
-                }
-            },
+            onPullEnd: endPull,
             onOpen: openSolution
         )
     }
@@ -291,7 +363,7 @@ struct LearnView: View {
         let isQuiet = (revealed && !isRight && !isWrong) || isStruck
         let isChosen = choice == i || second == i
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            LetterDot(letter: LetterDot.name(i), isSelected: isChosen, isStruck: isStruck)
+            LetterDot(letter: LetterDot.name(i), isSelected: isChosen, isStruck: isStruck, isWrong: isWrong)
             VStack(alignment: .leading, spacing: 3) {
                 Text(AttributedString.marked(card.options[i], isRight))
                     .fontWeight(isRight ? .semibold : .regular)
@@ -343,12 +415,14 @@ struct LearnView: View {
                 Button(T("learn.next")) { answer(Repetition.answer(first: choice ?? -1, second: second, of: card), card) }
                     .buttonStyle(.ink)
                     .disabled(!revealed)
-            } else if choice != nil {
+            } else if choice != nil, isLarge {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("learn.wrong")).font(.title3.weight(.semibold)).foregroundStyle(Palette.redText)
                     Text(T("learn.secondChance")).foregroundStyle(Palette.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } else if choice != nil {
+                Text(T("learn.secondPick")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             } else {
                 Text(T("learn.pick")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             }
@@ -489,7 +563,11 @@ struct LearnView: View {
         withAnimation(.easeOut(duration: 0.2)) {
             if choice == nil { choice = i } else { second = i }
         }
-        if isLast { uncover() }
+        if isLast {
+            uncover()
+        } else {
+            AccessibilityNotification.Announcement(T("learn.wrong") + " " + T("learn.oneMore")).post()
+        }
     }
 
     private func toggleStrike(_ i: Int) {
@@ -510,11 +588,12 @@ struct LearnView: View {
         second = nil
         struck = []
         isStriking = false
+        hint = nil
         run.advance(answer)
         if run.isFinished { Haptics.success() }
     }
 
-    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotStrike YES` streicht zwei Antworten durch, `-shotDone YES` beendet.
+    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong|second` antwortet, `-shotStrike YES` streicht zwei Antworten durch, `-shotDone YES` beendet.
     private func prepareShot() {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "shotLearn"), run.index == 0 else { return }
@@ -529,6 +608,13 @@ struct LearnView: View {
         switch defaults.string(forKey: "shotChoice") {
         case "right": pick(card.correctIndex, card)
         case "wrong": pick(card.correctIndex == 0 ? 1 : 0, card)
+        case "second":
+            pick(card.correctIndex == 0 ? 1 : 0, card)
+            // Erst steht die Skriptstelle da, dann folgt die richtige Antwort.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(900))
+                pick(card.correctIndex, card)
+            }
         default: break
         }
     }

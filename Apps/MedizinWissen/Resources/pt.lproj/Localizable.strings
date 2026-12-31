@@ -82,6 +82,7 @@
 "learn.done.next" = "Próximo trecho coberto: %@.";
 "learn.done.round" = "Rodada concluída.";
 "learn.done.title" = "Tudo descoberto.";
+"learn.hint.script" = "Aqui está na sua apostila";
 "learn.howwell" = "Você sabia bem?";
 "learn.next" = "Próximo";
 "learn.next.days" = "em %d dias";
@@ -89,6 +90,7 @@
 "learn.next.soon" = "nesta rodada";
 "learn.next.today" = "hoje";
 "learn.next.tomorrow" = "amanhã";
+"learn.oneMore" = "Mais uma tentativa.";
 "learn.pick" = "Toque na sua resposta. Deslize sobre outra para descartá-la.";
 "learn.progress" = "%d de %d";
 "learn.question" = "Caso clínico";
@@ -96,6 +98,7 @@
 "learn.right" = "Correto.";
 "learn.right.second" = "Correto na segunda tentativa.";
 "learn.secondChance" = "Você tem mais uma tentativa.";
+"learn.secondPick" = "Toque em outra resposta ou descole a tira verde.";
 "learn.source" = "Da sua foto %d · %@";
 "learn.source.general" = "Conhecimento geral, não está na sua apostila";
 "learn.source.hint" = "Mostra a foto da fonte";
@@ -284,6 +287,7 @@
 "start.pulse.sum" = "%d respostas em 7 dias";
 "start.pulse.sum.one" = "%d resposta em 7 dias";
 "start.sample" = "Testar primeiro com um exemplo";
+"start.strip" = "A resposta está sob a tira verde.";
 "start.today" = "%d respostas hoje";
 "start.today.one" = "%d resposta hoje";
 "subject.anatomy" = "Anatomia";

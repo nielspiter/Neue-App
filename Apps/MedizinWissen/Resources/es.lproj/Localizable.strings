@@ -82,6 +82,7 @@
 "learn.done.next" = "La próxima parte se tapa %@.";
 "learn.done.round" = "Ronda terminada.";
 "learn.done.title" = "Todo destapado.";
+"learn.hint.script" = "Aquí está en tus apuntes";
 "learn.howwell" = "¿Qué tal lo sabías?";
 "learn.next" = "Siguiente";
 "learn.next.days" = "en %d días";
@@ -89,6 +90,7 @@
 "learn.next.soon" = "en esta ronda";
 "learn.next.today" = "hoy";
 "learn.next.tomorrow" = "mañana";
+"learn.oneMore" = "Un intento más.";
 "learn.pick" = "Toca tu respuesta. Desliza sobre otra para descartarla.";
 "learn.progress" = "%d de %d";
 "learn.question" = "Caso clínico";
@@ -96,6 +98,7 @@
 "learn.right" = "Correcto.";
 "learn.right.second" = "Correcto al segundo intento.";
 "learn.secondChance" = "Te queda un intento más.";
+"learn.secondPick" = "Toca otra respuesta o despega la tira verde.";
 "learn.source" = "De tu foto %d · %@";
 "learn.source.general" = "Conocimiento general, no está en tus apuntes";
 "learn.source.hint" = "Muestra la foto de la fuente";
@@ -284,6 +287,7 @@
 "start.pulse.sum" = "%d respuestas en 7 días";
 "start.pulse.sum.one" = "%d respuesta en 7 días";
 "start.sample" = "Probar antes con un ejemplo";
+"start.strip" = "La respuesta está debajo de la tira verde.";
 "start.today" = "%d respuestas hoy";
 "start.today.one" = "%d respuesta hoy";
 "subject.anatomy" = "Anatomía";

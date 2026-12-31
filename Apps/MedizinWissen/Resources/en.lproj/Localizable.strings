@@ -82,6 +82,7 @@
 "learn.done.next" = "The next spot gets covered %@.";
 "learn.done.round" = "Round finished.";
 "learn.done.title" = "Everything uncovered.";
+"learn.hint.script" = "Here it is in your notes";
 "learn.howwell" = "How well did you know it?";
 "learn.next" = "Next";
 "learn.next.days" = "in %d days";
@@ -89,6 +90,7 @@
 "learn.next.soon" = "in this round";
 "learn.next.today" = "today";
 "learn.next.tomorrow" = "tomorrow";
+"learn.oneMore" = "One more try.";
 "learn.pick" = "Tap your answer. Swipe across another one to rule it out.";
 "learn.progress" = "%d of %d";
 "learn.question" = "Case question";
@@ -96,6 +98,7 @@
 "learn.right" = "Correct.";
 "learn.right.second" = "Correct on the second try.";
 "learn.secondChance" = "You have one more try.";
+"learn.secondPick" = "Tap another answer or peel off the green strip.";
 "learn.source" = "From your photo %d · %@";
 "learn.source.general" = "General knowledge, not in your notes";
 "learn.source.hint" = "Shows the photo of the source";
@@ -284,6 +287,7 @@
 "start.pulse.sum" = "%d answers in 7 days";
 "start.pulse.sum.one" = "%d answer in 7 days";
 "start.sample" = "Try it with a sample first";
+"start.strip" = "The answer is under the green strip.";
 "start.today" = "%d answers today";
 "start.today.one" = "%d answer today";
 "subject.anatomy" = "Anatomy";

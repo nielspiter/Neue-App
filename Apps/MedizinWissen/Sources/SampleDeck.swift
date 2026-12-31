@@ -126,6 +126,16 @@ extension SampleDeck {
         return lines.map { $0.box.minY - $0.box.height / 6 }.filter { $0 >= share }.min() ?? max(share, last)
     }
 
+    /// Zeilen der Seite, wenn `photo` eines der mitgelieferten Beispielfotos ist.
+    static func lines(of photo: Data) -> [SourceFinder.Line]? {
+        for name in names {
+            for language in ["de", "en"] where pageJPEG(name, language: language) == photo {
+                return page(name, language: language)?.lines
+            }
+        }
+        return nil
+    }
+
     /// Ecken des Blatts, wenn `photo` eines der mitgelieferten Beispielfotos ist.
     static func corners(of photo: Data) -> [CGPoint]? {
         for name in names {

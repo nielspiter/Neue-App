@@ -82,6 +82,7 @@
 "learn.done.next" = "Następne zakrycie: %@.";
 "learn.done.round" = "Runda ukończona.";
 "learn.done.title" = "Wszystko odkryte.";
+"learn.hint.script" = "Tutaj jest to w Twoim skrypcie";
 "learn.howwell" = "Jak dobrze to pamiętasz?";
 "learn.next" = "Dalej";
 "learn.next.days" = "za %d dni";
@@ -89,6 +90,7 @@
 "learn.next.soon" = "w tej rundzie";
 "learn.next.today" = "dziś";
 "learn.next.tomorrow" = "jutro";
+"learn.oneMore" = "Jeszcze jedna próba.";
 "learn.pick" = "Dotknij swojej odpowiedzi. Przesuń palcem po innej, aby ją wykluczyć.";
 "learn.progress" = "%d z %d";
 "learn.question" = "Przypadek kliniczny";
@@ -96,6 +98,7 @@
 "learn.right" = "Dobrze.";
 "learn.right.second" = "Dobrze za drugim razem.";
 "learn.secondChance" = "Masz jeszcze jedną próbę.";
+"learn.secondPick" = "Dotknij innej odpowiedzi albo odklej zielony pasek.";
 "learn.source" = "Z Twojego zdjęcia %d · %@";
 "learn.source.general" = "Wiedza ogólna, nie ma jej w Twoim skrypcie";
 "learn.source.hint" = "Pokazuje zdjęcie źródła";
@@ -284,6 +287,7 @@
 "start.pulse.sum" = "Odpowiedzi w 7 dni: %d";
 "start.pulse.sum.one" = "Odpowiedzi w 7 dni: %d";
 "start.sample" = "Najpierw wypróbuj na przykładzie";
+"start.strip" = "Odpowiedź jest pod zielonym paskiem.";
 "start.today" = "Odpowiedzi dziś: %d";
 "start.today.one" = "Odpowiedzi dziś: %d";
 "subject.anatomy" = "Anatomia";

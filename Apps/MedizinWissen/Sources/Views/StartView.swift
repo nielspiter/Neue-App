@@ -17,6 +17,8 @@ struct StartView: View {
     @State private var session: LearnSession?
     /// Läuft mit, damit „heute“ auch nach Mitternacht und nach den 10 Minuten einer schwierigen Karte stimmt.
     @State private var now = Date.now
+    /// Abschnitte der gezeigten Seite, sobald sie gelesen sind.
+    @State private var sections: [String: [PageSection]] = [:]
     private let clock = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     private var due: [StudyCard] { Repetition.dueCards(cards, now: now) }
@@ -97,15 +99,65 @@ struct StartView: View {
         let next = nextCard(deck, number)
         let marks = deck.marks(page: number, now: now, next: next)
         if let place = next?.place ?? deck.section(page: number, now: now) {
-            PageWindow(page: deck.page(number), marks: marks, place: place, target: typeSize.isAccessibilitySize ? 160 : 215, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27,
-                       reach: deck.reach(page: number))
+            let page = deck.page(number)
+            let window = PageWindow(page: page, marks: marks, place: place, target: typeSize.isAccessibilitySize ? 160 : 215,
+                                    zoom: typeSize.isAccessibilitySize ? 1.3 : 1.27, reach: deck.reach(page: number), section: part(page.key, place))
                 .pageEdges()
                 .padding(.horizontal, -Palette.margin)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(pageLabel(deck, number))
+            Group {
+                if let next, next.isDue(now) {
+                    Button { start(next) } label: { asked(next) { window } }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(pageLabel(deck, number) + ". " + next.front)
+                        .accessibilityHint(T("start.strip"))
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { start(next) }
+                } else {
+                    window
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(pageLabel(deck, number))
+                }
+            }
+            .task(id: page.key) {
+                let found = await PageSections.find(page)
+                if !Task.isCancelled { sections[page.key] = found }
+            }
         } else {
             SheetView(page: deck.page(number), marks: marks, label: pageLabel(deck, number))
         }
+    }
+
+    /// Abschnitt um die Stelle; vom letzten Mal gemerkt, damit der Ausschnitt nicht nachrückt.
+    private func part(_ key: String, _ place: Place) -> PageSection? {
+        let all = sections[key] ?? PageSections.saved(key) ?? []
+        return all.first { $0.contains(place.line) }
+    }
+
+    /// Unter dem Ausschnitt steht, was der grüne Streifen verdeckt: die Antwort auf diese Frage. Antippen stellt sie.
+    private func asked<Window: View>(_ card: StudyCard, @ViewBuilder window: () -> Window) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            window()
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(card.front.glued).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    Text(T("start.strip")).font(.footnote).foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            .padding(.top, 10)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private func start(_ card: StudyCard) {
+        session = LearnSession(cards: Repetition.session(startingWith: card, due, minutes: goal))
     }
 
     /// Die nächste Frage auf dieser Seite; ist heute nichts offen, die, die als Nächstes wiederkommt.
@@ -167,6 +219,11 @@ struct StartView: View {
                 }
                 .padding(.top, 28)
             }
+            // Gleich unter den Skripten, damit der Hinweis ohne Rollen zu sehen ist.
+            Text(T("disclaimer.short"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 16)
             if let focus = Repetition.focusSubject(cards) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("start.focus")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -177,14 +234,11 @@ struct StartView: View {
                 .padding(.top, 32)
             }
             standing
-            VStack(alignment: .leading, spacing: 4) {
-                Text(weekText)
-                Text(T("disclaimer.short"))
-            }
-            .font(.footnote)
-            .foregroundStyle(Palette.muted)
-            .padding(.top, 32)
-            .padding(.bottom, 16)
+            Text(weekText)
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 32)
+                .padding(.bottom, 16)
         }
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)

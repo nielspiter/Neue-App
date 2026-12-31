@@ -298,6 +298,8 @@ struct ScriptPage: View {
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
+    /// Tipp auf diesen Streifen.
+    var onPullTap: () -> Void = {}
 
     @Environment(\.colorScheme) private var scheme
 
@@ -375,8 +377,9 @@ struct ScriptPage: View {
     /// Nach links ziehen deckt auf; losgelassen wird in `onPullEnd` entschieden.
     private func pull(_ box: CGRect) -> some View {
         Color.clear
-            .frame(minHeight: 56)
+            .frame(minWidth: 44, minHeight: 56)
             .contentShape(Rectangle())
+            .onTapGesture { onPullTap() }
             .gesture(
                 DragGesture(minimumDistance: 12)
                     .onChanged { onPull(min(1, max(0, -$0.translation.width / max(box.width, 44)))) }
@@ -521,17 +524,22 @@ struct PageWindow: View {
     var zoom: CGFloat = 1.2
     /// Rechtes Ende der längsten Stelle dieser Seite (`Deck.reach`): Bis dorthin bleibt Rand, damit kein Streifen an den Bildschirmrand stößt.
     var reach: CGFloat = 0
+    /// Abschnitt, in dem die Stelle steht: Dann beginnt der Ausschnitt mit seiner Überschrift statt mitten im Abschnitt davor.
+    var section: PageSection?
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
+    var onPullTap: () -> Void = {}
 
     var body: some View {
         PageLoader(page: page, height: target, isEvened: true) { image in
             let strips = marks.flatMap(\.rects)
-            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach, strips: strips) {
+            WindowLayout(place: place, page: image.size, target: target, zoom: zoom, reach: reach, strips: strips, section: section) {
                 GeometryReader { geo in
-                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach, strips: strips)
-                    ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
+                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom, reach: reach, strips: strips,
+                                         section: section)
+                    ScriptPage(image: image, marks: Self.inside(marks, crop), width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd,
+                               onPullTap: onPullTap)
                         .offset(x: crop.page.minX, y: crop.page.minY)
                 }
             }
@@ -565,9 +573,12 @@ struct PageWindow: View {
     /// weil Zeilen im Foto nach unten hin größer werden. `strips` sind alle Streifen und Marker der Seite: In der äußersten Zeile soll keiner
     /// liegen, sonst wirkt er abgeschnitten.
     static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat, reach: CGFloat = 0,
-                     strips: [CGRect] = []) -> (page: CGRect, height: CGFloat) {
+                     strips: [CGRect] = [], section: PageSection? = nil) -> (page: CGRect, height: CGFloat) {
         let line = place.line
-        let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: reach)
+        // Eine eingerückte Zeile darf die Überschrift links nicht aus dem Bild schieben.
+        var focus = line
+        if let left = section?.left, left < line.minX { focus = CGRect(x: left, y: line.minY, width: line.maxX - left, height: line.height) }
+        let sheet = Self.place(focus, page: page, view: max(view, 100), lineY: 0, zoom: zoom, reach: reach)
         let word = max(place.answer.first?.height ?? line.height, 0.005)
         let pitch = word * 4 / 3
         let gap = (pitch - word) / 2
@@ -592,13 +603,37 @@ struct PageWindow: View {
                 isClear(line.minY - gap - count * pitch, isTop: true, strips: strips)
             }
         }
-        let top = line.minY - gap - above * pitch
-        let bottom = line.maxY + lastGap + below * lastPitch
+        var top = line.minY - gap - above * pitch
+        var bottom = line.maxY + lastGap + below * lastPitch
+        if let section, let whole = edges(section, line: line, pitch: pitch, lastPitch: lastPitch, total: total, strips: strips) {
+            top = whole.top
+            bottom = whole.bottom
+        }
         return (CGRect(x: sheet.minX, y: -top * sheet.height, width: sheet.width, height: sheet.height), (bottom - top) * sheet.height)
     }
 }
 
 extension PageWindow {
+    /// Ober- und Unterkante eines Ausschnitts, der mit der Überschrift beginnt und höchstens bis zum Ende des Abschnitts reicht.
+    /// `nil`, wenn die Überschrift so weit oben steht, dass der Ausschnitt mehr als zwei Zeilen höher würde als gewünscht.
+    static func edges(_ section: PageSection, line: CGRect, pitch: CGFloat, lastPitch: CGFloat, total: CGFloat,
+                      strips: [CGRect]) -> (top: CGFloat, bottom: CGFloat)? {
+        guard section.contains(line), pitch > 0, lastPitch > 0 else { return nil }
+        let used = max(1, ((line.maxY - section.top) / pitch).rounded(.up))
+        guard used <= total + 2 else { return nil }
+        // Vor und nach einem Abschnitt ist eine Zeile frei, dort darf die Kante etwas mehr Abstand haben.
+        let top = max(0, section.top - pitch * 0.3)
+        let end = min(1, max(section.bottom, line.maxY) + lastPitch * 0.3)
+        let left = max(0, ((section.bottom - line.maxY) / lastPitch).rounded())
+        let wanted = max(1, total - used)
+        guard left > wanted else { return (top, end) }
+        let lastGap = lastPitch / 8
+        let count = settled(wanted, room: left) { rows in
+            isClear(line.maxY + lastGap + rows * lastPitch, isTop: false, strips: strips)
+        }
+        return (top, count >= left ? end : line.maxY + lastGap + count * lastPitch)
+    }
+
     /// Zahl der Nachbarzeilen, bei der die Kante frei ist: lieber bis zu drei weniger als eine mehr. Geht es nicht, bleibt die Zahl.
     static func settled(_ count: CGFloat, room: CGFloat, isClear: (CGFloat) -> Bool) -> CGFloat {
         let steps: [CGFloat] = [0, -1, -2, -3, 1]
@@ -628,11 +663,12 @@ private struct WindowLayout: Layout {
     let zoom: CGFloat
     let reach: CGFloat
     let strips: [CGRect]
+    let section: PageSection?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offered = proposal.width ?? 353
         let width = offered.isFinite ? offered : 353
-        let crop = PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach, strips: strips)
+        let crop = PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom, reach: reach, strips: strips, section: section)
         return CGSize(width: width, height: crop.height)
     }
 
@@ -656,6 +692,9 @@ struct SourceLine: View {
     var peels = false
     /// Weitere Streifen der Seite, die verdeckt bleiben.
     var others: [PageMark] = []
+    /// Dieselbe Stelle stand schon unter der Frage und ist dort abgezogen: Dann liegt sie hier gleich offen.
+    var startsOpen = false
+    var section: PageSection?
     /// Das Foto steht da, der Streifen löst sich gleich.
     var onShown: () -> Void = {}
     let onOpen: () -> Void
@@ -680,7 +719,7 @@ struct SourceLine: View {
                     try? await Task.sleep(for: .milliseconds(80))
                     guard !Task.isCancelled else { return }
                     onShown()
-                    if reduceMotion { peeled = 1; return }
+                    if reduceMotion || startsOpen { peeled = 1; return }
                     try? await Task.sleep(for: .milliseconds(500))
                     withAnimation(.easeInOut(duration: 0.6)) { peeled = 1 }
                 }
@@ -690,7 +729,7 @@ struct SourceLine: View {
     private var marks: [PageMark] {
         guard let place = card.place else { return [] }
         var look = PageMark.Look.known
-        if peels { look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true) }
+        if peels, !startsOpen { look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true) }
         return others + [PageMark(id: "answer", rects: place.answer, look: look)]
     }
 
@@ -699,7 +738,7 @@ struct SourceLine: View {
         let isLarge = typeSize.isAccessibilitySize
         if peels {
             PageWindow(page: page, marks: marks, place: place, target: 140, zoom: isLarge ? 1.3 : 1.27,
-                       reach: card.deck?.reach(page: card.sourcePhoto) ?? 0)
+                       reach: card.deck?.reach(page: card.sourcePhoto) ?? 0, section: section)
                 .pageEdges()
                 .padding(.horizontal, -Palette.margin)
         } else {

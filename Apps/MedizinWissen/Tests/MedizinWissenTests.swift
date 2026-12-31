@@ -789,7 +789,7 @@ final class MedizinWissenTests: XCTestCase {
             ("muted/paper", Palette.muted, Palette.paper), ("muted/card", Palette.muted, Palette.card),
             ("muted/line", Palette.muted, Palette.line), ("red/card", Palette.redText, Palette.card),
             ("red/paper", Palette.redText, Palette.paper), ("onInk/ink", Palette.onInk, Palette.ink),
-            ("ink/marker", Palette.ink, Palette.marker)
+            ("ink/marker", Palette.ink, Palette.marker), ("onInk/red", Palette.onInk, Palette.redText)
         ]
         for style in [UIUserInterfaceStyle.light, .dark] {
             for (name, text, ground) in pairs {

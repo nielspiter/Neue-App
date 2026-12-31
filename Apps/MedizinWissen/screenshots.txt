@@ -13,6 +13,7 @@ light
 07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10a-fallfrage-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotStrike YES
 10b-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong
+10c-fallfrage-aufgedeckt-nach-fehler -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice second
 10-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
 11-geschafft -shotStage 2 -seedDemo YES -shotLearn YES -shotDone YES
 12-ich -shotStage 2 -seedDemo YES -startTab me
@@ -36,6 +37,7 @@ light
 20i-gross-fragebogen -shotStage 0 -welcome.seen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20b-gross-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20c-gross-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20j-gross-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20d-gross-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20e-gross-ueben -shotStage 2 -seedDemo YES -startTab practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20f-gross-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -44,6 +46,7 @@ light
 21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 21b-fr-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES -app.language fr
 21c-pl-heute -shotStage 2 -seedDemo YES -app.language pl
+21g-pl-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong -app.language pl
 21d-pl-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
 21e-pl-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl
 21f-en-heute -shotStage 2 -seedDemo YES -app.language en
@@ -51,6 +54,7 @@ dark
 09-heute-dunkel -shotStage 2 -seedDemo YES
 22-dunkel-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES
 22b-dunkel-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
+22h-dunkel-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong
 22c-dunkel-neue-seite -shotStage 2 -seedDemo YES -shotScan YES
 22d-dunkel-skripte -shotStage 2 -seedDemo YES -startTab decks
 22e-dunkel-ueben -shotStage 2 -seedDemo YES -startTab practice

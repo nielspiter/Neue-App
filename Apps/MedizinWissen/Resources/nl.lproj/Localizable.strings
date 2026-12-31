@@ -82,6 +82,7 @@
 "learn.done.next" = "De volgende plek wordt %@ afgeplakt.";
 "learn.done.round" = "Ronde klaar.";
 "learn.done.title" = "Alles onthuld.";
+"learn.hint.script" = "Hier staat het in je dictaat";
 "learn.howwell" = "Hoe goed wist je het?";
 "learn.next" = "Verder";
 "learn.next.days" = "over %d dagen";
@@ -89,6 +90,7 @@
 "learn.next.soon" = "komt zo terug";
 "learn.next.today" = "vandaag";
 "learn.next.tomorrow" = "morgen";
+"learn.oneMore" = "Nog één poging.";
 "learn.pick" = "Tik op je antwoord. Veeg over een ander antwoord om het uit te sluiten.";
 "learn.progress" = "%d van %d";
 "learn.question" = "Casusvraag";
@@ -96,6 +98,7 @@
 "learn.right" = "Goed.";
 "learn.right.second" = "Goed bij de tweede poging.";
 "learn.secondChance" = "Je hebt nog één poging.";
+"learn.secondPick" = "Tik op een ander antwoord of trek de groene strip los.";
 "learn.source" = "Uit je foto %d · %@";
 "learn.source.general" = "Algemene kennis, staat niet in je dictaat";
 "learn.source.hint" = "Toont de foto van de bron";
@@ -284,6 +287,7 @@
 "start.pulse.sum" = "%d antwoorden in 7 dagen";
 "start.pulse.sum.one" = "%d antwoord in 7 dagen";
 "start.sample" = "Eerst proberen met een voorbeeld";
+"start.strip" = "Het antwoord zit onder de groene strip.";
 "start.today" = "%d antwoorden vandaag";
 "start.today.one" = "%d antwoord vandaag";
 "subject.anatomy" = "Anatomie";

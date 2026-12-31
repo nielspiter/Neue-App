@@ -146,6 +146,11 @@ enum Repetition {
         return picked
     }
 
+    /// Runde, die mit genau dieser Frage beginnt; danach das übrige Fällige wie sonst.
+    static func session(startingWith first: StudyCard, _ cards: [StudyCard], minutes: Int) -> [StudyCard] {
+        session([first] + cards.filter { $0.id != first.id }, minutes: minutes)
+    }
+
     /// Geschätzte Zeit je Karte: Karteikarte 20 s, Fallfrage 60 s.
     static func seconds(for card: StudyCard) -> Int { card.isQuestion ? 60 : 20 }
 
