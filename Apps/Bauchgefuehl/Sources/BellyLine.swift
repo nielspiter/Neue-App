@@ -29,6 +29,8 @@ struct BellyLine: Shape {
     var isFilled = true
     /// Nur für Linien: Rundung der gefüllten Fläche. Die Linie beginnt und endet dort, wo sie auf deren Kontur trifft.
     var contour: CGFloat?
+    /// Maß eines Hundertstels oberhalb der Brust; kleiner als `unit` bleibt die Linie unter der Uhr noch am Hals.
+    var throat: CGFloat?
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(girth, kick) }
@@ -49,14 +51,40 @@ struct BellyLine: Shape {
     /// Weiteste Stelle der Rundung.
     private static func apexQ(_ girth: Double) -> Double { 62 + 3 * girth }
 
-    private static func raw(_ q: Double, girth: Double) -> Double {
-        let centre: Double = 61 + 2.5 * girth
-        let radius: Double = q < centre ? 33 + 3 * girth : 35 + 4 * girth
-        let t: Double = (q - centre) / radius
-        let chest: Double = 17 * step(q, -4, 4.6) + 6 * bump(q, 14.5, 8)
-        let body: Double = 13 + chest + 3 * step(q, 104, 3)
-        guard abs(t) < 1 else { return body }
-        return body + (8 + 44 * girth) * pow(1 - t * t, 0.56)
+    /// Der Körper ohne Rundung.
+    private static func body(_ q: Double) -> Double {
+        13 + 17 * step(q, -4, 4.6) + 6 * bump(q, 14.5, 8) + 3 * step(q, 104, 3)
+    }
+
+    /// Fläche unter dem Bogen (1 − t²)^0,56 von 0 bis t, als Tabelle. Der Bogen beginnt senkrecht; nur an einzelnen Stellen
+    /// abgelesen, bekäme die geglättete Linie dort kleine Wellen.
+    private static let bow: [Double] = {
+        let cells = 2000, parts = 4
+        var out: [Double] = [0]
+        out.reserveCapacity(cells + 1)
+        var sum: Double = 0
+        for cell in 0..<cells {
+            for part in 0..<parts {
+                let t: Double = (Double(cell) + (Double(part) + 0.5) / Double(parts)) / Double(cells)
+                sum += pow(1 - t * t, 0.56) / Double(cells * parts)
+            }
+            out.append(sum)
+        }
+        return out
+    }()
+
+    private static func bowArea(_ t: Double) -> Double {
+        let place: Double = min(abs(t), 1) * Double(bow.count - 1)
+        let index: Int = min(Int(place), bow.count - 2)
+        let value: Double = bow[index] + (bow[index + 1] - bow[index]) * (place - Double(index))
+        return t < 0 ? -value : value
+    }
+
+    /// Fläche unter der Rundung (Höhe 1) von der Mitte bis q.
+    private static func roundArea(_ q: Double, girth: Double) -> Double {
+        let from: Double = q - (61 + 2.5 * girth)
+        let radius: Double = from < 0 ? 33 + 3 * girth : 35 + 4 * girth
+        return radius * bowArea(from / radius)
     }
 
     /// Glättung mit fester Glocke.
@@ -69,17 +97,43 @@ struct BellyLine: Shape {
 
     /// Abstand vom Körper in Hundertsteln an der Stelle q.
     static func reach(_ q: Double, girth: Double) -> Double {
+        let height: Double = 8 + 44 * girth
         var sum: Double = 0
-        for part in kernel { sum += part.weight * raw(q + part.offset, girth: girth) }
+        // Jede Stelle der Glocke steht für ein Hundertstel: dort zählt der Mittelwert der Rundung.
+        var before: Double = roundArea(q + kernel[0].offset - 0.5, girth: girth)
+        for part in kernel {
+            let after: Double = roundArea(q + part.offset + 0.5, girth: girth)
+            sum += part.weight * (body(q + part.offset) + height * (after - before))
+            before = after
+        }
         return sum
+    }
+
+    /// Weiteste Stelle der Brust. Hier steht die Linie senkrecht, darum gibt ein anderes Maß darüber keinen Knick.
+    static let chestQ: Double = 15.3
+    /// Oberhalb davon läuft die Linie am Hals.
+    static let neckQ: Double = -16
+
+    /// Maß oberhalb der Brust, mit dem die Linie bis `clock` (Unterkante der Uhr) am Hals bleibt. `base` ist die Höhe der Stelle 0.
+    static func throat(base: CGFloat, unit: CGFloat, clock: CGFloat) -> CGFloat? {
+        guard clock > 0 else { return nil }
+        let chest: CGFloat = base + CGFloat(chestQ) * unit
+        return min(unit, max((chest - clock) / CGFloat(chestQ - neckQ), unit * 0.5))
     }
 
     // MARK: Lage auf der Seite
 
+    /// Stelle der Figur in dieser Höhe.
+    private func q(atY y: CGFloat) -> Double {
+        let q: Double = Double((y - apexY) / unit) + Self.apexQ(Double(girth))
+        guard let throat, q < Self.chestQ else { return q }
+        return Self.chestQ + (q - Self.chestQ) * Double(unit / throat)
+    }
+
     /// Wo die Linie in dieser Höhe ist.
     func x(atY y: CGFloat) -> CGFloat {
         let a = Double(girth)
-        let q: Double = Double((y - apexY) / unit) + Self.apexQ(a)
+        let q: Double = self.q(atY: y)
         let reach: Double = Self.reach(q, girth: a) - 13.3
         var x: CGFloat = neck + CGFloat(reach) * (unitX ?? unit)
         if kick != 0 {
@@ -91,7 +145,7 @@ struct BellyLine: Shape {
 
     /// Waagerechter Abstand zur Kontur der gefüllten Fläche auf dieser Höhe.
     private func gap(atY y: CGFloat, to other: CGFloat) -> CGFloat {
-        let q: Double = Double((y - apexY) / unit) + Self.apexQ(Double(girth))
+        let q: Double = self.q(atY: y)
         let own: Double = Self.reach(q, girth: Double(girth))
         let base: Double = Self.reach(q, girth: Double(other))
         return CGFloat(abs(own - base)) * (unitX ?? unit)

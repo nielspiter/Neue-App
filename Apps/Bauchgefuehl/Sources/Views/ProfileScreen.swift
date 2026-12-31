@@ -19,6 +19,7 @@ enum DataEraser {
         keys.forEach { defaults.removeObject(forKey: $0) }
         // Nur in Testversionen gesetzt: die gewählte Gestaltung.
         defaults.removeObject(forKey: LookVariant.storageKey)
+        defaults.removeObject(forKey: BauchzeitBild.knowsGripKey)
         if phase.isClosed { defaults.set(phase.rawValue, forKey: PregnancyPhase.key) }
         ReportBuilder.cleanUp()
         CachedResults.clear()

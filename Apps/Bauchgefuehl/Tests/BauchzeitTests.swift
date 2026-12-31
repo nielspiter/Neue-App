@@ -58,8 +58,10 @@ final class BauchzeitTests: XCTestCase {
         let container = try ModelContainer(for: Schema(Storage.models), configurations: [ModelConfiguration(isStoredInMemoryOnly: true)])
         let badges = BadgeStore(badges: AppRecipe.badges, storageKey: suite + ".badges")
         defaults.set("bold", forKey: LookVariant.storageKey)
+        defaults.set(true, forKey: BauchzeitBild.knowsGripKey)
         DataEraser.eraseAll(context: container.mainContext, badges: badges, defaults: defaults)
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
+        XCTAssertNil(defaults.object(forKey: BauchzeitBild.knowsGripKey))
     }
 
     // MARK: Woche wählen
@@ -204,6 +206,103 @@ final class BauchzeitTests: XCTestCase {
         }
     }
 
+    /// Die Uhr steht ganz auf der Seite; auf dem kleinen iPhone ist sie in der Mitte und braucht keinen Platz.
+    func testClockStaysOffTheBelly() {
+        XCTAssertEqual(BauchzeitBild.clockBottom(20), 0)
+        let clock: CGFloat = BauchzeitBild.clockBottom(68)
+        XCTAssertEqual(clock, 56)
+        let plan = BauchzeitPlan(width: 420, height: 642, columnX: 214, dateBottom: 206, legend: CGSize(width: 184, height: 44),
+                                 week40: CGSize(width: 62, height: 17), clock: clock)
+        let early = FruehPlan(width: 420, height: 428, girth: Growing.share(week: 33), columnX: 192, titleBottom: 180,
+                              table: CGSize(width: 225, height: 106), clock: clock)
+        for y in stride(from: CGFloat(0), through: clock, by: 2) {
+            XCTAssertLessThan(plan.line(0.5).x(atY: y), 50, "Höhe \(y)")
+            XCTAssertLessThan(early.line.x(atY: y), 50, "frühe Wehen, Höhe \(y)")
+        }
+    }
+
+    /// Band und Linie laufen an beiden Enden auf null zusammen, das Band berührt die gefüllte Fläche nie.
+    func testBandAndOutlineTaper() throws {
+        let glucose = try XCTUnwrap(CareStep.all.first { $0.id == "glucose" })
+        let edges = Zeitfenster.girths(glucose)
+        for phone in phones {
+            let plan = self.plan(phone, legend: CGSize(width: 184, height: 44))
+            let rect = CGRect(x: 0, y: 0, width: phone.width, height: plan.height)
+            for week in [23.6, 25, 27] {
+                let girth: CGFloat = Growing.share(week: week)
+                let band: Path = BauchBand(plan: plan, from: edges.from, to: edges.to, girth: girth).path(in: rect)
+                XCTAssertFalse(band.isEmpty, "Woche \(week)")
+                let apex: CGPoint = plan.handle(girth)
+                XCTAssertFalse(band.contains(CGPoint(x: apex.x + 1, y: apex.y)), "helle Fuge, Woche \(week)")
+                XCTAssertLessThanOrEqual(band.boundingRect.maxX, plan.handle(edges.to).x + 2)
+            }
+            XCTAssertTrue(BauchBogen(plan: plan, girth: 1).path(in: rect).isEmpty, "am Termin gibt es keine zweite Linie")
+            XCTAssertFalse(BauchBogen(plan: plan, girth: Growing.share(week: 38)).path(in: rect).isEmpty)
+        }
+        XCTAssertEqual(BauchRand.ease(-1), 0)
+        XCTAssertEqual(BauchRand.ease(0.5), 0.5)
+        XCTAssertEqual(BauchRand.ease(2), 1)
+    }
+
+    /// Der Strich beginnt auf dem Farbband und endet am Namen der Untersuchung.
+    func testLabelIsTiedToItsBand() {
+        for phone in phones {
+            let plan = self.plan(phone, legend: CGSize(width: 184, height: 44))
+            for step in CareStep.all where step.isVisit {
+                let edges = Zeitfenster.girths(step)
+                for week in 4...step.weeks.upperBound {
+                    let girth: CGFloat = Growing.share(week: week, day: 3)
+                    guard let anchor = plan.anchor(from: edges.from, to: edges.to, girth: girth) else {
+                        XCTFail("\(step.id), Woche \(week)")
+                        continue
+                    }
+                    XCTAssertGreaterThanOrEqual(anchor.x, plan.line(girth).x(atY: anchor.y))
+                    XCTAssertLessThanOrEqual(anchor.x, plan.line(edges.to).x(atY: anchor.y))
+                    XCTAssertGreaterThan(anchor.y, plan.handle(girth).y + BauchzeitPlan.grip)
+                    XCTAssertLessThan(anchor.y, plan.legend.minY)
+                }
+            }
+        }
+    }
+
+    /// Der Satz zum Griff steht in jeder Woche und Sprache frei: nicht über „Woche 40“ und nicht über der Untersuchung.
+    func testGripHintStaysFree() {
+        inEveryLanguage { code in
+            let size = CGSize(width: TextMass.width(T("home.drag"), 12) + 22, height: 27)
+            for phone in phones {
+                for legend in [CGSize(width: 184, height: 44), CGSize(width: 212, height: 76)] {
+                    let plan = self.plan(phone, legend: legend)
+                    for week in WochenWahl.weeks {
+                        let place: CGRect = plan.hint(Growing.share(week: Double(week)), size: size)
+                        let name = "\(code), Woche \(week), \(phone.width)"
+                        XCTAssertGreaterThanOrEqual(place.minX, 12, name)
+                        XCTAssertLessThanOrEqual(place.maxX, phone.width - 12, name)
+                        XCTAssertFalse(place.intersects(plan.week40), name)
+                        XCTAssertFalse(place.intersects(plan.legend), name)
+                        XCTAssertGreaterThan(place.minX - 8 - Pass.side, 44, "Platz für den Vergleich, " + name)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Die Kontur ist überall glatt: Zwischen benachbarten Punkten ändert sich die Richtung nie sprunghaft.
+    func testCurveHasNoWaves() {
+        for girth in [0, 0.54, 1.0] {
+            var turns = 0
+            var before: Double = 0
+            for index in 0..<560 {
+                let q: Double = Double(index) * 0.25 - 20
+                let bend: Double = BellyLine.reach(q + 0.5, girth: girth) - 2 * BellyLine.reach(q, girth: girth) + BellyLine.reach(q - 0.5, girth: girth)
+                if abs(bend) > 0.004 {
+                    if bend * before < 0 { turns += 1 }
+                    before = bend
+                }
+            }
+            XCTAssertLessThanOrEqual(turns, 8, "Rundung \(girth)")
+        }
+    }
+
     func testTapsReachGripWeekAndPage() {
         for phone in phones {
             let plan = self.plan(phone)
@@ -257,6 +356,19 @@ final class BauchzeitTests: XCTestCase {
             XCTAssertTrue(T("home.early.count", 4).contains("4"), code)
         }
         XCTAssertEqual(FruehHinweis.split("Ruf an.").action, "Ruf an.")
+    }
+
+    /// Runder Bogen statt senkrechter Kante: Auf halber Höhe unter dem weitesten Punkt ist die Fläche schon deutlich schmaler.
+    func testEarlyShapeIsRound() {
+        for (width, wanted, top) in [(CGFloat(420), CGFloat(428), CGFloat(180)), (375, 237, 107)] {
+            let plan = FruehPlan(width: width, height: wanted, girth: Growing.share(week: 33), columnX: width * 180 / 393, titleBottom: top,
+                                 table: CGSize(width: 225, height: 106))
+            let shape = BauchTropfen(line: plan.line, bottom: plan.height, roundness: plan.roundness)
+            let apex: CGPoint = plan.line.apex
+            XCTAssertEqual(plan.roundness, BauchTropfen.soft)
+            XCTAssertLessThan(shape.edge(atY: apex.y + (plan.height - apex.y) * 0.5), apex.x * 0.95)
+            XCTAssertLessThanOrEqual(plan.height, wanted + 60)
+        }
     }
 
     func testTimedContractionsLieInsideTheBelly() {

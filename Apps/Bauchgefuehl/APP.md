@@ -18,9 +18,11 @@
 > **Neue Gestaltung zum Testen (31.12.2026).** „Heute“ gibt es zusätzlich mit der Bauchlinie als Zeitleiste (Entwurf im Blindvergleich 3:0, 7,7 zu 6,7).
 > - **Umschalten:** Ich, Einstellungen, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 >   „Alles löschen“ setzt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
-> - **Bild** (`Views/BauchzeitView.swift`, Regeln und Anordnung `Bauchzeit.swift`): gefüllt bis heute, je Woche eine Linie bis 40, die nächsten zwei nicht abgehakten
->   Untersuchungen als Farbband mit Erklärung (Antippen öffnet den Vorsorge-Fahrplan). Griff ziehen, Pfeile im Griff oder eine Wochenlinie antippen wählt eine andere
->   Woche; oben stehen dann ihre Zahl, Pfeile und „Heute“. VoiceOver: einstellbar. Tipp in den Bauch öffnet die Woche, dort steht „kein Maß für deinen Bauch“.
+> - **Bild** (`Views/BauchzeitView.swift`, Regeln und Anordnung `Bauchzeit.swift`): gefüllt bis heute, außen die Linie der Woche 40, dazwischen als einziges Farbband die
+>   nächste nicht abgehakte Untersuchung, ihr Name hängt mit einem Strich daran (Antippen öffnet den Vorsorge-Fahrplan, dort stehen alle weiteren). Keine Wochenlinien.
+>   Unter der Uhr bleibt die Kurve am Hals (`BellyLine.throat`), Band und Linie laufen spitz zusammen (`BauchBand`, `BauchBogen`). Griff ziehen, Pfeile im Griff oder
+>   rechts daneben tippen wählt eine andere Woche; oben stehen dann ihre Zahl, Pfeile und „Heute“. „Ziehen: andere Woche“ steht am Griff bis zur ersten Nutzung
+>   (`bauch.knowsGrip`). VoiceOver: einstellbar. Tipp in den Bauch öffnet die Woche, dort steht „kein Maß für deinen Bauch“.
 > - **Frühe Wehen:** genau die Regel des Wehen-Timers (`ContractionMath.advice == .early`) und die vorhandenen Schutztexte, dazu die letzten vier Wehen.
 >   Ohne eingetragene Nummer heißt der Knopf „Nummer eintragen“.
 > - **Bisheriger Aufbau:** ohne Termin und in den Bedienungshilfen-Schriftgrößen.

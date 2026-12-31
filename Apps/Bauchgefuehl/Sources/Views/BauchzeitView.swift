@@ -3,9 +3,14 @@ import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): die Bauchlinie als Zeitleiste und die Seite bei frühen Wehen.
 
-/// Der Bauch ist bis heute gefüllt, jede Woche hat ihre Linie bis zur 40. Der Griff zieht durch die Wochen.
+/// Der Bauch ist bis heute gefüllt, außen liegt die Linie der Woche 40, dazwischen als einziges Farbband die nächste Untersuchung.
+/// Der Griff zieht durch die Wochen.
 struct BauchzeitBild: View {
+    /// Nach der ersten Nutzung verschwindet der Satz am Griff.
+    static let knowsGripKey = "bauch.knowsGrip"
+
     @AppStorage(CareStep.doneKey) private var doneRaw = ""
+    @AppStorage(BauchzeitBild.knowsGripKey) private var knowsGrip = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var picked: Int? = ScreenshotSupport.pickedWeek
     @State private var moving: WochenWahl? = nil
@@ -38,6 +43,7 @@ struct BauchzeitBild: View {
         edit(&next)
         if next != resting { Haptics.tick() }
         picked = next.picked
+        knowsGrip = true
     }
 
     // MARK: Maße
@@ -76,21 +82,25 @@ struct BauchzeitBild: View {
         for step in open {
             widest = max(widest, TextMass.width(step.title, title), TextMass.width(rangeText(step, isNow: true), range, .regular))
         }
-        let rows = CGFloat(min(open.count, 2))
-        return CGSize(width: widest + Self.swatch + 10, height: rows * rowHeight + (rows - 1) * 8)
+        return CGSize(width: widest + 2, height: max(rowHeight + Self.legendTop, 44))
     }
 
-    private static let swatch: CGFloat = 12
+    /// Luft über dem Namen, hier endet der Strich vom Farbband.
+    private static let legendTop: CGFloat = 6
     private var rowHeight: CGFloat {
         let one: CGFloat = UIFont.systemFont(ofSize: titleSize, weight: .semibold).lineHeight
         let two: CGFloat = UIFont.systemFont(ofSize: rangeSize).lineHeight
         return ceil(one) + ceil(two)
     }
 
+    /// Unterkante der Uhr. Auf dem kleinen iPhone steht sie in der Mitte, dort stört nichts.
+    static func clockBottom(_ top: CGFloat) -> CGFloat { top > 40 ? top - 12 : 0 }
+
     private var plan: BauchzeitPlan {
         let word: String = T("week.title", 40)
         let label = CGSize(width: TextMass.width(word, captionSize) + 2, height: ceil(UIFont.systemFont(ofSize: captionSize, weight: .semibold).lineHeight))
-        return BauchzeitPlan(width: width, height: height, columnX: columnX, dateBottom: top + 2 + dateHeight, legend: legendRoom, week40: label)
+        return BauchzeitPlan(width: width, height: height, columnX: columnX, dateBottom: top + 2 + dateHeight, legend: legendRoom, week40: label,
+                             clock: Self.clockBottom(top))
     }
 
     // MARK: Bild
@@ -99,11 +109,12 @@ struct BauchzeitBild: View {
         let plan = self.plan
         let choice = self.choice
         let girth: CGFloat = choice.girth
-        let steps: [CareStep] = Zeitfenster.next(from: choice.shown, doneRaw: doneRaw)
+        // Nur die nächste Untersuchung; alle weiteren stehen im Vorsorge-Fahrplan.
+        let step: CareStep? = Zeitfenster.next(from: choice.shown, doneRaw: doneRaw).first
         return ZStack(alignment: .topLeading) {
-            timeline(plan, choice: choice, girth: girth, steps: steps)
+            timeline(plan, choice: choice, girth: girth, step: step)
             if progress.week < 39 { week40(plan) }
-            legend(plan, steps: steps)
+            if let step { legend(plan, step: step, girth: girth) }
             dateColumn(choice)
         }
         .frame(width: width, height: plan.height, alignment: .topLeading)
@@ -117,17 +128,17 @@ struct BauchzeitBild: View {
         .onChange(of: isTouched) { _, touched in if !touched { finish() } }
     }
 
-    private func timeline(_ plan: BauchzeitPlan, choice: WochenWahl, girth: CGFloat, steps: [CareStep]) -> some View {
-        ZStack(alignment: .topLeading) {
-            WochenLinien(plan: plan).equatable()
-            ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+    private func timeline(_ plan: BauchzeitPlan, choice: WochenWahl, girth: CGFloat, step: CareStep?) -> some View {
+        let hint: CGRect? = showsHint(choice) ? plan.hint(girth, size: hintSize) : nil
+        return ZStack(alignment: .topLeading) {
+            filled(plan, choice: choice, girth: girth, hint: hint)
+            if let step {
                 let edges = Zeitfenster.girths(step)
-                BauchBand(inner: plan.line(edges.from), outer: plan.line(edges.to)).fill(Self.tone(index))
+                BauchBand(plan: plan, from: edges.from, to: edges.to, girth: girth).fill(Pass.windowNext)
             }
-            BauchBogen(line: plan.line(1), other: plan.line(girth), least: 2.5)
-                .stroke(Pass.weekOutline, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            filled(plan, choice: choice, girth: girth)
+            BauchBogen(plan: plan, girth: girth).fill(Pass.weekOutline)
             grip(at: plan.handle(girth))
+            if let hint { hintLabel(hint) }
         }
         .frame(width: width, height: plan.height, alignment: .topLeading)
         .contentShape(Rectangle())
@@ -150,39 +161,49 @@ struct BauchzeitBild: View {
         .accessibilityIdentifier("home.timeline")
     }
 
-    /// Was bis zur gezeigten Woche gefüllt ist: Frucht, Vergleich und der Satz zum Griff.
-    private func filled(_ plan: BauchzeitPlan, choice: WochenWahl, girth: CGFloat) -> some View {
-        let hintSize: CGFloat = min(rangeSize, 16)
-        let hintFit = TextMass.fit(T("home.drag"), from: hintSize, to: 11.5, width: plan.hintWidth, height: hintSize * 4)
-        let hintHeight: CGFloat = TextMass.height("‹› " + T("home.drag"), hintFit.size, width: plan.hintWidth)
-        let hintTop: CGFloat = plan.endTop + 10 - hintHeight
+    // MARK: Satz zum Griff
+
+    private func showsHint(_ choice: WochenWahl) -> Bool { !knowsGrip && moving == nil && choice.isToday }
+    private var hintFont: CGFloat { min(TextMass.scaled(12, .caption1), 15) }
+    private var hintSize: CGSize {
+        CGSize(width: TextMass.width(T("home.drag"), hintFont) + 22, height: ceil(hintFont * 1.2) + 12)
+    }
+
+    private func hintLabel(_ place: CGRect) -> some View {
+        Text(T("home.drag"))
+            .font(.system(size: hintFont, weight: .semibold)).foregroundStyle(Color(hex: 0x111827))
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 10)
+            .frame(width: place.width, height: place.height)
+            .background { Capsule().fill(Color.white).shadow(color: Color.black.opacity(0.2), radius: 4, y: 2) }
+            .offset(x: place.minX, y: place.minY)
+    }
+
+    /// Was bis zur gezeigten Woche gefüllt ist: Frucht und Vergleich.
+    private func filled(_ plan: BauchzeitPlan, choice: WochenWahl, girth: CGFloat, hint: CGRect?) -> some View {
+        // Neben dem Satz zum Griff macht der Vergleich Platz.
+        let limit: CGFloat = hint.map { $0.minX - 8 - Pass.side } ?? .greatestFiniteMagnitude
         return ZStack(alignment: .topLeading) {
             plan.line(girth).fill(Pass.belly)
-            // Helle Fuge, damit Fläche und Farbband nicht ineinanderlaufen.
-            BauchBogen(line: plan.line(girth), other: plan.line(1), least: 1).stroke(Pass.background, lineWidth: 2)
             if choice.shown >= WeekInfo.first {
                 let info = WeekInfo.info(for: choice.shown)
                 let fruit: CGRect = plan.fruit(girth)
                 FruitView(key: info.sizeKey)
                     .frame(width: fruit.width, height: fruit.height)
                     .position(x: fruit.midX, y: fruit.midY)
-                comparison(info, plan: plan, girth: girth, bottom: hintTop - 8)
+                comparison(info, plan: plan, girth: girth, bottom: plan.endTop, limit: limit)
             }
-            (Text(Image(systemName: "chevron.left")) + Text(Image(systemName: "chevron.right")) + Text(verbatim: " " + T("home.drag")))
-                .font(.system(size: hintFit.size, weight: .semibold)).foregroundStyle(Color.white)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: plan.hintWidth, alignment: .leading)
-                .offset(x: Pass.side, y: hintTop)
         }
         .clipShape(plan.end)
     }
 
-    private func comparison(_ info: WeekInfo, plan: BauchzeitPlan, girth: CGFloat, bottom: CGFloat) -> some View {
+    private func comparison(_ info: WeekInfo, plan: BauchzeitPlan, girth: CGFloat, bottom: CGFloat, limit: CGFloat) -> some View {
         let start: CGFloat = plan.textTop(girth)
         let large: CGFloat = min(TextMass.scaled(17), 22)
         let small: CGFloat = min(rangeSize, 17)
         let measure: String = Self.measure(info)
-        let set = Self.fit(info.headline, measure: measure, plan: plan, girth: girth, start: start, bottom: bottom, large: large, small: small)
+        let set = Self.fit(info.headline, measure: measure, plan: plan, girth: girth, start: start, bottom: bottom, large: large, small: small,
+                           limit: limit)
         return VStack(alignment: .leading, spacing: 2) {
             (Text(info.headline) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.system(size: set.size * 0.7, weight: .bold)))
                 .font(.system(size: set.size, weight: .semibold))
@@ -196,22 +217,23 @@ struct BauchzeitBild: View {
 
     /// Zuerst zwei Zeilen so groß wie möglich, sonst mehr Zeilen; zuletzt fällt das Maß weg (es steht auf der Seite der Woche).
     static func fit(_ headline: String, measure: String, plan: BauchzeitPlan, girth: CGFloat, start: CGFloat, bottom: CGFloat,
-                    large: CGFloat, small: CGFloat) -> (size: CGFloat, width: CGFloat, showsMeasure: Bool) {
+                    large: CGFloat, small: CGFloat, limit: CGFloat = .greatestFiniteMagnitude) -> (size: CGFloat, width: CGFloat, showsMeasure: Bool) {
         // Der Pfeil steht mit in der letzten Zeile.
         let text: String = headline + "\u{00A0}›"
         for lines in [2, 3, 4] {
             let head: CGFloat = large * 1.22 * CGFloat(lines)
-            let width: CGFloat = plan.textWidth(girth, from: start, height: head)
+            let width: CGFloat = min(plan.textWidth(girth, from: start, height: head), limit)
             guard width > 40 else { continue }
             let found = TextMass.fit(text, from: large, to: lines < 4 ? 14 : 11, width: width, height: head + 1)
             guard found.fits else { continue }
             let used: CGFloat = TextMass.height(text, found.size, width: width)
             let below: CGFloat = measure.isEmpty ? 0 : TextMass.height(measure, small, .regular, width: width) + 2
-            let isInside: Bool = plan.textWidth(girth, from: start, height: used + below) >= TextMass.width(measure, small, .regular)
+            let inside: CGFloat = min(plan.textWidth(girth, from: start, height: used + below), limit)
+            let isInside: Bool = inside >= TextMass.width(measure, small, .regular)
             return (found.size, width, !measure.isEmpty && start + used + below <= bottom && isInside)
         }
         let height: CGFloat = max(bottom - start, 40)
-        return (11, max(plan.textWidth(girth, from: start, height: height), 60), false)
+        return (11, max(min(plan.textWidth(girth, from: start, height: height), limit), 60), false)
     }
 
     /// „etwa 29 cm, 570 g“; ohne gültige Formel (Woche 4 und 5) nichts.
@@ -248,42 +270,44 @@ struct BauchzeitBild: View {
             .accessibilityHidden(true)
     }
 
-    // MARK: Zeitfenster
-
-    /// Kräftig für das nächste, hell für das übernächste.
-    private static func tone(_ index: Int) -> Color { index == 0 ? Pass.windowNext : Pass.windowLater }
+    // MARK: Nächste Untersuchung
 
     private func rangeText(_ step: CareStep, isNow: Bool) -> String { step.range + (isNow ? " · " + T("week.now") : "") }
 
-    @ViewBuilder
-    private func legend(_ plan: BauchzeitPlan, steps: [CareStep]) -> some View {
-        if !steps.isEmpty {
-            Button(action: onOpenCare) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in row(step, index: index) }
+    /// Name und Zeitraum, mit einem Strich am Farbband festgemacht. Antippen öffnet den Vorsorge-Fahrplan.
+    private func legend(_ plan: BauchzeitPlan, step: CareStep, girth: CGFloat) -> some View {
+        let edges = Zeitfenster.girths(step)
+        let anchor: CGPoint? = plan.anchor(from: edges.from, to: edges.to, girth: girth)
+        let end = CGPoint(x: plan.legend.minX + 2, y: plan.legend.minY + 2)
+        return ZStack(alignment: .topLeading) {
+            if let anchor {
+                Path { path in
+                    path.move(to: anchor)
+                    path.addLine(to: end)
                 }
-                .frame(width: plan.legend.width, height: plan.legend.height, alignment: .bottomLeading)
+                .stroke(Pass.ink, style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                Circle().fill(Pass.ink).frame(width: 6, height: 6)
+                    .position(anchor)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            Button(action: onOpenCare) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(step.title).font(.system(size: titleSize, weight: .semibold)).foregroundStyle(Pass.ink)
+                    Text(rangeText(step, isNow: step.contains(week: progress.week))).font(.system(size: rangeSize)).foregroundStyle(Pass.mute)
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.top, Self.legendTop)
+                .frame(width: plan.legend.width, height: plan.legend.height, alignment: .topLeading)
                 .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
             }
             .buttonStyle(.plain)
             .offset(x: plan.legend.minX, y: plan.legend.minY)
             .accessibilityHint(T("tool.care"))
         }
-    }
-
-    private func row(_ step: CareStep, index: Int) -> some View {
-        HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Self.tone(index))
-                .frame(width: Self.swatch, height: rowHeight - 2)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(step.title).font(.system(size: titleSize, weight: .semibold)).foregroundStyle(Pass.ink)
-                Text(rangeText(step, isNow: step.contains(week: progress.week))).font(.system(size: rangeSize)).foregroundStyle(Pass.mute)
-            }
-            .lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(height: rowHeight)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Woche und Termin
@@ -396,23 +420,8 @@ struct BauchzeitBild: View {
         guard var last = moving else { return }
         last.release()
         picked = last.picked
+        knowsGrip = true
         moving = nil
-    }
-}
-
-/// Jede Woche eine feine Linie. Sie beginnt erst dort, wo sie von der vorigen zu unterscheiden ist, damit sich an den Enden nichts ballt.
-private struct WochenLinien: View, Equatable {
-    let plan: BauchzeitPlan
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(Array(5...39), id: \.self) { week in
-                let share: CGFloat = Growing.share(week: Double(week))
-                let before: CGFloat = Growing.share(week: Double(week) - 0.3)
-                plan.line(share, isFilled: false, contour: before)
-                    .stroke(Pass.weekLine, style: StrokeStyle(lineWidth: 0.75, lineCap: .round))
-            }
-        }
     }
 }
 
@@ -491,15 +500,15 @@ struct FrueheWehenView<Rows: View>: View {
         let head: CGFloat = TextMass.fit(headline.replacingOccurrences(of: " ", with: "\u{00A0}"), from: headSize, to: 11, width: width * 0.6, height: 100).size
         let table = CGSize(width: max(TextMass.width(headline, head), Self.total(columns.widths)), height: ceil(headSize * 1.3) + 4 + CGFloat(shown.count) * lineHeight)
         let plan = FruehPlan(width: width, height: min(height + top - below, 430), girth: girth, columnX: columnX,
-                             titleBottom: top + 4 + titleHeight, table: table)
+                             titleBottom: top + 4 + titleHeight, table: table, clock: BauchzeitBild.clockBottom(top))
         return ZStack(alignment: .topLeading) {
             Button(action: onOpenTimer) {
                 ZStack(alignment: .topLeading) {
-                    BauchTropfen(line: plan.line, bottom: plan.height).fill(Pass.belly)
+                    BauchTropfen(line: plan.line, bottom: plan.height, roundness: plan.roundness).fill(Pass.belly)
                     list(headline, size: head, columns: columns).frame(width: table.width, alignment: .leading).offset(x: Pass.side, y: plan.tableTop)
                 }
                 .frame(width: width, height: plan.height, alignment: .topLeading)
-                .contentShape(BauchTropfen(line: plan.line, bottom: plan.height))
+                .contentShape(BauchTropfen(line: plan.line, bottom: plan.height, roundness: plan.roundness))
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("tool.contractions"))

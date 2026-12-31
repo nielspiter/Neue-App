@@ -11,11 +11,9 @@ enum Pass {
     static let belly = Color(hex: 0xB23A7A)
     /// Die Linie der Woche 40 neben dem Bauch.
     static let bellyOutline = Color.dynamic(light: 0xE3BBD1, dark: 0x6B3552)
-    /// Neue Gestaltung (`LookVariant.bold`): Woche 40, die Wochen davor und die beiden Zeitfenster der Vorsorge.
+    /// Neue Gestaltung (`LookVariant.bold`): Woche 40 und das Zeitfenster der nächsten Untersuchung.
     static let weekOutline = Color.dynamic(light: 0xB23A7A, dark: 0xD46BA3)
-    static let weekLine = Color.dynamic(light: 0xEBCFDD, dark: 0x4A2A3C)
     static let windowNext = Color.dynamic(light: 0xE07FB3, dark: 0xE59CC4)
-    static let windowLater = Color.dynamic(light: 0xF6D9E7, dark: 0x7E4766)
     /// Knöpfe, Schalter und Auswahl, mit `onButton` als Schrift darauf.
     static let button = Color.dynamic(light: 0x111827, dark: 0xF3F4F6)
     static let onButton = Color.dynamic(light: 0xFFFFFF, dark: 0x111827)
