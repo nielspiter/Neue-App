@@ -79,7 +79,7 @@ final class MasseTests: XCTestCase {
     func testPult() {
         for (w, h, top) in schirme { for large in [false, true] {
             let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(w)x\(h) \(large ? "groß" : "")"
-            let ecke = { (p: CGPoint) in CGRect(x: p.x - l.cornerSize.width / 2, y: p.y - 32, width: l.cornerSize.width, height: 64) }
+            let ecke = { (p: CGPoint) in CGRect(x: p.x - l.cornerSize.width / 2, y: p.y - l.cornerSize.height / 2, width: l.cornerSize.width, height: l.cornerSize.height) }
             let kopf = CGRect(x: 16, y: l.headY - 22, width: l.width - 32, height: 44)
             let reihe = CGRect(x: 16, y: l.rowY - l.rowHeight / 2, width: l.width - 32, height: l.rowHeight)
             let ring = CGRect(x: l.ringMid.x - l.ring, y: l.ringMid.y - l.ring, width: 2 * l.ring, height: 2 * l.ring)
@@ -102,7 +102,17 @@ final class MasseTests: XCTestCase {
             for e in l.corners.map(ecke) {
                 let nah = CGPoint(x: min(max(l.ringMid.x, e.minX), e.maxX), y: min(max(l.ringMid.y, e.minY), e.maxY))
                 XCTAssertGreaterThan(hypot(nah.x - l.ringMid.x, nah.y - l.ringMid.y), l.ring, was)
+                // Mit ihrer runden Ecke (18 pt) bleiben mindestens 6 pt bis zum Ring, 8 bis zu Säulen und unterer Reihe.
+                let dx: CGFloat = abs(e.midX - l.ringMid.x) - e.width / 2 + 18, dy: CGFloat = abs(e.midY - l.ringMid.y) - e.height / 2 + 18
+                XCTAssertGreaterThanOrEqual(hypot(dx, dy) - 18 - l.ring, 6, was)
+                XCTAssertGreaterThanOrEqual(e.minY - l.channel.maxY, 7.99, was)
+                XCTAssertGreaterThanOrEqual(reihe.minY - e.maxY, 7.99, was)
             }
+            // Der Fernseher ist kleiner als „Stumm“, und seine Zeile liegt frei zwischen beiden.
+            XCTAssertLessThan(l.tv.width * l.tv.height, l.mute.width * l.mute.height, was)
+            XCTAssertGreaterThanOrEqual(l.tv.minY, l.pillarTop, was)
+            XCTAssertGreaterThanOrEqual(l.state.minY, tv.maxY, was)
+            XCTAssertLessThanOrEqual(l.state.maxY, l.mute.minY, was)
             XCTAssertTrue(PillarMetrics.holdsNumberAndWord(l.pillarHeight), "\(was): „Ton“ steht immer unter der Zahl")
             // Ein Pfeil hat zwischen OK und Rand mindestens 44 pt.
             XCTAssertGreaterThanOrEqual(l.ring - l.ok, 44, was)
@@ -231,7 +241,7 @@ final class MasseTests: XCTestCase {
         } }
     }
 
-    /// Runde 11: Der Pegel hat seinen eigenen Platz. Bei keiner Lautstärke berührt er Plus, Minus, Zahl oder Wort, in keiner Größe und Schrift.
+    /// Der Pegel liegt unter der Zahl. Zusammen mit ihr und dem Wort hält er Abstand zu Plus, Minus und Rand, in jeder Größe und Schrift.
     @MainActor
     func testPegelBeruehrtKeinZeichen() throws {
         var saeulen: [(CGSize, CGFloat, Bool)] = []
@@ -249,33 +259,28 @@ final class MasseTests: XCTestCase {
             try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))).localizedString(forKey: "pult.volume.short", value: nil, table: nil)
         }
         for (s, rand, large) in saeulen {
-            let was = "\(s) \(large)", bahn = PillarMetrics.gauge(s), achse = s.width / 2 - PillarMetrics.aside(s)
-            XCTAssertGreaterThan(bahn.height, 60, was)
-            // Ganz in der Säule, auch an ihren runden Ecken außen.
-            let r = min(s.width / 2, s.height / 2), ecke = CGPoint(x: bahn.maxX - (s.width - r), y: r - bahn.minY - bahn.width / 2)
-            XCTAssertLessThanOrEqual(ecke.y > 0 ? hypot(ecke.x, ecke.y) : ecke.x, r - 4, was)
+            let was = "\(s) \(large)", bahn = PillarMetrics.gauge(s), platz = s.width - PillarMetrics.air
+            XCTAssertGreaterThan(bahn.width, 40, was)
+            XCTAssertLessThanOrEqual(bahn.width, platz, was)
             let zeichen = PillarMetrics.symbol(large)
-            XCTAssertLessThan(achse + zeichen / 2, bahn.minX - 4, "\(was) Plus und Minus")
-            XCTAssertGreaterThan(achse - zeichen / 2, 4, was)
             XCTAssertGreaterThanOrEqual(rand, s.height < 160 ? 24 : 30, was)
             for zahl in [0, 18, 50, 100] {
                 let punkte = PillarMetrics.number(zahl, s, large: large), breit = Fit.width("\(zahl)", punkte)
                 XCTAssertGreaterThanOrEqual(punkte, 24, "\(was) \(zahl)")
-                XCTAssertLessThanOrEqual(achse + breit / 2, bahn.minX - 5, "\(was) \(zahl)")
-                XCTAssertGreaterThanOrEqual(achse - breit / 2, 5, "\(was) \(zahl)")
+                XCTAssertLessThanOrEqual(breit, platz + 0.5, "\(was) \(zahl)")
             }
             // Zahl und Wort zusammen lassen über und unter sich Luft bis zu den Zeichen.
             if PillarMetrics.holdsNumberAndWord(s.height) {
-                let block = 1.2 * (PillarMetrics.number(18, s, large: large) + PillarMetrics.word(s.height, large: large))
+                let block = 1.2 * (PillarMetrics.number(18, s, large: large) + PillarMetrics.word(s.height, large: large)) + PillarMetrics.gaugeRoom
                 XCTAssertGreaterThanOrEqual(s.height / 2 - block / 2 - rand - zeichen * 0.35, 8, was)
             }
             for wort in worte {
-                let punkte = Fit.size([wort], in: PillarMetrics.room(s), PillarMetrics.word(s.height, large: large), least: 0.5)
+                let punkte = Fit.size([wort], in: platz, PillarMetrics.word(s.height, large: large), least: 0.5)
                 XCTAssertGreaterThanOrEqual(punkte, 12, "\(was) „\(wort)“")
-                XCTAssertLessThanOrEqual(achse + Fit.width(wort, punkte) / 2, bahn.minX - 5, "\(was) „\(wort)“")
+                XCTAssertLessThanOrEqual(Fit.width(wort, punkte), platz + 0.5, "\(was) „\(wort)“")
             }
             XCTAssertEqual(PillarMetrics.filled(0, of: bahn), 0)
-            XCTAssertEqual(PillarMetrics.filled(1, of: bahn), bahn.height, accuracy: 0.01)
+            XCTAssertEqual(PillarMetrics.filled(1, of: bahn), bahn.width, accuracy: 0.01)
             XCTAssertEqual(PillarMetrics.filled(0.5, of: bahn), (bahn.height + bahn.width) / 2, accuracy: 0.01)
         }
     }
@@ -297,10 +302,10 @@ final class MasseTests: XCTestCase {
         let l = PultLayout(size: CGSize(width: 393, height: 852), safeTop: 59, large: false)
         XCTAssertEqual(l.channel, CGRect(x: 16, y: 112, width: 108, height: 300))
         XCTAssertEqual(l.volume.minX, 269)
-        XCTAssertEqual(l.mute, CGRect(x: 142.5, y: 348, width: 108, height: 64))
-        XCTAssertEqual(l.tv.width, 125)
-        XCTAssertEqual(l.tv.minY, 177, accuracy: 1)
-        XCTAssertEqual(l.ringMid, CGPoint(x: 196.5, y: 588))
+        XCTAssertEqual(l.mute, CGRect(x: 142.5, y: 284, width: 108, height: 128))
+        XCTAssertEqual(l.tv.width, 120)
+        XCTAssertEqual(l.tv.minY, 133, accuracy: 1)
+        XCTAssertEqual(l.ringMid, CGPoint(x: 196.5, y: 589))
     }
 }
 
@@ -323,21 +328,21 @@ final class WortTests: XCTestCase {
                 }
             }
             let ecken = ["key.source", "pult.digits", "key.back", "key.home"]
-            passt(ecken, 80, 15, .medium); passt(ecken, 90, 19, .semibold)
+            // „Pause“ und „Play“ liegen an der Stelle von „Ziffern“, bei Roku „Info“: alle gleich groß, mit 4 pt Luft je Seite.
+            for (w, h, top) in Self.schirme { for large in [false, true] {
+                let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(code) \(w)x\(h) \(large)"
+                let worte = (ecken + ["key.info", "key.pause", "key.play.short"]).map(t), punkte = SteerPad.wordSize(worte, l)
+                XCTAssertGreaterThanOrEqual(punkte, large ? 14.5 : 12.5, was)
+                for wort in worte { XCTAssertLessThanOrEqual(Fit.width(wort, punkte, large ? .semibold : .medium), l.cornerSize.width - 7.5, "\(was) „\(wort)“") }
+                // „Verbunden“ unter dem Fernseher: eine Zeile neben dem Punkt.
+                let da = PultMiddle.connected(t("a11y.connected")), gross = PultMiddle.stateSize(da, l)
+                XCTAssertGreaterThanOrEqual(gross, 13, "\(was) „\(da)“")
+                XCTAssertLessThanOrEqual(Fit.width(da, gross, .medium), l.state.width - 13.5, "\(was) „\(da)“")
+            } }
             // Säulen: je Seite 10 pt frei.
             let saeule = 108 - PillarMetrics.air
             for k in ["pult.channel", "pult.volume.short"] { passt([k], saeule, 17, .semibold, 0.85); passt([k], saeule, 26, .semibold, 0.5) }
-            passt(["key.mute"], 62, 16, .semibold, 0.7)
-            // E3: „Pause“ und „Play“ stehen an der Stelle von „Ziffern“: mindestens 16 pt vom Rand des iPhones, so groß wie „Quelle“, höchstens
-            // 1 pt kleiner. `x`: Mitte der Ecktasten.
-            for (x, groesse, gewicht) in [(40, 15, .medium), (44, 15, .medium), (48, 15, .medium), (44, 19, .semibold), (52, 19, .semibold), (56, 19, .semibold)] as [(CGFloat, CGFloat, UIFont.Weight)] {
-                let fest = Fit.size(ecken.map(t), in: 2 * x - 8, groesse, weight: gewicht)
-                for k in ["key.pause", "key.play.short"] {
-                    let punkte = SteerPad.playSize(t(k), x: x, fest, weight: gewicht)
-                    XCTAssertGreaterThanOrEqual(punkte, fest - 1.01, "\(code) \(k)")
-                    XCTAssertLessThanOrEqual(Fit.width(t(k), punkte, gewicht) / 2, x - 16 + 0.25, "\(code) „\(t(k))“ bei \(x), \(groesse)")
-                }
-            }
+            passt(["key.mute"], 108 - MuteKey.air, 17, .semibold, 0.7); passt(["key.mute"], 108 - MuteKey.air, 21, .semibold, 0.7)
             // „Ton einschalten“ und „Ton ein / aus“: zwei Zeilen in der Kapsel, nie drei, nie abgeschnitten.
             for k in ["key.unmute", "key.sound"] {
                 let zeilen = EchoText(t(k), size: 15).lines
@@ -360,9 +365,8 @@ final class WortTests: XCTestCase {
             passt(["pult.pair"], 82, 17, .semibold, 0.6); passt(["check.open"], 82, 17, .semibold, 0.6)
             for k in ["key.power", "key.powerOn"] { XCTAssertLessThanOrEqual(Fit.width(t(k), 19), 100, "\(code) „\(t(k))“") }
             // 320 pt breit, normale und größte Schrift.
-            passt(ecken + ["key.info"], 72, 15, .medium); passt(ecken + ["key.info"], 80, 19, .semibold)
             for k in ["pult.channel", "pult.volume.short"] { passt([k], 86 - PillarMetrics.air, 26, .semibold, 0.5) }
-            passt(["key.mute"], 53, 16, .semibold, 0.7)
+            passt(["key.mute"], 99 - MuteKey.air, 17, .semibold, 0.7); passt(["key.mute"], 99 - MuteKey.air, 21, .semibold, 0.7)
             for k in ["pult.pair", "check.open"] { passt([k], 74, 17, .semibold, 0.5); passt([k], 74, 24, .semibold, 0.5) }
             for (scheibe, groesse) in [(CGFloat(60), CGFloat(34)), (108, 24)] { passt(["key.ok"], scheibe - 14, groesse, .semibold, 0.5) }
             // Titel der Tafel: auf kleinen iPhones zweizeilig neben dem Fernseher, sonst eine Zeile.
@@ -373,16 +377,32 @@ final class WortTests: XCTestCase {
         }
     }
 
-    /// Kurze Fehler stehen zwischen Fernseher und Stumm-Taste: höchstens zwei Zeilen in 13 pt.
+    /// „Verbunden“ steht nur da, wenn ein echter Fernseher geantwortet hat und an ist.
+    func testVerbundenNurWennErAntwortet() {
+        XCTAssertTrue(PultMiddle.saysConnected(.lg, reachable: true, lit: true, waiting: false))
+        for antwort in [nil, false] as [Bool?] { XCTAssertFalse(PultMiddle.saysConnected(.lg, reachable: antwort, lit: true, waiting: false)) }
+        XCTAssertFalse(PultMiddle.saysConnected(.lg, reachable: true, lit: false, waiting: false))
+        XCTAssertFalse(PultMiddle.saysConnected(.lg, reachable: true, lit: true, waiting: true))
+        XCTAssertFalse(PultMiddle.saysConnected(.demo, reachable: true, lit: true, waiting: false), "hinter dem Beispiel steht keiner")
+        XCTAssertFalse(PultMiddle.saysConnected(nil, reachable: true, lit: true, waiting: false))
+    }
+
+    /// Kurze Fehler stehen zwischen Fernseher und Stumm-Taste: höchstens zwei Zeilen, auf jedem iPhone mindestens 12 pt.
     func testKurzeFehlerPassenInZweiZeilen() throws {
         let fehler: [TVError] = [.unsupportedKey, .denied, .timeout, .protocolError("x")]
         for code in AppLang.codes {
             let b = try texte(code)
             for e in fehler {
                 XCTAssertFalse(e.isLong)
-                let s = b.localizedString(forKey: e.messageKey, value: "FEHLT", table: nil), font = UIFont.systemFont(ofSize: 13, weight: .medium)
-                let h = (s as NSString).boundingRect(with: CGSize(width: 137, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                XCTAssertLessThanOrEqual(h, 2 * font.lineHeight + 1, "\(code) „\(s)“")
+                let s = b.localizedString(forKey: e.messageKey, value: "FEHLT", table: nil)
+                XCTAssertNotEqual(s, "FEHLT", code)
+                for (w, h, top) in Self.schirme { for large in [false, true] {
+                    let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), punkte = PultMiddle.faultSize(s, l), was = "\(code) \(w) \(large) „\(s)“"
+                    XCTAssertGreaterThanOrEqual(punkte, 12, was)
+                    let font = UIFont.systemFont(ofSize: punkte, weight: .medium)
+                    let hoch: CGFloat = (s as NSString).boundingRect(with: CGSize(width: l.state.width, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                    XCTAssertLessThanOrEqual(hoch, min(l.state.height, 2 * font.lineHeight) + 1, was)
+                } }
             }
         }
         for e in [TVError.noField, .unsupportedModel, .powerOff] { XCTAssertTrue(e.isLong) }
@@ -2291,7 +2311,8 @@ final class KontrastTests: XCTestCase {
 
     func testZeichenAufFlaechen() {
         let paare: [(String, Color, Color)] = [
-            ("Sender", Palette.onChannel, Palette.channel), ("Ton", Palette.onTone, Palette.tone), ("Steuern", Palette.onPad, Palette.pad),
+            ("Sender", Palette.onChannel, Palette.channel), ("Ton", Palette.onTone, Palette.tone), ("Steuern und Ecktasten", Palette.onPad, Palette.pad),
+            ("Stumm-Taste", Palette.ink, Palette.neutral), ("Stumm-Taste aus", Palette.sub, Palette.neutral),
             ("OK", Palette.onBlue, Palette.blue), ("Nummer am Lieblingssender", Palette.sub, Palette.channel), ("durchgestrichene Zahl", Palette.sub, Palette.tone),
             ("Wischfläche", Palette.ink, Palette.pad), ("Wischfläche klein", Palette.sub, Palette.pad), ("Antwort Sender", Palette.onEchoChannel, Palette.echoChannel),
             ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoRest, Palette.echoRest),

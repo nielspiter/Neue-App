@@ -1207,10 +1207,10 @@ final class Runde13MasseTests: XCTestCase {
                     XCTAssertLessThanOrEqual(look.height, l.rowHeight + 0.1, was)
                     for z in worte.flatMap(look.lines) { XCTAssertLessThanOrEqual(Fit.width(z, look.size, large ? .semibold : .medium), room + 0.5, "\(was) „\(z)“") }
                     for wort in worte { XCTAssertLessThanOrEqual(look.lines(wort).count, 2, "\(was) „\(wort)“") }
-                    // Runde 14: unter dem letzten Wort mindestens 12 pt bis zum Rand, über dem Zeichen mindestens 12 pt bis „Zurück“ und „Start“.
+                    // Runde 14: unter dem letzten Wort mindestens 12 pt bis zum Rand, über dem Zeichen mindestens 8 pt bis zu den Flächen von „Zurück“ und „Start“.
                     XCTAssertGreaterThanOrEqual(h - l.rowY - look.height / 2, 11.9, "\(was): Rand")
-                    let ecke: CGFloat = 30 + 1.2 * (large ? 19 : 15), reihe: CGFloat = l.rowY - look.height / 2
-                    XCTAssertGreaterThanOrEqual(reihe - l.corners[2].y - ecke / 2, 12, "\(was): zwei Gruppen")
+                    let reihe: CGFloat = l.rowY - look.height / 2
+                    XCTAssertGreaterThanOrEqual(reihe - l.corners[2].y - l.cornerSize.height / 2, 7.9, "\(was): zwei Gruppen")
                     XCTAssertTrue(worte.map(look.lines).contains { $0.joined(separator: " ") == t(keys[1]) }, "das ganze Wort")
                 }
             } }
@@ -1440,14 +1440,8 @@ final class Runde14MasseTests: XCTestCase {
         }
     }
 
-    /// 22c, 06: Plus und Minus stehen immer auf derselben Achse: mit Lautstärke, stumm, ausgeschaltet und ohne Verbindung.
-    func testPlusUndMinusSpringenNicht() {
-        for b in TVBrand.allCases {
-            let aus = VolumePillar.sparesGauge(b, level: nil)
-            XCTAssertEqual(aus, b.tellsVolume, b.rawValue)
-            // Wo eine Lautstärke gemeldet wird, ändert Ausschalten nichts.
-            if b.tellsVolume { XCTAssertEqual(aus, VolumePillar.sparesGauge(b, level: 18), b.rawValue) }
-        }
+    /// Diese Marken melden ihre Lautstärke; nur bei ihnen stehen Zahl und Pegel in der Ton-Säule.
+    func testWerDieLautstaerkeMeldet() {
         XCTAssertEqual(TVBrand.allCases.filter(\.tellsVolume), [.lg, .sony, .philips, .demo])
     }
 }

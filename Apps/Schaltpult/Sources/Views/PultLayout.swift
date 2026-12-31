@@ -20,10 +20,12 @@ struct PultLayout: Equatable {
     let ok: CGFloat
     /// Abstand der Pfeile von der Mitte.
     let reach: CGFloat
-    /// Quelle, Ziffern, Zurück, Start.
+    /// Mitten von Quelle, Ziffern, Zurück, Start: vier Tasten mit eigener Fläche rund um den Ring.
     let corners: [CGPoint]
     let cornerSize: CGSize
     let rowY: CGFloat
+    /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
+    let rowHeight: CGFloat
     let digits: CGRect
     let colorsY: CGFloat
     let colorFace: CGFloat
@@ -39,21 +41,17 @@ struct PultLayout: Equatable {
         self.large = large
         self.small = small
         pillarWidth = narrow ? 0.27 * width : 108
-        cornerSize = CGSize(width: large ? (narrow ? 80 : 90) : 64, height: 64)
         headY = safeTop + 22
 
-        let x: CGFloat, ys: [CGFloat], middle: CGFloat
         // Zwischen „Ein / Aus“ und den Säulen, zwischen Säulen und Ziffern und unter den Ziffern liegen überall mindestens 8 pt.
         if small && size.height - safeTop < 600 {
             // 320 × 568: Alles rückt zusammen, die Säulen nehmen auf, was übrig ist.
             let more = size.height - 568
             pillarTop = safeTop + 52
             pillarHeight = 185 + more
-            ring = large ? 92 : 100
+            ring = large ? 88 : 94
             ok = 44
-            middle = (large ? 373 : 376) + more
-            x = large ? 44 : 40
-            ys = large ? [289 + more, 457 + more] : [295 + more, 457 + more]
+            cornerSize = large ? CGSize(width: 78, height: 54) : CGSize(width: 74, height: 52)
             // Zwei Zeilen Wort enden 12 pt über dem Rand, und über der Reihe bleibt Luft bis zu „Zurück“ und „Start“.
             rowY = 526 + more
             digits = CGRect(x: 16, y: 265 + more, width: width - 32, height: 182)
@@ -73,26 +71,29 @@ struct PultLayout: Equatable {
             pillarHeight = full - (missing - lift)
             colorFace = Self.colorHeight
             if small {
-                ring = large ? (narrow ? 92 : 100) : (narrow ? 104 : 118)
+                ring = large ? (narrow ? 92 : 100) : (narrow ? 104 : 116)
                 ok = large ? 44 : (narrow ? 46 : 48)
-                middle = (large ? 440 : 421) + down
-                x = large ? (narrow ? 44 : 56) : (narrow ? 40 : 44)
-                ys = large ? [302 + down, 538 + down] : [326 + down, 516 + down]
+                cornerSize = large ? CGSize(width: 92, height: 66) : CGSize(width: 84, height: 60)
                 rowY = (large ? 620 : 625) + drop
                 digits = CGRect(x: 16, y: 298 + down, width: width - 32, height: 216)
                 colorsY = 522 + down
             } else {
-                ring = large ? 116 : 136
+                ring = large ? 112 : 132
                 ok = large ? 50 : 54
-                middle = (large ? 582 : 588) + down
-                x = large ? 52 : 48
-                ys = large ? [456 + down, 688 + down] : [464 + down, 712 + down]
+                cornerSize = large ? CGSize(width: 92, height: 68) : CGSize(width: 84, height: 64)
                 rowY = (large ? 780 : 796) + drop
                 digits = CGRect(x: 16, y: 432 + down, width: width - 32, height: 234)
                 colorsY = 678 + down
             }
         }
-        ringMid = CGPoint(x: width / 2, y: middle)
+        // Der Ring steht mitten zwischen Säulen und unterer Reihe, die vier Tasten füllen die Ecken dieses Felds.
+        let row: CGFloat = large && rowY + 44 <= size.height ? 76 : 60
+        rowHeight = row
+        let top: CGFloat = pillarTop + pillarHeight + 8, bottom: CGFloat = rowY - row / 2 - 8
+        ringMid = CGPoint(x: width / 2, y: (top + bottom) / 2)
+        // Außen bündig mit den Säulen; auf 320 pt rücken sie 4 pt weiter nach außen, damit die Wörter passen.
+        let x: CGFloat = (narrow ? 12 : 16) + cornerSize.width / 2
+        let ys: [CGFloat] = [top + cornerSize.height / 2, bottom - cornerSize.height / 2]
         corners = ys.flatMap { [CGPoint(x: x, y: $0), CGPoint(x: width - x, y: $0)] }
         reach = large ? (ring + ok) / 2 : ring * 0.706
     }
@@ -103,15 +104,21 @@ struct PultLayout: Equatable {
     /// Platz zwischen den Säulen.
     var gap: CGFloat { width - 32 - 2 * pillarWidth }
 
-    /// Stumm: Unterkante bündig mit den Säulen.
+    /// Stumm: eine große Taste, Unterkante bündig mit den Säulen.
     var mute: CGRect {
-        let h: CGFloat = small ? 56 : 64, w = min(108, gap - 16)
+        let h: CGFloat = small ? (pillarHeight < 200 ? 80 : 92) : 128, w = min(108, gap - 16)
         return CGRect(x: (width - w) / 2, y: pillarTop + pillarHeight - h, width: w, height: h)
     }
+    /// Der gezeichnete Fernseher: eine kleine Anzeige über „Stumm“, zusammen mit seiner Zeile mitten im Platz darüber.
     var tv: CGRect {
-        let w = min(gap - 20, 150), h = small ? w * 0.71 : w * 0.768
-        return CGRect(x: (width - w) / 2, y: pillarTop + (pillarHeight - mute.height - h - 10) / 2, width: w, height: h)
+        let w: CGFloat = small ? 88 : min(gap - 20, 120), h: CGFloat = small ? 56 : w * 0.65
+        let free: CGFloat = pillarHeight - mute.height - 1.1 * h - Self.stateGap - stateHeight
+        return CGRect(x: (width - w) / 2, y: pillarTop + free / 2, width: w, height: h)
     }
+    /// Unter seinen Füßchen: „Verbunden“ oder ein kurzer Fehler.
+    var state: CGRect { CGRect(x: (width - gap) / 2 + 5, y: tv.minY + 1.1 * tv.height + Self.stateGap, width: gap - 10, height: stateHeight) }
+    private var stateHeight: CGFloat { small ? 36 : 40 }
+    private static let stateGap: CGFloat = 4
     /// Ausgeschaltet, statt „Stumm“: der Satz, was hilft, unter den Füßchen bis zur Unterkante der Säulen.
     var say: CGRect {
         let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
@@ -119,8 +126,6 @@ struct PultLayout: Equatable {
     }
     /// Ohne Verbindung: die Meldung an der Stelle von Ring und Ecktasten, so groß wie Ziffern und Farbtasten zusammen.
     var notice: CGRect { CGRect(x: digits.minX, y: digits.minY, width: digits.width, height: colorsY + Self.colorHeight - digits.minY) }
-    /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
-    var rowHeight: CGFloat { large && rowY + 44 <= height ? 76 : 60 }
     static let colorHeight: CGFloat = 44
 }
 

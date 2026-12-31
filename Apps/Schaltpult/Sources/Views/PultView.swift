@@ -162,38 +162,63 @@ struct PowerKey: View {
     }
 }
 
-/// Zwischen den Säulen: Fernseher, höchstens ein Satz, Stumm. Kann nur der Fernseher selbst sich einschalten, gehört der Platz diesem Satz.
+/// Zwischen den Säulen: klein der Fernseher mit einer Zeile darunter, groß „Stumm“. Kann nur der Fernseher selbst sich einschalten, gehört
+/// der Platz diesem Satz.
 struct PultMiddle: View {
     @Environment(TVStore.self) private var store
     let layout: PultLayout
 
-    private var line: String? {
-        // Fehlt die Verbindung, steht alles in der Meldung darunter.
+    /// Ein kurzer Fehler. Fehlt die Verbindung, steht alles in der Meldung darunter.
+    private var fault: String? {
         guard !store.isWaiting, store.link == .ready else { return nil }
         return store.note.map { T($0.messageKey) }
     }
 
+    /// „Verbunden“ nur, wenn der Fernseher wirklich geantwortet hat; nie beim Beispiel, hinter dem keiner steht.
+    static func saysConnected(_ brand: TVBrand?, reachable: Bool?, lit: Bool, waiting: Bool) -> Bool {
+        brand != nil && brand != .demo && reachable == true && lit && !waiting
+    }
+
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, saysTurnOn: true, onlyMarksFault: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 34, mark: layout.small ? 22 : 30, saysTurnOn: true, onlyMarksFault: true)
             // VoiceOver hört es in der Meldung.
             .accessibilityHidden(store.link != .ready && !store.isWaiting)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
         if store.needsTurnOn { turnOn.transition(.opacity) } else {
-            if let line, !layout.small {
-                // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
-                Text(line).font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
-                    .frame(width: layout.gap - 6, height: 40)
-                    .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
-                    .accessibilityHidden(true)
-            }
+            state
+                .frame(width: layout.state.width, height: layout.state.height, alignment: .top)
+                .position(x: layout.state.midX, y: layout.state.midY)
+                // VoiceOver hört „verbunden“ beim Namen oben und den Fehler beim Fernseher.
+                .allowsHitTesting(false).accessibilityHidden(true)
             MuteKey(size: layout.mute.size, large: layout.large).modifier(Dormant(on: store.link != .ready))
                 .position(x: layout.mute.midX, y: layout.mute.midY)
                 .accessibilitySortPriority(15)
                 .transition(.opacity)
         }
+    }
+
+    @ViewBuilder private var state: some View {
+        if let fault {
+            Text(fault).font(.system(size: Self.faultSize(fault, layout), weight: .medium)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+        } else if Self.saysConnected(store.current?.brand, reachable: store.reachable, lit: store.isLit, waiting: store.isWaiting) {
+            let word = Self.connected(T("a11y.connected"))
+            HStack(spacing: 6) {
+                Circle().fill(Palette.green).frame(width: 8, height: 8)
+                Text(word).font(.system(size: Self.stateSize(word, layout), weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+            }
+        }
+    }
+
+    /// Hier steht das Wort allein, darum groß.
+    static func connected(_ word: String) -> String { word.prefix(1).uppercased() + String(word.dropFirst()) }
+    /// Neben dem Punkt (8 pt und 6 pt Abstand).
+    static func stateSize(_ word: String, _ layout: PultLayout) -> CGFloat {
+        Fit.size([word], in: layout.state.width - 14, layout.large ? 19 : 15, least: 0.7, weight: .medium)
+    }
+    static func faultSize(_ text: String, _ layout: PultLayout) -> CGFloat {
+        Fit.block(text, in: layout.state.size, layout.large ? 17 : 15, lines: 2, weight: .medium)
     }
 
     static func turnOnSize(_ text: String, _ layout: PultLayout) -> CGFloat {
@@ -228,18 +253,19 @@ struct MuteKey: View {
             Group { if muted { unmute(word) } else { mute(word) } }
                 .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
                 .frame(width: size.width, height: size.height)
-                .background { if muted { Capsule().fill(Palette.tone) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
-                .contentShape(Capsule())
+                .background {
+                    if muted { Self.shape.fill(Palette.tone) } else { Self.shape.fill(Palette.neutral).overlay(Self.shape.strokeBorder(Palette.rim, lineWidth: 1)) }
+                }
+                .contentShape(Self.shape)
         }
         .buttonStyle(PressShrink())
         .modifier(MuteWords(word: word, symbol: symbol))
     }
 
     private func mute(_ word: String) -> some View {
-        let layout = large ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
-        return layout {
-            Image(systemName: "speaker.slash").font(.system(size: large ? 20 : 18, weight: .medium))
-            Text(word).font(.system(size: Fit.size([word], in: size.width - (large ? 16 : 46), large ? 19 : 16, least: 0.7), weight: .semibold)).lineLimit(1)
+        VStack(spacing: 6) {
+            Image(systemName: "speaker.slash").font(.system(size: 26, weight: .medium))
+            Text(word).font(.system(size: Fit.size([word], in: size.width - Self.air, large ? 21 : 17, least: 0.7), weight: .semibold)).lineLimit(1)
         }
     }
 
@@ -253,6 +279,7 @@ struct MuteKey: View {
 
     /// Links und rechts 10 pt frei.
     static let air: CGFloat = 20
+    private static let shape = RoundedRectangle(cornerRadius: 28, style: .circular)
 }
 
 /// Was VoiceOver und langes Drücken zu „Stumm“ sagen, auf Pult und Tafel. „Ein“ oder „aus“ nur, wenn der Fernseher es meldet; sonst die
@@ -271,7 +298,7 @@ struct MuteWords: ViewModifier {
     }
 }
 
-/// Steuern: Ring mit OK in der Mitte, vier Tasten frei in den Ecken.
+/// Steuern: Ring mit OK in der Mitte, in den Ecken vier Tasten aus derselben Fläche.
 struct SteerPad: View {
     @Environment(TVStore.self) private var store
     let layout: PultLayout
@@ -282,7 +309,7 @@ struct SteerPad: View {
     var body: some View {
         ZStack {
             SteerRing(layout: layout).position(layout.ringMid)
-            corner(0, "arrow.right.square", store.current?.brand.word(.source) ?? "", 14) { store.press(.source) }
+            corner(0, "arrow.right.square", source, 14) { store.press(.source) }
             Group {
                 if let key = store.pauseKey { pause(key) }
                 // Roku: keine Ziffern; dort liegt an derselben Stelle „Info“ (die Taste mit dem Stern).
@@ -305,17 +332,20 @@ struct SteerPad: View {
         return corner(1, toggles ? "playpause" : (key == .pause ? "pause" : "play"), word, 13, spoken: store.current?.brand.word(key)) { store.press(key) }
     }
 
-    static func playSize(_ word: String, x: CGFloat, _ size: CGFloat, weight: UIFont.Weight) -> CGFloat {
-        Fit.size([word], in: 2 * (x - 16), size, least: (size - 1) / size, weight: weight)
+    private var source: String { store.current?.brand.word(.source) ?? "" }
+
+    /// Platz für das Wort auf einer Ecktaste: 4 pt Luft je Seite.
+    static func room(_ layout: PultLayout) -> CGFloat { layout.cornerSize.width - 8 }
+
+    /// Alle vier Wörter sind gleich groß; „Pause“ und „Play“ zählen mit, damit beim Wechsel nichts springt.
+    static func wordSize(_ words: [String], _ layout: PultLayout) -> CGFloat {
+        Fit.size(words, in: room(layout), layout.large ? 19 : 15, least: 0.7, weight: layout.large ? .semibold : .medium)
     }
 
     private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, spoken: String? = nil, action: @escaping () -> Void) -> some View {
-        let words = [store.current?.brand.word(.source) ?? "", T(hasDigits ? "pult.digits" : "key.info"), T("key.back"), T("key.home")]
-        let room = 2 * layout.corners[0].x - 8, base: CGFloat = layout.large ? 19 : 15, weight: UIFont.Weight = layout.large ? .semibold : .medium
-        let fixed = Fit.size(words, in: room, base, weight: weight)
-        // „Play“ und „Pause“ bleiben mindestens 16 pt vom Rand des iPhones und so groß wie die anderen (auf 320 pt höchstens 1 pt kleiner).
-        let font = spoken == nil ? fixed : Self.playSize(word, x: layout.corners[0].x, fixed, weight: weight)
-        return SymbolKey(symbol: symbol, word: word, spoken: spoken, wordSize: font, bold: layout.large, color: store.isLit ? Palette.ink : Palette.sub,
+        let words = [source, T(hasDigits ? "pult.digits" : "key.info"), T("key.back"), T("key.home"), T("key.pause"), T("key.play.short")]
+        return SymbolKey(symbol: symbol, word: word, spoken: spoken, wordSize: Self.wordSize(words, layout), bold: layout.large,
+                         color: store.isLit ? Palette.onPad : Palette.sub, fill: store.isLit ? Palette.pad : Palette.idle,
                          size: layout.cornerSize, action: action)
             .position(layout.corners[i])
             .accessibilitySortPriority(order)

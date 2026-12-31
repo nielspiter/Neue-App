@@ -22,9 +22,9 @@ enum Palette {
     /// Dunkel sind Ton und Sender dieselbe neutrale Fläche; ihre Farbe tragen Zeichen, Wort und Pegel. Dunkles Gelb wäre Oliv.
     static let tone = dyn(0xFFEFB0, 0x262A3D)
     static let onTone = dyn(0x151A33, 0xFFDC4A)
-    /// Pegel am Rand der Ton-Säule: bis zur gemeldeten Lautstärke und der leere Rest.
-    static let gauge = dyn(0xF5BE00, 0xFFD84D)
-    static let gaugeRest = dyn(0xFFFAE6, 0x454B68)
+    /// Pegel unter der Zahl der Ton-Säule: bis zur gemeldeten Lautstärke und der leere Rest.
+    static let gauge = dyn(0x151A33, 0xFFD84D)
+    static let gaugeRest = dyn(0xDFC876, 0x454B68)
     static let channel = dyn(0xFFE0DA, 0x262A3D)
     static let onChannel = dyn(0x151A33, 0xFFB3A8)
     /// Flächen ohne Verbindung.

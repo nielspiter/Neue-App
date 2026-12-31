@@ -79,8 +79,9 @@ struct PressHalo: ButtonStyle {
     }
 }
 
-/// Zeichen über Wort (Ecktasten, untere Reihe, Tasten der Tastatur). Langes Drücken zeigt das Wort groß.
+/// Zeichen über Wort (Ecktasten, Tasten der Tastatur). Langes Drücken zeigt das Wort groß.
 struct SymbolKey: View {
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var outlined
     /// SF-Zeichen; „123“ steht als Text.
     let symbol: String
     let word: String
@@ -91,10 +92,22 @@ struct SymbolKey: View {
     var bold = false
     var color: Color = Palette.ink
     var lines = 1
+    /// Eigene Fläche; ohne sie steht die Taste frei und bekommt erst beim Drücken einen Kreis.
+    var fill: Color?
     let size: CGSize
     let action: () -> Void
 
+    private static let shape = RoundedRectangle(cornerRadius: 18, style: .circular)
+
     var body: some View {
+        if let fill {
+            key(back: fill).buttonStyle(PressShrink()).modifier(words)
+        } else { key(back: .clear).buttonStyle(PressHalo()).modifier(words) }
+    }
+
+    private var words: SymbolKeyWords { SymbolKeyWords(symbol: symbol, word: word, spoken: spoken) }
+
+    private func key(back: Color) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Group {
@@ -110,13 +123,25 @@ struct SymbolKey: View {
             // Dürfen Wörter umbrechen, stehen alle Zeichen der Reihe trotzdem gleich hoch.
             .padding(.top, lines > 1 ? 6 : 0)
             .frame(width: size.width, height: size.height, alignment: lines > 1 ? .top : .center)
+            .background(back, in: Self.shape)
+            .overlay { if outlined && fill != nil { Self.shape.strokeBorder(Palette.rim, lineWidth: 1.5) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressHalo())
-        .accessibilityLabel(spoken ?? word)
-        .accessibilityShowsLargeContentViewer {
-            if symbol == "123" { Text(word) } else { Label(word, systemImage: symbol) }
-        }
+    }
+}
+
+/// Was VoiceOver und langes Drücken zu einer `SymbolKey` sagen.
+private struct SymbolKeyWords: ViewModifier {
+    let symbol: String
+    let word: String
+    let spoken: String?
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityLabel(spoken ?? word)
+            .accessibilityShowsLargeContentViewer {
+                if symbol == "123" { Text(word) } else { Label(word, systemImage: symbol) }
+            }
     }
 }
 
