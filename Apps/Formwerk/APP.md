@@ -76,6 +76,9 @@
 - Altersfreigabe 18+ in App Store Connect; Datenschutz-Angaben: Fotos und Gesundheit (Größe, Gewicht), nicht mit der Person verknüpft.
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
+## Neue Gestaltung zum Testen
+„Start“ gibt es zusätzlich mit Oberkörper, Messlinie über den Schultern und großer Schulter-Zahl (`BoldHomeStage.swift`); die Taille steht nur klein da. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Fotos vor dem Store
 Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Wo ein Beispielfoto zu sehen ist (Foto-Prüfung,
 Schieber, zwei Fotos, Detailseite, kleines Bild am Ergebnis), ist es dieselbe erzeugte Person an zwei Tagen; Linien und Zahlen der Beispiel-Check-ins

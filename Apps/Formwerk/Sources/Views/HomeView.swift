@@ -19,6 +19,8 @@ struct HomeView: View {
     let onCompare: () -> Void
 
     @State private var showsExercises = false
+    /// Neue Gestaltung, nur in Testversionen wählbar.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var plan: BodyPlan? { planStore.plan }
     private var latest: CheckIn? { checkIns.last }
@@ -29,6 +31,7 @@ struct HomeView: View {
     private var days: Int { CheckInMath.daysUntil(next, now: now) }
     private var isDue: Bool { latest == nil || days <= 0 }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// Fokus aus dem letzten Check-in, sonst die Wünsche aus dem Fragebogen.
     private var focus: [FocusArea] {
@@ -49,7 +52,13 @@ struct HomeView: View {
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage(story) } else { page(story, size: geo.size) }
+                    if isLarge {
+                        largePage(story)
+                    } else if isBold {
+                        boldPage(story, size: geo.size)
+                    } else {
+                        page(story, size: geo.size)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 24)
@@ -78,6 +87,38 @@ struct HomeView: View {
         // So hoch, dass Übungen und Trainingswoche noch über dem Auslauf der Knöpfe stehen.
         stage(story, width: size.width, height: min(max(size.height - 84 - 182, 400), 620), showsHeader: careText == nil)
         belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 8)
+    }
+
+    /// Neue Gestaltung: Titel, darunter der Oberkörper mit der Messlinie, dann was die Zeichen heißen.
+    @ViewBuilder
+    private func boldPage(_ story: LineStory?, size: CGSize) -> some View {
+        let reading = BoldHomeReading(comparison: story?.comparison, isProtected: care != nil,
+                                      hidesNumbers: plan?.hidesNumbers == true, photos: checkIns.count)
+        VStack(alignment: .leading, spacing: 16) {
+            header
+            // Der Hinweis auf Hilfe hat Vorrang vor Figur und Übungen.
+            if let careText { CareNote(text: careText) }
+        }
+        .padding(.horizontal, FormLayout.margin)
+        .padding(.top, 20)
+        // So hoch, dass Übungen, Trainingswoche und der Hinweis auf dem iPhone Air noch über den Knöpfen stehen.
+        BoldHomeStage(story: story, reading: reading, photoID: latest?.id.uuidString ?? "",
+                      size: CGSize(width: size.width, height: min(max(size.height - 462, 330), 440)))
+            .contentShape(Rectangle())
+            .onTapGesture { if checkIns.count >= 2 { onCompare() } }
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(named: T("tab.compare")) { if checkIns.count >= 2 { onCompare() } }
+        BoldHomeCaption(sides: story?.sides ?? LineGap.Sides(), note: reading.note, since: boldSince(story, reading),
+                        showsExampleNote: reading.hasValues && ScreenshotSupport.showsExamples)
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.top, 4)
+        belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 8)
+    }
+
+    /// Auch bei „gleich“ steht da, womit verglichen wurde.
+    private func boldSince(_ story: LineStory?, _ reading: BoldHomeReading) -> String? {
+        guard reading.hasValues || story?.showsGap == true, let since = story?.since else { return nil }
+        return T("gap.since", since.dayWithYearIfOld(now: now))
     }
 
     /// Größte Schrift: ohne Figur, alles untereinander, Datum gleich unter dem Titel, beide Knöpfe rollen mit.

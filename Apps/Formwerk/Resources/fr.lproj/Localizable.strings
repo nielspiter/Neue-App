@@ -513,3 +513,7 @@
 "measure.delete" = "Supprimer l’entrée";
 "measure.deleted" = "Entrée supprimée";
 "common.undo" = "Rétablir";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"home.hidden" = "Les chiffres sont masqués.";

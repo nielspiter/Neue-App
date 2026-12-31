@@ -513,3 +513,7 @@
 "measure.delete" = "Elimina voce";
 "measure.deleted" = "Voce eliminata";
 "common.undo" = "Annulla eliminazione";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"home.hidden" = "I numeri sono nascosti.";

@@ -10,6 +10,7 @@ light
 1a-letzte-frage -shotStage 0 -shotQuestion 8
 1e-schwangerschaft-groesste-schrift -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 2a-start-leer -shotStage 2 -startTab home
+2an-start-leer-neu -shotStage 2 -startTab home -lookVariant bold
 5a-verlauf-leer -shotStage 2 -startTab progress
 9a-vergleich-leer -shotStage 2 -startTab compare
 1c-plan -shotStage 1 -seedDemo YES
@@ -18,6 +19,11 @@ light
 2b-start-fr -shotStage 2 -seedDemo YES -startTab home -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 2c-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 07-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
+02n-start-neu-fr -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+02n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-start-neu-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+02n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 05-verlauf -shotStage 2 -seedDemo YES -startTab progress
 5f-detail-unten -shotStage 2 -seedDemo YES -startTab progress -shotDetail YES -shotScrollEnd YES
 5g-detail-unten-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -shotDetail YES -shotScrollEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -44,6 +50,7 @@ dark
 1g-schwangerschaft-dunkel -shotStage 0 -shotQuestion 2
 1h-plan-dunkel -shotStage 1 -seedDemo YES
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+08n-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 5e-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab progress
 9g-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab compare
 10e-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
@@ -76,6 +83,7 @@ klein-01-einstieg -shotStage 0
 klein-02-schwangerschaft -shotStage 0 -shotQuestion 2
 klein-03-plan -shotStage 1 -seedDemo YES
 klein-04-start -shotStage 2 -seedDemo YES -startTab home
+klein-04n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
 klein-05-verlauf -shotStage 2 -seedDemo YES -startTab progress
 klein-06-vergleich -shotStage 2 -seedDemo YES -startTab compare
 klein-07-ich -shotStage 2 -seedDemo YES -startTab profile
@@ -88,16 +96,30 @@ klein-15-das-wird-geschickt -shotStage 2 -seedDemo YES -shotCameraPreview YES -s
 klein-16-altes-foto-kleidung -shotStage 2 -seedDemo YES -startTab progress -shotImport YES
 klein-13-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 klein-14-schutz-start -shotStage 2 -seedDemo YES -startTab home -shotCare expecting
+klein-14n-schutz-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCare expecting
+klein-17n-start-neu-unsicher -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open
 # Zuletzt: Schutzhinweis bei Schwangerschaft und niedrigem Gewicht. Legt den Beispiel-Verlauf neu an.
 7a-schutz-schwanger-start -shotStage 2 -seedDemo YES -startTab home -shotCare expecting
+7an-schutz-schwanger-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCare expecting
 7b-schutz-schwanger-verlauf -shotStage 2 -seedDemo YES -startTab progress -shotCare expecting
 7c-schutz-schwanger-vergleich -shotStage 2 -seedDemo YES -startTab compare -shotCare expecting
 7d-schutz-schwanger-plan -shotStage 1 -seedDemo YES -shotCare expecting
 7e-schutz-schwanger-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotCare expecting
 7f-schutz-gewicht-start -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi
+7fn-schutz-gewicht-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCare lowbmi
 7g-schutz-gewicht-verlauf -shotStage 2 -seedDemo YES -startTab progress -shotCare lowbmi
 7i-schutz-schwanger-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotCare expecting
 7j-schutz-schwanger-ich -shotStage 2 -seedDemo YES -startTab profile -shotCare expecting
 7k-schutz-gewicht-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 7h-schutz-gewicht-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung von „Start“: Sonderfälle mit eigenem Beispiel-Verlauf.
+02n-neu-ein-foto -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory one
+02n-neu-unsicher -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open
+02n-neu-gleich -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory same
+02n-neu-schmaler -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory narrower
+02n-neu-andere-kleidung -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory clothes
+02n-neu-ohne-zahlen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory hidden
+dark
+02n-neu-unsicher-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory open
+02n-neu-schmaler-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotStory narrower
 light

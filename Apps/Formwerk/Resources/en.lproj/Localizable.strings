@@ -513,3 +513,7 @@
 "measure.delete" = "Delete entry";
 "measure.deleted" = "Entry deleted";
 "common.undo" = "Undo";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"home.hidden" = "Numbers are hidden.";

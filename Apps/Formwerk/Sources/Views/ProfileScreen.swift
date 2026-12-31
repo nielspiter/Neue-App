@@ -16,6 +16,7 @@ struct ProfileScreen: View {
     @AppStorage(CheckInReminder.storageKey) private var checkInReminder = false
     @AppStorage(TrainingReminder.storageKey) private var trainingReminder = false
     @AppStorage(PhotoVault.backupKey) private var inBackup = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Was iOS wirklich geplant hat; `nil` = nichts.
     @State private var plannedDate: Date?
@@ -28,6 +29,7 @@ struct ProfileScreen: View {
                 header
                 rows
                 notes
+                if LookVariant.isTestBuild { lookMenu }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -160,6 +162,17 @@ struct ProfileScreen: View {
             }
         } label: {
             line(T("profile.training"), T("me.times", plan.trainingDays))
+        }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            line(T("look.title"), (LookVariant(rawValue: lookRaw) ?? .classic).title)
         }
     }
 
@@ -318,7 +331,7 @@ struct ProfileScreen: View {
         Reminders.cancel([CheckInReminder.id] + TrainingReminder.allIDs)
         CheckInReminder.clearDelivered()
         // Auch die Merker der Bewegungen und der ersten Seite: Danach beginnt alles wie beim ersten Start.
-        for key in [SelfTimer.key, WelcomeView.key, "formwerk.ghost", "formwerk.shown.home", "formwerk.shown.result", CheckInReminder.plannedKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [SelfTimer.key, WelcomeView.key, "formwerk.ghost", "formwerk.shown.home", "formwerk.shown.result", CheckInReminder.plannedKey, LookVariant.storageKey] { UserDefaults.standard.removeObject(forKey: key) }
         planStore.reset()
     }
 }

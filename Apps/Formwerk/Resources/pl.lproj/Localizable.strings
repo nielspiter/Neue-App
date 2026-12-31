@@ -513,3 +513,7 @@
 "measure.delete" = "Usuń wpis";
 "measure.deleted" = "Wpis usunięty";
 "common.undo" = "Cofnij";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"home.hidden" = "Liczby są ukryte.";

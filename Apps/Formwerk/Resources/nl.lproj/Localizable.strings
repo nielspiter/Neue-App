@@ -513,3 +513,7 @@
 "measure.delete" = "Invoer verwijderen";
 "measure.deleted" = "Invoer verwijderd";
 "common.undo" = "Ongedaan maken";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"home.hidden" = "Getallen zijn verborgen.";

@@ -513,3 +513,7 @@
 "measure.delete" = "Apagar entrada";
 "measure.deleted" = "Entrada apagada";
 "common.undo" = "Anular";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"home.hidden" = "Os números estão ocultos.";

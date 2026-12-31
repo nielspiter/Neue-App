@@ -513,3 +513,7 @@
 "measure.delete" = "Eliminar entrada";
 "measure.deleted" = "Entrada eliminada";
 "common.undo" = "Deshacer";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"home.hidden" = "Los números están ocultos.";

@@ -513,3 +513,7 @@
 "measure.delete" = "Eintrag löschen";
 "measure.deleted" = "Eintrag gelöscht";
 "common.undo" = "Rückgängig";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"home.hidden" = "Zahlen sind ausgeblendet.";

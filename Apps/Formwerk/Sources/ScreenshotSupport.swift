@@ -43,6 +43,9 @@ enum ScreenshotSupport {
     static var answersOutfit: Bool { UserDefaults.standard.bool(forKey: "shotOutfit") }
     /// `-shotCare expecting|lowbmi`: Beispiel-Verlauf mit Schutzhinweis.
     static var care: String? { UserDefaults.standard.string(forKey: "shotCare") }
+    /// `-shotStory one|open|same|narrower|clothes|hidden`: Beispiel-Verlauf mit nur einem Foto, ohne Bestätigung, ohne Veränderung, mit schmaleren
+    /// Schultern, mit anderer Kleidung oder mit ausgeblendeten Zahlen.
+    static var story: String? { UserDefaults.standard.string(forKey: "shotStory") }
     /// Das „gerade gemachte“ Foto: die Beispielperson heute. Direkt auf dem Foto liegt ihre eigene Linie.
     static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
     static let livePhotoLine: BodyOutline? = photoLine(.now)
@@ -133,9 +136,9 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v7 \(care ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v7 \(care ?? "") \(story ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
-        guard existing != 3 || seeded != mark else { return }
+        guard existing != (story == "one" ? 1 : story == "open" ? 2 : 3) || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
         UserDefaults.standard.set(mark, forKey: "formwerk.seed")
         let calendar = Calendar.current
@@ -147,6 +150,7 @@ enum ScreenshotSupport {
         } else if care == "lowbmi" {
             planStore.plan?.weightKg = 56
         }
+        if story == "hidden" { planStore.plan?.hideBodyFat = true }
         // Drei Fotos: Schultern +4 %, Taille −5 %. Das zweite, ohne KI gespeichert, zeigt schon dieselbe Richtung und bestätigt sie.
         // Gewicht nur am ersten Tag.
         struct Step {
@@ -158,11 +162,20 @@ enum ScreenshotSupport {
             /// Schultern, Brust, Arme, Rumpf, Beine. Leer = ohne KI.
             var scores: [Double] = []
         }
-        let steps = [
+        var steps = [
             Step(days: -44, photo: .first, line: beginning, weight: 84.2, low: 17, high: 21, scores: [2.5, 6.5, 6, 3.5, 7.5]),
             Step(days: -16, photo: .first, line: .init(shoulders: 0.0062, waist: 0.001), weight: 0),
             Step(days: -2, photo: .now, line: today, weight: 0, low: 16, high: 20, scores: [4.5, 6.5, 6, 3.5, 7.5])
         ]
+        switch story ?? "" {
+        case "one": steps = [steps[2]]
+        case "open": steps.remove(at: 1)
+        case "same": steps = steps.map { Step(days: $0.days, photo: $0.photo, line: today, weight: $0.weight, low: $0.low, high: $0.high, scores: $0.scores) }
+        case "narrower":
+            let lines: [ExampleBody.Variation] = [.init(shoulders: 0.0095), .init(shoulders: 0.0015), .init()]
+            steps = zip(steps, lines).map { Step(days: $0.days, photo: $0.photo, line: $1, weight: $0.weight, low: $0.low, high: $0.high, scores: $0.scores) }
+        default: break
+        }
         for step in steps {
             let regions = zip(["shoulders", "chest", "arms", "core", "legs"], step.scores).map { RegionRating(region: $0, score: $1, comment: "") }
             let analysis = regions.isEmpty ? nil : PhysiqueAnalysis(
@@ -181,7 +194,8 @@ enum ScreenshotSupport {
             )
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             guard let picture = step.photo.picture else { continue }
-            let outline = line(step.line)
+            var outline = line(step.line)
+            if story == "clothes", step.days == -2 { outline?.capture?.outfit = "andere" }
             try? CheckInStore.add(images: [picture.image], date: date, outline: outline, analysis: analysis,
                                   weightKg: step.weight, in: context)
         }
