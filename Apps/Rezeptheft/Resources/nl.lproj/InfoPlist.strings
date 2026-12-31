@@ -1,3 +1,4 @@
 /* Teksten uit Info.plist (naam onder het app-symbool, cameravraag). */
 "CFBundleDisplayName" = "CookTab";
 "NSCameraUsageDescription" = "CookTab fotografeert kookboekpagina’s om het recept op de iPhone te lezen.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

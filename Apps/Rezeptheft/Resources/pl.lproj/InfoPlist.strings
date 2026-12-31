@@ -1,3 +1,4 @@
 /* Teksty z Info.plist (nazwa pod ikoną aplikacji, pytanie o aparat). */
 "CFBundleDisplayName" = "CookTab";
 "NSCameraUsageDescription" = "CookTab fotografuje strony książek kucharskich, aby odczytać przepis na iPhonie.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";
