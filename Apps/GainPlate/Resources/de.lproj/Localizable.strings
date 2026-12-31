@@ -6113,3 +6113,5 @@
 "look.test.classic" = "Bisher";
 "look.test.bold" = "Neu";
 "paywall.renewsLine" = "%@, verlängert sich";
+"stack.left" = "noch %@";
+"stack.plate" = "1 Teller = %@";

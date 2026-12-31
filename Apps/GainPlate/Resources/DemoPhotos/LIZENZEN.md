@@ -25,3 +25,7 @@ Die Bilder `essen-…` sind genau von oben und ganz mit Essen gefüllt, ohne Tel
 | essen-oats.jpg | Haferbrei mit Heidelbeeren und Banane | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | essen-salmon.jpg | Lachs mit Reis und Gurkensalat | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | essen-tofu.jpg | Tofu-Pfanne mit Brokkoli, Blumenkohl, Pilzen, Paprika, Zucchini, Zwiebeln | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+
+## Fortschritt: Tellerstapel (`Resources/Fortschritt/stapel-teller.webp`)
+
+Selbst mit Blender gerechnet (Dezember 2026): ein leerer weißer Teller, kein Foto, keine Marke.

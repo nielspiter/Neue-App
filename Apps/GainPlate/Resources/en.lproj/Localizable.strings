@@ -6112,3 +6112,5 @@
 "look.test.classic" = "Current";
 "look.test.bold" = "New";
 "paywall.renewsLine" = "%@, renews automatically";
+"stack.left" = "%@ to go";
+"stack.plate" = "1 plate = %@";

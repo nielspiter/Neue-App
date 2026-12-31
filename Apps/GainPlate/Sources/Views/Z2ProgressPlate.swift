@@ -95,6 +95,8 @@ struct Z2WeightHeadline: View {
     var showsForecast: Bool = false
     /// Neue Gestaltung: „3,2 kg zugenommen“ führt die Seite mit einer großen Zahl.
     var isLead: Bool = false
+    /// Neue Gestaltung: das jüngste eigene Mahlzeitenfoto für den obersten Teller von heute.
+    var mealPhoto: UIImage? = nil
     let onAdd: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Schmaler als die Seite: Der Satz zum Ziel bricht in zwei ähnlich lange Zeilen um, nie steht das letzte Wort allein.
@@ -138,7 +140,7 @@ struct Z2WeightHeadline: View {
                     .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : goalWidth, alignment: .leading)
             }
             if let way, !typeSize.isAccessibilitySize {
-                Z2WeightPathChart(path: way, lastLabel: Self.lastDay(way.lastDate))
+                pathChart(way)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("ns.range.a11y", T("gp355c.weight.title"),
                                           Units.massText(way.currentKg - way.startKg, signed: true), Units.massText(way.currentKg))
@@ -157,6 +159,16 @@ struct Z2WeightHeadline: View {
                 .padding(.top, style.spacing.m)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Neue Gestaltung: drei Tellerstapel. Beim Halten (Ziel nah am Anfang) und in der bisherigen Gestaltung die Kurve.
+    @ViewBuilder private func pathChart(_ way: Z2WeightPath) -> some View {
+        let stacks: Z2PlateStacks? = isLead ? Z2PlateStacks.make(startKg: way.startKg, currentKg: way.currentKg, goalKg: way.goalKg) : nil
+        if let stacks {
+            Z2PlateStackChart(path: way, stacks: stacks, lastLabel: Self.lastDay(way.lastDate), photo: mealPhoto)
+        } else {
+            Z2WeightPathChart(path: way, lastLabel: Self.lastDay(way.lastDate))
+        }
     }
 
     /// Platz für die Kilo-Zahl über dem höchsten Punkt der Kurve.

@@ -51,6 +51,12 @@ struct Z2WeightPath: Equatable {
         date.shown(.dateTime.month(.wide).year().locale(AppLanguage.locale))
     }
 
+    /// Gewicht zu einer Höhe 0…1 (y von oben), aus den beiden bekannten Enden.
+    func kg(at y: CGFloat) -> Double {
+        guard let first = trend.first, abs(goal.y - first.y) > 0.0001 else { return startKg }
+        return startKg + Double((y - first.y) / (goal.y - first.y)) * (goalKg - startKg)
+    }
+
     /// Welche Beschriftung unter der Achse Platz hat: in der Mitte steht immer „Heute“, der Rand weicht.
     static func edgeLabels(todayX: CGFloat, width: CGFloat) -> (start: Bool, goal: Bool) {
         (start: todayX >= 100, goal: width - todayX >= 130)

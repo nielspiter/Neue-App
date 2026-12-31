@@ -258,4 +258,60 @@ final class Z2LookVariantTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Fortschritt: Tellerstapel
+
+    func testStacksShowTheRealDifferenceWithAReadableMeasure() throws {
+        let gain = try XCTUnwrap(Z2PlateStacks.make(startKg: 64.6, currentKg: 67.8, goalKg: 74, perKg: 1))
+        XCTAssertEqual(gain.step, 0.5)
+        XCTAssertEqual([gain.start, gain.today, gain.goal], [1, 7, 20])
+        let pounds = try XCTUnwrap(Z2PlateStacks.make(startKg: 64.6, currentKg: 67.8, goalKg: 74, perKg: 2.2046))
+        XCTAssertEqual(pounds.step, 2)
+        XCTAssertEqual(pounds.stepKg, 2 / 2.2046, accuracy: 0.0001)
+    }
+
+    func testStacksShrinkWhenLosingAndStayAwayWhenHolding() throws {
+        let less = try XCTUnwrap(Z2PlateStacks.make(startKg: 90, currentKg: 85, goalKg: 80, perKg: 1))
+        XCTAssertGreaterThan(less.start, less.today)
+        XCTAssertGreaterThan(less.today, less.goal)
+        XCTAssertEqual(less.goal, 1)
+        XCTAssertNil(Z2PlateStacks.make(startKg: 70, currentKg: 71.5, goalKg: 70.5, perKg: 1), "Halten: Kurve wie bisher")
+        XCTAssertNil(Z2PlateStacks.make(startKg: 70, currentKg: 70, goalKg: 70, perKg: 1))
+        let below = try XCTUnwrap(Z2PlateStacks.make(startKg: 70, currentKg: 68, goalKg: 75, perKg: 1))
+        XCTAssertEqual(below.today, 1, "unter dem Anfang: kein negativer Stapel")
+        XCTAssertGreaterThan(below.start, 1)
+    }
+
+    /// Nie mehr als 21 Teller, und jeder Stapel samt Zahl bleibt im Bild, auf jedem iPhone.
+    func testStacksStayInsideThePicture() throws {
+        for goal in [66.0, 74, 90, 130, 200] {
+            let stacks = try XCTUnwrap(Z2PlateStacks.make(startKg: 64.6, currentKg: 65, goalKg: goal, perKg: 1))
+            XCTAssertLessThanOrEqual(max(stacks.start, stacks.today, stacks.goal), 21)
+            let sizes: [CGSize] = [CGSize(width: 288, height: 568), CGSize(width: 335, height: 667),
+                                   CGSize(width: 353, height: 852), CGSize(width: 400, height: 956)]
+            for size in sizes {
+                let width: CGFloat = size.width
+                let screen: CGFloat = size.height
+                let height: CGFloat = Z2PlateStackLayout.height(screen: screen)
+                let layout = Z2PlateStackLayout(width: width, height: height, highest: stacks.highest)
+                let dot: CGFloat = layout.dotY(level: stacks.level(goal), plates: stacks.goal)
+                XCTAssertGreaterThanOrEqual(dot, Z2PlateStackLayout.labelRoom - layout.pitch / 2 - 0.5, "\(goal) \(width)")
+                let top: CGFloat = layout.imageTop(stacks.goal - 1) + layout.image.height * Z2PlateStackLayout.plateTop
+                XCTAssertGreaterThanOrEqual(top - dot, Z2PlateStackLayout.lift - 0.5, "Punkt über dem Teller")
+                XCTAssertGreaterThan(layout.goalX - layout.todayX, layout.plate + 60, "Platz für das Maß neben dem Stapel")
+                XCTAssertGreaterThan(layout.todayX - layout.startX, layout.plate, "Stapel berühren sich nicht")
+            }
+        }
+    }
+
+    func testPlateAndItsWordsAreThere() throws {
+        let plate = root.appendingPathComponent("Resources/Fortschritt/stapel-teller.webp")
+        XCTAssertNotNil(UIImage(data: try Data(contentsOf: plate)))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let words = try table(language)
+            for key in ["stack.left", "stack.plate"] {
+                XCTAssertTrue(try XCTUnwrap(words[key], "\(language) \(key)").contains("%@"))
+            }
+        }
+    }
 }

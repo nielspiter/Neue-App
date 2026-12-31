@@ -341,6 +341,7 @@ struct NewProgressView: View {
         if data.showsWeightNumbers {
             Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), plan: planStore.plan,
                              showsForecast: ProtectionGate.showsNumbers(.forecast, gate), isLead: isBold,
+                             mealPhoto: isBold ? newestMealPhoto : nil,
                              onAdd: { showWeight = true })
                 .padding(.bottom, style.spacing.m)
         }
@@ -423,6 +424,16 @@ struct NewProgressView: View {
             Z2WeekPlates(days: plateDates(week, range: range, fillsWeek: true), inside: count.inside, rated: count.rated, isQuiet: isBold)
                 .padding(.bottom, style.spacing.m)
         }
+    }
+
+    /// Das jüngste Foto einer Mahlzeit, klein gerechnet wie auf den Tellern.
+    private var newestMealPhoto: UIImage? {
+        // Nur die letzten zwei Wochen: Alte Fotos müssen dafür nicht gelesen werden.
+        let now: Date = .now
+        let since: Date = now.addingTimeInterval(-14 * 86_400)
+        let recent: [Meal] = meals.filter { $0.date >= since && $0.date <= now }.sorted { $0.date > $1.date }
+        let newest: Meal? = recent.first { $0.photo != nil }
+        return newest.flatMap { Z2PlateImages.image(id: $0.id, data: $0.photo) }
     }
 
     private var plateCalendar: Calendar { Z2CalendarZoom.calendar() }
