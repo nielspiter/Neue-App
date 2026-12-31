@@ -4,31 +4,58 @@ import PhotoCore
 /// Begrüßung: Die Bauchlinie berührt den Teller. Der ganze Hinweis zur Auswertung ist einen Tipp entfernt (`NoticeSheet`).
 struct WelcomePage: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsNotice = false
     let onNext: () -> Void
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    GeometryReader { box in picture(size: box.size) }
-                        .frame(minHeight: 230, maxHeight: .infinity)
-                        .accessibilityHidden(true)
-                    texts.padding(.horizontal, Pass.side).padding(.top, 20)
-                    Button(T("q.finish"), action: onNext)
-                        .buttonStyle(PassButtonStyle())
-                        .padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 12)
+        VStack(spacing: 0) {
+            GeometryReader { proxy in
+                let top = proxy.safeAreaInsets.top
+                ScrollView {
+                    if typeSize.isAccessibilitySize {
+                        WholeBlocks(viewport: proxy.size.height + top) { largePage(isShort: proxy.size.height < 600) }
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            GeometryReader { box in picture(size: box.size) }
+                                .frame(minHeight: 230, maxHeight: .infinity)
+                                .accessibilityHidden(true)
+                            texts.padding(.horizontal, Pass.side).padding(.top, 20)
+                        }
+                        .frame(minHeight: proxy.size.height + top)
+                    }
                 }
-                .frame(minHeight: proxy.size.height + proxy.safeAreaInsets.top)
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .clearTop()
+                .ignoresSafeArea(edges: .top)
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .clearTop()
-            .ignoresSafeArea(edges: .top)
+            // Steht in jeder Schriftgröße fest unten, der Text rollt darüber.
+            Button(T("q.finish"), action: onNext)
+                .buttonStyle(PassButtonStyle())
+                .padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 12)
         }
+        // Die Uhr stünde auf dem Bauch, der Akku auf Weiß: Keine Farbe ist auf beidem lesbar.
+        .statusBarHidden()
         .background(Pass.background.ignoresSafeArea())
         .sheet(isPresented: $showsNotice) { NoticeSheet() }
         .task { await core.purchases.loadProducts() }
+    }
+
+    /// Größte Schrift: Der erste Satz wächst etwas weniger mit, damit er am Stück über dem Knopf stehen kann.
+    @ViewBuilder
+    private func largePage(isShort: Bool) -> some View {
+        GeometryReader { box in picture(size: box.size) }
+            .frame(height: isShort ? 180 : 230)
+            .accessibilityHidden(true)
+        Text(T("q.welcome.title")).font(Pass.head(36, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, Pass.side).padding(.top, 16)
+        Text(T("q.welcome.sub")).font(Pass.capped(17, upTo: isShort ? .accessibilityLarge : .accessibilityExtraLarge)).foregroundStyle(Pass.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Pass.side).padding(.top, 10)
+        notice.padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 12)
     }
 
     private func picture(size: CGSize) -> some View {
@@ -51,11 +78,16 @@ struct WelcomePage: View {
             Text(T("q.welcome.title")).font(Pass.head(36, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(T("q.welcome.sub")).font(Pass.body(17)).foregroundStyle(Pass.ink)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("welcome.notice")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
-                Button(T("welcome.more")) { showsNotice = true }.buttonStyle(PassLinkStyle())
-                Text(priceHint).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
-            }
+            notice
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var notice: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("welcome.notice")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+            Button(T("welcome.more")) { showsNotice = true }.buttonStyle(PassLinkStyle())
+            Text(priceHint).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
     }

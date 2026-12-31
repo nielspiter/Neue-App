@@ -88,34 +88,39 @@ struct TrinotaPaywall: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if isLarge {
-                        largePage.padding(.top, proxy.safeAreaInsets.top + 60)
-                    } else {
-                        intro(plate: min(150, max(100, proxy.size.height * 0.19)))
-                            .padding(.top, proxy.safeAreaInsets.top + 5)
-                        page
+            let top = proxy.safeAreaInsets.top
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
+            let isShort = proxy.size.height < 700
+            GeometryReader { room in
+                ScrollView {
+                    WholeBlocks(viewport: isShort ? room.size.height + top : .infinity) {
+                        if isLarge {
+                            if isShort { shortLargePage(top: top) } else { largePage.padding(.top, top + 60) }
+                        } else {
+                            intro(plate: isShort ? 96 : min(150, max(100, proxy.size.height * 0.19)))
+                                .padding(.top, top + 5)
+                            page
+                        }
                     }
+                    .padding(.bottom, 16)
                 }
-                .padding(.bottom, 16)
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .clearTop()
+                .ignoresSafeArea(edges: .top)
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .clearTop()
-            .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) { PassRound(symbol: "xmark") }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.close"))
                     .padding(.trailing, Pass.side).padding(.top, 2)
             }
-            .safeAreaInset(edge: .bottom) {
-                if !isLarge, let offer = selected {
+            .safeAreaInset(edge: .bottom, spacing: isShort ? 0 : nil) {
+                if let offer = selected, !isLarge || isShort {
                     VStack(spacing: 0) {
-                        terms(offer).padding(.bottom, 10)
-                        buyButton(offer)
-                        links
+                        if !isLarge { terms(offer).padding(.bottom, 10) }
+                        buyButton(offer).padding(.bottom, isLarge ? 12 : 0)
+                        if !isLarge { links }
                     }
                     .padding(.horizontal, Pass.side).padding(.top, 8)
                     .background(Pass.background)
@@ -167,15 +172,20 @@ struct TrinotaPaywall: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Einzelne Teile: Auf dem kleinen iPhone beginnt unter dem ersten Ausschnitt, was nicht mehr ganz hineinpasst.
+    @ViewBuilder
     private var page: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(promiseLine).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.bottom, 14)
-            plans
-            footnotes.padding(.top, 10)
+        Text(promiseLine).font(Pass.body(17)).foregroundStyle(Pass.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Pass.side).padding(.top, 18).padding(.bottom, 14)
+        plans().padding(.horizontal, Pass.side)
+        ForEach(Array(footnoteParts.enumerated()), id: \.offset) { index, part in
+            Text(part).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Pass.side).padding(.top, index == 0 ? 10 : 4)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Pass.side).padding(.top, 18)
     }
 
     // MARK: Größte Schriften: Nutzen, Preis und Knopf im ersten Bild, alles rollt mit
@@ -188,7 +198,7 @@ struct TrinotaPaywall: View {
                 buyButton(offer)
                 terms(offer)
             }
-            plans
+            plans()
             Text(promiseLine).font(Pass.body(17)).foregroundStyle(Pass.ink)
             footnotes
             links
@@ -198,6 +208,28 @@ struct TrinotaPaywall: View {
         .padding(.horizontal, Pass.side)
     }
 
+    /// Größte Schrift auf dem kleinen iPhone: Titel und beide Preise passen über den festen Knopf, der Rest rollt.
+    @ViewBuilder
+    private func shortLargePage(top: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("paywall.headline")).font(Pass.head(31, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.trailing, 54)
+            plans(isCapped: true)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Pass.side).padding(.top, top + 5)
+        if let offer = selected { terms(offer).padding(.horizontal, Pass.side).padding(.top, 14) }
+        VStack(alignment: .leading, spacing: 16) {
+            Text(promiseLine).font(Pass.body(17)).foregroundStyle(Pass.ink)
+            footnotes
+            links
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Pass.side).padding(.top, 16)
+    }
+
     // MARK: Texte
 
     /// Wer alle Gratis-Prüfungen verbraucht hat, liest das zuerst.
@@ -205,12 +237,16 @@ struct TrinotaPaywall: View {
         (core.gate.freeScans > 0 && core.gate.freeScansLeft == 0 ? T("paywall.used") + " " : "") + T("paywall.sub")
     }
 
-    private var footnotes: some View {
+    private var footnoteParts: [String] {
         var parts: [String] = [T("paywall.free", core.gate.freeScans)]
         if let line = reminderLine { parts.append(line) }
         if isSample { parts.append(coreText("paywall.fine.sample")) }
-        return VStack(alignment: .leading, spacing: 4) {
-            ForEach(parts, id: \.self) { Text($0) }
+        return parts
+    }
+
+    private var footnotes: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(footnoteParts, id: \.self) { Text($0) }
         }
         .font(Pass.body(14, relativeTo: .footnote))
         .foregroundStyle(Pass.mute)
@@ -230,8 +266,13 @@ struct TrinotaPaywall: View {
 
     // MARK: Preise
 
+    /// Schrift der Preise. `isCapped`: nur so groß, dass auf dem kleinen iPhone beide Abos ins erste Bild passen.
+    private func planFont(_ size: CGFloat, bold: Bool = false, relativeTo style: Font.TextStyle = .body, isCapped: Bool) -> Font {
+        isCapped ? Pass.capped(size, bold: bold, relativeTo: style, upTo: .accessibilityMedium) : Pass.body(size, bold: bold, relativeTo: style)
+    }
+
     @ViewBuilder
-    private var plans: some View {
+    private func plans(isCapped: Bool = false) -> some View {
         if offers.isEmpty {
             if core.purchases.isLoading {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 140)
@@ -249,14 +290,14 @@ struct TrinotaPaywall: View {
             VStack(spacing: 0) {
                 PassRule()
                 ForEach(offers) { offer in
-                    planRow(offer)
+                    planRow(offer, isCapped: isCapped)
                     PassRule()
                 }
             }
         }
     }
 
-    private func planRow(_ offer: Offer) -> some View {
+    private func planRow(_ offer: Offer, isCapped: Bool) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
             Haptics.tick()
@@ -267,14 +308,14 @@ struct TrinotaPaywall: View {
                 mark(isOn).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 5 }
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
-                        planName(offer)
-                        planPrice(offer, alignment: .leading)
+                        planName(offer, isCapped: isCapped)
+                        planPrice(offer, alignment: .leading, isCapped: isCapped)
                     }
                     Spacer(minLength: 0)
                 } else {
-                    planName(offer)
+                    planName(offer, isCapped: isCapped)
                     Spacer(minLength: 8)
-                    planPrice(offer, alignment: .trailing).layoutPriority(1)
+                    planPrice(offer, alignment: .trailing, isCapped: isCapped).layoutPriority(1)
                 }
             }
             .padding(.vertical, 8)
@@ -286,21 +327,21 @@ struct TrinotaPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func planName(_ offer: Offer) -> some View {
+    private func planName(_ offer: Offer, isCapped: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(offer.title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
-            if let line = trialLine(offer) { Text(line).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute) }
+            Text(offer.title).font(planFont(17, bold: true, isCapped: isCapped)).foregroundStyle(Pass.ink)
+            if let line = trialLine(offer) { Text(line).font(planFont(14, relativeTo: .footnote, isCapped: isCapped)).foregroundStyle(Pass.mute) }
         }
         .multilineTextAlignment(.leading)
     }
 
     /// Groß steht der Betrag, der wirklich abgebucht wird; der Monatspreis bleibt klein.
-    private func planPrice(_ offer: Offer, alignment: HorizontalAlignment) -> some View {
+    private func planPrice(_ offer: Offer, alignment: HorizontalAlignment, isCapped: Bool) -> some View {
         VStack(alignment: alignment, spacing: 2) {
-            Text(offer.priceLine).font(Pass.body(21, relativeTo: .title3)).foregroundStyle(Pass.ink)
+            Text(offer.priceLine).font(planFont(21, relativeTo: .title3, isCapped: isCapped)).foregroundStyle(Pass.ink)
                 .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.75)
             if let perMonth = offer.perMonth {
-                Text(T("paywall.permonth", perMonth)).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                Text(T("paywall.permonth", perMonth)).font(planFont(14, relativeTo: .footnote, isCapped: isCapped)).foregroundStyle(Pass.mute)
             }
         }
         .monospacedDigit()
