@@ -44,20 +44,26 @@ struct WelcomePage: View {
             .coversStatusBar()
             .background(Palette.surface.ignoresSafeArea())
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    WelcomeDrawing()
-                    sentences.padding(.horizontal, Post.margin)
+            GeometryReader { geo in
+                let top = geo.safeAreaInsets.top
+                // Kleines iPhone: Das Foto rückt ein Stück nach oben aus dem Bild, damit der erste Satz ganz über dem Knopf steht.
+                let isShort = geo.size.height < 620
+                let room: CGFloat = geo.size.height + top
+                ScrollView {
+                    FoldStack(fold: isShort ? PostFold(limit: room, next: room) : nil, gap: .greatestFiniteMagnitude) {
+                        WelcomeDrawing().padding(.top, isShort ? -34 : 0)
+                        mainSentence.padding(.horizontal, Post.margin).padding(.top, isShort ? 10 : 16)
+                        privacySentence.padding(.horizontal, Post.margin).padding(.top, 12)
+                    }
+                    .padding(.bottom, 16)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 16)
+                .scrollBounceBehavior(.basedOnSize)
+                // Das Foto reicht bis hinter die Uhr.
+                .ignoresSafeArea(edges: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 next.padding(.horizontal, Post.margin).padding(.vertical, 10).background(Palette.surface, ignoresSafeAreaEdges: .bottom)
             }
-            // Das Foto reicht bis hinter die Uhr.
-            .ignoresSafeArea(edges: .top)
             .background(Palette.surface.ignoresSafeArea())
         }
     }
@@ -74,14 +80,6 @@ struct WelcomePage: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-    }
-
-    private var sentences: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            mainSentence
-            privacySentence
-        }
-        .padding(.top, 16)
     }
 
     private var mainSentence: some View {
@@ -108,14 +106,15 @@ struct WelcomeDrawing: View {
     static let ratio: CGFloat = 1298.0 / 1290.0
     static var headline: [String] { T("q.welcome.title").components(separatedBy: "\n") }
     private static let photo = UIImage(named: "welcome-letter.jpg")
-    private static let rowHeight: CGFloat = 46
+    /// Auf dem schmalen iPhone etwas enger, damit darunter der erste Satz ganz passt.
+    private var rowHeight: CGFloat { width < 380 ? 43 : 46 }
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var width: CGFloat = 393
 
     private var photoHeight: CGFloat { (width * Self.ratio).rounded() }
     private var headlineTop: CGFloat { photoHeight + 22 }
-    private var height: CGFloat { headlineTop + CGFloat(Self.headline.count) * Self.rowHeight + 4 }
+    private var height: CGFloat { headlineTop + CGFloat(Self.headline.count) * rowHeight + 4 }
 
     private func box(_ index: Int) -> CGRect {
         let line = Self.lines[index]
@@ -136,7 +135,7 @@ struct WelcomeDrawing: View {
 
     private var way: Path {
         let last = box(1)
-        let endY: CGFloat = headlineTop + (CGFloat(Self.headline.count) - 0.5) * Self.rowHeight
+        let endY: CGFloat = headlineTop + (CGFloat(Self.headline.count) - 0.5) * rowHeight
         return MarkerPath.way(from: CGPoint(x: last.minX - 3, y: last.midY), right: width - 41, to: endY,
                               endX: -Post.margin, width1: last.height * 1.75, width2: 50, radius: 56, seed: 3)
     }
@@ -161,7 +160,7 @@ struct WelcomeDrawing: View {
                         .foregroundStyle(index == Self.headline.count - 1 ? Palette.markerInk : Palette.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(maxWidth: max(width - Post.margin * 2 - 40, 1), minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .leading)
+                        .frame(maxWidth: max(width - Post.margin * 2 - 40, 1), minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
                 }
             }
             .accessibilityElement(children: .combine)

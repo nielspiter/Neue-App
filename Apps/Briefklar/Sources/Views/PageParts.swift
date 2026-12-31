@@ -95,6 +95,8 @@ extension EnvironmentValues {
 /// Über Knopf und Leiste steht nie eine halbe Zeile.
 struct FoldStack: Layout {
     var fold: PostFold?
+    /// So viel darf leer bleiben. Einstieg und Bezahlseite auf dem kleinen iPhone erlauben mehr, damit dort nie eine Zeile angeschnitten ist.
+    var gap: CGFloat = FoldStack.maxGap
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width: CGFloat = proposal.replacingUnspecifiedDimensions().width
@@ -113,7 +115,7 @@ struct FoldStack: Layout {
     private func arrange(width: CGFloat, subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
         let offer = ProposedViewSize(width: width, height: nil)
         let heights: [CGFloat] = subviews.map { $0.sizeThatFits(offer).height }
-        let tops = Self.tops(heights: heights, fold: fold)
+        let tops = Self.tops(heights: heights, fold: fold, gap: gap)
         guard let top = tops.last, let height = heights.last else { return ([], 0) }
         return (tops, top + height)
     }
@@ -121,12 +123,12 @@ struct FoldStack: Layout {
     /// So viel darf höchstens leer bleiben. Mehr wäre beim Rollen als Loch in der Seite zu sehen.
     static let maxGap: CGFloat = 40
 
-    /// Oberkante jedes Blocks. Ist von ihm mehr als `maxGap` zu sehen, steht er, wo er ist.
-    static func tops(heights: [CGFloat], fold: PostFold?) -> [CGFloat] {
+    /// Oberkante jedes Blocks. Ist von ihm mehr als `gap` zu sehen, steht er, wo er ist.
+    static func tops(heights: [CGFloat], fold: PostFold?, gap: CGFloat = FoldStack.maxGap) -> [CGFloat] {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for height in heights {
-            if let fold, height > 0, y < fold.next, y + height > fold.limit, fold.limit - y <= maxGap { y = fold.next }
+            if let fold, height > 0, y < fold.next, y + height > fold.limit, fold.limit - y <= gap { y = fold.next }
             tops.append(y)
             y += height
         }

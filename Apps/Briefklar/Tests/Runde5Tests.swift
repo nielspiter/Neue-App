@@ -202,6 +202,9 @@ final class Runde5Tests: XCTestCase {
         XCTAssertEqual(FoldStack.tops(heights: [300, 200, 80, 80], fold: fold), [0, 300, 564, 644])
         XCTAssertEqual(FoldStack.tops(heights: [100, 900], fold: fold), [0, 100])
         XCTAssertEqual(FoldStack.tops(heights: [300, 400], fold: nil), [0, 300])
+        // Kleines iPhone, Einstieg und Bezahlseite: Dort darf die Lücke größer sein.
+        let edge = PostFold(limit: 500, next: 500)
+        XCTAssertEqual(FoldStack.tops(heights: [300, 260, 80], fold: edge, gap: .greatestFiniteMagnitude), [0, 500, 760])
         XCTAssertNil(PostFold.make(page: 0, above: 60))
     }
 

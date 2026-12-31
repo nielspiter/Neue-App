@@ -77,17 +77,24 @@ struct BriefPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
+            if geo.size.height < 700 {
+                if isLarge { shortLargePage } else { shortPage }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isLarge { largePage } else { page }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Post.margin)
+                    .padding(.vertical, 8)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if isLarge, let offer = selected { FootBar { fixedBuy(offer) } }
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Post.margin)
-            .padding(.vertical, 8)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isLarge, let offer = selected { FootBar { fixedBuy(offer) } }
         }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
@@ -102,6 +109,77 @@ struct BriefPaywall: View {
     }
 
     // MARK: Aufbau
+
+    /// Rollt; im ersten Ausschnitt stehen nur ganze Teile.
+    private func wholeParts<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: PostFold(limit: geo.size.height, next: geo.size.height), gap: .greatestFiniteMagnitude) { content() }
+                    .padding(.horizontal, Post.margin)
+                    .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+        }
+    }
+
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            wholeParts {
+                HStack(alignment: .top, spacing: 20) {
+                    title(27)
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.top, 8)
+                PaywallExample().padding(.top, 10)
+                sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 14)
+                sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)
+                finePrint.padding(.top, 12)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                plans
+                buyButton.padding(.top, 8)
+                links
+            }
+            .padding(.horizontal, Post.margin)
+        }
+    }
+
+    /// Größte Schrift auf dem kleinen iPhone: Titel und beide Preise passen über den festen Knopf, der Rest rollt.
+    private var shortLargePage: some View {
+        VStack(spacing: 0) {
+            wholeParts {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top, spacing: 12) {
+                        title(20)
+                        Spacer(minLength: 0)
+                        closeButton
+                    }
+                    plans
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.top, 8)
+                finePrint.padding(.top, 14)
+                sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 24)
+                sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)
+                PaywallExample().padding(.top, 24)
+                VStack(alignment: .leading, spacing: 0) {
+                    restoreLink()
+                    termsLink()
+                    privacyLink()
+                }
+                .padding(.top, 16)
+            }
+            if let offer = selected {
+                Rule()
+                fixedBuy(offer)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.horizontal, Post.margin).padding(.vertical, 10)
+            }
+        }
+    }
 
     @ViewBuilder
     private var page: some View {
