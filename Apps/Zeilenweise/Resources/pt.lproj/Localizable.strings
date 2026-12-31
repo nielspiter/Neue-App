@@ -290,3 +290,15 @@
 "look.title" = "Visual para testar";
 "look.classic" = "Atual";
 "look.bold" = "Novo";
+"folder.start.title" = "A sua pasta ainda está vazia";
+"folder.start.sub" = "É assim que a primeira página chega aqui.";
+"folder.start.photo" = "Numa superfície plana, de cima, com luz do dia";
+"folder.start.read" = "Ler linha a linha";
+"folder.start.read.text" = "É assim que fica:";
+"folder.start.save" = "Tocar em «Guardar na pasta»";
+"folder.start.save.text" = "Só então a página fica aqui.";
+"folder.start.samples" = "Ver os exemplos";
+"draft.offer.title" = "A sua página ainda está aqui";
+"draft.offer.sub" = "Mas ainda não está na pasta.";
+"draft.lines" = "%d linhas";
+"draft.lines.one" = "1 linha";

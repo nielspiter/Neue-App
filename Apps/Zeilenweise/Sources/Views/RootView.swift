@@ -16,9 +16,13 @@ struct RootView: View {
     @State private var draft: PageDraft?
     @State private var offersDraft = false
     @State private var openedDraft: PageDraft?
+    /// Neue Gestaltung (nur in Testversionen): eine Seite statt des Hinweisfensters.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onLanguageChange: () -> Void
 
     private var selected: RootTab { RootTab(rawValue: tab) ?? .home }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +48,7 @@ struct RootView: View {
             // Reste eines abgebrochenen Teilens vom letzten Mal.
             ExportFolder.clear()
             offerDraft()
+            if let sample = ScreenshotSupport.sampleDraft { offer(sample) }
         }
         .limitAlert($showLimit)
         .background {
@@ -55,7 +60,11 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $openedDraft) { found in
-            DraftScreen(draft: found, onSaved: { tab = RootTab.home.rawValue }, onClose: { openedDraft = nil })
+            if isBold {
+                DraftOfferScreen(draft: found, onSaved: { tab = RootTab.home.rawValue }, onClose: { openedDraft = nil })
+            } else {
+                DraftScreen(draft: found, onSaved: { tab = RootTab.home.rawValue }, onClose: { openedDraft = nil })
+            }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanScreen(
@@ -83,9 +92,17 @@ struct RootView: View {
     @discardableResult
     private func offerDraft() -> Bool {
         guard !ScreenshotSupport.isShot, !showScan, openedDraft == nil, let found = DraftStore.load() else { return false }
-        draft = found
-        offersDraft = true
+        offer(found)
         return true
+    }
+
+    private func offer(_ found: PageDraft) {
+        if isBold {
+            openedDraft = found
+        } else {
+            draft = found
+            offersDraft = true
+        }
     }
 
     @ViewBuilder private func content(_ item: RootTab) -> some View {
@@ -316,6 +333,13 @@ enum ScreenshotSupport {
     static var showsPaper: Bool { UserDefaults.standard.bool(forKey: "shotPaper") }
     /// `-shotEnd YES`: Bezahlseite gleich ganz nach unten rollen.
     static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
+
+    /// `-shotDraft YES`: „Fanny an Wilhelm“ als Seite, die noch nicht in der Mappe liegt.
+    static var sampleDraft: PageDraft? {
+        guard isShot, UserDefaults.standard.bool(forKey: "shotDraft"), let reading = Samples.reading("wilhelm") else { return nil }
+        let pages: [Data] = [Samples.image("wilhelm")].compactMap { $0 }.compactMap { DraftStore.jpeg($0) }
+        return PageDraft(id: "shot", reading: reading, language: Samples.language, edits: PageEdits(), pages: pages)
+    }
 
     /// Die größte sichtbare Liste ganz nach unten rollen.
     static func scrollDown() async {

@@ -290,3 +290,15 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"folder.start.title" = "Your folder is still empty";
+"folder.start.sub" = "How your first page gets here.";
+"folder.start.photo" = "Lay it flat, shoot from above, in daylight";
+"folder.start.read" = "Read line by line";
+"folder.start.read.text" = "This is how it will look:";
+"folder.start.save" = "Tap “To folder”";
+"folder.start.save.text" = "Only then is the page kept here.";
+"folder.start.samples" = "See the examples";
+"draft.offer.title" = "Your page is still here";
+"draft.offer.sub" = "But it is not in the folder yet.";
+"draft.lines" = "%d lines";
+"draft.lines.one" = "1 line";

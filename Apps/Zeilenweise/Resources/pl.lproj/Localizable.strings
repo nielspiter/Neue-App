@@ -290,3 +290,15 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"folder.start.title" = "Teczka jest jeszcze pusta";
+"folder.start.sub" = "Tak trafia do niej pierwsza strona.";
+"folder.start.photo" = "Połóż płasko, zdjęcie z góry, w świetle dziennym";
+"folder.start.read" = "Czytanie wiersz po wierszu";
+"folder.start.read.text" = "Tak to będzie wyglądać:";
+"folder.start.save" = "Dotknij „Do teczki”";
+"folder.start.save.text" = "Dopiero wtedy strona jest tutaj.";
+"folder.start.samples" = "Zobacz przykłady";
+"draft.offer.title" = "Strona nadal tu jest";
+"draft.offer.sub" = "Ale nie ma jej jeszcze w teczce.";
+"draft.lines" = "Liczba wierszy: %d";
+"draft.lines.one" = "1 wiersz";

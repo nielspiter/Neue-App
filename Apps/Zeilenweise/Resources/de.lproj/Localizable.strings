@@ -290,3 +290,15 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"folder.start.title" = "Ihre Mappe ist noch leer";
+"folder.start.sub" = "So kommt die erste Seite hinein.";
+"folder.start.photo" = "Flach hinlegen, von oben, bei Tageslicht";
+"folder.start.read" = "Zeile für Zeile lesen";
+"folder.start.read.text" = "So steht es dann da:";
+"folder.start.save" = "Auf „In die Mappe“ tippen";
+"folder.start.save.text" = "Erst dann liegt die Seite hier.";
+"folder.start.samples" = "Beispiele ansehen";
+"draft.offer.title" = "Ihre Seite ist noch da";
+"draft.offer.sub" = "Sie liegt aber noch nicht in der Mappe.";
+"draft.lines" = "%d Zeilen";
+"draft.lines.one" = "1 Zeile";

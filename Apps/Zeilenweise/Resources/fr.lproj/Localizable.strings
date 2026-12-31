@@ -290,3 +290,15 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"folder.start.title" = "Votre dossier est encore vide";
+"folder.start.sub" = "Voici comment y ranger la première page.";
+"folder.start.photo" = "À plat, vue du dessus, à la lumière du jour";
+"folder.start.read" = "Lire ligne par ligne";
+"folder.start.read.text" = "Voici ce que vous verrez :";
+"folder.start.save" = "Toucher « Au dossier »";
+"folder.start.save.text" = "La page n’est rangée ici qu’après cela.";
+"folder.start.samples" = "Voir les exemples";
+"draft.offer.title" = "Votre page est toujours là";
+"draft.offer.sub" = "Mais elle n’est pas encore dans le dossier.";
+"draft.lines" = "%d lignes";
+"draft.lines.one" = "1 ligne";

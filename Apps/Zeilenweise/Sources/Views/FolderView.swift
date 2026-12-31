@@ -12,6 +12,8 @@ struct FolderView: View {
     @State private var sample: PageSource?
     @State private var showsFacts = false
     @State private var query = ""
+    /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     var body: some View {
         let people = Folder.people(documents)
@@ -20,9 +22,14 @@ struct FolderView: View {
         // Bei einer einzigen Seite gibt es nichts zu suchen.
         let searches = documents.count > 1
         let list = searches ? FolderSearch.matches(query, in: all) : all
+        let explainsStart = documents.isEmpty && LookVariant.shown(lookRaw) == .bold
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                head(people: people, selected: selected, sources: all)
+                if explainsStart {
+                    FolderStart(samples: all) { sample = $0 }
+                } else {
+                    head(people: people, selected: selected, sources: all)
+                }
                 if searches {
                     SearchField(title: T("folder.search"), text: $query).padding(.horizontal, StyleMetrics.margin).padding(.bottom, 20)
                     if list.isEmpty {
@@ -30,7 +37,7 @@ struct FolderView: View {
                             .padding(.horizontal, StyleMetrics.margin)
                     }
                 }
-                ForEach(list) { source in
+                ForEach(explainsStart ? [] : list) { source in
                     Button { open(source) } label: { FolderRow(source: source) }.buttonStyle(.plain)
                 }
             }

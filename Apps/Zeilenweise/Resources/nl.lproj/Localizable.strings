@@ -290,3 +290,15 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"folder.start.title" = "Uw map is nog leeg";
+"folder.start.sub" = "Zo komt de eerste pagina erin.";
+"folder.start.photo" = "Plat neerleggen, van boven, bij daglicht";
+"folder.start.read" = "Regel voor regel lezen";
+"folder.start.read.text" = "Zo staat het er dan:";
+"folder.start.save" = "Tik op ‘In de map’";
+"folder.start.save.text" = "Pas dan ligt de pagina hier.";
+"folder.start.samples" = "Voorbeelden bekijken";
+"draft.offer.title" = "Uw pagina is er nog";
+"draft.offer.sub" = "Maar ze zit nog niet in de map.";
+"draft.lines" = "%d regels";
+"draft.lines.one" = "1 regel";
