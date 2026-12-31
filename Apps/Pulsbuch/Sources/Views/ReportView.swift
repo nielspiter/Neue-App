@@ -27,7 +27,7 @@ struct ReportView: View {
 
     /// Höhen einer Spur, die größte zuerst. Die neue Gestaltung gibt dem Diagramm den Platz, der sonst über dem Knopf leer bliebe.
     static let heights: [CGFloat] = [110, 80, 30]
-    static let boldHeights: [CGFloat] = [212, 200, 184, 160, 116, 58]
+    static let boldHeights: [CGFloat] = [184, 160, 116, 92, 76, 58]
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
