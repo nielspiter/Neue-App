@@ -50,6 +50,12 @@ struct StationTile: Identifiable, Equatable {
         return T("a11y.station", station.number, station.title, words.joined(separator: ", "))
     }
 
+    /// Im fertigen Rundgang steht die Station mit dem wichtigsten Schaden groß da. Vorher bleibt der nächste Schritt der Blickfang.
+    static func focus(in inspection: Inspection) -> StationID? {
+        guard inspection.isComplete else { return nil }
+        return inspection.counted.first?.station
+    }
+
     /// Zählende Funde der Station, der wichtigste zuerst.
     static func findings(_ station: StationID, in inspection: Inspection) -> [Finding] {
         let here: [Finding] = inspection.findings(at: station).filter { $0.counts }

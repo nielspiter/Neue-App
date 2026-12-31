@@ -146,17 +146,21 @@ struct GarageView: View {
     private func boldFile(_ car: Car, _ inspection: Inspection) -> some View {
         WalkBoard(inspection: inspection, paint: car.paint, form: car.form, items: items(inspection, car.form),
                   photo: { boardPhoto($0, inspection) }, onTap: { openTile($0, inspection) })
-            .padding(.horizontal, 10 - Lupe.margin)
             .padding(.top, 10)
-        issues(inspection)
-        verdict(inspection, car).padding(.top, 8)
+        // „Nicht weiterfahren“: erst die Warnung, gleich darunter die Taste, dann alles Weitere.
+        let isStopped: Bool = !inspection.driveStops.isEmpty
+        if isStopped {
+            StopNotice(stops: inspection.driveStops).padding(.top, 8)
+            mainButton(car, inspection).padding(.top, 10)
+        }
+        otherIssues(inspection)
+        verdict(inspection, car).padding(.top, isStopped ? 14 : 8)
         if inspection.isComplete {
             boldSums(CarSums(inspection, car), isSample: inspection.hasSample)
         } else {
             progress(inspection, CarSums(inspection, car))
         }
-        mainButton(car, inspection)
-            .padding(.top, 12)
+        if !isStopped { mainButton(car, inspection).padding(.top, 12) }
         links(car, inspection)
             .padding(.top, 4)
     }
@@ -251,6 +255,11 @@ struct GarageView: View {
     @ViewBuilder
     private func issues(_ inspection: Inspection) -> some View {
         if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.top, 8) }
+        otherIssues(inspection)
+    }
+
+    @ViewBuilder
+    private func otherIssues(_ inspection: Inspection) -> some View {
         ForEach(inspection.issues.filter { !$0.isStop }, id: \.self) { issue in
             IssueLine(text: issue.text).padding(.top, 8)
         }
@@ -386,10 +395,16 @@ struct GarageView: View {
     /// Niedrige Zeilen: So stehen unter dem Knopf ganze Zeilen statt einer halben über der Leiste.
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {
         let vin: String? = car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))
+        // Neue Gestaltung: Nach dem fertigen Rundgang ist der neue das Nächstliegende und steht noch im ersten Bild.
+        let newWalkFirst: Bool = isBold && inspection?.isComplete == true
         return VStack(spacing: 0) {
+            if newWalkFirst {
+                LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) }.lupeWholeLine()
+                LupeRule()
+            }
             LinkRow(title: T("garage.vin"), value: vin, height: Self.row) { sheet = .vin }.lupeWholeLine()
             LupeRule()
-            if let inspection {
+            if let inspection, !newWalkFirst {
                 if inspection.isComplete {
                     LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) }.lupeWholeLine()
                 } else {

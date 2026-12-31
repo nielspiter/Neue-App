@@ -540,3 +540,20 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+/* Namen der Warnleuchten, je Kennung */
+"lamp.name.oil_pressure" = "Oliedruk";
+"lamp.name.brake" = "Rem";
+"lamp.name.parking_brake" = "Handrem";
+"lamp.name.brake_pads" = "Remblokken";
+"lamp.name.coolant" = "Koelvloeistof";
+"lamp.name.battery" = "Accu";
+"lamp.name.engine" = "Motor";
+"lamp.name.airbag" = "Airbag";
+"lamp.name.door" = "Deur open";
+"lamp.name.brake_light_bulb" = "Remlicht";
+"lamp.name.service" = "Onderhoud";
+"lamp.name.tire_pressure" = "Bandenspanning";
+"lamp.name.immobilizer" = "Startonderbreker";
+"lamp.name.distance_warning" = "Afstandswaarschuwing";
+"lamp.name.seat_belt" = "Gordel";
+"lamp.name.steering" = "Stuurinrichting";

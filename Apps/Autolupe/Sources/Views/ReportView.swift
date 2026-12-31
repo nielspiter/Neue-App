@@ -501,7 +501,7 @@ enum ReportExport {
         if sums.hasRange, let after = sums.afterText { facts.append((T("report.realistic"), after)) }
         // Ein Foto ist keine Messung: nur der Eindruck, nie ein Wert.
         if let tread = inspection.tread { facts.append((T("report.tread"), T(tread.key))) }
-        if !inspection.openLights.isEmpty { facts.append((T("result.warnings"), inspection.openLights.joined(separator: ", "))) }
+        if !inspection.openLights.isEmpty { facts.append((T("result.warnings"), inspection.openLights.map(inspection.lampTitle).joined(separator: ", "))) }
         blocks.append(.keyValues(facts))
         let rows: [[String]] = inspection.counted.map { f in
             [f.station.title, line(f), f.confidence.title,

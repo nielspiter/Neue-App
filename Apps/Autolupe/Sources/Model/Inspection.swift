@@ -183,6 +183,8 @@ struct StationRecord: Codable, Hashable, Sendable {
     var lightColors: [String: String]?
     /// Kennung je Leuchte (`LampKind`), soweit die KI eine nennt.
     var lightKinds: [String: String]?
+    /// Sprache, in der der Name je Leuchte kam (`LampName`). Fehlt bei älteren Berichten.
+    var lightLanguages: [String: String]?
     /// Leuchten, mit denen man laut Handbuch weiterfahren darf (Antwort des Nutzers).
     var calmLights: [String]?
     /// Motorleuchten, die laut Nutzer nicht blinken.
@@ -328,13 +330,13 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
                 func named(_ level: WarningLamp.Level) -> [String] { openLights.filter { !isStopLight($0) && lampLevel($0) == level } }
                 let blinks = warningLights.filter(isBlinking), unclear = named(.unknown).filter(isUnclear)
                 let stops = warningLights.filter { isStopLight($0) && !blinks.contains($0) }
-                if !stops.isEmpty { list.append(.stopLights(stops)) }
-                if !blinks.isEmpty { list.append(.blinkingLights(blinks)) }
-                if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask))) }
-                if !named(.look).isEmpty { list.append(.manualLights(named(.look))) }
-                if !unclear.isEmpty { list.append(.unknownLights(unclear)) }
+                if !stops.isEmpty { list.append(.stopLights(stops.map(lampTitle))) }
+                if !blinks.isEmpty { list.append(.blinkingLights(blinks.map(lampTitle))) }
+                if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask).map(lampTitle))) }
+                if !named(.look).isEmpty { list.append(.manualLights(named(.look).map(lampTitle))) }
+                if !unclear.isEmpty { list.append(.unknownLights(unclear.map(lampTitle))) }
                 let clear = named(.unknown).filter { !isUnclear($0) } + named(.check)
-                if !clear.isEmpty { list.append(.warningLights(clear)) }
+                if !clear.isEmpty { list.append(.warningLights(clear.map(lampTitle))) }
             }
             if let read = odometer, let listed = listedKm, Rules.odometerConflict(read: read, listed: listed), !isFound("odometer") {
                 list.append(.odometer(read: read, listed: listed))

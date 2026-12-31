@@ -148,6 +148,11 @@ enum DemoData {
     /// Nur für das Bildschirmfoto der Fahrgestellnummer: ein Inserat ohne Fotos, dessen Nummer sich entschlüsseln lässt.
     static let vinListing = Car(name: "VW Golf VII 1.4 TSI", vin: "WVWZZZAUZGW123456", firstRegistration: "03/2016", listingMake: "VW", listingModel: "Golf")
 
+    /// Warnleuchten für das Bildschirmfoto der Warnungen.
+    static let lamps: [(name: String, kind: LampKind)] = [
+        ("Öldruck", .oilPressure), ("Airbag", .airbag), ("Handbremse", .parkingBrake), ("Reifendruck", .tirePressure), ("Gurt", .seatBelt)
+    ]
+
     @MainActor
     static func seed(into store: GarageStore, partial: Bool = false, doubt: Bool = false, now: Date = .now) {
         let all = examples(now: now)
@@ -169,7 +174,13 @@ enum DemoData {
             }
             if doubt, index == 0 {
                 // Bildschirmfoto: rote und gelbe Leuchte, Frage zur Handbremse, nicht beurteiltes Profil, derselbe Schaden von zwei Stationen.
-                inspection.update(.interior) { $0.warningLights = ["Öldruck", "Airbag", "Handbremse", "Reifendruck", "Gurt"]; $0.lightColors = ["Reifendruck": "red"] }
+                // Die Namen sind deutsch gespeichert; die Kennung bringt sie in jede Sprache (`LampName`).
+                inspection.update(.interior) {
+                    $0.warningLights = lamps.map(\.name)
+                    $0.lightColors = ["Reifendruck": "red"]
+                    $0.lightKinds = Dictionary(uniqueKeysWithValues: lamps.map { ($0.name, $0.kind.rawValue) })
+                    $0.lightLanguages = Dictionary(uniqueKeysWithValues: lamps.map { ($0.name, "de") })
+                }
                 inspection.update(.tires) { ($0.treadFrontMm, $0.treadRearMm) = (nil, nil) }
                 if var twin = inspection.findings.first {
                     twin.id = UUID()

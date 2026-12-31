@@ -339,19 +339,20 @@ struct WarningLights: View {
     }
 
     private func row(_ name: String, isOn: Bool, _ inspection: Inspection) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let title: String = inspection.lampTitle(name)
+        return VStack(alignment: .leading, spacing: 4) {
             if isOn {
                 if inspection.isStopLight(name) {
-                    Label(T("issue.lights", name), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                    Label(T("issue.lights", title), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
                 } else if let note = inspection.note(name) {
-                    Text(T(note.titleKey, name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    Text(T(note.titleKey, title)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                     Text(T(inspection.lampHint(name))).lupe(.body).foregroundStyle(Lupe.mute)
                 } else {
-                    IssueLine(text: T("issue.lights", name))
+                    IssueLine(text: T("issue.lights", title))
                     Text(T(inspection.lampHint(name))).lupe(.body).foregroundStyle(Lupe.mute)
                 }
             } else {
-                Text(T(inspection.lampDone(name), name)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
+                Text(T(inspection.lampDone(name), title)).lupe(.rowTitle).foregroundStyle(Lupe.mute)
             }
             if isOn, inspection.asksBlinking(name) {
                 Text(T("lamp.blink.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
@@ -373,7 +374,7 @@ struct WarningLights: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(name + ": " + T(inspection.lampAction(name, isOn: isOn)))
+            .accessibilityLabel(title + ": " + T(inspection.lampAction(name, isOn: isOn)))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

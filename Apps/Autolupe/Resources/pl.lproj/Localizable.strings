@@ -540,3 +540,20 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+/* Namen der Warnleuchten, je Kennung */
+"lamp.name.oil_pressure" = "Ciśnienie oleju";
+"lamp.name.brake" = "Hamulec";
+"lamp.name.parking_brake" = "Hamulec ręczny";
+"lamp.name.brake_pads" = "Klocki hamulcowe";
+"lamp.name.coolant" = "Płyn chłodniczy";
+"lamp.name.battery" = "Akumulator";
+"lamp.name.engine" = "Silnik";
+"lamp.name.airbag" = "Poduszka powietrzna";
+"lamp.name.door" = "Otwarte drzwi";
+"lamp.name.brake_light_bulb" = "Światło stop";
+"lamp.name.service" = "Serwis";
+"lamp.name.tire_pressure" = "Ciśnienie w oponach";
+"lamp.name.immobilizer" = "Immobilizer";
+"lamp.name.distance_warning" = "Ostrzeżenie o odległości";
+"lamp.name.seat_belt" = "Pas";
+"lamp.name.steering" = "Układ kierowniczy";

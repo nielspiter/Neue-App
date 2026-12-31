@@ -432,8 +432,13 @@ extension Inspection {
     /// Gründe, nicht zu fahren, an einer Station. Unsichere Funde zählen mit: Hier ist zu viel Vorsicht der kleinere Fehler.
     func driveStops(at station: StationID) -> [DriveStop] {
         guard record(station).done else { return [] }
-        var list: [DriveStop] = station == .interior
-            ? warningLights.filter(isStopLight).map { isBlinking($0) ? .blink($0) : asksHandbrake($0) ? .brakeLight($0) : .light($0) } : []
+        var list: [DriveStop] = []
+        if station == .interior {
+            for light in warningLights where isStopLight(light) {
+                let name: String = lampTitle(light)
+                list.append(isBlinking(light) ? .blink(name) : asksHandbrake(light) ? .brakeLight(name) : .light(name))
+            }
+        }
         for finding in findings where finding.station == station && finding.counts {
             if finding.kind == "warning_light" {
                 let isListed = record(station).warningLights.contains { WarningLamp.isNamed($0, in: finding) }

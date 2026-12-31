@@ -109,4 +109,132 @@ final class LookVariantTests: XCTestCase {
         }
         XCTAssertLessThan(BoardSizes.height(screen: 580), BoardSizes.height(screen: 765))
     }
+
+    /// SE: rund 40 Punkte flacher als zuerst gebaut, damit „Rundgang fortsetzen“ über der Leiste steht. Air: Platz für „Neuen Rundgang starten“.
+    func testBoardLeavesRoomForTheButton() {
+        XCTAssertEqual(BoardSizes.height(screen: 590), 248)
+        XCTAssertLessThanOrEqual(BoardSizes.height(screen: 590, isComplete: true), 283)
+        XCTAssertLessThanOrEqual(BoardSizes.height(screen: 753, isComplete: true) + 355, 753)
+    }
+
+    /// Große Kachel an jeder Station: jede Reihe geht genau auf, alles bleibt tippbar, der Schaden ist gut doppelt so groß.
+    func testFocusTileFitsAtEveryStation() {
+        let rows: [[StationID]] = [[.fenderFL, .front, .fenderFR], [.rearL, .rear, .rearR], [.engine, .interior, .tires, .trunk]]
+        for (width, height) in [(CGFloat(335), CGFloat(248)), (335, 276), (353, 340), (380, 373)] {
+            let area = CGSize(width: width, height: height)
+            let plain = BoardSizes(area: area, gap: 6)
+            for focus in StationID.allCases {
+                let sizes = BoardSizes(area: area, gap: 6, focus: focus)
+                for row in rows {
+                    let total: CGFloat = row.map { sizes.size($0).width }.reduce(0, +) + 6 * CGFloat(row.count - 1)
+                    XCTAssertEqual(total, width, accuracy: 0.5, focus.rawValue)
+                }
+                let middle: CGFloat = sizes.size(.sideL).width + sizes.car.width + sizes.size(.sideR).width + 12
+                XCTAssertEqual(middle, width, accuracy: 0.5, focus.rawValue)
+                let left: [StationID] = [.fenderFL, .sideL, .rearL, .engine]
+                let tall: CGFloat = left.map { sizes.size($0).height }.reduce(0, +) + 18
+                XCTAssertEqual(tall, height, accuracy: 0.5, focus.rawValue)
+                for station in StationID.allCases {
+                    XCTAssertGreaterThanOrEqual(sizes.size(station).width, 44, station.rawValue)
+                    XCTAssertGreaterThanOrEqual(sizes.size(station).height, 44, station.rawValue)
+                }
+                let big = sizes.size(focus), before = plain.size(focus)
+                XCTAssertGreaterThan(big.width * big.height, 2 * before.width * before.height, focus.rawValue)
+            }
+        }
+    }
+
+    func testFocusOnlyInACompleteWalkWithDamage() {
+        var inspection = complete()
+        XCTAssertEqual(StationTile.focus(in: inspection), .fenderFR)
+        inspection.update(.trunk) { $0 = StationRecord(station: .trunk) }
+        XCTAssertNil(StationTile.focus(in: inspection), "unterwegs ist der nächste Schritt der Blickfang")
+        inspection = complete()
+        inspection.findings = []
+        XCTAssertNil(StationTile.focus(in: inspection))
+    }
+
+    /// Die Stelle steht über dem Schild und im Bild.
+    func testFocusPhotoKeepsTheSpotAboveTheLabel() {
+        let box = CGSize(width: 208, height: 129)
+        for spot in [CGPoint(x: 0.354, y: 0.554), CGPoint(x: 0.02, y: 0.02), CGPoint(x: 0.98, y: 0.6)] {
+            let rect = SpotCrop.imageRect(image: CGSize(width: 1040, height: 780), box: box, spot: spot, zoom: 1.5, lift: 22)
+            XCTAssertTrue(rect.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(origin: .zero, size: box)), "kein leerer Rand")
+            let y: CGFloat = rect.minY + spot.y * rect.height
+            XCTAssertLessThan(y, box.height - 44)
+        }
+    }
+
+    // MARK: Namen der Warnleuchten
+
+    private let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    /// Jede Kennung mit einem festen Namen hat ihn in jeder Sprache, und er ist wirklich übersetzt.
+    func testLampNamesExistInEveryLanguage() {
+        let unnamed: [LampKind] = [.refill, .indicator, .other]
+        for kind in LampKind.allCases {
+            for language in languages {
+                let title = LampName.title(kind, language)
+                XCTAssertEqual(title == nil, unnamed.contains(kind), "\(kind.rawValue) \(language)")
+                XCTAssertFalse(title?.isEmpty ?? false, "\(kind.rawValue) \(language)")
+            }
+        }
+        for kind in [LampKind.oilPressure, .parkingBrake, .tirePressure, .seatBelt, .coolant, .steering] {
+            XCTAssertEqual(Set(languages.compactMap { LampName.title(kind, $0) }).count, languages.count, kind.rawValue)
+        }
+    }
+
+    /// Der Fall vom Gerät: polnische App, deutsche Namen in den Warnungen.
+    func testWarningsUseTheLanguageOfTheApp() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        var inspection = complete()
+        inspection.update(.interior) {
+            $0.warningLights = DemoData.lamps.map(\.name)
+            $0.lightColors = ["Reifendruck": "red"]
+            $0.lightKinds = Dictionary(uniqueKeysWithValues: DemoData.lamps.map { ($0.name, $0.kind.rawValue) })
+        }
+        let german: [String] = ["Öldruck", "Handbremse", "Reifendruck", "Gurt"]
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            let oil = LampName.title(.oilPressure, language) ?? ""
+            XCTAssertEqual(inspection.driveStops, [.light(oil)], language)
+            let titles: [String] = inspection.warningLights.map(inspection.lampTitle)
+            XCTAssertEqual(titles, DemoData.lamps.map { LampName.title($0.kind, language) ?? "" }, language)
+            let shown: String = (inspection.driveStops.map(\.text) + inspection.issues.map(\.text)).joined(separator: " ")
+            for word in german where language != "de" { XCTAssertFalse(shown.contains(word), "\(language): \(word)") }
+            XCTAssertEqual(inspection.handbrakeQuestions, ["Handbremse"], "Antworten laufen weiter über den gespeicherten Namen")
+        }
+    }
+
+    func testStoredNamesFollowTheKind() {
+        func shown(_ name: String, _ kind: LampKind?, _ written: String?, _ language: String) -> String {
+            LampName.shown(name, kind: kind, written: written, language: language)
+        }
+        XCTAssertEqual(shown("Öldruck", .oilPressure, nil, "pl"), "Ciśnienie oleju", "älterer Eintrag")
+        XCTAssertEqual(shown("Ciśnienie oleju", .oilPressure, "pl", "de"), "Öldruck")
+        XCTAssertEqual(shown("Öldruck", nil, nil, "pl"), "Öldruck", "ohne Kennung nichts raten")
+        XCTAssertEqual(shown("Radnabe", .other, "de", "pl"), "Radnabe")
+        XCTAssertEqual(shown("Ölkanne", .oilPressure, "de", "de"), "Ölkanne", "gleiche Sprache: wie gelesen")
+        XCTAssertEqual(shown("Öldruck zu niedrig! Motor aus", .oilPressure, "de", "en"), "Oil pressure (Öldruck zu niedrig! Motor aus)")
+        XCTAssertEqual(shown("Bremse gestört", .brake, nil, "nl"), "Rem (Bremse gestört)")
+        XCTAssertEqual(shown("Motor überhitzt", .engine, "de", "es"), "Motor (Motor überhitzt)")
+        XCTAssertEqual(shown("Öldruck", .engine, nil, "en"), "Oil pressure", "der Name zählt mehr als die Kennung")
+    }
+
+    func testNewLampsRememberTheirLanguageAndOldReportsStayReadable() throws {
+        let garage = store()
+        let id = garage.startInspection(for: garage.save(Car(name: "A")).id, now: fixedNow).id
+        garage.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, warningLights: ["Kanne"], warningLightColors: ["red"], warningLightKinds: ["oil_pressure"]),
+                     station: .interior, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        let seen = try XCTUnwrap(garage.inspection(id))
+        XCTAssertEqual(seen.record(.interior).lightLanguages, ["Kanne": LupeLanguage.answerCode])
+        XCTAssertEqual(seen.driveStops, [.light("Kanne")])
+        var old = seen
+        old.update(.interior) { $0.lightLanguages = nil }
+        let data = try JSONEncoder().encode(old)
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("lightLanguages"))
+        XCTAssertEqual(try JSONDecoder().decode(Inspection.self, from: data), old)
+    }
 }

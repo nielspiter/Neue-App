@@ -540,3 +540,20 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+/* Namen der Warnleuchten, je Kennung */
+"lamp.name.oil_pressure" = "Oil pressure";
+"lamp.name.brake" = "Brake";
+"lamp.name.parking_brake" = "Handbrake";
+"lamp.name.brake_pads" = "Brake pads";
+"lamp.name.coolant" = "Coolant";
+"lamp.name.battery" = "Battery";
+"lamp.name.engine" = "Engine";
+"lamp.name.airbag" = "Airbag";
+"lamp.name.door" = "Door open";
+"lamp.name.brake_light_bulb" = "Brake light";
+"lamp.name.service" = "Service";
+"lamp.name.tire_pressure" = "Tyre pressure";
+"lamp.name.immobilizer" = "Immobiliser";
+"lamp.name.distance_warning" = "Distance warning";
+"lamp.name.seat_belt" = "Seat belt";
+"lamp.name.steering" = "Steering";

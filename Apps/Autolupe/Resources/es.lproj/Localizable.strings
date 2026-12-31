@@ -540,3 +540,20 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
+/* Namen der Warnleuchten, je Kennung */
+"lamp.name.oil_pressure" = "Presión de aceite";
+"lamp.name.brake" = "Freno";
+"lamp.name.parking_brake" = "Freno de mano";
+"lamp.name.brake_pads" = "Pastillas de freno";
+"lamp.name.coolant" = "Refrigerante";
+"lamp.name.battery" = "Batería";
+"lamp.name.engine" = "Motor";
+"lamp.name.airbag" = "Airbag";
+"lamp.name.door" = "Puerta abierta";
+"lamp.name.brake_light_bulb" = "Luz de freno";
+"lamp.name.service" = "Mantenimiento";
+"lamp.name.tire_pressure" = "Presión de neumáticos";
+"lamp.name.immobilizer" = "Inmovilizador";
+"lamp.name.distance_warning" = "Aviso de distancia";
+"lamp.name.seat_belt" = "Cinturón";
+"lamp.name.steering" = "Dirección";

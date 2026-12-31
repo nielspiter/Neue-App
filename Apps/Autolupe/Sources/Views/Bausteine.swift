@@ -299,14 +299,14 @@ extension Finding {
 
 /// Ausschnitt eines Fotos für eine feste Fläche, so geschoben, dass die Fundstelle sichtbar bleibt. Reine Rechnung (getestet).
 enum SpotCrop {
-    /// Lage des ganzen, flächendeckend vergrößerten Bildes in der Fläche.
-    static func imageRect(image: CGSize, box: CGSize, spot: CGPoint?) -> CGRect {
+    /// Lage des ganzen, flächendeckend vergrößerten Bildes in der Fläche. `zoom`: noch näher heran; `lift`: so weit über der Mitte steht die Stelle.
+    static func imageRect(image: CGSize, box: CGSize, spot: CGPoint?, zoom: CGFloat = 1, lift: CGFloat = 0) -> CGRect {
         guard image.width > 0, image.height > 0, box.width > 0, box.height > 0 else { return CGRect(origin: .zero, size: box) }
-        let scale = max(box.width / image.width, box.height / image.height)
+        let scale: CGFloat = max(box.width / image.width, box.height / image.height) * max(zoom, 1)
         let size = CGSize(width: image.width * scale, height: image.height * scale)
         let focus = spot ?? CGPoint(x: 0.5, y: 0.5)
-        func offset(_ box: CGFloat, _ full: CGFloat, _ at: CGFloat) -> CGFloat { min(0, max(box - full, box / 2 - at * full)) }
-        return CGRect(x: offset(box.width, size.width, focus.x), y: offset(box.height, size.height, focus.y),
+        func offset(_ box: CGFloat, _ full: CGFloat, _ at: CGFloat, _ lift: CGFloat) -> CGFloat { min(0, max(box - full, box / 2 - lift - at * full)) }
+        return CGRect(x: offset(box.width, size.width, focus.x, 0), y: offset(box.height, size.height, focus.y, lift),
                       width: size.width, height: size.height)
     }
 
@@ -514,16 +514,16 @@ struct LampQuestions: View {
     var body: some View {
         if let inspection = store.inspection(inspectionID), inspection.asksAboutLights {
             VStack(alignment: .leading, spacing: 14) {
-                ForEach(inspection.handbrakeQuestions, id: \.self) { handbrake($0) }
-                ForEach(inspection.manualQuestions, id: \.self) { manual($0) }
+                ForEach(inspection.handbrakeQuestions, id: \.self) { handbrake($0, inspection.lampTitle($0)) }
+                ForEach(inspection.manualQuestions, id: \.self) { manual($0, inspection.lampTitle($0)) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func manual(_ name: String) -> some View {
+    private func manual(_ name: String, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            IssueLine(text: T("lamp.look", name))
+            IssueLine(text: T("lamp.look", title))
             Text(T("lamp.look.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
             answer(T("lamp.look.yes")) { store.confirmLight(name, in: inspectionID) }
             answer(T("lamp.look.no")) { store.calmLight(name, in: inspectionID) }
@@ -531,9 +531,9 @@ struct LampQuestions: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func handbrake(_ name: String) -> some View {
+    private func handbrake(_ name: String, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("issue.lights", name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+            Text(T("issue.lights", title)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
             Text(T("lamp.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
             Text(T("lamp.ask.hint")).lupe(.body).foregroundStyle(Lupe.mute)
             answer(T("lamp.ask.no")) { store.setWarningLight(name, cleared: true, in: inspectionID) }

@@ -403,11 +403,19 @@ final class GarageStore {
             let confirmed = Set(last?.confirmedLights ?? []).intersection(stops)
             var colors = analysis.lightColors, kinds = analysis.lightKinds
             func sign(_ light: String) -> LampSign { LampSign(name: light, color: colors[light], kind: kinds[light].flatMap(LampKind.init(rawValue:))) }
+            // Neue Namen kommen in der Sprache von jetzt, eine behaltene Leuchte behält ihre.
+            let spoken: String = LupeLanguage.answerCode
+            let earlierLanguages: [String: String] = inspection.record(station).lightLanguages ?? [:]
+            var languages: [String: String] = [:]
+            for light in analysis.warningLights { languages[light] = spoken }
             var kept: [String] = [], stillConfirmed: Set<String> = []
             for light in stops {
                 let old = inspection.sign(light), isConfirmed = confirmed.contains(light)
                 let twins = analysis.warningLights.filter { old.isReplaced(by: sign($0), isConfirmed: isConfirmed) }
-                if twins.isEmpty { kept.append(light) }
+                if twins.isEmpty {
+                    kept.append(light)
+                    languages[light] = earlierLanguages[light]
+                }
                 // Was beim ersten Foto ernster aussah, bleibt so.
                 for name in twins.isEmpty ? [light] : twins where twins.isEmpty || sign(name).level.rawValue < old.level.rawValue {
                     colors[name] = old.color
@@ -440,6 +448,7 @@ final class GarageStore {
                 record.warningLights = lights
                 record.lightColors = colors.isEmpty ? nil : colors
                 record.lightKinds = kinds.isEmpty ? nil : kinds
+                record.lightLanguages = languages.isEmpty ? nil : languages
                 // Im Handbuch steht nach dem nächsten Foto noch dasselbe.
                 record.calmLights = record.calmLights?.filter(lights.contains)
                 // Ob sie blinkt, kann beim nächsten Foto anders sein.

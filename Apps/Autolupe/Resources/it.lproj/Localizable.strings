@@ -540,3 +540,20 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+/* Namen der Warnleuchten, je Kennung */
+"lamp.name.oil_pressure" = "Pressione olio";
+"lamp.name.brake" = "Freni";
+"lamp.name.parking_brake" = "Freno a mano";
+"lamp.name.brake_pads" = "Pastiglie freni";
+"lamp.name.coolant" = "Liquido di raffreddamento";
+"lamp.name.battery" = "Batteria";
+"lamp.name.engine" = "Motore";
+"lamp.name.airbag" = "Airbag";
+"lamp.name.door" = "Porta aperta";
+"lamp.name.brake_light_bulb" = "Luce di stop";
+"lamp.name.service" = "Tagliando";
+"lamp.name.tire_pressure" = "Pressione pneumatici";
+"lamp.name.immobilizer" = "Immobilizzatore";
+"lamp.name.distance_warning" = "Avviso di distanza";
+"lamp.name.seat_belt" = "Cintura";
+"lamp.name.steering" = "Sterzo";

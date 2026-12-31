@@ -83,7 +83,8 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 ## Neue Gestaltung zum Testen
 Die Garage gibt es zusätzlich mit einer Tafel aller zwölf Stationen (`Sources/Views/WalkBoard.swift`, Regel je Kachel `Sources/Model/StationTile.swift`): acht Kacheln rund um das Auto, innen vier.
 Eigene Fotos füllen die Kacheln, sonst die Zeichnung. Grüner Haken nur ohne Fund; „nicht geprüft“ hat ein Fragezeichen und das Wort, ein Fund roten Rand und Namen, die nächste Station Grün mit Kamera.
-Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station. „Nicht weiterfahren“, Warnleuchten und „nicht geprüft“ stehen direkt unter der Tafel, vor dem Urteil. Das Angebot hat eine eigene Zeile.
+Antippen: Fund öffnet den Bericht, alles andere den Rundgang an dieser Station. „Nicht weiterfahren“ steht direkt unter der Tafel, gleich danach die Taste, dann Warnleuchten und „nicht geprüft“, vor dem Urteil. Das Angebot hat eine eigene Zeile.
+Im fertigen Rundgang ist die Kachel mit dem wichtigsten Schaden mehr als doppelt so groß, mit Name, Ort und Ring um die Stelle.
 Ohne Rundgang und bei sehr großer Schrift gilt der bisherige Aufbau. Umschalten: Profil, letzte Zeile über „Alle Daten löschen“, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
