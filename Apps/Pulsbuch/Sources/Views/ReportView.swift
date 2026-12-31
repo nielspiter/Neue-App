@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Neue Gestaltung (`LookVariant.bold`): Unter dem Zeitraum groß „20 von 28 Morgen im Ziel“, dann die
-/// Mittel als Umschalter und das Diagramm, deutlich höher.
+/// Neue Gestaltung (`LookVariant.bold`): Unter dem Zeitraum die Mittel als Umschalter, darunter groß „20 von 28 Morgen
+/// im Ziel“ und das Diagramm, deutlich höher.
 /// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
 /// oberer und unterer Wert in zwei Spuren, je Tag ein Punkt. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
@@ -27,7 +27,7 @@ struct ReportView: View {
 
     /// Höhen einer Spur, die größte zuerst. Die neue Gestaltung gibt dem Diagramm den Platz, der sonst über dem Knopf leer bliebe.
     static let heights: [CGFloat] = [110, 80, 30]
-    static let boldHeights: [CGFloat] = [200, 178, 156, 130, 100, 58]
+    static let boldHeights: [CGFloat] = [216, 190, 164, 136, 104, 58]
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -59,8 +59,9 @@ struct ReportView: View {
                                 band(chosen, all: shown, values: values, height: height)
                                 if shown.count > 1 { switcher(chosen, all: shown.filter { $0 != chosen }, values: values) }
                             } else {
-                                if isBold { lead(chosen, values: values) }
+                                // Die Aussage gehört zur gewählten Tageszeit: erst der Umschalter, direkt darunter groß das Ergebnis.
                                 switcher(chosen, all: shown, values: values)
+                                if isBold { lead(chosen, values: values) }
                                 band(chosen, all: shown, values: values, height: height)
                             }
                         }
@@ -255,23 +256,31 @@ struct ReportView: View {
     }
 
     /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
-    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), die Einheit steht rechts neben „Oben“.
+    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), die Einheit steht rechts unter dem Diagramm.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
             let isLarge = dynamicTypeSize.isAccessibilitySize
+            // Der Satz steht schon oben.
+            let hasLead = isBold && !isLarge && target != nil && Self.split(result(part, mean, values: values)) != nil
             VStack(alignment: .leading, spacing: 10) {
                 if isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
-                if isBold, !isLarge, target != nil, Self.split(result(part, mean, values: values)) != nil {
-                    // Der Satz steht schon oben; die Einheit teilt sich die Zeile mit „Oben“.
-                    if !isLocked {
-                        tracks(part, all: all, values: values, height: height).overlay(alignment: .topTrailing) { unit.fixedSize() }
-                    }
+                if hasLead {
+                    if !isLocked { tracks(part, all: all, values: values, height: height) }
                 } else {
                     headline(result(part, mean, values: values), isBig: height >= 80).padding(.top, isLarge || isBold ? 0 : 12)
                     if !isLarge, !isLocked { tracks(part, all: all, values: values, height: height) }
                 }
-                if !isLocked, let target, Self.hasOver(values, part, target: target) { OverKey(target: target) }
+                if !isLocked, let target {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        if Self.hasOver(values, part, target: target) { OverKey(target: target) }
+                        // Neben dem höchsten Wert sah die Einheit aus, als gehöre sie nur zu ihm.
+                        if hasLead {
+                            Spacer(minLength: 0)
+                            unit.fixedSize()
+                        }
+                    }
+                }
             }
             // Dasselbe sagt VoiceOver schon am Umschalter.
             .accessibilityHidden(true)
