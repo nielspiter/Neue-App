@@ -381,7 +381,7 @@ final class SchildAblaufTests: XCTestCase {
         let arten = try XCTUnwrap(blatt["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         func gruende(_ art: String) -> [String]? { arten.first { $0["NSPrivacyAccessedAPIType"] as? String == art }?["NSPrivacyAccessedAPITypeReasons"] as? [String] }
         XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
-        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
+        XCTAssertEqual(gruende("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1", "1C8F.1"])
     }
 
     /// Y3: Nichts erkannt, aber der Dienst nennt einen Grund: Der heißt nicht „Woran erkannt“. Dafür steht da, warum es nicht ging.
