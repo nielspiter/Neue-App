@@ -44,6 +44,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/bau.log" | grep -aE "error:|BUILD" | sort -u | head -60
       - name: Testen
         id: test
+        if: matrix.e.tests != false
         continue-on-error: true
         run: |
           cd "Apps/$APP"; set -o pipefail
@@ -61,7 +62,7 @@ jobs:
           for g in "air:iPhone-Air:lang" "se:iPhone-SE-3rd-generation:kurz"; do IFS=: read -r k typ art <<< "$g"
             ID=$(xcrun simctl create "pruef-$k" "com.apple.CoreSimulator.SimDeviceType.$typ" "$RT") || continue
             printf '#!/bin/bash\necho %s\n' "$ID" > scripts/pick_simulator.sh
-            cp "$RUNNER_TEMP/s.txt" "Apps/$APP/screenshots.txt"; python3 _lauf/auswahl.py "$APP" "$art"
+            cp "$RUNNER_TEMP/s.txt" "Apps/$APP/screenshots.txt"; python3 _lauf/auswahl.py "$APP" "$art" "${{ matrix.e.namen }}"
             SHOT_FILTER="" scripts/screenshots.sh "$APP" "bilder-$k" || true
             xcrun simctl shutdown "$ID" || true
           done
