@@ -76,6 +76,8 @@ struct InspectionScores: View {
     var selection: InspectionPart?
     /// Spalten linksbündig wie der Text darüber, mit gleichen Lücken: Die erste beginnt am linken, die letzte endet am rechten Rand.
     var isSpread = false
+    /// Alle vier Noten klein in einer Zeile: „Zentrierung 8/10  Ecken 8  Kanten 9  Oberfläche 9“.
+    var isCompact = false
     var onTap: ((InspectionPart) -> Void)?
 
     var body: some View {
@@ -105,6 +107,13 @@ struct InspectionScores: View {
                     KWHairline()
                 }
             }
+        } else if isCompact {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                ForEach(InspectionPart.allCases) { part in
+                    if part != InspectionPart.allCases.first { Spacer(minLength: 6) }
+                    button(part) { small(part) }
+                }
+            }
         } else {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
@@ -115,6 +124,21 @@ struct InspectionScores: View {
             }
             .padding(.horizontal, isSpread ? 0 : -6)
         }
+    }
+
+    /// Name leise, Note kräftig; wovon sie zählt, steht nur bei der ersten.
+    private func small(_ part: InspectionPart) -> some View {
+        let isFirst = part == InspectionPart.allCases.first
+        let quiet = KWStyle.quiet(isOnColor)
+        let name = Text(part.title + "\u{00A0}").foregroundColor(quiet)
+        let mark = Text(verbatim: "\(part.score(condition))").fontWeight(.semibold).foregroundColor(KWStyle.fg)
+        let scale = Text(verbatim: isFirst ? "/10" : "").foregroundColor(quiet)
+        return (name + mark + scale)
+            .font(KWStyle.body(13, relativeTo: .footnote))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(minWidth: 44, minHeight: 44, alignment: isFirst ? .leading : .center)
     }
 
     private func tab(_ part: InspectionPart) -> some View {

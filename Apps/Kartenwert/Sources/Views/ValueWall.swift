@@ -97,8 +97,9 @@ enum ValueSize {
     }
 
     /// Wie viele Karten hinter der vordersten hervorschauen, damit Mehrfache als Stapel zu erkennen sind.
-    static func behind(_ count: Int, isCoin: Bool, width: CGFloat) -> Int {
-        isCoin || width < 64 ? 0 : min(max(count - 1, 0), 2)
+    /// `least`: Darunter ist das Bild zu klein für einen Stapel.
+    static func behind(_ count: Int, isCoin: Bool, width: CGFloat, least: CGFloat = 64) -> Int {
+        isCoin || width < least ? 0 : min(max(count - 1, 0), 2)
     }
 
     /// Versatz je Karte im Stapel, nach rechts und nach oben.
@@ -305,9 +306,10 @@ struct CardStack: View {
     let name: String
     let count: Int
     let width: CGFloat
+    var least: CGFloat = 64
 
     var body: some View {
-        let behind = ValueSize.behind(count, isCoin: false, width: width)
+        let behind = ValueSize.behind(count, isCoin: false, width: width, least: least)
         CardThumb(data: photo, name: name, width: width)
             .shadow(color: KWStyle.shade.opacity(0.28), radius: 9, y: 8)
             .background {

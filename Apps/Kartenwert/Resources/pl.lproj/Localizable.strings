@@ -680,6 +680,3 @@
 "paywall.remind.date" = "Na życzenie przypomnienie %@.";
 "paywall.more" = "Fotografuj dalej bez limitu.";
 "paywall.usedUp" = "Darmowe analizy wykorzystane (%d).";
-"history.outside.one" = "%d sztuka nie jest ujęta w linii";
-"history.outside.few" = "%d sztuki nie są ujęte w linii";
-"history.outside.other" = "%d sztuk nie jest ujętych w linii";

@@ -214,24 +214,23 @@ struct CardDetailView: View {
         save()
     }
 
-    /// Zustand, darunter die vier Noten („8 von 10“). Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
+    /// Zustand, darunter die vier Noten („8 von 10“), in der neuen Gestaltung klein in einer Zeile, denn dort führt der Preis. Dass er nicht im Preis steckt, steht oben direkt an der Zahl.
     private func conditionBlock(_ analysis: CardAnalysis) -> some View {
-        let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt, isBold: isBold)
+        let showsScores = Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt)
         return VStack(alignment: .leading, spacing: 0) {
             // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
             ConditionRow(condition: analysis.condition, showsScores: showsScores || typeSize.isAccessibilitySize,
                          onInspect: { inspect(analysis) }, onEdit: { showEdit = true })
             if showsScores, !typeSize.isAccessibilitySize {
-                InspectionScores(condition: analysis.condition, guides: card.centering, isSpread: true) { inspect($0) }
-                    .padding(.top, 6)
+                InspectionScores(condition: analysis.condition, guides: card.centering, isSpread: true, isCompact: isBold) { inspect($0) }
+                    .padding(.top, isBold ? 0 : 6)
             }
         }
     }
 
     /// Die vier Noten stammen vom Foto. Hat der Nutzer den Zustand selbst eingestellt oder ist die Echtheit offen, stehen sie unter „Mehr“.
-    /// In der neuen Gestaltung immer: Oben führt der Preis, den Zustand nennt eine Zeile.
-    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool, isBold: Bool = false) -> Bool {
-        !isBold && condition.hasScores && condition.isOwn != true && !hasDoubt
+    static func scoresOnTop(_ condition: CardCondition, hasDoubt: Bool) -> Bool {
+        condition.hasScores && condition.isOwn != true && !hasDoubt
     }
 
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -256,7 +255,7 @@ struct CardDetailView: View {
         VStack(alignment: .leading, spacing: 20) {
             if card.hasDoubt { conditionBlock(analysis) }
             if analysis.condition.hasScores {
-                if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt, isBold: isBold) {
+                if !Self.scoresOnTop(analysis.condition, hasDoubt: card.hasDoubt) {
                     PhotoScores(condition: analysis.condition, guides: card.centering) { inspect($0) }
                 }
                 ConditionNotes(condition: analysis.condition)

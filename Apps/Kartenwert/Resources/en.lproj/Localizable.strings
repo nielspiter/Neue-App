@@ -680,6 +680,3 @@
 "paywall.remind.date" = "Optional reminder on %@.";
 "paywall.more" = "Keep scanning without a limit.";
 "paywall.usedUp" = "Your %d free scans are used up.";
-"history.outside.one" = "%d piece is not in the line";
-"history.outside.few" = "%d pieces are not in the line";
-"history.outside.other" = "%d pieces are not in the line";

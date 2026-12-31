@@ -820,18 +820,14 @@ struct PocketGrid<Pocket: View>: View {
     }
 }
 
-/// Leere Tasche: eine ruhige Fläche, in der neuen Gestaltung nur eine feine Kontur, damit die eigenen Karten führen. In der Mitte die fehlende Nummer.
+/// Leere Tasche: eine ruhige Fläche, in der Mitte die fehlende Nummer.
 struct PocketFrame: View {
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     var number: String?
     var numberSize: CGFloat = 17
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        let isOutline = LookVariant.shown(lookRaw) == .bold
-        return shape
-            .fill(isOutline ? Color.clear : KWStyle.soft)
-            .overlay { if isOutline { shape.strokeBorder(KWStyle.scale, lineWidth: 1) } }
+        RoundedRectangle(cornerRadius: 5, style: .continuous)
+            .fill(KWStyle.soft)
             .overlay {
                 if let number {
                     Text(number)

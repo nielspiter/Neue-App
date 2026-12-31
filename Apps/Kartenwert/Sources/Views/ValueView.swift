@@ -153,23 +153,18 @@ struct ValueView: View {
 private struct ValueFirstScreen<Content: View>: View {
     @Environment(\.kwPage) private var page
     @Environment(\.dynamicTypeSize) private var typeSize
-    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Bekommt die größte Kartenbreite.
     @ViewBuilder let content: (CGFloat) -> Content
 
-    /// Neue Gestaltung: Die Karten bleiben kleiner, der freie Platz gehört der Linie.
-    private var widths: [CGFloat] {
-        if LookVariant.shown(lookRaw) == .bold { return [104, 100, 96, 92, 88, 84, 80, 76, 72, 68, 64] }
-        return [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76]
-    }
+    private static var widths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76, 68, 60] }
 
     var body: some View {
         if typeSize.isAccessibilitySize || page.height <= 0 {
-            content(widths[0])
+            content(Self.widths[0])
         } else {
             KWFirstScreenLayout(height: page.height) {
                 ViewThatFits(in: .vertical) {
-                    ForEach(widths, id: \.self) { content($0) }
+                    ForEach(Self.widths, id: \.self) { content($0) }
                 }
                 KWJump(title: T("detail.more"), target: "more", isCentered: true)
             }

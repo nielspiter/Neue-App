@@ -225,7 +225,6 @@ final class InspectionTests: XCTestCase {
         var condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
         XCTAssertTrue(CardDetailView.scoresOnTop(condition, hasDoubt: false))
         XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: true))
-        XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: false, isBold: true), "Neue Gestaltung: unter „Mehr“")
         condition.isOwn = true
         XCTAssertFalse(CardDetailView.scoresOnTop(condition, hasDoubt: false))
     }
@@ -242,6 +241,7 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual([1, 2, 3, 40].map { ValueSize.behind($0, isCoin: false, width: 120) }, [0, 1, 2, 2])
         XCTAssertEqual(ValueSize.behind(3, isCoin: true, width: 120), 0)
         XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50), 0, "Zu klein für einen Stapel; die Anzahl steht immer im Text")
+        XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50, least: ValueSize.smallest), 2, "Auf der Wertseite immer als Stapel")
     }
 
     /// Die Karten unter der Linie sind genau die, deren Preis sich bewegt hat, die größte Veränderung zuerst.
@@ -489,7 +489,7 @@ final class InspectionTests: XCTestCase {
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
             for form in ["one", "few", "other"] {
-                for key in ["history.with", "history.without", "history.outside"] {
+                for key in ["history.with", "history.without"] {
                     let text = bundle.localizedString(forKey: "\(key).\(form)", value: "", table: nil)
                     XCTAssertTrue(text.contains("%d"), "\(code) \(key) \(form): \(text)")
                 }

@@ -666,8 +666,7 @@ struct ValueHistoryChart: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            // Neue Gestaltung: „für 6 von 8 Stück“ entfällt, was fehlt, steht in einer Zeile unter der Linie.
-            ValueHeadline(summary: summary, rise: rise, scope: isBold && rest != nil ? "" : scope)
+            ValueHeadline(summary: summary, rise: rise, scope: scope)
             HistoryLine(points: points, isLarge: isLarge, isStrong: isBold)
                 .padding(.top, isBold ? 12 : 4)
                 .accessibilityHint(Self.names(steady))
@@ -679,7 +678,7 @@ struct ValueHistoryChart: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Neue Gestaltung: Die Linie führt, die Karten darunter sind kleiner.
+    /// Neue Gestaltung: Die Linie ist höher und kräftiger, und auch ihr Betrag steht in der Legende.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// „+17 € seit Juli“
@@ -707,22 +706,19 @@ struct ValueHistoryChart: View {
         summary.currency == "EUR" ? Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) : nil
     }
 
-    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf“ (der Betrag steht schon am Ende der Linie) und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist
-    /// derselbe wie am Ende der Linie. Steckt alles in der Linie, steht hier nichts.
+    /// Woraus die Summe besteht, unter der Linie: „● 6 Stück mit Verlauf  165 €“ (bisherige Gestaltung ohne Betrag, er steht schon am Ende
+    /// der Linie) und „○ 2 Stück ohne Verlauf  64 €“. Der blaue Punkt ist derselbe wie am Ende der Linie. Steckt alles in der Linie, steht hier nichts.
     @ViewBuilder
     private var parts: some View {
-        if let rest, isBold {
-            part(TN("history.outside", rest.count), rest.value, isLine: false)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-        } else if let rest {
+        if let rest {
+            let inLine: Double = shownAmount(points.last?.value ?? 0)
             VStack(spacing: 4) {
-                part(TN("history.with", included), nil, isLine: true)
+                part(TN("history.with", included), isBold ? inLine : nil, isLine: true)
                 part(TN("history.without", rest.count), rest.value, isLine: false)
             }
             .fixedSize(horizontal: false, vertical: true)
             // Klar getrennt von den Monatsnamen darüber.
-            .padding(.top, 20)
+            .padding(.top, isBold ? 16 : 20)
         }
     }
 
@@ -857,8 +853,9 @@ struct ValueMovers: View {
         // Die Anzahl steht immer vor dem Namen, bei jeder Bildgröße gleich.
         let name = ValueHistoryChart.names([move.card]), room = KWStyle.narrowest - Self.largeWidth - 18
         return layout {
-            CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
-                .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
+            // Drei gleiche liegen auch auf einem kleinen Bild als Stapel.
+            CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size, least: ValueSize.smallest)
+                .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size, least: ValueSize.smallest)))
                 .frame(width: isLarge ? Self.largeWidth : nil, alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
                 Text(name)
@@ -893,7 +890,7 @@ struct HistoryLine: View {
     private static let plotTop: CGFloat = 26
     /// Unter der Linie ist Platz für den Monat.
     private var foot: CGFloat { isLarge ? 40 : 30 }
-    private var least: CGFloat { isLarge ? 188 : (isStrong ? 172 : 138) }
+    private var least: CGFloat { isLarge ? 188 : (isStrong ? 164 : 138) }
     private var most: CGFloat { isLarge ? least : least + (isStrong ? 90 : 30) }
 
     var body: some View {
