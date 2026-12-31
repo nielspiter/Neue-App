@@ -34,13 +34,19 @@ struct LabelPhotoView: View {
 
     @ViewBuilder private func stroke(_ mark: LabelFinder.Mark) -> some View {
         let wide: CGFloat = image.size.width * plan.crop.scale
-        let shape = LabelMarkShape(points: mark.corners.map { plan.crop.point($0, image: image.size) },
-                                   left: LabelMarkShape.side(gap: mark.before.map { $0 * wide }),
-                                   right: LabelMarkShape.side(gap: mark.after.map { $0 * wide }))
         let verdict: Verdict = results.first { $0.index == mark.owner }?.worst ?? .unclear
-        if verdict == .fits {
+        // Der gestrichelte Rahmen ohne Füllung braucht mehr Luft um das Wort als ein farbiger Strich.
+        let isFrame: Bool = verdict == .fits
+        let points: [CGPoint] = mark.corners.map { plan.crop.point($0, image: image.size) }
+        let before: CGFloat? = mark.before.map { $0 * wide }
+        let after: CGFloat? = mark.after.map { $0 * wide }
+        let shape = LabelMarkShape(points: points,
+                                   left: isFrame ? LabelMarkShape.frameSide(gap: before) : LabelMarkShape.side(gap: before),
+                                   right: isFrame ? LabelMarkShape.frameSide(gap: after) : LabelMarkShape.side(gap: after),
+                                   rise: isFrame ? LabelMarkShape.frameRise(points) : 1)
+        if isFrame {
             // Strittig ohne Folge (Aroma): umrandet, aber nicht in der Farbe von „fraglich“.
-            shape.stroke(Color.white, lineWidth: 3)
+            shape.stroke(Color.white, lineWidth: 2.5)
             shape.stroke(ZKStyle.onMark, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
         } else {
             shape.fill(verdict.stroke).blendMode(.multiply)
@@ -58,7 +64,11 @@ struct LabelMarkShape: Shape {
     var left: CGFloat = LabelMarkShape.most
     var right: CGFloat = LabelMarkShape.most
 
+    /// Überstand oben und unten.
+    var rise: CGFloat = 1
+
     static let most: CGFloat = 3
+    static let mostFrame: CGFloat = 4
 
     /// Neben einem Nachbarwort endet der Rahmen in der ersten Hälfte der Lücke; `nil` = frei.
     static func side(gap: CGFloat?) -> CGFloat {
@@ -66,9 +76,21 @@ struct LabelMarkShape: Shape {
         return min(most, max(0, gap / 2 - 1))
     }
 
+    /// Rahmen ohne Füllung: bis zur Mitte der Lücke, zwei Rahmen nebeneinander überschneiden sich so nicht.
+    static func frameSide(gap: CGFloat?) -> CGFloat {
+        guard let gap else { return mostFrame }
+        return min(mostFrame, max(0, gap / 2))
+    }
+
+    /// Oben und unten ein Fünftel der Schrifthöhe; mehr reichte in die Nachbarzeile.
+    static func frameRise(_ points: [CGPoint]) -> CGFloat {
+        guard points.count == 4 else { return 1 }
+        let height: CGFloat = abs(points[3].y - points[0].y)
+        return min(3, max(1.5, height * 0.2))
+    }
+
     func path(in rect: CGRect) -> Path {
         guard points.count == 4 else { return Path() }
-        let rise: CGFloat = 1
         var path = Path()
         path.move(to: CGPoint(x: points[0].x - left, y: points[0].y - rise))
         path.addLine(to: CGPoint(x: points[1].x + right, y: points[1].y - rise))

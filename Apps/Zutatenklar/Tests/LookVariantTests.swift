@@ -137,6 +137,31 @@ final class LookVariantTests: XCTestCase {
         for gap in [3, 5, 8] as [CGFloat] { XCTAssertLessThan(LabelMarkShape.side(gap: gap), gap / 2) }
     }
 
+    /// Der gestrichelte Rahmen um Strittiges (Aroma) hat mehr Luft als ein Strich, reicht aber nie ins Nachbarwort.
+    func testFrameHasMoreAirThanAStroke() {
+        XCTAssertGreaterThan(LabelMarkShape.frameSide(gap: nil), LabelMarkShape.side(gap: nil))
+        for gap in [1, 3, 5, 8] as [CGFloat] {
+            XCTAssertGreaterThan(LabelMarkShape.frameSide(gap: gap), LabelMarkShape.side(gap: gap))
+            XCTAssertLessThanOrEqual(LabelMarkShape.frameSide(gap: gap), gap / 2)
+        }
+        func corners(_ height: CGFloat) -> [CGPoint] {
+            [CGPoint(x: 0, y: 0), CGPoint(x: 40, y: 0), CGPoint(x: 40, y: height), CGPoint(x: 0, y: height)]
+        }
+        XCTAssertEqual(LabelMarkShape.frameRise(corners(12)), 2.4, accuracy: 0.001)
+        XCTAssertEqual(LabelMarkShape.frameRise(corners(5)), 1.5, accuracy: 0.001)
+        XCTAssertEqual(LabelMarkShape.frameRise(corners(40)), 3, accuracy: 0.001)
+    }
+
+    /// Kleines iPhone: Der Allergie-Hinweis steht ganz im ersten Bild oder beginnt ganz darunter.
+    @MainActor
+    func testAllergyBoxIsNeverCut() {
+        let box: CGFloat = 62
+        for verdict in stride(from: 380, through: 520, by: 5) {
+            let top: CGFloat = WholeBlocks.tops([CGFloat(verdict), box, 57], viewport: 505).tops[1]
+            XCTAssertTrue(top + box <= 505.5 || top >= 505, "\(verdict)")
+        }
+    }
+
     /// Strittiges ohne Folge bleibt genannt, als eigene Zeile und nicht unter den Gründen.
     func testHintGetsItsOwnRow() {
         let results = Rules.results(for: reading(["Gelatine", "Aroma", "Aroma", "Salz"]), overrides: [:], profile: halal)

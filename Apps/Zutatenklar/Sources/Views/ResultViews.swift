@@ -348,6 +348,8 @@ struct CheckResultContent: View {
     private static let listTop: CGFloat = 12
     /// Luft zwischen dem letzten ganzen Block und den festen Knöpfen.
     private static let foldGap: CGFloat = 8
+    /// Darunter (iPhone SE) rückt die Seite mit dem Foto enger zusammen.
+    private static let tightViewport: CGFloat = 560
 
     /// Urteil und Zutatenliste.
     private func listHead(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
@@ -415,7 +417,9 @@ struct CheckResultContent: View {
     private func photoTop(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult],
                           status: CheckStatus, plan: LabelPhotoPlan, image: UIImage, viewport: CGFloat,
                           onText: @escaping () -> Void) -> some View {
-        WholeBlocks(viewport: viewport) {
+        let isTight = viewport < Self.tightViewport
+        let notes = ExtraNotes.of(reading: reading, results: results, products: products, status: status)
+        return WholeBlocks(viewport: viewport) {
             ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
                           showsTapHint: false, onConfirm: confirmComplete,
                           onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) },
@@ -423,7 +427,11 @@ struct CheckResultContent: View {
                           photoParts: ResultVerdict.PhotoParts(photo: LabelPhotoView(image: image, plan: plan, results: results),
                                                                rows: CauseRows(results: results, namesDiets: profile.diets.count > 1,
                                                                                selected: $selected,
-                                                                               detail: { explanation($0, profile: profile) })))
+                                                                               detail: { explanation($0, profile: profile) }),
+                                                               isTight: isTight))
+            // Eigener Block: Der Hinweis steht ganz im ersten Bild oder beginnt ganz darunter, nie halb hinter den Knöpfen.
+            AllergyBox(reading: reading, isTight: isTight).padding(.top, isTight ? 6 : 10)
+            if !notes.isEmpty { ExtraNotes(notes: notes) }
             if check.waitsForAnswer { askedNote(results, status: status, isCompact: true).padding(.top, 8) }
             if let previous { previousLine(previous).padding(.top, 14) }
             if status == .conflicts {
@@ -779,6 +787,8 @@ struct ResultVerdict: View {
     struct PhotoParts {
         let photo: LabelPhotoView
         let rows: CauseRows
+        /// Kleines iPhone: etwas weniger Luft, damit der Allergie-Hinweis noch ganz ins erste Bild passt.
+        var isTight = false
     }
     var photoParts: PhotoParts? = nil
 
@@ -789,10 +799,10 @@ struct ResultVerdict: View {
                 incomplete
             } else if let photoParts {
                 headline(showsSymbol: true)
-                product.padding(.top, 6)
-                photoParts.photo.padding(.horizontal, -ZKStyle.margin).padding(.top, 10)
+                product.padding(.top, photoParts.isTight ? 2 : 6)
+                photoParts.photo.padding(.horizontal, -ZKStyle.margin).padding(.top, photoParts.isTight ? 6 : 10)
                 // Strittiges ohne Folge (Aroma) steht hier als eigene Zeile mit Erklärung statt als Satz.
-                photoParts.rows.padding(.top, 6)
+                photoParts.rows.padding(.top, photoParts.isTight ? 2 : 6)
             } else {
                 verdictRow
                 causes.padding(.top, 12)
@@ -803,39 +813,20 @@ struct ResultVerdict: View {
             if let line = TraceLine.takenBack(reading) { takenBack(line) }
             if products.count > 1 { perDiet.padding(.top, 14) }
             // Beides gehört zum Urteil: was als Spur darin sein kann, und wofür das Ergebnis nicht gedacht ist.
-            if photoParts != nil {
-                allergyBox.padding(.top, 10)
-            } else {
+            // In der neuen Gestaltung folgt beides als eigener Block (`AllergyBox`, `ExtraNotes`).
+            if photoParts == nil {
                 VStack(alignment: .leading, spacing: 6) {
                     if let traces = TraceLine.full(reading) { Text(traces) }
                     Text(T("result.allergy"))
                 }
                 .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
-            }
-            ForEach(extraNotes(status), id: \.self) { note in
-                Text(note).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
+                ExtraNotes(notes: extraNotes)
             }
             if showsTapHint, !check.waitsForAnswer, results.contains(where: { $0.worst != .fits }) {
                 Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Neue Gestaltung: der Allergie-Hinweis deutlich im eigenen Feld, die Spuren ruhig darunter.
-    private var allergyBox: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 9) {
-            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(16, weight: .semibold)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("result.allergy")).font(ZKStyle.text(16, weight: .semibold))
-                if let traces = TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
-            }
-        }
-        .foregroundStyle(ZKStyle.ink)
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ZKStyle.soft, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     /// Eine Zutat steht im gelesenen Text, aber nicht in der Aufzählung.
@@ -1028,7 +1019,46 @@ struct ResultVerdict: View {
     }
 
     /// Gründe auf Produktebene, die noch nicht im Satz stehen (Liste unvollständig, Tabelle abgelaufen, Fleisch und Milch).
-    private func extraNotes(_ status: CheckStatus) -> [String] {
+    private var extraNotes: [String] { ExtraNotes.of(reading: reading, results: results, products: products, status: status) }
+}
+
+/// Neue Gestaltung: der Allergie-Hinweis deutlich im eigenen Feld, die Spuren ruhig darunter.
+struct AllergyBox: View {
+    let reading: LabelReading
+    var isTight = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(16, weight: .semibold)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("result.allergy")).font(ZKStyle.text(16, weight: .semibold))
+                if let traces = TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(ZKStyle.ink)
+        .padding(.horizontal, 12)
+        .padding(.vertical, isTight ? 8 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ZKStyle.soft, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Weitere Hinweise zum Urteil, jeder nur einmal.
+struct ExtraNotes: View {
+    let notes: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(notes, id: \.self) { note in
+                Text(note).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
+        }
+    }
+
+    static func of(reading: LabelReading, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> [String] {
         var seen = Set<String>()
         let shown = ResultWording.reason(results: results, products: products, status: status)
         // Der Abgleich mit dem Volltext hat oben einen eigenen Absatz mit Knöpfen.
