@@ -148,3 +148,11 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Uwaga: Sepalio nigdy nie mówi, czy roślina jest jadalna, i nie rozpoznaje grzybów.
   Za darmo: 3 analizy (rozpoznanie lub doktor), toksyczność, ogród, zielnik, miernik światła. Premium: bez limitu, 24,99 €/rok (7 dni za darmo) lub 3,99 €/miesiąc, rezygnacja w każdej chwili.
 - Stichwörter: rozpoznawanie roślin,kwiat,drzewo,liść,trująca,kot,pies,rośliny doniczkowe,podlewanie
+
+## Datenschutz-Angaben für Apple
+
+Kein Tracking. Zweck überall „App-Funktionalität“, nicht mit der Person verknüpft. Muss zu `Resources/PrivacyInfo.xcprivacy` passen.
+
+- Fotos oder Videos (Pflanzenfotos)
+- Andere Nutzerinhalte (Angabe, wo die Pflanzen stehen)
+- Geräte-ID (zufällige Kennung zur Begrenzung der Anfragen)
