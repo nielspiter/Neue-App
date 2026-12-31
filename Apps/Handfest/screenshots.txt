@@ -37,10 +37,19 @@ light
 34-foto-nichts-erkannt -shotStage 2 -seedDemo YES -startTab invoices -shotScan YES -shotOpen photoNone
 34-foto-nichts-erkannt-neu -shotStage 2 -seedDemo YES -startTab invoices -shotScan YES -shotOpen photoNone -lookVariant bold
 34-foto-nichts-erkannt-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab invoices -shotScan YES -shotOpen photoNone -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-angebote -shotStage 2 -seedDemo YES -startTab offers
+35-angebote-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold
+35-angebote-wenig -shotStage 2 -seedDemo YES -seedSet oneOffer -startTab offers
+35-angebote-wenig-neu -shotStage 2 -seedDemo YES -seedSet oneOffer -startTab offers -lookVariant bold
+35-angebote-gemischt-neu -shotStage 2 -seedDemo YES -seedSet offerMix -startTab offers -lookVariant bold
+35-angebote-pl-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+35-angebote-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-angebote-groesste-schrift-gerollt-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
 15-bezahlt-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES
 33-senden-luecken-dunkel-neu -shotStage 2 -seedDemo YES -seedSet gaps -startTab invoices -shotOpen sendGaps -lookVariant bold
 34-foto-nichts-erkannt-dunkel-neu -shotStage 2 -seedDemo YES -startTab invoices -shotScan YES -shotOpen photoNone -lookVariant bold
+35-angebote-dunkel-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold
 light

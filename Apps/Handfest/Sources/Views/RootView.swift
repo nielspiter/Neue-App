@@ -227,7 +227,8 @@ enum ScreenshotSupport {
         // (sonst bleiben die Daten aus dem ersten Foto, z. B. englisch, für alle Sprachen gespeichert).
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten,
-        // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige, `gaps`: ein Entwurf ohne die Angaben des Betriebs.
+        // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige, `gaps`: ein Entwurf ohne die Angaben des Betriebs,
+        // `oneOffer`: ein einziges Angebot, `offerMix`: Angebote ohne Foto, eines abgelaufen, mit langen Namen.
         switch UserDefaults.standard.string(forKey: "seedSet") {
         case "empty":
             var data = BillingData()
@@ -237,6 +238,8 @@ enum ScreenshotSupport {
         case "dense": store.replaceAll(with: SampleData.dense())
         #if DEBUG
         case "gaps": store.replaceAll(with: SampleData.gaps())
+        case "oneOffer": store.replaceAll(with: withPhotos(SampleData.oneOffer()))
+        case "offerMix": store.replaceAll(with: SampleData.offerMix())
         #endif
         default: store.replaceAll(with: withPhotos(SampleData.make()))
         }
@@ -546,6 +549,41 @@ enum SampleData {
         var data = starter(today: today)
         data.company.party = Party()
         if let last = data.documents.indices.last { data.documents[last].sentAt = nil }
+        return data
+    }
+
+    /// Ein einziges Angebot, das auf Antwort wartet: dasselbe wie in `make`.
+    static func oneOffer(today: Date = .now) -> BillingData {
+        var data = make(today: today)
+        data.documents = data.documents.filter { $0.kind == .offer && $0.customer.name == terraceCustomer }
+        data.customers = data.customers.filter { $0.party.name == terraceCustomer }
+        return data
+    }
+
+    /// Angebote ohne Foto: gemessene Wand oder Zeichen der Leistung, ein offener Abschlag, ein abgelaufenes und eines bis morgen.
+    static func offerMix(today: Date = .now) -> BillingData {
+        let make = Maker(today: today)
+        let lenz = party(tileCustomer, "Lindenallee 40", "34119")
+        let owners = party("Wohnungseigentümergemeinschaft Friedrich-Ebert-Straße 118", "Friedrich-Ebert-Straße 118", "34119")
+        let wagner = party(drywallCustomer, "Bergstraße 22", "34128")
+        let kita = party(paintCustomer, "Am Hang 8", "34121")
+        let seidel = party("Zahnarztpraxis Seidel", "Königstor 15", "34117")
+        let tiled = make.offer(21, owners, [tiles(wall(9_600, 2_500)), travel], issued: -20, note: T("sample.work.waitingRoom"), decision: .accepted)
+        var open = make.partial(48, of: tiled, issued: -4, paid: -4)
+        open.payments = []
+        var draft = make.offer(26, lenz, [labour(3000), travel], issued: 0)
+        draft.sentAt = nil
+        var data = BillingData()
+        data.company = company
+        data.documents = [
+            tiled, open,
+            make.offer(22, lenz, [labour(4000), travel, tap()], issued: -12, note: T("sample.work.tap"), decision: .accepted),
+            make.offer(23, wagner, [labour(6000), travel, paint], issued: -33, note: T("sample.work.painting")),
+            make.offer(24, kita, [labour(16_000), travel, paint], issued: -29, note: T("sample.work.painting")),
+            make.offer(25, seidel, [tiles(wall(6_000, 2_500)), travel], issued: -3, note: T("sample.work.waitingRoom")),
+            draft
+        ]
+        data.customers = [lenz, owners, wagner, kita, seidel].map { Customer(party: $0) }
         return data
     }
 }

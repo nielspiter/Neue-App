@@ -716,3 +716,12 @@
 "photo.nothing.close" = "Ajouter un gros plan";
 "photo.nothing.write" = "Noter brièvement ce qu’il faut faire";
 "photo.nothing.example" = "p. ex. « remplacer le robinet, 2 heures »";
+"offers.toBillSum" = "accepté et pas encore facturé";
+"offers.waitingOne" = "en attente de réponse";
+"offers.restAfter" = "%@, solde après acompte";
+"offers.billedOf" = "%1$@ facturés sur %2$@";
+"offers.sentOn" = "envoyé le %@";
+"offers.expiredOn" = "expiré le %@";
+"offers.invoiceDraft" = "Facture encore en brouillon";
+"offers.answer.short" = "Réponse";
+"offers.answer.note" = "Dès que le client l’accepte, un geste suffit pour en faire la facture.";

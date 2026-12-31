@@ -716,3 +716,12 @@
 "photo.nothing.close" = "Dazu eine Nahaufnahme";
 "photo.nothing.write" = "Kurz dazuschreiben, was zu tun ist";
 "photo.nothing.example" = "z. B. „Armatur tauschen, 2 Stunden“";
+"offers.toBillSum" = "zugesagt und noch nicht berechnet";
+"offers.waitingOne" = "wartet auf Antwort";
+"offers.restAfter" = "%@, Rest nach Abschlag";
+"offers.billedOf" = "%1$@ von %2$@ berechnet";
+"offers.sentOn" = "gesendet %@";
+"offers.expiredOn" = "am %@ abgelaufen";
+"offers.invoiceDraft" = "Rechnung noch im Entwurf";
+"offers.answer.short" = "Antwort";
+"offers.answer.note" = "Nimmt der Kunde an, wird mit einem Tipp die Rechnung daraus.";

@@ -14,6 +14,9 @@ struct OfferListView: View {
     @State private var isSearching = false
     /// Das Angebot, dessen Antwort gerade eingetragen wird.
     @State private var answering: BillingDocument?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Kleines iPhone (nur für die neue Gestaltung).
+    @State private var isCompact = false
 
     /// Wer ist dran? Danach sind die Angebote sortiert.
     enum Group: String, CaseIterable, Identifiable {
@@ -22,7 +25,7 @@ struct OfferListView: View {
         var title: String { T("offers.group.\(rawValue)") }
     }
 
-    static func group(status: DocumentStatus, isBilled: Bool) -> Group {
+    nonisolated static func group(status: DocumentStatus, isBilled: Bool) -> Group {
         if isBilled { return .done }
         switch status {
         case .accepted: return .accepted
@@ -47,6 +50,10 @@ struct OfferListView: View {
                 .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.immediately)
+            .onGeometryChange(for: Bool.self) { proxy in
+                let insets = proxy.safeAreaInsets
+                return proxy.size.height + insets.top + insets.bottom < 720
+            } action: { isCompact = $0 }
             .coversStatusBar()
             .background(Palette.canvas.ignoresSafeArea())
             .navigationTitle(T("tab.offers"))
@@ -64,7 +71,9 @@ struct OfferListView: View {
     @ViewBuilder
     private var list: some View {
         if isSearching { SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8) }
-        if search.isEmpty {
+        if search.isEmpty, LookVariant.shown(lookRaw) == .bold {
+            OfferBoardView(isCompact: isCompact, answering: $answering)
+        } else if search.isEmpty {
             summary
             ForEach(Group.allCases.filter { $0 != .waiting }) { group in section(group) }
         } else {

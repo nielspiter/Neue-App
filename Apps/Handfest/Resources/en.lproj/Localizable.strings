@@ -716,3 +716,12 @@
 "photo.nothing.close" = "Add a close-up";
 "photo.nothing.write" = "Add a short note on what needs doing";
 "photo.nothing.example" = "e.g. “replace tap, 2 hours”";
+"offers.toBillSum" = "accepted and not yet invoiced";
+"offers.waitingOne" = "waiting for a reply";
+"offers.restAfter" = "%@, balance after progress invoice";
+"offers.billedOf" = "%1$@ of %2$@ invoiced";
+"offers.sentOn" = "sent %@";
+"offers.expiredOn" = "expired on %@";
+"offers.invoiceDraft" = "Invoice still a draft";
+"offers.answer.short" = "Answer";
+"offers.answer.note" = "Once the client accepts, one tap turns it into the invoice.";

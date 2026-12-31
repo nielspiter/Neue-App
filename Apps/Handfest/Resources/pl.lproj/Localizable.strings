@@ -716,3 +716,12 @@
 "photo.nothing.close" = "Dodać zbliżenie";
 "photo.nothing.write" = "Krótko dopisać, co trzeba zrobić";
 "photo.nothing.example" = "np. „wymiana baterii, 2 godziny”";
+"offers.toBillSum" = "zaakceptowane i jeszcze bez faktury";
+"offers.waitingOne" = "czeka na odpowiedź";
+"offers.restAfter" = "%@, reszta po fakturze częściowej";
+"offers.billedOf" = "zafakturowano %1$@ z %2$@";
+"offers.sentOn" = "wysłano %@";
+"offers.expiredOn" = "wygasła %@";
+"offers.invoiceDraft" = "Faktura jeszcze w szkicu";
+"offers.answer.short" = "Odpowiedź";
+"offers.answer.note" = "Gdy klient ją zaakceptuje, jedno dotknięcie zamieni ją na fakturę.";
