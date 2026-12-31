@@ -137,19 +137,18 @@ enum AppRecipe {
     }
 
     /// Nach der Begrüßung (`WelcomeView`) genau eine Frage: welche Räume es gibt. Die Versicherungssumme fragt die App erst dort, wo sie gebraucht wird.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "rooms", title: T("q.rooms.title"), subtitle: T("q.rooms.sub"),
-                kind: .multiChoice(
-                    [RoomKind.living, .kitchen, .bedroom, .kids, .bathroom, .office, .hallway, .basement, .garage].map {
-                        OnboardingOption($0.rawValue, title: $0.title)
-                    }
-                ),
-                // Ohne Wahl geht es mit einem Antippen weiter: Wohnzimmer, Küche, Schlafzimmer (`Household.chosenRooms`).
-                isSkippable: true
-            )
-        ]
+    static var questions: [OnboardingQuestion] { [roomsQuestion] }
+
+    /// Räume zur Wahl, in dieser Reihenfolge.
+    static let roomChoices: [RoomKind] = [.living, .kitchen, .bedroom, .kids, .bathroom, .office, .hallway, .basement, .garage]
+
+    static var roomsQuestion: OnboardingQuestion {
+        OnboardingQuestion(
+            id: "rooms", title: T("q.rooms.title"), subtitle: T("q.rooms.sub"),
+            kind: .multiChoice(roomChoices.map { OnboardingOption($0.rawValue, title: $0.title) }),
+            // Ohne Wahl geht es mit einem Antippen weiter: Wohnzimmer, Küche, Schlafzimmer (`Household.chosenRooms`).
+            isSkippable: true
+        )
     }
 }
 

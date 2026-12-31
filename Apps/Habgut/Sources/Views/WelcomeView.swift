@@ -39,8 +39,9 @@ struct WelcomeView: View {
             let isShort = screen < 700
             GeometryReader { geo in
                 ScrollView {
-                    // Der weiche Rand über dem Knopf ist 24 hoch: Was dort hineinliefe, beginnt erst darunter.
-                    FoldStack(fold: isShort ? geo.size.height + top - 20 : nil, maxGap: .greatestFiniteMagnitude) {
+                    // Der weiche Rand über dem Knopf ist 24 hoch: Was dort hineinliefe, beginnt erst ganz unter der Knopfkante. So steht über
+                    // dem Knopf nie eine halbe, verblasste Zeile.
+                    FoldStack(fold: isShort ? geo.size.height + top : nil, maxGap: .greatestFiniteMagnitude, edge: 20) {
                         picture(top: top, height: screen * share(isShort: isShort))
                         Text(T("q.welcome.title"))
                             .font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)

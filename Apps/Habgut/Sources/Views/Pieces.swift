@@ -125,13 +125,15 @@ struct FoldStack: Layout {
     /// Höhe des ersten Bildes ab der Oberkante dieser Seite; `nil` = einfach untereinander.
     var fold: CGFloat?
     var maxGap: CGFloat = 96
+    /// Höhe des weichen Rands über einem festen Knopf: Auch was dort hineinliefe, beginnt erst unter `fold`.
+    var edge: CGFloat = 0
 
     private func arrange(_ subviews: Subviews, width: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for subview in subviews {
             let height = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-            if let fold, height > 0, y < fold, y + height > fold, fold - y <= maxGap { y = fold }
+            if let fold, height > 0, y < fold, y + height > fold - edge, fold - y <= maxGap { y = fold }
             tops.append(y)
             y += height
         }

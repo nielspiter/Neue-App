@@ -35,6 +35,12 @@ struct HabgutApp: App {
                         // Fragen und Grundriss überspringen: Beides steht schon in der Sicherung.
                         stage = 2
                     })
+                } else if stage == 0 {
+                    // Eigene Seite statt der des Kerns: Alle Räume stehen auch auf dem kleinen iPhone ganz über dem Knopf.
+                    RoomsQuestion(question: AppRecipe.roomsQuestion) { answers in
+                        OnboardingStore.save(answers)
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

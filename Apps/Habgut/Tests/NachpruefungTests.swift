@@ -159,6 +159,11 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(question.isSkippable)
         XCTAssertEqual(Household.chosenRooms(OnboardingAnswers()), [.living, .kitchen, .bedroom])
         XCTAssertEqual(Household.chosenRooms(OnboardingAnswers(values: ["rooms": "office,garage"])), [.office, .garage])
+        XCTAssertEqual(AppRecipe.roomChoices.count, 9)
+        XCTAssertEqual(RoomsQuestion.toggled(.office, in: []), "office")
+        XCTAssertEqual(RoomsQuestion.toggled(.garage, in: ["office"]), "office,garage")
+        XCTAssertEqual(RoomsQuestion.toggled(.office, in: ["office", "garage"]), "garage")
+        XCTAssertNil(RoomsQuestion.toggled(.office, in: ["office"]))
     }
 
     // MARK: N3
