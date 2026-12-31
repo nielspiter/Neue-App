@@ -484,6 +484,7 @@
 "share.cover.off" = "Your face is visible in the shared picture.";
 "share.cover.failed" = "Your head can’t be covered reliably in one of the photos. Share the line instead, or turn covering off. Your face will then be visible.";
 "pay.paused.free" = "Saving photos without AI and viewing your line stays free.";
+"paywall.renewsLine" = "%@, renews automatically";
 
 "compare.full" = "Whole body";
 "compare.adjust" = "Adjust the crop";

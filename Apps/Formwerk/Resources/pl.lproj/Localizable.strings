@@ -484,6 +484,7 @@
 "share.cover.off" = "Na udostępnionym obrazie widać twoją twarz.";
 "share.cover.failed" = "Na jednym ze zdjęć nie da się pewnie zasłonić głowy. Udostępnij linię albo wyłącz zasłanianie. Wtedy będzie widać twoją twarz.";
 "pay.paused.free" = "Zapisywanie zdjęć bez AI i podgląd linii pozostają bezpłatne.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 
 "compare.full" = "Cała sylwetka";
 "compare.adjust" = "Dopasuj kadr";

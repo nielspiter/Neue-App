@@ -484,6 +484,7 @@
 "share.cover.off" = "Op de gedeelde foto is je gezicht te zien.";
 "share.cover.failed" = "Op een van de foto’s is je hoofd niet betrouwbaar af te dekken. Deel de lijn of zet het afdekken uit. Dan is je gezicht te zien.";
 "pay.paused.free" = "Foto’s zonder AI opslaan en je lijn bekijken blijft gratis.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 
 "compare.full" = "Hele lichaam";
 "compare.adjust" = "Uitsnede aanpassen";

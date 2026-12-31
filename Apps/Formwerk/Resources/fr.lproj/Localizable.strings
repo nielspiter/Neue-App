@@ -484,6 +484,7 @@
 "share.cover.off" = "Votre visage est visible sur l’image partagée.";
 "share.cover.failed" = "Sur l’une des photos, la tête ne peut pas être masquée de façon fiable. Partagez la ligne ou désactivez le masquage. Votre visage sera alors visible.";
 "pay.paused.free" = "Enregistrer des photos sans IA et voir votre ligne reste gratuit.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 
 "compare.full" = "Corps entier";
 "compare.adjust" = "Ajuster le cadrage";

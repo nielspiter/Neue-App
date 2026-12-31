@@ -484,6 +484,7 @@
 "share.cover.off" = "Nell’immagine condivisa si vede il tuo volto.";
 "share.cover.failed" = "In una delle foto non si riesce a coprire la testa in modo affidabile. Condividi la linea oppure disattiva l’opzione. In quel caso si vedrà il tuo volto.";
 "pay.paused.free" = "Salvare foto senza IA e vedere la tua linea resta gratis.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 
 "compare.full" = "Corpo intero";
 "compare.adjust" = "Regola l’inquadratura";

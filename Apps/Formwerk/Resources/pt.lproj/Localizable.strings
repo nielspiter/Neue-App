@@ -484,6 +484,7 @@
 "share.cover.off" = "Na imagem partilhada vê-se o seu rosto.";
 "share.cover.failed" = "Numa das fotos não é possível tapar a cabeça de forma fiável. Partilhe a linha ou desative a opção. Nesse caso, o seu rosto fica visível.";
 "pay.paused.free" = "Guardar fotos sem IA e ver a sua linha continua a ser grátis.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 
 "compare.full" = "Corpo inteiro";
 "compare.adjust" = "Ajustar o enquadramento";

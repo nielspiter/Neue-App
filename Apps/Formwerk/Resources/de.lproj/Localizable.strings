@@ -484,6 +484,7 @@
 "share.cover.off" = "Auf dem geteilten Bild ist dein Gesicht zu sehen.";
 "share.cover.failed" = "Der Kopf lässt sich auf einem der Fotos nicht sicher verdecken. Teile die Linie, oder schalte das Verdecken aus. Dann ist dein Gesicht zu sehen.";
 "pay.paused.free" = "Fotos ohne KI speichern und deine Linie ansehen bleibt gratis.";
+"paywall.renewsLine" = "%@, verlängert sich";
 
 "compare.full" = "Ganzer Körper";
 "compare.adjust" = "Ausschnitt anpassen";

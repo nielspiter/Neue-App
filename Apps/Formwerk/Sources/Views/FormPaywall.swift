@@ -14,6 +14,13 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { isYearly ? T("pay.perYear", price) : T("pay.perMonth", price) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = CoreText.current(isYearly ? "period.year" : "period.month")
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("pay.terms.today", priceText) }
@@ -225,11 +232,15 @@ struct FormPaywall: View {
     @ViewBuilder
     private var pinnedButton: some View {
         if let offer = selected {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(offer.priceText).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.text)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            VStack(spacing: 6) {
                 buyButton
+                // Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                Text(offer.renewalLine).font(.footnote).monospacedDigit().foregroundStyle(Ink.text)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityIdentifier("paywall.renewal")
             }
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 10)
