@@ -47,9 +47,6 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(found.map(\.part), [.morning, .evening])
         XCTAssertEqual(found.map(\.isNewest), [true, false])
         XCTAssertNil(found[1].mean)
-        XCTAssertNotNil(found[1].time)
-        XCTAssertNil(try items(morning, plan: ReminderPlan(), now: date(10, 20)).last?.time, "Die Uhrzeit ist schon vorbei")
-        XCTAssertNil(try items(morning, plan: .off, now: date(10, 9)).last?.time, "Ohne Erinnerung keine Uhrzeit")
         XCTAssertEqual(try items(morning, plan: ReminderPlan(eveningOn: false), now: date(10, 9)).count, 1)
         XCTAssertEqual(try items(morning, plan: ReminderPlan(), now: date(11, 9)).count, 1, "Von gestern ist nichts mehr offen")
     }
@@ -78,24 +75,49 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(BoldPulse.isShown([], target: target))
     }
 
+    /// Die Zahlen passen in jeden Körper, und bei üblichen Werten sind sie fast so groß wie auf der bisherigen Seite.
     func testNumbersFitIntoEveryBody() {
+        let mean = ShownMean(systolic: 138, diastolic: 88)
         for page in stride(from: CGFloat(380), through: 720, by: 20) {
             for share in [CGFloat(0.4), 0.6, 0.96] {
-                let plan = BoldPulse.heights(page, share: share, hasExcess: false)
+                let width = BoldPulse.width(390)
+                let most = TodayView.digits(page)
+                let need = BoldPulse.figures(mean, size: most, width: width, label: 15, hasNames: true).need
+                let plan = BoldPulse.heights(page, share: share, need: need, hasExcess: false)
                 XCTAssertGreaterThanOrEqual(plan.hero * share, BoldPulse.leastBody - 0.01)
-                XCTAssertGreaterThan(plan.hero, plan.week)
-                for width in [CGFloat(100), 112, 136] {
-                    let label: CGFloat = 17
-                    let body = plan.hero * share
-                    let found = BoldPulse.digits(body: body, width: width, label: label, most: 58)
-                    let need = 1.42 * found.size + (found.hasNames ? 3 : 1) * label + 2 * BoldPulse.inset(width, body: body)
-                    XCTAssertGreaterThanOrEqual(found.size, 28)
-                    XCTAssertLessThanOrEqual(need, body + 0.01)
+                XCTAssertGreaterThanOrEqual(plan.week, BoldPulse.leastWeek)
+                let body = plan.hero * share
+                let found = BoldPulse.fitting(mean, body: body, width: min(width, body * 0.9), label: 15, most: most)
+                XCTAssertLessThanOrEqual(found.need, body + 0.01, "\(page), \(share)")
+                XCTAssertGreaterThanOrEqual(found.size, 24)
+                if share > 0.9 {
+                    XCTAssertTrue(found.hasNames)
+                    XCTAssertGreaterThanOrEqual(found.size, most * 0.7, "\(page)")
                 }
             }
         }
-        XCTAssertFalse(BoldPulse.heights(575, share: 0.96, hasExcess: false).isScrolling)
-        XCTAssertTrue(BoldPulse.heights(440, share: 0.96, hasExcess: false).isScrolling)
+        XCTAssertFalse(BoldPulse.heights(580, share: 0.96, need: 215, hasExcess: false).isScrolling)
+        XCTAssertTrue(BoldPulse.heights(464, share: 0.96, need: 195, hasExcess: false).isScrolling)
+    }
+
+    func testRoundEnds() {
+        XCTAssertEqual(BoldPulse.depth(0, in: 180), 0, accuracy: 0.01)
+        XCTAssertEqual(BoldPulse.depth(180, in: 180), 90, accuracy: 0.01)
+        XCTAssertEqual(BoldPulse.depth(400, in: 180), 90, accuracy: 0.01)
+    }
+
+    /// In der neuen Messwoche bleibt zwischen Punkt und Ziellinie immer Luft, auf der richtigen Seite.
+    func testDotsStayClearOfTheLine() {
+        let near = [Average(systolic: 134, diastolic: 84), Average(systolic: 136, diastolic: 86)]
+        let layout = TrackLayout(near, target: target, height: 30)
+        for track in Track.allCases {
+            let inside = layout.dot(near[0], track, target: target, radius: 6.5, clear: 2.5)
+            let over = layout.dot(near[1], track, target: target, radius: 6.5, clear: 2.5)
+            XCTAssertGreaterThanOrEqual(inside.y - 6.5 - layout.line, 2.5)
+            XCTAssertGreaterThanOrEqual(layout.line - over.y - 6.5, 2.5 - 0.01)
+            XCTAssertFalse(inside.isOver)
+            XCTAssertTrue(over.isOver)
+        }
     }
 
     // MARK: Bezahlseite
@@ -124,6 +146,17 @@ final class LookVariantTests: XCTestCase {
         let long = BoldBars.series(values, part: .morning, days: 90, now: date(14, 9), calendar: calendar)
         XCTAssertEqual(long.now.count, BoldBars.most)
         XCTAssertEqual(long.now.last??.count, 3, "Ein Abschnitt fasst mehrere Tage zusammen")
+    }
+
+    /// Die Striche stehen in gleichen Abständen vom linken bis zum rechten Rand ihrer Reihe.
+    func testBarsFillTheRow() {
+        for count in [2, 7, 14] {
+            let row = BoldBars.row(width: 140, count: count)
+            XCTAssertEqual(CGFloat(count - 1) * row.pitch + row.bar, 140, accuracy: 0.01)
+            XCTAssertLessThanOrEqual(row.bar, 12)
+            XCTAssertGreaterThan(row.pitch, row.bar)
+        }
+        XCTAssertEqual(BoldBars.row(width: 140, count: 0).pitch, 0)
     }
 
     func testWordsAtTheLinesHaveRoom() {

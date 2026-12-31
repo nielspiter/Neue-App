@@ -44,6 +44,20 @@ enum BoldBars {
 
     private static func pairs(_ values: [(Int, Int)]) -> [Average?] { values.map { Average(systolic: $0.0, diastolic: $0.1) } }
 
+    struct Row: Equatable {
+        /// Von Strich zu Strich.
+        let pitch: CGFloat
+        let bar: CGFloat
+    }
+
+    /// Gleiche Abstände über die ganze Breite: Der erste Strich beginnt links, der letzte endet rechts.
+    static func row(width: CGFloat, count: Int) -> Row {
+        guard count > 1, width > 0 else { return Row(pitch: 0, bar: min(max(width, 1), 12)) }
+        let gaps = CGFloat(count - 1)
+        let bar = min(width / (gaps + 0.66) * 0.66, 12)
+        return Row(pitch: (width - bar) / gaps, bar: bar)
+    }
+
     /// Maßstab der Zeichnung. Über der oberen und unter der unteren Linie bleibt immer Platz für die Worte an ihnen.
     struct Scale: Equatable {
         let top: Double
@@ -166,14 +180,14 @@ private struct BoldBarsView: View, Animatable {
         // Die rechte Reihe beginnt genau unter ihrer Zahl.
         let middle = gutter + (size.width - 2 * gutter - max(side - 10, 0)) / 2
         let end = size.width - gutter - side
-        let count = CGFloat(max(series.before.count, series.now.count, 1))
-        let pitch = min((middle - 18) / count, (end - middle) / count)
+        // Beide Reihen sind gleich breit, die linke beginnt an der Textkante und endet kurz vor der rechten.
+        let row = BoldBars.row(width: min(middle - gutter - 12, end - middle), count: max(series.before.count, series.now.count))
         if let target {
             zone(Double(target.systolicBelow), scale: scale, share: 0.42, in: context, width: size.width)
             zone(Double(target.diastolicBelow), scale: scale, share: 0.25, in: context, width: size.width)
         }
-        row(series.before, from: 4, pitch: pitch, grown: min(progress * 2, 1), opacity: 0.6, scale: scale, in: context)
-        row(series.now, from: middle, pitch: pitch, grown: max(progress * 2 - 1, 0), opacity: 1, scale: scale, in: context)
+        draw(series.before, from: gutter, row: row, grown: min(progress * 2, 1), opacity: 0.6, scale: scale, in: context)
+        draw(series.now, from: middle, row: row, grown: max(progress * 2 - 1, 0), opacity: 1, scale: scale, in: context)
         if let target {
             let right = size.width - gutter
             word(target.systolicBelow, at: CGPoint(x: right, y: scale.y(Double(target.systolicBelow)) - 3), anchor: .bottomTrailing, in: context)
@@ -195,17 +209,16 @@ private struct BoldBarsView: View, Animatable {
                      at: point, anchor: anchor)
     }
 
-    private func row(_ means: [Average?], from: CGFloat, pitch: CGFloat, grown: CGFloat, opacity: Double, scale: BoldBars.Scale,
+    private func draw(_ means: [Average?], from: CGFloat, row: BoldBars.Row, grown: CGFloat, opacity: Double, scale: BoldBars.Scale,
                      in context: GraphicsContext) {
         guard grown > 0 else { return }
-        let width = min(pitch * 0.66, 12)
         var layer = context
         layer.opacity = opacity
         layer.drawLayer { inner in
             inner.addFilter(.shadow(color: BoldSky.shadow, radius: 4, x: 1.5, y: 3))
             for (index, mean) in means.enumerated() {
                 guard let mean else { continue }
-                bar(mean, x: from + CGFloat(index) * pitch, width: width, grown: grown, scale: scale, in: inner)
+                bar(mean, x: from + CGFloat(index) * row.pitch, width: row.bar, grown: grown, scale: scale, in: inner)
             }
         }
     }

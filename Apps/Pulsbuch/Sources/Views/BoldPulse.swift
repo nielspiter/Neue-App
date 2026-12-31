@@ -62,8 +62,6 @@ enum BoldPulse {
     struct Item: Equatable, Identifiable {
         let part: Daypart
         let mean: Average?
-        /// Uhrzeit der eigenen Erinnerung, solange sie noch kommt.
-        var time: String?
         var isNewest = false
         var id: String { part.rawValue }
     }
@@ -83,10 +81,7 @@ enum BoldPulse {
             let isMissing = !parts.contains { $0.part == part }
             return isWanted && isMissing && Insights.isOpen(part, on: now, now: now, calendar: calendar)
         }
-        if let next {
-            let time = plan.isPast(next, now: now, calendar: calendar) ? nil : plan.timeText(next)
-            result.append(Item(part: next, mean: nil, time: time))
-        }
+        if let next { result.append(Item(part: next, mean: nil)) }
         return result
     }
 
@@ -121,7 +116,9 @@ enum BoldPulse {
     static let leastBody: CGFloat = 104
     static let leastHero: CGFloat = 150
     static let mostHero: CGFloat = 320
-    static let leastWeek: CGFloat = 68
+    /// Hoch genug, dass in der Messwoche Punkte und Ziellinien klar getrennt sind.
+    static let leastWeek: CGFloat = 84
+    static let mostWeek: CGFloat = 116
 
     /// Liegen die Werte so weit vom Ziel oder so eng beieinander, dass die Zahlen nicht in den Körper passen, zeigt die bisherige Seite sie.
     static func isShown(_ means: [Average], target: TargetRange?) -> Bool {
@@ -137,36 +134,91 @@ enum BoldPulse {
     }
 
     /// Alles außer Urteil, Körper und Spuren.
-    static let around: CGFloat = 235
+    static let around: CGFloat = 219
 
-    static func heights(_ page: CGFloat, share: CGFloat, hasExcess: Bool) -> Heights {
-        let verdict: CGFloat = page >= 540 ? 60 : 44
+    /// `need`: Länge des neuesten Körpers, in den seine Zahlen so groß wie auf der bisherigen Seite passen. Auf hohen Bildschirmen passt
+    /// alles ohne Rollen, dafür werden die Zahlen notfalls etwas kleiner. Auf niedrigen bleiben sie groß und die Seite rollt.
+    static func heights(_ page: CGFloat, share: CGFloat, need: CGFloat, hasExcess: Bool) -> Heights {
+        let verdict: CGFloat = page >= 600 ? 44 : 36
         let fixed = verdict * 1.2 + around + (hasExcess ? 24 : 0)
         let free = page - fixed
-        let week = min(max(free * 0.28, leastWeek), 110)
-        let least = max(leastHero, leastBody / max(share, 0.4))
-        let hero = min(max(free - week, least), mostHero)
+        let part = max(share, 0.4)
+        let ideal = min(max(leastHero, max(need, leastBody) / part), mostHero)
+        let week = min(max(free - ideal, leastWeek), mostWeek)
+        let least = page < 540 ? ideal : max(leastHero, leastBody / part, ideal * 0.8)
+        let hero = min(max(free - week, least), max(min(ideal * 1.1, mostHero), least))
         return Heights(verdict: verdict, hero: hero, week: week, isScrolling: fixed + week + hero > page + 1)
     }
 
-    /// Größe der Zahlen in einem Körper und ob „Oben“ und „Unten“ dazu passen. „mmHg“ steht immer dazwischen.
-    static func digits(body: CGFloat, width: CGFloat, label: CGFloat, most: CGFloat) -> (size: CGFloat, hasNames: Bool) {
-        let room = body - 2 * inset(width, body: body) - label - 8
-        let named = (room - 2 * label - 6) / 1.42
-        if named >= 30 { return (min(named, most), true) }
-        return (min(max(room / 1.42, 16), most), false)
+    /// Breite des neuesten Körpers.
+    static func width(_ page: CGFloat) -> CGFloat { min(page * 0.44, 190) }
+
+    /// Wie die Zahlen in einem Körper stehen.
+    struct Figures: Equatable {
+        let size: CGFloat
+        /// Von den runden Enden bis zur oberen und zur unteren Zahl.
+        let top: CGFloat
+        let bottom: CGFloat
+        /// Passen „Oben“ und „Unten“ dazu? „mmHg“ steht immer zwischen den Zahlen.
+        let hasNames: Bool
+        /// So lang muss der Körper dafür sein.
+        let need: CGFloat
     }
 
-    /// Abstand der Zahlen von den runden Enden.
-    static func inset(_ width: CGFloat, body: CGFloat) -> CGFloat { min(width, body) * 0.18 }
+    /// Luft zwischen einem Wort und einer Zahl.
+    static let air: CGFloat = 8
+
+    /// „Oben“ und „Unten“ stehen in den runden Enden, die Zahlen erst dort, wo der Körper für sie breit genug ist.
+    static func figures(_ mean: ShownMean, size: CGFloat, width: CGFloat, label: CGFloat, hasNames: Bool) -> Figures {
+        let line = Praxis.lineHeight(label)
+        let fitted = InkMetrics.fitting(["\(mean.systolic)", "\(mean.diastolic)"], size: size, width: width * 0.84)
+        func end(_ value: Int, _ name: String) -> CGFloat {
+            let digits = depth(InkMetrics("\(value)", size: fitted).width, in: width)
+            guard hasNames else { return max(digits, 12) }
+            let word = max(depth(min(Praxis.width(name, label), width * 0.8), in: width) + 3, 10)
+            return max(digits, word + line + air)
+        }
+        let top = end(mean.systolic, T("value.top"))
+        let bottom = end(mean.diastolic, T("value.bottom"))
+        let need = top + bottom + 2 * InkMetrics("0", size: fitted).height + line + 2 * air
+        return Figures(size: fitted, top: top, bottom: bottom, hasNames: hasNames, need: need)
+    }
+
+    /// Die größten Zahlen, höchstens `most`, die in diesen Körper passen. Erst wenn sie sehr klein würden, fallen „Oben“ und „Unten“ weg.
+    static func fitting(_ mean: ShownMean, body: CGFloat, width: CGFloat, label: CGFloat, most: CGFloat) -> Figures {
+        for hasNames in [true, false] {
+            var size = most
+            while size >= (hasNames ? 40 : 16) {
+                let found = figures(mean, size: size, width: width, label: label, hasNames: hasNames)
+                if found.need <= body { return found }
+                size -= 1
+            }
+        }
+        return figures(mean, size: 16, width: width, label: label, hasNames: false)
+    }
+
+    /// So weit vom runden Ende ist ein Körper so breit wie `wide`.
+    static func depth(_ wide: CGFloat, in width: CGFloat) -> CGFloat {
+        let radius = width / 2
+        let half = min(wide / 2, radius)
+        return radius - (radius * radius - half * half).squareRoot()
+    }
+
+    /// Schrift in einem Körper.
+    static func label(isLarge: Bool) -> CGFloat { Praxis.size(15, relativeTo: .footnote, max: isLarge ? 22 : 18) }
 }
 
-/// Die Zeichnung: Ziellinien über die ganze Breite, davor die Körper, rechts an den Linien ihre Grenzen.
+/// Die Zeichnung: Ziellinien über die ganze Breite, davor die Körper, rechts unter den Linien ihre Grenzen und dazwischen, wann die
+/// nächste Messung ist.
 struct BoldPulseHero: View {
     let items: [BoldPulse.Item]
     let target: TargetRange?
     /// Vom höchsten bis zum tiefsten Wert.
     let height: CGFloat
+    /// Größe der Zahlen, wenn der Platz reicht.
+    let most: CGFloat
+    /// „Nächste Messung heute, 19:30“, solange heute noch eine Tageszeit offen ist.
+    var next: String?
     /// 0 bis 1: Der neueste Körper wächst nach einer neuen Messung von oben nach unten.
     var progress: CGFloat = 1
     /// Was VoiceOver nach den zwei Werten sagt.
@@ -174,48 +226,84 @@ struct BoldPulseHero: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
-    private var label: CGFloat { Praxis.size(height < 170 ? 12 : 14, relativeTo: .footnote, max: isLarge ? 22 : 17) }
+    private var label: CGFloat { BoldPulse.label(isLarge: isLarge) }
     private var goalText: CGFloat { Praxis.size(15, relativeTo: .footnote, max: isLarge ? 24 : 18) }
     private var nameText: CGFloat { Praxis.size(17, max: isLarge ? 26 : 21) }
     /// Größte Schrift: nur die neueste Tageszeit, dafür groß. Die anderen stehen in der Liste der Woche.
     private var shown: [BoldPulse.Item] { isLarge ? items.filter(\.isNewest) : items }
 
     private var scale: BoldPulse.Scale { BoldPulse.Scale(shown.compactMap(\.mean), target: target, height: height) }
-    /// Platz über dem Bild, damit „unter 135“ über seiner Linie steht.
-    private var lead: CGFloat {
-        guard let target else { return 4 }
-        return max(Praxis.lineHeight(goalText) + 4 - scale.y(Double(target.systolicBelow)), 4)
-    }
+    private let lead: CGFloat = 4
     private var foot: CGFloat { Praxis.lineHeight(nameText) + 12 }
 
     var body: some View {
         GeometryReader { geo in
-            let width = isLarge ? min(geo.size.width * 0.44, 176) : min(geo.size.width * 0.285, 136)
-            let figures = digits(width)
+            let row = places(geo.size.width)
+            let end = geo.size.width - Praxis.gutter
+            let from = min((row.last.map { $0.x + $0.width } ?? 0) + Self.gap, end - 1)
             ZStack(alignment: .topLeading) {
-                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    let x = left + CGFloat(index) * (width + 24)
-                    shape(item, width: width, figures: figures).offset(x: x, y: lead + top(item))
-                    name(item, width: width).offset(x: x, y: lead + height + 10)
+                ForEach(row) { place in
+                    shape(place.item, width: place.width).offset(x: place.x, y: lead + top(place.item))
+                    name(place.item, width: place.width + Self.gap - 2).offset(x: place.x - Self.gap / 2 + 1, y: lead + height + 10)
                 }
-                limits(from: left + CGFloat(max(shown.count, 1)) * (width + 24) - 14, to: geo.size.width - Praxis.gutter)
+                limits(from: from, to: end)
+                if let next, !isLarge { nextText(next, from: from, to: end) }
             }
         }
         .frame(height: lead + height + foot)
         .background(alignment: .top) { ground.frame(height: lead + height + foot + 24) }
     }
 
-    private var left: CGFloat { isLarge ? Praxis.gutter : 28 }
+    // MARK: Plätze
 
-    private func digits(_ width: CGFloat) -> (size: CGFloat, hasNames: Bool) {
-        let means = shown.compactMap(\.mean)
-        let shortest = means.map(scale.length).min() ?? height
-        let found = BoldPulse.digits(body: shortest, width: width, label: Praxis.lineHeight(label), most: isLarge ? 76 : 58)
-        let texts = means.flatMap { mean -> [String] in
-            let value = mean.shown(target)
-            return ["\(value.systolic)", "\(value.diastolic)"]
+    private static let gap: CGFloat = 12
+
+    private struct Place: Identifiable {
+        let item: BoldPulse.Item
+        let x: CGFloat
+        let width: CGFloat
+        var id: String { item.id }
+    }
+
+    /// Der neueste Körper ist breit genug für große Zahlen, der andere schmaler. Den Rest bekommen die Worte rechts.
+    private func places(_ page: CGFloat) -> [Place] {
+        let newest: CGFloat = isLarge ? page * 0.5 : BoldPulse.width(page)
+        let rest = page - 2 * Praxis.gutter - newest - 2 * Self.gap
+        var x = Praxis.gutter
+        return shown.map { item in
+            var width: CGFloat
+            if let mean = item.mean {
+                // Ein kurzer Körper wird schmaler, damit er aufrecht bleibt.
+                width = min(item.isNewest ? newest : page * 0.22, max(scale.length(mean) * 0.9, 80))
+            } else {
+                width = min(max(rest - (next.map { Self.wide($0, nextSize) } ?? 0), 64), 84)
+            }
+            width = width.rounded()
+            defer { x += width + Self.gap }
+            return Place(item: item, x: x, width: width)
         }
-        return (InkMetrics.fitting(texts, size: found.size, width: width * 0.74), found.hasNames)
+    }
+
+    private var nextSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 19) }
+
+    /// Breite des längsten Worts, halbfett.
+    private static func wide(_ text: String, _ size: CGFloat) -> CGFloat {
+        let words = text.split(whereSeparator: \.isWhitespace).map { Praxis.width(String($0), size) }
+        return ((words.max() ?? 0) * 1.08).rounded(.up)
+    }
+
+    /// Zwischen den zwei Ziellinien, ein Wort je Zeile oder mehr. Kein Wort wird getrennt: Ist eines zu lang, wird die Schrift kleiner.
+    private func nextText(_ text: String, from: CGFloat, to: CGFloat) -> some View {
+        let line = target == nil ? 0 : Praxis.lineHeight(goalText) + 6
+        let upper = target.map { scale.y(Double($0.systolicBelow)) } ?? 0
+        let lower = target.map { scale.y(Double($0.diastolicBelow)) } ?? height
+        let size = nextSize * min((to - from) / max(Self.wide(text, nextSize), 1), 1)
+        return Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(Praxis.ink)
+            .multilineTextAlignment(.trailing)
+            .minimumScaleFactor(0.75)
+            .frame(width: max(to - from, 1), height: max(lower - upper - line - 4, 1), alignment: .trailing)
+            .offset(x: from, y: lead + upper + line)
+            .accessibilityIdentifier("today.next")
     }
 
     // MARK: Linien
@@ -237,13 +325,12 @@ struct BoldPulseHero: View {
         context.fill(Path(CGRect(x: 0, y: y - 0.75, width: width, height: 1.5)), with: .color(Praxis.goal))
     }
 
-    /// „unter 135“ über der oberen, „unter 85“ unter der unteren Linie, rechts neben den Körpern.
+    /// „unter 135“ und „unter 85“ rechts neben den Körpern, jede unter ihrer Linie: Dort liegt das Ziel.
     @ViewBuilder
     private func limits(from: CGFloat, to: CGFloat) -> some View {
         if let target {
-            let line = Praxis.lineHeight(goalText)
             limit(target.systolicBelow, width: to - from)
-                .offset(x: from, y: lead + scale.y(Double(target.systolicBelow)) - line - 3)
+                .offset(x: from, y: lead + scale.y(Double(target.systolicBelow)) + 4)
             limit(target.diastolicBelow, width: to - from)
                 .offset(x: from, y: lead + scale.y(Double(target.diastolicBelow)) + 4)
         }
@@ -271,11 +358,13 @@ struct BoldPulseHero: View {
     }
 
     @ViewBuilder
-    private func shape(_ item: BoldPulse.Item, width: CGFloat, figures: (size: CGFloat, hasNames: Bool)) -> some View {
+    private func shape(_ item: BoldPulse.Item, width: CGFloat) -> some View {
         if let mean = item.mean {
             let meaning = item.isNewest ? meta : "mmHg"
-            BoldBody(mean: mean, part: item.part, target: target, width: width, length: scale.length(mean), digits: figures.size,
-                     hasNames: figures.hasNames, label: label, progress: item.isNewest ? progress : 1)
+            let length = scale.length(mean)
+            BoldBody(mean: mean, part: item.part, target: target, width: width, length: length,
+                     figures: BoldPulse.fitting(mean.shown(target), body: length, width: width, label: label, most: most),
+                     label: label, progress: item.isNewest ? progress : 1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Spoken.mean(mean, target: target, meta: "\(meaning), \(item.part.title)"))
                 .accessibilityIdentifier(item.isNewest ? "today.value" : "today.value.\(item.part.rawValue)")
@@ -288,26 +377,20 @@ struct BoldPulseHero: View {
         Capsule().fill(BoldSky.open)
             .overlay { Capsule().strokeBorder(Praxis.radio, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 8])) }
             .overlay {
-                VStack(spacing: 5) {
-                    if let time = item.time {
-                        Text(verbatim: time).font(.system(size: height < 170 ? 25 : 30)).foregroundStyle(Praxis.ink)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                    }
-                    Text(T("today.open")).font(.system(size: goalText)).foregroundStyle(Praxis.mute)
-                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
-                }
-                .padding(.horizontal, 12)
+                Text(T("today.open")).font(.system(size: goalText)).foregroundStyle(Praxis.mute)
+                    .multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 7)
             }
             .frame(width: width, height: openRange.length)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([item.part.title, item.time ?? "", T("today.open")].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel("\(item.part.title), \(T("today.open"))")
             .accessibilityIdentifier("today.openpart")
     }
 
     private func name(_ item: BoldPulse.Item, width: CGFloat) -> some View {
         Text(item.part.title).font(.system(size: nameText, weight: item.isNewest ? .semibold : .regular))
             .foregroundStyle(item.isNewest ? Praxis.ink : Praxis.mute)
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(1).minimumScaleFactor(0.6)
             .frame(width: width)
             .accessibilityHidden(true)
     }
@@ -320,8 +403,7 @@ private struct BoldBody: View {
     let target: TargetRange?
     let width: CGFloat
     let length: CGFloat
-    let digits: CGFloat
-    let hasNames: Bool
+    let figures: BoldPulse.Figures
     let label: CGFloat
     var progress: CGFloat = 1
 
@@ -332,28 +414,27 @@ private struct BoldBody: View {
             .clipShape(Capsule())
             .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1.5) }
             .mask(alignment: .top) { Capsule().frame(width: width, height: max(length * progress, 1)) }
-            .shadow(color: BoldSky.shadow, radius: 18, x: width * 0.16, y: width * 0.2)
+            .shadow(color: BoldSky.shadow, radius: 18, x: min(width * 0.16, 20), y: min(width * 0.2, 24))
             .overlay {
                 VStack(spacing: 0) {
-                    InkNumber("\(shown.systolic)", size: digits, color: BoldSky.onBody)
-                    if hasNames { word(T("value.top")).padding(.top, 3) }
-                    Spacer(minLength: 2)
+                    if figures.hasNames { word(T("value.top")).padding(.bottom, BoldPulse.air) }
+                    InkNumber("\(shown.systolic)", size: figures.size, color: BoldSky.onBody)
+                    Spacer(minLength: 0)
                     word("mmHg")
-                    Spacer(minLength: 2)
-                    if hasNames { word(T("value.bottom")).padding(.bottom, 3) }
-                    InkNumber("\(shown.diastolic)", size: digits, color: BoldSky.onBody)
+                    Spacer(minLength: 0)
+                    InkNumber("\(shown.diastolic)", size: figures.size, color: BoldSky.onBody)
+                    if figures.hasNames { word(T("value.bottom")).padding(.top, BoldPulse.air) }
                 }
-                .padding(.vertical, BoldPulse.inset(width, body: length) + air)
+                .padding(.top, figures.top - words + spare)
+                .padding(.bottom, figures.bottom - words + spare)
                 .opacity(progress < 1 ? Double(max(progress * 2 - 1, 0)) : 1)
             }
     }
 
+    /// Höhe von „Oben“ oder „Unten“ mit der Luft zur Zahl.
+    private var words: CGFloat { figures.hasNames ? Praxis.lineHeight(label) + BoldPulse.air : 0 }
     /// Bleibt Platz, rücken die Zahlen aus den runden Enden zur Mitte.
-    private var air: CGFloat {
-        let line = Praxis.lineHeight(label)
-        let used = 1.42 * digits + (hasNames ? 3 : 1) * line + 14
-        return min(max((length - used - 2 * BoldPulse.inset(width, body: length)) / 4, 0), width * 0.16)
-    }
+    private var spare: CGFloat { min(max((length - figures.need) / 5, 0), 14) }
 
     private func word(_ text: String) -> some View {
         Text(text).font(.system(size: label)).foregroundStyle(BoldSky.onBody)

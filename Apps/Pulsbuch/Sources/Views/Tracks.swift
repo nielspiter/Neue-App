@@ -63,12 +63,13 @@ struct TrackLayout: Equatable {
     private func reference(_ track: Track) -> Double { track == .upper ? upperLine : lowerLine }
     func y(_ value: Double, _ track: Track) -> CGFloat { CGFloat(above - (value - reference(track))) * unit }
 
+    /// `clear`: so viel Luft bleibt mindestens zwischen Punkt und Linie.
     /// Farbe und Seite der Linie sagen immer dasselbe: Ein Wert genau auf der Grenze steht auf der Linie, einer knapp darunter hängt an ihr.
-    func dot(_ mean: Average, _ track: Track, target: TargetRange?, radius: CGFloat) -> Dot {
+    func dot(_ mean: Average, _ track: Track, target: TargetRange?, radius: CGFloat, clear: CGFloat = 0) -> Dot {
         let place = y(track.value(mean), track)
         guard let target else { return Dot(y: place, isOver: false) }
         let isOver = track.isOver(target.check(mean))
-        return Dot(y: isOver ? min(place, line - radius) : max(place, line + radius + GoalZones.edge), isOver: isOver)
+        return Dot(y: isOver ? min(place, line - radius - clear) : max(place, line + radius + GoalZones.edge + clear), isOver: isOver)
     }
 
     /// Ohne Ziel: Hilfslinien an vollen Zehnern, die oberste immer, jede mindestens `spacing` unter der vorigen.
@@ -180,6 +181,8 @@ struct WeekTracks: View, Animatable {
     var marksToday = true
     /// Farbe der Zielflächen, passend zum Grund der Seite.
     var zone: Color = Praxis.zone
+    /// Neue Gestaltung: größere Punkte mit Luft zur Ziellinie, die Spuren weiter auseinander.
+    var isAiry = false
     /// 0 bis 1: Die Punkte erscheinen einer nach dem anderen.
     var progress: CGFloat = 1
 
@@ -192,6 +195,9 @@ struct WeekTracks: View, Animatable {
     private static var valueSize: CGFloat { Praxis.size(16, relativeTo: .footnote, max: 18) }
     /// Platz zwischen den Spuren: Auslauf der oberen Zielfläche und die Werte der unteren Spur.
     static let gap: CGFloat = 28
+
+    private var between: CGFloat { isAiry ? 34 : Self.gap }
+    private var clear: CGFloat { isAiry ? 2.5 : 0 }
 
     // MARK: Nacheinander erscheinen
 
@@ -216,8 +222,9 @@ struct WeekTracks: View, Animatable {
         var offset: CGFloat = 0
     }
 
-    private var track: CGFloat { max((height - Self.gap) / 2, 1) }
+    private var track: CGFloat { max((height - between) / 2, 1) }
     private var radius: CGFloat {
+        if isAiry { return 6.5 }
         if track < 30 { return 4 }
         if track < 44 { return 5 }
         return track < 70 ? 6 : 6.5
@@ -265,7 +272,7 @@ struct WeekTracks: View, Animatable {
         let plot = showsValues ? width - TrackSide.width(Self.textSize) : width
         for (index, track) in Track.allCases.enumerated() {
             var field = context
-            field.translateBy(x: 0, y: headroom + CGFloat(index) * (self.track + Self.gap))
+            field.translateBy(x: 0, y: headroom + CGFloat(index) * (self.track + between))
             if showsValues { field.trackGround(track, layout: layout, target: target, plot: plot, width: width, text: Self.textSize, zone: zone) }
             drawDots(track, layout: layout, plot: plot, in: field)
         }
@@ -287,7 +294,7 @@ struct WeekTracks: View, Animatable {
                 }
                 let grown = Self.growth(progress, place: min(2 * index + place, Self.places - 1))
                 guard grown > 0 else { continue }
-                let dot = layout.dot(mean, track, target: target, radius: radius)
+                let dot = layout.dot(mean, track, target: target, radius: radius, clear: clear)
                 context.fillDot(x: x, y: dot.y, radius: radius * grown, color: dot.isOver ? Praxis.over : slot.part.color)
                 if showsValues, grown >= 1, let target, missed == mean {
                     drawValue(track.number(mean.shown(target)), x: x, y: dot.y - radius - 3, cell: cell, plot: plot, in: context)
