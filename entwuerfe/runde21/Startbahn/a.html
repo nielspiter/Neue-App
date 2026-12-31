@@ -1,0 +1,35 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota a: die verlängerte Bahn</title><link rel="stylesheet" href="gemeinsam.css">
+<style>
+.zeiten{display:flex;justify-content:space-between;align-items:flex-end;margin-top:32px}
+.alt{color:var(--muted)}.alt s{font:300 40px/44px Outfit}
+.neu{text-align:right}.neu i{font:300 76px/72px Outfit;font-style:normal;letter-spacing:-1px;display:block}
+#bahn{display:block;margin:6px -20px 0;width:100vw}
+.quelle{margin-top:12px}
+.karte{margin-top:28px;background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:18px 16px 16px}
+.karte h2{font:500 24px/29px Outfit;color:var(--danger)}
+.karte p{margin-top:4px}
+.karte .btn{margin-top:14px}
+.dann{margin-top:26px}
+@media(max-width:380px){.zeiten{margin-top:12px}.neu i{font-size:62px;line-height:58px}.alt s{font-size:32px;line-height:36px}.karte{margin-top:14px;padding:12px 14px 14px}.karte h2{font-size:22px;line-height:26px}.karte .btn{margin-top:10px}.quelle{margin-top:2px}.dann{margin-top:14px}}
+</style><body><main>
+<h1>Boarding in 5 min</h1><div class="gate"><b>Gate F 27</b><span class="mu">Terminal 3</span></div>
+<div class="zeiten"><div class="alt"><div class="t15">Abflug geplant</div><s>06:50</s></div><div class="neu"><div class="t15 b">Abflug neu</div><i>07:50</i></div></div>
+<svg id="bahn"></svg>
+<div class="row quelle"><span class="t15 mu">Von Ihnen eingetragen,<br>keine Live-Daten</span><span class="link">Verspätung ändern</span></div>
+<section class="karte"><h2>Umstieg 15 min zu kurz</h2>
+<p><b class="b">09:15</b> Frankfurt, geschätzt<br><b class="b">10:05</b> LH 400 ab Gate Z 50</p><p class="t15 mu">50 min Umstieg, Richtwert 65 min</p>
+<div class="btn">Nächste Schritte ansehen</div></section>
+<div class="row dann"><div><div class="b">New York JFK → Wien</div><div class="t15 mu">Mi. 6. Jan. · 18:40 · OS 88</div></div><arr></arr></div>
+</main><script src="gemeinsam.js"></script><script>
+// maßstäblich: Minuten ab 06:50; die alte Schwelle unter der alten Zeit, die neue unter der neuen
+const W=innerWidth,H=SE?56:84,x0=SE?56:62,x1=W-34,X=m=>x0+(x1-x0)*m/60,y=H/2,P=SE?38:52,jetzt=X(15),bo=X(20),E=X(0)+19;
+const keys=(x,c)=>[-2,-1,0,1,2].map(i=>`<rect x="${x-14}" y="${y+i*(SE?8.5:12)-2.2}" width="28" height="4.4" rx="1" fill="${c}"/>`).join('');
+let s=`<rect x="0" y="0" width="${E}" height="${H}" fill="#EEF2F7"/><rect x="${E}" width="${W-E}" height="${H}" fill="#EEF6E9"/>
+<path d="M0 .75H${E}M0 ${H-.75}H${E}" stroke="#C3CBD8" stroke-width="1.5"/><path d="M${E} 1H${W}M${E} ${H-1}H${W}" stroke="#2A7D11" stroke-width="2"/>`;
+s+=keys(X(0),'#A9B4C6')+keys(X(60),'#2A7D11')+plane(jetzt,y,P);
+const a=jetzt+P/2+10,b=X(60)-26,mitte=(a+b)/2;
+s+=`<text x="${mitte}" y="${y+6}" text-anchor="middle" font-family="Onest" font-weight="600" font-size="17" fill="#142338">1 h später</text>`;
+s+=`<path d="M${bo} ${H-1}V${H+9}" stroke="#142338" stroke-width="2.5"/>`;
+s+=`<text x="${bo}" text-anchor="middle" y="${H+26}" font-family="Onest" font-size="15" fill="#142338" font-weight="600">Boarding 07:10</text>`;
+const v=document.getElementById('bahn');v.setAttribute('height',H+34);v.setAttribute('viewBox',`0 0 ${W} ${H+34}`);v.style.height=H+34+'px';v.innerHTML=s;
+</script></body></html>

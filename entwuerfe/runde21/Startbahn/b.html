@@ -1,0 +1,36 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Avinota b: der Reisetag als senkrechte Bahn</title><link rel="stylesheet" href="gemeinsam.css">
+<style>
+#tag{position:relative;margin-top:20px}
+#tag svg{position:absolute;left:0;top:0;overflow:visible}
+.kopf,.z{display:grid;grid-template-columns:1fr 56px 92px;column-gap:6px;padding-left:70px;align-items:center}
+.kopf{height:24px}.kopf span,.z .o,.z .n{text-align:right}
+.z .o{font:400 20px/26px Onest;color:var(--muted);white-space:nowrap}
+.z .n{font:300 32px/36px Outfit;white-space:nowrap}
+.z.gross .n{font:500 34px/36px Outfit;color:var(--accent)}
+.z .w{white-space:nowrap}.z .w .b{display:block}
+.luecke{position:absolute;left:70px;right:0;display:flex;flex-direction:column;justify-content:center}
+.luecke b{font:500 24px/28px Outfit;color:var(--danger)}
+.quelle{margin-top:14px}.btn{margin-top:16px}.dann{margin-top:22px}
+@media(max-width:380px){#tag{margin-top:6px}.kopf,.z{grid-template-columns:1fr 50px 80px;padding-left:58px;column-gap:6px}.luecke{left:58px}.z .o{font-size:18px}.z .n{font-size:28px}.z.gross .n{font-size:30px}.luecke b{font-size:22px;line-height:25px}.quelle{margin-top:8px}.btn{margin-top:12px}.dann{margin-top:10px}}
+</style><body><main>
+<h1>Boarding in 5 min</h1><div class="gate"><b>Gate F 27</b><span class="mu">Terminal 3 · Wien</span></div>
+<div id="tag"></div>
+<div class="btn">Nächste Schritte ansehen</div>
+<div class="row quelle"><span class="t15 mu">Von Ihnen eingetragen,<br>keine Live-Daten</span><span class="link">Verspätung ändern</span></div>
+<div class="row dann"><div><div class="b">New York JFK → Wien</div><div class="t15 mu">Mi. 6. Jan. · 18:40 · OS 88</div></div><arr></arr></div>
+</main><script src="gemeinsam.js"></script><script>
+const K=24,h=SE?54:70,w=SE?44:54,L=SE?72:92; // Kopf, Zeile, Bahnbreite, Lücke
+const y=[0,1,2].map(i=>K+h*i+h/2), yl=K+3*h+L+h/2, c=w/2, end=y[1]+h/2-8;
+const z=(cls,a,b,o,n)=>`<div class="z ${cls}" style="height:${h}px"><div class="w"><span class="b">${a}</span><span class="t15 mu">${b}</span></div><div class="o">${o}</div><div class="n">${n}</div></div>`;
+let s=`<rect x="0" y="4" width="${w}" height="${end-4}" fill="#EEF2F7"/><path d="M.75 4V${end}M${w-.75} 4V${end}" stroke="#C3CBD8" stroke-width="1.5"/>`;
+s+=plane(c,y[0]-6,SE?34:40,90);
+for(let i=-2;i<=2;i++)s+=`<rect x="${c+i*(SE?8:9.5)-2}" y="${end-26}" width="4" height="22" rx="1" fill="#2A7D11"/>`;
+s+=`<path d="M${c} ${end+6}V${y[2]-11}" stroke="#A9B4C6" stroke-width="3" stroke-dasharray="7 5"/>`;
+s+=`<path d="M${c} ${y[2]+11}V${yl-11}" stroke="#B3261E" stroke-width="4" stroke-dasharray="7 5"/>`;
+for(const q of [y[2],yl])s+=`<circle cx="${c}" cy="${q}" r="8" fill="#F8FAFD" stroke="#142338" stroke-width="3"/>`;
+const H=yl+h/2;
+document.getElementById('tag').innerHTML=`<svg width="${w}" height="${H}">${s}</svg><div class="kopf"><span></span><span class="t15 mu">Geplant</span><span class="t15 b">Gilt jetzt</span></div>`
++z('','Boarding','OS 111','','07:10')+z('gross','Abflug','1 h später','<s>06:50</s>','07:50')+z('','Ankunft',SE?'FRA, geschätzt':'Frankfurt, geschätzt','<s>08:15</s>','09:15')
++`<div style="height:${L}px"></div><div class="luecke" style="top:${K+3*h}px;height:${L}px"><b>Umstieg 15 min zu kurz</b><span>50 min, Richtwert 65 min</span></div>`
++z('','LH 400',SE?'Gate Z 50':'New York · Gate Z 50','','10:05');
+</script></body></html>
