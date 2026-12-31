@@ -702,3 +702,14 @@
 "review.discard.title" = "Ergebnis verwerfen?";
 "review.discard" = "Verwerfen";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"start.rhythm.text" = "Tippe es an. Danach steht hier jeden Tag, wo die Kinder schlafen.";
+"start.rhythm.weeks" = "zwei Wochen";
+"start.rhythm.other" = "Anderer Rhythmus";
+"start.paid.title" = "Wer hat zuletzt für die Kinder bezahlt?";
+"start.paid.text" = "Tippe auf das Haus und trag den Betrag ein.";
+"start.paid.step1" = "Alternio teilt den Betrag auf. Den Anteil kannst du ändern.";
+"start.paid.step2" = "Hier steht dann, wer wem noch wie viel gibt.";
+"start.paid.step3" = "Den Stand kannst du als Nachricht senden, wenn du willst. %@ braucht die App dafür nicht.";

@@ -12,6 +12,7 @@ struct MeScreen: View {
     @Environment(AppLock.self) private var lock
     @Environment(CoreServices.self) private var core
     @AppStorage(LanguageSettings.storageKey) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var status: PlusStatus = .none
     @State private var showWizard = false
     @State private var path: [Route] = []
@@ -102,6 +103,7 @@ struct MeScreen: View {
         HandoverReminders.sync(store)
         Exports.clear()
         LanguageSettings.select("")
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
     }
 
     // MARK: Plan
@@ -146,6 +148,7 @@ struct MeScreen: View {
             row(T("me.state.holidays"), value: store.data.state?.officialName ?? T("q.state.none")) { path.append(.state) }
             row(T("me.language"), value: languageValue) { path.append(.language) }
             row(T("me.currency"), value: Self.currencyName(store.data.currency ?? "EUR")) { path.append(.currency) }
+            if LookVariant.isTestBuild { lookMenu }
         }
     }
 
@@ -154,6 +157,21 @@ struct MeScreen: View {
     private func row(_ title: String, value: String? = nil, action: @escaping () -> Void) -> some View {
         ArrowRow(text: title, value: value, action: action)
             .rowRule()
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            RowFace(text: T("look.title"), value: chosen.title).rowRule()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
     }
 
     private var reminderRow: some View {

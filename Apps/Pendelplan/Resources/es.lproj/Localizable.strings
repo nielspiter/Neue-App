@@ -702,3 +702,14 @@
 "review.discard.title" = "¿Descartar el resultado?";
 "review.discard" = "Descartar";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"start.rhythm.text" = "Toca vuestro ritmo. Después, aquí verás cada día dónde duermen los niños.";
+"start.rhythm.weeks" = "dos semanas";
+"start.rhythm.other" = "Otro ritmo";
+"start.paid.title" = "¿Quién ha pagado lo último para los niños?";
+"start.paid.text" = "Toca la casa y anota el importe.";
+"start.paid.step1" = "Alternio reparte el importe. Puedes cambiar la parte.";
+"start.paid.step2" = "Aquí verás quién da aún cuánto a quién.";
+"start.paid.step3" = "Si quieres, puedes enviar el estado por mensaje. %@ no necesita la app.";

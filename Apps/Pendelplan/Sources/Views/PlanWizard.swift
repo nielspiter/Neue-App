@@ -8,6 +8,8 @@ struct PlanWizard: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     var isOnboarding = false
+    /// Schon auf „Heute“ gewählter Rhythmus; zählt nur, solange es keinen Plan gibt.
+    var startModel: PlanModel?
     let onDone: () -> Void
 
     @State private var step = 0
@@ -111,6 +113,7 @@ struct PlanWizard: View {
         let known = store.data.children.map { KidName(id: $0.id, name: $0.name) }
         if !known.isEmpty { kids = known }
         draft = store.data.plan.map { PlanDraft(plan: $0, today: store.today) } ?? PlanDraft(today: store.today)
+        if !isEditing, let startModel { draft.model = startModel }
         step = firstStep
         // Nur für automatische Bildschirmfotos (`-shotWizardStep 2`).
         let shot = UserDefaults.standard.integer(forKey: "shotWizardStep")

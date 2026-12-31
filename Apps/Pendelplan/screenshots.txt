@@ -5,6 +5,13 @@ light
 12-heute-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today
 12b-ausgaben-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab expenses
 12c-kinder-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab children
+12-heute-leer-neu -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today -lookVariant bold
+12-heute-leer-neu-gross -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-heute-leer-neu-polnisch -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today -lookVariant bold -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12b-ausgaben-start -shotStage 2 -seedDemo YES -shotNoExpenses YES -core.devUnlock YES -startTab expenses
+12b-ausgaben-start-neu -shotStage 2 -seedDemo YES -shotNoExpenses YES -core.devUnlock YES -startTab expenses -lookVariant bold
+12b-ausgaben-start-neu-gross -shotStage 2 -seedDemo YES -shotNoExpenses YES -core.devUnlock YES -startTab expenses -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12b-ausgaben-start-neu-polnisch -shotStage 2 -seedDemo YES -shotNoExpenses YES -core.devUnlock YES -startTab expenses -lookVariant bold -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 01-einstieg -shotStage 0 -seedEmpty YES
 12e-bundesland -shotStage 0 -seedEmpty YES -shotQuestion 1
 12f-namensfrage -shotStage 1 -seedEmpty YES
@@ -44,6 +51,8 @@ light
 21-fr-kalender -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 21b-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 dark
+12-heute-leer-neu-dunkel -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today -lookVariant bold
+12b-ausgaben-start-neu-dunkel -shotStage 2 -seedDemo YES -shotNoExpenses YES -core.devUnlock YES -startTab expenses -lookVariant bold
 16-heute-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
 17-kalender-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
 16b-ausgaben-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses

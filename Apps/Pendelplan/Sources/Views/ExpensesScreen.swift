@@ -16,6 +16,7 @@ struct ExpensesScreen: View {
     @State private var showPlus = false
     @State private var confirmSettle = false
     @State private var message: ShareItems?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 58
 
     private var hasAccess: Bool { core.purchases.hasAccess }
@@ -23,14 +24,19 @@ struct ExpensesScreen: View {
     private var expenses: [Expense] { showsSample ? ExpenseSample.items(today: store.today) : store.data.expenses }
     private var open: [Expense] { expenses.filter { $0.status == .open }.sorted { $0.day > $1.day } }
     private var other: String { store.name(.other) }
+    /// Neue Gestaltung ohne Ausgabe; ohne Plus steht hier weiter das Beispiel.
+    private var showsStart: Bool { hasAccess && expenses.isEmpty && LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         FooterPage {
             VStack(alignment: .leading, spacing: 0) {
-                head
-                if expenses.isEmpty {
+                if showsStart {
+                    PaidByStart(names: store.houseNames) { editing = newExpense(paidBy: $0) }
+                } else if expenses.isEmpty {
+                    head
                     EmptyHouses(height: 170).padding(.horizontal, -Style.gutter).padding(.top, 32)
                 } else {
+                    head
                     houses
                     openRows
                     settled
@@ -73,7 +79,10 @@ struct ExpensesScreen: View {
 
     @ViewBuilder
     private var buttons: some View {
-        if hasAccess {
+        if showsStart {
+            // Von Hand geht es über die Häuser.
+            Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }.buttonStyle(.ink)
+        } else if hasAccess {
             ButtonPair {
                 Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }
                     .buttonStyle(.smallInk)
@@ -90,6 +99,12 @@ struct ExpensesScreen: View {
 
     private func newExpense() -> Expense {
         Expense(title: "", amountCents: 0, day: store.today, category: .clothing, myShare: store.data.share(for: .clothing))
+    }
+
+    private func newExpense(paidBy role: ParentRole) -> Expense {
+        var expense = newExpense()
+        expense.paidBy = role
+        return expense
     }
 
     /// Der Stand wird von Hand gesetzt; die App überweist nichts.

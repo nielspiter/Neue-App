@@ -702,3 +702,14 @@
 "review.discard.title" = "Resultaat weggooien?";
 "review.discard" = "Weggooien";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"start.rhythm.text" = "Tik jullie ritme aan. Daarna staat hier elke dag waar de kinderen slapen.";
+"start.rhythm.weeks" = "twee weken";
+"start.rhythm.other" = "Ander ritme";
+"start.paid.title" = "Wie heeft het laatst voor de kinderen betaald?";
+"start.paid.text" = "Tik op het huis en vul het bedrag in.";
+"start.paid.step1" = "Alternio verdeelt het bedrag. Je kunt het aandeel aanpassen.";
+"start.paid.step2" = "Hier staat dan wie wie nog hoeveel geeft.";
+"start.paid.step3" = "Je kunt de stand als bericht sturen als je wilt. %@ heeft de app daarvoor niet nodig.";

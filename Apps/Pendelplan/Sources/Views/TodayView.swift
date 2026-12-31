@@ -64,6 +64,9 @@ struct TodayView: View {
     @State private var editEvent: FamilyEvent?
     @State private var editPack = false
     @State private var showWizard = false
+    /// Neue Gestaltung ohne Plan: der angetippte Rhythmus.
+    @State private var startModel: PlanModel?
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showOpen = false
     /// Die eben hier beantwortete Anfrage: Bis „Fertig“ steht an ihrer Stelle der Weg zur Nachricht.
     @State private var answered: UUID?
@@ -76,7 +79,13 @@ struct TodayView: View {
 
     var body: some View {
         Group {
-            if let calculator = store.calculator { withPlan(calculator) } else { noPlan }
+            if let calculator = store.calculator {
+                withPlan(calculator)
+            } else if LookVariant.shown(lookRaw) == .bold {
+                RhythmStart(names: store.houseNames, onPick: { startModel = $0 }, onOther: { showWizard = true }, onScan: onScan)
+            } else {
+                noPlan
+            }
         }
         .pageBackground()
         .statusBarCover()
@@ -84,6 +93,7 @@ struct TodayView: View {
         .sheet(item: $editEvent) { EventEditor(event: $0, isNew: false) }
         .sheet(isPresented: $editPack) { PackListSheet() }
         .sheet(isPresented: $showWizard) { PlanWizard(onDone: {}) }
+        .sheet(item: $startModel) { PlanWizard(startModel: $0, onDone: {}) }
         .sheet(isPresented: $showOpen) {
             OpenItemsSheet(hidden: request?.openID) { target in
                 showOpen = false

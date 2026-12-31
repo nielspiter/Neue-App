@@ -702,3 +702,14 @@
 "review.discard.title" = "Discard the result?";
 "review.discard" = "Discard";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"start.rhythm.text" = "Tap your rhythm. After that, this page shows every day where the children sleep.";
+"start.rhythm.weeks" = "two weeks";
+"start.rhythm.other" = "Another rhythm";
+"start.paid.title" = "Who last paid for the children?";
+"start.paid.text" = "Tap the house and enter the amount.";
+"start.paid.step1" = "Alternio splits the amount. You can change the share.";
+"start.paid.step2" = "Then you see here who still gives whom how much.";
+"start.paid.step3" = "You can send the balance as a message if you like. %@ does not need the app for that.";

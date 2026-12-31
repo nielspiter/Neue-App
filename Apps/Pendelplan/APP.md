@@ -44,6 +44,11 @@ Regeln der Seiten:
 
 Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
 
+## Neue Gestaltung zum Vergleich (`LookVariant.bold`, nur Testversionen)
+Startargument `-lookVariant bold` oder „Ich“, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei leere Seiten (31.12.2026, `StartPages.swift`):
+„Heute“ ohne Plan zeigt vier Rhythmen als Straßen zum Antippen (`PlanWizard.startModel`), „Ausgaben“ ohne Ausgabe zwei Häuser: Antippen legt eine Ausgabe mit
+dieser Person an. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Datenblatt (geprüft in `Tests/DataSheetTests.swift`)
 - Zur Foto-Auswertung (Vermittlungs-Dienst, speichert nichts): die 1–2 Fotos des Dokuments, die Sprache und das Land
   (beides setzt der Kern automatisch) und das heutige Datum (`today`, damit Termine ohne Jahr richtig eingeordnet werden).
