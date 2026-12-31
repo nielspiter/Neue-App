@@ -423,6 +423,7 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Puoi disdire fino a 24 ore prima della scadenza nelle impostazioni dell’iPhone.";
 "paywall.reminder" = "Promemoria al giorno %d.";
 "paywall.reminder.ask" = "Promemoria al giorno %d se consenti le notifiche.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "journey.title.empty" = "%@: posto vuoto da quattro settimane.";
 "journey.title.none" = "Questa settimana c’è ancora molto posto.";
 "journey.title.one" = "Un posto è ben coperto questa settimana.";

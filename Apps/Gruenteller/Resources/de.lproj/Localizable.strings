@@ -424,6 +424,7 @@
 "paywall.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf in den iPhone-Einstellungen.";
 "paywall.reminder" = "Erinnerung an Tag %d.";
 "paywall.reminder.ask" = "Erinnerung an Tag %d, wenn du Mitteilungen erlaubst.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "journey.title.empty" = "Das %@-Feld blieb vier Wochen leer.";
 "journey.title.none" = "Diese Woche ist noch viel Platz.";
 "journey.title.one" = "Ein Platz ist diese Woche gut belegt.";

@@ -423,6 +423,7 @@
 "paywall.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente. Puedes cancelar hasta 24 horas antes del final en los ajustes del iPhone.";
 "paywall.reminder" = "Recordatorio el día %d.";
 "paywall.reminder.ask" = "Recordatorio el día %d si permites las notificaciones.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "journey.title.empty" = "%@: sitio vacío durante cuatro semanas.";
 "journey.title.none" = "Esta semana aún queda mucho sitio.";
 "journey.title.one" = "Un sitio está bien cubierto esta semana.";

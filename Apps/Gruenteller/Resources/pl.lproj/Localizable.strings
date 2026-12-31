@@ -423,6 +423,7 @@
 "paywall.terms.today" = "%@, pierwsza płatność dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem w ustawieniach iPhone’a.";
 "paywall.reminder" = "Przypomnienie w dniu %d.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %d, jeśli zezwolisz na powiadomienia.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "journey.title.empty" = "%@: miejsce puste od czterech tygodni.";
 "journey.title.none" = "W tym tygodniu jest jeszcze dużo miejsca.";
 "journey.title.one" = "Jedno miejsce jest w tym tygodniu dobrze pokryte.";

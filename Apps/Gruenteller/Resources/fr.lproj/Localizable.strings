@@ -423,6 +423,7 @@
 "paywall.terms.today" = "%@, premier prélèvement aujourd’hui. Renouvellement automatique. Résiliable jusqu’à 24 heures avant la fin dans les réglages de l’iPhone.";
 "paywall.reminder" = "Rappel au jour %d.";
 "paywall.reminder.ask" = "Rappel au jour %d si tu autorises les notifications.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "journey.title.empty" = "%@ : place restée vide quatre semaines.";
 "journey.title.none" = "Il reste beaucoup de place cette semaine.";
 "journey.title.one" = "Une place est bien remplie cette semaine.";

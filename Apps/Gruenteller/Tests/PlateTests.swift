@@ -138,6 +138,8 @@ final class PlateTests: XCTestCase {
         let charge = Calendar.current.date(byAdding: .day, value: 7, to: day)!
         XCTAssertTrue(yearly.terms(now: day).contains(charge.formatted(.dateTime.day().month(.wide))))
         XCTAssertTrue(yearly.terms(now: day).contains("29,99 €"))
+        XCTAssertTrue(yearly.renewalLine.contains("29,99 €"), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(yearly.renewalLine, T("paywall.renewsLine"))
         let noTrial = PlanLine(id: "a", isYearly: true, price: "29,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(noTrial.terms(now: day), T("paywall.terms.today", T("paywall.perYear", "29,99 €")))
     }

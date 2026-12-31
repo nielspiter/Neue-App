@@ -423,6 +423,7 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde in de iPhone-instellingen.";
 "paywall.reminder" = "Herinnering op dag %d.";
 "paywall.reminder.ask" = "Herinnering op dag %d, als je meldingen toestaat.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "journey.title.empty" = "%@: vak bleef vier weken leeg.";
 "journey.title.none" = "Deze week is er nog veel plek.";
 "journey.title.one" = "Eén plek is deze week goed gevuld.";

@@ -424,6 +424,7 @@
 "paywall.terms.today" = "%@, first charge today. Renews automatically. Cancel up to 24 hours before the end in your iPhone settings.";
 "paywall.reminder" = "Reminder on day %d.";
 "paywall.reminder.ask" = "Reminder on day %d if you allow notifications.";
+"paywall.renewsLine" = "%@, renews automatically";
 "journey.title.empty" = "%@ stayed empty for four weeks.";
 "journey.title.none" = "There is plenty of room this week.";
 "journey.title.one" = "One place is well covered this week.";
