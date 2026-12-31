@@ -1,37 +1,79 @@
 [
  {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "z8-heute-sehr-hoher-wert,z8-heute-sehr-hoher-wert-neu,z8-heute-sehr-hoher-wert-groesste-schrift-neu,z8-heute-sehr-hoher-wert-dunkel-neu,z0-frage-ziel,z0-frage-ziel-neu,z0-frage-ziel-groesste-schrift-neu,z0-frage-ziel-dunkel-neu"
+ },
+ {
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "34-ohne-netz,39-ergebnis-kein-fisch,90-ohne-netz-neu,91-ergebnis-kein-fisch-neu,94-klein-pl-ohne-netz-neu,96-ohne-netz-groesste-schrift-neu,97-ergebnis-kein-fisch-groesste-schrift-neu,99-ohne-netz-dunkel-neu"
+ },
+ {
+  "app": "SchlafTagebuch",
+  "zweig": "claude/pruef2-schlaftagebuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-gestellt-ohne-erlaubnis,04-gestellt-ohne-erlaubnis-neu,04-gestellt-ohne-erlaubnis-groesste-schrift-neu,04-gestellt-ohne-erlaubnis-dunkel-neu,07-verlauf-leer,07-verlauf-leer-neu,07-verlauf-leer-groesste-schrift-neu,07-verlauf-leer-dunkel-neu,04-gestellt-ohne-erlaubnis-polnisch-neu,04-gestellt-nie-gefragt-neu"
+ },
+ {
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-aufnahme-mikrofon-abgelehnt,03-aufnahme-mikrofon-abgelehnt-neu,03-aufnahme-mikrofon-abgelehnt-groesste-schrift-neu,03-aufnahme-mikrofon-abgelehnt-dunkel-neu,03-aufnahme-nur-ton,03-aufnahme-nur-ton-neu,03-aufnahme-nur-ton-groesste-schrift-neu,03-aufnahme-nur-ton-dunkel-neu,03-aufnahme-nur-ton-polnisch-neu"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "41-ergebnis-ohne-preis,41-ergebnis-ohne-preis-neu,41-ergebnis-ohne-preis-groesste-schrift-neu,41-ergebnis-ohne-preis-dunkel-neu,42-kein-eindeutiger-preis,42-kein-eindeutiger-preis-neu,42-kein-eindeutiger-preis-groesste-schrift-neu,42-kein-eindeutiger-preis-dunkel-neu"
+ },
+ {
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "33-senden-luecken,33-senden-luecken-neu,33-senden-luecken-groesste-schrift-neu,33-senden-luecken-dunkel-neu,34-foto-nichts-erkannt,34-foto-nichts-erkannt-neu,34-foto-nichts-erkannt-groesste-schrift-neu,34-foto-nichts-erkannt-dunkel-neu"
+ },
+ {
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "54-karte-ohne-wind,54-karte-ohne-wind-neu,54-karte-ohne-wind-groesste-schrift-neu,54-karte-ohne-wind-dunkel-neu,55-karte-kein-sitz-passt,55-karte-kein-sitz-passt-neu,55-karte-kein-sitz-passt-groesste-schrift-neu,55-karte-kein-sitz-passt-dunkel-neu"
+ },
+ {
+  "app": "Haltungscheck",
+  "zweig": "claude/pruef2-haltungscheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "36-video-nicht-erkannt,36-video-nicht-erkannt-neu,36-video-nicht-erkannt-groesste-schrift-neu,36-video-nicht-erkannt-dunkel-neu,37-erster-satz,37-erster-satz-neu,37-erster-satz-groesste-schrift-neu,37-erster-satz-dunkel-neu"
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "07-pruefen-gross-sonder,07n-pruefen-neu-gross,p2-pruefen-polnisch-sonder,p2n-pruefen-neu-polnisch-sonder"
+ },
+ {
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
   "fotos": true,
   "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
   "fotos": true,
   "tests": "ja",
   "namen": ""
- },
- {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
-  "fotos": true,
-  "tests": "ja",
-  "namen": ""
- },
- {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "06-pult-aus,06a-pult-ohne-erlaubnis,06c-pult-aus-ein-aus-weckt,06d-pult-aus-pl"
- },
- {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "16c-pl-kein-klares-zeichen,04-vorsicht"
  }
 ]
