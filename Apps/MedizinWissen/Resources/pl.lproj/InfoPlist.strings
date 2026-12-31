@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo fotografuje Twój skrypt, aby tworzyć fiszki i pytania egzaminacyjne. W tym celu zdjęcie jest wysyłane; Twoje skrypty zostają na tym iPhonie.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo odczytuje zdjęcia Twoich materiałów, aby tworzyć fiszki.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

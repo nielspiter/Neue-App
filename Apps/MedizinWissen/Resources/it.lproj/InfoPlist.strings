@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo fotografa i tuoi appunti per creare flashcard e domande d'esame. Per questo la foto viene inviata; i tuoi appunti restano su questo iPhone.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo legge le foto dei tuoi appunti per creare flashcard.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";

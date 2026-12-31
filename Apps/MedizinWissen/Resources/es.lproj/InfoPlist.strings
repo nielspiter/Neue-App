@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo fotografía tus apuntes para crear tarjetas y preguntas de examen. Para ello se envía la foto; tus apuntes se guardan en este iPhone.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo lee fotos de tus apuntes para crear tarjetas.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

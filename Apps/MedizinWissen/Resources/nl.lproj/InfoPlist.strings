@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo fotografeert je dictaat om er flashcards en examenvragen van te maken. Daarvoor wordt de foto verstuurd; je dictaten blijven op deze iPhone.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo leest foto's van je studiemateriaal om flashcards te maken.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo photographie vos cours pour en faire des fiches et des questions d'examen. La photo est envoyée à cet effet ; vos cours sont conservés sur cet iPhone.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo lit les photos de vos cours pour en faire des fiches.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

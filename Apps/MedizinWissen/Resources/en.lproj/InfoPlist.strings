@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "TintaTempo photographs your notes to make flashcards and exam questions. The photo is sent for this; your notes are kept on this iPhone.";
 "NSPhotoLibraryUsageDescription" = "TintaTempo reads photos of your study notes to make flashcards.";
 "CFBundleDisplayName" = "TintaTempo";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
