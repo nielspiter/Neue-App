@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "TensiNote n’utilise pas l’appareil photo. Aucune photo n’est prise.";
 "NSHealthShareUsageDescription" = "TensiNote importe la tension et le pouls d’Apple Health dans votre historique si vous l’activez dans les réglages. Les valeurs restent dans l’app sur cet iPhone.";
 "NSHealthUpdateUsageDescription" = "TensiNote enregistre dans Apple Health la tension et le pouls que vous saisissez ici, si vous l’activez dans les réglages.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

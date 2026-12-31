@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "O TensiNote não usa a câmara. Não são tiradas fotografias.";
 "NSHealthShareUsageDescription" = "O TensiNote importa a tensão e o pulso do Apple Health para o seu histórico, se o ligar nas definições. Os valores ficam na app neste iPhone.";
 "NSHealthUpdateUsageDescription" = "O TensiNote guarda no Apple Health a tensão e o pulso que registar aqui, se o ligar nas definições.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
