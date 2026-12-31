@@ -6,3 +6,4 @@
 
 "NSMicrophoneUsageDescription" = "Gdy opisujesz posiłek, Kalorama słucha tylko od stuknięcia przycisku mikrofonu do ponownego stuknięcia. To, co mówisz, zamienia na tekst.";
 "NSSpeechRecognitionUsageDescription" = "Kalorama korzysta z funkcji rozpoznawania mowy na tym iPhonie, by zamienić Twój mówiony opis posiłku na tekst. Dźwięk nie jest zapisywany ani wysyłany.";
+"NSPhotoLibraryAddUsageDescription" = "Do zapisywania udostępnianych obrazów w aplikacji Zdjęcia. Istniejące zdjęcia nie są odczytywane.";

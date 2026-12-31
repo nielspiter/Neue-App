@@ -1,6 +1,6 @@
 > **App-Name: Kalorama** (seit 28.12.2026 überall eingesetzt; vorher stand hier ein Platzhalter). GainPlate ist nur der Ordnername.
 
-# Kalorama (Arbeitsname GainPlate): Store-Angaben (Entwurf, Stand 3.12.2026, Ziele, Preise und Name angeglichen 28.12.2026)
+# Kalorama (Arbeitsname GainPlate): Store-Angaben (Entwurf, Stand 3.12.2026, Ziele, Preise und Name angeglichen 28.12.2026, Satz für Satz mit dem Code verglichen 31.12.2026)
 
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Die App ist seit 3.12.2026 ein Kalorienzähler
 mit Foto-KI für drei Ziele: **aufbauen**, **halten** und **Körperumbau**. Abnehmen ist aus und nicht wählbar.
@@ -33,34 +33,34 @@ Beschreibung 4000 Zeichen. Die Zahlen in Klammern sind nachgezählt (Zeichen; be
 
 **Werbetext (147):** Essen fotografieren, eine Circa-Zahl sehen und mit einem Tipp berichtigen. Für alle, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen.
 
-**Beschreibung (3472):**
+**Beschreibung (3475):**
 
-Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Du fotografierst dein Essen, Kalorama schätzt die Nährwerte, und du siehst, wo du heute stehst. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
+Fotografiere dein Essen, und Kalorama schätzt Kalorien und Nährwerte. Du siehst sofort, was heute noch fehlt. Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
 
 DEIN ZIEL
-• Aufbauen: ein Tagesziel mit kleinem Überschuss aus wenigen Fragen, mit der Formel dahinter. Trainingstage bekommen auf Wunsch einen Zuschlag obendrauf. Nach einer Foto-Schätzung schlägt „Teller aufwerten“ zwei passende Zugaben mit festen Werten vor, etwa einen Löffel Olivenöl zur Pasta.
+• Aufbauen: ein Tagesziel mit kleinem Überschuss aus wenigen Fragen, mit der Formel dahinter. Trainingstage bekommen auf Wunsch einen Zuschlag obendrauf. Nach einer Foto-Schätzung zeigt dir „Teller aufwerten“ zwei passende Zugaben mit festen Werten, etwa einen Löffel Olivenöl zur Pasta.
 • Halten: ein Tagesziel bei deinem geschätzten Verbrauch, ohne Überschuss. Das Ziel lässt sich jederzeit wechseln oder sperren.
 • Körperumbau: ein Tagesziel wie beim Halten, Eiweiß und Maße stehen vorne. Keine Zusage, dass sich dein Körper verändert.
 
 ESSEN EINTRAGEN
-• Foto: Kalorama schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine Circa-Zahl, zum Beispiel „ca. 650 kcal“. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
-• Ist etwas auf dem Foto schwer zu sehen, etwa Öl, Soße oder die Tellergröße, fragt Kalorama eine Sache nach, statt eine Zahl vorzutäuschen.
+• Foto: Kalorama schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine klare Zahl, zum Beispiel „ca. 650 kcal“, ohne Rückfrage. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
+• Nicht aufgegessen? Fotografiere den Rest, Kalorama rechnet den Anteil aus.
 • Ohne Foto: Strichcode scannen, Lebensmittel suchen, Nährwert-Etikett lesen, eine eigene Zahl eintragen oder eigene Gerichte aus Zutaten anlegen.
 • Beschreiben statt fotografieren, auch per Sprache. Speisekarte oder Rezept fotografieren und nur übernehmen, was du bestätigst.
-• „Oft gegessen“ trägt Wiederholtes mit einem Tipp ein.
+• „Zuletzt“ und „Gemerkt“: Wiederholtes mit einem Tipp eintragen.
 
 PLANEN UND DRANBLEIBEN
 • Wochen-Abgleich: Passt dein Tagesziel noch zu deiner Waage? Ein Vorschlag, du entscheidest.
-• Wochenplan mit einfachen Gerichten, auch pflanzlich oder glutenfrei, und Einkaufsliste.
+• Wochenplan mit einfachen Gerichten, auch pflanzlich oder ohne Gluten (keine Allergie-Garantie), und Einkaufsliste.
 • Gewicht mit Trend, Körpermaße, Körperfett und Fortschrittsfotos.
 • Widgets, Erinnerungen ans Essen und Wiegen, Serie ohne Strafe.
-• Zahlenarme Ansicht: Heute, Tagebuch und Fortschritt ohne Kalorien und Gramm.
+• Zahlenarme Ansicht: Heute und Fortschritt ohne Kalorien und Gramm.
 • Apple Health, jede Art einzeln und nur, wenn du sie einschaltest: liest Gewicht, Körperfett, Schritte, Trainings und Ernährung aus anderen Apps; schreibt Tagessummen der Nährwerte und deine Wiegungen.
 • Export als Tabelle oder PDF-Bericht, verschlüsselte Sicherung.
 
 GRATIS UND PREMIUM
 • Für immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Widgets, Export und Sicherung.
-• Premium: Schätzen per Foto oder Text (auch Speisekarte und Rezept), Wochenplan, Wochen-Abgleich und tiefe Auswertungen. 7 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
+• Premium: Schätzen per Foto oder Text (auch Speisekarte und Rezept), Wochenplan, neues Tagesziel im Wochen-Abgleich und tiefe Auswertungen. 7 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
 • Nach Test- oder Abo-Ende bleibt alles Eingetragene lesbar.
 
 GUT ZU WISSEN
@@ -78,34 +78,34 @@ GUT ZU WISSEN
 
 **Promotional text (142):** Snap your food, see an approximate number and correct it with one tap. For anyone who wants to build muscle, gain weight or keep their weight.
 
-**Description (3268):**
+**Description (3278):**
 
-Kalorama is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. Snap your food, Kalorama estimates the nutrition values, and you see where you stand today. No account: your diary is kept on your iPhone.
+Snap your food and Kalorama estimates calories and nutrition. You see at once what is left for today. Kalorama is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. No account: your diary is kept on your iPhone.
 
 YOUR GOAL
-• Build up: a daily goal with a small surplus from a few questions, with the formula behind it. Training days can get an extra on top. After a photo estimate, "Upgrade this plate" suggests two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
+• Build up: a daily goal with a small surplus from a few questions, with the formula behind it. Training days can get an extra on top. After a photo estimate, "Upgrade this plate" shows two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
 • Maintain: a daily goal at your estimated energy use, without a surplus. Switch or lock your goal at any time.
 • Body recomposition: a daily goal like maintaining, with protein and measurements up front. No promise that your body changes.
 
 LOG YOUR FOOD
-• Photo: Kalorama estimates calories, protein, carbs and fat and shows an approximate number, for example "approx. 650 kcal". It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
-• If something is hard to see on the photo, such as oil, sauce or the plate size, Kalorama asks one thing instead of pretending to know.
+• Photo: Kalorama estimates calories, protein, carbs and fat and shows one clear number, for example "approx. 650 kcal", without asking back. It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
+• Didn't finish? Photograph the leftovers and Kalorama works out how much you ate.
 • No photo needed: scan a barcode, search foods, read a nutrition label, enter your own number or build your own dishes from ingredients.
 • Describe instead of snapping, also by voice. Snap a menu or a recipe and keep only what you confirm.
-• "Eaten often" logs repeats with one tap.
+• Log repeats with one tap from "Recent" and "Saved".
 
 PLAN AND STAY ON TRACK
 • Weekly check: does your daily goal still fit your scale? One suggestion, you decide.
-• A week of simple dishes, also plant-based or gluten-free, with a shopping list.
+• A week of simple dishes, also plant-based or without gluten (no allergy guarantee), with a shopping list.
 • Weight with trend, body measurements, body fat and progress photos.
 • Widgets, reminders for meals and weighing, a streak without penalties.
-• Fewer-numbers view: Today, Diary and Progress without calories and grams.
+• Fewer numbers: Today and Progress without calories and grams.
 • Apple Health, each type on its own and only if you switch it on: reads weight, body fat, steps, workouts and nutrition from other apps; writes daily nutrition totals and your weigh-ins.
 • Export as a table or PDF report, encrypted backup.
 
 FREE AND PREMIUM
 • Free forever: diary, logging by hand, search, barcode, label, own dishes, weight, history, goals, reminders, widgets, export and backup.
-• Premium: estimates by photo or text (also menus and recipes), the week plan, the weekly check and in-depth analyses. Try it free for 7 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
+• Premium: estimates by photo or text (also menus and recipes), the week plan, a new daily goal from the weekly check and in-depth analyses. Try it free for 7 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
 • After the trial or subscription ends, everything you logged stays readable.
 
 GOOD TO KNOW
@@ -129,7 +129,7 @@ sich dort etwas, muss es hier mit.
 
 **Werbetext (145, ersetzt den Standard):** Essen fotografieren, eine Circa-Zahl sehen und mit einem Tipp berichtigen. Zum Aufbauen, Halten oder langsamen Abnehmen, mit festen Untergrenzen.
 
-**Erster Satz der Beschreibung (ersetzt den Standard):** Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen, ihr Gewicht halten oder langsam abnehmen wollen.
+**Satz „Kalorama ist ein Kalorienzähler …“ im ersten Absatz (ersetzt den Standard):** Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen, ihr Gewicht halten oder langsam abnehmen wollen.
 
 **Zusätzlicher Punkt unter DEIN ZIEL (nach „Halten“ einfügen):**
 • Abnehmen: langsam und mit Untergrenze. Das Tempo im Plan ist begrenzt (höchstens etwa 0,5 kg pro Woche, unter BMI 22 höchstens 0,25 kg); das ist eine Grenze, keine Zusage. Das Kalorienziel bleibt über deiner Untergrenze (mindestens 1.200 kcal, Männer 1.500 kcal), das Zielgewicht über BMI 18,5. Nicht unter BMI 20, ab 65, in Schwangerschaft, Stillzeit oder bei einigen Erkrankungen; dann bietet Kalorama Halten an. Am Ziel endet es von selbst. Kein Lob fürs Wenig-Essen.
@@ -138,13 +138,13 @@ sich dort etwas, muss es hier mit.
 
 **Stichwörter (94 Bytes, ersetzen den Standard):** kalorien,eiweiß,makros,abnehmen,zunehmen,muskelaufbau,gewicht halten,ernährung,tagebuch,bulk
 
-Länge der ganzen Beschreibung mit diesen Bausteinen: 3993 Zeichen (Grenze 4000).
+Länge der ganzen Beschreibung mit diesen Bausteinen: 3995 Zeichen (Grenze 4000).
 
 ### Variante EN
 
 **Promotional text (140, replaces the default):** Snap your food, see an approximate number and correct it with one tap. To build up, maintain or lose weight slowly, with fixed lower limits.
 
-**First sentence of the description (replaces the default):** Kalorama is a calorie counter for adults who want to build muscle, gain weight, keep their weight steady or lose weight slowly.
+**Sentence "Kalorama is a calorie counter …" in the first paragraph (replaces the default):** Kalorama is a calorie counter for adults who want to build muscle, gain weight, keep their weight steady or lose weight slowly.
 
 **Extra point under YOUR GOAL (insert after "Maintain"):**
 • Lose weight: slowly and with a lower limit. The pace in your plan is capped (at most about 0.5 kg a week, below BMI 22 at most 0.25 kg); this is a limit, not a promise. Your calorie goal stays above your lower limit (at least 1,200 kcal, men 1,500 kcal), your target weight above BMI 18.5. Not below BMI 20, from age 65, in pregnancy, while breastfeeding or with some illnesses; Kalorama then offers to maintain. It ends on its own at your target. No praise for eating little.
@@ -153,7 +153,7 @@ Länge der ganzen Beschreibung mit diesen Bausteinen: 3993 Zeichen (Grenze 4000)
 
 **Keywords (99 bytes, replace the default):** calories,protein,macros,lose weight,gain weight,muscle,maintain weight,nutrition,food diary,barcode
 
-Length of the whole description with these parts: 3804 characters (limit 4000).
+Length of the whole description with these parts: 3813 characters (limit 4000).
 
 ## Datenschutz-Angaben in App Store Connect („App-Datenschutz“)
 
@@ -225,7 +225,7 @@ Englisch, weil die Prüfer meist Englisch lesen. Standard (ohne Abnehmen):
 > AI: photos and typed descriptions are sent to our relay (Cloudflare Worker, stores nothing) and analysed by OpenAI,
 > only after the user agrees on the consent screen that names the provider. Results are shown as one approximate number
 > ("approx. 650 kcal") that the user can correct.
-> HealthKit: each type is off by default and only switched on by the user in the Plan tab (search "Apple Health"). Read: body weight,
+> HealthKit: each type is off by default and only switched on by the user in the Profile tab (search "Apple Health"). Read: body weight,
 > body fat, steps, workouts and nutrition from other apps. Write: daily totals of calories, protein, carbs and fat, and
 > the user's own weigh-ins. Health values never leave the device.
 > Widgets: "kcal to go" for home and lock screen, read only local app-group data.
@@ -260,8 +260,8 @@ Der Prüfer vergleicht diese Liste vor dem Einreichen mit den hochgeladenen Bild
 ## Bildschirmfotos: ein Satz je Ziel
 
 Namen aus `screenshots.txt`, Bilder unter `docs/screenshots/GainPlate-<Name>.jpg`. Apple nimmt bis zu 10 je Satz.
-Reihenfolge ist ein Vorschlag; der Inhaber bestätigt sie. Für alle Sätze gilt: Die Bilder zeigen den Arbeitsnamen
-„GainPlate“ (zum Beispiel `1-fragebogen`: „Ein Beispiel-Ergebnis aus GainPlate“). Steht der Name fest, alle neu aufnehmen.
+Reihenfolge ist ein Vorschlag; der Inhaber bestätigt sie. Für alle Sätze gilt: Mit dem Namen
+„Kalorama“ und dem heutigen Aussehen neu aufnehmen; ältere Bilder können noch „GainPlate“ zeigen.
 
 ### Satz „Aufbauen“ (Standard, 10)
 
@@ -274,7 +274,7 @@ Reihenfolge ist ein Vorschlag; der Inhaber bestätigt sie. Für alle Sätze gilt
 7. `3e-wochenplan`: Wochenplan
 8. `5f-abgleich-zaehler`: Wochen-Abgleich
 9. `11f-gewicht-detail`: Gewicht mit Trend
-10. `16d-bezahlseite-14-tage`: ehrliche Bezahlseite mit 7 Tagen gratis
+10. `16d-bezahlseite-14-tage`: ehrliche Bezahlseite mit 7 Tagen gratis (der Dateiname ist alt)
 
 Fehlt: ein Bild mit der Karte „Teller aufwerten“ (in `4-ergebnis` nicht zu sehen).
 
@@ -330,7 +330,7 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 ## Offen vor dem Einreichen (nicht in diesem Text lösbar)
 
 - App-Name: Kalorama, in der App und in diesem Text eingesetzt. Offen ist nur noch die Markenprüfung (siehe `UEBERGABE.md`).
-- Store-Bildschirmfotos: Reihenfolge bestätigen, fehlende Bilder für „Halten“ aufnehmen, nach der Namenswahl alle neu.
+- Store-Bildschirmfotos: Reihenfolge bestätigen, fehlende Bilder für „Halten“ aufnehmen, alle mit dem Namen „Kalorama“ neu.
 - Datenschutzseite veröffentlichen mit Name und Anschrift des Inhabers und dem heutigen Stand zu Apple Health.
 - „Kurz definieren“ hängt am selben Schalter wie Abnehmen und ist aus; es steht deshalb nicht im Store-Text.
 - Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
@@ -345,5 +345,6 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - Vorschau-Punkte, die der Inhaber wählt (Aussehen, Bilanz-Form, Profil-Reihenfolge, Wochenleiste, Mahlzeiten,
   Messstreifen, weniger Ringe, Ergebnis-Kopf, Eintragen-Blatt, ein einziges Zunehmen, Sollbereich), müssen vor der
   Einreichung als Werkswert im Code stehen. Ohne Vorschau-Seite gelten im App Store sonst die Werkswerte (alles „Bisher“
-  bzw. aus), egal was am Testgerät eingeschaltet war. Stand 10.12.2026: noch keine Wahl getroffen.
+  bzw. aus), egal was am Testgerät eingeschaltet war. Der Inhaber hat am 13.12.2026 gewählt (`docs/auftraege/gainplate-auswahl-2026-12-13.md`);
+  vor der Einreichung prüfen, dass jede Wahl als Werkswert im Code steht.
 - Freigabetest mit dem Veröffentlichungs-Modell (braucht OpenAI-Guthaben und das Ja des Inhabers zur Modellwahl).

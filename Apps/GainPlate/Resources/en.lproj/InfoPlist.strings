@@ -5,3 +5,4 @@
 
 "NSMicrophoneUsageDescription" = "Kalorama only listens after you tap the microphone button while describing a meal, until you tap it again, and turns what you say into text.";
 "NSSpeechRecognitionUsageDescription" = "Kalorama turns your spoken description of a meal into text with speech recognition on this iPhone. The audio is not stored or sent.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

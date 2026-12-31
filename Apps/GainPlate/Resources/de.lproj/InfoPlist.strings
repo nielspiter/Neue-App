@@ -5,3 +5,4 @@
 
 "NSMicrophoneUsageDescription" = "Kalorama hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text.";
 "NSSpeechRecognitionUsageDescription" = "Kalorama wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

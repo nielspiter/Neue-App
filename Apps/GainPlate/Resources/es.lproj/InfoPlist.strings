@@ -6,3 +6,4 @@
 
 "NSMicrophoneUsageDescription" = "Cuando describes una comida, Kalorama solo te escucha desde que tocas el botón del micrófono hasta que vuelves a tocarlo y convierte lo que dices en texto.";
 "NSSpeechRecognitionUsageDescription" = "Kalorama convierte en texto lo que dices al describir una comida con el reconocimiento de voz de este iPhone. El audio no se guarda ni se envía.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

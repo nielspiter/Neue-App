@@ -6,3 +6,4 @@
 
 "NSMicrophoneUsageDescription" = "Als je een maaltijd beschrijft, luistert Kalorama pas nadat je op de microfoonknop tikt. Kalorama zet wat je zegt om in tekst en stopt met luisteren zodra je opnieuw op de knop tikt.";
 "NSSpeechRecognitionUsageDescription" = "Kalorama zet je gesproken beschrijving van een maaltijd om in tekst met spraakherkenning op deze iPhone. Het geluid wordt niet opgeslagen of verstuurd.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";

@@ -6,3 +6,4 @@
 
 "NSMicrophoneUsageDescription" = "Ao descreveres uma refeição, a Kalorama só te ouve entre o primeiro e o segundo toque no botão do microfone. O que dizes é convertido em texto.";
 "NSSpeechRecognitionUsageDescription" = "A Kalorama usa o reconhecimento de voz neste iPhone para converter em texto a tua descrição da refeição. O áudio não é guardado nem enviado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
