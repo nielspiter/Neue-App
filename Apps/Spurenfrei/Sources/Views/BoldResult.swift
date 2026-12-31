@@ -17,10 +17,7 @@ struct FoodPlate: View {
         // Größere Schrift bekommt die Tafel, damit die Namen mitwachsen.
         if dynamicTypeSize <= .large && PlateZone.isRound(zones) {
             ViewThatFits(in: .horizontal) {
-                round(PlatePlan.large)
-                round(PlatePlan.medium)
-                round(PlatePlan.small)
-                round(PlatePlan.tiny)
+                ForEach(PlatePlan.fitting(zones), id: \.diameter) { plan in round(plan) }
                 panel
             }
             .frame(maxWidth: .infinity)
@@ -43,31 +40,36 @@ struct FoodPlate: View {
         .background(Circle().fill(tone.tint))
         .overlay(Circle().strokeBorder(tone.headline, lineWidth: PlatePlan.border))
         .padding(.vertical, plan.air)
+        // Der große Kreis kommt erst ab dieser Breite; auf dem kleinen iPhone bliebe sonst sein unterer Teil unter der Leiste.
+        .frame(minWidth: plan.room, idealWidth: plan.room, maxWidth: .infinity)
     }
 
+    /// Die Stufe steht immer über ihren Lebensmitteln; die untere sitzt in der Trennlinie, wo der Kreis am breitesten ist.
     private func halves(_ top: PlateZone, _ bottom: PlateZone, plan: PlatePlan) -> some View {
-        let half: CGFloat = plan.diameter / 2
+        let side: CGFloat = plan.diameter / 2 - plan.edge
         return VStack(spacing: 0) {
             VStack(spacing: PlatePlan.rowGap) {
                 caption(top.status, size: plan.captionSize)
                 foods(top.hits, picture: plan.picture, plan: plan)
             }
-            .padding(.bottom, plan.edge)
-            .frame(height: half, alignment: .bottom)
-            VStack(spacing: PlatePlan.rowGap) {
-                foods(bottom.hits, picture: plan.picture, plan: plan)
-                caption(bottom.status, size: plan.captionSize)
+            .frame(height: side, alignment: .bottom)
+            HStack(spacing: 10) {
+                divider
+                caption(bottom.status, size: plan.captionSize).fixedSize()
+                divider
             }
-            .padding(.top, plan.edge)
-            .frame(height: half, alignment: .top)
+            .frame(height: plan.edge * 2)
+            foods(bottom.hits, picture: plan.picture, plan: plan)
+                .frame(height: side, alignment: .top)
         }
         .frame(width: plan.diameter)
-        .background {
-            Rectangle()
-                .fill(tone.headline.opacity(0.35))
-                .frame(height: 2)
-                .accessibilityHidden(true)
-        }
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(tone.headline.opacity(0.35))
+            .frame(height: 2)
+            .accessibilityHidden(true)
     }
 
     private func single(_ zone: PlateZone, plan: PlatePlan) -> some View {
@@ -100,12 +102,7 @@ struct FoodPlate: View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return VStack(spacing: 14) {
             ForEach(Array(zones.enumerated()), id: \.element.id) { index, zone in
-                if index > 0 {
-                    Rectangle()
-                        .fill(tone.headline.opacity(0.35))
-                        .frame(height: 2)
-                        .accessibilityHidden(true)
-                }
+                if index > 0 { divider }
                 VStack(spacing: 10) {
                     captionLabel(zone.status).font(theme.font(.headline, weight: .semibold))
                     LazyVGrid(columns: columns, spacing: 12) {
@@ -148,7 +145,7 @@ struct FoodPlate: View {
         let food: FoodItem = FoodItem.of(hit)
         let word: String = CheckReport.statusWord(hit.status, tracesMatter: verdict.tracesMatter)
         return VStack(spacing: PlatePlan.nameGap) {
-            FoodPicture(image: food.image, size: picture)
+            FoodPicture(image: food.image, size: picture, hasBack: false)
             Text(food.name)
                 .font(font)
                 .foregroundStyle(BoldLook.ink)
@@ -162,7 +159,7 @@ struct FoodPlate: View {
 }
 
 /// „Kein Treffer“: kleiner gestrichelter Kreis, darin blass, wonach gesucht wurde. Kein Haken, kein Grün;
-/// die Warnung darunter ist das Größte nach der Überschrift.
+/// er steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
 struct SearchedCircle: View {
     @Environment(\.theme) private var theme
     /// Wächst mit der Schrift, damit das Wort im Kreis lesbar bleibt.
@@ -210,7 +207,7 @@ struct SearchedCircle: View {
             HStack(alignment: .top, spacing: 3 * unit) {
                 ForEach(shown) { item in
                     VStack(spacing: 2) {
-                        FoodPicture(image: item.image, size: picture * unit)
+                        FoodPicture(image: item.image, size: picture * unit, hasBack: false)
                             .saturation(0.55)
                             .opacity(0.55)
                         if isInside {
@@ -240,20 +237,20 @@ struct SearchedCircle: View {
     }
 }
 
-/// „Unklar“ ohne Treffer: gestrichelter Kreis mit Fragezeichen und dem Wort; was zu tun ist, steht groß darunter.
+/// „Unklar“ ohne Treffer: gestrichelter Kreis mit Fragezeichen und dem Wort; was zu tun ist, steht groß darüber.
 struct QuestionCircle: View {
     @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
     let tone: VerdictTone
 
     var body: some View {
-        let size: CGFloat = 168 * unit
-        VStack(spacing: 6 * unit) {
+        let size: CGFloat = 132 * unit
+        VStack(spacing: 4 * unit) {
             Image(systemName: FindingStatus.possible.symbol)
-                .font(.system(size: 60 * unit, weight: .bold))
+                .font(.system(size: 46 * unit, weight: .bold))
                 .accessibilityHidden(true)
             // Ohne gewählte Allergene ist nicht das Etikett unklar, es fehlt die Auswahl.
             if tone != .neutral {
-                Text(T("cross.status.unclear")).font(.system(size: 18 * unit, weight: .semibold))
+                Text(T("cross.status.unclear")).font(.system(size: 17 * unit, weight: .semibold))
             }
         }
         .foregroundStyle(tone.symbolColor)
@@ -275,7 +272,7 @@ private struct DashedRing: View {
     }
 }
 
-/// Wichtigster Satz unter dem Kreis, groß und fett; auf schmalen iPhones eine Stufe kleiner, damit er ohne Rollen ganz dasteht.
+/// Wichtigster Satz direkt unter dem Urteil, groß und fett; auf schmalen iPhones eine Stufe kleiner, damit er ohne Rollen ganz dasteht.
 struct BigWarning: View {
     @Environment(\.theme) private var theme
     let text: String

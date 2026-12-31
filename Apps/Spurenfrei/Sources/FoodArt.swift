@@ -33,6 +33,11 @@ struct FoodItem: Identifiable, Equatable {
         return "food_" + allergen.rawValue + (trace ? "_trace" : "")
     }
 
+    /// Muschelkrümel sind fast schwarz und gingen im Dunkeln ohne Scheibe unter; alle anderen Bilder sind hell genug.
+    static func darkLift(_ image: String) -> Double {
+        image == "food_molluscs_trace" ? 0.25 : 0
+    }
+
     /// Kiwi heißt in allen acht Sprachen fast gleich. Die Frucht ist gelb mit brauner Schale: Grün hieße hier „gut“.
     static func ownImage(_ entry: String, trace: Bool) -> String? {
         let names: Set<String> = ["kiwi", "kiwis", "kiwifruit", "kiwi fruit"]
@@ -178,20 +183,38 @@ struct PlatePlan: Equatable {
     let gap: CGFloat
     let nameSize: CGFloat
     let captionSize: CGFloat
-    /// Abstand der Bilder zur Trennlinie.
+    /// Halbe Höhe der Trennlinie mit dem Stufenwort darin; so weit bleiben Bilder und Namen von der Mitte weg.
     let edge: CGFloat
     /// Luft über und unter dem Teller.
     let air: CGFloat
+    /// Ab dieser Breite der Seite.
+    let room: CGFloat
 
     static let border: CGFloat = 4
     static let nameGap: CGFloat = 2
     static let rowGap: CGFloat = 4
 
-    static let large = PlatePlan(diameter: 380, picture: 88, itemWidth: 104, gap: 26, nameSize: 18, captionSize: 19, edge: 10, air: 34)
-    static let medium = PlatePlan(diameter: 326, picture: 68, itemWidth: 94, gap: 14, nameSize: 17, captionSize: 18, edge: 6, air: 12)
-    static let small = PlatePlan(diameter: 296, picture: 58, itemWidth: 86, gap: 12, nameSize: 16, captionSize: 17, edge: 5, air: 8)
-    static let tiny = PlatePlan(diameter: 264, picture: 50, itemWidth: 78, gap: 8, nameSize: 15, captionSize: 15, edge: 4, air: 4)
+    static let large = PlatePlan(diameter: 380, picture: 82, itemWidth: 104, gap: 26, nameSize: 18, captionSize: 19, edge: 15, air: 14,
+                                 room: 380)
+    static let medium = PlatePlan(diameter: 326, picture: 64, itemWidth: 94, gap: 14, nameSize: 17, captionSize: 18, edge: 14, air: 12,
+                                  room: 345)
+    static let small = PlatePlan(diameter: 296, picture: 52, itemWidth: 86, gap: 12, nameSize: 16, captionSize: 17, edge: 13, air: 0,
+                                 room: 296)
+    static let tiny = PlatePlan(diameter: 264, picture: 44, itemWidth: 78, gap: 8, nameSize: 15, captionSize: 15, edge: 12, air: 0,
+                                room: 264)
     static let all: [PlatePlan] = [large, medium, small, tiny]
+
+    /// Nur eine Reihe: kleiner Kreis, der seinen Inhalt füllt, statt eines großen mit viel leerer Fläche.
+    static let rowWide = PlatePlan(diameter: 288, picture: 72, itemWidth: 96, gap: 14, nameSize: 17, captionSize: 18, edge: 14, air: 6,
+                                   room: 345)
+    static let rowSmall = PlatePlan(diameter: 232, picture: 60, itemWidth: 80, gap: 8, nameSize: 16, captionSize: 17, edge: 13, air: 0,
+                                    room: 232)
+    static let oneRow: [PlatePlan] = [rowWide, rowSmall]
+
+    /// Maße zum Inhalt, das größte zuerst.
+    static func fitting(_ zones: [PlateZone]) -> [PlatePlan] {
+        zones.count == 1 && zones[0].rows.count == 1 ? oneRow : all
+    }
 
     /// Bilder bei nur einer Stufe: eine Reihe groß, zwei Reihen etwas kleiner.
     func singlePicture(rows: Int) -> CGFloat { rows == 1 ? picture * 1.25 : picture * 0.85 }

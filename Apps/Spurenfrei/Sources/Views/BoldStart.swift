@@ -26,6 +26,9 @@ struct FoodPicture: View {
     @Environment(\.colorScheme) private var scheme
     let image: String?
     let size: CGFloat
+    /// Scheibe hinter dem Bild im Dunkeln. Auf dem Teller und im Kreis nicht: Dort trägt schon die Fläche, und Krümel ragten
+    /// über den Rand der Scheibe.
+    var hasBack = true
 
     var body: some View {
         Group {
@@ -33,7 +36,8 @@ struct FoodPicture: View {
                 Image(image)
                     .resizable()
                     .scaledToFit()
-                    .background { if scheme == .dark { Circle().fill(BoldLook.foodBack).padding(-2) } }
+                    .background { if scheme == .dark && hasBack { Circle().fill(BoldLook.foodBack).padding(-2) } }
+                    .brightness(scheme == .dark && !hasBack ? FoodItem.darkLift(image) : 0)
             } else {
                 Circle()
                     .fill(BoldLook.foodBack)

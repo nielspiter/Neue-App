@@ -1367,14 +1367,18 @@ struct CheckReport: View {
 
 // MARK: Neue Gestaltung
 
-/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil mit Garantie-Hinweis, Teller, Warnungen. Zweite Ebene
+/// Ergebnis der neuen Gestaltung. Seite (`boldAnswer`): Urteil mit Garantie-Hinweis, dann der Teller
+/// mit den Treffern, ohne Treffer zuerst Rat und Warnungen, dann der Kreis. Zweite Ebene
 /// (`boldDetails`, hinter der Produktzeile): gelesene Liste, Fundstellen, weitere Allergene, Suchwörter, berichtigen, lange Hinweise.
 private extension CheckReport {
     var boldAnswer: some View {
         let flagged: [CrossCheck] = CrossCheck.flagged(others, below: verdict.level)
+        let plate: ResultPlate = ResultPlate.of(verdict)
         return VStack(alignment: .leading, spacing: 12) {
             boldHead
-            boldPlate
+            // Mit Treffern gibt der Teller die Antwort. Ohne Treffer kommen Rat und Warnungen zuerst und der Kreis danach: Auf dem
+            // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und der Kreis wirkte wie eine Entwarnung.
+            if plate == .foods { FoodPlate(verdict: verdict) } else { boldAdvice(plate) }
             if showsNextStep && !verdict.hits.isEmpty { nextStepLine }
             if let open = CheckReport.openListText(verdict: verdict, analysis: analysis) { boldOpenList(open) }
             if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
@@ -1382,6 +1386,7 @@ private extension CheckReport {
                 OtherPersonCard(other: other, onSwitch: switchAction(to: other.id))
             }
             if CheckReport.showsChangeNotice(changes) { changeCard(changes ?? []) }
+            boldCircle(plate)
             if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
         }
     }
@@ -1412,17 +1417,17 @@ private extension CheckReport {
         .padding(.top, 8)
     }
 
+    func boldAdvice(_ plate: ResultPlate) -> some View {
+        let text: String = plate == .noHit ? T("verdict.none.warning") : AllergenCheck.nextStep(verdict, personName: personName)
+        return BigWarning(text: text)
+    }
+
     @ViewBuilder
-    var boldPlate: some View {
-        switch ResultPlate.of(verdict) {
-        case .foods:
-            FoodPlate(verdict: verdict)
-        case .question:
-            QuestionCircle(tone: VerdictTone.of(verdict))
-            BigWarning(text: AllergenCheck.nextStep(verdict, personName: personName))
-        case .noHit:
-            SearchedCircle(items: FoodItem.all(profile))
-            BigWarning(text: T("verdict.none.warning"))
+    func boldCircle(_ plate: ResultPlate) -> some View {
+        switch plate {
+        case .foods: EmptyView()
+        case .question: QuestionCircle(tone: VerdictTone.of(verdict))
+        case .noHit: SearchedCircle(items: FoodItem.all(profile))
         }
     }
 

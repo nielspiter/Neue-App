@@ -158,6 +158,7 @@ final class LookVariantTests: XCTestCase {
         for plan in PlatePlan.all {
             let name: CGFloat = (plan.nameSize * 1.22).rounded(.up)
             let caption: CGFloat = (plan.captionSize * 1.22).rounded(.up)
+            XCTAssertGreaterThanOrEqual(plan.edge * 2, caption, "Stufenwort passt in die Trennlinie")
             let picturesTop: CGFloat = plan.edge + name * 2 + PlatePlan.nameGap + plan.picture
             XCTAssertGreaterThanOrEqual(plan.halfChord(at: picturesTop), plan.halfRow, "\(plan.diameter) zwei Stufen")
             let captionEnd: CGFloat = picturesTop + PlatePlan.rowGap + caption
@@ -167,6 +168,31 @@ final class LookVariantTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(plan.halfChord(at: single), plan.halfRow, "\(plan.diameter) eine Stufe")
             XCTAssertGreaterThanOrEqual(plan.nameSize, 15)
         }
+        for plan in PlatePlan.oneRow {
+            let name: CGFloat = (plan.nameSize * 1.22).rounded(.up)
+            let caption: CGFloat = (plan.captionSize * 1.22).rounded(.up)
+            let content: CGFloat = caption + PlatePlan.rowGap + plan.singlePicture(rows: 1) + PlatePlan.nameGap + name * 2
+            XCTAssertGreaterThanOrEqual(plan.halfChord(at: content / 2), plan.halfRow, "\(plan.diameter) eine Reihe")
+            XCTAssertGreaterThanOrEqual(plan.nameSize, 15)
+        }
+    }
+
+    /// Auf dem kleinen iPhone (335 Punkt Breite) passt der Teller zwischen Kopf und Leiste, statt unten abgeschnitten zu sein.
+    func testPlateFitsTheSmallPhone() throws {
+        let one: [PlateZone] = PlateZone.all(verdict([hit(.soy, .possible)], level: .unclear))
+        let two: [PlateZone] = PlateZone.all(verdict([hit(.nuts, .contains), hit(.sesame, .traces)], level: .contains))
+        for (zones, most) in [(one, CGFloat(232)), (two, CGFloat(296))] {
+            let plans: [PlatePlan] = PlatePlan.fitting(zones)
+            let small: PlatePlan = try XCTUnwrap(plans.first { $0.room <= 335 })
+            XCTAssertLessThanOrEqual(small.diameter + small.air * 2, most)
+            for plan in plans { XCTAssertGreaterThanOrEqual(plan.room, plan.diameter) }
+        }
+    }
+
+    /// Ohne graue Scheibe bleiben auch dunkle Krümel im Dunkeln sichtbar.
+    func testDarkCrumbsAreLifted() {
+        XCTAssertGreaterThan(FoodItem.darkLift("food_molluscs_trace"), 0)
+        XCTAssertEqual(FoodItem.darkLift("food_nuts"), 0)
     }
 
     /// „Kein Treffer“ nennt immer alles, wonach gesucht wurde.
