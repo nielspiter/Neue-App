@@ -1247,8 +1247,10 @@ enum RecipeStore {
     /// Legt die Rezepte an, die noch nicht offen (ungekocht) gespeichert sind. Gibt jedes Rezept mit seinem Eintrag zurück.
     /// Lauf 5, L6: je ganzem Rezept, nicht je Titel. Zwei Vorschläge „Gemüsepfanne“ mit anderen Zutaten bekommen zwei
     /// Einträge; früher bekam der zweite den Eintrag des ersten und ging verloren.
+    /// Leer, wenn sich nichts sichern ließ: Dann ist nichts angelegt. `write` nur für Tests.
     @discardableResult
-    static func keep(_ ideas: [RecipeIdea], photo: Data?, in context: ModelContext) -> [RecipeIdea: SavedRecipe] {
+    static func keep(_ ideas: [RecipeIdea], photo: Data?, in context: ModelContext,
+                     by write: ((ModelContext) throws -> Void)? = nil) -> [RecipeIdea: SavedRecipe] {
         var result: [RecipeIdea: SavedRecipe] = [:]
         let open: [SavedRecipe] = ((try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []).filter { $0.cookedAt == nil }
         for idea in ideas where result[idea] == nil {
@@ -1260,19 +1262,30 @@ enum RecipeStore {
             context.insert(recipe)
             result[idea] = recipe
         }
-        try? context.save()
+        do {
+            if let write { try write(context) } else { try context.save() }
+        } catch {
+            context.rollback()
+            return [:]
+        }
         return result
     }
 
     /// Eintrag zum Öffnen eines Vorschlags (Lauf 5, L3): erst beim Antippen, nicht schon beim Anzeigen. Dasselbe Rezept
     /// offen in der Liste wird wiederverwendet. Beispiel-Rezepte (`isDemo`) werden nie gespeichert: Sie bekommen einen
-    /// Eintrag nur für die Ansicht, außerhalb des Speichers.
-    static func entry(for idea: RecipeIdea, photo: Data?, isDemo: Bool, in context: ModelContext) -> SavedRecipe {
+    /// Eintrag nur für die Ansicht, außerhalb des Speichers. Ebenso, wenn das Sichern scheitert: `modelContext` ist dann leer.
+    static func entry(for idea: RecipeIdea, photo: Data?, isDemo: Bool, in context: ModelContext,
+                      by write: ((ModelContext) throws -> Void)? = nil) -> SavedRecipe {
         if isDemo { return SavedRecipe(idea: idea, photo: nil) }
         if let stored = openEntry(for: idea, in: context) { return stored }
         let recipe = SavedRecipe(idea: idea, photo: photo)
         context.insert(recipe)
-        try? context.save()
+        do {
+            if let write { try write(context) } else { try context.save() }
+        } catch {
+            context.rollback()
+            return SavedRecipe(idea: idea, photo: photo)
+        }
         return recipe
     }
 
@@ -1302,11 +1315,19 @@ enum RestlosData {
 
     /// Rezepte (mit Fotos), Vorrat und Einkaufsliste. Einzeln löschen: `delete(model:)` kann bei extern gespeicherten
     /// Fotos abstürzen (Lehre aus Lichtprobe).
-    static func deleteModels(in context: ModelContext) {
-        for recipe in (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? [] { context.delete(recipe) }
-        for item in (try? context.fetch(FetchDescriptor<PantryItem>())) ?? [] { context.delete(item) }
-        for item in (try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? [] { context.delete(item) }
-        try? context.save()
+    /// `false`: Es ließ sich nicht löschen, alles ist noch da. `write` nur für Tests.
+    @discardableResult
+    static func deleteModels(in context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        do {
+            for recipe in try context.fetch(FetchDescriptor<SavedRecipe>()) { context.delete(recipe) }
+            for item in try context.fetch(FetchDescriptor<PantryItem>()) { context.delete(item) }
+            for item in try context.fetch(FetchDescriptor<ShoppingItem>()) { context.delete(item) }
+            if let write { try write(context) } else { try context.save() }
+            return true
+        } catch {
+            context.rollback()
+            return false
+        }
     }
 }
 

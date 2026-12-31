@@ -4751,6 +4751,8 @@ final class RestlosTests: XCTestCase {
         // Was der Code wirklich sendet (Recipe.swift `context`, FridgeResultView `refreshChanges`).
         let recipe: String = try appSource("Sources/Recipe.swift")
         XCTAssertTrue(recipe.contains("context[\"servings\"]"))
+        // Der Text muss auch auf der Zustimmungsseite stehen, sonst liest ihn niemand.
+        XCTAssertTrue(recipe.contains("consentNote: T(\"kern.consent.send.detail\")"))
         XCTAssertTrue(recipe.contains("context[\"max_minutes\"]"))
         XCTAssertTrue(recipe.contains("context[\"skill\"]"))
         let result: String = try appSource("Sources/Views/FridgeResultView.swift")
@@ -7674,6 +7676,26 @@ final class RestlosTests: XCTestCase {
         context.insert(ShoppingItem(name: "Brot"))
         XCTAssertFalse(context.keep { _ in throw Full() })
         XCTAssertTrue(SaveNotice.shared.isShown)
+    }
+
+    /// Rezepte merken, öffnen und alles löschen: Scheitert das Sichern, meldet es der Rückgabewert, und der Stand bleibt.
+    func testRecipesAndDeleteAllReportFailedSaving() throws {
+        struct Full: Error {}
+        let context = ModelContext(try makeContainer())
+        context.autosaveEnabled = false
+        let soup = idea("Suppe", uses: ["Lauch"])
+        XCTAssertTrue(RecipeStore.keep([soup], photo: nil, in: context, by: { _ in throw Full() }).isEmpty)
+        let shown = RecipeStore.entry(for: soup, photo: nil, isDemo: false, in: context, by: { _ in throw Full() })
+        XCTAssertNil(shown.modelContext)
+        XCTAssertEqual(shown.idea, soup, "lässt sich trotzdem lesen")
+        XCTAssertTrue(try context.fetch(FetchDescriptor<SavedRecipe>()).isEmpty)
+
+        context.insert(ShoppingItem(name: "Milch"))
+        try context.save()
+        XCTAssertFalse(RestlosData.deleteModels(in: context, by: { _ in throw Full() }))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<ShoppingItem>()).count, 1)
+        XCTAssertTrue(RestlosData.deleteModels(in: context))
+        XCTAssertTrue(try context.fetch(FetchDescriptor<ShoppingItem>()).isEmpty)
     }
 
     @MainActor

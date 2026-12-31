@@ -764,6 +764,11 @@ struct FridgeResultView: View {
         let shown: [RecipeIdea] = analysis.recipes.filter { isSafe($0) && saved[$0] == nil }
         guard !shown.isEmpty else { return }
         let kept: [RecipeIdea: SavedRecipe] = RecipeStore.keep(shown, photo: ImagePrep.thumbnailJPEG(image), in: context)
+        // `RootView` sagt es, sobald die Seite zu ist.
+        guard !kept.isEmpty else {
+            SaveNotice.shared.isShown = true
+            return
+        }
         for idea in shown {
             if let recipe = kept[idea] { saved[idea] = recipe }
         }
@@ -777,6 +782,11 @@ struct FridgeResultView: View {
         if let existing = saved[idea] { return existing }
         let recipe = RecipeStore.entry(for: idea, photo: isDemo ? nil : ImagePrep.thumbnailJPEG(image), isDemo: isDemo, in: context)
         guard !isDemo else { return recipe }
+        // Nicht gesichert: zeigen und sagen; beim Schließen versucht es `keepShown` noch einmal.
+        guard recipe.modelContext != nil else {
+            notSaved = true
+            return recipe
+        }
         saved[idea] = recipe
         Achievements.evaluate(context: context, badges: badges)
         return recipe

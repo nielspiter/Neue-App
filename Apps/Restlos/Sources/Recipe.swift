@@ -108,6 +108,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.1"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.2"), hint: T("scan.extra.hint"))
             ],
+            // Der Kern zeigt „consent.send.detail“ nicht mehr an: Ohne diesen Hinweis fehlten Allergien und Ernährung auf der Zustimmungsseite.
+            consentNote: T("kern.consent.send.detail"),
             // FM2: Ein Foto reicht, der Auslöser wertet gleich aus. Weitere Fotos: vorher „Weitere Fotos“ antippen.
             autoAnalyzeAfterFirstShot: true,
             context: {

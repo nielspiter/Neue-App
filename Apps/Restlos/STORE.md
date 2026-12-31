@@ -354,7 +354,7 @@ Kein Tracking, keine Werbung, keine Analyse-Werkzeuge. Zweck überall „App-Fun
 | --- | --- | --- | --- |
 | Fotos oder Videos | 1 bis 3 Fotos von Kühlschrank und Vorrat | nein | PrivacyInfo, APP.md Datenblatt |
 | Andere Nutzerinhalte | Freitext, Grundvorrat, Namen von Vorräten, Küchen-Angaben | nein | PrivacyInfo, `Recipe.scanConfig` |
-| Gesundheit (ergänzen) | Allergien, Ernährungsweise | nein | wird gesendet (`Recipe.swift`), fehlt in PrivacyInfo |
+| Gesundheit | Allergien, Ernährungsweise | nein | PrivacyInfo, `Recipe.scanConfig` |
 | Geräte-ID | zufällige Kennung zur Begrenzung der Anfragen | nein | PrivacyInfo, `proxy/src/index.ts` |
 
 Mengen und Daten des Vorrats, Einkaufsliste und Kochverlauf werden nicht gesendet. Käufe laufen über Apple.
@@ -392,7 +392,5 @@ Mengen und Daten des Vorrats, Einkaufsliste und Kochverlauf werden nicht gesende
 ## Offene Punkte für den Inhaber
 
 - Preis widersprüchlich: `Recipe.swift`, APP.md und `Store.storekit` sagen 14,99 € und 2,99 €, `scripts/asc_preise.json` und `docs/PREISE.md` sagen 26,99 € und 5,99 €. Darum steht kein Betrag im Text.
-- Datenschutzseite `docs/restlos/privacy.html` (Stand 27.11.2026) nennt Ernährung, Allergien, Grundvorrat und Freitext nicht, obwohl sie gesendet werden. Vor dem Einreichen ergänzen.
-- PrivacyInfo um „Gesundheit“ ergänzen.
 - „Gestaltung zum Testen“ vor dem Einreichen abschalten (`LookVariant.inThisBuild`).
 - Name prüfen; Anschrift in Datenschutz- und Hilfeseite eintragen und prüfen, dass die Seiten erreichbar sind.

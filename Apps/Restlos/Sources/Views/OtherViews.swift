@@ -846,7 +846,11 @@ struct ProfileScreen: View {
     /// Alles, was die App speichert: Rezepte (mit Fotos), Vorrat, Einkaufsliste, Abzeichen, Grundvorrat, Erinnerungen.
     /// Gespeichertes über `RestlosData.deleteModels` (getestet in `testDeleteAllWipesEveryOwnKey`).
     private func deleteAll() {
-        RestlosData.deleteModels(in: context)
+        // Ließ sich nichts löschen, bleibt alles stehen, und die App sagt es.
+        guard RestlosData.deleteModels(in: context) else {
+            SaveNotice.shared.isShown = true
+            return
+        }
         // Gelöscht heißt gelöscht: Nichts davon kommt über „Rückgängig“ zurück.
         UndoCenter.shared.clear()
         badges.reset()
