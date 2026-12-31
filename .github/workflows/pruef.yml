@@ -76,6 +76,10 @@ jobs:
             ( cd "$RUNNER_TEMP/b"; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com; git add -A; git commit -qm "Fotos $APP [skip ci]"; git push -q origin HEAD:claude/pruef-bilder ) && break
             sleep $((i*4))
           done
+      - name: Abstürze
+        if: always()
+        continue-on-error: true
+        run: python3 _lauf/abstuerze.py "$APP"
       - name: Tests wirklich gelaufen
         if: matrix.e.tests != 'nein'
         run: |

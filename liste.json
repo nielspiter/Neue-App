@@ -4,7 +4,7 @@
   "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-start,02-start-winzige-bereiche,02n-start-winzige-bereiche,02n-start-zwei-bereiche"
+  "namen": "02-start,02-start-winzige-bereiche,02n-start-winzige-bereiche,02n-start-zwei-bereiche,02n-start-winzige-bereiche"
  },
  {
   "app": "Habgut",
@@ -19,5 +19,12 @@
   "fotos": true,
   "tests": "ja",
   "namen": "80n-heute"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "nein",
+  "namen": "bezahlseite-groesste-schrift"
  }
 ]
