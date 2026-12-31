@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rondaro";
 "NSCameraUsageDescription" = "Rondaro fotografía durante la vuelta las zonas del coche que quieres revisar y lee el número de bastidor con la cámara.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

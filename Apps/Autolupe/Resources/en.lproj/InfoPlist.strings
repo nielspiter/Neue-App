@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rondaro";
 "NSCameraUsageDescription" = "Rondaro photographs the spots on the car you want to check during the walk-round and reads the VIN with the camera.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rondaro";
 "NSCameraUsageDescription" = "Rondaro fotografiert beim Rundgang die Stellen am Auto, die du prüfen willst, und liest die Fahrgestellnummer mit der Kamera.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

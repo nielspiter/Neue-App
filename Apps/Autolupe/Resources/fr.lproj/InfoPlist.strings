@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rondaro";
 "NSCameraUsageDescription" = "Rondaro photographie pendant le tour les zones de la voiture que vous voulez vérifier et lit le numéro VIN avec l'appareil photo.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

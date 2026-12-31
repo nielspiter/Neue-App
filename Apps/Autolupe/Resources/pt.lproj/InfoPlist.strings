@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Rondaro";
 "NSCameraUsageDescription" = "O Rondaro fotografa durante a volta as zonas do carro que quer verificar e lê o número do quadro com a câmara.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";
