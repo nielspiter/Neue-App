@@ -375,3 +375,14 @@
 "note.own.hint" = "Tocca una nota per toglierla dalla lista. Resta nelle altre notti.";
 "wake.ask.invalid" = "Quest’ora non va bene: deve ancora arrivare oppure viene prima dell’ora in cui eri a letto (%@).";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
+"only.title" = "Impostata. Suona solo finché Tintono è aperto.";
+"only.open" = "Tintono aperto";
+"only.rings" = "Suona";
+"only.keep" = "Fino ad allora blocca senza chiudere l’app.";
+"first.title" = "Domattina sorge qui il tuo primo sole.";
+"first.title.late" = "Dopo questa notte sorge qui il tuo primo sole.";
+"first.set" = "*Stasera* imposta la sveglia";
+"first.set.late" = "*Adesso* imposta la sveglia";
+"first.bed" = "*A letto* tocca “Segna l’ora di dormire”";
+"first.word" = "*Domattina* scegli una parola per la notte";
+"first.word.late" = "*Al risveglio* scegli una parola per la notte";

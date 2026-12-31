@@ -34,6 +34,9 @@ struct NightHomeView: View {
     @State private var setGround: CGFloat = 0
     @State private var isPressed = false
     @State private var isScrolled = false
+    /// Nur neue Gestaltung: Gestellt, aber iOS hat keine Sicherung angenommen (`OpenOnly`). Höhe des Inhalts unter dem Bild dazu.
+    @State private var isOpenOnly = false
+    @State private var openOnlyGround: CGFloat = 0
 
     /// So viel der Sonne steht über dem Horizont, als Knopf und beim Klingeln.
     static let sunVisible = 0.88
@@ -107,8 +110,15 @@ struct NightHomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            if isBold { boldPage(proxy) } else { classicPage(proxy) }
+            if !isBold {
+                classicPage(proxy)
+            } else if isSet, isOpenOnly {
+                openOnlyPage(proxy)
+            } else {
+                boldPage(proxy)
+            }
         }
+        .onChange(of: engine.safety, initial: true) { _, safety in isOpenOnly = OpenOnly.holds(safety, before: isOpenOnly) }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: isSet)
         .nachtBackground()
         .sheet(isPresented: $showEvening) { EveningSheet(title: T("evening.title"), detail: T("evening.sub"), selection: notes) }
@@ -532,6 +542,8 @@ extension NightHomeView {
         // Sehr große Schrift: Tag in einer Zeile neben „Ändern“, Hinweis knapper; auf dem kleinsten iPhone auch Uhr und Stand. So steht „Wecker stellen“
         // ganz im ersten Bild, über dem weichen Auslauf.
         let isTight = isBig && !isSet && height < 640
+        let warns = isSet && isOpenOnly
+        let clockSize: CGFloat = isBig ? (isTight || warns ? 90 : 113) : (warns ? OpenOnly.clock(height: height) : min(168, height * 0.215))
         return VStack(alignment: .leading, spacing: 0) {
             Button { showAlarm = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -550,7 +562,7 @@ extension NightHomeView {
                     }
                     .frame(minHeight: 44)
                     // Grau und dünn heißt: noch nicht gestellt. Gestellt führt sie die Seite an.
-                    BigClock(text: clock, size: isBig ? (isTight ? 90 : 113) : min(168, height * 0.215), color: isSet ? Palette.ink : Palette.skyIdle,
+                    BigClock(text: clock, size: clockSize, color: isSet ? Palette.ink : Palette.skyIdle,
                              weight: isSet ? .regular : .light)
                         .padding(.top, isBig && !isTight ? 16 : 6)
                         .contentTransition(.numericText())
@@ -569,6 +581,11 @@ extension NightHomeView {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, isTight ? 8 : 14)
                 SafetyLine(limit: isBig ? 26 : nil).padding(.top, 4)
+            } else if warns {
+                Text(T("only.title")).font(Typo.scaled(height < 640 ? 23 : 28, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, height < 640 ? 10 : 14)
             }
         }
         .padding(.horizontal, Metrics.side)
@@ -658,6 +675,68 @@ extension NightHomeView {
     private var boldBedButton: some View {
         Button(action: onNight) { TwoLineLabel(title: T("sleep.button"), detail: T("home.sun.anyway")) }
             .buttonStyle(MainButtonStyle(height: Metrics.button, fill: Palette.ground, ink: Palette.ink, border: Palette.ink))
+    }
+
+    // MARK: Gestellt ohne Sicherung
+
+    /// Die Warnung führt die Seite an: ein Bild mit den zwei Fällen, darunter der Weg, das zu ändern, und was bis dahin gilt. Der Abend steht unter
+    /// dem ersten Bild, „Wecker ausschalten“ wie sonst hinter „Ändern“.
+    private func openOnlyPage(_ proxy: GeometryProxy) -> some View {
+        let size = proxy.size, top = proxy.safeAreaInsets.top
+        let ground: CGFloat = openOnlyGround > 0 ? openOnlyGround : 230
+        let plan = OpenOnly.make(size: size, text: skyText, ground: ground, isBig: isBig)
+        return ScrollView {
+            VStack(spacing: 0) {
+                boldText(height: size.height)
+                    .readsHeight($skyText)
+                    .frame(height: plan.horizon, alignment: .top)
+                openOnlyGroundView(plan, width: size.width)
+                    .readsHeight($openOnlyGround)
+                    .padding(.top, plan.hill)
+                    .padding(.bottom, OpenOnly.bottom)
+                if isBig {
+                    bigWays.padding(.top, 8).padding(.bottom, Metrics.softEdge(isBig: true))
+                } else if openNight != nil || showsEvening {
+                    eveningWays.frame(maxWidth: .infinity).padding(.bottom, 12)
+                }
+            }
+            .skyPicture(top: top) { OpenOnlyPicture(plan: plan, width: size.width, top: top) }
+            .tracksScroll($isScrolled)
+        }
+        .coordinateSpace(name: SkyPage.space)
+        .softBottom(onlyBig: true)
+        .shotScroll()
+        // Unter dem ersten Bild geht es weiter.
+        .scrollIndicatorsFlash(onAppear: true)
+        .modifier(SkyPage(isScrolled: isScrolled))
+    }
+
+    private func openOnlyGroundView(_ plan: OpenOnly, width: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            OpenOnlyCaptions(width: width)
+            VStack(spacing: 0) {
+                BackupWay(isShort: plan.isShort) { showFacts = true }
+                if !AlarmWarnings.texts(engine, withSafety: false).isEmpty {
+                    AlarmWarnings(ink: Palette.ink, mark: Palette.accent, withSafety: false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 14)
+                }
+                openOnlyBed(isShort: plan.isShort).padding(.top, plan.isShort ? 4 : 15)
+            }
+            .padding(.horizontal, Metrics.side)
+            .padding(.top, plan.isShort ? 16 : 26)
+        }
+    }
+
+    /// Freiwillig und deshalb leiser als der Weg darüber; auf dem kleinen iPhone nur Wort und Pfeil.
+    @ViewBuilder private func openOnlyBed(isShort: Bool) -> some View {
+        if isShort, !isBig {
+            Button(action: onNight) { WayLabel(text: T("sleep.button")) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("home.sun.anyway"))
+        } else {
+            bedButton
+        }
     }
 }
 
@@ -793,7 +872,12 @@ enum SafetyLevel: Equatable {
     static func current() async -> SafetyLevel {
         // Bildschirmfotos zeigen den Normalfall nach erteilter Erlaubnis; `-shotSafety none` den abgelehnten.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
-            return UserDefaults.standard.string(forKey: "shotSafety") == "none" ? .missing : .system
+            let shot = UserDefaults.standard.string(forKey: "shotSafety")
+            #if DEBUG
+            // `-shotSafety open`: noch nie gefragt.
+            if shot == "open" { return .open }
+            #endif
+            return shot == "none" ? .missing : .system
         }
         return from(system: SystemWake.permission, notification: await Reminders.promise())
     }

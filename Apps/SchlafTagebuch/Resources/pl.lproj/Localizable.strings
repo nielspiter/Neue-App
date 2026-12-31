@@ -375,3 +375,14 @@
 "note.own.hint" = "Stuknij notatkę, aby usunąć ją z listy. W innych nocach pozostanie.";
 "wake.ask.invalid" = "Ta godzina nie pasuje: jeszcze nie nadeszła albo jest wcześniejsza niż pójście spać (%@).";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"only.title" = "Ustawiony. Zadzwoni tylko, gdy Tintono jest otwarte.";
+"only.open" = "Tintono otwarte";
+"only.rings" = "Zadzwoni";
+"only.keep" = "Do tego czasu zablokuj, nie zamykaj aplikacji.";
+"first.title" = "Jutro rano wzejdzie tu twoje pierwsze słońce.";
+"first.title.late" = "Po tej nocy wzejdzie tu twoje pierwsze słońce.";
+"first.set" = "*Dziś wieczorem* ustaw budzik";
+"first.set.late" = "*Teraz* ustaw budzik";
+"first.bed" = "*W łóżku* stuknij „Zapisz porę snu”";
+"first.word" = "*Jutro rano* wybierz słowo o tej nocy";
+"first.word.late" = "*Po wstaniu* wybierz słowo o tej nocy";

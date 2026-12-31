@@ -107,6 +107,12 @@ light
 11-ich-einstellungen-neu -shotStage 2 -seedDemo YES -startTab me -shotPage settings -lookVariant bold
 02-nacht-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04-gestellt-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-gestellt-ohne-erlaubnis-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-gestellt-ohne-erlaubnis-polnisch-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none -app.language pl -lookVariant bold
+04-gestellt-nie-gefragt-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety open -lookVariant bold
+07-verlauf-leer-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold
+07-verlauf-leer-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-verlauf-leer-polnisch-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -app.language pl -lookVariant bold
 dark
 01-einstieg-dunkel -shotStage 0
 02-nacht-dunkel -shotStage 2 -seedDemo YES -shotEvening YES
@@ -127,3 +133,5 @@ dark
 07-verlauf-30-tage-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -lookVariant bold
 11-ich-dunkel-neu -shotStage 2 -seedDemo YES -startTab me -lookVariant bold
 08-plus-dunkel-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold
+04-gestellt-ohne-erlaubnis-dunkel-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none -lookVariant bold
+07-verlauf-leer-dunkel-neu -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty -lookVariant bold

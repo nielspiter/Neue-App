@@ -375,3 +375,14 @@
 "note.own.hint" = "Toque numa nota para a retirar da lista. Continua nas outras noites.";
 "wake.ask.invalid" = "Esta hora não é possível: ainda não chegou ou é anterior à hora de deitar (%@).";
 "paywall.renewsLine" = "%@, renova automaticamente";
+"only.title" = "Definido. Só toca enquanto o Tintono estiver aberto.";
+"only.open" = "Tintono aberto";
+"only.rings" = "Toca";
+"only.keep" = "Até lá, bloqueie sem fechar a app.";
+"first.title" = "Amanhã de manhã nasce aqui o seu primeiro sol.";
+"first.title.late" = "Depois desta noite nasce aqui o seu primeiro sol.";
+"first.set" = "*Hoje à noite* defina o alarme";
+"first.set.late" = "*Agora* defina o alarme";
+"first.bed" = "*Na cama* toque em “Guardar hora de deitar”";
+"first.word" = "*Amanhã de manhã* escolha uma palavra para a noite";
+"first.word.late" = "*Ao levantar-se* escolha uma palavra para a noite";

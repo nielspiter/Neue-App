@@ -375,3 +375,14 @@
 "note.own.hint" = "Tap a note to remove it from the choices. It stays in other nights.";
 "wake.ask.invalid" = "This time doesn’t work: it is still in the future or before your bedtime at %@.";
 "paywall.renewsLine" = "%@, renews automatically";
+"only.title" = "Set. It only rings while Tintono is open.";
+"only.open" = "Tintono open";
+"only.rings" = "Rings";
+"only.keep" = "Until then: don’t close the app, just lock it.";
+"first.title" = "Your first sun rises here tomorrow morning.";
+"first.title.late" = "Your first sun rises here after tonight.";
+"first.set" = "*This evening* set the alarm";
+"first.set.late" = "*Now* set the alarm";
+"first.bed" = "*In bed* tap “Save bedtime”";
+"first.word" = "*Tomorrow morning* pick a word for the night";
+"first.word.late" = "*After getting up* pick a word for the night";

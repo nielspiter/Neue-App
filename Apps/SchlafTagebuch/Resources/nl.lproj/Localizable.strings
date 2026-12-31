@@ -375,3 +375,14 @@
 "note.own.hint" = "Tik op een notitie om die uit de lijst te halen. In andere nachten blijft ze staan.";
 "wake.ask.invalid" = "Deze tijd kan niet: die moet nog komen of ligt vóór je bedtijd om %@.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"only.title" = "Gezet. De wekker gaat alleen als Tintono open is.";
+"only.open" = "Tintono open";
+"only.rings" = "Gaat af";
+"only.keep" = "Tot dan: app niet sluiten, alleen vergrendelen.";
+"first.title" = "Morgenochtend komt hier je eerste zon op.";
+"first.title.late" = "Na deze nacht komt hier je eerste zon op.";
+"first.set" = "*Vanavond* de wekker zetten";
+"first.set.late" = "*Nu* de wekker zetten";
+"first.bed" = "*In bed* op “Bedtijd onthouden” tikken";
+"first.word" = "*Morgenochtend* een woord voor de nacht kiezen";
+"first.word.late" = "*Na het opstaan* een woord voor de nacht kiezen";

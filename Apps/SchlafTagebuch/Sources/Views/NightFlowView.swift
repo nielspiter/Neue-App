@@ -229,20 +229,22 @@ struct NoteChips: View {
 struct AlarmWarnings: View {
     let ink: Color
     let mark: Color
+    /// `false`, wo die fehlende Sicherung schon als Überschrift dasteht (`OpenOnly`).
+    var withSafety = true
     @Environment(AlarmEngine.self) private var engine
 
     @MainActor
-    static func texts(_ engine: AlarmEngine, isShot: Bool = UserDefaults.standard.bool(forKey: "seedDemo")) -> [String] {
+    static func texts(_ engine: AlarmEngine, isShot: Bool = UserDefaults.standard.bool(forKey: "seedDemo"), withSafety: Bool = true) -> [String] {
         var texts: [String] = []
         if engine.volumeTooLow, !isShot { texts.append(T("night.warn.volume")) }
         if engine.playsElsewhere, !isShot { texts.append(T("night.warn.route")) }
-        if engine.safety.checked, engine.safety.isEmpty { texts.append(T("night.safety.none")) }
+        if withSafety, engine.safety.checked, engine.safety.isEmpty { texts.append(T("night.safety.none")) }
         return texts
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(Self.texts(engine), id: \.self) { text in
+            ForEach(Self.texts(engine, withSafety: withSafety), id: \.self) { text in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(mark)
                     Text(text).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)

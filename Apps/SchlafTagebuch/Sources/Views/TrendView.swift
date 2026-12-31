@@ -10,8 +10,11 @@ struct TrendView: View {
     var onNight: () -> Void = {}
     /// Zum Tagebuch: Dort stehen die Einträge, die hier nicht mitzählen.
     var onDiary: () -> Void = {}
+    /// Nacht nachtragen, aus dem leeren Verlauf der neuen Gestaltung.
+    var onEdit: (MorningDraft) -> Void = { _ in }
 
     @Environment(CoreServices.self) private var core
+    @Environment(AlarmEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,6 +30,8 @@ struct TrendView: View {
     @State private var skyText: CGFloat = 0
     @State private var isScrolled = false
     @State private var isRisen = false
+    /// Höhe des Inhalts unter dem Bild im leeren Verlauf.
+    @State private var firstGround: CGFloat = 0
 
     enum Range: String, CaseIterable, Identifiable {
         case week, month, all
@@ -89,7 +94,9 @@ struct TrendView: View {
 
     var body: some View {
         Group {
-            if isBold, showsWeekPicture {
+            if isBold, range == .week, facts.isEmpty {
+                GeometryReader { proxy in firstWeek(proxy) }
+            } else if isBold, showsWeekPicture {
                 boldPage
             } else if isBold, range == .month, !typeSize.isAccessibilitySize, let month = monthPicture {
                 boldMonth(month)
@@ -720,6 +727,120 @@ extension TrendView {
         Text(T(key)).font(Typo.scaled(15, weight: .regular, limit: 19)).foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 6)
+    }
+}
+
+// MARK: Neue Gestaltung, noch keine Nacht
+
+/// Dasselbe Bild wie mit Einträgen, die sieben Plätze noch leer. Darunter die drei Schritte zur ersten Sonne. Nichts Erfundenes, keine Beispielnächte.
+/// Steht älteres im Tagebuch oder zählt etwas nicht mit, sagt der Titel nur, dass in diesem Zeitraum nichts ist.
+extension TrendView {
+    private func firstWeek(_ proxy: GeometryProxy) -> some View {
+        let size = proxy.size, top = proxy.safeAreaInsets.top
+        let isBig = typeSize.isAccessibilitySize
+        let first = FirstWeek.make(hasNights: nights.contains { $0.wakeTime != nil }, now: ShotClock.now())
+        let ground: CGFloat = firstGround > 0 ? firstGround : 336
+        let plan = DawnFirst.make(size: size, text: skyText, ground: ground)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                skyHead { skyTitle(first.title, note: T("diary.legend"), size: min(32, size.width * 0.076)) }
+                    .readsHeight($skyText)
+                    .frame(height: plan.horizon, alignment: .top)
+                VStack(alignment: .leading, spacing: 0) {
+                    firstDays(first, plan: plan, width: size.width)
+                    VStack(alignment: .leading, spacing: 0) {
+                        firstSteps(first, plan: plan).padding(.top, plan.isCompact ? 8 : 22)
+                        leftRow
+                        Button(T("diary.empty.go"), action: onNight)
+                            .buttonStyle(MainButtonStyle(height: plan.isCompact ? 52 : 56))
+                            .padding(.top, 20)
+                        Button(T("diary.add")) { onEdit(.missed(existing: nights.filter { $0.wakeTime != nil }.mainDays())) }
+                            .buttonStyle(TextButtonStyle())
+                            .padding(.top, isBig ? 10 : 2)
+                    }
+                    .padding(.horizontal, Metrics.side)
+                }
+                .readsHeight($firstGround)
+                .padding(.top, plan.hill)
+                .padding(.bottom, isBig ? Metrics.softEdge(isBig: true) : DawnFirst.bottom)
+            }
+            .skyPicture(top: top) { firstPicture(plan, width: size.width, top: top) }
+            .tracksScroll($isScrolled)
+        }
+        .coordinateSpace(name: SkyPage.space)
+        .softBottom(onlyBig: true)
+        .shotScroll()
+        .scrollBounceBehavior(.basedOnSize)
+        .modifier(SkyPage(isScrolled: isScrolled))
+    }
+
+    /// Sieben leere Plätze, der nächste größer und kräftiger.
+    private func firstPicture(_ plan: DawnFirst, width: CGFloat, top: CGFloat) -> some View {
+        let horizon: CGFloat = top + plan.horizon
+        let start: CGFloat = plan.hill * 0.32
+        let length: CGFloat = plan.hill - start - 4
+        return DawnPicture(width: width, horizon: horizon, fadeStart: start, fadeLength: length) {
+            ForEach(0..<7, id: \.self) { index in
+                let radius: CGFloat = index == 0 ? plan.next : plan.rest
+                DashedSun(radius: radius, ink: index == 0 ? Palette.ink : Palette.skyIdle, line: index == 0 ? 2.4 : 1.6)
+                    .position(x: plan.x(index), y: horizon - plan.lift)
+            }
+        }
+    }
+
+    private func firstDays(_ first: FirstWeek, plan: DawnFirst, width: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(first.days.indices, id: \.self) { index in
+                Text(first.days[index].local(.dateTime.weekday(.abbreviated)))
+                    .font(Typo.scaled(15, weight: index == 0 ? .semibold : .regular, limit: 19))
+                    .foregroundStyle(index == 0 ? Palette.ink : Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: plan.step)
+            }
+        }
+        .frame(width: width)
+        .environment(\.layoutDirection, .leftToRight)
+        // Leere Plätze sagen vorgelesen nichts; der Titel sagt es.
+        .accessibilityHidden(true)
+    }
+
+    private func firstSteps(_ first: FirstWeek, plan: DawnFirst) -> some View {
+        let isSet: Bool = engine.isSet
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(first.steps.indices, id: \.self) { index in
+                let isDone: Bool = index == 0 && isSet
+                FirstStep(number: index + 1, text: isDone ? "*" + T("night.set") + "*" : first.steps[index], isDone: isDone, isCompact: plan.isCompact)
+            }
+        }
+    }
+}
+
+/// Ein Schritt mit Nummer; erledigt trägt er den Haken.
+private struct FirstStep: View {
+    let number: Int
+    let text: String
+    let isDone: Bool
+    let isCompact: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let isBig: Bool = typeSize.isAccessibilitySize
+        let mark: CGFloat = isBig ? 40 : 30
+        HStack(spacing: 14) {
+            if isDone {
+                StateCircle(on: true, size: mark)
+            } else {
+                Text("\(number)").font(Typo.scaled(16, weight: .semibold, limit: 24)).foregroundStyle(Palette.ink)
+                    .frame(width: mark, height: mark)
+                    .background(Palette.card, in: Circle())
+            }
+            FirstWeek.styled(text, size: isCompact ? 16 : 17)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, isBig ? 8 : 4)
+        .frame(maxWidth: .infinity, minHeight: isCompact ? 42 : 56, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

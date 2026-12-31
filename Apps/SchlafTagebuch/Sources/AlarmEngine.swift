@@ -504,7 +504,7 @@ final class AlarmEngine {
         // Bei automatischen Bildschirmfotos keine Systemabfrage (bliebe auf allen Fotos stehen); gezeigt wird der Normalfall,
         // mit `-shotSafety none` der gestellte Wecker ohne Erlaubnis.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
-            let isMissing: Bool = UserDefaults.standard.string(forKey: "shotSafety") == "none"
+            let isMissing: Bool = ["none", "open"].contains(UserDefaults.standard.string(forKey: "shotSafety") ?? "")
             safety = Safety(checked: true, system: isMissing ? nil : SystemWake.time(for: alarm), notification: nil)
             return
         }

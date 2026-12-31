@@ -375,3 +375,14 @@
 "note.own.hint" = "Tippen Sie auf eine Notiz, um sie aus der Auswahl zu nehmen. In anderen Nächten bleibt sie stehen.";
 "wake.ask.invalid" = "Diese Uhrzeit geht nicht: Sie liegt noch in der Zukunft oder vor Ihrer Bettzeit %@.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"only.title" = "Gestellt. Es klingelt nur, solange Tintono offen ist.";
+"only.open" = "Tintono offen";
+"only.rings" = "Klingelt";
+"only.keep" = "Bis dahin: App nicht schließen, nur sperren.";
+"first.title" = "Morgen früh geht hier Ihre erste Sonne auf.";
+"first.title.late" = "Nach dieser Nacht geht hier Ihre erste Sonne auf.";
+"first.set" = "*Heute Abend* den Wecker stellen";
+"first.set.late" = "*Jetzt* den Wecker stellen";
+"first.bed" = "*Im Bett* „Bettzeit merken“ tippen";
+"first.word" = "*Morgen früh* ein Wort zur Nacht wählen";
+"first.word.late" = "*Nach dem Aufstehen* ein Wort zur Nacht wählen";

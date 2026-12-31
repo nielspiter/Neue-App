@@ -375,3 +375,14 @@
 "note.own.hint" = "Touchez une note pour la retirer de la liste. Elle reste dans les autres nuits.";
 "wake.ask.invalid" = "Cette heure ne convient pas : elle est encore à venir ou se situe avant votre coucher à %@.";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+"only.title" = "Réglé. Il ne sonne que si Tintono reste ouvert.";
+"only.open" = "Tintono ouvert";
+"only.rings" = "Il sonne";
+"only.keep" = "D’ici là, verrouillez sans fermer l’app.";
+"first.title" = "Demain matin, votre premier soleil se lève ici.";
+"first.title.late" = "Après cette nuit, votre premier soleil se lève ici.";
+"first.set" = "*Ce soir*, réglez le réveil";
+"first.set.late" = "*Maintenant*, réglez le réveil";
+"first.bed" = "*Au lit*, touchez « Noter l’heure du coucher »";
+"first.word" = "*Demain matin*, choisissez un mot pour la nuit";
+"first.word.late" = "*Au lever*, choisissez un mot pour la nuit";
