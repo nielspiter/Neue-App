@@ -51,6 +51,12 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Das Auto steht ganz im Bild, nicht links angeschnitten.
+    private func showsWholeCar(_ plan: StrassenPlan, _ size: CGSize) -> Bool {
+        guard let at = plan.carAt else { return false }
+        return CGRect(origin: .zero, size: size).contains(plan.road.carBody(at: at))
+    }
+
     func testNewLookOnlyInTestBuilds() {
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: nil, debug: true, enabled: true))
         XCTAssertTrue(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: true))
@@ -93,6 +99,7 @@ final class LookVariantTests: XCTestCase {
             for selected in [2, 3, 5] {
                 let made = plan(openRoad(selected: selected), size, start: start, end: end)
                 check(made, size, "\(size), \(selected)")
+                XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
                 for index in [1, 2, 3, 4, 5] { XCTAssertNotNil(made.texts[index], "\(size): Zahl \(index) fehlt") }
                 XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "gewählte Fahrt größer")
                 let stands: String = made.signs.map(\.place.stand).joined(separator: " ")
@@ -114,6 +121,10 @@ final class LookVariantTests: XCTestCase {
             let stands: String = made.signs.map(\.place.stand).joined(separator: " ")
             XCTAssertTrue(stands.contains("84.283"), "\(size)")
             XCTAssertTrue(stands.contains("84.307"), "\(size)")
+            if made.signs.count == 2 {
+                let one = made.signs[0], two = made.signs[1]
+                XCTAssertFalse(StrassenPlan.linesMeet(one.point, one.foot, two.point, two.foot), "Striche kreuzen sich \(size)")
+            }
         }
     }
 
@@ -146,12 +157,34 @@ final class LookVariantTests: XCTestCase {
             check(open, size, "Lücke \(size)")
             XCTAssertNotNil(open.texts[1])
             XCTAssertFalse(open.signs.isEmpty)
+            XCTAssertTrue(showsWholeCar(open, size), "Lücke \(size)")
             let done: [StrassenTeil] = gap.map { part($0.kind == .hole ? .booked(.commute) : $0.kind, $0.km, $0.label, anchor: $0.isAnchor) }
             let month = plan(done, size)
             check(month, size, "Monat \(size)")
+            XCTAssertTrue(showsWholeCar(month, size), "Monat \(size)")
             XCTAssertTrue(month.signs.isEmpty)
             for index in 1...5 { XCTAssertNotNil(month.texts[index], "\(size): Zahl \(index) fehlt") }
         }
+    }
+
+    /// Die Kilometer je Fahrtart ergeben genau die Summe darüber, auch wenn gerundet wird.
+    func testPurposeKmAddUpToTheMonth() {
+        let parts: [RoadPart] = [RoadPart(kind: .booked(.business), km: 100.04), RoadPart(kind: .booked(.business), km: 63.0),
+                                 RoadPart(kind: .booked(.commute), km: 26.04), RoadPart(kind: .booked(.privat), km: 26.04)]
+        let km = Rules.purposeKm(parts, total: 215.12)
+        XCTAssertEqual(km[.commute], 26)
+        XCTAssertEqual(km[.privat], 26)
+        XCTAssertEqual(km.values.reduce(0, +), 215.1, accuracy: 0.001)
+        let single = Rules.purposeKm([RoadPart(kind: .booked(.privat), km: 6)], total: 6)
+        XCTAssertEqual(single, [.privat: 6])
+        XCTAssertTrue(Rules.purposeKm([], total: 0).isEmpty)
+    }
+
+    func testLastTripsAreNamedWhenTheyAreNotTheWholeMonth() {
+        let trip = Trip(vehicleID: "a", startTime: 1_797_000_000, endTime: 1_797_001_800, odoStart: 84_259, odoEnd: 84_283)
+        XCTAssertEqual(Rules.lastTrips([.trip(trip), .trip(trip)], monthKm: 215), 2)
+        XCTAssertNil(Rules.lastTrips([.trip(trip), .trip(trip)], monthKm: 48), "alles zu sehen")
+        XCTAssertNil(Rules.lastTrips([], monthKm: 215))
     }
 
     /// Lange Namen, lange Strecken und ein Buch mit nur einer Fahrt.

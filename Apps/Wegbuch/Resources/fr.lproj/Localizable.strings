@@ -600,3 +600,5 @@
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
 "road.select" = "Affiche ce trajet sous la route.";
+"road.last" = "%ld derniers trajets";
+"road.last.one" = "Dernier trajet";

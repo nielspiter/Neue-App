@@ -139,7 +139,8 @@ struct InboxView: View {
                 }
                 if state.kind == .open || state.kind == .running, !store.incompleteTrips.isEmpty { incompleteList }
                 if asksForReminder { reminderQuestion.wegMargin() }
-                if showsAutoStatus(state.kind) { autoStatus.wegMargin() }
+                // Im fertigen Monat der neuen Gestaltung steht die Zeile schon über der Monatswand.
+                if showsAutoStatus(state.kind), !(showsRoad && state.kind == .done) { autoStatus.wegMargin() }
                 Color.clear.frame(height: store.pending.isEmpty || undoOnTop(state) ? 24 : 88)
             }
             .listRowInsets(EdgeInsets())
@@ -680,18 +681,36 @@ struct InboxView: View {
         }
     }
 
-    /// Neue Gestaltung: die letzten Fahrten als Straße und was ihre Farben bedeuten.
+    /// Neue Gestaltung: die letzten Fahrten als Straße.
     private func doneRoad(_ month: BookMonth) -> some View {
         let all: [RoadStep] = ownRoad
         let window: Range<Int> = Rules.roadEnd(count: all.count)
         let shown: [RoadStep] = Array(all[window])
-        return VStack(alignment: .leading, spacing: 14) {
-            StrassenBild(steps: shown, anchor: min(1, max(shown.count - 1, 0)), startsBook: window.lowerBound == 0) { step in
-                opening(step)?()
-            }
-            .padding(.horizontal, -W.margin)
-            StrassenLegende(kinds: month.parts.map(\.kind) + shown.map(\.kind))
+        // Etwas flacher, damit auf großen iPhones auch „Fahrten automatisch erkennen“ ins erste Bild passt.
+        let height: CGFloat = max(StrassenBild.height - 50, min(StrassenBild.height, 214))
+        return StrassenBild(steps: shown, anchor: min(1, max(shown.count - 1, 0)), startsBook: window.lowerBound == 0, height: height) { step in
+            opening(step)?()
         }
+        // Rechts oben ist nie Straße.
+        .overlay(alignment: .topTrailing) {
+            if let count = Rules.lastTrips(shown, monthKm: month.km) {
+                Text(TN("road.last", count)).weg(.note).foregroundStyle(W.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: 190, alignment: .trailing)
+                    .padding(.top, 4)
+                    .padding(.trailing, W.margin)
+                    .allowsHitTesting(false)
+            }
+        }
+        .padding(.horizontal, -W.margin)
+    }
+
+    /// Die Fahrtarten unter der Summe, die sie zusammen ergeben; auch die Farben, die nur in den gezeigten Fahrten vorkommen.
+    private func doneLegend(_ month: BookMonth) -> some View {
+        let all: [RoadStep] = ownRoad
+        let shown: [RoadKind] = all[Rules.roadEnd(count: all.count)].map(\.kind)
+        return StrassenLegende(kinds: month.parts.map(\.kind) + shown, km: Rules.purposeKm(month.parts, total: month.km))
     }
 
     /// Alles im Buch: jede Fahrt des Monats in einem geschlossenen Bild, die Summe groß und der Weg zum PDF. Hat der laufende
@@ -711,7 +730,8 @@ struct InboxView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .padding(.top, isTight ? 10 : (showsRoad ? 18 : 14))
+                .padding(.top, showsRoad ? 10 : 14)
+                if showsRoad { doneLegend(month).padding(.top, 8) }
             }
             if let trip = state.deviating {
                 WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, store: store)) {
@@ -732,13 +752,14 @@ struct InboxView: View {
             if state.needsReading { WegRow(T("inbox.read")) { sheet = .odometer }.padding(.top, 8) }
             Button(T("plus.record")) { sheet = .record }
                 .buttonStyle(WegButtonStyle(kind: isOver ? .soft : .main))
-                .padding(.top, isTight ? 14 : 22)
+                .padding(.top, isTight ? 14 : (showsRoad ? 16 : 22))
             // Der Bericht bietet den laufenden Monat und zwei davor an.
             if let month, month.back <= 2 {
                 Button(T("inbox.month.pdf", month.date.monthName.capitalizedFirst)) { openReport(month.back) }
                     .buttonStyle(WegButtonStyle(kind: isOver ? .main : .soft))
                     .padding(.top, 10)
             }
+            if showsRoad { autoStatus.padding(.top, 4) }
             // Neue Gestaltung: Unter den Knöpfen bleibt der ganze Monat zu sehen; die Straße zeigt nur seine letzten Fahrten.
             if showsRoad, let month {
                 Text(month.date.monthName.capitalizedFirst).wegSection().padding(.top, 28).padding(.bottom, 10)

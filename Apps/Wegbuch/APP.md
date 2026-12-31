@@ -18,8 +18,8 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 
 ## Neue Gestaltung zum Testen
 Den Eingang gibt es zusätzlich als Straße mit Auto (`Sources/Views/StrassenBild.swift`, Anordnung und Regeln `Sources/Strasse.swift`): offene Fahrten, Lücke und fertiger Monat,
-höchstens sieben Abschnitte. Die gewählte Fahrt ist kräftig gelb, andere offene sind blass; Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Schilder mit Ort und Stand
-stehen neben der Straße und verdecken weder Rand noch Zahlen; ist es zu eng, nennt ein Schild beide Stände. Im fertigen Monat stehen die Farben erklärt darunter, die Monatswand bleibt unter den Knöpfen.
+höchstens sieben Abschnitte. Die gewählte Fahrt ist kräftig gelb, andere offene sind blass und tragen nur ihre Kilometer; Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Schilder mit Ort und Stand
+stehen neben der Straße und verdecken weder Rand noch Zahlen; ist es zu eng, nennt ein Schild beide Stände. Im fertigen Monat steht am Bild, wie viele letzte Fahrten es zeigt, und unter der Summe stehen die Kilometer je Fahrtart; die Monatswand bleibt unter den Knöpfen.
 Kein Strich läuft durch ein fremdes Schild. Unterwegs steht das Auto auf dem laufenden Stück, darunter groß die Zeit. „24 km im Buch“ mit „Rückgängig“ liegt kurz über Fahrzeug und Stand, damit die Fahrtarten frei bleiben.
 Erste Fahrt, fehlende Angaben und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Mehr, letzte Zeile unter „Buch“, nur in Testversionen (`LookVariant.swift`,
 voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

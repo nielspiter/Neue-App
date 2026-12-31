@@ -80,7 +80,7 @@ struct Strasse {
         let tall: CGFloat = size.height / 270
         let flat: CGFloat = size.height < 230 ? 0.9 : 1
         half = 32 * min(wide, 1) * flat
-        carSize = 128 * wide
+        carSize = 116 * wide
         let points: [CGPoint] = Self.turns.map { CGPoint(x: $0.x * wide, y: $0.y * tall) }
         var line: [CGPoint] = []
         for index in 0..<(points.count - 1) {
@@ -198,6 +198,17 @@ struct Strasse {
         return CGRect(x: frame.minX + carSize * 0.07, y: frame.minY + carSize * 0.29, width: carSize * 0.87, height: carSize * 0.46)
     }
 
+    /// So weit kann das Auto am Ende der Straße vorfahren, ohne dass der linke Bildrand es anschneidet.
+    var carStop: CGFloat {
+        var at: CGFloat = length
+        while at > 0 {
+            let body: CGRect = carBody(at: at)
+            if body.minX >= 6 && body.minY >= 2 { return at }
+            at -= 4
+        }
+        return 0
+    }
+
     /// Höhe des Bilds: auf dem iPhone SE flach, damit Knopf und Fahrtarten darunter ohne Rollen zu sehen sind.
     static func height(screen: CGFloat) -> CGFloat {
         min(max(214 + (screen - 667) * 0.435, 214), 320)
@@ -228,11 +239,18 @@ struct StrassenPlan {
     init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool,
          span: (String, String) -> String = { $0 + "–" + $1 }, measure: Measure) {
         let road = Strasse(size: size)
-        let ranges: [ClosedRange<CGFloat>] = Self.ranges(parts, length: road.length, hasCar: hasCar)
-        var carAt: CGFloat?
         // Während einer Fahrt liegt schon ein Stück der gefahrenen Strecke hinter dem Auto.
-        let ahead: CGFloat = parts.last?.kind == .running ? 0.9 : 0.08
-        if hasCar, let last = ranges.last { carAt = last.lowerBound + road.carSize * ahead }
+        let isRunning: Bool = parts.last?.kind == .running
+        let ahead: CGFloat = isRunning ? 0.9 : 0.08
+        // Die freie Straße beginnt früh genug, dass das ganze Auto im Bild steht.
+        let stop: CGFloat = road.carStop
+        let free: CGFloat = hasCar && !isRunning ? road.length - stop + road.carSize * ahead : 0
+        let ranges: [ClosedRange<CGFloat>] = Self.ranges(parts, length: road.length, hasCar: hasCar, free: free)
+        var carAt: CGFloat?
+        if hasCar, let last = ranges.last {
+            let wanted: CGFloat = last.lowerBound + road.carSize * ahead
+            carAt = isRunning ? wanted : min(wanted, stop)
+        }
         let car: CGRect? = carAt.map { road.carBody(at: $0) }
         self.road = road
         self.ranges = ranges
@@ -282,7 +300,8 @@ struct StrassenPlan {
     // MARK: Abschnitte
 
     /// Längere Fahrten sind länger, aber nie so kurz, dass die Zahl nicht hineinpasst. Übriger Platz gehört der Fahrt, um die es geht.
-    static func ranges(_ parts: [StrassenTeil], length: CGFloat, hasCar: Bool) -> [ClosedRange<CGFloat>] {
+    /// `free`: So lang ist das letzte Stück mindestens, damit das Auto darauf ganz zu sehen ist.
+    static func ranges(_ parts: [StrassenTeil], length: CGFloat, hasCar: Bool, free: CGFloat = 0) -> [ClosedRange<CGFloat>] {
         var weights: [Double] = []
         for (index, part) in parts.enumerated() {
             var weight: Double = min(max(part.km, 11), 26)
@@ -291,14 +310,19 @@ struct StrassenPlan {
             if part.kind == .running { weight = 30 }
             if part.kind == nil { weight = 12 }
             // Links läuft die Straße aus dem Bild.
-            if index == 0 && part.kind != nil { weight = max(weight, 16) }
+            if index == 0 && part.kind != nil { weight = max(weight, 18) }
             if part.isAnchor { weight = max(weight, 24) }
             weights.append(weight)
         }
         // Das Auto verdeckt das Ende der letzten Fahrt.
-        if hasCar && weights.count > 1 { weights[weights.count - 2] = max(weights[weights.count - 2], 18) }
+        if hasCar && weights.count > 1 { weights[weights.count - 2] = max(weights[weights.count - 2], 20) }
         let rest: Double = 110 - weights.reduce(0, +)
         if rest > 0, let index = parts.firstIndex(where: \.isAnchor) { weights[index] += rest }
+        if free > 0 && free < length && weights.count > 1 {
+            let before: Double = weights.dropLast().reduce(0, +)
+            let share: Double = Double(free / length)
+            weights[weights.count - 1] = max(weights[weights.count - 1], before * share / (1 - share))
+        }
         let sum: Double = max(weights.reduce(0, +), 1)
         var result: [ClosedRange<CGFloat>] = []
         var at: CGFloat = 0
@@ -483,11 +507,24 @@ struct StrassenPlan {
                 guard !avoid.contains(where: { $0.intersects(wide) }), isFree(box, map), !crosses(point, foot, avoid) else { continue }
                 let free: [CGRect] = [box.insetBy(dx: -3, dy: -3)]
                 if posts.contains(where: { crosses($0.point, $0.foot, free) }) { continue }
+                if posts.contains(where: { linesMeet(point, foot, $0.point, $0.foot) }) { continue }
                 nearest = far
                 best = box
             }
         }
         return best.map { StrassenSchild(place: place, point: point, box: $0, isTall: isTall) }
+    }
+
+    /// Zwei Striche kreuzen sich: Dann ordnet man die Orte falsch zu.
+    static func linesMeet(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ d: CGPoint) -> Bool {
+        func side(_ p: CGPoint, _ q: CGPoint, _ r: CGPoint) -> CGFloat {
+            let first: CGFloat = (q.x - p.x) * (r.y - p.y)
+            let second: CGFloat = (q.y - p.y) * (r.x - p.x)
+            return first - second
+        }
+        let splitsSecond: Bool = side(a, b, c) * side(a, b, d) < 0
+        let splitsFirst: Bool = side(c, d, a) * side(c, d, b) < 0
+        return splitsSecond && splitsFirst
     }
 
     /// Der Strich läuft über eine Zahl, ein Schild oder das Auto.
@@ -518,6 +555,30 @@ extension Rules {
 
     /// Die letzten Stücke, wenn nichts mehr offen ist.
     static func roadEnd(count: Int) -> Range<Int> { max(count - 6, 0)..<max(count, 0) }
+
+    /// Kilometer je Fahrtart im Monat, auf 0,1 km gerundet. Was das Runden verschiebt, trägt die größte Zahl, damit sie zusammen die Summe
+    /// darüber ergeben.
+    static func purposeKm(_ parts: [RoadPart], total: Double) -> [Purpose: Double] {
+        var tenths: [Purpose: Int] = [:]
+        for purpose in Purpose.allCases {
+            let km: Double = parts.filter { $0.kind == .booked(purpose) }.reduce(0) { $0 + $1.km }
+            if km > 0 { tenths[purpose] = Int((km * 10).rounded()) }
+        }
+        let missing: Int = Int((total * 10).rounded()) - tenths.values.reduce(0, +)
+        if abs(missing) <= 2, let largest = tenths.max(by: { $0.value < $1.value })?.key { tenths[largest, default: 0] += missing }
+        return tenths.mapValues { Double($0) / 10 }
+    }
+
+    /// Wie viele Fahrten der Ausschnitt zeigt; `nil`, wenn er genau die Summe des Monats ergibt und nichts zu erklären ist.
+    static func lastTrips(_ shown: [RoadStep], monthKm: Double) -> Int? {
+        var count = 0
+        var km: Double = 0
+        for case .trip(let trip) in shown {
+            count += 1
+            km += trip.distance
+        }
+        return count > 0 && abs(km - monthKm) >= 0.05 ? count : nil
+    }
 
     /// Die Stücke vor der laufenden Fahrt: nur drei, damit dahinter das ganze Auto ins Bild passt.
     static func roadBeforeRunning(count: Int) -> Range<Int> { max(count - 3, 0)..<max(count, 0) }

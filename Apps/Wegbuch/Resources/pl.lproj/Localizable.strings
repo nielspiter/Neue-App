@@ -600,3 +600,5 @@
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
 "road.select" = "Pokazuje ten przejazd pod drogą.";
+"road.last" = "Ostatnie przejazdy: %ld";
+"road.last.one" = "Ostatni przejazd";

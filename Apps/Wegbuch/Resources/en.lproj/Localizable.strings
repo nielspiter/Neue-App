@@ -600,3 +600,5 @@
 "look.classic" = "Current";
 "look.bold" = "New";
 "road.select" = "Shows this trip below the road.";
+"road.last" = "Last %ld trips";
+"road.last.one" = "Last trip";

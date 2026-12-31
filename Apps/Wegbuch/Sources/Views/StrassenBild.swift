@@ -69,6 +69,7 @@ struct StrassenBild: View {
     var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
+    var height: CGFloat = StrassenBild.height
     let tap: (RoadStep) -> Void
 
     static var height: CGFloat { Strasse.height(screen: UIScreen.main.bounds.height) }
@@ -99,8 +100,8 @@ struct StrassenBild: View {
             return gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
         case .trip(let trip):
             guard trip.distance > 0 else { return "" }
-            let question: Bool = isSelected ? asks : step.kind == .open
-            return TripText.km(trip) + (question ? " ?" : "")
+            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb und tragen ihre Kilometer.
+            return TripText.km(trip) + (isSelected && asks ? " ?" : "")
         }
     }
 
@@ -124,7 +125,7 @@ struct StrassenBild: View {
                 }
             }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .clipped()
         .accessibilityElement(children: .contain)
     }
@@ -308,22 +309,28 @@ extension StrassenOrt {
     }
 }
 
-/// Was die Farben der Straße bedeuten; nur die, die vorkommen.
+/// Was die Farben der Straße bedeuten, mit den Kilometern des Monats je Fahrtart; nur die, die vorkommen.
 struct StrassenLegende: View {
     let kinds: [RoadKind]
+    let km: [Purpose: Double]
 
     private var shown: [Purpose] { Purpose.allCases.filter { kinds.contains(.booked($0)) } }
 
     var body: some View {
-        FlowLayout(spacing: 16) {
+        HStack(alignment: .top, spacing: 10) {
             ForEach(shown) { purpose in
-                HStack(spacing: 7) {
-                    RoadMark(kind: .booked(purpose))
-                    Text(T(purpose.titleKey)).weg(.note).foregroundStyle(W.fg)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 7) {
+                        RoadMark(kind: .booked(purpose))
+                        Text(TripText.km(km[purpose] ?? 0)).weg(.noteStrong).foregroundStyle(W.fg)
+                    }
+                    Text(T(purpose.titleKey)).weg(.note).foregroundStyle(W.mute)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }

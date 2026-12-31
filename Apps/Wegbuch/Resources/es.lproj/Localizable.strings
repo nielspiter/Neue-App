@@ -600,3 +600,5 @@
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
 "road.select" = "Muestra este viaje debajo de la carretera.";
+"road.last" = "Últimos %ld viajes";
+"road.last.one" = "Último viaje";

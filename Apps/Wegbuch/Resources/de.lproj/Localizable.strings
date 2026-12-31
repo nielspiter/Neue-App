@@ -600,3 +600,5 @@
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
 "road.select" = "Zeigt diese Fahrt unter der Straße.";
+"road.last" = "Letzte %ld Fahrten";
+"road.last.one" = "Letzte Fahrt";

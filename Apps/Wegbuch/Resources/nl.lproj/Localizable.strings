@@ -600,3 +600,5 @@
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
 "road.select" = "Toont deze rit onder de weg.";
+"road.last" = "Laatste %ld ritten";
+"road.last.one" = "Laatste rit";
