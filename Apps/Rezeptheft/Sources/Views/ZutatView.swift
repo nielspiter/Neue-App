@@ -513,7 +513,7 @@ struct Schild: View {
     let menge: String
     let name: String
     var gross = false
-    /// Klein und grau: erklärt nur den Stand („kommt noch“).
+    /// Ohne Menge: erklärt nur den Stand („kommt noch“). Etwas kleiner als die Mengen, aber in voller Tinte und halbfett.
     var leise = false
     /// Wächst mit der Systemschrift, höchstens um ein Viertel; ab den ganz großen Stufen stehen die Mengen unter dem Bild.
     var faktor: CGFloat = 1
@@ -521,7 +521,8 @@ struct Schild: View {
     var gleiche: [Int] = []
 
     private var mengeSize: CGFloat { (gross ? 34 : 17) * faktor }
-    private var nameSize: CGFloat { (gross ? 16 : (leise ? 14 : 17)) * faktor }
+    private var nameSize: CGFloat { (gross ? 16 : (leise ? 16 : 17)) * faktor }
+    private var nameWeight: UIFont.Weight { leise ? .semibold : .regular }
 
     private func breite(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]).width
@@ -529,10 +530,10 @@ struct Schild: View {
 
     /// Größe mit derselben Schrift gemessen, damit unter dem Schild kein Reiskorn hervorschaut.
     var wunsch: SchildWunsch {
-        let left = breite(menge, mengeSize, .semibold), right = breite(name, nameSize, .regular)
+        let left = breite(menge, mengeSize, .semibold), right = breite(name, nameSize, nameWeight)
         let gap: CGFloat = menge.isEmpty || name.isEmpty ? 0 : 5
         let content = gross ? max(left, right) : left + gap + right
-        let width = min(content + (gross ? 40 : (leise ? 20 : 28)), 300)
+        let width = min(content + (gross ? 40 : (leise ? 24 : 28)), 300)
         let zeilen = (menge.isEmpty ? 0 : mengeSize * 1.2) + (name.isEmpty ? 0 : nameSize * 1.3)
         let height = gross ? zeilen + 18 : nameSize + (leise ? 12 : 17)
         return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)), gleiche: gleiche)
@@ -553,13 +554,13 @@ struct Schild: View {
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     if !menge.isEmpty { mengeText }
-                    if !name.isEmpty { nameText.foregroundStyle(leise ? Palette.tinteLeise : Palette.tinte) }
+                    if !name.isEmpty { nameText.foregroundStyle(Palette.tinte) }
                 }
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .padding(.horizontal, gross ? 18 : (leise ? 8 : 12))
+        .padding(.horizontal, gross ? 18 : (leise ? 10 : 12))
         .frame(width: CGFloat(size.width), height: CGFloat(size.height))
         .background(form.fill(Palette.schild))
         // Feine Kante: Auf weißem Reis, Feta oder Fruchtfleisch bliebe das weiße Schild sonst ohne Rand.
@@ -572,7 +573,7 @@ struct Schild: View {
             .foregroundStyle(Palette.tinte)
     }
 
-    private var nameText: some View { Text(name).font(.system(size: nameSize)) }
+    private var nameText: some View { Text(name).font(.system(size: nameSize, weight: leise ? .semibold : .regular)) }
 }
 
 extension IngredientLine {
@@ -857,7 +858,7 @@ struct WochenZeile: View {
     let days: [Day]
     var action: ((Date) -> Void)?
     var side: CGFloat = 42
-    /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht.
+    /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht, mit dessen Namen in einem Wort.
     var neu = false
 
     var body: some View {
@@ -880,8 +881,9 @@ struct WochenZeile: View {
         VStack(spacing: 5) {
             picture(day)
                 .frame(width: side, height: side)
+            if neu { dishName(day) }
             Text(Self.short(day.id))
-                .font(Typo.small().weight(day.isToday ? .semibold : .regular))
+                .font(Typo.small().weight(day.isToday ? .semibold : neu ? .medium : .regular))
                 .foregroundStyle(day.isToday ? Palette.ink : Palette.sub)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -892,6 +894,19 @@ struct WochenZeile: View {
         .frame(maxWidth: .infinity, minHeight: 60)
         // Die Lücken gehören zur Tippfläche.
         .contentShape(Rectangle().inset(by: neu ? -StartMass.luecke / 2 : 0))
+    }
+
+    /// Was es gibt, in einem Wort unter dem Bild. Freie Tage und freie Einträge (ihr Text steht schon in der Kachel) halten nur die Zeile frei.
+    private func dishName(_ day: Day) -> some View {
+        let title: String = day.entries.first?.recipe?.title ?? ""
+        let name: String = KurzName.von(title, sprache: AppLanguage.current)
+        return Text(name.isEmpty ? " " : name)
+            .font(.system(.caption2, design: .default, weight: .medium))
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .truncationMode(.tail)
+            .frame(width: side + StartMass.luecke - 2)
     }
 
     @ViewBuilder

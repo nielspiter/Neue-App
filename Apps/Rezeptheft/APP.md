@@ -39,7 +39,7 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 
 ## Neue Gestaltung zum Testen
 Startseite zusätzlich in einer neuen Fassung: Fehlt für heute etwas, stehen diese Zutaten im Bild nur als Umriss mit Schild (höchstens drei), darunter „Zum Einkauf“ neben „Jetzt kochen“.
-Die Woche hat größere Kacheln mit Abstand, fehlende Zutaten kommender Gerichte sind dort blass mit Rand. Unter „Einkauf der Woche“ steht wofür („Für Shakshuka am Samstag“), nur wenn es
+Die Woche hat größere Kacheln mit Abstand und dem Gericht in einem Wort darunter (`KurzName`), fehlende Zutaten kommender Gerichte sind dort blass mit Rand. Unter „Einkauf der Woche“ steht wofür („Für Shakshuka am Samstag“), nur wenn es
 für alle offenen Zeilen stimmt. Rechnung: `Sources/Logic/Luecken.swift`. Sehr große Schrift: bisheriger Aufbau. Umschalten: Einstellungen, App, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 In beiden Fassungen: Die Brühe ist in hellen Reisgerichten cremig statt orange (`MengenBild.helleBruehe`).

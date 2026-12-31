@@ -82,7 +82,7 @@ struct HomeView: View {
                                 todaySection(rows, luecken: luecken)
                                 if isNew {
                                     WochenZeile(days: weekDays(rows), action: { _ in openPlan() }, side: StartMass.kachel(seite: proxy.size.width), neu: true)
-                                        .padding(.top, 26)
+                                        .padding(.top, 20)
                                 } else {
                                     WochenZeile(days: weekDays(nil)) { _ in openPlan() }
                                         .padding(.top, typeSize.isAccessibilitySize ? 14 : 28)
@@ -90,7 +90,7 @@ struct HomeView: View {
                                 shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count,
                                              sub: isNew ? shoppingFor(rows) : nil)
                                     // Große Schrift: Der Strich unter „heute“ braucht Abstand zur Linie darunter.
-                                    .padding(.top, typeSize.isAccessibilitySize ? 28 : 14)
+                                    .padding(.top, typeSize.isAccessibilitySize ? 28 : isNew ? 10 : 14)
                             }
                         }
                         .padding(.horizontal, 20)

@@ -80,7 +80,7 @@ struct CookModeView: View {
         } + standSchilder(index, faktor: faktor)
     }
 
-    /// Erklärt Verblassen und Umriss dort, wo sie zu sehen sind: je ein leises „schon drin“ und „kommt noch“, am liebsten
+    /// Erklärt Verblassen und Umriss dort, wo sie zu sehen sind: je ein kleines „schon drin“ und „kommt noch“, am liebsten
     /// auf der größten Zutat. Ist dort kein Platz, nimmt der Zeichner die nächste mit demselben Stand, nie eine mit einem anderen.
     private func standSchilder(_ index: Int, faktor: CGFloat) -> [Schild] {
         let list = zutaten

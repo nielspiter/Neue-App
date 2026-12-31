@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 import PhotoCore
 @testable import Rezeptheft
@@ -121,6 +123,50 @@ final class LookVariantTests: XCTestCase {
         // Etwas auf der Liste gehört zu keinem kommenden Gericht: lieber nichts sagen.
         XCTAssertNil(Luecken.wofuer(open, mahle: [saturday], heute: heute))
         XCTAssertNil(Luecken.wofuer([], mahle: [friday], heute: heute))
+    }
+
+    // MARK: Name in der Wochenkachel
+
+    func testShortNameIsAWordOfTheTitle() {
+        let faelle: [(String, String, String)] = [
+            ("Zitronen-Risotto", "de", "Risotto"), ("Ofengemüse mit Feta", "de", "Ofengemüse"), ("Spaghetti Bolognese", "de", "Bolognese"),
+            ("Omas Apfelkuchen (Blech)", "de", "Apfelkuchen"), ("Chili sin Carne", "de", "Chili"), ("Lemon risotto", "en", "risotto"),
+            ("Stir-fry", "en", "Stir-fry"), ("Appeltaart met kaneel", "nl", "Appeltaart"), ("Risotto au citron", "fr", "Risotto"),
+            ("Tarta de manzana con canela", "es", "Tarta"), ("Torta di mele alla cannella", "it", "Torta"), ("Esparguete à bolonhesa", "pt", "Esparguete"),
+            ("Ciasto z jabłkami", "pl", "Ciasto"), ("Risotto cytrynowe", "pl", "Risotto"), ("  ", "de", ""), ("", "en", "")
+        ]
+        for (titel, sprache, kurz) in faelle {
+            XCTAssertEqual(KurzName.von(titel, sprache: sprache), kurz, titel)
+            XCTAssertTrue(kurz.isEmpty || titel.lowercased().contains(kurz.lowercased()))
+        }
+    }
+
+    // MARK: Schilder beim Kochen
+
+    /// „kommt noch“ und „schon drin“: mindestens 4,5 : 1 auf dem weißen Schild, in Hell und Dunkel, und nicht kleiner als 16 Punkte.
+    @MainActor
+    func testStateLabelsAreEasyToRead() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let ink: CGFloat = luminance(UIColor(Palette.tinte).resolvedColor(with: traits))
+            let ground: CGFloat = luminance(UIColor(Palette.schild).resolvedColor(with: traits))
+            let contrast: CGFloat = (max(ink, ground) + 0.05) / (min(ink, ground) + 0.05)
+            XCTAssertGreaterThanOrEqual(contrast, 4.5)
+        }
+        let label = Schild(zutat: 0, menge: "", name: "kommt noch", leise: true)
+        XCTAssertGreaterThanOrEqual(label.wunsch.height, 28)
+        let text = ("kommt noch" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 16, weight: .semibold)])
+        XCTAssertGreaterThanOrEqual(label.wunsch.width, Double(text.width) + 20, "das Wort passt ungekürzt hinein")
+    }
+
+    private func luminance(_ color: UIColor) -> CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        func linear(_ value: CGFloat) -> CGFloat { value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+        let r: CGFloat = 0.2126 * linear(red)
+        let g: CGFloat = 0.7152 * linear(green)
+        let b: CGFloat = 0.0722 * linear(blue)
+        return r + g + b
     }
 
     // MARK: Maße
