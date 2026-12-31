@@ -88,6 +88,8 @@ struct LupePaywall: View {
             // Größte Schrift auf dem kleinen iPhone (SE: 647 Punkte ohne Statuszeile): Beide Preise und der Knopf sind ohne Rollen zu sehen.
             if isLarge, geo.size.height < 700 {
                 shortLargePage
+            } else if geo.size.height < 700 {
+                shortPage
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -136,6 +138,43 @@ struct LupePaywall: View {
             privacyLink
         }
         .padding(.top, 10)
+    }
+
+    /// Kleines iPhone: Knopf, Betrag und Verlängerung stehen fest, beide Preise darüber. Was die App nicht liefert, folgt gleich danach.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .top, spacing: 12) {
+                        TitleText(text: T("paywall.headline"))
+                        Spacer(minLength: 0)
+                        closeButton
+                    }
+                    parking.padding(.top, 8)
+                    promises.padding(.top, 6)
+                    plans.padding(.top, 6)
+                }
+                .padding(.horizontal, Lupe.margin).padding(.top, 8)
+                notIncluded.padding(.horizontal, Lupe.margin).padding(.top, 10)
+                finePrint.padding(.horizontal, Lupe.margin).padding(.top, 10)
+                HStack(spacing: 8) {
+                    restoreLink
+                    Spacer(minLength: 0)
+                    termsLink
+                    Spacer(minLength: 0)
+                    privacyLink
+                }
+                .padding(.horizontal, Lupe.margin).padding(.top, 10).padding(.bottom, 16)
+            }
+            if selected != nil {
+                LupeRule()
+                VStack(spacing: 6) {
+                    buyButton
+                    renewalLine
+                }
+                .padding(.horizontal, Lupe.margin).padding(.vertical, 8)
+            }
+        }
     }
 
     /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
