@@ -107,6 +107,50 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BoldStart.bySentence("Nur anschauen."), "Nur anschauen.")
     }
 
+    func testFindTitle() throws {
+        var find = try demo()
+        find.name = "Marienkäfer"
+        find.displayName = "ein Marienkäfer"
+        find.confidence = Certainty.fairlySure.rawValue
+        XCTAssertEqual(FindTitle.text(for: find, confirmed: false), "Ein Marienkäfer")
+        find.displayName = "einen Marienkäfer"
+        XCTAssertEqual(FindTitle.text(for: find, confirmed: false), "Marienkäfer")
+        find.displayName = "Marienkäfer"
+        XCTAssertEqual(FindTitle.text(for: find, confirmed: false), "Marienkäfer")
+        find.displayName = "ein Marienkäfer"
+        find.confidence = Certainty.guess.rawValue
+        XCTAssertEqual(FindTitle.text(for: find, confirmed: false), T("result.unsure.title"), "Geratenes bekommt keinen Namen")
+        XCTAssertEqual(FindTitle.text(for: find, confirmed: true), "Ein Marienkäfer")
+    }
+
+    /// Kein Wort der Überschrift bricht in der Mitte um, auch neben dem Schließen-Knopf auf dem iPhone SE.
+    func testFindTitleNeverBreaksInsideAWord() {
+        var texts = ["Ein Marienkäfer", "Eine Siebenpunkt-Marienkäferlarve", "Ein Feuerwehrdrehleiterfahrzeug", "Un coléoptère à sept points"]
+        for (code, _) in AppLang.options {
+            texts.append(BundleCache.shared.bundle(for: code).localizedString(forKey: "result.unsure.title", value: nil, table: nil))
+        }
+        for width in [CGFloat(279), 335, 380] {
+            for size in FindSize.all {
+                for text in texts {
+                    let points = FindTitle.size(for: text, wanted: size.title, width: width)
+                    XCTAssertGreaterThanOrEqual(points, 14, text)
+                    XCTAssertLessThanOrEqual(points, size.title, text)
+                    for word in text.split(separator: " ") {
+                        XCTAssertLessThan(FindTitle.width(of: String(word), size: points), width, "\(word) \(width)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Erst mit Platz, dann immer niedriger: So nimmt die Seite die größte Bühne, die passt.
+    func testFindSizesShrink() {
+        let stages = FindSize.all.map(\.stage)
+        XCTAssertEqual(stages, stages.sorted(by: >))
+        XCTAssertEqual(Set(stages).count, stages.count)
+        XCTAssertEqual(FindSize.all.last, .smallest)
+    }
+
     func testDangerSignsMatchTheSentence() {
         XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
         XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])

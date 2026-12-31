@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Retirar a autorização";
 "parents.consent.missing" = "Sem autorização: a raposa não vê fotos neste momento.";
 "parents.consent.give" = "Ver e autorizar";
-"parents.ai.body" = "Nas coisas do dia a dia a raposa acerta muitas vezes, nos cogumelos, bagas e animais raros falha com frequência. A IA só diz o nome. As explicações e adivinhas são textos fixos da app. Se a raposa tiver dúvidas, conta só coisas gerais. Tudo o que não é de certeza inofensivo leva um aviso.";
+"parents.ai.body" = "A raposa pode sempre enganar-se, sobretudo nos cogumelos, bagas e animais raros. A IA só diz o nome. As explicações e adivinhas são textos fixos da app. Se a raposa tiver dúvidas, conta só coisas gerais. Tudo o que não é de certeza inofensivo leva um aviso.";
 "parents.privacy" = "Política de privacidade";
 "parents.ai.footer" = "As fotos passam pela Cloudflare para %@. O serviço pode guardar os pedidos por pouco tempo para detetar abusos. Sem autorização, a toca e o quiz continuam a funcionar.";
 "parents.plan" = "Assinatura familiar";

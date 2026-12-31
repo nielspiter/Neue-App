@@ -41,6 +41,8 @@ extension Font {
 struct FoxButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var height: CGFloat = 64
+    /// Die neue Gestaltung nimmt das kräftigere `foxDeep`.
+    var fill = Color.foxOrange
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -52,7 +54,7 @@ struct FoxButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: height)
             // Bei den größten Schriften bleibt der Knopf ein Knopf und füllt nicht die halbe Seite.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .background(isEnabled ? Color.foxOrange : Color.foxDisabled, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .background(isEnabled ? fill : Color.foxDisabled, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }

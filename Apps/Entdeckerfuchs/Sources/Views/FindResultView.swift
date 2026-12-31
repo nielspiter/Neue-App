@@ -3,7 +3,9 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis: Der ausgeschnittene Fund steht auf der Wiese, der Fuchs schnuppert daran. In der Kammer darunter: wie sicher,
-/// Name, Schutzsatz, zwei Sätze zum Vorlesen. Mehr nicht. Rätsel, Fragen und „Wusstest du?“ kommen, sobald der Fund im Bau liegt.
+/// Name, Schutzsatz, zwei Sätze zum Vorlesen. Mehr nicht.
+/// Die neue Gestaltung (`LookVariant.bold`) zeigt den Fund riesig (`BoldFind.swift`).
+/// Rätsel, Fragen und „Wusstest du?“ kommen, sobald der Fund im Bau liegt.
 struct FindResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -28,6 +30,8 @@ struct FindResultView: View {
     @State private var saving = false
     @State private var saveFailed = false
     @State private var savedFind: Find?
+    /// Höhe von Überschrift und Bühne der neuen Seite, wenn sie rollt.
+    @State private var headHeight: CGFloat?
     @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 40
     @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 19
 
@@ -74,23 +78,54 @@ struct FindResultView: View {
     private var isBold: Bool { LookVariant.isBold(lookRaw, typeSize) }
 
     @ViewBuilder private var page: some View {
-        if isBold, analysis.effectiveSafety.isAlarm { dangerPage } else { resultPage }
+        if !isBold {
+            resultPage
+        } else if analysis.effectiveSafety.isAlarm {
+            dangerPage
+        } else if showsPhoto {
+            photoPage
+        } else {
+            findPage
+        }
+    }
+
+    /// Kein sauberer Ausschnitt: Dann steht das eigene Foto groß da statt eines runden Bilds.
+    private var showsPhoto: Bool {
+        guard isBold, !analysis.effectiveSafety.isAlarm else { return false }
+        if let sticker { return !sticker.isCutout }
+        return !keepPhoto
+    }
+
+    /// Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz kommt vor dem Bild.
+    private var noteComesFirst: Bool {
+        analysis.certainty == .guess || (analysis.isNature && analysis.effectiveSafety >= .dontEat)
     }
 
     private var result: some View {
         page
-        .topBar(.burrowSky)
+        // Das große Foto reicht bis hinter die Uhr.
+        .topBar(showsPhoto ? .clear : .burrowSky)
         .overlay(alignment: .topTrailing) {
             CloseButton { onDone(false) }.padding(.trailing, 20).padding(.top, 2)
         }
         .overlay(alignment: .topLeading) {
             // Im Test-Betrieb Pflicht: Das hier ist nicht das eigene Foto.
-            if isDemo { DemoPill().dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.leading, 20).padding(.top, 8) }
+            if isDemo {
+                DemoPill()
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .background(showsPhoto ? Color.room : Color.clear, in: Capsule())
+                    .padding(.leading, 20)
+                    .padding(.top, 8)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            EarthFooter {
+            EarthFooter(spacing: isBold ? 8 : 4) {
+                if isBold {
+                    // Immer zu sehen, auch wenn die Seite rollt.
+                    aiNote.multilineTextAlignment(.center)
+                }
                 Button(action: save) { Text(T("result.save")) }
-                    .buttonStyle(FoxButtonStyle())
+                    .buttonStyle(FoxButtonStyle(height: isBold ? 60 : 64, fill: isBold ? .foxDeep : .foxOrange))
                     .disabled(saving)
             }
         }
@@ -185,6 +220,7 @@ struct FindResultView: View {
 
     /// Bilder ausgeschaltet: Der Fund ist hier als runder Ausschnitt zu sehen, gespeichert wird er nicht.
     private func cutout() async -> StickerMaker.Result {
+        if ShotArgs.flag("shotRound") { return .init(image: StickerMaker.round(image), isCutout: false) }
         // Der Simulator kann nicht freistellen: Bildschirmfotos zeigen dasselbe Motiv, von Hand ausgeschnitten.
         if ShotArgs.flag("shotScan"), let ready = DemoData.sticker(DemoData.shotSticker) { return .init(image: ready, isCutout: true) }
         guard keepPhoto else {
@@ -259,11 +295,7 @@ struct FindResultView: View {
     private var honesty: some View {
         VStack(alignment: .leading, spacing: 0) {
             aiNote
-            if isBold {
-                WrongButton { showWrong = true }.padding(.top, 10)
-            } else {
-                wrongLink
-            }
+            wrongLink
         }
     }
 
@@ -278,6 +310,149 @@ struct FindResultView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Fund (neue Gestaltung)
+
+    /// Oben der Name, der Fund riesig auf der Wiese, darunter Schutzsatz und Erklärung in der Kammer.
+    private var findPage: some View {
+        GeometryReader { area in
+            let width: CGFloat = area.size.width
+            let head: CGFloat = headHeight ?? 0
+            let fold: CGFloat? = head > 0 ? area.size.height - head - FoldStack.fade : nil
+            ViewThatFits(in: .vertical) {
+                ForEach(FindSize.all, id: \.self) { size in
+                    findCard(size, width: width, fold: nil)
+                }
+                ScrollView {
+                    findCard(.smallest, width: width, fold: fold)
+                }
+                .scrollIndicators(.hidden)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .background(Color.earth)
+    }
+
+    private func findCard(_ size: FindSize, width: CGFloat, fold: CGFloat?) -> some View {
+        VStack(spacing: 0) {
+            findHead(size, width: width)
+                .background {
+                    GeometryReader { place in
+                        Color.clear
+                            .onAppear { headHeight = place.size.height }
+                            .onChange(of: place.size.height) { _, height in headHeight = height }
+                    }
+                }
+            FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + 12, bottom: 16, hasTunnel: false) {
+                if !noteComesFirst { note }
+                if asksFirst { question } else { explanation(scale: size.words) }
+                if hidesName { retakeTip }
+                actionRow()
+            }
+            .padding(.horizontal, 10)
+        }
+        .padding(.bottom, size.gap)
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
+    }
+
+    private func findHead(_ size: FindSize, width: CGFloat) -> some View {
+        // Wo viel Platz ist oder das Schild steht, beginnt der Name unter dem Schließen-Knopf, sonst links daneben.
+        let isBelow: Bool = isDemo || size.title > 40
+        let room: CGFloat = width - 40 - (isBelow ? 0 : 56)
+        return VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: size.gap) {
+                heading(size, width: room)
+                if noteComesFirst { firstNote }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, isBelow ? 50 : 6)
+            FindMeadow(find: sticker?.image, name: shownName, mood: hidesName ? .unsure : nil, width: width, height: size.stage)
+        }
+        .background(Color.burrowSky)
+    }
+
+    /// Name und wie sicher er ist. Bei nur Geratenem steht das zuerst.
+    private func heading(_ size: FindSize, width: CGFloat) -> some View {
+        let isConfirmed: Bool = lookAnswer == true
+        let text: String = FindTitle.text(for: analysis, confirmed: isConfirmed)
+        let wanted: CGFloat = size.title * min(1.15, nameSize / 40)
+        let points: CGFloat = FindTitle.size(for: text, wanted: wanted, width: width)
+        let isGuess: Bool = analysis.certainty == .guess
+        return VStack(alignment: .leading, spacing: 4) {
+            if isGuess { certaintyLine(Color.foxAccentText) }
+            Text(text)
+                .font(.system(size: points, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: width, alignment: .leading)
+            if !isGuess { certaintyLine(Color.foxQuiet) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func certaintyLine(_ color: Color) -> some View {
+        Text(analysis.certainty.title)
+            .font(.fox(.callout, .bold))
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var note: some View {
+        if let text = analysis.safetyText { FindNote(level: analysis.effectiveSafety, text: text) }
+    }
+
+    /// Der Schutzsatz auf eigenem weißem Feld.
+    @ViewBuilder private var firstNote: some View {
+        if let text = analysis.safetyText {
+            FindNote(level: analysis.effectiveSafety, text: text, isFirst: true)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(Color.room, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+    }
+
+    /// Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor. Reicht der Platz nicht, bleibt das Foto stehen, und die Worte rollen.
+    private var photoPage: some View {
+        GeometryReader { area in
+            let width: CGFloat = area.size.width
+            let inset: CGFloat = area.safeAreaInsets.top
+            let low: FindSize = .smallest
+            let fold: CGFloat = area.size.height - low.photo - FoldStack.fade
+            ViewThatFits(in: .vertical) {
+                ForEach(FindSize.all, id: \.self) { size in
+                    VStack(spacing: 0) {
+                        findPhoto(size, width: width, inset: inset)
+                        photoWords(size, width: width, fold: nil)
+                    }
+                }
+                VStack(spacing: 0) {
+                    findPhoto(low, width: width, inset: inset).zIndex(1)
+                    ScrollView { photoWords(low, width: width, fold: fold) }
+                        .scrollIndicators(.hidden)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .background(Color.earth)
+    }
+
+    private func findPhoto(_ size: FindSize, width: CGFloat, inset: CGFloat) -> some View {
+        FindPhoto(photo: image, name: shownName, width: width, height: size.photo, inset: inset)
+    }
+
+    private func photoWords(_ size: FindSize, width: CGFloat, fold: CGFloat?) -> some View {
+        FoldStack(fold: fold, spacing: size.gap) {
+            heading(size, width: width - 40)
+            firstNote
+            if asksFirst { question(onEarth: true) } else { explanation(scale: size.words) }
+            if hidesName { retakeTip }
+            actionRow(onEarth: true)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, size.gap)
     }
 
     // MARK: Gefahr (neue Gestaltung)
@@ -312,8 +487,7 @@ struct FindResultView: View {
             FoldRooms(seed: 6, spacing: measure.gap, top: measure.gap + 12, bottom: 14, hasTunnel: false) {
                 title(scale: measure.words)
                 if asksFirst { question } else { explanation(scale: measure.words) }
-                dangerButtons
-                aiNote
+                actionRow()
             }
             .padding(.horizontal, 12)
         }
@@ -358,14 +532,14 @@ struct FindResultView: View {
     }
 
     /// Passen beide Knöpfe nicht nebeneinander, stehen sie untereinander.
-    private var dangerButtons: some View {
+    private func actionRow(onEarth: Bool = false) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
-                ReadCapsule(reader: reader, parts: readParts).fixedSize()
+                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth).fixedSize()
                 WrongButton { showWrong = true }.fixedSize()
             }
             VStack(alignment: .leading, spacing: 8) {
-                ReadCapsule(reader: reader, parts: readParts)
+                ReadCapsule(reader: reader, parts: readParts, onEarth: onEarth)
                 WrongButton { showWrong = true }
             }
         }
@@ -393,7 +567,9 @@ struct FindResultView: View {
         }
     }
 
-    private var question: some View {
+    private var question: some View { question(onEarth: false) }
+
+    private func question(onEarth: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(lookAnswer == false ? secondGuess : analysis.lookCloser)
                 .font(.system(size: textSize, weight: .bold, design: .rounded))
@@ -401,15 +577,15 @@ struct FindResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if lookAnswer == nil {
                 HStack(spacing: 12) {
-                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 60))
-                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 60))
+                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
+                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
                 }
             } else if let onReask, !analysis.alternative.isEmpty {
                 Button(T("result.look.again")) {
                     reader.stop()
                     onReask(analysis.alternative)
                 }
-                .buttonStyle(SkyButtonStyle(height: 60))
+                .buttonStyle(SkyButtonStyle(height: 60, onEarth: onEarth))
             }
         }
     }

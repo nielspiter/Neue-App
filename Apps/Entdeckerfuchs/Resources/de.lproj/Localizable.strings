@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Erlaubnis zurücknehmen";
 "parents.consent.missing" = "Nicht erlaubt: Der Fuchs schaut gerade keine Fotos an.";
 "parents.consent.give" = "Ansehen und erlauben";
-"parents.ai.body" = "Bei Alltagsdingen liegt der Fuchs oft richtig, bei Pilzen, Beeren und seltenen Tieren oft daneben. Die KI nennt nur den Namen. Erklärungen und Rätsel stehen fest in der App. Ist der Fuchs unsicher, erzählt er nur Allgemeines. Bei allem, was nicht sicher harmlos ist, steht ein Hinweis.";
+"parents.ai.body" = "Der Fuchs kann sich immer irren, besonders bei Pilzen, Beeren und seltenen Tieren. Die KI nennt nur den Namen. Erklärungen und Rätsel stehen fest in der App. Ist der Fuchs unsicher, erzählt er nur Allgemeines. Bei allem, was nicht sicher harmlos ist, steht ein Hinweis.";
 "parents.privacy" = "Datenschutzerklärung";
 "parents.ai.footer" = "Fotos gehen über Cloudflare an %@. Der Dienst kann Anfragen kurz aufbewahren, um Missbrauch zu erkennen. Ohne Erlaubnis gehen Bau und Quiz weiter.";
 "parents.plan" = "Familien-Abo";

@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Toestemming intrekken";
 "parents.consent.missing" = "Niet toegestaan: de vos bekijkt nu geen foto's.";
 "parents.consent.give" = "Bekijken en toestaan";
-"parents.ai.body" = "Bij alledaagse dingen heeft de vos vaak gelijk, bij paddenstoelen, bessen en zeldzame dieren vaak niet. De AI noemt alleen de naam. Uitleg en raadsels zijn vaste teksten in de app. Twijfelt de vos, dan vertelt hij alleen iets algemeens. Bij alles wat niet zeker onschuldig is, staat een waarschuwing.";
+"parents.ai.body" = "De vos kan zich altijd vergissen, vooral bij paddenstoelen, bessen en zeldzame dieren. De AI noemt alleen de naam. Uitleg en raadsels zijn vaste teksten in de app. Twijfelt de vos, dan vertelt hij alleen iets algemeens. Bij alles wat niet zeker onschuldig is, staat een waarschuwing.";
 "parents.privacy" = "Privacybeleid";
 "parents.ai.footer" = "Foto's gaan via Cloudflare naar %@. De dienst kan verzoeken kort bewaren om misbruik te herkennen. Zonder toestemming blijven hol en quiz werken.";
 "parents.plan" = "Gezinsabonnement";

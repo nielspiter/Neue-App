@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Retirer l'autorisation";
 "parents.consent.missing" = "Non autorisé : le renard ne regarde aucune photo pour l'instant.";
 "parents.consent.give" = "Lire et autoriser";
-"parents.ai.body" = "Pour les objets du quotidien, le renard a souvent raison ; pour les champignons, baies et animaux rares, il se trompe souvent. L'IA donne seulement le nom. Les explications et devinettes sont des textes fixes de l'app. S'il hésite, le renard reste général. Tout ce qui n'est pas sûrement sans danger porte un avertissement.";
+"parents.ai.body" = "Le renard peut toujours se tromper, surtout pour les champignons, les baies et les animaux rares. L'IA donne seulement le nom. Les explications et devinettes sont des textes fixes de l'app. S'il hésite, le renard reste général. Tout ce qui n'est pas sûrement sans danger porte un avertissement.";
 "parents.privacy" = "Politique de confidentialité";
 "parents.ai.footer" = "Les photos passent par Cloudflare vers %@. Le service peut garder brièvement les requêtes pour détecter les abus. Sans autorisation, le terrier et le quiz marchent toujours.";
 "parents.plan" = "Abonnement famille";

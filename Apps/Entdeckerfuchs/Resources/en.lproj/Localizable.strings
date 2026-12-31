@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Withdraw permission";
 "parents.consent.missing" = "Not allowed: the fox isn't looking at any photos right now.";
 "parents.consent.give" = "Review and allow";
-"parents.ai.body" = "With everyday things the fox is often right, with mushrooms, berries and rare animals often wrong. The AI only gives the name. Explanations and riddles are fixed texts in the app. If the fox is unsure, it only tells general things. Anything that isn't surely harmless carries a safety note.";
+"parents.ai.body" = "The fox can always be wrong, especially with mushrooms, berries and rare animals. The AI only gives the name. Explanations and riddles are fixed texts in the app. If the fox is unsure, it only tells general things. Anything that isn't surely harmless carries a safety note.";
 "parents.privacy" = "Privacy policy";
 "parents.ai.footer" = "Photos go through Cloudflare to %@. The service may keep requests briefly to detect abuse. Without permission, den and quiz still work.";
 "parents.plan" = "Family subscription";

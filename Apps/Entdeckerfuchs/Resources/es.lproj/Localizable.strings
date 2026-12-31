@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Retirar el permiso";
 "parents.consent.missing" = "Sin permiso: ahora el zorro no mira fotos.";
 "parents.consent.give" = "Revisar y permitir";
-"parents.ai.body" = "Con las cosas cotidianas el zorro suele acertar; con setas, bayas y animales raros falla a menudo. La IA solo da el nombre. Las explicaciones y adivinanzas son textos fijos de la app. Si el zorro duda, solo cuenta cosas generales. Todo lo que no es seguro que sea inofensivo lleva un aviso.";
+"parents.ai.body" = "El zorro siempre puede equivocarse, sobre todo con setas, bayas y animales raros. La IA solo da el nombre. Las explicaciones y adivinanzas son textos fijos de la app. Si el zorro duda, solo cuenta cosas generales. Todo lo que no es seguro que sea inofensivo lleva un aviso.";
 "parents.privacy" = "Política de privacidad";
 "parents.ai.footer" = "Las fotos van por Cloudflare a %@. El servicio puede conservar las solicitudes un tiempo breve para detectar abusos. Sin permiso, la guarida y el quiz siguen funcionando.";
 "parents.plan" = "Suscripción familiar";

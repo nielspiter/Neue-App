@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Revoca il consenso";
 "parents.consent.missing" = "Non consentito: ora la volpe non guarda foto.";
 "parents.consent.give" = "Leggi e consenti";
-"parents.ai.body" = "Con le cose di ogni giorno la volpe ha spesso ragione, con funghi, bacche e animali rari spesso sbaglia. L'IA dà solo il nome. Spiegazioni e indovinelli sono testi fissi dell'app. Se la volpe è incerta, racconta solo cose generali. Tutto ciò che non è sicuramente innocuo porta un avviso.";
+"parents.ai.body" = "La volpe può sempre sbagliare, soprattutto con funghi, bacche e animali rari. L'IA dà solo il nome. Spiegazioni e indovinelli sono testi fissi dell'app. Se la volpe è incerta, racconta solo cose generali. Tutto ciò che non è sicuramente innocuo porta un avviso.";
 "parents.privacy" = "Informativa sulla privacy";
 "parents.ai.footer" = "Le foto passano da Cloudflare a %@. Il servizio può conservare brevemente le richieste per rilevare abusi. Senza consenso tana e quiz funzionano comunque.";
 "parents.plan" = "Abbonamento famiglia";

@@ -104,6 +104,18 @@ n8-neu-pl-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -ent
 n9-neu-pl-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
 na-neu-gross-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
 nb-neu-gross-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
+ne-neu-ergebnis-geraten -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -lookVariant bold
+nf-neu-ergebnis-harmlos -shotStage 2 -seedDemo YES -shotScan YES -shotResult harmless -lookVariant bold
+ng-neu-ergebnis-foto -shotStage 2 -seedDemo YES -shotScan YES -shotRound YES -lookVariant bold
+nh-neu-ergebnis-foto-geraten -shotStage 2 -seedDemo YES -shotScan YES -shotRound YES -shotGuess YES -lookVariant bold
+ni-neu-ergebnis-lang -shotStage 2 -seedDemo YES -shotScan YES -shotResult long -lookVariant bold
+nj-neu-ergebnis-pflanze -shotStage 2 -seedDemo YES -shotScan YES -shotResult plant -lookVariant bold
+nk-neu-nicht-erkannt -shotStage 2 -seedDemo YES -shotScan YES -shotResult unclear -lookVariant bold
+nl-neu-mensch -shotStage 2 -seedDemo YES -shotScan YES -shotCamera person -lookVariant bold
+nm-neu-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+nn-neu-ergebnis-geraten-pl -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL -lookVariant bold
+no-neu-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -lookVariant bold
+np-neu-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -lookVariant bold
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red
 60-dunkel-einstieg -shotStage 0
@@ -126,3 +138,6 @@ dark
 9a-dunkel-ergebnis-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger
 nc-neu-dunkel-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission red -lookVariant bold
 nd-neu-dunkel-gefahr -shotStage 2 -seedDemo YES -shotScan YES -shotResult danger -lookVariant bold
+nq-neu-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+nr-neu-ergebnis-geraten-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotGuess YES -lookVariant bold
+ns-neu-ergebnis-foto-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRound YES -lookVariant bold

@@ -91,7 +91,9 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
 - **Start:** Aufgabe groß mit Farbfleck (nur bei reinen Farbaufgaben, `Mission.dotColor`), „Vorlesen“ oben links, Schutzsatz fett mit Zeichen,
   Fuchs auf der Wiese, großer runder Foto-Knopf, darunter die Kammer mit den letzten Funden oder den wartenden Fotos.
 - **Gefahr-Seite** (nur bei erkannter Gefahr): „Vorsicht!“ groß, der ganze Schutzsatz, Zeichen passend zur Stufe (`DangerSign`) als Schilder mit je einem kurzen Wort, dann Fund und Name.
-- Harmlose Funde: Seite wie bisher, „Das stimmt nicht“ als Knopf. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
+- **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Wiese, der Fuchs klein daneben.
+  In der Kammer Schutzsatz, Erklärung, „Vorlesen“ und „Das stimmt nicht“. Der KI-Hinweis steht fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
+- Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz steht größer und vor der Erklärung, bei Ausschnitten auch vor dem Bild. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
 - Umschalten: Elternbereich, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
   Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 

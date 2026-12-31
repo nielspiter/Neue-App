@@ -162,6 +162,7 @@ struct WrongButton: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
+                .background(Color.room, in: Capsule())
                 .overlay { Capsule().strokeBorder(Color.foxOutline, lineWidth: 1.5) }
                 .contentShape(Capsule())
         }

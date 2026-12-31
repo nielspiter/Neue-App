@@ -22,6 +22,28 @@ enum DemoData {
     /// Bildschirmfotos: `-shotResult harmless` zeigt einen sicher harmlosen Fund, `-shotResult danger` das Schild bei erkannter Gefahr.
     static func shotVariant(of demo: FindAnalysis) -> FindAnalysis {
         guard let shot = ShotArgs.string("shotResult") else { return demo }
+        switch shot {
+        case "long":
+            // Langer Name, damit Umbruch und Schriftgröße zu sehen sind.
+            var find = demo
+            find.name = "Siebenpunkt-Marienkäferlarve"
+            find.displayName = "eine Siebenpunkt-Marienkäferlarve"
+            return find.cleaned
+        case "plant":
+            var find = demo.renamed(to: T("seed.dandelion"))
+            find.origin = nil
+            find.subjectKind = "plant"
+            find.category = FindCategory.plants.rawValue
+            find.traits = ["grows", "alive", "outdoors"]
+            find.confidence = Certainty.fairlySure.rawValue
+            return find.cleaned
+        case "unclear":
+            var find = demo
+            find.subjectKind = "unclear"
+            return find.cleaned
+        default:
+            break
+        }
         var find = demo.renamed(to: T(shot == "danger" ? "seed.watch" : "seed.chair"))
         find.origin = nil
         find.subjectKind = "thing"
@@ -36,6 +58,7 @@ enum DemoData {
         switch ShotArgs.string("shotResult") {
         case "danger": return "watch"
         case "harmless": return "chair"
+        case "plant": return "dandelion"
         default: return "ladybird"
         }
     }

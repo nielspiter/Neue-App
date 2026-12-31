@@ -299,7 +299,7 @@
 "parents.consent.withdraw" = "Wycofaj zgodę";
 "parents.consent.missing" = "Brak zgody: lis nie ogląda teraz zdjęć.";
 "parents.consent.give" = "Przeczytaj i zezwól";
-"parents.ai.body" = "Przy codziennych rzeczach lis często ma rację, przy grzybach, jagodach i rzadkich zwierzętach często się myli. AI podaje tylko nazwę. Wyjaśnienia i zagadki to stałe teksty aplikacji. Gdy lis nie jest pewny, mówi tylko ogólnie. Wszystko, co nie jest na pewno nieszkodliwe, ma ostrzeżenie.";
+"parents.ai.body" = "Lis zawsze może się mylić, zwłaszcza przy grzybach, jagodach i rzadkich zwierzętach. AI podaje tylko nazwę. Wyjaśnienia i zagadki to stałe teksty aplikacji. Gdy lis nie jest pewny, mówi tylko ogólnie. Wszystko, co nie jest na pewno nieszkodliwe, ma ostrzeżenie.";
 "parents.privacy" = "Polityka prywatności";
 "parents.ai.footer" = "Zdjęcia trafiają przez Cloudflare do %@. Usługa może krótko przechowywać zapytania, aby wykrywać nadużycia. Bez zgody nora i quiz nadal działają.";
 "parents.plan" = "Subskrypcja rodzinna";
