@@ -571,6 +571,17 @@ struct BoldFridgeHint: View {
     }
 }
 
+/// Das Datum im Kopf in drei Längen: „Donnerstag, 31. Dezember“, „Do., 31. Dezember“, „Do., 31. Dez.“ (getestet).
+enum BoldDate {
+    static func texts(_ date: Date, locale: Locale = TextLanguage.dates) -> [String] {
+        [
+            date.formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(locale)),
+            date.formatted(.appDateTime.weekday(.abbreviated).day().month(.wide).locale(locale)),
+            date.formatted(.appDateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+        ]
+    }
+}
+
 /// Die ganze Seite mit Vorrat.
 struct BoldFridge: View {
     let items: [PantryItem]
@@ -646,9 +657,10 @@ struct BoldFridge: View {
                 space(8, 28)
                 small(story)
             }
-            space(10, 28)
+            // Auf dem kleinen iPhone geben die Bilder etwas ab, damit Hinweis und Knopf nicht aneinanderstoßen.
+            space(isShort ? 16 : 10, 28)
             BoldFridgeHint(isShort: isShort).padding(.horizontal, Kitchen.edge)
-            space(10, 28)
+            space(isShort ? 18 : 10, 28)
             cookButton(recipe).padding(.horizontal, Kitchen.edge)
         }
         .padding(.bottom, Kitchen.endPadding)
@@ -719,8 +731,7 @@ struct BoldFridge: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: HomeHeadline.headerGap) {
-                if !typeSize.isAccessibilitySize { dateLines }
-                Spacer(minLength: 4)
+                if typeSize.isAccessibilitySize { Spacer(minLength: 4) } else { dateLines.frame(maxWidth: .infinity, alignment: .leading) }
                 round("plus", label: T("pantry.add"), action: onAdd)
                 round(HomeHeadline.cameraSymbol, label: T("scan.title"), action: onScan)
                     .accessibilityHint(T("home.cook.hint"))
@@ -733,15 +744,30 @@ struct BoldFridge: View {
 
     private var dateLines: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(date.formatted(.appDateTime.weekday(.wide).day().month(.wide).locale(TextLanguage.dates)))
+            dateLine
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Kitchen.secondary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(BoldDate.texts(date)[0])
             if SampleDataNote.isShown {
                 Text(T("demo.note"))
                     .font(SampleDataNote.font)
                     .foregroundStyle(Kitchen.sampleNote)
+            }
+        }
+    }
+
+    /// Neben den Knöpfen eine Zeile, so ausführlich wie Platz ist; in größter Schrift steht das Datum darunter und darf umbrechen.
+    @ViewBuilder
+    private var dateLine: some View {
+        let texts: [String] = BoldDate.texts(date)
+        if typeSize.isAccessibilitySize {
+            Text(texts[0]).fixedSize(horizontal: false, vertical: true)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                Text(texts[0]).lineLimit(1)
+                Text(texts[1]).lineLimit(1)
+                Text(texts[2]).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
     }

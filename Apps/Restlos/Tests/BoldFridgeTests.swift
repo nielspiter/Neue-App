@@ -123,6 +123,17 @@ final class BoldFridgeTests: XCTestCase {
         }
     }
 
+    func testDateHasShorterFormsForSmallPhones() throws {
+        let date: Date = try XCTUnwrap(DateComponents(calendar: Calendar(identifier: .gregorian), year: 2026, month: 12, day: 31, hour: 12).date)
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let texts: [String] = BoldDate.texts(date, locale: Locale(identifier: code))
+            XCTAssertEqual(texts.count, 3)
+            XCTAssertLessThan(texts[1].count, texts[0].count, code)
+            XCTAssertLessThanOrEqual(texts[2].count, texts[1].count, code)
+            for text in texts { XCTAssertTrue(text.contains("31"), code) }
+        }
+    }
+
     /// Die Überschrift wird kleiner, bevor ein Wort bricht.
     func testHeadlineFitsItsLongestWord() {
         XCTAssertEqual(BoldHeadline.size(base: 34, text: "Reis und Spinat müssen heute weg", width: 335), 34)
