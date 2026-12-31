@@ -286,7 +286,7 @@
 "risk.herbal" = "Ryzyko: zioła i substancje czynne";
 "risk.sweetener" = "Ryzyko: słodzik";
 "home.caffeine.source" = "Wartość orientacyjna najwyżej 200 mg dziennie (EFSA, stan z 2015 r., do sprawdzenia do końca 2027). Ilości w napojach to wartości średnie.";
-"consent.note" = "Ze zdjęciem bez imienia wysyłane są: tydzień ciąży, dane o toksoplazmozie i diecie, dzisiejsza kofeina, język aplikacji, kraj twojego iPhone'a i to, co dopiszesz. Niczego z tego nie zapisujemy. Usługa AI może krótko przechowywać zapytania.";
+"consent.note" = "Ze zdjęciem bez imienia wysyłane są: tydzień ciąży, dane o toksoplazmozie i diecie, dzisiejsza kofeina, język aplikacji, kraj twojego iPhone'a, losowy identyfikator i to, co dopiszesz. Niczego z tego nie zapisujemy. Usługa AI może krótko przechowywać zapytania.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "W umiarze";

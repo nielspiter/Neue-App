@@ -286,7 +286,7 @@
 "risk.herbal" = "Risk: herbs and active substances";
 "risk.sweetener" = "Risk: sweetener";
 "home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015, to be reviewed by end of 2027). Amounts per drink are averages.";
-"consent.note" = "Sent with the photo, without your name: your week of pregnancy, your answers on toxoplasmosis and diet, today's caffeine, the app's language, your iPhone's country and any note you type. We store none of it. The AI service may keep requests for a short time.";
+"consent.note" = "Sent with the photo, without your name: your week of pregnancy, your answers on toxoplasmosis and diet, today's caffeine, the app's language, your iPhone's country, a random ID and any note you type. We store none of it. The AI service may keep requests for a short time.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "In moderation";

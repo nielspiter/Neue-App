@@ -286,7 +286,7 @@
 "risk.herbal" = "Risico: kruiden en werkzame stoffen";
 "risk.sweetener" = "Risico: zoetstof";
 "home.caffeine.source" = "Richtwaarde hooguit 200 mg per dag (EFSA, versie 2015, te herzien vóór eind 2027). Hoeveelheden per drankje zijn gemiddelden.";
-"consent.note" = "Met de foto gaan zonder naam mee: je zwangerschapsweek, je antwoorden over toxoplasmose en voeding, je cafeïne van vandaag, de taal van de app, het land van je iPhone en wat je zelf toevoegt. Wij bewaren daar niets van. De AI-dienst kan aanvragen kort bewaren.";
+"consent.note" = "Met de foto gaan zonder naam mee: je zwangerschapsweek, je antwoorden over toxoplasmose en voeding, je cafeïne van vandaag, de taal van de app, het land van je iPhone, een willekeurige code en wat je zelf toevoegt. Wij bewaren daar niets van. De AI-dienst kan aanvragen kort bewaren.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "Met mate";

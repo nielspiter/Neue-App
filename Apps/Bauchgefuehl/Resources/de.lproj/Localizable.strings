@@ -286,7 +286,7 @@
 "risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
 "risk.sweetener" = "Risiko: Süßstoff";
 "home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015, zu prüfen bis Ende 2027). Mengen je Getränk sind Durchschnittswerte.";
-"consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung, dein Koffein von heute, die Sprache der App, das Land deines iPhones und was du selbst dazuschreibst. Wir speichern davon nichts. Der KI-Dienst kann Anfragen kurz aufbewahren.";
+"consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung, dein Koffein von heute, die Sprache der App, das Land deines iPhones, eine zufällige Kennung und was du selbst dazuschreibst. Wir speichern davon nichts. Der KI-Dienst kann Anfragen kurz aufbewahren.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "In Maßen";

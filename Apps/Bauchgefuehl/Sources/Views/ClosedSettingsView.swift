@@ -96,7 +96,8 @@ struct ClosedSettingsView: View {
     }
 
     private func deleteAll() {
-        DataEraser.eraseAll(context: context, badges: badges, phase: .cleared)
+        // Ging es nicht, bleibt alles, und der Hinweis steht auf der Seite darunter.
+        guard DataEraser.eraseAll(context: context, badges: badges, phase: .cleared) else { return dismiss() }
         core.resetOnboarding()
         dismiss()
     }

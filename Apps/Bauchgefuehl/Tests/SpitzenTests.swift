@@ -60,6 +60,24 @@ final class SpitzenTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<SymptomLog>()), 0)
     }
 
+    func testFailedEraseKeepsEverythingAndIsSaid() throws {
+        struct Full: Error {}
+        let name = "bauch.erase.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set("2027-05-01", forKey: Pregnancy.dueDayKey)
+        SaveNotice.shared.isShown = false
+        defer { SaveNotice.shared.isShown = false }
+        context.insert(SymptomLog(symptoms: ["back"], mood: 3, note: ""))
+        try context.save()
+        let before = try context.fetchCount(FetchDescriptor<SymptomLog>())
+        let badges = BadgeStore(badges: AppRecipe.badges, storageKey: name + ".badges")
+        XCTAssertFalse(DataEraser.eraseAll(context: context, badges: badges, defaults: defaults, by: { _ in throw Full() }))
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SymptomLog>()), before)
+        XCTAssertEqual(defaults.string(forKey: Pregnancy.dueDayKey), "2027-05-01")
+    }
+
     /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
     @MainActor
     func testNoBlockIsCutAboveTheFixedButton() {

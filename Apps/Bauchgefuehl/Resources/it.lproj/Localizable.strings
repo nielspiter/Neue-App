@@ -286,7 +286,7 @@
 "risk.herbal" = "Rischio: erbe e principi attivi";
 "risk.sweetener" = "Rischio: dolcificanti";
 "home.caffeine.source" = "Valore indicativo: al massimo 200 mg al giorno (EFSA, edizione 2015, da verificare entro fine 2027). Le quantità per bevanda sono valori medi.";
-"consent.note" = "Con la foto vengono inviati, senza il tuo nome: la settimana di gravidanza, i dati su toxoplasmosi e alimentazione, la caffeina di oggi, la lingua dell'app, il paese del tuo iPhone e ciò che aggiungi tu. Noi non salviamo nulla. Il servizio di IA può conservare le richieste per poco tempo.";
+"consent.note" = "Con la foto vengono inviati, senza il tuo nome: la settimana di gravidanza, i dati su toxoplasmosi e alimentazione, la caffeina di oggi, la lingua dell'app, il paese del tuo iPhone, un identificativo casuale e ciò che aggiungi tu. Noi non salviamo nulla. Il servizio di IA può conservare le richieste per poco tempo.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "Con moderazione";

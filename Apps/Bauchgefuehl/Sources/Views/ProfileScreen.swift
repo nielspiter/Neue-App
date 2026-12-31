@@ -12,9 +12,12 @@ enum DataEraser {
     ]
 
     /// - Parameter phase: Zustand danach. Nach dem Ende `.cleared`, sonst neu wie am ersten Tag.
-    static func eraseAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard, phase: PregnancyPhase = .active) {
+    /// - Returns: `false`: Es ließ sich nicht löschen. Dann ist alles noch da, und die App sagt es (`SaveNotice`).
+    @discardableResult
+    static func eraseAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard, phase: PregnancyPhase = .active,
+                         by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        guard eraseEntries(context: context, by: write) else { return false }
         NotificationCenter.default.post(name: UndoCenter.erased, object: nil)
-        eraseEntries(context: context)
         badges.reset()
         keys.forEach { defaults.removeObject(forKey: $0) }
         // Nur in Testversionen gesetzt: die gewählte Gestaltung.
@@ -24,15 +27,20 @@ enum DataEraser {
         ReportBuilder.cleanUp()
         CachedResults.clear()
         Task { await OwnReminders.cancelAll() }
+        return true
     }
 
-    static func eraseEntries(context: ModelContext) {
-        for model in Storage.models { erase(model, context) }
-        context.keep()
+    /// `write` nur für Tests.
+    @discardableResult
+    static func eraseEntries(context: ModelContext, by write: ((ModelContext) throws -> Void)? = nil) -> Bool {
+        context.keep { context in
+            for model in Storage.models { try erase(model, context) }
+            if let write { try write(context) } else { try context.save() }
+        }
     }
 
-    private static func erase<Model: PersistentModel>(_ model: Model.Type, _ context: ModelContext) {
-        try? context.deleteEach(model)
+    private static func erase<Model: PersistentModel>(_ model: Model.Type, _ context: ModelContext) throws {
+        try context.deleteEach(model)
     }
 }
 
@@ -116,7 +124,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        DataEraser.eraseAll(context: context, badges: badges)
+        guard DataEraser.eraseAll(context: context, badges: badges) else { return }
         core.resetOnboarding()
     }
 
