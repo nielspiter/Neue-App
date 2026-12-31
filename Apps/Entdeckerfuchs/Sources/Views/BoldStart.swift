@@ -20,6 +20,10 @@ struct StartScene: Equatable {
 
     static let smallestFox: CGFloat = 84
 
+    /// Breite und Schriftgröße der Beschriftung: Sie steht unter der Mitte, dort ist der Kreis schon schmaler.
+    var labelWidth: CGFloat { button * 0.62 }
+    var labelSize: CGFloat { button * 0.13 }
+
     init(height: CGFloat) {
         let grow = min(1, max(0, (height - 380) / 170))
         let ring = 9 + 2 * grow
@@ -115,13 +119,26 @@ struct BoldStart: View {
             Image(systemName: SafetyLevel.dontTouch.symbol)
                 .foregroundStyle(Color.foxAccentText)
                 .accessibilityHidden(true)
-            Text(text)
-                .foregroundStyle(Color.foxInk)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+            // Eine Zeile, sonst je Satz eine; nur wenn auch das nicht passt, bricht der Text frei um.
+            ViewThatFits(in: .horizontal) {
+                Text(text).lineLimit(1)
+                Text(Self.bySentence(text)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(text)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Color.foxInk)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
         }
         .font(.fox(.headline, .heavy))
+    }
+
+    /// Umbruch nach dem ersten Satz: „Zusammen mit einem Erwachsenen.“ / „Nur anschauen.“
+    static func bySentence(_ text: String) -> String {
+        guard let end = text.range(of: ". ") else { return text }
+        return text.replacingCharacters(in: end, with: ".\n")
     }
 
     // MARK: Szene
@@ -171,11 +188,11 @@ struct BoldStart: View {
                     .font(.system(size: plan.button * 0.3, weight: .semibold))
                     .accessibilityHidden(true)
                 Text(T("home.go"))
-                    .font(.system(size: plan.button * 0.13, weight: .heavy, design: .rounded))
+                    .font(.system(size: plan.labelSize, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                    .frame(width: plan.button * 0.82)
+                    .frame(width: plan.labelWidth)
             }
             .foregroundStyle(Color.white)
             .frame(width: plan.button, height: plan.button)

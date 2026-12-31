@@ -76,6 +76,37 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// „Foto machen“ bleibt in jeder Sprache mit Luft im runden Knopf.
+    func testPhotoLabelKeepsClearOfTheRim() {
+        for height in stride(from: CGFloat(350), through: 700, by: 50) {
+            let plan = StartScene(height: height)
+            let font = UIFont.systemFont(ofSize: plan.labelSize, weight: .heavy)
+            // Zeichen, Abstand und zwei Zeilen stehen zusammen mittig im Kreis.
+            let half: CGFloat = (plan.button * 0.33 + 2 * font.lineHeight) / 2
+            let corner: CGFloat = hypot(plan.labelWidth / 2, half)
+            XCTAssertLessThan(corner, plan.button / 2 * 0.95, "\(height)")
+            for (code, _) in AppLang.options {
+                let text = BundleCache.shared.bundle(for: code).localizedString(forKey: "home.go", value: nil, table: nil)
+                for word in text.split(separator: " ") {
+                    let width: CGFloat = (String(word) as NSString).size(withAttributes: [.font: font]).width
+                    XCTAssertLessThan(width, plan.labelWidth, "\(code): \(word)")
+                }
+            }
+        }
+    }
+
+    /// Der Schutzsatz bricht nach dem ersten Satz um und verliert kein Zeichen.
+    func testAdultRuleBreaksBetweenSentences() {
+        for (code, _) in AppLang.options {
+            let text = BundleCache.shared.bundle(for: code).localizedString(forKey: "task.adult", value: nil, table: nil)
+            let lines = BoldStart.bySentence(text).components(separatedBy: "\n")
+            XCTAssertEqual(lines.count, 2, code)
+            XCTAssertEqual(lines.joined(separator: " "), text, code)
+            for line in lines { XCTAssertTrue(line.contains(" "), "\(code): kein einzelnes Wort: \(line)") }
+        }
+        XCTAssertEqual(BoldStart.bySentence("Nur anschauen."), "Nur anschauen.")
+    }
+
     func testDangerSignsMatchTheSentence() {
         XCTAssertEqual(DangerSign.all(for: .askAdult), [.noHands, .noMouth, .adult])
         XCTAssertEqual(DangerSign.all(for: .keepAway), [.noHands, .adult])
