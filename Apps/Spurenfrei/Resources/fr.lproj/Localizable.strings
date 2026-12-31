@@ -150,6 +150,7 @@
 "paywall.headline" = "Vérifie aussi souvent que tu veux";
 "paywall.sub" = "Vérifications illimitées des listes d’ingrédients et des cartes.";
 "paywall.free" = "%d vérifications gratuites. Carte d’allergie, profil et historique restent toujours gratuits.";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "allergen.nuts.short" = "Fruits à coque";
 "home.recheck.sub.one" = "Tu l’as vérifié il y a plus de trois mois.";
 "shelf.row.count" = "Vérifié le %2$@ (%1$d×)";

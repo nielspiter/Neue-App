@@ -150,6 +150,7 @@
 "paywall.headline" = "Check as often as you like";
 "paywall.sub" = "Unlimited checks of ingredient lists and menus.";
 "paywall.free" = "%d free checks. Allergy card, profile and history always stay free.";
+"paywall.renewsLine" = "%@, renews automatically";
 "allergen.nuts.short" = "Tree nuts";
 "home.recheck.sub.one" = "You checked it over three months ago.";
 "shelf.row.count" = "Checked %2$@ (%1$d×)";

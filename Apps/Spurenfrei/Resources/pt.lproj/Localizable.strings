@@ -150,6 +150,7 @@
 "paywall.headline" = "Verifica sempre que quiseres";
 "paywall.sub" = "Verificações ilimitadas de listas de ingredientes e ementas.";
 "paywall.free" = "%d verificações grátis. Cartão de alergias, perfil e histórico continuam sempre grátis.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "allergen.nuts.short" = "Frutos de casca rija";
 "home.recheck.sub.one" = "Verificaste-o há mais de três meses.";
 "shelf.row.count" = "Verificado em %2$@ (%1$d×)";

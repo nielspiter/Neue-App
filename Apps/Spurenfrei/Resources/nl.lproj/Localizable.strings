@@ -150,6 +150,7 @@
 "paywall.headline" = "Controleer zo vaak je wilt";
 "paywall.sub" = "Onbeperkt ingrediëntenlijsten en menukaarten controleren.";
 "paywall.free" = "%d gratis controles. Allergiekaart, profiel en geschiedenis blijven altijd gratis.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "allergen.nuts.short" = "Noten";
 "home.recheck.sub.one" = "Je hebt het meer dan drie maanden geleden gecontroleerd.";
 "shelf.row.count" = "Gecontroleerd op %2$@ (%1$d×)";

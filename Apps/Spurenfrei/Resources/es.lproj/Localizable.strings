@@ -150,6 +150,7 @@
 "paywall.headline" = "Revisa tantas veces como quieras";
 "paywall.sub" = "Revisiones ilimitadas de listas de ingredientes y cartas.";
 "paywall.free" = "%d revisiones gratis. Tarjeta de alergias, perfil e historial siguen siempre gratis.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "allergen.nuts.short" = "Frutos de cáscara";
 "home.recheck.sub.one" = "Lo revisaste hace más de tres meses.";
 "shelf.row.count" = "Revisado el %2$@ (%1$d×)";

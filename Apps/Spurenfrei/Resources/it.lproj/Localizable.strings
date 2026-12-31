@@ -150,6 +150,7 @@
 "paywall.headline" = "Controlla tutte le volte che vuoi";
 "paywall.sub" = "Controlli illimitati di liste ingredienti e menù.";
 "paywall.free" = "%d controlli gratuiti. Scheda allergie, profilo e cronologia restano sempre gratuiti.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "allergen.nuts.short" = "Frutta a guscio";
 "home.recheck.sub.one" = "L’hai controllato più di tre mesi fa.";
 "shelf.row.count" = "Controllato il %2$@ (%1$d×)";

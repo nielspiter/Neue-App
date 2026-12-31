@@ -150,6 +150,7 @@
 "paywall.headline" = "Sprawdzaj, ile chcesz";
 "paywall.sub" = "Nieograniczone sprawdzanie składów i kart dań.";
 "paywall.free" = "Bezpłatne sprawdzenia: %d. Karta alergii, profil i historia zawsze pozostają bezpłatne.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "allergen.nuts.short" = "Orzechy";
 "home.recheck.sub.one" = "Sprawdzono go ponad trzy miesiące temu.";
 "shelf.row.count" = "Sprawdzono %2$@ (%1$d×)";

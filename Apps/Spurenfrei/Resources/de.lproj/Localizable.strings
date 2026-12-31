@@ -150,6 +150,7 @@
 "paywall.headline" = "Prüfe so oft du willst";
 "paywall.sub" = "Unbegrenzt Zutatenlisten und Speisekarten prüfen.";
 "paywall.free" = "%d Prüfungen gratis. Allergie-Karte, Profil und Verlauf bleiben immer gratis.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "allergen.nuts.short" = "Nüsse";
 "home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft.";
 "shelf.row.count" = "Geprüft am %2$@ (%1$d×)";
