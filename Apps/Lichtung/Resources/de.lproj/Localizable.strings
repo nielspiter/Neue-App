@@ -148,7 +148,6 @@
 "why.oneTimeCode" = "Einmal-Code, meist nur kurz gültig";
 "why.ticket" = "Termin am %@, vorbei";
 "start.saldo.note" = "Das ist die Summe der Bereiche im Balken. Große Videos, unscharfe Einzelfotos und ungelesene Screenshots zählen nicht mit. Der Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist.";
-"start.saldo.note.bold" = "Das ist die Summe der Bereiche im Bildfeld. Große Videos, unscharfe Einzelfotos und ungelesene Screenshots zählen nicht mit. Der Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist.";
 "start.saldo.a11y" = "Könnte weg: %@";
 "series.ask" = "Welches bleibt?";
 "series.keepBadge" = "Bleibt";

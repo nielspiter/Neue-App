@@ -148,7 +148,6 @@
 "why.oneTimeCode" = "Code unique, vite périmé en général";
 "why.ticket" = "Date du %@, passée";
 "start.saldo.note" = "C’est la somme des parties de la barre. Les grandes vidéos, les photos isolées floues et les captures non lues ne comptent pas. La place n’est libre qu’une fois « Supprimés récemment » vidé.";
-"start.saldo.note.bold" = "C’est la somme des parties du champ d’images. Les grandes vidéos, les photos isolées floues et les captures non lues ne comptent pas. La place n’est libre qu’une fois « Supprimés récemment » vidé.";
 "start.saldo.a11y" = "Pourrait partir : %@";
 "series.ask" = "Laquelle garder ?";
 "series.keepBadge" = "Reste";

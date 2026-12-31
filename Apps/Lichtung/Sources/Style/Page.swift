@@ -9,20 +9,6 @@ enum PageStyle {
     case sub
     /// Kopfzeile nur mit `trailing`; den Titel setzt der Inhalt
     case bare
-    /// Keine Kopfzeile: Der Inhalt beginnt ganz oben
-    case absent
-}
-
-private struct PageHeightKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
-}
-
-extension EnvironmentValues {
-    /// Sichtbare Höhe der Seite ohne Fuß und Menüleiste. 0, solange sie noch nicht gemessen ist.
-    var pageHeight: CGFloat {
-        get { self[PageHeightKey.self] }
-        set { self[PageHeightKey.self] = newValue }
-    }
 }
 
 /// Eine Seite von FotoSaldo: Kopfzeile überall gleich hoch, Inhalt, darunter fest der eine Knopf auf deckendem Grund. Rollt der Inhalt,
@@ -69,7 +55,7 @@ struct LPage<Content: View>: View {
             if pinsHead { headLine.padding(.horizontal, LStyle.gutter).background(LStyle.bg) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !pinsHead, head != .absent { headLine }
+                    if !pinsHead { headLine }
                     content()
                     if rollsFoot, let foot { foot.padding(.top, 24) }
                 }
@@ -81,7 +67,6 @@ struct LPage<Content: View>: View {
             }
             .coordinateSpace(name: Self.space)
             .background { HeightReader { viewHeight = $0 } }
-            .environment(\.pageHeight, viewHeight)
             // Beim Rollen steht nie Text hinter Uhr und Kamera.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(LStyle.bg, ignoresSafeAreaEdges: .top) }
             .overlay(alignment: .top) {

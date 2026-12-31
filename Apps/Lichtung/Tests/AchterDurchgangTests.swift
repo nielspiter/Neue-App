@@ -307,10 +307,6 @@ final class AchterDurchgangTests: XCTestCase {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let note = try text("start.saldo.note", language)
             XCTAssertLessThanOrEqual(note.filter { ".!?".contains($0) }.count, 3, language)
-            // Die neue Gestaltung hat keinen Balken; der Rest, auch „Zuletzt gelöscht“, steht dort wortgleich.
-            let bold = try text("start.saldo.note.bold", language)
-            XCTAssertNotEqual(bold, note, language)
-            XCTAssertEqual(bold.components(separatedBy: ". ").dropFirst(), note.components(separatedBy: ". ").dropFirst(), language)
             for gone in ["band.note", "start.pull", "series.strokes", "old.readMore"] {
                 XCTAssertEqual(try text(gone, language), gone, language)
             }

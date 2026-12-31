@@ -148,7 +148,6 @@
 "why.oneTimeCode" = "Código único, costuma durar pouco";
 "why.ticket" = "Evento a %@, passou";
 "start.saldo.note" = "É a soma das partes da barra. Os vídeos grandes, as fotos soltas desfocadas e as capturas por ler não contam. O espaço só fica livre depois de esvaziar «Apagados recentemente».";
-"start.saldo.note.bold" = "É a soma das partes do painel de imagens. Os vídeos grandes, as fotos soltas desfocadas e as capturas por ler não contam. O espaço só fica livre depois de esvaziar «Apagados recentemente».";
 "start.saldo.a11y" = "Pode sair: %@";
 "series.ask" = "Qual fica?";
 "series.keepBadge" = "Fica";

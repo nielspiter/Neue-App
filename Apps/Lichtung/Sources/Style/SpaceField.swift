@@ -92,7 +92,7 @@ struct SpaceField: View {
     }
 
     /// Außen 16 Punkt Rundung, innen 5. `outer` = das ganze Feld oder der eigene Block.
-    static func corners(_ rect: CGRect, in outer: CGRect) -> RectangleCornerRadii {
+    private func corners(_ rect: CGRect, in outer: CGRect) -> RectangleCornerRadii {
         let left = rect.minX < outer.minX + 1, right = rect.maxX > outer.maxX - 1
         let top = rect.minY < outer.minY + 1, bottom = rect.maxY > outer.maxY - 1
         func radius(_ isOuter: Bool) -> CGFloat { min(isOuter ? LStyle.fieldRadius : LStyle.tileRadius, min(rect.width, rect.height) / 2) }
@@ -105,7 +105,7 @@ struct SpaceField: View {
     }
 
     private func plain(_ rect: CGRect, _ color: Color, in outer: CGRect) -> some View {
-        UnevenRoundedRectangle(cornerRadii: Self.corners(rect, in: outer), style: .continuous).fill(color)
+        UnevenRoundedRectangle(cornerRadii: corners(rect, in: outer), style: .continuous).fill(color)
             .frame(width: rect.width, height: rect.height)
             .offset(x: rect.minX, y: rect.minY)
     }
@@ -114,7 +114,7 @@ struct SpaceField: View {
         let count = min(area.items.count, SpaceLayout.tileCount(in: rect))
         let tiles = Array(zip(area.items, SpaceLayout.tiles(count, in: rect)))
         return ForEach(tiles, id: \.0.id) { item, tile in
-            Tile(item: item, corners: Self.corners(tile, in: outer))
+            Tile(item: item, corners: corners(tile, in: outer))
                 .frame(width: tile.width, height: tile.height)
                 .offset(x: tile.minX, y: tile.minY)
         }

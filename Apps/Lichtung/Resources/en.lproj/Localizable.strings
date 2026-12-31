@@ -148,7 +148,6 @@
 "why.oneTimeCode" = "One-time code, usually short-lived";
 "why.ticket" = "Event on %@, over";
 "start.saldo.note" = "This is the sum of the areas in the bar. Large videos, blurry single photos and unread screenshots are not counted. The space is only free once “Recently Deleted” is emptied.";
-"start.saldo.note.bold" = "This is the sum of the areas in the picture field. Large videos, blurry single photos and unread screenshots are not counted. The space is only free once “Recently Deleted” is emptied.";
 "start.saldo.a11y" = "Could go: %@";
 "series.ask" = "Which one stays?";
 "series.keepBadge" = "Stays";
