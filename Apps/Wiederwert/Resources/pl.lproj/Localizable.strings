@@ -1774,3 +1774,6 @@
 "label.again" = "Jeszcze raz";
 "earn.goal.set" = "Ustaw cel miesięczny";
 "earn.goal.change" = "Zmień cel miesięczny";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

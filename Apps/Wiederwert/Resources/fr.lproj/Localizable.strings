@@ -1774,3 +1774,6 @@
 "label.again" = "Réessayer";
 "earn.goal.set" = "Fixer un objectif mensuel";
 "earn.goal.change" = "Modifier l’objectif mensuel";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

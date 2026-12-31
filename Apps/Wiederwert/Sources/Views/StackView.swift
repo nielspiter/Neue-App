@@ -83,6 +83,10 @@ struct StackView: View {
     @State private var showOffers = false
     /// „Schaufenster“: Zeitraum der Einnahmen in der Gruppe „Verkauft“, Wechsel zum Profil.
     @State private var soldPeriod: EarningsPeriod = .month
+    /// Neue Gestaltung zum Testen (`LookVariant`): freigestellte Teile; dazu Höhe der Seite über der Suchleiste und Ende des großen Teils.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @State private var pageHeight: CGFloat = 0
+    @State private var heroEnd: CGFloat = 0
     @Environment(\.showcaseGo) private var go
     /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
     @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
@@ -391,6 +395,7 @@ struct StackView: View {
                     if let item = deleteCandidate {
                         ResultDrafts.forget(item: item.id)
                         Selling.cancelStaleReminder(for: item.id)  // WW-0256
+                        CutoutStore.shared.forget(item.id)
                         context.delete(item)
                         context.keep()
                     }
@@ -459,10 +464,12 @@ struct StackView: View {
         let style = SurfaceStyle.current
         let shown = shownItems
         let sold = stageFilter == .sold && !searching
-        let hero = StartLayout.hero(shown, showsAll: stageFilter == .all && !searching) { cache.content(for: $0, showPrice: showPrice).isOpen }
+        let free = usesFreeLook
+        let open: [ClosetItem] = free && stageFilter == .all && !searching ? shown.filter { !$0.stage.isSold } : []
+        let hero: Int? = free ? nil : StartLayout.hero(shown, showsAll: stageFilter == .all && !searching) { cache.content(for: $0, showPrice: showPrice).isOpen }
         let rest = shown.enumerated().filter { $0.offset != hero }.map(\.element)
         let large = stackTypeSize.isAccessibilitySize
-        let rows = StartLayout.style(count: shown.count, searching: searching, sold: sold, height: PhoneSize.size.height) == .rows
+        let rows = free || StartLayout.style(count: shown.count, searching: searching, sold: sold, height: PhoneSize.size.height) == .rows
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 startHeader.padding(.horizontal, 20)
@@ -502,15 +509,19 @@ struct StackView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, sold ? 16 : 9)
                 }
-                if let hero {
+                if !open.isEmpty {
+                    freeStart(open)
+                } else if let hero {
                     showcaseLink(shown[hero]) {
                         WareTile(item: shown[hero], content: $0, hero: true, heroHeight: StartLayout.heroHeight(count: shown.count, size: PhoneSize.size))
                     }
                     .padding(.horizontal, 12).padding(.bottom, large ? 24 : !rows ? 20 : PhoneSize.isShort ? 2 : 14)
                 }
-                if rows {
+                if !open.isEmpty {
+                    EmptyView()
+                } else if rows {
                     ForEach(rest) { item in
-                        showcaseLink(item) { WareRow(item: item, content: $0, begun: stageFilter == .ready && !searching) }
+                        showcaseLink(item) { WareRow(item: item, content: $0, begun: stageFilter == .ready && !searching, cutout: free) }
                             .padding(.horizontal, 20).padding(.vertical, 6)
                     }
                 } else {
@@ -526,6 +537,15 @@ struct StackView: View {
                 if !searching, stageFilter == .all, !items.isEmpty { showcaseNotes.padding(.horizontal, 20).padding(.top, 24) }
             }
             .padding(.bottom, 24)
+            .coordinateSpace(.named(Self.freeSpace))
+        }
+        // Nur für Belegbilder (`-shotFreeEnd YES`): das untere Ende der Seite.
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotFreeEnd") ? .bottom : nil)
+        .background { if free { FreeProbe { pageHeight = $0 } } }
+        .task(id: free) {
+            guard free, !items.isEmpty else { return }
+            let ids = Set(items.map(\.id))
+            Task.detached(priority: .utility) { CutoutStore.shared.keepOnly(ids) }
         }
         .scrollIndicatorsFlash(onAppear: PhoneSize.isShort)
         .scrollDismissesKeyboard(.immediately)
@@ -544,6 +564,75 @@ struct StackView: View {
             if let shot = UserDefaults.standard.string(forKey: "shotFilter"),
                let filter = StackFilter.heroFilters.first(where: { "\($0)" == shot }) { stageFilter = filter }
         }
+    }
+
+    // MARK: Neue Gestaltung zum Testen (`LookVariant.bold`)
+
+    private static let freeSpace = "freeStart"
+
+    private var usesFreeLook: Bool {
+        FreeStartPlan.isUsed(LookVariant.shown(lookRaw), largeType: stackTypeSize.isAccessibilitySize, width: PhoneSize.size.width)
+    }
+
+    /// Erst das wichtigste Teil, dann alle übrigen offenen, zuletzt die Verkäufe des Monats.
+    @ViewBuilder
+    private func freeStart(_ open: [ClosetItem]) -> some View {
+        let first = FreeStartPlan.hero(open) { cache.content(for: $0, showPrice: showPrice).isOpen } ?? 0
+        let others: [ClosetItem] = open.enumerated().filter { $0.offset != first }.map(\.element)
+        let style = FreeStartPlan.style(open: open.count, short: PhoneSize.isShort)
+        let sold = FreeStartPlan.soldThisMonth(items)
+        ForEach(FreeStartPlan.blocks(open: open.count, sold: sold.count), id: \.self) { block in
+            switch block {
+            case .hero:
+                showcaseLink(open[first]) { FreeHero(item: open[first], content: $0, style: style) }
+                    .padding(.top, style == .single || PhoneSize.isShort ? 0 : style == .rows ? 4 : 8)
+                    .padding(.bottom, style == .rows ? 10 : 0)
+                    .background { FreeProbe(space: Self.freeSpace) { heroEnd = $0 } }
+            case .others:
+                if style == .rows { freeRows(others) } else { freeTiles(others) }
+            case .sold:
+                freeSold(sold)
+            }
+        }
+    }
+
+    private func freeRows(_ others: [ClosetItem]) -> some View {
+        // 16 pt über der Suchleiste laufen die Zeilen weich aus.
+        let height = FreeStartPlan.rowHeight(space: pageHeight - heroEnd - 10, count: others.count)
+        return ForEach(others) { item in
+            showcaseLink(item) { WareRow(item: item, content: $0, cutout: true).frame(minHeight: height) }
+                .padding(.horizontal, 20)
+        }
+    }
+
+    private func freeTiles(_ others: [ClosetItem]) -> some View {
+        let columns = [GridItem(.flexible(), spacing: FreeTile.gap, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+            ForEach(others) { item in
+                showcaseLink(item) { FreeTile(item: item, content: $0) }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, PhoneSize.isShort ? 12 : 24)
+    }
+
+    private func freeSold(_ sold: [ClosetItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SurfaceStyle.current.cardBorder.color.frame(height: 1).accessibilityHidden(true)
+            HStack(spacing: FreeSoldPiece.gap) {
+                FreeSoldSum(items: items) {
+                    soldPeriod = .month
+                    WWMotion.change { stageFilter = .sold }
+                }
+                ForEach(sold.prefix(2)) { item in
+                    showcaseLink(item) { FreeSoldPiece(item: item, content: $0) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, PhoneSize.isShort ? 10 : 18)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, PhoneSize.isShort ? 14 : 20)
     }
 
     /// Oben: Summe groß auf eigener Zeile, rechts „…“ und das Profil.
@@ -1367,6 +1456,7 @@ struct StackItemView: View {
             Button(T("plan.delete"), role: .destructive) {
                 ResultDrafts.forget(item: item.id)
                 Selling.cancelStaleReminder(for: item.id)
+                CutoutStore.shared.forget(item.id)
                 context.delete(item)
                 context.keep()
                 dismiss()

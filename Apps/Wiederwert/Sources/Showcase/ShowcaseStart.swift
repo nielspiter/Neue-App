@@ -272,22 +272,31 @@ struct WareRow: View {
     var begun = false
     /// Unter „Einnahmen“ sind alle Zeilen verkauft; dort bleibt der Betrag in Tinte, nur die Summe zählt.
     var plainPrice = false
+    /// Neue Gestaltung (`LookVariant.bold`): freigestelltes Bild und der fehlende Schritt beim Namen.
+    var cutout = false
+    @State private var weakness: PhotoWeakness?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
         let large = typeSize.isAccessibilitySize
-        let line = WareLine.make(content, item: item, begun: begun)
+        let line = cutout ? FreeLine.make(content, item: item, begun: begun) : WareLine.make(content, item: item, begun: begun)
         let price = content.priceOpen ? nil : content.price
+        let weak = cutout && !item.stage.isSold ? FreeWords.weak(weakness) : nil
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
-            WareThumb(data: content.photo, side: large ? 120 : 64, shape: ItemShape.of(item.analysis))
+            if cutout, !large {
+                CutoutPicture(item: item, photo: content.photo, box: CGSize(width: 68, height: 56)) { weakness = $0 }
+            } else {
+                WareThumb(data: content.photo, side: large ? 120 : 64, shape: ItemShape.of(item.analysis))
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
                     .lineLimit(large ? nil : 2)
                 Text(line.shown(item, large: large)).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(large ? nil : 1)
+                if let weak { Text(weak).font(.subheadline.weight(.medium)).foregroundStyle(style.accentText.color) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -299,7 +308,7 @@ struct WareRow: View {
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([content.title, price, line.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([content.title, price, line.text, weak].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityHint(T("stack.row.menuHint"))
     }
 }

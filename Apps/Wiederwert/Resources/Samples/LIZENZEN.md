@@ -15,3 +15,16 @@ Bildschirmfotos. Vor dem Einreichen im App Store die Angaben auf den Quellseiten
 | show-stuhl.jpg | Stuhl vor weißer Wand (Belegbild „Möbelstück“) | Antonio Borrillo | CC0 | https://commons.wikimedia.org/wiki/File:Chair.JPG |
 | show-uhr.jpg | Taschenuhr (Belegbild „Gerät“) | photo-nic.co.uk nic chiro | CC0 | https://commons.wikimedia.org/wiki/File:Antique_pocket_watch_(Unsplash).jpg |
 | show-strick.jpg | cremefarbener Strickpullover (Belegbild mit vielen Teilen) | Victoria Bilsborough vicbils | CC0 | https://commons.wikimedia.org/wiki/File:Sweater_(Unsplash).jpg |
+
+## Fertige Ausschnitte (`frei-*.png`, nur Belegbilder der neuen Gestaltung)
+
+Der Simulator kann nicht freistellen, darum liegen die Ausschnitte bei. Sie sind verkleinert und auf 256 Farben gebracht.
+
+| Datei | Herkunft |
+|---|---|
+| frei-pullover.png | aus sample-1.jpg ausgeschnitten, Lizenz wie dort |
+| frei-sneaker.png | aus sample-3.jpg ausgeschnitten, Lizenz wie dort |
+| frei-stuhl.png | aus show-stuhl.jpg ausgeschnitten, Lizenz wie dort |
+| frei-uhr.png | aus show-uhr.jpg ausgeschnitten, Lizenz wie dort |
+| frei-vase.png | aus `Apps/Fundwert/Resources/DemoPhotos/demo-vase.jpg` ausgeschnitten, CC0, Manufacture nationale de Sèvres, https://commons.wikimedia.org/wiki/File:Vase_with_cover_(vase_urne_antique)_MET_DP149959.jpg |
+| frei-hemd.png, frei-jeans.png, frei-kleid.png, frei-schal.png, frei-chino.png, frei-strick.png, frei-tasche.png | Beispielbilder aus Stilfaden (`teil-hemd`, `teil-jeans`, `teil-kleid`, `teil-schal`, `teil-chino`, `teil-pullover`, `teil-tasche`), mit KI erzeugt (OpenAI), Dezember 2026; Nachweis in `Apps/Stilfaden/BILDNACHWEISE.md` |

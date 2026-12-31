@@ -1774,3 +1774,6 @@
 "label.again" = "Opnieuw";
 "earn.goal.set" = "Maanddoel instellen";
 "earn.goal.change" = "Maanddoel wijzigen";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

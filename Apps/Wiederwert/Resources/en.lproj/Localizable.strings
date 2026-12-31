@@ -1774,3 +1774,6 @@
 "label.again" = "Try again";
 "earn.goal.set" = "Set a monthly goal";
 "earn.goal.change" = "Change monthly goal";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

@@ -1658,6 +1658,7 @@ struct ItemResultView: View {
         Haptics.tick()
         ResultDrafts.forget(item: item.id)
         savedItem = nil
+        CutoutStore.shared.forget(item.id)
         context.delete(item)
         context.keep()
         handedOver = false
@@ -1713,6 +1714,7 @@ struct ItemResultView: View {
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         guard let stale = all.first(where: { $0.id == id }),
               ResultDrafts.replaceable(stage: stale.stage, listingReadyAt: stale.listingReadyAt) else { return }
+        CutoutStore.shared.forget(stale.id)
         context.delete(stale)
         context.keep()
     }

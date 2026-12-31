@@ -131,6 +131,17 @@ privat-w01i-start-30-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES
 privat-w01k-start-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (en) -AppleLocale en_US
 privat-w01l-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (pl) -AppleLocale pl_PL
 privat-w01m-start-moebel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung der Startseite (`-lookVariant bold`): freigestellte Teile. -shotFreeEnd YES zeigt das untere Ende.
+privat-w01n-start-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold
+privat-w01n-start-1-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 1 -lookVariant bold
+privat-w01n-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
+privat-w01n-start-12-teile-ende-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFreeEnd YES -lookVariant bold
+privat-w01n-gruppe-begonnen-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFilter ready -lookVariant bold
+privat-w01n-gruppe-verkauft-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotFilter sold -lookVariant bold
+privat-w01n-start-moebel-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -lookVariant bold
+privat-w01n-start-dunkles-foto-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock dunkel -lookVariant bold
+privat-w01n-start-groesste-schrift-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w01n-start-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 # Seite eines Teils aus der Startseite
 privat-w02-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES
 privat-w02a-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
@@ -258,6 +269,8 @@ privat-w09t-dunkel-teil-begonnen -shotStage 2 -seedDemo YES -newSurface YES -sta
 privat-w09u-dunkel-tafel-boersen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotBoard markets
 privat-w09v-dunkel-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel
 privat-w09w-dunkel-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
+privat-w09n-dunkel-start-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold
+privat-w09n-dunkel-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
 light
 # WW-0058: Store-Bilder der neuen Oberfläche vorbereiten (privat, nie nach docs/screenshots; Reihenfolge und Überschriften: STORE.md, Abschnitt „Store-Bilder für die neue Oberfläche“, Bild 1 bis 6).
 # Gleiche Schalter wie privat-w01 bis w06 (alle im Code vorhanden). Bild 7 (Einnahmen) ist schon privat-w16a-einnahmen. Eine Ansteuerung für Bild 7 mit Sparziel gibt es nicht, nichts gebaut.
@@ -304,6 +317,11 @@ privat-w12o-klein-teil-begonnen -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-w12p-klein-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel
 privat-w12q-klein-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
 privat-w12r-klein-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
+privat-w12n-klein-start-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold
+privat-w12n-klein-start-1-teil-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 1 -lookVariant bold
+privat-w12n-klein-start-12-teile-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -lookVariant bold
+privat-w12n-klein-start-12-teile-ende-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12 -shotFreeEnd YES -lookVariant bold
+privat-w12n-klein-start-polnisch-neu -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 privat-w13-320-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320
 privat-w13a-320-start-30 -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter ready -shotWidth 320
 privat-w13b-320-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotWidth 320 -AppleLanguages (pl) -AppleLocale pl_PL

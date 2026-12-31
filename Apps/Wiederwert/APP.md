@@ -113,6 +113,16 @@ Noch ein Handgriff für die Zwischenablage: Bei Teil 1 „Titel kopieren“ anti
 
 Was die App dafür tut: Der Teilen-Inhalt und jeder kopierte Text werden bei jedem Tipp neu aus genau diesem Teil gebaut (`Selling.handoverPayload`, Test `HandoverTests`). Öffnet der Verkäufer ein anderes Teil oder wechselt die Plattform, verwirft die App eigene Textänderungen und einen offenen Teilen-Inhalt des vorigen Teils und leert die Zwischenablage, falls darin noch ihr eigener Text vom vorigen Teil liegt (`HandoverClipboard`). Beworben wird nur, was diese Tabelle trägt (`STORE.md`, Regeln).
 
+## Neue Gestaltung der Startseite zum Testen (`LookVariant`)
+
+Umschalten: Profil, „Gestaltung zum Testen“, nur in Testversionen mit der neuen Oberfläche; voreingestellt „Bisher“, „Alle Daten löschen“ stellt zurück. Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
+- **Aufbau** (`Sources/Showcase/FreeStart.swift`): das wichtigste Teil groß mit Name, Preis und nächstem Schritt beim Namen („Größe fehlt noch“), bis drei offene Teile (hohe iPhones fünf) als Kacheln, darüber Zeilen, zuletzt die Verkäufe des Monats mit Name und Erlös in ihren eigenen Farben. „Gratis übrig“ steht immer oben. Die Zeilen sind so hoch, dass über der Suchleiste eine ganze endet. Sehr große Schrift und Breite unter 360 pt: bisheriger Aufbau.
+- **Freistellen** (`Sources/Showcase/Cutout.swift`): macht das iPhone selbst (`VNGenerateForegroundInstanceMaskRequest`), ein Bild nach dem anderen im Hintergrund, nichts wird gesendet. Berührt das Teil den Bildrand, ist die Maske zu klein, zu groß oder zerfasert, oder klappt es nicht, bleibt das runde Foto. Grenzwerte: `CutoutMask`.
+- **Ablage:** Ordner `Ausschnitte` im Zwischenspeicher der App, je Teil einer, nicht in der Sicherung. Wird mit dem Teil und mit „Alle Daten löschen“ gelöscht; jede neue Stelle, die ein Teil löscht, muss `CutoutStore.shared.forget` rufen (Test `testEveryDeleteForgetsTheCutout`).
+- **Belegbilder:** Der Simulator kann nicht freistellen. `FreeSamples` legt fertige Ausschnitte bei (`Resources/Samples/frei-*.png`), jedes Teil mit eigenem Bild; `-shotStock 12` und `30` zeigen darum beide zwölf offene Teile.
+- **Nur am Gerät zu prüfen:** Güte und Dauer des Freistellens an echten Fotos.
+
 ## Besonderheiten
 - Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.
 - Gebühren der Marktplätze stehen im Kern (`Marketplaces`, Stand 11/2026) und müssen vor dem Start geprüft werden.

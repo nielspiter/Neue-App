@@ -273,7 +273,7 @@ enum TaskShots {
         return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotStock") : nil
     }
 
-    private static func samplePhoto(_ name: String, dark: Bool = false) -> Data? {
+    static func samplePhoto(_ name: String, dark: Bool = false) -> Data? {
         guard let image = Bundle.main.url(forResource: name, withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
             .flatMap(UIImage.init(data:)) else { return nil }
         guard dark else { return ImagePrep.thumbnailJPEG(image) }
@@ -286,7 +286,7 @@ enum TaskShots {
     }
 
     /// Spanne passend zum Beispielpreis.
-    private static func estimate(around value: Double) -> PriceEstimate {
+    static func estimate(around value: Double) -> PriceEstimate {
         PriceEstimate(low: (value * 0.75).rounded(), typical: value, high: (value * 1.3).rounded())
     }
 
@@ -344,7 +344,7 @@ enum TaskShots {
         switch stock {
         case "1":
             for item in all.dropFirst() { context.delete(item) }
-        case "12", "30":
+        case "12" where !FreeSamples.isOn, "30" where !FreeSamples.isOn:
             // Kopien der offenen und übergebenen Teile mit weiteren Beispielfotos.
             let more: [(String, String, Double)] = [("Taschenuhr", "show-uhr", 120.0), ("Strickschal", "show-strick", 18), ("Küchenstuhl", "show-stuhl", 25),
                         ("Lederstiefel", "sample-4", 65), ("Stoffsneaker", "sample-3", 38), ("Damenuhr", "show-uhr", 48)]
@@ -422,6 +422,7 @@ enum TaskShots {
         didApply = true
         nameSamples(context: context)
         fillStockIfRequested(context: context)
+        FreeSamples.apply(context: context)
         createOffersIfRequested(context: context)
         spreadSalesIfRequested(context: context)
         addSalesIfRequested(context: context)

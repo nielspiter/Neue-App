@@ -20,6 +20,7 @@ enum QAReset {
             try? context.save()
         }
         PhotoStackStore.clear()
+        CutoutStore.shared.removeAll()
         // Alle Schlüsselbund-Einträge dieser App (nur ihr eigener Bereich ist sichtbar).
         for itemClass in [kSecClassGenericPassword, kSecClassInternetPassword, kSecClassKey] {
             SecItemDelete([kSecClass as String: itemClass] as CFDictionary)

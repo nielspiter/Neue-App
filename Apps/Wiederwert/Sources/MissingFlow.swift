@@ -265,15 +265,18 @@ enum AdEdit {
 /// viele Teile wird nichts doppelt gerechnet.
 @MainActor
 enum MissingCount {
-    private static var known: [UUID: (key: Int, count: Int)] = [:]
+    private static var known: [UUID: (key: Int, fields: [BoerseField])] = [:]
 
-    static func of(_ item: ClosetItem, defaults: UserDefaults = .standard) -> Int {
+    static func of(_ item: ClosetItem, defaults: UserDefaults = .standard) -> Int { fields(item, defaults: defaults).count }
+
+    /// Welche Angaben fehlen, in der Reihenfolge der Fragen.
+    static func fields(_ item: ClosetItem, defaults: UserDefaults = .standard) -> [BoerseField] {
         let showPrice = defaults.object(forKey: Selling.showPriceKey) as? Bool ?? true
         let key = Self.key(item, showPrice: showPrice, defaults: defaults)
-        if let entry = known[item.id], entry.key == key { return entry.count }
-        let count = MissingFlow.open(item, showPrice: showPrice, defaults: defaults).count
-        known[item.id] = (key, count)
-        return count
+        if let entry = known[item.id], entry.key == key { return entry.fields }
+        let fields = MissingFlow.open(item, showPrice: showPrice, defaults: defaults).map(\.field)
+        known[item.id] = (key, fields)
+        return fields
     }
 
     /// Alles, wovon die Zahl abhängt.

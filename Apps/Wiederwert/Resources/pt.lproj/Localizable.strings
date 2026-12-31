@@ -1774,3 +1774,6 @@
 "label.again" = "Tentar de novo";
 "earn.goal.set" = "Definir um objetivo mensal";
 "earn.goal.change" = "Alterar o objetivo mensal";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

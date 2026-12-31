@@ -32,8 +32,8 @@ enum DataReset {
     /// Der Zähler der Gratis-Teile liegt im Schlüsselbund (Kern) und bleibt ebenso.
     static let keptPrefix = "wiederwert.cap."
 
-    /// Eigene Schlüssel ohne den Anfang `wiederwert.`, die eine Einstellung des Nutzers sind.
-    static let alsoErased: Set<String> = ["appLanguage"]
+    /// Eigene Schlüssel ohne den Anfang `wiederwert.`, die eine Einstellung des Nutzers sind. Auch die Gestaltung zum Testen geht zurück auf „Bisher“.
+    static let alsoErased: Set<String> = ["appLanguage", LookVariant.storageKey]
 
     /// Stand des Einstiegs (Fragebogen oder Hauptbereich). Gehört dem Kern; „Alle Daten löschen“ setzt ihn dort zurück (`OnboardingStore.reset`).
     static let stageOfCore = "core.stage"

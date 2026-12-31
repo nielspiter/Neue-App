@@ -370,6 +370,7 @@ struct ProfileScreen: View {
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
     /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40); leer = wie das iPhone.
     @AppStorage(AppLanguage.key) private var languageRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Feste Angaben einer Börse (Tipp auf ihren Namen).
     @State private var prefsFor: Boerse.ID?
@@ -468,6 +469,14 @@ struct ProfileScreen: View {
                         }
                     }
                     if NewSurface.isOn { languagePicker }
+                    // Nur in Testversionen: bisherige oder neue Gestaltung der Startseite.
+                    if NewSurface.isOn, LookVariant.isTestBuild {
+                        Picker(T("look.title"), selection: $lookRaw) {
+                            ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                        .pickerStyle(.navigationLink)
+                        .profileRow()
+                    }
                     // WW-0193 (Inhaber, Video 9.12.): „Sparziel“ und „Begrüßung neu starten“ entfallen im Profil. Das Neustarten der
                     // Begrüßung bleibt nur in Test-Bauten (Debug), damit Rundgänge und Bildfolgen den Fragebogen erreichen.
                     #if DEBUG
@@ -524,6 +533,8 @@ struct ProfileScreen: View {
         EbayTokenStore().delete()
         // WW-0117: Warteschlange von „Fotos sortieren“. WW-0150: auch die offene Liste, ältere Schreibaufträge verfallen.
         PhotoStackStore.clearAll()
+        // Freigestellte Bilder der Startseite.
+        CutoutStore.shared.removeAll()
         HandoverClipboard.clearIfOwn()
         // G3, zuletzt: alles Übrige, was die App in den Einstellungen ablegt, auch künftige Schlüssel (`DataReset.isErased`).
         DataReset.clearStored()
