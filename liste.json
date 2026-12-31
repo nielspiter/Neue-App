@@ -1,56 +1,128 @@
 [
  {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
+  "tests": "ja",
+  "namen": "04f-kein-klares-zeichen,16c-pl-kein-klares-zeichen,14g-gross-kein-klares-zeichen,04-vorsicht"
+ },
+ {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "06-pult-aus,06a-pult-ohne-erlaubnis,06c-pult-aus-ein-aus-weckt,06d-pult-aus-pl"
+ },
+ {
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-rueckmeldung,05-schildfrage,22-falsch-gewaehlt"
+ },
+ {
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": true,
+  "tests": "ja",
   "namen": ""
  },
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
   "fotos": true,
+  "tests": "ja",
   "namen": ""
  },
  {
   "app": "Paketlotse",
   "zweig": "claude/pruef2-paketlotse",
-  "fotos": true,
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
+  "fotos": false,
+  "tests": "ja",
   "namen": ""
  },
  {
   "app": "Haarbild",
   "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
+  "fotos": false,
+  "tests": "ja",
   "namen": ""
  },
  {
   "app": "Rasenrat",
   "zweig": "claude/pruef2-rasenrat",
-  "fotos": true,
+  "fotos": false,
+  "tests": "ja",
   "namen": ""
  },
  {
   "app": "Farbsaison",
   "zweig": "claude/pruef2-farbsaison",
-  "fotos": true,
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Verabredet",
+  "zweig": "claude/pruef2-verabredet",
+  "fotos": false,
+  "tests": "ja",
   "namen": ""
  },
  {
   "app": "Restitu",
   "zweig": "claude/pruef2-restitu",
-  "fotos": true,
-  "namen": "02b-fristen-frueh,02-fristen"
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef3-lichtprobe",
   "fotos": true,
-  "namen": "02-heute,10b-fallfrage-falsch,10c-fallfrage-aufgedeckt-nach-fehler,21g-pl-fallfrage-falsch"
+  "tests": "nein",
+  "namen": "01-start,02-befund-ergebnis"
  },
  {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
   "fotos": true,
-  "namen": "02-woche,05d-treffen,05f-treffen-heute,05f-treffen-heute-pl"
+  "tests": "nein",
+  "namen": ""
  }
 ]

@@ -44,7 +44,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/bau.log" | grep -aE "error:|BUILD" | sort -u | head -60
       - name: Testen
         id: test
-        if: matrix.e.tests != false
+        if: matrix.e.tests != 'nein'
         continue-on-error: true
         run: |
           cd "Apps/$APP"; set -o pipefail
@@ -76,6 +76,10 @@ jobs:
             ( cd "$RUNNER_TEMP/b"; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com; git add -A; git commit -qm "Fotos $APP [skip ci]"; git push -q origin HEAD:claude/pruef-bilder ) && break
             sleep $((i*4))
           done
+      - name: Tests wirklich gelaufen
+        if: matrix.e.tests != 'nein'
+        run: |
+          grep -aE "Executed [1-9][0-9]* test|Test run with [1-9]" "$RUNNER_TEMP/test.log" | tail -2
       - name: Ergebnis der Tests
         if: steps.test.outcome == 'failure'
         run: grep -aE "error:|failed \(|recorded an issue" "$RUNNER_TEMP/test.log" | grep -v CoreData | head -60; exit 1
