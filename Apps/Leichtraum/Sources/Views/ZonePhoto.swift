@@ -205,9 +205,12 @@ struct ZonePhoto: View {
     var places: [Zone] = []
     /// Das aufgeräumte Foto für die Nahaufnahme, nur im Beispiel.
     var tidy: TidyPhoto?
+    /// Platz für Foto und Fächer zusammen: Die letzte offene Zone füllt ihn und ist ganz zu sehen. Null = `closeUpHeight` gilt.
+    var room: CGSize = .zero
     /// Die Zone, die gerade dran ist: Der Rest des Fotos tritt leicht zurück. Leer = das ganze Foto wie aufgenommen.
     var focus: String?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
 
     /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
     private var hidesDone: Bool { typeSize.isAccessibilitySize && !zones.allSatisfy { gone.contains($0.name) } }
@@ -238,10 +241,24 @@ struct ZonePhoto: View {
 
     private func bandStack(_ image: UIImage, _ bands: [ZoneLayout.Band]) -> some View {
         let crop = PhotoCrop(size: image.size)
+        let done = places.filter { gone.contains($0.name) }
+        let last = lastZone(image, done: done, count: bands.filter { gone.contains($0.zone) }.count)
+        // Ohne aufgeräumtes Foto bleibt Geschafftes auch im Ausschnitt abgedeckt.
+        let veils: [Zone] = bands.filter { gone.contains($0.zone) }.map { band in
+            Zone(name: band.zone, box: PhotoBox(left: 0, top: band.top, width: 1, height: band.height))
+        }
         return VStack(spacing: gap) {
             ForEach(bands, id: \.zone) { band in
                 let part = crop.visible(top: band.top, height: band.height)
-                if part.height > 0.01 {
+                if let near = lastCloseUp, !gone.contains(band.zone) {
+                    closeUp(image, last?.box ?? near, last, veils: veils)
+                        .opacity(fading.contains(band.zone) ? 0 : 1)
+                        .background(Style.soft)
+                        .transition(.opacity)
+                } else if last?.label?.zone == band.zone {
+                    // Das Schild steht im Foto.
+                    EmptyView()
+                } else if part.height > 0.01 {
                     bandView(image, band.zone, part.top, part.height, CGFloat(1 / (crop.ratio * part.height)))
                 }
             }
@@ -297,9 +314,7 @@ struct ZonePhoto: View {
 
     @ViewBuilder
     private func openBand(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double) -> some View {
-        if let near = lastCloseUp {
-            FocusPhoto(image: image, box: near, tidy: tidy, height: nearHeight)
-        } else if let reach = Tally.reach(zone, zones: places, gone: gone) {
+        if let reach = Tally.reach(zone, zones: places, gone: gone) {
             // Näher heran, bei gleicher Höhe des Streifens.
             PhotoSlice(image: image, top: top, height: height * reach.width, left: reach.left, width: reach.width)
         } else {
@@ -375,10 +390,35 @@ struct ZonePhoto: View {
     /// Nur noch eine Zone offen: die geschafften als leere Fächer, darunter der Rest nah und groß. Geschafftes bleibt auch dort abgedeckt.
     private func lastOne(_ image: UIImage, _ near: PhotoBox) -> some View {
         let done = zones.filter { gone.contains($0.name) }
+        let below = done.filter { zone in zone.box.map { LastZone.isBelow($0, near) } ?? false }
+        let above = done.filter { zone in !below.contains { $0.name == zone.name } }
+        let last = lastZone(image, done: done, count: done.count)
         return VStack(spacing: gap) {
-            if !hidesDone { ForEach(done, id: \.name) { zone in shelf(zone.name) } }
-            FocusPhoto(image: image, box: near, veils: done, height: nearHeight)
+            if !hidesDone { ForEach(above, id: \.name) { zone in shelf(zone.name) } }
+            closeUp(image, near, last, veils: done)
+            if !hidesDone { ForEach(below, id: \.name) { zone in shelf(zone.name) } }
         }
+    }
+
+    /// Die letzte offene Zone. Hat das Schild der Zone darunter im Foto Platz, steht es dort.
+    private func closeUp(_ image: UIImage, _ near: PhotoBox, _ last: LastZone?, veils: [Zone]) -> some View {
+        FocusPhoto(image: image, box: near, veils: veils, tidy: tidy, showsAll: last != nil, height: last?.height ?? nearHeight)
+            .overlay(alignment: .topLeading) {
+                if let label = last?.label {
+                    FreeTag(name: label.zone)
+                        .frame(width: label.rect.width, height: label.rect.height)
+                        .offset(x: label.rect.minX, y: label.rect.minY)
+                }
+            }
+    }
+
+    /// Maße der letzten offenen Zone, wenn die Seite ihren freien Platz nennt. In größter Schrift bleibt es beim flachen Ausschnitt.
+    private func lastZone(_ image: UIImage, done: [Zone], count: Int) -> LastZone? {
+        guard let near = lastCloseUp, room.width > 0, room.height > 0, !typeSize.isAccessibilitySize else { return nil }
+        let one = shelfHeight + gap
+        let nearest = FocusCrop.nearest(pixels: image.size.width * image.scale, width: room.width, display: displayScale)
+        return LastZone(photo: image.size, near: near, done: done, shelves: one * CGFloat(count), shelf: one, room: room,
+                        nearest: nearest, isTidy: tidy != nil)
     }
 
     private var nearHeight: CGFloat { typeSize.isAccessibilitySize ? 200 : closeUpHeight }
@@ -642,6 +682,8 @@ struct FocusPhoto: View {
     var veils: [Zone] = []
     /// Im Beispiel statt der leeren Flächen das aufgeräumte Foto.
     var tidy: TidyPhoto?
+    /// Die Zone ist von oben bis unten zu sehen, auch wenn sie schmal ist.
+    var showsAll = false
     let height: CGFloat
 
     var body: some View {
@@ -652,7 +694,7 @@ struct FocusPhoto: View {
                 GeometryReader { geo in
                     let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
                     let nearest = FocusCrop.nearest(pixels: image.size.width * image.scale, width: geo.size.width, display: displayScale)
-                    let crop = FocusCrop(photo: image.size, box: area, frame: geo.size, nearest: nearest)
+                    let crop = FocusCrop(photo: image.size, box: area, frame: geo.size, nearest: nearest, showsAll: showsAll)
                     ZStack(alignment: .topLeading) {
                         if let tidy {
                             drawn(tidy.image, crop)
@@ -822,19 +864,30 @@ enum TimeText {
     }
 }
 
-/// Wahl der längsten Zeit am Stück: 5, 15 oder 60 Minuten.
-/// Die Uhr neben dem gelben Knopf: öffnet die Wahl des Limits. Die Zeit selbst steht nur auf dem Knopf.
+/// „Mein Limit, 15 Min.“ neben dem gelben Knopf: öffnet die Wahl. Das Wort trennt es von der Zeit der Aufgabe auf dem Knopf.
 struct LimitFace: View {
+    let minutes: Int
+
     var body: some View {
-        Image(systemName: "timer")
-            .font(.system(size: 20, weight: .medium))
-            .foregroundStyle(Style.ink)
-            .frame(width: 56, height: 56)
-            .background(Style.soft, in: Circle())
-            .contentShape(Circle())
+        VStack(spacing: 0) {
+            Text(T("limit.title")).font(.caption)
+            HStack(spacing: 4) {
+                Text(TimeText.limit(minutes)).font(.subheadline.weight(.semibold))
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(Style.ink)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.horizontal, 12)
+        .frame(minWidth: 88, maxWidth: 104, minHeight: 56, maxHeight: 56)
+        .background(Style.soft, in: Capsule())
+        .contentShape(Capsule())
     }
 }
 
+/// Wahl der längsten Zeit am Stück: 5, 15 oder 60 Minuten.
 struct LimitMenu<Face: View>: View {
     @AppStorage(AppRecipe.limitKey) private var stored = 0
     @ViewBuilder let face: (Int) -> Face

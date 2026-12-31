@@ -19,7 +19,8 @@ Ablauf. Beim Entscheiden bleibt das Ding im Foto, alles daneben ist aufgehellt. 
 Je Liste gibt es nur eine Art: Lässt sich ein Ding nicht sauber lösen, sind alle Dinge der Liste Kacheln mit runden Ecken.
 Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens gut zweifach vergrößert.
 
-**Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß, die geschafften stehen als leere Fächer darüber.
+**Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie ganz und so groß, wie über dem Knopf Platz ist. Die geschafften stehen als leere Fächer
+dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ auf dem freien Boden selbst.
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
@@ -39,8 +40,8 @@ Haken (kein Pfeil, der gehört zum Teilen), Ich eine Person. Das App-Zeichen zei
 **Ton:** du, kurz, ruhig. Die App sagt, womit du anfängst, und wann du aufhören darfst. Entscheiden tut immer der Mensch.
 
 **Verboten**
-- Mehr als eine Zeitangabe auf „Heute“: Sie steht auf dem Knopf. Das Limit öffnet die runde Uhr daneben (ohne Zahl) oder „Ich“; in größter
-  Schrift steht es als Zeile weiter unten.
+- Eine zweite Zeitangabe auf „Heute“ ohne Wort dazu: Die Zeit der Aufgabe steht auf dem Knopf, daneben „Mein Limit“ mit seinen Minuten; in
+  größter Schrift steht das Limit als Zeile weiter unten.
 - Ringe, Fortschrittsbalken, Prozent, Konfetti, Karten mit Kennzahlen, Schatten.
 - Serien auf „Heute“ und jeder Satz, der ein schlechtes Gewissen macht.
 - Noten oder Urteile über den Raum, Geldbeträge zu Dingen.

@@ -134,7 +134,7 @@ struct PlanResultView: View {
             if let space, let next = space.nextTask {
                 let minutes = AppRecipe.blockMinutes(next, limit: storedLimit > 0 ? storedLimit : AppRecipe.sessionMinutes)
                 HStack(spacing: 10) {
-                    if !typeSize.isAccessibilitySize { LimitMenu { _ in LimitFace() } }
+                    if !typeSize.isAccessibilitySize { LimitMenu { LimitFace(minutes: $0) } }
                     Button(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes)) { onDone(.startSession(space)) }
                         .buttonStyle(.yellow)
                 }

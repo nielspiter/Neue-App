@@ -41,6 +41,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 - Kein Mindestalter. Die KI beschreibt und bewertet keine Personen und gibt dem Raum keine Note.
 - Fragebogen: Begrüßung, Warum, Zeit pro Block (5, 15 oder 60 Minuten). Mehr nicht.
 - Vor dem ersten Foto die Zustimmungs-Seite des Kerns, mit eigenem Satz „bitte keine Personen oder Unterlagen“.
+- „Heute“ mit einer letzten offenen Zone (`Sources/LastZone.swift`): Sie ist ganz zu sehen, das Foto füllt den Platz über dem Knopf; „Boden, wieder Platz“ steht mit Umriss (Beispiel) auf dem Boden, bei eigenen Fotos als Fach darunter.
 - Ansichten: Heute (Foto mit leeren Fächern, nächste Aufgabe, eine Zeit auf dem Knopf), Räume (Fotos, „Noch offen“), Losgelassen (Dinge mit
   Bild je Ziel, Verlauf, Schritte und Abzeichen), Ich (Warum, Zeit pro Block, Erinnerung, Premium; Zustimmung und Löschen unter
   „Datenschutz und Hilfe“).

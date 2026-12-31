@@ -172,7 +172,8 @@ struct FocusCrop: Equatable {
         return min(2.5, max(1, 2.1 * pixels / screen))
     }
 
-    init(photo: CGSize, box: PhotoBox, frame: CGSize, nearest: CGFloat = 2.5) {
+    /// - Parameter showsAll: Auch ein langes, schmales Ding ist von oben bis unten zu sehen.
+    init(photo: CGSize, box: PhotoBox, frame: CGSize, nearest: CGFloat = 2.5, showsAll: Bool = false) {
         let ratio = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
         let width = max(frame.width, 1), height = max(frame.height, 1)
         let tall = height * 0.96 / max(CGFloat(box.height) * width * ratio, 1)
@@ -180,7 +181,7 @@ struct FocusCrop: Equatable {
         // Mindestens so groß, dass das Foto den Rahmen füllt.
         let fill = max(1, height / (width * ratio))
         // Ein langes, schmales Ding soll mindestens ein Viertel der Breite füllen, auch wenn es unten hinausläuft.
-        let narrow = 0.24 / max(CGFloat(box.width), 0.01)
+        let narrow: CGFloat = showsAll ? 0 : 0.24 / max(CGFloat(box.width), 0.01)
         let scale = max(fill, min(max(tall, narrow), wide, nearest))
         let drawn = CGSize(width: width * scale, height: width * scale * ratio)
         let boxHeight = CGFloat(box.height) * drawn.height

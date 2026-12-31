@@ -238,10 +238,10 @@ struct FreeShelf: View {
     var body: some View {
         HStack(spacing: 8) {
             DoneMark()
-            Text(name).lineLimit(1).minimumScaleFactor(0.7)
+            Text(name).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             if !isNarrow, !typeSize.isAccessibilitySize {
-                Text(T("shelf.free")).foregroundStyle(Style.mute).lineLimit(1)
+                Text(T("shelf.free")).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .font(.subheadline)
@@ -251,6 +251,37 @@ struct FreeShelf: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Style.soft)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Dasselbe als Schild im Foto: „Boden, wieder Platz“ liegt auf dem freien Boden. Immer weiß mit dunkler Schrift wie die anderen Schilder im Foto.
+struct FreeTag: View {
+    let name: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            face(showsFree: true).fixedSize()
+            face(showsFree: false)
+        }
+        .environment(\.colorScheme, .light)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .allowsHitTesting(false)
+    }
+
+    private func face(showsFree: Bool) -> some View {
+        HStack(spacing: 8) {
+            DoneMark()
+            Text(name).fontWeight(.semibold)
+            if showsFree { Text(T("shelf.free")) }
+        }
+        .font(.subheadline)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(Style.onYellow)
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
+        .frame(minHeight: 34)
+        .background(.white, in: Capsule())
     }
 }
 

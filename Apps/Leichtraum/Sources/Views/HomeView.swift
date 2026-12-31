@@ -19,6 +19,10 @@ struct HomeView: View {
     @State private var shownSpace: PersistentIdentifier?
     @State private var gone: Set<String> = []
     @State private var fading: Set<String> = []
+    /// Gemessen: die Fläche über dem Knopf und was darin über und unter dem Foto steht. Den Rest bekommt das Foto.
+    @State private var page: CGSize = .zero
+    @State private var headHeight: CGFloat = 0
+    @State private var textHeight: CGFloat = 0
 
     private var openSpaces: [Space] { spaces.filter { !$0.isFinished } }
     private var nextSpace: Space? { openSpaces.first { $0.nextTask != nil } }
@@ -48,11 +52,14 @@ struct HomeView: View {
         let large = typeSize.isAccessibilitySize
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if large {
-                    PageTitle(text: title(space, task)).padding(.horizontal, Style.gutter).padding(.top, 8)
-                } else {
-                    PageHeader(title: title(space, task)) { cameraButton }
+                Group {
+                    if large {
+                        PageTitle(text: title(space, task)).padding(.horizontal, Style.gutter).padding(.top, 8)
+                    } else {
+                        PageHeader(title: title(space, task)) { cameraButton }
+                    }
                 }
+                .background { SizeReader { headHeight = $0.height } }
                 // In größter Schrift kommen Aufgabe und Knopf vor dem Foto. Der Knopf rollt mit: Fest am unteren Rand blendete er
                 // den Satz unter dem Foto aus.
                 if large {
@@ -67,7 +74,7 @@ struct HomeView: View {
                 NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: { picture(space) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("home.open.hint"))
-                    .padding(.top, 8)
+                    .padding(.top, Self.photoGap)
                 VStack(alignment: .leading, spacing: 4) {
                     if !large { SectionTitle(task.title) }
                     if !task.why.isEmpty {
@@ -76,7 +83,8 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 20)
+                .padding(.top, Self.textGap)
+                .background { SizeReader { textHeight = $0.height } }
                 if large {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(space.zones.filter { space.goneZones.contains($0.name) }, id: \.name) { DoneLabel(text: $0.name) }
@@ -98,17 +106,31 @@ struct HomeView: View {
                         .padding(.top, 12)
                 }
             }
-            .padding(.bottom, 28)
+            .padding(.bottom, Self.pageEnd)
         }
+        .background { SizeReader { page = $0 } }
         .leichtPage()
         .bottomArea(isShown: !large) {
             HStack(spacing: 10) {
-                // Die Uhr öffnet die Wahl des Limits; die einzige Zeitangabe der Seite bleibt die auf dem Knopf.
-                LimitMenu { _ in LimitFace() }
+                LimitMenu { LimitFace(minutes: $0) }
                 startButton(space, task)
             }
         }
         .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
+    }
+
+    private static let photoGap: CGFloat = 8
+    private static let textGap: CGFloat = 20
+    private static let pageEnd: CGFloat = 28
+    /// Höhe der Zeile „Nachher-Foto: …“ samt Abstand, wenn sie unter der Aufgabe steht.
+    private static let afterRow: CGFloat = 64
+
+    /// Platz für das Foto samt leeren Fächern, damit die Aufgabe gerade noch über dem Knopf steht. Null, solange nicht gemessen ist.
+    private var photoRoom: CGSize {
+        guard page.width > 0, headHeight > 0, textHeight > 0 else { return .zero }
+        let row: CGFloat = readyForAfter == nil ? 0 : Self.afterRow
+        let used: CGFloat = headHeight + Self.photoGap + textHeight + row + Self.pageEnd
+        return CGSize(width: page.width, height: max(1, page.height - used))
     }
 
     private func startButton(_ space: Space, _ task: PlanTask) -> some View {
@@ -130,7 +152,7 @@ struct HomeView: View {
         let isKnown = shownSpace == space.persistentModelID
         return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
                          gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [], gap: 2,
-                         closeUps: space.closeUps, places: space.zones, tidy: space.tidy())
+                         closeUps: space.tileCloseUps, places: space.zones, tidy: space.tidy(), room: photoRoom)
             // Auch die leeren Flächen öffnen den Raum.
             .contentShape(Rectangle())
     }
@@ -250,6 +272,17 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 8)
+        }
+    }
+}
+
+/// Meldet die Größe der Ansicht, hinter der es liegt.
+private struct SizeReader: View {
+    let report: (CGSize) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear.onChange(of: geo.size, initial: true) { _, size in report(size) }
         }
     }
 }

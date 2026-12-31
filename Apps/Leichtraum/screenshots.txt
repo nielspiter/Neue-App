@@ -58,6 +58,9 @@ k1-einstieg-klein -shotStage 0 -leichtraum.welcomed NO -shotBreite 375
 k1b-frage-klein -shotStage 0 -leichtraum.welcomed YES -shotBreite 375
 k1d-ablauf-klein -shotStage 1 -shotBreite 375
 k2-heute-klein -shotStage 2 -seedDemo YES -shotBreite 375
+k2f-heute-klein-fr -shotStage 2 -seedDemo YES -shotBreite 375 -AppleLanguages (fr) -AppleLocale fr_FR
+k2p-heute-klein-pl -shotStage 2 -seedDemo YES -shotBreite 375 -AppleLanguages (pl) -AppleLocale pl_PL
+k4-plan-klein -shotStage 2 -seedDemo YES -shotScan YES -shotBreite 375
 k5-raeume-klein -shotStage 2 -seedDemo YES -startTab spaces -shotBreite 375
 k9-stapel-klein -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES -shotBreite 375
 k11-losgelassen-klein -shotStage 2 -seedDemo YES -startTab progress -shotBreite 375
@@ -123,6 +126,7 @@ s-pl-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -
 s-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES
+k2d-heute-klein-dunkel -shotStage 2 -seedDemo YES -shotBreite 375
 d1-einstieg-dunkel -shotStage 0 -leichtraum.welcomed NO
 d3-block-dunkel -shotStage 2 -seedDemo YES -shotTimer YES -shotRunning YES
 d4-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
