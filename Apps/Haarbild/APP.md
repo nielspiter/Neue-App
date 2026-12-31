@@ -76,7 +76,8 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 „Heute“ gibt es zusätzlich als Montage „Übereinander“ (`Sources/Montage.swift` Regeln, Maße und Worte, `Sources/Views/MontageView.swift`, Seite in `TodayView.montagePage`): zwei Fotos
 derselben Stelle im gleichen flachen Ausschnitt, oben das Startbild, unten das neueste („…, neu“), dazwischen die hellblaue Linie. Die Überschrift nennt den Tag dazu („seit …“, „als am …“).
 Bei einer Veränderung stehen in beiden Fotos vier weiße Ecken um den Bereich, dazu „dieselbe Stelle“ (auch für VoiceOver). Die Ecken zeigen den ganzen Bereich, keine genauere Stelle.
-Die zwei anderen Bereiche stehen als kleine Bilder mit Wort darunter. Die Dichte-Stufe steht nicht mehr auf dieser Seite: Jedes Bild öffnet die Einzelansicht des neuesten Checks, dort steht sie (auch unter „Vergleich“).
+Auf dem oberen Foto steht rechts, welcher Bereich es ist („Ansatz“). Ab der Schriftgröße xxLarge stehen diese Worte unter den Fotos, damit sie nie auf den Ecken liegen.
+Die zwei anderen Bereiche stehen als kleine Bilder mit Wort darunter, bei „lichter“ erst nach dem Rat. Die Dichte-Stufe steht nicht mehr auf dieser Seite: Jedes Bild öffnet die Einzelansicht des neuesten Checks, dort steht sie (auch unter „Vergleich“).
 Ziehbare Kante und dritter Check: im Vergleich. Zählt das neueste Foto nicht oder liegt ein neues Startbild dazwischen, bleibt eine Lücke ohne Hellblau (`HairMath.hasGap`).
 Bei „lichter“ stehen der Rat zur Hautarztpraxis und „Behandlung nicht wegen dieser Fotos beenden“ als zwei Zeilen mit Zeichen (`AdviceRow`); steht „lichter“ nicht in der Überschrift, bleibt der ganze Absatz.
 Zählt das neueste Foto nicht, stehen der Grund in höchstens zwei Stichworten, der letzte gültige Stand in einem Satz, der Schutzhinweis und die passenden Regeln für das nächste Foto da,

@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import PhotoCore
+import SwiftUI
 
 // Die Montage der neuen Gestaltung (`LookVariant.bold`): welche zwei Fotos übereinander liegen, ob sie sich berühren und wie hoch
 // sie sind. Ohne Oberfläche, in `MontageTests` geprüft. Die Fotos werden nur zugeschnitten, nie verändert.
@@ -168,6 +169,15 @@ enum Montage {
     static func titleSize(width: CGFloat) -> CGFloat {
         if width < 380 { return 25 }
         return width < 410 ? 27 : 29
+    }
+
+    /// Ab dieser Schrift hätte neben dem Tag kein Wort mehr Platz auf dem Foto: Es steht dann darunter.
+    static func showsWordsBelow(_ size: DynamicTypeSize) -> Bool { size > .xLarge }
+
+    /// Platz für den Tag unten im Foto, darüber enden die weißen Ecken.
+    static func dateSpace(_ size: DynamicTypeSize) -> CGFloat {
+        if size.isAccessibilitySize { return 56 }
+        return showsWordsBelow(size) ? 39 : 36
     }
 
     /// Tag eines Fotos. Liegt fast ein Jahr dazwischen, steht das Jahr dabei.

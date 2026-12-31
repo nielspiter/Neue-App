@@ -11,7 +11,7 @@ struct DatedPhoto: View {
     let day: String
     /// Vier weiße Ecken um die Stelle, an der sich etwas verändert hat.
     var marks = false
-    /// Kurzes Wort zu den Ecken, unten rechts.
+    /// Welcher Bereich das ist oder „dieselbe Stelle“, unten rechts. Bei großer Schrift steht es unter den Fotos (`Montage.showsWordsBelow`).
     var note: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -23,24 +23,18 @@ struct DatedPhoto: View {
             .overlay(alignment: .bottom) { label }
             .overlay {
                 if marks, let image {
-                    SpotMark(image: image.size, zone: zone, top: 8, bottom: typeSize.isAccessibilitySize ? 56 : 36, crop: zone.flat)
+                    SpotMark(image: image.size, zone: zone, top: 8, bottom: Montage.dateSpace(typeSize), crop: zone.flat)
                 }
             }
             .clipped()
     }
 
     private var label: some View {
+        // Immer eine Zeile: Eine zweite läge auf den weißen Ecken.
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                date
-                Spacer(minLength: 0)
-                word
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                word
-                date.minimumScaleFactor(0.6)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            line(date: .title3, word: .subheadline)
+            line(date: .headline, word: .footnote)
+            line(date: .headline, word: .footnote).minimumScaleFactor(0.6)
         }
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.5), radius: 4)
@@ -56,10 +50,12 @@ struct DatedPhoto: View {
         }
     }
 
-    private var date: some View { Text(day).font(.title3.weight(.semibold)).lineLimit(1) }
-
-    @ViewBuilder private var word: some View {
-        if let note { Text(note).font(.subheadline.weight(.medium)).lineLimit(1) }
+    private func line(date: Font, word: Font) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(day).font(date.weight(.semibold)).lineLimit(1)
+            Spacer(minLength: 0)
+            if let note, !Montage.showsWordsBelow(typeSize) { Text(note).font(word.weight(.medium)).lineLimit(1) }
+        }
     }
 }
 
@@ -97,7 +93,6 @@ struct ZoneWord: View {
                     .foregroundStyle(isMove ? Ink.text : Ink.muted)
                 }
                 .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .contentShape(Rectangle())

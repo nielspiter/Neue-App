@@ -1,6 +1,7 @@
 import CoreGraphics
 import XCTest
 import SwiftData
+import SwiftUI
 import PhotoCore
 @testable import Haarbild
 
@@ -313,6 +314,25 @@ final class MontageTests: XCTestCase {
             XCTAssertLessThan(calm * 2 + Montage.line, page * 0.55, "darunter bleibt Platz für Worte und Hinweis")
         }
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))
+    }
+
+    /// Neben dem Tag steht nur dann ein Wort auf dem Foto, wenn es in eine Zeile passt; die Ecken enden immer über dem Tag.
+    func testLargeTypeKeepsWordsOffTheCorners() {
+        XCTAssertFalse(Montage.showsWordsBelow(.large))
+        XCTAssertFalse(Montage.showsWordsBelow(.xLarge))
+        XCTAssertTrue(Montage.showsWordsBelow(.xxLarge))
+        XCTAssertTrue(Montage.showsWordsBelow(.accessibility5))
+        let image = CGSize(width: 880, height: 1173)
+        let cases: [(size: DynamicTypeSize, height: CGFloat)] = [(.large, 96), (.xxxLarge, 96), (.accessibility5, 180)]
+        for item in cases {
+            let frame = CGSize(width: 375, height: item.height)
+            let space: CGFloat = Montage.dateSpace(item.size)
+            for zone in HairZone.allCases {
+                let box = SeamMath.spotRect(image: image, zone: zone, crop: zone.flat, in: frame, top: 8, bottom: space)
+                XCTAssertGreaterThan(box.height, 40, zone.rawValue)
+                XCTAssertLessThanOrEqual(box.maxY, item.height - space)
+            }
+        }
     }
 
     func testDatesNameTheYearOnlyWhenNeeded() {

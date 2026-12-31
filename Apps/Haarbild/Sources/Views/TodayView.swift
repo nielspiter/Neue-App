@@ -234,7 +234,7 @@ struct TodayView: View {
                         HStack(spacing: 2) {
                             ForEach(0...band.count, id: \.self) { index in
                                 if index == band.count {
-                                    slot.frame(maxWidth: .infinity)
+                                    slot().frame(maxWidth: .infinity)
                                 } else {
                                     Color.clear.contentShape(Rectangle()).onTapGesture(perform: onCompare)
                                         .frame(maxWidth: .infinity)
@@ -273,7 +273,8 @@ struct TodayView: View {
     }
 
     /// Der nächste Platz: öffnet die Kamera, auch vor dem Termin.
-    private var slot: some View {
+    /// - Parameter isWide: Über die ganze Breite ist Platz für „Neuer Check in 26 Tagen“ statt nur „noch 26 Tage“.
+    private func slot(isWide: Bool = false) -> some View {
         Button(action: onCheck) {
             VStack(spacing: 8) {
                 Image(systemName: "camera")
@@ -281,12 +282,12 @@ struct TodayView: View {
                     .foregroundStyle(Ink.text)
                     .frame(width: 44, height: 44)
                     .background(Ink.page, in: Circle())
-                Text(isDue ? T("today.slot.now") : T("today.slot", daysLeft))
-                    .font(.subheadline)
-                    .foregroundStyle(Ink.muted)
+                Text(isDue ? T("today.slot.now") : T(isWide ? "today.new" : "today.slot", daysLeft))
+                    .font(isWide ? .callout.weight(.medium) : .subheadline)
+                    .foregroundStyle(isWide ? Ink.text : Ink.muted)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .dynamicTypeSize(...(isWide ? DynamicTypeSize.accessibility1 : DynamicTypeSize.xLarge))
             }
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -419,11 +420,13 @@ struct TodayView: View {
     }
 
     /// Reihenfolge: Urteil, zwei Fotos, die übrigen Bereiche, was zu tun ist, Hinweis, nächster Check, Pflege. Jeder Teil steht für sich
-    /// (`PageStack`). Ein eigener Hinweis auf die Praxis steht gleich unter den Fotos.
+    /// (`PageStack`). Ein eigener Hinweis auf die Praxis steht gleich unter den Fotos. Bei „lichter“ kommt auch der Rat vor den übrigen Bereichen.
     @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
         let story = board.story
         let reading = self.reading(board)
         let namesPractice: Bool = reading.lines.contains { StoryNotes.isPracticeRow($0, story) }
+        // Bei sehr großer Schrift und bei „lichter“ kommt der Rat vor den anderen Bereichen.
+        let adviceFirst: Bool = isLarge || namesPractice
         VStack(alignment: .leading, spacing: 4) {
             Text(heading(board)).headline(Montage.titleSize(width: size.width), limit: 38)
             if board.isOut {
@@ -436,23 +439,32 @@ struct TodayView: View {
             montage(board, height: isLarge ? 180 : Montage.photoHeight(page: size.height, hasMoreText: hasMoreText(board),
                                                                     hasRules: board.isOut && story != nil))
             SampleNote()
+            if Montage.showsWordsBelow(typeSize), board.pair.after != nil {
+                Text(spotNote(board)).font(.subheadline.weight(.medium)).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 8)
+                    // Die Fotos sagen es VoiceOver schon.
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.top, 12)
         if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
         if hasDoctorNote { doctorNote.padding(.horizontal, Ink.margin).padding(.top, 14) }
-        // Bei sehr großer Schrift kommt der Rat vor den anderen Bereichen.
-        if !isLarge, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
+        if !adviceFirst, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 8) }
         montageWords(story, reading.lines)
-        if isLarge, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 14) }
+        if adviceFirst, !board.isOut, let story { zoneWords(board, story).padding(.horizontal, Ink.margin).padding(.top, 14) }
         if reading.showsSlowRow {
             SlowNoteRow().padding(.horizontal, Ink.margin).padding(.top, 14)
         }
-        // Unten bleibt Luft, damit der Satz nie am Knopf klebt.
+        // Unten bleibt Luft, damit der Satz nie am Knopf klebt; so wenig, dass darunter oft noch der nächste Check zu sehen ist.
         Text(StoryNotes.disclaimer(once: reading.showsSlowRow || namesPractice)).font(.subheadline).foregroundStyle(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.margin)
             .padding(.top, 10)
-            .padding(.bottom, 20)
+            .padding(.bottom, 12)
         Group {
             if board.isOut, story != nil { nextPhotoRules }
             if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
@@ -490,7 +502,7 @@ struct TodayView: View {
             let spoken: String = T("today.pair.a11y", board.zone.title, first, second)
             Button { open(board.zone, after) } label: {
                 VStack(spacing: 0) {
-                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first, marks: marks)
+                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first, marks: marks, note: board.zone.title)
                         .frame(height: height)
                     Rectangle().fill(hasGap ? Color.clear : after === latest ? Ink.signal : Ink.page)
                         .frame(height: hasGap ? Montage.gap : Montage.line)
@@ -509,7 +521,7 @@ struct TodayView: View {
                 if let only = board.pair.after {
                     let day: String = only.date.dayMonth
                     Button { open(board.zone, only) } label: {
-                        DatedPhoto(image: only.zoneImage(board.zone), zone: board.zone, day: day)
+                        DatedPhoto(image: only.zoneImage(board.zone), zone: board.zone, day: day, note: board.zone.title)
                             .frame(height: height)
                             .contentShape(Rectangle())
                     }
@@ -526,9 +538,16 @@ struct TodayView: View {
                 }
                 // Hellblau nur, wenn hier heute das neueste Foto beginnt.
                 Rectangle().fill(isDue && board.pair.after != nil ? Ink.signal : Ink.page).frame(height: Montage.line)
-                slot.frame(height: height).background(Ink.slot)
+                slot(isWide: true).frame(height: height).background(Ink.slot)
             }
         }
+    }
+
+    /// Bei großer Schrift unter den Fotos: „Ansatz“ oder „Ansatz · dieselbe Stelle“.
+    private func spotNote(_ board: Board) -> String {
+        guard let before = board.pair.before, let after = board.pair.after, !HairMath.hasGap(before, after, in: checks),
+              marksChange(board, before, after) else { return board.zone.title }
+        return board.zone.title + " · " + T("today.spot")
     }
 
     /// „29. Dezember, neu“; ein älteres Foto heißt nie „neu“.
@@ -545,15 +564,19 @@ struct TodayView: View {
 
     private func open(_ zone: HairZone, _ check: HairCheck) { opened = OpenedCheck(check: check, zone: zone) }
 
-    private func montageWords(_ story: HairMath.Story?, _ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 11) {
-            ForEach(lines, id: \.self) { montageLine($0, story) }
-            if let story, let latest, latest.countsForTrend, latest.analysis?.hasZones == true {
-                FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
-            }
+    /// Jeder Satz und jeder Rat ist ein eigener Teil der Seite: So endet das erste Bild nie mitten in einem Schutzhinweis.
+    @ViewBuilder private func montageWords(_ story: HairMath.Story?, _ lines: [String]) -> some View {
+        ForEach(lines, id: \.self) { line in
+            montageLine(line, story)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, line == lines.first ? 12 : 11)
         }
-        .padding(.horizontal, Ink.margin)
-        .padding(.top, lines.isEmpty ? 0 : 12)
+        if let story, let latest, hasConflict(story) {
+            FeelingSection(story: story, feeling: .constant(latest.feeling), hasLoss: latest.hasLoss, asks: false)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Ink.margin)
+        }
     }
 
     @ViewBuilder private func montageLine(_ line: String, _ story: HairMath.Story?) -> some View {
