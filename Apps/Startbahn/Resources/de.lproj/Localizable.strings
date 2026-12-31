@@ -406,6 +406,7 @@
 "rights.replyBy" = "Antwort erbeten bis %@";
 "rights.replyWas" = "Antwort war bis %@ erbeten";
 "paywall.fourth" = "%1$@ ist Ihr %2$d. kommender Flug, gratis sind %3$d. Mit Plus wird er gleich gespeichert.";
+"paywall.renewsLine" = "%@, verlängert sich";
 "pay.fine.short" = "Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "ich.withPlus" = "mit Plus";
 "log.empty.sub" = "Noch kein geflogener Flug";

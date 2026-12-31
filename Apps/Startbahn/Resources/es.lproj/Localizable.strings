@@ -406,6 +406,7 @@
 "rights.replyBy" = "Respuesta solicitada hasta el %@";
 "rights.replyWas" = "Se pidió respuesta hasta el %@";
 "paywall.fourth" = "%1$@ es su vuelo próximo n.º %2$d, %3$d son gratis. Con Plus se guarda enseguida.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "pay.fine.short" = "Se renueva automáticamente. Cancelable hasta 24 horas antes del final.";
 "ich.withPlus" = "con Plus";
 "log.empty.sub" = "Aún sin vuelos realizados";

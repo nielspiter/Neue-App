@@ -406,6 +406,7 @@
 "rights.replyBy" = "Prośba o odpowiedź do %@";
 "rights.replyWas" = "Odpowiedź miała być do %@";
 "paywall.fourth" = "%1$@ to nadchodzący lot nr %2$d, %3$d są bezpłatne. Z Plus zapisze się od razu.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "pay.fine.short" = "Odnawia się automatycznie. Anuluj do 24 godzin przed końcem.";
 "ich.withPlus" = "z Plus";
 "log.empty.sub" = "Brak odbytych lotów";

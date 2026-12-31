@@ -368,8 +368,9 @@ struct Bezahlseite: View {
             .disabled(tarif == nil || kauft)
             .accessibilityIdentifier("buy")
             if let tarif {
-                Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).dayMonthYear(), tarif.preis, tarif.zeitraum)
-                                        : T("pay.line", tarif.preis, tarif.zeitraum))
+                let betrag: String = tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).dayMonthYear(), tarif.preis, tarif.zeitraum)
+                    : T("pay.line", tarif.preis, tarif.zeitraum)
+                Text(T("paywall.renewsLine", betrag))
                     .schrift(.t13).foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)

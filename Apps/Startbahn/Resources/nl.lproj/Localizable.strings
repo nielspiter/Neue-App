@@ -406,6 +406,7 @@
 "rights.replyBy" = "Antwoord gevraagd voor %@";
 "rights.replyWas" = "Antwoord was gevraagd voor %@";
 "paywall.fourth" = "%1$@ is uw komende vlucht nr. %2$d, %3$d zijn gratis. Met Plus wordt hij meteen bewaard.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "pay.fine.short" = "Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "ich.withPlus" = "met Plus";
 "log.empty.sub" = "Nog geen vlucht gemaakt";

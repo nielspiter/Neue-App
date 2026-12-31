@@ -406,6 +406,7 @@
 "rights.replyBy" = "Reply requested by %@";
 "rights.replyWas" = "Reply was requested by %@";
 "paywall.fourth" = "%1$@ is upcoming flight no. %2$d, %3$d are free. With Plus it is saved right away.";
+"paywall.renewsLine" = "%@, renews automatically";
 "pay.fine.short" = "Renews automatically. Cancel up to 24 hours before it ends.";
 "ich.withPlus" = "with Plus";
 "log.empty.sub" = "No flight flown yet";
