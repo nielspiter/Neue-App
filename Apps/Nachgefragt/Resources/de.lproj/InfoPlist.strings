@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Klarilo fotografiert, was Sie zeigen möchten (zum Beispiel ein Gerät oder eine Nachricht). Das Foto wird nur zur Antwort übertragen und nicht gespeichert.";
 "NSMicrophoneUsageDescription" = "Klarilo hört Ihre Frage über das Mikrofon, solange Sie auf „Sprechen“ getippt haben.";
 "NSSpeechRecognitionUsageDescription" = "Ihre gesprochene Frage wird auf diesem iPhone in Text umgewandelt. Die Aufnahme wird nicht gesendet.";
+"NSPhotoLibraryAddUsageDescription" = "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen.";

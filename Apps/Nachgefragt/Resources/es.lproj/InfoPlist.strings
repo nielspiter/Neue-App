@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "Klarilo fotografía lo que quiere mostrar (por ejemplo un aparato o un mensaje). La foto solo se envía para la respuesta y no se guarda.";
 "NSMicrophoneUsageDescription" = "Klarilo escucha su pregunta por el micrófono mientras haya tocado «Hablar».";
 "NSSpeechRecognitionUsageDescription" = "Su pregunta hablada se convierte en texto en este iPhone. La grabación no se envía.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";
