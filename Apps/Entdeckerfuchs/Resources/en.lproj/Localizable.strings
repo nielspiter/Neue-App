@@ -438,3 +438,6 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"danger.sign.touch" = "Don't touch";
+"danger.sign.mouth" = "Not in your mouth";
+"danger.sign.adult" = "Get a grown-up";

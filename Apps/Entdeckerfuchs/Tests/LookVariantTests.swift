@@ -114,6 +114,26 @@ final class LookVariantTests: XCTestCase {
         for sign in [DangerSign.noHands, .noMouth, .adult] { XCTAssertNotNil(UIImage(systemName: sign.symbol), sign.symbol) }
     }
 
+    /// Unter jedem Zeichen steht ein eigenes kurzes Wort, das in eine von drei Spalten passt (auch auf dem iPhone SE).
+    func testEveryDangerSignHasAShortWord() {
+        let font = UIFont.systemFont(ofSize: 15, weight: .heavy)
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            var seen: Set<String> = []
+            for sign in [DangerSign.noHands, .noMouth, .adult] {
+                let text = bundle.localizedString(forKey: sign.key, value: nil, table: nil)
+                XCTAssertNotEqual(text, sign.key, code)
+                XCTAssertLessThanOrEqual(text.count, 22, "\(code): \(text)")
+                seen.insert(text)
+                for word in text.split(separator: " ") {
+                    let width: CGFloat = (String(word) as NSString).size(withAttributes: [.font: font]).width
+                    XCTAssertLessThan(width, 98, "\(code): \(word)")
+                }
+            }
+            XCTAssertEqual(seen.count, 3, code)
+        }
+    }
+
     /// Kein Wort des Schutzsatzes geht verloren, in keiner Sprache.
     func testWarningKeepsEveryWord() {
         for (code, _) in AppLang.options {

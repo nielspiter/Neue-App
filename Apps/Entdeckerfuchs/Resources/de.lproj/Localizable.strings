@@ -438,3 +438,6 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"danger.sign.touch" = "Nicht anfassen";
+"danger.sign.mouth" = "Nicht in den Mund";
+"danger.sign.adult" = "Erwachsene holen";

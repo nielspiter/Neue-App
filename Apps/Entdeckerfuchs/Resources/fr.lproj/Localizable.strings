@@ -438,3 +438,6 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"danger.sign.touch" = "Ne touche pas";
+"danger.sign.mouth" = "Pas dans la bouche";
+"danger.sign.adult" = "Appelle un adulte";

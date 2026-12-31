@@ -438,3 +438,6 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
+"danger.sign.touch" = "No lo toques";
+"danger.sign.mouth" = "No a la boca";
+"danger.sign.adult" = "Avisa a un adulto";

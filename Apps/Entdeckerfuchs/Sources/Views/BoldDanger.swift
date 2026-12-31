@@ -13,6 +13,15 @@ enum DangerSign: Hashable {
         }
     }
 
+    /// Kurzes Wort unter dem Zeichen: Ohne Text blieben die Zeichen ein Rätsel.
+    var key: String {
+        switch self {
+        case .noHands: return "danger.sign.touch"
+        case .noMouth: return "danger.sign.mouth"
+        case .adult: return "danger.sign.adult"
+        }
+    }
+
     /// Verbote sind durchgestrichen, „hol einen Erwachsenen“ ist ein volles Schild.
     var isForbidden: Bool { self != .adult }
 
@@ -38,9 +47,9 @@ struct DangerSize: Equatable {
     /// Name und Erklärung, 1 = wie auf der bisherigen Seite.
     let words: CGFloat
 
-    static let large = DangerSize(title: 44, note: .title2, sign: 100, stage: 206, gap: 12, words: 1)
-    static let medium = DangerSize(title: 40, note: .title3, sign: 86, stage: 172, gap: 10, words: 0.9)
-    static let small = DangerSize(title: 35, note: .headline, sign: 70, stage: 136, gap: 8, words: 0.8)
+    static let large = DangerSize(title: 44, note: .title2, sign: 84, stage: 206, gap: 12, words: 1)
+    static let medium = DangerSize(title: 40, note: .title3, sign: 72, stage: 172, gap: 10, words: 0.9)
+    static let small = DangerSize(title: 35, note: .headline, sign: 58, stage: 128, gap: 8, words: 0.8)
 }
 
 /// Überschrift „Vorsicht!“ (oder „Stopp!“) und darunter der Rest des Schutzsatzes.
@@ -86,28 +95,43 @@ struct DangerHeader: View {
     }
 }
 
-/// Die runden Zeichen nebeneinander. VoiceOver überspringt sie: Der Satz darüber sagt dasselbe.
+/// Die Zeichen nebeneinander auf einer Tafel, jedes mit seinem Wort: Schilder, keine Knöpfe. Verbote sind rund und durchgestrichen,
+/// „Erwachsene holen“ ist eckig wie ein Hinweisschild. VoiceOver überspringt sie: Der Satz darüber sagt dasselbe.
 struct DangerSigns: View {
     let signs: [DangerSign]
     let size: CGFloat
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                if index > 0 { Spacer(minLength: 10) }
-                picture(sign)
+        HStack(alignment: .top, spacing: 6) {
+            ForEach(signs, id: \.self) { sign in
+                VStack(spacing: 5) {
+                    picture(sign)
+                    Text(T(sign.key))
+                        .font(.fox(.subheadline, .heavy))
+                        .foregroundStyle(Color.foxInk)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // Drei Spalten: Noch größer bräche „Erwachsene“ mitten im Wort. Der Satz darüber wächst ganz mit.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
+                }
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: signs.count > 2 ? .infinity : size * 2.6, alignment: .leading)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(Color.room, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityHidden(true)
     }
 
     private func picture(_ sign: DangerSign) -> some View {
-        Image(systemName: sign.symbol)
+        // Halbe Seite = Kreis, kleine Ecken = eckiges Hinweisschild.
+        let shape = RoundedRectangle(cornerRadius: sign.isForbidden ? size / 2 : size * 0.2)
+        return Image(systemName: sign.symbol)
             .font(.system(size: size * (sign == .noMouth ? 0.36 : 0.46), weight: .semibold))
             .foregroundStyle(sign.isForbidden ? Color.foxInk : Color.white)
             .frame(width: size, height: size)
-            .background(sign.isForbidden ? Color.room : Color.foxDeep, in: Circle())
+            .background(sign.isForbidden ? Color.room : Color.foxDeep, in: shape)
             .overlay { if sign.isForbidden { bar } }
             .overlay { if sign.isForbidden { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) } }
     }
@@ -119,6 +143,8 @@ struct DangerSigns: View {
             Rectangle().fill(Color.foxDeep).frame(width: size, height: 5)
         }
         .rotationEffect(.degrees(45))
+        // Erst die ganze Fläche, dann der Kreis: Sonst bliebe vom Balken nur ein Punkt in der Mitte.
+        .frame(width: size, height: size)
         .clipShape(Circle())
     }
 }

@@ -438,3 +438,6 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"danger.sign.touch" = "Nie dotykaj";
+"danger.sign.mouth" = "Nie bierz do buzi";
+"danger.sign.adult" = "Zawołaj dorosłego";
