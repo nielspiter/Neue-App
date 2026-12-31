@@ -478,9 +478,9 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
    Code (Stand 30.11.2026, W-14): „Angebot prüfen“ zählt wie ein erfasstes Teil; „neu bewerten“, ein schon gespeichertes
    Ergebnis, ein Beispiel-Ergebnis, ein Fehler (Netz, Guthaben, Dienst) und eine unbrauchbare Antwort zählen nicht. Am iPhone
    nachzählen. Ob „Angebot prüfen“ mitzählen soll, entscheidet der Inhaber; der Store-Text nennt es bisher nicht.
-4. Angaben zum Datenschutz in App Store Connect („App-Datenschutz“) sind noch nicht festgelegt. Vorschlag nach dem Datenblatt:
-   Nutzerinhalte (Fotos) für die App-Funktion, nicht mit der Person verknüpft, kein Tracking. Ob die zufällige Gerätekennung
-   anzugeben ist, soll der Kern-Strang sagen.
+4. Angaben zum Datenschutz in App Store Connect („App-Datenschutz“), gleich wie `Resources/PrivacyInfo.xcprivacy`: Fotos,
+   Andere Nutzerinhalte (eingetippter Text, Korrekturen, Rückfrage) und Geräte-ID, alle nur für die App-Funktion, nicht mit der
+   Person verknüpft, kein Tracking. Noch in App Store Connect einzutragen.
 5. Gebühren der Plattformen (Stand 11/2026 im Kern) vor dem Start noch einmal prüfen, weil „Dir bleiben“ im Store-Bild 4 steht.
 6. W-12: Die Tabelle „Gerätetest Übergabe“ in `APP.md` ist noch leer. Bis sie ausgefüllt ist, bleiben die vorsichtigen
    Formulierungen oben stehen.
