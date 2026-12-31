@@ -61,7 +61,7 @@ final class PrivacyFileTests: XCTestCase {
         func reasons(_ category: String) -> [String] {
             types.first { $0["NSPrivacyAccessedAPIType"] as? String == category }?["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []
         }
-        XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1"])
+        XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryUserDefaults"), ["CA92.1", "1C8F.1"])
         XCTAssertEqual(reasons("NSPrivacyAccessedAPICategoryFileTimestamp"), ["C617.1"])
     }
 }
@@ -305,6 +305,27 @@ final class StateAndStorageTests: XCTestCase {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         service.saveAgain()
         XCTAssertFalse(service.saveFailed)
+        XCTAssertEqual(SampleDatingService(storeURL: file).me.firstName, "Alex")
+    }
+
+    /// Ist die Datei da, aber noch nicht lesbar, wird sie weder überschrieben noch als beschädigt weggelegt.
+    func testLockedFileIsReadLater() throws {
+        let file = try folder().appendingPathComponent("stand.json")
+        SampleDatingService(storeURL: file).saveProfile(adult())
+        let saved = try Data(contentsOf: file)
+        try FileManager.default.removeItem(at: file)
+        // Ein Ordner an der Stelle der Datei: vorhanden, aber nicht lesbar (wie bei gesperrtem iPhone).
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        let service = SampleDatingService(storeURL: file)
+        XCTAssertFalse(service.recoveredFromDamage)
+        XCTAssertFalse(service.saveFailed)
+        service.setPaused(true)
+        XCTAssertTrue(service.saveFailed, "nicht gesichert, also gesagt")
+        try FileManager.default.removeItem(at: file)
+        try saved.write(to: file)
+        service.refresh(now: .now)
+        XCTAssertFalse(service.saveFailed)
+        XCTAssertEqual(service.me.firstName, "Alex")
         XCTAssertEqual(SampleDatingService(storeURL: file).me.firstName, "Alex")
     }
 

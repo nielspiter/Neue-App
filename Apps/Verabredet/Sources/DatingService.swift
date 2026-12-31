@@ -272,28 +272,52 @@ final class SampleDatingService: DatingService {
     private(set) var recoveredFromDamage = false
     /// Das letzte Speichern ist gescheitert, etwa weil das iPhone voll ist (`SaveNotice`).
     private(set) var saveFailed = false
+    /// Die Datei ist da, lässt sich aber nicht lesen (iPhone nach dem Einschalten noch gesperrt) oder nicht beiseitelegen.
+    /// Dann wird nichts darüber geschrieben, bis `refresh` sie lesen konnte.
+    @ObservationIgnored private var isLocked = false
 
     /// - Parameter storeURL: `nil` = nur im Speicher (Tests).
     init(storeURL: URL?, now: Date = .now) {
         let me = SampleDatingService.myID
         var initial = Snapshot()
-        var damaged = false
-        if let storeURL, FileManager.default.fileExists(atPath: storeURL.path) {
-            if let data = try? Data(contentsOf: storeURL), let saved = try? JSONDecoder().decode(Snapshot.self, from: data) {
-                initial = saved
-            } else {
-                // Nie still überschreiben: die unlesbare Datei bleibt daneben liegen, bis alles gelöscht wird.
-                damaged = true
-                let backup = Self.backupURL(for: storeURL)
-                try? FileManager.default.removeItem(at: backup)
-                try? FileManager.default.moveItem(at: storeURL, to: backup)
-                LocalOnly.exclude(backup)
-            }
-        }
+        let stored = Self.read(storeURL)
+        if case .saved(let saved) = stored { initial = saved }
         SampleContent.prepare(&initial, meID: me, now: now)
         self.storeURL = storeURL
         self.snapshot = initial
-        self.recoveredFromDamage = damaged
+        self.recoveredFromDamage = stored.isDamaged
+        self.isLocked = stored.isLocked
+        if !isLocked { save() }
+    }
+
+    private enum Stored {
+        case none, damaged, locked
+        case saved(Snapshot)
+
+        var isDamaged: Bool { if case .damaged = self { return true } else { return false } }
+        var isLocked: Bool { if case .locked = self { return true } else { return false } }
+    }
+
+    private static func read(_ url: URL?) -> Stored {
+        guard let url, FileManager.default.fileExists(atPath: url.path) else { return .none }
+        guard let data = try? Data(contentsOf: url) else { return .locked }
+        if let saved = try? JSONDecoder().decode(Snapshot.self, from: data) { return .saved(saved) }
+        // Nie still überschreiben: die unlesbare Datei bleibt daneben liegen, bis alles gelöscht wird.
+        let backup = backupURL(for: url)
+        try? FileManager.default.removeItem(at: backup)
+        do { try FileManager.default.moveItem(at: url, to: backup) } catch { return .locked }
+        LocalOnly.exclude(backup)
+        return .damaged
+    }
+
+    /// Beim Öffnen der App: War die Datei beim Start gesperrt, jetzt lesen.
+    private func loadIfLocked() {
+        guard isLocked else { return }
+        let stored = Self.read(storeURL)
+        guard !stored.isLocked else { return }
+        isLocked = false
+        if case .saved(let saved) = stored { snapshot = saved }
+        if stored.isDamaged { recoveredFromDamage = true }
         save()
     }
 
@@ -302,6 +326,7 @@ final class SampleDatingService: DatingService {
     /// Bei der Rückkehr in die App und nach einem Sprachwechsel: Sind die Beispiel-Pläne einer Stadt vorbei, kommt eine neue
     /// Woche dazu; die Texte der Beispiel-Personen stehen in der gewählten Sprache.
     func refresh(now: Date) {
+        loadIfLocked()
         var copy = snapshot
         SampleContent.prepare(&copy, meID: meID, now: now)
         guard copy != snapshot else { return }
@@ -317,6 +342,10 @@ final class SampleDatingService: DatingService {
 
     fileprivate func save() {
         guard let storeURL else { return }
+        guard !isLocked else {
+            if !saveFailed { saveFailed = true }
+            return
+        }
         var failed = false
         do {
             try JSONEncoder().encode(snapshot).write(to: storeURL, options: .atomic)
@@ -556,6 +585,7 @@ final class SampleDatingService: DatingService {
         SampleContent.prepare(&fresh, meID: meID, now: now)
         snapshot = fresh
         recoveredFromDamage = false
+        isLocked = false
         if let storeURL { try? FileManager.default.removeItem(at: Self.backupURL(for: storeURL)) }
         save()
     }
