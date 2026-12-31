@@ -1515,7 +1515,7 @@ final class RundeAchtTests: XCTestCase {
             if let art = eintrag["NSPrivacyAccessedAPIType"] as? String { liste[art] = eintrag["NSPrivacyAccessedAPITypeReasons"] as? [String] }
         }
         XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
-        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
     }
 
