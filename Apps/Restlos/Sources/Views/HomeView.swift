@@ -429,6 +429,7 @@ struct HomeView: View {
                                    onUsed: { mark($0, used: true) },
                                    onWasted: { mark($0, used: false) },
                                    onEdit: { editing = $0 })
+                        shelfFooter
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -440,8 +441,8 @@ struct HomeView: View {
                                        onEdit: { editing = $0 })
                             .padding(.top, 8)
                         TimelineFootnote(text: T("timeline.hint"), info: HomeInfo.text)
+                        footer.padding(.top, 10)
                     }
-                    if !items.isEmpty { footer.padding(.top, showsShelves ? BoldFridgeMath.footerGap : 10) }
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, EmptyStartLayout.topGap)
@@ -606,6 +607,12 @@ struct HomeView: View {
 
     /// D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht (`Pantry.homeSubtitle`, getestet).
     private var subtitle: String { Pantry.homeSubtitle(items) }
+
+    /// Dieselbe Fußzeile unter den Regalböden der neuen Gestaltung.
+    private var shelfFooter: some View {
+        footer
+            .padding(.top, BoldFridgeMath.footerGap)
+    }
 
     @ViewBuilder
     private var footer: some View {
