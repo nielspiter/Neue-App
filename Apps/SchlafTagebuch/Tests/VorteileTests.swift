@@ -38,6 +38,15 @@ final class VorteileTests: XCTestCase {
         XCTAssertNil(NightHomeView.sure(notice, permission: .allowed), "Mitteilungen sind kein sicherer Wecker")
     }
 
+    /// Gestellt ohne jede Erlaubnis: Neben der Warnung steht der Weg dorthin. Vor der Antwort von iOS und mit Sicherung nicht.
+    func testSetWithoutBackupOffersTheWayToAllowIt() {
+        let when = Date(timeIntervalSince1970: 1_800_000_060)
+        XCTAssertTrue(NightHomeView.lacksBackup(AlarmEngine.Safety(checked: true)))
+        XCTAssertFalse(NightHomeView.lacksBackup(AlarmEngine.Safety()))
+        XCTAssertFalse(NightHomeView.lacksBackup(AlarmEngine.Safety(checked: true, system: when)))
+        XCTAssertFalse(NightHomeView.lacksBackup(AlarmEngine.Safety(checked: true, notification: when)))
+    }
+
     /// Die Bitte steht auf dem iPhone in einer Zeile, und keine Uhrzeit steht allein in der letzten.
     func testKeepLineIsShortAndTimesNeverStandAlone() throws {
         let font = UIFont.systemFont(ofSize: 18, weight: .semibold)

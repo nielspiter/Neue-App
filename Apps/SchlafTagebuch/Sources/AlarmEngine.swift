@@ -501,9 +501,11 @@ final class AlarmEngine {
 
     private func arm(at alarm: Date) {
         guard let backup else { return }
-        // Bei automatischen Bildschirmfotos keine Systemabfrage (bliebe auf allen Fotos stehen); gezeigt wird der Normalfall.
+        // Bei automatischen Bildschirmfotos keine Systemabfrage (bliebe auf allen Fotos stehen); gezeigt wird der Normalfall,
+        // mit `-shotSafety none` der gestellte Wecker ohne Erlaubnis.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
-            safety = Safety(checked: true, system: SystemWake.time(for: alarm), notification: nil)
+            let isMissing: Bool = UserDefaults.standard.string(forKey: "shotSafety") == "none"
+            safety = Safety(checked: true, system: isMissing ? nil : SystemWake.time(for: alarm), notification: nil)
             return
         }
         let mine = plan

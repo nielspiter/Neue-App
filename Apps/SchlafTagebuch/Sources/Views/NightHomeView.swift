@@ -79,6 +79,9 @@ struct NightHomeView: View {
         return T("safety.sure", system.local(date: .omitted, time: .shortened))
     }
 
+    /// Gestellt, aber iOS hat weder Ersatzwecker noch Mitteilung angenommen. Vor der Antwort von iOS noch nicht.
+    static func lacksBackup(_ safety: AlarmEngine.Safety) -> Bool { safety.checked && safety.isEmpty }
+
     /// Unter dem gestellten Wecker: dass er sicher klingelt, sonst was fehlt.
     private var backupText: String? {
         // Bildschirmfotos zeigen wie `SafetyLevel.current` den Normalfall nach erteilter Erlaubnis.
@@ -288,7 +291,13 @@ struct NightHomeView: View {
             if !AlarmWarnings.texts(engine).isEmpty {
                 AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
             }
+            if Self.lacksBackup(engine.safety) { allowBackup }
         }
+    }
+
+    /// Direkt unter der Warnung „Es klingelt nur, solange Tintono offen ist.“: der Weg, das zu ändern.
+    private var allowBackup: some View {
+        Button { showFacts = true } label: { WayLabel(text: T("facts.allow")) }.buttonStyle(.plain)
     }
 
     /// Die eine Bitte, kräftig und für sich in einer Zeile. Darunter leise die Sicherung: Mit System-Wecker klingelt es auch bei beendeter App,
@@ -632,6 +641,7 @@ extension NightHomeView {
             if !AlarmWarnings.texts(engine).isEmpty {
                 AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
             }
+            if Self.lacksBackup(engine.safety) { allowBackup }
         }
     }
 

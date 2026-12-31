@@ -19,6 +19,7 @@ light
 02-abend-eigene-entfernen -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ownNotes
 03-weckzeit -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
 04-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set
+04-gestellt-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none
 04-gestellt-aendern -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen change
 04-gestellt-abends-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotEveningDark YES
 05-nacht-beginnt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night
@@ -89,6 +90,7 @@ light
 # Neue Gestaltung zum Vergleichen (`LookVariant.bold`).
 02-nacht-neu -shotStage 2 -seedDemo YES -shotEvening YES -lookVariant bold
 04-gestellt-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -lookVariant bold
+04-gestellt-ohne-erlaubnis-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotSafety none -lookVariant bold
 07-verlauf-neu -shotStage 2 -seedDemo YES -startTab trend -lookVariant bold
 08-plus-neu -shotStage 2 -seedDemo YES -showPaywall YES -lookVariant bold
 02-nacht-unten-neu -shotStage 2 -seedDemo YES -shotEvening YES -shotScroll bottom -lookVariant bold
