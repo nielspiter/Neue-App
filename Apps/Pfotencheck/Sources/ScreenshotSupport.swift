@@ -28,7 +28,7 @@ enum ScreenshotSupport {
         return defaults.string(forKey: "startTab")
     }
 
-    /// Beispiel-Antwort für die Fotos. `-shotResult none|noneGift|limited|unsure|open|denied`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
+    /// Beispiel-Antwort für die Fotos. `-shotResult none|noneGift|limited|poor|unsure|open|denied|calm|many|today|emergency`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
     /// verstanden (neutral mit dem Rat anzurufen), Gefahrenwort verneint.
     static func demoData() -> Data? {
         guard var analysis = demoAnalysis() else { return nil }
@@ -38,6 +38,17 @@ enum ScreenshotSupport {
             analysis.photoQuality = "limited"
             analysis.urgency = "watch"
         case "open", "denied": analysis.urgency = "watch"
+        case "today", "emergency", "poor":
+            let wanted: String = UserDefaults.standard.string(forKey: "shotResult") ?? ""
+            if wanted == "poor" { analysis.photoQuality = wanted } else { analysis.urgency = wanted }
+        // `calm`: beobachten, die KI nennt sonst nichts. `many`: vier Zeichen für den Notfall.
+        case "calm":
+            analysis.urgency = "watch"
+            analysis.warningSigns = []
+            analysis.untilVet = []
+            analysis.possibleCauses = []
+            analysis.vetQuestions = []
+        case "many": analysis.warningSigns += [T("flag.bleeding"), T("flag.breathing")]
         case "unsure":
             analysis.confidence = "low"
             analysis.urgency = "watch"

@@ -648,3 +648,7 @@
 "food.call.amount" = "Cuánto y más o menos cuándo";
 "food.call.who" = "Tu mascota: %@";
 "food.call.edit" = "Cambiar datos";
+"result.until" = "Hasta la cita";
+"result.warning.any" = "Al veterinario de inmediato si se cumple algo de esto";
+"result.photoOnly" = "Estimación con una foto, no un diagnóstico.";
+"result.photoOnly.told" = "Estimación con la foto y tus respuestas, no un diagnóstico.";
