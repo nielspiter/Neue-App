@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Ketoblick photographie tes repas pour estimer les glucides nets.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

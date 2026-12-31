@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Ketoblick takes photos of your food to estimate the net carbs.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";
