@@ -901,6 +901,8 @@
 "history.also.one" = "poi %@";
 "history.also.two" = "poi %1$@ e %2$@";
 "history.also.more" = "poi %1$@ e altri %2$d";
+"history.more.one" = "e 1 altro";
+"history.more.other" = "e altri %d";
 "paywall.per.year" = "all’anno";
 "paywall.per.month" = "al mese";
 "paywall.bar.free" = "%d schede gratis";

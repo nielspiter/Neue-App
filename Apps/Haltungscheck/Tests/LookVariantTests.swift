@@ -183,6 +183,60 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(TimelineRow.lines([], style: .older).isEmpty)
     }
 
+    /// Es führt der größte Zuwachs, bei Gleichstand die frühere Übung, ohne Zuwachs die erste. Der Rest wird gezählt.
+    func testTheLargestGainLeadsTheWorkout() {
+        let row = LiftLoad.Lifted(liftID: "barbell_row", kg: 50, before: 47.5)
+        let squat = LiftLoad.Lifted(liftID: "squat", kg: 70, before: 65)
+        let bench = LiftLoad.Lifted(liftID: "bench_press", kg: 55, before: 50)
+        let plank = LiftLoad.Lifted(liftID: "plank", kg: nil, before: nil)
+        XCTAssertEqual(TimelineRow.lead([plank, row, squat, bench])?.liftID, "squat")
+        XCTAssertEqual(TimelineRow.lead([plank])?.liftID, "plank")
+        XCTAssertNil(TimelineRow.lead([]))
+        XCTAssertEqual(TimelineRow.lines([row, squat, plank], style: .latest).map(\.liftID), ["squat", "barbell_row"])
+        XCTAssertEqual(TimelineRow.lines([row, squat, plank], style: .older).map(\.liftID), ["squat"])
+        XCTAssertNil(TimelineRow.more(0))
+        XCTAssertEqual(TimelineRow.more(1), T("history.more.one"))
+        XCTAssertEqual(TimelineRow.more(2), T("history.more.other", 2))
+        let all = DemoLog.workouts(withToday: true)
+        let lifted = LiftLoad.byWorkout(all)
+        for workout in all {
+            let list = lifted[workout.id] ?? []
+            for style in [TimelineRow.Style.latest, .older] {
+                let lines = TimelineRow.lines(list, style: style)
+                let rest = TimelineRow.others(workout.entries, lifted: list, lines: lines)
+                XCTAssertEqual(lines.count + rest.count, list.count, "Jede Übung steht da oder ist mitgezählt")
+                XCTAssertTrue(Set(lines.map(\.liftID)).isDisjoint(with: rest))
+            }
+        }
+    }
+
+    /// Stange und Scheiben im Bild ergeben genau die Zahl daneben; sonst steht keine Hantel da.
+    func testLatestPictureMatchesTheWeight() {
+        let squat = LiftLibrary.lift("squat")
+        for kg in [40.0, 62.5, 70, 90, 140, 182.5] {
+            let item = LiftLoad.Lifted(liftID: "squat", kg: kg, before: kg - 5)
+            guard case .bar(let plates) = LatestPicture.of(item, lift: squat, unit: .kg) else {
+                XCTFail("Bild fehlt bei \(kg)")
+                continue
+            }
+            let side = plates.reduce(0.0) { $0 + $1.weight }
+            XCTAssertEqual(20 + 2 * side, kg, accuracy: 0.01)
+            let fresh = plates.filter { $0.fresh > 0 }.reduce(0.0) { $0 + $1.weight }
+            XCTAssertEqual(2 * fresh, 5, accuracy: 0.01)
+            for width in [CGFloat(320), 375, 393, 440] {
+                let bar = LatestPicture.fitted(plates, width: width, y: 120)
+                XCTAssertGreaterThanOrEqual(LatestPicture.left(bar), width - LatestPicture.room - 0.01, "\(kg) kg bei \(width)")
+            }
+        }
+        let odd = LiftLoad.Lifted(liftID: "squat", kg: 71, before: 70)
+        XCTAssertEqual(LatestPicture.of(odd, lift: squat, unit: .kg), .empty)
+        let plank = LiftLoad.Lifted(liftID: "plank", kg: nil, before: nil)
+        XCTAssertEqual(LatestPicture.of(plank, lift: LiftLibrary.lift("plank"), unit: .kg), .empty)
+        let own = Lift(id: "custom.x", name: "Curls", muscle: .fullBody, equipment: .dumbbell, measure: .weightReps, technique: nil)
+        let curls = LiftLoad.Lifted(liftID: "custom.x", kg: 12, before: 10)
+        XCTAssertEqual(LatestPicture.of(curls, lift: own, unit: .kg), .gear(curls, own))
+    }
+
     /// Der Stapel zeigt „beliebig viele“: Die letzte Scheibe liegt ganz außerhalb des Bildes, die gratis Scheiben bleiben zu zählen.
     func testPaywallStackRunsOutOfThePicture() throws {
         for width in [CGFloat(320), 375, 393, 440] {

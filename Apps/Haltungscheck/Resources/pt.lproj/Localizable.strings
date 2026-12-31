@@ -901,6 +901,8 @@
 "history.also.one" = "e ainda %@";
 "history.also.two" = "e ainda %1$@ e %2$@";
 "history.also.more" = "e ainda %1$@ e mais %2$d";
+"history.more.one" = "e mais 1";
+"history.more.other" = "e mais %d";
 "paywall.per.year" = "por ano";
 "paywall.per.month" = "por mês";
 "paywall.bar.free" = "%d rotinas grátis";

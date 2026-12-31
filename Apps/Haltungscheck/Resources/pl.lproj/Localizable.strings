@@ -901,6 +901,8 @@
 "history.also.one" = "oraz %@";
 "history.also.two" = "oraz %1$@ i %2$@";
 "history.also.more" = "oraz %1$@ i jeszcze %2$d";
+"history.more.one" = "i jeszcze 1";
+"history.more.other" = "i jeszcze %d";
 "paywall.per.year" = "rocznie";
 "paywall.per.month" = "miesięcznie";
 "paywall.bar.free" = "%d rutyny gratis";

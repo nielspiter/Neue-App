@@ -901,6 +901,8 @@
 "history.also.one" = "ook %@";
 "history.also.two" = "ook %1$@ en %2$@";
 "history.also.more" = "ook %1$@ en nog %2$d";
+"history.more.one" = "en nog 1";
+"history.more.other" = "en nog %d";
 "paywall.per.year" = "per jaar";
 "paywall.per.month" = "per maand";
 "paywall.bar.free" = "%d routines gratis";
