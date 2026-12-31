@@ -90,7 +90,7 @@ enum Prefs {
     /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt. `backgroundKey` setzt die App
     /// beim nächsten Öffnen aus dem Abo neu.
     static let erased = [AppLang.key, alarmsKey, appearanceKey, backgroundKey, waitingLinksKey, searchKey, goldHintKey, goldDraggedKey, playedHitsKey,
-                         "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
+                         LookVariant.storageKey, "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
                          "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service", "core.recipe." + AppRecipe.appID]
     /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang. Im Schlüsselbund bleiben die zufällige
     /// Kennung und die Zahl der Gratis-Fotos; das sagt die Rückfrage vor dem Löschen.

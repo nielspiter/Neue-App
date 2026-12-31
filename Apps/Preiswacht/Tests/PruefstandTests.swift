@@ -356,6 +356,60 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(ab.message, T("add.fromPrice"), "der Hinweis zur geholten Seite bleibt")
     }
 
+    // MARK: Neue Gestaltung
+
+    /// „Geprüft wird, wenn Sie die App öffnen“ steht nur da, wenn genau das stimmt.
+    func testFirstPricePageOnlyWhenEveryLineIsTrue() {
+        func wache(_ preis: Double? = 120, ziel: Double? = 100, link: String = "https://a.example/p") -> Watch {
+            Watch(title: "Ware", shop: "a.example", urlString: link, price: preis, source: .manual, targetPrice: ziel)
+        }
+        XCTAssertTrue(ErsterPreis.gilt([wache()], plus: false))
+        XCTAssertFalse(ErsterPreis.gilt([wache()], plus: true), "mit Plus auch im Hintergrund")
+        XCTAssertFalse(ErsterPreis.gilt([], plus: false))
+        XCTAssertFalse(ErsterPreis.gilt([wache(), wache()], plus: false))
+        XCTAssertFalse(ErsterPreis.gilt([wache(link: "")], plus: false), "ohne Link prüft die App nichts")
+        XCTAssertFalse(ErsterPreis.gilt([wache(ziel: nil)], plus: false))
+        XCTAssertFalse(ErsterPreis.gilt([wache(nil)], plus: false))
+        XCTAssertFalse(ErsterPreis.gilt([wache(90)], plus: false), "schon erreicht")
+        let gesperrt = wache()
+        gesperrt.links[0].error = "blocked"
+        XCTAssertFalse(ErsterPreis.gilt([gesperrt], plus: false))
+    }
+
+    /// Die eine Frage nach dem Preis gilt nur ohne lesbaren Preis. Beim Tippen bleibt sie stehen, danach kommt das Formular und bleibt.
+    func testAskingForThePriceEndsWithThePrice() {
+        for s in Seite.allCases {
+            let gilt = OhnePreisForm.gilt(formular(s), way: .link, tippt: false, fertig: false)
+            XCTAssertEqual(gilt, [.gesperrt, .keinPreis].contains(s), s.rawValue)
+        }
+        var f = formular(.keinPreis)
+        XCTAssertFalse(OhnePreisForm.gilt(f, way: .photo, tippt: false, fertig: false))
+        f.price = 120.0.editable
+        f.preisGetippt()
+        XCTAssertTrue(OhnePreisForm.gilt(f, way: .link, tippt: true, fertig: false), "mitten im Tippen")
+        XCTAssertFalse(OhnePreisForm.gilt(f, way: .link, tippt: false, fertig: false))
+        XCTAssertEqual(f.abschluss, .merken)
+        XCTAssertTrue(f.canSave)
+        f.price = ""
+        XCTAssertFalse(OhnePreisForm.gilt(f, way: .link, tippt: true, fertig: true), "im Formular gelöscht")
+        f.price = 120.0.editable
+        f.link = "b.example/q"
+        XCTAssertFalse(OhnePreisForm.gilt(f, way: .link, tippt: true, fertig: false), "anderer Link")
+        f.hadPhoto = true
+        let neu = OhnePreisForm.neu(nach: f)
+        XCTAssertTrue(neu.hadPhoto)
+        XCTAssertFalse(neu.begonnen)
+    }
+
+    func testNewLookOnlyInTestBuilds() {
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: true), .bold)
+        XCTAssertEqual(LookVariant.shown("bold", testBuild: false), .classic)
+        XCTAssertEqual(LookVariant.shown("quatsch", testBuild: true), .classic)
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "receipt", debug: false, enabled: true))
+        XCTAssertFalse(LookVariant.isTestBuild(receiptName: "sandboxReceipt", debug: false, enabled: false))
+        XCTAssertTrue(Prefs.erased.contains(LookVariant.storageKey))
+    }
+
     // MARK: Runde 12
 
     /// Knopf und Satz im Formular gegen den Prüfstand der Wache, die daraus wird, für jeden Befund einschließlich fremder Währung.

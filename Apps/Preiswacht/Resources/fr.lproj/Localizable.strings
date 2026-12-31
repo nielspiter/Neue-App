@@ -303,3 +303,21 @@
 "save.failed.text" = "Rien n’a été modifié. Votre iPhone n’a peut-être plus de place. Libérez un peu d’espace et réessayez.";
 "pay.restore.offline" = "L’App Store est injoignable pour le moment. Impossible de dire s’il existe un abonnement. Veuillez réessayer plus tard.";
 "photo.waits" = "Votre photo est toujours là et n’a pas encore été lue.";
+
+/* Neue Gestaltung: erster Preis, Seite ohne Preis */
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"first.title" = "Vérification à l’ouverture de l’app.";
+"first.next" = "La suite";
+"first.step1" = "Ouvrez l’app : LimitBell vérifie le prix.";
+"first.step2" = "À %@ ou moins : « Votre prix est là. »";
+"first.step3" = "Ensuite, directement vers la boutique.";
+"first.plus" = "Avec Plus, même app fermée. iOS décide quand.";
+"noPrice.title" = "Cette page ne nous montre aucun prix.";
+"noPrice.kept" = "Le lien reste enregistré.";
+"noPrice.look" = "Regarder le prix en boutique";
+"noPrice.open" = "Ouvrir la page";
+"noPrice.enter" = "Saisir le prix ici";
+"noPrice.next" = "Continuer";
+"noPrice.other" = "Prendre un autre lien";

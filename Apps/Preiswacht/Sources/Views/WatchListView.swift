@@ -21,6 +21,8 @@ struct WatchListView: View {
     @State private var kopfHoch: CGFloat = 0
     @State private var wacheHoch: CGFloat = 0
     @State private var zeilenHoch: CGFloat = 0
+    /// Neue Gestaltung zum Testen.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
 
     private var watches: [Watch] {
@@ -73,13 +75,26 @@ struct WatchListView: View {
     /// Ohne Plus käme bei geschlossener App ohnehin keine Meldung; dann gibt es auch nichts einzuschalten.
     private var warnt: Bool { notificationsOff && core.purchases.hasAccess && Pruefstand.hintergrundErlaubt }
 
+    /// Neue Gestaltung: der erste Preis ohne Plus.
+    private var istErster: Bool { LookVariant.shown(lookRaw) == .bold && ErsterPreis.gilt(watches, plus: core.purchases.hasAccess) }
+
+    private func pruefeAlle() async {
+        await WatchService.checkAll(watches, force: true) { try? context.save() }
+        try? context.save()
+    }
+
     private var list: some View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Titel(Self.titel(watches))
-                        Pruefzeile(watches: watches).padding(.top, 4)
+                        if istErster {
+                            Titel(T("first.title"))
+                            ErstePruefzeile(watches: watches) { Task { await pruefeAlle() } }.padding(.top, 4)
+                        } else {
+                            Titel(Self.titel(watches))
+                            Pruefzeile(watches: watches).padding(.top, 4)
+                        }
                         if warnt { MitteilungenAus(text: T("list.notif.off")).padding(.top, 12) }
                     }
                     .hoehe($kopfHoch)
@@ -89,10 +104,7 @@ struct WatchListView: View {
                 }
                 .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
             }
-            .refreshable {
-                await WatchService.checkAll(watches, force: true) { try? context.save() }
-                try? context.save()
-            }
+            .refreshable { await pruefeAlle() }
         }
     }
 
@@ -129,7 +141,9 @@ struct WatchListView: View {
         }
         VStack(alignment: .leading, spacing: 0) {
             ausweg(top)
-            if watches.count > 1 {
+            if istErster {
+                ErsteSchritte(watch: top).padding(.top, big ? 24 : 16)
+            } else if watches.count > 1 {
                 zeilen(ersteLinie: top.current == nil || Pruefstand.stoerung(top) != nil).padding(.top, big ? 24 : 16)
             } else if Self.zeigtTipp(top) {
                 tipp.padding(.top, 24)

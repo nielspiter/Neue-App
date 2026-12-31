@@ -74,6 +74,10 @@ struct AddWatchView: View {
     @State private var linkBleibt = false
     @FocusState private var linkFocused: Bool
     @State private var priceFocused = false
+    /// Neue Gestaltung zum Testen.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: Der Preis einer Seite ohne lesbaren Preis ist eingetragen, jetzt gilt das ganze Formular.
+    @State private var preisSteht = false
     /// Linkzeile im Formular.
     @FocusState private var zeileFocused: Bool
     /// Auf Fotos bleibt alles leer, bis das Blatt der Zustimmung oder die Tastatur kommt.
@@ -82,6 +86,10 @@ struct AddWatchView: View {
     @State private var kopfHoch: CGFloat = 0
 
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung: Die Seite nennt keinen lesbaren Preis, und mehr als diese eine Frage steht nicht da.
+    private var fragtPreis: Bool {
+        LookVariant.shown(lookRaw) == .bold && !zeileFocused && OhnePreisForm.gilt(f, way: way, tippt: priceFocused, fertig: preisSteht)
+    }
     private var hasForm: Bool { way == .hand || f.hasDraft }
     /// Nur „Welche Ausführung?“ ist offen: Preis, Versand und Wunschpreis warten.
     private var fragt: Bool { f.fragtAusfuehrung(way) }
@@ -112,6 +120,7 @@ struct AddWatchView: View {
                 linkOffen = false
                 f.message = ""
             }
+            .onChange(of: priceFocused) { _, an in if !an, f.hatPreis { preisSteht = true } }
             // Plus ist da: Das wartende Foto wird gleich gelesen.
             .onChange(of: showPaywall) { _, offen in if !offen, core.purchases.hasAccess { liesNochmal() } }
             .onChange(of: pickerItem) { _, item in
@@ -154,10 +163,12 @@ struct AddWatchView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     BlattKopf(T("add.title"), begonnen: f.begonnen || altesFoto != nil || (working && way == .photo))
                     Reiter(way: $way) { reiterGewechselt() }.padding(.top, 8)
-                    if zeigtNotiz { notice.padding(.top, 16) }
+                    if zeigtNotiz, !fragtPreis { notice.padding(.top, 16) }
                 }
                 .hoehe($kopfHoch)
-                if hasForm {
+                if fragtPreis {
+                    OhnePreisForm(f: $f, tippt: $priceFocused).padding(.top, 16)
+                } else if hasForm {
                     form.padding(.top, 16)
                 } else if zeigtFeld {
                     linkEingabe.transition(.opacity)
@@ -244,7 +255,7 @@ struct AddWatchView: View {
     /// Fester Fuß: je Reiter genau ein voller Knopf, bei Foto und Link an derselben Stelle.
     @ViewBuilder private var foot: some View {
         if hasForm {
-            FormFuss { formKnoepfe }
+            FormFuss { if fragtPreis { preisKnoepfe } else { formKnoepfe } }
         } else if way == .photo {
             startFuss(T("add.library"), zweiter: { ask { showLibrary = true } }) {
                 BlockButton(title: T(working ? "add.reading" : "add.camera"), symbol: "camera", busy: working) { ask { showCamera = true } }
@@ -503,6 +514,23 @@ struct AddWatchView: View {
         }
     }
 
+    /// Neue Gestaltung, Seite ohne lesbaren Preis: eintragen oder einen anderen Link nehmen. Gesichert wird erst im Formular danach.
+    private var preisKnoepfe: some View {
+        VStack(spacing: 0) {
+            if f.hatPreis {
+                BlockButton(title: T("noPrice.next")) { priceFocused = false }.accessibilityIdentifier("priceDone")
+            } else {
+                BlockButton(title: T("detail.manual"), action: preisVerlangen).accessibilityIdentifier("askPrice")
+            }
+            if !priceFocused { TextKnopf(title: T("noPrice.other"), action: andererLink).accessibilityIdentifier("otherLink") }
+        }
+    }
+
+    private func andererLink() {
+        f = OhnePreisForm.neu(nach: f)
+        tippeLink()
+    }
+
     private func ungeprueft(_ satz: String) -> some View {
         Text(satz).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
@@ -577,6 +605,7 @@ struct AddWatchView: View {
     private func fetchLink() async {
         guard !working, let url = PriceRules.normalizedURL(f.link) else { return }
         working = true
+        preisSteht = false
         linkFocused = false
         defer { working = false }
         let vorher = f.beginne(url)

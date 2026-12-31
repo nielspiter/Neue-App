@@ -10,6 +10,7 @@ struct ProfileView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.alarmsKey) private var alarms = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.rand) private var rand
@@ -102,6 +103,12 @@ struct ProfileView: View {
             }
             IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
                 T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
+            }
+            // Nur in Testversionen: bisherige oder neue Gestaltung.
+            if LookVariant.isTestBuild {
+                IchAuswahl(T("look.title"), wahl: $lookRaw, werte: LookVariant.allCases.map(\.rawValue)) {
+                    (LookVariant(rawValue: $0) ?? .classic).title
+                }
             }
         }
     }

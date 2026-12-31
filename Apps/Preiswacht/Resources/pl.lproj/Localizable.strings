@@ -303,3 +303,21 @@
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
 "pay.restore.offline" = "App Store jest teraz nieosiągalny, więc jeszcze nie wiadomo, czy jest subskrypcja. Spróbuj ponownie później.";
 "photo.waits" = "Zdjęcie nadal tu jest i nie zostało jeszcze odczytane.";
+
+/* Neue Gestaltung: erster Preis, Seite ohne Preis */
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"first.title" = "Sprawdzamy, gdy otwierasz aplikację.";
+"first.next" = "Co dalej";
+"first.step1" = "Otwórz aplikację: LimitBell sprawdzi cenę.";
+"first.step2" = "Przy cenie do %@: „Twoja cena już jest.”";
+"first.step3" = "Potem prosto do sklepu.";
+"first.plus" = "Z Plus także przy zamkniętej aplikacji. Kiedy, decyduje iOS.";
+"noPrice.title" = "Ta strona nie pokazuje nam ceny.";
+"noPrice.kept" = "Link pozostaje zapisany.";
+"noPrice.look" = "Zobacz cenę w sklepie";
+"noPrice.open" = "Otwórz stronę";
+"noPrice.enter" = "Wpisz cenę tutaj";
+"noPrice.next" = "Dalej";
+"noPrice.other" = "Użyj innego linku";

@@ -120,6 +120,14 @@ probe-28-polnisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab 
 probe-29-polnisch-leer -shotStage 2 -shotTab watch -app.language pl
 probe-30-polnisch-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -app.language pl
 probe-31-polnisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language pl
+# Neue Gestaltung (`-lookVariant bold`): 05 und 28 sind die heutigen Seiten dazu
+05-wache-erster-preis-gratis-neu -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold
+28-anlegen-seite-ohne-preis-neu -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold
+28-anlegen-seite-ohne-preis-neu-tippen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne-tippen -lookVariant bold
+05-wache-erster-preis-gratis-neu-gross -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-anlegen-seite-ohne-preis-neu-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-wache-erster-preis-gratis-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold -app.language pl
+28-anlegen-seite-ohne-preis-neu-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold -app.language pl
 dark
 probe-01-dunkel-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
 probe-02-dunkel-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
@@ -133,6 +141,8 @@ probe-76-dunkel-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES
 probe-77-dunkel-ich-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotScroll YES
 probe-84-dunkel-gekauft-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl
 probe-90-dunkel-messung-geloescht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -shotUndo YES
+05-wache-erster-preis-gratis-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold
+28-anlegen-seite-ohne-preis-neu-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold
 49-dunkel-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
 light
 # Kleines iPhone (375 × 667)
@@ -164,3 +174,5 @@ probe-85-klein-gekauft-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YE
 probe-86-klein-wache-teurer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotRise YES
 probe-87-klein-anderer-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-anders
 probe-91-klein-wache-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotWahl YES
+05-wache-erster-preis-gratis-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1 -lookVariant bold
+28-anlegen-seite-ohne-preis-neu-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -lookVariant bold

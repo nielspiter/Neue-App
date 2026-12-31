@@ -303,3 +303,21 @@
 "save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
 "pay.restore.offline" = "De App Store is nu niet bereikbaar. Of er een abonnement is, valt dus nog niet te zeggen. Probeer het later opnieuw.";
 "photo.waits" = "Uw foto is er nog en is nog niet uitgelezen.";
+
+/* Neue Gestaltung: erster Preis, Seite ohne Preis */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"first.title" = "We controleren als u de app opent.";
+"first.next" = "Zo gaat het verder";
+"first.step1" = "App openen: LimitBell controleert de prijs.";
+"first.step2" = "Bij hoogstens %@: ‘Uw prijs is er.’";
+"first.step3" = "Daarna direct naar de winkel.";
+"first.plus" = "Met Plus ook als de app dicht is. iOS bepaalt wanneer.";
+"noPrice.title" = "Deze pagina toont ons geen prijs.";
+"noPrice.kept" = "De link blijft bewaard.";
+"noPrice.look" = "Prijs in de winkel bekijken";
+"noPrice.open" = "Pagina openen";
+"noPrice.enter" = "Prijs hier invullen";
+"noPrice.next" = "Verder";
+"noPrice.other" = "Andere link gebruiken";

@@ -303,3 +303,21 @@
 "save.failed.text" = "Nothing was changed. Your iPhone may be out of space. Free up some space and try again.";
 "pay.restore.offline" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a subscription. Please try again later.";
 "photo.waits" = "Your photo is still here and hasn’t been read yet.";
+
+/* Neue Gestaltung: erster Preis, Seite ohne Preis */
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"first.title" = "We check when you open the app.";
+"first.next" = "What happens next";
+"first.step1" = "Open the app: LimitBell checks the price.";
+"first.step2" = "At %@ or less: “Your price is here.”";
+"first.step3" = "Then go straight to the shop.";
+"first.plus" = "With Plus also when the app is closed. iOS decides when.";
+"noPrice.title" = "This page doesn’t show us a price.";
+"noPrice.kept" = "The link stays saved.";
+"noPrice.look" = "Look up the price in the shop";
+"noPrice.open" = "Open page";
+"noPrice.enter" = "Enter the price here";
+"noPrice.next" = "Continue";
+"noPrice.other" = "Use another link";

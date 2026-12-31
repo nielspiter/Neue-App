@@ -303,3 +303,21 @@
 "save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberte algum espaço e tente novamente.";
 "pay.restore.offline" = "De momento não é possível aceder à App Store, por isso ainda não se sabe se existe uma subscrição. Tente novamente mais tarde.";
 "photo.waits" = "A sua foto continua aqui e ainda não foi lida.";
+
+/* Neue Gestaltung: erster Preis, Seite ohne Preis */
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"first.title" = "Verificamos quando abre a app.";
+"first.next" = "Como continua";
+"first.step1" = "Abra a app: o LimitBell verifica o preço.";
+"first.step2" = "A %@ ou menos: «O seu preço chegou.»";
+"first.step3" = "Depois, diretamente para a loja.";
+"first.plus" = "Com o Plus, também com a app fechada. O iOS decide quando.";
+"noPrice.title" = "Esta página não nos mostra um preço.";
+"noPrice.kept" = "O link fica guardado.";
+"noPrice.look" = "Ver o preço na loja";
+"noPrice.open" = "Abrir página";
+"noPrice.enter" = "Introduza aqui o preço";
+"noPrice.next" = "Continuar";
+"noPrice.other" = "Usar outro link";
