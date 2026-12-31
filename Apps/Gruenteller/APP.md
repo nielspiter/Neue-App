@@ -67,9 +67,9 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 
 ## Neue Gestaltung zum Testen
 Die Woche gibt es zusätzlich mit großem Teller (`Sources/Views/SetPlate.swift`, Anordnung der Schrift `Sources/PlateLabels.swift`): Name, Stufe und Maßstab stehen
-in den Feldern, über Fotos als kleines Schild ganz außen, sonst als freie Schrift. Der Teller ist immer ganz im Bild. Das Schälchen liegt nur daneben, wenn der Vorschlag
-Jodsalz ist, und berührt die Schrift nie. Passt ein Wort nicht (lange Namen anderer Sprachen, sehr große Schrift), stehen alle Namen außen wie bisher; Bedienungshilfen-Schriftgrößen
-und der allererste Start: bisheriger Aufbau. „Schätzung, keine Diagnose“ steht in beiden Fassungen direkt am Teller. Umschalten: Ich, letzte Zeile, nur in Testversionen
+in den Feldern, über Fotos als kleines Schild ganz außen, sonst als freie Schrift. Der Teller ist immer ganz im Bild. Das Schälchen steht nur am Tellerrand, wenn der
+Vorschlag Jodsalz ist, bleibt in der Breite des Tellers und berührt die Schrift nie. Auf dem kleinen iPhone steht der Zeitraum unter der Ergänzung, damit deren Zeile ganz ins erste Bild passt. Passt ein Wort nicht (lange Namen anderer Sprachen, sehr große Schrift), stehen alle Namen außen wie bisher; Bedienungshilfen-Schriftgrößen
+haben den bisherigen Aufbau. Vor der ersten Mahlzeit zeigen Woche, Verlauf und Einkauf in beiden Fassungen denselben Beispielteller mit Namen auf den Feldern (`ExamplePlate`). „Schätzung, keine Diagnose“ steht in beiden Fassungen direkt am Teller. Umschalten: Ich, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Offene Punkte (Niels)

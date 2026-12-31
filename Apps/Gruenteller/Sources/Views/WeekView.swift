@@ -40,13 +40,14 @@ struct WeekView: View {
 
     var body: some View {
         let plate = WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: clock.now)
+        let isFirst: Bool = !isLarge && isNew(plate)
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollViewReader { scroller in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            if isLarge { largeTop(plate) } else if isBold && !isNew(plate) { boldTop(plate) } else { top(plate) }
-                            more(plate.week)
+                            if isLarge { largeTop(plate) } else if isFirst { firstTop(plate) } else if isBold { boldTop(plate) } else { top(plate) }
+                            more(plate.week, showsToday: !isFirst)
                         }
                         .padding(.horizontal, Gruen.margin)
                         .padding(.top, 4)
@@ -96,13 +97,9 @@ struct WeekView: View {
             .font(.subheadline)
             .foregroundStyle(Gruen.mute)
         PageTitle(title(plate.week)).padding(.top, 2)
-        if isNew(plate) {
-            NamedPlate(plate: SamplePlate.pale(radius: 132, words: plate.words, onTap: { select($0) })).padding(.top, 14)
-        } else {
-            NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
-                .padding(.top, 10)
-            EstimateNote().padding(.top, 2)
-        }
+        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
+            .padding(.top, 10)
+        EstimateNote().padding(.top, 2)
         VStack(spacing: 0) {
             if let food = suggestion(plate.week) {
                 suggestionRow(food)
@@ -114,15 +111,45 @@ struct WeekView: View {
         notes(plate.week)
     }
 
+    /// Allererster Start: Beispielteller, darunter gleich der Satz, wie es losgeht. Der Knopf dazu steht fest darunter.
+    @ViewBuilder
+    private func firstTop(_ plate: WeekPlate) -> some View {
+        Text(T("week.range", WeekLabel.range(from: plate.week.weekStart, wide: true)))
+            .font(.subheadline)
+            .foregroundStyle(Gruen.mute)
+        PageTitle(title(plate.week)).padding(.top, 2)
+        ExamplePlate(radius: Self.exampleRadius(page), words: plate.words, onTap: { select($0) }).padding(.top, 14)
+        Text(T("week.today.empty"))
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+        supplementRows.padding(.top, 4)
+        notes(plate.week, top: 8)
+    }
+
+    /// Überschrift, Satz und Ergänzung brauchen rund 252 Punkte; den Rest des ersten Bilds füllt der Teller.
+    static func exampleRadius(_ page: CGSize) -> CGFloat {
+        guard page.height > 0 else { return 124 }
+        let byHeight: CGFloat = (page.height - 252) / 2
+        let byWidth: CGFloat = (page.width - Gruen.margin * 2) / 2
+        return max(min(byHeight, byWidth, 170), 110).rounded(.down)
+    }
+
+    /// Kleines iPhone: Überschrift eine Stufe kleiner, der Zeitraum steht unter der Ergänzung. So passt deren Zeile ganz ins erste Bild.
+    private var isLowPage: Bool { page.height > 0 && page.height < 560 }
+
     /// Neue Gestaltung: großer Teller ganz im Bild, die Schrift liegt in den Feldern.
     @ViewBuilder
     private func boldTop(_ plate: WeekPlate) -> some View {
         let food: GapFoods.Food? = suggestion(plate.week)
-        Text(T("week.range", WeekLabel.range(from: plate.week.weekStart, wide: true)))
-            .font(.subheadline)
-            .foregroundStyle(Gruen.mute)
+        let range: String = T("week.range", WeekLabel.range(from: plate.week.weekStart, wide: true))
+        if !isLowPage {
+            Text(range)
+                .font(.subheadline)
+                .foregroundStyle(Gruen.mute)
+        }
         Text(title(plate.week))
-            .font(.title.weight(.semibold))
+            .font((isLowPage ? Font.title2 : .title).weight(.semibold))
             .tracking(-0.7)
             .foregroundStyle(Gruen.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -139,10 +166,10 @@ struct WeekView: View {
             supplementRows
         }
         .padding(.top, 2)
-        notes(plate.week, top: 8)
+        notes(plate.week, top: 8, range: isLowPage ? range : nil)
     }
 
-    /// Noch nie etwas eingetragen: Ein blasser Beispielteller zeigt, was hier entsteht.
+    /// Noch nie etwas eingetragen: Ein Beispielteller zeigt, was hier entsteht.
     private func isNew(_ plate: WeekPlate) -> Bool { plates.isEmpty && plate.isBlank }
 
     private func largePlate(_ plate: WeekPlate) -> PlateView {
@@ -220,33 +247,37 @@ struct WeekView: View {
             let state = SupplementRowState.of(supplement, taken: taken(supplement).compactMap(\.taken), targets: targets, now: clock.now)
             let text = RowText(title: T(SupplementCover.isWeekly(supplement, targets: targets) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"),
                                detail: lasts(state))
-            if state.offersNew {
-                // Die Dosis von neulich gilt noch: Eine neue kommt dazu, die alte bleibt stehen.
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 12) {
-                        text
-                        Spacer(minLength: 8)
-                        CheckDot(on: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isSelected)
-                    Button(T("supp.weekly.again")) { toggle(supplement) }.buttonStyle(PillButtonStyle())
-                }
-                .padding(.vertical, 6)
-            } else {
-                Button { toggle(supplement) } label: {
-                    HStack(spacing: 12) {
-                        text
-                        Spacer(minLength: 8)
-                        CheckDot(on: state.isOn)
+            Group {
+                if state.offersNew {
+                    // Die Dosis von neulich gilt noch: Eine neue kommt dazu, die alte bleibt stehen.
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 12) {
+                            text
+                            Spacer(minLength: 8)
+                            CheckDot(on: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isSelected)
+                        Button(T("supp.weekly.again")) { toggle(supplement) }.buttonStyle(PillButtonStyle())
                     }
                     .padding(.vertical, 6)
-                    .frame(minHeight: 52)
-                    .contentShape(Rectangle())
+                } else {
+                    Button { toggle(supplement) } label: {
+                        HStack(spacing: 12) {
+                            text
+                            Spacer(minLength: 8)
+                            CheckDot(on: state.isOn)
+                        }
+                        .padding(.vertical, 6)
+                        .frame(minHeight: 52)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(state.isOn ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(state.isOn ? .isSelected : [])
             }
+            // Passt die Zeile nicht ganz über den Knopf, beginnt sie erst beim Rollen. Unter dem Text sind 6 Punkte Luft.
+            .modifier(WholeLine(limit: line.limit, slack: 6))
             if supplement != targets.supplements.last { Rule() }
         }
     }
@@ -277,12 +308,13 @@ struct WeekView: View {
     // MARK: Hinweise
 
     @ViewBuilder
-    private func notes(_ week: WeekStatus, top: CGFloat = 24) -> some View {
+    private func notes(_ week: WeekStatus, top: CGFloat = 24, range: String? = nil) -> some View {
         let care = CareNotes.week(week, targets: targets)
         if !care.isEmpty {
             VStack(spacing: 8) { ForEach(care, id: \.self) { NoteCard($0) } }.padding(.top, 20)
         }
         VStack(alignment: .leading, spacing: 4) {
+            if let range { SmallPrint(range) }
             if week.loggedDays > 0 { SmallPrint(week.loggedDays == 1 ? T("week.basis.one") : T("week.basis", week.loggedDays)) }
             if week.todayPending { SmallPrint(T("week.pending")) }
             if week.uncertainCount > 0 { SmallPrint(T("week.uncertain", week.uncertainCount, week.plateCount)) }
@@ -293,16 +325,19 @@ struct WeekView: View {
 
     // MARK: Weiter unten
 
-    private func more(_ week: WeekStatus) -> some View {
+    private func more(_ week: WeekStatus, showsToday: Bool) -> some View {
         let plants = PlantVariety.count(names: plates.filter { week.weekStart <= $0.date }.map(\.plantNames))
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                PartTitle(T("week.today"))
-                if todayPlates.isEmpty { SmallPrint(T("week.today.empty")) }
+            // Beim allerersten Start steht der Satz schon gleich unter dem Beispielteller.
+            if showsToday {
+                VStack(alignment: .leading, spacing: 6) {
+                    PartTitle(T("week.today"))
+                    if todayPlates.isEmpty { SmallPrint(T("week.today.empty")) }
+                }
+                // Ohne Mahlzeit bleibt „Heute“ immer zu sehen: Der Satz sagt, was als Nächstes zu tun ist.
+                .modifier(todayPlates.isEmpty ? WholeLine(limit: nil) : line)
+                .padding(.top, 24)
             }
-            // Ohne Mahlzeit bleibt „Heute“ immer zu sehen: Der Satz sagt, was als Nächstes zu tun ist.
-            .modifier(todayPlates.isEmpty ? WholeLine(limit: nil) : line)
-            .padding(.top, 24)
             ForEach(todayPlates) { plate in
                 NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate, day: WeekPlate.day(plate.date, without: plate.id, plates: todayPlates, logs: logs, targets: targets)) }
                     .buttonStyle(.plain)

@@ -139,4 +139,59 @@ final class LookVariantTests: XCTestCase {
         }
         XCTAssertGreaterThan(PlateLabels.radius(width: 380, viewport: 0), 100)
     }
+
+    /// Das Schälchen bleibt samt Löffel in der Breite und Höhe des Tellers und ist deutlich kleiner als er.
+    func testBowlStaysWithinThePlate() {
+        for radius in [CGFloat(110), 130, 150, 178] {
+            let image: CGRect = PlateLabels.bowlImage(radius: radius)
+            XCTAssertLessThanOrEqual(image.maxX, radius)
+            XCTAssertLessThanOrEqual(image.maxY, radius)
+            XCTAssertLessThan(image.width, radius * 0.45)
+        }
+    }
+
+    /// Größere Schrift als bisher: auf dem kleinen iPhone Namen mit 14 Punkten, sonst mit 15.
+    func testNamesAreLargeEnough() throws {
+        for language in ["de", "en", "nl"] {
+            for needs in [try usual(language), try fourOpen(language)] {
+                let small = try XCTUnwrap(PlateLabels.plan(needs, radius: 134, hasBowl: true, measure: rough), language)
+                let large = try XCTUnwrap(PlateLabels.plan(needs, radius: 178, hasBowl: true, measure: rough), language)
+                XCTAssertTrue(small.values.allSatisfy { $0.nameSize >= 14 }, language)
+                XCTAssertTrue(large.values.allSatisfy { $0.nameSize >= 15 }, language)
+                XCTAssertEqual(Set(small.values.map(\.nameSize)).count, 1, "alle Namen gleich groß")
+            }
+        }
+    }
+
+    // MARK: Leere Seiten
+
+    /// Jeder Name sitzt in jeder Sprache ganz auf dem Beispielteller und berührt keinen anderen.
+    func testExampleNamesSitOnTheirFields() throws {
+        for language in LanguageTests.all {
+            for radius in [CGFloat(104), 110, 118, 160, 170] {
+                var boxes: [CGRect] = []
+                for (index, nutrient) in Nutrient.plateOrder.enumerated() {
+                    let name: String = try LanguageTests.text("nut.\(nutrient.rawValue)", language)
+                    let box = try XCTUnwrap(ExamplePlate.tag(name, index: index, radius: radius), "\(language) \(name)")
+                    XCTAssertTrue(PlateLabels.corners(box).allSatisfy { hypot($0.x, $0.y) <= radius }, "\(language) \(name)")
+                    XCTAssertFalse(boxes.contains { $0.intersects(box) }, "\(language) \(name)")
+                    // Das Schild steht in der Richtung seines Felds.
+                    let angle: CGFloat = CGFloat(index) * .pi / 3
+                    let along: CGFloat = box.midX * sin(angle) - box.midY * cos(angle)
+                    XCTAssertEqual(along, hypot(box.midX, box.midY), accuracy: 0.01)
+                    boxes.append(box)
+                }
+            }
+        }
+    }
+
+    func testExamplePlateFitsAboveTheButton() {
+        for page in [CGSize(width: 375, height: 493), CGSize(width: 420, height: 671), CGSize(width: 320, height: 644)] {
+            let radius: CGFloat = WeekView.exampleRadius(page)
+            XCTAssertLessThanOrEqual(radius * 2 + 252, page.height)
+            XCTAssertLessThanOrEqual(radius * 2, page.width - 40)
+            XCTAssertGreaterThanOrEqual(radius, 110)
+        }
+        XCTAssertGreaterThan(WeekView.exampleRadius(.zero), 100)
+    }
 }

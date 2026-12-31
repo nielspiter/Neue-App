@@ -87,7 +87,7 @@ struct RootView: View {
                     JourneyView(onScan: { showScan = true }, onOpenShopping: { tab = "shop" })
                 },
                 ShellTab(id: "shop", title: T("tab.shop"), systemImage: "bag") {
-                    ShoppingView()
+                    ShoppingView(onScan: { showScan = true })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()

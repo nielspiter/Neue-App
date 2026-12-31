@@ -38,7 +38,7 @@ struct PlateLabel: Equatable, Sendable {
     var plus: Plus
     var nameSize: CGFloat
     var wordSize: CGFloat
-    /// Der kleine Maßstab steht am Namen, beim Schild am Wort.
+    /// Der kleine Maßstab steht immer am Namen.
     var hasBars: Bool
     var hasNote: Bool
 }
@@ -53,8 +53,13 @@ enum PlateLabels {
     }
 
     private static let steps: [Step] = [
-        Step(name: 14, word: 13, plusBeside: false, barsAtPlus: true),
-        Step(name: 13, word: 12, plusBeside: false, barsAtPlus: true),
+        Step(name: 15, word: 14, plusBeside: false, barsAtPlus: true),
+        Step(name: 15, word: 13, plusBeside: false, barsAtPlus: true),
+        Step(name: 15, word: 13, plusBeside: true, barsAtPlus: true),
+        Step(name: 14, word: 13, plusBeside: true, barsAtPlus: true),
+        Step(name: 14, word: 13, plusBeside: true, barsAtPlus: false),
+        Step(name: 14, word: 12, plusBeside: true, barsAtPlus: true),
+        Step(name: 14, word: 12, plusBeside: true, barsAtPlus: false),
         Step(name: 13, word: 12, plusBeside: true, barsAtPlus: true),
         Step(name: 13, word: 12, plusBeside: true, barsAtPlus: false)
     ]
@@ -69,11 +74,12 @@ enum PlateLabels {
     static let smallPlusRoom: CGFloat = 27
     static let badgePad = CGSize(width: 7, height: 3.5)
 
-    // MARK: Schälchen neben dem Teller
+    // MARK: Schälchen am Tellerrand
 
-    /// Runder Rand des Salzschälchens: Mitte und Halbmesser.
+    /// Runder Rand des Salzschälchens: Mitte und Halbmesser. Es steht in der Ecke unten rechts und ragt samt Löffel nicht weiter
+    /// nach außen als der Teller selbst.
     static func bowl(radius: CGFloat) -> (center: CGPoint, radius: CGFloat) {
-        (CGPoint(x: radius * 0.86, y: radius * 0.83), radius * 0.3)
+        (CGPoint(x: radius * 0.77, y: radius * 0.78), radius * 0.2)
     }
 
     /// Das ganze Bild samt Löffel, quadratisch.
@@ -83,12 +89,12 @@ enum PlateLabels {
         return CGRect(x: round.center.x - side * 0.466, y: round.center.y - side * 0.534, width: side, height: side)
     }
 
-    /// Größter Teller, der ganz im Bild steht: auch mit Schälchen, das höchstens 14 Punkte in den Seitenrand reicht,
-    /// und niedrig genug, dass Überschrift, Vorschlag und Ergänzung (zusammen rund 232 Punkte) ins erste Bild passen. Unter 134 Punkten
+    /// Größter Teller, der ganz im Bild steht: mit etwas Luft an den Seiten und niedrig genug, dass Überschrift, Vorschlag und
+    /// Ergänzung (zusammen rund 232 Punkte) ins erste Bild passen. Unter 130 Punkten
     /// passte die Schrift nicht mehr in die Felder (iPhone SE). `viewport` 0 = noch nicht gemessen.
     static func radius(width: CGFloat, viewport: CGFloat) -> CGFloat {
         let byWidth: CGFloat = (width + 14) / 2.207
-        let byHeight: CGFloat = viewport > 0 ? max((viewport - 232) / 2.14, 134) : 150
+        let byHeight: CGFloat = viewport > 0 ? max((viewport - 232) / 2.14, 130) : 150
         return max(min(byWidth, byHeight).rounded(.down), 90)
     }
 
@@ -167,7 +173,7 @@ enum PlateLabels {
         }
         // Auf einem leeren Feld wirkte ein Schild wie ein Knopf: Dann lieber alles nach außen.
         guard need.level > 0 else { return nil }
-        let width: CGFloat = max(nameWidth + plusWidth, wordWidth + barsWidth) + badgePad.width * 2
+        let width: CGFloat = max(nameWidth + plusWidth + barsWidth, wordWidth) + badgePad.width * 2
         let height: CGFloat = topHeight + wordHeight + badgePad.height * 2
         guard let box = badge(CGSize(width: width, height: height), index: index, radius: radius) else { return nil }
         return PlateLabel(box: box, rows: [box], isBadge: true, plus: plus, nameSize: step.name, wordSize: step.word, hasBars: true, hasNote: false)
@@ -182,14 +188,14 @@ enum PlateLabels {
     }
 
     /// Schild so weit außen, wie es ganz auf dem Teller liegt: So verdeckt es das Essen am wenigsten.
-    private static func badge(_ size: CGSize, index: Int, radius: CGFloat) -> CGRect? {
+    static func badge(_ size: CGSize, index: Int, radius: CGFloat) -> CGRect? {
         let angle: CGFloat = CGFloat(index) * .pi / 3
         var distance: CGFloat = radius * 0.95
         while distance > radius * 0.42 {
             let x: CGFloat = sin(angle) * distance
             let y: CGFloat = -cos(angle) * distance
             let far: CGFloat = hypot(abs(x) + size.width / 2, abs(y) + size.height / 2)
-            if far <= radius - 3 { return CGRect(x: x - size.width / 2, y: y - size.height / 2, width: size.width, height: size.height) }
+            if far <= radius - 2 { return CGRect(x: x - size.width / 2, y: y - size.height / 2, width: size.width, height: size.height) }
             distance -= 1
         }
         return nil

@@ -241,6 +241,7 @@
 "shop.addAll" = "Alle Vorschläge dazu";
 "shop.for" = "Passt auch für %@";
 "shop.addOwn" = "Selbst eintragen";
+"shop.first" = "Nach deiner ersten Mahlzeit stehen hier Vorschläge für die leeren Plätze.";
 "shop.clearDone" = "Erledigte entfernen";
 "shop.share" = "Liste teilen";
 "shop.shareTitle" = "Einkaufsliste aus Grünteller:";

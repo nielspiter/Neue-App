@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller mit der Schrift in den Feldern, daneben das Schälchen mit Jodsalz.
+// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller mit der Schrift in den Feldern, am Rand das Schälchen mit Jodsalz.
 
 /// Kurzer Hinweis, der immer im ersten Bild steht.
 struct EstimateNote: View {
@@ -19,7 +19,7 @@ struct SetPlate: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plate: WeekPlate
     let plus: Set<Nutrient>
-    /// Der Vorschlag darunter ist Jodsalz: Nur dann liegt das Schälchen daneben.
+    /// Der Vorschlag darunter ist Jodsalz: Nur dann steht das Schälchen am Rand.
     let hasBowl: Bool
     let width: CGFloat
     let viewport: CGFloat
@@ -67,9 +67,8 @@ struct SetPlate: View {
     // MARK: Schrift im Teller
 
     private func inside(_ radius: CGFloat, _ labels: [Nutrient: PlateLabel]) -> some View {
-        // Teller und Schälchen stehen zusammen in der Mitte, der Teller nie über dem linken Rand.
-        let whole: CGFloat = hasBowl ? radius * 2.207 : radius * 2
-        let left: CGFloat = max((width - whole) / 2, 0)
+        // Der Teller steht in der Mitte; das Schälchen bleibt in seiner Breite.
+        let left: CGFloat = max((width - radius * 2) / 2, 0)
         let center = CGPoint(x: left + radius, y: radius)
         let height: CGFloat = max(radius * 2.14, radius * 2 + 22)
         let noteRoom: CGFloat = hasBowl ? left + radius * 1.5 : width
@@ -127,14 +126,12 @@ struct SetPlate: View {
                     plusSign(PlateLabels.smallPlus).padding(.trailing, PlateLabels.smallPlusRoom - PlateLabels.smallPlus)
                 }
                 Text(nutrient.title).font(.system(size: label.nameSize, weight: .semibold))
-                if label.hasBars && !label.isBadge { LevelMark(level: field.level).padding(.leading, 4) }
+                if label.hasBars { LevelMark(level: field.level).padding(.leading, 4) }
             }
             .frame(height: nameHeight)
-            HStack(spacing: 0) {
-                Text(field.word).font(.system(size: label.wordSize))
-                if label.isBadge { LevelMark(level: field.level).padding(.leading, 4) }
-            }
-            .frame(height: wordHeight)
+            Text(field.word)
+                .font(.system(size: label.wordSize))
+                .frame(height: wordHeight)
             if label.hasNote, case .name(let name)? = plate.motifs[nutrient] {
                 Text(name).font(.system(size: 12)).frame(height: 15)
             }
@@ -161,10 +158,52 @@ struct SetPlate: View {
 
     private var outside: some View {
         // Auf dem kleinen iPhone etwas kleiner, damit Vorschlag und Hinweis noch ins erste Bild passen.
-        let radius: CGFloat = viewport > 0 && viewport < 560 ? 112 : 132
+        let radius: CGFloat = viewport > 0 && viewport < 560 ? 100 : 132
         return VStack(alignment: .leading, spacing: 4) {
             NamedPlate(plate: plate.view(radius: radius, plus: plus, onTap: onTap), words: plate.words)
             EstimateNote()
         }
+    }
+}
+
+// MARK: Leere Seiten
+
+/// Beispielteller für leere Seiten: Jeder Name sitzt als gleich großes Schild auf seinem Feld, in der Mitte steht „Beispiel“.
+struct ExamplePlate: View {
+    let radius: CGFloat
+    var words: [Nutrient: String] = [:]
+    var onTap: ((Nutrient) -> Void)?
+
+    nonisolated static let nameSize: CGFloat = 14
+
+    /// Lage des Schilds von der Tellermitte aus.
+    nonisolated static func tag(_ name: String, index: Int, radius: CGFloat, measure: (String, CGFloat, Bool) -> CGFloat = SetPlate.measure) -> CGRect? {
+        let size = CGSize(width: measure(name, nameSize, true) + 16, height: 26)
+        return PlateLabels.badge(size, index: index, radius: radius)
+    }
+
+    var body: some View {
+        SamplePlate.pale(radius: radius, words: words, onTap: onTap)
+            .overlay {
+                ZStack {
+                    ForEach(Array(Nutrient.plateOrder.enumerated()), id: \.element) { index, nutrient in
+                        if let box = Self.tag(nutrient.title, index: index, radius: radius) { name(nutrient, box) }
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity)
+    }
+
+    private func name(_ nutrient: Nutrient, _ box: CGRect) -> some View {
+        Text(nutrient.title)
+            .font(.system(size: Self.nameSize, weight: .semibold))
+            .foregroundStyle(Gruen.ink)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(width: box.width, height: box.height)
+            .background(Gruen.page, in: Capsule())
+            .offset(x: box.midX, y: box.midY)
     }
 }

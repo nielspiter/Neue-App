@@ -240,6 +240,7 @@
 "shop.addAll" = "Todas las propuestas";
 "shop.for" = "También sirve: %@";
 "shop.addOwn" = "Añadir a mano";
+"shop.first" = "Después de tu primera comida verás aquí ideas para los sitios libres.";
 "shop.clearDone" = "Quitar los marcados";
 "shop.share" = "Compartir lista";
 "shop.shareTitle" = "Lista de la compra de Grünteller:";

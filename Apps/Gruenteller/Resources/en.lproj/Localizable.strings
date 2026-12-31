@@ -241,6 +241,7 @@
 "shop.addAll" = "Add all suggestions";
 "shop.for" = "Also good for %@";
 "shop.addOwn" = "Add your own";
+"shop.first" = "After your first meal, you’ll see ideas for the empty places here.";
 "shop.clearDone" = "Remove done items";
 "shop.share" = "Share list";
 "shop.shareTitle" = "Shopping list from Grünteller:";

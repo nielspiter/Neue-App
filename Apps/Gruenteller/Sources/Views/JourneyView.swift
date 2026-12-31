@@ -17,6 +17,9 @@ struct JourneyView: View {
     let onScan: () -> Void
     let onOpenShopping: () -> Void
 
+    /// Unterkante der Seite: Auf hohen iPhones darf der Beispielteller größer sein.
+    @State private var pageEnd: CGFloat = 0
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
 
@@ -73,6 +76,7 @@ struct JourneyView: View {
                     .padding(.top, 4)
                     .padding(.bottom, 28)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
                 .task {
                     // Nur für Bildschirmfotos: nach dem Aufbau weiter unten beginnen.
                     guard let target = UserDefaults.standard.string(forKey: "scrollTo") else { return }
@@ -105,11 +109,13 @@ struct JourneyView: View {
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(T("journey.empty.body")).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-            SamplePlate.pale(radius: 118)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 20)
+            if isLarge {
+                SamplePlate.pale(radius: 118).frame(maxWidth: .infinity).padding(.vertical, 20)
+            } else {
+                ExamplePlate(radius: pageEnd > 700 ? 160 : 118).padding(.vertical, 2)
+            }
             Button(T("next.scan"), action: onScan).buttonStyle(PlateButtonStyle())
         }
     }

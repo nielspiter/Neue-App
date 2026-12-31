@@ -78,7 +78,7 @@ struct PlateView: View {
     var marked: Nutrient?
     /// Felder mit schwarzem Rand ohne Namen (Fragebogen: das gefragte Feld).
     var outlined: Set<Nutrient> = []
-    /// Blasser Teller mit dem Wort „Beispiel“ für leere Seiten.
+    /// Etwas hellerer Teller mit dem Wort „Beispiel“ für leere Seiten.
     var isExample = false
     /// 0 = ganzes Foto, 1 = in Felder geteilt (nur Ergebnis).
     var cut: CGFloat = 1
@@ -98,8 +98,7 @@ struct PlateView: View {
                     field(nutrient, index: index)
                 }
             }
-            .saturation(isExample ? 0.8 : 1)
-            .opacity(isExample ? 0.42 : 1)
+            .opacity(isExample ? 0.8 : 1)
             if isExample { exampleMark }
             ForEach(Nutrient.plateOrder.filter { plus.contains($0) }) { nutrient in
                 plusMark
@@ -120,10 +119,10 @@ struct PlateView: View {
     private var exampleMark: some View {
         Text(T("plate.example"))
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Gruen.ink)
+            .foregroundStyle(Gruen.onInk)
             .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .background(Gruen.page, in: Capsule())
+            .padding(.vertical, 6)
+            .background(Gruen.ink, in: Capsule())
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -241,7 +240,7 @@ struct PlateView: View {
     }
 }
 
-/// Der Beispielteller mit echten Fotos: am Einstieg kräftig, auf leeren Seiten blass und als Beispiel benannt.
+/// Der Beispielteller mit echten Fotos: am Einstieg kräftig, auf leeren Seiten etwas heller und als Beispiel benannt.
 @MainActor
 enum SamplePlate {
     static let fields: [Nutrient: PlateField] = {

@@ -13,6 +13,8 @@ struct ShoppingView: View {
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query private var logs: [SupplementLog]
 
+    let onScan: () -> Void
+
     @State private var newItem = ""
     @FocusState private var typing: Bool
     @State private var pageEnd: CGFloat = 0
@@ -30,7 +32,10 @@ struct ShoppingView: View {
         List {
             Group {
                 header.listRowSeparator(.hidden)
-                if items.isEmpty { picture(plate, isLead: true).listRowSeparator(.hidden) }
+                if items.isEmpty {
+                    picture(plate, isLead: true).listRowSeparator(.hidden)
+                    if isNew(plate) { firstStep.listRowSeparator(.hidden) }
+                }
                 ForEach(open + done) { item in
                     row(item)
                         .swipeActions(edge: .trailing) {
@@ -77,10 +82,23 @@ struct ShoppingView: View {
 
     private func plateView(_ plate: WeekPlate, isLead: Bool) -> PlateView {
         let radius: CGFloat = isLarge ? 94 : isLead ? 104 : 72
-        // Noch nie etwas eingetragen: ein blasser Beispielteller statt grauer Felder.
-        if plates.isEmpty && plate.isBlank { return SamplePlate.pale(radius: radius) }
+        // Noch nie etwas eingetragen: ein Beispielteller statt grauer Felder.
+        if isNew(plate) { return SamplePlate.pale(radius: radius) }
         let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
         return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
+    }
+
+    private func isNew(_ plate: WeekPlate) -> Bool { plates.isEmpty && plate.isBlank }
+
+    /// Vor der ersten Mahlzeit gibt es keine Vorschläge: Hier steht, wie sie entstehen, und gleich der Knopf dazu.
+    private var firstStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("shop.first"))
+                .foregroundStyle(Gruen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("next.scan"), action: onScan).buttonStyle(PlateButtonStyle())
+        }
+        .padding(.bottom, 10)
     }
 
     @ViewBuilder
@@ -88,6 +106,10 @@ struct ShoppingView: View {
         let view = plateView(plate, isLead: isLead)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 20)
+        } else if isNew(plate) {
+            ExamplePlate(radius: isLead ? (pageEnd > 700 ? 160 : 118) : 104)
+                .padding(.top, isLead ? 6 : 16)
+                .padding(.bottom, 14)
         } else {
             NamedPlate(plate: view, nameFont: (isLead ? Font.subheadline : .footnote).weight(.semibold))
                 .padding(.top, isLead ? 6 : 12)
