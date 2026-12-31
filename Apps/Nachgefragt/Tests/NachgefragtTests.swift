@@ -833,4 +833,19 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(MessageCard.isShort(String(repeating: "a", count: MessageCard.shortLength + 1)))
         XCTAssertFalse(MessageCard.isShort("a\nb\nc\nd"))
     }
+
+    /// „Kein klares Zeichen“ sieht nie wie „Vorsicht“ aus: keine Schnur an den Schritten. Alle anderen Urteile behalten sie.
+    func testOnlyNoFindingHasNoCord() {
+        XCTAssertFalse(ScamVerdict.likelyHarmless.hasCord)
+        for verdict in [ScamVerdict.caution, .unclear, .none] { XCTAssertTrue(verdict.hasCord) }
+    }
+
+    /// Schlanke feste Zeile auf iPhone SE und mini, der volle Fuß auf hohen Bildschirmen (Höhe ohne Statusleiste).
+    @MainActor
+    func testLowScreensGetTheSlimFoot() {
+        XCTAssertTrue(NoteScreen.isLow(647))
+        XCTAssertTrue(NoteScreen.isLow(728))
+        XCTAssertFalse(NoteScreen.isLow(763))
+        XCTAssertFalse(NoteScreen.isLow(818))
+    }
 }

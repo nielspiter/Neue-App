@@ -21,6 +21,9 @@ extension ScamVerdict {
         case .unclear, .none: return .amber
         }
     }
+
+    /// Ohne Fund hängt nichts an der Schnur: Schritte ohne Schnur und mit hohlen Kreisen, damit es nie wie „Vorsicht“ aussieht.
+    var hasCord: Bool { self != .likelyHarmless }
 }
 
 extension View {
@@ -321,10 +324,12 @@ struct FixedAdvice: View {
 }
 
 /// Der feste Rat auf dem Ergebnis, Satz für Satz mit Nummer. Die Schnur kommt aus der Karte mit der Nachricht und endet im Knopf darunter.
-/// Bei sehr großer Schrift gehört die Breite dem Wort: Dort steht die Nummer im Text, ohne Schnur.
+/// Ohne Fund gibt es keine Schnur. Bei sehr großer Schrift gehört die Breite dem Wort: Dort steht die Nummer im Text, ohne Schnur.
 struct FixedSteps: View {
     let verdict: ScamVerdict
     let isReading: Bool
+    /// Steht keine Karte darüber, beginnt die Schnur mit einem umwickelten Ende.
+    var startsHere = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
     /// So weit läuft die Schnur hinter Karte und Knopf, damit an den runden Ecken keine Lücke bleibt.
@@ -344,7 +349,11 @@ struct FixedSteps: View {
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .leading) {
-            if !isLarge { CordColumn(tone: verdict.cordTone).padding(.vertical, -Self.overlap) }
+            if !isLarge, verdict.hasCord {
+                CordColumn(tone: verdict.cordTone, startsHere: startsHere)
+                    .padding(.top, startsHere ? -4 : -Self.overlap)
+                    .padding(.bottom, -Self.overlap)
+            }
         }
         .coordinateSpace(.named(CordColumn.space))
     }
@@ -367,9 +376,10 @@ struct FixedSteps: View {
         let side: CGFloat = min(circle, CordColumn.center * 2 - 6)
         return Text(verbatim: String(number))
             .font(.system(size: side * 0.58, weight: .semibold))
-            .foregroundStyle(Look.paper)
+            .foregroundStyle(verdict.hasCord ? Look.paper : verdict.color)
             .frame(width: side, height: side)
-            .background(verdict.color, in: Circle())
+            .background(verdict.hasCord ? verdict.color : Look.paper, in: Circle())
+            .overlay { if !verdict.hasCord { Circle().strokeBorder(verdict.color, lineWidth: 2) } }
             // Schmaler Ring in Grundfarbe: Die Zahl löst sich von der Schnur.
             .background { Circle().fill(Look.paper).padding(-3) }
     }

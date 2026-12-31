@@ -177,6 +177,8 @@ struct BackButton: View {
 
 /// „Schon geklickt oder bezahlt?“: steht fest unten, wird nie gekürzt oder verkleinert.
 struct AlarmRow: View {
+    /// Neben „Vorlesen“ auf niedrigen Bildschirmen: weniger Luft, eigener Seitenrand entfällt.
+    var isSlim = false
     let action: () -> Void
 
     var body: some View {
@@ -193,13 +195,13 @@ struct AlarmRow: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.leading, 18)
             .padding(.trailing, 16)
-            .padding(.vertical, 10)
-            .frame(minHeight: 64)
+            .padding(.vertical, isSlim ? 5 : 10)
+            .frame(minHeight: isSlim ? 56 : 64)
             .background(Look.alarmFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, Look.gutter)
+        .padding(.horizontal, isSlim ? 0 : Look.gutter)
     }
 }
 
