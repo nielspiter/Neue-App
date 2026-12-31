@@ -90,9 +90,19 @@ struct StartFlow: View {
     private var showsBar: Bool { page != .welcome && !isTooYoung }
 
     private var question: some View {
-        FootPage {
+        Group {
+            if page == .welcome { welcome } else { form }
+        }
+        .id(page)
+        .transition(.opacity)
+        .coversStatusBar()
+    }
+
+    /// Der Knopf steht auf jeder Seite fest unten, auch in größter Schrift.
+    private var form: some View {
+        FootPage(pinsFoot: true) {
             switch page {
-            case .welcome: welcome
+            case .welcome: EmptyView()
             case .goal: goal
             case .cycle:
                 lengthPage(T("q.cycle.title"), T("q.cycle.sub"), key: "cycle", range: 21...45, usual: 28)
@@ -101,18 +111,21 @@ struct StartFlow: View {
             case .birth: birth
             }
         } foot: {
-            Button { next() } label: { Text(T("core.common.continue")) }
-                .buttonStyle(PillStyle(kind: canContinue ? .main : .idle))
-                .disabled(!canContinue)
-            if page == .welcome {
-                note(T("q.welcome.b4"))
-            } else if page == .birth {
-                note(canContinue ? priceText : T("core.onboarding.birthYear.hint"))
+            continueButton
+            if page == .birth {
+                if !canContinue {
+                    note(T("core.onboarding.birthYear.hint"))
+                } else if !typeSize.isAccessibilitySize {
+                    note(priceText)
+                }
             }
         }
-        .id(page)
-        .transition(.opacity)
-        .coversStatusBar()
+    }
+
+    private var continueButton: some View {
+        Button { next() } label: { Text(T("core.common.continue")) }
+            .buttonStyle(PillStyle(kind: canContinue ? .main : .idle))
+            .disabled(!canContinue)
     }
 
     private func note(_ text: String) -> some View {
@@ -160,15 +173,19 @@ struct StartFlow: View {
     // MARK: Seiten
 
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            WelcomePicture()
-                .padding(.horizontal, -Metrics.gutter)
-                .padding(.bottom, 20)
-            AppTitle(T("q.welcome.title"))
-            NoteText(T("q.welcome.sub"), font: Typo.body)
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                WelcomePicture().padding(.top, 14)
+                AppTitle(T("q.welcome.title")).padding(.horizontal, Metrics.gutter).padding(.top, 30)
+                NoteText(T("q.welcome.sub"), font: Typo.body).padding(.horizontal, Metrics.gutter).padding(.top, 10).padding(.bottom, 12)
+            }
+            // Der Knopf und der Schutzhinweis stehen immer im ersten Bild.
+            FootBar(isCut: false) {
+                continueButton
+                note(T("q.welcome.b4"))
+            }
         }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 14)
+        .appBackground()
     }
 
     private func heading(_ title: String, _ sub: String) -> some View {
@@ -219,13 +236,15 @@ struct StartFlow: View {
             }
             .pickerStyle(.wheel)
             .labelsHidden()
+            // Größte Schrift: Der Preis steht unter der Auswahl, sonst bliebe über dem Knopf kein Platz für die Frage.
+            if typeSize.isAccessibilitySize, canContinue { note(priceText) }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 12)
     }
 
     private var tooYoung: some View {
-        FootPage {
+        FootPage(pinsFoot: true) {
             heading(T("core.age.blocked.title", Self.minimumAge), T("core.age.blocked.body"))
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.top, 60)
@@ -387,8 +406,9 @@ struct WelcomePicture: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // Bei sehr großer Schrift kleiner, damit Frage und Knopf auf dem ersten Schirm stehen.
-        let scale: CGFloat = typeSize.isAccessibilitySize ? 0.55 : 1
+        // Bei sehr großer Schrift und auf dem kleinen iPhone (SE) kleiner, damit Frage, Text und Knopf auf dem ersten Schirm stehen.
+        let isShort: Bool = ReadableLayout.windowHeight < 700
+        let scale: CGFloat = typeSize.isAccessibilitySize ? 0.55 : (isShort ? 0.78 : 1)
         Canvas { context, size in
             var c = context
             c.translateBy(x: (size.width - 393 * scale) / 2, y: 0)

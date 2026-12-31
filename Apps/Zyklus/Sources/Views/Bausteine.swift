@@ -108,23 +108,26 @@ extension View {
 }
 
 /// Seite, die rollt, mit Knöpfen am unteren Rand. Bei sehr großer Schrift rollen die Knöpfe mit, sonst nähmen sie den
-/// halben Schirm ein. Mit `footAtEnd: false` setzt die Seite sie dann selbst weiter oben in ihren Inhalt.
+/// halben Schirm ein. Mit `footAtEnd: false` setzt die Seite sie dann selbst weiter oben in ihren Inhalt; im Einstieg
+/// (`pinsFoot`) stehen sie immer fest.
 struct FootPage<Content: View, Foot: View>: View {
     let footAtEnd: Bool
+    let pinsFoot: Bool
     let content: Content
     let foot: Foot
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var contentHeight: CGFloat = 0
     @State private var pageHeight: CGFloat = 0
 
-    init(footAtEnd: Bool = true, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+    init(footAtEnd: Bool = true, pinsFoot: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
         self.footAtEnd = footAtEnd
+        self.pinsFoot = pinsFoot
         self.content = content()
         self.foot = foot()
     }
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize
+        let rolls = typeSize.isAccessibilitySize && !pinsFoot
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 content
@@ -174,9 +177,13 @@ struct FootBar<Content: View>: View {
 /// Seitentitel, 32 halbfett.
 struct AppTitle: View {
     let text: String
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 32
+    @ScaledMetric private var size: CGFloat
 
-    init(_ text: String) { self.text = text }
+    /// Kleiner nur, wo auf dem kleinsten iPhone sonst nichts darunter passt.
+    init(_ text: String, size: CGFloat = 32) {
+        self.text = text
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
 
     var body: some View {
         Text(text)
@@ -967,5 +974,62 @@ struct MonthPick: View {
     private func shift(_ by: Int) {
         guard canShift(by), let m = CycleMath.calendar.date(byAdding: .month, value: by, to: month) else { return }
         withAnimation(Motion.selectAnimation) { month = m }
+    }
+}
+
+// MARK: Seiten auf kleinen iPhones
+
+/// Stapelt Blöcke untereinander. Was im ersten Ausschnitt nicht mehr ganz Platz hat, beginnt erst darunter: Keine Zeile steht halb
+/// abgeschnitten über einem festen Knopf. Passt alles, ist es ein gewöhnlicher Stapel.
+struct WholeBlocks: Layout {
+    /// Höhe des sichtbaren Ausschnitts.
+    let viewport: CGFloat
+
+    /// Obere Kanten der Blöcke und die ganze Höhe.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for height in heights {
+            // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
+            let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
+            if isCut && height <= viewport { y = viewport }
+            tops.append(y)
+            y += height
+        }
+        return (tops, y)
+    }
+
+    private func heights(_ subviews: Subviews, width: CGFloat?) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width: CGFloat = proposal.width ?? ideal
+        return CGSize(width: width, height: Self.tops(heights(subviews, width: width), viewport: viewport).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport).tops
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
+/// Rollt nur, wenn nicht alles passt, und zeigt im ersten Ausschnitt nur ganze Blöcke.
+struct WholeBlocksScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                WholeBlocks(viewport: geo.size.height) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+        }
     }
 }

@@ -17,7 +17,7 @@ struct PlanView: View {
     static let daysBack = 120
 
     var body: some View {
-        FootPage {
+        FootPage(pinsFoot: true) {
             VStack(alignment: .leading, spacing: 8) {
                 AppTitle(T("plan.title"))
                 NoteText(T("plan.sub"), font: Typo.body)

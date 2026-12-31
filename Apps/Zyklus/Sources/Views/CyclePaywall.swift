@@ -111,21 +111,19 @@ struct CyclePaywall: View {
     }
 
     private var page: some View {
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 603 Punkte unter der Kopfleiste) und größte Schrift: Beide Abos und der Knopf sind ohne
+            // Rollen zu sehen.
+            if isLarge || geo.size.height < 650 { compactPage } else { tallPage }
+        }
+        .appBackground()
+    }
+
+    private var tallPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 intro
-                plans
-                // Bei sehr großer Schrift rollt alles mit. Nutzen, Preis und Knopf stehen im ersten Bild, das Beispiel und der
-                // Umfang darunter.
-                if isLarge {
-                    VStack(alignment: .leading, spacing: 18) {
-                        purchase
-                        largeScope
-                        VStack(alignment: .leading, spacing: 0) { links(Palette.coralText) }
-                        sampleNote
-                    }
-                    .padding(.top, 16)
-                }
+                plans()
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.bottom, 12)
@@ -134,21 +132,63 @@ struct CyclePaywall: View {
         .scrollBounceBehavior(.basedOnSize)
         .shotScroll()
         .readsHeight { pageHeight = $0 }
-        .appBackground()
-        // Bei sehr großer Schrift rollt Text bis an die Leiste: Die Linie hält ihn vom Schließen-Knopf fern.
-        .overlay(alignment: .top) { if isLarge { Hairline() } }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge {
-                FootBar(isCut: contentHeight > pageHeight + 1) {
-                    purchase
-                    ViewThatFits(in: .horizontal) {
-                        // Gleiche Lücken zwischen den drei Wörtern, außen bündig mit dem Rand.
-                        HStack(spacing: 0) { links(Palette.ink, spread: true) }
-                        VStack(spacing: 0) { links(Palette.ink) }
+            FootBar(isCut: contentHeight > pageHeight + 1) {
+                purchase
+                linkLine
+                sampleNote
+            }
+        }
+    }
+
+    /// Beide Abos und der Knopf stehen fest, darüber rollt der Rest. In größter Schrift stehen die Bedingungen vor dem Beispiel.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                if isLarge {
+                    Group {
+                        SectionTitle(T("pay.headline")).padding(.top, 4)
+                        if let offer = selected {
+                            termsText(terms(offer)).padding(.top, 12)
+                            if let note = reminder(offer) { termsText(note).padding(.top, 6) }
+                        }
                     }
+                    .padding(.horizontal, Metrics.gutter)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    largeScope.padding(.horizontal, Metrics.gutter).padding(.top, 16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        links(Palette.coralText)
+                        sampleNote
+                    }
+                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.vertical, 12)
+                } else {
+                    AppTitle(T("pay.headline"), size: 24).padding(.horizontal, Metrics.gutter)
+                    example(pitch: 8, radius: 18).padding(.horizontal, Metrics.gutter).padding(.top, 8)
+                    scope.padding(.horizontal, Metrics.gutter).padding(.vertical, 8)
+                }
+            }
+            FootBar(isCut: true) {
+                plans(compact: true)
+                purchase
+                if !isLarge {
+                    linkLine
                     sampleNote
                 }
             }
+            // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+        // Rollender Text bleibt vom Schließen-Knopf fern.
+        .overlay(alignment: .top) { if isLarge { Hairline() } }
+    }
+
+    private var linkLine: some View {
+        ViewThatFits(in: .horizontal) {
+            // Gleiche Lücken zwischen den drei Wörtern, außen bündig mit dem Rand.
+            HStack(spacing: 0) { links(Palette.ink, spread: true) }
+            VStack(spacing: 0) { links(Palette.ink) }
         }
     }
 
@@ -156,13 +196,9 @@ struct CyclePaywall: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isLarge {
-                SectionTitle(T("pay.headline"))
-            } else {
-                AppTitle(T("pay.headline"))
-                example(pitch: 14, radius: 24).padding(.top, 14)
-                scope.padding(.top, 8)
-            }
+            AppTitle(T("pay.headline"))
+            example(pitch: 14, radius: 24).padding(.top, 14)
+            scope.padding(.top, 8)
         }
         .padding(.bottom, 16)
     }
@@ -235,7 +271,7 @@ struct CyclePaywall: View {
 
     // MARK: Preise
 
-    @ViewBuilder private var plans: some View {
+    @ViewBuilder private func plans(compact: Bool = false) -> some View {
         if offers.isEmpty {
             if core.purchases.loadFailed {
                 VStack(alignment: .leading, spacing: 4) {
@@ -254,13 +290,13 @@ struct CyclePaywall: View {
             }
         } else {
             VStack(spacing: 8) {
-                ForEach(offers) { planRow($0) }
+                ForEach(offers) { planRow($0, compact: compact) }
             }
         }
     }
 
     /// Ein Tarif: gewählt mit dickem Rand und Haken.
-    private func planRow(_ offer: Offer) -> some View {
+    private func planRow(_ offer: Offer, compact: Bool) -> some View {
         let isOn = offer.id == selected?.id
         let shape = RoundedRectangle(cornerRadius: Metrics.plan, style: .continuous)
         return Button {
@@ -268,15 +304,16 @@ struct CyclePaywall: View {
             selectedID = offer.id
             Haptics.tick()
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 14) {
+            HStack(spacing: 14) {
                 RadioMark(isOn: isOn)
                 if isLarge {
+                    // Der volle Preis, darunter Name und Gratis-Tage in einer Zeile: So passen beide Abos und der Knopf auf jedes iPhone.
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(offer.title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
-                        planPrice(offer, isOn, alignment: .leading)
-                        // „monatlich kündbar“ steht hier nicht: Wann sich kündigen lässt, sagt der Satz unter dem Knopf.
-                        if offer.perMonth != nil { Text(offer.detail).font(Typo.body).foregroundStyle(Palette.mute) }
+                        Text(offer.price + " " + T("core.plan.per", offer.period)).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
+                        Text(largeDetail(offer)).font(Typo.note).foregroundStyle(Palette.mute)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 } else {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 12) {
@@ -293,14 +330,18 @@ struct CyclePaywall: View {
                 if isLarge { Spacer(minLength: 0) }
             }
             .padding(.horizontal, isLarge ? 16 : 18)
-            .padding(.vertical, isLarge ? 12 : 9)
-            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            .padding(.vertical, compact ? 5 : 9)
+            .frame(maxWidth: .infinity, minHeight: compact ? 54 : 62, alignment: .leading)
             .overlay { shape.strokeBorder(isOn ? Palette.action : Palette.line, lineWidth: isOn ? 2 : 1) }
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func largeDetail(_ offer: Offer) -> String {
+        offer.trialDays > 0 ? offer.title + ", " + T("core.plan.trialNote", offer.trialDays) : offer.title
     }
 
     private func planTitle(_ offer: Offer) -> some View {
@@ -318,14 +359,14 @@ struct CyclePaywall: View {
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
             Text(T("core.plan.per", offer.period))
-                .font(isLarge ? Typo.body : Typo.label)
+                .font(Typo.label)
                 .foregroundStyle(Palette.mute)
         }
     }
 
     // MARK: Knopf und Bedingungen
 
-    /// Der Knopf und direkt darunter, was er kostet.
+    /// Der Knopf und direkt darunter, was er kostet; in größter Schrift steht der Satz oben auf der Seite.
     @ViewBuilder private var purchase: some View {
         if let offer = selected {
             Button { buy(offer) } label: {
@@ -337,21 +378,20 @@ struct CyclePaywall: View {
             }
             .buttonStyle(PillStyle())
             .disabled(isBusy)
-            termsText(offer)
+            if !isLarge { termsText([terms(offer), reminder(offer)].compactMap { $0 }.joined(separator: " ")) }
         }
     }
 
     private func cta(_ offer: Offer) -> String {
         guard offer.trialDays > 0 else { return T("core.paywall.cta.start") }
-        // Bei sehr großer Schrift steht die Zahl der Tage im Satz darunter.
+        // Bei sehr großer Schrift steht die Zahl der Tage beim Abo darüber.
         return isLarge ? T("paywall.ctaTrial") : T("pay.cta.trial", offer.trialDays)
     }
 
-    private func termsText(_ offer: Offer) -> some View {
-        let days = isLarge && offer.trialDays > 0
-            ? Text(T("core.plan.trialNote", offer.trialDays) + ". ").fontWeight(.semibold).foregroundColor(Palette.ink) : Text(verbatim: "")
-        return (days + Text(terms(offer)).foregroundColor(isLarge ? Palette.ink : Palette.mute))
-            .font(isLarge ? Typo.body : Typo.note)
+    private func termsText(_ text: String) -> some View {
+        Text(text)
+            .foregroundStyle(isLarge ? Palette.ink : Palette.mute)
+            .font(isLarge ? Typo.label : Typo.note)
             .multilineTextAlignment(isLarge ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
@@ -366,16 +406,18 @@ struct CyclePaywall: View {
         let price = NoBreak.all(offer.price)
         guard offer.trialDays > 0 else { return T("core.paywall.fine.plain", price, offer.period) }
         let charge = CycleMath.add(offer.trialDays, to: .now)
-        var text = T("pay.terms.trial", NoBreak.all(charge.dayMonthLong), price, offer.period)
-        if offer.trialDays > 1 {
-            let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
-            switch promise {
-            case .sure: text += " " + T("paywall.trialNote", day)
-            case .ifAllowed: text += " " + T("paywall.trialNote.ask", day)
-            case .none: break
-            }
+        return NoBreak.numbers(T("pay.terms.trial", NoBreak.all(charge.dayMonthLong), price, offer.period))
+    }
+
+    /// Erinnerung nur versprechen, wenn sie kommen kann.
+    private func reminder(_ offer: Offer) -> String? {
+        guard offer.trialDays > 1 else { return nil }
+        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
+        switch promise {
+        case .sure: return NoBreak.numbers(T("paywall.trialNote", day))
+        case .ifAllowed: return NoBreak.numbers(T("paywall.trialNote.ask", day))
+        case .none: return nil
         }
-        return NoBreak.numbers(text)
     }
 
     @ViewBuilder private func links(_ color: Color, spread: Bool = false) -> some View {
