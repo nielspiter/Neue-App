@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, primeira cobrança hoje. Renova-se automaticamente até cancelares nas Definições do iPhone, o mais tardar 24 horas antes do fim.";
 "paywall.reminder" = "Lembrete no dia %d.";
 "paywall.reminder.ask" = "Lembrete no dia %d, se permitires notificações.";
+"paywall.renewsLine" = "%@, renova automaticamente";
 
 "q.welcome.free" = "Três ementas grátis, sem conta.";
 

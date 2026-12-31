@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd tot je opzegt in de iPhone-instellingen, uiterlijk 24 uur voor het einde.";
 "paywall.reminder" = "Herinnering op dag %d.";
 "paywall.reminder.ask" = "Herinnering op dag %d als je meldingen toestaat.";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 
 "q.welcome.free" = "Drie menukaarten gratis, zonder account.";
 

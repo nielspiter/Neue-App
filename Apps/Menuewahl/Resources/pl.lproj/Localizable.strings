@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie, dopóki nie anulujesz w Ustawieniach iPhone’a, najpóźniej 24 godziny przed końcem okresu.";
 "paywall.reminder" = "Przypomnienie w dniu %d.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %d, jeśli pozwolisz na powiadomienia.";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 
 "q.welcome.free" = "Trzy menu za darmo, bez konta.";
 

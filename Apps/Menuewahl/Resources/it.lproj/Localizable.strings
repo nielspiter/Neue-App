@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente finché non disdici nelle Impostazioni dell’iPhone, al più tardi 24 ore prima della scadenza.";
 "paywall.reminder" = "Promemoria il giorno %d.";
 "paywall.reminder.ask" = "Promemoria il giorno %d se consenti le notifiche.";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 
 "q.welcome.free" = "Tre menù gratis, senza account.";
 

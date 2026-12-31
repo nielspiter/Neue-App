@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, first charge today. Renews automatically until you cancel in iPhone Settings, at least 24 hours before it ends.";
 "paywall.reminder" = "Reminder on day %d.";
 "paywall.reminder.ask" = "Reminder on day %d if you allow notifications.";
+"paywall.renewsLine" = "%@, renews automatically";
 
 "q.welcome.free" = "Three menus free, no account.";
 

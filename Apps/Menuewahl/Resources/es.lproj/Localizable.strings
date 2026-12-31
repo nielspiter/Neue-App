@@ -208,6 +208,7 @@
 "paywall.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente hasta que la canceles en los Ajustes del iPhone, como tarde 24 horas antes del vencimiento.";
 "paywall.reminder" = "Recordatorio el día %d.";
 "paywall.reminder.ask" = "Recordatorio el día %d si permites las notificaciones.";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 
 "q.welcome.free" = "Tres cartas gratis, sin cuenta.";
 
