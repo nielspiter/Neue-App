@@ -589,3 +589,6 @@
 "test.quit.title" = "Interrompere il test?";
 "test.quit.confirm" = "Interrompi e scarta le scelte";
 "test.quit.keep" = "Continua";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";

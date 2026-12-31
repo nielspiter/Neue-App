@@ -34,7 +34,10 @@ struct ProfileScreen: View {
                     Group {
                         recordSection
                         typeSection
-                        Section { LanguagePicker() }
+                        Section {
+                            LanguagePicker()
+                            if LookVariant.isTestBuild { LookRow() }
+                        }
                         subscriptionSection
                         privacySection
                         helpSection
@@ -262,6 +265,18 @@ struct ProfileScreen: View {
     }
 }
 
+/// Nur in Testversionen: bisherige oder neue Gestaltung der Seite „Typ“.
+private struct LookRow: View {
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    var body: some View {
+        Picker(T("look.title"), selection: $lookRaw) {
+            ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+        }
+        .accessibilityIdentifier("profile.lookVariant")
+    }
+}
+
 /// Unterseite „Deine Angaben“: Naturhaarfarbe, gefärbt, Augen, Sonne, Adern.
 private struct HintsView: View {
     @Binding var hints: SelfHints
@@ -306,7 +321,7 @@ struct RestoreNotice: Identifiable, Equatable {
 @MainActor
 enum LocalData {
     static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey,
-                       SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey, LightHint.key]
+                       SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey, LightHint.key, LookVariant.storageKey]
 
     static func deleteAll(context: ModelContext) {
         SelfieMemory.shared.forget()

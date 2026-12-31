@@ -434,7 +434,8 @@ enum ScreenshotSupport {
         ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }
         SelfHints(hair: .darkBrown, dyed: .natural).store()
         seedReadings(context)
-        seedItems(context)
+        // `-shotNoItems YES`: noch kein Teil gemerkt.
+        if !UserDefaults.standard.bool(forKey: "shotNoItems") { seedItems(context) }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil

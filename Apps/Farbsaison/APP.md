@@ -54,6 +54,13 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - Beispielmenschen: Ohne eigenes Foto zeigen Anprobe und Tücher-Test ein mit KI erzeugtes Gesicht mit dem Schild „Beispielbild“ (`Views/SampleFace.swift`); der Strickpullover wird über Umriss- und Faltenbild eingefärbt, das Gesicht bleibt unverändert. Die Begrüßung zeigt vier Menschen mit verschiedener Haut. Beispiel-Nutzerin ist Person 1: Sanfter Herbst. Im Ergebnis steht das eigene Selfie einmal groß, der Stoff links in einer Farbe des Typs, rechts in einer Meide-Farbe derselben Familie (`facePair`). Ein Schieber (`FaceSlider`) bewegt nur die Naht im Stoff; Antippen oder VoiceOver zeigt eine Farbe allein; ein gerechneter Satz nennt den Unterschied, alle zwölf Farben folgen darunter. Bildquellen: `QUELLEN.md`.
 - Bewusst nicht gebaut: Live-Tücher im Kamerabild, Anprobe von Make-up und Haar, Kaufraster.
 
+## Neue Gestaltung zum Testen
+Die Seite „Typ“ gibt es zusätzlich als Stofflagen (`Sources/Views/StapelView.swift`, Höhen und Trefferflächen `Sources/StapelLayout.swift`): alle zwölf Farben waagerecht mit Namen,
+gemerkte Teile liegen ganz sichtbar in ihrer Farbe. Ohne Teile sind die Lagen höher. Antippen öffnet die nächstliegende Farbe, für VoiceOver ist jede Farbe ein eigener Knopf. Die Schrift ist je Lage Weiß oder Schwarz
+mit mindestens 4,5 Kontrast. Zeigen die Selfies öfter einen anderen Typ, stehen beide Paletten nebeneinander, die Knöpfe untereinander; gewechselt wird nur mit dem Knopf.
+Kein Farbtyp und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Datenblatt (alles, was das Gerät verlässt)
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur das Foto und die hier genannten Angaben übertragen,

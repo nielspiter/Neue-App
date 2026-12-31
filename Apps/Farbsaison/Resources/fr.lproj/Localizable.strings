@@ -589,3 +589,6 @@
 "test.quit.title" = "Arrêter le test ?";
 "test.quit.confirm" = "Arrêter et perdre les choix";
 "test.quit.keep" = "Continuer";
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";

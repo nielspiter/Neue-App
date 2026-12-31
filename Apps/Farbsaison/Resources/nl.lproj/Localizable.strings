@@ -589,3 +589,6 @@
 "test.quit.title" = "Test stoppen?";
 "test.quit.confirm" = "Stop en wis je keuzes";
 "test.quit.keep" = "Ga door";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

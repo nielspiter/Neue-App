@@ -589,3 +589,6 @@
 "test.quit.title" = "Parar o teste?";
 "test.quit.confirm" = "Parar e descartar as escolhas";
 "test.quit.keep" = "Continuar";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";

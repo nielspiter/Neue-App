@@ -589,3 +589,6 @@
 "test.quit.title" = "Przerwać test?";
 "test.quit.confirm" = "Przerwij i odrzuć wybory";
 "test.quit.keep" = "Kontynuuj";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

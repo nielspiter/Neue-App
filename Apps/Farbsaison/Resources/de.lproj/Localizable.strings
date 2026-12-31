@@ -589,3 +589,6 @@
 "test.quit.title" = "Test abbrechen?";
 "test.quit.confirm" = "Abbrechen und Auswahl verwerfen";
 "test.quit.keep" = "Weitermachen";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

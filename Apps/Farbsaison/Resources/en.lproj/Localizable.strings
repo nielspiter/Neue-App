@@ -589,3 +589,6 @@
 "test.quit.title" = "Stop the test?";
 "test.quit.confirm" = "Stop and discard choices";
 "test.quit.keep" = "Keep going";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

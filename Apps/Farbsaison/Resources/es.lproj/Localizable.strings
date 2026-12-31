@@ -589,3 +589,6 @@
 "test.quit.title" = "¿Dejar la prueba?";
 "test.quit.confirm" = "Dejarla y descartar las respuestas";
 "test.quit.keep" = "Seguir";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

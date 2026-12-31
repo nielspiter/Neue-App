@@ -12,6 +12,7 @@ struct TypeView: View {
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
     @AppStorage(FavoriteColors.key) private var favorites = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showManual = false
     @State private var shown: NamedColor?
 
@@ -20,9 +21,14 @@ struct TypeView: View {
     let onTest: () -> Void
     let onShow: (SeasonTab) -> Void
 
+    /// Neue Gestaltung mit Stofflagen; bei den größten Schriften bleibt der bisherige Aufbau.
+    private var showsLayers: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
+
     var body: some View {
         GeometryReader { proxy in
-            if let reading = readings.first {
+            if let reading = readings.first, showsLayers {
+                layerPage(reading, size: proxy.size)
+            } else if let reading = readings.first {
                 page(reading, size: proxy.size)
             } else {
                 ScrollView { welcome(height: min(300, max(150, proxy.size.height - 440))).padding(.bottom, Ink.gap) }
@@ -30,7 +36,7 @@ struct TypeView: View {
             }
         }
         .inkGround()
-        .fullScreenCover(item: $shown) { ColorShowView(colors: readings.first?.type.railOrder ?? [], start: $0) }
+        .fullScreenCover(item: $shown) { ColorShowView(colors: shownPalette($0), start: $0) }
         .sheet(isPresented: $showManual) {
             ManualTypePicker { type in
                 context.insert(TypeReading(manual: type))
@@ -39,6 +45,13 @@ struct TypeView: View {
                 showManual = false
             }
         }
+    }
+
+    /// Zum Weiterwischen die Palette, aus der die Farbe stammt: die eigene, sonst die daneben gezeigte.
+    private func shownPalette(_ color: NamedColor) -> [NamedColor] {
+        let own: [NamedColor] = readings.first?.type.railOrder ?? []
+        guard !own.contains(color), let other = ColorInsights.majority(readings)?.type.railOrder else { return own }
+        return other.contains(color) ? other : own
     }
 
     // MARK: Noch kein Farbtyp
@@ -158,18 +171,113 @@ struct TypeView: View {
         }
     }
 
+    // MARK: Neue Gestaltung: Stofflagen
+
+    private func layerPage(_ reading: TypeReading, size: CGSize) -> some View {
+        let majority: ColorInsights.Majority? = ColorInsights.majority(readings)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Ink.gap) {
+                if let majority {
+                    twoStacks(reading, majority, size: size)
+                } else {
+                    oneStack(reading.type, size: size).frame(minHeight: size.height - 76, alignment: .top)
+                }
+                Text(reading.type.short).bodyText()
+                if majority == nil { nextStep(reading.type) }
+                if let other = ColorInsights.companion(readings) { neighbour(other) }
+                Text(T("honest.note")).quietText(13)
+            }
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 3)
+            .padding(.bottom, Ink.gap)
+        }
+        .clockGuard()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar(showsLine: false) {
+                if let majority {
+                    Button(T("test.entry"), action: onTest).buttonStyle(InkButtonStyle())
+                    Button(T("reading.take.new", majority.type.title)) { take(majority, for: reading) }.buttonStyle(QuietButtonStyle())
+                } else {
+                    Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle())
+                }
+            }
+        }
+    }
+
+    private func oneStack(_ type: SeasonType, size: CGSize) -> some View {
+        let pins: [PinnedItem] = PinnedItems.pair(items, type: type)
+        let isSmall: Bool = size.height < 640
+        // Titel, Stand, Satz, Hinweis und der feste Knopf brauchen den Rest der Höhe.
+        let room: CGFloat = size.height - 76 - (isSmall ? 160 : 180)
+        let layout = StapelLayout(count: type.railOrder.count, open: Set(pins.map(\.strip)), available: room)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(type.title).heroText(isSmall ? 32 : 40).lineLimit(1)
+            Text(ColorInsights.shortStatus(readings)).bodyText(Ink.quiet)
+            StapelView(colors: type.railOrder, favorites: favorites, layout: layout, pins: pins) { shown = $0 }
+                .edgeToEdge()
+                .padding(.top, isSmall ? 8 : 14)
+            Text(fitText(type)).bodyText().fixedSize(horizontal: false, vertical: true).padding(.top, isSmall ? 8 : 12)
+            Text(ColorInsights.firstSentence(T("honest.note"))).quietText(13).padding(.top, 3)
+        }
+    }
+
+    /// Ein anderer Typ zeigte sich öfter: beide Paletten nebeneinander, links die gültige.
+    private func twoStacks(_ reading: TypeReading, _ majority: ColorInsights.Majority, size: CGSize) -> some View {
+        let isSmall: Bool = size.height < 640
+        let room: CGFloat = size.height - 134 - (isSmall ? 207 : 244)
+        let layout = StapelLayout(count: reading.type.railOrder.count, open: [], available: room)
+        let width: CGFloat = (size.width - 2) / 2
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("majority.title")).heroText(isSmall ? 25 : 32).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 2) {
+                stack(reading.type, layout: layout, inset: Ink.margin).frame(width: width)
+                stack(majority.type, layout: layout, inset: 14).frame(width: width)
+            }
+            .edgeToEdge()
+            .padding(.top, isSmall ? 6 : 14)
+            Text(T("reading.stays", reading.type.title)).quietText().fixedSize(horizontal: false, vertical: true).padding(.top, isSmall ? 6 : 12)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { layerLinks }
+                VStack(alignment: .leading, spacing: 0) { layerLinks }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var layerLinks: some View {
+        Button(T("check.title"), action: onCheck).linkText()
+        Button(T("next.confirm.go"), action: onScan).linkText()
+    }
+
+    private func stack(_ type: SeasonType, layout: StapelLayout, inset: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(type.title).font(Face.font(19, .semibold)).foregroundStyle(Ink.text)
+                Text(ColorInsights.dayCount(readings, of: type)).quietText()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .padding(.leading, inset)
+            .padding(.trailing, 6)
+            .accessibilityElement(children: .combine)
+            StapelView(colors: type.railOrder, favorites: favorites, layout: layout, inset: inset, spokenPrefix: type.title) { shown = $0 }
+                .padding(.top, 8)
+        }
+    }
+
+    private func take(_ majority: ColorInsights.Majority, for reading: TypeReading) {
+        reading.choose(majority.type)
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        Haptics.tick()
+    }
+
     /// Ein anderer Typ zeigte sich klar häufiger. Gewechselt wird nur mit diesem Knopf.
     private func offer(_ majority: ColorInsights.Majority, instead reading: TypeReading) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("majority.title")).sectionText()
             Text(majority.text + " " + T("reading.stays", reading.type.title)).bodyText(Ink.quiet)
-            Button(T("reading.take.new", majority.type.title)) {
-                reading.choose(majority.type)
-                try? context.save()
-                Achievements.evaluate(context: context, badges: badges)
-                Haptics.tick()
-            }
-            .linkText()
+            Button(T("reading.take.new", majority.type.title)) { take(majority, for: reading) }.linkText()
             Button(T("next.confirm.go"), action: onScan).linkText()
             Button(T("test.entry"), action: onTest).linkText()
         }

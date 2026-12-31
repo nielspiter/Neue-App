@@ -54,7 +54,17 @@ light
 9-anprobe-klein -shotStage 2 -seedDemo YES -startTab drape -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 9-ich-klein -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 9-ergebnis-klein -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+# Neue Gestaltung (Stofflagen), „n“ = nur Testversionen; dieselben Zeilen gelten für das kleine iPhone.
+02n-typ-neu -shotStage 2 -seedDemo YES -lookVariant bold
+02n-typ-neu-ohne-teile -shotStage 2 -seedDemo YES -shotNoItems YES -lookVariant bold
+04n-typ-mehrheit-neu -shotStage 2 -seedDemo YES -shotMajority YES -lookVariant bold
+07n-typ-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09n-typ-pl-neu -shotStage 2 -seedDemo YES -lookVariant bold -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+09n-typ-mehrheit-pl-neu -shotStage 2 -seedDemo YES -shotMajority YES -lookVariant bold -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+09n-typ-klein-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 dark
+08n-typ-dunkel-neu -shotStage 2 -seedDemo YES -lookVariant bold
+08n-typ-mehrheit-dunkel-neu -shotStage 2 -seedDemo YES -shotMajority YES -lookVariant bold
 1-fragebogen-haar-dunkel -shotStage 0 -shotQuestion 1
 08-typ-dunkel -shotStage 2 -seedDemo YES
 9-pruefen-dunkel -shotStage 2 -seedDemo YES -shotCheck photo

@@ -494,6 +494,14 @@ enum ColorInsights {
         return count >= 2 ? T("line.confirmed", count) : T("line.open")
     }
 
+    /// „An 3 von 4 Tagen erkannt“ für einen der beiden Typen, die nebeneinander stehen; selbst gewählt, wenn kein Selfie ihn zeigte.
+    static func dayCount(_ readings: [TypeReading], of type: SeasonType) -> String {
+        let days = tally(readings)
+        let count: Int = days.count(type)
+        if count == 0, readings.first?.type == type, readings.first?.isManual == true { return T("palette.manual") }
+        return T("line.mixed", count, days.total)
+    }
+
     /// Verlauf als Tabelle zum Teilen (Semikolon getrennt, ohne Fotos).
     static func exportCSV(_ readings: [TypeReading]) -> String {
         var lines = readings.first.map { ["\(T("export.valid")): \($0.type.title) (\(status(readings)))"] } ?? []
