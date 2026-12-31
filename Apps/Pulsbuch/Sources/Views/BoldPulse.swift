@@ -170,7 +170,7 @@ enum BoldPulse {
         let part = max(share, 0.4)
         let ideal = min(max(leastHero, max(need, leastBody) / part), mostHero)
         let week = min(max(free - ideal, leastWeek), mostWeek)
-        let least = page < 540 ? ideal : max(leastHero, leastBody / part, ideal * 0.8)
+        let least = page < 540 ? ideal : max(leastHero, leastBody / part, ideal * 0.83)
         let hero = min(max(free - week, least), max(min(ideal * 1.1, mostHero), least))
         return Heights(verdict: verdict, hero: hero, week: week, isScrolling: fixed + week + hero > page + 1)
     }
