@@ -381,8 +381,8 @@ struct OverviewView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
                 CSVExportSection()
-                InvoiceArchiveSection(isInForm: false)
                 counts.padding(.top, Self.gap)
+                InvoiceArchiveSection(isInForm: false)
                 skonto.padding(.top, Self.gap)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

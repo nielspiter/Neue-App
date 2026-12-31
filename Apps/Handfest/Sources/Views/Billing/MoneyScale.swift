@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Eine gemeinsame Skala für das Geld auf der Übersicht: oben das Offene (sein überfälliger Teil unten darin), danach das
-/// Eingegangene des Jahres. Reine Rechnung in Cent, getestet.
+/// Die Skala für das offene Geld auf der Übersicht, sein überfälliger Teil unten darin. Das Eingegangene steht als eigenes Feld ohne
+/// Skala darunter: Beides zusammen ergibt keine sinnvolle Summe. Reine Rechnung in Cent, getestet.
 struct MoneyScale: Equatable {
     let open: Int
     /// Teil von `open`, nie mehr.
@@ -14,7 +14,8 @@ struct MoneyScale: Equatable {
         self.paid = max(paid, 0)
     }
 
-    var total: Int { self.open + paid }
+    /// Ende der Skala.
+    var total: Int { self.open }
 
     /// Beträge an der Skala: 1, 2 oder 5 mal eine Zehnerstufe, höchstens fünf Zahlen, mindestens ganze Euro.
     var step: Int {
@@ -34,19 +35,17 @@ struct MoneyScale: Equatable {
     /// Anteil der Skala, 0 bis 1.
     func share(_ cents: Int) -> CGFloat { total > 0 ? CGFloat(cents) / CGFloat(total) : 0 }
 
-    /// Mindesthöhen der drei Felder: Name und Betrag stehen darin.
-    static let openRoom: CGFloat = 112
-    static let lateRoom: CGFloat = 68
-    static let paidRoom: CGFloat = 84
-    static let usual: CGFloat = 300
-    static let highest: CGFloat = 400
+    /// Mindesthöhen der Felder auf der Skala: Name und Betrag stehen darin.
+    static let openRoom: CGFloat = 96
+    static let lateRoom: CGFloat = 66
+    static let usual: CGFloat = 190
+    static let highest: CGFloat = 280
 
     /// Höhe der Skala, bei der jedes Feld seinen Betrag fasst. `nil`: ein Teil ist zu klein dafür, dann liegt die Skala waagerecht.
     var height: CGFloat? {
-        // Noch nichts eingegangen: Liegend steht auch „0,00 €“ da.
-        guard open > 0, paid > 0 else { return nil }
+        guard open > 0 else { return nil }
         var needed: CGFloat = Self.usual
-        let parts: [(cents: Int, room: CGFloat)] = [(open - overdue, Self.openRoom), (overdue, Self.lateRoom), (paid, Self.paidRoom)]
+        let parts: [(cents: Int, room: CGFloat)] = [(open - overdue, Self.openRoom), (overdue, Self.lateRoom)]
         for (index, part) in parts.enumerated() {
             // Alles überfällig: Dann bliebe über dem roten Feld kein Platz für „Noch offen“.
             if part.cents == 0 && index > 0 { continue }
@@ -61,7 +60,7 @@ struct MoneyScale: Equatable {
     }
 }
 
-/// Die Skala mit ihren Beträgen: stehend über die ganze Breite, wo jeder Teil Platz für seine Zahl hat; sonst und bei sehr großer
+/// Die Skala mit ihren Beträgen: stehend über die ganze Breite, wo jeder Teil Platz für seinen Betrag hat, darunter das Eingegangene ohne Skala; sonst und bei sehr großer
 /// Schrift liegend unter dem großen Betrag. „Davon überfällig“ ist eingerückt, es steckt in „Noch offen“.
 struct MoneyScaleView: View {
     let scale: MoneyScale
@@ -84,27 +83,25 @@ struct MoneyScaleView: View {
     // MARK: Stehend
 
     private func upright(_ height: CGFloat) -> some View {
-        let openHeight = height * scale.share(scale.open)
         let lateHeight = height * scale.share(scale.overdue)
         return VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 openAmount
                     .padding(.leading, 20)
-                    .frame(height: openHeight - lateHeight, alignment: .leading)
+                    .frame(height: height - lateHeight, alignment: .leading)
                 if scale.overdue > 0 { lateField(lateHeight) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.band)
+            .frame(height: height)
+            .overlay(alignment: .trailing) { uprightTicks.frame(width: Self.ruler) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
             paidAmount
-                .padding(.leading, 20)
-                .padding(.trailing, Self.ruler)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: height - openHeight)
                 .background(Self.paidTint)
-                .overlay(alignment: .top) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
         }
-        .frame(height: height)
-        .overlay(alignment: .trailing) { uprightTicks.frame(width: Self.ruler) }
     }
 
     private var openAmount: some View {
@@ -133,10 +130,14 @@ struct MoneyScaleView: View {
     }
 
     private var paidAmount: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("overview.paidYear")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-            Text(T("overview.byPayday")).font(.app(.subheadline)).foregroundStyle(Palette.ink)
-            amount(scale.paid, size: 30, color: Palette.ink)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("overview.paidYear")).font(.app(.body, .medium))
+                Text(T("overview.byPayday")).font(.app(.subheadline))
+            }
+            .foregroundStyle(Palette.ink)
+            Spacer(minLength: 0)
+            amount(scale.paid, size: 28, color: Palette.ink).layoutPriority(1)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -227,8 +228,7 @@ struct MoneyScaleView: View {
             let fields: [(from: Int, to: Int, color: Color)] = [
                 (0, scale.open, Palette.term),
                 (late, scale.open, Palette.canvas),
-                (late, scale.open, Palette.alert.opacity(0.45)),
-                (scale.open, scale.total, Palette.lime)
+                (late, scale.open, Palette.alert.opacity(0.45))
             ]
             for field in fields {
                 let x = size.width * scale.share(field.from)
@@ -238,8 +238,7 @@ struct MoneyScaleView: View {
             for (index, share) in tickShares.enumerated() where index > 0 {
                 let length: CGFloat = index % 10 == 0 ? bar : (index % 5 == 0 ? 14 : 8)
                 let line = CGRect(x: min(size.width * share, size.width - 1), y: 0, width: 1, height: length)
-                let ink = share <= scale.share(scale.open) ? Palette.ink : Palette.onLime
-                context.fill(Path(line), with: .color(ink.opacity(index % 10 == 0 ? 0.8 : 0.4)))
+                context.fill(Path(line), with: .color(Palette.ink.opacity(index % 10 == 0 ? 0.8 : 0.4)))
             }
             for mark in scale.marks {
                 let text = context.resolve(Text(MoneyScale.label(mark)).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))

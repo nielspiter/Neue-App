@@ -124,13 +124,13 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertFalse(SendFiles.isComplete([], includeXML: false))
     }
 
-    // MARK: Übersicht: eine Skala für offen, überfällig und eingegangen
+    // MARK: Übersicht: eine Skala für das Offene, das Eingegangene daneben ohne
 
     func testMoneyScaleIsLabeledWithoutGaps() {
         let scale = MoneyScale(open: 282_352, overdue: 134_887, paid: 191_390)
-        XCTAssertEqual(scale.total, 473_742, "Überfälliges ist Teil des Offenen und zählt nicht noch einmal")
+        XCTAssertEqual(scale.total, 282_352, "Überfälliges ist Teil des Offenen, Eingegangenes zählt nicht dazu")
         XCTAssertEqual(scale.step, 100_000)
-        XCTAssertEqual(scale.marks, [100_000, 200_000, 300_000, 400_000])
+        XCTAssertEqual(scale.marks, [100_000, 200_000])
         XCTAssertEqual(MoneyScale.label(100_000).filter(\.isNumber), "1000")
         for total in [150, 9_900, 40_000, 777_777, 123_456_789] {
             let marks = MoneyScale(open: total, overdue: 0, paid: 0).marks
@@ -145,13 +145,12 @@ final class SpitzenplanTests: XCTestCase {
         XCTAssertLessThanOrEqual(height, MoneyScale.highest)
         XCTAssertGreaterThanOrEqual(height * scale.share(scale.open - scale.overdue), MoneyScale.openRoom - 0.01)
         XCTAssertGreaterThanOrEqual(height * scale.share(scale.overdue), MoneyScale.lateRoom - 0.01)
-        XCTAssertGreaterThanOrEqual(height * scale.share(scale.paid), MoneyScale.paidRoom - 0.01)
         XCTAssertNil(MoneyScale(open: 0, overdue: 0, paid: 0).height, "leer")
         XCTAssertNil(MoneyScale(open: 0, overdue: 0, paid: 500).height)
         XCTAssertNil(MoneyScale(open: 100_000, overdue: 500, paid: 50_000).height, "zu klein für seine Zahl")
         XCTAssertNil(MoneyScale(open: 100_000, overdue: 100_000, paid: 50_000).height, "alles überfällig")
         XCTAssertNotNil(MoneyScale(open: 100_000, overdue: 0, paid: 50_000).height)
-        XCTAssertNil(MoneyScale(open: 100_000, overdue: 0, paid: 0).height, "liegend steht auch 0,00 € eingegangen da")
+        XCTAssertNotNil(MoneyScale(open: 100_000, overdue: 0, paid: 0).height)
         XCTAssertEqual(MoneyScale(open: 100, overdue: 300, paid: -5), MoneyScale(open: 100, overdue: 100, paid: 0))
     }
 }
