@@ -5,6 +5,7 @@ light
 01b-sprache -shotStage 0 -shotQuestion 0
 01c-land -shotStage 0 -shotQuestion 1
 02b-start-leer -shotStage 2
+02n-start-leer-neu -shotStage 2 -lookVariant bold
 05b-briefe-leer -shotStage 2 -startTab letters
 02-start -shotStage 2 -seedDemo YES
 03-ankunftstag -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt
@@ -97,7 +98,19 @@ light
 31-amt-link-gross -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-kuendigung-grund-gross -shotStage 2 -seedDemo YES -shotSample notice -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-einspruch-vorbei-gross -shotStage 2 -seedDemo YES -shotSample overpay -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung des Starts (nur Testversionen): Kalender, sicherer Tag vorbei, Betrugsverdacht, Polnisch, größte Schrift.
+02n-start-neu -shotStage 2 -seedDemo YES -lookVariant bold
+29n-sicher-vorbei-start-neu -shotStage 2 -seedDemo YES -shotSample payover -lookVariant bold
+22n-betrug-start-neu -shotStage 2 -seedDemo YES -shotSample qrcode -lookVariant bold
+24n-ohne-briefdatum-start-neu -shotStage 2 -seedDemo YES -shotSample undated -lookVariant bold
+15n-start-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+15n-sicher-vorbei-start-neu-pl -shotStage 2 -seedDemo YES -shotSample payover -lookVariant bold -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+15n-start-neu-us -shotStage 2 -seedDemo YES -lookVariant bold -briefklar.language en -AppleLanguages (en) -AppleLocale en_US
+07n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09n-profil-neu -shotStage 2 -seedDemo YES -startTab profile -lookVariant bold
 dark
+08n-start-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
+29n-sicher-vorbei-start-neu-dunkel -shotStage 2 -seedDemo YES -shotSample payover -lookVariant bold
 18-amt-link-dunkel -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES
 18-kuendigung-grund-dunkel -shotStage 2 -seedDemo YES -shotSample notice -shotOpen YES
 18-einspruch-vorbei-dunkel -shotStage 2 -seedDemo YES -shotSample overpay -shotOpen YES

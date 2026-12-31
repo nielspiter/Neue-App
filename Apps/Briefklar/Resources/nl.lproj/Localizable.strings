@@ -521,3 +521,14 @@
 "letterdate.body" = "Die staat meestal rechtsboven. Vul niet de dag in waarop de brief aankwam. Kun je de datum niet lezen, annuleer dan en geef de dag van aankomst op.";
 "scam.prize" = "Geld voor een prijsvraag naar een rekening in het buitenland: dat is een bekende truc.";
 "scam.officialPay" = "Controleer vóór het betalen de ontvanger en het rekeningnummer op de pagina van de instantie die je zelf opent. Gebruik niet de link of code uit de brief.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"home.noAdvice" = "Geen juridisch advies";
+"day.check" = "nakijken";
+"day.pay" = "betalen";
+"day.respond" = "antwoord";
+"day.appear" = "afspraak";
+"day.documents" = "papieren";
+"day.other" = "termijn";
+"day.count" = "Brieven: %d";

@@ -320,6 +320,7 @@ enum AllData {
         SenderProfile.delete()
         ReplyPDF.deleteAll()
         UserDefaults.standard.removeObject(forKey: WordsPage.detailedKey)
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         AppLang.choose("")
     }
 }

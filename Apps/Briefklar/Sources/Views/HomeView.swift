@@ -6,6 +6,8 @@ import PhotoCore
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
     @State private var path: [Stop] = []
     let onScan: () -> Void
@@ -15,8 +17,13 @@ struct HomeView: View {
     /// So viele weitere Briefe stehen auf dem Start, der Rest in der Liste.
     private static let limit = 5
 
+    /// Neue Gestaltung mit Kalender; bei sehr großer Schrift bleibt der bisherige Aufbau.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
+
     var body: some View {
-        let open = Letters.sortedOpen(cases, now: today)
+        let open: [LetterCase] = isBold ? Dringlichkeit.sorted(cases, now: today) : Letters.sortedOpen(cases, now: today)
+        // Ohne einen einzigen Tag im Zeitraum gibt es keinen Kalender, dann steht hier die bisherige Seite.
+        let board: FristKalender? = isBold ? FristKalender.board(open, now: today) : nil
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -24,14 +31,17 @@ struct HomeView: View {
                         .accessibilityAddTraits(.isHeader)
                     if cases.isEmpty {
                         firstLetter
+                    } else if let board {
+                        KalenderStart(items: open, board: board, freeText: freeText, onOpen: { path = $0 }, onShowAll: onShowAll)
+                            .padding(.top, 10)
                     } else if let next = open.first {
                         NextLetter(item: next) { path = [.letter(next)] }.padding(.top, 14)
                         others(Array(open.dropFirst()))
                     } else {
                         allDone
                     }
-                    if !core.purchases.hasAccess {
-                        Text(T("home.free", core.gate.freeScansLeft)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                    if board == nil, let freeText {
+                        Text(freeText).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 32)
                     }
@@ -54,6 +64,8 @@ struct HomeView: View {
             }
         }
     }
+
+    private var freeText: String? { core.purchases.hasAccess ? nil : T("home.free", core.gate.freeScansLeft) }
 
     @ViewBuilder
     private func others(_ items: [LetterCase]) -> some View {

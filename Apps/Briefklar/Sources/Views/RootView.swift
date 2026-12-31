@@ -258,7 +258,7 @@ enum ScreenshotSupport {
     }
     /// `-shotWriter YES`: „Als Brief schreiben“ gleich öffnen.
     static var opensWriter: Bool { UserDefaults.standard.bool(forKey: "shotWriter") }
-    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear|over|stated|french|pin|maybe|covered|office|overpay|notice`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
+    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear|over|stated|french|pin|maybe|covered|office|overpay|payover|notice`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
     static var sample: String {
         #if DEBUG
         return UserDefaults.standard.string(forKey: "shotSample") ?? ""
@@ -300,6 +300,11 @@ enum ScreenshotSupport {
             letter.deadline.periodAmount = 4
             letter.deadline.periodUnit = "weeks"
             letter.otherDeadlinesRaw = nil
+            return letter
+        }
+        if name == "payover" {
+            // Der sichere Tag der Zahlung ist seit einigen Tagen vorbei: heute klären.
+            letter.letterDate = Letters.dayString(Calendar.current.date(byAdding: .day, value: -37, to: .now) ?? .now)
             return letter
         }
         if name == "overpay" {

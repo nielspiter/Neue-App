@@ -10,6 +10,7 @@ struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @AppStorage(AppLang.key) private var appLanguage = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var language = OnboardingStore.load()["language"] ?? "app"
     @State private var country = Letters.country
     @State private var path: [Page] = []
@@ -33,6 +34,7 @@ struct ProfileScreen: View {
                         }
                     }
                     .padding(.top, 28)
+                    if LookVariant.isTestBuild { lookMenu }
                     Text(T("profile.independent")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft).lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 24)
@@ -64,6 +66,19 @@ struct ProfileScreen: View {
         Button(action: action) { ValueRow(title: title, value: value) }
             .buttonStyle(.plain)
             .overlay(alignment: .top) { if !isFirst { Rule() } }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookMenu: some View {
+        Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            ValueRow(title: T("look.title"), value: (LookVariant(rawValue: lookRaw) ?? .classic).title)
+        }
+        .overlay(alignment: .top) { Rule() }
+        .accessibilityIdentifier("profile.lookVariant")
     }
 
     private func goBack() {

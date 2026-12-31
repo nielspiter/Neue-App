@@ -521,3 +521,14 @@
 "letterdate.body" = "Es steht meist oben rechts. Nimm nicht den Tag, an dem der Brief ankam. Ist das Datum nicht zu lesen, brich hier ab und gib stattdessen den Ankunftstag an.";
 "scam.prize" = "Geld für ein Gewinnspiel auf ein Konto im Ausland: Das ist eine bekannte Masche.";
 "scam.officialPay" = "Prüfe Empfänger und Kontonummer auf der selbst geöffneten Seite des Amts, bevor du zahlst. Nimm dafür nicht den Link oder Code aus dem Brief.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"home.noAdvice" = "Keine Rechtsberatung";
+"day.check" = "prüfen";
+"day.pay" = "zahlen";
+"day.respond" = "antworten";
+"day.appear" = "Termin";
+"day.documents" = "Unterlagen";
+"day.other" = "Frist";
+"day.count" = "Briefe: %d";

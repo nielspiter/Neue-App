@@ -521,3 +521,14 @@
 "letterdate.body" = "Zwykle jest u góry po prawej. Nie należy wpisywać dnia, w którym list przyszedł. Jeśli daty nie da się odczytać, anuluj i podaj dzień doręczenia.";
 "scam.prize" = "Pieniądze za loterię na konto za granicą: to znane oszustwo.";
 "scam.officialPay" = "Przed zapłatą sprawdź odbiorcę i numer konta na samodzielnie otwartej stronie urzędu. Nie używaj linku ani kodu z listu.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"home.noAdvice" = "To nie jest porada prawna";
+"day.check" = "sprawdź";
+"day.pay" = "płatność";
+"day.respond" = "odpowiedź";
+"day.appear" = "wizyta";
+"day.documents" = "dokumenty";
+"day.other" = "termin";
+"day.count" = "Pisma: %d";

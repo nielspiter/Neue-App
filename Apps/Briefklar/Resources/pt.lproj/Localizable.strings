@@ -521,3 +521,14 @@
 "letterdate.body" = "Costuma estar em cima, à direita. Não indique o dia em que a carta chegou. Se a data não se conseguir ler, cancele e indique o dia de chegada.";
 "scam.prize" = "Dinheiro para um sorteio numa conta no estrangeiro: é uma burla conhecida.";
 "scam.officialPay" = "Antes de pagar, verifique o destinatário e o número de conta na página do serviço aberta por si. Não use a ligação nem o código da carta.";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"home.noAdvice" = "Não é aconselhamento jurídico";
+"day.check" = "verificar";
+"day.pay" = "pagar";
+"day.respond" = "responder";
+"day.appear" = "marcação";
+"day.documents" = "papéis";
+"day.other" = "prazo";
+"day.count" = "Cartas: %d";

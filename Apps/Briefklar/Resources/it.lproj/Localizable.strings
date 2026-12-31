@@ -521,3 +521,14 @@
 "letterdate.body" = "Di solito è in alto a destra. Non inserire il giorno in cui la lettera è arrivata. Se la data non si legge, annulla e indica il giorno di arrivo.";
 "scam.prize" = "Soldi per un concorso a premi su un conto all’estero: è una truffa nota.";
 "scam.officialPay" = "Prima di pagare, controlla destinatario e numero di conto sulla pagina dell’ufficio aperta da te. Non usare il link o il codice della lettera.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"home.noAdvice" = "Nessuna consulenza legale";
+"day.check" = "verifica";
+"day.pay" = "pagare";
+"day.respond" = "rispondi";
+"day.appear" = "incontro";
+"day.documents" = "documenti";
+"day.other" = "scadenza";
+"day.count" = "Lettere: %d";
