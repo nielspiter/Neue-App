@@ -10,28 +10,20 @@ struct WelcomePage: View {
     let onNext: () -> Void
     /// So viel der Breite zeigt noch das volle Foto.
     @State private var split: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let image = Demo.image(.cornerBefore) {
-                    PhotoSlice(image: image)
-                        .overlay { tidySide }
-                        .overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
-                        .overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12).opacity(split < 1 ? 1 : 0) }
-                        .exampleTag()
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("welcome.photo.a11y"))
-                }
-                PageTitle(text: T("q.welcome.title")).padding(.horizontal, Style.gutter).padding(.top, 14)
-                Text(T("q.welcome.sub")).font(.body).foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.top, 10)
+        GeometryReader { geo in
+            // Kleines iPhone (SE: rund 570 Punkte über dem Knopf) und größte Schrift: flacheres Foto, damit Überschrift und Text im ersten Bild stehen.
+            let isTight = isLarge || geo.size.height < 620
+            ScrollView {
+                WholeBlocks(viewport: isTight ? geo.size.height - 20 : .infinity) { content(geo.size, isTight: isTight) }
                     .padding(.bottom, 28)
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .leichtPage()
         .bottomArea {
             Button(CoreText.current("common.continue"), action: onNext).buttonStyle(.yellow)
@@ -45,12 +37,45 @@ struct WelcomePage: View {
         }
     }
 
+    @ViewBuilder
+    private func content(_ size: CGSize, isTight: Bool) -> some View {
+        if let image = Demo.image(.cornerBefore) {
+            let part: Double = isTight ? Self.photoPart(image.size, page: size, isLarge: isLarge) : 1
+            let top: Double = Self.photoTop(part)
+            PhotoSlice(image: image, top: top, height: part)
+                .overlay { tidySide(top: top, height: part) }
+                .overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
+                .overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12).opacity(split < 1 ? 1 : 0) }
+                .exampleTag()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("welcome.photo.a11y"))
+        }
+        PageTitle(text: T("q.welcome.title"), size: isTight ? 36 : 42, tallest: isTight ? 44 : 56).padding(.horizontal, Style.gutter).padding(.top, 14)
+        Text(T("q.welcome.sub")).font(.body).foregroundStyle(Style.ink)
+            // Größer stünde neben Foto und Überschrift kein ganzer Absatz mehr im ersten Bild.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 10)
+    }
+
+    /// Anteil des Fotos, der neben Überschrift und Text noch Platz hat.
+    static func photoPart(_ photo: CGSize, page: CGSize, isLarge: Bool) -> Double {
+        let full: CGFloat = page.width * CGFloat(PhotoCrop(size: photo).ratio)
+        guard full > 0 else { return 1 }
+        let wanted: CGFloat = isLarge ? min(page.height * 0.27, 220) : page.height - 230
+        return Double(min(1, max(120, wanted) / full))
+    }
+
+    /// Der Ausschnitt liegt um den Stuhl, etwas unter der Mitte des Fotos.
+    static func photoTop(_ part: Double) -> Double { min(1 - part, max(0, 0.53 - part / 2)) }
+
     /// Rechts der Linie dieselbe Ecke aufgeräumt.
-    @ViewBuilder private var tidySide: some View {
+    @ViewBuilder private func tidySide(top: Double, height: Double) -> some View {
         if let after = Demo.image(.cornerAfter) {
             GeometryReader { geo in
                 let edge = geo.size.width * split
-                PhotoSlice(image: after)
+                PhotoSlice(image: after, top: top, height: height)
                     .mask(alignment: .leading) { Rectangle().padding(.leading, edge) }
                 Rectangle().fill(.white).frame(width: 3).offset(x: edge - 1.5)
             }

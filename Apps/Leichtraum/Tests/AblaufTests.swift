@@ -269,4 +269,30 @@ final class ZonenStandUndAngebotTests: XCTestCase {
         XCTAssertFalse(FirstOffer.claim(hasAccess: false, hasProducts: true, defaults: defaults))
         defaults.removePersistentDomain(forName: name)
     }
+
+    /// Kleines iPhone: Was über dem festen Knopf nicht mehr ganz passt, beginnt erst darunter.
+    @MainActor
+    func testNoBlockIsCutAboveTheFixedButton() {
+        let cut = WholeBlocks.tops([400, 60, 60, 80], viewport: 500)
+        XCTAssertEqual(cut.tops, [0, 400, 500, 560])
+        XCTAssertEqual(cut.total, 640)
+        XCTAssertEqual(WholeBlocks.tops([300, 200], viewport: 500).tops, [0, 300], "Passt genau")
+        XCTAssertEqual(WholeBlocks.tops([300, 900], viewport: 500).tops, [0, 300], "Höher als der Ausschnitt")
+        XCTAssertEqual(WholeBlocks.tops([300, 400], viewport: .infinity).tops, [0, 300])
+    }
+
+    /// Erste Seite: Auf dem kleinen iPhone wird das Foto flacher und bleibt ganz im Bild.
+    @MainActor
+    func testWelcomePhotoLeavesRoomForTheText() {
+        let photo = CGSize(width: 1024, height: 1250), page = CGSize(width: 375, height: 569)
+        let normal = WelcomePage.photoPart(photo, page: page, isLarge: false)
+        let large = WelcomePage.photoPart(photo, page: page, isLarge: true)
+        XCTAssertLessThan(normal, 1)
+        XCTAssertLessThan(large, normal)
+        for part in [normal, large, 1] {
+            let top = WelcomePage.photoTop(part)
+            XCTAssertGreaterThanOrEqual(top, 0)
+            XCTAssertLessThanOrEqual(top + part, 1.0001)
+        }
+    }
 }

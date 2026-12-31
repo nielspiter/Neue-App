@@ -81,16 +81,11 @@ struct LeichtPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 16)
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if isLarge || geo.size.height < 700 { compactPage } else { page }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .leichtPage()
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -103,40 +98,66 @@ struct LeichtPaywall: View {
 
     // MARK: Aufbau
 
-    @ViewBuilder
     private var page: some View {
-        header
-        photos.padding(.top, 14)
-        promiseText.padding(.top, 12).padding(.horizontal, Style.gutter)
-        plans.padding(.top, 8).padding(.horizontal, Style.gutter)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header(size: 36, tallest: 40)
+                photos().padding(.top, 14)
+                promiseText.padding(.top, 12).padding(.horizontal, Style.gutter)
+                plans.padding(.top, 8).padding(.horizontal, Style.gutter)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
     }
 
-    /// Größte Schrift: Preise zuerst, das Bild darunter.
-    @ViewBuilder
-    private var largePage: some View {
-        header
-        Group {
-            plans.padding(.top, 10)
-            // Der Knopf rollt mit: Fest am unteren Rand deckte er das zweite Abo zu.
-            buyButton.padding(.top, 16)
-            notNowButton
-            finePrint.padding(.top, 14)
+    /// Beide Abos und der Kaufknopf stehen fest, darüber rollt der Rest. In größter Schrift stehen die Bedingungen vor dem Bild.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                header(size: 26, tallest: 34)
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if offers.isEmpty { plans.padding(.top, 14).padding(.horizontal, Style.gutter) }
+                if isLarge {
+                    chargeText.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12).padding(.horizontal, Style.gutter)
+                    reminderText.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 8).padding(.horizontal, Style.gutter)
+                    promiseText.padding(.top, 20).padding(.horizontal, Style.gutter)
+                    photos().padding(.top, 24)
+                    VStack(alignment: .leading, spacing: 0) {
+                        restoreLink
+                        termsLink
+                        privacyLink
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.vertical, 12)
+                } else {
+                    photos(height: isEarly ? 100 : 128).padding(.top, 12)
+                    promiseText.padding(.top, 10).padding(.horizontal, Style.gutter)
+                    reminderText.padding(.top, 6).padding(.horizontal, Style.gutter)
+                    links.padding(.horizontal, Style.gutter)
+                }
+            }
+            if !offers.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    Hairline()
+                    plans
+                    if !isLarge { chargeText.padding(.top, 4) }
+                    buyButton.padding(.top, 10)
+                    notNowButton
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, isEarly ? 2 : 10)
+            }
         }
-        .padding(.horizontal, Style.gutter)
-        photos.padding(.top, 24)
-        VStack(alignment: .leading, spacing: 0) {
-            promiseText.padding(.bottom, 12)
-            restoreLink
-            termsLink
-            privacyLink
-        }
-        .padding(.horizontal, Style.gutter)
-        .padding(.top, 12)
     }
 
-    private var header: some View {
-        // In größter Schrift bleibt die Überschrift kleiner, damit der Preis im ersten Bild steht.
-        PageHeader(title: T("paywall.headline"), size: 36, tallest: 40) {
+    private func header(size: CGFloat, tallest: CGFloat) -> some View {
+        PageHeader(title: T("paywall.headline"), size: size, tallest: tallest) {
             RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).accessibilityIdentifier("paywall.close")
         }
     }
@@ -146,23 +167,32 @@ struct LeichtPaywall: View {
     /// Der letzte fertige Raum mit beiden Fotos; ohne ihn zeigt die Seite das mitgelieferte Beispiel.
     private var ownRoom: Space? { spaces.first { $0.isFinished && $0.beforePhoto != nil && $0.afterPhoto != nil } }
 
-    private var photos: some View {
+    /// Ohne `height` fast quadratische Hälften, sonst flachere.
+    private func photos(height: CGFloat? = nil) -> some View {
         let room = ownRoom
         let before = room.flatMap { PhotoStore.image($0.beforePhoto) } ?? Demo.image(.drawerBefore)
         let after = room.flatMap { PhotoStore.image($0.afterPhoto) } ?? Demo.image(.drawerAfter)
         let isExample = room == nil || Demo.isDrawer(room?.beforePhoto)
         return HStack(spacing: 2) {
-            half(before).overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
-            half(after).overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12) }
+            half(before, height: height).overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
+            half(after, height: height).overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12) }
         }
         .exampleTag(isExample)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isExample ? T("example") + ": " + caption : caption)
     }
 
-    private func half(_ image: UIImage?) -> some View {
-        Color.clear
-            .aspectRatio(195.0 / 200.0, contentMode: .fit)
+    @ViewBuilder
+    private func half(_ image: UIImage?, height: CGFloat?) -> some View {
+        if let height {
+            filled(Color.clear.frame(height: height), image)
+        } else {
+            filled(Color.clear.aspectRatio(195.0 / 200.0, contentMode: .fit), image)
+        }
+    }
+
+    private func filled<Frame: View>(_ frame: Frame, _ image: UIImage?) -> some View {
+        frame
             .frame(maxWidth: .infinity)
             .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
             .clipped()
@@ -191,26 +221,26 @@ struct LeichtPaywall: View {
         }
     }
 
-    /// Bei normaler Schrift steht der Knopf fest im Bild, mit Abbuchung darüber und den drei Links darunter.
-    @ViewBuilder
+    /// Der Knopf steht fest im Bild, mit Abbuchung darüber und den drei Links darunter.
     private var bottom: some View {
-        if !isLarge {
-            VStack(alignment: .leading, spacing: 0) {
-                finePrint.padding(.bottom, 12)
-                buyButton
-                notNowButton
-                HStack(spacing: 8) {
-                    restoreLink
-                    Spacer(minLength: 0)
-                    termsLink
-                    Spacer(minLength: 0)
-                    privacyLink
-                }
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, Style.gutter)
-            .padding(.top, 10)
-            .background(Style.page)
+        VStack(alignment: .leading, spacing: 0) {
+            finePrint.padding(.bottom, 12)
+            buyButton
+            notNowButton
+            links.padding(.top, 4)
+        }
+        .padding(.horizontal, Style.gutter)
+        .padding(.top, 10)
+        .background(Style.page)
+    }
+
+    private var links: some View {
+        HStack(spacing: 8) {
+            restoreLink
+            Spacer(minLength: 0)
+            termsLink
+            Spacer(minLength: 0)
+            privacyLink
         }
     }
 
@@ -243,22 +273,23 @@ struct LeichtPaywall: View {
         }
     }
 
-    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift alles untereinander.
+    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift Preis und Name untereinander.
     private func row(_ offer: PlanLine) -> some View {
         let isOn = offer.id == selected?.id
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-                ring(isOn).padding(.top, isLarge ? 10 : 0)
+            HStack(spacing: 12) {
+                ring(isOn)
                 if isLarge {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name(offer)
-                        // Preis und Zeitraum bleiben in einer Zeile, sonst steht „pro Monat“ abgeschnitten am Knopf.
-                        Text(priceLine(offer)).font(.body).lineLimit(1).minimumScaleFactor(0.5)
-                        details(offer)
+                    // Der volle Preis, darunter Name und Gratis-Tage: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(priceLine(offer)).font(.body)
+                        Text(largeDetail(offer)).font(.footnote).foregroundStyle(Style.mute)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 1) {
@@ -296,17 +327,11 @@ struct LeichtPaywall: View {
         Text(T(offer.isYearly ? "paywall.year" : "paywall.month")).font(.body.weight(.semibold))
     }
 
-    @ViewBuilder
-    private func details(_ offer: PlanLine) -> some View {
-        Group {
-            if let perMonth = offer.perMonth { Text(T("paywall.inMonth", perMonth)) }
-            if let trial = trialText(offer) { Text(trial) }
-        }
-        .font(.subheadline)
-        // Je eine Zeile, damit der Knopf auch auf dem iPhone 17e ganz im ersten Bild steht.
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(Style.mute)
+    /// Größte Schrift: Name und Gratis-Tage in einer Zeile.
+    private func largeDetail(_ offer: PlanLine) -> String {
+        let name: String = T(offer.isYearly ? "paywall.year" : "paywall.month")
+        guard let trial = trialText(offer) else { return name }
+        return name + ", " + trial
     }
 
     /// „26,99 € pro Jahr“, der Betrag halbfett.
@@ -360,11 +385,23 @@ struct LeichtPaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
-                .font(isLarge ? .subheadline : .footnote)
-                .foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            small([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
         }
+    }
+
+    /// Nur Abbuchung, Verlängerung und Kündigung; die Erinnerung steht dann für sich.
+    @ViewBuilder
+    private var chargeText: some View {
+        if let offer = selected { small(offer.terms(now: CoreClock.now)) }
+    }
+
+    @ViewBuilder
+    private var reminderText: some View {
+        if let offer = selected, let note = reminderNote(offer) { small(note) }
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Erinnerung nur versprechen, wenn sie kommen kann; der Tag ist der, an dem der Kern sie wirklich plant.
