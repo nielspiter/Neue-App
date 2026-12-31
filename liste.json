@@ -1,23 +1,23 @@
 [
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-teurer,03-wache-neu-viele-preise,04-wache-treffer-neu,08-detail-oben-neu,03-wache-neu-pl,03-wache-neu-groesste-schrift,03-wache-neu-dunkel"
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-groesste-schrift-deutlich-lichter,02n-heute-neu-ein-check,09n-dunkel-heute-neu-deutlich-lichter"
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "10-verspaetet-umstieg-zu-kurz,10-verspaetet-umstieg-zu-kurz-neu,03-fluege-beispiele-neu,07-heute-boarding-in-5-min-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu-pl,10-verspaetet-umstieg-zu-kurz-neu-groesste-schrift,10-verspaetet-umstieg-zu-kurz-neu-dunkel"
+  "namen": "02n-heute-neu,02n-heute-neu-ein-foto,02n-heute-neu-licht-taeuscht,07n-heute-gross-neu,19n-pl-heute-neu,08n-heute-dunkel-neu"
  },
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "tests": "ja",
-  "namen": "n7-neu-ergebnis,ne-neu-ergebnis-geraten,ng-neu-ergebnis-foto,ni-neu-ergebnis-lang,nj-neu-ergebnis-pflanze,n2-neu-gefahr,nm-neu-ergebnis-pl,nq-neu-ergebnis-dunkel"
+  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-moeglich,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-unlesbar,3n-ergebnis-neu-alle-allergene,9n-pl-kein-treffer-neu,8n-dunkel-ergebnis-neu"
  }
 ]
