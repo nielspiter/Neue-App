@@ -670,3 +670,4 @@
 "look.bold" = "New";
 "me.log.open" = "Open logbook";
 "paywall.renewsLine" = "%@, renews automatically";
+"pay.cancelAnytime" = "Cancel anytime.";

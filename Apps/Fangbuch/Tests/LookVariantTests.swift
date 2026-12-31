@@ -61,6 +61,48 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BoldTodayMath.minor(scale: 349.0 / 52), 1)
     }
 
+    // MARK: Bezahlseite
+
+    /// Der Fisch liegt samt Band vor dem Ende des Maßbands, und daneben haben die Worte Platz, auf jedem iPhone und bei jeder Art.
+    func testPaywallSceneFitsTheWidth() {
+        for width in [375, 393, 420, 440] as [CGFloat] {
+            for info in [ExampleCatch.info, LengthInfo.estimated(low: 8, mid: 9, high: 10), LengthInfo.estimated(low: 95, mid: 100, high: 105)] {
+                for size in BoldPaySize.all {
+                    let layout = BoldPayLayout(width: width, info: info, size: size)
+                    let free = width - BoldTodayMath.left * 2
+                    XCTAssertGreaterThan(layout.fish, 0)
+                    XCTAssertLessThanOrEqual(layout.band?.upperBound ?? 0, free * size.share + 0.01)
+                    XCTAssertGreaterThanOrEqual(CGFloat(BoldTodayMath.step(scale: layout.scale)) * layout.scale, 44)
+                    if size.isBeside { XCTAssertGreaterThan(layout.besideRoom, 110) }
+                }
+            }
+        }
+        let example = BoldPayLayout(width: 420, info: ExampleCatch.info, size: .full)
+        XCTAssertEqual(example.scale * 40, 376, accuracy: 0.01, "Das Maßband reicht bis 40, das Band endet bei 38")
+    }
+
+    /// Eine Bedingung mit allem; stehen Betrag und Verlängerung fest am Knopf, stehen sie im Text darüber nicht noch einmal.
+    func testPaywallConditionIsCompleteAndSaidOnce() throws {
+        let defaults = UserDefaults.standard, before = defaults.string(forKey: FangLanguage.key)
+        defer { defaults.set(before, forKey: FangLanguage.key) }
+        let today = try XCTUnwrap(FangClock.day("2026-06-13"))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            defaults.set(language, forKey: FangLanguage.key)
+            XCTAssertNotEqual(T("pay.cancelAnytime"), "pay.cancelAnytime", language)
+            for plan in FangPlan.samples(AppRecipe.config.subscriptions) {
+                let whole = plan.condition(hasAmount: true, today: today), rest = plan.condition(hasAmount: false, today: today)
+                let day = FangPlan.dayText(plan.chargeDay(today: today))
+                XCTAssertTrue(whole.contains(plan.renewalLine), whole)
+                XCTAssertFalse(rest.contains(plan.price.glued), rest)
+                for text in [whole, rest] {
+                    XCTAssertTrue(text.contains(T("pay.cancelAnytime")), text)
+                    XCTAssertTrue(text.contains(T("pay.charge.first", day)), text)
+                    XCTAssertEqual(text.contains(T("pay.trial.short", 7)), plan.trialDays > 0, text)
+                }
+            }
+        }
+    }
+
     // MARK: Ergebnis
 
     private let landscape = CGSize(width: 1536, height: 1024)

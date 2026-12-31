@@ -76,6 +76,10 @@ light
 74-klein-heute-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotSmall YES -lookVariant bold
 75-klein-ergebnis-geschaetzt-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotSmall YES -lookVariant bold
 78-klein-ergebnis-untermassig-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short -shotSmall YES -lookVariant bold
+79-bezahlseite-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold
+80-klein-bezahlseite-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold
+81-klein-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+82-klein-fr-bezahlseite-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold -app.language fr -AppleLanguages (fr)
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
@@ -88,3 +92,4 @@ dark
 63-gewaesser-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab waters
 76-heute-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -lookVariant bold
 77-ergebnis-geschaetzt-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold
+83-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold

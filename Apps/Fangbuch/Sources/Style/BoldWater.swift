@@ -149,7 +149,8 @@ struct BoldWaterColumn: View {
     private static let shafts: [[CGFloat]] = [[0.02, 0.10, -0.12, 0.06], [0.20, 0.27, 0.10, 0.30], [0.42, 0.55, 0.42, 0.70],
                                               [0.68, 0.74, 0.78, 0.95], [0.88, 1.00, 1.05, 1.35]]
 
-    private static func rays(_ context: inout GraphicsContext, _ size: CGSize, _ light: Double) {
+    /// Auch für das Wasser der Bezahlseite.
+    static func rays(_ context: inout GraphicsContext, _ size: CGSize, _ light: Double) {
         let depth = size.height * 0.72
         context.addFilter(.blur(radius: 9))
         let shading = GraphicsContext.Shading.linearGradient(Gradient(colors: [Color.white.opacity(light), Color.white.opacity(0)]),

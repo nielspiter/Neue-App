@@ -670,3 +670,4 @@
 "look.bold" = "Nuevo";
 "me.log.open" = "Abrir el cuaderno";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"pay.cancelAnytime" = "Cancela cuando quieras.";

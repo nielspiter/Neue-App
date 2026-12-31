@@ -43,6 +43,18 @@ struct FangPlan: Identifiable {
         return T("paywall.renewsLine", amount)
     }
 
+    /// Neue Gestaltung, alles in einem: „7 Tage gratis, danach 24,99 € pro Jahr, verlängert sich. Jederzeit kündbar. Erste Abbuchung am …“.
+    /// `hasAmount` = nein, wenn Betrag und Verlängerung schon fest am Knopf stehen: Sie stehen nie zweimal da (reine Logik, getestet).
+    func condition(hasAmount: Bool, today: Date = FangClock.now, calendar: Calendar = TextLanguage.calendar) -> String {
+        var start: [String] = []
+        if trialDays > 0 { start.append(T("pay.trial.short", trialDays)) }
+        if hasAmount { start.append(renewalLine) }
+        let first: String = T("pay.charge.first", Self.dayText(chargeDay(today: today, calendar: calendar), calendar: calendar))
+        let cancel: String = T("pay.cancelAnytime")
+        let lead: String = start.isEmpty ? "" : start.joined(separator: ", ") + ". "
+        return lead + cancel + " " + first
+    }
+
     /// Mit dem Tag der ersten Abbuchung: nach der Probezeit, sonst heute (reine Logik, getestet).
     func chargeText(today: Date, calendar: Calendar = TextLanguage.calendar) -> String {
         let first = T("pay.charge.first", Self.dayText(chargeDay(today: today, calendar: calendar), calendar: calendar))
