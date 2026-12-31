@@ -81,11 +81,16 @@ struct ListintaPaywall: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Reicht der Platz nicht (lange Texte, kleines iPhone), zeigt das Foto nur fünf Zeilen um die markierte: Der Kauf mit allen Angaben bleibt im Bild.
-            ViewThatFits(in: .vertical) {
-                content(geo.size.height)
-                content(geo.size.height, shortPhoto: true)
-                ScrollView { content(geo.size.height, shortPhoto: true) }.scrollBounceBehavior(.basedOnSize)
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile) und größte Schrift: Beide Abos und der Knopf sind ohne Rollen zu sehen.
+            if big || geo.size.height < 700 {
+                compactPage
+            } else {
+                // Reicht der Platz nicht (lange Texte), zeigt das Foto nur fünf Zeilen um die markierte: Der Kauf mit allen Angaben bleibt im Bild.
+                ViewThatFits(in: .vertical) {
+                    content(geo.size.height)
+                    content(geo.size.height, shortPhoto: true)
+                    ScrollView { content(geo.size.height, shortPhoto: true) }.scrollBounceBehavior(.basedOnSize)
+                }
             }
         }
         .background(ZKStyle.page.ignoresSafeArea())
@@ -102,17 +107,14 @@ struct ListintaPaywall: View {
 
     private func content(_ height: CGFloat, shortPhoto: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            head
-            if !big { example(short: shortPhoto).padding(.top, 24) }
-            if !big { Spacer(minLength: 20) }
-            plans.padding(.top, big ? 16 : 0)
-            if !big { free.padding(.top, 14) }
-            if !big { fineprint.padding(.top, 6) }
+            head()
+            example(lines: shortPhoto ? 5 : nil).padding(.top, 24)
+            Spacer(minLength: 20)
+            plans
+            free.padding(.top, 14)
+            fineprint.padding(.top, 6)
             buy.padding(.top, 14)
-            if big { free.padding(.top, 20) }
-            if big { fineprint.padding(.top, 12) }
-            links.padding(.top, big ? 12 : 4)
-            if big { example(short: false).padding(.top, 24) }
+            links.padding(.top, 4)
         }
         .frame(maxWidth: .infinity, minHeight: max(0, height - 16), alignment: .topLeading)
         .padding(.horizontal, ZKStyle.margin)
@@ -120,9 +122,43 @@ struct ListintaPaywall: View {
         .padding(.bottom, 4)
     }
 
-    private var head: some View {
+    /// Beide Abos und der Kaufknopf stehen fest, darüber rollt der Rest. In größter Schrift stehen die Bedingungen vor dem Beispiel.
+    private var compactPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                head(size: big ? 34 : 28, largest: 40).padding(.horizontal, ZKStyle.margin).padding(.top, 12)
+                // Ohne Preise von Apple gibt es nichts festzuhalten: Meldung und „Erneut versuchen“ rollen mit.
+                if offers.isEmpty { plans.padding(.horizontal, ZKStyle.margin).padding(.top, 16) }
+                if big {
+                    fineprint.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.horizontal, ZKStyle.margin).padding(.top, 14)
+                    free.padding(.horizontal, ZKStyle.margin).padding(.top, 20)
+                    example(lines: nil).padding(.horizontal, ZKStyle.margin).padding(.top, 24)
+                } else {
+                    example(lines: 3).padding(.horizontal, ZKStyle.margin).padding(.top, 14)
+                    free.padding(.horizontal, ZKStyle.margin).padding(.top, 12)
+                }
+                links.padding(.horizontal, ZKStyle.margin).padding(.top, big ? 12 : 2)
+            }
+            if !offers.isEmpty {
+                VStack(spacing: 0) {
+                    plans
+                    if !big { fineprint.padding(.top, 8) }
+                    buy.padding(.top, 10)
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Text darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, ZKStyle.margin)
+                .padding(.bottom, 10)
+            }
+        }
+        // Beim Rollen läuft nichts unter die Uhr.
+        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(ZKStyle.page, ignoresSafeAreaEdges: .top) }
+    }
+
+    private func head(size: CGFloat = 34, largest: CGFloat = 48) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(T("paywall.headline")).font(.system(size: ZKStyle.fitting(T("paywall.headline"), size: 34, largest: 48, width: ZKStyle.contentWidth - 60), weight: .semibold))
+            Text(T("paywall.headline")).font(.system(size: ZKStyle.fitting(T("paywall.headline"), size: size, largest: largest, width: ZKStyle.contentWidth - 60), weight: .semibold))
                 .tracking(-0.8).foregroundStyle(ZKStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -135,14 +171,14 @@ struct ListintaPaywall: View {
     }
 
     /// Die Beispiel-Packung mit dem Strich auf der Gelatine, als Beispiel benannt und mit denselben Regeln gerechnet wie jedes Ergebnis.
-    @ViewBuilder private func example(short: Bool) -> some View {
+    @ViewBuilder private func example(lines: Int?) -> some View {
         if let demo = DemoData.reading() {
             let results = Rules.results(for: demo, overrides: [:], profile: IntroView.exampleProfile)
             if let main = HomeSpot.bigItem(results) {
                 let title = T("mark.example", demo.product.name, IntroView.exampleProfile.diets.map(\.title).joined(separator: ", "))
                 let word = (results.map(\.worst).max() ?? .fits).word
                 VStack(alignment: .leading, spacing: 10) {
-                    if !big { LabelPhoto(verdict: main.worst, height: short ? LabelPhoto.fiveLines(width: ZKStyle.contentWidth) : nil) }
+                    if !big { LabelPhoto(verdict: main.worst, lines: lines) }
                     MarkedText(words: MarkedWord.split([main], closing: ""))
                     Text(T("mark.pair", title, word))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
@@ -189,19 +225,18 @@ struct ListintaPaywall: View {
             Haptics.tick()
             chosen = offer.id
         } label: {
-            HStack(alignment: big ? .top : .center, spacing: 12) {
+            HStack(spacing: 12) {
                 Circle()
                     .strokeBorder(on ? ZKStyle.ink : ZKStyle.quiet, lineWidth: on ? 7.5 : 1.8)
                     .frame(width: 24, height: 24)
-                    .padding(.top, big ? 10 : 0)
                 if big {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(name).font(ZKStyle.text(17, weight: .semibold))
-                        Text(offer.price).font(ZKStyle.text(17, weight: .semibold))
-                        Text(period).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                        Text(trial).font(ZKStyle.text(15))
+                    // Der volle Preis mit Zeitraum, darunter Name und Gratis-Tage: So passen beide Abos und der Knopf auf jedes iPhone.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(offer.price + " " + (offer.yearly ? T("paywall.yearly") : T("paywall.monthly"))).font(.body.weight(.semibold))
+                        Text(name + ", " + trial).font(.footnote)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
@@ -234,7 +269,12 @@ struct ListintaPaywall: View {
                 if buying {
                     ProgressView().tint(ZKStyle.onInk)
                 } else {
-                    Text(offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start"))
+                    let title = offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start")
+                    if big {
+                        Text(title).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                    } else {
+                        Text(title)
+                    }
                 }
             }
             .buttonStyle(ZKBlockButtonStyle())
@@ -251,7 +291,7 @@ struct ListintaPaywall: View {
                 Text(offer.terms(now: CoreClock.now))
                 if let hint = reminder(offer) { Text(hint) }
             }
-            .font(ZKStyle.text(big ? 15 : 13))
+            .font(big ? .footnote : ZKStyle.text(13))
             .foregroundStyle(ZKStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

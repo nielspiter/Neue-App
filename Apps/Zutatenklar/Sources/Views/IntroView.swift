@@ -16,15 +16,30 @@ struct IntroView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        GeometryReader { geo in
+            // Kleines iPhone (SE: 647 Punkte ohne Statuszeile): Titel, Foto und Wort etwas kleiner, damit nichts angeschnitten ist.
+            if !big && geo.size.height < 700 { smallPage } else { page }
+        }
+        .background(ZKStyle.page.ignoresSafeArea())
+    }
+
+    private var smallPage: some View {
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                title(34).padding(.horizontal, ZKStyle.margin).padding(.top, 12)
+                text.padding(.horizontal, ZKStyle.margin).padding(.top, 10)
+                example(small: true).padding(.horizontal, ZKStyle.margin).padding(.top, 14)
+            }
+            footer.padding(.horizontal, ZKStyle.margin).padding(.vertical, 8)
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("intro.title")).font(.system(size: ZKStyle.fitting(T("intro.title"), size: 40, largest: 60, width: ZKStyle.contentWidth), weight: .semibold))
-                    .tracking(-1).foregroundStyle(ZKStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("intro.text")).font(ZKStyle.text(19)).foregroundStyle(ZKStyle.ink).lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-                example.padding(.top, 24)
+                title(40)
+                text.padding(.top, 14)
+                example(small: false).padding(.top, 24)
                 // Größte Schrift: Der Preis läuft mit, der Knopf bleibt unten stehen.
                 if big { price.padding(.top, 24) }
             }
@@ -38,7 +53,18 @@ struct IntroView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page)
         }
-        .background(ZKStyle.page.ignoresSafeArea())
+    }
+
+    private func title(_ size: CGFloat) -> some View {
+        Text(T("intro.title")).font(.system(size: ZKStyle.fitting(T("intro.title"), size: size, largest: 60, width: ZKStyle.contentWidth), weight: .semibold))
+            .tracking(-1).foregroundStyle(ZKStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var text: some View {
+        Text(T("intro.text")).font(ZKStyle.text(19)).foregroundStyle(ZKStyle.ink).lineSpacing(2)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var footer: some View {
@@ -55,15 +81,18 @@ struct IntroView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder private var example: some View {
+    @ViewBuilder private func example(small: Bool) -> some View {
         if let demo = DemoData.reading() {
             let results = Rules.results(for: demo, overrides: [:], profile: Self.exampleProfile)
             if let main = HomeSpot.bigItem(results) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("mark.example", demo.product.name, Self.exampleProfile.diets.map(\.title).joined(separator: ", ")))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
-                    if !big { LabelPhoto(verdict: main.worst, spoken: spoken(results, main: main)).padding(.top, 10) }
-                    MarkerHero(title: main.ingredient.printed, field: main.field, verdict: main.worst, size: big ? 62 : 54).padding(.top, 12)
+                    if !big {
+                        LabelPhoto(verdict: main.worst, spoken: spoken(results, main: main),
+                                   lines: small ? 5 : nil).padding(.top, 10)
+                    }
+                    MarkerHero(title: main.ingredient.printed, field: main.field, verdict: main.worst, size: big ? 62 : small ? 46 : 54).padding(.top, 12)
                 }
             }
         }
@@ -89,17 +118,18 @@ struct LabelPhoto: View {
     /// Für VoiceOver; `nil`, wenn dieselben Zutaten direkt darunter als Text stehen.
     var spoken: String?
     /// Zeigt nur einen Teil des Fotos rund um die markierte Zeile, die in jeder Sprache in der Mitte liegt; `nil` = ganz.
-    var height: CGFloat?
+    var lines: Int?
 
-    /// Höhe für fünf ganze Zeilen. Das Foto zeigt neun, beides mit etwas Luft (`ROWS` in `tools/make_demo_photos.py`).
-    static func fiveLines(width: CGFloat) -> CGFloat? {
-        guard let size = DemoData.labelPhoto()?.image.size, size.width > 0 else { return nil }
-        let full = width * size.height / size.width
-        return full * 5.48 / 9.05
+    /// Höhe für so viele ganze Zeilen um die markierte. Das Foto zeigt neun, beides mit etwas Luft (`ROWS` in `tools/make_demo_photos.py`).
+    private var height: CGFloat? {
+        guard let lines, let size = DemoData.labelPhoto()?.image.size, size.width > 0 else { return nil }
+        let full = ZKStyle.contentWidth * size.height / size.width
+        return full * (CGFloat(lines) + 0.48) / 9.05
     }
 
     /// So viel rückt das Foto im gekürzten Ausschnitt nach unten: Der Produktname steht etwas abgesetzt und bleibt ganz im Bild.
-    private var lift: CGFloat { (height ?? 0) * 0.16 / 5.48 }
+    /// Bei drei Zeilen steht er nicht im Bild.
+    private var lift: CGFloat { lines == 5 ? (height ?? 0) * 0.16 / 5.48 : 0 }
 
     var body: some View {
         if let photo = DemoData.labelPhoto() {
