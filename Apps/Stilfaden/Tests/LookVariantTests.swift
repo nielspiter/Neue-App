@@ -96,6 +96,52 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Alle Zusammenstellungen, Säume und Höhen: Kein Name liegt auf der Nadel. Entweder endet der letzte über ihr, oder sie endet vor ihnen.
+    func testNeedleNeverTouchesNames() {
+        let order: [GarmentCategory] = [.outerwear, .top, .dress, .bottom, .shoes, .bag, .accessory]
+        for mask in 1..<(1 << order.count) {
+            let kinds: [GarmentCategory] = order.indices.filter { mask & (1 << $0) != 0 }.map { order[$0] }
+            guard kinds.count <= StagePlan.maxPieces else { continue }
+            for hem in [CGFloat(330), 425, 504] {
+                for height in stride(from: CGFloat(200), through: 700, by: 10) {
+                    for extra in [CGFloat(0), 20] { checkNeedle(kinds, height: height, hem: hem, extra: extra) }
+                }
+            }
+        }
+    }
+
+    private func checkNeedle(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat, extra: CGFloat) {
+        let scale: CGFloat = height / StagePlan.tall(kinds, hem: hem)
+        let isAside: Bool = StagePlan.needleDodges(kinds, height: height, hem: hem, extra: extra)
+        let eye: CGPoint = StagePlan.needle(kinds, hem: hem, aside: isAside)
+        let length: CGFloat = StagePlan.needleLength(kinds, hem: hem, scale: scale, aside: isAside) + 3
+        let turn = CGFloat(StagePlan.needleAngle(aside: isAside) * Double.pi / 180)
+        let note: String = "\(kinds.map(\.rawValue)) \(height) \(hem)"
+        XCTAssertGreaterThan(length, 20, note)
+        XCTAssertLessThan(eye.y * scale, height, note)
+        if isAside {
+            let tip: CGFloat = eye.x * scale + length * cos(turn)
+            XCTAssertLessThanOrEqual(tip, StagePlan.size.width * scale + StagePlan.labelGap - 7, note)
+            XCTAssertGreaterThan(eye.y * scale + length * sin(turn), 0, note)
+        } else {
+            let tops: [CGFloat] = StagePlan.labels(kinds, height: height, hem: hem, extra: extra)
+            let compact: Bool = StagePlan.isCompact(kinds)
+            let last: CGFloat = (tops.last ?? 0) + StagePlan.block(kinds[kinds.count - 1], compact: compact) + extra
+            let highest: CGFloat = eye.y * scale + length * sin(turn)
+            XCTAssertLessThanOrEqual(last, highest, note)
+        }
+    }
+
+    /// Die üblichen Kombis behalten die liegende Nadel, vier und sechs Teile bekommen die steile daneben.
+    func testNeedleDodgesOnlyWhenItMust() {
+        let area = CGSize(width: 420, height: 560)
+        for kinds in [[GarmentCategory.top, .bottom], [.top, .bottom, .shoes], [.dress, .shoes]] {
+            XCTAssertFalse(StagePlan.needleDodges(kinds, height: high(kinds, in: area), extra: 20), "\(kinds)")
+        }
+        XCTAssertTrue(StagePlan.needleDodges([.top, .bottom, .shoes, .bag], height: 550))
+        XCTAssertTrue(StagePlan.needleDodges([.outerwear, .top, .bottom, .shoes, .bag, .accessory], height: 550))
+    }
+
     // MARK: Beispiele für Bildschirmfotos
 
     #if DEBUG

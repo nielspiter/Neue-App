@@ -675,6 +675,7 @@ enum OnlyOne {
 /// Eine Kombi wie angezogen: links die Figur aus den eigenen Fotos, durch sie der Faden, rechts die Namen.
 struct OutfitStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     let pieces: [Garment]
     /// Teile je Art im Schrank; `nil` = nur Namen, ohne „Tauschen“ (geteiltes Bild, Kombi bauen).
     var owned: [GarmentCategory: Int]?
@@ -700,7 +701,7 @@ struct OutfitStage: View {
             // Rechts bleiben mindestens 118 Punkte für die Namen.
             factor = max(min((size.height - 10) / tall, (size.width - 201) / StagePlan.size.width), 0.3)
             x = 28
-            labelX = x + StagePlan.size.width * factor + 43
+            labelX = x + StagePlan.size.width * factor + StagePlan.labelGap
             labelWidth = max(size.width - labelX - 12, 60)
         }
     }
@@ -711,11 +712,16 @@ struct OutfitStage: View {
         let ids = items.map(\.uid)
         GeometryReader { geo in
             let hem = StagePlan.hemLine(of: items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) })
-            let tall = StagePlan.tall(kinds, hem: hem), needle = StagePlan.needle(kinds, hem: hem)
+            let tall = StagePlan.tall(kinds, hem: hem)
             let scale = Scale(geo.size, tall: tall)
             let wears: Bool = showsWear && StagePlan.fitsWearLine(kinds, height: tall * scale.factor, hem: hem, line: wearLine)
             let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem, extra: wears ? wearLine : 0)
             let pictures = StagePlan.showsBesidePicture(kinds, height: tall * scale.factor)
+            // Mit größerer Schrift werden die Namen höher als gerechnet: Dann steht die Nadel immer neben ihnen.
+            let isAside: Bool = typeSize > .large
+                || StagePlan.needleDodges(kinds, height: tall * scale.factor, hem: hem, extra: wears ? wearLine : 0)
+            let needle: CGPoint = StagePlan.needle(kinds, hem: hem, aside: isAside)
+            let needleLength: CGFloat = StagePlan.needleLength(kinds, hem: hem, scale: scale.factor, aside: isAside)
             ZStack(alignment: .topLeading) {
                 Color.clear
                 Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .both)
@@ -730,8 +736,8 @@ struct OutfitStage: View {
                             .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
                     }
                 }
-                Twine(line: ThreadPath(line: StagePlan.tail(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .start).zIndex(20)
-                Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
+                Twine(line: ThreadPath(line: StagePlan.tail(kinds, hem: hem, aside: isAside).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn, ends: .start).zIndex(20)
+                Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, angle: StagePlan.needleAngle(aside: isAside), length: needleLength)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                     PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds), showsPicture: pictures, showsWear: wears) { onTap(garment) }

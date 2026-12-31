@@ -699,7 +699,9 @@ enum StagePlan {
             tops.append(top)
             free = top + blocks[index]
         }
-        var limit = height
+        // Der letzte Name endet über der Nadel. Weicht sie aus, gehört den Namen die ganze Höhe.
+        let isAside: Bool = needleDodges(kinds, height: height, hem: hem, extra: extra)
+        var limit: CGFloat = isAside ? height : min(height, needleTop(kinds, height: height, hem: hem))
         for index in tops.indices.reversed() {
             tops[index] = max(min(tops[index], limit - blocks[index]), 0)
             limit = tops[index]
@@ -729,6 +731,30 @@ enum StagePlan {
         return (needle(kinds, hem: hem).y - 24) * scale - 6
     }
 
+    /// Bei mehr als drei Teilen, oder wenn die Namen nicht über die Nadel passen, steht sie steil zwischen Figur und Namen.
+    static func needleDodges(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem, extra: CGFloat = 0) -> Bool {
+        let compact: Bool = isCompact(kinds)
+        guard !compact else { return true }
+        let sum: CGFloat = kinds.reduce(0) { $0 + block($1, compact: compact) + extra }
+        return sum > needleTop(kinds, height: height, hem: hem)
+    }
+
+    /// Abstand der Namen von der Figur, in Punkten der Fläche.
+    static let labelGap: CGFloat = 43
+
+    static func needleAngle(aside: Bool) -> Double { aside ? -50 : -14 }
+
+    /// Länge der Nadel in Punkten der Fläche. Neben den Namen endet die Spitze immer mit etwas Luft vor ihnen.
+    static func needleLength(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem, scale: CGFloat, aside: Bool) -> CGFloat {
+        let full: CGFloat = 92 * scale / 0.924
+        guard aside else { return full }
+        let eye: CGFloat = needle(kinds, hem: hem, aside: true).x * scale
+        let room: CGFloat = size.width * scale + labelGap - 8 - eye
+        let turn = CGFloat(needleAngle(aside: true) * Double.pi / 180)
+        // Der Rahmen der Nadel ist drei Punkte länger als sie selbst.
+        return min(full, room / cos(turn) - 3)
+    }
+
     /// Fadenbögen durch die Figur, jedes Ende liegt auf einem Teil.
     static func arcs(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> Path {
         var path = Path()
@@ -755,21 +781,27 @@ enum StagePlan {
     private static func isDressOnly(_ kinds: [GarmentCategory]) -> Bool { kinds.contains(.dress) && !kinds.contains(.shoes) }
 
     /// Letzter Bogen über den Schuhen bis zum Öhr der Nadel, ohne Schuhe aus dem Saum heraus.
-    static func tail(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> Path {
+    static func tail(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem, aside: Bool = false) -> Path {
         var path = Path()
-        let needle = self.needle(kinds, hem: hem)
+        let needle = self.needle(kinds, hem: hem, aside: aside)
+        let angle: Double = needleAngle(aside: aside)
         guard kinds.contains(.shoes) else {
             let start = isDressOnly(kinds) ? CGPoint(x: 140, y: 414) : CGPoint(x: 137, y: hem - 26)
             path.move(to: start)
-            path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: Needle.before(needle, angle: -14, by: 46))
+            path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: Needle.before(needle, angle: angle, by: aside ? 24 : 46))
             return path
         }
         path.move(to: CGPoint(x: 140, y: hem + 44))
-        path.addCurve(to: needle, control1: CGPoint(x: 158, y: hem + 90), control2: Needle.before(needle, angle: -14, by: 38))
+        path.addCurve(to: needle, control1: CGPoint(x: 158, y: hem + 90), control2: Needle.before(needle, angle: angle, by: aside ? 24 : 38))
         return path
     }
 
-    static func needle(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> CGPoint {
+    /// Öhr der Nadel. `aside`: dicht neben den Schuhen oder dem Saum, im freien Streifen vor den Namen.
+    static func needle(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem, aside: Bool = false) -> CGPoint {
+        if aside {
+            if kinds.contains(.shoes) { return CGPoint(x: 180, y: hem + 80) }
+            return CGPoint(x: 180, y: isDressOnly(kinds) ? 470 : hem + 6)
+        }
         if kinds.contains(.shoes) { return CGPoint(x: 261, y: hem + 82) }
         return CGPoint(x: 261, y: isDressOnly(kinds) ? 444 : hem + 2)
     }
