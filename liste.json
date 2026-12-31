@@ -1,72 +1,309 @@
 [
  {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "50-pausiert,50-pausiert-neu,50-pausiert-neu-gross,50-pausiert-neu-pl,50-pausiert-neu-dunkel,51-lange-nichts,51-lange-nichts-neu,51-lange-nichts-neu-gross,52-ueber-90-tage-neu"
+  "namen": "13-schaden-start,13-schaden-start-neu,13-schaden-start-neu-gross,13-schaden-dringend-neu,13-schaden-dringend-neu-gross,13-nichts-erkannt,13-nichts-erkannt-neu,13-nichts-erkannt-neu-gross,13-nichts-erkannt-neu-pl,13-nichts-erkannt-neu-dunkel"
  },
  {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "20-foto-zu-dunkel,20-foto-zu-dunkel-neu,20-foto-zu-dunkel-neu-gross,20-foto-zu-dunkel-neu-pl,20-foto-zu-dunkel-neu-dunkel,21-zeit-ist-um,21-zeit-ist-um-neu,21-zeit-ist-um-neu-gross,21-zeit-ist-um-neu-pl"
+  "namen": "9an-vergleich-leer-neu,11-foto-zu-dunkel,11n-foto-zu-dunkel-neu,11n-foto-zu-dunkel-neu-pl,11n-foto-zu-dunkel-neu-groesste-schrift,12-vergleich-ein-foto,12n-vergleich-ein-foto-neu,12n-vergleich-ein-foto-neu-pl,12n-vergleich-ein-foto-neu-groesste-schrift,12n-vergleich-ein-foto-neu-dunkel"
  },
  {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef-stilfaden-end",
+  "app": "Pfotencheck",
+  "zweig": "claude/pruef2-pfotencheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "90-hose-fehlt,90-hose-fehlt-neu,90-hose-fehlt-neu-gross,90-hose-fehlt-neu-dunkel,klein-90-hose-fehlt-neu-pl,91-mehrere-personen,91-mehrere-personen-neu,91-mehrere-personen-neu-gross,klein-91-mehrere-personen-neu-pl"
+  "namen": "kein-tier,kein-tier-neu,kein-tier-neu-dunkel,kein-tier-neu-gross,kein-tier-neu-pl,kein-tier-gift-neu,gefressen-unbekannt,gefressen-unbekannt-neu,gefressen-unbekannt-neu-gross,gefressen-unbekannt-neu-pl"
  },
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "00-erster-tag-woerter,00-erster-tag-woerter-neu,00-erster-tag-woerter-neu-gross,00-erster-tag-woerter-neu-pl,11b-schwach,11b-schwach-neu,11b-schwach-neu-gross,11b-schwach-neu-pl,11b-schwach-neu-dunkel"
+  "namen": "keine-liste,keine-liste-neu,keine-liste-neu-dunkel,keine-liste-neu-gross,keine-liste-neu-pl,lexikon-nichts,lexikon-nichts-neu,lexikon-nichts-neu-dunkel,lexikon-nichts-neu-gross,lexikon-nichts-neu-pl"
+ },
+ {
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "80-ergebnis-offen,80-ergebnis-offen-neu,82-ergebnis-offen-neu-pl,83-ergebnis-offen-neu-gross,84-ergebnis-offen-neu-dunkel,6-aufteilen-leer,85-aufteilen-leer-neu,87-aufteilen-leer-neu-pl,88-aufteilen-leer-neu-gross"
+ },
+ {
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "privat-w10f-fehlerseite-ohne-netz,privat-w10h-ohne-netz-neu,privat-w10k-ohne-netz-neu-pl,privat-w10l-ohne-netz-neu-groesste-schrift,privat-w10g-kein-teil,privat-w10m-kein-teil-neu,privat-w10n-kein-teil-neu-pl,privat-w10o-kein-teil-neu-groesste-schrift,privat-w09y-dunkel-kein-teil-neu"
+ },
+ {
+  "app": "Briefklar",
+  "zweig": "claude/pruef2-briefklar",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02b-start-leer,34-kein-brief-ergebnis,02n-start-leer-neu,02n-start-leer-neu-dunkel,02n-start-leer-neu-groesste-schrift,02n-start-leer-neu-pl,34n-kein-brief-ergebnis-neu,34n-kein-brief-ergebnis-neu-groesste-schrift,34n-kein-brief-ergebnis-neu-pl"
+ },
+ {
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "10-frist-um,12b-akte-abgelehnt,10n-frist-um-neu,10n-frist-um-neu-dunkel,10n-frist-um-neu-groesste-schrift,10n-frist-um-neu-pl,12n-akte-abgelehnt-neu,12n-akte-abgelehnt-neu-groesste-schrift,12n-akte-abgelehnt-neu-pl"
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "00-leere-garage,00n-leere-garage-neu,00n-leere-garage-neu-dunkel,04c-foto-unklar,04cn-foto-unklar-neu,d4cn-foto-unklar-neu-dunkel,04cn-foto-unklar-neu-gross"
+ },
+ {
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "16-erste-fahrt,16n-erste-fahrt-neu,16n-dunkel-erste-fahrt-neu,28-angabe-fehlt,28-angabe-fehlt-neu,28-dunkel-angabe-fehlt-neu"
+ },
+ {
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "46-foto-zu-dunkel,46n-foto-zu-dunkel-neu,46n-pl-foto-zu-dunkel-neu,46n-foto-zu-dunkel-neu-groesste-schrift,47-fahrplan-leer,47n-fahrplan-leer-neu,47n-pl-fahrplan-leer-neu,47n-fahrplan-leer-neu-groesste-schrift,47n-fahrplan-leer-neu-dunkel"
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "9h-kein-rezept,9h-kein-rezept-neu,9h-kein-rezept-neu-pl,9h-kein-rezept-neu-groesste-schrift,8h-kein-rezept-neu-dunkel,5g-gerettet-leer,5g-gerettet-leer-neu,5g-gerettet-leer-neu-pl,5g-gerettet-leer-neu-groesste-schrift"
+ },
+ {
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "08-monat-leer,63-kontoauszug-pdf,08n-monat-leer-neu,08n-monat-leer-angefangen-neu,08n-monat-leer-neu-dunkel,08n-monat-leer-neu-groesste-schrift,08n-monat-leer-neu-polnisch,63n-kontoauszug-pdf-neu,63n-kontoauszug-pdf-neu-groesste-schrift,63n-kontoauszug-pdf-neu-polnisch"
+ },
+ {
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "01d-fotozugriff-abgelehnt,11b-start-leer-begrenzt,01n-fotozugriff-abgelehnt-neu,01n-fotozugriff-abgelehnt-neu-groesste-schrift,01n-fotozugriff-abgelehnt-neu-polnisch,11n-start-leer-begrenzt-neu,11n-start-leer-begrenzt-neu-dunkel,11n-start-leer-begrenzt-neu-groesste-schrift,11n-start-leer-begrenzt-neu-polnisch"
+ },
+ {
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "00-mappe-leer,00-mappe-leer-neu,00-mappe-leer-neu-dunkel,00-mappe-leer-groesste-schrift-neu,00b-entwurf,00b-entwurf-neu,00b-entwurf-neu-dunkel,00b-entwurf-groesste-schrift-neu"
+ },
+ {
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "1d-gescheitert,1d-gescheitert-neu,1d-gescheitert-neu-dunkel,10f-gescheitert-groesste-schrift-neu,1e-ohne-zuhause,1e-ohne-zuhause-neu,1e-ohne-zuhause-neu-dunkel,10x-ohne-zuhause-groesste-schrift-neu"
+ },
+ {
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "82-foto-kein-netz,83-foto-kein-netz-neu,84-foto-tagesgrenze-neu,88-foto-kein-netz-dunkel-neu,90-foto-kein-netz-groesste-schrift-neu"
+ },
+ {
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "z8-heute-sehr-hoher-wert-neu,z8-heute-sehr-hoher-wert-groesste-schrift-neu"
+ },
+ {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
  },
  {
   "app": "Astrologie",
   "zweig": "claude/pruef2-astrologie",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "05-tagebuch-leer-geburt,05-tagebuch-leer-neu,05-tagebuch-leer-neu-dunkel,05-tagebuch-leer-neu-groesste,05-tagebuch-leer-neu-polnisch,04-muster-keiner,04-muster-keiner-neu,04-muster-keiner-neu-groesste,04-muster-keiner-neu-polnisch"
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "BibelGlaube",
+  "zweig": "claude/pruef2-bibelglaube",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": false,
+  "tests": "ja"
  },
  {
   "app": "Pendelplan",
   "zweig": "claude/pruef2-pendelplan",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "12-heute-leer,12-heute-leer-neu,12-heute-leer-neu-dunkel,12-heute-leer-neu-gross,12-heute-leer-neu-polnisch,12b-ausgaben-start,12b-ausgaben-start-neu,12b-ausgaben-start-neu-gross,12b-ausgaben-start-neu-polnisch"
+  "fotos": false,
+  "tests": "ja"
  },
  {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "v1-unsicher,v2-vergiftung,v1-unsicher-neu,v2-vergiftung-neu,v2-vergiftung-tier-neu,v1-unsicher-gross-neu,v2-vergiftung-gross-neu,v1-unsicher-pl-neu,v2-vergiftung-pl-neu,v1-unsicher-dunkel-neu"
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": false,
+  "tests": "ja"
  },
  {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "v1-nicht-bestaetigt,v2-abgesagt,v1-nicht-bestaetigt-neu,v2-abgesagt-neu,v1-nicht-bestaetigt-gross-neu,v2-abgesagt-gross-neu,v1-nicht-bestaetigt-pl-neu,v2-abgesagt-pl-neu,v1-nicht-bestaetigt-dunkel-neu"
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
+  "fotos": false,
+  "tests": "ja"
  },
  {
-  "app": "SchlafTagebuch",
-  "zweig": "claude/pruef2-schlaftagebuch",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-gestellt-ohne-erlaubnis,04-gestellt-ohne-erlaubnis-neu,04-gestellt-ohne-erlaubnis-groesste-schrift-neu,04-gestellt-ohne-erlaubnis-dunkel-neu,04-gestellt-ohne-erlaubnis-polnisch-neu,07-verlauf-leer,07-verlauf-leer-neu,07-verlauf-leer-groesste-schrift-neu"
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
+  "fotos": false,
+  "tests": "ja"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "16c-pl-kein-klares-zeichen,04-vorsicht"
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Haltungscheck",
+  "zweig": "claude/pruef2-haltungscheck",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Stilfaden",
+  "zweig": "claude/pruef-stilfaden-end",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Paketlotse",
+  "zweig": "claude/pruef2-paketlotse",
+  "fotos": false,
+  "tests": "ja"
+ },
+ {
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
+  "fotos": false,
+  "tests": "ja"
  }
 ]
