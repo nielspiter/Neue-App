@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Valtago photographie tes cartes et tes pièces pour les identifier et évaluer leur état.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Valtago fotografía tus cartas y monedas para identificarlas y valorar su estado.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las imágenes compartidas en la app Fotos. Las fotos existentes no se leen.";

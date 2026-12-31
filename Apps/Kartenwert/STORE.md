@@ -1,4 +1,4 @@
-# Kartenwert (Valtago): Store-Paket (Entwurf, Stand 24.12.2026)
+# Kartenwert (Valtago): Store-Paket (Entwurf, Stand 31.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel und mit dem Ja des Inhabers.
 Grundlage: Code dieses Zweigs und das Datenblatt in `APP.md`. Ersetzt die Fassung vom 14.12.2026, die noch Preisspannen der KI versprach.
@@ -34,25 +34,28 @@ SO GEHT'S
 PREISE MIT HERKUNFT
 • Für Magic: The Gathering, Pokémon und Yu-Gi-Oh! fragt Valtago freie Karten-Datenbanken nach dem Marktpreis in Euro. Dabei stehen Quelle, Datum und oft ein Link zum Nachsehen.
 • Passt der Preis nicht sicher zu deiner Ausgabe, zeigt die App keinen.
-• Für andere Karten und für Münzen gibt es keinen Marktpreis. „Echte Verkäufe ansehen“ öffnet verkaufte Artikel bei eBay. Was du dort findest, trägst du selbst ein.
+• Für andere Karten und für Münzen gibt es keinen Marktpreis. „Verkaufte Karten ansehen“ und „Verkaufte Münzen ansehen“ öffnen eBay. Was du dort findest, trägst du selbst ein.
+• „Preis ohne Foto nachsehen“: gratis, mit der Nummer, die auf der Karte steht. Bei Pokémon geht auch der deutsche Name.
+• Der Marktpreis berücksichtigt den Zustand nicht. Das sagt dir die App auch.
 • Die KI bestimmt das Stück. Preise kommen nie von ihr.
 
 DEIN ORDNER
-• Seiten mit neun Taschen, nach Set und Nummer sortiert. Fehlt eine Nummer, siehst du die leere Tasche.
+• Seiten mit neun Taschen, nach Set und Nummer sortiert. Fehlt eine Nummer, siehst du die leere Tasche. „Nur meine“ blendet leere Taschen aus.
 • Suche, Liste, Münztablett, Anzahl, Kaufpreis und Aufbewahrung.
 • Die Summe zählt nur Stücke mit bekanntem Preis und sagt, wie viele das sind.
 • Wertverlauf je Monat aus Marktpreisen derselben Quelle.
 • Alles als Tabelle für Excel oder Numbers, auch ohne Abo.
 
 ZUSTAND, GRADING, VERKAUFEN
-• Zustand von Mint bis Poor, nach Foto geschätzt, mit sichtbaren Mängeln.
+• Zustand von Mint bis Poor, nach Foto geschätzt, mit sichtbaren Mängeln. Vergleichsbilder helfen dir, ihn selbst einzustellen.
+• „Zentrierung messen“: Mit vier Linien prüfst du, ob das Bild mittig sitzt.
 • Lohnt sich Grading? Die App rechnet mit dem Preis deiner Karte und dem Preis, den du bei bewerteten Karten gefunden hast.
 • Inserat für eine Karte oder ein Paket. Den Preis legst du fest.
 
 GUT ZU WISSEN
 • Kein Konto. Deine Sammlung liegt nur auf deinem iPhone.
-• Zur Auswertung gehen Fotos, Sprache, Land, dein freiwilliger Text und zwei Antworten vom Start über unseren Vermittler an einen KI-Dienst (OpenAI). Wir speichern davon nichts, der KI-Dienst kann Anfragen kurz vorhalten. Die App fragt dich vorher.
-• An die Karten-Datenbanken gehen nur Name, Set, Nummer und Sprache der Karte.
+• Zur Auswertung gehen Fotos, Sprache, Land, dein freiwilliger Text und, wenn du sie beantwortest, die „Fragen zur Sammlung“ über unseren Vermittler an einen KI-Dienst (OpenAI). Wir speichern davon nichts, der KI-Dienst kann Anfragen kurz vorhalten. Die App fragt dich vorher.
+• An die Karten-Datenbanken gehen nur Name, Set, Nummer und Sprache der Karte. Öffnest du eBay, gehen die Suchwörter dorthin.
 • Die KI kann sich irren. Ob ein Stück echt ist, kann die App nicht sagen.
 • Valtago ist unabhängig und nicht mit Kartenherstellern, Cardmarket oder eBay verbunden. Pokémon, Magic: The Gathering und Yu-Gi-Oh! sind Marken ihrer Inhaber.
 
@@ -90,25 +93,28 @@ PRICES YOU CAN CHECK
 • For Magic: The Gathering, Pokémon and Yu-Gi-Oh!, Valtago can ask free card databases for the market price. These prices are in euros. If your iPhone is set to the UK, use "Look up a price without a photo" to see them.
 • Source and date are always shown, often with a link.
 • If the price does not clearly match your edition, the app shows none.
-• "See real sales" opens sold items on eBay. Enter what you find yourself.
+• "See sold cards" and "See sold coins" open eBay. Enter what you find yourself.
+• The price look-up is free and works with the number printed on the card.
+• The market price does not take condition into account. The app tells you so.
 • The AI identifies the piece. Prices never come from it.
 
 YOUR BINDER
-• Pages with nine pockets, sorted by set and number. A missing number shows as an empty pocket.
+• Pages with nine pockets, sorted by set and number. A missing number shows as an empty pocket. "Only mine" hides the empty pockets.
 • Search, list, coin tray, quantity, purchase price and storage.
 • The total counts only pieces with a known price and says how many that is.
 • Monthly value history from market prices of the same source.
 • Everything as a spreadsheet, without a subscription too.
 
 CONDITION, GRADING, SELLING
-• Condition from Mint to Poor, judged from the photo, with visible flaws.
+• Condition from Mint to Poor, judged from the photo, with visible flaws. Comparison pictures help you set it yourself.
+• "Measure centring": check with four lines whether the picture sits in the middle.
 • Is grading worth it? The app uses your card's price and the price you found for graded copies.
 • Listing text for one card or a lot. You set the price.
 
 GOOD TO KNOW
 • No account. Your collection stays on your iPhone only.
-• For identification, photos, language, country, your optional text and two answers from the start go through our relay to an AI service (OpenAI). We store none of it; the AI service may keep requests briefly. The app asks you first.
-• The card databases receive only the card's name, set, number and language.
+• For identification, photos, language, country, your optional text and, if you answer them, the "Questions about your collection" go through our relay to an AI service (OpenAI). We store none of it; the AI service may keep requests briefly. The app asks you first.
+• The card databases receive only the card's name, set, number and language. If you open eBay, the search words go there.
 • The AI can be wrong. The app cannot say whether a piece is genuine.
 • Valtago is independent and not affiliated with card publishers, Cardmarket or eBay. Pokémon, Magic: The Gathering and Yu-Gi-Oh! are trademarks of their owners.
 
@@ -145,25 +151,28 @@ COMMENT ÇA MARCHE
 DES PRIX VÉRIFIABLES
 • Pour Magic: The Gathering, Pokémon et Yu-Gi-Oh!, Valtago demande le prix du marché en euros à des bases de cartes libres. La source et la date sont indiquées, souvent avec un lien.
 • Si le prix ne correspond pas sûrement à ton édition, l'appli n'en montre pas.
-• Pour les autres cartes et les pièces, il n'y a pas de prix du marché. « Voir de vraies ventes » ouvre les objets vendus sur eBay. Tu saisis toi-même ce que tu y trouves.
+• Pour les autres cartes et les pièces, il n'y a pas de prix du marché. « Voir les cartes vendues » et « Voir les pièces vendues » ouvrent eBay. Tu saisis toi-même ce que tu y trouves.
+• « Chercher un prix sans photo » : gratuit, avec le numéro imprimé sur la carte.
+• Le prix du marché ne tient pas compte de l'état. L'appli te le dit aussi.
 • L'IA identifie l'objet. Les prix ne viennent jamais d'elle.
 
 TON CLASSEUR
-• Des pages de neuf pochettes, triées par extension et numéro. Un numéro manquant apparaît comme une pochette vide.
+• Des pages de neuf pochettes, triées par extension et numéro. Un numéro manquant apparaît comme une pochette vide. « Mes cartes » masque les pochettes vides.
 • Recherche, liste, plateau de pièces, quantité, prix d'achat et rangement.
 • Le total ne compte que ce qui a un prix connu et dit combien d'objets cela fait.
 • Évolution par mois, avec les prix du marché d'une même source.
 • Tout en tableau, même sans abonnement.
 
 ÉTAT, GRADATION, VENTE
-• État de Mint à Poor, estimé d'après la photo, avec les défauts visibles.
+• État de Mint à Poor, estimé d'après la photo, avec les défauts visibles. Des images de comparaison t'aident à le régler toi-même.
+• « Mesurer le centrage » : avec quatre lignes, tu vérifies si l'image est bien au milieu.
 • La gradation vaut-elle le coup ? L'appli calcule avec le prix de ta carte et celui que tu as trouvé pour des cartes notées.
 • Annonce pour une carte ou un lot. Tu fixes le prix.
 
 BON À SAVOIR
 • Pas de compte. Ta collection reste uniquement sur ton iPhone.
-• Pour l'analyse, les photos, la langue, le pays, ton texte facultatif et deux réponses du début passent par notre relais vers un service d'IA (OpenAI). Nous n'en gardons rien ; le service d'IA peut conserver brièvement les requêtes. L'appli te demande avant.
-• Les bases de cartes ne reçoivent que le nom, l'extension, le numéro et la langue de la carte.
+• Pour l'analyse, les photos, la langue, le pays, ton texte facultatif et, si tu y réponds, les « Questions sur ta collection » passent par notre relais vers un service d'IA (OpenAI). Nous n'en gardons rien ; le service d'IA peut conserver brièvement les requêtes. L'appli te demande avant.
+• Les bases de cartes ne reçoivent que le nom, l'extension, le numéro et la langue de la carte. Si tu ouvres eBay, les mots de recherche y sont transmis.
 • L'IA peut se tromper. L'appli ne peut pas dire si un objet est authentique.
 • Valtago est indépendante, sans lien avec les éditeurs de cartes, Cardmarket ou eBay. Pokémon, Magic: The Gathering et Yu-Gi-Oh! sont des marques de leurs propriétaires.
 
@@ -200,25 +209,28 @@ ASÍ FUNCIONA
 PRECIOS QUE PUEDES COMPROBAR
 • Para Magic: The Gathering, Pokémon y Yu-Gi-Oh!, Valtago consulta el precio de mercado en euros en bases de datos de cartas libres. Se indican la fuente y la fecha, a menudo con un enlace.
 • Si el precio no corresponde con seguridad a tu edición, la app no muestra ninguno.
-• Para otras cartas y para las monedas no hay precio de mercado. «Ver ventas reales» abre artículos vendidos en eBay. Lo que encuentres lo apuntas tú.
+• Para otras cartas y para las monedas no hay precio de mercado. «Ver cartas vendidas» y «Ver monedas vendidas» abren eBay. Lo que encuentres lo apuntas tú.
+• «Consultar un precio sin foto»: gratis, con el número impreso en la carta.
+• El precio de mercado no tiene en cuenta el estado. La app también te lo dice.
 • La IA identifica la pieza. Los precios nunca vienen de ella.
 
 TU CARPETA
-• Páginas de nueve bolsillos, ordenadas por expansión y número. Si falta un número, ves el bolsillo vacío.
+• Páginas de nueve bolsillos, ordenadas por expansión y número. Si falta un número, ves el bolsillo vacío. «Solo las mías» oculta los bolsillos vacíos.
 • Búsqueda, lista, bandeja de monedas, cantidad, precio de compra y conservación.
 • La suma cuenta solo las piezas con precio conocido y dice cuántas son.
 • Evolución por meses con precios de mercado de la misma fuente.
 • Todo en una tabla, también sin suscripción.
 
 ESTADO, GRADEO, VENTA
-• Estado de Mint a Poor, estimado por la foto, con los defectos visibles.
+• Estado de Mint a Poor, estimado por la foto, con los defectos visibles. Imágenes de comparación te ayudan a ajustarlo tú.
+• «Medir el centrado»: con cuatro líneas compruebas si la imagen está en el centro.
 • ¿Compensa gradearla? La app calcula con el precio de tu carta y el que hayas encontrado para cartas con nota.
 • Anuncio para una carta o un lote. El precio lo pones tú.
 
 BUENO SABER
 • Sin cuenta. Tu colección está solo en tu iPhone.
-• Para el análisis, las fotos, el idioma, el país, tu texto opcional y dos respuestas del inicio pasan por nuestro intermediario a un servicio de IA (OpenAI). No guardamos nada; el servicio de IA puede conservar las solicitudes brevemente. La app te pregunta antes.
-• Las bases de datos solo reciben nombre, expansión, número e idioma de la carta.
+• Para el análisis, las fotos, el idioma, el país, tu texto opcional y, si las respondes, las «Preguntas sobre tu colección» pasan por nuestro intermediario a un servicio de IA (OpenAI). No guardamos nada; el servicio de IA puede conservar las solicitudes brevemente. La app te pregunta antes.
+• Las bases de datos solo reciben nombre, expansión, número e idioma de la carta. Si abres eBay, las palabras de búsqueda llegan allí.
 • La IA puede equivocarse. La app no puede decir si una pieza es auténtica.
 • Valtago es independiente y no está vinculada a editoriales de cartas, Cardmarket ni eBay. Pokémon, Magic: The Gathering y Yu-Gi-Oh! son marcas de sus titulares.
 
@@ -255,25 +267,28 @@ COME FUNZIONA
 PREZZI CHE PUOI CONTROLLARE
 • Per Magic: The Gathering, Pokémon e Yu-Gi-Oh!, Valtago chiede il prezzo di mercato in euro a database di carte liberi. Trovi fonte e data, spesso con un link.
 • Se il prezzo non corrisponde con certezza alla tua edizione, l'app non ne mostra nessuno.
-• Per le altre carte e per le monete non c'è un prezzo di mercato. «Vedi vendite reali» apre gli oggetti venduti su eBay. Quello che trovi lo inserisci tu.
+• Per le altre carte e per le monete non c'è un prezzo di mercato. «Vedi le carte vendute» e «Vedi le monete vendute» aprono eBay. Quello che trovi lo inserisci tu.
+• «Cerca un prezzo senza foto»: gratis, con il numero stampato sulla carta.
+• Il prezzo di mercato non tiene conto dello stato. L'app te lo dice.
 • L'IA riconosce il pezzo. I prezzi non vengono mai dall'IA.
 
 IL TUO RACCOGLITORE
-• Pagine da nove tasche, in ordine di espansione e numero. Se manca un numero, vedi la tasca vuota.
+• Pagine da nove tasche, in ordine di espansione e numero. Se manca un numero, vedi la tasca vuota. «Solo le mie» nasconde le tasche vuote.
 • Ricerca, elenco, vassoio delle monete, quantità, prezzo d'acquisto e conservazione.
 • Il totale conta solo i pezzi con un prezzo noto e dice quanti sono.
 • Andamento mensile con prezzi di mercato della stessa fonte.
 • Tutto in tabella, anche senza abbonamento.
 
 STATO, GRADAZIONE, VENDITA
-• Stato da Mint a Poor, stimato dalla foto, con i difetti visibili.
+• Stato da Mint a Poor, stimato dalla foto, con i difetti visibili. Le immagini di confronto ti aiutano a impostarlo tu.
+• «Misura la centratura»: con quattro linee controlli se l'immagine è al centro.
 • Conviene la gradazione? L'app calcola con il prezzo della tua carta e quello che hai trovato per carte gradate.
 • Annuncio per una carta o un lotto. Il prezzo lo decidi tu.
 
 BUONO A SAPERSI
 • Nessun account. La tua collezione resta solo sul tuo iPhone.
-• Per l'analisi, foto, lingua, paese, il tuo testo facoltativo e due risposte iniziali passano dal nostro intermediario a un servizio di IA (OpenAI). Non conserviamo nulla; il servizio di IA può tenere le richieste per breve tempo. L'app te lo chiede prima.
-• I database ricevono solo nome, espansione, numero e lingua della carta.
+• Per l'analisi, foto, lingua, paese, il tuo testo facoltativo e, se rispondi, le «Domande sulla tua collezione» passano dal nostro intermediario a un servizio di IA (OpenAI). Non conserviamo nulla; il servizio di IA può tenere le richieste per breve tempo. L'app te lo chiede prima.
+• I database ricevono solo nome, espansione, numero e lingua della carta. Se apri eBay, le parole cercate arrivano lì.
 • L'IA può sbagliare. L'app non può dire se un pezzo è autentico.
 • Valtago è indipendente e non è legata a editori di carte, Cardmarket o eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! sono marchi dei rispettivi titolari.
 
@@ -310,25 +325,28 @@ COMO FUNCIONA
 PREÇOS QUE PODES VERIFICAR
 • Para Magic: The Gathering, Pokémon e Yu-Gi-Oh!, o Valtago pede o preço de mercado em euros a bases de dados de cartas livres. A fonte e a data são indicadas, muitas vezes com uma ligação.
 • Se o preço não corresponder com certeza à tua edição, a app não mostra nenhum.
-• Para outras cartas e para moedas não há preço de mercado. «Ver vendas reais» abre artigos vendidos no eBay. O que encontrares, indicas tu.
+• Para outras cartas e para moedas não há preço de mercado. «Ver cartas vendidas» e «Ver moedas vendidas» abrem o eBay. O que encontrares, indicas tu.
+• «Consultar preço sem foto»: grátis, com o número impresso na carta.
+• O preço de mercado não tem em conta o estado. A app também to diz.
 • A IA identifica a peça. Os preços nunca vêm da IA.
 
 O TEU DOSSIÊ
-• Páginas com nove bolsas, por expansão e número. Se faltar um número, vês a bolsa vazia.
+• Páginas com nove bolsas, por expansão e número. Se faltar um número, vês a bolsa vazia. «Só as minhas» esconde as bolsas vazias.
 • Pesquisa, lista, tabuleiro de moedas, quantidade, preço de compra e arrumação.
 • O total conta só as peças com preço conhecido e diz quantas são.
 • Evolução mensal com preços de mercado da mesma fonte.
 • Tudo em tabela, também sem subscrição.
 
 ESTADO, GRADING, VENDA
-• Estado de Mint a Poor, avaliado pela foto, com os defeitos visíveis.
+• Estado de Mint a Poor, avaliado pela foto, com os defeitos visíveis. Imagens de comparação ajudam-te a defini-lo tu.
+• «Medir a centragem»: com quatro linhas vês se a imagem está ao centro.
 • O grading compensa? A app calcula com o preço da tua carta e o que encontraste para cartas com nota.
 • Anúncio para uma carta ou um lote. O preço defines tu.
 
 É BOM SABER
 • Sem conta. A tua coleção fica só no teu iPhone.
-• Para a análise, fotos, idioma, país, o teu texto opcional e duas respostas do início passam pelo nosso intermediário para um serviço de IA (OpenAI). Não guardamos nada; o serviço de IA pode guardar os pedidos por pouco tempo. A app pergunta-te antes.
-• As bases de dados recebem apenas nome, expansão, número e idioma da carta.
+• Para a análise, fotos, idioma, país, o teu texto opcional e, se responderes, as «Perguntas sobre a tua coleção» passam pelo nosso intermediário para um serviço de IA (OpenAI). Não guardamos nada; o serviço de IA pode guardar os pedidos por pouco tempo. A app pergunta-te antes.
+• As bases de dados recebem apenas nome, expansão, número e idioma da carta. Se abrires o eBay, as palavras de pesquisa vão para lá.
 • A IA pode enganar-se. A app não consegue dizer se uma peça é autêntica.
 • O Valtago é independente e não está ligado a editoras de cartas, ao Cardmarket nem ao eBay. Pokémon, Magic: The Gathering e Yu-Gi-Oh! são marcas dos seus titulares.
 
@@ -365,25 +383,28 @@ ZO WERKT HET
 PRIJZEN DIE JE KUNT NAKIJKEN
 • Voor Magic: The Gathering, Pokémon en Yu-Gi-Oh! vraagt Valtago de marktprijs in euro op bij vrije kaartdatabases. Bron en datum staan erbij, vaak met een link.
 • Past de prijs niet zeker bij jouw editie, dan toont de app er geen.
-• Voor andere kaarten en voor munten is er geen marktprijs. “Echte verkopen bekijken” opent verkochte artikelen op eBay. Wat je daar vindt, vul je zelf in.
+• Voor andere kaarten en voor munten is er geen marktprijs. “Verkochte kaarten bekijken” en “Verkochte munten bekijken” openen eBay. Wat je daar vindt, vul je zelf in.
+• “Prijs opzoeken zonder foto”: gratis, met het nummer dat op de kaart staat.
+• De marktprijs houdt geen rekening met de staat. Dat zegt de app je ook.
 • De AI herkent het stuk. Prijzen komen nooit van de AI.
 
 JE MAP
-• Pagina's met negen vakjes, op set en nummer. Mis je een nummer, dan zie je het lege vakje.
+• Pagina's met negen vakjes, op set en nummer. Mis je een nummer, dan zie je het lege vakje. “Alleen de mijne” verbergt de lege vakjes.
 • Zoeken, lijst, muntenblad, aantal, aankoopprijs en bewaarwijze.
 • Het totaal telt alleen stukken met een bekende prijs en zegt hoeveel dat er zijn.
 • Verloop per maand uit marktprijzen van dezelfde bron.
 • Alles als tabel, ook zonder abonnement.
 
 STAAT, GRADEN, VERKOPEN
-• Staat van Mint tot Poor, geschat op basis van de foto, met zichtbare gebreken.
+• Staat van Mint tot Poor, geschat op basis van de foto, met zichtbare gebreken. Vergelijkingsfoto's helpen je om hem zelf in te stellen.
+• “Centrering meten”: met vier lijnen controleer je of de afbeelding in het midden staat.
 • Loont graden? De app rekent met de prijs van je kaart en de prijs die jij bij gegradeerde kaarten hebt gevonden.
 • Advertentie voor één kaart of een partij. Jij bepaalt de prijs.
 
 GOED OM TE WETEN
 • Geen account. Je verzameling staat alleen op je iPhone.
-• Voor de analyse gaan foto's, taal, land, je vrijwillige tekst en twee antwoorden van de start via onze tussendienst naar een AI-dienst (OpenAI). Wij bewaren daar niets van; de AI-dienst kan verzoeken kort bewaren. De app vraagt het je vooraf.
-• De kaartdatabases krijgen alleen naam, set, nummer en taal van de kaart.
+• Voor de analyse gaan foto's, taal, land, je vrijwillige tekst en, als je ze beantwoordt, de “Vragen over je verzameling” via onze tussendienst naar een AI-dienst (OpenAI). Wij bewaren daar niets van; de AI-dienst kan verzoeken kort bewaren. De app vraagt het je vooraf.
+• De kaartdatabases krijgen alleen naam, set, nummer en taal van de kaart. Open je eBay, dan gaan de zoekwoorden daarheen.
 • De AI kan zich vergissen. Of een stuk echt is, kan de app niet zeggen.
 • Valtago is onafhankelijk en niet verbonden met kaartuitgevers, Cardmarket of eBay. Pokémon, Magic: The Gathering en Yu-Gi-Oh! zijn merken van hun eigenaars.
 
@@ -421,25 +442,28 @@ CENY, KTÓRE MOŻESZ SPRAWDZIĆ
 • Dla Magic: The Gathering, Pokémon i Yu-Gi-Oh! Valtago może zapytać wolne bazy kart o cenę rynkową. Te ceny są w euro. Jeśli twój iPhone ma ustawiony region Polska, zobaczysz je przez „Sprawdź cenę bez zdjęcia”.
 • Źródło i data są zawsze podane, często z linkiem.
 • Jeśli cena nie pasuje na pewno do twojego wydania, aplikacja jej nie pokazuje.
-• „Zobacz prawdziwe sprzedaże” otwiera sprzedane przedmioty na eBayu. To, co znajdziesz, wpisujesz samodzielnie.
+• Dla innych kart i monet nie ma ceny rynkowej. „Zobacz sprzedane karty” i „Zobacz sprzedane monety” otwierają eBay. To, co znajdziesz, wpisujesz samodzielnie.
+• Sprawdzanie ceny jest darmowe i działa z numerem wydrukowanym na karcie.
+• Cena rynkowa nie uwzględnia stanu. Aplikacja też ci to mówi.
 • AI rozpoznaje przedmiot. Ceny nigdy nie pochodzą od AI.
 
 TWÓJ SEGREGATOR
-• Strony z dziewięcioma kieszeniami, według dodatku i numeru. Gdy brakuje numeru, widzisz pustą kieszeń.
+• Strony z dziewięcioma kieszeniami, według dodatku i numeru. Gdy brakuje numeru, widzisz pustą kieszeń. „Tylko moje” ukrywa puste kieszenie.
 • Szukanie, lista, taca na monety, liczba sztuk, cena zakupu i sposób przechowywania.
 • Suma liczy tylko sztuki ze znaną ceną i mówi, ile ich jest.
 • Historia wartości po miesiącach z cen rynkowych z tego samego źródła.
 • Wszystko jako tabela, także bez subskrypcji.
 
 STAN, GRADING, SPRZEDAŻ
-• Stan od Mint do Poor, oceniony na podstawie zdjęcia, z widocznymi wadami.
+• Stan od Mint do Poor, oceniony na podstawie zdjęcia, z widocznymi wadami. Zdjęcia porównawcze pomogą ci ustawić go samodzielnie.
+• „Zmierz wyśrodkowanie”: czterema liniami sprawdzisz, czy obrazek jest na środku.
 • Czy grading się opłaca? Aplikacja liczy z ceny twojej karty i ceny, którą znajdziesz dla kart z oceną.
 • Ogłoszenie dla jednej karty lub zestawu. Cenę ustalasz ty.
 
 WARTO WIEDZIEĆ
 • Bez konta. Twoja kolekcja jest tylko na twoim iPhonie.
-• Do analizy zdjęcia, język, kraj, twój opcjonalny tekst i dwie odpowiedzi z początku trafiają przez naszego pośrednika do usługi AI (OpenAI). Niczego z tego nie przechowujemy; usługa AI może krótko przechowywać zapytania. Aplikacja najpierw cię pyta.
-• Bazy kart dostają tylko nazwę, dodatek, numer i język karty.
+• Do analizy zdjęcia, język, kraj, twój opcjonalny tekst i, jeśli odpowiesz, „Pytania o twoją kolekcję” trafiają przez naszego pośrednika do usługi AI (OpenAI). Niczego z tego nie przechowujemy; usługa AI może krótko przechowywać zapytania. Aplikacja najpierw cię pyta.
+• Bazy kart dostają tylko nazwę, dodatek, numer i język karty. Gdy otworzysz eBay, trafią tam słowa wyszukiwania.
 • AI może się mylić. Aplikacja nie powie, czy przedmiot jest autentyczny.
 • Valtago jest niezależne i niepowiązane z wydawcami kart, Cardmarket ani eBayem. Pokémon, Magic: The Gathering i Yu-Gi-Oh! to znaki towarowe ich właścicieli.
 
@@ -455,18 +479,18 @@ PREMIUM
 
 **Co nowego w tej wersji:** Pierwsza wersja: rozpoznawanie kart i monet, segregator z brakującymi numerami, ceny ze źródłem i datą.
 
-## Längen (mit Python gezählt, 24.12.2026)
+## Längen (mit Python gezählt, 31.12.2026)
 
 | Sprache | Name | Untertitel | Werbetext | Stichwörter | Beschreibung |
 | --- | --- | --- | --- | --- | --- |
-| Deutsch | 24/30 | 28/30 | 157/170 | 97/100 | 3118/4000 |
-| English (UK) | 22/30 | 26/30 | 151/170 | 97/100 | 3065/4000 |
-| Français | 24/30 | 29/30 | 160/170 | 97/100 | 3299/4000 |
-| Español | 25/30 | 28/30 | 147/170 | 93/100 | 3133/4000 |
-| Italiano | 23/30 | 27/30 | 140/170 | 97/100 | 3126/4000 |
-| Português (PT) | 24/30 | 25/30 | 142/170 | 90/100 | 3036/4000 |
-| Nederlands | 25/30 | 28/30 | 145/170 | 97/100 | 3056/4000 |
-| Polski | 23/30 | 24/30 | 153/170 | 99/100 | 3175/4000 |
+| Deutsch | 24/30 | 28/30 | 157/170 | 97/100 | 3563/4000 |
+| English (UK) | 22/30 | 26/30 | 151/170 | 97/100 | 3445/4000 |
+| Français | 24/30 | 29/30 | 160/170 | 97/100 | 3740/4000 |
+| Español | 25/30 | 28/30 | 147/170 | 93/100 | 3546/4000 |
+| Italiano | 23/30 | 27/30 | 140/170 | 97/100 | 3516/4000 |
+| Português (PT) | 24/30 | 25/30 | 142/170 | 90/100 | 3420/4000 |
+| Nederlands | 25/30 | 28/30 | 145/170 | 97/100 | 3475/4000 |
+| Polski | 23/30 | 24/30 | 153/170 | 99/100 | 3583/4000 |
 
 ## Offene Punkte (vor dem Einreichen)
 
@@ -475,4 +499,5 @@ PREMIUM
 - **Preis in App Store Connect** anlegen; Vorschlag in `APP.md`.
 - **Datenschutz- und Hilfeseite:** Name, Anschrift und E-Mail trägt der Inhaber ein.
 - **Marken- und Datenrechte:** Spielnamen im Text und Nutzung der Preisdaten (TCGdex, YGOPRODeck) klärt der Inhaber.
+- **Datenschutzseite:** Sie nennt noch „Antworten vom Start“; heute sind es freiwillige „Fragen zur Sammlung“ im Profil.
 - Gegenlesen durch Muttersprachler (FR, ES, IT, PT, NL, PL).
