@@ -1919,6 +1919,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(year.reminderDay, 5)
         XCTAssertEqual(try XCTUnwrap(year.reminder(from: today)), d(2026, 12, 28))
         XCTAssertEqual(year.firstCharge(from: today), d(2026, 12, 30))
+        // Größte Schrift: Am Knopf stehen Tag und Betrag, der ganze Satz beginnt genauso.
+        XCTAssertTrue(year.charge(from: today).contains(d(2026, 12, 30).dayShortYear))
+        XCTAssertTrue(year.terms(from: today).hasPrefix(year.charge(from: today)))
         let text = year.notification(from: today)
         XCTAssertTrue(text.contains(d(2026, 12, 30).dayShort))
         XCTAssertTrue(text.contains(T("premium.manage")))

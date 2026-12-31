@@ -65,11 +65,13 @@ struct Tarif: Identifiable {
         reminderDay.flatMap { Calendar.app.date(byAdding: .day, value: $0, to: today) }
     }
 
-    /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.
-    func terms(from today: Date = MRClock.now) -> String {
-        let first = trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).dayShortYear, price, period) : T("pay.line", price, period)
-        return first + " " + T("pay.renews")
+    /// Tag der ersten Abbuchung, Preis und Zeitraum; ohne Gratis-Test nur Preis und Zeitraum.
+    func charge(from today: Date = MRClock.now) -> String {
+        trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).dayShortYear, price, period) : T("pay.line", price, period)
     }
+
+    /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.
+    func terms(from today: Date = MRClock.now) -> String { charge(from: today) + " " + T("pay.renews") }
 
     var button: String { trialDays > 0 ? T("pay.cta.trial", trialDays) : T("pay.cta.start") }
 
@@ -153,7 +155,8 @@ struct Bezahlseite: View {
         }
     }
 
-    /// Größte Schrift: was man kauft in zwei kurzen Zeilen, dann die Preise, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
+    /// Größte Schrift: was man kauft in zwei kurzen Zeilen, dann die Preise, darunter Verlängerung und Kündigung; Tag und Betrag der ersten Abbuchung
+    /// stehen fest am Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
@@ -163,7 +166,7 @@ struct Bezahlseite: View {
             .foregroundStyle(MR.ink)
             .padding(.top, 8)
             tariffs(list, choice: choice).padding(.top, 12)
-            if let choice { small(choice.terms()).padding(.top, 12) }
+            if choice != nil { small(T("pay.renews")).padding(.top, 12) }
             reminder(choice).padding(.top, 12)
             small(T("pay.freeLimits", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth)).padding(.top, 24)
             free
@@ -251,7 +254,12 @@ struct Bezahlseite: View {
             .buttonStyle(MRButtonStyle())
             .disabled(tarif == nil || isBuying)
             .accessibilityIdentifier("buy")
-            if let tarif, !large { MRCenteredNote(text: tarif.terms()).padding(.top, 8) }
+            if let tarif {
+                // Größte Schrift: nur Tag und Betrag, etwas kleiner, damit beide Tarife darüber Platz haben.
+                MRCenteredNote(text: large ? tarif.charge() : tarif.terms())
+                    .dynamicTypeSize(...(large ? DynamicTypeSize.accessibility1 : .accessibility5))
+                    .padding(.top, 8)
+            }
         }
     }
 
@@ -325,12 +333,25 @@ private struct TarifRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private var price: some View {
-        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-            Text(tarif.price).mr(.amountLarge).foregroundStyle(MR.ink)
-            Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
+    @ViewBuilder private var price: some View {
+        if typeSize.isAccessibilitySize {
+            // „29,99 € pro Jahr“ in einer Zeile; der Preis je Monat steht nur als Zusatz darunter.
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(tarif.price).mr(.amountLarge).foregroundStyle(MR.ink).layoutPriority(1)
+                    Text(T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
+                }
+                if let month = tarif.perMonth { Text(T("pay.perMonthValue", month)).mr(.note).foregroundStyle(MR.sub) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+        } else {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(tarif.price).mr(.amountLarge).foregroundStyle(MR.ink)
+                Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
+            }
+            .lineLimit(1)
+            .fixedSize()
         }
-        .lineLimit(1)
-        .fixedSize()
     }
 }
