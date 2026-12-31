@@ -13,6 +13,9 @@ struct AccessOffer: Identifiable {
     var product: Product?
     var id: String { kind.rawValue }
 
+    /// Was nach dem Kauf passiert: beim Abo Betrag, Zeitraum und Verlängerung, beim Einmalkauf, dass nichts weiter abgebucht wird.
+    var condition: String { kind == .yearly ? T("access.fine.yearly", price) : T("access.fine.lifetime") }
+
     @MainActor
     static func current(_ purchases: Purchases) -> [AccessOffer] {
         #if DEBUG
@@ -58,7 +61,7 @@ struct RestoreNotice: Equatable {
 
 /// Bezahlseite „Voll“: höchstens fünf der eigenen Papiere als Fächer, vorn eines mit seiner Fundstelle. Darunter, was „Voll“ bringt
 /// und was gratis bleibt, die beiden Käufe und die Bedingung des gewählten. Bei sehr großer Schrift stehen die Preise ganz
-/// oben und alles scrollt mit, auch der Kaufknopf. Kauf und Wiederherstellen laufen über `Purchases` des Kerns; die Texte folgen
+/// oben, Kaufknopf und Bedingung bleiben fest, der Rest rollt. Kauf und Wiederherstellen laufen über `Purchases` des Kerns; die Texte folgen
 /// der in Folenda gewählten Sprache.
 struct FullAccessView: View {
     let onClose: () -> Void
@@ -85,7 +88,7 @@ struct FullAccessView: View {
         VStack(spacing: 0) {
             closeBar
             if isLarge {
-                rolling { largePage }
+                largePage
             } else {
                 // Passt die Seite nicht (lange Sprachen, kleine iPhones), wird der Fächer kleiner; erst danach
                 // rollt der obere Teil, und beide Käufe bleiben über dem Knopf stehen.
@@ -144,28 +147,50 @@ struct FullAccessView: View {
         }
     }
 
+    /// Sehr große Schrift: Titel und beide Käufe mit Betrag und Zeitraum stehen auch auf dem kleinen iPhone ganz über dem festen Fuß.
+    /// Im Fuß stehen Knopf und Bedingung, also immer auch Betrag und Verlängerung.
     private var largePage: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            headline
-            plans.padding(.top, 18)
-            buyButton.padding(.top, 18)
-            condition.padding(.top, 14)
-            benefits.padding(.top, 24)
-            linkRows.padding(.top, 24)
+        VStack(spacing: 0) {
+            WholeBlocksScroll {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("paywall.headline")).font(Typo.capped(24, limit: 30, .semibold, .title2)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    plans.padding(.top, 12)
+                }
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
+                if AccessOffer.isSample {
+                    Text(T("access.sample")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
+                withFull.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 16)
+                withoutFull.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 8)
+                usedPlaces.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 8)
+                linkRows.padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 16)
+            }
+            // Nur für Bildschirmfotos der CI: `-shotScreen bezahlunten` zeigt das Ende der Seite.
+            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "bezahlunten" ? .bottom : nil)
+            if let selected {
+                Hairline()
+                VStack(spacing: 8) {
+                    buyButton
+                    Text(selected.condition).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.quiet)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("buyCondition")
+                }
+                // Der Fuß bekommt immer seine volle Höhe, nur der Teil darüber rollt.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
+            }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func padded<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
-    }
-
-    private func rolling<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ScrollView { padded(content) }
-            .scrollBounceBehavior(.basedOnSize)
-            // Nur für Bildschirmfotos der CI: `-shotScreen bezahlunten` zeigt das Ende der Seite.
-            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "bezahlunten" ? .bottom : nil)
     }
 
     private var closeBar: some View {
@@ -211,13 +236,20 @@ struct FullAccessView: View {
     /// Was „Voll“ bringt und was ohne Kauf bleibt. Sind die Gratis-Plätze voll, steht das dabei, denn deshalb öffnet sich die Seite.
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 8) {
-            line(T("access.with.title"), T("access.full"), Palette.ink)
-            line(T("access.free.title"), T("access.free", DocStore.freeDocuments), Palette.quiet)
-            if store.docs.count >= DocStore.freeDocuments {
-                Text(T("paywall.places", store.docs.count, 0)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-            }
+            withFull
+            withoutFull
+            usedPlaces
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var withFull: Text { line(T("access.with.title"), T("access.full"), Palette.ink) }
+    private var withoutFull: Text { line(T("access.free.title"), T("access.free", DocStore.freeDocuments), Palette.quiet) }
+
+    @ViewBuilder private var usedPlaces: some View {
+        if store.docs.count >= DocStore.freeDocuments {
+            Text(T("paywall.places", store.docs.count, 0)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+        }
     }
 
     private func line(_ title: String, _ text: String, _ color: Color) -> Text {
@@ -262,7 +294,7 @@ struct FullAccessView: View {
                 RadioMark(on: isOn)
                 if isLarge { stackedPlan(offer) } else { plan(offer) }
             }
-            .padding(.horizontal, 16).padding(.vertical, isLarge ? 14 : 10)
+            .padding(.horizontal, 16).padding(.vertical, isLarge ? 8 : 10)
             .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
             .background(Palette.card, in: shape)
             .overlay(shape.strokeBorder(isOn ? Palette.ink : Palette.hair, lineWidth: isOn ? 2 : 1))
@@ -295,14 +327,15 @@ struct FullAccessView: View {
         }
     }
 
+    /// Name und voller Preis mit Zeitraum, je eine Zeile. „Jederzeit kündbar“ steht sinngemäß in der festen Bedingung am Knopf.
     private func stackedPlan(_ offer: AccessOffer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(name(offer)).font(Typo.fitting(name(offer), 17, .semibold, inset: 124)).foregroundStyle(Palette.ink)
-            Text(offer.price + " " + unit(offer)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
-            Text(detail(offer)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            Text(name(offer)).font(Typo.text(17, .semibold))
+            Text(offer.price + " " + unit(offer)).font(Typo.text(17, .medium))
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(Palette.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
     }
 
     /// Bedingung des gewählten Kaufs, steht nur hier.
@@ -364,8 +397,7 @@ struct FullAccessView: View {
     }
 
     private func fineText(_ offer: AccessOffer) -> String {
-        let fine: String = offer.kind == .yearly ? T("access.fine.yearly", offer.price) : T("access.fine.lifetime")
-        return AccessOffer.isSample ? T("access.sample") + " " + fine : fine
+        AccessOffer.isSample ? T("access.sample") + " " + offer.condition : offer.condition
     }
 
     private func linkLabel(_ title: String) -> some View {

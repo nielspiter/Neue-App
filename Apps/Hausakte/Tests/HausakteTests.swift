@@ -3076,6 +3076,22 @@ final class ThirdDesignTests: XCTestCase {
 
     // MARK: E3
 
+    /// Die feste Bedingung am Kaufknopf nennt beim Abo in jeder Sprache Betrag, Zeitraum und Verlängerung.
+    func testConditionNamesAmountPeriodAndRenewal() {
+        let words: [String: [String]] = [
+            "de": ["verlängert", "jahr"], "en": ["renews", "year"], "fr": ["renouvelé", "année"], "es": ["renueva", "año"],
+            "it": ["rinnova", "anno"], "pt": ["renova", "anos"], "nl": ["verlengd", "jaar"], "pl": ["odnawia", "roku"]
+        ]
+        for (code, needed) in words {
+            speak(code)
+            let text: String = AccessOffer(kind: .yearly, price: "9,99 €").condition
+            XCTAssertTrue(text.contains("9,99 €"), code)
+            for word in needed { XCTAssertTrue(text.lowercased().contains(word), "\(code): \(word)") }
+            XCTAssertFalse(AccessOffer(kind: .lifetime, price: "19,99 €").condition.lowercased().contains(needed[0]), code)
+        }
+        speak("de")
+    }
+
     /// Auswahlkreise gibt es nur, wo danach ein Knopf bestätigt: Bezahlseite und „Für wen“ in der Notfallmappe.
     func testCirclesOnlyWhereAButtonConfirms() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
