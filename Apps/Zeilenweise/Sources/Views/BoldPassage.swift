@@ -68,7 +68,7 @@ struct BoldPassage<Classic: View>: View {
     private func page(_ found: [InkRow]) -> some View {
         let shown = source.page.preview(passage.text, of: passage.window, language: nil)
         let lines = following
-        return WholeBlocks(fold: fold - top) {
+        return FoldBlocks(fold: fold - top) {
             VStack(alignment: .leading, spacing: 0) {
                 InkWords(source: source, rows: found, showsPaper: showsPaper)
                     .contentShape(Rectangle())
@@ -291,7 +291,7 @@ private struct InkColumn: View {
 }
 
 /// Blöcke untereinander. Was der feste Knopf unten anschneiden würde, beginnt erst darunter: Keine Zeile steht halb da.
-private struct WholeBlocks: Layout {
+private struct FoldBlocks: Layout {
     /// Unterkante des sichtbaren Teils, ab der Oberkante dieser Blöcke.
     let fold: CGFloat
     /// So viel Luft bleibt mindestens bis zum Knopf.
