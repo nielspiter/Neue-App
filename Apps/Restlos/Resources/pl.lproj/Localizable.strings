@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Minęło %d min.";
 "recipe.timer.noPermission" = "Powiadomienia są wyłączone: minutnik zadzwoni tylko, gdy Restlos jest otwarty.";
 "paywall.b.pantry" = "Zapasy z terminem i przypomnieniem";
+"paywall.renewsLine" = "%@, odnawia się automatycznie";
 "result.group.complete" = "Wszystko jest";
 "result.group.shopping" = "Czegoś brakuje";
 "result.check.title" = "Czy to się zgadza?";

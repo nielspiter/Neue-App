@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "De %d minuten zijn om.";
 "recipe.timer.noPermission" = "Meldingen staan uit: de timer gaat alleen af zolang Restlos open is.";
 "paywall.b.pantry" = "Voorraad met houdbaarheid en herinnering";
+"paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "result.group.complete" = "Alles is er";
 "result.group.shopping" = "Er ontbreekt nog iets";
 "result.check.title" = "Klopt dit?";

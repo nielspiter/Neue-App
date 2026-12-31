@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Les %d minutes sont écoulées.";
 "recipe.timer.noPermission" = "Notifications désactivées : le minuteur ne sonne que si Restlos est ouvert.";
 "paywall.b.pantry" = "Réserves avec durée de conservation et rappels";
+"paywall.renewsLine" = "%@, renouvellement automatique";
 "result.group.complete" = "Tout est là";
 "result.group.shopping" = "Il manque quelque chose";
 "result.check.title" = "C'est juste ?";

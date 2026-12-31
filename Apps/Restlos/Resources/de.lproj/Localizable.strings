@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Die %d Minuten sind um.";
 "recipe.timer.noPermission" = "Mitteilungen sind aus: Der Timer klingelt nur, solange Restlos offen ist.";
 "paywall.b.pantry" = "Vorrat mit Haltbarkeit und Erinnerung";
+"paywall.renewsLine" = "%@, verlängert sich";
 "result.group.complete" = "Alles da";
 "result.group.shopping" = "Es fehlt noch etwas";
 "result.check.title" = "Stimmt das?";

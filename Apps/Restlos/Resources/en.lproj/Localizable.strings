@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Your %d minutes are up.";
 "recipe.timer.noPermission" = "Notifications are off: the timer only rings while Restlos is open.";
 "paywall.b.pantry" = "Pantry with shelf life and reminders";
+"paywall.renewsLine" = "%@, renews automatically";
 "result.group.complete" = "You have everything";
 "result.group.shopping" = "Missing a few things";
 "result.check.title" = "Is this right?";

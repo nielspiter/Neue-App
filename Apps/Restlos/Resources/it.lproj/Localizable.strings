@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "I %d minuti sono passati.";
 "recipe.timer.noPermission" = "Notifiche disattivate: il timer suona solo con Restlos aperto.";
 "paywall.b.pantry" = "Dispensa con scadenze e promemoria";
+"paywall.renewsLine" = "%@, si rinnova automaticamente";
 "result.group.complete" = "C'è tutto";
 "result.group.shopping" = "Manca qualcosa";
 "result.check.title" = "È giusto?";

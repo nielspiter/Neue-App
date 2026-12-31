@@ -29,6 +29,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(yearly.priceText.contains(yearly.price))
         XCTAssertTrue(yearly.terms(now: now).contains(day.inTextLanguage()))
         XCTAssertTrue(yearly.terms(now: now).contains(yearly.price))
+        XCTAssertTrue(yearly.renewalLine.contains(yearly.price), "Betrag und Verlängerung stehen fest am Knopf")
+        XCTAssertNotEqual(yearly.renewalLine, T("paywall.renewsLine"))
         let monthly = try XCTUnwrap(plans.last)
         XCTAssertTrue(monthly.terms(now: now).contains(monthly.price))
         XCTAssertFalse(monthly.terms(now: now).contains(day.inTextLanguage()))

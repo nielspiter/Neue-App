@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Han pasado los %d minutos.";
 "recipe.timer.noPermission" = "Las notificaciones están desactivadas: el temporizador solo suena con Restlos abierto.";
 "paywall.b.pantry" = "Despensa con caducidad y recordatorios";
+"paywall.renewsLine" = "%@, se renueva automáticamente";
 "result.group.complete" = "Lo tienes todo";
 "result.group.shopping" = "Falta algo";
 "result.check.title" = "¿Es correcto?";

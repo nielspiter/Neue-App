@@ -158,6 +158,7 @@
 "recipe.timer.notify" = "Os %d minutos terminaram.";
 "recipe.timer.noPermission" = "As notificações estão desligadas: o temporizador só toca com o Restlos aberto.";
 "paywall.b.pantry" = "Despensa com validade e lembretes";
+"paywall.renewsLine" = "%@, renova automaticamente";
 "result.group.complete" = "Tem tudo";
 "result.group.shopping" = "Falta alguma coisa";
 "result.check.title" = "Está certo?";

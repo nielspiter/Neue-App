@@ -39,6 +39,13 @@ struct SmallPlan: Identifiable {
     /// „14,99 € pro Jahr“
     var priceText: String { coreText("paywall.cta.price", price, period) }
 
+    /// Kurz und fest am Kaufknopf: „danach 29,99 € pro Jahr, verlängert sich“; ohne Gratis-Tage nur Preis und Verlängerung.
+    var renewalLine: String {
+        let span: String = period
+        let amount: String = String(format: CoreText.current(trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price"), price, span)
+        return T("paywall.renewsLine", amount)
+    }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return coreText("paywall.fine.plain", price, period) }
@@ -234,6 +241,15 @@ private struct SmallPaywall: View {
                 planList(plans, selected)
                 if !isLarge, let selected { note(selected.terms(now: CoreClock.now)) }
                 buyButton(selected)
+                // Größte Schrift: Betrag und Verlängerung bleiben fest am Knopf, die ganzen Bedingungen rollen.
+                if isLarge, let selected {
+                    Text(selected.renewalLine)
+                        .font(theme.font(.footnote))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("paywall.renewal")
+                }
                 if !isLarge {
                     HStack(spacing: 8) { linkButtons }.padding(.top, -6)
                 }
