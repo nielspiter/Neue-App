@@ -627,3 +627,13 @@
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";
+"home.hero.same" = "%@ la macchia sembra della stessa grandezza.";
+"home.hero.same.crack" = "%@ la crepa sembra della stessa grandezza.";
+"home.hero.smaller" = "%@ la macchia sembra più piccola.";
+"home.hero.smaller.crack" = "%@ la crepa sembra più piccola.";
+"home.hero.gone" = "%@ nella nuova foto non si vede nulla.";
+"home.hero.unclear" = "%@ non si vede una differenza chiara.";
+"home.hero.single" = "%@ per ora c'è solo una foto.";
+"home.hero.nocompare" = "%@ non è ancora possibile un confronto.";
+"home.fromPhotos" = "dalle foto, non misurato";
+"home.letter.button" = "Scrivi la segnalazione";

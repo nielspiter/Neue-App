@@ -627,3 +627,13 @@
 "look.title" = "Présentation à tester";
 "look.classic" = "Actuelle";
 "look.bold" = "Nouvelle";
+"home.hero.same" = "%@, la tache semble de même taille.";
+"home.hero.same.crack" = "%@, la fissure semble de même taille.";
+"home.hero.smaller" = "%@, la tache semble plus petite.";
+"home.hero.smaller.crack" = "%@, la fissure semble plus petite.";
+"home.hero.gone" = "%@, rien n'est visible sur la nouvelle photo.";
+"home.hero.unclear" = "%@, aucune différence nette.";
+"home.hero.single" = "%@, il n'y a qu'une photo pour l'instant.";
+"home.hero.nocompare" = "%@, pas encore de comparaison possible.";
+"home.fromPhotos" = "d'après photos, non mesuré";
+"home.letter.button" = "Écrire le signalement";

@@ -5,6 +5,9 @@ light
 01-einstieg -shotStage 0 -wandklar.welcomed NO
 01b-fragebogen-haushalt -shotStage 0 -wandklar.welcomed YES -shotQuestion 1 -shotAnswer kids
 0-start-leer -shotStage 2 -shotNotifications on
+0-start-leer-neu -shotStage 2 -shotNotifications on -lookVariant bold
+0-start-leer-neu-pl -shotStage 2 -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+0-start-leer-neu-groesste-schrift -shotStage 2 -shotNotifications on -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 0-stellen-leer -shotStage 2 -startTab spots
 0-kamera-verboten -shotStage 2 -shotCamera denied
 0-einstieg-groesste-schrift -shotStage 0 -wandklar.welcomed NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -61,7 +64,7 @@ f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotificati
 p2-pruefen-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p3-einkreisen-polnisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openSheet outline -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-# Neue Gestaltung (Kringel mit Daten bis unter die Uhr); „sonder“ = Ernstfall mit drittem Foto von heute (-seedToday YES).
+# Neue Gestaltung (Runde 21: ein Foto, zwei Kringel); „sonder“ = Ernstfall mit drittem Foto von heute (-seedToday YES), sonst je Zustand -seedCase.
 02n-pruefen-neu -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold
 02n-pruefen-neu-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold
 02n-pruefen-neu-sonder-unten -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -shotScroll bottom -lookVariant bold
@@ -71,7 +74,39 @@ p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.la
 p2-pruefen-polnisch-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p2n-pruefen-neu-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p2n-pruefen-neu-polnisch-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-gleich -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase gleich
+02n-pruefen-neu-fastgleich -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase fastgleich
+02n-pruefen-neu-kleiner -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase kleiner
+02n-pruefen-neu-eins -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase eins
+02n-pruefen-neu-unvergleichbar -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase unvergleichbar
+02n-pruefen-neu-harmlos -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase harmlos -seedHousehold none
+02n-pruefen-neu-jetzt -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase jetzt
+02n-pruefen-neu-viele -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase viele
+02n-pruefen-neu-gleich-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase gleich -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-fastgleich-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase fastgleich -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-kleiner-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase kleiner -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-eins-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase eins -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-unvergleichbar-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase unvergleichbar -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-harmlos-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase harmlos -seedHousehold none -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-jetzt-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase jetzt -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-viele-pl -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase viele -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02n-pruefen-neu-gleich-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase gleich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-fastgleich-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase fastgleich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-kleiner-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase kleiner -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-eins-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase eins -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-unvergleichbar-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase unvergleichbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-harmlos-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase harmlos -seedHousehold none -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-jetzt-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase jetzt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02n-pruefen-neu-viele-groesste-schrift -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase viele -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+02n-pruefen-neu-gleich-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase gleich
+02n-pruefen-neu-fastgleich-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase fastgleich
+02n-pruefen-neu-kleiner-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase kleiner
+02n-pruefen-neu-eins-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase eins
+02n-pruefen-neu-unvergleichbar-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase unvergleichbar
+02n-pruefen-neu-harmlos-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase harmlos -seedHousehold none
+02n-pruefen-neu-jetzt-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase jetzt
+02n-pruefen-neu-viele-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold -seedCase viele
 08n-pruefen-neu-dunkel -shotStage 2 -seedDemo YES -shotNotifications on -lookVariant bold
 08n-pruefen-neu-dunkel-sonder -shotStage 2 -seedDemo YES -seedToday YES -shotNotifications on -lookVariant bold
 08-pruefen-dunkel -shotStage 2 -seedDemo YES -shotNotifications on

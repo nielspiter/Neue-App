@@ -627,3 +627,13 @@
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";
+"home.hero.same" = "%@, the stain looks the same size.";
+"home.hero.same.crack" = "%@, the crack looks the same size.";
+"home.hero.smaller" = "%@, the stain looks smaller.";
+"home.hero.smaller.crack" = "%@, the crack looks smaller.";
+"home.hero.gone" = "%@, nothing shows on the new photo.";
+"home.hero.unclear" = "%@, there is no clear difference.";
+"home.hero.single" = "%@, there is only one photo so far.";
+"home.hero.nocompare" = "%@, no comparison is possible yet.";
+"home.fromPhotos" = "from photos, not measured";
+"home.letter.button" = "Write defect notice";

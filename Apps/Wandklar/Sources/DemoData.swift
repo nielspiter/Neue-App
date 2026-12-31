@@ -108,6 +108,54 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// `-seedCase gleich|fastgleich|kleiner|eins|unvergleichbar|harmlos|jetzt|viele`: andere Zustände der Zimmerecke für Bildschirmfotos.
+    static func shape(_ spot: Spot, as name: String, demo: MoldAnalysis, context: ModelContext) {
+        let timeline: [SpotCheck] = spot.timeline
+        guard timeline.count >= 2, let latest = timeline.last else { return }
+        let before: SpotCheck = timeline[timeline.count - 2]
+        switch name {
+        case "gleich", "fastgleich":
+            let shift: CGFloat = name == "gleich" ? 0.012 : 0.001
+            guard let now = latest.outline else { return }
+            before.outline = Outline(points: now.points.map { CGPoint(x: $0.x + shift, y: $0.y + shift) }, aspect: now.aspect)
+            before.photo = latest.photo
+            before.rate(corner(demo, area: latest.areaCm2))
+        case "kleiner":
+            before.outline = DemoOutline.cornerToday
+            before.photo = DemoPhoto.data("murento-ecke-3")
+            before.rate(corner(demo, area: cornerAreas[2]))
+        case "eins":
+            for check in timeline.dropLast() { spot.remove(check, from: context) }
+        case "unvergleichbar":
+            before.outline = DemoOutline.wardrobe[0]
+            before.photo = DemoPhoto.data("demo-schrank-1")
+            before.setMeasured(widthCm: 10, heightCm: 12)
+        case "harmlos":
+            for check in timeline.dropLast() { spot.remove(check, from: context) }
+            var calm = corner(demo, area: 60)
+            calm.finding.kind = FindingKind.dampStain.rawValue
+            calm.moldLikely = false
+            calm.urgency = Urgency.observe.rawValue
+            calm.professional.needed = false
+            latest.rate(calm)
+            spot.kindRaw = FindingKind.dampStain.rawValue
+        case "jetzt":
+            var urgent = corner(demo, area: latest.areaCm2)
+            urgent.urgency = Urgency.actNow.rawValue
+            latest.rate(urgent)
+        case "viele":
+            for (room, photo) in [(Room.kitchen, "demo-schrank-2"), (Room.kids, "murento-ecke-1")] {
+                let other = Spot(room: room, label: "", kind: .mold)
+                context.insert(other)
+                let outline: Outline = room == .kitchen ? DemoOutline.wardrobe[1] : DemoOutline.cornerFirst
+                let check = SpotCheck(analysis: corner(demo, area: 39), photo: DemoPhoto.data(photo), date: latest.date, outline: outline, dateSource: .camera)
+                context.insert(check)
+                check.spot = other
+            }
+        default: break
+        }
+    }
+
     static func seed(_ demo: MoldAnalysis, today: Bool, context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] { context.delete(spot) }
@@ -131,6 +179,10 @@ enum ScreenshotSupport {
         for (index, days) in growingDays.enumerated() {
             add(corner(demo, area: cornerAreas[index]), photo: "murento-ecke-\(index + 1)", days: days, outline: DemoOutline.corner[index], to: growing)
         }
+
+        #if DEBUG
+        if let name = defaults.string(forKey: "seedCase") { shape(growing, as: name, demo: demo, context: context) }
+        #endif
 
         // 2. Schlafzimmer, hinter dem Schrank: zwei Fotos, unverändert, Ursachen-Check gemacht, Vermietung informiert.
         let wardrobe = Spot(room: .bedroom, label: T("demo.spot2"), kind: .mold)

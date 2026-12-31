@@ -30,8 +30,8 @@ struct HomeView: View {
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var hero: Spot? { HomeHero.pick(spots, sensitive: AppRecipe.isSensitive) }
 
-    /// Neue Gestaltung (`WandStart`); in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
-    private var showsBold: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
+    /// Neue Gestaltung (`WandStart`), sobald eine Stelle offen ist.
+    private var showsBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         let _ = day
@@ -73,8 +73,7 @@ struct HomeView: View {
 
     private func bold(_ spot: Spot) -> some View {
         WandStart(spot: spot, others: open.filter { $0.id != spot.id },
-                  headline: Self.headline(spot, openCount: open.count, sensitive: AppRecipe.isSensitive),
-                  status: status(spot), onOpen: onOpen, onRecheck: onRecheck, onLetter: onLetter) {
+                  onOpen: onOpen, onRecheck: onRecheck, onLetter: onLetter) {
             if reminders.isDenied, open.contains(where: \.remindsMe) { ReminderHint().padding(.top, 14) }
             library
             privacy
@@ -124,7 +123,7 @@ struct HomeView: View {
         privacy
     }
 
-    /// Ernstfall in den größten Schriften, in beiden Gestaltungen; dieselbe Regel wie auf dem neuen Start (`Spot.isSerious`).
+    /// Ernstfall in den größten Schriften; dieselbe Regel wie auf dem neuen Start (`Spot.isSerious`).
     private func warning(_ spot: Spot) -> RemovalDecision? {
         guard typeSize.isAccessibilitySize, let decision = AppRecipe.decision(for: spot), spot.isSerious(decision) else { return nil }
         return decision

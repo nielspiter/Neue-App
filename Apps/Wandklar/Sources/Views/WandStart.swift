@@ -28,25 +28,61 @@ extension Spot {
     }
 }
 
-/// Maße des neuen Starts.
-enum WandStartLayout {
-    /// So viel Höhe brauchen Überschrift und Zeilen; den Rest bekommt das Foto. `page`: von oben bis über die Knöpfe.
-    static func photoHeight(page: CGFloat, serious: Bool) -> CGFloat {
-        let small: Bool = isSmall(page: page)
-        let text: CGFloat = small ? 302 : (serious ? 390 : 318)
-        return min(max(page - text, 210), 430)
+/// Sätze des neuen Starts.
+enum WandStartText {
+    /// Was die Fotos zeigen, in einem Satz: „Im Wohnzimmer wirkt der Fleck größer.“ Eilt es, geht das vor.
+    /// Gleich groß oder kleiner ist keine Entwarnung und heißt auch nicht so.
+    static func headline(_ spot: Spot, level: Urgency?) -> String {
+        let room: String = spot.room.inRoom
+        let crack: Bool = spot.kind == .crack
+        let trend: Growth.Trend = spot.trend
+        if level == .actNow { return T("home.hero.now", room) }
+        if trend == .growing { return T(crack ? "home.hero.growing.crack" : "home.hero.growing", room) }
+        if spot.showsReturn || trend == .returned { return T("home.hero.returned", room) }
+        switch trend {
+        case .stable: return T(crack ? "home.hero.same.crack" : "home.hero.same", room)
+        case .shrinking: return T(crack ? "home.hero.smaller.crack" : "home.hero.smaller", room)
+        case .gone: return T("home.hero.gone", room)
+        case .unclear: return T("home.hero.unclear", room)
+        case .unknown, .notComparable, .growing, .returned:
+            return T(spot.checks.count < 2 ? "home.hero.single" : "home.hero.nocompare", room)
+        }
     }
 
-    /// iPhone SE (537 pt), nicht iPhone mini (657 pt).
-    static func isSmall(page: CGFloat) -> Bool { page < 600 }
+    /// „aus Fotos, nicht gemessen“, sobald der Satz einen Vergleich nennt, der nicht auf eigenen Messungen beruht.
+    static func source(_ comparison: Growth.Comparison?) -> String? {
+        guard let comparison else { return nil }
+        switch comparison.trend {
+        case .unknown, .notComparable: return nil
+        case .growing, .stable, .shrinking, .gone, .returned, .unclear: break
+        }
+        switch comparison.basis {
+        case .outlines, .estimate: return T("home.fromPhotos")
+        case .measured, .none: return nil
+        }
+    }
+
+    /// Wann das nächste Kontrollfoto dran ist.
+    static func next(_ spot: Spot) -> String? {
+        if spot.isCheckDue { return T("spot.next.due") }
+        return spot.nextCheckAt.map { T("spot.next", $0.dayAndMonth) }
+    }
 }
 
-/// Foto und Blöcke von „Prüfen“ untereinander. Beim Öffnen steht über den Knöpfen jeder Block ganz da oder gar nicht: Fehlt einem nur
-/// wenig, wird das Foto etwas niedriger; sonst beginnt er unter der Kante, und das Foto nimmt den freien Platz ein.
+/// Foto und Blöcke von „Prüfen“ untereinander. Das Foto bekommt allen Platz, den die wichtigen Blöcke lassen. Beim Öffnen steht über den
+/// Knöpfen jeder Block ganz da oder gar nicht: Was nicht passt, beginnt unter der Kante.
 struct WandStartColumn: Layout {
-    /// Ein Schutzhinweis: Für ihn wird das Foto deutlich niedriger, und er rutscht nie ganz unter die Kante.
-    struct Essential: LayoutValueKey {
-        static let defaultValue = false
+    enum Role {
+        /// Darf unter der Kante beginnen.
+        case rest
+        /// Soll beim Öffnen zu sehen sein, solange das Foto groß genug bleibt.
+        case core
+        /// Schutzhinweis: Für ihn wird das Foto deutlich niedriger, und er rutscht nie unter die Kante.
+        case warning
+    }
+
+    struct RoleKey: LayoutValueKey {
+        static let defaultValue: Role = .rest
     }
 
     struct Plan: Equatable {
@@ -58,35 +94,43 @@ struct WandStartColumn: Layout {
 
     /// So hoch ist die weiche Kante über den Knöpfen; dort endet kein Block.
     static let edge: CGFloat = 16
-    /// Um so viel weicht das Foto von seiner Höhe höchstens ab.
+    /// Um so viel weicht das Foto höchstens für einen weiteren Block.
     static let give: CGFloat = 40
     static let least: CGFloat = 210
     static let leastForWarning: CGFloat = 150
-    static let most: CGFloat = 430
 
-    /// Gewünschte Höhe des Fotos.
-    let photo: CGFloat
     /// Von oben bis über die Knöpfe.
     let page: CGFloat
+    /// Größte Höhe des Fotos (`mostPhoto`).
+    let most: CGFloat
     /// Luft unter dem letzten Block.
     var bottom: CGFloat = 24
 
-    static func plan(photo wished: CGFloat, heights: [CGFloat], essential: [Bool], page: CGFloat, bottom: CGFloat = 0) -> Plan {
+    /// Hochkant füllt das Foto die Seite; ein queres Foto bliebe dort nur ein Streifen.
+    static func mostPhoto(_ image: CGSize?) -> CGFloat {
+        guard let image, image.width > 0 else { return 300 }
+        return image.height > image.width ? 560 : 400
+    }
+
+    static func plan(heights: [CGFloat], roles: [Role], page: CGFloat, most: CGFloat, bottom: CGFloat = 0) -> Plan {
         let fold: CGFloat = page - edge
-        var photo: CGFloat = wished
-        if let warning = essential.lastIndex(of: true) {
-            let over: CGFloat = photo + heights[...warning].reduce(0, +) - fold
-            if over > 0 { photo = max(min(photo, leastForWarning), photo - over) }
-        }
+        let warning: Int? = roles.lastIndex(of: .warning)
+        let must: Int = warning.map { $0 + 1 } ?? min(1, heights.count)
+        var shown: Int = roles.firstIndex(of: .rest) ?? heights.count
+        func room(_ count: Int) -> CGFloat { fold - heights.prefix(count).reduce(0, +) }
+        while shown > must, room(shown) < least { shown -= 1 }
+        var photo: CGFloat = min(max(room(max(shown, must)), warning == nil ? least : leastForWarning), most)
+
         if let cut = firstCut(photo: photo, heights: heights, fold: fold) {
             let over: CGFloat = cut.top + heights[cut.index] - fold
             if over <= give, photo - over >= least { photo -= over }
         }
-        // Was jetzt noch nicht passt, beginnt unter der Kante.
+        // Was jetzt noch nicht passt, beginnt unter der Kante; den freien Platz bekommt das Foto.
         var pushed: Int?
-        if let cut = firstCut(photo: photo, heights: heights, fold: fold), cut.top < page, !essential[cut.index], heights[cut.index] <= page {
+        if let cut = firstCut(photo: photo, heights: heights, fold: fold), cut.top < page, roles[cut.index] != .warning,
+           heights[cut.index] <= page {
             pushed = cut.index
-            photo += max(0, min(fold - cut.top, give, most - photo))
+            photo += max(0, min(fold - cut.top, most - photo))
         }
         var tops: [CGFloat] = []
         var y: CGFloat = photo
@@ -112,8 +156,8 @@ struct WandStartColumn: Layout {
         let blocks = subviews.dropFirst()
         let room = ProposedViewSize(width: max(0, width - 2 * Style.gutter), height: nil)
         let heights: [CGFloat] = blocks.map { $0.sizeThatFits(room).height }
-        let essential: [Bool] = blocks.map { $0[Essential.self] }
-        return Self.plan(photo: photo, heights: heights, essential: essential, page: page, bottom: bottom)
+        let roles: [Role] = blocks.map { $0[RoleKey.self] }
+        return Self.plan(heights: heights, roles: roles, page: page, most: most, bottom: bottom)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -133,14 +177,12 @@ struct WandStartColumn: Layout {
     }
 }
 
-/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): Foto bis unter die Uhr mit datierten Kringeln, ein Satz, die Dringlichkeit und,
-/// wenn es ernst ist, die Warnung mit dem Weg zur Mängelanzeige.
+/// Neue Gestaltung von „Prüfen“ (`LookVariant.bold`): ein Foto bis unter die Uhr mit zwei datierten Kringeln, ein Satz dazu, die
+/// Dringlichkeit, der Schutzhinweis und ein Knopf. In den größten Schriften steht der Rat vor dem Foto.
 struct WandStart<Footer: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
     let others: [Spot]
-    let headline: String
-    /// Welche Stelle gemeint ist und wann das nächste Kontrollfoto dran ist.
-    let status: String
     let onOpen: (Spot) -> Void
     let onRecheck: (Spot) -> Void
     let onLetter: (Spot) -> Void
@@ -149,24 +191,34 @@ struct WandStart<Footer: View>: View {
     /// Wirkliche Höhe des Fotos (`WandStartColumn`), für den Schleier unter der Uhr.
     @State private var photoHeight: CGFloat?
 
-    private var decision: RemovalDecision? { AppRecipe.decision(for: spot) }
-
-    private var letterIsNext: Bool {
-        spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, householdKnown: AppRecipe.householdKnown,
-                   airingActive: false).letterIsNext
+    /// Mängelanzeige vorn nur im Ernstfall und nur, wenn sie auch auf der Seite der Stelle ansteht.
+    private func letterFirst(_ decision: RemovalDecision?) -> Bool {
+        guard spot.isSerious(decision) else { return false }
+        return spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, householdKnown: AppRecipe.householdKnown,
+                          airingActive: false).letterIsNext
     }
 
     var body: some View {
-        let decision = self.decision
-        let serious: Bool = spot.isSerious(decision)
-        GeometryReader { geo in
+        let decision: RemovalDecision? = AppRecipe.decision(for: spot)
+        let letter: Bool = letterFirst(decision)
+        Group {
+            if typeSize.isAccessibilitySize { large(decision, letter: letter) } else { page(decision, letter: letter) }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { button(letter: letter) }
+        .wandBackground()
+    }
+
+    private func page(_ decision: RemovalDecision?, letter: Bool) -> some View {
+        let image: UIImage? = spot.latest?.photo.flatMap(UIImage.init(data:))
+        return GeometryReader { geo in
             let top: CGFloat = geo.safeAreaInsets.top
-            let page: CGFloat = geo.size.height + top
-            let height: CGFloat = WandStartLayout.photoHeight(page: page, serious: serious)
+            let height: CGFloat = geo.size.height + top
+            // iPhone SE (537 pt), nicht iPhone mini (657 pt).
+            let small: Bool = height < 600
             ScrollView {
-                // Jeder Teil von `text` ist ein eigener Block; ein Abstand um alle zusammen käme sonst unter jeden einzelnen.
-                WandStartColumn(photo: height, page: page) {
-                    picture(top: top)
+                // Jeder Teil ist ein eigener Block; ein Abstand um alle zusammen käme sonst unter jeden einzelnen.
+                WandStartColumn(page: height, most: WandStartColumn.mostPhoto(image?.size)) {
+                    picture(image, top: top)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .overlay(alignment: .bottom) { Hairline() }
                         .background {
@@ -174,21 +226,67 @@ struct WandStart<Footer: View>: View {
                                 Color.clear.onChange(of: photo.size.height, initial: true) { _, new in photoHeight = new }
                             }
                         }
-                    text(decision, serious: serious, small: WandStartLayout.isSmall(page: page))
+                    title(decision, small: small)
+                        .padding(.top, small ? 10 : 16)
+                        .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
+                    if let decision {
+                        urgency(decision)
+                            .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
+                        if showsStep(decision) {
+                            NextStepBox(decision: decision)
+                                .padding(.top, 2)
+                                .padding(.bottom, small ? 2 : 6)
+                                .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
+                        }
+                    }
+                    nextPhoto(letter: letter)
+                        .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
+                    otherSpots
+                    footer()
                 }
-                .overlay(alignment: .top) { ClockShield(height: top, photo: photoHeight ?? height) }
+                .overlay(alignment: .top) { ClockShield(height: top, photo: photoHeight ?? height / 2) }
             }
+            // Zeigt kurz, dass unter dem Knopf noch etwas kommt (weitere Stellen, Mediathek).
+            .scrollIndicatorsFlash(onAppear: true)
             .softBottomEdge(WandStartColumn.edge)
             .ignoresSafeArea(edges: .top)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { buttons(serious: serious) }
-        .wandBackground()
     }
 
-    private func picture(top: CGFloat) -> some View {
-        let timeline: [SpotCheck] = spot.timeline
-        let rings: [DatedRing] = RingPick.rings(timeline)
-        let image: UIImage? = timeline.last?.photo.flatMap(UIImage.init(data:))
+    /// Größte Schriften: erst Satz und Schutzhinweis, dann das Foto. Nebentexte wachsen nur so weit, dass kein Wort zerbricht.
+    private func large(_ decision: RemovalDecision?, letter: Bool) -> some View {
+        let image: UIImage? = spot.latest?.photo.flatMap(UIImage.init(data:))
+        let warns: Bool = decision?.step.isWarning ?? false
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                title(decision, small: true).padding(.top, 10).padding(.bottom, 10)
+                if let decision {
+                    if warns { NextStepBox(decision: decision).padding(.bottom, 6) }
+                    urgency(decision).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                }
+                picture(image, top: 0)
+                    .frame(height: 220)
+                    .padding(.horizontal, -Style.gutter)
+                    .padding(.vertical, 10)
+                if let decision, !warns, showsStep(decision) { NextStepBox(decision: decision).padding(.vertical, 6) }
+                Group {
+                    nextPhoto(letter: letter)
+                    otherSpots
+                    footer()
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.bottom, 24)
+        }
+        .softBottomEdge()
+        .statusBarShield()
+    }
+
+    // MARK: Blöcke
+
+    private func picture(_ image: UIImage?, top: CGFloat) -> some View {
+        let rings: [DatedRing] = RingPick.rings(spot.timeline, base: spot.strictest?.base)
         return Button { onOpen(spot) } label: {
             if let image {
                 RingPicture(image: image, rings: rings, top: top)
@@ -199,114 +297,122 @@ struct WandStart<Footer: View>: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T("a11y.wall", spot.title))
         .accessibilityValue(rings.map(\.day).joined(separator: ", "))
+        .accessibilityHint(T("a11y.openSpot"))
     }
 
-    @ViewBuilder private func text(_ decision: RemovalDecision?, serious: Bool, small: Bool) -> some View {
-        // Im Ernstfall drängt schon die Überschrift; dass der Fleck größer wirkt, steht gleich darunter.
-        PageTitle(text: serious ? T("home.hero.now", spot.room.inRoom) : headline, style: small ? .title : .largeTitle)
-            .padding(.top, small ? 10 : 16)
-        if let level = decision?.urgency {
-            Button { onOpen(spot) } label: { urgency(level, serious: serious) }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("a11y.openSpot"))
-        }
-        if serious, let decision {
-            if spot.trend == .growing {
-                Text(spot.trendLine)
-                    .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 8)
+    private func title(_ decision: RemovalDecision?, small: Bool) -> some View {
+        PageTitle(text: WandStartText.headline(spot, level: decision?.urgency), style: small ? .title : .largeTitle)
+    }
+
+    /// Der Hinweis zum Selbst-Entfernen verweist auf die Anleitung und steht deshalb nur auf der Seite der Stelle.
+    private func showsStep(_ decision: RemovalDecision) -> Bool { decision.step != .selfRemoval }
+
+    /// „Bald handeln · aus Fotos, nicht gemessen“; im Ernstfall mit Frist und zweizeilig. Führt zur Stelle.
+    private func urgency(_ decision: RemovalDecision) -> some View {
+        let level: Urgency = decision.urgency
+        let serious: Bool = spot.isSerious(decision)
+        let source: String? = WandStartText.source(spot.strictest?.comparison)
+        // Drängt schon die Überschrift, steht hier, dass der Fleck größer wirkt (auch das „nicht gemessen“).
+        let grows: String? = level == .actNow && spot.trend == .growing ? spot.trendLine : nil
+        return Button { onOpen(spot) } label: {
+            Group {
+                if let grows {
+                    VStack(alignment: .leading, spacing: 2) {
+                        strong(level.line, level.tint)
+                        strong(grows, Style.warn)
+                    }
+                } else if serious {
+                    VStack(alignment: .leading, spacing: 0) {
+                        strong(level.line, level.tint)
+                        if let source { quiet(Self.capitalized(source)) }
+                    }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            strong(level.title, level.tint)
+                            if let source { quiet(" · " + source) }
+                        }
+                        VStack(alignment: .leading, spacing: 0) {
+                            strong(level.title, level.tint)
+                            if let source { quiet(Self.capitalized(source)) }
+                        }
+                    }
+                }
             }
-            NextStepBox(decision: decision).padding(.bottom, 9)
-                .layoutValue(key: WandStartColumn.Essential.self, value: true)
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        Text(status)
-            .font(Style.text(17)).foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, small ? 10 : 14)
+        .buttonStyle(.plain)
+        .accessibilityHint(T("a11y.openSpot"))
+    }
+
+    private func strong(_ text: String, _ tint: Color) -> some View {
+        Text(text).font(Style.heading(17)).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(Style.text(17)).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + String(text.dropFirst()) }
+
+    /// Nächstes Kontrollfoto und welche Stelle gemeint ist. Steht unten die Mängelanzeige, macht man das Foto von hier aus.
+    @ViewBuilder private func nextPhoto(letter: Bool) -> some View {
+        let next: String? = WandStartText.next(spot)
+        if letter {
+            Button { onRecheck(spot) } label: {
+                HStack(spacing: 12) {
+                    nextLines(next ?? T("home.due.button"))
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("a11y.recheck", spot.title))
+        } else {
+            nextLines(next)
+        }
+    }
+
+    private func nextLines(_ next: String?) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if let next { Text(next).font(Style.text(17)).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true) }
+            Text(spot.name).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var otherSpots: some View {
         ForEach(others) { other in
             Button { onOpen(other) } label: { SpotRow(spot: other, last: other.id == others.last?.id) }
                 .buttonStyle(.plain)
                 // Die Linie gehört zur ersten Zeile, damit sie nie allein über den Knöpfen steht.
                 .overlay(alignment: .top) { if other.id == others.first?.id { Hairline() } }
         }
-        footer()
     }
 
-    /// Sonst eine ruhige Zeile mit Punkt; im Ernstfall eine gefüllte Fläche mit Frist („Bald handeln · nächste Tage“).
-    @ViewBuilder private func urgency(_ level: Urgency, serious: Bool) -> some View {
-        if serious {
-            HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
-                Text(level.line).fixedSize(horizontal: false, vertical: true)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-            }
-            .font(Style.heading(17))
-            .foregroundStyle(Style.paper)
-            .multilineTextAlignment(.leading)
-            .padding(.horizontal, 14).padding(.vertical, 7)
-            .background(level.tint, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(.top, 4)
-            .padding(.bottom, 4)
-            .contentShape(Rectangle())
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 9) {
-                UrgencyDot(level: level)
-                Text(level.title).font(Style.heading(17))
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-            }
-            .foregroundStyle(level.tint)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-    }
-
-    /// Wie im Entwurf ohne Linie; die Mängelanzeige steht nur dann vorn, wenn sie auch auf der Seite der Stelle ansteht.
-    private func buttons(serious: Bool) -> some View {
-        Group {
-            if serious && letterIsNext {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { letter; recheck(T("spots.recheck"), primary: false) }
-                    VStack(spacing: 8) { letter; recheck(T("spots.recheck"), primary: false) }
-                }
+    /// Der eine Knopf der Seite, immer zu sehen. In den größten Schriften die kurzen Wörter, damit keines zerbricht.
+    private func button(letter: Bool) -> some View {
+        let short: Bool = typeSize.isAccessibilitySize
+        return Group {
+            if letter {
+                Button(T(short ? "spot.letter" : "home.letter.button")) { onLetter(spot) }
             } else {
-                recheck(T("home.due.button"), primary: true)
+                Button { onRecheck(spot) } label: { Label(T(short ? "spots.recheck" : "home.due.button"), systemImage: "camera") }
+                    .accessibilityLabel(T("a11y.recheck", spot.title))
             }
         }
+        .buttonStyle(.chalkPrimary)
         .padding(.horizontal, Style.gutter)
         .padding(.top, 8).padding(.bottom, 10)
         .frame(maxWidth: .infinity)
         .background(Style.paper)
-    }
-
-    private var letter: some View {
-        Button(T("spot.letter")) { onLetter(spot) }.buttonStyle(WandPairButtonStyle(primary: true))
-    }
-
-    private func recheck(_ title: String, primary: Bool) -> some View {
-        Button { onRecheck(spot) } label: { Label(title, systemImage: "camera") }
-            .buttonStyle(WandPairButtonStyle(primary: primary))
-            .accessibilityLabel(T("a11y.recheck", spot.title))
-    }
-}
-
-/// Zwei gleich hohe Knöpfe nebeneinander: schwarz und blassblau.
-private struct WandPairButtonStyle: ButtonStyle {
-    let primary: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(.headline, weight: .semibold))
-            .foregroundStyle(primary ? Style.paper : Style.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(primary ? Style.ink : Style.soft, in: RoundedRectangle(cornerRadius: 27))
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .contentShape(RoundedRectangle(cornerRadius: 27))
     }
 }
 

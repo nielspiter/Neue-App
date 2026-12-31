@@ -627,3 +627,13 @@
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
+"home.hero.same" = "%@ lijkt de vlek even groot.";
+"home.hero.same.crack" = "%@ lijkt de scheur even groot.";
+"home.hero.smaller" = "%@ lijkt de vlek kleiner.";
+"home.hero.smaller.crack" = "%@ lijkt de scheur kleiner.";
+"home.hero.gone" = "%@ is op de nieuwe foto niets te zien.";
+"home.hero.unclear" = "%@ is geen duidelijk verschil te zien.";
+"home.hero.single" = "%@ is er pas één foto.";
+"home.hero.nocompare" = "%@ is nog geen vergelijking mogelijk.";
+"home.fromPhotos" = "uit foto's, niet gemeten";
+"home.letter.button" = "Gebreken melden";

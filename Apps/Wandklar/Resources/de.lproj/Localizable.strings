@@ -627,3 +627,13 @@
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";
+"home.hero.same" = "%@ wirkt der Fleck gleich groß.";
+"home.hero.same.crack" = "%@ wirkt der Riss gleich groß.";
+"home.hero.smaller" = "%@ wirkt der Fleck kleiner.";
+"home.hero.smaller.crack" = "%@ wirkt der Riss kleiner.";
+"home.hero.gone" = "%@ ist auf dem neuen Foto nichts zu sehen.";
+"home.hero.unclear" = "%@ ist kein klarer Unterschied zu sehen.";
+"home.hero.single" = "%@ gibt es erst ein Foto.";
+"home.hero.nocompare" = "%@ ist noch kein Vergleich möglich.";
+"home.fromPhotos" = "aus Fotos, nicht gemessen";
+"home.letter.button" = "Mängelanzeige schreiben";

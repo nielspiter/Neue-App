@@ -627,3 +627,13 @@
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";
+"home.hero.same" = "%@ plama wydaje się taka sama.";
+"home.hero.same.crack" = "%@ pęknięcie wydaje się takie samo.";
+"home.hero.smaller" = "%@ plama wydaje się mniejsza.";
+"home.hero.smaller.crack" = "%@ pęknięcie wydaje się mniejsze.";
+"home.hero.gone" = "%@ na nowym zdjęciu nic nie widać.";
+"home.hero.unclear" = "%@ nie widać wyraźnej różnicy.";
+"home.hero.single" = "%@ jest dopiero jedno zdjęcie.";
+"home.hero.nocompare" = "%@ porównanie nie jest jeszcze możliwe.";
+"home.fromPhotos" = "ze zdjęć, nie zmierzono";
+"home.letter.button" = "Napisz zgłoszenie usterki";

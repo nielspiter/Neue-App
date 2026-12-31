@@ -627,3 +627,13 @@
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";
+"home.hero.same" = "%@, la mancha parece igual de grande.";
+"home.hero.same.crack" = "%@, la grieta parece igual de grande.";
+"home.hero.smaller" = "%@, la mancha parece más pequeña.";
+"home.hero.smaller.crack" = "%@, la grieta parece más pequeña.";
+"home.hero.gone" = "%@ no se ve nada en la foto nueva.";
+"home.hero.unclear" = "%@ no se ve una diferencia clara.";
+"home.hero.single" = "%@ solo hay una foto por ahora.";
+"home.hero.nocompare" = "%@ aún no se puede comparar.";
+"home.fromPhotos" = "según fotos, sin medir";
+"home.letter.button" = "Escribir el aviso";
