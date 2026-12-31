@@ -121,12 +121,28 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Je höher die Spur, desto mehr Luft zur Ziellinie: Kein Punkt klebt an ihr, auch keiner knapp daneben.
+    func testWeekDotsDoNotStickToTheLine() {
+        let near = [Average(systolic: 134, diastolic: 84), Average(systolic: 135, diastolic: 85)]
+        let track = (BoldPulse.mostWeek - 30) / 2
+        let clear = WeekTracks.airyClear(track)
+        XCTAssertEqual(clear, 4)
+        XCTAssertGreaterThanOrEqual(WeekTracks.airyClear((BoldPulse.leastWeek - 30) / 2), 1)
+        let layout = TrackLayout(near, target: target, height: track, leastBelow: WeekTracks.airyBelow)
+        for side in Track.allCases {
+            let inside = layout.dot(near[0], side, target: target, radius: WeekTracks.airyRadius, clear: clear)
+            let over = layout.dot(near[1], side, target: target, radius: WeekTracks.airyRadius, clear: clear)
+            XCTAssertGreaterThanOrEqual(inside.y - WeekTracks.airyRadius - layout.line, 4 - 0.01)
+            XCTAssertGreaterThanOrEqual(layout.line - over.y - WeekTracks.airyRadius, 4 - 0.01)
+        }
+    }
+
     /// 137, 138 und 140 liegen auch bei der kleinsten Höhe der Woche sichtbar verschieden hoch.
     func testWeekShowsSmallDifferences() {
         let means = [Average(systolic: 137, diastolic: 82), Average(systolic: 138, diastolic: 82), Average(systolic: 140, diastolic: 82)]
         let track = (BoldPulse.leastWeek - 30) / 2
         let layout = TrackLayout(means, target: target, height: track, leastBelow: WeekTracks.airyBelow)
-        let places = means.map { layout.dot($0, .upper, target: target, radius: WeekTracks.airyRadius, clear: 1).y }
+        let places = means.map { layout.dot($0, .upper, target: target, radius: WeekTracks.airyRadius, clear: WeekTracks.airyClear(track)).y }
         XCTAssertGreaterThan(places[0] - places[1], 1)
         XCTAssertGreaterThan(places[1] - places[2], 3)
         XCTAssertGreaterThan(layout.line, places[0])

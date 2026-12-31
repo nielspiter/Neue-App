@@ -140,7 +140,7 @@ enum BoldPulse {
     static let mostHero: CGFloat = 320
     /// Hoch genug, dass in der Messwoche Punkte und Ziellinien klar getrennt sind.
     static let leastWeek: CGFloat = 92
-    static let mostWeek: CGFloat = 140
+    static let mostWeek: CGFloat = 170
 
     /// Liegen die Werte so weit vom Ziel oder so eng beieinander, dass die Zahlen nicht in den Körper passen, zeigt die bisherige Seite sie.
     static func isShown(_ means: [Average], target: TargetRange?) -> Bool {

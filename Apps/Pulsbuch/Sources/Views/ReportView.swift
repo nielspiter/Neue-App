@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Neue Gestaltung (`LookVariant.bold`): Die Mittel führen, der Satz ist leise und das Diagramm deutlich höher.
+/// Neue Gestaltung (`LookVariant.bold`): Zeitraum als eine Leiste mit hellem Feld, darunter groß „20 von 28 Morgen im Ziel“, dann die
+/// Mittel als Umschalter und das Diagramm, deutlich höher.
 /// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
 /// oberer und unterer Wert in zwei Spuren, je Tag ein Punkt. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
@@ -26,7 +27,7 @@ struct ReportView: View {
 
     /// Höhen einer Spur, die größte zuerst. Die neue Gestaltung gibt dem Diagramm den Platz, der sonst über dem Knopf leer bliebe.
     static let heights: [CGFloat] = [110, 80, 30]
-    static let boldHeights: [CGFloat] = [200, 172, 144, 116, 88, 58]
+    static let boldHeights: [CGFloat] = [190, 160, 130, 104, 80, 50]
 
     private var target: TargetRange? { people.active.homeTarget }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -40,10 +41,14 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let sizes: [CGFloat] = isBold ? Self.boldHeights : Self.heights
         return VStack(spacing: 0) {
-            PageHead(title: T("tab.report")) { EmptyView() }
+            PageHead(title: T("tab.report"), size: isBold ? 22 : 32) { EmptyView() }
             FittingPage(sizes: isLarge ? [76] : sizes) { height in
                 VStack(alignment: .leading, spacing: 20) {
-                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+                    if isBold {
+                        FieldTabs(items: Period.allCases, title: \.title, selection: $period)
+                    } else {
+                        UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+                    }
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
@@ -57,6 +62,7 @@ struct ReportView: View {
                                 band(chosen, all: shown, values: values, height: height)
                                 if shown.count > 1 { switcher(chosen, all: shown.filter { $0 != chosen }, values: values) }
                             } else {
+                                if isBold { lead(chosen, values: values) }
                                 switcher(chosen, all: shown, values: values)
                                 band(chosen, all: shown, values: values, height: height)
                             }
@@ -184,14 +190,14 @@ struct ReportView: View {
         let label = "\(name(part)). \(Spoken.mean(mean, target: target))"
         let value = details(part, mean, values: values, isSpoken: true)
         if isAlone {
-            fieldLabel(part, mean, isOn: true, isAlone: true, values: values)
+            fieldLabel(part, mean, isOn: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(label)
                 .accessibilityValue(value)
         } else {
             Button { wanted = part } label: {
-                fieldLabel(part, mean, isOn: isOn, isAlone: false, values: values)
+                fieldLabel(part, mean, isOn: isOn)
                     .padding(12)
                     // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
                     .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
@@ -210,7 +216,7 @@ struct ReportView: View {
         }
     }
 
-    private func fieldLabel(_ part: Daypart, _ mean: Average, isOn: Bool, isAlone: Bool, values: [ReadingValue]) -> some View {
+    private func fieldLabel(_ part: Daypart, _ mean: Average, isOn: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let shown = mean.shown(target)
         return VStack(alignment: .leading, spacing: 11) {
@@ -221,39 +227,37 @@ struct ReportView: View {
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if isBold, !isLarge {
-                leading(mean, isAlone: isAlone, values: values)
-            } else {
-                // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
-                InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
-                          check: target?.check(mean) ?? TargetCheck())
+            // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
+                      check: target?.check(mean) ?? TargetCheck())
+        }
+    }
+
+    /// Neue Gestaltung: „20 von 28 Morgen im Ziel“ führt die Seite, in einer Zeile oder, wo sie nicht passt, in zweien.
+    @ViewBuilder
+    private func lead(_ part: Daypart, values: [ReadingValue]) -> some View {
+        if target != nil, let mean = Insights.average(values, part), let parts = Self.split(result(part, mean, values: values)) {
+            let count = Text(parts.count).font(Praxis.text(44, .semibold, relativeTo: .largeTitle, max: 60)).kerning(-1)
+            let rest = Text(parts.rest).font(Praxis.text(22, .semibold, relativeTo: .title3, max: 34))
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    count.fixedSize()
+                    rest.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    count.lineLimit(1).minimumScaleFactor(0.6)
+                    rest.fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .foregroundStyle(Praxis.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Dasselbe sagt VoiceOver schon am Umschalter.
+            .accessibilityHidden(true)
         }
-    }
-
-    /// Neue Gestaltung: Die Mittel sind die größten Zahlen der Seite, so groß, wie ihr Feld es zulässt, und in jedem Feld gleich groß.
-    private func leading(_ mean: Average, isAlone: Bool, values: [ReadingValue]) -> some View {
-        let means: [Average] = Self.parts(values).compactMap { Insights.average(values, $0) }
-        let texts: [String] = means.map { $0.shown(target).text }
-        let least: CGFloat = InkMetrics.fitting(texts, size: 40, width: 128)
-        return ViewThatFits(in: .horizontal) {
-            number(mean, size: isAlone ? 64 : 52, texts: texts)
-            number(mean, size: isAlone ? 56 : 48, texts: texts)
-            number(mean, size: isAlone ? 48 : 44, texts: texts)
-            number(mean, size: least, texts: texts)
-        }
-    }
-
-    /// Mindestens so breit wie das breiteste Mittel, damit jedes Feld dieselbe Größe wählt.
-    private func number(_ mean: Average, size: CGFloat, texts: [String]) -> some View {
-        let widest: CGFloat = texts.map { InkMetrics($0, size: size).width }.max() ?? 0
-        let check: TargetCheck = target?.check(mean) ?? TargetCheck()
-        return InkNumber(mean.shown(target), size: size, check: check)
-            .frame(minWidth: widest, alignment: .leading)
     }
 
     /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
-    /// Neue Gestaltung: Die Mittel darüber führen, der Satz ist die Überschrift des Diagramms.
+    /// Neue Gestaltung: Der Satz steht schon oben (`lead`), über dem Diagramm bleibt nur die Einheit.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
@@ -273,15 +277,8 @@ struct ReportView: View {
     @ViewBuilder
     private func headline(_ text: String, isBig: Bool) -> some View {
         let unit = Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-        if isBold, target != nil, let parts = Self.split(text) {
-            let count = Text(parts.count).font(Praxis.text(17, .semibold))
-            let rest = Text(verbatim: " " + parts.rest).font(Praxis.text(17))
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                (count + rest).foregroundStyle(Praxis.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                unit.fixedSize()
-            }
+        if isBold, !dynamicTypeSize.isAccessibilitySize, target != nil, Self.split(text) != nil {
+            unit.fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         } else if target != nil, let parts = Self.split(text) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(parts.count).font(Praxis.text(isBig ? 60 : 44, .semibold, relativeTo: .largeTitle, max: 72)).kerning(-1).foregroundStyle(Praxis.ink)

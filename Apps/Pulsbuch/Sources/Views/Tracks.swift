@@ -201,7 +201,10 @@ struct WeekTracks: View, Animatable {
     static let airyBelow: Double = 8
 
     private var between: CGFloat { isAiry ? 30 : Self.gap }
-    private var clear: CGFloat { isAiry ? 1 : 0 }
+    private var clear: CGFloat { isAiry ? Self.airyClear(track) : 0 }
+
+    /// Luft zwischen Punkt und Ziellinie, damit kein Punkt an ihr klebt: mehr, wo die Spur hoch genug dafür ist.
+    nonisolated static func airyClear(_ track: CGFloat) -> CGFloat { min(max((track - 24) * 0.25, 1), 4) }
 
     // MARK: Nacheinander erscheinen
 
