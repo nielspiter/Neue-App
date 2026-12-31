@@ -59,12 +59,53 @@ struct GoalQuestionView: View {
     /// Das gewählte Ziel über 135/85 gilt laut Praxis für zu Hause.
     @State private var isConfirmed = false
     @State private var showsEditor = false
+    /// Neue Gestaltung: eigene Seite zu einem Ziel, das sich zu Hause nicht vergleichen lässt.
+    @State private var showsPractice = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         VStack(spacing: 0) {
-            head
+            if showsPractice, let target = choice?.target {
+                head(onBack: { show(practice: false) })
+                BoldPracticePage(target: target, onOther: { show(practice: false) }, onContinue: finish)
+            } else {
+                question
+            }
+        }
+        .readableWidth()
+        .background(Praxis.paper.ignoresSafeArea())
+        .onAppear {
+            #if DEBUG
+            // Nur für automatische Bildschirmfotos: `-shotGoal 140` wählt eine Karte vor, `-shotPractice YES` öffnet die Seite dazu.
+            let wanted = UserDefaults.standard.integer(forKey: "shotGoal")
+            if let target = Self.presets.first(where: { $0.systolicBelow == wanted }) { choice = .preset(target) }
+            if isBold, UserDefaults.standard.bool(forKey: "shotPractice"), BoldPracticePage.isNeeded(choice?.target) { showsPractice = true }
+            #endif
+        }
+        .sheet(isPresented: $showsEditor) {
+            TargetEditor(person: Person(id: Person.mainID, name: "", target: choice?.target?.confirmed(isConfirmed))) {
+                choice = .other($0.confirmed(false))
+                isConfirmed = $0.forHome == true
+            }
+        }
+    }
+
+    private func show(practice: Bool) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsPractice = practice }
+    }
+
+    private func finish() {
+        guard let choice else { return }
+        people.setTarget(choice.target?.confirmed(isConfirmed), for: Person.mainID)
+        onContinue()
+    }
+
+    private var question: some View {
+        VStack(spacing: 0) {
+            head(onBack: onBack)
             // Der Knopf steht immer unten, auch wenn unter den Karten der Hinweis zum Praxisziel dazukommt.
             FittingPage(sizes: [8], isPinned: true) { top in
                 VStack(alignment: .leading, spacing: 10) {
@@ -90,9 +131,7 @@ struct GoalQuestionView: View {
                 .padding(.bottom, 12)
             } foot: {
                 Button {
-                    guard let choice else { return }
-                    people.setTarget(choice.target?.confirmed(isConfirmed), for: Person.mainID)
-                    onContinue()
+                    if isBold, BoldPracticePage.isNeeded(choice?.target) { show(practice: true) } else { finish() }
                 } label: { Text(T("q.finish")) }
                     .buttonStyle(ActionButtonStyle())
                     .disabled(choice == nil)
@@ -101,27 +140,13 @@ struct GoalQuestionView: View {
                     .padding(.vertical, 12)
             }
         }
-        .readableWidth()
-        .background(Praxis.paper.ignoresSafeArea())
-        .onAppear {
-            #if DEBUG
-            // Nur für automatische Bildschirmfotos: `-shotGoal 140` wählt eine Karte vor.
-            let wanted = UserDefaults.standard.integer(forKey: "shotGoal")
-            if let target = Self.presets.first(where: { $0.systolicBelow == wanted }) { choice = .preset(target) }
-            #endif
-        }
-        .sheet(isPresented: $showsEditor) {
-            TargetEditor(person: Person(id: Person.mainID, name: "", target: choice?.target?.confirmed(isConfirmed))) {
-                choice = .other($0.confirmed(false))
-                isConfirmed = $0.forHome == true
-            }
-        }
     }
 
-    /// Gilt ein Ziel zu Hause nicht ohne Weiteres, steht das direkt unter der Wahl, die es betrifft.
+    /// Gilt ein Ziel zu Hause nicht ohne Weiteres, steht das direkt unter der Wahl, die es betrifft. In der neuen Gestaltung hat ein Ziel, das
+    /// sich nicht bestätigen lässt, dafür nach „Weiter“ eine eigene Seite.
     @ViewBuilder
     private func practiceNote(_ target: TargetRange) -> some View {
-        if target.isAboveHomeLimit {
+        if target.isAboveHomeLimit, !(isBold && BoldPracticePage.isNeeded(target)) {
             PracticeGoalConfirm(target: target, isConfirmed: $isConfirmed)
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,7 +155,7 @@ struct GoalQuestionView: View {
         }
     }
 
-    private var head: some View {
+    private func head(onBack: @escaping () -> Void) -> some View {
         HStack(spacing: 14) {
             BackButton(action: onBack)
             HStack(spacing: 5) {

@@ -359,3 +359,18 @@
 "paywall.notrial" = "no free days";
 "time.ago" = "%d days ago";
 "paywall.renewsLine" = "%@, renews automatically";
+/* Neue Gestaltung: sehr hoher Wert in Schritten (gleicher Inhalt wie veryhigh.text), Ziel aus der Praxis */
+"veryhigh.step.1" = "Stay seated and calm.";
+"veryhigh.step.2" = "Measure again after about 30 minutes.";
+"veryhigh.step.3" = "If it is no better, call your doctor.";
+"veryhigh.pregnancy" = "If you are pregnant, get medical help straight away.";
+"veryhigh.measured" = "Measured %@";
+"veryhigh.from" = "from about %@";
+"goal.page.title" = "%@ is usually meant for the doctor’s";
+"goal.page.yours" = "Your target, doctor’s";
+"goal.page.home" = "Raised at home from";
+"goal.page.1" = "TensiNote keeps %@ unchanged.";
+"goal.page.2" = "It does not compare against it. That only works with targets up to 145/85.";
+"goal.page.3" = "Ask your doctor for your target at home.";
+"goal.page.continue" = "Continue without comparison";
+"goal.page.other" = "Choose another target";

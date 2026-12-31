@@ -36,9 +36,16 @@ z1-heute-nicht-im-ziel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:
 05-verlauf-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -lookVariant bold
 06-bericht-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -lookVariant bold
 09-heute-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neue Gestaltung, Runde 12: sehr hoher Wert und Ziel aus der Praxis. Heute dazu: z8-heute-sehr-hoher-wert und z0-frage-ziel
+z8-heute-sehr-hoher-wert-neu -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
+z8-heute-sehr-hoher-wert-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+z0-frage-ziel-neu -shotStage 1 -shotGoal 140 -shotPractice YES -lookVariant bold
+z0-frage-ziel-groesste-schrift-neu -shotStage 1 -shotGoal 140 -shotPractice YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
 04d-messwoche-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-13T19:36:30 -shotOpen week
 07d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES
 02-heute-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
 07-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -lookVariant bold
+z8-heute-sehr-hoher-wert-dunkel-neu -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
+z0-frage-ziel-dunkel-neu -shotStage 1 -shotGoal 140 -shotPractice YES -lookVariant bold

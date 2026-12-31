@@ -58,10 +58,21 @@ struct TodayView: View {
         return new > old
     }
 
+    @ViewBuilder
     private func content(now: Date) -> some View {
         let values = readings.map(\.value)
         // Der Hinweis steht, bis er geschlossen wird.
         let urgent = notes.current(values, person: people.activeID, now: now)
+        if isBold, let urgent {
+            BoldVeryHighPage(reading: urgent, all: values, target: target, now: now, onAdd: onAdd,
+                             onClose: { notes.close(readings.map(\.value), person: people.activeID) }, onSettings: onSettings)
+                .onAppear { isOnSky = false }
+        } else {
+            regular(values, urgent: urgent, now: now)
+        }
+    }
+
+    private func regular(_ values: [ReadingValue], urgent: ReadingValue?, now: Date) -> some View {
         // Nach einem sehr hohen Wert gilt Ruhe und nach 30 Minuten noch einmal, nicht die Pause von einer Minute. Auch ohne den Hinweis.
         let isResting = urgent != nil || Insights.veryHigh(values, now: now) != nil
         let due = !isResting ? Insights.secondReadingDue(dates: readings.map(\.date), now: now) : nil

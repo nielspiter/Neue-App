@@ -359,3 +359,18 @@
 "paywall.notrial" = "sans jours gratuits";
 "time.ago" = "il y a %d jours";
 "paywall.renewsLine" = "%@, renouvellement automatique";
+/* Neue Gestaltung: sehr hoher Wert in Schritten (gleicher Inhalt wie veryhigh.text), Ziel aus der Praxis */
+"veryhigh.step.1" = "Restez assis au calme.";
+"veryhigh.step.2" = "Mesurez de nouveau après environ 30 minutes.";
+"veryhigh.step.3" = "Si la valeur ne baisse pas, appelez votre médecin.";
+"veryhigh.pregnancy" = "En cas de grossesse, consultez sans attendre.";
+"veryhigh.measured" = "Mesuré à %@";
+"veryhigh.from" = "à partir de %@ environ";
+"goal.page.title" = "%@ est le plus souvent prévu pour le cabinet";
+"goal.page.yours" = "Votre objectif, cabinet";
+"goal.page.home" = "Élevé à domicile dès";
+"goal.page.1" = "TensiNote conserve %@ tel quel.";
+"goal.page.2" = "Aucune comparaison avec cet objectif. Elle n’est possible que jusqu’à 145/85.";
+"goal.page.3" = "Demandez à votre médecin votre objectif à domicile.";
+"goal.page.continue" = "Continuer sans comparaison";
+"goal.page.other" = "Choisir un autre objectif";
