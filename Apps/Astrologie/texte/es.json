@@ -638,5 +638,13 @@
  "none.progress": "%1$d de %2$d días con entrada",
  "none.worth.early": "Tras 14 días, incluso una relación clara rara vez se nota. Tras 28 días, la mayoría de las veces sí.",
  "none.worth.late": "Tras tantos días, una relación clara ya se habría notado la mayoría de las veces.",
- "none.fixed": "Solo se comprueba en días fijos. Quien calcula a diario acaba encontrando algo por azar."
+ "none.fixed": "Solo se comprueba en días fijos. Quien calcula a diario acaba encontrando algo por azar.",
+ "stage.you": "Tú",
+ "stage.today": "%@ hoy",
+ "stage.tense": "tenso",
+ "stage.none": "ningún ángulo",
+ "stage.about": "unos %d°",
+ "stage.between": "%d° de separación",
+ "stage.between.about": "unos %d° de separación",
+ "today.whyall": "Por qué, y todos los consejos de hoy"
 }

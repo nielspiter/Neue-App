@@ -638,5 +638,13 @@
  "none.progress": "%1$d jours avec une entrée sur %2$d",
  "none.worth.early": "Après 14 jours, même un lien net se voit rarement. Après 28 jours, il se voit le plus souvent.",
  "none.worth.late": "Après autant de jours, un lien net se serait le plus souvent déjà vu.",
- "none.fixed": "La vérification n’a lieu qu’à des jours fixes. À force de recalculer chaque jour, on finit par trouver quelque chose par hasard."
+ "none.fixed": "La vérification n’a lieu qu’à des jours fixes. À force de recalculer chaque jour, on finit par trouver quelque chose par hasard.",
+ "stage.you": "Toi",
+ "stage.today": "%@ aujourd’hui",
+ "stage.tense": "tendu",
+ "stage.none": "aucun angle",
+ "stage.about": "environ %d°",
+ "stage.between": "%d° d’écart",
+ "stage.between.about": "environ %d° d’écart",
+ "today.whyall": "Pourquoi, et tous les conseils du jour"
 }

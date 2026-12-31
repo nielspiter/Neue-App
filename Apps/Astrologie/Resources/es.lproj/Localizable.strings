@@ -537,6 +537,13 @@
 "sky.updatelocation" = "Actualizar ubicación";
 "sky.uselocation" = "Usar mi ubicación";
 "sky.w" = "O";
+"stage.about" = "unos %d°";
+"stage.between" = "%d° de separación";
+"stage.between.about" = "unos %d° de separación";
+"stage.none" = "ningún ángulo";
+"stage.tense" = "tenso";
+"stage.today" = "%@ hoy";
+"stage.you" = "Tú";
 "stands.jupiter" = "Representa el optimismo.";
 "stands.mars" = "Representa el empuje.";
 "stands.mercury" = "Representa el pensamiento.";
@@ -584,6 +591,7 @@
 "today.orb" = "%@°";
 "today.share" = "Compartir la frase de hoy";
 "today.why.hint" = "Muestra el motivo";
+"today.whyall" = "Por qué, y todos los consejos de hoy";
 "today.window" = "del %1$@ al %2$@";
 "topic.jupiter" = "optimismo";
 "topic.mars" = "empuje";

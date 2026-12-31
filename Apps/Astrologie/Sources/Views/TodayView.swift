@@ -20,18 +20,32 @@ struct TodayView: View {
     @State private var showOutlook = UserDefaults.standard.bool(forKey: "shotOutlook")
     @State private var proof: ProofItem?
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var ease: Animation? { reduceMotion ? nil : .easeOut(duration: 0.2) }
 
     var body: some View {
+        if LookVariant.shown(lookRaw) == .bold {
+            GeometryReader { geo in
+                page(TodayRoom(width: geo.size.width, viewport: geo.size.height, isBig: big))
+            }
+        } else {
+            page(nil)
+        }
+    }
+
+    /// `room` nur in der neuen Gestaltung: die Maße, nach denen sich das Bild richtet.
+    private func page(_ room: TodayRoom?) -> some View {
         // Nach einem neuen Standort neu zeichnen.
         let _ = sensors.fixes
-        TimelineView(.periodic(from: .now, by: 60)) { _ in
+        return TimelineView(.periodic(from: .now, by: 60)) { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     let now = SkyClock.now
-                    if let birth {
+                    if let room {
+                        newPage(room, now: now)
+                    } else if let birth {
                         let natal = NatalChart(birth: birth).reliable
                         day(DailyReading(natal: natal, date: now), birth: birth, natal: natal, now: now)
                     } else {
@@ -43,12 +57,8 @@ struct TodayView: View {
                         }
                         .padding(.horizontal, Ink.gutter)
                     }
-                    Text(T("note.entertainment"))
-                        .font(InkFont.small())
-                        .foregroundStyle(Ink.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Ink.gutter)
-                        .padding(.top, 20)
+                    // In der neuen Gestaltung steht der Hinweis schon direkt unter dem Knopf.
+                    if room == nil { protection.padding(.horizontal, Ink.gutter).padding(.top, 20) }
                 }
                 .padding(.bottom, 24)
             }
@@ -63,6 +73,118 @@ struct TodayView: View {
                       onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
         }
         .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
+    }
+
+    private var protection: some View {
+        Text(T("note.entertainment"))
+            .font(InkFont.small())
+            .foregroundStyle(Ink.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Neue Gestaltung (`LookVariant.bold`)
+
+    @ViewBuilder private func newPage(_ room: TodayRoom, now: Date) -> some View {
+        if let birth {
+            let sample = StageSample.current(birth: birth, now: now)
+            newDay(DailyReading(natal: sample.natal, date: sample.date), birth: birth, natal: sample.natal, now: sample.date, room: room)
+        } else {
+            let height: CGFloat = room.width * (big ? 0.5 : (room.isCompact ? 0.66 : 0.83))
+            VStack(alignment: .leading, spacing: 18) {
+                PageTitle(text: T("tab.today")).padding(.horizontal, Ink.gutter)
+                AngleStage(scene: .welcome(at: now), words: .welcome, size: CGSize(width: room.width, height: height.rounded()),
+                           isCompact: room.isCompact, spoken: T("welcome.moon") + ", " + T("welcome.birth"))
+                SetupCard(onSetup: onSetup).padding(.horizontal, Ink.gutter)
+                protection.padding(.horizontal, Ink.gutter)
+            }
+        }
+    }
+
+    @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
+        let place = SkyPlace.current(birth: birth)
+        let headline = T(reading.headlineKey)
+        // Auf dem kleinsten iPhone und bei großer Schrift kommt der Knopf vor den Tipps.
+        let isTipsLast = room.isCompact || big
+        VStack(alignment: .leading, spacing: 4) {
+            Text(big ? DateText.dayShort(now) : DateText.day(now)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+            Headline(text: headline, size: room.titleSize)
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.top, 8)
+        if let place {
+            stage(reading, birth: birth, natal: natal, now: now, place: place,
+                  size: CGSize(width: room.width, height: room.stage(headline: headline)), isCompact: room.isCompact)
+                .padding(.top, room.isCompact ? 12 : 18)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+            advice(reading, natal: natal, hasStage: place != nil).padding(.top, room.isCompact ? 6 : 10)
+            if !isTipsLast { newTips(reading, hasRule: true) }
+            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, 8)
+            protection.padding(.top, 12)
+            if big { proofRow(reading, natal: natal).padding(.top, 20) }
+            if isTipsLast { newTips(reading, hasRule: false).padding(.top, 14) }
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
+            outlook(natal: natal, now: now).padding(.top, 16)
+            transits(reading, natal: natal)
+            share(reading, now: now, place: place).padding(.top, 8)
+            if let note = place?.note {
+                Text(note).font(InkFont.small()).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            }
+        }
+        .padding(.horizontal, Ink.gutter)
+    }
+
+    @ViewBuilder private func stage(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace,
+                                    size: CGSize, isCompact: Bool) -> some View {
+        if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
+            let scene = AngleScene(proof: proof, place: place)
+            let words = StageWords(scene, year: DateText.year(birth), timeKnown: birth.timeKnown)
+            AngleStage(scene: StageScene(scene), words: words, size: size, isCompact: isCompact, spoken: spoken(scene, words))
+        } else {
+            let words = StageWords.quiet
+            AngleStage(scene: .quiet(at: now, place: place), words: words, size: size, isCompact: isCompact,
+                       spoken: [words.sky, words.word ?? ""].joined(separator: ", "))
+        }
+    }
+
+    private func spoken(_ scene: AngleScene, _ words: StageWords) -> String {
+        let angle: String = [words.word, words.detail].compactMap { $0 }.joined(separator: ", ")
+        let sky: String = words.sky + ": " + TransitText.degree(scene.sky)
+        let born: String = (words.birth ?? "") + ": " + TransitText.degree(scene.birth)
+        return [TransitText.plain(scene.transiting, scene.kind, scene.natal), angle.firstUpper + ".", sky + ".", born].joined(separator: " ")
+    }
+
+    /// „Gut für Ausdauer“, darunter, wohin die Zeile führt. Ohne Bild, bei großer Schrift und an Tagen ohne Winkel steht hier der ganze Satz.
+    @ViewBuilder private func advice(_ reading: DailyReading, natal: [Planet: EclipticPosition], hasStage: Bool) -> some View {
+        if let lead = reading.lead, hasStage, !big {
+            Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(TransitText.bridge(lead).advice.firstUpper).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                        Text(T("today.whyall")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    RowArrow()
+                }
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("proof.open"))
+        } else {
+            reason(reading, natal: natal)
+        }
+    }
+
+    @ViewBuilder private func newTips(_ reading: DailyReading, hasRule: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if hasRule { Hairline().padding(.top, 6) }
+            DayTips(reading: reading, limit: showAllHints ? 3 : 1)
+            if big, reading.lead == nil { moreTips }
+        }
     }
 
     private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date, tips: DailyReading? = nil) {
@@ -463,5 +585,32 @@ struct DayCardView: View {
         }
         .frame(width: 360, height: 450)
         .background(Color.white)
+    }
+}
+
+/// Tag und Geburtsstellen für die neue Gestaltung. Für Bildschirmfotos (nur Debug) wählt `-shotKind square` den nächsten Tag, dessen
+/// Satz von diesem Winkel kommt; `-shotKind none` zeigt einen Tag ohne Winkel.
+struct StageSample {
+    let natal: [Planet: EclipticPosition]
+    let date: Date
+
+    static func current(birth: BirthData, now: Date) -> StageSample {
+        let natal = NatalChart(birth: birth).reliable
+        #if DEBUG
+        if let wish = UserDefaults.standard.string(forKey: "shotKind") {
+            if wish == "none" { return StageSample(natal: [:], date: now) }
+            if let day = firstDay(wish, natal: natal, from: now) { return StageSample(natal: natal, date: day) }
+        }
+        #endif
+        return StageSample(natal: natal, date: now)
+    }
+
+    /// Erster Tag ab `now`, dessen Satz von diesem Winkel kommt.
+    static func firstDay(_ kind: String, natal: [Planet: EclipticPosition], from now: Date) -> Date? {
+        for offset in 0..<120 {
+            let date = now.addingTimeInterval(Double(offset) * 86_400)
+            if let lead = DailyReading(natal: natal, date: date).lead, "\(lead.kind)" == kind { return date }
+        }
+        return nil
     }
 }

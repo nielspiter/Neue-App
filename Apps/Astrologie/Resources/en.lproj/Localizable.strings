@@ -537,6 +537,13 @@
 "sky.updatelocation" = "Update location";
 "sky.uselocation" = "Use my location";
 "sky.w" = "W";
+"stage.about" = "about %d°";
+"stage.between" = "%d° apart";
+"stage.between.about" = "about %d° apart";
+"stage.none" = "no angle";
+"stage.tense" = "tense";
+"stage.today" = "%@ today";
+"stage.you" = "You";
 "stands.jupiter" = "It stands for optimism.";
 "stands.mars" = "It stands for drive.";
 "stands.mercury" = "It stands for your thinking.";
@@ -584,6 +591,7 @@
 "today.orb" = "%@°";
 "today.share" = "Share today's line";
 "today.why.hint" = "Shows the reason";
+"today.whyall" = "Why, and all tips for today";
 "today.window" = "%1$@ to %2$@";
 "topic.jupiter" = "optimism";
 "topic.mars" = "drive";

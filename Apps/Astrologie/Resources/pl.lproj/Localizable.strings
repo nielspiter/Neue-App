@@ -537,6 +537,13 @@
 "sky.updatelocation" = "Odśwież lokalizację";
 "sky.uselocation" = "Użyj mojej lokalizacji";
 "sky.w" = "Zach";
+"stage.about" = "około %d°";
+"stage.between" = "odległość %d°";
+"stage.between.about" = "odległość około %d°";
+"stage.none" = "brak kąta";
+"stage.tense" = "napięcie";
+"stage.today" = "%@ dzisiaj";
+"stage.you" = "Ty";
 "stands.jupiter" = "Temat: optymizm.";
 "stands.mars" = "Temat: energia.";
 "stands.mercury" = "Temat: myślenie.";
@@ -584,6 +591,7 @@
 "today.orb" = "%@°";
 "today.share" = "Udostępnij zdanie dnia";
 "today.why.hint" = "Pokazuje powód";
+"today.whyall" = "Dlaczego i wszystkie wskazówki na dziś";
 "today.window" = "od %1$@ do %2$@";
 "topic.jupiter" = "optymizm";
 "topic.mars" = "energia";

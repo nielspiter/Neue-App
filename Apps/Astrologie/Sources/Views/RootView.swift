@@ -117,7 +117,12 @@ struct RootView: View {
         if !Self.usedStartTab, let start = defaults.string(forKey: "startTab") { tab = start; Self.usedStartTab = true }
         #if DEBUG
         // `-seedBirth YES`: Geburtsdaten ohne einen Eintrag, nur für dieses Bild und nicht gesichert.
-        if defaults.bool(forKey: "seedBirth"), birth == nil { birth = .demo }
+        if defaults.bool(forKey: "seedBirth"), birth == nil {
+            var sample = BirthData.demo
+            // `-shotNoTime YES`: ohne Geburtszeit.
+            if defaults.bool(forKey: "shotNoTime") { sample.timeKnown = false }
+            birth = sample
+        }
         #endif
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true

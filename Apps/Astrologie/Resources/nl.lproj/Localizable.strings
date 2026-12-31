@@ -537,6 +537,13 @@
 "sky.updatelocation" = "Locatie vernieuwen";
 "sky.uselocation" = "Mijn locatie gebruiken";
 "sky.w" = "W";
+"stage.about" = "ongeveer %d°";
+"stage.between" = "%d° ertussen";
+"stage.between.about" = "ongeveer %d° ertussen";
+"stage.none" = "geen hoek";
+"stage.tense" = "gespannen";
+"stage.today" = "%@ vandaag";
+"stage.you" = "Jij";
 "stands.jupiter" = "Hij staat voor optimisme.";
 "stands.mars" = "Hij staat voor daadkracht.";
 "stands.mercury" = "Hij staat voor je denken.";
@@ -584,6 +591,7 @@
 "today.orb" = "%@°";
 "today.share" = "Dagzin delen";
 "today.why.hint" = "Toont de reden";
+"today.whyall" = "Waarom, en alle tips voor vandaag";
 "today.window" = "%1$@ tot %2$@";
 "topic.jupiter" = "optimisme";
 "topic.mars" = "daadkracht";

@@ -638,5 +638,13 @@
  "none.progress": "%1$d di %2$d giorni con una voce",
  "none.worth.early": "Dopo 14 giorni anche un legame netto si nota di rado. Dopo 28 giorni, di solito sì.",
  "none.worth.late": "Dopo così tanti giorni, un legame netto di solito si sarebbe già notato.",
- "none.fixed": "Si verifica solo in giorni fissi. Chi ricalcola ogni giorno prima o poi trova qualcosa per caso."
+ "none.fixed": "Si verifica solo in giorni fissi. Chi ricalcola ogni giorno prima o poi trova qualcosa per caso.",
+ "stage.you": "Tu",
+ "stage.today": "%@ oggi",
+ "stage.tense": "teso",
+ "stage.none": "nessun angolo",
+ "stage.about": "circa %d°",
+ "stage.between": "%d° di distanza",
+ "stage.between.about": "circa %d° di distanza",
+ "today.whyall": "Perché, e tutti i consigli di oggi"
 }

@@ -638,5 +638,13 @@
  "none.progress": "Dni z wpisem: %1$d z %2$d",
  "none.worth.early": "Po 14 dniach nawet wyraźny związek rzadko widać, po 28 dniach zwykle już tak.",
  "none.worth.late": "Po tylu dniach wyraźny związek zwykle byłby już widoczny.",
- "none.fixed": "Sprawdzamy tylko w ustalone dni. Kto liczy codziennie, w końcu trafi na coś przypadkiem."
+ "none.fixed": "Sprawdzamy tylko w ustalone dni. Kto liczy codziennie, w końcu trafi na coś przypadkiem.",
+ "stage.you": "Ty",
+ "stage.today": "%@ dzisiaj",
+ "stage.tense": "napięcie",
+ "stage.none": "brak kąta",
+ "stage.about": "około %d°",
+ "stage.between": "odległość %d°",
+ "stage.between.about": "odległość około %d°",
+ "today.whyall": "Dlaczego i wszystkie wskazówki na dziś"
 }

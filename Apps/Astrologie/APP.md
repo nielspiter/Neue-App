@@ -98,6 +98,10 @@ Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), i
 Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei Zustände (31.12.2026): das leere Tagebuch
 (`DiaryStart`: Stimmung gleich antippen, darunter der Weg bis zur ersten Prüfung) und „Kein Zusammenhang“ (`PatternNone`: Tage nach Stimmung, nächste Prüfung, was
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Dazu die Startseite „Heute“ (Runde 21, `AngleStage`): Der Winkel ist ein gefülltes Feld zwischen Mond und Geburtsstelle, blau „günstig“, violett „angespannt“, das Wort
+steht immer dabei. Die Winkel sind die gerechneten, verschoben und vergrößert wird nur das ganze Bild; liegen beide fast aufeinander, sitzt der orange Punkt auf dem
+Mond. `StageLayout` sucht für jedes Schild einen freien Platz (Tests `StageTests`). „Tag eintragen“ öffnet die Wahl Foto oder nur Text, der Schutzhinweis steht direkt
+unter dem Knopf, Tagebuch, Ausblick, „Tiefer schauen“ und Teilen darunter. Ohne Ort gibt es kein Bild, nur den Satz.
 
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.

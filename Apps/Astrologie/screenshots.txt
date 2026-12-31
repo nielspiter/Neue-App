@@ -5,18 +5,37 @@
 02-geburtsdaten -shotStage 1 -shotNow 1797963240
 02-geburtsdaten-groesste -shotStage 1 -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-leer -shotStage 2 -shotNow 1797963240
+02-heute-leer-neu -shotStage 2 -shotNow 1797963240 -lookVariant bold
+02-heute-leer-neu-pl -shotStage 2 -shotNow 1797963240 -lookVariant bold -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-heute-leer-neu-groesste-schrift -shotStage 2 -shotNow 1797963240 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-wenig-neu -shotStage 2 -seedBirth YES -shotNow 1797963240 -lookVariant bold
+02-heute-ohne-geburtszeit-neu -shotStage 2 -seedBirth YES -shotNoTime YES -shotNow 1797963240 -lookVariant bold
 05-tagebuch-leer -shotStage 2 -startTab diary -shotNow 1797963240
 05-tagebuch-leer-geburt -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240
 05-tagebuch-leer-neu -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold
 05-tagebuch-leer-neu-groesste -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 05-tagebuch-leer-neu-polnisch -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
+02-heute-leer-neu-dunkel -shotStage 2 -shotNow 1797963240 -lookVariant bold
 05-tagebuch-leer-neu-dunkel -shotStage 2 -startTab diary -seedBirth YES -shotNow 1797963240 -lookVariant bold
 light
 09-himmel-leer -shotStage 2 -startTab sky -shotNow 1797963240
 02-heute -shotStage 2 -seedDemo YES -shotNow 1797963240
 02-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotTransits YES -shotBottom YES
 02-heute-ausblick -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotOutlook YES -shotBottom YES
+# Neue Gestaltung von „Heute“; -shotKind sucht den nächsten Tag mit diesem Winkel (none = Tag ohne Winkel).
+02-heute-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold
+02-heute-neu-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotTransits YES -shotBottom YES
+02-heute-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-konjunktion-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction
+02-heute-konjunktion-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-sextil-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind sextile
+02-heute-quadrat-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square
+02-heute-quadrat-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-heute-opposition-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind opposition
+02-heute-opposition-neu-pl -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind opposition -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-heute-ohne-winkel-neu -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind none
 02-rechnung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
 03-tag-eintragen-tastatur -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -shotKeyboard YES
@@ -67,6 +86,9 @@ light
 10-horoskop-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-profil-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+02-heute-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold
+02-heute-quadrat-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind square
+02-heute-konjunktion-neu-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -lookVariant bold -shotKind conjunction
 08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240
 02-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
