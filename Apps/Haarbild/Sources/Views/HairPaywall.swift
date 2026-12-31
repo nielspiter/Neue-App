@@ -91,17 +91,34 @@ struct HairPaywall: View {
     private var next: Date? { Self.nextDate(plan: planStore.plan, last: HairMath.scheduleDate(checks), now: CoreClock.now) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage } else { page }
+        GeometryReader { geo in
+            // Kleines iPhone: Beide Preise und der Knopf sind ohne Rollen zu sehen.
+            let isShort = geo.size.height < Self.shortHeight
+            if isLarge {
+                VStack(spacing: 0) {
+                    if isShort {
+                        wholeRows { shortLargePage }
+                    } else {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 0) { largePage }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 8)
+                                .padding(.bottom, 28)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    buyBar(limit: isShort ? .accessibility2 : .accessibility3)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
-                .padding(.bottom, isLarge ? 28 : 12)
+            } else {
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 0) { page }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+                    shortPage
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            if isLarge { buyBar }
         }
         .inkPage()
         .task {
@@ -116,6 +133,95 @@ struct HairPaywall: View {
 
     // MARK: Aufbau
 
+    /// Darunter gilt ein iPhone als klein (iPhone SE: 647 Punkte ohne Statuszeile).
+    private static let shortHeight: CGFloat = 700
+
+    /// Rollt; im ersten Ausschnitt stehen nur ganze Teile.
+    private func wholeRows<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                PageStack(fold: geo.size.height, maxGap: .greatestFiniteMagnitude) { content() }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+        }
+    }
+
+    /// Kleines iPhone: Beide Preise und der Knopf stehen fest, darüber rollt der Rest.
+    private var shortPage: some View {
+        VStack(spacing: 0) {
+            wholeRows {
+                HStack(alignment: .top, spacing: 12) {
+                    Text(title).headline(30)
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, 8)
+                strips(height: 84).padding(.top, 14)
+                Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 14)
+                honestNote.padding(.horizontal, Ink.margin).padding(.top, 8)
+                finePrint.padding(.horizontal, Ink.margin).padding(.top, 8).padding(.bottom, 16)
+            }
+            VStack(spacing: 0) {
+                Hairline()
+                VStack(alignment: .leading, spacing: 0) {
+                    plans
+                    buyButton.padding(.top, 6)
+                    linkLine
+                }
+                .padding(.horizontal, Ink.margin)
+            }
+        }
+    }
+
+    /// Größte Schrift auf dem kleinen iPhone: Titel und beide Preise passen über den festen Knopf, der Rest rollt.
+    @ViewBuilder private var shortLargePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(title).headline(28, limit: 38)
+                Spacer(minLength: 0)
+                closeButton
+            }
+            plans.padding(.top, 6)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 8)
+        honestNote.padding(.horizontal, Ink.margin).padding(.top, 14)
+        finePrint.padding(.horizontal, Ink.margin).padding(.top, 14)
+        Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 20)
+        strips().padding(.top, 20)
+        VStack(alignment: .leading, spacing: 0) {
+            restoreLink
+            termsLink
+            privacyLink
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 12)
+        .padding(.bottom, 28)
+    }
+
+    /// Alle drei Verweise gleich groß: so groß, wie sie zusammen in die Zeile passen.
+    private var linkLine: some View {
+        ViewThatFits(in: .horizontal) {
+            linkRow(1)
+            linkRow(0.92)
+            linkRow(0.85)
+            linkRow(0.77)
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                termsLink
+                privacyLink
+            }
+            .font(.footnote)
+        }
+    }
+
     @ViewBuilder private var page: some View {
         HStack(alignment: .top, spacing: 12) {
             Text(title).headline()
@@ -123,36 +229,23 @@ struct HairPaywall: View {
             closeButton
         }
         .padding(.horizontal, Ink.margin)
-        strips.padding(.top, 18)
+        strips().padding(.top, 18)
         VStack(alignment: .leading, spacing: 0) {
             Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             honestNote.padding(.top, 8)
             plans.padding(.top, 8)
             finePrint.padding(.top, 8)
             buyButton.padding(.top, 14)
-            // Alle drei Verweise gleich groß: so groß, wie sie zusammen in die Zeile passen.
-            ViewThatFits(in: .horizontal) {
-                linkRow(1)
-                linkRow(0.92)
-                linkRow(0.85)
-                linkRow(0.77)
-                VStack(alignment: .leading, spacing: 0) {
-                    restoreLink
-                    termsLink
-                    privacyLink
-                }
-                .font(.footnote)
-            }
-            .padding(.top, 2)
+            linkLine.padding(.top, 2)
         }
         .padding(.horizontal, Ink.margin)
         .padding(.top, 16)
     }
 
     /// Größte Schrift: Der Knopf steht fest über dem Home-Balken, immer ganz zu sehen. Er wächst nur so weit, dass Platz für die Preise bleibt.
-    private var buyBar: some View {
+    private func buyBar(limit: DynamicTypeSize) -> some View {
         buyButton
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .dynamicTypeSize(...limit)
             .padding(.horizontal, Ink.margin)
             .padding(.top, 10)
             .padding(.bottom, 6)
@@ -177,7 +270,7 @@ struct HairPaywall: View {
                 .padding(.top, 20)
         }
         .padding(.horizontal, Ink.margin)
-        strips.padding(.top, 20)
+        strips().padding(.top, 20)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
@@ -212,12 +305,12 @@ struct HairPaywall: View {
     }
 
     /// Alle Termine des Halbjahres. Ohne eigenen Check stehen erzeugte Bilder da, als Beispiel gekennzeichnet.
-    @ViewBuilder private var strips: some View {
+    @ViewBuilder private func strips(height: CGFloat = 140) -> some View {
         if let half {
             let zone = half.zone(preferring: planStore.plan?.focusZone ?? .hairline)
             let isExample = half.done == 0
             VStack(spacing: 7) {
-                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: 140)
+                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: height)
                 StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
                 if isExample { ExampleNote() } else { SampleNote() }
                 if let next {

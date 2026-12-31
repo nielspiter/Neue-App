@@ -17,38 +17,37 @@ struct WelcomeView: View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
             let total = geo.size.height + top + geo.safeAreaInsets.bottom
+            // Kleines iPhone: Das Bild ist flacher, damit der Text darunter ganz zu sehen ist.
+            let isShort = total < 700
+            let share: CGFloat = isLarge ? (isShort ? 0.34 : 0.4) : (isShort ? 0.46 : 0.56)
             VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        picture(top: top).frame(height: min(500, total * (isLarge ? 0.4 : 0.56)))
-                        ExampleNote()
-                        VStack(alignment: .leading, spacing: 0) {
+                GeometryReader { inner in
+                    ScrollView {
+                        PageStack(fold: inner.size.height + top, maxGap: .greatestFiniteMagnitude) {
+                            picture(top: top).frame(height: min(500, total * share))
+                            ExampleNote()
                             Text(T("welcome.title")).headline()
+                                .padding(.horizontal, Ink.margin)
+                                .padding(.top, 12)
                             Text(T("welcome.text")).font(.body).foregroundStyle(Ink.text)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, Ink.margin)
                                 .padding(.top, 10)
-                            if isLarge {
-                                note.padding(.top, 20)
-                                button.padding(.top, 20)
-                            }
+                            if isLarge { note.padding(.horizontal, Ink.margin).padding(.top, 20) }
+                            Color.clear.frame(height: 20)
                         }
-                        .padding(.horizontal, Ink.margin)
-                        .padding(.top, 12)
-                        .padding(.bottom, 20)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .scrollBounceBehavior(.basedOnSize)
+                    .ignoresSafeArea(edges: .top)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .ignoresSafeArea(edges: .top)
-                if !isLarge {
-                    VStack(alignment: .leading, spacing: 10) {
-                        note
-                        button
-                    }
-                    .padding(.horizontal, Ink.margin)
-                    .padding(.top, 6)
-                    .padding(.bottom, 10)
+                // Der Knopf steht immer fest; größte Schrift: Der Hinweis rollt mit dem Text.
+                VStack(alignment: .leading, spacing: 10) {
+                    if !isLarge { note }
+                    button
                 }
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, 6)
+                .padding(.bottom, 10)
             }
         }
         .background(Ink.page.ignoresSafeArea())
