@@ -1,3 +1,4 @@
+import PhotoCore
 import XCTest
 import SwiftData
 @testable import Bauchgefuehl
