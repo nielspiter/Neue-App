@@ -27,6 +27,17 @@ final class NextStepTests: XCTestCase {
                                         configurations: ModelConfiguration(isStoredInMemoryOnly: true)))
     }
 
+    // MARK: Zweiter Knopf im Befund
+
+    /// Nie halb verdeckt: unsichtbar, bis er ganz über der festen Leiste steht; für VoiceOver bleibt er erreichbar.
+    func testSecondButtonIsNeverHalfCovered() {
+        XCTAssertEqual(WholeAbove.opacity(bottom: 700, limit: 710), 1)
+        XCTAssertEqual(WholeAbove.opacity(bottom: 710, limit: 710), 1)
+        XCTAssertLessThan(WholeAbove.opacity(bottom: 730, limit: 710), 0.02)
+        XCTAssertGreaterThan(WholeAbove.opacity(bottom: 730, limit: 710), 0.01)
+        XCTAssertEqual(WholeAbove.opacity(bottom: 730, limit: 0), 1, "noch nicht gemessen")
+    }
+
     // MARK: Nächster Schritt
 
     func testMoldAlwaysEndsInAClearStep() throws {

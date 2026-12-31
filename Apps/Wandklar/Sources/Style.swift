@@ -352,6 +352,24 @@ extension View {
     }
 }
 
+/// Knopf, der mitrollt: Solange er nicht ganz über der festen Leiste steht, bleibt er unsichtbar, statt halb verdeckt hervorzuschauen.
+/// `limit` = Unterkante des freien Bereichs auf dem Bildschirm, 0 = noch nicht gemessen. Ändert nur die Deckkraft, nie die Lage.
+struct WholeAbove: ViewModifier {
+    let limit: CGFloat
+
+    nonisolated static func opacity(bottom: CGFloat, limit: CGFloat) -> Double {
+        // Knapp über 0,01: darunter überspringt VoiceOver den Knopf.
+        limit > 0 && bottom > limit + 1 ? 0.011 : 1
+    }
+
+    func body(content: Content) -> some View {
+        let limit = self.limit
+        content.visualEffect { view, area in
+            view.opacity(WholeAbove.opacity(bottom: area.frame(in: .global).maxY, limit: limit))
+        }
+    }
+}
+
 // MARK: Seiten auf kleinen iPhones
 
 /// Stapelt Blöcke untereinander. Was im ersten Ausschnitt nicht mehr ganz Platz hat, beginnt erst darunter: Keine Zeile steht halb

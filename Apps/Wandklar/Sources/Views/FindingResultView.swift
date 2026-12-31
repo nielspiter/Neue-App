@@ -67,6 +67,11 @@ struct FindingResultView: View {
     /// Nach dem Speichern die Mängelanzeige dieser Stelle öffnen (vor `onDone`).
     let onLetter: (Spot) -> Void
 
+    /// Oberkante der festen Leiste auf dem Bildschirm, für den mitrollenden zweiten Knopf.
+    @State private var barTop: CGFloat = 0
+    /// Weicher Auslauf über der Leiste.
+    private static let edge: CGFloat = 24
+
     @State private var showSave = false
     @State private var showMeasure = false
     @State private var showOutline = false
@@ -248,8 +253,8 @@ struct FindingResultView: View {
                     .frame(height: typeSize.isAccessibilitySize ? 190 : 212)
                 // Auf dem Foto deckte der Hinweis den Kringel zu.
                 if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 6) {
                         UrgencyLine(level: decision.urgency, large: true)
                         PageTitle(text: headline)
                         if let strictest {
@@ -261,11 +266,17 @@ struct FindingResultView: View {
                     NextStepBox(decision: decision)
                     if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer, isBlocked: decision.warnsBeforeAnswer) }
                     if !today.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 10) {
                             Text(T("result.today")).font(Style.heading(17)).foregroundStyle(Style.ink).accessibilityAddTraits(.isHeader)
                             NumberedList(items: today)
                             // Der Knopf steht unter der Liste, damit die Schritte zusammenbleiben; der schwarze Knopf unten bleibt der einzige Hauptknopf.
-                            if offersLetter { Button(T("result.today.letter")) { store(letter: true) }.buttonStyle(.chalkOutline).padding(.top, 6) }
+                            // Er rollt mit und erscheint erst, wenn er ganz über der Leiste steht.
+                            if offersLetter {
+                                Button(T("result.today.letter")) { store(letter: true) }
+                                    .buttonStyle(.chalkOutline)
+                                    .modifier(WholeAbove(limit: barTop > 0 ? barTop - Self.edge : 0))
+                                    .padding(.top, 10)
+                            }
                         }
                     }
                     Text(T("result.limits"))
@@ -298,9 +309,11 @@ struct FindingResultView: View {
             .softTopEdge()
         }
         .softScroll()
-        .softBottomEdge()
+        .softBottomEdge(Self.edge)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
-        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            actions.onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { barTop = $0 }
+        }
     }
 
     private var today: [String] { decision.todaySteps(isTenant: AppRecipe.isTenant) }
