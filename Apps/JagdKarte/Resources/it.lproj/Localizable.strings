@@ -415,6 +415,11 @@
 "me.wins.none" = "ancora nessun successo con vento annotato";
 "me.wins.empty" = "Ancora vuoto: quando annoti un abbattimento con postazione e vento, l’anello di quella postazione mostra il numero di giorni di successo.";
 "me.wins.noWind" = "Senza vento annotato: %d";
+"me.wins.head" = "%@:";
+"me.wins.day.one" = "1 giorno";
+"me.wins.day.other" = "%d giorni";
+"me.wins.total.one" = "1 giorno di successo";
+"me.wins.total.other" = "%d giorni di successo";
 "pay.perYear" = "all’anno";
 "pay.perMonth.short" = "al mese";
 "pay.cancel" = "disdici quando vuoi";

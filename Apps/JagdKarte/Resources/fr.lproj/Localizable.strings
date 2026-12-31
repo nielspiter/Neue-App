@@ -415,6 +415,11 @@
 "me.wins.none" = "pas encore de réussite avec vent noté";
 "me.wins.empty" = "Encore vide : dès que tu notes un prélèvement avec poste et vent, le cercle de ce poste indique le nombre de jours de réussite.";
 "me.wins.noWind" = "Sans vent noté : %d";
+"me.wins.head" = "%@ :";
+"me.wins.day.one" = "1 jour";
+"me.wins.day.other" = "%d jours";
+"me.wins.total.one" = "1 jour de réussite";
+"me.wins.total.other" = "%d jours de réussite";
 "pay.perYear" = "par an";
 "pay.perMonth.short" = "par mois";
 "pay.cancel" = "résiliable à tout moment";

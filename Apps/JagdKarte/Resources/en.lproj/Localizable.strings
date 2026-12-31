@@ -415,6 +415,11 @@
 "me.wins.none" = "no success with wind yet";
 "me.wins.empty" = "Still empty: once you log a harvest with a stand and wind, the ring of that stand shows the number of successful days.";
 "me.wins.noWind" = "Without wind noted: %d";
+"me.wins.head" = "%@:";
+"me.wins.day.one" = "1 day";
+"me.wins.day.other" = "%d days";
+"me.wins.total.one" = "1 successful day";
+"me.wins.total.other" = "%d successful days";
 "pay.perYear" = "per year";
 "pay.perMonth.short" = "per month";
 "pay.cancel" = "cancel any time";

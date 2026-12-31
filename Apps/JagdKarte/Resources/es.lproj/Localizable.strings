@@ -415,6 +415,11 @@
 "me.wins.none" = "aún sin éxito con viento anotado";
 "me.wins.empty" = "Aún vacío: cuando anotes una captura con puesto y viento, el anillo de ese puesto mostrará el número de días con éxito.";
 "me.wins.noWind" = "Sin viento anotado: %d";
+"me.wins.head" = "%@:";
+"me.wins.day.one" = "1 día";
+"me.wins.day.other" = "%d días";
+"me.wins.total.one" = "1 día con éxito";
+"me.wins.total.other" = "%d días con éxito";
 "pay.perYear" = "al año";
 "pay.perMonth.short" = "al mes";
 "pay.cancel" = "cancela cuando quieras";

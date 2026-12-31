@@ -1663,6 +1663,26 @@
   "de": "Ohne Windangabe: %d",
   "en": "Without wind noted: %d"
  },
+ "me.wins.head": {
+  "de": "%@:",
+  "en": "%@:"
+ },
+ "me.wins.day.one": {
+  "de": "1 Tag",
+  "en": "1 day"
+ },
+ "me.wins.day.other": {
+  "de": "%d Tage",
+  "en": "%d days"
+ },
+ "me.wins.total.one": {
+  "de": "1 Tag mit Erfolg",
+  "en": "1 successful day"
+ },
+ "me.wins.total.other": {
+  "de": "%d Tage mit Erfolg",
+  "en": "%d successful days"
+ },
  "pay.perYear": {
   "de": "pro Jahr",
   "en": "per year"

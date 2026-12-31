@@ -415,6 +415,11 @@
 "me.wins.none" = "noch kein Erfolg mit Wind";
 "me.wins.empty" = "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht am Kranz dieses Sitzes die Zahl der Tage mit Erfolg.";
 "me.wins.noWind" = "Ohne Windangabe: %d";
+"me.wins.head" = "%@:";
+"me.wins.day.one" = "1 Tag";
+"me.wins.day.other" = "%d Tage";
+"me.wins.total.one" = "1 Tag mit Erfolg";
+"me.wins.total.other" = "%d Tage mit Erfolg";
 "pay.perYear" = "pro Jahr";
 "pay.perMonth.short" = "pro Monat";
 "pay.cancel" = "jederzeit kündbar";

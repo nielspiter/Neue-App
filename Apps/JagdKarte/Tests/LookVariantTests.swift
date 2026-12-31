@@ -95,6 +95,70 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(south.last?.y ?? 0, 0.5)
     }
 
+    // MARK: Sitzmodell auf „Ich“
+
+    /// Die App rechnet mit derselben Kamera wie das gerenderte Bild: Punkte aus dem Bildprogramm.
+    func testSeatModelMatchesThePicture() {
+        let known: [(Double, CGPoint)] = [(0, CGPoint(x: 210, y: 127.5)), (90, CGPoint(x: 293.5, y: 184.6)), (225, CGPoint(x: 147.5, y: 230.5))]
+        for (bearing, point) in known {
+            let own = SeatModel.ground(bearing, 5)
+            XCTAssertEqual(own.x, point.x, accuracy: 0.2, "\(bearing)")
+            XCTAssertEqual(own.y, point.y, accuracy: 0.2, "\(bearing)")
+        }
+        XCTAssertNotNil(SeatModel.image(isDark: false))
+        XCTAssertNotNil(SeatModel.image(isDark: true))
+        XCTAssertNotNil(SeatModel.seat(isDark: false))
+        XCTAssertNotNil(SeatModel.seat(isDark: true))
+    }
+
+    /// „W 2 Tage“ verdeckt in keiner Richtung den Bogen, bleibt im Bild und berührt keine andere Zahl, auch auf dem kleinen iPhone.
+    func testDaysNeverCoverTheRing() {
+        for size in [CGSize(width: 70, height: 26), CGSize(width: 84, height: 27), CGSize(width: 96, height: 28)] {
+            var boxes: [CGRect] = []
+            for wind in WindDir.allCases {
+                let middle = SeatModel.badge(wind, size: size)
+                let box = CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
+                XCTAssertFalse(SeatModel.edge.contains { box.contains($0) }, "\(wind) \(size)")
+                XCTAssertGreaterThanOrEqual(box.minX, SeatModel.sides.lowerBound - 0.01, "\(wind)")
+                XCTAssertLessThanOrEqual(box.maxX, SeatModel.sides.upperBound + 0.01, "\(wind)")
+                XCTAssertGreaterThan(box.minY, SeatModel.land.minY, "\(wind)")
+                XCTAssertLessThan(box.maxY, SeatModel.land.maxY, "\(wind)")
+                for other in boxes { XCTAssertFalse(other.intersects(box), "\(wind) \(size)") }
+                boxes.append(box)
+            }
+        }
+    }
+
+    /// Alle acht Himmelsrichtungen stehen getrennt voneinander, außerhalb des Kranzes und in der richtigen Lage.
+    func testAllEightDirectionsAreReadable() {
+        let spots = WindDir.allCases.map { SeatModel.letter($0) }
+        for (index, spot) in spots.enumerated() {
+            for other in spots.dropFirst(index + 1) { XCTAssertGreaterThan(hypot(spot.x - other.x, spot.y - other.y), 34) }
+        }
+        XCTAssertLessThan(SeatModel.letter(.n).y, SeatModel.letter(.s).y)
+        XCTAssertLessThan(SeatModel.letter(.w).x, SeatModel.letter(.e).x)
+    }
+
+    /// Der Wind aus Westen kommt von links und weht zum Sitz.
+    func testWindFlowsToTheSeat() {
+        let seat = SeatModel.project(0, 0), west = SeatModel.stream(270, side: 0)
+        XCTAssertLessThan(west.last?.x ?? 999, west.first?.x ?? 0)
+        XCTAssertLessThan(west.first?.x ?? 999, seat.x)
+        let arrow = SeatModel.arrow(270)
+        XCTAssertGreaterThan(arrow[1].x, arrow[0].x, "Die Spitze zeigt zum Sitz")
+    }
+
+    /// Der Sitz steht mit in der Überschrift; ohne jeden Erfolg nur sein Name.
+    func testHeadingNamesTheSeat() {
+        let west = [WindWin(wind: .w, days: 2), WindWin(wind: .s, days: 1)]
+        let text = SeatWins.heading("Eichenkanzel", west, hasAny: true)
+        XCTAssertTrue(text.hasPrefix("Eichenkanzel"))
+        XCTAssertTrue(text.hasSuffix(SeatWins.sentence(west)))
+        XCTAssertEqual(SeatWins.heading("Eichenkanzel", [], hasAny: false), "Eichenkanzel")
+        XCTAssertEqual(SeatModelView.days(1), T("me.wins.day.one"))
+        XCTAssertEqual(SeatModelView.days(2), T("me.wins.day.other", 2))
+    }
+
     func testPicturesAreBundled() {
         XCTAssertNotNil(BoldTerrain.image(isDark: false))
         XCTAssertNotNil(BoldTerrain.image(isDark: true))

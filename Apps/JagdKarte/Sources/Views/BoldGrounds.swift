@@ -128,7 +128,7 @@ enum BoldTerrain {
         }
     }
 
-    private static func load(_ name: String) -> UIImage? {
+    static func load(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
     }

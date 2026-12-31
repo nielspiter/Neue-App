@@ -415,6 +415,11 @@
 "me.wins.none" = "ainda sem êxito com vento registado";
 "me.wins.empty" = "Ainda vazio: quando registares um abate com posto e vento, o anel desse posto mostra o número de dias com êxito.";
 "me.wins.noWind" = "Sem vento registado: %d";
+"me.wins.head" = "%@:";
+"me.wins.day.one" = "1 dia";
+"me.wins.day.other" = "%d dias";
+"me.wins.total.one" = "1 dia com êxito";
+"me.wins.total.other" = "%d dias com êxito";
 "pay.perYear" = "por ano";
 "pay.perMonth.short" = "por mês";
 "pay.cancel" = "cancela quando quiseres";

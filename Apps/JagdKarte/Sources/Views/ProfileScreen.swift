@@ -242,15 +242,15 @@ struct SeatWins: View {
     let wins: [[WindWin]]
     /// Tage mit Erfolg je Sitz, in derselben Reihenfolge.
     let days: [Int]
-    /// Neue Gestaltung: Der Ergebnissatz führt, Name und Satz stehen links, beide Pfeile rechts, der Kranz ist kleiner.
+    /// Neue Gestaltung: Name und Ergebnissatz bilden zusammen die Überschrift, darunter der Sitz als Modell (`SeatModelView`), dann die Pfeile.
     var isBold = false
     let onLog: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     /// `nil` = noch nicht geblättert: der Sitz mit den meisten Erfolgstagen.
     @State private var picked: Int?
 
-    /// Mitte des Bogens; mit seiner Breite misst der Kranz 228, in der neuen Gestaltung 200 Punkte.
-    private var ring: CGFloat { isBold ? 94 : 108 }
+    /// Mitte des Bogens; mit seiner Breite misst der Kranz 228 Punkte.
+    private let ring: CGFloat = 108
     private var big: Bool { typeSize.isAccessibilitySize }
     private var index: Int { picked.map { min($0, seats.count - 1) } ?? Self.first(wins) }
 
@@ -273,25 +273,82 @@ struct SeatWins: View {
     var body: some View {
         if seats.indices.contains(index), wins.count == seats.count, days.count == seats.count {
             let seat = seats[index], won = wins[index]
-            VStack(spacing: 0) {
-                if isBold { boldName(seat.name) } else { classicName(seat.name) }
-                if wins.contains(where: { !$0.isEmpty }) {
-                    Button(action: onLog) {
-                        Text(Self.sentence(won)).jk(isBold ? 20 : 17, isBold ? .semibold : .regular)
-                            .foregroundStyle(isBold ? AppRecipe.ink : AppRecipe.muted)
-                            .multilineTextAlignment(isBold ? .leading : .center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: isBold ? .topLeading : .center)
-                            .contentShape(Rectangle())
+            if isBold {
+                bold(seat, won, days[index])
+            } else {
+                VStack(spacing: 0) {
+                    classicName(seat.name)
+                    if wins.contains(where: { !$0.isEmpty }) {
+                        Button(action: onLog) {
+                            Text(Self.sentence(won)).jk(17)
+                                .foregroundStyle(AppRecipe.muted)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("tab.log"))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("tab.log"))
+                    ringButton(seat, won) { ringFace(seat, won, days[index]) }.padding(.top, 8)
+                    legend
                 }
-                ringButton(seat, won, days[index]).padding(.top, 8)
-                legend
             }
         }
     }
+
+    // MARK: Neue Gestaltung
+
+    /// „Eichenkanzel:“ und darunter der Satz: Beides ist eine Überschrift, damit klar ist, für welchen Sitz er gilt.
+    static func heading(_ name: String, _ wins: [WindWin], hasAny: Bool) -> String {
+        hasAny ? T("me.wins.head", name) + "\n" + sentence(wins) : name
+    }
+
+    private func bold(_ seat: SeatMark, _ won: [WindWin], _ total: Int) -> some View {
+        let hasAny = wins.contains { !$0.isEmpty }
+        return VStack(alignment: .leading, spacing: 0) {
+            Button(action: onLog) {
+                Text(Self.heading(seat.name, won, hasAny: hasAny)).jk(26, .semibold)
+                    .foregroundStyle(AppRecipe.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("tab.log"))
+            ringButton(seat, won) { SeatModelView(good: seat.goodWinds, won: won) }.padding(.top, 10)
+            HStack(spacing: 0) {
+                arrow("chevron.left", -1)
+                Text(total > 0 ? SeatModelView.total(total) : SeatText.capital(T("me.wins.none")))
+                    .jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                arrow("chevron.right", 1)
+            }
+            .accessibilityHidden(true)
+            // Die Schrift im Bild hat feste Größe: In sehr großer Schrift steht dasselbe noch einmal als Text.
+            if big, !won.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(won, id: \.wind) { Text($0.wind.longTitle + ": " + SeatModelView.days($0.days)).jk(17).foregroundStyle(AppRecipe.ink) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 8)
+                .accessibilityHidden(true)
+            }
+            if seat.goodWinds.isEmpty {
+                Text(T("seat.noWinds")).jk(15).foregroundStyle(AppRecipe.caption)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 6)
+            }
+            legend
+        }
+    }
+
+    // MARK: Bisherige Gestaltung
 
     /// Name, Satz, Kranz und Legende stehen auf einer Achse, die Pfeile zu beiden Seiten.
     private func classicName(_ name: String) -> some View {
@@ -305,58 +362,56 @@ struct SeatWins: View {
         .accessibilityHidden(true)
     }
 
-    /// Der Name ist hier nur die Zeile über dem Satz.
-    private func boldName(_ name: String) -> some View {
-        HStack(spacing: 0) {
-            Text(name).jk(22).foregroundStyle(AppRecipe.ink)
-                .lineLimit(big ? 2 : 1).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            arrow("chevron.left", -1)
-            arrow("chevron.right", 1)
+    private func ringFace(_ seat: SeatMark, _ won: [WindWin], _ total: Int) -> some View {
+        ZStack {
+            // Ohne Kartenstück: Es sagte hier nichts, und Apples Flussnamen brachen darin ab („dder“).
+            Circle()
+                .fill(RadialGradient(colors: [AppRecipe.page, AppRecipe.soft], center: .topLeading, startRadius: 0, endRadius: 2 * ring))
+                .frame(width: 2 * ring - 24, height: 2 * ring - 24)
+                .shadow(color: Color.black.opacity(0.12), radius: 14, y: 8)
+            if total > 0 {
+                VStack(spacing: 0) {
+                    Text("\(total)").jk(44, .semibold).monospacedDigit().foregroundStyle(AppRecipe.ink)
+                    Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
+                }
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .frame(width: 2 * ring - 56, height: 2 * ring - 56)
+            } else {
+                SeatPin(fit: .unknown, radius: 30)
+            }
+            WindRing(good: seat.goodWinds, wind: nil, radius: ring, width: 12, labelSize: 15)
+            ForEach(won, id: \.wind) { win in
+                let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: ring, bearing: win.wind.degrees)
+                Text("\(win.days)").font(.system(size: win.days > 9 ? 13 : 16, weight: .bold)).monospacedDigit().foregroundStyle(AppRecipe.onInk)
+                    .frame(width: 27, height: 27)
+                    .background(AppRecipe.ink, in: Circle())
+                    .overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
+                    .offset(x: p.x, y: p.y)
+            }
         }
-        // Der rechte Pfeil endet am Seitenrand, seine Tippfläche reicht darüber hinaus.
-        .padding(.trailing, seats.count > 1 ? -17 : 0)
-        .accessibilityHidden(true)
     }
 
-    private func ringButton(_ seat: SeatMark, _ won: [WindWin], _ total: Int) -> some View {
+    /// Kranz oder Modell: Tippen zeigt den nächsten Sitz, vorgelesen werden die Winde mit Erfolg.
+    private func ringButton<Face: View>(_ seat: SeatMark, _ won: [WindWin], @ViewBuilder face: () -> Face) -> some View {
         Button { step(1) } label: {
-            ZStack {
-                // Ohne Kartenstück: Es sagte hier nichts, und Apples Flussnamen brachen darin ab („dder“).
-                Circle()
-                    .fill(RadialGradient(colors: [AppRecipe.page, AppRecipe.soft], center: .topLeading, startRadius: 0, endRadius: 2 * ring))
-                    .frame(width: 2 * ring - 24, height: 2 * ring - 24)
-                    .shadow(color: Color.black.opacity(0.12), radius: 14, y: 8)
-                if total > 0 {
-                    VStack(spacing: 0) {
-                        Text("\(total)").jk(isBold ? 34 : 44, .semibold).monospacedDigit().foregroundStyle(AppRecipe.ink)
-                        Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
-                    }
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                    .frame(width: 2 * ring - 56, height: 2 * ring - 56)
-                } else {
-                    SeatPin(fit: .unknown, radius: 30)
-                }
-                WindRing(good: seat.goodWinds, wind: nil, radius: ring, width: 12, labelSize: 15)
-                ForEach(won, id: \.wind) { win in
-                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: ring, bearing: win.wind.degrees)
-                    Text("\(win.days)").font(.system(size: win.days > 9 ? 13 : 16, weight: .bold)).monospacedDigit().foregroundStyle(AppRecipe.onInk)
-                        .frame(width: 27, height: 27)
-                        .background(AppRecipe.ink, in: Circle())
-                        .overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
-                        .offset(x: p.x, y: p.y)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            face()
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .allowsHitTesting(seats.count > 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("me.wins.title") + ": " + seat.name)
-        .accessibilityValue(won.isEmpty ? T("me.wins.none") : won.map { "\($0.wind.longTitle) \($0.days)" }.joined(separator: ", "))
+        .accessibilityValue(spoken(seat, won))
         .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+    }
+
+    /// In der neuen Gestaltung auch, welche Winde als gut eingetragen sind: Dort zeigt sie sonst nur die Farbe.
+    private func spoken(_ seat: SeatMark, _ won: [WindWin]) -> String {
+        let days = won.isEmpty ? T("me.wins.none") : won.map { "\($0.wind.longTitle) \($0.days)" }.joined(separator: ", ")
+        guard isBold, !seat.goodWinds.isEmpty else { return days }
+        return days + ". " + T("seat.goodWith", andList(seat.goodWinds.map(\.longTitle)))
     }
 
     @ViewBuilder private func arrow(_ symbol: String, _ by: Int) -> some View {
