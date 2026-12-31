@@ -148,10 +148,10 @@ struct ProfileView: View {
         .accessibilityHidden(true)
     }
 
-    /// Breite des aufgefächerten Buchs. Auf niedrigen Bildschirmen kleiner, damit die zuletzt gelesenen Bücher noch zu sehen sind.
+    /// Breite des aufgefächerten Buchs. So niedrig, dass Markierungen und Notizen noch im ersten Bild stehen, auf dem kleinen iPhone noch etwas kleiner.
     nonisolated static func fanWidth(screen: CGSize) -> CGFloat {
-        let share: CGFloat = screen.height < 700 ? 0.78 : 0.92
-        return min(screen.width * share, 400)
+        let share: CGFloat = screen.height < 700 ? 0.6 : 0.68
+        return min(screen.width * share, 300)
     }
 
     /// Groß die Zahl, „von 1.189 Kapiteln gelesen“ in einer Zeile, wo die Daten liegen, dann das aufgefächerte Buch mit einem Blatt je Bibelbuch.
