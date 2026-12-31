@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Alternio";
 "NSCameraUsageDescription" = "The app photographs school letters, notices and receipts to suggest dates or an expense.";
 "NSFaceIDUsageDescription" = "Use Face ID to keep your plan, expenses and children’s info safe from prying eyes.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

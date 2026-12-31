@@ -38,6 +38,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Die App fotografiert Elternbriefe, Aushänge und Belege, um daraus Termine oder eine Ausgabe vorzuschlagen."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         NSFaceIDUsageDescription: "Mit Face ID sperrst du Plan, Ausgaben und Kinder-Infos vor fremden Blicken."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

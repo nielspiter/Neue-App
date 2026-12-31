@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Alternio";
 "NSCameraUsageDescription" = "L’app photographie courriers, affiches et reçus pour proposer des rendez-vous ou une dépense.";
 "NSFaceIDUsageDescription" = "Avec Face ID, tu protèges ton planning, tes dépenses et les infos des enfants des regards indiscrets.";
+"NSPhotoLibraryAddUsageDescription" = "Pour enregistrer les images partagées dans l’app Photos. Vos photos existantes ne sont pas lues.";

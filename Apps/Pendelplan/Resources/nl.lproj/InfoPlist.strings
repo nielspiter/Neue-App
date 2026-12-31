@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "Alternio";
 "NSCameraUsageDescription" = "De app fotografeert brieven, mededelingen en bonnen om afspraken of een uitgave voor te stellen.";
 "NSFaceIDUsageDescription" = "Met Face ID vergrendel je plan, uitgaven en info over de kinderen voor anderen.";
+"NSPhotoLibraryAddUsageDescription" = "Om gedeelde afbeeldingen in de app Foto’s te bewaren. Bestaande foto’s worden niet gelezen.";
