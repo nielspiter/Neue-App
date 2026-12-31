@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Relevé de ce qui a changé";
 "service.none.title" = "Impossible pour le moment";
 "service.none.body" = "L’analyse n’est pas disponible actuellement. Rien n’a été envoyé ni enregistré, et aucune photo gratuite n’a été utilisée.";
-"consent.note" = "Évitez si possible de photographier des personnes ou des documents privés. Leichtraum n’a besoin que de la pièce. Avec une photo « après », la photo « avant » est envoyée aussi pour que l’IA puisse les comparer.";
+"consent.note" = "Évitez si possible de photographier des personnes ou des documents privés. Leichtraum n’a besoin que de la pièce. Avec une photo « après », la photo « avant » est envoyée aussi pour que l’IA puisse les comparer. Un identifiant d’appareil aléatoire est envoyé aussi, seulement contre les abus.";
 "consent.title.given" = "Vous avez accepté";
 "consent.title.none" = "Pas encore accepté";
 "privacy.sentence" = "La photo, votre texte saisi et quelques indications (objectif, durée par séance, langue, pays, noms des objets que vous gardez toujours ; pour une photo « après », aussi la photo « avant », le nom de la pièce et une courte description d’avant) sont envoyés pour l’analyse, ne sont pas conservés par nous et ne servent pas à l’entraînement ; le service d’IA peut garder les demandes brièvement. Pièces, photos et plans ne sont enregistrés que sur votre iPhone.";

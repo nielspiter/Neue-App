@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Sammle, was sich verändert hat";
 "service.none.title" = "Zurzeit nicht möglich";
 "service.none.body" = "Die Auswertung ist gerade nicht erreichbar. Es wurde nichts verschickt, nichts gespeichert und kein Gratis-Foto verbraucht.";
-"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum. Beim Nachher-Foto geht auch das Vorher-Foto mit, damit die KI beide vergleichen kann.";
+"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum. Beim Nachher-Foto geht auch das Vorher-Foto mit, damit die KI beide vergleichen kann. Dazu geht eine zufällige Gerätekennung mit, die nur vor Missbrauch schützt.";
 "consent.title.given" = "Du hast zugestimmt";
 "consent.title.none" = "Noch nicht zugestimmt";
 "privacy.sentence" = "Das Foto, dein getippter Text und einige Angaben (Ziel, Zeit pro Block, Sprache, Land, Namen von Dingen, die bei dir immer bleiben; beim Nachher-Foto auch das Vorher-Foto, Raumname und kurze Vorher-Beschreibung) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Gespeichert werden Räume, Fotos und Pläne nur auf deinem iPhone.";

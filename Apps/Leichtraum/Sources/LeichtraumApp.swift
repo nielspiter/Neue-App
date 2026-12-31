@@ -41,6 +41,7 @@ struct LeichtraumApp: App {
                 }
             }
             .shotSize()
+            .tellsWhenNotSaved()
             // Beginnt der Fragebogen später neu, kommt auch die erste Seite wieder.
             .onChange(of: stage) { _, new in if new != 0 { welcomed = false } }
             .environment(\.paywallPage, { close in AnyView(LeichtPaywall(onClose: close)) })

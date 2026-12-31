@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Noting what has changed";
 "service.none.title" = "Not possible right now";
 "service.none.body" = "The analysis is not available at the moment. Nothing was sent, nothing was saved and no free photo was used up.";
-"consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space. With an after photo, the before photo is sent too, so the AI can compare them.";
+"consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space. With an after photo, the before photo is sent too, so the AI can compare them. A random device ID is sent along, only to prevent abuse.";
 "consent.title.given" = "You have agreed";
 "consent.title.none" = "Not agreed yet";
 "privacy.sentence" = "The photo, the text you type and a few details (goal, time per block, language, country, names of things that always stay; for an after photo also the before photo, the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans are saved only on your iPhone.";

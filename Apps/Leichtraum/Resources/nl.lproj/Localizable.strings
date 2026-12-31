@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Verzamelen wat er is veranderd";
 "service.none.title" = "Nu even niet mogelijk";
 "service.none.body" = "De analyse is op dit moment niet bereikbaar. Er is niets verstuurd of opgeslagen en er is geen gratis foto gebruikt.";
-"consent.note" = "Fotografeer liever geen personen of privédocumenten. Leichtraum heeft alleen de ruimte nodig. Bij de foto erna gaat ook de foto ervoor mee, zodat de AI ze kan vergelijken.";
+"consent.note" = "Fotografeer liever geen personen of privédocumenten. Leichtraum heeft alleen de ruimte nodig. Bij de foto erna gaat ook de foto ervoor mee, zodat de AI ze kan vergelijken. Er gaat ook een willekeurig toestelnummer mee, alleen tegen misbruik.";
 "consent.title.given" = "Je bent akkoord gegaan";
 "consent.title.none" = "Nog niet akkoord";
 "privacy.sentence" = "De foto, je getypte tekst en enkele gegevens (doel, tijd per blok, taal, land, namen van dingen die altijd blijven; bij de foto erna ook de foto ervoor, de naam van de ruimte en een korte beschrijving van ervoor) worden verstuurd voor de analyse, niet door ons bewaard en niet gebruikt voor training; de AI-dienst kan aanvragen kort bewaren. Ruimtes, foto’s en plannen worden alleen op je iPhone opgeslagen.";

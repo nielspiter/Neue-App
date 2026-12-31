@@ -301,9 +301,10 @@ struct SpaceDetailView: View {
         // Erst zurück, dann löschen: so liest keine Ansicht mehr einen gelöschten Raum.
         let target = space, store = context
         dismiss()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 500_000_000)
             store.delete(target)
-            try? store.save()
+            store.keepOrTell()
         }
     }
 

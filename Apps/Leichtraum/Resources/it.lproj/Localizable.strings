@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Raccolgo ciò che è cambiato";
 "service.none.title" = "Al momento non è possibile";
 "service.none.body" = "L’analisi non è disponibile in questo momento. Non è stato inviato né salvato nulla e nessuna foto gratis è stata usata.";
-"consent.note" = "Evita se possibile di fotografare persone o documenti privati. A Leichtraum serve solo lo spazio. Con la foto del dopo parte anche quella del prima, così l’IA può confrontarle.";
+"consent.note" = "Evita se possibile di fotografare persone o documenti privati. A Leichtraum serve solo lo spazio. Con la foto del dopo parte anche quella del prima, così l’IA può confrontarle. Viene inviato anche un identificativo casuale del dispositivo, solo contro gli abusi.";
 "consent.title.given" = "Hai acconsentito";
 "consent.title.none" = "Non hai ancora acconsentito";
 "privacy.sentence" = "La foto, il testo che scrivi e alcuni dati (obiettivo, tempo per sessione, lingua, Paese, nomi delle cose che restano sempre; con la foto del dopo anche quella del prima, il nome dello spazio e una breve descrizione di prima) vengono inviati per l’analisi, non li conserviamo e non servono all’addestramento; il servizio di IA può tenere le richieste per breve tempo. Spazi, foto e piani sono salvati solo sul tuo iPhone.";

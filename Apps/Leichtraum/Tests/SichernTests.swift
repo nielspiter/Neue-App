@@ -37,6 +37,17 @@ final class SichernTests: XCTestCase {
         XCTAssertTrue(container.mainContext.keep())
     }
 
+    /// Raum löschen: Die Seite ist da schon zu, also sagt es die App.
+    func testFailedDeleteIsTold() {
+        struct Full: Error {}
+        SaveNotice.shared.isShown = false
+        XCTAssertTrue(container.mainContext.keepOrTell())
+        XCTAssertFalse(SaveNotice.shared.isShown)
+        XCTAssertFalse(container.mainContext.keepOrTell { throw Full() })
+        XCTAssertTrue(SaveNotice.shared.isShown)
+        SaveNotice.shared.isShown = false
+    }
+
     func testStruckTaskComesBackToItsPlace() throws {
         let space = try room("R", [PlanTask(title: "1", zone: "A", isDone: true), PlanTask(title: "2", zone: "B"), PlanTask(title: "3", zone: "A")])
         let struck = try XCTUnwrap(space.strike(taskID: "2|B"))

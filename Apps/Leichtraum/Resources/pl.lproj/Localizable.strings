@@ -77,7 +77,7 @@
 "scan.after.step.2" = "Zbieram, co się zmieniło";
 "service.none.title" = "Teraz to niemożliwe";
 "service.none.body" = "Analiza jest w tej chwili niedostępna. Nic nie zostało wysłane ani zapisane i nie zużyto darmowego zdjęcia.";
-"consent.note" = "W miarę możliwości nie fotografuj osób ani prywatnych dokumentów. Leichtraum potrzebuje tylko miejsca. Ze zdjęciem „po” wysyłane jest też zdjęcie „przed”, żeby AI mogła je porównać.";
+"consent.note" = "W miarę możliwości nie fotografuj osób ani prywatnych dokumentów. Leichtraum potrzebuje tylko miejsca. Ze zdjęciem „po” wysyłane jest też zdjęcie „przed”, żeby AI mogła je porównać. Wysyłany jest też losowy identyfikator urządzenia, tylko dla ochrony przed nadużyciami.";
 "consent.title.given" = "Zgoda udzielona";
 "consent.title.none" = "Jeszcze bez zgody";
 "privacy.sentence" = "Zdjęcie, wpisany tekst i kilka danych (cel, czas bloku, język, kraj, nazwy rzeczy, które zawsze zostają; przy zdjęciu „po” także zdjęcie „przed”, nazwa miejsca i krótki opis sprzed zmian) są wysyłane do analizy, nie są przez nas przechowywane ani używane do trenowania; usługa AI może krótko przechowywać zapytania. Miejsca, zdjęcia i plany są zapisywane tylko na twoim iPhonie.";
