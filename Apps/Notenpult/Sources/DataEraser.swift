@@ -7,7 +7,7 @@ import PhotoCore
 enum DataEraser {
     static let keys = [PracticeReminder.onKey, PracticeReminder.hourKey, PracticeReminder.minuteKey, Instrument.key, AppRecipe.levelKey,
                        AppRecipe.minutesKey, Aussehen.key, AppSprache.key, TunerEngine.a4Key, DemoContent.insertedKey,
-                       "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]
+                       "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown", LookVariant.storageKey]
     /// Kennungen aller Mitteilungen, die diese App plant.
     static let notices = [PracticeReminder.id]
 

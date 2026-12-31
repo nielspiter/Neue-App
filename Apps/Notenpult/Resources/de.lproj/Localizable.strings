@@ -392,3 +392,6 @@
 "undo.take" = "Aufnahme gelöscht";
 "save.failed" = "Nicht gesichert. Schaffe etwas Platz auf deinem iPhone und versuche es noch einmal.";
 "paywall.renewsLine" = "%@, verlängert sich";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";

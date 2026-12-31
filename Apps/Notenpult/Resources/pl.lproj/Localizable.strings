@@ -392,3 +392,6 @@
 "undo.take" = "Nagranie usunięte";
 "save.failed" = "Nie zapisano. Zwolnij trochę miejsca na iPhonie i spróbuj ponownie.";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

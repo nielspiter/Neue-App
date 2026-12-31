@@ -79,13 +79,18 @@ extension PieceStore {
 
     /// Ausschnitt eines Abschnitts für die Übe-Seite. Die Seite wird vor dem Öffnen gerechnet und kurz gemerkt, damit beim Hochfahren nichts stockt.
     func cropPicture(_ piece: Piece, _ section: PieceSection) -> SheetPicture? {
-        guard let area = section.area, let files = piece.photoFiles, files.indices.contains(area.pageIndex) else { return nil }
-        let key = "\(files[area.pageIndex])|\(area.top)|\(area.bottom)"
+        guard let area = section.area, let key = cropKey(piece, section) else { return nil }
         if let known = crops[key] { return known }
         guard let image = photo(of: piece, page: area.pageIndex), let picture = SectionCrop.crop(image, area).map({ SheetPicture($0) }) else { return nil }
         if crops.count > 5 { crops = [:] }
         crops[key] = picture
         return picture
+    }
+
+    /// Unter welchem Namen ein Ausschnitt gemerkt ist; `nil` = dazu gibt es kein Foto.
+    func cropKey(_ piece: Piece, _ section: PieceSection) -> String? {
+        guard let area = section.area, let files = piece.photoFiles, files.indices.contains(area.pageIndex) else { return nil }
+        return "\(files[area.pageIndex])|\(area.top)|\(area.bottom)"
     }
 
     /// Foto einer Seite (Index ab 0), nil wenn keins gespeichert ist.

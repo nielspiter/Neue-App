@@ -392,3 +392,6 @@
 "undo.take" = "Grabación borrada";
 "save.failed" = "No se ha guardado. Libera algo de espacio en tu iPhone e inténtalo de nuevo.";
 "paywall.renewsLine" = "%@, se renueva automáticamente";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";

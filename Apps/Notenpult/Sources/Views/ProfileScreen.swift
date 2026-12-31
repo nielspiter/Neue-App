@@ -18,6 +18,7 @@ struct ProfileScreen: View {
     @AppStorage(PracticeReminder.minuteKey) private var minute = 0
     @AppStorage(AppSprache.key) private var language = ""
     @AppStorage(Aussehen.key) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var denied = false
     @State private var paywall = false
     @State private var manage = false
@@ -116,6 +117,21 @@ struct ProfileScreen: View {
                 ForEach(0...2, id: \.self) { Text(Aussehen.title($0)).tag($0) }
             } label: { EmptyView() }
         } label: { ChoiceRow(title: T("profile.look"), value: Aussehen.title(appearance)) }
+        if LookVariant.isTestBuild {
+            Hairline()
+            lookMenu
+        }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung des Pults.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            } label: { EmptyView() }
+        } label: { ChoiceRow(title: T("look.title"), value: chosen.title) }
+            .accessibilityIdentifier("profile.lookVariant")
     }
 
     // MARK: Abo

@@ -392,3 +392,6 @@
 "undo.take" = "Recording deleted";
 "save.failed" = "Not saved. Free up some space on your iPhone and try again.";
 "paywall.renewsLine" = "%@, renews automatically";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";

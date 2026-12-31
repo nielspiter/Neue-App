@@ -362,7 +362,7 @@ final class PieceStore {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
-    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `bare` ohne Notenfoto,
+    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `second` das ohne Foto auf dem Pult, `bare` ohne Notenfoto,
     /// `hand` ohne Mitlaufen, `shadow`, `blurred` und `tilted` ein schwieriges Foto (nur Debug).
     func seedDemo(second: Bool = false, variant: String = "", now: Date = CoreClock.now) {
         guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }
@@ -373,8 +373,9 @@ final class PieceStore {
         if variant != "bare" { attachExample(to: &piece) }
         #endif
         DemoContent.change(&piece, variant)
-        pieces = second || ["many", "long", "own"].contains(variant) ? [piece, DemoContent.second(now: now)] : [piece]
-        selectedPieceID = piece.id
+        pieces = second || ["many", "long", "own", "second"].contains(variant) ? [piece, DemoContent.second(now: now)] : [piece]
+        // `second`: Das Stück ohne Foto liegt auf dem Pult.
+        selectedPieceID = variant == "second" ? pieces.last?.id : piece.id
         takes = DemoContent.takes(for: piece, in: takesFolder, now: now)
         loaded = .ok
         sessions = DemoContent.sessions(for: piece, now: now, today: variant == "many")

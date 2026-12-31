@@ -392,3 +392,6 @@
 "undo.take" = "Opname verwijderd";
 "save.failed" = "Niet bewaard. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

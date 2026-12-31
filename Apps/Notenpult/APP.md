@@ -49,6 +49,15 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Fahrplan bis zum Auftritt: offene Abschnitte auf die Tage verteilt, wackelige und schwere zuerst, letzter Tag Durchspielen.
 - Stimmgerät mit deutschen Notennamen (H/B), Do-Re-Mi in FR/ES/IT/PT, Bes/B in NL, Kammerton 430–450 Hz.
 
+## Neue Gestaltung des Pults (nur Testversionen)
+Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Testen“ unter „Aussehen“, oder `-lookVariant bold` (`LookVariant.swift`). Vor dem Einreichen
+`LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
+- Auf dem Pult stehen die eigenen Notenzeilen: der heutige Abschnitt in voller Stärke mit blauer Klammer, darüber und darunter zurückgenommen seine Nachbarn
+  (`PultBoard.swift`, `Views/PultNoten.swift`). Das Band über allen Abschnitten bleibt und lässt sich antippen, ebenso die Nachbarzeilen.
+- Ohne Foto: leere Notenzeilen mit Taktzahlen und „Foto hinzufügen“. Hohe Zeilen (Klavier, Partitur): entsprechend weniger, der heutige Abschnitt geht vor.
+- Zahl, Wort und Treppe: `StairsPlan` macht die Treppe so flach, dass weder Stufe noch Note die Zahl berühren.
+- Bisherige Seite bleibt: Blatt nicht sicher gelesen, Abschnitt nicht markiert, „Alles sauber“, leeres Pult, sehr große Schrift.
+
 ## Datenblatt
 - Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy): **die Fotos der Noten**, dazu Instrument und Niveau aus
   Einstieg/Profil, der freiwillige Satz an der Kamera, Sprache, Land und eine zufällige Kennung. Der Proxy speichert nichts, der
@@ -63,7 +72,7 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` (Etüde in C mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte Aufnahmen), dazu
-`-shotDemo many|clean|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
+`-shotDemo many|second|clean|long|longSection|own|bare|hand|shadow|blurred|tilted` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
 `-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|undo|teacher|tuner|reading|rejected|offline`,
 `-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|recordStopped|wholeLater|byHand` (Übe-Seite, nur Debug),
 `-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,

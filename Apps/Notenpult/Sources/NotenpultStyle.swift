@@ -366,6 +366,8 @@ struct SectionName: View {
 struct PultRow<Leading: View, Value: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var padding: CGFloat = 15
+    /// Mindesthöhe.
+    var least: CGFloat = 52
     @ViewBuilder var leading: Leading
     @ViewBuilder var value: Value
 
@@ -387,7 +389,7 @@ struct PultRow<Leading: View, Value: View>: View {
                 .padding(.vertical, padding)
             }
         }
-        .frame(minHeight: 52)
+        .frame(minHeight: least)
         .contentShape(Rectangle())
     }
 }
