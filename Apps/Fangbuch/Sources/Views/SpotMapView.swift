@@ -5,7 +5,7 @@ import MapKit
 /// Eigene Karte (Apple): eine Nadel je Stelle mit eigenen Fängen. Kein eigener Standort, kein Setzen von Nadeln, nichts wird geteilt.
 struct SpotMapView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
-    @State private var opened: CatchSpot?
+    let onOpen: (CatchSpot) -> Void
 
     var body: some View {
         let spots = CatchSpot.all(catches)
@@ -30,12 +30,11 @@ struct SpotMapView: View {
         }
         .fangBackground()
         .fangSubpage(T("map.title"))
-        .navigationDestination(item: $opened) { spot in SpotCatchesView(spot: spot) }
     }
 
     private func pin(_ spot: CatchSpot) -> some View {
         let name = spot.water.isEmpty ? T("map.spot") : spot.water
-        return Button { opened = spot } label: {
+        return Button { onOpen(spot) } label: {
             Image(systemName: "mappin.circle.fill")
                 .font(.system(size: 30))
                 .symbolRenderingMode(.palette)
@@ -51,14 +50,14 @@ struct SpotMapView: View {
 /// Fänge an einer Nadel, neueste zuerst.
 struct SpotCatchesView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
-    @State private var opened: Catch?
     let spot: CatchSpot
+    let onOpen: (Catch) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(CatchSpot.items(catches, at: spot.id)) { item in
-                    Button { opened = item } label: {
+                    Button { onOpen(item) } label: {
                         CatchRow(item: item, detail: CatchTable.list(CatchTable.dayText(item.date, calendar: item.clock), item.water))
                     }
                     .buttonStyle(.plain)
@@ -69,6 +68,5 @@ struct SpotCatchesView: View {
         }
         .fangBackground()
         .fangSubpage(spot.water.isEmpty ? T("map.spot") : spot.water)
-        .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
     }
 }

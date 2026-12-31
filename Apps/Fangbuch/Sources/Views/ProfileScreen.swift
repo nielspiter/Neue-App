@@ -121,7 +121,7 @@ struct ProfileScreen: View {
             }
             .navigationDestination(for: MeLink.self) { link in
                 switch link {
-                case .log: LogView(onScan: onScan, embedded: true, onOpen: { path = Self.path(path, adding: $0) })
+                case .log: LogView(onScan: onScan, embedded: true, onEntry: { open(.entry($0)) }, onBackup: { open(.backup) })
                 case .records: RecordsView(onScan: onScan)
                 case .backup: BackupView()
                 case .entry(let item): CatchDetailView(item: item)
@@ -189,6 +189,8 @@ struct ProfileScreen: View {
     static func path(_ path: [MeLink], adding link: MeLink) -> [MeLink] {
         path.last == link ? path : path + [link]
     }
+
+    private func open(_ link: MeLink) { path = Self.path(path, adding: link) }
 
     /// Zeile, die eine Seite öffnet. Eigener Pfeil statt dem der Liste, damit alle Zeilen am selben Rand enden.
     private func link(_ title: String, _ value: String, _ target: MeLink) -> some View {

@@ -14,10 +14,12 @@ struct LogView: View {
     @State private var deletion = DeletionRequest()
     @State private var deleteFailed = false
     let onScan: () -> Void
-    /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
+    /// `true`: aus „Heute“ oder „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
-    /// Im Bereich „Ich“: Fang und Sicherung öffnen sich als Schritt im Pfad des Stapels. Ohne `onOpen` öffnet die Seite sie selbst.
-    var onOpen: ((ProfileScreen.MeLink) -> Void)?
+    /// Auf einer schon geöffneten Seite öffnen sich Fang und Sicherung als Schritt im Pfad des Stapels. Nur als eigener Reiter, an der Wurzel
+    /// ihres Stapels, öffnet die Seite sie selbst.
+    var onEntry: ((Catch) -> Void)?
+    var onBackup: (() -> Void)?
 
     private var filtered: [Catch] {
         // Gleiche Gruppen wie in den Rekorden (unbestätigte Arten bilden eine eigene Gruppe).
@@ -44,7 +46,7 @@ struct LogView: View {
     }
 
     @ViewBuilder private var backupLink: some View {
-        if !catches.isEmpty { FangLink(title: T("backup.title")) { if let onOpen { onOpen(.backup) } else { showBackup = true } } }
+        if !catches.isEmpty { FangLink(title: T("backup.title")) { if let onBackup { onBackup() } else { showBackup = true } } }
     }
 
     /// Als Reiter ohne Kopfzeile steht der Titel groß auf der Seite.
@@ -74,7 +76,7 @@ struct LogView: View {
             }
         }
         .fangBackground()
-        .modifier(LogOwnPages(isOn: onOpen == nil, opened: $opened, showBackup: $showBackup))
+        .modifier(LogOwnPages(isOn: !embedded, opened: $opened, showBackup: $showBackup))
         .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
                presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
@@ -108,7 +110,7 @@ struct LogView: View {
                         monthHeader(day.id, first: day.id == days.first?.id).fangRow()
                     }
                     ForEach(day.items) { item in
-                        Button { if let onOpen { onOpen(.entry(item)) } else { opened = item } } label: {
+                        Button { if let onEntry { onEntry(item) } else { opened = item } } label: {
                             CatchRow(item: item, detail: CatchTable.whenText(item.date, calendar: item.clock), longest: longest)
                         }
                             .buttonStyle(.plain)

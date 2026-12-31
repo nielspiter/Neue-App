@@ -17,9 +17,8 @@ struct RootView: View {
     @State private var libraryFailed = false
     /// Das gewählte Foto kommt noch, z. B. aus iCloud; `nil` = es lädt keins.
     @State private var libraryLoad: UUID?
-    /// Auf „Heute“ geöffneter Fang (auch für Bildschirmfotos).
-    @State private var shotCatch: Catch?
-    @State private var shotCalendar = false
+    /// Auf „Heute“ geöffnete Seiten (auch für Bildschirmfotos).
+    @State private var todayPath: [FangStep] = []
     /// „Heute“ zeigt die neue Gestaltung mit Wasser bis an die Menüleiste.
     @State private var isUnderWater = false
     @State private var shotClub = false
@@ -51,7 +50,7 @@ struct RootView: View {
         FangShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {
-                    WaterView(onScan: { openScan() }, opened: $shotCatch, showsCalendar: $shotCalendar, isUnderWater: $isUnderWater)
+                    WaterView(onScan: { openScan() }, path: $todayPath, isUnderWater: $isUnderWater)
                 },
                 secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
@@ -71,9 +70,9 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             #endif
             switch ScreenshotSupport.shotOpen {
-            case "calendar": shotCalendar = true
-            case "detail": shotCatch = ScreenshotSupport.newestCatch(of: .brown_trout, context: context)
-            case "confirm": shotCatch = ScreenshotSupport.estimatedCatch(context: context)
+            case "calendar": todayPath = [.calendar]
+            case "detail": todayPath = Self.entryPath(ScreenshotSupport.newestCatch(of: .brown_trout, context: context))
+            case "confirm": todayPath = Self.entryPath(ScreenshotSupport.estimatedCatch(context: context))
             case "club":
                 ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
                 shotClub = true
@@ -149,6 +148,8 @@ struct RootView: View {
             openScan()
         }
     }
+
+    private static func entryPath(_ item: Catch?) -> [FangStep] { item.map { [FangStep.entry($0)] } ?? [] }
 
     /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
     /// (Zustimmung, Gratis-Fänge, Bezahlseite).

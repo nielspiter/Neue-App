@@ -9,8 +9,7 @@ import PhotoCore
 /// Haben Fänge einen Ort, führt oben ein Knopf zur eigenen Karte (`SpotMapView`).
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
-    @State private var opened: WaterStat?
-    @State private var showsMap = false
+    @State private var path: [FangStep] = []
     let onScan: () -> Void
 
     /// Punkte je Zentimeter, für alle Zeilen gleich: Der längste Fisch wird höchstens 170 Punkte lang.
@@ -22,14 +21,14 @@ struct WatersView: View {
         let rows = CatchInsights.waterStats(catches).map {
             WaterLine(stat: $0, longest: WaterStat.longest(catches, at: $0.id), pictured: WaterStat.newestPhoto(catches, at: $0.id))
         }
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     FangTabTitle(text: T("tab.waters"), onScan: onScan)
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.bottom, 14)
                     if !CatchSpot.all(catches).isEmpty {
-                        Button { showsMap = true } label: {
+                        Button { open(.map) } label: {
                             Label(T("map.button"), systemImage: "map")
                         }
                         .buttonStyle(FangOutlineButtonStyle())
@@ -41,7 +40,7 @@ struct WatersView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
-                                Button { opened = row.stat } label: { WaterRow(row: row, scale: Self.scale(rows), isCompact: rows.count > 3) }
+                                Button { open(.water(row.stat)) } label: { WaterRow(row: row, scale: Self.scale(rows), isCompact: rows.count > 3) }
                                     .buttonStyle(.plain)
                             }
                             Text(T("waters.footer"))
@@ -60,10 +59,11 @@ struct WatersView: View {
             .fangTopBar(line: false)
             .navigationTitle(T("tab.waters"))
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(item: $opened) { stat in WaterCatchesView(stat: stat) }
-            .navigationDestination(isPresented: $showsMap) { SpotMapView() }
+            .fangSteps($path, onScan: onScan)
         }
     }
+
+    private func open(_ step: FangStep) { path = FangStep.path(path, adding: step) }
 }
 
 /// Was eine Zeile zeigt.
@@ -201,8 +201,8 @@ private struct WaterFish: View {
 /// Fänge an einem Gewässer als Fangliste, neueste zuerst.
 struct WaterCatchesView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
-    @State private var opened: Catch?
     let stat: WaterStat
+    let onOpen: (Catch) -> Void
 
     private var items: [Catch] {
         catches.filter { CatchInsights.speciesKey($0.water) == stat.id }
@@ -225,7 +225,7 @@ struct WaterCatchesView: View {
                 Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.horizontal, FangStyle.gutter)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(items) { item in
-                        Button { opened = item } label: { CatchRow(item: item, detail: rowDetail(item)) }
+                        Button { onOpen(item) } label: { CatchRow(item: item, detail: rowDetail(item)) }
                             .buttonStyle(.plain)
                     }
                     guide.padding(.top, 28)
@@ -236,7 +236,6 @@ struct WaterCatchesView: View {
         }
         .fangBackground()
         .fangSubpage(stat.name)
-        .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
     }
 }
 

@@ -21,8 +21,7 @@ struct WaterView: View {
     /// Bisherige oder neue Gestaltung (nur in Testversionen wählbar).
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     let onScan: () -> Void
-    @Binding var opened: Catch?
-    @Binding var showsCalendar: Bool
+    @Binding var path: [FangStep]
     /// Zeigt diese Seite gerade Wasser bis an die Menüleiste? Dann färbt sich die Leiste mit.
     @Binding var isUnderWater: Bool
 
@@ -36,16 +35,13 @@ struct WaterView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if isBold { boldPage } else { classicPage }
             }
             .navigationTitle(T("tab.today"))
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
-            .navigationDestination(isPresented: $showsCalendar) {
-                SeasonCalendarView(region: profile.region, targets: profile.targets)
-            }
+            .fangSteps($path, onScan: onScan)
             .sheet(isPresented: $showManual) { ManualEntryView() }
             .sheet(isPresented: $editing) {
                 EntrySheet(water: $water, bait: Binding(get: { bait }, set: { baitRaw = $0.rawValue }))
@@ -53,6 +49,8 @@ struct WaterView: View {
             .keepsFresh($now)
         }
     }
+
+    private func open(_ step: FangStep) { path = FangStep.path(path, adding: step) }
 
     private var classicPage: some View {
         GeometryReader { geo in
@@ -93,7 +91,7 @@ struct WaterView: View {
         let shownIDs = Set(leads.map(\.persistentModelID))
         let others: [Catch] = shown.filter { !shownIDs.contains($0.persistentModelID) }
         return BoldToday(title: dateText, place: TodayMath.commonPlace(shown.map(\.water)) ?? "", items: leads, records: records, now: now,
-                         line: freeLine, onScan: onScan, onManual: { showManual = true }, onOpen: { opened = $0 }) {
+                         line: freeLine, onScan: onScan, onManual: { showManual = true }, onOpen: { open(.entry($0)) }) {
             boldLogLink
         } rows: {
             more(others, namesPlace: true)
@@ -105,9 +103,7 @@ struct WaterView: View {
 
     /// Auf dem Uferbild braucht der Verweis einen hellen Grund.
     private var boldLogLink: some View {
-        NavigationLink {
-            LogView(onScan: onScan, embedded: true)
-        } label: {
+        Button { open(.log) } label: {
             FangChange(word: T("today.all", catches.count))
                 .padding(.horizontal, 13)
                 .frame(minHeight: 36)
@@ -163,9 +159,7 @@ struct WaterView: View {
     }
 
     private var logLink: some View {
-        NavigationLink {
-            LogView(onScan: onScan, embedded: true)
-        } label: {
+        Button { open(.log) } label: {
             FangChange(word: T("today.all", catches.count))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -190,7 +184,7 @@ struct WaterView: View {
             let place = commonPlace
             let height = TodayMath.columns(room: room.height, others: others.count)
             CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
-                         now: now, height: height, width: room.width, namesPlaces: place == nil) { opened = $0 }
+                         now: now, height: height, width: room.width, namesPlaces: place == nil) { open(.entry($0)) }
             more(others)
         } else if let first = measured.first {
             let height = TodayMath.height(room: room.height, others: shown.count - 1)
@@ -210,7 +204,7 @@ struct WaterView: View {
 
     /// Ein Fang allein: Art, Rekord und Zeit stehen neben dem hängenden Fisch, über seiner Länge.
     private func beside(_ item: Catch, height: CGFloat) -> some View {
-        Button { opened = item } label: {
+        Button { open(.entry(item)) } label: {
             HangingCard(picture: .of(item), info: item.shownLength, height: height,
                         note: item.lengthLabel.origin == .measured ? "" : item.lengthLabel.word, action: nil) {
                 CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsOrigin: false, splitsPlace: true, size: 22)
@@ -222,7 +216,7 @@ struct WaterView: View {
 
     /// Bei großer Schrift, kurzem Fisch und ohne Länge: Lineal oder Foto, darunter Art und Zeit.
     private func single(_ item: Catch, height: CGFloat) -> some View {
-        Button { opened = item } label: {
+        Button { open(.entry(item)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 CatchPicture(item: item, height: height, showsPhoto: false)
                 CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsMeasured: false)
@@ -241,7 +235,7 @@ struct WaterView: View {
             VStack(spacing: 0) {
                 Rectangle().fill(FangStyle.hairline).frame(height: 1)
                 ForEach(items) { item in
-                    Button { opened = item } label: {
+                    Button { open(.entry(item)) } label: {
                         CatchRow(item: item, detail: CatchTable.list(CatchTable.timeText(item.date, calendar: item.clock), place ? item.water : ""), minHeight: 68)
                     }
                     .buttonStyle(.plain)
@@ -286,7 +280,7 @@ struct WaterView: View {
     }
 
     private var seasonRow: some View {
-        SeasonRow(profile: profile, water: water, now: now, onOpen: isBold ? { showsCalendar = true } : nil)
+        SeasonRow(profile: profile, water: water, now: now, onOpen: { open(.calendar) })
     }
 
     /// „Heute noch 5 Bestimmungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).

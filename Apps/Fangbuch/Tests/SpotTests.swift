@@ -54,6 +54,22 @@ final class SpotTests: XCTestCase {
         XCTAssertEqual(item.lengthCm, 60)
     }
 
+    /// Gewässer, Karte und das Fangbuch aus „Heute“ öffnen den Fang als Schritt im Pfad: Zurück führt genau eine Seite zurück.
+    func testWaterMapAndTodayPagesAreSteps() throws {
+        let item = entry(47.9, 11.1, water: "Isar")
+        let stat = try XCTUnwrap(CatchInsights.waterStats([item]).first)
+        let spot = try XCTUnwrap(CatchSpot.all([item]).first)
+        for start: [FangStep] in [[.water(stat)], [.map, .spot(spot)], [.log]] {
+            var path = FangStep.path(start, adding: .entry(item))
+            path = FangStep.path(path, adding: .entry(item))
+            XCTAssertEqual(path, start + [.entry(item)], "Doppeltipp")
+            path.removeLast()
+            XCTAssertEqual(path, start)
+            XCTAssertEqual(FangStep.path(path, adding: .entry(item)).last, .entry(item), "derselbe Fang geht wieder auf")
+        }
+        XCTAssertEqual(FangStep.path([.log], adding: .backup), [.log, .backup])
+    }
+
     /// Fang und Sicherung liegen im Bereich „Ich“ als eigene Schritte im Pfad: Zurück führt ins Fangbuch, ein Doppeltipp öffnet nur eine Seite.
     func testLogPagesAreStepsInThePath() {
         let first = entry(nil, nil)
