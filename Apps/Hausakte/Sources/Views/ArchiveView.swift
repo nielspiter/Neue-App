@@ -15,10 +15,14 @@ struct ArchiveView: View {
     @State private var query = UserDefaults.standard.string(forKey: "shotSearch") ?? ""
     @State private var path: [Folder] = UserDefaults.standard.string(forKey: "shotScreen") == "mappe"
         ? [UserDefaults.standard.string(forKey: "shotFolder").flatMap(Folder.init(rawValue:)) ?? .home] : []
+    /// Neue Gestaltung zum Testen (`FolderStackStart`).
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmRebuild = false
     @State private var editing: Doc?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Bei sehr großer Schrift bleibt der bisherige Aufbau.
+    private var isBold: Bool { !isLarge && LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -34,8 +38,14 @@ struct ArchiveView: View {
                         // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist verschwindet: So bleibt die Tastatur offen.
                         if isLarge { VStack(alignment: .leading, spacing: 0) { if !isSearching { next } } }
                         searchField.padding(.top, isLarge ? 22 : 14)
-                        if !isLarge, !isSearching { next }
-                        if isSearching { SearchResults(query: query) } else { folders }
+                        if !isLarge, !isBold, !isSearching { next }
+                        if isSearching {
+                            SearchResults(query: query)
+                        } else if isBold {
+                            FolderStackStart(onEnter: enter) { editing = $0 }
+                        } else {
+                            folders
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -451,6 +461,8 @@ struct FolderGrid: View {
             if !missing.isEmpty {
                 enterButton(missing, folder, font: Typo.inColumn(MissingLine.text(missing), 13, .medium, columns: 2))
                     .multilineTextAlignment(.leading)
+                    // Mit einer abgelaufenen Frist darüber lag die Leiste mitten auf dieser Zeile.
+                    .hidesHalfLines()
             }
         }
         .frame(width: width, alignment: .leading)
@@ -515,7 +527,7 @@ struct FolderGrid: View {
 }
 
 /// VoiceOver nennt zur Mappe auch, was darin liegt und was fehlt.
-private struct FolderSpoken: ViewModifier {
+struct FolderSpoken: ViewModifier {
     let folder: Folder
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav

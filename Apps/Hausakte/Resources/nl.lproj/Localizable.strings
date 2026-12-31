@@ -426,3 +426,14 @@
 "incoming.waiting" = "Er wacht een gedeeld bestand. Het wordt geopend zodra u dit sluit.";
 "common.undo" = "Ongedaan maken";
 "me.personRemoved" = "%@ verwijderd";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"days.ago" = "%d dagen geleden";
+"days.ago.one" = "%d dag geleden";
+"days.ago.few" = "%d dagen geleden";
+"archive.moreOverdue" = "+%d meer";
+"archive.moreOverdue.one" = "+%d meer";
+"archive.moreOverdue.few" = "+%d meer";

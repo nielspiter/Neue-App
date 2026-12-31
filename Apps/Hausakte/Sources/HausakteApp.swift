@@ -110,7 +110,7 @@ enum Prefs {
     static let firstFolderKey = "akte.firstFolder"
 
     static func reset(_ defaults: UserDefaults = .standard) {
-        [remindersKey, lockKey, appearanceKey, firstFolderKey, AppLang.key].forEach { defaults.removeObject(forKey: $0) }
+        [remindersKey, lockKey, appearanceKey, firstFolderKey, AppLang.key, LookVariant.storageKey].forEach { defaults.removeObject(forKey: $0) }
     }
 
     static func firstFolder(_ defaults: UserDefaults = .standard) -> Folder? {

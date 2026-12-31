@@ -426,3 +426,14 @@
 "incoming.waiting" = "Udostępniony plik czeka. Otworzy się po zamknięciu tego ekranu.";
 "common.undo" = "Cofnij";
 "me.personRemoved" = "Usunięto: %@";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"days.ago" = "%d dni temu";
+"days.ago.one" = "%d dzień temu";
+"days.ago.few" = "%d dni temu";
+"archive.moreOverdue" = "+%d więcej";
+"archive.moreOverdue.one" = "+%d więcej";
+"archive.moreOverdue.few" = "+%d więcej";

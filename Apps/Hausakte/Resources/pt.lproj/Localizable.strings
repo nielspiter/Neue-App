@@ -426,3 +426,14 @@
 "incoming.waiting" = "Há um ficheiro partilhado à espera. Abre assim que fechar aqui.";
 "common.undo" = "Anular";
 "me.personRemoved" = "Removido: %@";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
+"days.ago" = "há %d dias";
+"days.ago.one" = "há %d dia";
+"days.ago.few" = "há %d dias";
+"archive.moreOverdue" = "+%d outros";
+"archive.moreOverdue.one" = "+%d outro";
+"archive.moreOverdue.few" = "+%d outros";

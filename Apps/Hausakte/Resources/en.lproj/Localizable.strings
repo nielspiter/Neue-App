@@ -426,3 +426,14 @@
 "incoming.waiting" = "A shared file is waiting. It opens as soon as you close this.";
 "common.undo" = "Undo";
 "me.personRemoved" = "%@ removed";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"days.ago" = "%d days ago";
+"days.ago.one" = "%d day ago";
+"days.ago.few" = "%d days ago";
+"archive.moreOverdue" = "+%d more";
+"archive.moreOverdue.one" = "+%d more";
+"archive.moreOverdue.few" = "+%d more";

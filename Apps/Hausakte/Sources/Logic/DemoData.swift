@@ -41,7 +41,8 @@ enum DemoData {
     }
 
     @MainActor
-    static func seed(into store: DocStore, now: Date = AppClock.demo, isOverdue: Bool = UserDefaults.standard.bool(forKey: "shotOverdue")) {
+    static func seed(into store: DocStore, now: Date = AppClock.demo, isOverdue: Bool = UserDefaults.standard.bool(forKey: "shotOverdue"),
+                     isSeveral: Bool = UserDefaults.standard.bool(forKey: "shotOverdueMore")) {
         let calendar = Calendar.current
         func ago(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: now) ?? now }
 
@@ -61,6 +62,12 @@ enum DemoData {
             let past = Deadline(kind: .contractEnd, date: ago(4), certainty: .manual)
             _ = try? store.add(Doc(title: DemoWords.text("title.power"), kind: .utility, folder: .home, created: ago(70), pageCount: 1,
                                    pageTexts: [DemoPaper.text(.electricity)], deadline: past), pdf: DemoPaper.pdf(.electricity))
+        }
+        // `-shotOverdueMore YES`: dazu eine zweite abgelaufene Frist.
+        if isOverdue, isSeveral {
+            let past = Deadline(kind: .cancelBy, date: ago(9), certainty: .manual)
+            _ = try? store.add(Doc(title: DocKind.liability.title, kind: .liability, folder: .insurance, created: ago(80), pageCount: 1,
+                                   pageTexts: [DemoPaper.text(.liability)], deadline: past), pdf: DemoPaper.pdf(.liability))
         }
         store.setContacts([DemoWords.text("contact.doctor"), DemoWords.text("contact.neighbour")])
     }

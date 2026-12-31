@@ -426,3 +426,14 @@
 "incoming.waiting" = "Hay un archivo compartido en espera. Se abrirá en cuanto cierre esto.";
 "common.undo" = "Deshacer";
 "me.personRemoved" = "Se ha quitado a %@";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"days.ago" = "hace %d días";
+"days.ago.one" = "hace %d día";
+"days.ago.few" = "hace %d días";
+"archive.moreOverdue" = "+%d más";
+"archive.moreOverdue.one" = "+%d más";
+"archive.moreOverdue.few" = "+%d más";

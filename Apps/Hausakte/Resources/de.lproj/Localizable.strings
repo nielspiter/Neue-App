@@ -426,3 +426,14 @@
 "incoming.waiting" = "Eine geteilte Datei wartet. Sie öffnet sich, sobald Sie hier schließen.";
 "common.undo" = "Rückgängig";
 "me.personRemoved" = "%@ entfernt";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"days.ago" = "vor %d Tagen";
+"days.ago.one" = "vor %d Tag";
+"days.ago.few" = "vor %d Tagen";
+"archive.moreOverdue" = "+%d weitere";
+"archive.moreOverdue.one" = "+%d weitere";
+"archive.moreOverdue.few" = "+%d weitere";

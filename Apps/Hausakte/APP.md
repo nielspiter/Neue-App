@@ -16,4 +16,8 @@ Musterpapiere tragen leichte Scan-Spuren, die Ausweise erfundene Passfotos (BILD
 Suche der Fundstelle und Zuschnitt der Vorschau (`PaperHead`) in `Logic/QuoteLocator.swift`.
 Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
 Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Datum fest 11.01.2027), ersetzt bei jedem Start die alte.
+Neue Gestaltung zum Testen (31.12.2026, Blindvergleich Runde 7: 7,6 zu 6,7): „Akte“ als Papierstapel (`FolderStackStart`, `FolderStackPlan` in
+`Views/FolderStack.swift`, Papierkante `Logic/PaperBand.swift`). Mappen nach Frist, der violette Streifen liegt auf seinem Papier, Abgelaufenes groß in Rot mit
+„Erledigt“, weitere als „+2 weitere“. Umschalten unter „Ich“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`); bei sehr
+großer Schrift der bisherige Aufbau. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

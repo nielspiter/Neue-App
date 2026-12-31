@@ -426,3 +426,14 @@
 "incoming.waiting" = "Un file condiviso è in attesa. Si aprirà appena chiuderà questa schermata.";
 "common.undo" = "Annulla";
 "me.personRemoved" = "Rimosso: %@";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"days.ago" = "%d giorni fa";
+"days.ago.one" = "%d giorno fa";
+"days.ago.few" = "%d giorni fa";
+"archive.moreOverdue" = "+%d altre";
+"archive.moreOverdue.one" = "+%d altra";
+"archive.moreOverdue.few" = "+%d altre";

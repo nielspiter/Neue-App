@@ -56,6 +56,12 @@ light
 61-es-fristen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -app.language es
 64-seiten -shotStage 2 -shotReady YES -seedDemo YES -shotScreen seiten
 65-seiten-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen seiten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+66-neu-akte -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotReminders YES
+67-neu-akte-abgelaufen -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotOverdue YES -shotReminders YES
+68-neu-akte-mehrere-abgelaufen -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotOverdue YES -shotOverdueMore YES
+69-neu-akte-unten -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotScreen mappen -shotReminders YES
+70-neu-akte-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+71-neu-pl-akte-abgelaufen -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotOverdue YES -app.language pl
 dark
 45-akte-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES
 46-ablegen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES
@@ -68,3 +74,5 @@ dark
 53-einstieg-dunkel -shotStage 0
 62-pt-notfallmappe-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency -app.language pt
 63-nl-name-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen name -shotReminders YES -app.language nl
+72-neu-akte-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotReminders YES
+73-neu-akte-abgelaufen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -lookVariant bold -shotOverdue YES -shotReminders YES

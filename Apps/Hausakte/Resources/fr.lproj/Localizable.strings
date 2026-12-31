@@ -426,3 +426,14 @@
 "incoming.waiting" = "Un fichier partagé attend. Il s’ouvrira dès que vous fermerez ceci.";
 "common.undo" = "Annuler";
 "me.personRemoved" = "Retiré : %@";
+
+/* Neue Gestaltung zum Testen (31.12.2026) */
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"days.ago" = "il y a %d jours";
+"days.ago.one" = "il y a %d jour";
+"days.ago.few" = "il y a %d jours";
+"archive.moreOverdue" = "+%d autres";
+"archive.moreOverdue.one" = "+%d autre";
+"archive.moreOverdue.few" = "+%d autres";

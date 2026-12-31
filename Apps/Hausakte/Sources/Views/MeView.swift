@@ -17,6 +17,7 @@ struct MeView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.lockKey) private var lock = false
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var path: [Page] = Self.shotPath
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -156,6 +157,10 @@ struct MeView: View {
             languageRow
             MeLine()
             appearanceRow
+            if LookVariant.isTestBuild {
+                MeLine()
+                lookRow
+            }
         }
     }
 
@@ -204,6 +209,17 @@ struct MeView: View {
                 ForEach(names.indices, id: \.self) { Text(names[$0]).tag($0) }
             }
         } label: { MeRow(title: T("settings.appearance"), value: names.indices.contains(appearance) ? names[appearance] : names[0]) }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Startseite.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: { MeRow(title: T("look.title"), value: chosen.title) }
+            .accessibilityIdentifier("lookVariant")
     }
 
     private var more: some View {
