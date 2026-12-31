@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "LimitBell";
 "NSCameraUsageDescription" = "LimitBell photographs a price tag or offer so product and price can be read. The photo is sent for reading; your watch list stays on this iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "To save shared pictures to the Photos app. Your existing photos are not read.";

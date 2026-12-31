@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "LimitBell";
 "NSCameraUsageDescription" = "O LimitBell fotografa uma etiqueta ou oferta para ler produto e preço. A foto é enviada para leitura; a sua lista fica neste iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar as imagens partilhadas na app Fotografias. As fotos existentes não são lidas.";

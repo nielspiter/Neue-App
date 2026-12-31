@@ -46,6 +46,7 @@ targets:
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.nielspiter.preiswacht.refresh]
         NSCameraUsageDescription: "Preiswacht fotografiert ein Preisschild oder Angebot, damit Produkt und Preis ausgelesen werden. Zum Auslesen wird das Foto übertragen; Ihre Wache-Liste bleibt auf diesem iPhone."
+        NSPhotoLibraryAddUsageDescription: "Zum Sichern geteilter Bilder in der Fotos-App. Vorhandene Fotos werden dabei nicht gelesen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

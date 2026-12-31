@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "LimitBell";
 "NSCameraUsageDescription" = "LimitBell fotografa un cartellino o un'offerta per leggere prodotto e prezzo. La foto viene inviata per la lettura; la tua lista resta su questo iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Per salvare le immagini condivise nell’app Foto. Le foto esistenti non vengono lette.";
