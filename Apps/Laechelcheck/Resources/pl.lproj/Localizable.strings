@@ -444,3 +444,10 @@
 "result.close.discard" = "Odrzuć";
 "result.save.failed" = "Nie zapisano. Sprawdź, czy na iPhonie jest wolne miejsce, i dotknij ponownie.";
 "result.rem.note" = "Przy zapisie iPhone zapyta, czy możemy przypomnieć o następnym zdjęciu.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"photo.number" = "Zdjęcie %d";
+"tile.counts" = "liczy się";
+"reason.noPaper" = "Bez kartki";
+"today.estimate" = "Szacunek na podstawie zdjęć z telefonu, nie przyrząd pomiarowy. Nie zastępuje dentysty.";

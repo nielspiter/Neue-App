@@ -444,3 +444,10 @@
 "result.close.discard" = "Weggooien";
 "result.save.failed" = "Niet bewaard. Kijk of er nog ruimte op de iPhone is en tik opnieuw.";
 "result.rem.note" = "Bij het bewaren vraagt je iPhone of we je aan de volgende foto mogen herinneren.";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"photo.number" = "Foto %d";
+"tile.counts" = "telt mee";
+"reason.noPaper" = "Zonder papier";
+"today.estimate" = "Schatting op basis van telefoonfoto’s, geen meetinstrument. Vervangt geen tandarts.";

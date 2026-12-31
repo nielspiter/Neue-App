@@ -21,6 +21,7 @@ struct TodayView: View {
 
 private struct ComparisonToday: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// Neueste zuerst.
     let checks: [SmileCheck]
     let onScan: () -> Void
@@ -57,13 +58,51 @@ private struct ComparisonToday: View {
         ZStack(alignment: .top) {
             ScreenReader {
                 ScrollView {
-                    if isLarge { largePage } else { page }
+                    if isLarge { largePage } else if showsTiles { tilePage } else { page }
                 }
             }
             StatusCover()
         }
         .background(Smile.page.ignoresSafeArea())
-        .bottomActions(isShown: !isLarge) { photoButton }
+        .bottomActions(isShown: !isLarge) {
+            if showsTiles { tileActions } else { photoButton }
+        }
+    }
+
+    // MARK: Neue Gestaltung
+
+    /// Ein großes Foto und die Reihe als Kacheln; bei den größten Schriften bleibt der bisherige Aufbau.
+    private var showsTiles: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge }
+
+    /// Titel und Zeile: Zählt das neueste Foto nicht, geht das vor. Die Stufe steht unter den Kacheln, nicht noch einmal hier.
+    private var tileStory: SmileStory {
+        if let poor = SmileStory.newestPoor(checks.first) { return poor }
+        guard let trend = SmileStory.comparison(comparable)?.trend, trend.isTooEarly else { return SmileStory(title: title, detail: detail) }
+        return SmileStory(title: title, detail: trend.verdict)
+    }
+
+    private var tilePage: some View {
+        TileToday(checks: checks, comparable: comparable, story: tileStory, nextDay: isPhotoDue ? nil : nextPhoto, onScan: onScan) {
+            habitRows
+        }
+    }
+
+    private var tileActions: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if SmileStory.newestPoor(checks.first) == nil {
+                photoButton
+            } else {
+                Button {
+                    Haptics.tap()
+                    onScan()
+                } label: {
+                    CameraLabel(T("scan.button"))
+                }
+                .buttonStyle(PillStyle())
+            }
+        }
     }
 
     private var page: some View {
@@ -125,7 +164,15 @@ private struct ComparisonToday: View {
                 Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions, light: newest.light)))
                     .font(.subheadline).foregroundStyle(Smile.lamp)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Smile.margin)
             }
+            habitRows
+        }
+    }
+
+    /// Putzen und Zahnarzt, in beiden Gestaltungen gleich.
+    private var habitRows: some View {
+        VStack(alignment: .leading, spacing: 14) {
             BrushRow(checks: checks)
             if let due = DentistPlan.upcoming, due <= .now {
                 dentistLine(T("today.dentist.overdue"), detail: T("today.dentist.edit"))

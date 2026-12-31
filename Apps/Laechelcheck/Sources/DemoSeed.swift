@@ -84,7 +84,17 @@ enum ScreenshotSupport {
         DentistPlan.isEstimate = defaults.bool(forKey: "seedEstimate")
 
         let count = defaults.bool(forKey: "seedOne") ? 1 : (defaults.bool(forKey: "seedToday") ? 5 : 4)
-        for check in DemoSeries.checks(date: { daysAgo($0) }).prefix(count) { context.insert(check) }
+        // `-seedLamp YES`: Das neueste Foto ist von heute, bei Lampenlicht, und zählt nicht.
+        let isLamplit = defaults.bool(forKey: "seedLamp")
+        let series: [SmileCheck] = DemoSeries.checks(date: { daysAgo(isLamplit ? max(0, $0 - 14) : $0) })
+        for check in series.prefix(isLamplit ? 3 : count) {
+            // `-seedNoPaper YES`: Auf dem ersten Foto fehlt das Blatt.
+            if defaults.bool(forKey: "seedNoPaper"), check === series.first, var analysis = check.analysis {
+                analysis.photo.whiteReference = "none"
+                check.apply(analysis, light: nil)
+            }
+            context.insert(check)
+        }
 
         // Tagebuch der letzten sieben Tage: 6 Kaffee, 2 Tee, 1 Rotwein, 1 Cola.
         let diary: [(Int, StainKind)] = [(6, .cola), (5, .coffee), (4, .tea), (3, .coffee), (2, .coffee), (2, .redWine),
@@ -162,6 +172,7 @@ enum AppReset {
         Restorations.reset()
         Reminders.cancel(BrushLog.reminderIDs)
         UserDefaults.standard.set(false, forKey: BrushLog.remindersKey)
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         SmileAlbum.clear()
         // Auch eine gerade laufende Planung findet danach keinen Bestand mehr.
         PhotoRhythm.replan(context)

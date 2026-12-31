@@ -444,3 +444,10 @@
 "result.close.discard" = "Verwerfen";
 "result.save.failed" = "Nicht gesichert. Prüfe, ob auf dem iPhone noch Platz ist, und tippe noch einmal.";
 "result.rem.note" = "Beim Sichern fragt dein iPhone, ob wir dich ans nächste Foto erinnern dürfen.";
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"photo.number" = "Foto %d";
+"tile.counts" = "zählt";
+"reason.noPaper" = "Ohne Blatt";
+"today.estimate" = "Schätzung aus Handyfotos, kein Messgerät. Ersetzt keine Zahnärztin und keinen Zahnarzt.";

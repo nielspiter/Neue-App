@@ -20,6 +20,7 @@ struct ProfileScreen: View {
     @AppStorage(PhotoRhythm.daysKey) private var photoDays = 7
     @AppStorage(WhiteningPlan.methodKey) private var methodRaw = WhiteningMethod.none.rawValue
     @AppStorage(BrushLog.remindersKey) private var brushReminders = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var isBrushDenied = false
 
     var body: some View {
@@ -107,6 +108,25 @@ struct ProfileScreen: View {
         }
         Rule()
         row(T("me.settings"), value: nil) { path.append(.settings) }
+        if LookVariant.isTestBuild {
+            Rule()
+            lookMenu
+        }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung von „Heute“.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            label(T("look.title"), value: chosen.title, symbol: "chevron.right")
+        }
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("me.lookVariant")
     }
 
     private var premiumText: String {

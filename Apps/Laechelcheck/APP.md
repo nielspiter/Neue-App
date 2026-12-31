@@ -42,6 +42,13 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
   (Richtlinie 2011/84/EU: frei bis 0,1 % Wasserstoffperoxid, bis 6 % nur über Zahnarzt, nicht unter 18).
 - **Putz-Serie** morgens/abends mit Erinnerung, **Zahnarzt-Erinnerung** (6 oder 12 Monate), **Export** als Tabelle.
 
+## Neue Gestaltung zum Testen
+„Heute“ gibt es zusätzlich mit einem großen Foto und der Reihe als Kacheln (`Sources/Views/TodayTiles.swift`): je Foto Tag, derselbe Ausschnitt mit Zähnen und Blatt wie in den Streifen (am Foto wird nichts verändert),
+„zählt“ oder „zählt nicht“ mit Grund. Ohne Blatt im Foto steht ein neutrales Feld mit „Ohne Blatt“. Die nächste Kachel ist ein Knopf, höchstens fünf Kacheln. Zählt das neueste Foto nicht, führen „Das Licht täuscht“ und dieses Foto die Seite an.
+„Schätzung … Ersetzt keine Zahnärztin und keinen Zahnarzt.“ steht fest über dem Knopf. Ein großes Foto ist Absicht; zwei nebeneinander gibt es unter „Vergleichen“.
+Erster Tag und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, letzte Zeile, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+Beispiele: `-seedLamp YES` (neuestes Foto bei Lampenlicht), `-seedNoPaper YES` (erstes Foto ohne Blatt). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Sicherheit
 - Keine Diagnose: Das Rezept hat kein Feld für Karies, Zahnfleisch oder Fehlstellung. Nur „lieber anschauen lassen“
   mit neutraler Beschreibung, wenn etwas Auffälliges zu sehen ist.

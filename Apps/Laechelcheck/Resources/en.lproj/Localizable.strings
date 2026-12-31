@@ -444,3 +444,10 @@
 "result.close.discard" = "Discard";
 "result.save.failed" = "Not saved. Check that your iPhone has free space, then tap again.";
 "result.rem.note" = "When you save, your iPhone asks whether we may remind you of the next photo.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"photo.number" = "Photo %d";
+"tile.counts" = "counted";
+"reason.noPaper" = "No paper";
+"today.estimate" = "Estimate from phone photos, not a measuring device. Does not replace a dentist.";

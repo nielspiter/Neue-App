@@ -444,3 +444,10 @@
 "result.close.discard" = "Descartar";
 "result.save.failed" = "No se ha guardado. Comprueba que quede espacio en el iPhone y vuelve a tocar.";
 "result.rem.note" = "Al guardar, el iPhone pregunta si podemos recordarte la próxima foto.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"photo.number" = "Foto %d";
+"tile.counts" = "cuenta";
+"reason.noPaper" = "Sin hoja";
+"today.estimate" = "Estimación a partir de fotos de móvil, no un instrumento de medida. No sustituye al dentista.";
