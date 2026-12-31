@@ -380,3 +380,23 @@
 "task.removed" = "Tolta: %@";
 "space.rename" = "Rinomina stanza";
 "me.keep.removed" = "Tolto dall'elenco";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"retry.how" = "Così funziona";
+"retry.yours" = "La tua foto";
+"retry.noPlan.title" = "Non basta ancora per un piano";
+"timeup.steps" = "Passi spuntati: %1$d di %2$d";
+"timeup.stays" = "Resta nel piano. Il tuo tempo conta comunque.";
+"timeup.gone" = "Questa zona sparisce dalla foto.";
+"timeup.done" = "Il compito viene spuntato.";
+"retry.dark.title" = "La foto è troppo scura";
+"retry.dark.fix" = "Accendi la luce e riprova.";
+"retry.close.title" = "La foto è troppo ravvicinata";
+"retry.close.fix" = "Fai qualche passo indietro, così si vede tutto l’angolo.";
+"retry.blurry.title" = "La foto è sfocata";
+"retry.blurry.fix" = "Tieni fermo l’iPhone un momento.";
+"retry.noRoom.title" = "Qui non si vede né una stanza né un armadio";
+"retry.noRoom.fix" = "Fotografa un angolo con delle cose.";

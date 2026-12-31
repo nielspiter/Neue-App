@@ -13,6 +13,7 @@ struct MeView: View {
     @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var confirmRedo = false
     /// Das iPhone erlaubt keine Mitteilungen: Grund und Weg stehen unter dem Schalter.
     @State private var isDenied = false
@@ -102,6 +103,22 @@ struct MeView: View {
             Button { confirmRedo = true } label: { ValueRow(title: T("profile.redo")) }.buttonStyle(.plain)
             Hairline()
             NavigationLink { settings } label: { ValueRow(title: T("me.privacy"), detail: T("me.privacy.d")) }.buttonStyle(.plain)
+            if LookVariant.isTestBuild {
+                Hairline()
+                lookRow
+            }
+        }
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung.
+    private var lookRow: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            ValueRow(title: T("look.title"), value: chosen.title, symbol: "chevron.down")
         }
     }
 
@@ -222,6 +239,7 @@ struct MeView: View {
         AppRecipe.alwaysKeep = []
         UserDefaults.standard.set(0, forKey: AppRecipe.limitKey)
         UserDefaults.standard.removeObject(forKey: TimerNotice.askedKey)
+        UserDefaults.standard.removeObject(forKey: LookVariant.storageKey)
         UserDefaults.standard.removeObject(forKey: DailyReminder.offeredKey)
         TimerRun.clear()
         Reminders.cancel([DailyReminder.id, "leichtraum.timer"])

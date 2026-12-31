@@ -380,3 +380,23 @@
 "task.removed" = "Gestrichen: %@";
 "space.rename" = "Raum umbenennen";
 "me.keep.removed" = "Aus der Liste genommen";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Gestaltung zum Testen";
+"look.classic" = "Bisher";
+"look.bold" = "Neu";
+"retry.how" = "So klappt es";
+"retry.yours" = "Dein Foto";
+"retry.noPlan.title" = "Daraus wird noch kein Plan";
+"timeup.steps" = "Abgehakt: %1$d von %2$d Schritten";
+"timeup.stays" = "Bleibt im Plan. Deine Zeit zählt trotzdem.";
+"timeup.gone" = "Diese Zone verschwindet aus dem Foto.";
+"timeup.done" = "Die Aufgabe wird abgehakt.";
+"retry.dark.title" = "Das Foto ist zu dunkel";
+"retry.dark.fix" = "Mach bitte Licht an und versuch es noch einmal.";
+"retry.close.title" = "Das Foto ist zu nah";
+"retry.close.fix" = "Geh ein paar Schritte zurück, damit die ganze Ecke drauf ist.";
+"retry.blurry.title" = "Das Foto ist unscharf";
+"retry.blurry.fix" = "Halte das iPhone kurz ruhig.";
+"retry.noRoom.title" = "Hier ist kein Raum und kein Schrank zu sehen";
+"retry.noRoom.fix" = "Fotografiere eine Ecke mit Dingen.";

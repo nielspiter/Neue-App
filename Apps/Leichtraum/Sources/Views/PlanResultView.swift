@@ -19,6 +19,8 @@ struct PlanResultView: View {
     /// Gelesen, damit der Knopf der Wahl neben ihm sofort folgt.
     @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
 
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
     let image: UIImage
     let plan: DeclutterPlan
     let isDemo: Bool
@@ -41,7 +43,14 @@ struct PlanResultView: View {
             Group {
                 let current = shown ?? plan
                 if !current.isUsable(after: afterFor != nil) {
-                    unusable(current)
+                    if LookVariant.shown(lookRaw) == .bold {
+                        RetryPhotoPage(advice: PhotoAdvice.make(problem: current.photoProblem, summary: current.space.summary,
+                                                                isSpace: current.isSpace, isAfter: afterFor != nil),
+                                       image: unusablePicture, before: afterFor.flatMap { PhotoStore.image($0.beforePhoto) },
+                                       onRetake: onRetake, onClose: { onDone(.close) })
+                    } else {
+                        unusable(current)
+                    }
                 } else if let afterFor, asksForRoom {
                     SameRoomPage(name: afterFor.name, before: PhotoStore.image(afterFor.beforePhoto), after: afterPicture,
                                  onYes: { save(current, compared: false) }, onRetake: onRetake, onClose: { onDone(.close) })
@@ -68,7 +77,7 @@ struct PlanResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeader(title: T("result.none.title")) { closeButton }
-                PhotoSlice(image: image).padding(.top, 14).accessibilityHidden(true)
+                PhotoSlice(image: unusablePicture).padding(.top, 14).accessibilityHidden(true)
                 Text(problemText(plan)).font(.body).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Style.gutter)
@@ -313,6 +322,17 @@ struct PlanResultView: View {
         guard space == nil, shown == nil else { return }
         // Bei automatischen Bildschirmfotos gibt es für das Nachher-Foto ein eigenes Beispiel.
         let current = (isDemo && afterFor != nil ? Demo.plan("DemoAfter") ?? plan : plan).prepared()
+        #if DEBUG
+        // Nur für Bildschirmfotos: `-shotProblem too_dark` zeigt die Seite für ein unbrauchbares Foto.
+        if let problem = UserDefaults.standard.string(forKey: "shotProblem") {
+            var broken = current
+            broken.isSpace = false
+            broken.photoProblem = problem
+            broken.space.summary = ""
+            shown = broken
+            return
+        }
+        #endif
         shown = current
         guard current.isUsable(after: afterFor != nil) else { return }
         if afterFor != nil, verdict(current) != .yes {
@@ -349,6 +369,20 @@ struct PlanResultView: View {
     private var afterPicture: UIImage {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.image(.cornerAfter) ?? image }
+        #endif
+        return image
+    }
+
+    /// Das unbrauchbare Foto. Für Bildschirmfotos ist das Beispiel künstlich dunkel.
+    private var unusablePicture: UIImage {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "shotProblem") == "too_dark" {
+            return UIGraphicsImageRenderer(size: image.size).image { context in
+                image.draw(at: .zero)
+                UIColor.black.withAlphaComponent(0.86).setFill()
+                context.fill(CGRect(origin: .zero, size: image.size), blendMode: .normal)
+            }
+        }
         #endif
         return image
     }

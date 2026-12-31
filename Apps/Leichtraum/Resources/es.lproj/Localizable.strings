@@ -380,3 +380,23 @@
 "task.removed" = "Quitada: %@";
 "space.rename" = "Cambiar el nombre";
 "me.keep.removed" = "Quitado de la lista";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"retry.how" = "Así sale bien";
+"retry.yours" = "Tu foto";
+"retry.noPlan.title" = "Aún no da para un plan";
+"timeup.steps" = "Pasos marcados: %1$d de %2$d";
+"timeup.stays" = "Sigue en el plan. Tu tiempo cuenta igual.";
+"timeup.gone" = "Esta zona desaparece de la foto.";
+"timeup.done" = "La tarea queda marcada.";
+"retry.dark.title" = "La foto está demasiado oscura";
+"retry.dark.fix" = "Enciende la luz e inténtalo de nuevo.";
+"retry.close.title" = "La foto está demasiado cerca";
+"retry.close.fix" = "Retrocede unos pasos para que salga todo el rincón.";
+"retry.blurry.title" = "La foto está borrosa";
+"retry.blurry.fix" = "Mantén quieto el iPhone un momento.";
+"retry.noRoom.title" = "Aquí no se ve ninguna habitación ni ningún armario";
+"retry.noRoom.fix" = "Fotografía un rincón con cosas.";

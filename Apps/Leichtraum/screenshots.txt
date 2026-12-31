@@ -144,3 +144,18 @@ d13-keine-auswertung-dunkel -shotStage 2 -shotNoService YES
 d14-selber-raum-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -shotSameRoom YES
 d15-batterien-dunkel -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES
 d16-ohne-aufgaben-dunkel -shotStage 2 -seedDemo YES -shotNoTasks YES
+# Schwache Zustände, heute und neu (31.12.): Foto unbrauchbar, Zeit ist um
+light
+20-foto-zu-dunkel -shotStage 2 -shotScan YES -shotProblem too_dark
+20-foto-zu-dunkel-neu -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold
+20-foto-zu-dunkel-neu-gross -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-foto-zu-dunkel-neu-pl -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+20-foto-zu-dunkel-neu-klein -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold -shotBreite 375
+21-zeit-ist-um -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES
+21-zeit-ist-um-neu -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold
+21-zeit-ist-um-neu-gross -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-zeit-ist-um-neu-pl -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+21-zeit-ist-um-neu-klein -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold -shotBreite 375
+dark
+20-foto-zu-dunkel-neu-dunkel -shotStage 2 -shotScan YES -shotProblem too_dark -lookVariant bold
+21-zeit-ist-um-neu-dunkel -shotStage 2 -seedDemo YES -shotTimer YES -shotTimeUp YES -lookVariant bold

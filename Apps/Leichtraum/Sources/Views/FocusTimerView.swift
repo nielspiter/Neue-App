@@ -32,6 +32,7 @@ struct FocusTimerView: View {
     @State private var isQuiet = false
     /// Das einmalige Angebot der täglichen Erinnerung auf der Seite „Geschafft“.
     @State private var offer: Offer = .none
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @AppStorage(DailyReminder.onKey) private var reminder = false
     @AppStorage(DailyReminder.hourKey) private var reminderHour = 18
 
@@ -42,7 +43,13 @@ struct FocusTimerView: View {
 
     var body: some View {
         ScrollView {
-            if finished { doneView } else { block }
+            if finished {
+                doneView
+            } else if timeIsUp, LookVariant.shown(lookRaw) == .bold {
+                TimeUpPage(space: space, task: task, checked: checked.count)
+            } else {
+                block
+            }
         }
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .leichtPage()
@@ -257,6 +264,12 @@ struct FocusTimerView: View {
         if UserDefaults.standard.bool(forKey: "shotRunning") {
             endDate = .now.addingTimeInterval(384)
             checked = [0]
+        }
+        // `-shotTimeUp YES`: Die Zeit ist um, zwei Schritte sind abgehakt.
+        if UserDefaults.standard.bool(forKey: "shotTimeUp") {
+            endDate = .now
+            checked = [0, 1]
+            timeIsUp = true
         }
         #endif
     }

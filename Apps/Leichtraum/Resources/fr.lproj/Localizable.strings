@@ -380,3 +380,23 @@
 "task.removed" = "Retirée : %@";
 "space.rename" = "Renommer la pièce";
 "me.keep.removed" = "Retiré de la liste";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Présentation à tester";
+"look.classic" = "Actuelle";
+"look.bold" = "Nouvelle";
+"retry.how" = "Pour réussir la photo";
+"retry.yours" = "Votre photo";
+"retry.noPlan.title" = "Pas encore de quoi faire un plan";
+"timeup.steps" = "Étapes cochées : %1$d sur %2$d";
+"timeup.stays" = "Reste dans le plan. Votre temps compte quand même.";
+"timeup.gone" = "Cette zone disparaît de la photo.";
+"timeup.done" = "La tâche est cochée.";
+"retry.dark.title" = "La photo est trop sombre";
+"retry.dark.fix" = "Allumez la lumière et réessayez.";
+"retry.close.title" = "La photo est prise de trop près";
+"retry.close.fix" = "Reculez de quelques pas pour avoir tout le coin.";
+"retry.blurry.title" = "La photo est floue";
+"retry.blurry.fix" = "Tenez l’iPhone immobile un instant.";
+"retry.noRoom.title" = "On ne voit ni pièce ni rangement ici";
+"retry.noRoom.fix" = "Photographiez un coin avec des objets.";

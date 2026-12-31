@@ -380,3 +380,23 @@
 "task.removed" = "Removed: %@";
 "space.rename" = "Rename room";
 "me.keep.removed" = "Removed from the list";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"retry.how" = "How to make it work";
+"retry.yours" = "Your photo";
+"retry.noPlan.title" = "Not enough for a plan yet";
+"timeup.steps" = "Checked off: %1$d of %2$d steps";
+"timeup.stays" = "Stays in your plan. Your time still counts.";
+"timeup.gone" = "This zone disappears from the photo.";
+"timeup.done" = "The task is checked off.";
+"retry.dark.title" = "The photo is too dark";
+"retry.dark.fix" = "Please turn on the light and try again.";
+"retry.close.title" = "The photo is too close";
+"retry.close.fix" = "Step back so the whole corner is in it.";
+"retry.blurry.title" = "The photo is blurry";
+"retry.blurry.fix" = "Hold your iPhone still for a moment.";
+"retry.noRoom.title" = "No room or storage is visible here";
+"retry.noRoom.fix" = "Photograph a corner with things in it.";

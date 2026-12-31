@@ -380,3 +380,23 @@
 "task.removed" = "Geschrapt: %@";
 "space.rename" = "Ruimte hernoemen";
 "me.keep.removed" = "Uit de lijst gehaald";
+
+/* Neue Gestaltung (nur Testversionen): Foto unbrauchbar, Zeit ist um */
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";
+"retry.how" = "Zo lukt het";
+"retry.yours" = "Jouw foto";
+"retry.noPlan.title" = "Nog niet genoeg voor een plan";
+"timeup.steps" = "Afgevinkt: %1$d van %2$d stappen";
+"timeup.stays" = "Blijft in je plan. Je tijd telt toch mee.";
+"timeup.gone" = "Deze zone verdwijnt uit de foto.";
+"timeup.done" = "De taak wordt afgevinkt.";
+"retry.dark.title" = "De foto is te donker";
+"retry.dark.fix" = "Doe het licht aan en probeer het opnieuw.";
+"retry.close.title" = "De foto is te dichtbij";
+"retry.close.fix" = "Ga een paar stappen achteruit, zodat de hele hoek erop staat.";
+"retry.blurry.title" = "De foto is onscherp";
+"retry.blurry.fix" = "Houd de iPhone even stil.";
+"retry.noRoom.title" = "Hier is geen kamer of kast te zien";
+"retry.noRoom.fix" = "Fotografeer een hoek met spullen.";
