@@ -671,3 +671,5 @@
 "me.log.open" = "Open logbook";
 "paywall.renewsLine" = "%@, renews automatically";
 "pay.cancelAnytime" = "Cancel anytime.";
+"bite.legend.exact" = "Each dot is one catch, placed exactly at its time.";
+"bite.legend.crowd" = "A circle with a number stands for that many catches within one hour.";

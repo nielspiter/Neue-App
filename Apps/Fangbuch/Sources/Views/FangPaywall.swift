@@ -6,7 +6,7 @@ import PhotoCore
 /// Lineal. Wo es dafür zu eng wird, liegt der Fisch flach am Lineal, die Worte daneben. Darunter ein Satz, zwei Preise als Zeilen, leise
 /// die Mengen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift entfällt
 /// das Lineal: Überschrift, Preise, Bedingung, ein liegendes Beispiel, der Nutzen und die drei Verweise rollen, der Knopf steht fest.
-/// Neue Gestaltung (`LookVariant.bold`): der Fisch im Wasser unter ruhigem Himmel (`BoldPayScene`), darunter Preise, eine Bedingung, Knopf.
+/// Neue Gestaltung (`LookVariant.bold`): der Fisch im Wasser unter klarem Himmel (`BoldPayScene`), darunter was gratis bleibt, Preise, eine Bedingung, Knopf.
 struct FangPaywall: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -199,10 +199,10 @@ struct FangPaywall: View {
                     boldPage(plans, selected, size: .wide)
                     boldPage(plans, selected, size: .middle)
                     boldPage(plans, selected, size: .low)
-                    boldPage(plans, selected, size: .tight)
                     boldPage(plans, selected, size: .beside)
                     boldPage(plans, selected, size: .small)
                     boldPage(plans, selected, size: .least)
+                    boldPage(plans, selected, size: .slim)
                     ScrollView { boldPage(plans, selected, size: .small, hasButton: false) }
                         .safeAreaInset(edge: .bottom, spacing: 0) { fixedButton(selected).fadesAbove(height: FangFold.fade) }
                 }
@@ -221,17 +221,19 @@ struct FangPaywall: View {
         barHeight > 0 && pageHeight > barHeight ? pageHeight - barHeight - FangFold.fade : .infinity
     }
 
-    /// Rangfolge: Preise, eine fette Bedingung am Knopf, dann klein Mengen und Kündigungsweg. Nur die Abstände sind beweglich.
+    /// Rangfolge: was gratis bleibt, Preise, eine fette Bedingung am Knopf, dann klein Mengen und Kündigungsweg. Nur die Abstände sind beweglich.
     private func boldPage(_ plans: [FangPlan], _ selected: FangPlan?, size: BoldPaySize, hasButton: Bool = true) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let isSlim: Bool = size == .slim
+        return VStack(alignment: .leading, spacing: 0) {
             boldHead(size)
             boldScene(size)
             VStack(alignment: .leading, spacing: 0) {
-                planList(plans, selected, isCompact: true).padding(.top, 6)
-                Spacer(minLength: 12)
+                boldFree.padding(.top, isSlim ? 10 : 14)
+                planList(plans, selected, isCompact: true, isRuled: false).padding(.top, 4)
+                Spacer(minLength: isSlim ? 8 : 12)
                 boldCondition(plans, selected, hasAmount: hasButton)
                 if hasButton { buyButton(selected).padding(.top, 12) }
-                Spacer(minLength: 10)
+                Spacer(minLength: isSlim ? 6 : 10)
                 boldSmall(plans, selected)
                 links
             }
@@ -241,13 +243,15 @@ struct FangPaywall: View {
         .padding(.bottom, 8)
     }
 
-    /// Große Schrift: Überschrift, beide Preise und die Bedingung zuerst, dann Bild, Mengen, Kündigungsweg und Verweise.
+    /// Große Schrift: Überschrift, beide Preise und die Bedingung zuerst, dann was gratis bleibt, Bild, Mengen, Kündigungsweg und Verweise.
     private func boldLargePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             boldHead(.large)
             VStack(alignment: .leading, spacing: 0) {
-                planList(plans, selected)
+                planList(plans, selected, isRuled: false)
                 boldCondition(plans, selected, hasAmount: false).padding(.top, 10)
+                // Bei großer Schrift erst nach den Preisen: Beide sollen auch auf dem kleinsten iPhone ohne Rollen dastehen.
+                boldFree.wholeText(15).padding(.top, 10)
             }
             .padding(.horizontal, FangStyle.gutter)
             boldScene(.large).padding(.top, 28)
@@ -270,7 +274,16 @@ struct FangPaywall: View {
         .padding(.bottom, 24)
     }
 
-    /// Überschrift und Kreuz auf ruhigem Himmel, darunter ein Streifen Ufer.
+    /// Was gratis bleibt, gut lesbar und nur einmal auf der Seite.
+    private var boldFree: some View {
+        Text(T("paywall.free"))
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Überschrift und Kreuz auf klarem Himmel.
     private func boldHead(_ size: BoldPaySize) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(T("paywall.headline"))
@@ -283,8 +296,8 @@ struct FangPaywall: View {
         }
         .padding(.horizontal, FangStyle.gutter)
         .padding(.top, large ? 0 : 4)
-        .padding(.bottom, max(size.shore, 6))
-        .background { BoldPayShore(height: size.shore) }
+        .padding(.bottom, size.air)
+        .background { BoldPaySkyView(endsOnPaper: large) }
     }
 
     private func boldScene(_ size: BoldPaySize) -> some View {
@@ -321,10 +334,10 @@ struct FangPaywall: View {
         }
     }
 
-    /// Klein, aber vollständig: Mengen und was gratis bleibt, dann der Weg zur Kündigung mit Frist.
+    /// Klein, aber vollständig: Mengen, dann der Weg zur Kündigung mit Frist.
     private func boldSmall(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         steady(plans, selected) { plan in
-            let limits: String = Self.limitsText(hasTrial: plan.trialDays > 0) + " " + T("paywall.free")
+            let limits: String = Self.limitsText(hasTrial: plan.trialDays > 0)
             VStack(alignment: .leading, spacing: 4) {
                 // Zeilenweise: In größter Schrift ist der Absatz höher als der freie Platz und erschiene sonst nie.
                 Text(limits + " " + plan.cancelPath)
@@ -472,10 +485,10 @@ struct FangPaywall: View {
         return hasTrial ? paid + " " + T("paywall.limits.trial", FairCap.trialDaily, FairCap.trialTotal) : paid
     }
 
-    @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?, isCompact: Bool = false) -> some View {
+    @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?, isCompact: Bool = false, isRuled: Bool = true) -> some View {
         if !plans.isEmpty {
             VStack(spacing: 0) {
-                Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                if isRuled { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
                 ForEach(plans) { plan in
                     PlanRow(plan: plan, isOn: plan.id == selected?.id, isCompact: isCompact) { selectedID = plan.id }
                 }

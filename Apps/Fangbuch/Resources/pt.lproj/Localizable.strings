@@ -671,3 +671,5 @@
 "me.log.open" = "Abrir o diário";
 "paywall.renewsLine" = "%@, renova automaticamente";
 "pay.cancelAnytime" = "Cancela quando quiseres.";
+"bite.legend.exact" = "Cada ponto é uma captura, exatamente à sua hora.";
+"bite.legend.crowd" = "Um círculo com um número junta esse total de capturas numa hora.";

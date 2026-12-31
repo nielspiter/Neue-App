@@ -28,6 +28,8 @@ struct FangCircleButton: View {
 struct FangTabTitle: View {
     let text: String
     var subtitle: String? = nil
+    /// Fläche des Kameraknopfs; auf dem Himmel der neuen Gestaltung der Grund der Seite.
+    var fill: Color = FangStyle.petrolSoft
     let onScan: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -46,7 +48,7 @@ struct FangTabTitle: View {
                     .foregroundStyle(FangStyle.chartreuse)
                     .padding(.horizontal, 15)
                     .frame(minHeight: 44)
-                    .background(Capsule().fill(FangStyle.petrolSoft))
+                    .background(Capsule().fill(fill))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

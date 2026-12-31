@@ -671,3 +671,5 @@
 "me.log.open" = "Fangbuch öffnen";
 "paywall.renewsLine" = "%@, verlängert sich";
 "pay.cancelAnytime" = "Jederzeit kündbar.";
+"bite.legend.exact" = "Jeder Punkt ist ein Fang und steht genau auf seiner Uhrzeit.";
+"bite.legend.crowd" = "Ein Kreis mit Zahl fasst so viele Fänge innerhalb einer Stunde zusammen.";

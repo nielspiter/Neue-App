@@ -671,3 +671,5 @@
 "me.log.open" = "Ouvrir le carnet";
 "paywall.renewsLine" = "%@, renouvellement automatique";
 "pay.cancelAnytime" = "Résiliable à tout moment.";
+"bite.legend.exact" = "Chaque point est une prise, placée exactement à son heure.";
+"bite.legend.crowd" = "Un cercle avec un nombre regroupe autant de prises en une heure.";

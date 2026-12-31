@@ -11,6 +11,13 @@ enum BoldWater {
     static let upper = FangStyle.dynamic(light: 0x2C9AA3, dark: 0x0D4650)
     static let middle = FangStyle.dynamic(light: 0x0B6975, dark: 0x062A33)
     static let deep = FangStyle.dynamic(light: 0x07434F, dark: 0x04161C)
+    /// Oberste Schicht auf Bezahlseite und Beißzeit: von hier läuft das Wasser ohne Stufe bis `deep`. Weiße Schrift hat überall mindestens
+    /// 4,5:1, auch in den Lichtbahnen und auf dem Band der besten Zeit.
+    static let even = FangStyle.dynamic(light: 0x0C6B77, dark: 0x0F4A54)
+    /// Nacht im Beißzeit-Bild, liegt halb durchsichtig auf dem Wasser.
+    static let night = Color(red: 0.012, green: 0.110, blue: 0.188)
+    /// Die Sonne an der Wasserlinie.
+    static let sun = Color(red: 1, green: 0.761, blue: 0.239)
     /// Teilung und Zahlen des Lineals: auf dem hellen Wasser dunkel, nachts weiß.
     static let scale = FangStyle.dynamic(light: 0x06323C, dark: 0xFFFFFF)
     /// Schrift auf dem weißen Knopf.
@@ -169,6 +176,8 @@ struct BoldWaterColumn: View {
 
 /// Die Wasserlinie. Sie bewegt sich ruhig; bei „Bewegung reduzieren“ und auf Bildschirmfotos steht sie still.
 struct BoldWaveLine: View {
+    /// Farbe des Wassers gleich unter der Linie.
+    var water: Color = BoldWater.surface
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
 
@@ -177,14 +186,14 @@ struct BoldWaveLine: View {
         TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: isStill)) { time in
             let seconds = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
             let drift: Double = isStill ? 0 : seconds * 0.8
-            Canvas { context, size in Self.draw(&context, size, drift) }
+            Canvas { context, size in Self.draw(&context, size, drift, water) }
         }
         .frame(height: 20)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private static func draw(_ context: inout GraphicsContext, _ size: CGSize, _ drift: Double) {
+    private static func draw(_ context: inout GraphicsContext, _ size: CGSize, _ drift: Double, _ color: Color) {
         let middle = size.height / 2
         var line = Path()
         for x in stride(from: CGFloat(0), through: size.width + 6, by: 6) {
@@ -197,7 +206,7 @@ struct BoldWaveLine: View {
         water.addLine(to: CGPoint(x: size.width + 6, y: size.height))
         water.addLine(to: CGPoint(x: 0, y: size.height))
         water.closeSubpath()
-        context.fill(water, with: .color(BoldWater.surface))
+        context.fill(water, with: .color(color))
         context.stroke(line, with: .color(.white.opacity(0.95)), lineWidth: 2)
     }
 }
@@ -206,6 +215,7 @@ struct BoldWaveLine: View {
 struct BoldRuler: View {
     let scale: CGFloat
     let marks: [Double]
+    var tint: Color = BoldWater.scale
 
     var body: some View {
         Canvas { context, size in draw(&context, size) }
@@ -221,10 +231,10 @@ struct BoldRuler: View {
         let step = BoldTodayMath.step(scale: scale)
         let minor = BoldTodayMath.minor(scale: scale)
         let top: CGFloat = 8
-        let color = GraphicsContext.Shading.color(BoldWater.scale)
+        let color = GraphicsContext.Shading.color(tint)
         for index in 0...max(Int(Double(most) / minor), 0) {
             let x = left + CGFloat(Double(index) * minor) * scale
-            context.fill(Path(CGRect(x: x - 0.6, y: top, width: 1.2, height: 7)), with: .color(BoldWater.scale.opacity(0.75)))
+            context.fill(Path(CGRect(x: x - 0.6, y: top, width: 1.2, height: 7)), with: .color(tint.opacity(0.75)))
         }
         let last = most / step * step
         for cm in stride(from: 0, through: last, by: step) {
@@ -232,7 +242,7 @@ struct BoldRuler: View {
             context.fill(Path(CGRect(x: x - 1, y: top, width: 2, height: 14)), with: color)
             let isLast = cm == last && last > 0
             let word = isLast ? String(cm) + " " + T("table.cm") : String(cm)
-            let number = context.resolve(Text(word).font(.system(size: 15, weight: .bold)).foregroundColor(BoldWater.scale))
+            let number = context.resolve(Text(word).font(.system(size: 15, weight: .bold)).foregroundColor(tint))
             let half = number.measure(in: size).width / 2
             let center = min(max(x, left - 3 + half), size.width - 8 - half)
             context.draw(number, at: CGPoint(x: center, y: top + 26), anchor: .center)

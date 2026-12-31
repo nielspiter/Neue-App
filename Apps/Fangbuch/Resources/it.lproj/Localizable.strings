@@ -671,3 +671,5 @@
 "me.log.open" = "Apri il diario";
 "paywall.renewsLine" = "%@, si rinnova automaticamente";
 "pay.cancelAnytime" = "Disdici quando vuoi.";
+"bite.legend.exact" = "Ogni punto è una cattura, esattamente alla sua ora.";
+"bite.legend.crowd" = "Un cerchio con un numero riunisce altrettante catture nell'arco di un'ora.";

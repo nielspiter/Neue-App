@@ -671,3 +671,5 @@
 "me.log.open" = "Logboek openen";
 "paywall.renewsLine" = "%@, wordt automatisch verlengd";
 "pay.cancelAnytime" = "Altijd opzegbaar.";
+"bite.legend.exact" = "Elke stip is een vangst, precies op het juiste tijdstip.";
+"bite.legend.crowd" = "Een cirkel met een getal staat voor zoveel vangsten binnen één uur.";

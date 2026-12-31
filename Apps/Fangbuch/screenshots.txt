@@ -80,6 +80,11 @@ light
 80-klein-bezahlseite-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold
 81-klein-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82-klein-fr-bezahlseite-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES -lookVariant bold -app.language fr -AppleLanguages (fr)
+84-beisszeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold
+85-klein-beisszeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -shotSmall YES -lookVariant bold
+86-beisszeit-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+87-klein-fr-beisszeit-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -shotSmall YES -lookVariant bold -app.language fr -AppleLanguages (fr)
+88-bezahlseite-groesste-schrift-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
@@ -93,3 +98,4 @@ dark
 76-heute-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -lookVariant bold
 77-ergebnis-geschaetzt-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -lookVariant bold
 83-bezahlseite-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -lookVariant bold
+89-beisszeit-dunkel-neu -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -lookVariant bold

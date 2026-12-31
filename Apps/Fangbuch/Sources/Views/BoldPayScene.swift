@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Bild der Bezahlseite in der neuen Gestaltung (`LookVariant.bold`): ruhiger Himmel mit dem Titel, ein schmaler Streifen Ufer, die
-// Wasserlinie als Maßband, darunter der Fisch mit Art, Herkunft und Länge.
+// Bild der Bezahlseite in der neuen Gestaltung (`LookVariant.bold`): klarer Himmel mit dem Titel, die Wasserlinie als Maßband,
+// darunter in einem durchgehenden Wasser der Fisch mit Art, Herkunft und Länge.
 
 /// Wie groß das Bild ist. Die Bezahlseite nimmt die erste Größe, mit der Preise, Bedingung und Knopf ganz auf den Bildschirm passen.
 struct BoldPaySize: Equatable {
@@ -10,24 +10,25 @@ struct BoldPaySize: Equatable {
     let share: CGFloat
     let number: CGFloat
     let title: CGFloat
-    /// Höhe des Uferstreifens unter dem Titel.
-    let shore: CGFloat
+    /// Luft zwischen Titel und Wasserlinie.
+    let air: CGFloat
     /// Worte rechts neben dem Fisch statt darunter.
     var isBeside = false
 
-    static let full = BoldPaySize(share: 1, number: 64, title: 34, shore: 36)
-    static let high = BoldPaySize(share: 0.92, number: 60, title: 34, shore: 32)
-    static let wide = BoldPaySize(share: 0.84, number: 56, title: 34, shore: 28)
-    static let middle = BoldPaySize(share: 0.76, number: 52, title: 32, shore: 24)
-    static let low = BoldPaySize(share: 0.68, number: 48, title: 30, shore: 22)
-    static let tight = BoldPaySize(share: 0.64, number: 44, title: 28, shore: 18)
-    static let beside = BoldPaySize(share: 0.58, number: 44, title: 30, shore: 20, isBeside: true)
-    static let small = BoldPaySize(share: 0.5, number: 40, title: 28, shore: 16, isBeside: true)
-    static let least = BoldPaySize(share: 0.44, number: 34, title: 24, shore: 14, isBeside: true)
-    /// Sehr große Schrift: kein Uferstreifen, die Worte haben die ganze Breite.
-    static let large = BoldPaySize(share: 0.8, number: 56, title: 28, shore: 0)
+    static let full = BoldPaySize(share: 1, number: 64, title: 34, air: 24)
+    static let high = BoldPaySize(share: 0.92, number: 60, title: 34, air: 22)
+    static let wide = BoldPaySize(share: 0.84, number: 56, title: 34, air: 20)
+    static let middle = BoldPaySize(share: 0.76, number: 52, title: 32, air: 18)
+    static let low = BoldPaySize(share: 0.68, number: 48, title: 30, air: 16)
+    static let beside = BoldPaySize(share: 0.58, number: 44, title: 30, air: 14, isBeside: true)
+    static let small = BoldPaySize(share: 0.5, number: 40, title: 28, air: 12, isBeside: true)
+    static let least = BoldPaySize(share: 0.44, number: 34, title: 24, air: 12, isBeside: true)
+    /// Kleinstes iPhone mit langen Sätzen: Auch die Abstände geben nach, damit nichts rollt.
+    static let slim = BoldPaySize(share: 0.38, number: 28, title: 22, air: 10, isBeside: true)
+    /// Sehr große Schrift: die Worte haben die ganze Breite.
+    static let large = BoldPaySize(share: 0.8, number: 56, title: 28, air: 6)
 
-    static let all: [BoldPaySize] = [.full, .high, .wide, .middle, .low, .tight, .beside, .small, .least, .large]
+    static let all: [BoldPaySize] = [.full, .high, .wide, .middle, .low, .beside, .small, .least, .slim, .large]
 }
 
 /// Maße unter der Wasserlinie. Reine Rechnung, getestet.
@@ -61,50 +62,30 @@ enum BoldPaySky {
     static let low = FangStyle.dynamic(light: 0xE6EEF8, dark: 0x2C3644)
 }
 
-/// Grund hinter dem Titel. Das Ufer steht nur im Streifen darunter, nie hinter der Schrift.
-struct BoldPayShore: View {
-    @Environment(\.colorScheme) private var scheme
-    let height: CGFloat
+/// Klarer Himmel hinter dem Titel, ohne Ufer: Er endet an der Wasserlinie, bei großer Schrift im Grund der Seite.
+struct BoldPaySkyView: View {
+    var endsOnPaper = false
 
     var body: some View {
-        let end: Color = height > 0 ? BoldPaySky.low : FangStyle.paper
-        ZStack(alignment: .bottom) {
-            LinearGradient(colors: [BoldPaySky.top, end], startPoint: .top, endPoint: .bottom)
-            if height > 0 { strip }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var strip: some View {
-        Color.clear
-            .frame(height: height)
-            .overlay(alignment: .bottom) {
-                Image("szene-ufer").resizable().interpolation(.high).scaledToFill()
-                    .overlay(Color.black.opacity(scheme == .dark ? 0.5 : 0))
-            }
-            .clipped()
-            .mask { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .center) }
+        let end: Color = endsOnPaper ? FangStyle.paper : BoldPaySky.low
+        LinearGradient(colors: [BoldPaySky.top, end], startPoint: .top, endPoint: .bottom)
+            .accessibilityHidden(true)
     }
 }
 
-/// Wasser der Bezahlseite: Hinter dem Maßband bleibt es gleichmäßig hell, darunter wird es gleich tief. So sind die dunklen Zahlen
-/// und die weiße Schrift bei jeder Höhe gut lesbar.
+/// Wasser der Bezahlseite: ein einziger Verlauf von der Linie bis zum Grund, darauf leise Lichtbahnen und unten Kiesel. Schon an der Linie
+/// dunkel genug für die weißen Zahlen des Maßbands.
 private struct BoldPayWater: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let light: Double = scheme == .dark ? 0.08 : 0.12
+        let light: Double = scheme == .dark ? 0.06 : 0.1
         ZStack(alignment: .bottom) {
-            BoldWater.deep
-            VStack(spacing: 0) {
-                BoldWater.surface.frame(height: BoldTodayMath.ruler)
-                LinearGradient(colors: [BoldWater.surface, BoldWater.middle], startPoint: .top, endPoint: .bottom).frame(height: 14)
-                LinearGradient(colors: [BoldWater.middle, BoldWater.deep], startPoint: .top, endPoint: .bottom)
-            }
+            LinearGradient(colors: [BoldWater.even, BoldWater.deep], startPoint: .top, endPoint: .bottom)
             Color.clear
                 .overlay(alignment: .bottom) { Image("szene-grund").resizable().scaledToFill() }
                 .clipped()
-                .opacity(0.22)
+                .opacity(0.16)
                 .mask { LinearGradient(colors: [.clear, .black], startPoint: .center, endPoint: .bottom) }
             Canvas { context, size in BoldWaterColumn.rays(&context, size, light) }
         }
@@ -124,14 +105,12 @@ struct BoldPayScene: View {
     var body: some View {
         let layout = BoldPayLayout(width: FangScreen.bounds.width, info: info, size: size)
         VStack(alignment: .leading, spacing: 0) {
-            BoldRuler(scale: layout.scale, marks: [])
+            BoldRuler(scale: layout.scale, marks: [], tint: .white)
             Group {
                 if size.isBeside {
                     HStack(alignment: .center, spacing: BoldPayLayout.gap) {
                         fish(layout)
                         words
-                            // Unter dem hellen Streifen des Maßbands: Weiße Schrift braucht tiefes Wasser.
-                            .padding(.top, 12)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
@@ -147,7 +126,7 @@ struct BoldPayScene: View {
             Spacer(minLength: 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(alignment: .top) { BoldWaveLine().offset(y: -10) }
+        .background(alignment: .top) { BoldWaveLine(water: BoldWater.even).offset(y: -10) }
         .background { BoldPayWater() }
         .accessibilityElement(children: .combine)
     }

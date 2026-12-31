@@ -671,3 +671,5 @@
 "me.log.open" = "Otwórz dziennik";
 "paywall.renewsLine" = "%@, odnawia się automatycznie";
 "pay.cancelAnytime" = "Anulujesz w każdej chwili.";
+"bite.legend.exact" = "Każda kropka to jeden połów, dokładnie o swojej godzinie.";
+"bite.legend.crowd" = "Kółko z liczbą oznacza tyle połowów w ciągu jednej godziny.";

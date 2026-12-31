@@ -103,6 +103,93 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    // MARK: Beißzeit
+
+    private let axes: [ClosedRange<CGFloat>] = [20...355, 20...373, 20...400, 20...420]
+
+    private func ranges(_ marks: [BoldBiteMath.Mark], fish: CGFloat) -> [(level: Int, range: ClosedRange<CGFloat>)] {
+        marks.map { mark in
+            let left: CGFloat = mark.side == .left ? BoldBiteMath.dot + fish : mark.radius
+            let right: CGFloat = mark.side == .right ? BoldBiteMath.dot + fish : mark.radius
+            return (mark.level, (mark.x - left)...(mark.x + right))
+        }
+    }
+
+    /// Zu jeder Stunde, auf jedem iPhone: Kein Zeichen überdeckt ein anderes, kein Fisch liegt auf „Jetzt“ oder ragt über den Tag hinaus,
+    /// kein Fang geht verloren.
+    func testBiteFishNeverOverlap() {
+        var days: [[Double]] = [[5.55, 19.25, 20.87], [5.35, 5.67], [6.08, 9.2], [0, 0.1, 23.9, 23.98], [5, 5, 5, 5], [5, 5, 5, 5, 5, 5.5, 6.2]]
+        days.append(Array(stride(from: 0.0, to: 24.0, by: 0.31)))
+        days.append(Array(stride(from: 0.0, to: 24.0, by: 0.12)))
+        for axis in axes {
+            let hour: CGFloat = (axis.upperBound - axis.lowerBound) / 24
+            let fish: CGFloat = hour * 0.75
+            for now in stride(from: 0.0, through: 24, by: 0.7) {
+                let nowX: CGFloat = axis.lowerBound + CGFloat(now) * hour
+                for hours in days {
+                    let marks = BoldBiteMath.marks(hours, axis: axis, nowX: nowX)
+                    XCTAssertEqual(marks.map(\.count).reduce(0, +), hours.count)
+                    let places = ranges(marks, fish: fish)
+                    for (index, one) in places.enumerated() {
+                        for other in places.dropFirst(index + 1) where other.level == one.level {
+                            XCTAssertFalse(one.range.overlaps(other.range), "\(hours.count) Fänge, jetzt \(now)")
+                        }
+                    }
+                    for mark in marks where mark.side != .none {
+                        let start: CGFloat = mark.side == .right ? mark.x + BoldBiteMath.dot : mark.x - BoldBiteMath.dot - fish
+                        XCTAssertGreaterThanOrEqual(start, axis.lowerBound)
+                        XCTAssertLessThanOrEqual(start + fish, axis.upperBound)
+                        XCTAssertFalse(start < nowX && nowX < start + fish)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Späte Fänge zeigen nach links, gleichzeitige stehen untereinander, ab fünf in einer Stunde steht ein Kreis mit Zahl da.
+    func testBiteLateStackedAndCrowded() {
+        let axis: ClosedRange<CGFloat> = 20...355
+        XCTAssertEqual(BoldBiteMath.marks([23.5], axis: axis, nowX: 155).map(\.side), [.left])
+        XCTAssertEqual(BoldBiteMath.marks([14], axis: axis, nowX: 155).map(\.side), [.right])
+        XCTAssertEqual(BoldBiteMath.marks([9.2], axis: axis, nowX: 20 + 9.683 * 335 / 24).map(\.side), [.left], "gleich vor „Jetzt“")
+        let four = BoldBiteMath.marks([5, 5, 5, 5], axis: axis, nowX: 155)
+        XCTAssertEqual(four.map(\.level), [0, 1, 2, 3])
+        XCTAssertTrue(four.allSatisfy { $0.count == 1 && $0.x == four[0].x })
+        let five = BoldBiteMath.marks([5, 5.1, 5.2, 5.3, 5.4], axis: axis, nowX: 155)
+        XCTAssertEqual(five.map(\.count), [5])
+        XCTAssertEqual(five.first?.side, BoldBiteMath.Side.none)
+        XCTAssertEqual(BoldBiteMath.groups([5, 5.1, 5.2, 5.3, 6.1]).map(\.count), [1, 1, 1, 1, 1], "nicht innerhalb einer Stunde")
+    }
+
+    /// „Jetzt“ lässt Namen und Punkte frei; ein kurzer Name braucht keine Lücke.
+    func testBiteNowLineLeavesNamesFree() throws {
+        let now = 9.683
+        let short = BoldBiteMath.plan(lanes: [[14]], names: [110], width: 375, now: now)
+        XCTAssertEqual(short.nowLine.count, 1)
+        let long = BoldBiteMath.plan(lanes: [[14]], names: [180], width: 375, now: now)
+        let lane = try XCTUnwrap(long.lanes.first)
+        XCTAssertFalse(long.nowLine.contains { $0.contains(lane.top + BoldBiteMath.label / 2) })
+        let hit = BoldBiteMath.plan(lanes: [[now]], names: [110], width: 375, now: now)
+        let place = try XCTUnwrap(hit.lanes.first), mark = try XCTUnwrap(place.marks.first)
+        XCTAssertFalse(hit.nowLine.contains { $0.contains(place.y(mark)) })
+        XCTAssertLessThan(place.y(mark) + mark.radius, hit.bottom)
+        XCTAssertEqual(BoldBiteMath.pieces(from: 0, to: 100, without: [40...60, 10...20, 98...120]), [0...10, 20...40, 60...98])
+        XCTAssertEqual(BoldBiteMath.pieces(from: 0, to: 100, without: [0...100]), [])
+    }
+
+    /// Nur Arten mit eigenem Bild bekommen es; Vorlesen und Liste nennen jede Uhrzeit, bei vielen Fängen die Zeitfenster.
+    func testBiteNeutralFishAndSpokenTimes() {
+        XCTAssertTrue(BoldBiteMath.hasOwnPicture(.perch))
+        XCTAssertFalse(BoldBiteMath.hasOwnPicture(.other))
+        XCTAssertFalse(BoldBiteMath.hasOwnPicture(.rainbow_trout))
+        let label: (Double) -> String = { String(Int($0)) }
+        XCTAssertEqual(BoldBiteMath.times([5, 9, 14], label: label), "5, 9, 14")
+        let many = BoldBiteMath.times([5, 5, 6, 6, 7, 18, 19], label: label)
+        XCTAssertTrue(many.contains(T("records.bait.count", 7)), many)
+        XCTAssertTrue(many.contains(": 5"), many)
+        XCTAssertTrue(many.contains(": 2"), many)
+    }
+
     // MARK: Ergebnis
 
     private let landscape = CGSize(width: 1536, height: 1024)

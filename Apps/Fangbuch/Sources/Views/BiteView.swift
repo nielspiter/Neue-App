@@ -8,6 +8,7 @@ struct BiteView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @AppStorage(WaterView.waterKey) private var water = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var now = FangClock.now
     let onScan: () -> Void
 
@@ -15,32 +16,51 @@ struct BiteView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    FangTabTitle(text: T("tab.bite"), onScan: onScan)
-                        .padding(.horizontal, FangStyle.gutter)
-                    if catches.isEmpty {
-                        EmptyTape(title: T("bite.empty.title"), message: T("bite.empty.body"), actionTitle: T("scan.button"), action: onScan)
-                            .padding(.top, 18)
-                    } else {
-                        ownTimes
-                    }
-                    VStack(spacing: 0) {
-                        Rectangle().fill(FangStyle.hairline).frame(height: 1)
-                        SeasonRow(profile: profile, water: water, now: now, ruled: false)
-                    }
-                    .padding(.horizontal, FangStyle.gutter)
-                    .padding(.top, 20)
-                }
-                .padding(.top, 10)
-                .padding(.bottom, 24)
+            Group {
+                // Ohne Fänge gibt es nichts zu zeichnen: Dann gilt in beiden Gestaltungen dieselbe leere Seite.
+                if LookVariant.shown(lookRaw) == .bold, !catches.isEmpty { boldPage } else { classicPage }
             }
-            .fangBackground()
-            .fangTopBar(line: false)
             .navigationTitle(T("tab.bite"))
             .toolbar(.hidden, for: .navigationBar)
             .keepsFresh($now)
         }
+    }
+
+    /// Neue Gestaltung: der Tag unter der Wasserlinie (`BoldBite`), mit denselben Angaben.
+    private var boldPage: some View {
+        let windows = CatchInsights.ownBestWindows(catches) ?? []
+        let clock = SunTimes.clock(catches: catches, region: profile.region)
+        let sun = SunTimes.hours(on: now, at: SunTimes.place(catches: catches, region: profile.region), calendar: clock)
+        let words: String = windows.first.map { sentence(windows, best: $0) } ?? T("bite.tooFew", catches.count, CatchInsights.minimumForBest)
+        return BoldBite(best: windows.first, words: words, counts: CatchInsights.hourCounts(catches), lanes: BiteLanes.lanes(catches),
+                        now: now, sun: sun, clock: clock, onScan: onScan) {
+            SeasonRow(profile: profile, water: water, now: now, ruled: false)
+        }
+    }
+
+    private var classicPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                FangTabTitle(text: T("tab.bite"), onScan: onScan)
+                    .padding(.horizontal, FangStyle.gutter)
+                if catches.isEmpty {
+                    EmptyTape(title: T("bite.empty.title"), message: T("bite.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                        .padding(.top, 18)
+                } else {
+                    ownTimes
+                }
+                VStack(spacing: 0) {
+                    Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                    SeasonRow(profile: profile, water: water, now: now, ruled: false)
+                }
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 20)
+            }
+            .padding(.top, 10)
+            .padding(.bottom, 24)
+        }
+        .fangBackground()
+        .fangTopBar(line: false)
     }
 
     /// Beste eigene Zeit groß, darunter der Tag mit den Fischen.
