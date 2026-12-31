@@ -28,6 +28,8 @@ struct FoodResultView: View {
     @State private var confirmed = false
     @State private var showCorrection = false
     @State private var saveFailed = false
+    @State private var looksUp = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
     /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
@@ -45,6 +47,10 @@ struct FoodResultView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var showsResult: Bool { analysis.isUsable && !needsConfirmation }
+    /// Neue Gestaltung: ein Foto ohne Urteil führt mit drei Schritten weiter. Mittel und Kosmetik behalten ihre eigene Seite.
+    private var showsHelp: Bool {
+        LookVariant.shown(lookRaw) == .bold && !analysis.isUsable && !analysis.isRemedy
+    }
     private var isOpen: Bool { verdict != .avoid && SafetyRules.openQuestion(analysis, answers: answers) != nil }
 
     var body: some View {
@@ -53,8 +59,11 @@ struct FoodResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
-                                           topInset: proxy.safeAreaInsets.top + 52)
+                                           topInset: proxy.safeAreaInsets.top + 52, isSmall: PlateHeader.isSmall(proxy.size.height))
                         more.padding(.horizontal, Pass.side).padding(.top, 24)
+                    } else if showsHelp {
+                        UnreadableHelp(photo: shownPhoto, note: analysis.note, isFood: analysis.isFood,
+                                       topInset: proxy.safeAreaInsets.top + 52, isSmall: PlateHeader.isSmall(proxy.size.height))
                     } else {
                         Group { if needsConfirmation { confirmCard } else { unusable } }
                             .padding(.horizontal, Pass.side)
@@ -74,6 +83,17 @@ struct FoodResultView: View {
         .background(Pass.background.ignoresSafeArea())
         .onAppear(perform: onShown)
         .saveAlert($saveFailed)
+        .sheet(isPresented: $looksUp) {
+            NavigationStack {
+                LexiconView(onScan: {
+                    looksUp = false
+                    onRetake()
+                })
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { looksUp = false } }
+                }
+            }
+        }
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)
@@ -193,7 +213,13 @@ struct FoodResultView: View {
                     Button(canSave ? T("result.save") : T("common.close")) { canSave ? save() : onDone(false) }.buttonStyle(PassButtonStyle())
                 }
             } else {
+                if showsHelp {
+                    Text(T("result.unusable.free")).font(Pass.caption).foregroundStyle(Pass.mute)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 8)
+                }
                 Button(T("result.retake")) { onRetake() }.buttonStyle(PassButtonStyle())
+                if showsHelp { Button(T("home.lexicon.button")) { looksUp = true }.buttonStyle(PassLinkStyle()) }
             }
         }
         .frame(maxWidth: .infinity)
@@ -232,6 +258,9 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
+    /// Kleinstes iPhone: kleinerer Teller, damit Frage und Antworten im ersten Bild stehen.
+    var isSmall = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
     /// Die offene Frage, die die Nutzerin nicht beantworten kann: Dann heißt es „nicht essen, nachfragen“.
@@ -262,7 +291,7 @@ struct CheckDetailContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if typeSize.isAccessibilitySize { largeHeader } else { header }
+            if typeSize.isAccessibilitySize { largeHeader } else if isBold { wideHeader } else { header }
             VStack(alignment: .leading, spacing: 20) {
                 advice
                 Text(estimateNote)
@@ -326,6 +355,29 @@ struct CheckDetailContent: View {
 
     // MARK: Kopf
 
+    /// Neue Gestaltung: Teller und Bauch oben, darunter Urteil, Frage und Antworten über die ganze Breite.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    private var wideHeader: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PlateHeader(photo: photo, isInside: verdict == .ok, topInset: topInset, isSmall: isSmall)
+            VStack(alignment: .leading, spacing: 10) {
+                headline
+                riskLine
+                explanation
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Pass.side)
+            .padding(.top, isSmall ? 8 : 16)
+        }
+    }
+
+    private var questionFont: Font {
+        // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
+        if typeSize.isAccessibilitySize { return Pass.head(26, relativeTo: .title2) }
+        return isBold ? Pass.head(22, relativeTo: .title2) : Pass.body(17)
+    }
+
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             PassCaption(analysis.dishName).lineLimit(2)
@@ -359,8 +411,7 @@ struct CheckDetailContent: View {
     private var explanation: some View {
         if let open {
             Text(ResultHeadline.line(name: open.item.name, question: open.text))
-                // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
-                .font(typeSize.isAccessibilitySize ? Pass.head(26, relativeTo: .title2) : Pass.body(17)).foregroundStyle(Pass.ink)
+                .font(questionFont).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if editable {
                 mainAnswers(open)
@@ -373,6 +424,7 @@ struct CheckDetailContent: View {
                         unknownKey = open.key
                     }
                     .buttonStyle(PassLinkStyle())
+                    .frame(maxWidth: isBold && !typeSize.isAccessibilitySize ? .infinity : nil)
                 }
             }
         } else {

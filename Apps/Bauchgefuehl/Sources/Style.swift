@@ -334,6 +334,24 @@ private struct ClearTop: ViewModifier {
     @State private var isAtTop = true
 
     func body(content: Content) -> some View {
+        page(content).overlay(alignment: .top) {
+            let clock: CGFloat = Self.plainClock
+            if clock > 0 {
+                Pass.background.frame(height: clock).allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Höhe der Statusleiste auf iPhones ohne Aussparung. Dort steht links der Netzname, auf dem Bauch wäre er halb verschwunden.
+    /// 0 auf allen anderen: Da liegt die Uhr neben dem Bauch.
+    @MainActor private static var plainClock: CGFloat {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let height: CGFloat = scene?.statusBarManager?.statusBarFrame.height ?? 0
+        return height < 30 ? height : 0
+    }
+
+    @ViewBuilder
+    private func page(_ content: Content) -> some View {
         if #available(iOS 26, *) {
             content
                 .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 8 } action: { _, top in isAtTop = top }

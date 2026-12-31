@@ -66,7 +66,7 @@ struct MainTabs: View {
                 onClose: { showScan = false }
             ) { scan in
                 FoodResultView(
-                    images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                    images: scan.images, analysis: ScreenshotSupport.shown(scan.output), isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { saved in
                         if saved { tab = "food" }

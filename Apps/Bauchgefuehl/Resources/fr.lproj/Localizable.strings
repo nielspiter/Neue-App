@@ -1049,3 +1049,4 @@
 "home.measure" = "environ %@, %@";
 "home.measure.one" = "environ %@";
 "home.early.count" = "%d contractions en une heure";
+"result.unusable.steps" = "Pour réussir la prochaine photo :";

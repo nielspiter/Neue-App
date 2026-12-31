@@ -187,7 +187,8 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let due, let progress {
                     dateBlock(due, progress: progress)
-                    if let comparison { comparisonLink(comparison).padding(.top, 30) }
+                    // Auf dem kleinsten iPhone höher, sonst liefe die Linie von Woche 40 durch die Schrift.
+                    if let comparison { comparisonLink(comparison).padding(.top, height < 480 ? 8 : 30) }
                 } else {
                     noDue
                 }

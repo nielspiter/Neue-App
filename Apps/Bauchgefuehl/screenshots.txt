@@ -140,3 +140,15 @@ dark
 02n-heute-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotCalm YES
 02n-heute-neu-fruehe-wehen-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotWeek 33 -shotDay 2
 light
+# Runde 13: Foto-Ergebnis über die ganze Breite (heute = 04-ergebnis) und Foto ohne Urteil
+04n-ergebnis-neu -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+04n-ergebnis-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -app.language pl
+04n-ergebnis-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+nicht-lesbar -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES
+nicht-lesbar-neu -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES -lookVariant bold
+nicht-lesbar-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES -lookVariant bold -app.language pl
+nicht-lesbar-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+04n-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold
+nicht-lesbar-neu-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotUnreadable YES -lookVariant bold
+light

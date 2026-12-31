@@ -1049,3 +1049,4 @@
 "home.measure" = "etwa %@, %@";
 "home.measure.one" = "etwa %@";
 "home.early.count" = "%d Wehen in einer Stunde";
+"result.unusable.steps" = "So klappt das nächste Foto:";

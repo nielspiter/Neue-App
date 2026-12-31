@@ -1049,3 +1049,4 @@
 "home.measure" = "ongeveer %@, %@";
 "home.measure.one" = "ongeveer %@";
 "home.early.count" = "%d weeën in een uur";
+"result.unusable.steps" = "Zo lukt de volgende foto:";

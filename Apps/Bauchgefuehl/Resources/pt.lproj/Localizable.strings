@@ -1049,3 +1049,4 @@
 "home.measure" = "cerca de %@, %@";
 "home.measure.one" = "cerca de %@";
 "home.early.count" = "%d contrações numa hora";
+"result.unusable.steps" = "Para a próxima foto correr bem:";

@@ -1049,3 +1049,4 @@
 "home.measure" = "około %@, %@";
 "home.measure.one" = "około %@";
 "home.early.count" = "Skurcze w ciągu godziny: %d";
+"result.unusable.steps" = "Tak uda się następne zdjęcie:";

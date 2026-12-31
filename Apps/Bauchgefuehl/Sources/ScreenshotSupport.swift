@@ -41,6 +41,14 @@ enum ScreenshotSupport {
     /// `-bauch.phase loss -shotClosedSupport YES` öffnet „Wer dir hilft“ nach dem Ende.
     static var showsClosedSupport: Bool { UserDefaults.standard.bool(forKey: "shotClosedSupport") }
 
+    /// `-shotScan YES -shotUnreadable YES`: das Foto ließ sich nicht lesen. Nur im Entwicklungs-Bau.
+    static func shown(_ analysis: FoodCheckAnalysis) -> FoodCheckAnalysis {
+        #if DEBUG
+        if isActive, UserDefaults.standard.bool(forKey: "shotUnreadable") { return DemoCheck.unreadable() }
+        #endif
+        return analysis
+    }
+
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.
     static func photo(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }

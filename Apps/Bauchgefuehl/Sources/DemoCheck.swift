@@ -29,6 +29,14 @@ enum DemoCheck {
         dish("demo.s.\(key)", .ok, items: [fitting(T("demo.s.\(key)"), T("demo.s.\(key).r"))])
     }
 
+    /// Essen erkannt, aber das Foto taugt nichts: kein Urteil.
+    static func unreadable() -> FoodCheckAnalysis {
+        var analysis = dish("demo.s.bolognese", .unclear, items: [])
+        analysis.photoQuality = "poor"
+        analysis.confidence = "low"
+        return analysis
+    }
+
     private static func fitting(_ name: String, _ reason: String) -> FoodItem {
         FoodItem(name: name, status: "ok", risk: "none", reason: reason, saferOption: "", question: "", ifYes: "ok", ifNo: "ok")
     }
