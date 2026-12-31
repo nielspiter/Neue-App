@@ -26,7 +26,8 @@ struct TodayView: View {
                 if !activities.isEmpty { week.padding(.top, large ? (isLow ? 28 : 44) : (isLow ? 20 : 22)) }
                 if questioned != nil { otherSports.padding(.top, 18) }
                 // Überall derselbe Abstand (mit der Luft der Zeilen rund 24 pt): Auf dem kleinen iPhone ist der Anfang ohne Rollen zu sehen.
-                others.padding(.top, large ? 28 : 12)
+                // Solange eine Frage offen ist, steht nur sie da: Die anderen Runden kommen nach der Antwort zurück und stehen unter „Runden“.
+                if !asks { others.padding(.top, large ? 28 : 12) }
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)
@@ -70,7 +71,7 @@ struct TodayView: View {
     private var drawing: CGFloat {
         if large { return isLow ? 150 : 226 }
         if asks { return isLow ? 132 : 186 }
-        return isLow ? (isNarrow ? 164 : 184) : 214
+        return isLow ? (isNarrow ? 164 : 172) : 214
     }
 
     // MARK: Start
@@ -82,6 +83,8 @@ struct TodayView: View {
         for sport in [AppRecipe.mainSport] + Sport.allCases {
             if let route = likelyRoute(sport) { return (sport, route) }
         }
+        // Neue Gestaltung: Die erste Strecke zählt nur in ihrer Sportart ein zweites Mal.
+        if isBold, let first = FirstDaySteps.track(in: activities) { return (first.sport, nil) }
         return (AppRecipe.mainSport, nil)
     }
 
@@ -91,41 +94,59 @@ struct TodayView: View {
         let best = route.flatMap { Library.best(of: $0, in: activities) }
         let rings: [StackRun] = route.map { stackRings($0, runs: runs, best: best, look: stackLook) } ?? []
         return VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let route, !rings.isEmpty {
-                    stack(route, sport, runs: runs, best: best, rings: rings)
-                } else if let route {
-                    RouteRings(route: route, runs: runs, best: best).id(route.id)
-                        .frame(height: drawing)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Self.spoken(sport, route, runs: runs, best: best))
-                } else {
-                    OpenLoop().frame(maxWidth: .infinity).frame(height: large ? 150 : ((isLow ? 190 : 214) + (activities.isEmpty ? 40 : 0)))
-                }
-            }
-            .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
-            if isLow, let route, !rings.isEmpty {
-                // Kleines iPhone, neue Gestaltung: Name und Länge in einer Zeile, wenn beides passt.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        name(route).fixedSize()
-                        Spacer(minLength: 0)
-                        facts(sport, route, count: runs.count, best: best).fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        name(route)
-                        facts(sport, route, count: runs.count, best: best)
-                    }
-                }
+            if isBold, route == nil {
+                FirstDaySteps(track: FirstDaySteps.track(in: activities), isLow: isLow)
             } else {
-                name(route)
-                usualFacts(sport, route, runs: runs, best: best)
+                usualMain(sport, route, runs: runs, best: best, rings: rings)
             }
             if !large {
                 startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16)
                 otherSports.padding(.top, 10)
             }
         }
+    }
+
+    @ViewBuilder
+    private func usualMain(_ sport: Sport, _ route: HomeRoute?, runs: [Activity], best: Activity?, rings: [StackRun]) -> some View {
+        Group {
+            if let route, !rings.isEmpty {
+                stack(route, sport, runs: runs, best: best, rings: rings)
+            } else if let route {
+                RouteRings(route: route, runs: runs, best: best).id(route.id)
+                    .frame(height: drawing)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Self.spoken(sport, route, runs: runs, best: best))
+            } else {
+                OpenLoop().frame(maxWidth: .infinity).frame(height: large ? 150 : ((isLow ? 190 : 214) + (activities.isEmpty ? 40 : 0)))
+            }
+        }
+        .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
+        if route != nil, rings.isEmpty, let best, !asks { ringLegend(isBestLast: runs.first?.id == best.id) }
+        if isLow, let route, !rings.isEmpty {
+            // Kleines iPhone, neue Gestaltung: Name und Länge in einer Zeile, wenn beides passt.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    name(route).fixedSize()
+                    Spacer(minLength: 0)
+                    facts(sport, route, count: runs.count, best: best).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    name(route)
+                    facts(sport, route, count: runs.count, best: best)
+                }
+            }
+        } else {
+            name(route)
+            usualFacts(sport, route, runs: runs, best: best)
+        }
+    }
+
+    /// Was die Ringe heißen, auch für Sehende; VoiceOver liest es schon mit der Zeichnung.
+    private func ringLegend(isBestLast: Bool) -> some View {
+        Text(T(isBestLast ? "today.rings.green" : "today.rings.outer")).font(S.text(14)).foregroundStyle(S.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 4)
+            .accessibilityHidden(true)
     }
 
     private func name(_ route: HomeRoute?) -> some View {
@@ -309,7 +330,7 @@ struct TodayView: View {
 
     /// Bild, Frage, die beiden Antworten als ein Paar, dann der Start. Die anderen Sportarten stehen erst unter der Woche.
     private func question(_ route: HomeRoute) -> some View {
-        let odd = Library.offered(route, in: activities), runs = Library.runs(of: route, in: activities)
+        let odd = Library.offered(route, in: activities)
         let best = Library.best(of: route, in: activities)
         let sentence = Self.offerText(route, times: odd.count, length: route.offer ?? route.length, named: false)
         let lines = Self.offerLines(route, times: odd.count, length: route.offer ?? route.length)
@@ -322,10 +343,10 @@ struct TodayView: View {
             Text(T("offer.title")).font(S.head(isLow ? 23 : 27)).foregroundStyle(S.ink).hrLine(27, 34)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            // Bestzeit und Zahl der Läufe bleiben auch während der Frage stehen.
+            // Zur Antwort gehört nur, um welche Runde es geht und was mit ihrer Bestzeit wird; Länge und Zahl der Läufe stehen danach wieder da.
             Group {
                 Text(verbatim: Self.questionLine(route, best: best))
-                RouteFacts(route: route, count: runs.count, best: best)
+                BestNotes(route: route, best: best)
                 Text(verbatim: lines != nil && pictureSpeaks ? T("offer.keeps") : sentence)
                     .accessibilityLabel(sentence)
             }
@@ -495,10 +516,20 @@ struct RouteFacts: View {
                     }
                 }
             }
-            if let best, Library.isClaimed(best, on: route) { Text(T("today.rings.own")).font(S.text(14)) }
-            // Ihr fehlt laut GPS ein kleines Stück: Das steht überall dabei, wo mit ihr verglichen wird.
-            if let best, let meters = Library.missing(best, on: route) { Text(T("best.short", meters)).font(S.text(14)) }
+            BestNotes(route: route, best: best)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Vorbehalte zur Bestzeit: nach eigener Angabe oder laut GPS etwas zu kurz.
+struct BestNotes: View {
+    let route: HomeRoute
+    let best: Activity?
+
+    @ViewBuilder var body: some View {
+        if let best, Library.isClaimed(best, on: route) { Text(T("today.rings.own")).font(S.text(14)) }
+        // Ihr fehlt laut GPS ein kleines Stück: Das steht überall dabei, wo mit ihr verglichen wird.
+        if let best, let meters = Library.missing(best, on: route) { Text(T("best.short", meters)).font(S.text(14)) }
     }
 }

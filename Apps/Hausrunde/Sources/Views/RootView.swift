@@ -15,6 +15,11 @@ struct RootView: View {
     @State private var showRecord = false
     @State private var finished: Recording?
     @State private var showLocationHint = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: ganze Seite „ohne Standort“ und was nach dem Erlauben weitergeht.
+    @State private var showsLocationPage = false
+    @State private var blocked: BlockedStart?
+    @State private var goesOn = false
     @State private var showsPlus = false
     @State private var undo = UndoCenter()
     /// Unterbrochene Einheit (App war beendet), die noch gespeichert oder fortgesetzt werden kann.
@@ -59,6 +64,13 @@ struct RootView: View {
         } message: {
             Text(T(recorder.access == .reduced ? "loc.reduced" : "loc.denied"))
         }
+        .fullScreenCover(isPresented: $showsLocationPage, onDismiss: goOn) {
+            LocationPage(goTitle: blocked?.title ?? T("today.start.run")) {
+                goesOn = true
+                showsLocationPage = false
+            }
+            .environment(recorder)
+        }
         .alert(T("draft.title"), isPresented: Binding(get: { interrupted != nil }, set: { if !$0 { interrupted = nil } }),
                presenting: interrupted) { draft in
             Button(T("draft.resume")) { resume(draft) }
@@ -95,7 +107,7 @@ struct RootView: View {
         let target = route.flatMap { Library.target(for: $0, activities: activities) }
         recorder.liveShowsGap = core.purchases.hasAccess
         guard recorder.start(sport: sport, target: target, candidates: Library.targets(routes: routes, activities: activities)) else {
-            showLocationHint = true
+            tellBlocked(.start(sport, route))
             return
         }
         Haptics.success()
@@ -105,10 +117,27 @@ struct RootView: View {
     private func resume(_ draft: Recording) {
         recorder.liveShowsGap = core.purchases.hasAccess
         guard recorder.resume(from: draft, candidates: Library.targets(routes: routes, activities: activities)) else {
-            showLocationHint = true
+            tellBlocked(.resume(draft))
             return
         }
         showRecord = true
+    }
+
+    /// Ohne Standort startet nichts: bisher eine Meldung, in der neuen Gestaltung eine Seite mit dem Weg dorthin und zurück.
+    private func tellBlocked(_ what: BlockedStart) {
+        blocked = what
+        if LookVariant.shown(lookRaw) == .bold { showsLocationPage = true } else { showLocationHint = true }
+    }
+
+    /// Erst wenn die Seite weg ist: Zwei ganze Seiten auf einmal zeigt iOS nicht.
+    private func goOn() {
+        guard goesOn, let what = blocked else { return }
+        goesOn = false
+        blocked = nil
+        switch what {
+        case .start(let sport, let route): start(sport, route)
+        case .resume(let draft): resume(draft)
+        }
     }
 
     /// Eine Einheit, die nur in der Sicherung liegt. Steht sie schon im Verlauf, ist die Sicherung überflüssig.
@@ -149,8 +178,8 @@ struct RootView: View {
         case "plus":
             showsPlus = true
         case "locationOff":
-            recorder.forcedAccess = .denied
-            showLocationHint = true
+            recorder.forcedAccess = DemoData.shot("shotAccess") == "reduced" ? .reduced : (DemoData.shot("shotAccess") == "ready" ? .ready : .denied)
+            tellBlocked(.start(.run, nil))
         case "summary":
             let all = (try? context.fetch(FetchDescriptor<Activity>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
             let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
@@ -165,6 +194,19 @@ struct RootView: View {
             }
         default:
             break
+        }
+    }
+}
+
+/// Was ohne Standort nicht starten konnte.
+enum BlockedStart {
+    case start(Sport, HomeRoute?)
+    case resume(Recording)
+
+    @MainActor var title: String {
+        switch self {
+        case .start(let sport, _): return T("today.start.\(sport.rawValue)")
+        case .resume: return T("draft.resume")
         }
     }
 }

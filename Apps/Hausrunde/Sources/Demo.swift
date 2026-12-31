@@ -31,6 +31,11 @@ enum DemoData {
         #if DEBUG
         // Belegbild „erster Tag“: Beispieldaten der vorigen Bilder entfernen.
         if UserDefaults.standard.bool(forKey: "shotEmpty") { Library.deleteAll(context: context) }
+        // Belegbild „erste Strecke ist da“, nur für diesen Start (nichts wird gespeichert).
+        if shot("shotFirst") != nil {
+            context.autosaveEnabled = false
+            add(context, loop(center: (47.990, 7.860), meters: 5000, wobble: 0.22, seed: 1), start: day(-1, 9), sport: .run, secPerKm: 329, route: nil)
+        }
         #endif
         #if DEBUG
         // Die drei Läufe zur Frage „neue Runde?“, die eigene Angabe, viele Läufe und lange Namen gehören nur auf ihr eigenes Bild, und die Namen der

@@ -212,4 +212,27 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNotNil(TodayView.offerLines(home, times: 3, length: 6900))
         XCTAssertNil(TodayView.offerLines(home, times: 3, length: 7401), "gleich lang: Der ganze Satz steht darunter")
     }
+
+    // MARK: Erster Tag und fehlender Standort
+
+    func testFirstTrackNeedsARealTrack() {
+        let points = DemoData.timed(DemoData.loop(center: (47.990, 7.860), meters: 5000, wobble: 0.22, seed: 1), secPerKm: 330)
+        let empty = Activity(start: Date(timeIntervalSince1970: 3), sport: .run, distance: 5000, moving: 1_500)
+        let short = Activity(start: Date(timeIntervalSince1970: 2), sport: .run, distance: 200, moving: 60, points: Array(points.prefix(20)))
+        let ride = Activity(start: Date(timeIntervalSince1970: 1), sport: .ride, distance: 5000, moving: 900, points: points)
+        XCTAssertNil(FirstDaySteps.track(in: []))
+        XCTAssertNil(FirstDaySteps.track(in: [empty, short]), "ohne Spur oder zu kurz wird keine Runde daraus")
+        XCTAssertEqual(FirstDaySteps.track(in: [empty, short, ride])?.id, ride.id)
+        XCTAssertTrue(FirstDaySteps.fact(ride).hasPrefix(Sport.ride.title))
+        XCTAssertEqual(FirstRings.scales.count, FirstRings.places.count)
+    }
+
+    func testLocationPageSaysWhatIsMissing() {
+        XCTAssertEqual(LocationPage.title(isReady: true, isReduced: false), "loc.page.ready")
+        XCTAssertEqual(LocationPage.title(isReady: false, isReduced: true), "loc.page.precise")
+        XCTAssertEqual(LocationPage.title(isReady: false, isReduced: false), "loc.page.title")
+        XCTAssertEqual(BlockedStart.start(.ride, nil).title, T("today.start.ride"))
+        let draft = Recording(sport: .run, start: Date(timeIntervalSince1970: 0), points: [], moving: 0, distance: 0, target: nil)
+        XCTAssertEqual(BlockedStart.resume(draft).title, T("draft.resume"))
+    }
 }

@@ -30,5 +30,9 @@ Einheit löschen und Runde auflösen gehen ohne Nachfrage; danach steht „Rück
 `LookVariant.bold`, nur in Entwicklung und TestFlight: Ich, Zeile „Gestaltung zum Testen“ unter „Sprache“ (`-lookVariant bold`), voreingestellt „Bisher“; „Alle Einheiten löschen“ stellt zurück. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 - „Heute“: die ganzen Runden als Stapel (`RingStack.swift`, `RouteStack.swift`), unten grün die Bestzeit, schwarz der letzte Lauf, höchstens 7 (Bestzeit, letzter, die neuesten). Höhe nach Sekunden mit Mindestabstand, Ausreißer gekappt. Von den ruhigen Ringen in der Mitte ist nur die vordere Hälfte zu sehen; sie endet, bevor sie einem Nachbarn näher als 4,5 pt kommt.
 - Kürzere Läufe und Umwege liegen nicht im Stapel. Gibt es keine zwei ganzen Runden, bleibt die bisherige Zeichnung. Hin und zurück und offene Strecken sind je Lauf eine liegende Linie. Die Form ist dafür gedreht und geglättet, Norden ist nicht oben.
-- „Ist das deine neue Runde?“ zur Hauptrunde: Bild mit alter und neuer Strecke, Bestzeit und Zahl der Läufe, Ja und Nein als Paar, Start; Rad und Gehen erst unter „Woche“. Gilt die Frage einer anderen Runde, steht sie wie bisher unter dem Start.
-- Unverändert: erster Tag, sehr große Schrift, Auswertung nach dem Speichern, „Runden“ und „Verlauf“ (Ringe von innen nach außen, Farben wie im Stapel), Gratis und Plus.
+- „Ist das deine neue Runde?“ zur Hauptrunde: Bild mit alter und neuer Strecke, Name und Bestzeit, Ja und Nein als Paar, Start; Rad und Gehen erst unter „Woche“. Gilt die Frage einer anderen Runde, steht sie wie bisher unter dem Start.
+- Erster Tag (`ErsterTag.swift`): drei Ringe mit den Nummern der drei Schritte. Ist die erste Strecke aufgezeichnet, hat Schritt 1 einen Haken, und der Start gilt ihrer Sportart.
+- Kein oder nur ungenauer Standort: ganze Seite statt Meldung (`LocationPage`), drei Schritte, Knopf zu den Einstellungen; danach startet derselbe Knopf die Einheit.
+- Unverändert: sehr große Schrift auf „Heute“, Auswertung nach dem Speichern, „Runden“ und „Verlauf“ (Ringe von innen nach außen, Farben wie im Stapel), Gratis und Plus.
+
+In beiden Gestaltungen (31.12.2026): Unter den Ringen auf „Heute“ steht, was Grün und außen heißen. Solange „Ist das deine neue Runde?“ offen ist, entfallen dort die „Weiteren Runden“.

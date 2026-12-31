@@ -80,6 +80,16 @@ light
 44n-heute-neu-pl -shotStage 2 -seedDemo YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 44n-neue-runde-neu-pl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 44n-neue-runde-neu-nl -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold -AppleLanguages (nl) -AppleLocale nl_NL
+# Erster Tag und fehlender Standort: heute und neu. „42n“ ist der erste Tag neu.
+46-erste-strecke-da -shotStage 2 -shotEmpty YES -shotFirst YES
+46n-erste-strecke-da-neu -shotStage 2 -shotEmpty YES -shotFirst YES -lookVariant bold
+46n-erster-tag-neu-groesste-schrift -shotStage 2 -shotEmpty YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+46n-erster-tag-neu-pl -shotStage 2 -shotEmpty YES -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+47n-standort-aus-neu -shotStage 2 -seedDemo YES -shotOpen locationOff -lookVariant bold
+47n-standort-ungenau-neu -shotStage 2 -seedDemo YES -shotOpen locationOff -shotAccess reduced -lookVariant bold
+47n-standort-wieder-da-neu -shotStage 2 -seedDemo YES -shotOpen locationOff -shotAccess ready -lookVariant bold
+47n-standort-aus-neu-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen locationOff -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+47n-standort-aus-neu-pl -shotStage 2 -seedDemo YES -shotOpen locationOff -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 11-heute-dunkel -shotStage 2 -seedDemo YES
 12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
@@ -94,3 +104,5 @@ dark
 6j-offene-strecke-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen way
 45n-heute-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
 45n-neue-runde-neu-dunkel -shotStage 2 -seedDemo YES -shotOffer YES -lookVariant bold
+46n-erster-tag-neu-dunkel -shotStage 2 -shotEmpty YES -lookVariant bold
+47n-standort-aus-neu-dunkel -shotStage 2 -seedDemo YES -shotOpen locationOff -lookVariant bold
