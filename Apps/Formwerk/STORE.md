@@ -434,8 +434,9 @@ Antwort auf „Erhebt ihr Daten?“: Ja. Kein Tracking, keine Werbung, keine Ana
 |---|---|---|---|---|
 | Fotos oder Videos | Nein | Nein | App-Funktion | `PrivacyInfo.xcprivacy`; 1 bis 3 Fotos mit verdecktem Kopf (`APP.md`, Datenblatt) |
 | Gesundheit | Nein | Nein | App-Funktion | `PrivacyInfo.xcprivacy`; Größe, Gewicht, Geschlecht, Alter, Ziel, Trainingserfahrung |
+| Fitness | Nein | Nein | App-Funktion | `PrivacyInfo.xcprivacy`; Trainingserfahrung und Ziel |
 | Geräte-ID | Nein | Nein | App-Funktion (Missbrauchsschutz) | `PrivacyInfo.xcprivacy`; `X-Device-Id` |
-| Andere Benutzerinhalte | Nein | Nein | App-Funktion | Freitext „Angaben ergänzen“ geht mit (`consent.details`). **Fehlt noch in `PrivacyInfo.xcprivacy`** |
+| Andere Benutzerinhalte | Nein | Nein | App-Funktion | Freitext „Angaben ergänzen“ geht mit (`consent.details`). (steht in `PrivacyInfo.xcprivacy`) |
 
 Nur auf dem iPhone: Körperlinie und Maße, Verlauf, Training, Angabe zu Schwangerschaft. Sicherung in iCloud nur, wenn der Nutzer sie einschaltet (Fragebogen-Antworten liegen laut Datenschutzseite auch ohne Schalter in den Einstellungen). Käufe wickelt Apple ab.
 
