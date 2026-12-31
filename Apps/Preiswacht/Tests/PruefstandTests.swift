@@ -368,7 +368,10 @@ final class PruefstandTests: XCTestCase {
         XCTAssertFalse(ErsterPreis.gilt([], plus: false))
         XCTAssertFalse(ErsterPreis.gilt([wache(), wache()], plus: false))
         XCTAssertFalse(ErsterPreis.gilt([wache(link: "")], plus: false), "ohne Link prüft die App nichts")
-        XCTAssertFalse(ErsterPreis.gilt([wache(ziel: nil)], plus: false))
+        // Ohne Angabe schlägt die App selbst einen Wunschpreis vor; hier ist er ausdrücklich gelöscht.
+        let ohneZiel = wache()
+        ohneZiel.targetPrice = nil
+        XCTAssertFalse(ErsterPreis.gilt([ohneZiel], plus: false))
         XCTAssertFalse(ErsterPreis.gilt([wache(nil)], plus: false))
         XCTAssertFalse(ErsterPreis.gilt([wache(90)], plus: false), "schon erreicht")
         let gesperrt = wache()
