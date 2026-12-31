@@ -596,3 +596,7 @@
 "kern.paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "kern.settings.cancel.help" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Premium stays active until the end of the paid period.";
 "kern.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
+"look.title" = "Design for testing";
+"look.classic" = "Current";
+"look.bold" = "New";
+"road.select" = "Shows this trip below the road.";

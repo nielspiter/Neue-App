@@ -596,3 +596,7 @@
 "kern.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
 "kern.settings.cancel.help" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji Premium działa do końca opłaconego okresu.";
 "kern.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";
+"road.select" = "Pokazuje ten przejazd pod drogą.";

@@ -15,6 +15,7 @@ struct MoreView: View {
     @AppStorage(ReportReminders.key) private var reportReminderOn = true
     @AppStorage(TripNotice.settingKey) private var notifyTrips = true
     @AppStorage(WegLanguage.key) private var language = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var notifyDenied = false
     @State private var page: Page?
     @State private var checkResult: String?
@@ -193,8 +194,24 @@ struct MoreView: View {
             }
             .accessibilityLabel(T("more.language"))
             .accessibilityValue(WegLanguage.name(language))
+            if LookVariant.isTestBuild { lookMenu }
         }
         .wegMargin()
+    }
+
+    /// Nur in Testversionen: bisherige oder neue Gestaltung des Eingangs.
+    private var lookMenu: some View {
+        let chosen: LookVariant = LookVariant(rawValue: lookRaw) ?? .classic
+        return Menu {
+            Picker(T("look.title"), selection: $lookRaw) {
+                ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+        } label: {
+            WegRowLabel(title: T("look.title"), value: chosen.title)
+        }
+        .accessibilityLabel(T("look.title"))
+        .accessibilityValue(chosen.title)
+        .accessibilityIdentifier("more.lookVariant")
     }
 
     private func group(_ key: String) -> some View {

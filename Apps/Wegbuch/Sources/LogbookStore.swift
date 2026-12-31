@@ -691,6 +691,7 @@ final class LogbookStore {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("wb.") {
             defaults.removeObject(forKey: key)
         }
+        defaults.removeObject(forKey: LookVariant.storageKey)
         book = Self.makeBook(bookName, directory)
         fileState = book.fileState
         lastError = nil

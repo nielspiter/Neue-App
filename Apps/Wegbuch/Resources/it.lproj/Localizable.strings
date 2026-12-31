@@ -596,3 +596,7 @@
 "kern.paywall.trialNote.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
 "kern.settings.cancel.help" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Dopo l'annullamento Premium resta attivo fino alla fine del periodo pagato.";
 "kern.settings.cancel.helpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";
+"look.title" = "Aspetto da provare";
+"look.classic" = "Attuale";
+"look.bold" = "Nuovo";
+"road.select" = "Mostra questo viaggio sotto la strada.";

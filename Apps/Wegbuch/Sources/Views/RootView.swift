@@ -319,7 +319,7 @@ struct RootView: View {
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         #if DEBUG
-        DemoData.seed(into: store, stage: defaults.bool(forKey: "shotEmpty") ? .empty : (defaults.bool(forKey: "shotAllDone") ? .complete : .open))
+        DemoData.seed(into: store, stage: DemoData.stage(defaults))
         #endif
         openForShot(defaults.string(forKey: "shotOpen") ?? "")
     }
@@ -509,6 +509,14 @@ enum DemoData {
         case open
         /// Alles im Buch (`-shotAllDone YES`).
         case complete
+        /// Nichts offen, aber der Arbeitsweg vom 16. Dezember fehlt (`-shotGap YES`).
+        case gap
+    }
+
+    static func stage(_ defaults: UserDefaults) -> Stage {
+        if defaults.bool(forKey: "shotEmpty") { return .empty }
+        if defaults.bool(forKey: "shotGap") { return .gap }
+        return defaults.bool(forKey: "shotAllDone") ? .complete : .open
     }
 
     static let firstOdo: Double = 84_118
@@ -590,7 +598,8 @@ enum DemoData {
         store.savePlace(Place(name: T("demo.office"), address: "Herforder Str. 3, Bielefeld", purpose: nil, role: .work))
         store.markBackedUp(now: begin)
         guard stage != .empty else { return }
-        for trip in trips(vehicleID: vehicle.id, complete: stage == .complete) {
+        let all: [Trip] = trips(vehicleID: vehicle.id, complete: stage == .complete || stage == .gap)
+        for trip in all where stage != .gap || trip.odoStart != 84_246 {
             // Eine Fahrt kam mit falsch abgelesenem Endstand ins Buch und wurde am Tag danach berichtigt.
             guard trip.odoEnd == 84_213 else {
                 store.add(trip, now: trip.end)

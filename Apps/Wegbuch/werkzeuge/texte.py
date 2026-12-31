@@ -3,6 +3,10 @@ Aufruf: python3 Apps/Wegbuch/werkzeuge/texte.py   (Reihenfolge je Zeile: de, en,
 import pathlib
 L = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 X = {
+"look.title": ["Gestaltung zum Testen", "Design for testing", "Présentation à tester", "Diseño de prueba", "Aspetto da provare", "Visual para testar", "Vormgeving om te testen", "Wygląd do testów"],
+"look.classic": ["Bisher", "Current", "Actuelle", "Actual", "Attuale", "Atual", "Huidig", "Obecny"],
+"look.bold": ["Neu", "New", "Nouvelle", "Nuevo", "Nuovo", "Novo", "Nieuw", "Nowy"],
+"road.select": ["Zeigt diese Fahrt unter der Straße.", "Shows this trip below the road.", "Affiche ce trajet sous la route.", "Muestra este viaje debajo de la carretera.", "Mostra questo viaggio sotto la strada.", "Mostra esta viagem por baixo da estrada.", "Toont deze rit onder de weg.", "Pokazuje ten przejazd pod drogą."],
 "draft.title": ["Eingaben verwerfen?", "Discard your entries?", "Abandonner la saisie ?", "¿Descartar lo escrito?", "Scartare i dati inseriti?", "Descartar o que escreveu?", "Invoer weggooien?", "Odrzucić wpisane dane?"],
 "draft.discard": ["Verwerfen", "Discard", "Abandonner", "Descartar", "Scarta", "Descartar", "Weggooien", "Odrzuć"],
 "draft.keep": ["Weiter bearbeiten", "Keep editing", "Continuer la saisie", "Seguir editando", "Continua a modificare", "Continuar a editar", "Verder bewerken", "Edytuj dalej"],

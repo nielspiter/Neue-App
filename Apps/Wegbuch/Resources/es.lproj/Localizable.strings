@@ -596,3 +596,7 @@
 "kern.paywall.trialNote.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
 "kern.settings.cancel.help" = "Puedes cancelar en cualquier momento directamente con Apple. El botón abre la página correcta. Otra vía: Ajustes del iPhone, tu nombre, Suscripciones. Tras cancelar, Premium sigue activo hasta el final del periodo pagado.";
 "kern.settings.cancel.helpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
+"look.title" = "Diseño de prueba";
+"look.classic" = "Actual";
+"look.bold" = "Nuevo";
+"road.select" = "Muestra este viaje debajo de la carretera.";

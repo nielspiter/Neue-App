@@ -28,6 +28,9 @@ struct InboxView: View {
     @State private var stopHeight: CGFloat = 78
     /// Die weiteren offenen Fahrten sind aufgeklappt.
     @State private var showsRest = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    /// Neue Gestaltung: auf der Straße angetippte offene Fahrt; ohne Auswahl die mit der nächsten Frist.
+    @State private var picked: UUID?
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
     /// Frage „Vor Ablauf der Frist erinnern?“ wurde beantwortet.
     @AppStorage("wb.reminderAsked") private var reminderAsked = false
@@ -36,6 +39,9 @@ struct InboxView: View {
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Neue Gestaltung (`StrassenBild`); in den Bedienungshilfen-Größen bleibt der bisherige Aufbau.
+    private var showsRoad: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
 
     var body: some View {
         // Liest den Tageszähler: Bei Tageswechsel rechnen Fristen und Datum neu.
@@ -61,6 +67,10 @@ struct InboxView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.inbox"))
             .task(id: store.dayStamp) { await checkReminderPermission() }
+            .onAppear {
+                // Nur für Bildschirmfotos (`-shotPick 2`): die zweite offene Fahrt ist gewählt.
+                if let number = WegShot.number("shotPick"), Int(number) <= open.count { picked = open[Int(number) - 1].id }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)) { _ in
                 lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
             }
@@ -156,25 +166,32 @@ struct InboxView: View {
         }
         .wegMargin()
         .padding(.top, 4)
-        .padding(.bottom, 12)
+        // Über der Straße ist im Bild schon Luft.
+        .padding(.bottom, showsRoad && (state.kind == .open || state.kind == .gaps || state.kind == .done) ? 0 : 12)
     }
 
     // MARK: Offene Fahrten
 
     @ViewBuilder
     private func openPart(_ open: [Trip]) -> some View {
-        if let first = open.first {
+        if let first = shownTrip(open) {
             if let stop = stopSuggestion(open) { stopQuestion(stop.first, stop.second).wegMargin() }
-            urgentStrip(first)
+            urgentStrip(first, open: open)
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) { trailingSwipes(first) }
                 .swipeActions(edge: .leading, allowsFullSwipe: true) { leadingSwipes(first) }
             urgentChoice(first)
             if open.count > 1 {
                 WegRule().wegMargin()
-                restPart(Array(open.dropFirst()), title: TN("inbox.rest", open.count - 1), due: Rules.nextDue(open))
+                restPart(open.filter { $0.id != first.id }, title: TN("inbox.rest", open.count - 1), due: Rules.nextDue(open))
             }
             confirmRow(open, listed: showsRest)
         }
+    }
+
+    /// Die Fahrt, um die es geht: in der neuen Gestaltung die angetippte, sonst die mit der nächsten Frist.
+    private func shownTrip(_ open: [Trip]) -> Trip? {
+        guard showsRoad, let picked, let trip = open.first(where: { $0.id == picked }) else { return open.first }
+        return trip
     }
 
     // MARK: Kurzer Halt
@@ -252,10 +269,10 @@ struct InboxView: View {
     /// Die Fahrt mit der nächsten Frist: ihr Stück im Band, Strecke und Zeit. Tippen öffnet alle Angaben, ein beschriftetes
     /// Nachbarstück öffnet dessen Fahrt. Nach dem Eintragen liegt das Band schon dort, wo die nächste Fahrt beginnt; deshalb
     /// wird nur noch überblendet.
-    private func urgentStrip(_ trip: Trip) -> some View {
+    private func urgentStrip(_ trip: Trip, open: [Trip]) -> some View {
         ZStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 12) {
-                strip(trip)
+            VStack(alignment: .leading, spacing: showsRoad ? 6 : 12) {
+                if showsRoad { road(trip, open: open) } else { strip(trip) }
                 Button { sheet = .edit(trip) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
@@ -290,6 +307,42 @@ struct InboxView: View {
                          names: true, slides: slid && isBooking, taps: booking == nil ? taps : nil, height: 92)
     }
 
+    // MARK: Straße (neue Gestaltung)
+
+    /// Die letzten Fahrten als Straße. Der Ausschnitt richtet sich nach der Fahrt mit der nächsten Frist und bleibt stehen, wenn eine
+    /// andere gewählt wird: Nur Farbe und Schilder wandern.
+    private func road(_ trip: Trip, open: [Trip]) -> some View {
+        let all: [RoadStep] = Rules.road(store.roadTrips, readings: store.readings, vehicleID: trip.vehicleID)
+        func place(_ id: UUID?) -> Int? {
+            all.firstIndex { step in
+                if case .trip(let other) = step { return other.id == id }
+                return false
+            }
+        }
+        let own: Int = place(trip.id) ?? 0
+        let main: Int = place(open.first?.id) ?? own
+        let first: Range<Int> = Rules.roadWindow(count: all.count, anchor: main)
+        // Liegt die gewählte Fahrt außerhalb, zählt sie.
+        let anchor: Int = first.contains(own) ? main : own
+        let window: Range<Int> = first.contains(own) ? first : Rules.roadWindow(count: all.count, anchor: own)
+        let purpose: Purpose = selected(trip)
+        let isFilled: Bool = choice?.0 == trip.id || (filled && booking == trip.id)
+        let lacks: Bool = !Rules.missing(Rules.applying(purpose, suggestion: proposal(trip), to: trip)).isEmpty
+        return StrassenBild(steps: Array(all[window]), anchor: anchor - window.lowerBound, selected: own - window.lowerBound,
+                            startsBook: window.lowerBound == 0, hasCar: window.upperBound == all.count,
+                            target: isFilled ? purpose : nil, asks: !isFilled || lacks,
+                            start: StrassenOrt(place: trip.from, stand: trip.odoStart), end: StrassenOrt(place: trip.to, stand: trip.odoEnd),
+                            hint: T("road.select")) { step in
+            guard booking == nil else { return }
+            if case .trip(let other) = step, other.id != trip.id, open.contains(where: { $0.id == other.id }) {
+                picked = other.id
+                Haptics.tick()
+            } else {
+                opening(step)?()
+            }
+        }
+    }
+
     /// Öffnet die Fahrt oder Lücke neben der gezeigten; `nil`, wo die Straße noch frei ist.
     private func opening(_ step: RoadStep?) -> (() -> Void)? {
         guard let step else { return nil }
@@ -317,17 +370,17 @@ struct InboxView: View {
             Button(missing.isEmpty ? TripText.book(purpose) : T("editor.title.complete")) { book(trip, purpose, complete: missing.isEmpty) }
                 .buttonStyle(WegButtonStyle())
                 .disabled(booking != nil)
-                .padding(.top, 10)
+                .padding(.top, showsRoad ? 8 : 10)
             PurposePicker(selected: purpose, othersOnly: missing.isEmpty) { picked in
                 withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) { choice = (trip.id, picked) }
                 Haptics.tick()
             }
             .disabled(booking != nil)
-            .padding(.top, 12)
+            .padding(.top, showsRoad ? 8 : 12)
         }
         .wegMargin()
-        .padding(.top, large ? 4 : 12)
-        .padding(.bottom, 16)
+        .padding(.top, large || showsRoad ? 4 : 12)
+        .padding(.bottom, showsRoad ? 12 : 16)
     }
 
     /// „Kundentermin, Meier GmbH“ oder was noch fehlt; ohne solche Angaben der Grund des Vorschlags. Ausführlich steht der
@@ -528,14 +581,66 @@ struct InboxView: View {
         if let gap {
             let around = Rules.roadAround(gapFrom: gap.fromKm, to: gap.toKm, in: store.roadTrips, readings: store.readings,
                                           vehicleID: store.drivingVehicleID)
-            RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
-                      start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
+            if showsRoad, let index = gapPlace(gap) {
+                gapRoad(gap, at: index)
+            } else {
+                RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
+                          start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
+            }
             if !gap.tripIDs.isEmpty || gap.mayBeMeasuring { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
             Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips, vehicleID: store.drivingVehicleID) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()
                 .padding(.top, 20)
                 .padding(.bottom, 16)
+        }
+    }
+
+    private var ownRoad: [RoadStep] {
+        Rules.road(store.roadTrips, readings: store.readings, vehicleID: store.drivingVehicleID)
+    }
+
+    private func gapPlace(_ gap: OdometerGap) -> Int? {
+        ownRoad.firstIndex { step in
+            if case .gap(let other) = step { return other.fromKm == gap.fromKm && other.toKm == gap.toKm }
+            return false
+        }
+    }
+
+    /// Neue Gestaltung: die Lücke in der Straße, an beiden Enden Ort und Stand; darunter, von wann bis wann sie liegt.
+    private func gapRoad(_ gap: OdometerGap, at index: Int) -> some View {
+        let all: [RoadStep] = ownRoad
+        let window: Range<Int> = Rules.roadWindow(count: all.count, anchor: index)
+        let ends = Rules.gapHint(from: gap.fromKm, to: gap.toKm, trips: store.roadTrips, readings: store.readings,
+                                 vehicleID: store.drivingVehicleID, activeID: store.drivingVehicleID)
+        let from: Date = Trip.local(Date(timeIntervalSince1970: gap.fromTime), zone: gap.zone)
+        return VStack(alignment: .leading, spacing: 2) {
+            StrassenBild(steps: Array(all[window]), anchor: index - window.lowerBound, selected: index - window.lowerBound,
+                         startsBook: window.lowerBound == 0, hasCar: window.upperBound == all.count,
+                         start: StrassenOrt(place: ends.start, stand: gap.fromKm), end: StrassenOrt(place: ends.end, stand: gap.toKm)) { step in
+                opening(step)?()
+            }
+            .padding(.bottom, 8)
+            Group {
+                Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.tripName).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("gap.between", from.dayMonthName, gap.localEnd.dayMonthName)).wegNote()
+            }
+            .wegMargin()
+        }
+    }
+
+    /// Neue Gestaltung: die letzten Fahrten als Straße und was ihre Farben bedeuten.
+    private func doneRoad(_ month: BookMonth) -> some View {
+        let all: [RoadStep] = ownRoad
+        let window: Range<Int> = Rules.roadEnd(count: all.count)
+        let shown: [RoadStep] = Array(all[window])
+        return VStack(alignment: .leading, spacing: 14) {
+            StrassenBild(steps: shown, anchor: min(1, max(shown.count - 1, 0)), startsBook: window.lowerBound == 0) { step in
+                opening(step)?()
+            }
+            .padding(.horizontal, -W.margin)
+            StrassenLegende(kinds: month.parts.map(\.kind) + shown.map(\.kind))
         }
     }
 
@@ -548,7 +653,7 @@ struct InboxView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let month {
                 // Gerade wurde die letzte Fahrt eingetragen: Das Bild schließt sich Reihe für Reihe.
-                RoadWall(parts: month.parts, closes: !store.pending.isEmpty && !reduceMotion)
+                if showsRoad { doneRoad(month) } else { RoadWall(parts: month.parts, closes: !store.pending.isEmpty && !reduceMotion) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("report.km", month.km.kmShort)).weg(.display).foregroundStyle(W.fg)
                         .lineLimit(1)
@@ -560,7 +665,7 @@ struct InboxView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .padding(.top, 14)
+                .padding(.top, showsRoad ? 18 : 14)
             }
             if let trip = state.deviating {
                 WegRow(T("inbox.deviating"), sub: trip.localStart.dayYear + ", " + TripText.deviation(trip, store: store)) {
@@ -587,6 +692,11 @@ struct InboxView: View {
                 Button(T("inbox.month.pdf", month.date.monthName.capitalizedFirst)) { openReport(month.back) }
                     .buttonStyle(WegButtonStyle(kind: isOver ? .main : .soft))
                     .padding(.top, 10)
+            }
+            // Neue Gestaltung: Unter den Knöpfen bleibt der ganze Monat zu sehen; die Straße zeigt nur seine letzten Fahrten.
+            if showsRoad, let month {
+                Text(month.date.monthName.capitalizedFirst).wegSection().padding(.top, 28).padding(.bottom, 10)
+                RoadWall(parts: month.parts, closes: !store.pending.isEmpty && !reduceMotion)
             }
         }
         .wegMargin()
@@ -733,7 +843,7 @@ struct InboxView: View {
         withAnimation(.easeInOut(duration: reduceMotion ? 0.2 : 0.45)) { filled = true }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: reduceMotion ? 250_000_000 : 480_000_000)
-            if !reduceMotion {
+            if !reduceMotion && !showsRoad {
                 withAnimation(.easeInOut(duration: 0.4)) { slid = true }
                 try? await Task.sleep(nanoseconds: 420_000_000)
             }

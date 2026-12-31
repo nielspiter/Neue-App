@@ -16,6 +16,14 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL (`werkzeuge/texte.py`), Sprachauswahl unter Mehr |
 | Alter / Hinweise | kein Mindestalter; Hinweis „Finanzamt entscheidet“ in Bericht und Hilfe; nie „anerkannt“ |
 
+## Neue Gestaltung zum Testen
+Den Eingang gibt es zusätzlich als Straße mit Auto (`Sources/Views/StrassenBild.swift`, Anordnung und Regeln `Sources/Strasse.swift`): offene Fahrten, Lücke und fertiger Monat,
+höchstens sieben Abschnitte. Die gewählte Fahrt ist kräftig gelb, andere offene sind blass; Antippen wählt eine offene Fahrt, eingetragene und Lücken öffnen sich. Schilder mit Ort und Stand
+stehen neben der Straße und verdecken weder Rand noch Zahlen; ist es zu eng, nennt ein Schild beide Stände. Im fertigen Monat stehen die Farben erklärt darunter, die Monatswand bleibt unter den Knöpfen.
+Unterwegs, erste Fahrt, fehlende Angaben und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Mehr, letzte Zeile unter „Buch“, nur in Testversionen (`LookVariant.swift`,
+voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+Das Auto (`Strassenauto`) ist selbst modelliert und gerechnet, ohne Marke.
+
 ## Datenblatt (was das iPhone verlässt)
 | Daten | Verlässt das iPhone? |
 | --- | --- |
