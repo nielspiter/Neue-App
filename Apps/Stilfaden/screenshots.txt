@@ -7,6 +7,7 @@ light
 11c-fragebogen-farben -shotStage 0 -shotQuestion 2 -app.language de
 11d-fragebogen-ziel -shotStage 0 -shotQuestion 3 -app.language de
 12-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -app.language de
+12n-heute-leer -shotStage 2 -stilfaden.starter starter.white.tee:starter.chinos -lookVariant bold -app.language de
 13-schrank-leer -shotStage 2 -startTab closet -app.language de
 13b-schrank-fuellen -shotStage 2 -startTab closet -stilfaden.starter starter.jeans:starter.white.tee:starter.knit:starter.sneakers -app.language de
 14-bilanz-leer -shotStage 2 -startTab balance -app.language de
@@ -127,5 +128,31 @@ klein-13-getragen -shotStage 2 -seedDemo YES -shotOpen worn -app.language de
 klein-15-ein-teil-mehr -shotStage 2 -seedDemo YES -seedExtra shoes:small -app.language de
 klein-16-wetter-erste-frage -shotStage 2 -seedDemo YES -seedExtra noweather -app.language de
 klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+# Neue Gestaltung von „Heute“ zum Testen (LookVariant)
+80n-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+80n-heute-nie-getragen -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language de
+80n-heute-sehr-viele -shotStage 2 -seedDemo YES -seedExtra many -lookVariant bold -app.language de
+80n-heute-getragen -shotStage 2 -seedDemo YES -seedWorn YES -lookVariant bold -app.language de
+80n-heute-vier -shotStage 2 -seedDemo YES -seedExtra four -lookVariant bold -app.language de
+80n-heute-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
+80n-heute-ein-vorschlag -shotStage 2 -seedDemo YES -seedExtra shoes:small -lookVariant bold -app.language de
+80n-heute-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
+80n-heute-altes-wetter -shotStage 2 -seedDemo YES -seedExtra oldweather -lookVariant bold -app.language de
+80n-heute-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
+80n-heute-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+80n-fr-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language fr
+80n-pl-heute -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language pl
+dark
+80n-dunkel-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+80n-dunkel-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
+80n-dunkel-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
+light
+klein-80n-heute -shotStage 2 -seedDemo YES -lookVariant bold -app.language de
+klein-80n-nie-getragen -shotStage 2 -seedDemo YES -seedExtra never -lookVariant bold -app.language de
+klein-80n-sehr-viele -shotStage 2 -seedDemo YES -seedExtra many -lookVariant bold -app.language de
+klein-80n-vier -shotStage 2 -seedDemo YES -seedExtra four -lookVariant bold -app.language de
+klein-80n-sechs -shotStage 2 -seedDemo YES -seedExtra six -lookVariant bold -app.language de
+klein-80n-erste-wetterfrage -shotStage 2 -seedDemo YES -seedExtra noweather -lookVariant bold -app.language de
+klein-80n-grosse-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL -app.language de
 # Zuletzt: legt zwei Teile an und würde sonst die anderen Fotos verändern.
 70-serie -shotStage 2 -seedDemo YES -startTab closet -shotOpen series -app.language de

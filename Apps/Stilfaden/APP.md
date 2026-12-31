@@ -76,6 +76,13 @@ Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-S
 
 `-seedExtra coat:shoes:whiteshirt:bag:backpack:own:oldweather` ergänzt den Beispiel-Schrank für einzelne Fotos (`Wardrobe.seedExtras`).
 
+## Neue Gestaltung zum Testen
+Unter „Ich“ lässt sich in Debug- und TestFlight-Fassungen zwischen „Bisher“ und „Neu“ wählen (`Sources/LookVariant.swift`, Startargument
+`-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. Neu ist nur „Heute“ mit Kombi (`Sources/Views/BoldStage.swift`):
+Der Faden läuft vom Teil zu seinem Namen und wird dort zur Naht der Tragetage, der leere Platz am Ende ist heute. Der Einstieg ohne Teile und die
+größte Schrift bleiben wie bisher; passt eine Kombi nicht oder liefe ein Faden über einen Namen, zeigt die Seite die bisherige Ansicht.
+Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen. Bilder: `80n-…`, `klein-80n-…`; Sonderfälle über `-seedExtra never|many|four|six`.
+
 ## Haken im Kern
 `paywallPage` (`Theme.swift`): Eine App kann ihre eigene Bezahlseite liefern; ohne Angabe bleibt die des Kerns. Test: `PaywallPageTests`.
 

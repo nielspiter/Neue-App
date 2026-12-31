@@ -14,10 +14,12 @@ struct ProfileView: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(MorningReminder.key) private var reminder = -1
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query private var garments: [Garment]
     @Query private var events: [WearEvent]
     @Query private var looks: [Look]
     @State private var showLanguages = false
+    @State private var showLooks = false
     @State private var showStyle = false
     @State private var showManage = false
     @State private var showExport = false
@@ -53,6 +55,8 @@ struct ProfileView: View {
                     row(T("me.section.data")) { path = [.backup] }
                     row(T("me.section.privacy")) { path = [.privacy] }
                     row(T("me.help")) { path = [.help] }
+                    // Nur in Testversionen: bisherige oder neue Gestaltung von „Heute“.
+                    if LookVariant.isTestBuild { row(T("look.title"), LookVariant.shown(lookRaw).title) { showLooks = true } }
                     deleteRow
                     Text(T("me.local")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                 }
@@ -75,6 +79,9 @@ struct ProfileView: View {
         .confirmationDialog(T("me.language"), isPresented: $showLanguages, titleVisibility: .visible) {
             Button(T("me.language.device")) { language = "" }
             ForEach(AppLang.codes, id: \.self) { code in Button(AppLang.nativeName(code)) { language = code } }
+        }
+        .confirmationDialog(T("look.title"), isPresented: $showLooks, titleVisibility: .visible) {
+            ForEach(LookVariant.allCases) { look in Button(look.title) { lookRaw = look.rawValue } }
         }
         .alert(T("me.delete.title"), isPresented: $confirmDelete) {
             Button(T("me.delete.yes"), role: .destructive) { deleteAll() }

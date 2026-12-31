@@ -191,7 +191,10 @@
 "level.good" = "convient";
 "level.improve" = "peut mieux faire";
 "level.strong" = "très réussi";
+"look.bold" = "Nouvelle";
+"look.classic" = "Actuelle";
 "look.delete" = "Supprimer ce résultat";
+"look.title" = "Présentation à tester";
 "manual.footer" = "Nom et prix peuvent rester vides et être ajoutés plus tard.";
 "manual.name.placeholder" = "Nom, p. ex. veste en jean";
 "manual.save" = "Ajouter au dressing";

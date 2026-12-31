@@ -191,7 +191,10 @@
 "level.good" = "bien";
 "level.improve" = "se puede mejorar";
 "level.strong" = "muy bien";
+"look.bold" = "Nuevo";
+"look.classic" = "Actual";
 "look.delete" = "Borrar este resultado";
+"look.title" = "Diseño de prueba";
 "manual.footer" = "Puedes dejar vacíos el nombre y el precio y añadirlos después.";
 "manual.name.placeholder" = "Nombre, p. ej. cazadora vaquera";
 "manual.save" = "Al armario";

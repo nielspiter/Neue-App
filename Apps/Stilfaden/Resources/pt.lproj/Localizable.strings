@@ -191,7 +191,10 @@
 "level.good" = "bem";
 "level.improve" = "pode melhorar";
 "level.strong" = "muito bem";
+"look.bold" = "Novo";
+"look.classic" = "Atual";
 "look.delete" = "Apagar este resultado";
+"look.title" = "Visual para testar";
 "manual.footer" = "Pode deixar o nome e o preço vazios e completar depois.";
 "manual.name.placeholder" = "Nome, p. ex. casaco de ganga";
 "manual.save" = "Para o armário";

@@ -191,7 +191,10 @@
 "level.good" = "passt";
 "level.improve" = "geht noch besser";
 "level.strong" = "sehr stimmig";
+"look.bold" = "Neu";
+"look.classic" = "Bisher";
 "look.delete" = "Dieses Ergebnis löschen";
+"look.title" = "Gestaltung zum Testen";
 "manual.footer" = "Name und Preis kannst du leer lassen und später ergänzen.";
 "manual.name.placeholder" = "Name, z. B. Jeansjacke";
 "manual.save" = "In den Schrank";

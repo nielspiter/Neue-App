@@ -18,6 +18,7 @@ struct TodayView: View {
     @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
     @AppStorage(DayChoice.weatherDayKey) private var weatherDay = 0.0
     @AppStorage(StarterChoice.key) private var starterRaw = ""
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var today = Calendar.current.startOfDay(for: .now)
     @State private var list: [OutfitSuggestion] = []
     @State private var page = 0
@@ -56,6 +57,14 @@ struct TodayView: View {
     private var occasion: Occasion { DayChoice.occasion(occasionRaw) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// Neue Gestaltung, nur in Testversionen.
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Unter dem Wochentag. In der neuen Gestaltung steht dort erst ein Wetter, wenn eines gewählt ist.
+    private var dayText: String {
+        if isBold, weatherDay <= 0, !list.isEmpty { return occasion.title }
+        return weather.title + ", " + occasion.title
+    }
 
     /// Eintrag „heute getragen“, zu dem die gezeigte Kombi gehört.
     private var wornToday: [WearEvent] { events.filter { Calendar.current.isDate($0.date, inSameDayAs: today) } }
@@ -184,7 +193,7 @@ struct TodayView: View {
             }
             Button { sheet = .day } label: {
                 HStack(spacing: 6) {
-                    Text(weather.title + ", " + occasion.title).font(Face.body)
+                    Text(dayText).font(Face.body)
                     Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Tone.muted)
@@ -228,7 +237,9 @@ struct TodayView: View {
     private var nextTitle: String { held == nil ? T("today.next") : T("today.remix") }
 
     private var headLine: TodayHead {
-        TodayHead.choose(note: note, weatherStamp: weatherDay, isOld: DayChoice.weatherIsOld(weatherDay, now: max(today, .now)))
+        let isOld = DayChoice.weatherIsOld(weatherDay, now: max(today, .now))
+        let head = TodayHead.choose(note: note, weatherStamp: weatherDay, isOld: isOld)
+        return isBold ? TodayHead.quiet(head) : head
     }
 
     /// Unter Wetter und Anlass: Meldung, Wetterfrage oder der Satz zur Kombi. „Jacke dazu“ fehlt auch bei der Wetterfrage nicht.
@@ -283,7 +294,14 @@ struct TodayView: View {
     private var stage: some View {
         TabView(selection: $page) {
             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                OutfitStage(pieces: pieces(item), owned: owned, active: page == index) { sheet = .swap($0.uid) }.tag(index)
+                Group {
+                    if isBold {
+                        BoldStage(pieces: pieces(item), owned: owned, day: today, active: page == index) { sheet = .swap($0.uid) }
+                    } else {
+                        OutfitStage(pieces: pieces(item), owned: owned, active: page == index) { sheet = .swap($0.uid) }
+                    }
+                }
+                .tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -466,18 +484,31 @@ struct TodayView: View {
     private var firstWeatherQuestion: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("weather.ask.first")).font(.subheadline).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
-            FlowLayout(spacing: 24) {
-                ForEach(Weather.allCases) { item in
-                    Button(item.title) {
-                        Haptics.tick()
-                        weatherRaw = item.rawValue
-                        weatherDay = Date.now.timeIntervalSince1970
+            if isBold {
+                // Auswahl sieht aus wie Tasten, nicht wie Text.
+                FlowLayout(spacing: 8) {
+                    ForEach(Weather.allCases) { item in
+                        Button { choose(item) } label: { WordChoice(text: item.title, selected: false) }
                     }
                 }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+            } else {
+                FlowLayout(spacing: 24) {
+                    ForEach(Weather.allCases) { item in
+                        Button(item.title) { choose(item) }
+                    }
+                }
+                .buttonStyle(TextButtonStyle())
             }
-            .buttonStyle(TextButtonStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func choose(_ item: Weather) {
+        Haptics.tick()
+        weatherRaw = item.rawValue
+        weatherDay = Date.now.timeIntervalSince1970
     }
 
     /// Das Wetter wählt man von Hand. Ist die Wahl älter als ein Tag, fragt die Seite einmal nach.

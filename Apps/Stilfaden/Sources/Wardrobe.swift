@@ -238,6 +238,8 @@ enum Wardrobe {
 
     static func clearSettings(_ defaults: UserDefaults) {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("stilfaden.") { defaults.removeObject(forKey: key) }
+        // Die Gestaltung zum Testen steht danach wieder auf „Bisher“.
+        defaults.removeObject(forKey: LookVariant.storageKey)
     }
 
     static func evaluate(context: ModelContext, badges: BadgeStore) {
@@ -380,7 +382,9 @@ extension Wardrobe {
     /// Weitere Teile und Zustände für einzelne Fotos, durch Doppelpunkt getrennt (`-seedExtra coat:shoes:own`):
     /// `coat`, `shoes`, `whiteshirt`, `bag` (gleiche Art wie das Kauf-Beispiel), `backpack` (nur gleiche Farbe),
     /// `own` (eigene Kombi ohne Jacke und Schuhe statt der geplanten), `oldweather` (Wetter von vorgestern),
-    /// `noweather` (Wetter nie gewählt), `owncoat` (eigene Kombi mit Mantel), `small` (nur ein Oberteil, eine Hose, ein Paar Schuhe).
+    /// `noweather` (Wetter nie gewählt), `owncoat` (eigene Kombi mit Mantel), `small` (nur ein Oberteil, eine Hose, ein Paar Schuhe),
+    /// `never` (die geplanten Teile sind noch nie getragen), `many` (sehr viele Tragetage), `six` (Mantel, Schuhe, Tasche und Schal dazu
+    /// geplant), `four` (Schuhe und Tasche dazu geplant).
     static func seedExtras(_ list: String, context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now) {
         let wanted = Set(list.split(separator: ":").map(String.init))
         func add(_ key: String, _ category: GarmentCategory, _ hex: String, _ formality: Int, _ warmth: Warmth) {
@@ -416,6 +420,29 @@ extension Wardrobe {
                 if !stays { context.delete(garment) }
             }
             PlanStore.set([], for: now, defaults: defaults)
+        }
+        // Vier oder sechs Teile für heute vorgemerkt.
+        if wanted.contains("four") || wanted.contains("six") {
+            add("starter.leather.shoes", .shoes, "#6B4428", 3, .medium)
+            add("demo.blackbag", .bag, "#262628", 3, .medium)
+            if wanted.contains("six") { add("starter.coat", .outerwear, "#D8CBB3", 3, .warm) }
+            let all = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            var kinds: [GarmentCategory] = [.shoes, .bag]
+            if wanted.contains("six") { kinds += [.outerwear, .accessory] }
+            let extra = kinds.compactMap { kind in all.first { $0.category == kind }?.uid }
+            PlanStore.set(PlanStore.ids(for: now, defaults: defaults) + extra, for: now, defaults: defaults)
+        }
+        if wanted.contains("never") || wanted.contains("many") {
+            let ids = PlanStore.ids(for: now, defaults: defaults)
+            let all = (try? context.fetch(FetchDescriptor<Garment>())) ?? []
+            for garment in all where ids.contains(garment.uid) {
+                if wanted.contains("never") {
+                    garment.wearCount = 0
+                    garment.lastWorn = nil
+                } else {
+                    garment.wearCount = garment.category == .top ? 128 : 214
+                }
+            }
         }
         if wanted.contains("noweather") { defaults.removeObject(forKey: DayChoice.weatherDayKey) }
         if wanted.contains("oldweather") { defaults.set(now.timeIntervalSince1970 - 3 * 86_400, forKey: DayChoice.weatherDayKey) }

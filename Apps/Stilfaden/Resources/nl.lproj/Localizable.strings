@@ -191,7 +191,10 @@
 "level.good" = "past";
 "level.improve" = "kan beter";
 "level.strong" = "heel mooi";
+"look.bold" = "Nieuw";
+"look.classic" = "Huidig";
 "look.delete" = "Dit resultaat verwijderen";
+"look.title" = "Vormgeving om te testen";
 "manual.footer" = "Naam en prijs mag je leeg laten en later invullen.";
 "manual.name.placeholder" = "Naam, bijv. spijkerjack";
 "manual.save" = "In de kast";

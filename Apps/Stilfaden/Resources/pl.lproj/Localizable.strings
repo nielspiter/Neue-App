@@ -191,7 +191,10 @@
 "level.good" = "dobrze";
 "level.improve" = "może być lepiej";
 "level.strong" = "bardzo dobrze";
+"look.bold" = "Nowy";
+"look.classic" = "Obecny";
 "look.delete" = "Usuń ten wynik";
+"look.title" = "Wygląd do testów";
 "manual.footer" = "Nazwę i cenę możesz zostawić puste i uzupełnić później.";
 "manual.name.placeholder" = "Nazwa, np. kurtka dżinsowa";
 "manual.save" = "Do szafy";

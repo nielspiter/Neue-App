@@ -589,3 +589,7 @@ undo.entry|Eintrag gelöscht|Entry deleted|Entrée supprimée|Registro eliminado
 undo.day|Tag ist wieder offen|Day is open again|Jour de nouveau libre|El día vuelve a estar libre|Il giorno è di nuovo libero|O dia está livre outra vez|Dag is weer open|Dzień jest znowu wolny
 undo.week|Woche geleert|Week cleared|Semaine vidée|Semana vaciada|Settimana svuotata|Semana limpa|Week leeggemaakt|Tydzień wyczyszczony
 undo.outfit|Kombi gelöscht|Outfit deleted|Tenue supprimée|Combinación borrada|Outfit eliminato|Combinação apagada|Outfit verwijderd|Usunięto zestaw
+# Umschalter der Gestaltung, nur in Testversionen
+look.title|Gestaltung zum Testen|Design for testing|Présentation à tester|Diseño de prueba|Aspetto da provare|Visual para testar|Vormgeving om te testen|Wygląd do testów
+look.classic|Bisher|Current|Actuelle|Actual|Attuale|Atual|Huidig|Obecny
+look.bold|Neu|New|Nouvelle|Nuevo|Nuovo|Novo|Nieuw|Nowy

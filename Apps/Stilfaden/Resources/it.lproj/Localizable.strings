@@ -191,7 +191,10 @@
 "level.good" = "va bene";
 "level.improve" = "si può migliorare";
 "level.strong" = "molto riuscito";
+"look.bold" = "Nuovo";
+"look.classic" = "Attuale";
 "look.delete" = "Elimina questo risultato";
+"look.title" = "Aspetto da provare";
 "manual.footer" = "Puoi lasciare vuoti nome e prezzo e aggiungerli dopo.";
 "manual.name.placeholder" = "Nome, es. giacca di jeans";
 "manual.save" = "Nell’armadio";

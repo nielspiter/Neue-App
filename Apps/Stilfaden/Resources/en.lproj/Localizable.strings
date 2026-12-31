@@ -191,7 +191,10 @@
 "level.good" = "works";
 "level.improve" = "could be better";
 "level.strong" = "works very well";
+"look.bold" = "New";
+"look.classic" = "Current";
 "look.delete" = "Delete this result";
+"look.title" = "Design for testing";
 "manual.footer" = "You can leave name and price empty and add them later.";
 "manual.name.placeholder" = "Name, e.g. denim jacket";
 "manual.save" = "Add to closet";
