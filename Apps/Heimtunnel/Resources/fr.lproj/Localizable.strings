@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Aucun compte Homevia. Tes réglages et ton journal sont enregistrés localement sur cet iPhone.";
 "profile.privacy.text" = "Tu n’as pas besoin de compte Homevia. Nous n’exploitons aucun serveur VPN. Le tunnel relie ton iPhone à ton routeur ou à ton serveur. L’app enregistre tes domiciles, réglages et journal uniquement sur cet iPhone, les mots de passe dans le trousseau. Pour vérifier le Wi-Fi, elle ouvre la page de test d’Apple et l’adresse de ton domicile.";
 "profile.privacyhelp" = "Confidentialité et aide";
+"profile.policy" = "Politique de confidentialité";
+"profile.support" = "Aide et contact";
 "profile.storage" = "Journal et stockage";
 "profile.storage.count" = "Entrées du journal : %@";
 "profile.storage.nothing" = "Rien n’est stocké chez nous : Homevia n’a ni compte ni serveur.";

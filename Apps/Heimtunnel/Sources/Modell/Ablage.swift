@@ -23,8 +23,18 @@ struct Ablage {
         decoder.dateDecodingStrategy = .iso8601
         if let wert = try? decoder.decode(typ, from: data) { return wert }
         // Unlesbar: Das nächste Sichern überschriebe die Datei. Eine Kopie bleibt daneben liegen, damit sich noch etwas retten lässt.
-        try? data.write(to: datei(name + Self.beschaedigt), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        do {
+            try data.write(to: datei(name + Self.beschaedigt), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } catch {
+            // Kein Platz für eine Kopie: das Original beiseitelegen, das braucht keinen.
+            try? FileManager.default.moveItem(at: datei(name), to: datei(name + Self.beschaedigt))
+        }
         return nil
+    }
+
+    /// Die Datei ist da, lässt sich aber noch nicht lesen (iPhone nach dem Neustart noch nie entsperrt).
+    func gesperrt(_ name: String) -> Bool {
+        FileManager.default.fileExists(atPath: datei(name).path) && (try? Data(contentsOf: datei(name))) == nil
     }
 
     @discardableResult
@@ -42,8 +52,11 @@ struct Ablage {
         }
     }
 
-    func loeschen(_ name: String) {
-        try? FileManager.default.removeItem(at: datei(name))
-        try? FileManager.default.removeItem(at: datei(name + Self.beschaedigt))
+    /// `false`: Etwas davon liegt noch auf dem iPhone.
+    @discardableResult
+    func loeschen(_ name: String) -> Bool {
+        let dateien = [datei(name), datei(name + Self.beschaedigt)]
+        for url in dateien { try? FileManager.default.removeItem(at: url) }
+        return !dateien.contains { FileManager.default.fileExists(atPath: $0.path) }
     }
 }

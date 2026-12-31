@@ -111,6 +111,25 @@ final class Runde15Tests: XCTestCase {
         XCTAssertEqual(AppDaten(ablage: Ablage(ordner: ort)).zuhause.count, 1)
     }
 
+    /// Nach dem Neustart ist die Datei gesperrt, bis das iPhone einmal entsperrt ist: Ein leerer Stand überschreibt sie nie.
+    func testGesperrteDateiWirdNieUeberschrieben() throws {
+        let ort = ordner()
+        AppDaten(ablage: Ablage(ordner: ort)).aufnehmen(zuhause())
+        let datei = ort.appendingPathComponent("daten.json").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: datei)
+        let daten = AppDaten(ablage: Ablage(ordner: ort))
+        XCTAssertTrue(daten.zuhause.isEmpty)
+        daten.vertrautHinzufuegen("Zuhause-WLAN")
+        daten.aufnehmen(HomeTunnel(name: "Ferien", art: .ikev2, serverAdresse: "x.dyndns.org", konto: "a", gruppe: ""))
+        XCTAssertTrue(daten.sichernGescheitert)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: datei)
+        daten.nachsichern()
+        XCTAssertEqual(daten.zuhause.map(\.name), ["FRITZ!Box", "Ferien"])
+        let wieder = AppDaten(ablage: Ablage(ordner: ort))
+        XCTAssertEqual(wieder.zuhause.map(\.name), ["FRITZ!Box", "Ferien"])
+        XCTAssertEqual(wieder.autoSchutz.vertrauteWLANs, ["Zuhause-WLAN"])
+    }
+
     // MARK: Kauf, Kamera
 
     func testAbgebrocheneAnmeldungIstKeinFehler() {

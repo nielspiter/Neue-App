@@ -457,6 +457,9 @@ struct SpeicherAnsicht: View {
 
 /// Datenschutz & Hilfe: ein klarer Satz zum Datenschutz, kurze Hilfe, Version.
 struct DatenschutzHilfeAnsicht: View {
+    static let datenschutz = URL(string: "https://nielspiter.github.io/Neue-App/homevia/privacy.html")!
+    static let hilfe = URL(string: "https://nielspiter.github.io/Neue-App/homevia/support.html")!
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -481,6 +484,8 @@ struct DatenschutzHilfeAnsicht: View {
                 satz(T("lost.row.help"))
                 satz(T("profile.help.portal"))
                 satz(T("setup.guide.note"))
+                Link(destination: Self.datenschutz) { HTZeile(titel: T("profile.policy")) }
+                Link(destination: Self.hilfe) { HTZeile(titel: T("profile.support")) }
                 Text(T("profile.version", ProfilAnsicht.appVersion))
                     .ht(.zusatz, HTStyle.Farbe.leise)
                     .padding(.top, HTStyle.Mass.eng)

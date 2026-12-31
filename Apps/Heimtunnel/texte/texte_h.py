@@ -20,4 +20,6 @@ T = {
 "vpninfo.less": ["Weniger zeigen", "Show less", "Afficher moins", "Mostrar menos", "Mostra meno", "Mostrar menos", "Minder tonen", "Pokaż mniej"],
 "diary.duration.unknown": ["Dauer unbekannt", "Duration unknown", "Durée inconnue", "Duración desconocida", "Durata sconosciuta", "Duração desconhecida", "Duur onbekend", "Czas trwania nieznany"],
 "diary.homeonly": ["nur Heimnetz", "home network only", "réseau domestique seul", "solo red doméstica", "solo rete di casa", "só rede doméstica", "alleen thuisnetwerk", "tylko sieć domowa"],
+"profile.policy": ["Datenschutzerklärung", "Privacy policy", "Politique de confidentialité", "Política de privacidad", "Informativa sulla privacy", "Política de privacidade", "Privacyverklaring", "Polityka prywatności"],
+"profile.support": ["Hilfe und Kontakt", "Help and contact", "Aide et contact", "Ayuda y contacto", "Aiuto e contatto", "Ajuda e contacto", "Hulp en contact", "Pomoc i kontakt"],
 }

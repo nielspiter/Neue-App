@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Bez konta Homevia. Twoje ustawienia i dziennik są zapisywane lokalnie na tym iPhonie.";
 "profile.privacy.text" = "Nie potrzebujesz konta Homevia. Nie prowadzimy serwerów VPN. Tunel łączy Twojego iPhone’a z Twoim routerem lub serwerem. Aplikacja zapisuje domy, ustawienia i dziennik tylko na tym iPhonie, hasła w pęku kluczy. Do sprawdzania Wi-Fi otwiera stronę testową Apple i adres Twojego domu.";
 "profile.privacyhelp" = "Prywatność i pomoc";
+"profile.policy" = "Polityka prywatności";
+"profile.support" = "Pomoc i kontakt";
 "profile.storage" = "Dziennik i pamięć";
 "profile.storage.count" = "Wpisy w dzienniku: %@";
 "profile.storage.nothing" = "U nas nic nie jest przechowywane: Homevia nie ma konta ani serwera.";

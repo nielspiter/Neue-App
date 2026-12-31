@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Geen Homevia-account. Je instellingen en logboek worden lokaal op deze iPhone bewaard.";
 "profile.privacy.text" = "Je hebt geen Homevia-account nodig. Wij beheren geen VPN-server. De tunnel verbindt je iPhone met je eigen router of server. De app bewaart je lijst met thuisnetwerken, instellingen en logboek alleen op deze iPhone, wachtwoorden in de sleutelhanger. Voor de wificontrole opent ze Apples testpagina en het adres van je thuisnetwerk.";
 "profile.privacyhelp" = "Privacy en hulp";
+"profile.policy" = "Privacyverklaring";
+"profile.support" = "Hulp en contact";
 "profile.storage" = "Logboek en opslag";
 "profile.storage.count" = "Items in het logboek: %@";
 "profile.storage.nothing" = "Bij ons staat niets: Homevia heeft geen account en geen server.";

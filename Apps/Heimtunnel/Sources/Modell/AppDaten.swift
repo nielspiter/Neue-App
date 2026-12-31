@@ -16,6 +16,8 @@ final class AppDaten: ObservableObject {
     /// Etwas ließ sich nicht sichern (meist ist der Speicher voll). Es gilt nur, bis Homevia beendet wird; das sagt die App.
     @Published var sichernGescheitert = false
     private var ungesichert: Set<String> = []
+    /// Dateien, die beim Start da, aber noch gesperrt waren. Bis sie gelesen sind, wird nichts überschrieben.
+    private var ungelesen: Set<String> = []
 
     /// Misst das WLAN; in Tests ersetzt.
     var messen: (String?, AutoSchutzEinstellungen) async -> WLANBefund = { adresse, einstellungen in
@@ -39,6 +41,7 @@ final class AppDaten: ObservableObject {
 
     init(ablage: Ablage = .standard()) {
         self.ablage = ablage
+        ungelesen = Set(["daten", "tagebuch"].filter { ablage.gesperrt($0) })
         if let g = ablage.laden("daten", als: Gespeichert.self) {
             zuhause = g.zuhause
             aktiveID = g.aktiveID
@@ -205,7 +208,7 @@ final class AppDaten: ObservableObject {
 
     func eintragen(_ e: TagebuchEintrag) {
         tagebuch.eintragenOderErgaenzen(e)
-        merken("tagebuch", ablage.speichern(tagebuch, als: "tagebuch"))
+        tagebuchSichern()
     }
 
     /// Löscht alles, was über Verbindungen gespeichert ist: die Einträge, die Merkzettel des WireGuard-Tunnels und die gemerkte Verbindung.
@@ -213,8 +216,9 @@ final class AppDaten: ObservableObject {
     /// Es bleiben: Zuhause, Kennwörter, Auto-Schutz mit vertrauten WLANs, Sprache, eine laufende Pause (das sagt auch die Rückfrage).
     func tagebuchLeeren(laeuft: Bool = false, merker: UserDefaults = .standard) {
         tagebuch.leeren()
-        ablage.loeschen("tagebuch")
-        ungesichert.remove("tagebuch")
+        ungelesen.remove("tagebuch")
+        // Ließ sich die Datei nicht entfernen, wird sie wenigstens geleert; geht auch das nicht, sagt es die App.
+        if ablage.loeschen("tagebuch") { ungesichert.remove("tagebuch") } else { tagebuchSichern() }
         VerbindungsProtokoll.leeren(laeuft: laeuft)
         if !laeuft { VerbindungsUhr.loeschen(merker) }
     }
@@ -222,7 +226,34 @@ final class AppDaten: ObservableObject {
     // MARK: Speichern
 
     private func sichern() {
+        guard !ungelesen.contains("daten") else { return merken("daten", false) }
         merken("daten", ablage.speichern(Gespeichert(zuhause: zuhause, aktiveID: aktiveID, autoSchutz: autoSchutz), als: "daten"))
+    }
+
+    private func tagebuchSichern() {
+        guard !ungelesen.contains("tagebuch") else { return merken("tagebuch", false) }
+        merken("tagebuch", ablage.speichern(tagebuch, als: "tagebuch"))
+    }
+
+    /// Das iPhone ist entsperrt: holen, was beim Start gesperrt war. Inzwischen Eingetragenes kommt dazu.
+    private func nachlesen() {
+        if ungelesen.contains("daten"), !ablage.gesperrt("daten") {
+            ungelesen.remove("daten")
+            if let g = ablage.laden("daten", als: Gespeichert.self) {
+                let neue = zuhause.filter { neu in !g.zuhause.contains { $0.id == neu.id } }
+                let gewaehlt = aktiveID ?? g.aktiveID
+                zuhause = g.zuhause + neue
+                if autoSchutz == AutoSchutzEinstellungen() { autoSchutz = g.autoSchutz }
+                aktiveID = gewaehlt
+                heimnetzNachtragen()
+            }
+        }
+        if ungelesen.contains("tagebuch"), !ablage.gesperrt("tagebuch") {
+            ungelesen.remove("tagebuch")
+            let neue = tagebuch.eintraege
+            tagebuch = ablage.laden("tagebuch", als: Tagebuch.self) ?? Tagebuch()
+            for eintrag in neue.reversed() { tagebuch.eintragenOderErgaenzen(eintrag) }
+        }
     }
 
     private func merken(_ name: String, _ gelungen: Bool) {
@@ -231,8 +262,9 @@ final class AppDaten: ObservableObject {
 
     /// Beim Zurückkommen: Ist inzwischen Platz frei, holt die App das Sichern still nach.
     func nachsichern() {
+        nachlesen()
         if ungesichert.contains("daten") { sichern() }
-        if ungesichert.contains("tagebuch") { merken("tagebuch", ablage.speichern(tagebuch, als: "tagebuch")) }
+        if ungesichert.contains("tagebuch") { tagebuchSichern() }
     }
 
     /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`). Ohne Schlüsselbund-Einträge, verbindet also nicht.

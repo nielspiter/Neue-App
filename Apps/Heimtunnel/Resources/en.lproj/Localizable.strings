@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "No Homevia account. Your settings and connection history are stored locally on this iPhone.";
 "profile.privacy.text" = "You don’t need a Homevia account. We don’t run a VPN server. The tunnel connects your iPhone to your own router or server. The app stores your homes, settings and connection history only on this iPhone, passwords in the keychain. For the Wi-Fi check it opens Apple’s test page and your home’s address.";
 "profile.privacyhelp" = "Privacy & help";
+"profile.policy" = "Privacy policy";
+"profile.support" = "Help and contact";
 "profile.storage" = "History & storage";
 "profile.storage.count" = "History entries: %@";
 "profile.storage.nothing" = "Nothing is stored with us: Homevia has no account and no server.";

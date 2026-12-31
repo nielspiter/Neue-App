@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Kein Homevia-Konto. Deine Einstellungen und dein Tagebuch werden lokal auf diesem iPhone gespeichert.";
 "profile.privacy.text" = "Du brauchst kein Homevia-Konto. Wir betreiben keinen VPN-Server. Der Tunnel verbindet dein iPhone mit deinem eigenen Router oder Server. Zuhause-Liste, Einstellungen und Tagebuch speichert die App nur auf diesem iPhone, Kennwörter im Schlüsselbund. Für die WLAN-Prüfung ruft sie Apples Prüfseite und die Adresse deines Zuhauses auf.";
 "profile.privacyhelp" = "Datenschutz & Hilfe";
+"profile.policy" = "Datenschutzerklärung";
+"profile.support" = "Hilfe und Kontakt";
 "profile.storage" = "Tagebuch & Speicher";
 "profile.storage.count" = "Einträge im Tagebuch: %@";
 "profile.storage.nothing" = "Bei uns liegt nichts: Homevia hat kein Konto und keinen Server.";

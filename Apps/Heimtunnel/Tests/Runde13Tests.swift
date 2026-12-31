@@ -416,7 +416,7 @@ final class Runde13Tests: XCTestCase {
                 (a["NSPrivacyAccessedAPIType"] as? String).map { ($0, a["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []) }
             })
         }
-        XCTAssertEqual(try gruende(.main), ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"]])
+        XCTAssertEqual(try gruende(.main), ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1", "1C8F.1"]])
         let ordner = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         let tunnel = try XCTUnwrap(try FileManager.default.contentsOfDirectory(at: ordner, includingPropertiesForKeys: nil)
             .first { $0.pathExtension == "appex" }.flatMap { Bundle(url: $0) })

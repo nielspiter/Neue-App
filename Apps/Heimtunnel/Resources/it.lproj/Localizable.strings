@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Nessun account Homevia. Impostazioni e cronologia sono salvate localmente su questo iPhone.";
 "profile.privacy.text" = "Non serve un account Homevia. Non gestiamo server VPN. Il tunnel collega il tuo iPhone al tuo router o server. L’app salva case, impostazioni e cronologia solo su questo iPhone, le password nel portachiavi. Per verificare il Wi-Fi apre la pagina di prova di Apple e l’indirizzo di casa tua.";
 "profile.privacyhelp" = "Privacy e aiuto";
+"profile.policy" = "Informativa sulla privacy";
+"profile.support" = "Aiuto e contatto";
 "profile.storage" = "Cronologia e memoria";
 "profile.storage.count" = "Voci della cronologia: %@";
 "profile.storage.nothing" = "Da noi non c’è nulla: Homevia non ha account né server.";

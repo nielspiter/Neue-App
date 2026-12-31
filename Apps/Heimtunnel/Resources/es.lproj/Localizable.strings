@@ -194,6 +194,8 @@
 "profile.privacy.lead" = "Sin cuenta de Homevia. Tus ajustes y tu historial se guardan localmente en este iPhone.";
 "profile.privacy.text" = "No necesitas una cuenta de Homevia. No operamos servidores VPN. El túnel conecta tu iPhone con tu propio router o servidor. La app guarda tus casas, ajustes e historial solo en este iPhone, y las contraseñas en el llavero. Para revisar el wifi abre la página de prueba de Apple y la dirección de tu casa.";
 "profile.privacyhelp" = "Privacidad y ayuda";
+"profile.policy" = "Política de privacidad";
+"profile.support" = "Ayuda y contacto";
 "profile.storage" = "Historial y almacenamiento";
 "profile.storage.count" = "Entradas del historial: %@";
 "profile.storage.nothing" = "No guardamos nada: Homevia no tiene cuenta ni servidor.";
