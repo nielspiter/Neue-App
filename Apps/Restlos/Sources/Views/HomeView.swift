@@ -342,6 +342,20 @@ struct HomeView: View {
         self.onOpenProfile = onOpenProfile
     }
 
+    /// Neue Gestaltung (`BoldFridge`), nur in Testversionen wählbar.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Sichtbare Fläche der Seite, danach richtet sich die Größe der Böden.
+    @State private var viewport: CGSize = .zero
+    @State private var showsAll = false
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Größte Schrift oder sehr viel Vorrat: die bisherige Liste.
+    private var showsShelves: Bool {
+        isBold && BoldFridgeMath.showsShelves(count: shelfItems.count, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+    }
+    private var shelfItems: [PantryItem] { BoldFridgeShot.items(items) }
+
     @State private var editing: PantryItem?
     @State private var showAdd = false
     @State private var didShotEdit = false
@@ -374,11 +388,26 @@ struct HomeView: View {
                         // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
                         // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
                         // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
-                        EmptyStartPreview()
+                        if isBold && !dynamicTypeSize.isAccessibilitySize {
+                            BoldStartPreview(viewport: viewport)
+                        } else {
+                            EmptyStartPreview()
+                        }
                         // Lauf 17 (S11): die Fläche darunter für „Schnell eintragen“ statt Leere.
                         // Lauf 22 (AD13): „Etwas hinzufügen“ ist die letzte Kapsel von „Schnell eintragen“ (`onOther`)
                         // statt eigener Zeile über dem Knopf: zwei Ebenen (Kapseln, Foto-Knopf) statt drei.
                         EmptyQuickAdd(onAdd: quickAdd, onOther: { showAdd = true })
+                    } else if showsShelves {
+                        BoldFridge(items: shelfItems,
+                                   recipes: timelineRecipes,
+                                   viewport: viewport,
+                                   hasNote: SampleDataNote.isShown,
+                                   onAll: { showsAll = true },
+                                   onMove: move,
+                                   onUsed: { mark($0, used: true) },
+                                   onWasted: { mark($0, used: false) },
+                                   onEdit: { editing = $0 })
+                        footer
                     } else {
                         // Lauf 20 (Bau-Hinweise 1–4): Zeitleiste statt drei Fächer; Tippen öffnet das Menü mit
                         // Heute/Morgen/+2 Tage/Später, verbraucht, bearbeiten, weggeworfen.
@@ -405,6 +434,14 @@ struct HomeView: View {
                 if items.isEmpty { scanButton }
             }
             .undoBar()
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.size, initial: true) { _, size in viewport = size }
+                }
+            }
+            .navigationDestination(isPresented: $showsAll) {
+                BoldPantryPage(recipes: timelineRecipes, onMove: move, onMark: { mark($0, used: $1) })
+            }
             // Lauf 15 (P16): Hinter „Bearbeiten“ und „Hinzufügen“ deutlich abgedunkelt (iOS dimmt bei halber Höhe kaum),
             // damit sich das Blatt klar abhebt.
             .overlay {
@@ -467,11 +504,12 @@ struct HomeView: View {
                     ProfileButton(action: onOpenProfile)
                 }
                 Text(title)
-                    .font(Kitchen.titleLarge)
+                    .font(isBold ? Font.title.weight(.bold) : Kitchen.titleLarge)
                     .foregroundStyle(Kitchen.ink)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                if showsShelves { BoldFridgeHint() }
             }
             if items.isEmpty {
                 Text(subtitle)

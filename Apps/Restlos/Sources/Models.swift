@@ -1293,7 +1293,7 @@ enum RecipeStore {
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
     static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey, UseByPlan.plannedKey, UseByPlan.sentKey,
-                               RestlosKeys.weeklyGoal, CookingSession.key]
+                               RestlosKeys.weeklyGoal, CookingSession.key, LookVariant.storageKey]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }

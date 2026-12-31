@@ -452,3 +452,6 @@
 "save.failed.text" = "Nic nie zostało zmienione. Być może na iPhonie brakuje miejsca. Zwolnij trochę miejsca i spróbuj ponownie.";
 "pay.link.restore" = "Przywróć";
 "pay.link.terms" = "Warunki";
+"look.title" = "Wygląd do testów";
+"look.classic" = "Obecny";
+"look.bold" = "Nowy";

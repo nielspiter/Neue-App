@@ -650,6 +650,7 @@ struct ProfileScreen: View {
     @AppStorage(RestlosKeys.reminder) private var reminder = false
     @AppStorage(Staples.key) private var staples = ""
     @AppStorage(RestlosKeys.weeklyGoal) private var storedGoal = 0
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showsRestore = false
     @State private var showsBackup = false
     @State private var backupDocument: BackupDocument?
@@ -740,6 +741,16 @@ struct ProfileScreen: View {
                     Text(T("staples.title"))
                 } footer: {
                     Text(T("staples.footer"))
+                }
+                // Nur in Testversionen: bisherige oder neue Gestaltung des Starts.
+                if LookVariant.isTestBuild {
+                    Section {
+                        Picker(selection: $lookRaw) {
+                            ForEach(LookVariant.allCases) { Text($0.title).tag($0.rawValue) }
+                        } label: {
+                            Label(T("look.title"), systemImage: "rectangle.on.rectangle")
+                        }
+                    }
                 }
             }
             // Lauf 5: derselbe Creme-Grund wie die App (die Liste des Kerns bringt sonst Grau), Fertig oben rechts (D31).

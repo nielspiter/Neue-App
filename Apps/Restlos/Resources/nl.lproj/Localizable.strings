@@ -452,3 +452,6 @@
 "save.failed.text" = "Er is niets gewijzigd. Misschien is er geen ruimte meer vrij op de iPhone. Maak wat ruimte vrij en probeer het opnieuw.";
 "pay.link.restore" = "Herstellen";
 "pay.link.terms" = "Voorwaarden";
+"look.title" = "Vormgeving om te testen";
+"look.classic" = "Huidig";
+"look.bold" = "Nieuw";

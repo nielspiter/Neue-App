@@ -5235,7 +5235,11 @@ final class RestlosTests: XCTestCase {
             .compactMap { $0.split(separator: " ").first.map(String.init) })
         let checked: Set<String> = ["2-plan", "3-start", "3d-rueckgaengig", "3b-zustimmung", "4-rezepte", "4-rezept", "4-einkaufsliste",
                                     "4-vorrat-bearbeiten", "5-fortschritt", "6-profil", "7-bezahlseite", "9-ergebnis",
-                                    "8-start-dunkel"]
+                                    "8-start-dunkel", "3n-start-neu", "3n-start-neu-heute-nichts", "3n-start-neu-abgelaufen",
+                                    "3n-start-neu-voll", "3n-start-neu-fr", "3n-start-neu-pl", "3n-start-neu-grosse-schrift",
+                                    "3n-start-neu-groesste-schrift", "klein-3n-start-neu", "klein-3n-start-neu-voll",
+                                    "klein-3n-start-neu-abgelaufen", "8n-start-neu-dunkel", "8n-start-neu-voll-dunkel",
+                                    "8n-start-neu-heute-nichts-dunkel"]
         XCTAssertEqual(seeded, checked)
         // Drei Rezepte im Foto, alle offen.
         XCTAssertEqual(demo.recipes.count, 3)

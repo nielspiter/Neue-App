@@ -18,3 +18,24 @@
 9-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+8n-start-neu-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
+8n-start-neu-voll-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
+8n-start-neu-heute-nichts-dunkel -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves later
+light
+# Neue Gestaltung zum Testen: Vorrat auf Böden, „Heute“ oben. Sonderzustände über `-shotShelves later|over|full`.
+3n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
+3n-start-neu-heute-nichts -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves later
+3n-start-neu-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
+3n-start-neu-voll -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
+3n-start-neu-fr -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (fr) -AppleLocale fr_FR
+3n-start-neu-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
+3n-start-neu-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+3n-start-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Kleinstes iPhone: Der Prüfzweig wechselt für „klein-…“ das Gerät, sonst entstehen sie auf dem üblichen.
+klein-3n-start-neu -shotStage 2 -seedDemo YES -startTab home -lookVariant bold
+klein-3n-start-neu-voll -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves full
+klein-3n-start-neu-abgelaufen -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -shotShelves over
+klein-3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
+3cn-start-leer-neu -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold
+dark
+8cn-start-leer-neu-dunkel -shotStage 2 -startTab home -shotEmpty YES -lookVariant bold

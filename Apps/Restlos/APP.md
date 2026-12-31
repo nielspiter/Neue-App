@@ -42,6 +42,12 @@ Zeitleiste „Was wann weg muss“ mit Kamera oben rechts; Ergebnis nach dem Fot
 Monatskalender. Tag ändern per Tippen-Menü statt Ziehen, Rezept nur am Tag, von dem es zwei Sachen verbraucht, eigenes
 Zeichen „gerettet“ (Blatt im Kreislauf). Einzelheiten: `UEBERGABE.md`, Abschnitt „Lauf 20“.
 
+## Neue Gestaltung zum Testen
+„Start“ gibt es zusätzlich mit dem Vorrat auf Glasböden: „Heute“ oben und am größten, darunter Morgen, In 2 Tagen, Später; das
+Rezept direkt darunter (`BoldFridge.swift`). Passt nicht alles auf einen Boden, führt „+3“ zur ganzen Liste. Ab 21 Sachen und in den
+Bedienungshilfen-Schriftgrößen bleibt die bisherige Zeitleiste. Umschalten: Profil, letzter eigener Abschnitt, nur in Testversionen
+(`LookVariant.swift`, voreingestellt „Bisher“). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
+
 ## Hinweise
 - Haltbarkeit und Wert sind KI-Schätzungen aus dem Foto und so beschriftet.
 - Vorrat, Rezepte, Einkaufsliste und Einstellungen nur auf dem iPhone (mit iCloud-Sicherung auch dort). Zur Auswertung

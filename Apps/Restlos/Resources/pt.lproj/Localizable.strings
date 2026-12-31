@@ -452,3 +452,6 @@
 "save.failed.text" = "Nada foi alterado. Talvez o iPhone já não tenha espaço livre. Liberta algum espaço e tenta de novo.";
 "pay.link.restore" = "Restaurar";
 "pay.link.terms" = "Termos";
+"look.title" = "Visual para testar";
+"look.classic" = "Atual";
+"look.bold" = "Novo";
